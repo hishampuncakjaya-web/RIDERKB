@@ -1,5 +1,19 @@
 # Changelog — MYRIDERKU Customer App
 
+## [Fasa 2 — calon] 2026-12-11 — branch `claude/myriderku-customer-app-30q7uj`
+
+### Ditambah (calon, TIDAK di-deploy)
+- `rules-candidates/database.rules.V92_CANDIDATE.json` + 52 ujian emulator (52/52 PASS).
+- `functions-candidates/customer-callables.CANDIDATE.js` (`listCustomerOrders`, `customerCancelOrder`) + 12 ujian (12/12 PASS).
+- `docs/customer-app/04_LAPORAN_FASA2_RULES_CALLABLE.md`.
+
+### Diubah
+- `customer-app/app.js`: *Pesanan Saya* memanggil `listCustomerOrders` (jatuh balik ke senarai peranti); pembetulan skrin kosong tidak memanggil pelayan.
+- `customer-app/tests/*`: handler tiruan + ujian sejarah merentas peranti (E2E 37/37 PASS).
+
+### Tidak diubah
+- Rules produksi, backend `index.js`, fail LIVE, formula kewangan, kredensial.
+
 ## [Fasa 1] 2026-12-09 — branch `claude/myriderku-customer-app-30q7uj`
 
 ### Ditambah (fail baharu sahaja)

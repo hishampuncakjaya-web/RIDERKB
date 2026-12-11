@@ -719,8 +719,8 @@ ROUTES.orders = function (tab) {
   view(hdr(t('myOrders'), { back: false }) + `<div class="pad"><div class="tabs" role="tablist">${[['all', 'all'], ['ongoing', 'ongoing'], ['done', 'done']].map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-go="orders/${k}">${esc(t(l))}</button>`).join('')}</div><div id="ol"></div>
     <a class="btn out sm" href="../customer-shop.html" style="width:100%;margin-top:6px">🛒 Pesanan Marketplace (kedai)</a></div>`, { nav: 'orders' });
   const ol = $('#ol');
-  if (!S.orders.length) { ol.innerHTML = `<div class="empty"><span class="em">🧾</span>${esc(t('noOrders'))}</div><button class="btn" data-go="send">${esc(t('bookNow'))}</button>`; return; }
   const draw = () => {
+    if (!S.orders.length) { ol.innerHTML = `<div class="empty"><span class="em">🧾</span>${esc(t('noOrders'))}</div><button class="btn" data-go="send">${esc(t('bookNow'))}</button>`; return; }
     const rows = S.orders.map(x => { const o = S.ocache[x.id], st = o ? o.status : (S.ostate[x.id] || {}).status; return { x, o, st }; })
       .filter(r => tab === 'all' || (tab === 'done' ? FINAL.includes(r.st) : r.st && !FINAL.includes(r.st)));
     ol.innerHTML = rows.length ? rows.map(({ x, o, st }) => `<button class="ord" data-go="order/${esc(x.id)}"><span class="em">${(ITEMS[x.svc] || ITEMS.parcel)[2]}</span><span class="tx"><b>#${esc((o && o.ref) || x.ref || x.id)}</b><span>${esc((o && o.service) || '')} · ${esc(dt(x.at))}</span>
@@ -728,6 +728,14 @@ ROUTES.orders = function (tab) {
       : `<div class="empty"><span class="em">🧾</span>${esc(t('noOrders'))}</div>`;
   };
   draw();
+  // Sejarah merentas peranti: guna callable listCustomerOrders jika sudah di-deploy; jika belum, kekal senarai peranti.
+  if (FB.ok) call('listCustomerOrders', { limit: 50 }).then(r => {
+    const rows = (r && r.orders) || []; if (!rows.length) return;
+    rows.forEach(o => { if (!S.orders.some(x => x.id === o.id)) S.orders.push({ id: o.id, ref: o.ref, at: o.createdAt, svc: (Object.entries(ITEMS).find(([, v]) => v[1] === o.service) || ['parcel'])[0] });
+      S.ocache[o.id] = Object.assign({}, S.ocache[o.id], { status: o.status, ref: o.ref, service: o.service, price: o.price }); S.ostate[o.id] = Object.assign({}, S.ostate[o.id], { status: o.status }); });
+    S.orders.sort((a, b) => (b.at || 0) - (a.at || 0)); S.orders = S.orders.slice(0, 100); persist('orders'); persist('ostate');
+    if (location.hash.startsWith('#/orders')) draw();
+  }).catch(() => {});
   if (FB.ok) Promise.all(S.orders.slice(0, 30).map(x => FB.db.ref('orders/' + x.id).once('value').then(s => { if (s.val()) { S.ocache[x.id] = s.val(); S.ostate[x.id] = Object.assign({}, S.ostate[x.id], { status: s.val().status }); } }).catch(() => {}))).then(() => { persist('ostate'); if (location.hash.startsWith('#/orders')) draw(); });
 };
 

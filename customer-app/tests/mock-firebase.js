@@ -40,6 +40,7 @@
       return { ok: true, orderId: d.orderId, ref: o.ref, price, status: 'baru' };
     },
     customerCancelOrder: d => { const o = get('orders/' + d.orderId); if (!o || o.status !== 'baru') throw err('functions/failed-precondition', 'Tidak boleh batal.'); set('orders/' + d.orderId + '/status', 'batal'); return { ok: true }; },
+    listCustomerOrders: () => ({ orders: Object.entries(get('orders') || {}).filter(([, o]) => o.customerUid === user.uid).map(([id, o]) => ({ id, ref: o.ref, status: o.status, createdAt: o.createdAt, service: o.service, price: o.price })) }),
     customerConfirmReceipt: d => { set('orders/' + d.orderId + '/conf', { v: d.value, t: Date.now() }); return { ok: true }; }
   };
   const functions = { httpsCallable: name => data => { calls.push({ fn: name, data }); try { if (!user) throw err('functions/unauthenticated'); if (!fns[name]) throw err('functions/not-found', 'not-found'); return Promise.resolve({ data: fns[name](data) }); } catch (e) { return Promise.reject(e); } } };
