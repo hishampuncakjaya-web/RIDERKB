@@ -280,6 +280,8 @@ async function webhook(fields, key) {
     expect(fetchLog.length === 0, 'Billplz dihubungi tanpa kunci');
   });
   process.env.BILLPLZ_API_KEY = 'kunci-ujian'; process.env.BILLPLZ_XSIGN_KEY = 'xsign-ujian'; process.env.BILLPLZ_COLLECTION_ID = 'col_ujian';
+  /* Admin mengaktifkan suis Bayaran Online (Kunci Ciri) — hanya mungkin selepas kunci sebenar wujud. */
+  await fn.adminFeatureFlags.run({ auth: { uid: 'A1', token: { email: 'mnhzuan@gmail.com', email_verified: true } }, data: { set: { bayaranOnline: true }, confirm: 'AKTIF' }, rawRequest: { headers: {} } });
   let payId, billId;
   await T('BAYARAN: bil dicipta dengan amaun kiraan pelayan; orang lain tidak boleh cipta bil untuk pesanan ini', async () => {
     await fails(call('paymentCreate', 'C2', { purpose: 'order', orderId: O3 }), 'permission-denied');
@@ -305,14 +307,10 @@ async function webhook(fields, key) {
     const st = await call('paymentStatus', 'C1', { payId }); expect(st.status === 'paid', 'paymentStatus');
     await fails(call('paymentStatus', 'C2', { payId }), 'not-found');
   });
-  await T('TOPUP: wallet Rider dikreditkan sekali sahaja selepas bayaran disahkan (webhook berganda serentak)', async () => {
-    const before = await val('riders/R1/wallet');
-    const r = await call('paymentCreate', 'R1', { purpose: 'topup', role: 'rider', amount: 50 });
-    const b = (await val('payments/' + r.payId)).billId; BILLS[b].paid = true; BILLS[b].state = 'paid';
-    const f = { id: b, paid: 'true', state: 'paid', amount: '5000' };
-    await Promise.all([webhook(f, 'xsign-ujian'), webhook(f, 'xsign-ujian')]);
-    expect(Math.round(((await val('riders/R1/wallet')) - before) * 100) === 5000, 'beza ' + ((await val('riders/R1/wallet')) - before));
-    await fails(call('paymentCreate', 'R3', { purpose: 'topup', role: 'rider', amount: 50 }), 'permission-denied');
+  await T('TOPUP: dikunci oleh Kunci Ciri (AKAN DATANG, keputusan Pengasas) walaupun Bayaran Online aktif — wallet tidak berubah, tiada bil', async () => {
+    const before = await val('riders/R1/wallet'), nPay = Object.keys((await val('payments')) || {}).length;
+    await fails(call('paymentCreate', 'R1', { purpose: 'topup', role: 'rider', amount: 50 }), 'failed-precondition', /AKAN DATANG/);
+    expect((await val('riders/R1/wallet')) === before && Object.keys((await val('payments')) || {}).length === nPay, 'tiada perubahan');
   });
   await T('REKONSILIASI: callback tercicir dipulihkan melalui semakan semula Billplz', async () => {
     await db.ref('ratelimit').remove();

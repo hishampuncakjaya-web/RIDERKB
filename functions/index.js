@@ -707,8 +707,13 @@ exports.adminRebuildShopRatings = onCall({ region: REGION, timeoutSeconds: 300 }
 
 // PRO V2 — Mata Prestasi, Peringkat & Ranking (data sebenar; tiada wang)
 const perf = require("./perf")(db, requireAuth, isAdmin);
-exports.perfMe = onCall({ region: REGION, timeoutSeconds: 120 }, perf.perfMe);
-exports.perfBoard = onCall({ region: REGION, timeoutSeconds: 120 }, perf.perfBoard);
+/* Kunci Ciri (suis Admin, dikuatkuasa backend). Semakan kesediaan Billplz dipasang selepas rahsia ditakrifkan di bawah. */
+const featChecks = {};
+const feat = require("./features")(db, isAdmin, featChecks);
+const PERF_OFF = "Prestasi & Ranking dihentikan sementara oleh Admin MYRIDERKU.";
+exports.perfMe = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfMe(req); });
+exports.perfBoard = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfBoard(req); });
+exports.featureFlags = onCall({ region: REGION }, feat.api.featureFlags);
 exports.adminPerfConfig = onCall({ region: REGION, timeoutSeconds: 300 }, perf.adminPerfConfig);
 
 // PRO V2 — MYRIDERKU AI (bebas penyedia; kunci dalam Secret Manager; fail-closed)
@@ -762,11 +767,22 @@ const payments = require("./payments")(db, requireAuth, isAdmin, {
   callbackUrl: () => `https://${REGION}-${process.env.GCLOUD_PROJECT}.cloudfunctions.net/billplzWebhook`,
   returnUrl: () => (process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/") + "bayaran.html"
 });
-exports.paymentCreate = onCall({ region: REGION, secrets: PAY_SECRETS }, payments.paymentCreate);
+/* Bayaran Online: perlu kunci Billplz sebenar DAN suis Admin "bayaranOnline" (lalai MATI). Webhook TIDAK disekat
+   supaya bil sedia ada tetap disahkan. */
+featChecks.bayaranOnline = () => !!(safe(() => BILLPLZ_API_KEY.value()) && safe(() => BILLPLZ_XSIGN_KEY.value()) && safe(() => BILLPLZ_COLLECTION_ID.value()));
+exports.adminFeatureFlags = onCall({ region: REGION, secrets: PAY_SECRETS }, feat.api.adminFeatureFlags);
+exports.paymentCreate = onCall({ region: REGION, secrets: PAY_SECRETS }, async (req) => {
+  await feat.require("bayaranOnline", "Bayaran dalam talian belum diaktifkan oleh Admin MYRIDERKU. Sila guna Tunai/COD.");
+  if ((req.data || {}).purpose === "topup") await feat.require("topup", "Top Up Wallet AKAN DATANG — belum diaktifkan.");
+  return payments.paymentCreate(req);
+});
 exports.paymentStatus = onCall({ region: REGION }, payments.paymentStatus);
 exports.billplzWebhook = onRequest({ region: REGION, secrets: PAY_SECRETS }, payments.billplzWebhook);
 exports.adminReconcilePayments = onCall({ region: REGION, secrets: PAY_SECRETS }, payments.adminReconcilePayments);
-exports.withdrawRequest = onCall({ region: REGION }, payments.withdrawRequest);
+exports.withdrawRequest = onCall({ region: REGION }, async (req) => {
+  await feat.require("pengeluaran", "Pengeluaran wallet dihentikan sementara oleh Admin MYRIDERKU. Baki anda selamat.");
+  return payments.withdrawRequest(req);
+});
 /* Tanpa rahsia: aliran manual boleh di-deploy sebelum Billplz wujud. Untuk Payment Order API, tambah `secrets: PAY_SECRETS`
    di sini selepas rahsia dicipta (tanpanya panggilan API gagal secara selamat → payoutStatus 'gagal-api'). */
 exports.adminReviewWithdrawal = onCall({ region: REGION }, payments.adminReviewWithdrawal);

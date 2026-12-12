@@ -51,6 +51,8 @@
     aiAsk:['aiAsk',function(role,message,history){return {role:role||'customer',message:message,history:history||[]}}],
     adminAiConfig:['adminAiConfig',function(set){return set?{set:set}:{}}],
     adminAiUsage:['adminAiUsage',function(){return {}}],
+    featureFlags:['featureFlags',function(){return {}}],
+    adminFeatureFlags:['adminFeatureFlags',function(k,on,confirm){return k?{set:(function(o){o[k]=!!on;return o})({}),confirm:confirm||''}:{}}],
     adminReviewWithdrawal:['adminReviewWithdrawal',function(id,action,note,reference){return {id:id,action:action,note:note||'',reference:reference||''}}]
   };
   var fns=null;

@@ -132,6 +132,18 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok(!/BELUM_DITETAPKAN/.test(await pa.content()),'nilai rahsia tidak sampai ke pelayar');
     await pa.waitForFunction(()=>/Dikira/.test(document.getElementById('pMsg').textContent),null,{timeout:30000});
     if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-ai.png',fullPage:true}); });
+  await T('Admin Kunci Ciri: senarai suis; ciri belum dibina & Bayaran Online (tiada kunci) tidak boleh diaktifkan; HENTI/AKTIF Prestasi dilog', async()=>{
+    await pa.goto('http://127.0.0.1:8088/admin-ciri.html'); await pa.waitForSelector('[data-row="prestasi"]',{timeout:30000});
+    ok(await pa.isDisabled('[data-row="topup"] button')&&await pa.isDisabled('[data-row="ridePenumpang"] button'),'belum dibina = terkunci');
+    ok(/AKAN DATANG/.test(await pa.textContent('[data-row="modalPusingan"]')),'label AKAN DATANG');
+    ok(await pa.isDisabled('[data-row="bayaranOnline"] button')&&/BELUM SEDIA/.test(await pa.textContent('[data-row="bayaranOnline"]')),'bayaran online belum sedia');
+    say('ya'); await pa.click('[data-row="prestasi"] button'); await pa.waitForTimeout(800); ok((await dbGet('settings/features/prestasi'))===null,'salah taip = tiada perubahan');
+    say('HENTI'); await pa.click('[data-row="prestasi"] button'); await pa.waitForFunction(()=>/DIMATIKAN/.test(document.querySelector('[data-row="prestasi"]').textContent),null,{timeout:20000});
+    ok((await dbGet('settings/features/prestasi/on'))===false,'disimpan');
+    if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-ciri.png',fullPage:true});
+    say('AKTIF'); await pa.click('[data-row="prestasi"] button'); await pa.waitForFunction(()=>/AKTIF/.test(document.querySelector('[data-row="prestasi"] .pill').textContent),null,{timeout:20000});
+    ok((await dbGet('settings/features/prestasi/on'))===true,'aktif semula');
+    ok(/Ditetapkan|Belum ditetapkan/.test(await pa.textContent('#ai')),'status AI dipaparkan'); });
   const prp=await cr.newPage(); proWatch(prp); await prp.setViewportSize({width:390,height:844});
   await prp.addInitScript(()=>{ try{ Object.defineProperty(navigator,'standalone',{get:()=>true}) }catch(e){} });   // emulasi app Rider yang dipasang (PWA)
   await T('Rider PRO V2: grid 8 menu; Wallet papar baki sebenar & 4 fungsi DIKUNCI (AKAN DATANG) tanpa transaksi', async()=>{

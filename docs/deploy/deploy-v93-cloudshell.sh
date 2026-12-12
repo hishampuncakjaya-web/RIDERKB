@@ -68,7 +68,7 @@ ALL=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCT
 if $FB deploy --project $PROJECT --only "$ALL" --non-interactive --force </dev/null 2>&1 | tee $BK/deploy-functions.log | grep --line-buffered -E "Successful|Deploy complete|Error|error:|Failed|failed" | cut -c1-110; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="OK ($(echo "$ALL" | tr "," "\n" | wc -l) fungsi)"; okm "Functions dideploy"
 else
   bad "Deploy penuh gagal — cuba semula tanpa fungsi OTP WhatsApp, pembayaran & AI (diasingkan)"
-  PART=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.filter(f=>!['startWhatsAppOtp','verifyWhatsAppOtp','paymentCreate','billplzWebhook','adminReconcilePayments','aiStatus','aiAsk','adminAiConfig'].includes(f)).map(f=>'functions:'+f).join(',')))")
+  PART=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.filter(f=>!['startWhatsAppOtp','verifyWhatsAppOtp','paymentCreate','billplzWebhook','adminReconcilePayments','aiStatus','aiAsk','adminAiConfig','adminFeatureFlags'].includes(f)).map(f=>'functions:'+f).join(',')))")
   if $FB deploy --project $PROJECT --only "$PART" --non-interactive --force </dev/null 2>&1 | tee -a $BK/deploy-functions.log | grep --line-buffered -E "Successful|Deploy complete|Error|error:|Failed|failed" | cut -c1-110; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="SEPARA (OTP, pembayaran & AI diasingkan — lihat deploy-functions.log)"; else RES_FN="GAGAL (lihat $BK/deploy-functions.log)"; fi
 fi
 echo "## 2. Functions" >> $REPORT; echo "- $RES_FN" >> $REPORT

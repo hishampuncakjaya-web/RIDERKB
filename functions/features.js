@@ -1,0 +1,74 @@
+/* KUNCI CIRI MYRIDERKU — suis Admin untuk mengaktifkan/menghentikan ciri, dikuatkuasa di BACKEND.
+   Prinsip (keputusan Pengasas):
+   - Ciri yang BELUM DIBINA (Top Up, Pindah Wang, Modal Pusingan, Beli Guna Baki, Ride Penumpang, Iklan Berbayar)
+     TIDAK BOLEH diaktifkan dari panel ini. Suis berkunci sehingga backend sebenar dibina, diuji dan diluluskan.
+   - Bayaran Online hanya boleh diaktifkan jika kunci Billplz sebenar sudah ada dalam Secret Manager (tiada simulasi).
+   - Mengaktifkan memerlukan pengesahan bertaip "AKTIF"; menghentikan memerlukan "HENTI". Setiap perubahan dilog di adminLogs.
+   - Ciri sedia ada (Pengeluaran Wallet, Prestasi) lalai AKTIF — suis ini hanya "brek kecemasan"; lalai tidak mengubah LIVE.
+   - Tiada baki wallet, ledger atau formula kewangan disentuh oleh modul ini.
+   Simpanan: settings/features/{kunci} = { on, by, at }. */
+'use strict';
+const { HttpsError } = require('firebase-functions/v2/https');
+
+const FEATURES = [
+  { k: 'bayaranOnline', label: 'Bayaran Online (Billplz: FPX / kad)', built: true, def: false,
+    needs: 'Akaun Billplz + kunci API, X-Signature dan Collection ID dalam Secret Manager.' },
+  { k: 'pengeluaran', label: 'Pengeluaran Wallet (Rider & Vendor)', built: true, def: true,
+    needs: 'Sudah berfungsi. Hentikan hanya untuk kecemasan.' },
+  { k: 'prestasi', label: 'Prestasi, Peringkat & Ranking', built: true, def: true,
+    needs: 'Sudah berfungsi (data sebenar). Hentikan hanya jika perlu.' },
+  { k: 'topup', label: 'Top Up Wallet', built: false, needs: 'Belum siap — logik Billplz asas sudah diuji di sandbox, tetapi skrin dalam app, polisi & kelulusan Pengasas (D9) belum ada. Top up manual melalui WhatsApp Admin kekal seperti biasa.' },
+  { k: 'pindahWang', label: 'Pindah Wang', built: false, needs: 'Belum dibina — perlu polisi, keselamatan & kelulusan Pengasas.' },
+  { k: 'modalPusingan', label: 'Modal Pusingan', built: false, needs: 'Belum dibina — perlu polisi kewangan & keperluan undang-undang.' },
+  { k: 'beliGunaBaki', label: 'Beli Guna Baki Wallet', built: false, needs: 'Belum dibina — perlu rekonsiliasi ledger & kelulusan Pengasas.' },
+  { k: 'ridePenumpang', label: 'Ride Penumpang', built: false, needs: 'Belum dibina — menunggu keputusan D5.' },
+  { k: 'iklanBerbayar', label: 'Iklan Berbayar', built: false, needs: 'Belum dibina — perlu polisi harga iklan.' }
+];
+const BY = Object.fromEntries(FEATURES.map((f) => [f.k, f]));
+
+/** checks: { [kunci]: () => boolean } — semakan kesediaan sebenar (cth. kunci Billplz wujud). */
+module.exports = (db, isAdmin, checks = {}) => {
+  async function stored() { return (await db.ref('settings/features').once('value')).val() || {}; }
+  const onOf = (f, s) => f.built && (s[f.k] && typeof s[f.k].on === 'boolean' ? s[f.k].on : f.def === true);
+  const readyOf = (f) => { if (!f.built) return false; const c = checks[f.k]; try { return c ? !!c() : true; } catch (_) { return false; } };
+
+  /** Untuk fungsi lain: true jika ciri aktif. */
+  async function isOn(k) { const f = BY[k]; if (!f) return false; return onOf(f, await stored()); }
+  async function require(k, msg) {
+    if (!(await isOn(k))) throw new HttpsError('failed-precondition', msg || ((BY[k] || {}).label || k) + ' belum diaktifkan oleh Admin MYRIDERKU.');
+  }
+
+  const api = {};
+  /** Awam: status hidup/mati sahaja (tiada maklumat konfigurasi). */
+  api.featureFlags = async () => {
+    const s = await stored();
+    return { ok: true, flags: Object.fromEntries(FEATURES.map((f) => [f.k, onOf(f, s)])) };
+  };
+
+  /** Admin: senarai penuh + ubah suis. data.set = { kunci: true|false }, data.confirm = 'AKTIF' | 'HENTI'. */
+  api.adminFeatureFlags = async (req) => {
+    if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+    const d = req.data || {};
+    if (d.set && typeof d.set === 'object') {
+      const ent = Object.entries(d.set);
+      if (ent.length !== 1) throw new HttpsError('invalid-argument', 'Ubah satu ciri pada satu masa.');
+      const [k, want] = ent[0];
+      const f = BY[k];
+      if (!f) throw new HttpsError('invalid-argument', 'Ciri tidak dikenali.');
+      if (typeof want !== 'boolean') throw new HttpsError('invalid-argument', 'Nilai mesti hidup atau mati.');
+      if (want) {
+        if (!f.built) throw new HttpsError('failed-precondition', f.label + ' belum dibina dan tidak boleh diaktifkan. ' + f.needs);
+        if (!readyOf(f)) throw new HttpsError('failed-precondition', f.label + ' belum sedia: ' + f.needs);
+        if (d.confirm !== 'AKTIF') throw new HttpsError('failed-precondition', 'Taip AKTIF untuk mengesahkan.');
+      } else if (d.confirm !== 'HENTI') throw new HttpsError('failed-precondition', 'Taip HENTI untuk mengesahkan.');
+      const prev = onOf(f, await stored());
+      await db.ref('settings/features/' + k).set({ on: want, by: req.auth.uid, at: Date.now() });
+      await db.ref('adminLogs').push({ type: 'feature_flag', feature: k, from: prev, to: want, by: req.auth.uid, at: Date.now() });
+    }
+    const s = await stored();
+    return { ok: true, features: FEATURES.map((f) => ({ k: f.k, label: f.label, built: f.built, ready: readyOf(f), on: onOf(f, s),
+      def: f.def === true, needs: f.needs, at: (s[f.k] || {}).at || null })) };
+  };
+
+  return { api, isOn, require, FEATURES };
+};

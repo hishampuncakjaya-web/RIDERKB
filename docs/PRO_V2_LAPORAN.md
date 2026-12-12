@@ -112,3 +112,20 @@ Modul bersama `myriderku-pro.js` dipasang ke dalam portal sedia ada. Log masuk, 
    - Tiada prompt `gcloud` yang tersembunyi.
    - Had masa dikenakan pada setiap semakan.
 6. **Langkah seterusnya.** Pengasas mengaktifkan semula billing (pelan Blaze), kemudian menjalankan semula skrip.
+
+## Kunci Ciri Admin (`admin-ciri.html`) — tambahan 12 Dis 2026
+
+Panel Admin untuk menghidupkan/menghentikan ciri apabila sudah sedia (cth. selepas akaun Billplz dibayar & kunci ditetapkan). Dikuatkuasa di **backend** (`functions/features.js`), bukan sekadar butang paparan.
+
+| Ciri | Lalai | Boleh diaktifkan bila |
+|---|---|---|
+| Bayaran Online (Billplz) | MATI | Kunci Billplz sebenar (API, X-Signature, Collection ID) wujud dalam Secret Manager → Admin taip `AKTIF` |
+| Pengeluaran Wallet | AKTIF | Brek kecemasan — `HENTI` menyekat permohonan baharu; baki tidak disentuh |
+| Prestasi & Ranking | AKTIF | Brek kecemasan |
+| Top Up, Pindah Wang, Modal Pusingan, Beli Guna Baki, Ride Penumpang, Iklan Berbayar | AKAN DATANG | **Tidak boleh** diaktifkan dari panel — perlu pembangunan + kelulusan Pengasas |
+| MYRIDERKU AI | MATI | Diurus di `admin-ai.html` (status dipaparkan di panel ini) |
+
+- `paymentCreate` kini memerlukan suis Bayaran Online; tujuan `topup` turut memerlukan suis Top Up (terkunci). `billplzWebhook` tidak disekat supaya bil sedia ada tetap disahkan.
+- Setiap perubahan: satu ciri sekali, pengesahan bertaip, log `adminLogs` (type `feature_flag`, from/to/by/at). Simpanan `settings/features` (Rules sedia ada: Admin sahaja).
+- Fungsi baharu: `featureFlags`, `adminFeatureFlags` → jumlah **54** fungsi.
+- Ujian (emulator): Kunci Ciri 11/11 · UI e2e 24/24 · v93-journey 46/46 · PRO V2 17/17 · backend-regression 64/64 · smoke tempatan LULUS (59 aset, 0 rosak).
