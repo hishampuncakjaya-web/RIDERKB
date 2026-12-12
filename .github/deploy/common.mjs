@@ -1,0 +1,26 @@
+/* Kongsi untuk skrip deploy MYRIDERKU (dijalankan dalam GitHub Actions). */
+import { execSync } from 'node:child_process';
+export const PROJECT = process.env.PROJECT || 'riderkb-fe7e1';
+export const SITE = process.env.SITE || 'riderkb-fe7e1';
+export const LIVE = 'https://' + SITE + '.web.app';
+export const REGION = 'asia-southeast1';
+export const FN_BASE = `https://${REGION}-${PROJECT}.cloudfunctions.net/`;
+/* Fungsi V93 (functions/index.js). Semua di-deploy; fungsi pembayaran kekal fail-closed tanpa kunci Billplz sebenar. */
+export const FUNCTIONS = ['acceptOrder','releaseCodReservation','updateVendorOrderStatus','adminAdjustRiderWallet','riderUpdateOrderStatus','riderMarkArrival','customerConfirmReceipt','getCustomerSession','saveCustomerProfile','adminListCustomers','adminSetCustomerBlocked','createCustomerOrder','listRiderOrders','startWhatsAppOtp','verifyWhatsAppOtp','listCustomerOrders','customerCancelOrder','riderDeclineOrder','createMarketplaceOrder','cancelMarketplaceOrder','riderSaveProof','riderPublishLocation','pembimbingMe','pembimbingClaim','pembimbingDevice','pembimbingDashboard','refClick','adminListRewards','adminReviewReward','adminResolveFlag','adminApplyLedger','adminLedgerSummary','adminSettleOrder','paymentCreate','paymentStatus','billplzWebhook','adminReconcilePayments','withdrawRequest','adminReviewWithdrawal'];
+export const HTTP_FUNCTIONS = ['refClick','billplzWebhook'];
+export const PAGES = ['index.html','customer.html','customer-shop.html','customer-track.html','rider.html','vendor.html','admin.html','pembimbing.html','pengeluaran.html','admin-kewangan.html','bayaran.html'];
+export const sh = (c) => execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+export const sha256 = async (buf) => { const { createHash } = await import('node:crypto'); return createHash('sha256').update(buf).digest('hex'); };
+export async function get(url, opt = {}) {
+  for (let i = 0; i < 3; i++) {
+    try { const r = await fetch(url, { redirect: 'follow', ...opt, signal: AbortSignal.timeout(20000) }); return { status: r.status, buf: Buffer.from(await r.arrayBuffer()), headers: r.headers, url: r.url }; }
+    catch (e) { if (i === 2) return { status: 0, buf: Buffer.alloc(0), err: String(e.message || e) }; await new Promise((s) => setTimeout(s, 1500 * (i + 1))); }
+  }
+}
+/* Sonda callable tanpa log masuk: tiada kesan sampingan; 404 = fungsi tiada. */
+export async function probeFunction(name) {
+  const http = HTTP_FUNCTIONS.includes(name);
+  const r = await get(FN_BASE + name, http ? { method: 'GET' } : { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"data":{}}' });
+  let detail = ''; try { const j = JSON.parse(r.buf.toString()); detail = (j.error && (j.error.status || j.error.message)) || (j.result ? 'OK' : ''); } catch (_) { detail = r.buf.toString().slice(0, 60).replace(/\s+/g, ' '); }
+  return { name, status: r.status, exists: r.status !== 404 && r.status !== 0, detail };
+}
