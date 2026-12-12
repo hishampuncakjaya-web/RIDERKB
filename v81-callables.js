@@ -44,6 +44,13 @@
     adminLedgerSummary:['adminLedgerSummary',function(p){return p||{}}],
     adminSettleOrder:['adminSettleOrder',function(p){return p}],
     adminReconcilePayments:['adminReconcilePayments',function(){return {}}],
+    perfMe:['perfMe',function(role){return {role:role||''}}],
+    perfBoard:['perfBoard',function(role,period){return {role:role,period:period}}],
+    adminPerfConfig:['adminPerfConfig',function(p){return p||{}}],
+    aiStatus:['aiStatus',function(role){return {role:role||'customer'}}],
+    aiAsk:['aiAsk',function(role,message,history){return {role:role||'customer',message:message,history:history||[]}}],
+    adminAiConfig:['adminAiConfig',function(set){return set?{set:set}:{}}],
+    adminAiUsage:['adminAiUsage',function(){return {}}],
     adminReviewWithdrawal:['adminReviewWithdrawal',function(id,action,note,reference){return {id:id,action:action,note:note||'',reference:reference||''}}]
   };
   var fns=null;

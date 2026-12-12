@@ -8,7 +8,7 @@ const NS='demo-myriderku', PROJ='demo-myriderku', ADMIN_EMAIL='mnhzuan@gmail.com
 const R=[]; let DBG=async()=>''; const T=async(n,f)=>{try{await f();R.push(['PASS',n])}catch(e){R.push(['FAIL',n,String(e&&e.message||e).split('\n')[0]+' || '+(await DBG().catch(x=>'dbg:'+x))])}};
 const ok=(c,m)=>{if(!c)throw new Error(m||'assert')};
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
-  const t={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'}[path.extname(f)]||'application/octet-stream';s.writeHead(200,{'content-type':t});fs.createReadStream(f).pipe(s)}).listen(8088);
+  const t={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'}[path.extname(f)]||'application/octet-stream';s.writeHead(200,{'content-type':t});fs.createReadStream(f).pipe(s)}).listen(8088);
 const cfgPatch=`;(function(){var C=window.RKB_CFG.firebase;C.projectId='${PROJ}';C.databaseURL='https://${NS}.firebaseio.com';C.authDomain='localhost';window.MYRIDERKU_FN_BASE='http://127.0.0.1:5001/${PROJ}/asia-southeast1/';
 var o=firebase.initializeApp.bind(firebase);firebase.initializeApp=function(c,n){var a=o(c,n);try{a.auth().useEmulator('http://127.0.0.1:9099',{disableWarnings:true})}catch(e){}try{a.database().useEmulator('127.0.0.1',9000)}catch(e){}try{a.functions('asia-southeast1').useEmulator('127.0.0.1',5001)}catch(e){};return a}})();`;
 const dbUrl=p=>`http://127.0.0.1:9000/${p}.json?ns=${NS}&access_token=owner`;
@@ -121,6 +121,51 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     say('AKTIF'); await pa.click('#actF'); await pa.waitForFunction(()=>/AKTIF sejak/.test(document.getElementById('fin').textContent),null,{timeout:20000}); ok((await dbGet('settings/finance/formulaStart'))>0); });
   await T('Admin: ringkasan ledger 30 hari dimuatkan dari backend', async()=>{ await pa.reload(); await pa.waitForFunction(()=>/withdraw_hold/.test(document.getElementById('led').textContent),null,{timeout:30000}); });
   await T('Bukan admin (rider) tidak boleh buka panel kewangan', async()=>{ const p2=await cr.newPage(); await p2.goto('http://127.0.0.1:8088/admin-kewangan.html'); await p2.evaluate(()=>firebase.app('admin').auth().signInWithEmailAndPassword('rider.ujian@example.test','Rahsia123!')); await p2.waitForTimeout(1500); ok(!(await p2.isVisible('#app'))); });
+  // --- PRO V2: Admin AI, grid Rider/Pelanggan, Wallet dikunci, Prestasi, AI fail-closed, Kongsi ---
+  const proErr=[]; const proWatch=p=>p.on('pageerror',e=>{ const t=String(e.stack||e.message); if(/myriderku-pro|MRPro/.test(t)) proErr.push(t.slice(0,200)); else info2.push('portal: '+e.message); });
+  await T('Admin AI: lalai DIMATIKAN; aktif (taip AKTIF) tanpa kunci → BELUM AKTIF (fail-closed); kunci tidak didedahkan', async()=>{
+    await pa.goto('http://127.0.0.1:8088/admin-ai.html'); await pa.waitForFunction(()=>/DIMATIKAN/.test(document.getElementById('st').textContent),null,{timeout:30000});
+    ok(/Belum ditetapkan/.test(await pa.textContent('#st')),'status kunci');
+    say('ya'); await pa.click('#onB'); await pa.waitForTimeout(800); ok(!(await dbGet('settings/ai/enabled')),'salah taip = tiada perubahan');
+    say('AKTIF'); await pa.click('#onB'); await pa.waitForFunction(()=>/kunci API belum ditetapkan/.test(document.getElementById('st').textContent),null,{timeout:20000});
+    ok((await dbGet('settings/ai/enabled'))===true,'enabled');
+    ok(!/BELUM_DITETAPKAN/.test(await pa.content()),'nilai rahsia tidak sampai ke pelayar');
+    await pa.waitForFunction(()=>/Dikira/.test(document.getElementById('pMsg').textContent),null,{timeout:30000});
+    if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-ai.png',fullPage:true}); });
+  const prp=await cr.newPage(); proWatch(prp); await prp.setViewportSize({width:390,height:844});
+  await prp.addInitScript(()=>{ try{ Object.defineProperty(navigator,'standalone',{get:()=>true}) }catch(e){} });   // emulasi app Rider yang dipasang (PWA)
+  await T('Rider PRO V2: grid 8 menu; Wallet papar baki sebenar & 4 fungsi DIKUNCI (AKAN DATANG) tanpa transaksi', async()=>{
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===8&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-pro.png'});
+    const wBefore=JSON.stringify(await dbGet('withdrawals'));
+    await prp.click('#proGrid .mrp-t:has-text("Wallet")'); await prp.waitForSelector('.mrp-bal');
+    ok(/RM 50\.00/.test(await prp.textContent('.mrp-bal')),'baki: '+await prp.textContent('.mrp-bal'));
+    const soon=await prp.$$eval('.mrp-row.soon',e=>e.map(x=>x.textContent)); ok(soon.length===4&&soon.every(t=>/AKAN DATANG/.test(t))&&/Top Up/.test(soon[0])&&/Pindah/.test(soon[1])&&/Modal Pusingan/.test(soon[2])&&/Beli Guna Baki/.test(soon[3]),JSON.stringify(soon));
+    for(const b of await prp.$$('.mrp-row.soon')) await b.click();
+    await prp.waitForTimeout(500); ok(JSON.stringify(await dbGet('withdrawals'))===wBefore,'tiada transaksi');
+    await prp.waitForTimeout(3400); if(SHOTS) await prp.screenshot({path:SHOTS+'/wallet.png'});
+    await prp.click('.mrp-x'); });
+  await T('Rider PRO V2: Prestasi & Ranking dimuat dari backend (peringkat, formula telus)', async()=>{
+    await prp.click('#proGrid .mrp-t:has-text("Prestasi")'); await prp.waitForSelector('.mrp-tier',{timeout:30000});
+    ok(/Gangsa/.test(await prp.textContent('.mrp-tier')),'peringkat'); await prp.waitForFunction(()=>!/Memuatkan/.test(document.getElementById('mrpLb').textContent),null,{timeout:20000});
+    await prp.click('details.mrp-c summary'); ok(/10 × pesanan selesai/.test(await prp.textContent('details.mrp-c')),'formula');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/prestasi.png'}); await prp.click('.mrp-x'); });
+  await T('Rider PRO V2: MYRIDERKU AI papar BELUM AKTIF (tiada kunci) — input dikunci, tiada jawapan simulasi', async()=>{
+    await prp.click('#proGrid .mrp-t:has-text("MYRIDERKU AI")'); await prp.waitForFunction(()=>/BELUM AKTIF/.test((document.getElementById('mrpAi')||{}).textContent||''),null,{timeout:30000});
+    ok(/konfigurasi penyedia belum lengkap/.test(await prp.textContent('#mrpAi')),'mesej'); ok(await prp.isDisabled('#mrpQ')&&await prp.isDisabled('#mrpGo'),'input dikunci');
+    await prp.waitForFunction(()=>{const i=document.querySelector('#mrpAi img');return i&&i.complete&&i.naturalWidth>0},null,{timeout:10000});
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/ai.png'}); await prp.click('.mrp-x'); });
+  await T('Rider PRO V2: Jemput Rakan → pautan rujukan SEBENAR ke WhatsApp/Facebook/Telegram/X/TikTok/IG/YouTube', async()=>{
+    await prp.click('#proGrid .mrp-t:has-text("Jemput Rakan")'); await prp.waitForSelector('.mrp-soc a',{timeout:30000});
+    const hrefs=await prp.$$eval('.mrp-soc a',e=>e.map(a=>a.href)); ok(hrefs.length===7,'7 platform');
+    ok(/^https:\/\/wa\.me\/\?text=.*ref%3D[A-Z0-9]+/.test(hrefs[0]),'WhatsApp: '+hrefs[0]); ok(/facebook\.com\/sharer/.test(hrefs[1])&&/t\.me\/share/.test(hrefs[2])&&/twitter\.com\/intent/.test(hrefs[3]),'platform');
+    await prp.waitForTimeout(600); if(SHOTS) await prp.screenshot({path:SHOTS+'/kongsi.png'}); await prp.click('.mrp-x'); });
+  await T('Pelanggan PRO V2: grid 8 menu; Ride penumpang dikunci (D5)', async()=>{
+    const pcu=await cc.newPage(); proWatch(pcu); await pcu.setViewportSize({width:390,height:844});
+    await pcu.goto('http://127.0.0.1:8088/customer.html'); await pcu.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===8,null,{timeout:30000});
+    ok(await pcu.$$eval('#proGrid .mrp-t.soon',e=>e.length===1&&/Ride/.test(e[0].textContent)),'Ride dikunci');
+    if(SHOTS) await pcu.screenshot({path:SHOTS+'/customer-pro.png'}); });
+  await T('Tiada ralat JavaScript daripada modul PRO V2', async()=>{ ok(proErr.length===0,proErr.join(' | ')); });
   await T('Tiada ralat JavaScript pada halaman yang diuji', async()=>{ ok(errs.length===0,errs.join(' | ')); ok(alerts.length===0,'alert: '+alerts.join(' | ')); });
   await br.close(); srv.close();
   let pass=0; for(const r of R){ if(r[0]==='PASS')pass++; console.log(r.join(' | ')); } console.log(`\nJUMLAH UI: ${pass}/${R.length} PASS`); process.exit(pass===R.length?0:1);

@@ -88,7 +88,7 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=93"></script>
-<script src="v81-callables.js?v=93"></script>
+<script src="v81-callables.js?v=94"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -133,7 +133,7 @@ const TAGRE=/\[#U=([\d.]+);K=([\d.]+);S=([\d.]+)\]\s?/;
 function ext(o){ const m=String(o.notes||'').match(TAGRE); if(!m) return o; return {...o,notes:String(o.notes).replace(TAGRE,''),fee:o.addr?+m[1]:undefined,km:+m[2],small:+m[3]} }
 
 if(!RKB.ok){ view('<div class="card">Sistem belum tersedia. Sila cuba sebentar lagi.</div>') }
-else RKB.loadShares().then(()=>{ const v=Q.get('v'), o=Q.get('o'); if(v&&o) track(v,o); else home() });
+else RKB.loadShares().then(()=>{ const v=Q.get('v'), o=Q.get('o'), k=Q.get('kedai'); if(v&&o) track(v,o); else if(k&&/^[A-Za-z0-9_-]{6,128}$/.test(k)) home().then(()=>{ if(shops[k]) openShop(k); else toast('Kedai tidak ditemui.') }); else home() });
 
 /* ---------- Senarai kedai ---------- */
 /* V93: ikon garis moden (tanpa kartun) + gambar sebenar kedai + penilaian */

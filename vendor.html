@@ -115,6 +115,7 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
 <div id="app" class="hide">
  <div data-p="order" class="pad">
   <div class="card"><div class="sw"><div><div class="big" id="openT">Kedai TUTUP</div><div class="mut" id="openS">Pelanggan tak boleh tempah</div></div><button class="tg" id="openB" type="button" aria-label="Buka atau tutup kedai"></button></div></div>
+  <div id="proGrid"></div>
   <div class="stats" id="stats"></div>
   <div id="olist"></div>
  </div>
@@ -156,7 +157,8 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="cloudinary-config.js"></script>
 <script src="common.js?v=93"></script>
 <script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=93"></script>
+<script src="v81-callables.js?v=94"></script>
+<script src="myriderku-pro.js?v=1"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('KB Vendor')</script>
 <script>
@@ -350,6 +352,28 @@ $('#openB').onclick=async()=>{
 
 /* ---------- Navigasi tab ---------- */
 $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.dataset.n;paint()};
+/* PRO V2 — grid menu Vendor (fungsi sedia ada + Prestasi, AI, Kongsi, Wallet; tiada perubahan aliran pesanan) */
+(function(){ if(!window.MRPro) return;
+  const go=t=>{tab=t;paint();scrollTo({top:0,behavior:'smooth'})};
+  const shopUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'customer-shop.html?kedai='+encodeURIComponent(user?user.uid:'');
+  const shareShop=()=>MRPro.share({title:'Kongsi kedai anda',sheetTitle:'Promosi & Media Sosial',url:shopUrl(),text:'Jom pesan dari '+((shop&&shop.name)||'kedai kami')+' di MYRIDERKU! 🛵'});
+  MRPro.grid($('#proGrid'),[
+    {label:'Pesanan',ic:'order',act:()=>{go('order');setTimeout(()=>{const o=$('#olist');o&&o.scrollIntoView({behavior:'smooth'})},50)}},
+    {label:'Produk',ic:'box',act:()=>go('menu')},
+    {label:'Promosi',ic:'promo',act:()=>{const b=$('#editP');b&&b.click()}},
+    {label:'Kongsi Kedai',ic:'share',act:shareShop},
+    {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'vendor',label:'Wallet Kedai'})},
+    {label:'Jaringan',ic:'users',href:'pembimbing.html?as=vendor'},
+    {label:'Analitik',ic:'chart',act:()=>go('sales')},
+    {label:'Prestasi',ic:'trophy',tone:'gold',act:()=>MRPro.perf('vendor')},
+    {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('vendor')},
+    {label:'Ulasan',ic:'star',act:()=>go('more')},
+    {label:'Bantuan',ic:'help',act:()=>{const a=$('#waAdm');a&&a.href&&open(a.href,'_blank','noopener')}},
+    {label:'Iklan Berbayar',ic:'tag',soon:true,soonMsg:'Iklan berbayar automatik belum tersedia. Gunakan Kongsi Kedai untuk promosi di media sosial anda.'}
+  ]);
+  const nI={order:'order',menu:'box',sales:'chart',more:'store'};
+  $$('.nav button').forEach(b=>{const k=nI[b.dataset.n],e=b.querySelector('b');if(k&&e)e.innerHTML=MRPro.icon(k,22)});
+})();
 
 /* ---------- Lukis ---------- */
 function paint(){

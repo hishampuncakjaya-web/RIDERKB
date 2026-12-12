@@ -705,6 +705,20 @@ exports.shopCover = onRequest({ region: REGION }, shops.shopCover);
 exports.rateOrder = onCall({ region: REGION }, shops.rateOrder);
 exports.adminRebuildShopRatings = onCall({ region: REGION, timeoutSeconds: 300 }, shops.adminRebuildShopRatings);
 
+// PRO V2 — Mata Prestasi, Peringkat & Ranking (data sebenar; tiada wang)
+const perf = require("./perf")(db, requireAuth, isAdmin);
+exports.perfMe = onCall({ region: REGION, timeoutSeconds: 120 }, perf.perfMe);
+exports.perfBoard = onCall({ region: REGION, timeoutSeconds: 120 }, perf.perfBoard);
+exports.adminPerfConfig = onCall({ region: REGION, timeoutSeconds: 300 }, perf.adminPerfConfig);
+
+// PRO V2 — MYRIDERKU AI (bebas penyedia; kunci dalam Secret Manager; fail-closed)
+const AI_API_KEY = defineSecret("AI_API_KEY");
+const ai = require("./ai")(db, requireAuth, isAdmin, AI_API_KEY);
+exports.aiStatus = onCall({ region: REGION, secrets: [AI_API_KEY] }, ai.aiStatus);
+exports.aiAsk = onCall({ region: REGION, secrets: [AI_API_KEY], timeoutSeconds: 60 }, ai.aiAsk);
+exports.adminAiConfig = onCall({ region: REGION, secrets: [AI_API_KEY] }, ai.adminAiConfig);
+exports.adminAiUsage = onCall({ region: REGION }, ai.adminAiUsage);
+
 const mk = require("./marketplace")(db, requireAuth, isAdmin);
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);

@@ -1,0 +1,264 @@
+/* MYRIDERKU PRO V2 — komponen antara muka bersama (Customer / Rider / Vendor / Admin).
+   - MRPro.grid(el, tiles)        : grid menu ikon garis (gaya app penghantaran profesional)
+   - MRPro.ai(role)               : MYRIDERKU AI (aiStatus/aiAsk; fail-closed — papar "belum aktif" jika tiada konfigurasi)
+   - MRPro.perf(role)             : Mata Prestasi, Peringkat & Carta Ranking (perfMe/perfBoard — data pelayan sebenar)
+   - MRPro.wallet(opts)           : Wallet — Keluarkan & Sejarah aktif; Top Up / Pindah / Modal Pusingan / Beli guna Baki DIKUNCI (AKAN DATANG)
+   - MRPro.share(opts)            : kongsi pautan ke WhatsApp/Facebook/Telegram/X/TikTok/Instagram/YouTube (manual; tiada iklan automatik)
+   Tiada transaksi kewangan dibuat oleh modul ini. Semua data datang dari callable backend. */
+(function (g) {
+  if (g.MRPro) return;
+  var d = document;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var P = {
+    order: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    box: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+    promo: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+    store: '<path d="M4 10v10h16V10"/><path d="M3 10 5 4h14l2 6c0 1.7-1.3 3-3 3s-3-1.3-3-3c0 1.7-1.3 3-3 3s-3-1.3-3-3c0 1.7-1.3 3-3 3s-3-1.3-3-3z"/><path d="M10 20v-5h4v5"/>',
+    wallet: '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/><path d="M6 6l9-3 2 3"/>',
+    users: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.4.2 4 2 4.5 5"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',
+    ai: '<rect x="5" y="7" width="14" height="11" rx="4"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15h5"/><path d="M3 11v3M21 11v3"/>',
+    share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>',
+    bank: '<path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    swap: '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
+    cycle: '<path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
+    cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h11L21 8H6.2"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+    bike: '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h6l3-6h-4M15 11l3 6M13 7h3"/>',
+    truck: '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9C10 5 6.5 5 6.5 7.3 6.5 9 12 9 12 9zm0 0c2-4 5.5-4 5.5-1.7C17.5 9 12 9 12 9z"/>',
+    map: '<path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
+    food: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2.5-3 6h3v12"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    send: '<path d="M4 12 20 4l-6 16-3-7z"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'
+  };
+  var I = function (k, sz) { return '<svg viewBox="0 0 24 24" width="' + (sz || 24) + '" height="' + (sz || 24) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[k] || P.help) + '</svg>'; };
+  var MASCOT = 'myriderku-mascot.svg';
+
+  var css = ''
+    + '.mrp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 14px}'
+    + '.mrp-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:1px solid #f0e3e3;border-radius:18px;padding:12px 4px 10px;font:inherit;font-size:11.5px;font-weight:800;color:#0B1B3D;text-align:center;line-height:1.2;box-shadow:0 6px 16px rgba(11,27,61,.06);cursor:pointer;min-height:86px;text-decoration:none}a.mrp-t,a.mrp-t:visited,a.mrp-row,a.mrp-row:visited,.mrp-soc a,.mrp-soc a:visited{color:#0B1B3D!important;text-decoration:none!important}'
+    + '.mrp-t:active{transform:scale(.97)}'
+    + '.mrp-i{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#F02222,#B00000);box-shadow:0 6px 14px rgba(215,0,0,.25)}'
+    + '.mrp-t.gold .mrp-i{background:linear-gradient(145deg,#F3D772,#B8902A);color:#3b2a00;box-shadow:0 6px 14px rgba(212,175,55,.3)}'
+    + '.mrp-t.navy .mrp-i{background:linear-gradient(145deg,#24386a,#0B1B3D);box-shadow:0 6px 14px rgba(11,27,61,.25)}'
+    + '.mrp-t.soon{opacity:.82}.mrp-t.soon .mrp-i{background:linear-gradient(145deg,#c9ced8,#9aa3b2);box-shadow:none}'
+    + '.mrp-b{position:absolute;top:-6px;right:-2px;background:#D4AF37;color:#2b1d00;font-size:8.5px;font-weight:900;letter-spacing:.3px;padding:2px 6px;border-radius:999px;white-space:nowrap}'
+    + '.mrp-n{position:absolute;top:6px;right:10px;background:#D70000;color:#fff;font-size:10px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}'
+    + '.mrp-ov{position:fixed;inset:0;background:rgba(5,11,28,.55);z-index:9500;display:flex;align-items:flex-end;justify-content:center;animation:mrpF .18s}'
+    + '.mrp-sh{background:#f7f8fb;width:100%;max-width:560px;max-height:92vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:mrpU .22s;font-family:inherit;color:#0B1B3D}'
+    + '.mrp-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(130deg,#0B1B3D,#16294f 60%,#7a0000);color:#fff}'
+    + '.mrp-hd h3{margin:0;font-size:17px;flex:1;color:#fff}.mrp-hd img{width:40px;height:40px}'
+    + '.mrp-x{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:12px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer}'
+    + '.mrp-bd{padding:14px 16px 20px;overflow:auto;flex:1}'
+    + '.mrp-c{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(11,27,61,.06)}'
+    + '.mrp-row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #eef0f4;font-weight:700;font-size:14.5px;color:#0B1B3D;text-decoration:none;background:none;border-left:0;border-right:0;border-top:0;width:100%;font-family:inherit;text-align:left;cursor:pointer}'
+    + '.mrp-row:last-child{border-bottom:0}.mrp-row .mrp-i{width:36px;height:36px;border-radius:12px;flex:none}.mrp-row>span:not(.mrp-i):not(.mrp-pill){flex:1}.mrp-pill{flex:none}.mrp-row small{display:block;color:#6b7590;font-weight:600;font-size:12px}'
+    + '.mrp-row.soon{color:#6b7590}.mrp-row.soon .mrp-i{background:linear-gradient(145deg,#c9ced8,#9aa3b2);box-shadow:none}'
+    + '.mrp-pill{background:#D4AF37;color:#2b1d00;font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;white-space:nowrap}'
+    + '.mrp-bal{background:linear-gradient(130deg,#E31B1B,#9a0000);color:#fff;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 12px 26px rgba(215,0,0,.25)}'
+    + '.mrp-bal b{display:block;font-size:30px;margin-top:4px}.mrp-bal small{opacity:.9}'
+    + '.mrp-note{font-size:12.5px;color:#5b6479;line-height:1.5}'
+    + '.mrp-tabs{display:flex;gap:8px;margin:4px 0 10px}.mrp-tabs button{flex:1;border:1px solid #e3e6ee;background:#fff;border-radius:12px;padding:9px;font:inherit;font-weight:800;color:#0B1B3D;cursor:pointer}.mrp-tabs button.on{background:#D70000;color:#fff;border-color:#D70000}'
+    + '.mrp-tier{border-radius:20px;padding:16px;color:#fff;margin-bottom:12px;position:relative;overflow:hidden}'
+    + '.mrp-tier.gangsa{background:linear-gradient(130deg,#8a4b21,#c17a3f)}.mrp-tier.perak{background:linear-gradient(130deg,#5d6676,#a9b2c0)}.mrp-tier.emas{background:linear-gradient(130deg,#8E6B12,#D4AF37 60%,#f3d772);color:#2b1d00}.mrp-tier.platinum{background:linear-gradient(130deg,#0B1B3D,#3a4f86)}'
+    + '.mrp-tier h4{margin:0;font-size:24px;color:inherit}.mrp-tier small,.mrp-tier div{color:inherit!important}.mrp-tier small{opacity:.92;font-weight:700}.mrp-bar{height:8px;background:rgba(255,255,255,.35);border-radius:9px;margin-top:10px;overflow:hidden}.mrp-bar i{display:block;height:100%;background:#fff;border-radius:9px}'
+    + '.mrp-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mrp-st div{background:#fff;border-radius:14px;padding:10px;text-align:center;box-shadow:0 4px 12px rgba(11,27,61,.05)}.mrp-st b{display:block;font-size:19px;color:#D70000}.mrp-st small{font-size:11px;color:#5b6479;font-weight:700;display:block;line-height:1.3}'
+    + '.mrp-lb{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #eef0f4;font-size:14px}.mrp-lb.me{background:#fdeeee;border-radius:12px;padding:10px 8px}'
+    + '.mrp-rk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#eef0f4;color:#0B1B3D;flex:none}.mrp-rk.r1{background:#D4AF37;color:#2b1d00}.mrp-rk.r2{background:#c0c6d0}.mrp-rk.r3{background:#c17a3f;color:#fff}'
+    + '.mrp-lb span{flex:1;font-weight:800}.mrp-lb em{font-style:normal;color:#5b6479;font-size:12px;display:block;font-weight:600}.mrp-lb b{color:#D70000}'
+    + '.mrp-chat{display:flex;flex-direction:column;gap:8px;min-height:200px}'
+    + '.mrp-m{max-width:86%;padding:10px 12px;border-radius:16px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}'
+    + '.mrp-m.u{align-self:flex-end;background:#D70000;color:#fff;border-bottom-right-radius:4px}.mrp-m.a{align-self:flex-start;background:#fff;border:1px solid #eceff4;border-bottom-left-radius:4px}'
+    + '.mrp-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mrp-chips button{border:1px solid #ecd99a;background:#fbf4dd;color:#3b2a00;border-radius:999px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}'
+    + '.mrp-in{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #eceff4}.mrp-in input{flex:1;border:1px solid #dfe3ea;border-radius:14px;padding:12px;font:inherit;font-size:15px;min-width:0}'
+    + '.mrp-in button{background:linear-gradient(135deg,#E31B1B,#B00000);color:#fff;border:0;border-radius:14px;width:48px;display:grid;place-items:center;cursor:pointer}.mrp-in button:disabled{opacity:.5}'
+    + '.mrp-hero{text-align:center;padding:8px 0 4px}.mrp-hero img{width:120px;height:120px}'
+    + '.mrp-soc{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mrp-soc a,.mrp-soc button{display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:11.5px;font-weight:800;color:#0B1B3D;text-decoration:none;background:none;border:0;cursor:pointer}'
+    + '.mrp-soc i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:17px}'
+    + '.mrp-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0B1B3D;color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;z-index:9600;max-width:90vw;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.25)}'
+    + '@keyframes mrpU{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}@keyframes mrpF{from{opacity:0}to{opacity:1}}';
+  var st = d.createElement('style'); st.textContent = css; (d.head || d.documentElement).appendChild(st);
+
+  function toast(t) { var e = d.createElement('div'); e.className = 'mrp-toast'; e.textContent = t; d.body.appendChild(e); setTimeout(function () { e.remove(); }, 3200); return e; }
+  function api() { if (!g.MYRIDERKU_V81) throw new Error('Sambungan backend belum dimuat.'); return g.MYRIDERKU_V81; }
+  function errMsg(e) { return e && e.message ? String(e.message) : 'Ralat sambungan.'; }
+
+  function sheet(title, html, opt) {
+    opt = opt || {};
+    var ov = d.createElement('div'); ov.className = 'mrp-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', title);
+    ov.innerHTML = '<div class="mrp-sh"><div class="mrp-hd">' + (opt.mascot ? '<img src="' + MASCOT + '" alt="">' : '') + '<h3>' + esc(title) + '</h3><button class="mrp-x" type="button" aria-label="Tutup">' + I('x', 20) + '</button></div><div class="mrp-bd">' + html + '</div>' + (opt.foot || '') + '</div>';
+    var close = function () { ov.remove(); d.removeEventListener('keydown', key); if (opt.onClose) opt.onClose(); };
+    var key = function (e) { if (e.key === 'Escape') close(); };
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    ov.querySelector('.mrp-x').onclick = close; d.addEventListener('keydown', key);
+    d.body.appendChild(ov); return { el: ov, bd: ov.querySelector('.mrp-bd'), close: close };
+  }
+
+  /* ---------- Grid menu ---------- */
+  function grid(el, tiles) {
+    if (!el) return null;
+    var w = d.createElement('div'); w.className = 'mrp-grid';
+    tiles.forEach(function (t) {
+      var a = d.createElement(t.href && !t.soon ? 'a' : 'button');
+      if (a.tagName === 'A') a.href = t.href; else a.type = 'button';
+      a.className = 'mrp-t' + (t.tone ? ' ' + t.tone : '') + (t.soon ? ' soon' : '');
+      if (t.id) a.id = t.id;
+      a.innerHTML = '<span class="mrp-i">' + I(t.soon ? 'lock' : t.ic, 22) + '</span>' + esc(t.label) + (t.soon ? '<span class="mrp-b">AKAN DATANG</span>' : '') + (t.badge ? '<span class="mrp-n">' + esc(t.badge) + '</span>' : '');
+      a.addEventListener('click', function (e) {
+        if (t.soon) { e.preventDefault(); toast(t.soonMsg || (t.label + ' akan datang. Fungsi ini belum diaktifkan.')); return; }
+        if (t.act) { e.preventDefault(); t.act(); }
+      });
+      w.appendChild(a);
+    });
+    el.innerHTML = ''; el.appendChild(w); return w;
+  }
+
+  /* ---------- Wallet ---------- */
+  function wallet(opts) {
+    opts = opts || {}; var role = opts.role || 'customer';
+    var wd = 'pengeluaran.html' + (role === 'rider' || role === 'vendor' ? '?as=' + role : '');
+    var bal = opts.balance;
+    var row = function (ic, t, s, href, soon) { return soon ? '<button type="button" class="mrp-row soon" data-soon="' + esc(t) + '"><span class="mrp-i">' + I('lock', 18) + '</span><span>' + esc(t) + '<small>' + esc(s) + '</small></span><span class="mrp-pill">AKAN DATANG</span></button>' : '<a class="mrp-row" href="' + href + '"><span class="mrp-i">' + I(ic, 18) + '</span><span>' + esc(t) + '<small>' + esc(s) + '</small></span>›</a>'; };
+    var html = '<div class="mrp-bal"><small>' + esc(opts.label || 'Baki Wallet') + '</small><b>' + (typeof bal === 'number' && isFinite(bal) ? 'RM ' + bal.toFixed(2) : '—') + '</b><small>' + esc(opts.sub || (typeof bal === 'number' ? 'Dikira oleh sistem (ledger pelayan)' : 'Baki dipaparkan dalam halaman Pengeluaran')) + '</small></div>'
+      + '<div class="mrp-c">'
+      + (role === 'customer' ? '' : row('bank', 'Keluarkan', 'Ke akaun bank anda — caj pengeluaran ditanggung pemohon', wd))
+      + row('clock', 'Sejarah', 'Rekod pengeluaran & status', wd)
+      + (role === 'customer' ? row('gift', 'Ganjaran Pembimbing', 'Lihat ganjaran jemputan anda', 'pembimbing.html') : '')
+      + '</div><div class="mrp-c">'
+      + row('plus', 'Top Up', 'Tambah baki melalui FPX/kad', '', true)
+      + row('swap', 'Pindah Wang', 'Pindah baki kepada pengguna lain', '', true)
+      + row('cycle', 'Modal Pusingan', 'Guna baki untuk modal jual-beli', '', true)
+      + row('cart', 'Beli Guna Baki Wallet', 'Bayar pesanan menggunakan baki', '', true)
+      + '</div><p class="mrp-note">Fungsi bertanda <b>AKAN DATANG</b> dikunci dan tidak memproses sebarang transaksi sehingga integrasi pembayaran, keselamatan, rekonsiliasi dan keperluan undang-undang disahkan. Baki, rekod transaksi dan pengeluaran sedia ada tidak terjejas.</p>';
+    var s = sheet('MYRIDERKU Wallet', html);
+    s.bd.addEventListener('click', function (e) { var b = e.target.closest('[data-soon]'); if (b) toast(b.dataset.soon + ' akan datang. Belum diaktifkan.'); });
+    return s;
+  }
+
+  /* ---------- Kongsi ---------- */
+  function share(opts) {
+    opts = opts || {};
+    var url = opts.url || location.origin + '/', text = opts.text || 'MYRIDERKU', full = text + ' ' + url;
+    var u = encodeURIComponent(url), t = encodeURIComponent(text), f = encodeURIComponent(full);
+    var soc = [
+      ['WhatsApp', '#25D366', 'W', 'https://wa.me/?text=' + f],
+      ['Facebook', '#1877F2', 'f', 'https://www.facebook.com/sharer/sharer.php?u=' + u],
+      ['Telegram', '#229ED9', 'T', 'https://t.me/share/url?url=' + u + '&text=' + t],
+      ['X', '#111', 'X', 'https://twitter.com/intent/tweet?url=' + u + '&text=' + t],
+      ['TikTok', '#000', '♪', 'https://www.tiktok.com/upload', 1],
+      ['Instagram', 'linear-gradient(45deg,#f09433,#dc2743,#bc1888)', 'IG', 'https://www.instagram.com/', 1],
+      ['YouTube', '#FF0000', '▶', 'https://studio.youtube.com/', 1]
+    ];
+    var html = '<div class="mrp-c"><div style="font-weight:800;margin-bottom:6px">' + esc(opts.title || 'Kongsi') + '</div><div class="mrp-note" style="word-break:break-all;margin-bottom:12px">' + esc(full) + '</div><div class="mrp-soc">'
+      + soc.map(function (x) { return '<a href="' + x[3] + '" target="_blank" rel="noopener"' + (x[4] ? ' data-copy="1"' : '') + '><i style="background:' + x[1] + '">' + x[2] + '</i>' + x[0] + '</a>'; }).join('')
+      + '<button type="button" data-cp="1"><i style="background:#0B1B3D">' + I('copy', 20) + '</i>Salin</button></div>'
+      + (navigator.share ? '<button type="button" class="mrp-row" data-native="1" style="margin-top:10px"><span class="mrp-i">' + I('share', 18) + '</span><span>Kongsi melalui app lain…</span>›</button>' : '')
+      + '</div><p class="mrp-note">Perkongsian dibuat secara manual melalui akaun media sosial anda sendiri. Untuk TikTok, Instagram dan YouTube, pautan disalin dahulu supaya anda boleh tampal dalam kapsyen atau penerangan. Tiada pengiklanan berbayar atau automatik dibuat oleh MYRIDERKU.</p>';
+    var s = sheet(opts.sheetTitle || 'Kongsi & Promosi', html);
+    var copy = function () { try { navigator.clipboard.writeText(full).then(function () { toast('Pautan disalin ✓'); }, function () { toast(full); }); } catch (e) { toast(full); } };
+    s.bd.addEventListener('click', function (e) {
+      var a = e.target.closest('a,button'); if (!a) return;
+      if (a.dataset.copy) copy();
+      if (a.dataset.cp) copy();
+      if (a.dataset.native) navigator.share({ title: opts.title || 'MYRIDERKU', text: text, url: url }).catch(function () {});
+    });
+    return s;
+  }
+
+  /* ---------- Prestasi & Ranking ---------- */
+  function perf(role) {
+    role = role === 'vendor' ? 'vendor' : 'rider';
+    var s = sheet('Prestasi & Ranking', '<div class="mrp-c mrp-note">Memuatkan prestasi sebenar…</div>');
+    var nf = function (x, suf) { return x == null ? '—' : x + (suf || ''); };
+    api().perfMe(role).then(function (r) {
+      var m = r.data.me, f = r.data.formula, tr = m.tier, pts = Math.max(0, m.all.points);
+      var pct = tr.next ? Math.min(100, Math.round(((pts - tr.min) / (tr.next.min - tr.min)) * 100)) : 100;
+      var rk = function (x) { return x ? '#' + x.rank + ' / ' + x.of : 'Belum layak'; };
+      s.bd.innerHTML = '<div class="mrp-tier ' + esc(tr.k) + '"><small>Peringkat Saya</small><h4>' + esc(tr.n) + '</h4><div>' + pts + ' Mata Prestasi (sepanjang masa)</div>'
+        + '<div class="mrp-bar"><i style="width:' + pct + '%"></i></div><small>' + (tr.next ? 'Lagi ' + tr.next.need + ' mata ke ' + esc(tr.next.n) : 'Peringkat tertinggi dicapai') + '</small></div>'
+        + '<div class="mrp-st" style="margin-bottom:12px"><div><b>' + m.week.done + '</b><small>Selesai minggu ini</small></div><div><b>' + m.week.points + '</b><small>Mata minggu ini</small></div><div><b>' + (m.all.rating ? '★ ' + m.all.rating : '—') + '</b><small>Penilaian (' + m.all.rc + ')</small></div>'
+        + '<div><b>' + nf(m.acceptRate, '%') + '</b><small>Kadar terima</small></div><div><b>' + nf(m.completeRate, '%') + '</b><small>Kadar selesai</small></div><div><b>' + m.month.done + '</b><small>Selesai bulan ini</small></div></div>'
+        + '<div class="mrp-c"><div style="display:flex;justify-content:space-between;font-weight:800"><span>Kedudukan minggu ini</span><span style="color:#D70000">' + rk(r.data.rank.week) + '</span></div><div style="display:flex;justify-content:space-between;font-weight:800;margin-top:8px"><span>Kedudukan bulan ini</span><span style="color:#D70000">' + rk(r.data.rank.month) + '</span></div></div>'
+        + '<div class="mrp-c"><div style="font-weight:900;margin-bottom:6px">Carta Ranking ' + (role === 'vendor' ? 'Kedai' : 'Rider') + '</div><div class="mrp-tabs"><button type="button" class="on" data-p="week">Mingguan</button><button type="button" data-p="month">Bulanan</button></div><div id="mrpLb" class="mrp-note">Memuatkan…</div></div>'
+        + '<details class="mrp-c"><summary style="font-weight:800;cursor:pointer">Bagaimana mata dikira?</summary><div class="mrp-note" style="margin-top:8px">Mata = ' + f.wSelesai + ' × pesanan selesai + ' + f.wBintang + ' × (bintang − 3) bagi setiap penilaian pelanggan (5★ = +' + 2 * f.wBintang + ', 1★ = −' + 2 * f.wBintang + ').<br>Pesanan sendiri tidak dikira; maksimum ' + f.perCustomerPerDay + ' pesanan dikira bagi setiap pelanggan sehari. Ranking memerlukan sekurang-kurangnya ' + f.minRank + ' pesanan selesai dalam tempoh itu.<br>Peringkat: ' + f.tiers.map(function (t) { return esc(t.n) + ' ' + t.min + '+'; }).join(' · ') + '.<br>Minggu bermula Isnin 00:00 dan bulan bermula hari pertama (waktu Malaysia). Mata Prestasi ialah pengiktirafan, bukan wang atau komisen.</div></details>';
+      var load = function (p) {
+        var lb = s.bd.querySelector('#mrpLb'); lb.textContent = 'Memuatkan…';
+        api().perfBoard(role, p).then(function (b) {
+          var rows = b.data.rows;
+          lb.innerHTML = rows.length ? rows.map(function (x) { return '<div class="mrp-lb' + (x.me ? ' me' : '') + '"><div class="mrp-rk r' + x.rank + '">' + x.rank + '</div><span>' + esc(x.n) + (x.me ? ' (Anda)' : '') + '<em>' + x.done + ' selesai · ' + esc(x.tier) + (x.rating ? ' · ★ ' + x.rating : '') + '</em></span><b>' + x.points + '</b></div>'; }).join('')
+            : '<div class="mrp-note">Belum ada yang layak dalam tempoh ini (minimum ' + b.data.minRank + ' pesanan selesai).</div>';
+        }).catch(function (e) { lb.textContent = errMsg(e); });
+      };
+      s.bd.querySelector('.mrp-tabs').onclick = function (e) { var b = e.target.closest('[data-p]'); if (!b) return; s.bd.querySelectorAll('.mrp-tabs button').forEach(function (x) { x.classList.toggle('on', x === b); }); load(b.dataset.p); };
+      load('week');
+    }).catch(function (e) { s.bd.innerHTML = '<div class="mrp-c">' + esc(errMsg(e)) + '</div>'; });
+    return s;
+  }
+
+  /* ---------- MYRIDERKU AI ---------- */
+  var QUICK = {
+    customer: ['Macam mana nak hantar barang?', 'Cara beli di kedai MYRIDERKU', 'Bagaimana jejak pesanan saya?', 'Apa itu Program Pembimbing?'],
+    rider: ['Tips dapat lebih banyak tawaran', 'Langkah selamat waktu hujan', 'Cara buat pengeluaran wallet', 'Bagaimana Mata Prestasi dikira?'],
+    vendor: ['Beri idea promosi minggu ini', 'Tulis kapsyen TikTok untuk kedai saya', 'Cadangkan menu baharu', 'Analisis jualan 30 hari saya'],
+    admin: ['Draf pengumuman kepada Rider', 'Ringkaskan polisi pengeluaran', 'Idea kempen pelanggan baharu']
+  };
+  function ai(role) {
+    role = QUICK[role] ? role : 'customer';
+    var KEY = 'mrp_ai_' + role, hist = [];
+    try { hist = JSON.parse(sessionStorage.getItem(KEY) || '[]').slice(-12); } catch (e) { hist = []; }
+    var foot = '<div class="mrp-in"><input id="mrpQ" maxlength="600" placeholder="Tanya MYRIDERKU AI…" autocomplete="off" disabled><button type="button" id="mrpGo" aria-label="Hantar" disabled>' + I('send', 20) + '</button></div>';
+    var s = sheet('MYRIDERKU AI', '<div id="mrpAi"><div class="mrp-hero"><img src="' + MASCOT + '" alt="Maskot MYRIDERKU"></div><div class="mrp-note" style="text-align:center">Menyemak status…</div></div>', { mascot: false, foot: foot });
+    var box = s.bd.querySelector('#mrpAi'), q = s.el.querySelector('#mrpQ'), go = s.el.querySelector('#mrpGo'), remain = null;
+    var draw = function () {
+      box.innerHTML = '<div class="mrp-hero"><img src="' + MASCOT + '" alt="Maskot MYRIDERKU" style="width:84px;height:84px"><div style="font-weight:900;margin-top:4px">Hai! Saya MYRIDERKU AI.</div><div class="mrp-note">Pembantu pintar anda. Jawapan AI mungkin tidak tepat — untuk hal bayaran dan polisi, rujuk Admin MYRIDERKU.</div></div>'
+        + '<div class="mrp-chips">' + QUICK[role].map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>'
+        + '<div class="mrp-chat">' + hist.map(function (m) { return '<div class="mrp-m ' + (m.r === 'u' ? 'u' : 'a') + '">' + esc(m.t) + '</div>'; }).join('') + '</div>'
+        + (remain != null ? '<div class="mrp-note" style="text-align:center;margin-top:8px">Baki soalan hari ini: ' + remain + '</div>' : '');
+      s.bd.scrollTop = s.bd.scrollHeight;
+    };
+    var ask = function (text) {
+      text = String(text || '').trim(); if (text.length < 2 || go.disabled) return;
+      var prev = hist.slice(-6);
+      hist.push({ r: 'u', t: text }); draw();
+      var wait = d.createElement('div'); wait.className = 'mrp-m a'; wait.textContent = 'Sedang berfikir…'; box.querySelector('.mrp-chat').appendChild(wait); s.bd.scrollTop = s.bd.scrollHeight;
+      q.value = ''; go.disabled = true;
+      api().aiAsk(role, text, prev).then(function (r) {
+        hist.push({ r: 'a', t: r.data.answer }); remain = r.data.remaining;
+      }).catch(function (e) { hist.push({ r: 'a', t: '⚠️ ' + errMsg(e) }); }).then(function () {
+        try { sessionStorage.setItem(KEY, JSON.stringify(hist.slice(-12))); } catch (e) {}
+        go.disabled = false; draw(); q.focus();
+      });
+    };
+    box.addEventListener('click', function (e) { var b = e.target.closest('.mrp-chips button'); if (b) ask(b.textContent); });
+    go.onclick = function () { ask(q.value); };
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') ask(q.value); });
+    api().aiStatus(role).then(function (r) {
+      var x = r.data;
+      if (!x.active) {
+        box.innerHTML = '<div class="mrp-hero"><img src="' + MASCOT + '" alt="Maskot MYRIDERKU"></div><div class="mrp-c" style="text-align:center"><span class="mrp-pill">BELUM AKTIF</span><div style="font-weight:900;margin:10px 0 4px">MYRIDERKU AI</div><div class="mrp-note">' + esc(x.msg || 'MYRIDERKU AI belum diaktifkan.') + '</div></div>'
+          + '<div class="mrp-c mrp-note">Apabila diaktifkan, MYRIDERKU AI boleh membantu: ' + (role === 'vendor' ? 'idea promosi, kapsyen media sosial, cadangan menu dan analisis jualan kedai anda.' : role === 'rider' ? 'tips kerja, keselamatan, penerangan Mata Prestasi dan bantuan aplikasi.' : 'cara menempah, membeli di kedai, menjejak pesanan dan bantuan aplikasi.') + '</div>';
+        return;
+      }
+      remain = x.remaining; q.disabled = false; go.disabled = false; draw(); q.focus();
+    }).catch(function (e) { box.innerHTML = '<div class="mrp-c">' + esc(errMsg(e)) + '</div>'; });
+    return s;
+  }
+
+  /* Kongsi pautan jemputan Program Pembimbing (kod & pautan sebenar dari backend) */
+  function shareReferral() {
+    var w = toast('Menyediakan pautan jemputan…');
+    api().pembimbingDashboard().then(function (r) {
+      w.remove();
+      var x = r.data; share({ title: 'Jemput rakan ke MYRIDERKU (kod ' + x.code + ')', sheetTitle: 'Jemput Rakan Niaga', url: x.url, text: 'Jom sertai MYRIDERKU — penghantaran & kedai tempatan. Guna kod saya ' + x.code + ':' });
+    }).catch(function (e) { toast(errMsg(e)); });
+  }
+  g.MRPro = { grid: grid, shareReferral: shareReferral, wallet: wallet, share: share, perf: perf, ai: ai, sheet: sheet, toast: toast, icon: I, esc: esc };
+})(window);

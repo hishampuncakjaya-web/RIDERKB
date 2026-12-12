@@ -140,10 +140,7 @@ body.typing{padding-bottom:24px}
   <button class="x" id="installX" type="button" aria-label="Tutup">✕</button>
 </div>
 
-<a class="nb" href="customer-shop.html" style="margin:14px 18px 0;text-decoration:none;color:inherit"><div class="i"><b>🏪 Pesan terus dari kedai</b><small>Pilih menu daripada kedai rakan MYRIDERKU</small></div><span style="font-size:20px">›</span></a>
-
-<a class="nb" href="pembimbing.html" style="margin:10px 18px 0;text-decoration:none;color:inherit"><div class="i"><b>🤝 Program Pembimbing</b><small>Kod & pautan jemputan, statistik dan ganjaran anda</small></div><span style="font-size:20px">›</span></a>
-<a class="nb" href="customer-rewards.html" style="margin:10px 18px 0;text-decoration:none;color:inherit"><div class="i"><b>🎁 MYRIDERKU Rewards & VIP</b><small>Coins, keahlian VIP, voucher dan promosi</small></div><span style="font-size:20px">›</span></a>
+<div id="proGrid" style="margin:12px 16px 0"><a href="customer-shop.html">Kedai</a> · <a href="pembimbing.html">Pembimbing</a> · <a href="customer-rewards.html">Rewards</a></div>
 <div id="shopnote"></div>
 <div id="again"></div>
 
@@ -250,8 +247,20 @@ body.typing{padding-bottom:24px}
 <script src="firebase-config.js"></script>
 <script src="common.js?v=93"></script>
 <script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=93"></script>
+<script src="v81-callables.js?v=94"></script>
+<script src="myriderku-pro.js?v=1"></script>
 <script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('tempah')</script>
+<script>/* PRO V2 — grid menu Pelanggan (pautan ke fungsi sedia ada; Ride & fungsi wallet baharu dikunci) */
+if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
+  {label:'Hantar Barang',ic:'truck',act:function(){var e=document.getElementById('steps');if(e)e.scrollIntoView({behavior:'smooth'})}},
+  {label:'Beli di Kedai',ic:'store',href:'customer-shop.html'},
+  {label:'Jejak Pesanan',ic:'map',act:function(){var l='';try{l=localStorage.getItem('rkb-last')||''}catch(e){} if(l) location.href='customer-track.html?id='+encodeURIComponent(l); else MRPro.toast('Belum ada pesanan untuk dijejak.')}},
+  {label:'Ganjaran & VIP',ic:'gift',tone:'gold',href:'customer-rewards.html'},
+  {label:'Jemput Rakan',ic:'users',href:'pembimbing.html'},
+  {label:'Wallet',ic:'wallet',tone:'gold',act:function(){MRPro.wallet({role:'customer'})}},
+  {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:function(){MRPro.ai('customer')}},
+  {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
+]);</script>
 <script>
 /* ===== TETAPAN (ubah di sini) ===== */
 let WA_NUMBER = (window.RKB_CFG&&RKB_CFG.waNumber)||"601139900099";  // nombor WhatsApp rider, format 60xxxxxxxxx

@@ -42,16 +42,16 @@ echo "$PREV" > $BK/hosting-versi-sebelum.txt
 echo "## 1. Sandaran" >> $REPORT; echo "- Lokasi: \`$BK\` — $RES_BK; versi Hosting sebelum: \`$PREV\`" >> $REPORT
 
 say "2. Functions V93"
-for s in BILLPLZ_API_KEY BILLPLZ_XSIGN_KEY; do
-  gcloud secrets describe $s >/dev/null 2>&1 || { printf 'BELUM_DITETAPKAN' | gcloud secrets create $s --data-file=- --replication-policy=automatic >/dev/null 2>&1 && echo "  placeholder $s dicipta (bayaran online kekal tidak aktif)"; }
+for s in BILLPLZ_API_KEY BILLPLZ_XSIGN_KEY AI_API_KEY; do
+  gcloud secrets describe $s >/dev/null 2>&1 || { printf 'BELUM_DITETAPKAN' | gcloud secrets create $s --data-file=- --replication-policy=automatic >/dev/null 2>&1 && echo "  placeholder $s dicipta (kekal TIDAK aktif sehingga kunci sebenar dimasukkan)"; }
 done
 (cd functions && npm ci --silent >/dev/null 2>&1) || bad "npm ci functions gagal"
 ALL=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.map(f=>'functions:'+f).join(',')))")
 if $FB deploy --project $PROJECT --only "$ALL" --non-interactive --force 2>&1 | tee $BK/deploy-functions.log | tail -5; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="OK ($(echo "$ALL" | tr "," "\n" | wc -l) fungsi)"; okm "Functions dideploy"
 else
-  bad "Deploy penuh gagal — cuba semula tanpa fungsi OTP WhatsApp & pembayaran (diasingkan)"
-  PART=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.filter(f=>!['startWhatsAppOtp','verifyWhatsAppOtp','paymentCreate','billplzWebhook','adminReconcilePayments'].includes(f)).map(f=>'functions:'+f).join(',')))")
-  if $FB deploy --project $PROJECT --only "$PART" --non-interactive --force 2>&1 | tee -a $BK/deploy-functions.log | tail -5; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="SEPARA ( OTP & pembayaran diasingkan — lihat deploy-functions.log)"; else RES_FN="GAGAL (lihat $BK/deploy-functions.log)"; fi
+  bad "Deploy penuh gagal — cuba semula tanpa fungsi OTP WhatsApp, pembayaran & AI (diasingkan)"
+  PART=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.filter(f=>!['startWhatsAppOtp','verifyWhatsAppOtp','paymentCreate','billplzWebhook','adminReconcilePayments','aiStatus','aiAsk','adminAiConfig'].includes(f)).map(f=>'functions:'+f).join(',')))")
+  if $FB deploy --project $PROJECT --only "$PART" --non-interactive --force 2>&1 | tee -a $BK/deploy-functions.log | tail -5; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="SEPARA (OTP, pembayaran & AI diasingkan — lihat deploy-functions.log)"; else RES_FN="GAGAL (lihat $BK/deploy-functions.log)"; fi
 fi
 echo "## 2. Functions" >> $REPORT; echo "- $RES_FN" >> $REPORT
 

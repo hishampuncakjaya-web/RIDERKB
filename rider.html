@@ -68,6 +68,7 @@
       <button class="btn gry sm" id="thBtn" type="button"></button></div>
     </div>
   </div>
+  <div class="pad" style="padding-bottom:0"><div id="proGrid"></div></div>
   <div class="tabs" id="tabs"></div>
   <div class="pad">
     <div id="mapbox"><div id="map" class="map"></div><div class="mut" style="margin:8px 0 4px">🟠 Order baru &nbsp; 🟢 Ambil &nbsp; 🔴 Hantar &nbsp; 🛵 Anda &nbsp; 📷🚔 Kamera/AES</div></div>
@@ -113,7 +114,8 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="firebase-config.js"></script>
 <script src="common.js?v=93"></script>
 <script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=93"></script>
+<script src="v81-callables.js?v=94"></script>
+<script src="myriderku-pro.js?v=1"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,hav}=RKB;
@@ -246,6 +248,20 @@ function renderTabs(){
   $('#wal').innerHTML='💰 Wallet Rider: <b>'+rm(w)+'</b><br>Baki tersedia: <b>'+rm(available)+'</b>'+(held>0?'<br>Digunakan sementara: '+rm(held):'');
   $('#topup').href='https://wa.me/'+RKB.tel(RKB.cfg.waNumber)+'?text='+encodeURIComponent('Salam admin, saya rider '+(me.name||'')+'. Nak top up wallet.');
 }
+/* PRO V2 — grid menu Rider (aliran tugas sedia ada tidak diubah) */
+(function(){ if(!window.MRPro) return;
+  const jobs=t=>{tab=t;render();setTimeout(()=>{const l=$('#tabs');l&&l.scrollIntoView({behavior:'smooth'})},50)};
+  MRPro.grid($('#proGrid'),[
+    {label:'Terima Order',ic:'bike',act:()=>jobs('baru')},
+    {label:'Tugas Aktif',ic:'truck',act:()=>jobs('aktif')},
+    {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'rider',label:'Wallet Rider',balance:walletBalance(),sub:'Baki tersedia RM '+walletAvailable().toFixed(2)})},
+    {label:'Pendapatan',ic:'chart',act:()=>jobs('selesai')},
+    {label:'Prestasi & Ranking',ic:'trophy',tone:'gold',act:()=>MRPro.perf('rider')},
+    {label:'Jemput Rakan',ic:'users',act:()=>MRPro.shareReferral()},
+    {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('rider')},
+    {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
+  ]);
+})();
 $('#tabs').onclick=e=>{ askNotif();const b=e.target.closest('.tab'); if(b){tab=b.dataset.t;render()}};
 const payTxt=o=>(o.pay==='online'?'📲 Online/Transfer':'💵 Tunai')+(+o.itemEst?` · barang ≈ ${rm(o.itemEst)}`:'');
 /* nombor pelanggan disimpan di orderContacts: hanya boleh dibaca selepas order ini ditugaskan kepada rider */
