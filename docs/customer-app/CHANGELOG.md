@@ -1,5 +1,13 @@
 # Changelog — MYRIDERKU Customer App
 
+## [Fasa 3 — pengerasan] 2026-12-12 — branch `claude/myriderku-customer-app-30q7uj`
+Laporan: `docs/customer-app/06_LAPORAN_FASA3_PENGERASAN.md` · UAT: `07_SENARAI_SEMAK_UAT.md`
+- CSP, referrer policy, Leaflet `unpkg` + SRI (customer-app sahaja).
+- Ujian XSS (+ujian mutasi), CSP/SRI, axe-core WCAG 2.1 AA (14 skrin); kontras kedai tutup dibaiki.
+- Service Worker `customer-app/sw.js` (skop sendiri) + banner luar talian 4 bahasa; ujian `offline.js` 5/5.
+- Audit XSS statik halaman LIVE: tiada XSS ditemui (laporan sahaja; fail LIVE tidak diubah).
+- E2E 41/41.
+
 ## [Fasa 2B — audit & calon] 2026-12-12 — branch `claude/myriderku-customer-app-30q7uj`
 Laporan: `docs/customer-app/05_LAPORAN_FASA2B_AUDIT_KESELAMATAN_BACKEND.md`
 

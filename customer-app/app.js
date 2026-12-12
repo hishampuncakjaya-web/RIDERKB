@@ -904,4 +904,15 @@ ROUTES.notifs = function () {
   const np = $('#np'); if (np) np.onclick = async () => { try { await Notification.requestPermission(); } catch (_) {} render(); };
   S.notifs.forEach(n => n.read = true); persist('notifs');
 };
+
+/* ---------- Luar talian & Service Worker (skop /customer-app/ sahaja) ---------- */
+function netBanner() {
+  let b = document.getElementById('netbar');
+  if (navigator.onLine) { if (b) { b.remove(); toast(t('backOnline')); } return; }
+  if (!b) { b = document.createElement('div'); b.id = 'netbar'; b.className = 'netbar'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
+  b.textContent = '📡 ' + t('offline');
+}
+addEventListener('online', netBanner); addEventListener('offline', netBanner);
+if (!navigator.onLine) netBanner();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}));
 })();

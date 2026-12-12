@@ -1,6 +1,7 @@
 /* MYRIDERKU Customer App — terjemahan. Bahasa lalai: ms. Kunci yang tiada akan jatuh kembali ke ms. */
 window.MYR_I18N = {
 ms:{
+  offline:'Tiada sambungan internet. Data mungkin tidak terkini; tempahan & pembayaran tidak dapat dihantar.', backOnline:'Sambungan internet dipulihkan.', 
   tagline:'Servis • Pasaran • Penghantaran',
   welcome:'Selamat Datang ke', email:'E-mel', password:'Kata Laluan', remember:'Ingat saya', forgot:'Lupa Kata Laluan?',
   login:'Log Masuk', register:'Daftar Akaun', or:'atau', fullName:'Nama Penuh', phone:'No. Telefon', confirmPw:'Sahkan Kata Laluan',
@@ -57,6 +58,7 @@ ms:{
   w5:'≤ 5 kg', w10:'5 – 10 kg', w20:'10 – 20 kg', tip:'Tip untuk Rider', tipSoon:'Tip belum aktif — menunggu kelulusan polisi.'
 },
 en:{
+  offline:'No internet connection. Data may be out of date; bookings & payments cannot be sent.', backOnline:'Internet connection restored.', 
   tagline:'Service • Market • Delivery', welcome:'Welcome to', email:'Email', password:'Password', remember:'Remember me', forgot:'Forgot password?',
   login:'Log In', register:'Create Account', or:'or', fullName:'Full Name', phone:'Phone No.', confirmPw:'Confirm Password', refCode:'Referral Code (Optional)',
   agree:'I agree to the Terms & Conditions and Privacy Policy', signUp:'Sign Up', resetTitle:'Reset Password', resetDesc:'Enter your account email. A reset link will be sent to it.',
@@ -96,6 +98,7 @@ en:{
   itemParcel:'Parcel / Document', itemFood:'Food Takeaway', itemShop:'Buy Goods / Market', itemOther:'Pick & Drop (others)', w5:'≤ 5 kg', w10:'5 – 10 kg', w20:'10 – 20 kg', tip:'Tip for Rider', tipSoon:'Tips not active — awaiting policy approval.'
 },
 zh:{
+  offline:'无网络连接。数据可能不是最新的；无法提交订单和付款。', backOnline:'网络连接已恢复。', 
   tagline:'服务 • 市场 • 配送', welcome:'欢迎来到', email:'电子邮件', password:'密码', remember:'记住我', forgot:'忘记密码？', login:'登录', register:'注册账户', or:'或',
   fullName:'全名', phone:'电话号码', confirmPw:'确认密码', refCode:'邀请码（可选）', agree:'我同意条款与条件及隐私政策', signUp:'注册', resetTitle:'重置密码',
   resetDesc:'输入您的账户电邮，我们将发送重置链接。', resetSend:'发送链接', resetSent:'重置链接已发送，请检查收件箱和垃圾邮件。', backLogin:'返回登录', hello:'您好，', customer:'顾客',
@@ -124,6 +127,7 @@ zh:{
   call:'致电', whatsapp:'WhatsApp', itemParcel:'包裹 / 文件', itemFood:'外带食物', itemShop:'代购 / 市场', itemOther:'取送（其他）', w5:'≤ 5 公斤', w10:'5 – 10 公斤', w20:'10 – 20 公斤', tip:'给骑手小费', tipSoon:'小费功能未启用 — 等待政策批准。'
 },
 ta:{
+  offline:'இணைய இணைப்பு இல்லை. தரவு புதுப்பிக்கப்படாமல் இருக்கலாம்; முன்பதிவு மற்றும் கட்டணம் அனுப்ப முடியாது.', backOnline:'இணைய இணைப்பு மீட்டமைக்கப்பட்டது.', 
   tagline:'சேவை • சந்தை • விநியோகம்', welcome:'வரவேற்கிறோம்', email:'மின்னஞ்சல்', password:'கடவுச்சொல்', remember:'என்னை நினைவில் வை', forgot:'கடவுச்சொல் மறந்ததா?', login:'உள்நுழை', register:'கணக்கு பதிவு', or:'அல்லது',
   fullName:'முழுப் பெயர்', phone:'தொலைபேசி எண்', confirmPw:'கடவுச்சொல்லை உறுதிசெய்', refCode:'அழைப்புக் குறியீடு (விருப்பம்)', agree:'விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கையை ஏற்கிறேன்', signUp:'பதிவு செய்',
   resetTitle:'கடவுச்சொல்லை மீட்டமை', resetDesc:'உங்கள் கணக்கு மின்னஞ்சலை உள்ளிடவும். மீட்டமைப்பு இணைப்பு அனுப்பப்படும்.', resetSend:'இணைப்பை அனுப்பு', resetSent:'இணைப்பு அனுப்பப்பட்டது. இன்பாக்ஸ் மற்றும் ஸ்பேமைச் சரிபார்க்கவும்.', backLogin:'உள்நுழைவுக்குத் திரும்பு',

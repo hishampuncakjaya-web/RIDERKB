@@ -17,7 +17,7 @@ const mockSet = (p, v) => page.evaluate(([p, v]) => window.__mock.set(p, v), [p,
 (async () => {
   await new Promise(r => srv.listen(0, r)); const base = `http://127.0.0.1:${srv.address().port}`;
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, geolocation: { latitude: 6.1254, longitude: 102.2381 }, permissions: ['geolocation'] });
+  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, geolocation: { latitude: 6.1254, longitude: 102.2381 }, permissions: ['geolocation'] });
   const MOCK = fs.readFileSync(path.join(__dirname, 'mock-firebase.js'), 'utf8') + `;window.__mock.set('vshops',{v1:{name:'Kedai Runcit KB',cat:'Runcit & Mini Mart',open:true,lat:6.12,lng:102.24,promo:'Diskaun 10%'},v2:{name:'Dapur Kak',cat:'Makanan & Minuman',open:true,lat:6.13,lng:102.23},v3:{name:'Kedai Tutup',cat:'Makanan & Minuman',open:false}});`;
   const external = [];
   await ctx.route('**/*', async route => {
@@ -26,10 +26,10 @@ const mockSet = (p, v) => page.evaluate(([p, v]) => window.__mock.set(p, v), [p,
     external.push(u);
     if (u.includes('firebase-app-compat.js')) return route.fulfill({ contentType: 'text/javascript', body: MOCK });
     if (u.includes('gstatic.com/firebasejs')) return route.fulfill({ contentType: 'text/javascript', body: '' });
-    if (u.includes('cdnjs.cloudflare.com/ajax/libs/leaflet')) {   // Leaflet sebenar: salinan setempat jika LEAFLET_DIR diberi, jika tidak dari CDN
+    if (u.includes('unpkg.com/leaflet@1.9.4/dist/')) {   // Leaflet sebenar: salinan setempat jika LEAFLET_DIR diberi, jika tidak dari CDN
       const ld = process.env.LEAFLET_DIR; if (!ld) return route.continue();
       const f = u.endsWith('.css') ? 'leaflet.css' : 'leaflet.js';
-      return route.fulfill({ contentType: f.endsWith('.css') ? 'text/css' : 'text/javascript', body: fs.readFileSync(path.join(ld, f)) });
+      return route.fulfill({ contentType: f.endsWith('.css') ? 'text/css' : 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(ld, f)) });
     }
     if (u.includes('tile.openstreetmap.org')) return route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=', 'base64') });
     if (u.includes('/route/v1/')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ routes: [{ distance: 7400, duration: 840, geometry: { type: 'LineString', coordinates: [[102.2381, 6.1254], [102.25, 6.14]] } }] }) });
@@ -108,9 +108,47 @@ const mockSet = (p, v) => page.evaluate(([p, v]) => window.__mock.set(p, v), [p,
   await check('AD Tukar bahasa EN / 中文 / தமிழ் / BM', async () => { for (const [l, w] of [['en', 'My Profile'], ['zh', '我的资料'], ['ta', 'என் சுயவிவரம்'], ['ms', 'Profil Saya']]) { await page.goto(base + '/customer-app/index.html#/language'); await page.click(`[data-l="${l}"]`); await page.goto(base + '/customer-app/index.html#/profile'); await page.waitForSelector('#lo'); expect((await page.textContent('.hdr')).includes(w), l); if (l === 'zh') await shot('18-profile-zh'); } });
   await check('Bunyi: togol senyap', async () => { await page.goto(base + '/customer-app/index.html#/notifs'); await page.click('#mu'); expect(await page.evaluate(() => localStorage.getItem('myr.muted')) === 'true', 'mute'); await page.click('#mu'); });
   await check('AF Log keluar → Login', async () => { await page.goto(base + '/customer-app/index.html#/profile'); await page.click('#lo'); await page.click('[data-yes]'); await page.waitForSelector('#f #em', { timeout: 4000 }); });
+  if (process.env.AXE) await check('AKSESIBILITI (axe-core) skrin Login / Daftar / Lupa kata laluan', async () => {
+    const src = fs.readFileSync(process.env.AXE, 'utf8'), found = [];
+    for (const h of ['register', 'forgot', 'login']) {
+      await page.goto(base + '/customer-app/index.html#/' + h); await page.waitForTimeout(500);
+      const v = await page.evaluate(async s => { if (!window.axe) (0, eval)(s); const r = await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }); return r.violations.filter(x => x.impact === 'serious' || x.impact === 'critical').map(x => `${x.id}(${x.impact}) x${x.nodes.length}: ${x.nodes.slice(0, 2).map(n => n.target.join(' ')).join(' | ')}`); }, src);
+      v.forEach(x => found.push('#/' + h + ' ' + x));
+    }
+    expect(!found.length, found.length + ' pelanggaran: ' + found.slice(0, 4).join(' ;; '));
+    await page.waitForSelector('#f #em');
+  });
   await check('B Login akaun sedia ada', async () => { await page.fill('#em', 'sedia@contoh.my'); await page.fill('#pw', 'Rahsia123'); await page.click('#go'); await page.waitForSelector('.tiles'); });
   await check('Pengasingan data per pengguna (pesanan Aiman tidak kelihatan)', async () => { await page.goto(base + '/customer-app/index.html#/orders'); await page.waitForSelector('.empty'); });
   await check('P Sejarah merentas peranti melalui listCustomerOrders', async () => { await mockSet('orders/srvOrd001', { customerUid: 'uidSEDIA0001', status: 'selesai', ref: 'RKB-SRV1', service: 'Bungkusan / Pos', price: 9, createdAt: Date.now() }); await page.goto(base + '/customer-app/index.html#/home'); await page.goto(base + '/customer-app/index.html#/orders'); await page.waitForFunction(() => /RKB-SRV1/.test(document.querySelector('#ol').textContent)); });
+  await check('KESELAMATAN XSS: data pelayan & URL berbahaya tidak dilaksanakan', async () => {
+    const X = n => `<img src=x onerror="window.__pwned='${n}'"><svg onload="window.__pwned='${n}s'"></svg>"'><script>window.__pwned='${n}x'</script>`;
+    await mockSet('orders/xssOrd001', { customerUid: 'uidSEDIA0001', status: 'diterima', ref: X('ref'), service: X('svc'), price: 9, createdAt: Date.now() + 5, riderName: X('rider'), riderPhone: X('ph'), riderPlate: X('plate'), pick: { lat: 6.12, lng: 102.23, addr: X('pick') }, drop: { lat: 6.13, lng: 102.25, addr: X('drop') }, notes: X('notes'), riderLoc: { lat: 6.125, lng: 102.235, t: Date.now() } });
+    await page.goto(base + '/customer-app/index.html#/home'); await page.goto(base + '/customer-app/index.html#/orders');
+    await page.waitForSelector('[data-go="order/xssOrd001"]'); expect(/img src=x/.test(await page.textContent('#ol')), 'muatan mesti dipapar sebagai teks');
+    await page.goto(base + '/customer-app/index.html#/order/xssOrd001'); await page.waitForTimeout(900);
+    await mockSet('orders/xssOrd001/status', 'diambil'); await page.waitForTimeout(500);
+    for (const h of ['#/market/q/' + encodeURIComponent(X('q')), '#/order/' + encodeURIComponent('"><img src=x onerror=window.__pwned=1>'), '#/' + encodeURIComponent('<img src=x onerror=window.__pwned=2>'), '#/notifs']) { await page.goto(base + '/customer-app/index.html' + h); await page.waitForTimeout(500); }
+    const r = await page.evaluate(() => ({ pwned: window.__pwned, imgs: document.querySelectorAll('img[src="x"], svg[onload], script:not([src])').length }));
+    expect(!r.pwned && !r.imgs, 'XSS dilaksanakan: ' + JSON.stringify(r));
+    await mockSet('orders/xssOrd001', null);
+  });
+  await check('KESELAMATAN CSP: Content-Security-Policy & SRI Leaflet dipasang', async () => {
+    const meta = await page.$eval('meta[http-equiv="Content-Security-Policy"]', m => m.content);
+    expect(/object-src 'none'/.test(meta) && /script-src [^;]*'self'/.test(meta) && !/script-src[^;]*'unsafe-inline'/.test(meta), 'CSP: ' + meta);
+    const sri = await page.$$eval('script[src*="leaflet"],link[href*="leaflet"]', a => a.map(x => x.integrity));
+    expect(sri.length === 2 && sri.every(x => /^sha256-/.test(x)), 'SRI ' + sri);
+  });
+  if (process.env.AXE) await check('AKSESIBILITI (axe-core WCAG 2.1 A/AA): tiada pelanggaran serius/kritikal', async () => {
+    const src = fs.readFileSync(process.env.AXE, 'utf8'), found = [];
+    for (const h of ['home', 'send', 'orders', 'market', 'mentor', 'profile', 'help', 'notifs', 'language', 'addresses', 'paymethods']) {
+      await page.goto(base + '/customer-app/index.html#/' + h); await page.waitForTimeout(700);
+      const v = await page.evaluate(async s => { if (!window.axe) (0, eval)(s); const r = await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }); return r.violations.filter(x => x.impact === 'serious' || x.impact === 'critical').map(x => `${x.id}(${x.impact}) x${x.nodes.length}: ${x.nodes.slice(0, 2).map(n => n.target.join(' ')).join(' | ')}`); }, src);
+      v.forEach(x => found.push('#/' + h + ' ' + x));
+    }
+    if (process.env.AXE_LOG) fs.writeFileSync(process.env.AXE_LOG, found.join('\n'));
+    expect(!found.length, found.length + ' pelanggaran: ' + found.slice(0, 4).join(' ;; '));
+  });
   await check('Responsif desktop 1280px', async () => { await page.setViewportSize({ width: 1280, height: 860 }); await page.goto(base + '/customer-app/index.html#/home'); await page.waitForSelector('.tiles'); await shot('19-desktop'); await page.setViewportSize({ width: 390, height: 844 }); });
   await check('Tiada ralat JavaScript', async () => { const e = errors.filter(x => !/favicon|404/.test(x)); expect(!e.length, e.join(' | ')); });
   await check('Tiada permintaan ke Firebase produksi', async () => { const bad = external.filter(u => /firebaseio|firebasedatabase|googleapis|cloudfunctions/.test(u)); expect(!bad.length, bad.join(',')); });
