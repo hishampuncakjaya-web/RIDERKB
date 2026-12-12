@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ms"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MYRIDERKU Rider</title><meta name="theme-color" content="#182E4A">
+<title>MYRIDERKU Rider</title><meta name="theme-color" content="#0B1B3D">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest-rider.webmanifest">
 <link rel="icon" type="image/png" href="icon-rider-192.png">
@@ -34,6 +34,8 @@
 <link rel="stylesheet" href="health-check.css?v=78">
 <link rel="stylesheet" href="myriderku-standard.css?v=1">
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
+<link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head><body class="role-rider">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP RIDER</span><h1>MYRIDERKU Rider 🛵</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn" href="pengeluaran.html?as=rider" style="text-decoration:none" title="Pengeluaran wallet">🏦</a><a class="hbtn" href="pembimbing.html?as=rider" style="text-decoration:none" title="Pembimbing">🤝</a><button class="hbtn hide" id="out">Log keluar</button></div></header>
@@ -575,6 +577,5 @@ function updSelf(){
  new MutationObserver(()=>scan()).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+<script>window.addEventListener('beforeunload',()=>{try{if(riderFeedTimer)clearInterval(riderFeedTimer)}catch(e){}});</script>
 </body></html>
-
-window.addEventListener('beforeunload',()=>{if(riderFeedTimer)clearInterval(riderFeedTimer)});

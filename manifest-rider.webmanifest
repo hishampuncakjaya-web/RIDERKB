@@ -8,8 +8,8 @@
   "scope": "./rider.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F7F5EE",
-  "theme_color": "#159653",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0B1B3D",
   "icons": [
     {
       "src": "icon-rider-192.png",
