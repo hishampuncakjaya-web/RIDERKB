@@ -47,7 +47,7 @@ function screen(text, what) {
 }
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B-\u001F\u007F<>]/g, ' ').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 
-module.exports = (db, requireAuth, isAdmin, feat, perfStats) => {
+module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
   const val = async (p) => (await db.ref(p).once('value')).val();
   const on = (k) => feat.isOn(k);
   const need = async (k, label) => { if (!(await on(k))) throw new HttpsError('failed-precondition', label + ' belum diaktifkan oleh Admin MYRIDERKU.'); };
@@ -80,9 +80,15 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats) => {
     });
     if (err) throw new HttpsError('resource-exhausted', err);
   }
+  const PUSH_T = { suka: '❤️ %s menyukai siaran anda', komen: '💬 %s mengulas siaran anda', kedai: '🏪 %s membuat siaran baharu', ikut: '👥 %s mula mengikuti kedai anda',
+    tahniah: '🏆 %s mengucapkan tahniah', sertai: '📅 %s akan menyertai kegiatan anda', umum: '📢 Pengumuman MYRIDERKU' };
   async function notify(to, n) {
     if (!to || !UID.test(to) || to === n.from) return;
     await db.ref('social/notif/' + to).push(Object.assign({ at: Date.now(), read: false }, n));
+    if (!push) return;
+    const title = (PUSH_T[n.t] || '🔔 %s').replace('%s', n.fromN || 'MYRIDERKU');
+    for (const r of ['customer', 'rider', 'vendor'])   // push ralat tidak pernah membaling (lihat push.js)
+      await push.toUser(to, [r], { title, body: n.text || 'Buka Komuniti MYRIDERKU', url: 'komuniti.html' + (r === 'customer' ? '?v=notif' : '?as=' + r + '&v=notif'), tag: 'kom-' + (n.pid || n.ev || n.t) });
   }
   async function bump(path, d) { await tx(db.ref(path), (c) => Math.max(0, (Number(c) || 0) + d)); }
 

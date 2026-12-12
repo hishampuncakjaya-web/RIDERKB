@@ -72,7 +72,7 @@ textarea{resize:vertical;min-height:70px}
     <div id="evs"></div>
   </section>
   <section id="v-team" class="hide"><div id="team"></div></section>
-  <section id="v-notif" class="hide"><div class="card"><b>Notifikasi aktiviti</b><div id="notifs"></div></div></section>
+  <section id="v-notif" class="hide"><div class="card" id="pushBox"><b>📲 Notifikasi telefon</b><div class="mut" id="pushMsg" style="margin:6px 0">Menyemak…</div><button class="btn hide" id="pushOn" type="button">🔔 Hidupkan notifikasi telefon</button><button class="btn o hide" id="pushOff" type="button">Matikan pada peranti ini</button></div><div class="card"><b>Notifikasi aktiviti</b><div id="notifs"></div></div></section>
   <section id="v-prof" class="hide"><div id="prof"></div></section>
 </main>
 <nav class="nav" id="nav">
@@ -85,6 +85,7 @@ textarea{resize:vertical;min-height:70px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 (function(){ /* ?as=rider|vendor guna sesi app berkenaan; lalai = Customer */
@@ -93,7 +94,7 @@ textarea{resize:vertical;min-height:70px}
   window.__as=as||'customer';
 })();
 </script>
-<script src="v81-callables.js?v=96"></script>
+<script src="v81-callables.js?v=97"></script>
 <script src="myriderku-pro.js?v=2"></script>
 <script>
 (function(){
@@ -204,6 +205,28 @@ textarea{resize:vertical;min-height:70px}
     if(n.dataset.pid){ S('one',{id:n.dataset.pid}).then(function(r){ var s=P.sheet('Siaran',postHtml(r.post)); loadImgs(s.bd); postActions(s.bd); },err); }
     else if(n.dataset.t==='sertai') go('ev'); else if(n.dataset.from) openProfile(n.dataset.from); };
 
+  /* ---------- Notifikasi push telefon (FCM melalui backend) ---------- */
+  var PK=null;
+  function pushSupported(){ return 'serviceWorker' in navigator&&'Notification' in window&&'PushManager' in window&&firebase.messaging&&(!firebase.messaging.isSupported||firebase.messaging.isSupported()); }
+  function pushTok(){ return navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; }).then(function(sw){ return firebase.messaging().getToken({vapidKey:PK,serviceWorkerRegistration:sw}); }); }
+  function pushUi(){
+    var m=$('pushMsg'), on=$('pushOn'), off=$('pushOff'); on.classList.add('hide'); off.classList.add('hide');
+    if(!pushSupported()){ m.innerHTML='Peranti/pelayar ini belum menyokong notifikasi push. Pada iPhone: pasang MYRIDERKU ke <b>Skrin Utama</b> (iOS 16.4 ke atas), kemudian buka dari ikon app.'; return; }
+    V.pushConfig().then(function(r){ var d=r.data||{};
+      if(!d.active){ m.textContent='Notifikasi telefon belum diaktifkan oleh Admin MYRIDERKU. Notifikasi dalam app tetap berfungsi.'; return; }
+      PK=(window.RKB_CFG&&RKB_CFG.vapidKey)||d.vapidKey;
+      if(Notification.permission==='denied'){ m.textContent='Notifikasi disekat untuk laman ini. Benarkan semula dalam tetapan pelayar/telefon (Notifikasi › MYRIDERKU).'; return; }
+      if(Notification.permission==='granted'&&localStorage.getItem('mrk_push_'+AS)==='1'){ m.textContent='✓ Notifikasi telefon aktif pada peranti ini. Anda akan dimaklumkan walaupun app ditutup.'; off.classList.remove('hide');
+        pushTok().then(function(t){ if(t) return V.pushRegister(AS,t); }).catch(function(){}); return; }
+      m.textContent='Terima makluman pesanan, tawaran dan aktiviti komuniti terus ke telefon walaupun app ditutup.'; on.classList.remove('hide');
+    },function(){ m.textContent='Tidak dapat menyemak status notifikasi.'; });
+  }
+  $('pushOn').onclick=function(){ var b=this; b.disabled=true;
+    Notification.requestPermission().then(function(p){ if(p!=='granted') throw new Error('Kebenaran notifikasi tidak diberi.'); return pushTok(); })
+      .then(function(t){ if(!t) throw new Error('Token peranti tidak diperoleh.'); return V.pushRegister(AS,t); })
+      .then(function(){ localStorage.setItem('mrk_push_'+AS,'1'); toast('Notifikasi telefon diaktifkan ✓'); pushUi(); },err).then(function(){ b.disabled=false; }); };
+  $('pushOff').onclick=function(){ pushTok().then(function(t){ return t&&V.pushUnregister(t); }).catch(function(){}).then(function(){ localStorage.removeItem('mrk_push_'+AS); toast('Notifikasi telefon dimatikan pada peranti ini.'); pushUi(); }); };
+
   /* ---------- Pasukan Pembimbing ---------- */
   var room=null;
   function team(){ $('team').innerHTML='<div class="card mut">Memuatkan…</div>'; S('team').then(function(r){ room=room||(r.members.length||!r.mentor?ST.me.uid:r.mentor.uid);
@@ -233,7 +256,7 @@ textarea{resize:vertical;min-height:70px}
   /* ---------- Navigasi ---------- */
   function go(v){ view=v; ['feed','ev','team','notif','prof'].forEach(function(k){ $('v-'+k).classList.toggle('hide',k!==v); });
     document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===v); }); window.scrollTo(0,0);
-    if(v==='feed') load(true); if(v==='notif') notifs(); if(v==='prof') myProfile(); if(v==='team') team(); if(v==='ev') events(); }
+    if(v==='feed') load(true); if(v==='notif'){ notifs(); pushUi(); } if(v==='prof') myProfile(); if(v==='team') team(); if(v==='ev') events(); }
   $('nav').onclick=function(e){ var b=e.target.closest('[data-v]'); if(b) go(b.dataset.v); };
   $('bellB').onclick=function(){ go('notif'); };
 

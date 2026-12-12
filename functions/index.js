@@ -715,7 +715,21 @@ exports.perfMe = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => 
 exports.perfBoard = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfBoard(req); });
 exports.featureFlags = onCall({ region: REGION }, feat.api.featureFlags);
 /* Komuniti MYRIDERKU (modul berasingan; tiada kaitan dengan tempahan/pembayaran/wallet). */
-const social = require("./social")(db, requireAuth, isAdmin, feat, () => perf.stats(false));
+/* Notifikasi push telefon (FCM) — fail-closed sehingga Admin tetapkan kunci Web Push & aktifkan suis pushTelefon. */
+const push = require("./push")(db, isAdmin, feat);
+featChecks.pushTelefon = () => push.ready();
+exports.pushConfig = onCall({ region: REGION }, push.api.pushConfig);
+exports.pushRegister = onCall({ region: REGION }, push.api.pushRegister);
+exports.pushUnregister = onCall({ region: REGION }, push.api.pushUnregister);
+exports.adminPush = onCall({ region: REGION }, push.api.adminPush);
+/* Pencetus RTDB BERASINGAN: hanya membaca perubahan dan menghantar push. Tidak menulis ke pesanan, wallet atau ledger;
+   ralat push tidak menjejaskan tempahan. */
+const { onValueWritten } = require("firebase-functions/v2/database");
+const RTDB_INSTANCE = process.env.RTDB_INSTANCE || "riderkb-fe7e1-default-rtdb";
+exports.pushOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onOrder(e.params.id, e.data.before.val(), e.data.after.val()));
+exports.pushOnDispatch = onValueWritten({ ref: "/dispatch/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onDispatch(e.params.id, e.data.before.val(), e.data.after.val()));
+exports.pushOnVorder = onValueWritten({ ref: "/vorders/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onVorder(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()));
+const social = require("./social")(db, requireAuth, isAdmin, feat, () => perf.stats(false), push);
 exports.social = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB" }, social.api.social);
 exports.adminSocial = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB" }, social.api.adminSocial);
 exports.adminPerfConfig = onCall({ region: REGION, timeoutSeconds: 300 }, perf.adminPerfConfig);

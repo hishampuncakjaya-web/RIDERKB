@@ -26,6 +26,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Semak senarai kawasan di Admin Komuniti, kemudian aktifkan.' },
   { k: 'kegiatanSosial', label: 'Kegiatan Sosial (gotong-royong, bantuan — tiada kutipan wang)', built: true, def: false,
     needs: 'Sudah dibina. Aktifkan bila Admin bersedia memantau kegiatan.' },
+  { k: 'pushTelefon', label: 'Notifikasi Push ke Telefon (FCM)', built: true, def: false,
+    needs: 'Masukkan kunci Web Push (VAPID) di Admin Komuniti › Notifikasi Telefon, kemudian aktifkan.' },
   { k: 'topup', label: 'Top Up Wallet', built: false, needs: 'Belum siap — logik Billplz asas sudah diuji di sandbox, tetapi skrin dalam app, polisi & kelulusan Pengasas (D9) belum ada. Top up manual melalui WhatsApp Admin kekal seperti biasa.' },
   { k: 'pindahWang', label: 'Pindah Wang', built: false, needs: 'Belum dibina — perlu polisi, keselamatan & kelulusan Pengasas.' },
   { k: 'modalPusingan', label: 'Modal Pusingan', built: false, needs: 'Belum dibina — perlu polisi kewangan & keperluan undang-undang.' },
@@ -39,7 +41,7 @@ const BY = Object.fromEntries(FEATURES.map((f) => [f.k, f]));
 module.exports = (db, isAdmin, checks = {}) => {
   async function stored() { return (await db.ref('settings/features').once('value')).val() || {}; }
   const onOf = (f, s) => f.built && (s[f.k] && typeof s[f.k].on === 'boolean' ? s[f.k].on : f.def === true);
-  const readyOf = (f) => { if (!f.built) return false; const c = checks[f.k]; try { return c ? !!c() : true; } catch (_) { return false; } };
+  const readyOf = async (f) => { if (!f.built) return false; const c = checks[f.k]; try { return c ? !!(await c()) : true; } catch (_) { return false; } };
 
   /** Untuk fungsi lain: true jika ciri aktif. */
   async function isOn(k) { const f = BY[k]; if (!f) return false; return onOf(f, await stored()); }
@@ -67,7 +69,7 @@ module.exports = (db, isAdmin, checks = {}) => {
       if (typeof want !== 'boolean') throw new HttpsError('invalid-argument', 'Nilai mesti hidup atau mati.');
       if (want) {
         if (!f.built) throw new HttpsError('failed-precondition', f.label + ' belum dibina dan tidak boleh diaktifkan. ' + f.needs);
-        if (!readyOf(f)) throw new HttpsError('failed-precondition', f.label + ' belum sedia: ' + f.needs);
+        if (!(await readyOf(f))) throw new HttpsError('failed-precondition', f.label + ' belum sedia: ' + f.needs);
         if (d.confirm !== 'AKTIF') throw new HttpsError('failed-precondition', 'Taip AKTIF untuk mengesahkan.');
       } else if (d.confirm !== 'HENTI') throw new HttpsError('failed-precondition', 'Taip HENTI untuk mengesahkan.');
       const prev = onOf(f, await stored());
@@ -75,7 +77,8 @@ module.exports = (db, isAdmin, checks = {}) => {
       await db.ref('adminLogs').push({ type: 'feature_flag', feature: k, from: prev, to: want, by: req.auth.uid, at: Date.now() });
     }
     const s = await stored();
-    return { ok: true, features: FEATURES.map((f) => ({ k: f.k, label: f.label, built: f.built, ready: readyOf(f), on: onOf(f, s),
+    const ready = await Promise.all(FEATURES.map(readyOf));
+    return { ok: true, features: FEATURES.map((f, i) => ({ k: f.k, label: f.label, built: f.built, ready: ready[i], on: onOf(f, s),
       def: f.def === true, needs: f.needs, at: (s[f.k] || {}).at || null })) };
   };
 

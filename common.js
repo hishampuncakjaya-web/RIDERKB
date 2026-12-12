@@ -233,38 +233,38 @@
 
 
 /* ===== Push sebenar (FCM): notifikasi sampai walaupun app ditutup =====
-   Perlu: vapidKey dalam firebase-config.js + Cloud Functions (folder functions/) sudah di-deploy. */
+   V96: token didaftarkan MELALUI BACKEND (pushRegister) — bukan tulis terus ke RTDB. Kunci awam Web Push diambil daripada
+   firebase-config.js (vapidKey) atau ditetapkan Admin (pushConfig). Tiada kunci / suis MATI = push tidak diaktifkan. */
 (function(){
   var R=window.RKB; if(!R||!R.ok) return;
-  var cur=null, wait=false;
+  var cur=null, wait=false, keyP=null;
   function ok(){ return 'serviceWorker' in navigator&&'Notification' in window&&'PushManager' in window&&window.firebase&&firebase.messaging&&(!firebase.messaging.isSupported||firebase.messaging.isSupported()) }
-  async function reg(role,user){
-    try{
-      if(!ok()) return;
-      var sw=await navigator.serviceWorker.ready;
-      var tok=await firebase.messaging().getToken({vapidKey:R.cfg.vapidKey,serviceWorkerRegistration:sw});
-      if(!tok) return;
-      cur={role:role,uid:user.uid,token:tok};
-      await R.db.ref('fcmTokens/'+role+'/'+user.uid+'/'+tok).set(Date.now());
-    }catch(e){ console.warn('push',e) }
+  function V(){ return window.MYRIDERKU_V81 }
+  function key(){
+    if(keyP) return keyP; var v=V();
+    if(!v||!v.pushConfig) return Promise.resolve('');
+    keyP=v.pushConfig().then(function(r){ var d=r.data||{}; return d.active?(R.cfg.vapidKey||d.vapidKey||''):'' },function(){ return '' });
+    return keyP;
   }
-  // pelanggan (tanpa log masuk): token dikaitkan dengan id order, dibuang bila order selesai/batal oleh Cloud Function
+  async function token(){ var k=await key(); if(!k||!ok()) return null; var sw=await navigator.serviceWorker.ready; return firebase.messaging().getToken({vapidKey:k,serviceWorkerRegistration:sw}) }
+  function ask(fn){
+    if(Notification.permission==='granted') return fn();
+    if(Notification.permission==='default'&&!wait){ wait=true; var h=function(){ removeEventListener('click',h,true); Notification.requestPermission().then(function(p){ wait=false; if(p==='granted') fn() }) }; addEventListener('click',h,true) }
+  }
+  // pelanggan menjejak pesanan: token dikaitkan dengan id pesanan; dibuang oleh backend bila pesanan tamat
   R.pushCustomer=function(id){
-    if(!id||!R.cfg.vapidKey||!('Notification' in window)||!ok()) return;
-    var go=async function(){ try{ var sw=await navigator.serviceWorker.ready; var tok=await firebase.messaging().getToken({vapidKey:R.cfg.vapidKey,serviceWorkerRegistration:sw}); if(tok) await R.db.ref('fcmTokens/customer/'+id+'/'+tok).set(Date.now()) }catch(e){ console.warn('push',e) } };
-    if(Notification.permission==='granted') return go();
-    if(Notification.permission==='default'){ var h=function(){ removeEventListener('click',h); Notification.requestPermission().then(function(p){ if(p==='granted') go() }) }; addEventListener('click',h) }
+    if(!id||!('Notification' in window)||!ok()) return;
+    key().then(function(k){ if(k) ask(async function(){ try{ var t=await token(); if(t) await V().pushOrder(id,t) }catch(e){ console.warn('push',e) } }) });
   };
   R.pushInit=function(role,user){
-    if(!user||!R.cfg.vapidKey||!('Notification' in window)) return;
+    if(!user||!('Notification' in window)) return;
     if(cur&&cur.uid===user.uid&&cur.role===role) return;
-    if(Notification.permission==='granted') return reg(role,user);
-    if(Notification.permission==='default'&&!wait){ wait=true; var h=function(){ removeEventListener('click',h); Notification.requestPermission().then(function(p){ wait=false; if(p==='granted') reg(role,user) }) }; addEventListener('click',h) }
+    key().then(function(k){ if(k) ask(async function(){ try{ var t=await token(); if(!t) return; await V().pushRegister(role,t); cur={role:role,uid:user.uid,token:t} }catch(e){ console.warn('push',e) } }) });
   };
   // buang token sebelum log keluar supaya telefon ini tak terima push akaun lama
   if(!R.auth) return;   // halaman pelanggan tak muat modul auth
   var os=R.auth.signOut.bind(R.auth);
-  R.auth.signOut=async function(){ try{ if(cur){ await R.db.ref('fcmTokens/'+cur.role+'/'+cur.uid+'/'+cur.token).remove(); try{ await firebase.messaging().deleteToken() }catch(e){} cur=null } }catch(e){} return os() };
+  R.auth.signOut=async function(){ try{ if(cur){ await V().pushUnregister(cur.token); try{ await firebase.messaging().deleteToken() }catch(e){} cur=null } }catch(e){} return os() };
 })();
 
 

@@ -67,3 +67,22 @@ Gambar skrin ujian: `docs/deploy/shots/komuniti/`.
 ## Belum termasuk
 - **Notifikasi push** (FCM, di luar app) belum dibina. Notifikasi kini dalam app sahaja: lencana di loceng dan di kad laman utama.
 - **Deploy LIVE** menunggu billing Google aktif. Selepas itu, jalankan skrip Cloud Shell yang sama.
+
+## Notifikasi Push ke Telefon (FCM)
+
+- Backend `functions/push.js`: token disimpan melalui backend sahaja (`push/u/{peranan}/{uid}`, `push/o/{pesanan}`), peranan disahkan pelayan, had 10 peranti/akaun, 80 mesej/hari/kunci, token rosak dibuang automatik.
+- Pencetus RTDB: `pushOnOrder` (status pesanan & rider tiba → pelanggan; batal → rider), `pushOnDispatch` (tawaran baharu → rider), `pushOnVorder` (pesanan kedai → vendor; status → pelanggan). Notifikasi Komuniti turut dihantar sebagai push.
+- Lalai **MATI**: perlu (1) kunci Web Push (VAPID) disimpan di Admin Komuniti dan (2) suis "Notifikasi Push ke Telefon" di Kunci Ciri. Push tidak boleh menggagalkan tempahan: semua penghantaran dalam try/catch, pencetus berasingan.
+- Pembetulan keselamatan operasi: SDK Functions 10.x meminta token Messaging pada setiap panggilan bila kebenaran notifikasi diberi; kegagalan service worker lalai menyebabkan panggilan backend (tempahan, wallet) gagal. `v81-callables.js` (v=97) mematikan permintaan token itu (backend tidak menggunakannya).
+- iPhone: perlu pasang ke Skrin Utama (iOS 16.4+).
+
+### Ujian
+- `functions/tests/push.test.js` 11/11 LULUS (penghantar stub — emulator FCM tiada).
+- UI e2e 28/28 LULUS (Chromium headless baharu, kebenaran notifikasi diberi). Tangkapan skrin: `docs/deploy/shots/push/`.
+- Penghantaran FCM SEBENAR **belum diuji** — disahkan selepas deploy melalui Admin Komuniti › Hantar ujian.
+
+### Cara aktifkan (selepas deploy)
+1. Firebase Console › Project settings › Cloud Messaging › Web Push certificates › Generate key pair.
+2. Salin kunci awam → Admin › 💬 Komuniti › Simpan kunci.
+3. Admin › 🔐 Kunci Ciri › hidupkan "Notifikasi Push ke Telefon" (taip AKTIF).
+4. Daftar peranti ini → Hantar ujian.

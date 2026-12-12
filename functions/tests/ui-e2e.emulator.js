@@ -18,8 +18,8 @@ const authApi=(ep,b)=>fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.co
 async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp',{email,password:pw});if(verified)await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJ}/accounts:update`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer owner'},body:JSON.stringify({localId:r.localId,emailVerified:true})});return r.localId}
 (async()=>{
   { const r=await fetch(`http://127.0.0.1:9000/.settings/rules.json?ns=${NS}`,{method:'PUT',headers:{authorization:'Bearer owner'},body:fs.readFileSync(ROOT+'/rules-candidates/database.rules.V93_CANDIDATE.json','utf8')}); if(!r.ok) throw new Error('rules load '+r.status+' '+await r.text()); }
-  const br=await chromium.launch();
-  async function ctx(){const c=await br.newContext();
+  const br=await chromium.launch({channel:'chromium'}); // headless baharu: kebenaran notifikasi bermula 'default' seperti telefon sebenar
+  async function ctx(){const c=await br.newContext({serviceWorkers:'block'}); // SW memintas route ujian (skrip SDK tempatan)
     await c.route('https://www.gstatic.com/firebasejs/**',r=>{const n=r.request().url().split('/').pop();const f=FB+n;fs.existsSync(f)?r.fulfill({path:f,contentType:'text/javascript'}):r.fulfill({status:404,body:''})});
     await c.addInitScript(()=>{ try{ sessionStorage.setItem('rkb_skip_install','1') }catch(e){} });
     await c.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',r=>r.fulfill({path:ROOT+'/customer-app/vendor/leaflet/1.9.4/leaflet.js',contentType:'text/javascript'}));
@@ -222,6 +222,23 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok((await dbGet('social/posts/'+kPid+'/hidden'))===true,'disembunyi');
     if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-komuniti.png',fullPage:true});
     await pa.click('#posts .it:has-text("isi minyak") button[data-h="0"]'); await pa.waitForTimeout(800); });
+  await T('Push telefon: lalai BELUM AKTIF (pengguna & Admin); kunci disimpan Admin → suis Kunci Ciri → butang Hidupkan dipaparkan kepada pengguna', async()=>{
+    await prp.goto('http://127.0.0.1:8088/komuniti.html?as=rider&v=notif'); await prp.waitForFunction(()=>!/Menyemak/.test(document.getElementById('pushMsg').textContent),null,{timeout:30000});
+    ok(/belum diaktifkan oleh Admin/.test(await prp.textContent('#pushMsg'))&&await prp.isHidden('#pushOn'),'pengguna: belum aktif — '+await prp.textContent('#pushMsg'));
+    await pa.goto('http://127.0.0.1:8088/admin-komuniti.html'); await pa.waitForFunction(()=>/BELUM AKTIF/.test(document.getElementById('pSt').textContent),null,{timeout:30000});
+    await pa.fill('#vk','salah'); await pa.click('#vkSave'); await pa.waitForFunction(()=>/tidak sah/.test(document.getElementById('pMsg').textContent),null,{timeout:20000});
+    await pa.fill('#vk','B'+'A'.repeat(86)); await pa.click('#vkSave'); await pa.waitForFunction(()=>/DIMATIKAN/.test(document.getElementById('pSt').textContent),null,{timeout:20000});
+    await pa.click('#pTest'); await pa.waitForFunction(()=>/Tidak dihantar/.test(document.getElementById('pMsg').textContent),null,{timeout:20000});
+    if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-push.png'});
+    await pa.goto('http://127.0.0.1:8088/admin-ciri.html'); await pa.waitForSelector('[data-row="pushTelefon"] button:not([disabled])',{timeout:30000});
+    say('AKTIF'); await pa.click('[data-row="pushTelefon"] button'); await pa.waitForFunction(()=>/AKTIF/.test(document.querySelector('[data-row="pushTelefon"] .pill').textContent),null,{timeout:20000});
+    ok((await dbGet('settings/features/pushTelefon/on'))===true,'suis aktif');
+    await cr.grantPermissions(['notifications'],{origin:'http://127.0.0.1:8088'}); // pengguna membenarkan notifikasi
+    await prp.reload(); await prp.waitForFunction(()=>!/Menyemak/.test(document.getElementById('pushMsg').textContent),null,{timeout:30000});
+    const txt=await prp.textContent('#pushMsg'); ok(await prp.isVisible('#pushOn')&&/walaupun app ditutup/.test(txt),'butang hidupkan: '+txt);
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/komuniti-push.png'});
+    await pa.goto('http://127.0.0.1:8088/admin-ciri.html'); await pa.waitForSelector('[data-row="pushTelefon"] button');
+    say('HENTI'); await pa.click('[data-row="pushTelefon"] button'); await pa.waitForTimeout(800); });
   await T('Tiada ralat JavaScript daripada modul PRO V2', async()=>{ ok(proErr.length===0,proErr.join(' | ')); });
   await T('Tiada ralat JavaScript pada halaman yang diuji', async()=>{ ok(errs.length===0,errs.join(' | ')); ok(alerts.length===0,'alert: '+alerts.join(' | ')); });
   await br.close(); srv.close();

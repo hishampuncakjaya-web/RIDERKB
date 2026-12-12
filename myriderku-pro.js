@@ -283,7 +283,7 @@
     function run() { S('status').then(function (st) {
       if (!st.flags || !st.flags.komuniti) { el.innerHTML = ''; return; }
       var q = function (v) { return url + (url.indexOf('?') < 0 ? '?' : '&') + 'v=' + v; };
-      var chips = [['Siar', 'feed', q('feed')]]; if (st.flags.pasukan) chips.push(['Pasukan', 'users', q('team')]); if (st.flags.kegiatanSosial) chips.push(['Kegiatan', 'cal', q('ev')]); chips.push(['Profil', 'user', q('prof')]);
+      var chips = [['Siar', 'feed', q('feed')]]; if (st.flags.pasukan) chips.push(['Pasukan', 'users', q('team')]); if (st.flags.kegiatanSosial) chips.push(['Kegiatan', 'cal', q('ev')]); chips.push(['Profil', 'user', q('prof')]); if (g.Notification && Notification.permission === 'default' && api().pushConfig) api().pushConfig().then(function (r) { if (r.data && r.data.active) { var c = el.querySelector('.mrp-kc'); if (c) c.insertAdjacentHTML('afterbegin', '<a href="' + q('notif') + '">' + I('bell', 16) + ' Notifikasi telefon</a>'); } }).catch(function () {});
       el.innerHTML = '<div class="mrp-kom"><a class="mrp-kh" href="' + url + '"><span class="mrp-i">' + I('feed', 22) + '</span><span><b>Komuniti MYRIDERKU</b><small>Aktiviti terkini kedai & rakan anda</small></span>'
         + '<span class="mrp-kb' + (st.unread ? '' : ' z') + '">' + I('bell', 16) + ' ' + (st.unread > 9 ? '9+' : st.unread) + '</span></a><div class="mrp-kl">Memuatkan aktiviti…</div>'
         + '<div class="mrp-kc">' + chips.map(function (c) { return '<a href="' + c[2] + '">' + I(c[1], 16) + ' ' + c[0] + '</a>'; }).join('') + '</div></div>';

@@ -53,6 +53,11 @@
     adminAiUsage:['adminAiUsage',function(){return {}}],
     featureFlags:['featureFlags',function(){return {}}],
     social:['social',function(op,d){var o=d||{};o.op=op;return o}],
+    pushConfig:['pushConfig',function(){return {}}],
+    pushRegister:['pushRegister',function(role,token){return {role:role||'customer',token:token}}],
+    pushOrder:['pushRegister',function(orderId,token){return {orderId:orderId,token:token}}],
+    pushUnregister:['pushUnregister',function(token){return {token:token}}],
+    adminPush:['adminPush',function(op,d){var o=d||{};o.op=op||'status';return o}],
     adminSocial:['adminSocial',function(op,d){var o=d||{};o.op=op;return o}],
     adminFeatureFlags:['adminFeatureFlags',function(k,on,confirm){return k?{set:(function(o){o[k]=!!on;return o})({}),confirm:confirm||''}:{}}],
     adminReviewWithdrawal:['adminReviewWithdrawal',function(id,action,note,reference){return {id:id,action:action,note:note||'',reference:reference||''}}]
@@ -63,7 +68,12 @@
     if(!g.firebase||!g.firebase.functions) throw new Error('Perkhidmatan Firebase Functions belum dimuat. Muat semula halaman.');
     var m=/\/(admin|rider|vendor)(\.html)?\/?$/.exec(location.pathname), role=g.MYRIDERKU_ROLE||(m?m[1]:null), app;
     try{ app=role?g.firebase.app(role):g.firebase.app(); }catch(e){ app=g.firebase.app(); }
-    fns=app.functions('asia-southeast1'); return fns;
+    fns=app.functions('asia-southeast1');
+    /* SDK Functions 10.x cuba mendapatkan token Messaging pada SETIAP panggilan bila kebenaran notifikasi diberi; jika
+       service worker lalai gagal didaftar, janji yang ditolak terlepas dari try/catch SDK dan panggilan (tempahan, wallet…)
+       turut gagal. Backend MYRIDERKU tidak menggunakan token itu (push didaftar melalui pushRegister), jadi ia dimatikan. */
+    try{ var cp=fns._delegate&&fns._delegate.contextProvider; if(cp&&typeof cp.getMessagingToken==='function') cp.getMessagingToken=function(){ return Promise.resolve(undefined); }; }catch(e){}
+    return fns;
   }
   var api={__v87:true,__v93:true};
   /* URL fungsi HTTP (cth. gambar kedai). MYRIDERKU_FN_BASE boleh ditetapkan untuk emulator. */

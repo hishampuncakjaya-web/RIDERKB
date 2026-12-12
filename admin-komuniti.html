@@ -28,6 +28,10 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
   <div id="app" class="hide">
     <div class="card"><div class="warn"><b>Moderasi (keputusan Pengasas):</b> siaran terus disiarkan selepas tapisan automatik (kata kesat, nombor telefon, pautan luar). Siaran yang dilaporkan oleh 3 pengguna berbeza disembunyikan automatik sehingga Admin menyemak.
       Suis setiap modul (Komuniti, Ikuti Kedai, Pasukan, Lencana, Kawasan, Kegiatan) di <a href="admin-ciri.html">🔐 Kunci Ciri</a>.</div></div>
+    <div class="card" id="pushCard"><h2>📲 Notifikasi telefon (push)</h2><div id="pSt" class="kv">Memuatkan…</div>
+      <div class="warn" style="margin-top:10px"><b>Cara aktifkan:</b> (1) Firebase Console › Project settings › <b>Cloud Messaging</b> › Web configuration › <b>Web Push certificates</b> › Generate key pair. (2) Salin <b>Key pair</b> (kunci awam, selamat dipaparkan) ke kotak di bawah dan Simpan. (3) Aktifkan suis <b>Notifikasi Push ke Telefon</b> di <a href="admin-ciri.html">Kunci Ciri</a>. (4) Tekan <b>Daftar peranti ini</b>, kemudian <b>Hantar ujian</b>.</div>
+      <input type="text" id="vk" placeholder="Kunci Web Push (Key pair), cth. BKx…" style="margin-top:8px" autocomplete="off">
+      <button class="btn" id="vkSave" type="button" style="margin-top:8px">Simpan kunci</button> <button class="btn" id="pReg" type="button">Daftar peranti ini</button> <button class="btn r" id="pTest" type="button">Hantar ujian ke peranti saya</button> <span class="mut" id="pMsg"></span></div>
     <div class="card"><h2>Laporan menunggu semakan <span class="mut" id="rc"></span></h2><div id="reports" class="mut">Memuatkan…</div></div>
     <div class="card"><h2>Pengumuman komuniti</h2><textarea id="aText" maxlength="1000" rows="3" placeholder="Pengumuman kepada komuniti MYRIDERKU"></textarea>
       <select id="aArea"><option value="">Semua (suapan umum, tanpa notifikasi)</option></select>
@@ -42,9 +46,10 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=96"></script>
+<script src="v81-callables.js?v=97"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -69,10 +74,21 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
   });
   $('aBtn').onclick=function(){ $('aMsg').textContent='…'; A('announce',{text:$('aText').value,area:$('aArea').value||null}).then(function(r){ $('aText').value=''; $('aMsg').textContent='Disiarkan ✓'+(r.notified?' · '+r.notified+' ahli dimaklumkan':''); load(); },function(e){ $('aMsg').textContent=e.message; }); };
   $('arBtn').onclick=function(){ A('areas',{areas:$('areas').value.split('\n')}).then(function(){ $('arMsg').textContent='Disimpan ✓'; load(); },function(e){ $('arMsg').textContent=e.message; }); };
+  function pst(){ return V.adminPush('status').then(function(r){ var d=r.data, a=d.accounts;
+    $('pSt').innerHTML='<div>Status<b class="'+(d.active?'on':'off')+'">'+(d.active?'AKTIF':(!d.keySet?'BELUM AKTIF — kunci belum ditetapkan':'DIMATIKAN (suis Kunci Ciri)'))+'</b></div><div>Peranti berdaftar<b>'+(a.customer+a.rider+a.vendor+a.admin)+'</b><span class="mut">Pelanggan '+a.customer+' · Rider '+a.rider+' · Vendor '+a.vendor+'</span></div><div>Dihantar hari ini<b>'+(d.today.sent||0)+'</b><span class="mut">token rosak dibuang: '+(d.today.removed||0)+'</span></div><div>Peranti Admin saya<b>'+d.mine+'</b></div>';
+  },function(e){ $('pSt').textContent=e.message; }); }
+  $('vkSave').onclick=function(){ $('pMsg').textContent='…'; V.adminPush('setKey',{vapidKey:$('vk').value.trim()}).then(function(){ $('vk').value=''; $('pMsg').textContent='Kunci disimpan ✓'; pst(); },function(e){ $('pMsg').textContent=e.message; }); };
+  $('pReg').onclick=function(){ $('pMsg').textContent='…';
+    if(!('serviceWorker' in navigator)||!('Notification' in window)){ $('pMsg').textContent='Pelayar ini tidak menyokong push.'; return; }
+    V.pushConfig().then(function(r){ var d=r.data||{}; if(!d.active) throw new Error('Push belum aktif (kunci/suis).');
+      return Notification.requestPermission().then(function(p){ if(p!=='granted') throw new Error('Kebenaran notifikasi tidak diberi.');
+        return navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; }).then(function(sw){ return firebase.messaging().getToken({vapidKey:(window.RKB_CFG.vapidKey||d.vapidKey),serviceWorkerRegistration:sw}); }); }); })
+      .then(function(t){ return V.pushRegister('admin',t); }).then(function(){ $('pMsg').textContent='Peranti didaftarkan ✓'; pst(); },function(e){ $('pMsg').textContent=e.message; }); };
+  $('pTest').onclick=function(){ $('pMsg').textContent='…'; V.adminPush('test').then(function(r){ var d=r.data; $('pMsg').textContent=d.sent?('Dihantar ke '+d.sent+' peranti ✓ — semak telefon anda.'):('Tidak dihantar: '+(d.skipped==='no-token'?'tiada peranti Admin berdaftar':d.skipped==='inactive'?'push belum aktif':(d.error||d.skipped||'tiada'))); pst(); },function(e){ $('pMsg').textContent=e.message; }); };
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
-    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); pst();
   });
 })();
 </script>

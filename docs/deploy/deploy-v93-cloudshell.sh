@@ -54,8 +54,8 @@ echo "## 1. Sandaran" >> $REPORT; echo "- Lokasi: \`$BK\` — $RES_BK; versi Hos
 
 say "2. Functions V93"
 export CLOUDSDK_CORE_DISABLE_PROMPTS=1   # tiada soalan tersembunyi (y/N) daripada gcloud
-say "  2a. Pastikan Secret Manager API aktif"
-timeout 180 gcloud services enable secretmanager.googleapis.com --project $PROJECT --quiet </dev/null 2>&1 | tail -2
+say "  2a. Pastikan API Secret Manager, FCM (push) & Eventarc (pencetus) aktif"
+timeout 240 gcloud services enable secretmanager.googleapis.com fcm.googleapis.com eventarc.googleapis.com pubsub.googleapis.com --project $PROJECT --quiet </dev/null 2>&1 | tail -2
 say "  2b. Placeholder kunci (Billplz & AI — kekal TIDAK aktif)"
 for s in BILLPLZ_API_KEY BILLPLZ_XSIGN_KEY AI_API_KEY; do
   if timeout 60 gcloud secrets describe $s --project $PROJECT --quiet </dev/null >/dev/null 2>&1; then echo "  $s sudah wujud"
@@ -64,8 +64,10 @@ done
 say "  2c. Pasang pakej functions (1–3 minit)"
 (cd functions && npm ci --no-audit --no-fund --loglevel=error </dev/null 2>&1 | tail -3) || bad "npm ci functions gagal"
 say "  2d. Deploy fungsi (10–15 minit) — kemajuan dipaparkan di bawah"
-ALL=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.map(f=>'functions:'+f).join(',')))")
-if $FB deploy --project $PROJECT --only "$ALL" --non-interactive --force </dev/null 2>&1 | tee $BK/deploy-functions.log | grep --line-buffered -E "Successful|Deploy complete|Error|error:|Failed|failed" | cut -c1-110; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="OK ($(echo "$ALL" | tr "," "\n" | wc -l) fungsi)"; okm "Functions dideploy"
+ALL=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.concat(m.TRIGGERS).map(f=>'functions:'+f).join(',')))")
+fdeploy(){ $FB deploy --project $PROJECT --only "$1" --non-interactive --force </dev/null 2>&1 | tee -a $BK/deploy-functions.log | grep --line-buffered -E "Successful|Deploy complete|Error|error:|Failed|failed" | cut -c1-110; return ${PIPESTATUS[0]}; }
+# Pencetus RTDB Gen2 kali pertama kadang-kadang gagal (kebenaran Eventarc belum tersebar) — cuba semula SEKALI selepas 90 s
+if fdeploy "$ALL" || { bad "Percubaan pertama gagal — cuba semula dalam 90 s (biasa untuk pencetus kali pertama)"; sleep 90; fdeploy "$ALL"; }; then RES_FN="OK ($(echo "$ALL" | tr "," "\n" | wc -l) fungsi)"; okm "Functions dideploy"
 else
   bad "Deploy penuh gagal — cuba semula tanpa fungsi OTP WhatsApp, pembayaran & AI (diasingkan)"
   PART=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.filter(f=>!['startWhatsAppOtp','verifyWhatsAppOtp','paymentCreate','billplzWebhook','adminReconcilePayments','aiStatus','aiAsk','adminAiConfig','adminFeatureFlags'].includes(f)).map(f=>'functions:'+f).join(',')))")

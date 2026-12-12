@@ -335,6 +335,10 @@
     "social": {
       ".read": false,
       ".write": false
+    },
+    "push": {
+      ".read": false,
+      ".write": false
     }
   }
 }
