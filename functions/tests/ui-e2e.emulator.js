@@ -372,7 +372,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await dbPut('vshops/'+gUid,{name:'Kedai Gambar',cat:'Makanan & Minuman',open:true,approved:true,lat:6.125,lng:102.238});
     const cg=await ctx(); await cg.route('https://res.cloudinary.com/**',r=>{const m=/\/v\d+\/(.+)\.(\w+)$/.exec(new URL(r.request().url()).pathname),x=m&&CLD.store[m[1]];x?r.fulfill({body:x.data,contentType:'image/'+(x.format==='jpg'?'jpeg':x.format)}):r.fulfill({status:404,body:''})});
     const pg=await cg.newPage(); watch(pg); pg.setDefaultTimeout(30000); await pg.setViewportSize({width:390,height:844}); const step=t=>console.log('[gambar] '+t);
-    const login=async()=>{ await pg.goto('http://127.0.0.1:8088/vendor.html'); await pg.waitForFunction(()=>window.RKB&&RKB.auth,null,{timeout:30000}); await pg.evaluate(()=>RKB.auth.signInWithEmailAndPassword('vendor.gambar@example.test','Rahsia123!')); await pg.waitForSelector('#addI',{state:'attached',timeout:30000}); await pg.waitForFunction(()=>!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); await pg.evaluate(()=>go('menu')); };
+    const login=async()=>{ await pg.goto('http://127.0.0.1:8088/vendor.html'); await pg.waitForFunction(()=>window.RKB&&RKB.auth,null,{timeout:30000}); await pg.evaluate(()=>RKB.auth.signInWithEmailAndPassword('vendor.gambar@example.test','Rahsia123!')); await pg.waitForSelector('#addI',{state:'attached',timeout:30000}); await pg.waitForFunction(()=>!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); await pg.click('.nav button[data-n="menu"]'); };
     await login(); step('log masuk'); await pg.click('#addI'); await pg.waitForSelector('.modal #mi',{state:'attached'});
     await pg.setInputFiles('#mi',{name:'besar.jpg',mimeType:'image/jpeg',buffer:Buffer.alloc(6*1024*1024,1)});
     ok(/melebihi 5MB/.test(await pg.textContent('#merr')),'5MB: '+await pg.textContent('#merr'));
@@ -418,7 +418,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pg.setInputFiles('#mi',[{name:'akhir.png',mimeType:'image/png',buffer:makePng(640,480,[220,120,20])}]);
     await pg.click('#msv'); await pg.waitForSelector('.modal',{state:'detached',timeout:60000});
     const url=(await dbGet('vmenu/'+gUid+'/'+iid)).img[0];
-    await pg.reload(); await pg.waitForFunction(()=>window.RKB&&RKB.auth&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); await pg.evaluate(()=>go('menu'));
+    await pg.reload(); await pg.waitForFunction(()=>window.RKB&&RKB.auth&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); await pg.click('.nav button[data-n="menu"]');
     await pg.waitForSelector('img[src="'+url+'"]',{timeout:20000});
     await pg.evaluate(()=>RKB.auth.signOut()); await login();
     await pg.waitForSelector('img[src="'+url+'"]',{timeout:20000});
