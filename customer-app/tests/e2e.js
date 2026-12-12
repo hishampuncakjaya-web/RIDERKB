@@ -290,7 +290,7 @@ const mockSet = (p, v) => page.evaluate(([p, v]) => window.__mock.set(p, v), [p,
     let reached = false; for (let i = 0; i < 30 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => document.activeElement && document.activeElement.id === 'cx'); }
     expect(reached, 'butang Batal tidak boleh dicapai dengan papan kekunci');
     await mockSet('orders/axLive01/status', 'diterima'); await page.waitForFunction(() => /Status pesanan/.test(document.getElementById('srs').textContent));
-    expect(await page.$eval('#tmap', e => !!e.getAttribute('aria-label')), 'peta tanpa label');
+    await page.waitForSelector('#tmap'); expect(await page.$eval('#tmap', e => !!e.getAttribute('aria-label')), 'peta tanpa label');
     await mockSet('orders/axLive01/status', 'selesai'); await page.waitForSelector('#st');
     await page.focus('#st [data-s="3"]'); await page.keyboard.press('Enter');
     expect(await page.$$eval('#st button', b => b.map(x => x.getAttribute('aria-pressed')).join()) === 'true,true,true,false,false', 'aria-pressed');
