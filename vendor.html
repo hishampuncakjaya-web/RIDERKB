@@ -156,7 +156,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="firebase-config.js"></script>
 <script src="common.js?v=96"></script>
 <script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=98"></script>
+<script src="v81-callables.js?v=99"></script>
 <script src="myriderku-pro.js?v=3"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('KB Vendor')</script>
@@ -561,8 +561,8 @@ function itemModal(id){
   const er=d.querySelector('#merr'), stat=d.querySelector('#imgStat');
   const ST={baru:'Dipilih',naik:'Memuat naik',siap:'Dimuat naik ✅',gagal:'Gagal ✖'};
   const renderImages=()=>{const box=d.querySelector('#imgPreview');
-    box.innerHTML=keep.map((u,i)=>`<div style="position:relative;text-align:center"><img src="${esc(u)}" alt="Gambar ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px"><button type="button" data-rmkeep="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#111;color:#fff">×</button><div class="mut" style="font-size:11px">Sedia ada</div></div>`).join('')
-      +picks.map((p,i)=>`<div style="position:relative;text-align:center" data-pick="${i}"><img src="${esc(p.url)}" alt="Gambar baharu ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px;${p.st==='gagal'?'outline:2px solid #D70000':''}"><button type="button" data-rmpick="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#111;color:#fff">×</button><div class="mut" style="font-size:11px">${ST[p.st]}${p.st==='naik'?' '+(p.pct||0)+'%':''}</div></div>`).join('');
+    box.innerHTML=keep.map((u,i)=>`<div style="position:relative;text-align:center"><img src="${esc(u)}" alt="Gambar ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px"><button type="button" data-rmkeep="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#0B1B3D;color:#fff;width:24px;height:24px;min-height:0;min-width:0;padding:0;line-height:24px;font-size:15px;box-shadow:none">×</button><div class="mut" style="font-size:11px">Sedia ada</div></div>`).join('')
+      +picks.map((p,i)=>`<div style="position:relative;text-align:center" data-pick="${i}"><img src="${esc(p.url)}" alt="Gambar baharu ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px;${p.st==='gagal'?'outline:2px solid #D70000':''}"><button type="button" data-rmpick="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#0B1B3D;color:#fff;width:24px;height:24px;min-height:0;min-width:0;padding:0;line-height:24px;font-size:15px;box-shadow:none">×</button><div class="mut" style="font-size:11px">${ST[p.st]}${p.st==='naik'?' '+(p.pct||0)+'%':''}</div></div>`).join('');
     d.querySelector('#imgClear').classList.toggle('hide',!keep.length&&!picks.length)};
   renderImages();
   d.querySelector('#mi').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';er.textContent='';
@@ -633,7 +633,7 @@ function paintMore(){
 }
 </script>
 <script src="myriderku-standard.js?v=1"></script>
-<script src="health-check.js?v=78"></script>
+<script src="health-check.js?v=79"></script>
 <style>
 .leaflet-container.myr-map-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;border-radius:0!important;background:#fff}
 .myr-map-fs-exit{position:absolute;top:12px;right:12px;z-index:10000;border:0;border-radius:12px;padding:10px 13px;background:#111827;color:#fff;font-weight:700;box-shadow:0 2px 10px #0003}

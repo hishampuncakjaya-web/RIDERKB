@@ -16,7 +16,7 @@ for (const p of PAGES) {
 }
 let broken = 0;
 for (const [u, from] of assets) { const r = await get(u, { method: 'GET' }); if (r.status !== 200) { broken++; fail.push(`Pautan/aset rosak ${u.replace(base, '')} (dari ${from}) → HTTP ${r.status}`); } }
-const br = await get(base + '/v81-callables.js?v=98'); if (!br.buf.toString().includes('__v93')) fail.push('v81-callables.js bukan V93');
+const br = await get(base + '/v81-callables.js?v=99'); if (!br.buf.toString().includes('__v93')) fail.push('v81-callables.js bukan V93');
 let fnRows = [];
 if (A.includes('--functions')) { for (const n of FUNCTIONS) { const x = await probeFunction(n); fnRows.push(`| ${n} | ${x.status} | ${x.exists ? 'YA' : 'TIDAK'} | ${String(x.detail).replace(/\|/g, '/')} |`); if (!x.exists) fail.push('Fungsi tiada: ' + n); } }
 if (A.includes('--browser')) {

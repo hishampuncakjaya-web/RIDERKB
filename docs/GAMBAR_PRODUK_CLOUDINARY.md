@@ -81,5 +81,43 @@ Langkah:
 
 Selagi kunci belum ditetapkan, ciri ini kekal **TIDAK AKTIF** (fail-closed). Vendor masih boleh simpan produk tanpa gambar, dengan mesej jelas.
 
-## 5. Status
-Lihat bahagian keputusan ujian dan status deploy dalam laporan commit dan dalam mesej kepada Pengasas.
+## 5. Keputusan ujian (emulator, 12 Dis 2026)
+
+| Ujian | Keputusan |
+|---|---|
+| `images.test.js`: backend sebenar + stub Cloudinary yang mengesahkan tandatangan SHA-1 | **15/15 PASS** |
+| `rules-v93.test.js`: termasuk 5 ujian baharu medan gambar | **22/22 PASS** |
+| UI e2e (Chromium sebenar, emulator Auth/RTDB/Functions, stub Cloudinary tempatan) | **32/32 PASS** |
+| Suite lain (journey 47, regresi 64, komuniti, ciri, push, pro) | Semua PASS |
+| Smoke | LULUS |
+
+Ujian UI meliputi senarai ujian Pengasas:
+
+| # | Ujian | Status |
+|---|---|---|
+| 1 | Satu gambar | Lulus |
+| 2 | Tiga gambar, dan had 3 | Lulus |
+| 3 | Lebih 5MB | Lulus |
+| 4 | Format tidak disokong | Lulus |
+| 5 | Internet terputus semasa muat naik | Lulus |
+| 6 | Cuba semula tanpa produk/gambar berganda | Lulus |
+| 7 | Edit | Lulus |
+| 8 | Tukar gambar (lama dipadam di Cloudinary) | Lulus |
+| 9 | Padam gambar | Lulus |
+| 10 | Muat semula | Lulus |
+| 11 | Log masuk semula | Lulus |
+| 12 | Pelanggan nampak gambar | Lulus |
+| 13 | Vendor lain tidak boleh ubah | Lulus (backend + Rules) |
+
+Gambar dalam ujian ialah imej ujian janaan (corak warna), bukan gambar produk sebenar.
+Tangkapan skrin: `docs/deploy/shots/gambar/`.
+
+### BELUM diuji (jujur)
+- **Muat naik ke akaun Cloudinary SEBENAR.** Tiada akaun atau kunci, dan rangkaian sesi ini tidak membenarkan `api.cloudinary.com`. Perlu diuji dengan akaun Vendor sebenar selepas konfigurasi.
+- **Telefon Android sebenar** (galeri, kamera).
+
+## 6. Status deploy LIVE
+**BELUM DEPLOY.**
+- Projek masih pada pelan Spark, jadi Cloud Functions tidak boleh di-deploy. Billing Blaze perlu diaktifkan; Cloudinary sendiri kekal percuma.
+- Kunci Cloudinary belum ditetapkan.
+- Rules V93 masih menunggu kelulusan D12.
