@@ -1,5 +1,15 @@
 # Changelog — MYRIDERKU Customer App
 
+## [Fasa 3B — pengerasan & UAT automatik] 2026-12-12 — branch `claude/myriderku-customer-app-30q7uj`
+Laporan: `docs/customer-app/08_LAPORAN_UAT_FASA3B.md` · bukti: `evidence/fasa3b/`, `screenshots/fasa3b/`
+- Firebase 10.12.2 & Leaflet 1.9.4 kini hos sendiri (`customer-app/vendor/`, SHA-256 disahkan); CSP diketatkan (unpkg, gstatic, recaptcha, run.app, img https: dibuang). Menggantikan SRI unpkg Fasa 3.
+- SW `myr-customer-v4`: banner versi baharu (tanpa muat semula paksa), pembersihan cache lama, `cache:'reload'`.
+- Pengawal luar talian & klik berganda pada Hantar pesanan; ujian DUP-1..5.
+- Pembaikan: butang penilaian kekal berputar; `myr.lang="__proto__"` diterima sebagai bahasa.
+- A11y: live region status khusus, label peta, `aria-pressed` bintang, kontras hijau.
+- Semua teks UI melalui i18n (273 kunci × 4 bahasa).
+- Suite baharu: `sw-update.js` 9/9, `perf.js` 12/12, `vendor-check.js`, `i18n-fallback.js` 20/20. E2E 55/55, offline 5/5.
+
 ## [Fasa 3 — pengerasan] 2026-12-12 — branch `claude/myriderku-customer-app-30q7uj`
 Laporan: `docs/customer-app/06_LAPORAN_FASA3_PENGERASAN.md` · UAT: `07_SENARAI_SEMAK_UAT.md`
 - CSP, referrer policy, Leaflet `unpkg` + SRI (customer-app sahaja).

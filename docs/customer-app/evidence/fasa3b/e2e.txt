@@ -1,0 +1,57 @@
+PASS | A Splash dipaparkan
+PASS | B Login dipaparkan selepas splash
+PASS | B Login: ralat kata laluan salah
+PASS | B Login: Google belum aktif dipaparkan jujur
+PASS | D Lupa kata laluan menghantar e-mel reset
+PASS | C Daftar: pengesahan medan
+PASS | C Daftar berjaya → Dashboard
+PASS | E Dashboard: semua butang pantas menavigasi
+PASS | F Hantar Barang: pilih lokasi & kira tambang
+PASS | M Semak Pesanan: pecahan tambang
+PASS | N Pembayaran: kaedah tanpa integrasi dilumpuhkan
+PASS | X Maklumat Akaun: simpan nama, telefon, alamat
+PASS | 3.9 Hantar pesanan → createCustomerOrder (payload betul)
+PASS | O Rider terima → maklumat Rider & tracking
+PASS | O Lokasi LIVE rider daripada riderLoc + ETA
+PASS | O Rider tiba pickup, ambil, selesai → status dikemas kini
+PASS | Q Penilaian Rider dihantar
+PASS | Sahkan barang diterima → customerConfirmReceipt
+PASS | AE Notifikasi dalam-app direkod untuk setiap peristiwa
+PASS | P Pesanan Saya: tab & senarai
+PASS | DUP-1 Luar talian: tempahan TIDAK dihantar & mesej jelas
+PASS | DUP-2 Klik berganda ketika pelayan lambat: satu panggilan & satu pesanan
+PASS | DUP-3 Respons hilang selepas pesanan disimpan: app kesan pesanan sedia ada, tiada pendua
+PASS | DUP-4 Gagal sebelum disimpan → cuba semula: orderId sama, satu pesanan
+PASS | DUP-5 Pesanan disimpan tetapi app tidak dapat sahkan (rangkaian putus) → cuba semula: pelayan tolak pendua, app buka pesanan asal
+PASS | Batal pesanan semasa mencari Rider
+PASS | G/H/I Marketplace: senarai, kategori, carian, butiran kedai
+PASS | I Makanan & Minuman ditapis
+PASS | AA Favorit menyimpan kedai
+PASS | AB Promosi daripada Vendor dipaparkan
+PASS | R–W Program Pembimbing: semua skrin & tiada data rekaan
+PASS | X/Y/Z/AC Profil, alamat, kaedah bayaran, bantuan
+PASS | Y Tambah alamat tersimpan
+PASS | AD Tukar bahasa EN / 中文 / தமிழ் / BM
+PASS | Bunyi: togol senyap
+PASS | XSS-IN-1 Akaun: nama, telefon, alamat
+PASS | XSS-IN-2 Alamat tersimpan: alamat ditaip (picker) & label
+PASS | XSS-IN-3 Hantar barang: alamat ditaip, nota, penerima → semak → bayar → radar
+PASS | XSS-IN-4 Carian Marketplace (borang → laluan hash)
+PASS | XSS-IN-5 Komen penilaian Rider
+PASS | XSS-DOM-1 Setiap laluan hash dengan parameter berbahaya
+PASS | AF Log keluar → Login
+PASS | AKSESIBILITI (axe-core) skrin Login / Daftar / Lupa kata laluan
+PASS | XSS-IN-6 Daftar: nama & kod rujukan; XSS-DOM-2 localStorage dicemari
+PASS | B Login akaun sedia ada
+PASS | Pengasingan data per pengguna (pesanan Aiman tidak kelihatan)
+PASS | P Sejarah merentas peranti melalui listCustomerOrders
+PASS | KESELAMATAN XSS: data pelayan & URL berbahaya tidak dilaksanakan
+PASS | KESELAMATAN CSP: dasar ketat, tiada skrip pihak ketiga, tiada pelanggaran CSP sepanjang ujian
+PASS | AKSESIBILITI (axe-core WCAG 2.1 A/AA): tiada pelanggaran serius/kritikal
+PASS | AKSESIBILITI (axe-core) skrin radar, semakan, jejak (peta), selesai, dinilai, batal
+PASS | AKSESIBILITI manual: pengumuman status (live region), reduced motion, papan kekunci, aria-pressed bintang
+PASS | Responsif desktop 1280px
+PASS | Tiada ralat JavaScript
+PASS | Tiada permintaan ke Firebase produksi
+
+JUMLAH: 55/55 PASS

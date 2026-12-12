@@ -82,4 +82,15 @@ Ujian automatik (emulator/mock) **tidak** menggantikan senarai ini. Tandakan ✅
 | 7.2 | Customer B buka URL jejak pesanan Customer A | Tiada data dipaparkan | |
 | 7.3 | DevTools: tiada kunci rahsia dalam sumber (selain apiKey Firebase awam) | Disahkan | |
 
+## 8. Fasa 3B — staging & peranti sebenar
+| # | Langkah | Jangkaan | ✅/❌ |
+|---|---|---|---|
+| 8.1 | Staging: buka DevTools Console, log masuk, buat pesanan, buka peta jejak | Tiada mesej `Refused to …` (pelanggaran CSP) | |
+| 8.2 | Android ≤3 GB RAM, Chrome, `chrome://inspect` → Lighthouse Mobile (3 kali, median) | Performance ≥70; LCP ≤4 s | |
+| 8.3 | Isyarat 3G sebenar: lawatan pertama & ulangan | Borang login ≤12 s / ≤3.5 s | |
+| 8.4 | Putuskan data semasa Hantar pesanan, sambung semula, tekan Hantar lagi | Satu pesanan sahaja dalam Pesanan Saya | |
+| 8.5 | TalkBack: radar & jejak pesanan | Status diumumkan sekali; peta & bintang dibaca dengan label | |
+| 8.6 | Terbit versi baharu di staging semasa app dibuka | Banner "Versi baharu"; tiada muat semula paksa | |
+| 8.7 | Penutur asli 中文 & தமிழ் semak semua skrin (D14) | Terjemahan diluluskan | |
+
 **Syarat lulus UAT:** semua baris ✅, atau ❌ yang diterima secara bertulis oleh Pengasas. Kemudian barulah D15 (kelulusan deploy bertulis).

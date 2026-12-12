@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+const CACHE = (fs.readFileSync(path.join(ROOT, 'customer-app/sw.js'), 'utf8').match(/const CACHE = '([^']+)'/) || [])[1];
 const results = []; const check = async (n, f) => { try { await f(); results.push(['PASS', n]); } catch (e) { results.push(['FAIL', n, String(e.message).split('\n')[0]]); } };
 const expect = (c, m) => { if (!c) throw new Error(m); };
 (async () => {
@@ -15,7 +16,9 @@ const expect = (c, m) => { if (!c) throw new Error(m); };
   const ctx = await browser.newContext({ serviceWorkers: 'allow' });
   const MOCK = fs.readFileSync(path.join(__dirname, 'mock-firebase.js'), 'utf8');
   await ctx.route('**/*', route => {
-    const u = route.request().url(); if (u.startsWith(base)) return route.continue();
+    const u = route.request().url();
+    if (u.includes('/customer-app/vendor/firebase/')) return route.fulfill({ contentType: 'text/javascript', body: u.includes('firebase-app-compat.js') ? MOCK : '' });
+    if (u.startsWith(base)) return route.continue();
     if (u.includes('firebase-app-compat.js')) return route.fulfill({ contentType: 'text/javascript', body: MOCK });
     if (u.includes('gstatic.com/firebasejs')) return route.fulfill({ contentType: 'text/javascript', body: '' });
     if (u.includes('unpkg.com/leaflet@1.9.4/dist/') && process.env.LEAFLET_DIR) { const f = u.endsWith('.css') ? 'leaflet.css' : 'leaflet.js'; return route.fulfill({ contentType: f.endsWith('.css') ? 'text/css' : 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(process.env.LEAFLET_DIR, f)) }); }
@@ -28,9 +31,9 @@ const expect = (c, m) => { if (!c) throw new Error(m); };
     expect(/\/customer-app\/$/.test(scope), 'skop ' + scope);
   });
   await page.waitForTimeout(800);
-  await check('Shell & aset app disimpan dalam cache myr-customer-v1', async () => {
-    const keys = await page.evaluate(async () => { const c = await caches.open('myr-customer-v1'); return (await c.keys()).map(r => r.url); });
-    expect(keys.some(k => /customer-app\/app\.js/.test(k)) && keys.some(k => /firebase-config\.js/.test(k)), keys.join(','));
+  await check(`Shell & aset app (termasuk vendor) disimpan dalam cache ${CACHE}`, async () => {
+    const keys = await page.evaluate(async (name) => { const c = await caches.open(name); return (await c.keys()).map(r => r.url); }, CACHE);
+    expect(keys.some(k => /customer-app\/app\.js/.test(k)) && keys.some(k => /firebase-config\.js/.test(k)) && keys.some(k => /vendor\/leaflet/.test(k)), keys.join(','));
     expect(!keys.some(k => /firebaseio|googleapis|cloudfunctions|open-meteo|nominatim|osrm|tile\./.test(k)), 'data API dicache');
   });
   await check('Luar talian: muat semula masih membuka app & banner luar talian dipaparkan', async () => {

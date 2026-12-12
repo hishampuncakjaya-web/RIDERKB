@@ -1,13 +1,15 @@
 /* MYRIDERKU Customer App — Service Worker (skop /customer-app/ SAHAJA; tidak menyentuh sw.js LIVE di root).
    Prinsip: rangkaian dahulu untuk fail app (sentiasa versi terkini), cache hanya sebagai sandaran luar talian.
    TIDAK sekali-kali cache Firebase, Functions, OSRM, Nominatim, Open-Meteo atau jubin peta (data langsung).
+   Pustaka pihak ketiga dihoskan sendiri di ./vendor (tiada CDN).
    Push/FCM belum diaktifkan (menunggu D11 — kunci VAPID). */
-const CACHE = 'myr-customer-v1';
-const SHELL = ['./', './index.html', './app.js?v=2', './i18n.js?v=2', './app.css?v=2', './manifest.webmanifest', '../firebase-config.js', '../icon-customer-192.png', '../icon-customer-512.png'];
-const CDN = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
+const CACHE = 'myr-customer-v4';
+const SHELL = ['./', './index.html', './app.js?v=5', './i18n.js?v=5', './app.css?v=4', './manifest.webmanifest', '../firebase-config.js', '../icon-customer-192.png', '../icon-customer-512.png',
+  './vendor/leaflet/1.9.4/leaflet.js', './vendor/leaflet/1.9.4/leaflet.css', './vendor/firebase/10.12.2/firebase-app-compat.js', './vendor/firebase/10.12.2/firebase-auth-compat.js',
+  './vendor/firebase/10.12.2/firebase-database-compat.js', './vendor/firebase/10.12.2/firebase-functions-compat.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(u)).concat(CDN.map(u => c.add(new Request(u, { mode: 'cors', credentials: 'omit' })))))));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(new Request(u, { cache: 'reload' }))))));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
@@ -21,9 +23,6 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(req).then(r => { if (r.ok && r.type === 'basic') { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; })
       .catch(() => caches.match(req, { ignoreSearch: req.mode === 'navigate' }).then(h => h || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))));
     return;
-  }
-  if (url.origin === 'https://unpkg.com' && url.pathname.startsWith('/leaflet@1.9.4/')) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; })));
   }
   // Lain-lain (Firebase, API peta/cuaca): terus ke rangkaian, tiada cache.
 });

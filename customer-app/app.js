@@ -12,8 +12,9 @@ const LS = {
   set(k, v) { try { localStorage.setItem('myr.' + k, JSON.stringify(v)); } catch (_) {} },
   del(k) { try { localStorage.removeItem('myr.' + k); } catch (_) {} }
 };
-let lang = LS.get('lang', 'ms'); if (!I18N[lang]) lang = 'ms';
-const t = k => (I18N[lang] && I18N[lang][k]) || I18N.ms[k] || k;
+let lang = LS.get('lang', 'ms'); if (!['ms', 'en', 'zh', 'ta'].includes(lang) || !Object.prototype.hasOwnProperty.call(I18N, lang)) lang = 'ms';
+const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k) && typeof o[k] === 'string';
+const t = k => own(I18N[lang], k) ? I18N[lang][k] : own(I18N.ms, k) ? I18N.ms[k] : k;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rm = n => 'RM' + (Math.round((+n || 0) * 100) / 100).toFixed(2);
 const r2 = n => Math.round((+n || 0) * 100) / 100;
@@ -56,18 +57,18 @@ function call(name, data) {
 function fbMsg(e) {
   const c = String(e && e.code || '');
   const map = {
-    'auth/invalid-credential': 'E-mel atau kata laluan tidak betul.', 'auth/wrong-password': 'E-mel atau kata laluan tidak betul.', 'auth/user-not-found': 'E-mel atau kata laluan tidak betul.',
-    'auth/invalid-email': t('errEmail'), 'auth/email-already-in-use': 'E-mel ini sudah didaftarkan. Sila log masuk.', 'auth/weak-password': t('errPw'),
-    'auth/too-many-requests': 'Terlalu banyak cubaan. Sila cuba sebentar lagi.', 'auth/network-request-failed': 'Tiada sambungan internet.',
-    'auth/operation-not-allowed': 'Kaedah log masuk ini belum diaktifkan oleh MYRIDERKU.', 'auth/popup-blocked': 'Tetingkap log masuk disekat pelayar. Benarkan pop-up dan cuba lagi.',
-    'auth/popup-closed-by-user': 'Log masuk dibatalkan.', 'auth/unauthorized-domain': 'Domain ini belum dibenarkan untuk log masuk.',
-    'functions/unavailable': 'Pelayan tidak dapat dihubungi. Cuba lagi.', 'functions/deadline-exceeded': 'Pelayan lambat memberi respons. Semak status pesanan sebelum cuba lagi.',
-    'functions/unauthenticated': 'Sesi tamat. Sila log masuk semula.'
+    'auth/invalid-credential': t('e_cred'), 'auth/wrong-password': t('e_cred'), 'auth/user-not-found': t('e_cred'),
+    'auth/invalid-email': t('errEmail'), 'auth/email-already-in-use': t('e_inuse'), 'auth/weak-password': t('errPw'),
+    'auth/too-many-requests': t('e_many'), 'auth/network-request-failed': t('e_net'),
+    'auth/operation-not-allowed': t('e_opna'), 'auth/popup-blocked': t('e_popup'),
+    'auth/popup-closed-by-user': t('e_popclosed'), 'auth/unauthorized-domain': t('e_domain'),
+    'functions/unavailable': t('e_unavail'), 'functions/deadline-exceeded': t('e_deadline'),
+    'functions/unauthenticated': t('e_session')
   };
   if (map[c]) return map[c];
-  if (c === 'functions/not-found' && /^not[ -_]?found$/i.test(String(e.message || '').trim())) return 'Fungsi pelayan belum tersedia untuk tindakan ini.';
-  if (c === 'functions/internal' && /^internal$/i.test(String(e.message || '').trim())) return 'Ralat pelayan. Cuba lagi atau hubungi sokongan.';
-  return (e && e.message) || 'Ralat tidak dijangka.';
+  if (c === 'functions/not-found' && /^not[ -_]?found$/i.test(String(e.message || '').trim())) return t('e_fnmissing');
+  if (c === 'functions/internal' && /^internal$/i.test(String(e.message || '').trim())) return t('e_internal');
+  return (e && e.message) || t('e_unexpected');
 }
 
 /* ---------- Keadaan ---------- */
@@ -139,7 +140,7 @@ function hdr(title, opt) {
 }
 function nav(active) {
   const it = [['home', '🏠', 'navHome'], ['orders', '🧾', 'navOrders'], ['market', '🛒', 'navBuy'], ['mentor', '👥', 'navMentor'], ['profile', '👤', 'navProfile']];
-  return `<nav class="nav" aria-label="Navigasi utama">${it.map(([r, i, k]) => `<a href="#/${r}" class="${active === r ? 'on' : ''}"${active === r ? ' aria-current="page"' : ''}><span class="ni">${i}</span>${esc(t(k))}</a>`).join('')}</nav>`;
+  return `<nav class="nav" aria-label="${esc(t('navMain'))}">${it.map(([r, i, k]) => `<a href="#/${r}" class="${active === r ? 'on' : ''}"${active === r ? ' aria-current="page"' : ''}><span class="ni">${i}</span>${esc(t(k))}</a>`).join('')}</nav>`;
 }
 function view(html, opt) {
   opt = opt || {};
@@ -197,7 +198,7 @@ const displayName = () => S.profile.name || (S.user && S.user.displayName) || (S
 const ICON = { mail: '✉️', lock: '🔒', user: '👤', phone: '📞', gift: '🎟️' };
 function fld(id, icon, type, ph, extra) {
   const pw = type === 'password';
-  return `<label class="fld"><span class="ic" aria-hidden="true">${icon}</span><span class="sr">${esc(ph)}</span><input id="${id}" type="${type}" placeholder="${esc(ph)}" ${extra || ''}>${pw ? `<button type="button" class="eye" data-eye="${id}" aria-label="Tunjuk kata laluan">👁</button>` : ''}</label>`;
+  return `<label class="fld"><span class="ic" aria-hidden="true">${icon}</span><span class="sr">${esc(ph)}</span><input id="${id}" type="${type}" placeholder="${esc(ph)}" ${extra || ''}>${pw ? `<button type="button" class="eye" data-eye="${id}" aria-label="${esc(t('showPw'))}">👁</button>` : ''}</label>`;
 }
 function bindEyes() { $$('[data-eye]').forEach(b => b.onclick = () => { const i = $('#' + b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; }); }
 const langPick = () => `<div class="center" style="margin-top:18px;position:relative;z-index:1">${['ms', 'en', 'zh', 'ta'].map(l => `<button type="button" class="lnk" data-lang="${l}" style="margin:0 6px;${l === lang ? 'color:var(--red);text-decoration:underline' : ''}">${{ ms: 'BM', en: 'EN', zh: '中文', ta: 'தமிழ்' }[l]}</button>`).join('')}</div>`;
@@ -254,7 +255,7 @@ ROUTES.register = function () {
     if (!emailOk(em)) return er.textContent = t('errEmail'); if (!phoneOk(ph)) return er.textContent = t('errPhone');
     if (pw.length < 8) return er.textContent = t('errPw'); if (pw !== pw2) return er.textContent = t('errPwMatch');
     if (!$('#ag').checked) return er.textContent = t('errAgree');
-    if (rc && !/^[A-Z0-9]{4,20}$/.test(rc)) return er.textContent = 'Kod jemputan tidak sah.';
+    if (rc && !/^[A-Z0-9]{4,20}$/.test(rc)) return er.textContent = t('e_ref');
     if (!FB.ok) return er.textContent = t('errNoFb');
     const b = $('#go'); busy(b, true);
     try {
@@ -292,7 +293,7 @@ ROUTES.home = function () {
   const unread = S.notifs.some(n => !n.read);
   const active = S.orders.map(o => ({ o, st: (S.ostate[o.id] || {}).status })).find(x => x.st && !FINAL.includes(x.st));
   const needVerify = S.user && S.user.providerData.some(p => p.providerId === 'password') && !S.user.emailVerified;
-  view(`<header class="hdr"><div class="row"><button class="ib" id="menu" aria-label="Menu">☰</button><div class="brand"><b>MY</b>RIDERKU</div><button class="ib" data-go="notifs" aria-label="${esc(t('notif'))}" style="position:relative">🔔${unread ? '<span class="badge-dot"></span>' : ''}</button></div>
+  view(`<header class="hdr"><div class="row"><button class="ib" id="menu" aria-label="${esc(t('menuL'))}">☰</button><div class="brand"><b>MY</b>RIDERKU</div><button class="ib" data-go="notifs" aria-label="${esc(t('notif'))}" style="position:relative">🔔${unread ? '<span class="badge-dot"></span>' : ''}</button></div>
     <div class="greet">${esc(t('hello'))}<b>${esc(displayName())}</b></div>
     <form class="search" id="sf" role="search"><span aria-hidden="true">🔍</span><input id="q" placeholder="${esc(t('searchPh'))}" aria-label="${esc(t('searchPh'))}" enterkeyhint="search"></form><div style="height:18px"></div></header>
   <div class="pad" style="padding-top:0">
@@ -393,7 +394,7 @@ ROUTES.send = function (svc) {
     if (!d.pick.addr || !d.drop.addr) return er.textContent = t('errRequired');
     if (d.km == null || d.rainState === 'pending') return er.textContent = t('calculating');
     if (d.km > 250) return er.textContent = 'Jarak melebihi had perkhidmatan (250 KM).';
-    if (d.itemEst !== '' && !(+d.itemEst >= 0 && +d.itemEst <= 2000)) return er.textContent = 'Anggaran harga barang tidak sah.';
+    if (d.itemEst !== '' && !(+d.itemEst >= 0 && +d.itemEst <= 2000)) return er.textContent = t('e_itemEst');
     go('review');
   };
 };
@@ -414,7 +415,7 @@ function openPicker(kind, done) {
   const close = () => { closed = true; clearTimeout(rt); try { map && map.remove(); } catch (_) {} el.remove(); };
   onCleanup(close);
   el.querySelector('[data-x]').onclick = close;
-  if (!window.L) { el.querySelector('#perr').textContent = 'Peta tidak dapat dimuatkan.'; }
+  if (!window.L) { el.querySelector('#perr').textContent = t('e_map'); }
   const map = window.L ? L.map(el.querySelector('#pm'), { zoomControl: true }).setView(start, cur ? 17 : 14) : null;
   if (map) L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
   let typed = !!cur, seq = 0;
@@ -513,7 +514,9 @@ async function submitOrder(btn, er) {
   if (name.length < 3 || !phoneOk(phone)) { er.innerHTML = esc(t('errPhone')) + ` <button class="lnk redt" data-go="account" style="font-weight:800">${esc(t('account'))} ›</button>`; return; }
   if (!PAY[d.pay] || !PAY[d.pay].on) { er.textContent = t('notActive'); return; }
   if (!FB.ok) { er.textContent = t('errNoFb'); return; }
-  try { const lt = LS.get(scoped('lastSend'), 0), w = 30000 - (Date.now() - lt); if (w > 0) { er.textContent = 'Sila tunggu ' + Math.ceil(w / 1000) + ' saat sebelum menghantar tempahan baharu.'; return; } } catch (_) {}
+  if (!navigator.onLine) { er.textContent = t('offline'); return; }
+  if (btn.disabled) return;
+  try { const lt = LS.get(scoped('lastSend'), 0), w = 30000 - (Date.now() - lt); if (w > 0) { er.textContent = t('waitSec').replace('{n}', Math.ceil(w / 1000)); return; } } catch (_) {}
   if (!d.pendingId) { d.pendingId = newId(); saveDraft(); }
   const id = d.pendingId, ref = 'RKB-' + id.slice(0, 4).toUpperCase(), buy = BUY_ITEMS.includes(d.item) && d.pay === 'cash';
   const itemEst = buy ? Math.max(0, r2(+d.itemEst || 0)) : 0, minCash = Math.max(0, +(CFG.walletMinCash || 0));
@@ -524,7 +527,7 @@ async function submitOrder(btn, er) {
   busy(btn, true, t('sending'));
   try {
     const res = await call('createCustomerOrder', { orderId: id, order, contact });
-    if (!res || !Number.isFinite(Number(res.price))) throw new Error('Harga rasmi daripada pelayan tidak diterima.');
+    if (!res || !Number.isFinite(Number(res.price))) throw new Error(t('e_price'));
     const oid = res.orderId || id;
     S.orders = [{ id: oid, ref: res.ref || ref, at: Date.now(), svc: d.item }].concat(S.orders.filter(o => o.id !== oid)).slice(0, 100); persist('orders');
     S.ostate[oid] = { status: res.status || 'baru' }; persist('ostate');
@@ -556,8 +559,12 @@ ROUTES.order = function (id) {
   ref.on('value', cb, e => { $('#ob').innerHTML = `<div class="notice">⚠️ ${esc(t('loadFail'))} (${esc(e.code || e.message)})</div>`; });
   onCleanup(() => { ref.off('value', cb); if (map) { try { map.remove(); } catch (_) {} } });
   function modeOf(o) { if (!o) return 'none'; if (o.status === 'baru') return 'radar'; if (o.status === 'semakan_admin') return 'review'; if (o.status === 'diterima' || o.status === 'diambil') return 'track'; if (o.status === 'selesai') return 'done'; if (o.status === 'batal') return 'cancel'; return 'other'; }
+  let sig = '';
   function paint() {
-    const m = modeOf(o);
+    const m = modeOf(o), sg = m + '|' + !!(o && o.rating && o.rating.stars) + '|' + !!(o && o.conf && o.conf.v);
+    if (m === mode && m === 'done' && sg !== sig) { sig = sg; full(); return; } // penilaian / pengesahan terima berjaya → lukis semula
+    sig = sg;
+    if (m !== mode && o && o.status) { const sr = document.getElementById('srs'); if (sr) sr.textContent = t('statusNow').replace('{s}', statusLabel(o.status)); }
     if (m !== mode) { if (map) { try { map.remove(); } catch (_) {} map = null; rmk = null; line = null; plan = null; } mode = m; full(); }
     else if (m === 'track') updateTrack();
   }
@@ -588,7 +595,7 @@ ROUTES.order = function (id) {
     if (mode === 'track') {
       box.innerHTML = `<div class="card"><div class="rider"><span class="av">🧑‍✈️</span><span class="tx"><span class="pill ok">${esc(t('riderFound'))}</span><b id="rn"></b><span class="mut small" id="rp"></span></span><span id="rc" style="display:flex;gap:8px"></span></div></div>
         <div class="card"><ul class="tl" id="tl"></ul></div>
-        <div class="card" style="padding:8px"><div class="map tall" id="tmap"></div><div class="mut small" id="gps" style="padding:8px 6px 2px"></div></div>
+        <div class="card" style="padding:8px"><div class="map tall" id="tmap" role="region" aria-label="${esc(t('mapLabel'))}"></div><div class="mut small" id="gps" style="padding:8px 6px 2px"></div></div>
         ${summary()}<div id="payc"></div>`;
       initMap(); updateTrack(); return;
     }
@@ -597,11 +604,11 @@ ROUTES.order = function (id) {
       box.innerHTML = `<div class="center" style="padding:10px 0 6px"><div class="bigok">✓</div><h2 style="margin:8px 0 2px">${esc(t('completed'))}</h2><p class="mut" style="margin:0">${esc(t('thanks'))}</p></div>
         <div class="card center" id="rate"><div class="h2" style="justify-content:center">${esc(t('rateRider'))}</div>
           ${rated ? `<div class="stars">${[1, 2, 3, 4, 5].map(i => `<span style="font-size:34px;color:${i <= o.rating.stars ? 'var(--gold)' : '#DDD'}">★</span>`).join('')}</div><p class="okt">${esc(t('ratingSent'))}</p>`
-            : `<div class="stars" id="st">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-s="${i}" aria-label="${i} bintang">★</button>`).join('')}</div>
+            : `<div class="stars" id="st">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-s="${i}" aria-pressed="false" aria-label="${esc(t('starN').replace('{n}', i))}">★</button>`).join('')}</div>
           <div class="fld"><textarea id="rcm" maxlength="140" placeholder="${esc(t('writeReview'))}"></textarea></div><div class="err" id="rerr"></div><button class="btn" id="rs" disabled>${esc(t('sendRating'))}</button>`}</div>
         ${(o.conf && o.conf.v) ? '' : `<button class="btn out" id="cr" style="margin-bottom:12px">✅ ${esc(t('confirmRecv'))}</button>`}
         ${summary()}<div id="payc"></div><button class="btn soft" data-go="send">${esc(t('bookNow'))}</button>`;
-      const stEl = $('#st'); if (stEl) stEl.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; stars = +b.dataset.s; $$('#st button').forEach(x => x.classList.toggle('on', +x.dataset.s <= stars)); $('#rs').disabled = false; };
+      const stEl = $('#st'); if (stEl) stEl.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; stars = +b.dataset.s; $$('#st button').forEach(x => { x.classList.toggle('on', +x.dataset.s <= stars); x.setAttribute('aria-pressed', String(+x.dataset.s <= stars)); }); $('#rs').disabled = false; };
       const rs = $('#rs'); if (rs) rs.onclick = async () => {
         if (!stars) return; busy(rs, true);
         const r = { stars, t: Date.now() }, c = $('#rcm').value.trim().slice(0, 140); if (c) r.c = c;
@@ -618,8 +625,8 @@ ROUTES.order = function (id) {
     const b = $('#payc'); if (!b) return;
     if (o.pay !== 'online' || !(o.status === 'diambil' || o.status === 'selesai')) { b.innerHTML = ''; return; }
     const show = v => {
-      const okQr = v && typeof v.qr === 'string' && /^(https:\/\/|data:image\/(png|jpe?g|webp);base64,)/.test(v.qr);
-      b.innerHTML = `<div class="card"><div class="h2">🏦 ${esc(t('manual'))} · ${rm(o.price)}</div>${v && (v.acc || okQr) ? `${v.bank ? `<div>${esc(v.bank)}</div>` : ''}${v.acc ? `<div>No. akaun: <b>${esc(v.acc)}</b></div>` : ''}${v.name ? `<div>${esc(v.name)}</div>` : ''}${okQr ? `<img alt="QR" src="${esc(v.qr)}" style="display:block;max-width:220px;width:100%;margin:10px auto 0;border-radius:12px">` : ''}` : `<div class="mut">Rider akan memberi butiran bayaran.</div>`}</div>`;
+      const okQr = v && typeof v.qr === 'string' && /^(https:\/\/res\.cloudinary\.com\/|data:image\/(png|jpe?g|webp);base64,)/.test(v.qr);
+      b.innerHTML = `<div class="card"><div class="h2">🏦 ${esc(t('manual'))} · ${rm(o.price)}</div>${v && (v.acc || okQr) ? `${v.bank ? `<div>${esc(v.bank)}</div>` : ''}${v.acc ? `<div>${esc(t('accNo'))}: <b>${esc(v.acc)}</b></div>` : ''}${v.name ? `<div>${esc(v.name)}</div>` : ''}${okQr ? `<img alt="QR" src="${esc(v.qr)}" style="display:block;max-width:220px;width:100%;margin:10px auto 0;border-radius:12px">` : ''}` : `<div class="mut">Rider akan memberi butiran bayaran.</div>`}</div>`;
     };
     if (S.pubCfg) show(S.pubCfg.payment); else FB.db.ref('publicConfig/payment').once('value').then(s => { S.pubCfg = { payment: s.val() }; show(s.val()); }).catch(() => show(null));
   }
@@ -654,7 +661,7 @@ ROUTES.order = function (id) {
     const loc = o.riderLoc, gpsEl = $('#gps');
     if (loc && validLL(loc) && map) {
       const ll = [+loc.lat, +loc.lng], age = Date.now() - (+loc.t || 0), fresh = age >= 0 && age <= 90000;
-      if (!rmk) { rmk = L.marker(ll, { icon: riderIcon(), zIndexOffset: 900 }).addTo(map); const b = [ll]; if (pm && st === 'diterima') b.push(pm.getLatLng()); if (dm) b.push(dm.getLatLng()); map.fitBounds(L.latLngBounds(b), { padding: [40, 40], maxZoom: 16, animate: false }); }
+      if (!rmk) { rmk = L.marker(ll, { icon: riderIcon(), zIndexOffset: 900, title: 'Rider', keyboard: false }).addTo(map); const b = [ll]; if (pm && st === 'diterima') b.push(pm.getLatLng()); if (dm) b.push(dm.getLatLng()); map.fitBounds(L.latLngBounds(b), { padding: [40, 40], maxZoom: 16, animate: false }); }
       else glide(rmk, ll);
       const target = st === 'diterima' ? o.pick : o.drop;
       const moved = !lastRiderLL || hav(lastRiderLL, ll) > 0.08;
@@ -717,7 +724,7 @@ function sysNotify(title, body) {
 ROUTES.orders = function (tab) {
   tab = tab || 'all';
   view(hdr(t('myOrders'), { back: false }) + `<div class="pad"><div class="tabs" role="tablist">${[['all', 'all'], ['ongoing', 'ongoing'], ['done', 'done']].map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}" data-go="orders/${k}">${esc(t(l))}</button>`).join('')}</div><div id="ol"></div>
-    <a class="btn out sm" href="../customer-shop.html" style="width:100%;margin-top:6px">🛒 Pesanan Marketplace (kedai)</a></div>`, { nav: 'orders' });
+    <a class="btn out sm" href="../customer-shop.html" style="width:100%;margin-top:6px">${esc(t('mkOrders'))}</a></div>`, { nav: 'orders' });
   const ol = $('#ol');
   const draw = () => {
     if (!S.orders.length) { ol.innerHTML = `<div class="empty"><span class="em">🧾</span>${esc(t('noOrders'))}</div><button class="btn" data-go="send">${esc(t('bookNow'))}</button>`; return; }
@@ -773,7 +780,7 @@ function shopSheet(u) {
     <div class="mut">${esc(s.cat || '')}${s.addr ? ' · ' + esc(s.addr) : ''}</div>${s.desc ? `<p>${esc(s.desc)}</p>` : ''}${s.promo ? `<p class="redt">🏷️ ${esc(s.promo)}</p>` : ''}
     <p><span class="pill ${s.open ? 'ok' : 'red'}">${s.open ? esc(t('open')) : esc(t('closed'))}</span></p>
     <a class="btn" href="../customer-shop.html" ${s.open ? '' : 'aria-disabled="true" style="opacity:.6"'}>🛒 ${esc(t('shopOrderVia'))}</a>
-    <p class="mut small">Pesanan Marketplace diproses oleh halaman kedai MYRIDERKU sedia ada (troli, markup & caj hantar disahkan pelayan).</p>
+    <p class="mut small">${esc(t('mkNote'))}</p>
     <button class="btn out" data-close>${esc(t('close'))}</button>`);
   sh.el.querySelector('#fv').onclick = e => {
     const i = S.favs.findIndex(f => f.type === 'shop' && f.id === u);
@@ -825,7 +832,7 @@ ROUTES.account = function () {
     <label class="l" for="ph">${esc(t('phone'))}</label><div class="fld"><span class="ic">📞</span><input id="ph" type="tel" inputmode="tel" maxlength="15" value="${esc(p.phone || '')}" autocomplete="tel"></div>
     <label class="l">${esc(t('email'))}</label><div class="fld" style="background:#F6F3F2"><span class="ic">✉️</span><input value="${esc(S.user.email || '')}" disabled></div>
     <label class="l" for="ad">${esc(t('myAddr'))}</label><div class="fld"><textarea id="ad" maxlength="300" placeholder="${esc(t('addrDetail'))}">${esc(p.address || se.address || '')}</textarea></div>
-    ${se.profileComplete ? '<p class="okt small">✓ Profil pelayan lengkap</p>' : `<p class="mut small">${esc(t('profileNeedAddr'))}</p>`}
+    ${se.profileComplete ? `<p class="okt small">${esc(t('profSrvOk'))}</p>` : `<p class="mut small">${esc(t('profileNeedAddr'))}</p>`}
     <div class="err" id="err" role="alert"></div><button class="btn" id="go" type="submit">${esc(t('save'))}</button></form></div>`);
   $('#f').onsubmit = async e => {
     e.preventDefault(); const er = $('#err'); er.textContent = '';
@@ -836,7 +843,7 @@ ROUTES.account = function () {
     try { await S.user.updateProfile({ displayName: nm }); } catch (_) {}
     if (ad.length >= 8) {
       try { await call('saveCustomerProfile', { name: nm, address: ad }); await refreshSession(); toast(t('saved')); }
-      catch (x) { er.textContent = 'Disimpan pada peranti. Pelayan: ' + fbMsg(x); }
+      catch (x) { er.textContent = t('savedLocal') + fbMsg(x); }
     } else toast(t('saved'));
     busy(b, false);
   };
@@ -844,7 +851,7 @@ ROUTES.account = function () {
 ROUTES.addresses = function () {
   const draw = () => {
     view(hdr(t('myAddr')) + `<div class="pad">${S.addresses.length ? `<div class="list">${S.addresses.map((a, i) => `<div class="li"><span class="ic">⭐</span><span class="tx"><b>${esc(a.label)}</b><span>${esc(a.addr)}</span></span><button class="btn soft sm" data-del="${i}">${esc(t('del'))}</button></div>`).join('')}</div>` : `<div class="empty"><span class="em">📍</span>${esc(t('noAddr'))}</div>`}
-      <button class="btn" id="add">＋ ${esc(t('addAddr'))}</button><p class="mut small">Alamat disimpan pada peranti ini (menunggu keputusan D13).</p></div>`);
+      <button class="btn" id="add">＋ ${esc(t('addAddr'))}</button><p class="mut small">${esc(t('addrLocal'))}</p></div>`);
     $$('[data-del]').forEach(b => b.onclick = () => { S.addresses.splice(+b.dataset.del, 1); persist('addresses'); draw(); });
     $('#add').onclick = () => openPicker('pick', p => {
       const s = sheet(`<label class="l" for="lb">${esc(t('label'))}</label><div class="fld"><input id="lb" maxlength="30" value="Rumah"></div><button class="btn" id="ok">${esc(t('save'))}</button>`);
@@ -880,12 +887,9 @@ ROUTES.help = function () {
     if (k === 'wa1' || k === 'wa2') { if (wa) window.open(waL('Salam MYRIDERKU, saya perlukan bantuan.'), '_blank', 'noopener'); return; }
     if (k === 'rep') { const last = S.orders[0]; if (wa) window.open(waL('LAPORAN MASALAH MYRIDERKU' + (last ? ' · Pesanan #' + (last.ref || last.id) : '') + '\n\nButiran: '), '_blank', 'noopener'); return; }
     if (k === 'faq') { sheet(`<div class="h2">${esc(t('faq'))}</div>${[
-      ['Bagaimana tambang dikira?', 'RM5.00 untuk 5 KM pertama, kemudian RM1.00 bagi setiap KM tambahan. Caj kereta dan caj hujan (jika hujan dikesan) ditambah. Jumlah muktamad disahkan pelayan.'],
-      ['Bolehkah saya batalkan pesanan?', 'Boleh, sebelum Rider menerima pesanan. Selepas Rider menerima, hubungi Rider atau sokongan.'],
-      ['Bagaimana saya tahu lokasi Rider?', 'Peta Jejak Pesanan memaparkan lokasi GPS sebenar yang dihantar oleh telefon Rider. Jika GPS belum diterima, peta memaparkan status itu.'],
-      ['Kaedah bayaran apa yang tersedia?', 'Tunai/COD dan Transfer/QR manual. FPX, QRPayBiz dan E-Wallet akan diaktifkan selepas integrasi rasmi.']
+      [t('faq1q'), t('faq1a')], [t('faq2q'), t('faq2a')], [t('faq3q'), t('faq3a')], [t('faq4q'), t('faq4a')]
     ].map(([q, a]) => `<details class="card flat"><summary><b>${esc(q)}</b></summary><p class="mut">${esc(a)}</p></details>`).join('')}<button class="btn out" data-close>${esc(t('close'))}</button>`); return; }
-    sheet(`<div class="h2">${esc(t(k === 'terms' ? 'terms' : 'privacy'))}</div><div class="notice">Dokumen rasmi ${esc(t(k === 'terms' ? 'terms' : 'privacy'))} MYRIDERKU belum dimuat naik ke aplikasi. Dokumen ini perlu disediakan dan diluluskan oleh Pengasas (termasuk pematuhan PDPA 2010) sebelum LIVE.</div><button class="btn out" data-close>${esc(t('close'))}</button>`);
+    sheet(`<div class="h2">${esc(t(k === 'terms' ? 'terms' : 'privacy'))}</div><div class="notice">${esc(t('docPending').replace('{d}', t(k === 'terms' ? 'terms' : 'privacy')))}</div><button class="btn out" data-close>${esc(t('close'))}</button>`);
   };
 };
 ROUTES.language = function () {
@@ -897,8 +901,8 @@ ROUTES.notifs = function () {
   const canN = 'Notification' in window, perm = canN ? Notification.permission : 'unsupported';
   view(hdr(t('notif')) + `<div class="pad">
     <div class="card"><div class="row2"><span>🔊 ${esc(t('sound'))}</span><button class="btn sm ${S.muted ? 'out' : ''}" id="mu">${esc(S.muted ? t('soundOff') : t('soundOn'))}</button></div>
-    ${canN ? `<div class="row2"><span>📲 Notifikasi pelayar</span>${perm === 'granted' ? '<span class="pill ok">✓</span>' : perm === 'denied' ? '<span class="pill red">Disekat</span>' : '<button class="btn sm" id="np">Benarkan</button>'}</div>` : ''}
-    <p class="mut small" style="margin:6px 0 0">Notifikasi berfungsi semasa app dibuka. Push latar belakang memerlukan VAPID key (D11).</p></div>
+    ${canN ? `<div class="row2"><span>📲 ${esc(t('browserNotif'))}</span>${perm === 'granted' ? '<span class="pill ok">✓</span>' : perm === 'denied' ? `<span class="pill red">${esc(t('blockedP'))}</span>` : '<button class="btn sm" id="np">Benarkan</button>'}</div>` : ''}
+    <p class="mut small" style="margin:6px 0 0">${esc(t('notifNote'))}</p></div>
     ${S.notifs.length ? `<div class="list">${S.notifs.map(n => `<button class="li" ${n.orderId ? `data-go="order/${esc(n.orderId)}"` : ''}><span class="ic">${n.read ? '🔔' : '🟡'}</span><span class="tx"><b style="font-weight:${n.read ? 600 : 800}">${esc(n.msg)}</b><span>${esc(dt(n.at))}</span></span></button>`).join('')}</div>` : `<div class="empty"><span class="em">🔔</span>${esc(t('noNotif'))}</div>`}</div>`);
   $('#mu').onclick = () => { S.muted = !S.muted; LS.set('muted', S.muted); SND.unlock(); if (!S.muted) SND.play('info'); render(); };
   const np = $('#np'); if (np) np.onclick = async () => { try { await Notification.requestPermission(); } catch (_) {} render(); };
@@ -912,7 +916,18 @@ function netBanner() {
   if (!b) { b = document.createElement('div'); b.id = 'netbar'; b.className = 'netbar'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
   b.textContent = '📡 ' + t('offline');
 }
-addEventListener('online', netBanner); addEventListener('offline', netBanner);
+addEventListener('offline', netBanner);
+addEventListener('online', () => { netBanner(); if (/^#\/orders/.test(location.hash) || !location.hash) render(); });
 if (!navigator.onLine) netBanner();
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}));
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+  // Versi baharu: JANGAN muat semula automatik (boleh mengganggu tempahan yang sedang diisi) — tawarkan butang.
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || document.getElementById('updbar')) return;
+    const b = document.createElement('div'); b.id = 'updbar'; b.className = 'updbar'; b.setAttribute('role', 'status');
+    b.innerHTML = `<span>🔄 ${esc(t('newVersion'))}</span><button type="button" class="btn sm" id="updgo">${esc(t('reloadNow'))}</button>`;
+    document.body.appendChild(b); b.querySelector('#updgo').onclick = () => location.reload();
+  });
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js', { scope: './' }).then(r => { setInterval(() => r.update().catch(() => {}), 30 * 60 * 1000); }).catch(() => {}));
+}
 })();

@@ -1,0 +1,24 @@
+
+== Profil A: Android rendah (CPU 4x) + 4G lemah (1.6 Mbps, RTT 150 ms)
+   Lawatan pertama: sedia 4095 ms · FCP 2556 · LCP 2556 · DCL 2552 · muat turun 198 KB · long task 1 (50 ms) · heap 4 MB
+   Lawatan ulangan: sedia 1927 ms · FCP 212 · muat turun 0 KB
+   Log masuk→utama 167 ms · navigasi {"orders":45,"market":35,"profile":37,"home":26,"send/parcel":56} · buka peta 151 ms · heap +0.08 MB · peta tertinggal 0
+   PASS | Lawatan pertama: borang log masuk sedia: 4095 (had 5000)
+   PASS | Lawatan ulangan (SW): borang log masuk sedia: 1927 (had 2500)
+   PASS | Log masuk → skrin utama: 167 (had 2000)
+   PASS | Navigasi skrin (maksimum): 56 (had 1500)
+   PASS | Pertumbuhan heap selepas 20 kitaran (MB): 0.08 (had 5)
+   PASS | Peta Leaflet tertinggal selepas navigasi: 0 (had 0)
+
+== Profil B: Android sangat rendah (CPU 6x) + 3G perlahan (400 Kbps, RTT 400 ms)
+   Lawatan pertama: sedia 9451 ms · FCP 7900 · LCP 7900 · DCL 7899 · muat turun 198 KB · long task 1 (59 ms) · heap 4.2 MB
+   Lawatan ulangan: sedia 2105 ms · FCP 500 · muat turun 0 KB
+   Log masuk→utama 210 ms · navigasi {"orders":52,"market":45,"profile":40,"home":23,"send/parcel":55} · buka peta 152 ms · heap +0.08 MB · peta tertinggal 0
+   PASS | Lawatan pertama: borang log masuk sedia: 9451 (had 12000)
+   PASS | Lawatan ulangan (SW): borang log masuk sedia: 2105 (had 3500)
+   PASS | Log masuk → skrin utama: 210 (had 3000)
+   PASS | Navigasi skrin (maksimum): 55 (had 2500)
+   PASS | Pertumbuhan heap selepas 20 kitaran (MB): 0.08 (had 5)
+   PASS | Peta Leaflet tertinggal selepas navigasi: 0 (had 0)
+
+JUMLAH: 12/12 PASS (prestasi — anggaran emulasi, bukan peranti sebenar)

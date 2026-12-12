@@ -4,6 +4,8 @@ Tarikh: 2026-12-12 · Branch: `claude/myriderku-customer-app-30q7uj`
 **Tiada deploy, tiada merge, tiada perubahan fail/Rules/database/konfigurasi LIVE.** Hanya folder `customer-app/` (tidak digunakan oleh LIVE) dan dokumen diubah.
 Fasa ini dipilih kerana tidak memerlukan keputusan Pengasas. Kerja backend, kewangan dan pembayaran sebenar kekal menunggu D1, D2 (sumber V91), D4–D9 dan semakan Rules produksi.
 
+> **Kemas kini Fasa 3B:** Leaflet `unpkg`+SRI dan Firebase `gstatic` telah digantikan dengan salinan hos sendiri dalam `customer-app/vendor/`; CSP diketatkan. Lihat `08_LAPORAN_UAT_FASA3B.md` §B.
+
 ## A. Ringkasan
 | Bidang | Hasil |
 |---|---|
