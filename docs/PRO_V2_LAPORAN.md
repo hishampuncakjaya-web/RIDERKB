@@ -99,3 +99,16 @@ Modul bersama `myriderku-pro.js` dipasang ke dalam portal sedia ada. Log masuk, 
 - Gambar 3D maskot: versi vektor disediakan. Jika Pengasas mempunyai fail 3D asal (PNG lutsinar beresolusi tinggi), ia boleh menggantikan `myriderku-mascot.svg` tanpa perubahan kod.
 - Top Up, Pindah Wang, Modal Pusingan dan Beli Guna Baki: menunggu Billplz (D9) dan kelulusan polisi.
 - Ride penumpang: D5.
+
+## Log deploy (12 Dis 2026)
+
+1. **Cubaan deploy dari Cloud Shell.** Sandaran RTDB berjaya dibuat (`~/myriderku-sandaran/20261212-*`).
+2. **Functions: GAGAL.** Billing projek tidak aktif (`UREQ_PROJECT_BILLING_NOT_OPEN`, `billingEnabled: false`). Pemeriksaan menunjukkan 0/52 fungsi menjawab, termasuk fungsi lama. Ini bermakna backend LIVE sudah terhenti disebabkan billing, bukan disebabkan deploy ini.
+3. **Hosting.** Versi skrip `a2a0238` belum mempunyai pagar "jangan sentuh Hosting jika Functions gagal", jadi frontend V93 (`93453ad6d4e9a39a`) sempat dinaikkan ke LIVE.
+4. **Rollback Hosting: BERJAYA.** LIVE dikembalikan ke versi asal `8db7118edad91bc5`, disahkan melalui API Hosting.
+5. **Skrip dibaiki (`c3debb5`).**
+   - Billing disemak di awal; skrip berhenti tanpa mengubah apa-apa jika billing tidak aktif.
+   - Hosting tidak disentuh melainkan semua Functions berjaya dideploy.
+   - Tiada prompt `gcloud` yang tersembunyi.
+   - Had masa dikenakan pada setiap semakan.
+6. **Langkah seterusnya.** Pengasas mengaktifkan semula billing (pelan Blaze), kemudian menjalankan semula skrip.
