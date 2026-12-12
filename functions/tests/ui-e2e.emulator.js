@@ -297,6 +297,46 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SHOTS) await prp.screenshot({path:SHOTS+'/komuniti-push.png'});
     await pa.goto('http://127.0.0.1:8088/admin-ciri.html'); await pa.waitForSelector('[data-row="pushTelefon"] button');
     say('HENTI'); await pa.click('[data-row="pushTelefon"] button'); await pa.waitForTimeout(800); });
+  await T('Aliran Marketplace: kedai sahkan item satu persatu (kad kekal terbuka) → Rider dikunci sehingga Siap → selepas Rider ambil, kedai tiada butang Batal', async()=>{
+    const vUid=await mkUser('vendor.ujian@example.test','Rahsia123!',true), FID='mkFLOW0001', now=Date.now();
+    await dbPut('vendors/'+vUid,{approved:true,name:'Vendor Ujian',shop:'Kedai Ujian',email:'vendor.ujian@example.test'});
+    await dbPut('vshops/'+vUid,{name:'Kedai Ujian',cat:'Makanan & Minuman',open:true,approved:true,lat:6.125,lng:102.238});
+    await dbPut('vorders/'+vUid+'/'+FID,{status:'diterima',delivery:true,ref:'F1',createdAt:now,customerUid:'custX',name:'Aiman',phone:'0123456789',addr:'Rumah Aiman',pay:'cash',sub:10,total:10,items:{i0:{n:'Nasi Ayam',q:1,p:8},i1:{n:'Teh Ais',q:1,p:2}},riderUid:rUid,riderName:'Rider Ujian',riderStatus:'diterima',t:{diterima:now}});
+    await dbPut('orders/'+FID,{status:'diterima',riderUid:rUid,ref:'F1',createdAt:now,service:'Marketplace',vehicle:'Motosikal',km:2,price:5,pay:'cash',need:15,pick:{lat:6.125,lng:102.238,addr:'Kedai Ujian'},drop:{lat:6.13,lng:102.25,addr:'Rumah Aiman'},marketplace:{vendorUid:vUid,ref:'F1'},vendorStatus:'diterima',vendorCheck:{done:0,total:2},pickPhoto:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',t:{diterima:now}});
+    const cv=await ctx(), pvd=await cv.newPage(); watch(pvd); await pvd.setViewportSize({width:390,height:844});
+    await pvd.goto('http://127.0.0.1:8088/vendor.html'); await pvd.waitForFunction(()=>window.RKB&&RKB.auth,null,{timeout:30000});
+    await pvd.evaluate(()=>RKB.auth.signInWithEmailAndPassword('vendor.ujian@example.test','Rahsia123!'));
+    const card='#olist details.oc[data-oid="'+FID+'"]';
+    await pvd.waitForSelector(card+' [data-chk="i0"]',{state:'attached',timeout:30000});
+    await pvd.evaluate(()=>{ try{ go('order') }catch(e){} });
+    ok(await pvd.$eval(card,d=>d.open),'kad pesanan disediakan terbuka');
+    ok(await pvd.$eval(card,d=>{const b=d.querySelector('.order-details [data-a="rdy"]');return !!b&&b.disabled}),'"Dah siap" dalam kad & dikunci sebelum semua item disahkan');
+    ok(await pvd.$eval(card,d=>!!d.querySelector('.order-details .rider-assigned-card')&&!!d.querySelector('.order-details .acts [data-a="can"]')),'butang kekal dalam kad walaupun Rider ditugaskan');
+    // Rider: butang ambil barang dikunci selagi kedai belum Siap
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForSelector('#tabs [data-t="aktif"]',{timeout:30000}); await prp.click('#tabs [data-t="aktif"]'); await prp.waitForFunction(id=>/Menunggu kedai sahkan item \(0\/2\)/.test((document.querySelector('[data-k="'+id+'"][data-a="lock"]')||{}).textContent||''),FID,{timeout:30000});
+    await pvd.$eval(card+' [data-chk="i0"]',c=>c.click());
+    for(let i=0;i<20&&!(await dbGet('vorders/'+vUid+'/'+FID+'/chk/i0'));i++) await pvd.waitForTimeout(300);
+    await pvd.waitForFunction(s=>{const d=document.querySelector(s);return d&&d.querySelector('[data-chk="i0"]').checked},card,{timeout:15000});
+    ok(await pvd.$eval(card,d=>d.open),'kad kekal terbuka selepas item disahkan (kemas kini masa nyata)');
+    ok(await pvd.$eval(card+' [data-a="rdy"]',b=>b.disabled),'masih dikunci (1/2)');
+    ok((await dbGet('orders/'+FID+'/vendorCheck/done'))===1,'kemajuan dicerminkan kepada Rider');
+    await pvd.$eval(card+' [data-chk="i1"]',c=>c.click());
+    await pvd.waitForFunction(s=>{const b=document.querySelector(s+' [data-a="rdy"]');return b&&!b.disabled},card,{timeout:15000});
+    await pvd.click(card+' [data-a="rdy"]');
+    for(let i=0;i<20&&(await dbGet('vorders/'+vUid+'/'+FID+'/status'))!=='siap';i++) await pvd.waitForTimeout(300);
+    ok((await dbGet('orders/'+FID+'/vendorStatus'))==='siap','status Siap dicerminkan');
+    await pvd.waitForFunction(s=>/Rider dalam perjalanan/.test((document.querySelector(s)||{}).textContent||''),card,{timeout:15000});
+    if(SHOTS) await pvd.screenshot({path:SHOTS+'/kedai-sahkan-item.png'});
+    // Rider kini boleh ambil barang
+    await prp.reload(); await prp.waitForSelector('#tabs [data-t="aktif"]',{timeout:30000}); await prp.click('#tabs [data-t="aktif"]'); await prp.waitForSelector('[data-k="'+FID+'"][data-a="diambil"]',{state:'attached',timeout:30000});
+    await prp.$eval('[data-k="'+FID+'"][data-a="diambil"]',b=>b.click());
+    for(let i=0;i<30&&(await dbGet('orders/'+FID+'/status'))!=='diambil';i++) await prp.waitForTimeout(300);
+    ok((await dbGet('orders/'+FID+'/status'))==='diambil','Rider ambil barang selepas Siap');
+    await pvd.waitForFunction(s=>{const d=document.querySelector(s);return d&&d.querySelector('[data-a="fin"]')&&!d.querySelector('[data-a="can"]')},card,{timeout:20000});
+    ok(/tidak boleh dibatalkan|Sahkan diserah kepada Rider/.test(await pvd.textContent(card)),'tiada Batal selepas diambil');
+    if(SHOTS) await pvd.screenshot({path:SHOTS+'/kedai-selepas-diambil.png'});
+    await cv.close();
+  });
   await T('Tiada ralat JavaScript daripada modul PRO V2', async()=>{ ok(proErr.length===0,proErr.join(' | ')); });
   await T('Tiada ralat JavaScript pada halaman yang diuji', async()=>{ ok(errs.length===0,errs.join(' | ')); ok(alerts.length===0,'alert: '+alerts.join(' | ')); });
   await br.close(); srv.close();

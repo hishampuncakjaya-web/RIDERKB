@@ -16,6 +16,7 @@
     riderStatus:['riderUpdateOrderStatus',function(orderId,action,extra){return Object.assign({orderId:orderId,action:action},extra||{})}],
     riderArrival:['riderMarkArrival',function(orderId,kind){return {orderId:orderId,kind:kind}}],
     vendorStatus:['updateVendorOrderStatus',function(orderId,action,prep,reason){return {orderId:orderId,action:action,prepMinutes:prep||0,reason:reason||''}}],
+    vendorCheck:['updateVendorOrderStatus',function(orderId,item,on){return {orderId:orderId,action:'check',item:item,on:on!==false}}],
     adminWallet:['adminAdjustRiderWallet',function(riderUid,amount,note){return {riderUid:riderUid,amount:amount,note:note||''}}],
     customerReceipt:['customerConfirmReceipt',function(orderId,value,message){return {orderId:orderId,value:value,message:message||''}}],
     vendorSetCover:['vendorSetCover',function(image){return image?{image:image}:{remove:true}}],

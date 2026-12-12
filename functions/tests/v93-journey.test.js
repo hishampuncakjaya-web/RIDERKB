@@ -255,12 +255,29 @@ async function webhook(fields, key) {
   await T('MARKETPLACE: Rider terima, GPS dikongsi kepada Vendor, hantar selesai; kedai siap & selesai → ganjaran 10%/5%', async () => {
     await db.ref('dispatch/' + MK + '/open').set(true);
     await call('acceptOrder', 'R1', { orderId: MK });
+    // Aliran Pengasas: Rider TIDAK boleh ambil barang sebelum kedai sahkan setiap item & tanda Siap.
+    await fails(call('riderUpdateOrderStatus', 'R1', { orderId: MK, action: 'pickup' }), 'failed-precondition', /belum mengesahkan/);
+    await fails(call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'ready' }), 'failed-precondition', /satu persatu/);
+    const c1 = await call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'check', item: 'i0' });
+    expect(c1.check.done === 1 && c1.check.total === 2, 'kemajuan semakan ' + JSON.stringify(c1));
+    await fails(call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'ready' }), 'failed-precondition', /satu persatu/);
+    await fails(call('updateVendorOrderStatus', 'V2', { orderId: MK, action: 'check', item: 'i1' }), 'failed-precondition', /bukan milik/);
+    await call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'check', item: 'i1' });
+    const vc = await val('orders/' + MK + '/vendorCheck');
+    expect(vc.done === 2 && vc.total === 2, 'vendorCheck dicerminkan kepada Rider ' + JSON.stringify(vc));
+    const lr = await call('listRiderOrders', 'R1', {});
+    expect(lr.orders[MK] && lr.orders[MK].marketplace === true && lr.orders[MK].vendorStatus === 'diterima' && lr.orders[MK].vendorCheck.done === 2, 'Rider nampak status kedai');
+    await fails(call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'complete' }), 'failed-precondition');
     try { await call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'ready' }); } catch (e) { throw new Error('ready: ' + e.message + ' ' + JSON.stringify(await val('vorders/V1/' + MK + '/status'))); }
     expect((await val('orders/' + MK + '/status')) === 'diterima', 'status Rider ditimpa oleh kedai');
     const g = await call('riderPublishLocation', 'R1', { orderId: MK, loc: { lat: 6.127, lng: 102.241 } });
     const vo = await val('vorders/V1/' + MK);
     expect(g.vendor && vo.riderLoc && vo.riderName === 'Rider Satu' && vo.riderStatus === 'diterima', 'GPS Vendor');
+    await fails(call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'complete' }), 'failed-precondition', /Ambil barang/);
     await call('riderUpdateOrderStatus', 'R1', { orderId: MK, action: 'pickup' });
+    // Selepas Rider ambil barang: kedai TIDAK boleh batal.
+    await fails(call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'cancel', reason: 'cuba' }), 'failed-precondition', /tidak boleh dibatalkan/);
+    expect((await val('orders/' + MK + '/status')) === 'diambil' && (await val('vorders/V1/' + MK + '/status')) === 'siap', 'batal selepas ambil tidak mengubah apa-apa');
     try { await call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'complete' }); } catch (e) { throw new Error('complete: ' + e.message + ' ' + JSON.stringify(await val('vorders/V1/' + MK + '/status'))); }
     await call('riderUpdateOrderStatus', 'R1', { orderId: MK, action: 'complete' });
     const L = await val('ledger');
@@ -269,6 +286,28 @@ async function webhook(fields, key) {
     expect(L[MK + '__mentor_mk_customer_5pct'].amountSen === 16 && L[MK + '__mentor_mk_customer_5pct'].account === 'mentor:M1', 'Pembimbing Customer');
     expect(L[MK + '__mentor_fare_2pct'].amountSen === 10 && L[MK + '__rider_commission_due'].amountSen === -105, 'upah penghantaran: ' + JSON.stringify(L[MK + '__rider_commission_due']));
     expect((await val('vorders/V1/' + MK)).riderStatus === 'selesai', 'riderStatus Vendor');
+  });
+
+  await T('MARKETPLACE: kedai batal selepas Rider terima (belum ambil) → penghantaran dibatal & tempahan COD Rider dilepaskan; bayaran online selepas terima → perlu Admin', async () => {
+    const MK2 = 'mkUJIAN0002';
+    await db.ref('ratelimit').remove();
+    await call('createMarketplaceOrder', 'C1', Object.assign(mkOrder(), { orderId: MK2 }));
+    await call('updateVendorOrderStatus', 'V1', { orderId: MK2, action: 'accept', prepMinutes: 10 });
+    await db.ref('dispatch/' + MK2 + '/open').set(true);
+    const held0 = Number(await val('riders/R1/walletReserved') || 0);
+    await call('acceptOrder', 'R1', { orderId: MK2 });
+    const held1 = Number(await val('riders/R1/walletReserved') || 0);
+    expect(held1 > held0, 'COD ditempah ' + held0 + '→' + held1);
+    await call('updateVendorOrderStatus', 'V1', { orderId: MK2, action: 'check', item: 'i0' });
+    // Bayaran dalam talian selepas diterima: kedai tidak boleh batal sendiri (tiada polisi refund automatik).
+    await db.ref('vorders/V1/' + MK2 + '/paymentStatus').set('paid');
+    await fails(call('updateVendorOrderStatus', 'V1', { orderId: MK2, action: 'cancel' }), 'failed-precondition', /Admin/);
+    await db.ref('vorders/V1/' + MK2 + '/paymentStatus').remove();
+    const r = await call('updateVendorOrderStatus', 'V1', { orderId: MK2, action: 'cancel', reason: 'bahan habis' });
+    const d = await val('orders/' + MK2), v = await val('vorders/V1/' + MK2);
+    expect(r.deliveryCancelled === true && d.status === 'batal' && d.cancelledBy === 'vendor' && d.walletReservationReleased === true && v.status === 'batal', JSON.stringify({ d: d.status, v: v.status }));
+    expect(Math.abs(Number(await val('riders/R1/walletReserved') || 0) - held0) < 0.001, 'tempahan COD dilepaskan');
+    await fails(call('riderUpdateOrderStatus', 'R1', { orderId: MK2, action: 'pickup' }), 'failed-precondition');
   });
 
   /* ---------- 7. Pembayaran ---------- */

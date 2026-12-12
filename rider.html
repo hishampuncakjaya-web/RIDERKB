@@ -114,7 +114,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="firebase-config.js"></script>
 <script src="common.js?v=96"></script>
 <script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=97"></script>
+<script src="v81-callables.js?v=98"></script>
 <script src="myriderku-pro.js?v=3"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>
@@ -282,7 +282,10 @@ function riderEarningsRows(o){
 }
 function card(o){
   const ok=eligible(o), C=contacts[o.k]||{}, ph=RKB.phoneOf(o,C), rv=C.recv||o.recv||'';
-  const nx=o.status==='baru'?(ok?['terima','✅ Terima order','grn']:['lock','🔒 Wallet tidak mencukupi · tersedia '+rm(walletAvailable())+', perlu '+rm(o.need),'gry']):{diterima:(o.pickPhoto?['diambil','📦 Barang dah diambil','blu']:null),diambil:(o.dropPhoto?['selesai','🎉 Hantar selesai','grn']:null)}[o.status];
+  let nx=o.status==='baru'?(ok?['terima','✅ Terima order','grn']:['lock','🔒 Wallet tidak mencukupi · tersedia '+rm(walletAvailable())+', perlu '+rm(o.need),'gry']):{diterima:(o.pickPhoto?['diambil','📦 Barang dah diambil','blu']:null),diambil:(o.dropPhoto?['selesai','🎉 Hantar selesai','grn']:null)}[o.status];
+  // Pesanan Marketplace: Rider hanya boleh ambil barang selepas kedai sahkan setiap item dan tanda Siap (dikuatkuasa juga di backend).
+  const vWait=o.status==='diterima'&&o.marketplace&&!['siap','selesai'].includes(o.vendorStatus), vc=o.vendorCheck||{};
+  if(vWait) nx=['lock','⏳ Menunggu kedai sahkan item'+(vc.total?' ('+(+vc.done||0)+'/'+vc.total+')':'')+' & tanda Siap','gry'];
   const p=[o.pick.lat,o.pick.lng], d=[o.drop.lat,o.drop.lng], dd=o.status==='baru'?distTo(o):null;
   return `<details class="card order-compact" ${o.status==='baru'&&!ok?'style="opacity:.7"':''}><summary class="order-summary"><b>#${esc(o.ref)}</b><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge b-${o.status}">${o.status}</span></div>
   <div class="mut" style="margin:4px 0 8px">${RKB.hm(o.createdAt)} · ${esc(o.service)} · ${esc(o.vehicle)} · ${(+o.km||0).toFixed(1)} KM${dd!=null?` · 📏 ${dd.toFixed(1)} KM dari anda`:''}</div>
@@ -335,7 +338,7 @@ $('#list').onclick=async e=>{
       showDone(k);
     } else {
       try{ await MYRIDERKU_V81.riderStatus(k,'pickup'); }
-      catch(err){ toast('Gagal: '+(err.code||err.message)); render(); return }
+      catch(err){ toast('Gagal: '+(err.message||err.code)); render(); return }
       toast('Barang diambil. Menuju lokasi hantar 🛵');
     }
   }

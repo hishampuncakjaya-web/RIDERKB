@@ -151,7 +151,10 @@ exports.releaseCodReservation = onCall({ region: REGION }, async (req) => {
 
 /**
  * Vendor-only status transition. Keeps global orders and vorders mirror in sync.
- * Supported actions: accept, reject, ready, complete, cancel.
+ * Actions: accept, reject, check (sahkan item satu persatu), ready, complete, cancel.
+ * Aliran (keputusan Pengasas): Terima → sahkan SETIAP item → Siap → Rider ambil (hanya selepas Siap) → Diserah.
+ * Batal oleh kedai dibenarkan sebelum Rider mengambil barang sahaja; jika Rider sudah menerima tugasan, pesanan
+ * penghantaran turut dibatalkan dan tempahan Wallet COD Rider dilepaskan (atomik). Selepas diambil: tidak boleh batal.
  */
 exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
   const uid = requireAuth(req);
@@ -160,43 +163,120 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
   const prep = Math.max(0, Math.min(240, Math.round(Number(req.data && req.data.prepMinutes) || 0)));
   const reason = String(req.data && req.data.reason || "").trim().slice(0, 120);
   const transitions = {
-    accept: ["baru", "diterima"],
-    reject: ["baru", "ditolak"],
-    ready: ["diterima", "siap"],
-    complete: ["siap", "selesai"],
-    cancel: ["baru", "batal"]
+    accept: [["baru"], "diterima"],
+    reject: [["baru"], "ditolak"],
+    ready: [["diterima"], "siap"],
+    complete: [["siap"], "selesai"],
+    cancel: [["baru", "diterima", "siap"], "batal"]
   };
+  const PICKED = ["diambil", "selesai"];
+  const ownsDel = (o) => !!o && ((o.marketplace && o.marketplace.vendorUid === uid) || o.vendorUid === uid);   // format V93 & format lama
+  const PAID_MSG = "Pelanggan sudah membayar dalam talian. Pembatalan selepas pesanan diterima perlu diuruskan oleh Admin MYRIDERKU (pemulangan wang).";
+  const vref = db.ref("vorders/" + uid + "/" + orderId);
+
+  /* --- Sahkan item satu persatu (hanya semasa disediakan) --- */
+  if (action === "check") {
+    const idx = String(req.data && req.data.item || ""), on = !(req.data && req.data.on === false);
+    if (!/^i\d{1,2}$/.test(idx)) throw new HttpsError("invalid-argument", "Item tidak sah.");
+    let out = "not-owned", prog = null;
+    await txn(vref, (o) => {
+      if (o === null) { out = "not-owned"; return o; }
+      if (o.status !== "diterima") { out = "bad-state"; return; }
+      if (!o.items || !o.items[idx]) { out = "no-item"; return; }
+      o.chk = Object.assign({}, o.chk || {}); if (on) o.chk[idx] = Date.now(); else delete o.chk[idx];
+      const keys = Object.keys(o.items); prog = { done: keys.filter((k) => o.chk[k]).length, total: keys.length };
+      out = "ok"; return o;
+    });
+    if (out !== "ok") throw new HttpsError("failed-precondition", { "not-owned": "Pesanan ini bukan milik kedai anda.", "bad-state": "Item hanya boleh disahkan semasa pesanan sedang disediakan.", "no-item": "Item tidak ditemui dalam pesanan." }[out] || "Gagal.");
+    const del = await db.ref("orders/" + orderId).once("value");
+    if (ownsDel(del.val())) await db.ref("orders/" + orderId + "/vendorCheck").set(prog);
+    return { ok: true, orderId, action, check: prog };
+  }
   if (!transitions[action]) throw new HttpsError("invalid-argument", "Tindakan Vendor tidak sah.");
+  const [allowed, next] = transitions[action];
+  const timeKey = ({ accept: "diterima", reject: "ditolak", ready: "siap", complete: "selesai", cancel: "batal" })[action];
+  const delSnap = await db.ref("orders/" + orderId).once("value");
+  const delivery0 = delSnap.val();
+
+  /* --- Diserah: pesanan penghantaran hanya selepas Rider mengambil barang --- */
+  if (action === "complete" && ownsDel(delivery0) && !PICKED.includes(delivery0.status)) {
+    throw new HttpsError("failed-precondition", delivery0.riderUid ? "Tunggu Rider tekan \"Ambil barang\" semasa menerima pesanan di kedai anda." : "Pesanan ini belum ada Rider. Tunggu Rider datang mengambil barang.");
+  }
+
+  let outcome = "not-owned", snapshot = null;
+  /* --- Batal selepas diterima dengan pesanan penghantaran wujud: atomik merentas vorders, orders & wallet Rider --- */
+  if (action === "cancel" && ownsDel(delivery0)) {
+    const t = await db.ref("/").transaction((root) => {
+      if (root === null) return root;
+      outcome = "not-owned"; snapshot = null;
+      const vo = root.vorders && root.vorders[uid] && root.vorders[uid][orderId];
+      const od = root.orders && root.orders[orderId];
+      if (!vo || !od) { outcome = "not-owned"; return; }
+      if (!allowed.includes(String(vo.status))) { outcome = "bad-transition"; return; }
+      if (PICKED.includes(od.status)) { outcome = "picked"; return; }
+      if (vo.status !== "baru" && vo.paymentStatus === "paid") { outcome = "paid"; return; }   // tiada polisi refund automatik — Admin uruskan
+      const now = Date.now();
+      vo.status = "batal"; vo.reason = reason || "Dibatalkan kedai"; vo.stk = false; vo.t = Object.assign({}, vo.t || {}, { batal: now });
+      if (od.status !== "batal") {
+        od.status = "batal"; od.vendorStatus = "batal"; od.cancelledBy = "vendor"; od.reason = "Dibatalkan kedai: " + (reason || "tiada sebab");
+        od.t = Object.assign({}, od.t || {}, { batal: now });
+        if (od.pay === "cash" && od.walletReservedBy && !od.walletReservationReleased) {   // lepaskan tempahan COD (sama seperti releaseCodReservation)
+          const rider = root.riders && root.riders[od.walletReservedBy];
+          if (rider) {
+            const amount = money(od.walletReservedAmount || od.need || 0), held = money(rider.walletReserved || 0);
+            rider.walletReserved = Math.max(0, Math.round((held - amount) * 100) / 100);
+            root.riders[od.walletReservedBy] = rider;
+          }
+          od.walletReservationReleased = true; od.walletReservationReleasedAt = now;
+        }
+      }
+      root.vorders[uid][orderId] = vo; root.orders[orderId] = od;
+      snapshot = vo; outcome = "updated"; return root;
+    });
+    if (!t.committed || outcome !== "updated") {
+      throw new HttpsError("failed-precondition", { "not-owned": "Pesanan ini bukan milik kedai anda.", "bad-transition": "Status pesanan telah berubah atau tindakan tidak dibenarkan.", picked: "Rider sudah mengambil barang. Pesanan tidak boleh dibatalkan lagi — hubungi Admin MYRIDERKU jika ada masalah.", paid: PAID_MSG }[outcome] || "Status tidak dapat dikemas kini.");
+    }
+    dispatchApi.clearOffers(orderId).catch((e) => console.error("clearOffers", orderId, e));
+    return { ok: true, orderId, action, deliveryCancelled: true };
+  }
+
   // V93: transaksi pada pesanan kedai itu sahaja (bukan akar). Pesanan penghantaran (orders/{id}) TIDAK ditimpa
   // dengan status kedai — hanya medan vendorStatus dicerminkan, supaya aliran Rider kekal betul.
-  let outcome = "not-owned", snapshot = null;
-  const tx = await txn(db.ref("vorders/" + uid + "/" + orderId), (vendorOrder) => {
+  const tx = await txn(vref, (vendorOrder) => {
     if (vendorOrder === null) { outcome = "not-owned"; return vendorOrder; }
-    const [expected, next] = transitions[action];
-    if (String(vendorOrder.status) !== expected) { outcome = "bad-transition"; return; }
+    if (!allowed.includes(String(vendorOrder.status))) { outcome = "bad-transition"; return; }
+    if (action === "ready") {
+      const keys = Object.keys(vendorOrder.items || {}), chk = vendorOrder.chk || {};
+      if (keys.some((k) => !chk[k])) { outcome = "unchecked"; return; }
+    }
+    if (action === "cancel" && vendorOrder.status !== "baru" && vendorOrder.paymentStatus === "paid") { outcome = "paid"; return; }
     const now = Date.now();
-    const timeKey = ({accept:"diterima",reject:"ditolak",ready:"siap",complete:"selesai",cancel:"batal"})[action];
     vendorOrder.status = next;
     vendorOrder.t = Object.assign({}, vendorOrder.t || {}, { [timeKey]: now });
     if (action === "accept") { vendorOrder.prep = prep; vendorOrder.stk = true; }
-    if (action === "reject" || action === "cancel") { vendorOrder.reason = reason || "Ditolak kedai"; vendorOrder.stk = false; }
+    if (action === "reject" || action === "cancel") { vendorOrder.reason = reason || (action === "reject" ? "Ditolak kedai" : "Dibatalkan kedai"); vendorOrder.stk = false; }
     outcome = "updated"; snapshot = vendorOrder; return vendorOrder;
   });
   if (!tx.committed || outcome !== "updated") {
     const messages = {
       "not-owned": "Pesanan ini bukan milik kedai anda.",
-      "bad-transition": "Status pesanan telah berubah atau tindakan tidak dibenarkan."
+      "bad-transition": "Status pesanan telah berubah atau tindakan tidak dibenarkan.",
+      "unchecked": "Sahkan setiap item satu persatu sebelum menanda pesanan siap.",
+      paid: PAID_MSG
     };
     throw new HttpsError("failed-precondition", messages[outcome] || "Status tidak dapat dikemas kini.");
   }
-  const next = transitions[action][1];
   let offerFor = null;
   if (action === "accept" && snapshot && snapshot.delivery === true) {
     try { if ((await mk.createDeliveryForMarketplace(uid, orderId)).created) offerFor = orderId; }
     catch (e) { console.error("createDeliveryForMarketplace", orderId, e); }
   }
   const del = await db.ref("orders/" + orderId).once("value");
-  if (del.exists()) await db.ref("orders/" + orderId).update({ vendorStatus: next });
+  if (ownsDel(del.val())) {
+    const up = { vendorStatus: next };
+    if (action === "accept") up.vendorCheck = { done: 0, total: Object.keys((snapshot && snapshot.items) || {}).length };
+    await db.ref("orders/" + orderId).update(up);
+  }
   if (offerFor) await dispatchApi.offer(orderId, Object.assign({}, del.val(), { vendorStatus: next })).catch((e) => console.error("offer", orderId, e));
   if (action === "complete") { try { await settleApi.settleMarketplace(uid, orderId); } catch (e) { console.error("settleMarketplace", orderId, e); } }
   return { ok: true, orderId, action };
@@ -254,6 +334,10 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
     if (order.riderUid !== uid) { outcome='forbidden'; return; }
     const [expected, next] = transitions[action];
     if (order.status !== expected) { outcome='bad-transition'; return; }
+    if (action === 'pickup' && order.marketplace && order.marketplace.vendorUid) {   // Rider ambil hanya selepas kedai sahkan semua item & tanda Siap
+      const vo = root.vorders && root.vorders[order.marketplace.vendorUid] && root.vorders[order.marketplace.vendorUid][orderId];
+      if (!vo || !['siap', 'selesai'].includes(vo.status)) { outcome = vo && ['batal', 'ditolak'].includes(vo.status) ? 'vendor-cancelled' : 'vendor-not-ready'; return; }
+    }
     const now = Date.now();
     order.status = next;
     order.t = Object.assign({}, order.t || {}, { [next]: now });
@@ -275,7 +359,8 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
     root.orders[orderId] = order; outcome='updated'; return root;
   });
   if (!tx.committed || outcome !== 'updated') {
-    const msg = { 'not-found':'Pesanan tidak ditemui.', forbidden:'Pesanan ini bukan milik anda.', 'bad-transition':'Status pesanan telah berubah.', 'rider-not-found':'Rekod Rider tidak ditemui.' };
+    const msg = { 'not-found':'Pesanan tidak ditemui.', forbidden:'Pesanan ini bukan milik anda.', 'bad-transition':'Status pesanan telah berubah.', 'rider-not-found':'Rekod Rider tidak ditemui.',
+      'vendor-not-ready':'Kedai belum mengesahkan semua item dan menanda pesanan Siap. Tunggu kedai sebelum mengambil barang.', 'vendor-cancelled':'Pesanan ini telah dibatalkan oleh kedai.' };
     throw new HttpsError('failed-precondition', msg[outcome] || 'Status gagal dikemas kini.');
   }
   const ord = tx.snapshot.val() && tx.snapshot.val().orders ? tx.snapshot.val().orders[orderId] : null;
@@ -530,7 +615,11 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       notes: assigned ? String(o.notes || "").slice(0, 300) : "",
       t: o.t && typeof o.t === "object" ? o.t : {},
       offered: !!(disp[id] && disp[id].candidates && disp[id].candidates[uid]),
-      pickPhoto: o.pickPhoto || null, dropPhoto: o.dropPhoto || null, arrivedAt: o.arrivedAt || null, arrivedDropAt: o.arrivedDropAt || null
+      pickPhoto: o.pickPhoto || null, dropPhoto: o.dropPhoto || null, arrivedAt: o.arrivedAt || null, arrivedDropAt: o.arrivedDropAt || null,
+      // Status kedai (Marketplace) supaya Rider nampak bila barang boleh diambil — tiada data peribadi kedai.
+      marketplace: !!(o.marketplace && o.marketplace.vendorUid),
+      vendorStatus: o.marketplace ? String(o.vendorStatus || "") : null,
+      vendorCheck: o.marketplace && o.vendorCheck ? { done: Number(o.vendorCheck.done || 0), total: Number(o.vendorCheck.total || 0) } : null
     };
   }
   return { orders: result, serverTime: Date.now() };
