@@ -11,6 +11,7 @@
 #     deploy ke saluran pratonton → ujian asap → baru ke LIVE → ujian asap LIVE → rollback automatik jika gagal.
 #  TIDAK disentuh: Firebase Rules, data RTDB, Auth, kunci WhatsApp.
 set -uo pipefail
+export CLOUDSDK_CORE_DISABLE_PROMPTS=1   # gcloud tidak boleh bertanya soalan tersembunyi (y/N)
 PROJECT=riderkb-fe7e1; SITE=riderkb-fe7e1; BRANCH=claude/myriderku-customer-app-30q7uj
 DIR=~/myriderku-v93; BK=~/myriderku-sandaran/$(date +%Y%m%d-%H%M%S); REPORT=$DIR/LAPORAN_DEPLOY.md
 G='\033[1;32m'; R='\033[1;31m'; Y='\033[1;33m'; N='\033[0m'
@@ -33,10 +34,11 @@ echo "# Laporan deploy MYRIDERKU V93 — $(date)" > $REPORT; echo "Commit: \`$CO
 say "1. SANDARAN → $BK"
 mkdir -p $BK
 if $FB database:get / --project $PROJECT -o $BK/rtdb.json >/dev/null 2>&1 && [ -s $BK/rtdb.json ]; then RES_BK="OK ($(du -h $BK/rtdb.json | cut -f1) RTDB)"; okm "RTDB dieksport"; else RES_BK="RTDB GAGAL dieksport"; bad "$RES_BK"; fi
-gcloud functions list --regions asia-southeast1 --format="table(name,state,updateTime)" > $BK/functions-sebelum.txt 2>/dev/null
-gcloud run services list --region asia-southeast1 --format="value(metadata.name,status.latestReadyRevisionName)" > $BK/revisi-sebelum.txt 2>/dev/null
-TOKEN=$(gcloud auth print-access-token)
-PREV=$(curl -s -H "Authorization: Bearer $TOKEN" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live" | python3 -c "import sys,json;print(json.load(sys.stdin)['release']['version']['name'])" 2>/dev/null)
+say "  senarai fungsi & versi Hosting semasa (maks 90 s)"
+timeout 90 gcloud functions list --regions asia-southeast1 --quiet --format="table(name,state,updateTime)" </dev/null > $BK/functions-sebelum.txt 2>/dev/null
+timeout 90 gcloud run services list --region asia-southeast1 --quiet --format="value(metadata.name,status.latestReadyRevisionName)" </dev/null > $BK/revisi-sebelum.txt 2>/dev/null
+TOKEN=$(timeout 60 gcloud auth print-access-token --quiet </dev/null)
+PREV=$(curl -s -m 60 -H "Authorization: Bearer $TOKEN" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live" | python3 -c "import sys,json;print(json.load(sys.stdin)['release']['version']['name'])" 2>/dev/null)
 echo "$PREV" > $BK/hosting-versi-sebelum.txt
 [ -n "$PREV" ] && okm "Versi Hosting LIVE semasa: $PREV" || bad "Versi Hosting LIVE tidak dapat dibaca"
 echo "## 1. Sandaran" >> $REPORT; echo "- Lokasi: \`$BK\` — $RES_BK; versi Hosting sebelum: \`$PREV\`" >> $REPORT
@@ -44,11 +46,11 @@ echo "## 1. Sandaran" >> $REPORT; echo "- Lokasi: \`$BK\` — $RES_BK; versi Hos
 say "2. Functions V93"
 export CLOUDSDK_CORE_DISABLE_PROMPTS=1   # tiada soalan tersembunyi (y/N) daripada gcloud
 say "  2a. Pastikan Secret Manager API aktif"
-gcloud services enable secretmanager.googleapis.com --project $PROJECT --quiet </dev/null 2>&1 | tail -2
+timeout 180 gcloud services enable secretmanager.googleapis.com --project $PROJECT --quiet </dev/null 2>&1 | tail -2
 say "  2b. Placeholder kunci (Billplz & AI — kekal TIDAK aktif)"
 for s in BILLPLZ_API_KEY BILLPLZ_XSIGN_KEY AI_API_KEY; do
-  if gcloud secrets describe $s --project $PROJECT --quiet </dev/null >/dev/null 2>&1; then echo "  $s sudah wujud"
-  else printf 'BELUM_DITETAPKAN' | gcloud secrets create $s --project $PROJECT --data-file=- --replication-policy=automatic --quiet >/dev/null 2>&1 && echo "  placeholder $s dicipta" || bad "  $s tidak dapat dicipta"; fi
+  if timeout 60 gcloud secrets describe $s --project $PROJECT --quiet </dev/null >/dev/null 2>&1; then echo "  $s sudah wujud"
+  else printf 'BELUM_DITETAPKAN' | timeout 60 gcloud secrets create $s --project $PROJECT --data-file=- --replication-policy=automatic --quiet >/dev/null 2>&1 && echo "  placeholder $s dicipta" || bad "  $s tidak dapat dicipta"; fi
 done
 say "  2c. Pasang pakej functions (1–3 minit)"
 (cd functions && npm ci --no-audit --no-fund --loglevel=error </dev/null 2>&1 | tail -3) || bad "npm ci functions gagal"
