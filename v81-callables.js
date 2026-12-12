@@ -52,6 +52,8 @@
     adminAiConfig:['adminAiConfig',function(set){return set?{set:set}:{}}],
     adminAiUsage:['adminAiUsage',function(){return {}}],
     featureFlags:['featureFlags',function(){return {}}],
+    social:['social',function(op,d){var o=d||{};o.op=op;return o}],
+    adminSocial:['adminSocial',function(op,d){var o=d||{};o.op=op;return o}],
     adminFeatureFlags:['adminFeatureFlags',function(k,on,confirm){return k?{set:(function(o){o[k]=!!on;return o})({}),confirm:confirm||''}:{}}],
     adminReviewWithdrawal:['adminReviewWithdrawal',function(id,action,note,reference){return {id:id,action:action,note:note||'',reference:reference||''}}]
   };

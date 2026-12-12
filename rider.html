@@ -68,7 +68,7 @@
       <button class="btn gry sm" id="thBtn" type="button"></button></div>
     </div>
   </div>
-  <div class="pad" style="padding-bottom:0"><div id="proGrid"></div></div>
+  <div class="pad" style="padding-bottom:0"><div id="proGrid"></div><div id="proKom"></div></div>
   <div class="tabs" id="tabs"></div>
   <div class="pad">
     <div id="mapbox"><div id="map" class="map"></div><div class="mut" style="margin:8px 0 4px">🟠 Order baru &nbsp; 🟢 Ambil &nbsp; 🔴 Hantar &nbsp; 🛵 Anda &nbsp; 📷🚔 Kamera/AES</div></div>
@@ -112,10 +112,10 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=93"></script>
+<script src="common.js?v=96"></script>
 <script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=95"></script>
-<script src="myriderku-pro.js?v=1"></script>
+<script src="v81-callables.js?v=96"></script>
+<script src="myriderku-pro.js?v=2"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,hav}=RKB;
@@ -261,6 +261,7 @@ function renderTabs(){
     {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('rider')},
     {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
   ]);
+  if(MRPro.community) MRPro.community($('#proKom'),'rider');
 })();
 $('#tabs').onclick=e=>{ askNotif();const b=e.target.closest('.tab'); if(b){tab=b.dataset.t;render()}};
 const payTxt=o=>(o.pay==='online'?'📲 Online/Transfer':'💵 Tunai')+(+o.itemEst?` · barang ≈ ${rm(o.itemEst)}`:'');

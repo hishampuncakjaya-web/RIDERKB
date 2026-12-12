@@ -47,7 +47,7 @@ function compute(data, cfg, now) {
   cfg = Object.assign({}, DEFAULTS, cfg || {});
   const starts = { week: periodStart('week', now), month: periodStart('month', now), all: 0 };
   const blank = () => ({ week: { done: 0, stars: 0, rc: 0, rs: 0 }, month: { done: 0, stars: 0, rc: 0, rs: 0 }, all: { done: 0, stars: 0, rc: 0, rs: 0 }, offered: 0, accepted: 0, rejected: 0, cancelled: 0, excluded: 0 });
-  const R = {}, V = {};
+  const R = {}, V = {}, C = {};                         // C: bilangan pesanan selesai setiap pelanggan (untuk lencana komuniti)
   const cap = {};                                       // `${who}|${cust}|${day}` → bilangan dikira
   const credit = (map, who, cust, t, stars) => {
     const s = map[who] || (map[who] = blank());
@@ -64,7 +64,9 @@ function compute(data, cfg, now) {
   const orders = data.orders || {};
   const ordIds = Object.keys(orders).sort((a, b) => Number((orders[a].t || {}).selesai || orders[a].completedAt || 0) - Number((orders[b].t || {}).selesai || orders[b].completedAt || 0));
   for (const id of ordIds) {
-    const o = orders[id]; if (!o || !o.riderUid) continue;
+    const o = orders[id]; if (!o) continue;
+    if (o.status === 'selesai' && o.customerUid && o.customerUid !== o.riderUid) C[o.customerUid] = (C[o.customerUid] || 0) + 1;
+    if (!o.riderUid) continue;
     const s = R[o.riderUid] || (R[o.riderUid] = blank());
     if (o.customerUid && o.customerUid === o.riderUid) { s.excluded++; continue; }
     if (o.status === 'selesai') {
@@ -90,6 +92,7 @@ function compute(data, cfg, now) {
       if (t.diterima) s.accepted++;
       if (o.status === 'ditolak') s.rejected++;
       if (o.status === 'batal' && t.diterima) s.cancelled++;
+      if (o.status === 'selesai' && o.customerUid) C[o.customerUid] = (C[o.customerUid] || 0) + 1;
       if (o.status === 'selesai') credit(V, vuid, o.customerUid, Number(t.selesai || o.updatedAt || o.createdAt || 0), o.rating ? Math.round(Number(o.rating.stars)) : 0);
     }
   }
@@ -109,7 +112,7 @@ function compute(data, cfg, now) {
     }
     return out;
   };
-  return { v: VERSION, at: now, cfg: { wSelesai: cfg.wSelesai, wBintang: cfg.wBintang, perCustomerPerDay: cfg.perCustomerPerDay, minRank: cfg.minRank, tiers: cfg.tiers }, starts, rider: finish(R, 'rider'), vendor: finish(V, 'vendor') };
+  return { v: VERSION, at: now, cfg: { wSelesai: cfg.wSelesai, wBintang: cfg.wBintang, perCustomerPerDay: cfg.perCustomerPerDay, minRank: cfg.minRank, tiers: cfg.tiers }, starts, rider: finish(R, 'rider'), vendor: finish(V, 'vendor'), customer: C };
 }
 
 function board(stats, role, period, people, minRank) {
@@ -180,6 +183,7 @@ module.exports = (db, requireAuth, isAdmin) => {
     const s = await stats(true);
     return { ok: true, at: s.at, cfg: s.cfg, riders: Object.keys(s.rider).length, vendors: Object.keys(s.vendor).length };
   };
+  api.stats = stats;   // dalaman (lencana komuniti); BUKAN callable
   return api;
 };
 module.exports.compute = compute;

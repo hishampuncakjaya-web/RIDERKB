@@ -37,7 +37,15 @@
     star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
     send: '<path d="M4 12 20 4l-6 16-3-7z"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
-    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    feed: '<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    heart: '<path d="M12 20s-7-4.4-8.6-9A4.6 4.6 0 0 1 12 6.5 4.6 4.6 0 0 1 20.6 11C19 15.6 12 20 12 20z"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    cmt: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/>',
+    more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
   };
   var I = function (k, sz) { return '<svg viewBox="0 0 24 24" width="' + (sz || 24) + '" height="' + (sz || 24) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[k] || P.help) + '</svg>'; };
   var MASCOT = 'myriderku-mascot.svg';
@@ -66,6 +74,11 @@
     + '.mrp-bal{background:linear-gradient(130deg,#E31B1B,#9a0000);color:#fff;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 12px 26px rgba(215,0,0,.25)}'
     + '.mrp-bal b{display:block;font-size:30px;margin-top:4px}.mrp-bal small{opacity:.9}'
     + '.mrp-note{font-size:12.5px;color:#5b6479;line-height:1.5}'
+    + '.mrp-kom{background:#fff;border:1px solid #e6e9f0;border-radius:16px;padding:12px;margin:12px 0;box-shadow:0 2px 10px rgba(11,27,61,.05)}'
+    + '.mrp-kh{display:flex;align-items:center;gap:10px;text-decoration:none;color:#0B1B3D}.mrp-kh .mrp-i{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#D70000,#a30000);color:#fff;display:grid;place-items:center;flex:none}'
+    + '.mrp-kh span b{display:block;font-size:15px}.mrp-kh small{color:#5f6b7f;font-size:12px}.mrp-kb{margin-left:auto;background:#D70000;color:#fff;border-radius:99px;padding:4px 9px;font:800 12px system-ui;display:flex;gap:4px;align-items:center}.mrp-kb.z{background:#eef1f6;color:#5f6b7f}'
+    + '.mrp-kl{margin:10px 0 8px;font-size:13px;color:#3b4a66}.mrp-kl a,.mrp-kl span{display:block;color:#3b4a66;text-decoration:none;padding:6px 0;border-top:1px dashed #e6e9f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrp-kl b{color:#0B1B3D}'
+    + '.mrp-kc{display:flex;gap:6px;flex-wrap:wrap}.mrp-kc a{display:flex;align-items:center;gap:5px;text-decoration:none;color:#0B1B3D;background:#fff8e6;border:1px solid #f0d58a;border-radius:99px;padding:6px 11px;font:700 12.5px system-ui}'
     + '.mrp-tabs{display:flex;gap:8px;margin:4px 0 10px}.mrp-tabs button{flex:1;border:1px solid #e3e6ee;background:#fff;border-radius:12px;padding:9px;font:inherit;font-weight:800;color:#0B1B3D;cursor:pointer}.mrp-tabs button.on{background:#D70000;color:#fff;border-color:#D70000}'
     + '.mrp-tier{border-radius:20px;padding:16px;color:#fff;margin-bottom:12px;position:relative;overflow:hidden}'
     + '.mrp-tier.gangsa{background:linear-gradient(130deg,#8a4b21,#c17a3f)}.mrp-tier.perak{background:linear-gradient(130deg,#5d6676,#a9b2c0)}.mrp-tier.emas{background:linear-gradient(130deg,#8E6B12,#D4AF37 60%,#f3d772);color:#2b1d00}.mrp-tier.platinum{background:linear-gradient(130deg,#0B1B3D,#3a4f86)}'
@@ -260,5 +273,27 @@
       var x = r.data; share({ title: 'Jemput rakan ke MYRIDERKU (kod ' + x.code + ')', sheetTitle: 'Jemput Rakan Niaga', url: x.url, text: 'Jom sertai MYRIDERKU — penghantaran & kedai tempatan. Guna kod saya ' + x.code + ':' });
     }).catch(function (e) { toast(errMsg(e)); });
   }
-  g.MRPro = { grid: grid, shareReferral: shareReferral, wallet: wallet, share: share, perf: perf, ai: ai, sheet: sheet, toast: toast, icon: I, esc: esc };
+  /* ---------- Komuniti: kad aktiviti harian di laman utama (backend social; tersembunyi jika suis dimatikan) ---------- */
+  function community(el, role) {
+    if (!el || !g.MYRIDERKU_V81 || !g.MYRIDERKU_V81.social) return;
+    var as = role === 'rider' || role === 'vendor' ? role : 'customer', url = 'komuniti.html' + (as === 'customer' ? '' : '?as=' + as);
+    var S = function (op, x) { x = x || {}; x.as = as; return api().social(op, x).then(function (r) { return r.data; }); };
+    var fa; try { fa = as === 'customer' ? g.firebase.app() : g.firebase.app(as); } catch (e) { return; }
+    var done = false, off = fa.auth().onAuthStateChanged(function (u) { if (!u || done) return; done = true; if (off) off(); run(); });
+    function run() { S('status').then(function (st) {
+      if (!st.flags || !st.flags.komuniti) { el.innerHTML = ''; return; }
+      var q = function (v) { return url + (url.indexOf('?') < 0 ? '?' : '&') + 'v=' + v; };
+      var chips = [['Siar', 'feed', q('feed')]]; if (st.flags.pasukan) chips.push(['Pasukan', 'users', q('team')]); if (st.flags.kegiatanSosial) chips.push(['Kegiatan', 'cal', q('ev')]); chips.push(['Profil', 'user', q('prof')]);
+      el.innerHTML = '<div class="mrp-kom"><a class="mrp-kh" href="' + url + '"><span class="mrp-i">' + I('feed', 22) + '</span><span><b>Komuniti MYRIDERKU</b><small>Aktiviti terkini kedai & rakan anda</small></span>'
+        + '<span class="mrp-kb' + (st.unread ? '' : ' z') + '">' + I('bell', 16) + ' ' + (st.unread > 9 ? '9+' : st.unread) + '</span></a><div class="mrp-kl">Memuatkan aktiviti…</div>'
+        + '<div class="mrp-kc">' + chips.map(function (c) { return '<a href="' + c[2] + '">' + I(c[1], 16) + ' ' + c[0] + '</a>'; }).join('') + '</div></div>';
+      var list = el.querySelector('.mrp-kl');
+      S('feed', { tab: 'ikuti' }).then(function (r) { return r.posts && r.posts.length ? r : S('feed', { tab: 'semua' }); }).then(function (r) {
+        var ps = (r.posts || []).slice(0, 3);
+        list.innerHTML = ps.length ? ps.map(function (p) { return '<a href="' + url + '"><b>' + esc(p.n) + '</b> ' + esc(String(p.text || '').replace(/\s+/g, ' ').slice(0, 90)) + '</a>'; }).join('') : '<span>Belum ada siaran. Jadilah yang pertama berkongsi!</span>';
+      }).catch(function () { list.innerHTML = '<span>Buka komuniti untuk melihat aktiviti.</span>'; });
+    }).catch(function () { el.innerHTML = ''; }); }
+  }
+
+  g.MRPro = { community: community, grid: grid, shareReferral: shareReferral, wallet: wallet, share: share, perf: perf, ai: ai, sheet: sheet, toast: toast, icon: I, esc: esc };
 })(window);

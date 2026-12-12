@@ -87,8 +87,8 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=93"></script>
-<script src="v81-callables.js?v=95"></script>
+<script src="common.js?v=96"></script>
+<script src="v81-callables.js?v=96"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -214,7 +214,18 @@ function drawMenu(){
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
   view(h); cartBar();
   $('#bk').onclick=home;
+  folBtn();
   $('#v').onclick=e=>{ const b=e.target.closest('button[data-k]'); if(!b||b.disabled) return; const k=b.dataset.k, q=Math.max(0,(cart[k]||0)+(+b.dataset.d)); if(q) cart[k]=q; else delete cart[k]; const y=scrollY; drawMenu(); scrollTo({top:y}) };
+}
+/* Komuniti: butang Ikuti Kedai (backend social; disembunyi jika suis dimatikan / belum log masuk). Tidak menyentuh pesanan. */
+const folSt={};
+function folBtn(){
+  const V=window.MYRIDERKU_V81, host=document.querySelector('.sp-in'), u=uid; if(!V||!V.social||!host) return;
+  const paint=st=>{ if(uid!==u||!st||!st.enabled) return; let b=$('#folB'); if(!b){ b=document.createElement('button'); b.id='folB'; b.type='button'; b.className='btn sm'; b.style.marginTop='8px'; host.appendChild(b) }
+    b.textContent=st.following?'✓ Diikuti · '+st.followers+' pengikut':'＋ Ikuti kedai'+(st.followers?' · '+st.followers+' pengikut':''); b.classList.toggle('gry',!!st.following);
+    b.onclick=()=>{ b.disabled=true; V.social('follow',{shop:u,on:!st.following}).then(r=>{ folSt[u]={enabled:true,following:r.data.following,followers:r.data.followers}; toast(r.data.following?'Anda mengikuti kedai ini. Siaran & promosi baharu akan dimaklumkan.':'Berhenti mengikuti.'); paint(folSt[u]) },e=>toast(e.message)).then(()=>{ b.disabled=false }) } };
+  if(folSt[u]) return paint(folSt[u]);
+  V.social('followState',{shop:u}).then(r=>{ folSt[u]=r.data; paint(r.data) },()=>{});
 }
 function cartBar(){ const s=sums(), b=$('#cartbar'); b.classList.toggle('hide',!s.n); $('#cartGo').textContent=`🛒 ${s.n} item · ${rm(s.total)} · Semak & pesan`; $('#cartGo').onclick=checkout }
 

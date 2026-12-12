@@ -714,6 +714,10 @@ const PERF_OFF = "Prestasi & Ranking dihentikan sementara oleh Admin MYRIDERKU."
 exports.perfMe = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfMe(req); });
 exports.perfBoard = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfBoard(req); });
 exports.featureFlags = onCall({ region: REGION }, feat.api.featureFlags);
+/* Komuniti MYRIDERKU (modul berasingan; tiada kaitan dengan tempahan/pembayaran/wallet). */
+const social = require("./social")(db, requireAuth, isAdmin, feat, () => perf.stats(false));
+exports.social = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB" }, social.api.social);
+exports.adminSocial = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB" }, social.api.adminSocial);
 exports.adminPerfConfig = onCall({ region: REGION, timeoutSeconds: 300 }, perf.adminPerfConfig);
 
 // PRO V2 — MYRIDERKU AI (bebas penyedia; kunci dalam Secret Manager; fail-closed)

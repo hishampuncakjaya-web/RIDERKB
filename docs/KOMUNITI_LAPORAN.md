@@ -1,0 +1,69 @@
+# Komuniti MYRIDERKU — Ekosistem Aktiviti Harian (12 Dis 2026)
+
+**Strategi Pengasas:** MYRIDERKU menjadi *daily activity ecosystem* yang menggabungkan Social Community, Business Activity (Vendor), Rider Activity, Mentorship Activity dan Customer Activity. Aktiviti sosial **tidak boleh mengganggu** tempahan, penghantaran, pembayaran, wallet dan Marketplace.
+
+## Seni bina (diasingkan)
+- Backend baharu `functions/social.js` dengan dua callable sahaja: `social` (pengguna) dan `adminSocial` (Admin). Jumlah fungsi kini **56**.
+- Data di `social/*` dalam RTDB. Klien tiada akses terus; semua akses melalui backend. Rules calon: `social` read/write false.
+- Tiada laluan kod ke pesanan, bayaran, wallet atau ledger. Ujian membuktikan wallet, ledger dan pesanan tidak berubah.
+- Setiap modul ada suis dalam **Kunci Ciri** (`admin-ciri.html`).
+
+| Modul | Suis | Lalai |
+|---|---|---|
+| Suapan Komuniti, Profil, Notifikasi aktiviti | `komuniti` | AKTIF |
+| Ikuti Kedai + notifikasi siaran kedai | `ikutiKedai` | AKTIF |
+| Pasukan Pembimbing (ahli, pencapaian, tahniah, chat pasukan) | `pasukan` | AKTIF |
+| Lencana pencapaian (data sebenar, tiada wang) | `lencana` | AKTIF |
+| Komuniti Kawasan + pengumuman Admin | `komunitiKawasan` | MATI (aktifkan selepas semak senarai kawasan) |
+| Kegiatan Sosial (tiada kutipan wang) | `kegiatanSosial` | MATI (aktifkan bila Admin bersedia memantau) |
+
+## Ciri
+- **Navigasi utama:**
+  - Kad "Komuniti MYRIDERKU" di laman utama Customer, Rider dan Vendor. Kad ini memaparkan bilangan notifikasi dan aktiviti terkini daripada kedai/pasukan yang diikuti.
+  - Tab **Komuniti** dalam navigasi bawah Customer dan Vendor.
+  - Halaman `komuniti.html` mempunyai bar navigasi: Suapan · Kegiatan · Pasukan · Notifikasi · Profil.
+- **Suapan:** tab Semua / Diikuti / Kawasan. Siaran teks dan gambar sebenar (dimampatkan di pelayar, maksimum ~260KB).
+  - Jenis siaran: Umum, Tips, Pengalaman; Promosi untuk Vendor sahaja; Pengumuman untuk Admin sahaja.
+  - Pengguna boleh suka, komen, kongsi, padam siaran sendiri dan lapor.
+- **Notifikasi aktiviti** (dalam app): suka, komen, siaran kedai diikuti, pengikut baharu, tahniah, penyertaan kegiatan, pengumuman kawasan.
+- **Profil:** nama dipendekkan, peranan, peringkat, statistik sebenar, lencana, bio, kawasan, siaran terkini, dan senarai kedai diikuti.
+- **Lencana:** Penghantaran 10/100/500, Rider 5 Bintang, Kedai 10/100/500 pesanan, Kedai 5 Bintang, Kedai Popular, Pelanggan Pertama/Tetap/Setia, Pembimbing, Pembimbing 10 Jemputan, Pembina Pasukan, Penyumbang/Aktif Komuniti, Disukai Ramai, Sukarelawan. Semuanya dikira daripada data sebenar dan **tiada nilai wang**.
+- **Pasukan Pembimbing:** ahli dibimbing beserta status, pencapaian dan peringkat; pembimbing sendiri; ucap tahniah (sekali sehari bagi setiap ahli); chat pasukan (hanya ahli); butang jemput rakan.
+- **Ikuti Kedai:** butang di halaman kedai. Vendor dimaklumkan bila ada pengikut baharu. Pengikut dimaklumkan bila kedai membuat siaran.
+- **Kegiatan Sosial:**
+  - Pengguna boleh menganjurkan kegiatan (tajuk, tempat, kawasan, masa 1 jam hingga 90 hari dari sekarang) dan menekan "Saya sertai".
+  - Penganjur dimaklumkan bila ada peserta. Kegiatan turut disiarkan dalam suapan.
+  - Kata seperti derma, transfer, RM dan akaun bank **ditolak**.
+
+## Moderasi (keputusan Pengasas: terus siar + lapor)
+- Tapisan automatik menolak kata kesat, nombor telefon/akaun dan pautan luar. Hanya pautan MYRIDERKU dibenarkan.
+- Had kadar: 10 siaran sehari (jarak 20 s), 80 komen sehari, 3 kegiatan sehari.
+- Siaran yang dilaporkan oleh 3 pengguna berbeza disembunyikan automatik. Pelapor yang sama tidak dikira dua kali.
+- Halaman `admin-komuniti.html` membolehkan Admin:
+  - menyemak laporan, kemudian Sembunyikan / Papar / Gantung pengguna;
+  - melihat siaran terkini dan Padam;
+  - melihat kegiatan;
+  - membuat pengumuman (ikut kawasan, dengan notifikasi);
+  - mengurus senarai kawasan (lalai: 10 daerah Kelantan + Lain-lain).
+- Semua tindakan Admin dilog dalam `adminLogs`.
+
+## Privasi
+Komuniti tidak memaparkan telefon, emel, alamat atau lokasi langsung. Nama dipendekkan (contoh "Ahmad H."). Identiti dan peranan disahkan oleh pelayan, jadi peranan palsu daripada klien diabaikan. Akaun belum lulus atau disekat boleh membaca suapan tetapi tidak boleh menyiar.
+
+## Ujian (emulator; bukan LIVE)
+
+| Ujian | Keputusan |
+|---|---|
+| Komuniti backend | 15/15 |
+| Kunci Ciri | 11/11 |
+| UI e2e | 27/27 (termasuk 3 ujian Komuniti baharu) |
+| v93-journey | 46/46 |
+| PRO V2 | 17/17 |
+| backend-regression | 64/64 |
+| Smoke tempatan | LULUS |
+
+Gambar skrin ujian: `docs/deploy/shots/komuniti/`.
+
+## Belum termasuk
+- **Notifikasi push** (FCM, di luar app) belum dibina. Notifikasi kini dalam app sahaja: lencana di loceng dan di kad laman utama.
+- **Deploy LIVE** menunggu billing Google aktif. Selepas itu, jalankan skrip Cloud Shell yang sama.

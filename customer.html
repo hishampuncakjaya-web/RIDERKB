@@ -141,6 +141,7 @@ body.typing{padding-bottom:24px}
 </div>
 
 <div id="proGrid" style="margin:12px 16px 0"><a href="customer-shop.html">Kedai</a> · <a href="pembimbing.html">Pembimbing</a> · <a href="customer-rewards.html">Rewards</a></div>
+<div id="proKom" style="margin:0 16px"></div>
 <div id="shopnote"></div>
 <div id="again"></div>
 
@@ -245,10 +246,10 @@ body.typing{padding-bottom:24px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=93"></script>
+<script src="common.js?v=96"></script>
 <script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=95"></script>
-<script src="myriderku-pro.js?v=1"></script>
+<script src="v81-callables.js?v=96"></script>
+<script src="myriderku-pro.js?v=2"></script>
 <script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('tempah')</script>
 <script>/* PRO V2 — grid menu Pelanggan (pautan ke fungsi sedia ada; Ride & fungsi wallet baharu dikunci) */
 if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
@@ -260,7 +261,8 @@ if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
   {label:'Wallet',ic:'wallet',tone:'gold',act:function(){MRPro.wallet({role:'customer'})}},
   {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:function(){MRPro.ai('customer')}},
   {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
-]);</script>
+]);
+if(window.MRPro&&MRPro.community) MRPro.community(document.getElementById('proKom'),'customer');</script>
 <script>
 /* ===== TETAPAN (ubah di sini) ===== */
 let WA_NUMBER = (window.RKB_CFG&&RKB_CFG.waNumber)||"601139900099";  // nombor WhatsApp rider, format 60xxxxxxxxx

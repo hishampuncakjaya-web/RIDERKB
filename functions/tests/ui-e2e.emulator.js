@@ -37,7 +37,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   await T('Atribusi automatik: Customer B buka index.html?ref=KOD → log masuk → dituntut sekali', async()=>{
     await pc.goto('http://127.0.0.1:8088/index.html?ref='+code); ok(await pc.evaluate(()=>localStorage.getItem('mrk_ref'))===code,'ref disimpan');
     await pc.goto('http://127.0.0.1:8088/pembimbing.html'); await pc.waitForFunction(c=>document.getElementById('claimBox').textContent.includes(c),code,{timeout:30000});
-    ok(await pc.evaluate(()=>localStorage.getItem('mrk_ref'))===null,'ref dibersihkan'); });
+    await pc.waitForFunction(()=>localStorage.getItem('mrk_ref')===null,null,{timeout:15000}).catch(()=>{ throw new Error('ref dibersihkan'); }); });
   await T('Dashboard mentor: Daftar = 1 selepas atribusi', async()=>{ await pm.reload(); await pm.waitForFunction(()=>document.getElementById('sSign').textContent==='1',null,{timeout:30000}); });
   await T('Rujukan sendiri ditolak (mentor masukkan kod sendiri)', async()=>{ await pm.fill('#cIn',code); await pm.click('#cBtn'); await pm.waitForFunction(()=>document.getElementById('cMsg').textContent.length>0,null,{timeout:20000}); ok(!/Berjaya/.test(await pm.textContent('#cMsg')),'mesti ditolak: '+await pm.textContent('#cMsg')); });
   // --- Rider: pengeluaran wallet ---
@@ -177,6 +177,51 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pcu.goto('http://127.0.0.1:8088/customer.html'); await pcu.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===8,null,{timeout:30000});
     ok(await pcu.$$eval('#proGrid .mrp-t.soon',e=>e.length===1&&/Ride/.test(e[0].textContent)),'Ride dikunci');
     if(SHOTS) await pcu.screenshot({path:SHOTS+'/customer-pro.png'}); });
+  let kPid=null;
+  await T('Komuniti (Rider): kad aktiviti di laman utama; siar teks + gambar sebenar; suka; komen; profil & lencana; pasukan; notifikasi', async()=>{
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForSelector('#proKom .mrp-kom',{timeout:30000});
+    await prp.goto('http://127.0.0.1:8088/komuniti.html?as=rider'); await prp.waitForFunction(()=>!document.getElementById('v-feed').classList.contains('hide')&&document.querySelectorAll('#cKind .chip').length>0,null,{timeout:30000});
+    ok(/· Rider$/.test(await prp.textContent('#who')),'identiti: '+await prp.textContent('#who'));
+    await prp.fill('#cText','Tips rider: isi minyak sebelum jam 5 petang, stesen sesak waktu puncak.');
+    await prp.setInputFiles('#cImg',{name:'jalan.jpg',mimeType:'image/jpeg',buffer:Buffer.from(testImg.split(',')[1],'base64')});
+    await prp.waitForSelector('#cPrev:not(.hide)'); await prp.click('#cKind [data-k="tips"]'); await prp.click('#cPost');
+    await prp.waitForFunction(()=>{const a=document.querySelector('#feed .post');return a&&/isi minyak/.test(a.textContent)},null,{timeout:30000});
+    kPid=await prp.getAttribute('#feed .post','data-id');
+    const post=await dbGet('social/posts/'+kPid); ok(post&&post.kind==='tips'&&post.img===true&&post.r==='rider'&&post.uid===rUid,'siaran backend '+JSON.stringify(post));
+    await prp.waitForFunction(()=>{const i=document.querySelector('#feed .post img.pimg');return i&&i.complete&&i.naturalWidth>0},null,{timeout:20000});
+    await prp.click('#feed .post [data-like]'); await prp.waitForSelector('#feed .post [data-like].on');
+    ok((await dbGet('social/posts/'+kPid+'/likes'))===1,'suka direkod');
+    await prp.click('#feed .post [data-cm]'); await prp.waitForSelector('#feed .post .cin input'); await prp.fill('#feed .post .cin input','Betul tu, pengalaman saya pun sama.');
+    await prp.click('#feed .post .cin button'); await prp.waitForSelector('#feed .post .cm',{timeout:20000});
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/komuniti-suapan.png'});
+    await prp.click('#nav [data-v="prof"]'); await prp.waitForFunction(()=>/Lencana pencapaian/.test(document.getElementById('prof').textContent),null,{timeout:30000});
+    ok(/Penyumbang Komuniti/.test(await prp.textContent('#prof')),'lencana komuniti');
+    await prp.fill('#pBio','Rider sepenuh masa'); await prp.click('#pSave'); await prp.waitForTimeout(800);
+    ok((await dbGet('social/profiles/'+rUid+'/bio'))==='Rider sepenuh masa','bio disimpan');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/komuniti-profil.png'});
+    await prp.click('#nav [data-v="team"]'); await prp.waitForFunction(()=>/Pasukan Pembimbing saya/.test(document.getElementById('team').textContent),null,{timeout:30000});
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/komuniti-pasukan.png'});
+    await prp.click('#nav [data-v="notif"]'); await prp.waitForFunction(()=>!/Memuatkan/.test(document.getElementById('notifs').textContent),null,{timeout:20000}); });
+  await T('Ikuti Kedai (Pelanggan): butang Ikuti di halaman kedai → disimpan pelayan; tab Komuniti dalam navigasi utama', async()=>{
+    await dbPut('vendors/venA',{approved:true,shop:'Nasi Kerabu Kak Yah'});
+    await ps.goto('http://127.0.0.1:8088/customer-shop.html'); await ps.waitForSelector('.mk-card[data-u="venA"]',{timeout:30000}); await ps.click('.mk-card[data-u="venA"]'); await ps.waitForSelector('.sp-in',{timeout:30000});
+    const fs0=await ps.evaluate(()=>window.MYRIDERKU_V81.social('followState',{shop:'venA'}).then(r=>JSON.stringify(r.data),e=>'ERR '+e.code+' '+e.message));
+    await ps.waitForSelector('#folB',{timeout:15000}).catch(()=>{ throw new Error('tiada #folB; followState='+fs0); });
+    await ps.click('#folB'); await ps.waitForFunction(()=>/Diikuti/.test(document.getElementById('folB').textContent),null,{timeout:20000});
+    ok(Object.keys((await dbGet('social/followers/venA'))||{}).length===1,'pengikut direkod');
+    if(SHOTS) await ps.screenshot({path:SHOTS+'/ikuti-kedai.png'});
+    const pk=await cc.newPage(); proWatch(pk); await pk.setViewportSize({width:390,height:844});
+    await pk.goto('http://127.0.0.1:8088/customer.html'); await pk.waitForSelector('#rkTabs a[href="komuniti.html"]',{timeout:30000});
+    await pk.goto('http://127.0.0.1:8088/komuniti.html'); await pk.waitForFunction(()=>!document.getElementById('v-feed').classList.contains('hide'),null,{timeout:30000});
+    await pk.waitForFunction(()=>/isi minyak/.test(document.getElementById('feed').textContent),null,{timeout:20000});
+    await pk.click('#feedTabs [data-t="ikuti"]'); await pk.waitForFunction(()=>!/Memuatkan/.test(document.getElementById('feed').textContent),null,{timeout:20000}); });
+  await T('Admin Komuniti: siaran tersenarai; sembunyi → hilang dari suapan; pengumuman disiarkan', async()=>{
+    await pa.goto('http://127.0.0.1:8088/admin-komuniti.html'); await pa.waitForFunction(()=>/isi minyak/.test(document.getElementById('posts').textContent),null,{timeout:30000});
+    await pa.fill('#aText','Selamat datang ke Komuniti MYRIDERKU! Kongsi tips dan pengalaman anda.'); await pa.click('#aBtn'); await pa.waitForFunction(()=>/Disiarkan/.test(document.getElementById('aMsg').textContent),null,{timeout:20000});
+    await pa.click('#posts .it:has-text("isi minyak") button[data-h="1"]'); await pa.waitForFunction(()=>/disembunyi/.test(document.querySelector('#posts').textContent),null,{timeout:20000});
+    ok((await dbGet('social/posts/'+kPid+'/hidden'))===true,'disembunyi');
+    if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-komuniti.png',fullPage:true});
+    await pa.click('#posts .it:has-text("isi minyak") button[data-h="0"]'); await pa.waitForTimeout(800); });
   await T('Tiada ralat JavaScript daripada modul PRO V2', async()=>{ ok(proErr.length===0,proErr.join(' | ')); });
   await T('Tiada ralat JavaScript pada halaman yang diuji', async()=>{ ok(errs.length===0,errs.join(' | ')); ok(alerts.length===0,'alert: '+alerts.join(' | ')); });
   await br.close(); srv.close();

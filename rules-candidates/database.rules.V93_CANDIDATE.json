@@ -331,6 +331,10 @@
           "at"
         ]
       }
+    },
+    "social": {
+      ".read": false,
+      ".write": false
     }
   }
 }
