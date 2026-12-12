@@ -42,16 +42,23 @@ echo "$PREV" > $BK/hosting-versi-sebelum.txt
 echo "## 1. Sandaran" >> $REPORT; echo "- Lokasi: \`$BK\` — $RES_BK; versi Hosting sebelum: \`$PREV\`" >> $REPORT
 
 say "2. Functions V93"
+export CLOUDSDK_CORE_DISABLE_PROMPTS=1   # tiada soalan tersembunyi (y/N) daripada gcloud
+say "  2a. Pastikan Secret Manager API aktif"
+gcloud services enable secretmanager.googleapis.com --project $PROJECT --quiet </dev/null 2>&1 | tail -2
+say "  2b. Placeholder kunci (Billplz & AI — kekal TIDAK aktif)"
 for s in BILLPLZ_API_KEY BILLPLZ_XSIGN_KEY AI_API_KEY; do
-  gcloud secrets describe $s >/dev/null 2>&1 || { printf 'BELUM_DITETAPKAN' | gcloud secrets create $s --data-file=- --replication-policy=automatic >/dev/null 2>&1 && echo "  placeholder $s dicipta (kekal TIDAK aktif sehingga kunci sebenar dimasukkan)"; }
+  if gcloud secrets describe $s --project $PROJECT --quiet </dev/null >/dev/null 2>&1; then echo "  $s sudah wujud"
+  else printf 'BELUM_DITETAPKAN' | gcloud secrets create $s --project $PROJECT --data-file=- --replication-policy=automatic --quiet >/dev/null 2>&1 && echo "  placeholder $s dicipta" || bad "  $s tidak dapat dicipta"; fi
 done
-(cd functions && npm ci --silent >/dev/null 2>&1) || bad "npm ci functions gagal"
+say "  2c. Pasang pakej functions (1–3 minit)"
+(cd functions && npm ci --no-audit --no-fund --loglevel=error </dev/null 2>&1 | tail -3) || bad "npm ci functions gagal"
+say "  2d. Deploy fungsi (10–15 minit) — kemajuan dipaparkan di bawah"
 ALL=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.map(f=>'functions:'+f).join(',')))")
-if $FB deploy --project $PROJECT --only "$ALL" --non-interactive --force 2>&1 | tee $BK/deploy-functions.log | tail -5; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="OK ($(echo "$ALL" | tr "," "\n" | wc -l) fungsi)"; okm "Functions dideploy"
+if $FB deploy --project $PROJECT --only "$ALL" --non-interactive --force </dev/null 2>&1 | tee $BK/deploy-functions.log | grep --line-buffered -E "Successful|Deploy complete|Error|error:|Failed|failed" | cut -c1-110; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="OK ($(echo "$ALL" | tr "," "\n" | wc -l) fungsi)"; okm "Functions dideploy"
 else
   bad "Deploy penuh gagal — cuba semula tanpa fungsi OTP WhatsApp, pembayaran & AI (diasingkan)"
   PART=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.filter(f=>!['startWhatsAppOtp','verifyWhatsAppOtp','paymentCreate','billplzWebhook','adminReconcilePayments','aiStatus','aiAsk','adminAiConfig'].includes(f)).map(f=>'functions:'+f).join(',')))")
-  if $FB deploy --project $PROJECT --only "$PART" --non-interactive --force 2>&1 | tee -a $BK/deploy-functions.log | tail -5; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="SEPARA (OTP, pembayaran & AI diasingkan — lihat deploy-functions.log)"; else RES_FN="GAGAL (lihat $BK/deploy-functions.log)"; fi
+  if $FB deploy --project $PROJECT --only "$PART" --non-interactive --force </dev/null 2>&1 | tee -a $BK/deploy-functions.log | grep --line-buffered -E "Successful|Deploy complete|Error|error:|Failed|failed" | cut -c1-110; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="SEPARA (OTP, pembayaran & AI diasingkan — lihat deploy-functions.log)"; else RES_FN="GAGAL (lihat $BK/deploy-functions.log)"; fi
 fi
 echo "## 2. Functions" >> $REPORT; echo "- $RES_FN" >> $REPORT
 
