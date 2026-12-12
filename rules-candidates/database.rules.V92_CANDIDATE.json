@@ -198,6 +198,13 @@
     "customerOrderReviews": {
       ".read": false,
       ".write": false
+    },
+    "payments": {
+      ".read": "(auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)",
+      ".write": false,
+      "$paymentId": {
+        ".read": "auth != null && data.child('customerUid').val() === auth.uid"
+      }
     }
   }
 }

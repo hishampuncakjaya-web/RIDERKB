@@ -33,7 +33,7 @@ const T = async (name, fn) => { try { await fn(); results.push(['PASS', name]); 
         publicConfig: { walletMinCash: 0 },
         settings: { platformShare: 20 },
         walletLog: { rider1: { x: { amt: 1 } } },
-        privatePhoneOtp: { custA: { hash: 'x' } }, customerPhoneIndex: { '60123456789': 'custA' }, ratelimit: { '60123456789': now }
+        privatePhoneOtp: { custA: { hash: 'x' } }, payments: { pay_o3_abc: { orderId: 'o3', customerUid: 'custB', amountSen: 500, status: 'pending' } }, customerPhoneIndex: { '60123456789': 'custA' }, ratelimit: { '60123456789': now }
       });
     });
   };
@@ -105,6 +105,33 @@ const T = async (name, fn) => { try { await fn(); results.push(['PASS', name]); 
   // --- Laporan ---
   await T('Laporan: cipta dengan uid sendiri', () => assertSucceeds(db('custA').ref('reports/r1').set({ uid: 'custA', msg: 'x' })));
   await T('Laporan: uid palsu ditolak & baca ditolak', async () => { await assertFails(db('custA').ref('reports/r2').set({ uid: 'custB', msg: 'x' })); await assertFails(db('custA').ref('reports').once('value')); });
+
+  // --- Keselamatan: eskalasi peranan & manipulasi wallet (Fasa 2 sambungan) ---
+  await seed();
+  const NEWU = 'baru1';
+  await T('ESK: tanpa log masuk TIDAK boleh tulis root / padam data', async () => { await assertFails(db().ref().set(null)); await assertFails(db().ref('orders').set(null)); });
+  await T('ESK: tanpa log masuk TIDAK boleh tulis wallet Rider', () => assertFails(db().ref('riders/rider1/wallet').set(9999)));
+  await T('ESK: pengguna baharu TIDAK boleh jadikan diri admin (admins/uid)', () => assertFails(db(NEWU).ref('admins/' + NEWU).set(true)));
+  await T('ESK: pengguna baharu TIDAK boleh daftar diri sebagai Rider diluluskan', () => assertFails(db(NEWU).ref('riders/' + NEWU).set({ approved: true, wallet: 500 })));
+  await T('ESK: pengguna baharu TIDAK boleh daftar diri sebagai Vendor diluluskan', () => assertFails(db(NEWU).ref('vendors/' + NEWU).set({ approved: true, wallet: 500 })));
+  await T('ESK: pengguna baharu TIDAK boleh luluskan kedai sendiri', () => assertFails(db(NEWU).ref('vshops/' + NEWU).set({ name: 'Palsu', approved: true })));
+  await T('ESK: Customer TIDAK boleh tulis settings (platformShare/riderShare)', async () => { await assertFails(db('custA').ref('settings/platformShare').set(0)); await assertFails(db('custA').ref('settings/riderShare').set(100)); });
+  await T('ESK: Rider TIDAK boleh tulis settings', () => assertFails(db('rider1').ref('settings/riderShare').set(100)));
+  await T('WAL: Customer TIDAK boleh ubah wallet Rider', () => assertFails(db('custA').ref('riders/rider1/wallet').set(0)));
+  await T('WAL: Rider TIDAK boleh ubah wallet Rider lain', () => assertFails(db('rider2').ref('riders/rider1/wallet').set(0)));
+  await T('WAL: Rider TIDAK boleh tulis/padam walletLog sendiri', async () => { await assertFails(db('rider1').ref('walletLog/rider1/y').set({ amt: 500 })); await assertFails(db('rider1').ref('walletLog/rider1').set(null)); });
+  await T('WAL: Rider TIDAK boleh baca walletLog Rider lain', () => assertFails(db('rider2').ref('walletLog/rider1').once('value')));
+  await T('WAL: Vendor TIDAK boleh ubah wallet sendiri', () => assertFails(db('ven1').ref('vendors/ven1/wallet').set(9999)));
+  await T('WAL: Vendor TIDAK boleh cipta/ubah vpayouts', () => assertFails(db('ven1').ref('vpayouts/ven1/p1').set({ amt: 9999, status: 'paid' })));
+  await T('WAL: Customer TIDAK boleh tulis vpayouts / walletLog', async () => { await assertFails(db('custA').ref('vpayouts/ven1/p1').set({ amt: 1 })); await assertFails(db('custA').ref('walletLog/custA/x').set({ amt: 1 })); });
+  await T('WAL: Rider TIDAK boleh terima pesanan COD tanpa backend (status terus)', () => assertFails(db('rider2').ref('orders/o3').update({ status: 'diterima', riderUid: 'rider2' })));
+  await T('PRIV: Vendor TIDAK boleh baca orderContacts / customers', async () => { await assertFails(db('ven1').ref('orderContacts/o1').once('value')); await assertFails(db('ven1').ref('customers/custA').once('value')); });
+  await T('PRIV: Rider TIDAK boleh baca profil Customer', () => assertFails(db('rider1').ref('customers/custA').once('value')));
+  await T('PRIV: Customer TIDAK boleh baca profil penuh Rider (wallet)', () => assertFails(db('custA').ref('riders/rider1/wallet').once('value')));
+
+  await T('PAY: Customer baca bayaran sendiri sahaja', async () => { await assertSucceeds(db('custB').ref('payments/pay_o3_abc').once('value')); await assertFails(db('custA').ref('payments/pay_o3_abc').once('value')); await assertFails(db('custB').ref('payments').once('value')); });
+  await T('PAY: Customer TIDAK boleh tandakan bayaran "paid"', async () => { await assertFails(db('custB').ref('payments/pay_o3_abc/status').set('paid')); await assertFails(db('custB').ref('orders/o3/paymentStatus').set('paid')); });
+  await T('PAY: Rider/Vendor TIDAK boleh baca atau tulis payments', async () => { await assertFails(db('rider1').ref('payments/pay_o3_abc').once('value')); await assertFails(db('ven1').ref('payments/pay_x').set({ status: 'paid' })); });
 
   await env.cleanup();
   const pass = results.filter(r => r[0] === 'PASS').length;

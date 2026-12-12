@@ -1,5 +1,20 @@
 # Changelog — MYRIDERKU Customer App
 
+## [Fasa 2B — audit & calon] 2026-12-12 — branch `claude/myriderku-customer-app-30q7uj`
+Laporan: `docs/customer-app/05_LAPORAN_FASA2B_AUDIT_KESELAMATAN_BACKEND.md`
+
+### Ditambah (calon / ujian, TIDAK di-deploy)
+- Ujian regresi 15 fungsi backend sedia ada (`functions-candidates/tests/backend-regression.test.js`).
+- Calon backend V92 berasaskan `staging-v89-1:functions/index.js` + pembaikan transaksi null-first + callable Customer (`functions-index.V92_CANDIDATE.js`, `backend-V92.patch`) — 64/64.
+- Calon pembayaran sandbox (`payments-candidates/`) — 17/17; FPX/QRPayBiz/E-Wallet fail-closed.
+- `rules-candidates/semak-rules-produksi.sh` (baca sahaja, untuk Pengasas).
+
+### Diubah
+- Rules V92 calon: nod `payments/`; ujian Rules 52 → 74 (74/74).
+
+### Tidak diubah
+- `index.js`, `database.rules.json`, `firebase.json`, semua halaman LIVE, formula kewangan, kredensial.
+
 ## [Fasa 2 — calon] 2026-12-11 — branch `claude/myriderku-customer-app-30q7uj`
 
 ### Ditambah (calon, TIDAK di-deploy)
