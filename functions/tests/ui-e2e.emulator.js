@@ -371,9 +371,9 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await dbPut('vendors/'+gUid,{approved:true,name:'Vendor Gambar',shop:'Kedai Gambar',email:'vendor.gambar@example.test'});
     await dbPut('vshops/'+gUid,{name:'Kedai Gambar',cat:'Makanan & Minuman',open:true,approved:true,lat:6.125,lng:102.238});
     const cg=await ctx(); await cg.route('https://res.cloudinary.com/**',r=>{const m=/\/v\d+\/(.+)\.(\w+)$/.exec(new URL(r.request().url()).pathname),x=m&&CLD.store[m[1]];x?r.fulfill({body:x.data,contentType:'image/'+(x.format==='jpg'?'jpeg':x.format)}):r.fulfill({status:404,body:''})});
-    const pg=await cg.newPage(); watch(pg); await pg.setViewportSize({width:390,height:844});
+    const pg=await cg.newPage(); watch(pg); pg.setDefaultTimeout(30000); await pg.setViewportSize({width:390,height:844}); const step=t=>console.log('[gambar] '+t);
     const login=async()=>{ await pg.goto('http://127.0.0.1:8088/vendor.html'); await pg.waitForFunction(()=>window.RKB&&RKB.auth,null,{timeout:30000}); await pg.evaluate(()=>RKB.auth.signInWithEmailAndPassword('vendor.gambar@example.test','Rahsia123!')); await pg.waitForSelector('#addI',{state:'attached',timeout:30000}); await pg.waitForFunction(()=>!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); await pg.evaluate(()=>go('menu')); };
-    await login(); await pg.click('#addI'); await pg.waitForSelector('.modal #mi',{state:'attached'});
+    await login(); step('log masuk'); await pg.click('#addI'); await pg.waitForSelector('.modal #mi',{state:'attached'});
     await pg.setInputFiles('#mi',{name:'besar.jpg',mimeType:'image/jpeg',buffer:Buffer.alloc(6*1024*1024,1)});
     ok(/melebihi 5MB/.test(await pg.textContent('#merr')),'5MB: '+await pg.textContent('#merr'));
     await pg.setInputFiles('#mi',{name:'anim.gif',mimeType:'image/gif',buffer:Buffer.from('GIF89a')});
@@ -385,13 +385,13 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pg.setInputFiles('#mi',[{name:'g4.png',mimeType:'image/png',buffer:makePng(300,300,[1,2,3])}]);
     ok(/Maksimum 3/.test(await pg.textContent('#merr')),'had 3');
     // Internet terputus semasa muat naik → mesej jelas + Cuba semula; butiran produk sudah disimpan sekali
-    CLD.failNext=1; await pg.click('#msv');
+    step('pilih ok'); CLD.failNext=1; await pg.click('#msv');
     await pg.waitForFunction(()=>/Upload gagal/.test(document.getElementById('merr').textContent)&&document.getElementById('msv').textContent==='Cuba semula',null,{timeout:60000});
     ok(/Internet terputus|Cuba semula/.test(await pg.textContent('#merr')),'sebab: '+await pg.textContent('#merr'));
     const items1=Object.entries((await dbGet('vmenu/'+gUid))||{}).filter(([k,v])=>v.n==='Burger Ujian');
     ok(items1.length===1&&!items1[0][1].img,'butiran disimpan sekali, tiada gambar separa');
     if(SHOTS) await pg.screenshot({path:SHOTS+'/gambar-gagal-cuba-semula.png'});
-    await pg.click('#msv'); await pg.waitForSelector('.modal',{state:'detached',timeout:60000});
+    step('cuba semula'); await pg.click('#msv'); await pg.waitForSelector('.modal',{state:'detached',timeout:60000});
     const all=Object.entries((await dbGet('vmenu/'+gUid))||{}).filter(([k,v])=>v.n==='Burger Ujian');
     ok(all.length===1,'produk berganda: '+all.length);
     const [iid,it]=all[0];
@@ -399,6 +399,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok(it.imageUrls.every(u=>u.startsWith('https://res.cloudinary.com/'+CLD_NAME+'/'))&&!JSON.stringify(it).includes('base64'),'URL HTTPS, tiada Base64');
     ok(CLD.uploads===3&&Object.values(CLD.store).filter(x=>x.public_id.includes(iid)).every(x=>x.format==='webp'),'3 muat naik WebP (tiada muat naik semula yang berganda): '+CLD.uploads);
     await pg.waitForSelector('#mlist img[src^="https://res.cloudinary.com/"], img[src^="https://res.cloudinary.com/"]',{timeout:20000});
+    step('simpan ok');
     // Edit: buang gambar pertama, tambah satu baharu → gambar lain kekal, lama dipadam
     await pg.click('[data-m="edit"][data-id="'+iid+'"]'); await pg.waitForSelector('.modal [data-rmkeep="0"]');
     ok(await pg.locator('.modal [data-rmkeep]').count()===3,'3 gambar sedia ada dimuatkan');
@@ -423,6 +424,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pg.waitForSelector('img[src="'+url+'"]',{timeout:20000});
     ok(await pg.$eval('img[src="'+url+'"]',i=>i.complete&&i.naturalWidth>0),'gambar dipaparkan selepas log masuk semula');
     if(SHOTS) await pg.screenshot({path:SHOTS+'/gambar-menu-vendor.png'});
+    step('relogin ok');
     // Pelanggan melihat gambar produk
     await ps.goto('http://127.0.0.1:8088/customer-shop.html?kedai='+gUid);
     await ps.waitForSelector('img[src="'+url+'"]',{state:'attached',timeout:30000});
