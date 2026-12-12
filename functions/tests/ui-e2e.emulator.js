@@ -373,7 +373,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     const cg=await ctx(); await cg.route('https://res.cloudinary.com/**',r=>{const m=/\/v\d+\/(.+)\.(\w+)$/.exec(new URL(r.request().url()).pathname),x=m&&CLD.store[m[1]];x?r.fulfill({body:x.data,contentType:'image/'+(x.format==='jpg'?'jpeg':x.format)}):r.fulfill({status:404,body:''})});
     const pg=await cg.newPage(); watch(pg); pg.setDefaultTimeout(30000); await pg.setViewportSize({width:390,height:844}); const step=t=>console.log('[gambar] '+t);
     const login=async()=>{ await pg.goto('http://127.0.0.1:8088/vendor.html'); await pg.waitForFunction(()=>window.RKB&&RKB.auth,null,{timeout:30000}); await pg.evaluate(()=>RKB.auth.signInWithEmailAndPassword('vendor.gambar@example.test','Rahsia123!')); await pg.waitForSelector('#addI',{state:'attached',timeout:30000}); await pg.waitForFunction(()=>!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); await pg.click('.nav button[data-n="menu"]'); };
-    await login(); step('log masuk'); await pg.click('#addI'); await pg.waitForSelector('.modal #mi',{state:'attached'});
+    await login(); step('log masuk'); try{ await pg.click('#addI',{timeout:15000}); }catch(e){ if(SHOTS) await pg.screenshot({path:SHOTS+'/gambar-debug.png'}); throw new Error('addI: '+e.message.split('\n').slice(0,6).join(' / ')); } await pg.waitForSelector('.modal #mi',{state:'attached'});
     await pg.setInputFiles('#mi',{name:'besar.jpg',mimeType:'image/jpeg',buffer:Buffer.alloc(6*1024*1024,1)});
     ok(/melebihi 5MB/.test(await pg.textContent('#merr')),'5MB: '+await pg.textContent('#merr'));
     await pg.setInputFiles('#mi',{name:'anim.gif',mimeType:'image/gif',buffer:Buffer.from('GIF89a')});
