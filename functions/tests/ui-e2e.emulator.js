@@ -1,0 +1,74 @@
+/* Jalankan (dari folder emulator yang firebase.json-nya menunjuk ke functions/):
+   FIREBASE_SDK_DIR=<node_modules/firebase/> firebase emulators:exec --only auth,database,functions --project demo-myriderku "node functions/tests/ui-e2e.emulator.js" */
+/* E2E pelayar V93 pada emulator (Auth+RTDB+Functions). Projek demo-myriderku — tiada sambungan produksi. */
+const http=require('http'),fs=require('fs'),path=require('path');
+const { chromium } = require('playwright');
+const ROOT=process.env.ROOT||require('path').join(__dirname,'..','..'), FB=process.env.FIREBASE_SDK_DIR||require('path').dirname(require.resolve('firebase/package.json'))+'/';
+const NS='demo-myriderku', PROJ='demo-myriderku', ADMIN_EMAIL='mnhzuan@gmail.com';
+const R=[]; let DBG=async()=>''; const T=async(n,f)=>{try{await f();R.push(['PASS',n])}catch(e){R.push(['FAIL',n,String(e&&e.message||e).split('\n')[0]+' || '+(await DBG().catch(x=>'dbg:'+x))])}};
+const ok=(c,m)=>{if(!c)throw new Error(m||'assert')};
+const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
+  const t={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'}[path.extname(f)]||'application/octet-stream';s.writeHead(200,{'content-type':t});fs.createReadStream(f).pipe(s)}).listen(8088);
+const cfgPatch=`;(function(){var C=window.RKB_CFG.firebase;C.projectId='${PROJ}';C.databaseURL='https://${NS}.firebaseio.com';C.authDomain='localhost';
+var o=firebase.initializeApp.bind(firebase);firebase.initializeApp=function(c,n){var a=o(c,n);try{a.auth().useEmulator('http://127.0.0.1:9099',{disableWarnings:true})}catch(e){}try{a.database().useEmulator('127.0.0.1',9000)}catch(e){}try{a.functions('asia-southeast1').useEmulator('127.0.0.1',5001)}catch(e){};return a}})();`;
+const dbUrl=p=>`http://127.0.0.1:9000/${p}.json?ns=${NS}&access_token=owner`;
+const dbGet=async p=>(await fetch(dbUrl(p))).json();
+const dbPut=async(p,v)=>fetch(dbUrl(p),{method:'PUT',body:JSON.stringify(v)});
+const authApi=(ep,b)=>fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/${ep}?key=fake`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer owner'},body:JSON.stringify(b)}).then(r=>r.json());
+async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp',{email,password:pw});if(verified)await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJ}/accounts:update`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer owner'},body:JSON.stringify({localId:r.localId,emailVerified:true})});return r.localId}
+(async()=>{
+  { const r=await fetch(`http://127.0.0.1:9000/.settings/rules.json?ns=${NS}`,{method:'PUT',headers:{authorization:'Bearer owner'},body:fs.readFileSync(ROOT+'/rules-candidates/database.rules.V93_CANDIDATE.json','utf8')}); if(!r.ok) throw new Error('rules load '+r.status+' '+await r.text()); }
+  const br=await chromium.launch();
+  async function ctx(){const c=await br.newContext();
+    await c.route('https://www.gstatic.com/firebasejs/**',r=>{const n=r.request().url().split('/').pop();const f=FB+n;fs.existsSync(f)?r.fulfill({path:f,contentType:'text/javascript'}):r.fulfill({status:404,body:''})});
+    await c.route('**/firebase-config.js*',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(ROOT+'/firebase-config.js','utf8')+cfgPatch}));
+    await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.request().url().startsWith('https://www.gstatic.com/firebasejs/')?r.fallback():r.abort());
+    return c}
+  const errs=[], alerts=[], ans=[]; const say=v=>ans.push(v);
+  const watch=p=>{p.on('pageerror',e=>errs.push(p.url()+' :: '+e.message)); p.on('dialog',d=>{ if(d.type()==='alert'){ alerts.push(d.message()); return d.accept(); } const v=ans.length?ans.shift():undefined; return d.type()==='prompt'?d.accept(v==null?'':v):d.accept(); })};
+  // --- Pembimbing: mentor dapat kod; customer baharu tuntut melalui pautan ?ref= ---
+  const cm=await ctx(), pm=await cm.newPage(); watch(pm); let code='';
+  await T('Pembimbing (Customer A): halaman memaparkan kod & pautan kongsi sebenar dari backend', async()=>{
+    await pm.goto('http://127.0.0.1:8088/pembimbing.html'); await pm.waitForFunction(()=>/^MR/.test(document.getElementById('code').textContent),null,{timeout:30000});
+    code=await pm.textContent('#code'); const wa=await pm.getAttribute('#wa','href'); ok(/wa\.me\/\?text=/.test(wa)&&wa.includes(code),'pautan WA'); ok((await pm.textContent('#url')).includes('?ref='+code),'url'); });
+  const cc=await ctx(), pc=await cc.newPage(); watch(pc);
+  await T('Atribusi automatik: Customer B buka index.html?ref=KOD → log masuk → dituntut sekali', async()=>{
+    await pc.goto('http://127.0.0.1:8088/index.html?ref='+code); ok(await pc.evaluate(()=>localStorage.getItem('mrk_ref'))===code,'ref disimpan');
+    await pc.goto('http://127.0.0.1:8088/pembimbing.html'); await pc.waitForFunction(c=>document.getElementById('claimBox').textContent.includes(c),code,{timeout:30000});
+    ok(await pc.evaluate(()=>localStorage.getItem('mrk_ref'))===null,'ref dibersihkan'); });
+  await T('Dashboard mentor: Daftar = 1 selepas atribusi', async()=>{ await pm.reload(); await pm.waitForFunction(()=>document.getElementById('sSign').textContent==='1',null,{timeout:30000}); });
+  await T('Rujukan sendiri ditolak (mentor masukkan kod sendiri)', async()=>{ await pm.fill('#cIn',code); await pm.click('#cBtn'); await pm.waitForFunction(()=>document.getElementById('cMsg').textContent.length>0,null,{timeout:20000}); ok(!/Berjaya/.test(await pm.textContent('#cMsg')),'mesti ditolak: '+await pm.textContent('#cMsg')); });
+  // --- Rider: pengeluaran wallet ---
+  const rUid=await mkUser('rider.ujian@example.test','Rahsia123!',true);
+  await dbPut('riders/'+rUid,{approved:true,name:'Rider Ujian',wallet:100,walletReserved:0}); await dbPut('publicConfig/walletMinCash',10);
+  const cr=await ctx(), pr=await cr.newPage(); watch(pr); DBG=async()=>JSON.stringify(await pr.evaluate(()=>({msg:document.getElementById('msg').textContent,bal:document.getElementById('bal').textContent,res:document.getElementById('res').textContent,hist:document.getElementById('hist').textContent})));
+  await T('Rider: pengeluaran RM50 → baki ditahan serta-merta (RM50), sejarah dipaparkan', async()=>{
+    await pr.goto('http://127.0.0.1:8088/pengeluaran.html?as=rider'); await pr.evaluate(()=>firebase.app('rider').auth().signInWithEmailAndPassword('rider.ujian@example.test','Rahsia123!'));
+    await pr.waitForFunction(()=>document.getElementById('bal').textContent==='RM100.00',null,{timeout:20000});
+    await pr.fill('#amt','50'); await pr.selectOption('#bank','MBBEMYKL'); await pr.fill('#acc','1234567890'); await pr.fill('#nm','Rider Ujian'); say(null); await pr.click('#go');
+    await pr.waitForFunction(()=>/Permohonan diterima/.test(document.getElementById('res').textContent),null,{timeout:20000});
+    await pr.waitForFunction(()=>document.getElementById('bal').textContent==='RM50.00'&&/Menunggu/.test(document.getElementById('hist').textContent),null,{timeout:20000});
+    ok((await dbGet('riders/'+rUid+'/wallet'))===50,'wallet backend'); });
+  await T('Rider: pengeluaran melebihi baki (simpan minimum RM10) ditolak oleh backend', async()=>{
+    await pr.fill('#amt','45'); say(null); await pr.click('#go'); await pr.waitForFunction(()=>/Baki boleh dikeluarkan RM40\.00/.test(document.getElementById('res').textContent),null,{timeout:20000}); });
+  // --- Admin: panel kewangan ---
+  await mkUser(ADMIN_EMAIL,'AdminRahsia1!',true);
+  const ca=await ctx(), pa=await ca.newPage(); watch(pa); DBG=async()=>JSON.stringify(await pa.evaluate(()=>({gate:document.getElementById('gate').textContent,fin:document.getElementById('fin').textContent,wd:document.getElementById('wd').textContent.slice(0,200),led:document.getElementById('led').textContent.slice(0,200)})))+' alerts:'+alerts.join('|');
+  await T('Admin: panel memerlukan sesi Admin (tanpa log masuk → gate)', async()=>{ await pa.goto('http://127.0.0.1:8088/admin-kewangan.html'); await pa.waitForTimeout(1500); ok(await pa.isVisible('#gate')&&!(await pa.isVisible('#app'))); });
+  await T('Admin: status formula BELUM AKTIF dipaparkan; pengeluaran rider tersenarai', async()=>{
+    await pa.evaluate(e=>firebase.app('admin').auth().signInWithEmailAndPassword(e,'AdminRahsia1!'),ADMIN_EMAIL);
+    await pa.waitForFunction(()=>/BELUM AKTIF/.test(document.getElementById('fin').textContent)&&/RM50\.00/.test(document.getElementById('wd').textContent),null,{timeout:30000}); });
+  await T('Admin: lulus → status manual (API Payment Order mati) → tanda dibayar dengan rujukan', async()=>{
+    say(null); await pa.click('#wd button[data-w="approve"]'); await pa.waitForSelector('#wd button[data-w="mark-paid"]',{timeout:20000});
+    ok(/manual/.test(await pa.textContent('#wd')),'manual'); say('FT-REF-001'); await pa.click('#wd button[data-w="mark-paid"]');
+    await pa.waitForFunction(()=>/paid/.test(document.getElementById('wd').textContent),null,{timeout:20000});
+    const w=Object.values(await dbGet('withdrawals'))[0]; ok(w.status==='paid'&&w.reference==='FT-REF-001','rekod'); const l=await dbGet('ledger'); ok(Object.keys(l).some(k=>/__withdraw_paid$/.test(k)),'ledger withdraw_paid'); });
+  await T('Admin: aktifkan formula memerlukan pengesahan bertaip "AKTIF" (salah taip = tiada perubahan)', async()=>{
+    say('ya'); await pa.click('#actF'); await pa.waitForTimeout(800); ok(!(await dbGet('settings/finance/formulaStart')),'tidak berubah');
+    say('AKTIF'); await pa.click('#actF'); await pa.waitForFunction(()=>/AKTIF sejak/.test(document.getElementById('fin').textContent),null,{timeout:20000}); ok((await dbGet('settings/finance/formulaStart'))>0); });
+  await T('Admin: ringkasan ledger 30 hari dimuatkan dari backend', async()=>{ await pa.reload(); await pa.waitForFunction(()=>/withdraw_hold/.test(document.getElementById('led').textContent),null,{timeout:30000}); });
+  await T('Bukan admin (rider) tidak boleh buka panel kewangan', async()=>{ const p2=await cr.newPage(); await p2.goto('http://127.0.0.1:8088/admin-kewangan.html'); await p2.evaluate(()=>firebase.app('admin').auth().signInWithEmailAndPassword('rider.ujian@example.test','Rahsia123!')); await p2.waitForTimeout(1500); ok(!(await p2.isVisible('#app'))); });
+  await T('Tiada ralat JavaScript pada halaman yang diuji', async()=>{ ok(errs.length===0,errs.join(' | ')); ok(alerts.length===0,'alert: '+alerts.join(' | ')); });
+  await br.close(); srv.close();
+  let pass=0; for(const r of R){ if(r[0]==='PASS')pass++; console.log(r.join(' | ')); } console.log(`\nJUMLAH UI: ${pass}/${R.length} PASS`); process.exit(pass===R.length?0:1);
+})().catch(e=>{console.error(e);process.exit(1)});

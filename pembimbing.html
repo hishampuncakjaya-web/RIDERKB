@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#D70000"><title>MYRIDERKU Pembimbing</title>
+<style>
+:root{--red:#D70000;--gold:#D4AF37;--navy:#0B1B3D;--ink:#14213d;--mut:#5f6b7f;--line:#e6e9f0;--bg:#f6f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:620px;margin:auto;padding-bottom:40px}
+.hero{background:linear-gradient(135deg,var(--red),#a30000);color:#fff;padding:20px 18px 26px;border-radius:0 0 24px 24px}
+.hero a{color:#fff;text-decoration:none;font-weight:700}.hero h1{margin:10px 0 4px;font-size:26px}.hero p{margin:0;opacity:.9;font-size:13px}
+.c{padding:14px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.code{font:800 30px/1.1 ui-monospace,monospace;letter-spacing:2px;color:var(--navy)}.gold{border:2px solid var(--gold)}
+.mut{color:var(--mut);font-size:12px}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.tile b{display:block;font-size:22px;color:var(--navy)}.btn{display:inline-block;border:0;border-radius:12px;padding:11px 14px;font:700 14px system-ui;color:#fff;background:var(--red);text-decoration:none;cursor:pointer}
+.btn.n{background:var(--navy)}.btn.g{background:var(--gold);color:#1b1300}.share{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+input{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;font:inherit}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+.st{font-size:11px;font-weight:800;border-radius:99px;padding:3px 8px;background:#eef1f6}.st.applied{background:#e6f6ec;color:#11683a}.st.pending{background:#fff6dc;color:#8a6200}.st.rejected,.st.void{background:#fde8e8;color:#9b1111}
+.note{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:11px;font-size:12px;line-height:1.55}.hide{display:none}
+</style></head><body>
+<div class="wrap"><header class="hero"><a href="customer.html">‹ Kembali</a><h1>Program Pembimbing</h1><p>Kongsi kod anda. Ganjaran direkod secara automatik oleh sistem dan dibayar selepas kelulusan Admin.</p></header>
+<main class="c">
+  <div id="msg" class="card mut">Memuatkan…</div>
+  <div id="app" class="hide">
+    <div class="card gold"><div class="mut">KOD PEMBIMBING ANDA</div><div class="row"><div class="code" id="code">—</div><button class="btn n" id="copy" type="button">Salin pautan</button></div>
+      <div class="mut" id="url" style="word-break:break-all;margin-top:6px"></div>
+      <div class="share"><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><a class="btn n" id="fb" target="_blank" rel="noopener">Facebook</a><a class="btn n" id="tg" target="_blank" rel="noopener">Telegram</a><button class="btn g" id="tt" type="button">TikTok (salin)</button></div></div>
+    <div class="grid"><div class="tile"><span class="mut">Klik</span><b id="sClicks">0</b></div><div class="tile"><span class="mut">Daftar</span><b id="sSign">0</b></div><div class="tile"><span class="mut">Aktif</span><b id="sAct">0</b></div></div>
+    <div class="card" style="margin-top:12px"><div class="row"><b>Ganjaran</b><span class="mut" id="wal"></span></div>
+      <div class="row mut" style="margin-top:6px"><span>Menunggu kelulusan: <b id="ePend">RM0.00</b></span><span>Dibayar ke wallet: <b id="ePaid">RM0.00</b></span></div>
+      <table><thead><tr><th>Tarikh</th><th>Jenis</th><th>Jumlah</th><th>Status</th></tr></thead><tbody id="rw"></tbody></table></div>
+    <div class="card"><b>Rakan yang anda bimbing</b><table><thead><tr><th>ID</th><th>Peranan</th><th>Status</th><th>Tarikh</th></tr></thead><tbody id="rf"></tbody></table></div>
+    <div class="card" id="claimBox"><b>Ada kod Pembimbing?</b><div class="mut">Hanya sekali, dalam 7 hari selepas akaun dibuat.</div><div class="row" style="margin-top:8px"><input id="cIn" maxlength="16" placeholder="cth. MRAB12CD" autocomplete="off"><button class="btn" id="cBtn" type="button">Guna</button></div><div class="mut" id="cMsg"></div></div>
+    <div class="note"><b>Kadar (ketetapan Pengasas):</b> 2% daripada upah penghantaran rakan yang layak; marketplace 10% (Pembimbing Vendor) / 5% (Pembimbing Customer), diambil daripada bahagian MYRIDERKU. Semua ganjaran berstatus <i>menunggu</i> sehingga disemak Admin. Sistem anti-penipuan aktif (rujukan sendiri, peranti sama dan kitaran disekat).</div>
+  </div>
+</main></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function(){ /* ?as=rider|vendor guna sesi log masuk app berkenaan; lalai = Customer */
+  var as=(/[?&]as=(rider|vendor)\b/.exec(location.search)||[])[1]||null, c=window.RKB_CFG.firebase;
+  firebase.initializeApp(c); if(as){ firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as; document.querySelector('.hero a').href=as+'.html'; }
+})();
+</script>
+<script src="v81-callables.js?v=93"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var d8=function(t){return t?new Date(t).toLocaleDateString('ms-MY'):'—'};
+  var KIND={mentor_fare_2pct:'Upah 2%',mentor_mk_vendor_10pct:'Marketplace Vendor 10%',mentor_mk_customer_5pct:'Marketplace Customer 5%'};
+  var app=window.MYRIDERKU_ROLE?firebase.app(window.MYRIDERKU_ROLE):firebase.app(), V=window.MYRIDERKU_V81;
+  function load(){
+    V.pembimbingDashboard().then(function(r){
+      var d=r.data; $('msg').classList.add('hide'); $('app').classList.remove('hide');
+      $('code').textContent=d.code; $('url').textContent=d.url; $('wa').href=d.share.whatsapp; $('fb').href=d.share.facebook; $('tg').href=d.share.telegram;
+      $('sClicks').textContent=d.stats.clicks; $('sSign').textContent=d.stats.signups; $('sAct').textContent=d.stats.active;
+      $('ePend').textContent=rm(d.earnings.pending+d.earnings.approved); $('ePaid').textContent=rm(d.earnings.paid); $('wal').innerHTML='Baki wallet: '+rm(d.earnings.wallet)+' · <a href="pengeluaran.html?as=mentor'+(window.MYRIDERKU_ROLE?'&app='+window.MYRIDERKU_ROLE:'')+'">Keluarkan</a>';
+      $('rw').innerHTML=(d.rewards||[]).map(function(x){return '<tr><td>'+d8(x.at)+'</td><td>'+esc(KIND[x.kind]||x.kind)+'</td><td>'+rm((x.amountSen||0)/100)+'</td><td><span class="st '+esc(x.status)+'">'+esc(x.status)+'</span></td></tr>'}).join('')||'<tr><td colspan="4" class="mut">Belum ada ganjaran.</td></tr>';
+      $('rf').innerHTML=(d.referrals||[]).map(function(x){return '<tr><td>'+esc(x.id)+'</td><td>'+esc(x.role||'')+'</td><td>'+esc(x.status||'')+(x.flagged?' ⚠️':'')+'</td><td>'+d8(x.at)+'</td></tr>'}).join('')||'<tr><td colspan="4" class="mut">Belum ada rakan berdaftar.</td></tr>';
+      return V.pembimbingMe().then(function(m){ if(m.data.mentorCode){ $('claimBox').innerHTML='<b>Pembimbing anda:</b> <span class="code" style="font-size:18px">'+esc(m.data.mentorCode)+'</span>'; } });
+    }).catch(function(e){ $('msg').textContent='Tidak dapat memuatkan: '+(e&&e.message||'cuba lagi'); });
+  }
+  function copy(t){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){alert('Disalin.')},function(){prompt('Salin pautan ini:',t)}); }
+  $('copy').onclick=function(){copy($('url').textContent)}; $('tt').onclick=function(){copy($('url').textContent)};
+  $('cBtn').onclick=function(){ var c=$('cIn').value.trim().toUpperCase(); if(!c) return; $('cBtn').disabled=true;
+    V.pembimbingClaim(c,localStorage.getItem('mrk_dev')||'').then(function(){ $('cMsg').textContent='Berjaya. Terima kasih!'; load(); })
+     .catch(function(e){ $('cMsg').textContent=e&&e.message||'Tidak berjaya.'; }).then(function(){ $('cBtn').disabled=false; }); };
+  app.auth().onAuthStateChanged(function(u){
+    if(u) return load();
+    if(window.MYRIDERKU_ROLE){ $('msg').innerHTML='Sila log masuk di <a href="'+window.MYRIDERKU_ROLE+'.html">app '+window.MYRIDERKU_ROLE+'</a> dahulu.'; return; }
+    app.auth().signInAnonymously().catch(function(){ $('msg').textContent='Sesi tidak dapat dimulakan.'; });
+  });
+})();
+</script>
+</body></html>

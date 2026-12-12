@@ -36,7 +36,7 @@
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
 </head><body class="role-rider">
 <div class="wrap">
-<header class="hd"><div><span class="tag">APP RIDER</span><h1>MYRIDERKU Rider 🛵</h1><div class="sm" id="who"></div></div><div><button class="hbtn hide" id="out">Log keluar</button></div></header>
+<header class="hd"><div><span class="tag">APP RIDER</span><h1>MYRIDERKU Rider 🛵</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn" href="pengeluaran.html?as=rider" style="text-decoration:none" title="Pengeluaran wallet">🏦</a><a class="hbtn" href="pembimbing.html?as=rider" style="text-decoration:none" title="Pembimbing">🤝</a><button class="hbtn hide" id="out">Log keluar</button></div></header>
 
 <div id="gate" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:46px">📲</div><div class="big">Pasang app MYRIDERKU dahulu</div><div class="mut" style="margin:8px 0 12px;line-height:1.6">Rider wajib guna app yang dipasang supaya lokasi, order dan notifikasi sentiasa berfungsi semasa bertugas.</div><button id="gInstall" class="btn full hide">📲 Pasang app sekarang</button><div id="gHelp" class="mut" style="margin-top:12px;line-height:1.7"></div></div></div>
 
@@ -111,7 +111,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="firebase-config.js"></script>
 <script src="common.js?v=91"></script>
 <script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=91"></script>
+<script src="v81-callables.js?v=93"></script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,hav}=RKB;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.add('hide'),3200)}
@@ -274,7 +274,7 @@ function card(o){
   <div class="row"><span>💰 Pendapatan penghantaran</span><b>${rm(RKB.riderPay(o))}${o.rain?' (hujan)':''}</b></div>
   ${riderEarningsRows(o)}
   ${o.status==='selesai'&&RKB.confState(o)?`<div class="row"><span>🧾 Pengesahan</span><span>${esc(RKB.confState(o).t)}</span></div>`:''}
-  <div class="acts">${nx?`<button class="btn ${nx[2]} full" data-a="${nx[0]}" data-k="${o.k}" ${nx[0]==='lock'?'disabled':''}>${nx[1]}</button>`:''}
+  <div class="acts">${nx?`<button class="btn ${nx[2]} full" data-a="${nx[0]}" data-k="${o.k}" ${nx[0]==='lock'?'disabled':''}>${nx[1]}</button>`:''}${o.status==='baru'&&o.offered?`<button class="btn gry full" data-a="tolak" data-k="${o.k}">✖ Tolak tawaran</button>`:''}
   ${mine(o)&&o.status==='diterima'&&!o.arrivedAt?`<button class="btn blu full" data-a="arrive" data-k="${o.k}">📍 Dah sampai di lokasi ambil</button>`:''}${mine(o)&&o.status==='diterima'&&o.arrivedAt&&!o.pickPhoto?`<button class="btn blu full" data-a="proofP" data-k="${o.k}">📷 Ambil gambar barang</button>`:''}${mine(o)&&o.status==='diambil'&&!o.arrivedDropAt?`<button class="btn blu full" data-a="arriveD" data-k="${o.k}">📍 Dah sampai di lokasi hantar</button>`:''}${mine(o)&&o.status==='diambil'&&o.arrivedDropAt&&!o.dropPhoto?`<button class="btn blu full" data-a="proofD" data-k="${o.k}">📷 Ambil gambar bukti hantar</button>`:''}</div>
   ${active(o)?`<div class="acts" style="margin-top:8px"><a class="btn gry sm" href="tel:+${RKB.tel(ph)}">📞 Call</a><a class="btn gry sm" target="_blank" href="https://wa.me/${RKB.tel(ph)}">💬 WhatsApp</a><a class="btn blu sm" target="_blank" href="${RKB.gmNav(o.status==='diterima'?p:d)}">🧭 ${o.status==='diterima'?'Ke Ambil':'Ke Hantar'}</a><a class="btn gry sm" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${RKB.f6(o.status==='diterima'?p:d)}&navigate=yes">🚙 Waze</a>${(()=>{ const m=String(rv).match(/\+?\d[\d\s-]{7,14}\d/), rp=m?RKB.tel(m[0]):''; return rp?`<a class="btn gry sm" href="tel:+${rp}">📞 Penerima</a><a class="btn gry sm" target="_blank" href="https://wa.me/${rp}">💬 Penerima</a>`:'' })()}</div>
   <div class="acts"><details class="more" style="flex:1 1 auto"><summary class="btn gry sm" style="display:block">⋯ Lagi</summary><div class="acts"><button class="btn gry sm" data-a="show" data-k="${o.k}">🗺️ Peta</button><a class="btn gry sm" target="_blank" href="${RKB.gmNav(p)}">🧭 Ke Ambil</a><a class="btn gry sm" target="_blank" href="${RKB.gmNav(d)}">🧭 Ke Hantar</a><a class="btn gry sm" target="_blank" href="${RKB.gmFull(p,d,o.vehicle)}">🗺️ Laluan penuh</a></div></details><button class="btn gry sm" data-a="sos" data-k="${o.k}" style="flex:0 0 auto;border:1px solid #ef4444">🆘 SOS</button></div>`:''}</div></details>`;
@@ -293,6 +293,7 @@ function render(){
 $('#list').onclick=async e=>{
   const b=e.target.closest('button[data-a]'); if(!b) return; const k=b.dataset.k, a=b.dataset.a;
   if(a==='lock') return;
+  if(a==='tolak'){ b.disabled=true; try{ await MYRIDERKU_V81.riderDecline(k); toast('Tawaran ditolak. Order dihantar kepada rider lain.') }catch(err){ toast('Gagal: '+(err.message||err.code)) } render(); return }
   if(a==='show'){ sel=k; updMap(); window.scrollTo({top:0,behavior:'smooth'}); return }
   if(a==='arrive'||a==='arriveD'||a==='proofP'||a==='proofD'){
     if(a==='arriveD'){ const fd=tooFar(orders[k]||{pick:{},drop:{lat:0,lng:0}}); if(fd!=null){ toast('Anda masih '+fd+' m dari lokasi hantar (had '+dropR()+' m). Dekati lokasi dulu 📍'); return } }
@@ -325,7 +326,7 @@ async function acceptOrder(k){
     const snap=await db.ref('riders/'+user.uid).once('value'); me=Object.assign({},me,snap.val()||{});
   }catch(err){
     const code=err.code||'';
-    toast(code.includes('failed-precondition')?'Pesanan telah diambil atau Wallet COD tidak mencukupi.':'Gagal terima: '+(err.message||code));
+    toast(/ditawarkan kepada Rider terdekat/.test(err.message||'')?err.message:code.includes('failed-precondition')?'Pesanan telah diambil atau Wallet COD tidak mencukupi.':'Gagal terima: '+(err.message||code));
     return false;
   }
   tab='aktif'; sel=k; startGps(); toast('Order diterima. Baki COD ditempah sementara.'); render(); return true;
@@ -372,7 +373,7 @@ function nextJob(){
   $('#jAcc').disabled=false; $('#job').classList.remove('hide'); playRiderAisyahAlert();
   jobTimer=setInterval(()=>{ if(!orders[jobCur]||orders[jobCur].status!=='baru'){ toast('Order dah diambil rider lain'); nextJob(); return } playRiderAisyahAlert() },4000);
 }
-$('#jSkip').onclick=nextJob;
+$('#jSkip').onclick=()=>{ const k=jobCur; if(k&&MYRIDERKU_V81.riderDecline) MYRIDERKU_V81.riderDecline(k).catch(()=>{}); nextJob() };   /* V93: tolak = tawaran beralih kepada rider seterusnya */
 $('#tstSnd').onclick=()=>{ RKB.beep(); toast('Kalau tak dengar bunyi: naikkan volume media & lepaskan mod senyap') };
 $('#thBtn').textContent=RKB_THEME.label(); $('#thBtn').onclick=()=>{ RKB_THEME.cycle(); $('#thBtn').textContent=RKB_THEME.label() };
 $('#jAcc').onclick=async()=>{ const k=jobCur; $('#jAcc').disabled=true; const ok=await acceptOrder(k); nextJob(); if(ok) window.scrollTo({top:0}) };

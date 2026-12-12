@@ -51,7 +51,7 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=91"></script>
-<script src="v81-callables.js?v=91"></script>
+<script src="v81-callables.js?v=93"></script>
 <script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,r2}=RKB;
@@ -211,15 +211,10 @@ async function dispatchRider(id,o,sh){
   try{
     let ex=null; try{ ex=await RKB.db.ref('orders/'+id+'/ref').once('value') }catch(_){}
     if(ex&&ex.exists()){ return done('ok') }
-    let g=null; try{ g=await RKB.ensureGuestAuth() }catch(_){}
-    const TS=firebase.database.ServerValue.TIMESTAMP, cash=o.pay==='cash', minCash=+(RKB.cfg.walletMinCash??0), pk=RKB.phoneKey(o.phone||'');
-    if(!pk) return done('fail');
-    const order={ref:'RKB-'+id.slice(0,4).toUpperCase(),createdAt:TS,status:'baru',...(g?{customerUid:g.uid}:{}),service:'Tapau Makanan',vehicle:'Motor',
-      pick:{lat:+sh.lat,lng:+sh.lng,addr:(sh.name+(sh.addr?', '+sh.addr:'')).slice(0,200)},drop:{lat:+o.lat,lng:+o.lng,addr:String(o.addr).slice(0,200)},
-      notes:('Ambil pesanan kedai '+sh.name+' #'+o.ref+(cash?' (KUTIP TUNAI '+rm(r2(o.total+(o.small||0)+(+o.fee||0)))+' daripada customer: produk '+rm(o.total)+' + upah '+rm(o.fee)+')':' (sudah dibayar online, tiada kutipan)')).slice(0,600),name:String(o.name||'').slice(0,60),km:+o.km||0,rain:false,price:+o.fee,pay:o.pay,itemEst:0,need:cash?r2(RKB.platCut({price:+o.fee})+minCash):0};
-    const up={}; up['orders/'+id]=order; up['orderContacts/'+id]={phone:String(o.phone).slice(0,20),phoneKey:pk}; up['ratelimit/'+pk]=TS;
-    await Promise.race([RKB.db.ref().update(up),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),9000))]);
-    done('ok');
+    /* V93: order rider dicipta oleh backend (updateVendorOrderStatus) semasa kedai terima pesanan, dan
+       rider berdekatan ditawarkan secara automatik. Klien TIDAK lagi menulis orders/ terus. */
+    if(o.riderUid||o.riderStatus) return done('ok');
+    DS[id]=null; setTimeout(()=>{ if(window.__redraw) window.__redraw() },5000); return;
   }catch(e){
     console.error('dispatch',e);
     try{ const ex=await RKB.db.ref('orders/'+id+'/ref').once('value'); if(ex&&ex.exists()) return done('ok') }catch(_){}

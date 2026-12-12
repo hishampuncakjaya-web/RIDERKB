@@ -726,14 +726,14 @@ exports.adminSettleOrder = onCall({ region: REGION }, async (req) => {
 /* Pembayaran Billplz — rahsia dipasang HANYA pada fungsi pembayaran, supaya fungsi lain boleh di-deploy tanpanya. */
 const BILLPLZ_API_KEY = defineSecret("BILLPLZ_API_KEY");
 const BILLPLZ_XSIGN_KEY = defineSecret("BILLPLZ_XSIGN_KEY");
-const BILLPLZ_COLLECTION_ID = defineString("BILLPLZ_COLLECTION_ID", { default: "" });
-const BILLPLZ_PAYOUT_COLLECTION_ID = defineString("BILLPLZ_PAYOUT_COLLECTION_ID", { default: "" });
+const BILLPLZ_COLLECTION_ID = defineString("BILLPLZ_COLLECTION_ID", { default: "BELUM_DITETAPKAN" });
+const BILLPLZ_PAYOUT_COLLECTION_ID = defineString("BILLPLZ_PAYOUT_COLLECTION_ID", { default: "BELUM_DITETAPKAN" });
 const BILLPLZ_SANDBOX = defineBoolean("BILLPLZ_SANDBOX", { default: true });
 const PAY_SECRETS = [BILLPLZ_API_KEY, BILLPLZ_XSIGN_KEY];
-const safe = (f) => { try { return f(); } catch (_) { return ""; } };
+const safe = (f) => { try { const v = f(); return v === "BELUM_DITETAPKAN" ? "" : v; } catch (_) { return ""; } };   // nilai lalai = belum ditetapkan → fail-closed
 const payments = require("./payments")(db, requireAuth, isAdmin, {
   apiKey: () => safe(() => BILLPLZ_API_KEY.value()), xKey: () => safe(() => BILLPLZ_XSIGN_KEY.value()),
-  collectionId: () => BILLPLZ_COLLECTION_ID.value(), payoutCollectionId: () => BILLPLZ_PAYOUT_COLLECTION_ID.value(),
+  collectionId: () => safe(() => BILLPLZ_COLLECTION_ID.value()), payoutCollectionId: () => safe(() => BILLPLZ_PAYOUT_COLLECTION_ID.value()),
   sandbox: () => BILLPLZ_SANDBOX.value(),
   callbackUrl: () => `https://${REGION}-${process.env.GCLOUD_PROJECT}.cloudfunctions.net/billplzWebhook`,
   returnUrl: () => (process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/") + "bayaran.html"
@@ -743,4 +743,6 @@ exports.paymentStatus = onCall({ region: REGION }, payments.paymentStatus);
 exports.billplzWebhook = onRequest({ region: REGION, secrets: PAY_SECRETS }, payments.billplzWebhook);
 exports.adminReconcilePayments = onCall({ region: REGION, secrets: PAY_SECRETS }, payments.adminReconcilePayments);
 exports.withdrawRequest = onCall({ region: REGION }, payments.withdrawRequest);
-exports.adminReviewWithdrawal = onCall({ region: REGION, secrets: PAY_SECRETS }, payments.adminReviewWithdrawal);
+/* Tanpa rahsia: aliran manual boleh di-deploy sebelum Billplz wujud. Untuk Payment Order API, tambah `secrets: PAY_SECRETS`
+   di sini selepas rahsia dicipta (tanpanya panggilan API gagal secara selamat → payoutStatus 'gagal-api'). */
+exports.adminReviewWithdrawal = onCall({ region: REGION }, payments.adminReviewWithdrawal);

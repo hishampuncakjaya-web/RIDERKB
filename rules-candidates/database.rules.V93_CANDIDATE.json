@@ -277,11 +277,16 @@
       ".write": false
     },
     "withdrawals": {
-      ".read": "(auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)",
+      ".read": "((auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)) || (auth != null && query.orderByChild == 'uid' && query.equalTo == auth.uid)",
       ".write": false,
       "$id": {
         ".read": "auth != null && data.child('uid').val() === auth.uid"
-      }
+      },
+      ".indexOn": [
+        "status",
+        "uid",
+        "createdAt"
+      ]
     },
     "promoKit": {
       ".read": true,

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#D70000"><title>MYRIDERKU · Status Bayaran</title>
+<style>
+:root{--red:#D70000;--gold:#D4AF37;--navy:#0B1B3D}body{margin:0;background:#f6f7fb;color:#14213d;font:15px system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.card{background:#fff;border-radius:18px;padding:26px;max-width:420px;width:92%;text-align:center;border-top:5px solid var(--red);box-shadow:0 8px 30px #0b1b3d14}
+.ic{font-size:52px}.big{font-size:22px;font-weight:900;margin:8px 0}.mut{color:#5f6b7f;font-size:13px;line-height:1.6}.btn{display:inline-block;margin-top:16px;padding:12px 18px;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none;font-weight:800}
+</style></head><body>
+<div class="card"><div class="ic" id="ic">⏳</div><div class="big" id="t">Mengesahkan bayaran…</div><div class="mut" id="d">Status disahkan oleh pelayan MYRIDERKU melalui callback Billplz, bukan oleh paparan ini.</div><a class="btn" id="b" href="customer.html">Kembali</a></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase);</script>
+<script src="v81-callables.js?v=93"></script>
+<script>
+(function(){
+  /* PENTING: parameter billplz[paid] pada URL TIDAK dipercayai. Hanya status rekod payments/{id} yang ditetapkan backend. */
+  var p=(/[?&]p=([A-Za-z0-9_-]{6,80})/.exec(location.search)||[])[1], $=function(i){return document.getElementById(i)}, n=0;
+  function show(ic,t,d){ $('ic').textContent=ic; $('t').textContent=t; if(d) $('d').textContent=d; }
+  if(!p){ show('⚠️','Rujukan bayaran tiada.'); return; }
+  function poll(){
+    window.MYRIDERKU_V81.paymentStatus(p).then(function(r){ var s=r.data;
+      if(s.status==='paid'){ show('✅','Bayaran disahkan','RM'+(+s.amount).toFixed(2)+' diterima.'); if(s.orderId) $('b').href=s.purpose==='marketplace'?'customer-shop.html':'customer-track.html?id='+encodeURIComponent(s.orderId); return; }
+      if(++n>20){ show('🕒','Bayaran sedang diproses','Kami belum menerima pengesahan bank. Status akan dikemas kini secara automatik; anda boleh semak semula sebentar lagi.'); return; }
+      show('⏳','Mengesahkan bayaran…'); setTimeout(poll,3000);
+    }).catch(function(e){ show('⚠️','Tidak dapat menyemak bayaran',(e&&e.message)||''); });
+  }
+  firebase.auth().onAuthStateChanged(function(u){ if(u) poll(); else show('🔒','Sila buka semula dari app MYRIDERKU','Sesi log masuk tidak dijumpai pada pelayar ini.'); });
+})();
+</script>
+</body></html>

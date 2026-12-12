@@ -1,6 +1,8 @@
-/* MYRIDERKU V87 callable bridge (tahan ralat). Selamat dimuat dua kali. */
+/* MYRIDERKU V93 callable bridge (tahan ralat). Selamat dimuat dua kali.
+   V93: tambah 5 pemetaan yang dipanggil halaman tetapi hilang (marketplace, batal, bukti, lokasi)
+   serta Pembimbing, bayaran Billplz, pengeluaran dan panel Admin kewangan. */
 (function(g){
-  if (g.MYRIDERKU_V81 && g.MYRIDERKU_V81.__v87) return;
+  if (g.MYRIDERKU_V81 && g.MYRIDERKU_V81.__v93) return;
   var names={
     startWhatsAppOtp:['startWhatsAppOtp',function(phone){return {phone:phone}}],
     verifyWhatsAppOtp:['verifyWhatsAppOtp',function(phone,otp){return {phone:phone,otp:otp}}],
@@ -15,17 +17,39 @@
     riderArrival:['riderMarkArrival',function(orderId,kind){return {orderId:orderId,kind:kind}}],
     vendorStatus:['updateVendorOrderStatus',function(orderId,action,prep,reason){return {orderId:orderId,action:action,prepMinutes:prep||0,reason:reason||''}}],
     adminWallet:['adminAdjustRiderWallet',function(riderUid,amount,note){return {riderUid:riderUid,amount:amount,note:note||''}}],
-    customerReceipt:['customerConfirmReceipt',function(orderId,value,message){return {orderId:orderId,value:value,message:message||''}}]
+    customerReceipt:['customerConfirmReceipt',function(orderId,value,message){return {orderId:orderId,value:value,message:message||''}}],
+    listCustomerOrders:['listCustomerOrders',function(){return undefined}],
+    customerCancelOrder:['customerCancelOrder',function(orderId){return {orderId:orderId}}],
+    createMarketplaceOrder:['createMarketplaceOrder',function(p){return p}],
+    cancelMarketplaceOrder:['cancelMarketplaceOrder',function(vendorUid,orderId){return {vendorUid:vendorUid,orderId:orderId}}],
+    riderSaveProof:['riderSaveProof',function(orderId,kind,image){return {orderId:orderId,kind:kind,image:image}}],
+    riderLocation:['riderPublishLocation',function(orderId,loc){return {orderId:orderId,loc:loc}}],
+    riderDecline:['riderDeclineOrder',function(orderId){return {orderId:orderId}}],
+    pembimbingMe:['pembimbingMe',function(){return undefined}],
+    pembimbingClaim:['pembimbingClaim',function(code,deviceId){return {code:code,deviceId:deviceId||''}}],
+    pembimbingDevice:['pembimbingDevice',function(deviceId){return {deviceId:deviceId}}],
+    pembimbingDashboard:['pembimbingDashboard',function(){return undefined}],
+    paymentCreate:['paymentCreate',function(p){return p}],
+    paymentStatus:['paymentStatus',function(payId){return {payId:payId}}],
+    withdrawRequest:['withdrawRequest',function(p){return p}],
+    adminListRewards:['adminListRewards',function(p){return p||{}}],
+    adminReviewReward:['adminReviewReward',function(entryId,approve,note){return {entryId:entryId,approve:!!approve,note:note||''}}],
+    adminResolveFlag:['adminResolveFlag',function(flagId,release){return {flagId:flagId,release:!!release}}],
+    adminApplyLedger:['adminApplyLedger',function(p){return p}],
+    adminLedgerSummary:['adminLedgerSummary',function(p){return p||{}}],
+    adminSettleOrder:['adminSettleOrder',function(p){return p}],
+    adminReconcilePayments:['adminReconcilePayments',function(){return {}}],
+    adminReviewWithdrawal:['adminReviewWithdrawal',function(id,action,note,reference){return {id:id,action:action,note:note||'',reference:reference||''}}]
   };
   var fns=null;
   function getFns(){
     if(fns) return fns;
     if(!g.firebase||!g.firebase.functions) throw new Error('Perkhidmatan Firebase Functions belum dimuat. Muat semula halaman.');
-    var m=/\/(admin|rider|vendor)(\.html)?\/?$/.exec(location.pathname), role=m?m[1]:null, app;
+    var m=/\/(admin|rider|vendor)(\.html)?\/?$/.exec(location.pathname), role=g.MYRIDERKU_ROLE||(m?m[1]:null), app;
     try{ app=role?g.firebase.app(role):g.firebase.app(); }catch(e){ app=g.firebase.app(); }
     fns=app.functions('asia-southeast1'); return fns;
   }
-  var api={__v87:true};
+  var api={__v87:true,__v93:true};
   Object.keys(names).forEach(function(k){
     api[k]=function(){
       var a=arguments, spec=names[k];
@@ -36,4 +60,26 @@
     };
   });
   g.MYRIDERKU_V81=api;
+  /* V93 Pembimbing: tangkap ?ref=KOD dan tuntut sekali selepas log masuk (atribusi automatik).
+     Backend mengesahkan semua syarat (sekali sahaja, 7 hari, bukan diri sendiri, anti-fraud). */
+  try{
+    var q=/[?&]ref=([A-Za-z0-9]{4,16})/.exec(location.search);
+    if(q) localStorage.setItem('mrk_ref',q[1].toUpperCase());
+    var dev=localStorage.getItem('mrk_dev');
+    if(!dev){ var b=new Uint8Array(12); (g.crypto||{}).getRandomValues&&g.crypto.getRandomValues(b); dev='d'+Array.prototype.map.call(b,function(x){return (x%36).toString(36)}).join(''); localStorage.setItem('mrk_dev',dev); }
+    var hook=function(){
+      var fb; try{ var m2=/\/(admin|rider|vendor)(\.html)?\/?$/.exec(location.pathname), r=g.MYRIDERKU_ROLE||(m2?m2[1]:null); fb=r?g.firebase.app(r):g.firebase.app(); }catch(e){ return; }
+      if(!fb.auth) return;
+      fb.auth().onAuthStateChanged(function(u){
+        if(!u) return;
+        var dk='mrk_dev_'+u.uid;
+        if(!localStorage.getItem(dk)) api.pembimbingDevice(dev).then(function(){ localStorage.setItem(dk,'1') }).catch(function(){});
+        var code=localStorage.getItem('mrk_ref'); if(!code) return;
+        api.pembimbingClaim(code,dev).then(function(){ localStorage.removeItem('mrk_ref') }).catch(function(e){
+          var c=String(e&&e.code||''); if(/already-exists|failed-precondition|invalid-argument|not-found|permission-denied/.test(c)) localStorage.removeItem('mrk_ref');
+        });
+      });
+    };
+    if(g.firebase&&g.firebase.apps&&g.firebase.apps.length) setTimeout(hook,0); else g.addEventListener('load',hook);
+  }catch(e){}
 })(window);
