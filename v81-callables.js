@@ -18,6 +18,8 @@
     vendorStatus:['updateVendorOrderStatus',function(orderId,action,prep,reason){return {orderId:orderId,action:action,prepMinutes:prep||0,reason:reason||''}}],
     adminWallet:['adminAdjustRiderWallet',function(riderUid,amount,note){return {riderUid:riderUid,amount:amount,note:note||''}}],
     customerReceipt:['customerConfirmReceipt',function(orderId,value,message){return {orderId:orderId,value:value,message:message||''}}],
+    chatSend:['chatSend',function(orderId,text){return {orderId:orderId,text:text}}],
+    chatFetch:['chatFetch',function(orderId,since){return {orderId:orderId,since:since||0}}],
     listCustomerOrders:['listCustomerOrders',function(){return undefined}],
     customerCancelOrder:['customerCancelOrder',function(orderId){return {orderId:orderId}}],
     createMarketplaceOrder:['createMarketplaceOrder',function(p){return p}],
@@ -75,7 +77,7 @@
         var dk='mrk_dev_'+u.uid;
         if(!localStorage.getItem(dk)) api.pembimbingDevice(dev).then(function(){ localStorage.setItem(dk,'1') }).catch(function(){});
         var code=localStorage.getItem('mrk_ref'); if(!code) return;
-        api.pembimbingClaim(code,dev).then(function(){ localStorage.removeItem('mrk_ref') }).catch(function(e){
+        api.pembimbingClaim(code,dev).then(function(){ localStorage.removeItem('mrk_ref'); try{ g.dispatchEvent(new CustomEvent('mrk-ref-claimed',{detail:{code:code}})) }catch(e){} }).catch(function(e){
           var c=String(e&&e.code||''); if(/already-exists|failed-precondition|invalid-argument|not-found|permission-denied/.test(c)) localStorage.removeItem('mrk_ref');
         });
       });

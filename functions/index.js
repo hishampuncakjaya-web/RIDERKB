@@ -695,6 +695,10 @@ exports.customerCancelOrder = onCall({ region: REGION }, async (req) => {
 const dispatchApi = require("./dispatch")(db, requireAuth);
 exports.riderDeclineOrder = onCall({ region: REGION }, dispatchApi.riderDeclineOrder);
 
+const chat = require("./chat")(db, requireAuth, isAdmin);
+exports.chatSend = onCall({ region: REGION }, chat.chatSend);
+exports.chatFetch = onCall({ region: REGION }, chat.chatFetch);
+
 const mk = require("./marketplace")(db, requireAuth, isAdmin);
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);

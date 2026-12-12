@@ -149,6 +149,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=91"></script>
 <script src="map-controls.js?v=88"></script>
 <script src="v81-callables.js?v=93"></script>
+<script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('KB Vendor')</script>
 <script>
 /*PURE*/
@@ -348,6 +349,7 @@ function card(o){
   if(o.status==='baru')acts=`<button class="btn grn" data-a="acc" data-id="${esc(o.id)}">✅ Terima</button><button class="btn gry" data-a="rej" data-id="${esc(o.id)}">❌ Tolak</button>`;
   if(o.status==='diterima')acts=`<button class="btn grn" data-a="rdy" data-id="${esc(o.id)}">🍽️ Dah siap</button><button class="btn gry" data-a="can" data-id="${esc(o.id)}">🚫 Batal</button>`;
   if(o.status==='siap')acts=`<button class="btn grn" data-a="fin" data-id="${esc(o.id)}">🎉 Dah diserah</button><button class="btn gry" data-a="can" data-id="${esc(o.id)}">🚫 Batal</button>`;
+  if(!['selesai','ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="chat" data-id="${esc(o.id)}">💬 Chat pelanggan</button>`;
   const ph=R.tel(o.phone);
   return `<details class="card oc s-${esc(o.status)} order-compact"><summary class="order-summary"><b>#${esc(o.ref)}</b><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge">${esc(ST_L[o.status]||o.status)}</span></div>
   <div class="mut">${esc(R.ago(o.createdAt))} · ${esc(o.pay==='cash'?'Tunai':'Online')}</div>
@@ -361,7 +363,9 @@ function card(o){
   ${acts?`<div class="acts">${acts}</div>`:''}</div></details>`;
 }
 $('#olist').onclick=async e=>{
-  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const id=b.dataset.id,o=orders[id];if(!o)return;b.disabled=true;
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const id=b.dataset.id,o=orders[id];if(!o)return;
+  if(b.dataset.a==='chat'){ if(window.MRChat) MRChat.open(id,{title:'Pelanggan #'+(o.ref||'')}); return }
+  b.disabled=true;
   const base='vorders/'+user.uid+'/'+id+'/'; let stockTaken=false;
   try{
     if(b.dataset.a==='acc'){

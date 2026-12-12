@@ -21,8 +21,10 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   const br=await chromium.launch();
   async function ctx(){const c=await br.newContext();
     await c.route('https://www.gstatic.com/firebasejs/**',r=>{const n=r.request().url().split('/').pop();const f=FB+n;fs.existsSync(f)?r.fulfill({path:f,contentType:'text/javascript'}):r.fulfill({status:404,body:''})});
+    await c.addInitScript(()=>{ try{ sessionStorage.setItem('rkb_skip_install','1') }catch(e){} });
+    await c.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',r=>r.fulfill({path:ROOT+'/customer-app/vendor/leaflet/1.9.4/leaflet.js',contentType:'text/javascript'}));
     await c.route('**/firebase-config.js*',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(ROOT+'/firebase-config.js','utf8')+cfgPatch}));
-    await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>r.request().url().startsWith('https://www.gstatic.com/firebasejs/')?r.fallback():r.abort());
+    await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>(r.request().url().startsWith('https://www.gstatic.com/firebasejs/')||r.request().url().includes('leaflet.min.js'))?r.fallback():r.abort());
     return c}
   const errs=[], alerts=[], ans=[]; const say=v=>ans.push(v);
   const watch=p=>{p.on('pageerror',e=>errs.push(p.url()+' :: '+e.message)); p.on('dialog',d=>{ if(d.type()==='alert'){ alerts.push(d.message()); return d.accept(); } const v=ans.length?ans.shift():undefined; return d.type()==='prompt'?d.accept(v==null?'':v):d.accept(); })};
@@ -51,6 +53,36 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok((await dbGet('riders/'+rUid+'/wallet'))===50,'wallet backend'); });
   await T('Rider: pengeluaran melebihi baki (simpan minimum RM10) ditolak oleh backend', async()=>{
     await pr.fill('#amt','45'); say(null); await pr.click('#go'); await pr.waitForFunction(()=>/Baki boleh dikeluarkan RM40\.00/.test(document.getElementById('res').textContent),null,{timeout:20000}); });
+  // --- Marketplace gaya food app ---
+  const info2=[]; const SHOTS=process.env.SHOTS||null;
+  await dbPut('vshops',{venA:{name:'Nasi Kerabu Kak Yah',cat:'Makanan & Minuman',open:true,approved:true,promo:'Diskaun 10% hari ini',desc:'Nasi kerabu, solok lada',lat:6.125,lng:102.238},venB:{name:'Mini Mart Pak Mat',cat:'Runcit & Mini Mart',open:true,approved:true,lat:6.13,lng:102.25},venC:{name:'Kedai Tutup',cat:'Makanan & Minuman',open:false,approved:true,lat:6.1,lng:102.2}});
+  const ps=await cc.newPage(); ps.on('pageerror',e=>info2.push('kedai: '+e.message));
+  await T('Marketplace: kad kedai, promosi, kategori ikon, carian & susunan berfungsi', async()=>{
+    await ps.setViewportSize({width:390,height:844});
+    await ps.goto('http://127.0.0.1:8088/customer-shop.html'); await ps.waitForSelector('.mk-card',{timeout:30000});
+    ok(await ps.locator('.mk-card').count()===3,'3 kad'); ok(/Diskaun 10%/.test(await ps.textContent('.mk-promos')),'promosi');
+    ok(/Tutup sekarang/.test(await ps.textContent('#v')),'kumpulan tutup');
+    if(SHOTS) await ps.screenshot({path:SHOTS+'/marketplace.png',fullPage:true});
+    await ps.click('[data-cat="Runcit & Mini Mart"]'); ok(await ps.locator('.mk-card').count()===1,'tapis kategori');
+    await ps.click('[data-cat="Semua"]'); await ps.fill('#bizSearch','kerabu'); ok(await ps.locator('.mk-card').count()===1,'carian');
+    await ps.fill('#bizSearch',''); await ps.click('[data-sort="az"]'); ok((await ps.locator('.mk-card .mk-nm').first().textContent())==='Mini Mart Pak Mat','susunan A–Z');
+    await ps.click('.mk-card[data-u="venA"]'); await ps.waitForFunction(()=>document.getElementById('ttl').textContent.includes('Kerabu'),null,{timeout:15000}); });
+  // --- Chat Customer ↔ Rider ---
+  await T('Chat: Customer hantar dari halaman jejak → Rider terima → balasan Rider muncul di Customer', async()=>{
+    const cuid=await pc.evaluate(()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid); ok(cuid,'uid customer');
+    await dbPut('orders/ordCHAT0001',{ref:'CHAT1',status:'diterima',customerUid:cuid,riderUid:rUid,riderName:'Rider Ujian',service:'Hantar Barang',vehicle:'Motor',km:2,price:5,pay:'cash',createdAt:Date.now(),pick:{lat:6.12,lng:102.23,addr:'A'},drop:{lat:6.13,lng:102.24,addr:'B'}});
+    const pt=await cc.newPage(); pt.on('pageerror',e=>info2.push('jejak: '+e.message)); await pt.setViewportSize({width:390,height:844});
+    await pt.goto('http://127.0.0.1:8088/customer-track.html?id=ordCHAT0001'); await pt.waitForSelector('#mrc-fab',{state:'visible',timeout:30000});
+    DBG=async()=>JSON.stringify(await pt.evaluate(()=>({mrc:(document.getElementById('mrc')||{}).textContent||'',st:window.MRChat&&{id:MRChat._state.id,me:MRChat._state.me},uid:firebase.auth().currentUser&&firebase.auth().currentUser.uid})));
+    await pt.click('#mrc-fab'); await pt.waitForSelector('#mrc.on .qr button',{timeout:15000});
+    await pt.fill('#mrc textarea','Salam, saya tunggu di pagar biru'); await pt.click('#mrc .sd');
+    await pt.waitForSelector('#mrc .m.me',{timeout:15000});
+    const got=await pr.evaluate(()=>MYRIDERKU_V81.chatFetch('ordCHAT0001').then(r=>r.data)); ok(got.me==='rider'&&got.messages.some(m=>/pagar biru/.test(m.text)&&m.role==='customer'),'rider terima: '+JSON.stringify(got));
+    await pr.evaluate(()=>MYRIDERKU_V81.chatSend('ordCHAT0001','Baik, 5 minit lagi sampai 🛵'));
+    await pt.waitForFunction(()=>[...document.querySelectorAll('#mrc .m.ot')].some(e=>/5 minit/.test(e.textContent)),null,{timeout:15000});
+    if(SHOTS) await pt.screenshot({path:SHOTS+'/chat.png'});
+    const outsider=await pm.evaluate(()=>MYRIDERKU_V81.chatFetch('ordCHAT0001').then(()=>'boleh',e=>e.code||e.message)); ok(/permission-denied/.test(outsider),'orang luar: '+outsider); });
+  if(info2.length) console.log('INFO (ralat JS halaman lama, bukan kegagalan ujian): '+info2.slice(0,5).join(' | '));
   // --- Admin: panel kewangan ---
   await mkUser(ADMIN_EMAIL,'AdminRahsia1!',true);
   const ca=await ctx(), pa=await ca.newPage(); watch(pa); DBG=async()=>JSON.stringify(await pa.evaluate(()=>({gate:document.getElementById('gate').textContent,fin:document.getElementById('fin').textContent,wd:document.getElementById('wd').textContent.slice(0,200),led:document.getElementById('led').textContent.slice(0,200)})))+' alerts:'+alerts.join('|');

@@ -67,6 +67,7 @@
 <script src="common.js?v=91"></script>
 <script src="map-controls.js?v=88"></script>
 <script src="v81-callables.js?v=93"></script>
+<script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('jejak')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,ST}=RKB;
@@ -97,6 +98,7 @@ else{
     const live=o.riderLoc&&(o.status==='diterima'||o.status==='diambil');
     $('#sub').textContent=live?'Lokasi rider dikemas kini '+RKB.ago(o.riderLoc.t)+(o.riderLoc.spd!=null?' · '+o.riderLoc.spd+' km/j':''):(o.status==='baru'?'Biasanya rider terima dalam beberapa minit.':o.status==='selesai'?'Lokasi rider tidak lagi dikongsi.':'');
     const over=o.status==='selesai'||o.status==='batal';
+    if(o.riderUid&&window.MRChat) MRChat.attach(id,{title:o.riderName||'Rider'});
     const wa=RKB.tel(o.riderPhone||RKB.cfg.waNumber), c=[];
     if(!over&&o.riderPhone) c.push(`<a class="btn blu sm" href="tel:+${wa}">📞 Call ${rn}</a>`);
     if(!over&&wa) c.push(`<a class="btn grn sm" href="https://wa.me/${wa}?text=${encodeURIComponent('Salam, order #'+o.ref)}">💬 WhatsApp</a>`);

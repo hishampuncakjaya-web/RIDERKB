@@ -67,6 +67,7 @@ input{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;fo
   $('cBtn').onclick=function(){ var c=$('cIn').value.trim().toUpperCase(); if(!c) return; $('cBtn').disabled=true;
     V.pembimbingClaim(c,localStorage.getItem('mrk_dev')||'').then(function(){ $('cMsg').textContent='Berjaya. Terima kasih!'; load(); })
      .catch(function(e){ $('cMsg').textContent=e&&e.message||'Tidak berjaya.'; }).then(function(){ $('cBtn').disabled=false; }); };
+  window.addEventListener('mrk-ref-claimed',function(){ load(); });
   app.auth().onAuthStateChanged(function(u){
     if(u) return load();
     if(window.MYRIDERKU_ROLE){ $('msg').innerHTML='Sila log masuk di <a href="'+window.MYRIDERKU_ROLE+'.html">app '+window.MYRIDERKU_ROLE+'</a> dahulu.'; return; }

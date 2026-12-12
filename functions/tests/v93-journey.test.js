@@ -378,6 +378,40 @@ async function webhook(fields, key) {
     expect(Math.round((w0 - (await val('riders/R1/wallet'))) * 100) === 156, 'potongan 21% (tiada Pembimbing): ' + (w0 - await val('riders/R1/wallet')));
   });
 
+  await T('CHAT: Customer ↔ Rider bagi pesanan penghantaran; mesej sampai kepada pihak lain dengan peranan betul', async () => {
+    const O6 = 'ordUJIAN0006';
+    await call('chatSend', 'C2', { orderId: O6, text: 'Salam, saya tunggu di pagar biru' });
+    await new Promise((r) => setTimeout(r, 850));
+    await call('chatSend', 'R1', { orderId: O6, text: 'Baik, 5 minit lagi sampai' });
+    const c = await call('chatFetch', 'C2', { orderId: O6 });
+    expect(c.me === 'customer' && c.messages.length === 2 && c.messages[0].mine && !c.messages[1].mine && c.messages[1].role === 'rider', JSON.stringify(c));
+    const r = await call('chatFetch', 'R1', { orderId: O6, since: c.messages[0].at });
+    expect(r.me === 'rider' && r.messages.length === 1 && r.messages[0].mine, JSON.stringify(r));
+  });
+  await T('CHAT: orang luar (rider/customer lain) DITOLAK; admin boleh baca; mesej kosong & spam ditolak', async () => {
+    const O6 = 'ordUJIAN0006';
+    await fails(call('chatFetch', 'R2', { orderId: O6 }), 'permission-denied');
+    await fails(call('chatSend', 'C1', { orderId: O6, text: 'hai' }), 'permission-denied');
+    await fails(call('chatSend', null, { orderId: O6, text: 'hai' }), 'unauthenticated');
+    expect((await call('chatFetch', 'ADM', { orderId: O6 }, ADMIN)).me === 'admin', 'admin');
+    await fails(call('chatSend', 'C2', { orderId: O6, text: '   ' }), 'invalid-argument');
+    await new Promise((r) => setTimeout(r, 850));
+    await call('chatSend', 'C2', { orderId: O6, text: 'satu' });
+    await fails(call('chatSend', 'C2', { orderId: O6, text: 'dua' }), 'resource-exhausted');
+  });
+  await T('CHAT: marketplace — Customer ↔ Vendor (dan Rider yang ditugaskan)', async () => {
+    const MK = 'mkUJIAN0001';
+    await call('chatSend', 'C1', { orderId: MK, text: 'Tolong kurang pedas ya' });
+    const v = await call('chatFetch', 'V1', { orderId: MK });
+    expect(v.me === 'vendor' && v.messages.some((m) => m.text === 'Tolong kurang pedas ya' && m.role === 'customer'), JSON.stringify(v));
+    await fails(call('chatFetch', 'C2', { orderId: MK }), 'permission-denied');
+  });
+  await T('CHAT: ditutup 24 jam selepas pesanan selesai', async () => {
+    const O5 = 'ordUJIAN0005';
+    await db.ref('orders/' + O5).update({ status: 'selesai', completedAt: Date.now() - 25 * 3600 * 1000 });
+    await fails(call('chatSend', 'C1', { orderId: O5, text: 'hello' }), 'failed-precondition');
+  });
+
   for (const r of results) console.log((r[0] === 'PASS' ? '✅ ' : '❌ ') + r[1] + (r[2] ? '\n   → ' + r[2] : ''));
   const f = results.filter((r) => r[0] === 'FAIL').length;
   console.log(`\nJUMLAH: ${results.length - f}/${results.length} PASS`);
