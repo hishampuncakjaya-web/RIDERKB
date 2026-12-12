@@ -1,0 +1,111 @@
+/* MYRIDERKU V93 — Penyelesaian kewangan selepas pesanan selesai. Idempotent (ID ledger tetap).
+   Kawalan Pengasas: settings/finance = { autoApplyWallet: false (lalai), formulaStart: <ms> }
+     autoApplyWallet=false → entri direkod sahaja ('recorded'); wallet TIDAK berubah sehingga Admin mengenakannya
+                            (adminApplyLedger) atau mengaktifkan autoApplyWallet. Ini mengelak perubahan wang LIVE secara senyap.
+   Delivery COD   : Rider kutip tunai (tambang + caj hujan + tip). Rider berhutang bahagian MYRIDERKU + Pembimbing
+                    → entri rider_commission_due (negatif) ke riders/{uid}.wallet.
+   Delivery online: wang dipegang MYRIDERKU (selepas Billplz disahkan) → rider_earning (positif) ke riders/{uid}.wallet.
+   Marketplace    : vendor_sale (harga penuh vendor); jika online → kredit vendors/{uid}.wallet; jika COD → Rider bayar kedai (rekod sahaja).
+                    Ganjaran Pembimbing Vendor 10% & Customer 5% daripada bahagian MYRIDERKU → 'pending' (kelulusan Admin). */
+'use strict';
+const { HttpsError } = require('firebase-functions/v2/https');
+const fin = require('./lib/finance');
+const L = require('./lib/ledger');
+
+module.exports = (db, isAdmin, pb) => {
+  const api = {};
+  const cfg = async () => (await db.ref('settings/finance').once('value')).val() || {};
+  const paidOnline = (o) => o.pay === 'online' && o.paymentStatus === 'paid';
+
+  api.settleDelivery = async (orderId) => {
+    const o = (await db.ref('orders/' + orderId).once('value')).val();
+    if (!o || o.status !== 'selesai' || !o.riderUid) return { settled: false, reason: 'not-complete' };
+    if (o.settlement && o.settlement.version) return { settled: false, reason: 'already', settlement: o.settlement };
+    const c = await cfg();
+    // Pesanan sebelum tarikh kuat kuasa formula kekal dengan nilai tersimpan (tiada penyelesaian semula).
+    if (!c.formulaStart) return { settled: false, reason: 'formula-not-active' };          // Pengasas belum mengaktifkan formula baharu
+    if (Number(o.createdAt) < Number(c.formulaStart)) return { settled: false, reason: 'before-formula-start' };
+    const fare = o.fare != null ? Number(o.fare) : Math.max(0, Number(o.price || 0) - Number(o.rainFee || 0));
+    const mentorUid = await pb.eligibleMentorOf(o.customerUid);
+    const sp = fin.splitDelivery({ fare, rainFee: o.rainFee || 0, tip: o.tip || 0, eligibleMentor: !!mentorUid });
+    const s = sp.sen, rid = o.riderUid, base = { orderId, formula: sp.version };
+    const auto = c.autoApplyWallet === true, online = paidOnline(o);
+    const posts = [];
+    posts.push(L.postEntry(db, L.entryId(orderId, 'platform_fare'), { ...base, kind: 'platform_fare', account: 'platform', amountSen: s.platform, status: 'recorded' }));
+    if (online) {
+      posts.push(L.postEntry(db, L.entryId(orderId, 'rider_earning'), { ...base, kind: 'rider_earning', account: 'rider:' + rid, amountSen: s.rider, status: 'recorded', applyTo: { path: 'riders/' + rid, field: 'wallet' } }));
+    } else {
+      posts.push(L.postEntry(db, L.entryId(orderId, 'rider_cash_collected'), { ...base, kind: 'rider_cash_collected', account: 'rider:' + rid, amountSen: s.customerTotal, status: 'recorded', note: 'Tunai dikutip Rider (tiada kesan wallet)' }));
+      if (s.platform + s.mentor > 0) posts.push(L.postEntry(db, L.entryId(orderId, 'rider_commission_due'), { ...base, kind: 'rider_commission_due', account: 'rider:' + rid, amountSen: -(s.platform + s.mentor), status: 'recorded', applyTo: { path: 'riders/' + rid, field: 'wallet' } }));
+    }
+    await Promise.all(posts);
+    if (mentorUid && s.mentor > 0) await pb.recordReward({ mentorUid, menteeUid: o.customerUid, orderId, kind: 'mentor_fare_2pct', amountSen: s.mentor, formula: sp.version });
+    const settlement = { version: sp.version, at: Date.now(), mentorUid: mentorUid || null, ...sp.rm, mode: online ? 'online' : 'cash', autoApplied: auto };
+    await db.ref('orders/' + orderId + '/settlement').set(settlement);
+    if (auto) {
+      for (const k of online ? ['rider_earning'] : ['rider_commission_due']) {
+        const id = L.entryId(orderId, k);
+        if ((await db.ref('ledger/' + id).once('value')).exists()) await L.applyEntry(db, id, 'auto');
+      }
+    }
+    return { settled: true, settlement };
+  };
+
+  api.settleMarketplace = async (vendorUid, orderId) => {
+    const ref = db.ref('vorders/' + vendorUid + '/' + orderId);
+    const o = (await ref.once('value')).val();
+    if (!o || o.status !== 'selesai') return { settled: false, reason: 'not-complete' };
+    if (o.settlement && o.settlement.version) return { settled: false, reason: 'already' };
+    const c = await cfg();
+    if (!c.formulaStart) return { settled: false, reason: 'formula-not-active' };          // Pengasas belum mengaktifkan formula baharu
+    if (Number(o.createdAt) < Number(c.formulaStart)) return { settled: false, reason: 'before-formula-start' };
+    const [vMentor, cMentor] = await Promise.all([pb.eligibleMentorOf(vendorUid), pb.eligibleMentorOf(o.customerUid)]);
+    const sp = fin.splitMarketplace({ sub: o.sub || 0, markup: o.markup || 0, small: o.small || 0, vendorMentor: !!vMentor, customerMentor: !!cMentor });
+    const s = sp.sen, base = { orderId, formula: sp.version, vendorUid };
+    const online = paidOnline(o);
+    await Promise.all([
+      L.postEntry(db, L.entryId(orderId, 'vendor_sale'), { ...base, kind: 'vendor_sale', account: 'vendor:' + vendorUid, amountSen: s.vendor, status: 'recorded',
+        ...(online ? { applyTo: { path: 'vendors/' + vendorUid, field: 'wallet' } } : { note: 'COD: dibayar terus kepada kedai (tiada kesan wallet)' }) }),
+      L.postEntry(db, L.entryId(orderId, 'platform_markup'), { ...base, kind: 'platform_markup', account: 'platform', amountSen: s.platform, status: 'recorded' }),
+    ]);
+    if (vMentor && s.vendorMentor > 0) await pb.recordReward({ mentorUid: vMentor, menteeUid: vendorUid, orderId, kind: 'mentor_mk_vendor_10pct', amountSen: s.vendorMentor, formula: sp.version });
+    if (cMentor && s.customerMentor > 0) await pb.recordReward({ mentorUid: cMentor, menteeUid: o.customerUid, orderId, kind: 'mentor_mk_customer_5pct', amountSen: s.customerMentor, formula: sp.version });
+    const settlement = { version: sp.version, at: Date.now(), ...sp.rm, vendorMentorUid: vMentor || null, customerMentorUid: cMentor || null, mode: online ? 'online' : 'cash' };
+    await ref.child('settlement').set(settlement);
+    if (online && c.autoApplyWallet === true) await L.applyEntry(db, L.entryId(orderId, 'vendor_sale'), 'auto');
+    return { settled: true, settlement };
+  };
+
+  /** Admin: kenakan entri 'recorded' yang mempunyai kesan wallet (untuk satu pesanan atau senarai ID). */
+  api.adminApplyLedger = async (req) => {
+    if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+    const d = req.data || {};
+    let ids = Array.isArray(d.entryIds) ? d.entryIds.map(String).slice(0, 200) : [];
+    if (d.orderId) {
+      const snap = await db.ref('ledger').orderByChild('orderId').equalTo(String(d.orderId)).once('value');
+      ids = ids.concat(Object.keys(snap.val() || {}));
+    }
+    const out = {};
+    for (const id of [...new Set(ids)]) {
+      const e = (await db.ref('ledger/' + id).once('value')).val();
+      if (!e || !e.applyTo || String(e.account).startsWith('mentor:')) { out[id] = 'skip'; continue; } // ganjaran guna adminReviewReward
+      try { const r = await L.applyEntry(db, id, req.auth.uid); out[id] = r.applied ? 'applied' : (r.reason || 'duplicate'); } catch (err) { out[id] = 'error: ' + err.message; }
+    }
+    return { ok: true, results: out };
+  };
+
+  /** Admin: ringkasan / rekonsiliasi ledger mengikut akaun dalam julat masa. */
+  api.adminLedgerSummary = async (req) => {
+    if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+    const d = req.data || {}, from = Number(d.from) || 0, to = Number(d.to) || Date.now();
+    const snap = await db.ref('ledger').orderByChild('at').startAt(from).endAt(to).limitToLast(5000).once('value');
+    const byKind = {}, byStatus = {};
+    for (const e of Object.values(snap.val() || {})) {
+      byKind[e.kind] = (byKind[e.kind] || 0) + e.amountSen;
+      byStatus[e.status] = (byStatus[e.status] || 0) + 1;
+    }
+    return { from, to, totalsSen: byKind, countByStatus: byStatus };
+  };
+
+  return api;
+};

@@ -1,0 +1,12 @@
+{
+  "name": "myriderku-functions",
+  "version": "93.0.0",
+  "private": true,
+  "description": "MYRIDERKU backend V93 — Firebase Cloud Functions Gen 2 (asia-southeast1)",
+  "engines": { "node": "20" },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0"
+  }
+}

@@ -121,7 +121,11 @@ async function seed() {
   await T('updateVendorOrderStatus: Vendor lain ditolak', () => rejects(run('updateVendorOrderStatus', 'venBB1', { orderId: 'vord0001', action: 'accept' }), 'failed-precondition'));
   await T('updateVendorOrderStatus: accept menyelaraskan orders & vorders', async () => {
     await run('updateVendorOrderStatus', 'venAA1', { orderId: 'vord0001', action: 'accept', prepMinutes: 15 });
-    ok((await get('orders/vord0001/status')) === 'diterima' && (await get('vorders/venAA1/vord0001/status')) === 'diterima' && (await get('orders/vord0001/prep')) === 15);
+    // V93 (perubahan disengajakan): status kedai TIDAK lagi menimpa orders/{id}.status (itu status aliran Rider);
+    // ia dicerminkan sebagai orders/{id}.vendorStatus. V89–V92: orders.status & prep turut ditimpa.
+    const v93 = /functions\/index\.js$/.test(process.env.BACKEND || '');
+    ok((await get('vorders/venAA1/vord0001/status')) === 'diterima' && (await get('vorders/venAA1/vord0001/prep')) === 15 &&
+      (v93 ? (await get('orders/vord0001/vendorStatus')) === 'diterima' : ((await get('orders/vord0001/status')) === 'diterima' && (await get('orders/vord0001/prep')) === 15)));
   });
   await T('updateVendorOrderStatus: peralihan salah ditolak (complete sebelum ready)', () => rejects(run('updateVendorOrderStatus', 'venAA1', { orderId: 'vord0001', action: 'complete' }), 'failed-precondition'));
 

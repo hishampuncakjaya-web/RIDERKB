@@ -1,0 +1,232 @@
+/* MYRIDERKU V93 — Universal Program Pembimbing (backend).
+   Data (semua ditulis oleh pelayan sahaja; lihat Rules V93):
+     refCodes/{CODE}                 = uid                    (indeks keunikan kod)
+     pembimbing/{uid}                = { code, role, createdAt, status, mentorUid?, mentorCode?, attributedAt?,
+                                         stats:{clicks,signups,active}, wallet, walletApplied, rewards/{entryId}, hold? }
+     referrals/{mentorUid}/{menteeUid} = { at, role, status:'registered'|'active', firstOrderAt?, flags? }
+     refClicks/{CODE}/{yyyymmdd}     = kiraan klik
+     fraudFlags/{id}                 = { type, uid, mentorUid, code, at, detail }   (semakan Admin)
+   Ganjaran direkod dalam ledger sebagai 'pending' dan HANYA dikreditkan selepas kelulusan Admin. */
+'use strict';
+const { tx } = require('./lib/tx');
+const crypto = require('crypto');
+const { HttpsError } = require('firebase-functions/v2/https');
+const L = require('./lib/ledger');
+
+const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // tanpa 0/O/1/I untuk elak keliru
+const CODE_RE = /^[A-Z0-9]{4,20}$/;
+const ATTRIBUTION_WINDOW_MS = 7 * 24 * 3600 * 1000;     // atribusi mesti dalam 7 hari selepas akaun dicipta
+const VELOCITY_LIMIT = 20;                              // >20 pendaftaran/jam pada satu kod → tanda fraud & tahan ganjaran
+const day = (t) => new Date(t + 8 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
+const newCode = () => 'MR' + Array.from(crypto.randomBytes(6), (b) => ALPH[b % ALPH.length]).join('');
+
+async function roleOf(db, uid) {
+  const [r, v, c] = await Promise.all(['riders/', 'vendors/', 'customers/'].map((p) => db.ref(p + uid).once('value')));
+  if (v.exists()) return { role: 'vendor', node: v.val() };
+  if (r.exists()) return { role: 'rider', node: r.val() };
+  return { role: 'customer', node: c.val() || {} };
+}
+
+module.exports = (db, requireAuth, isAdmin, opts = {}) => {
+  const landing = opts.landing || 'https://riderkb-fe7e1.web.app/';
+  const api = {};
+
+  async function ensure(uid) {
+    const ref = db.ref('pembimbing/' + uid);
+    const cur = (await ref.once('value')).val();
+    if (cur && cur.code) return cur;
+    const { role, node } = await roleOf(db, uid);
+    let accountCreated = Number(node && (node.createdAt || node.registeredAt)) || 0;
+    if (!accountCreated && opts.accountCreated) { try { accountCreated = Number(await opts.accountCreated(uid)) || 0; } catch (_) {} }
+    for (let i = 0; i < 8; i++) {
+      const code = newCode();
+      const claim = await tx(db.ref('refCodes/' + code), (v) => (v === null ? uid : undefined));
+      if (!claim.committed) continue;
+      let out = null;
+      await tx(ref, (p) => {
+        p = p || {};
+        if (p.code) { out = p; return; }                 // proses lain sudah mencipta kod
+        Object.assign(p, { code, role, createdAt: p.createdAt || accountCreated || Date.now(), status: p.status || 'active', stats: p.stats || { clicks: 0, signups: 0, active: 0 } });
+        out = p; return p;
+      });
+      if (out && out.code !== code) await db.ref('refCodes/' + code).remove(); // kod lebihan dilepaskan
+      return (await ref.once('value')).val();
+    }
+    throw new HttpsError('unavailable', 'Tidak dapat menjana kod. Cuba lagi.');
+  }
+
+  const links = (code) => {
+    const url = landing + '?ref=' + encodeURIComponent(code);
+    const msg = encodeURIComponent('Jom guna MYRIDERKU — penghantaran & makanan Kota Bharu. Daftar guna kod saya: ' + code + ' ' + url);
+    return {
+      url, code,
+      share: {
+        whatsapp: 'https://wa.me/?text=' + msg,
+        telegram: 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent('Daftar MYRIDERKU guna kod ' + code),
+        facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url),
+        tiktok: url, // TikTok tiada URL perkongsian web rasmi — salin pautan/kapsyen ke bio atau kapsyen video
+      },
+    };
+  };
+
+  async function flag(type, detail) {
+    const id = type + '_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
+    await db.ref('fraudFlags/' + id).set(Object.assign({ type, at: Date.now(), status: 'baru' }, detail));
+    return id;
+  }
+
+  api.pembimbingMe = async (req) => {
+    const uid = requireAuth(req);
+    const p = await ensure(uid);
+    return { code: p.code, role: p.role, status: p.status, mentorCode: p.mentorCode || null, ...links(p.code) };
+  };
+
+  /** Atribusi semasa pendaftaran. Sekali sahaja, kekal, dalam tempoh 7 hari, bukan diri sendiri, tiada kitaran. */
+  api.pembimbingClaim = async (req) => {
+    const uid = requireAuth(req), d = req.data || {};
+    const code = String(d.code || '').trim().toUpperCase();
+    const deviceId = String(d.deviceId || '').slice(0, 64).replace(/[^A-Za-z0-9_-]/g, '');
+    if (!CODE_RE.test(code)) throw new HttpsError('invalid-argument', 'Kod jemputan tidak sah.');
+    const mentorUid = (await db.ref('refCodes/' + code).once('value')).val();
+    if (!mentorUid) throw new HttpsError('not-found', 'Kod jemputan tidak ditemui.');
+    if (mentorUid === uid) { await flag('self-referral', { uid, code }); throw new HttpsError('failed-precondition', 'Anda tidak boleh menggunakan kod sendiri.'); }
+    const [me, mentor] = await Promise.all([ensure(uid), db.ref('pembimbing/' + mentorUid).once('value').then((s) => s.val() || {})]);
+    if (me.mentorUid) throw new HttpsError('already-exists', 'Pembimbing anda telah ditetapkan dan tidak boleh ditukar.');
+    if (mentor.status !== 'active') throw new HttpsError('failed-precondition', 'Kod jemputan ini tidak aktif.');
+    if (mentor.mentorUid === uid) { await flag('cycle', { uid, mentorUid, code }); throw new HttpsError('failed-precondition', 'Kod jemputan tidak sah untuk akaun ini.'); }
+    const created = Number(me.createdAt || 0);
+    if (created && Date.now() - created > ATTRIBUTION_WINDOW_MS) throw new HttpsError('failed-precondition', 'Tempoh menggunakan kod jemputan (7 hari selepas pendaftaran) telah tamat.');
+    const flags = [];
+    if (deviceId) {
+      const mentorDevices = mentor.devices || {};
+      if (mentorDevices[deviceId]) flags.push(await flag('same-device', { uid, mentorUid, code, deviceId }));
+    }
+    const hourAgo = Date.now() - 3600 * 1000;
+    const recent = Object.values((await db.ref('referrals/' + mentorUid).orderByChild('at').startAt(hourAgo).once('value')).val() || {}).length;
+    if (recent >= VELOCITY_LIMIT) flags.push(await flag('velocity', { uid, mentorUid, code, recent }));
+    let ok = false;
+    await tx(db.ref('pembimbing/' + uid), (p) => {
+      if (p === null) return p;
+      if (p.mentorUid) { ok = false; return; }
+      p.mentorUid = mentorUid; p.mentorCode = code; p.attributedAt = Date.now();
+      if (flags.length) p.hold = { flags, at: Date.now() };      // ganjaran ditahan sehingga Admin menyemak
+      if (deviceId) p.devices = Object.assign({}, p.devices || {}, { [deviceId]: true });
+      ok = true; return p;
+    });
+    if (!ok) throw new HttpsError('already-exists', 'Pembimbing anda telah ditetapkan dan tidak boleh ditukar.');
+    await Promise.all([
+      db.ref('referrals/' + mentorUid + '/' + uid).set({ at: Date.now(), role: me.role, status: 'registered', flags: flags.length ? flags : null }),
+      tx(db.ref('pembimbing/' + mentorUid + '/stats/signups'), (n) => (Number(n) || 0) + 1),
+    ]);
+    return { ok: true, mentorCode: code, held: flags.length > 0 };
+  };
+
+  /** Rekod peranti pengguna (untuk pengesanan fraud peranti sama). */
+  api.pembimbingDevice = async (req) => {
+    const uid = requireAuth(req);
+    const deviceId = String((req.data || {}).deviceId || '').slice(0, 64).replace(/[^A-Za-z0-9_-]/g, '');
+    if (deviceId.length < 8) throw new HttpsError('invalid-argument', 'ID peranti tidak sah.');
+    await ensure(uid);
+    await db.ref('pembimbing/' + uid + '/devices/' + deviceId).set(true);
+    return { ok: true };
+  };
+
+  api.pembimbingDashboard = async (req) => {
+    const uid = requireAuth(req);
+    const p = await ensure(uid);
+    const refs = (await db.ref('referrals/' + uid).once('value')).val() || {};
+    const rewards = Object.entries(p.rewards || {}).map(([id, r]) => ({ id, ...r })).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 100);
+    const sum = (st) => rewards.filter((r) => st.includes(r.status)).reduce((s, r) => s + (r.amountSen || 0), 0) / 100;
+    const list = Object.entries(refs).map(([mid, r]) => ({ id: mid.slice(0, 4) + '…', role: r.role, status: r.status, at: r.at, flagged: !!r.flags }));
+    return {
+      ...links(p.code), status: p.status,
+      stats: { clicks: (p.stats && p.stats.clicks) || 0, signups: list.length, active: list.filter((r) => r.status === 'active').length },
+      earnings: { pending: sum(['pending']), approved: sum(['approved']), paid: sum(['applied']), rejected: sum(['rejected']), wallet: Number(p.wallet || 0) },
+      referrals: list.sort((a, b) => b.at - a.at).slice(0, 200), rewards,
+    };
+  };
+
+  /** Klik pautan rujukan: kira (IP di-hash, tiada IP mentah disimpan) dan arahkan ke laman pendaftaran. */
+  api.refClick = async (req, res) => {
+    const code = String((req.query && (req.query.c || req.query.ref)) || (req.path || '').split('/').pop() || '').toUpperCase();
+    const dest = landing + (CODE_RE.test(code) ? '?ref=' + encodeURIComponent(code) : '');
+    try {
+      if (CODE_RE.test(code) && (await db.ref('refCodes/' + code).once('value')).exists()) {
+        const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
+        const h = crypto.createHash('sha256').update(code + '|' + ip + '|' + day(Date.now())).digest('hex').slice(0, 32);
+        const first = await tx(db.ref('refClickGuard/' + day(Date.now()) + '/' + h), (v) => (v ? undefined : 1));
+        if (first.committed) {
+          const uid = (await db.ref('refCodes/' + code).once('value')).val();
+          await Promise.all([
+            tx(db.ref('refClicks/' + code + '/' + day(Date.now())), (n) => (Number(n) || 0) + 1),
+            tx(db.ref('pembimbing/' + uid + '/stats/clicks'), (n) => (Number(n) || 0) + 1),
+          ]);
+        }
+      }
+    } catch (e) { console.error('refClick', e); }
+    res.set('Cache-Control', 'no-store'); res.redirect(302, dest);
+  };
+
+  /** Cari Pembimbing yang LAYAK bagi seorang pengguna (untuk ganjaran). */
+  api.eligibleMentorOf = async (uid) => {
+    if (!uid) return null;
+    const me = (await db.ref('pembimbing/' + uid).once('value')).val();
+    if (!me || !me.mentorUid || me.hold) return null;
+    const m = (await db.ref('pembimbing/' + me.mentorUid).once('value')).val();
+    if (!m || m.status !== 'active') return null;
+    return me.mentorUid;
+  };
+
+  /** Rekod ganjaran (pending) dalam ledger + cermin dalam pembimbing/{mentor}/rewards. Idempotent. */
+  api.recordReward = async ({ mentorUid, menteeUid, orderId, kind, amountSen, formula, note }) => {
+    if (!mentorUid || !(amountSen > 0)) return null;
+    const id = L.entryId(orderId, kind);
+    const { created } = await L.postEntry(db, id, {
+      orderId, kind, account: 'mentor:' + mentorUid, amountSen, status: 'pending', formula, note: note || null, menteeUid: menteeUid || null,
+      applyTo: { path: 'pembimbing/' + mentorUid, field: 'wallet' },
+    });
+    if (created) {
+      await db.ref('pembimbing/' + mentorUid + '/rewards/' + id).set({ amountSen, kind, orderId, status: 'pending', at: Date.now() });
+      if (menteeUid) await db.ref('referrals/' + mentorUid + '/' + menteeUid).update({ status: 'active', lastOrderAt: Date.now() });
+    }
+    return id;
+  };
+
+  api.adminListRewards = async (req) => {
+    if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+    const status = String((req.data || {}).status || 'pending');
+    const snap = await db.ref('ledger').orderByChild('status').equalTo(status).limitToLast(300).once('value');
+    const rows = Object.entries(snap.val() || {}).filter(([, e]) => String(e.account || '').startsWith('mentor:')).map(([id, e]) => ({ id, ...e }));
+    const flags = (await db.ref('fraudFlags').orderByChild('status').equalTo('baru').limitToLast(200).once('value')).val() || {};
+    return { rewards: rows, fraudFlags: Object.entries(flags).map(([id, f]) => ({ id, ...f })) };
+  };
+
+  /** Admin lulus/tolak ganjaran; jika lulus, kreditkan wallet Pembimbing tepat sekali. */
+  api.adminReviewReward = async (req) => {
+    if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+    const d = req.data || {}, id = String(d.entryId || ''), approve = d.approve === true;
+    const e = (await db.ref('ledger/' + id).once('value')).val();
+    if (!e || !String(e.account || '').startsWith('mentor:')) throw new HttpsError('not-found', 'Ganjaran tidak ditemui.');
+    const st = await L.reviewEntry(db, id, approve, req.auth.uid, d.note);
+    if (!['approved', 'rejected'].includes(st)) throw new HttpsError('failed-precondition', 'Ganjaran sudah disemak (' + st + ').');
+    const mentorUid = e.account.slice(7);
+    let res = { applied: false };
+    if (approve) res = await L.applyEntry(db, id, req.auth.uid);
+    await db.ref('pembimbing/' + mentorUid + '/rewards/' + id + '/status').set(approve ? (res.applied || res.duplicate ? 'applied' : 'approved') : 'rejected');
+    return { ok: true, status: approve ? 'applied' : 'rejected', balanceAfter: res.balanceAfter == null ? null : res.balanceAfter };
+  };
+
+  api.adminResolveFlag = async (req) => {
+    if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+    const d = req.data || {}, id = String(d.flagId || ''), release = d.release === true;
+    const f = (await db.ref('fraudFlags/' + id).once('value')).val();
+    if (!f) throw new HttpsError('not-found', 'Rekod tidak ditemui.');
+    await db.ref('fraudFlags/' + id).update({ status: release ? 'dilepaskan' : 'disahkan-fraud', by: req.auth.uid, resolvedAt: Date.now() });
+    if (f.uid && release) await db.ref('pembimbing/' + f.uid + '/hold').remove();
+    if (f.uid && !release) await db.ref('pembimbing/' + f.uid + '/hold').update({ confirmedFraud: true });
+    return { ok: true };
+  };
+
+  api.ensure = ensure;
+  return api;
+};

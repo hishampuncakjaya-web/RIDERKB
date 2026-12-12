@@ -1,0 +1,385 @@
+/* Ujian integrasi backend V93 — perjalanan penuh pada Firebase Emulator (projek demo-*, TIADA sambungan produksi).
+   Kod functions/index.js SEBENAR dimuatkan; setiap callable dipanggil melalui .run(), webhook melalui (req,res).
+   Billplz TIDAK dihubungi: global.fetch distub (meniru API v3) kerana akaun/kunci Billplz belum tersedia.
+   Jalankan:
+     firebase emulators:exec --only database --project demo-myriderku "node functions/tests/v93-journey.test.js" */
+'use strict';
+const crypto = require('crypto');
+const PROJECT = 'demo-myriderku';
+const DBHOST = process.env.FIREBASE_DATABASE_EMULATOR_HOST || '127.0.0.1:9000';
+process.env.GCLOUD_PROJECT = PROJECT;
+process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT, databaseURL: `http://${DBHOST}?ns=${PROJECT}` });
+Object.assign(process.env, { WA_ACCESS_TOKEN: 'x', WA_PHONE_NUMBER_ID: '0', WA_VERIFY_TOKEN: 'x', WA_OTP_PEPPER: 'p', BILLPLZ_SANDBOX: 'true' });
+
+/* ---- stub Billplz ---- */
+const BILLS = {}; let billSeq = 0, fetchLog = [];
+global.fetch = async (url, opt = {}) => {
+  fetchLog.push(url);
+  const m = String(url).match(/^https:\/\/www\.billplz-sandbox\.com\/api\/(v3\/bills|v5\/payment_orders)(?:\/([^/?]+))?/);
+  if (!m) throw new Error('fetch tidak dijangka: ' + url);
+  const ok = (b) => ({ ok: true, status: 200, json: async () => b });
+  if (m[1] === 'v3/bills' && opt.method === 'POST') {
+    const f = Object.fromEntries(new URLSearchParams(opt.body)); const id = 'bill' + (++billSeq);
+    BILLS[id] = { id, collection_id: f.collection_id, paid: false, state: 'due', amount: Number(f.amount), url: 'https://www.billplz-sandbox.com/bills/' + id, reference_1: f.reference_1 };
+    return ok(BILLS[id]);
+  }
+  if (m[1] === 'v3/bills' && m[2]) return BILLS[m[2]] ? ok(BILLS[m[2]]) : { ok: false, status: 404, json: async () => ({}) };
+  return ok({ id: 'po1', status: 'processing' });
+};
+
+const fn = require('../index.js');
+const fin = require('../lib/finance');
+const pay = require('../payments');
+const { getDatabase } = require('firebase-admin/database');
+const db = getDatabase();
+const ADMIN = { email: 'mnhzuan@gmail.com', email_verified: true };
+
+const results = [];
+const T = async (name, f) => { try { await f(); results.push(['PASS', name]); } catch (e) { results.push(['FAIL', name, String(e && (e.stack || e.message) || e).split('\n').slice(0, 3).join(' | ')]); } };
+const expect = (c, m) => { if (!c) throw new Error(m); };
+const call = (name, uid, data, token) => fn[name].run({ auth: uid ? { uid, token: token || {} } : null, data: data || {}, rawRequest: { headers: {} } });
+const fails = async (p, code, re) => { try { await p; } catch (e) { if (code && e.code !== code) throw new Error(`kod ${e.code} ≠ ${code}: ${e.message}`); if (re && !re.test(e.message)) throw new Error('mesej: ' + e.message); return e; } throw new Error('sepatutnya gagal (' + code + ')'); };
+const val = async (p) => (await db.ref(p).once('value')).val();
+const set = (p, v) => db.ref(p).set(v);
+const near = { lat: 6.1254, lng: 102.2381 };
+const now = Date.now();
+
+async function webhook(fields, key) {
+  const f = Object.assign({}, fields); if (key) f.x_signature = crypto.createHmac('sha256', key).update(pay.xSignatureSource(f)).digest('hex');
+  let status = 0, body = ''; const res = { status(s) { status = s; return this; }, send(b) { body = b; return this; } };
+  await fn.billplzWebhook({ body: f, headers: {} }, res); return { status, body };
+}
+
+(async () => {
+  await db.ref().set(null);
+  /* ---------- data asas ---------- */
+  await db.ref().update({
+    'publicConfig/walletMinCash': 10,
+    'settings/finance': { formulaStart: now - 1000, autoApplyWallet: true },
+    'settings/payments': { withdrawMin: 20, withdrawFee: 1 },
+    'customers/C1': { phone: '60123456789', phoneVerified: true, profileComplete: true, name: 'Aiman Ujian', address: 'Jalan Ujian 1, Kota Bharu', status: 'active', createdAt: now },
+    'customers/C2': { phone: '60123450000', phoneVerified: true, profileComplete: true, name: 'Lain Ujian', address: 'Jalan Ujian 2, Kota Bharu', status: 'active', createdAt: now },
+    'customers/M1': { phone: '60120000001', phoneVerified: true, profileComplete: true, name: 'Pembimbing Satu', address: 'Jalan Ujian 3, KB', status: 'active', createdAt: now },
+    'customers/M2': { phone: '60120000002', phoneVerified: true, profileComplete: true, name: 'Pembimbing Dua', address: 'Jalan Ujian 4, KB', status: 'active', createdAt: now },
+    'riders/R1': { approved: true, online: true, name: 'Rider Satu', phone: '011', plate: 'DAA1', wallet: 100, walletReserved: 0, lat: 6.126, lng: 102.239, t: now },
+    'riders/R2': { approved: true, online: true, name: 'Rider Dua', phone: '012', plate: 'DAA2', wallet: 100, walletReserved: 0, lat: 6.14, lng: 102.25, t: now },
+    'riders/R3': { approved: false, online: true, name: 'Rider Belum Lulus', wallet: 100, lat: 6.1255, lng: 102.2382, t: now },
+    'riders/R4': { approved: true, online: true, name: 'Rider Jauh', wallet: 100, walletReserved: 0, lat: 5.40, lng: 103.10, t: now },
+    'vendors/V1': { approved: true, name: 'Kedai Ujian', createdAt: now, wallet: 0 },
+    'vshops/V1': { name: 'Kedai Ujian', addr: 'Jalan Kedai', lat: 6.127, lng: 102.240, open: true },
+    'vmenu/V1': { m1: { n: 'Nasi Kerabu', p: 8, on: true }, m2: { n: 'Set Keluarga', p: 25, pp: 22, on: true, st: 5 }, m3: { n: 'Habis', p: 5, st: 0 } },
+  });
+
+  /* ---------- 1. Formula ---------- */
+  await T('FORMULA tambang: 79/19/2 tepat dalam sen, jumlah seimbang', async () => {
+    const s = fin.splitDelivery({ fare: 7.40, rainFee: 2, tip: 3, eligibleMentor: true }).sen;
+    expect(s.riderFare === 584 && s.mentor === 14 && s.platform === 142 && s.rider === 584 + 200 + 300, JSON.stringify(s));
+    expect(s.rider + s.platform + s.mentor === s.customerTotal, 'tidak seimbang');
+  });
+  await T('FORMULA tanpa Pembimbing: Rider 79% · MYRIDERKU 21% · Pembimbing 0', async () => {
+    const s = fin.splitDelivery({ fare: 10, eligibleMentor: false }).sen;
+    expect(s.riderFare === 790 && s.platform === 210 && s.mentor === 0, JSON.stringify(s));
+  });
+  await T('FORMULA marketplace: Vendor harga penuh; Pembimbing Vendor 10% + Customer 5% daripada bahagian MYRIDERKU (maks 15%)', async () => {
+    const s = fin.splitMarketplace({ sub: 30, markup: 3.2, vendorMentor: true, customerMentor: true }).sen;
+    expect(s.vendor === 3000 && s.vendorMentor === 32 && s.customerMentor === 16 && s.platform === 272, JSON.stringify(s));
+    const n = fin.splitMarketplace({ sub: 30, markup: 3.2 }).sen; expect(n.platform === 320 && n.vendorMentor === 0, 'tanpa Pembimbing');
+  });
+  await T('FORMULA pengeluaran: caj ditanggung pemohon', async () => { const w = fin.withdrawalNet(50, 1); expect(w.sen.net === 4900 && w.sen.fee === 100, JSON.stringify(w)); });
+
+  /* ---------- 2. Program Pembimbing ---------- */
+  let codeM1, codeM2;
+  await T('PEMBIMBING: kod & pautan unik dijana; pautan WhatsApp/Telegram/Facebook tersedia', async () => {
+    const a = await call('pembimbingMe', 'M1'); const b = await call('pembimbingMe', 'M2'); const again = await call('pembimbingMe', 'M1');
+    codeM1 = a.code; codeM2 = b.code;
+    expect(/^MR[A-Z0-9]{6}$/.test(a.code) && a.code !== b.code && again.code === a.code, 'kod: ' + a.code + ' ' + b.code);
+    expect(a.share.whatsapp.startsWith('https://wa.me/?text=') && a.share.telegram.includes('t.me') && a.share.facebook.includes('facebook.com') && a.url.includes('?ref=' + a.code), 'pautan');
+    expect(await val('refCodes/' + a.code) === 'M1', 'indeks kod');
+  });
+  await T('PEMBIMBING: atribusi semasa pendaftaran (C1 → M1, V1 → M2) & kekal', async () => {
+    const r = await call('pembimbingClaim', 'C1', { code: codeM1.toLowerCase(), deviceId: 'devC1abcdef' });
+    expect(r.ok && !r.held, JSON.stringify(r));
+    await call('pembimbingClaim', 'V1', { code: codeM2 });
+    await fails(call('pembimbingClaim', 'C1', { code: codeM2 }), 'already-exists');
+    expect((await val('pembimbing/C1')).mentorUid === 'M1' && (await val('pembimbing/V1')).mentorUid === 'M2', 'mentorUid');
+  });
+  await T('PEMBIMBING fraud: kod sendiri ditolak & ditanda; kitaran ditolak; kod palsu ditolak', async () => {
+    await fails(call('pembimbingClaim', 'M1', { code: codeM1 }), 'failed-precondition', /sendiri/);
+    await fails(call('pembimbingClaim', 'M1', { code: (await call('pembimbingMe', 'C1')).code }), 'failed-precondition');
+    await fails(call('pembimbingClaim', 'M2', { code: 'MRTIADA99' }), 'not-found');
+    await fails(call('pembimbingClaim', 'M2', { code: '<x>' }), 'invalid-argument');
+    const flags = Object.values((await val('fraudFlags')) || {}).map((f) => f.type);
+    expect(flags.includes('self-referral') && flags.includes('cycle'), 'flags: ' + flags);
+  });
+  await T('PEMBIMBING fraud: peranti sama dengan Pembimbing → ganjaran ditahan (hold) untuk semakan Admin', async () => {
+    await set('customers/C3', { phone: '60123333333', phoneVerified: true, profileComplete: true, name: 'C Tiga', address: 'Alamat 3 Kota Bharu', createdAt: now });
+    await call('pembimbingDevice', 'M2', { deviceId: 'devSAMA12345' });
+    const r = await call('pembimbingClaim', 'C3', { code: codeM2, deviceId: 'devSAMA12345' });
+    expect(r.held === true && (await val('pembimbing/C3')).hold, 'tidak ditahan');
+  });
+  await T('PEMBIMBING: tempoh atribusi 7 hari dikuatkuasa', async () => {
+    await set('customers/OLD1', { phone: '60129999999', phoneVerified: true, name: 'Lama', createdAt: now - 9 * 86400000 });
+    await fails(call('pembimbingClaim', 'OLD1', { code: codeM1 }), 'failed-precondition', /7 hari/);
+  });
+  await T('PEMBIMBING: klik pautan dikira sekali sehari bagi setiap IP (IP di-hash) & redirect 302', async () => {
+    const hit = async (ip) => { let st = 0, loc = ''; await fn.refClick({ query: { c: codeM1 }, headers: { 'x-forwarded-for': ip }, path: '/' }, { set() { return this; }, redirect(s, l) { st = s; loc = l; } }); return [st, loc]; };
+    const [s1, l1] = await hit('1.1.1.1'); await hit('1.1.1.1'); await hit('2.2.2.2');
+    expect(s1 === 302 && l1.includes('?ref=' + codeM1), 'redirect');
+    expect((await val('pembimbing/M1/stats/clicks')) === 2, 'klik: ' + await val('pembimbing/M1/stats/clicks'));
+    expect(!JSON.stringify(await val('refClickGuard')).includes('1.1.1.1'), 'IP mentah disimpan');
+  });
+
+  /* ---------- 3. Tempahan penghantaran → auto-dispatch ---------- */
+  const O1 = 'ordUJIAN0001';
+  const orderData = (id, extra) => ({ orderId: id, contact: { phone: '0123456789', recv: 'Penerima' }, order: Object.assign({ km: 7.4, vehicle: 'Motor', service: 'Bungkusan / Pos', pay: 'cash', itemEst: 0, pick: { ...near, addr: 'Pickup A' }, drop: { lat: 6.13, lng: 102.25, addr: 'Drop B' } }, extra || {}) });
+  await T('TEMPAHAN: Customer buat pesanan; harga & riderPay dikira pelayan (79%)', async () => {
+    const r = await call('createCustomerOrder', 'C1', orderData(O1));
+    const o = await val('orders/' + O1);
+    expect(r.price === 7.4 && o.fare === 7.4 && o.riderPay === 5.84 && o.formula === fin.FORMULA_VERSION, JSON.stringify({ r, rp: o.riderPay }));
+  });
+  await T('AUTO-DISPATCH: Rider terdekat dipilih (R1 dahulu), Rider belum lulus/jauh dikecualikan', async () => {
+    await new Promise((r) => setTimeout(r, 300));
+    const d = await val('dispatch/' + O1);
+    const c = Object.entries(d.candidates).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+    expect(c[0] === 'R1' && c.includes('R2') && !c.includes('R3') && !c.includes('R4'), JSON.stringify(d));
+    expect((await val('riderOffers/R1/' + O1)), 'tawaran R1');
+  });
+  await T('AUTO-DISPATCH: Rider bukan calon tidak nampak / tidak boleh terima dalam tempoh eksklusif', async () => {
+    const l = await call('listRiderOrders', 'R4'); expect(!l.orders[O1], 'R4 nampak pesanan');
+    await fails(call('acceptOrder', 'R4', { orderId: O1 }), 'failed-precondition', /Rider terdekat/);
+    const l1 = await call('listRiderOrders', 'R1'); expect(l1.orders[O1] && l1.orders[O1].offered === true, 'R1 tidak nampak tawaran');
+  });
+  await T('AUTO-DISPATCH: Rider menolak → dikeluarkan daripada calon', async () => {
+    await call('riderDeclineOrder', 'R1', { orderId: O1 });
+    expect((await val('dispatch/' + O1)).declined.R1 === true && !(await val('riderOffers/R1/' + O1)), 'decline');
+    const l = await call('listRiderOrders', 'R1'); expect(!l.orders[O1], 'R1 masih nampak selepas tolak (dalam tempoh eksklusif)');
+  });
+  await T('SERENTAK: dua Rider terima pesanan sama → tepat seorang berjaya', async () => {
+    await db.ref('dispatch/' + O1 + '/open').set(true);
+    const rs = await Promise.allSettled([call('acceptOrder', 'R2', { orderId: O1 }), call('acceptOrder', 'R4', { orderId: O1 })]);
+    expect(rs.filter((x) => x.status === 'fulfilled').length === 1, rs.map((x) => x.status).join());
+    const o = await val('orders/' + O1); expect(['R2', 'R4'].includes(o.riderUid) && o.status === 'diterima', 'status');
+    if (o.riderUid === 'R4') { await db.ref('orders/' + O1).update({ riderUid: 'R2', walletReservedBy: 'R2' }); await db.ref('riders/R4/walletReserved').set(0); await db.ref('riders/R2/walletReserved').set(o.walletReservedAmount || 0); }
+  });
+
+  /* ---------- 4. Operasi Rider: GPS, bukti, status ---------- */
+  const IMG = 'data:image/jpeg;base64,' + Buffer.from('gambar-ujian').toString('base64');
+  await T('RIDER: tiba, bukti ambil, ambil, GPS, bukti hantar', async () => {
+    await call('riderMarkArrival', 'R2', { orderId: O1, kind: 'pickup' });
+    await call('riderSaveProof', 'R2', { orderId: O1, kind: 'pickup', image: IMG });
+    await call('riderUpdateOrderStatus', 'R2', { orderId: O1, action: 'pickup' });
+    const g = await call('riderPublishLocation', 'R2', { orderId: O1, loc: { lat: 6.128, lng: 102.244 } });
+    await call('riderSaveProof', 'R2', { orderId: O1, kind: 'drop', image: IMG });
+    const o = await val('orders/' + O1);
+    expect(o.status === 'diambil' && o.pickPhoto && o.dropPhoto && (await val('proofsP/' + O1)) === IMG && (await val('proofs/' + O1)) === IMG && g.vendor === false, 'operasi');
+  });
+  await T('KESELAMATAN: Rider lain tidak boleh simpan bukti / kemas kini status / terbit lokasi', async () => {
+    await fails(call('riderSaveProof', 'R1', { orderId: O1, kind: 'drop', image: IMG }), 'permission-denied');
+    await fails(call('riderUpdateOrderStatus', 'R1', { orderId: O1, action: 'complete' }), 'failed-precondition');
+    await fails(call('riderPublishLocation', 'R1', { orderId: O1, loc: near }), 'permission-denied');
+    await fails(call('riderSaveProof', 'R2', { orderId: O1, kind: 'drop', image: 'data:text/html;base64,PHNjcmlwdD4=' }), 'invalid-argument');
+  });
+  await T('KEWANGAN: selesai → ledger 79/19/2, komisen ditolak daripada wallet Rider COD tepat sekali', async () => {
+    await call('riderUpdateOrderStatus', 'R2', { orderId: O1, action: 'complete' });
+    const L = (await val('ledger')) || {};
+    const k = (x) => L[O1 + '__' + x];
+    expect(k('platform_fare').amountSen === 142 && k('rider_cash_collected').amountSen === 740 && k('rider_commission_due').amountSen === -156, JSON.stringify(Object.keys(L)));
+    expect(k('mentor_fare_2pct').amountSen === 14 && k('mentor_fare_2pct').status === 'pending' && k('mentor_fare_2pct').account === 'mentor:M1', 'ganjaran');
+    const r2 = await val('riders/R2');
+    expect(r2.wallet === 98.44 && r2.walletReserved === 0, 'wallet ' + r2.wallet + ' reserved ' + r2.walletReserved);
+    const o = await val('orders/' + O1); expect(o.settlement.version === fin.FORMULA_VERSION && o.settlement.mentor === 0.14, 'settlement');
+  });
+  await T('IDEMPOTEN: penyelesaian & pengenaan berulang/serentak tidak menolak wallet dua kali', async () => {
+    await Promise.all([call('adminSettleOrder', 'ADM', { orderId: O1 }, ADMIN), call('adminSettleOrder', 'ADM', { orderId: O1 }, ADMIN), call('adminApplyLedger', 'ADM', { orderId: O1 }, ADMIN)]);
+    expect((await val('riders/R2/wallet')) === 98.44, 'wallet berubah: ' + await val('riders/R2/wallet'));
+    expect(Object.keys(await val('ledger')).filter((k) => k.startsWith(O1)).length === 4, 'entri berganda');
+  });
+  await T('PEMBIMBING: dashboard menunjukkan klik, pendaftaran, rujukan aktif & ganjaran menunggu', async () => {
+    const d = await call('pembimbingDashboard', 'M1');
+    expect(d.stats.clicks === 2 && d.stats.signups === 1 && d.stats.active === 1 && d.earnings.pending === 0.14, JSON.stringify(d.stats) + JSON.stringify(d.earnings));
+  });
+  await T('ADMIN: lulus ganjaran → wallet Pembimbing dikreditkan sekali; lulus semula ditolak', async () => {
+    const id = O1 + '__mentor_fare_2pct';
+    const r = await call('adminReviewReward', 'ADM', { entryId: id, approve: true }, ADMIN);
+    expect(r.status === 'applied' && (await val('pembimbing/M1/wallet')) === 0.14, JSON.stringify(r));
+    await fails(call('adminReviewReward', 'ADM', { entryId: id, approve: true }, ADMIN), 'failed-precondition');
+    expect((await val('pembimbing/M1/wallet')) === 0.14, 'dikreditkan dua kali');
+  });
+  await T('KESELAMATAN: bukan Admin tidak boleh lulus ganjaran / kenakan ledger / lihat ringkasan', async () => {
+    await fails(call('adminReviewReward', 'M1', { entryId: 'x', approve: true }), 'permission-denied');
+    await fails(call('adminApplyLedger', 'R2', { orderId: O1 }), 'permission-denied');
+    await fails(call('adminLedgerSummary', 'C1', {}), 'permission-denied');
+    await fails(call('adminReviewReward', 'X', { entryId: 'x', approve: true }, { email: 'mnhzuan@gmail.com', email_verified: false }), 'permission-denied');
+  });
+
+  /* ---------- 5. Pembatalan ---------- */
+  await T('PEMBATALAN: Customer lain ditolak; pemilik boleh batal sebelum Rider terima; selepas diterima ditolak', async () => {
+    const O2 = 'ordUJIAN0002';
+    await db.ref('ratelimit').remove();
+    await call('createCustomerOrder', 'C1', orderData(O2));
+    await fails(call('customerCancelOrder', 'C2', { orderId: O2 }), 'permission-denied');
+    const r = await call('customerCancelOrder', 'C1', { orderId: O2 });
+    expect(r.status === 'batal' && (await val('orders/' + O2 + '/status')) === 'batal', 'batal');
+    await fails(call('customerCancelOrder', 'C1', { orderId: O1 }), 'failed-precondition');
+  });
+
+  /* ---------- 6. Marketplace ---------- */
+  const MK = 'mkUJIAN0001';
+  const mkOrder = (extra) => ({ vendorUid: 'V1', orderId: MK, delivery: true, order: Object.assign({ name: 'Aiman Ujian', phone: '0123456789', pay: 'cash', total: 33.2, addr: 'Rumah Aiman', lat: 6.13, lng: 102.25, notes: '[HANTAR] [#U=5.00;K=3;S=0.00] tiada pedas', items: { i0: { id: 'm1', q: 1, n: 'X', p: 0.01 }, i1: { id: 'm2', q: 1 } } }, extra || {}) });
+  await T('MARKETPLACE: harga dikira semula di pelayan; harga dimanipulasi / item habis ditolak', async () => {
+    await fails(call('createMarketplaceOrder', 'C1', mkOrder({ total: 1 })), 'failed-precondition', /Harga/);
+    await fails(call('createMarketplaceOrder', 'C1', mkOrder({ items: { i0: { id: 'm3', q: 1 } } })), 'failed-precondition');
+    await fails(call('createMarketplaceOrder', 'C1', mkOrder({ items: { i0: { id: 'm2', q: 9 } } })), 'failed-precondition', /Stok/);
+    await db.ref('ratelimit').remove();
+    const r = await call('createMarketplaceOrder', 'C1', mkOrder());
+    const o = await val('vorders/V1/' + MK);
+    // m1: 8 + markup RM1 ; m2: harga promo 22 + 10% (2.20) → sub 30, markup 3.20, total 33.20? (8+1)+(22+2.2)=33.2
+    expect(o.sub === 30 && o.markup === 3.2 && o.total === 33.2 && o.items.i0.p === 8 && o.serverPriced && o.fee === 5, JSON.stringify({ sub: o.sub, mk: o.markup, t: o.total, fee: o.fee, r }));
+  });
+  await T('MARKETPLACE: cuba semula ID sama oleh pemilik selamat (tiada pendua); pengguna lain ditolak', async () => {
+    await db.ref('ratelimit').remove();
+    const r = await call('createMarketplaceOrder', 'C1', mkOrder({ total: 33.2 }));
+    expect(r.duplicate === true, JSON.stringify(r));
+    await db.ref('ratelimit').remove();
+    await fails(call('createMarketplaceOrder', 'C2', mkOrder({ total: 33.2 })), 'already-exists');
+    await fails(call('cancelMarketplaceOrder', 'C2', { vendorUid: 'V1', orderId: MK }), 'failed-precondition', /bukan milik/);
+  });
+  await T('VENDOR: terima → pesanan penghantaran dicipta di pelayan + auto-dispatch; status kedai tidak menimpa status Rider', async () => {
+    await fails(call('updateVendorOrderStatus', 'V2', { orderId: MK, action: 'accept' }), 'failed-precondition', /bukan milik/);
+    await call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'accept', prepMinutes: 15 });
+    const d = await val('orders/' + MK);
+    expect(d && d.status === 'baru' && d.marketplace.vendorUid === 'V1' && d.fare === 5 && d.need === 10 + 33.2 && d.vendorStatus === 'diterima', JSON.stringify(d && { s: d.status, f: d.fare, n: d.need }));
+    expect((await val('dispatch/' + MK)).candidates, 'tiada dispatch');
+    await fails(call('cancelMarketplaceOrder', 'C1', { vendorUid: 'V1', orderId: MK }), 'failed-precondition', /memproses/);
+  });
+  await T('MARKETPLACE: Rider terima, GPS dikongsi kepada Vendor, hantar selesai; kedai siap & selesai → ganjaran 10%/5%', async () => {
+    await db.ref('dispatch/' + MK + '/open').set(true);
+    await call('acceptOrder', 'R1', { orderId: MK });
+    try { await call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'ready' }); } catch (e) { throw new Error('ready: ' + e.message + ' ' + JSON.stringify(await val('vorders/V1/' + MK + '/status'))); }
+    expect((await val('orders/' + MK + '/status')) === 'diterima', 'status Rider ditimpa oleh kedai');
+    const g = await call('riderPublishLocation', 'R1', { orderId: MK, loc: { lat: 6.127, lng: 102.241 } });
+    const vo = await val('vorders/V1/' + MK);
+    expect(g.vendor && vo.riderLoc && vo.riderName === 'Rider Satu' && vo.riderStatus === 'diterima', 'GPS Vendor');
+    await call('riderUpdateOrderStatus', 'R1', { orderId: MK, action: 'pickup' });
+    try { await call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'complete' }); } catch (e) { throw new Error('complete: ' + e.message + ' ' + JSON.stringify(await val('vorders/V1/' + MK + '/status'))); }
+    await call('riderUpdateOrderStatus', 'R1', { orderId: MK, action: 'complete' });
+    const L = await val('ledger');
+    expect(L[MK + '__vendor_sale'].amountSen === 3000 && L[MK + '__platform_markup'].amountSen === 272, 'marketplace ledger ' + JSON.stringify(L[MK + '__platform_markup']));
+    expect(L[MK + '__mentor_mk_vendor_10pct'].amountSen === 32 && L[MK + '__mentor_mk_vendor_10pct'].account === 'mentor:M2', 'Pembimbing Vendor');
+    expect(L[MK + '__mentor_mk_customer_5pct'].amountSen === 16 && L[MK + '__mentor_mk_customer_5pct'].account === 'mentor:M1', 'Pembimbing Customer');
+    expect(L[MK + '__mentor_fare_2pct'].amountSen === 10 && L[MK + '__rider_commission_due'].amountSen === -105, 'upah penghantaran: ' + JSON.stringify(L[MK + '__rider_commission_due']));
+    expect((await val('vorders/V1/' + MK)).riderStatus === 'selesai', 'riderStatus Vendor');
+  });
+
+  /* ---------- 7. Pembayaran ---------- */
+  const O3 = 'ordUJIAN0003';
+  await T('BAYARAN fail-closed: tanpa kunci Billplz, pembayaran dalam talian ditolak dengan mesej jelas', async () => {
+    await db.ref('ratelimit').remove();
+    await call('createCustomerOrder', 'C1', orderData(O3, { pay: 'online' }));
+    await fails(call('paymentCreate', 'C1', { purpose: 'order', orderId: O3 }), 'failed-precondition', /belum diaktifkan/);
+    expect(fetchLog.length === 0, 'Billplz dihubungi tanpa kunci');
+  });
+  process.env.BILLPLZ_API_KEY = 'kunci-ujian'; process.env.BILLPLZ_XSIGN_KEY = 'xsign-ujian'; process.env.BILLPLZ_COLLECTION_ID = 'col_ujian';
+  let payId, billId;
+  await T('BAYARAN: bil dicipta dengan amaun kiraan pelayan; orang lain tidak boleh cipta bil untuk pesanan ini', async () => {
+    await fails(call('paymentCreate', 'C2', { purpose: 'order', orderId: O3 }), 'permission-denied');
+    const r = await call('paymentCreate', 'C1', { purpose: 'order', orderId: O3 });
+    payId = r.payId; billId = (await val('payments/' + payId)).billId;
+    expect(r.amount === 7.4 && BILLS[billId].amount === 740 && r.url.includes(billId), JSON.stringify(r));
+    expect((await val('orders/' + O3 + '/paymentStatus')) == null, 'ditanda dibayar terlalu awal');
+  });
+  await T('WEBHOOK: tandatangan palsu ditolak (400); status kekal belum dibayar', async () => {
+    const w = await webhook({ id: billId, paid: 'true', state: 'paid', amount: '740' }, 'kunci-salah');
+    expect(w.status === 400 && (await val('payments/' + payId + '/status')) === 'pending', JSON.stringify(w));
+  });
+  await T('WEBHOOK: tandatangan sah tetapi Billplz kata belum dibayar → TIDAK ditanda dibayar', async () => {
+    const w = await webhook({ id: billId, paid: 'true', state: 'paid', amount: '740' }, 'xsign-ujian');
+    expect(w.status === 200 && (await val('payments/' + payId + '/status')) === 'pending', 'ditanda dibayar tanpa pengesahan pelayan');
+  });
+  await T('WEBHOOK: dibayar & disahkan → pesanan dibayar; ulang/serentak idempotent', async () => {
+    BILLS[billId].paid = true; BILLS[billId].state = 'paid';
+    const f = { id: billId, paid: 'true', state: 'paid', amount: '740' };
+    await Promise.all([webhook(f, 'xsign-ujian'), webhook(f, 'xsign-ujian'), webhook(f, 'xsign-ujian')]);
+    expect((await val('payments/' + payId + '/status')) === 'paid' && (await val('orders/' + O3 + '/paymentStatus')) === 'paid', 'tidak dibayar');
+    expect(Object.keys(await val('ledger')).filter((k) => k.startsWith(payId)).length === 1, 'payment_in berganda');
+    const st = await call('paymentStatus', 'C1', { payId }); expect(st.status === 'paid', 'paymentStatus');
+    await fails(call('paymentStatus', 'C2', { payId }), 'not-found');
+  });
+  await T('TOPUP: wallet Rider dikreditkan sekali sahaja selepas bayaran disahkan (webhook berganda serentak)', async () => {
+    const before = await val('riders/R1/wallet');
+    const r = await call('paymentCreate', 'R1', { purpose: 'topup', role: 'rider', amount: 50 });
+    const b = (await val('payments/' + r.payId)).billId; BILLS[b].paid = true; BILLS[b].state = 'paid';
+    const f = { id: b, paid: 'true', state: 'paid', amount: '5000' };
+    await Promise.all([webhook(f, 'xsign-ujian'), webhook(f, 'xsign-ujian')]);
+    expect(Math.round(((await val('riders/R1/wallet')) - before) * 100) === 5000, 'beza ' + ((await val('riders/R1/wallet')) - before));
+    await fails(call('paymentCreate', 'R3', { purpose: 'topup', role: 'rider', amount: 50 }), 'permission-denied');
+  });
+  await T('REKONSILIASI: callback tercicir dipulihkan melalui semakan semula Billplz', async () => {
+    await db.ref('ratelimit').remove();
+    const O4 = 'ordUJIAN0004'; await call('createCustomerOrder', 'C1', orderData(O4, { pay: 'online' }));
+    const r = await call('paymentCreate', 'C1', { purpose: 'order', orderId: O4 });
+    const b = (await val('payments/' + r.payId)).billId; BILLS[b].paid = true; BILLS[b].state = 'paid';
+    const rec = await call('adminReconcilePayments', 'ADM', {}, ADMIN);
+    expect(rec.results[r.payId] === 'paid' && (await val('orders/' + O4 + '/paymentStatus')) === 'paid', JSON.stringify(rec));
+  });
+
+  /* ---------- 8. Pengeluaran ---------- */
+  await T('PENGELUARAN: melebihi baki ditolak; permohonan sah menahan amaun serta-merta (caj ditanggung pemohon)', async () => {
+    await fails(call('withdrawRequest', 'R2', { role: 'rider', amount: 6000, bankCode: 'MBBEMYKL', accountNo: '1234567890', accountName: 'Rider Dua' }), 'invalid-argument');
+    await fails(call('withdrawRequest', 'R2', { role: 'rider', amount: 95, bankCode: 'MBBEMYKL', accountNo: '1234567890', accountName: 'Rider Dua' }), 'failed-precondition', /Baki/);
+    const r = await call('withdrawRequest', 'R2', { role: 'rider', amount: 50, bankCode: 'MBBEMYKL', accountNo: '1234567890', accountName: 'Rider Dua' });
+    expect(r.net === 49 && r.fee === 1 && (await val('riders/R2/wallet')) === 48.44, JSON.stringify(r) + ' ' + await val('riders/R2/wallet'));
+  });
+  await T('SERENTAK: dua pengeluaran serentak yang melebihi baki → hanya satu berjaya, baki tidak negatif', async () => {
+    const req = () => call('withdrawRequest', 'R2', { role: 'rider', amount: 30, bankCode: 'MBBEMYKL', accountNo: '1234567890', accountName: 'Rider Dua' });
+    const rs = await Promise.allSettled([req(), req()]);
+    expect(rs.filter((x) => x.status === 'fulfilled').length === 1, rs.map((x) => x.status + (x.reason ? ':' + x.reason.message : '')).join());
+    expect((await val('riders/R2/wallet')) >= 10, 'baki ' + await val('riders/R2/wallet'));
+  });
+  await T('ADMIN pengeluaran: tolak → dipulangkan; lulus → manual (API belum aktif) → tanda dibayar', async () => {
+    const all = await val('withdrawals'); const ids = Object.keys(all).filter((k) => all[k].status === 'requested');
+    const before = await val('riders/R2/wallet');
+    await call('adminReviewWithdrawal', 'ADM', { id: ids[1], action: 'reject' }, ADMIN);
+    expect(Math.round(((await val('riders/R2/wallet')) - before) * 100) === all[ids[1]].amountSen, 'tidak dipulangkan');
+    await fails(call('adminReviewWithdrawal', 'ADM', { id: ids[1], action: 'approve' }, ADMIN), 'failed-precondition');
+    await call('adminReviewWithdrawal', 'ADM', { id: ids[0], action: 'approve' }, ADMIN);
+    expect((await val('withdrawals/' + ids[0])).payoutStatus === 'manual', 'payoutStatus');
+    await call('adminReviewWithdrawal', 'ADM', { id: ids[0], action: 'mark-paid', reference: 'TRX123' }, ADMIN);
+    expect((await val('withdrawals/' + ids[0])).status === 'paid' && (await val('ledger/' + ids[0] + '__withdraw_fee')).amountSen === 100, 'paid');
+    await fails(call('adminReviewWithdrawal', 'R2', { id: ids[0], action: 'approve' }), 'permission-denied');
+  });
+  await T('PENGELUARAN Pembimbing: wallet ganjaran boleh dikeluarkan mengikut minimum', async () => {
+    await fails(call('withdrawRequest', 'M1', { role: 'mentor', amount: 20, bankCode: 'X', accountNo: '1234567', accountName: 'Pembimbing' }), 'failed-precondition', /Baki/);
+  });
+
+  /* ---------- 9. Kawalan formula LIVE ---------- */
+  await T('KAWALAN: tanpa formulaStart, pesanan kekal formula LIVE (riderPay 80%) dan TIADA ledger/potongan wallet', async () => {
+    await db.ref('settings/finance').set({ autoApplyWallet: true });
+    await db.ref('ratelimit').remove();
+    const O5 = 'ordUJIAN0005'; await call('createCustomerOrder', 'C1', orderData(O5));
+    const o = await val('orders/' + O5);
+    expect(o.riderPay === 5.92 && o.formula === 'legacy-80', 'riderPay ' + o.riderPay);
+    await db.ref('orders/' + O5).update({ status: 'selesai', riderUid: 'R1' });
+    const s = await call('adminSettleOrder', 'ADM', { orderId: O5 }, ADMIN);
+    expect(s.reason === 'formula-not-active' && !Object.keys(await val('ledger')).some((k) => k.startsWith(O5)), JSON.stringify(s));
+  });
+  await T('KAWALAN: autoApplyWallet=false → ledger direkod, wallet TIDAK berubah sehingga Admin mengenakannya', async () => {
+    await db.ref('settings/finance').set({ formulaStart: now - 1000, autoApplyWallet: false });
+    await db.ref('ratelimit').remove();
+    const O6 = 'ordUJIAN0006'; const d6 = orderData(O6); d6.contact.phone = '0123450000'; await call('createCustomerOrder', 'C2', d6);
+    await db.ref('dispatch/' + O6 + '/open').set(true);
+    await new Promise((r) => setTimeout(r, 300)); await db.ref('dispatch/' + O6 + '/open').set(true);
+    try { await call('acceptOrder', 'R1', { orderId: O6 }); } catch (e) { throw new Error(e.message + ' R1=' + JSON.stringify(await val('riders/R1')) + ' O6=' + JSON.stringify(await val('orders/' + O6 + '/status'))); }
+    await call('riderUpdateOrderStatus', 'R1', { orderId: O6, action: 'pickup' });
+    const w0 = await val('riders/R1/wallet');
+    await call('riderUpdateOrderStatus', 'R1', { orderId: O6, action: 'complete' });
+    expect((await val('riders/R1/wallet')) === w0 && (await val('ledger/' + O6 + '__rider_commission_due')).status === 'recorded', 'wallet berubah tanpa kelulusan');
+    await call('adminApplyLedger', 'ADM', { orderId: O6 }, ADMIN);
+    expect(Math.round((w0 - (await val('riders/R1/wallet'))) * 100) === 156, 'potongan 21% (tiada Pembimbing): ' + (w0 - await val('riders/R1/wallet')));
+  });
+
+  for (const r of results) console.log((r[0] === 'PASS' ? '✅ ' : '❌ ') + r[1] + (r[2] ? '\n   → ' + r[2] : ''));
+  const f = results.filter((r) => r[0] === 'FAIL').length;
+  console.log(`\nJUMLAH: ${results.length - f}/${results.length} PASS`);
+  process.exit(f ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

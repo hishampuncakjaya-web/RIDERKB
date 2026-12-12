@@ -1,0 +1,69 @@
+/* MYRIDERKU V93 — Penghantaran automatik kepada Rider terdekat.
+   Selepas pesanan dicipta: pilih sehingga 5 Rider (diluluskan, online, lokasi segar ≤ 3 minit, wallet cukup untuk COD)
+   yang paling dekat dengan lokasi ambil. Mereka mendapat TEMPOH EKSKLUSIF 60 saat; selepas itu (atau jika semua menolak)
+   pesanan dibuka kepada semua Rider yang layak.
+     dispatch/{orderId}       = { candidates:{uid:km}, declined:{uid:true}, at, open:false }
+     riderOffers/{uid}/{id}   = { at, km, ref }   (Rider membaca tawaran sendiri) */
+'use strict';
+const { tx } = require('./lib/tx');
+const { HttpsError } = require('firebase-functions/v2/https');
+
+const EXCLUSIVE_MS = 60000, FRESH_MS = 180000, MAX_CANDIDATES = 5;
+const hav = (a, b) => { const R = 6371, t = (x) => x * Math.PI / 180, dLa = t(b.lat - a.lat), dLo = t(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+
+/** Peraturan eksklusif (fungsi tulen; digunakan juga dalam transaksi acceptOrder). */
+function canSee(dispatch, uid, now) {
+  if (!dispatch || dispatch.open) return true;
+  const c = dispatch.candidates || {}, dec = dispatch.declined || {};
+  const remaining = Object.keys(c).filter((u) => !dec[u]);
+  if (!remaining.length) return true;
+  if (now - Number(dispatch.at || 0) >= EXCLUSIVE_MS) return true;
+  return !!c[uid] && !dec[uid];
+}
+
+module.exports = (db, requireAuth) => {
+  const api = {};
+
+  api.offer = async (orderId, order) => {
+    if (!order || !order.pick) return { candidates: 0 };
+    const riders = (await db.ref('riders').once('value')).val() || {};
+    const now = Date.now(), need = Number(order.need || 0);
+    const list = Object.entries(riders).filter(([, r]) => r && r.approved === true && r.suspended !== true && r.online === true
+      && Number.isFinite(+r.lat) && Number.isFinite(+r.lng) && now - Number(r.t || 0) <= FRESH_MS
+      && (order.pay !== 'cash' || (+r.wallet || 0) - (+r.walletReserved || 0) >= need)
+      && (order.vehicle !== 'Kereta' || String(r.vehicle || '').toLowerCase().includes('kereta')))
+      .map(([uid, r]) => [uid, Math.round(hav(order.pick, { lat: +r.lat, lng: +r.lng }) * 10) / 10])
+      .filter(([, km]) => km <= 15).sort((a, b) => a[1] - b[1]).slice(0, MAX_CANDIDATES);
+    const candidates = Object.fromEntries(list);
+    const up = { ['dispatch/' + orderId]: { candidates, at: now, open: list.length === 0 } };
+    for (const [uid, km] of list) up['riderOffers/' + uid + '/' + orderId] = { at: now, km, ref: String(order.ref || '').slice(0, 40) };
+    await db.ref().update(up);
+    return { candidates: list.length };
+  };
+
+  api.riderDeclineOrder = async (req) => {
+    const uid = requireAuth(req), orderId = String((req.data || {}).orderId || '');
+    if (!/^[A-Za-z0-9_-]{6,128}$/.test(orderId)) throw new HttpsError('invalid-argument', 'ID pesanan tidak sah.');
+    let ok = false;
+    await tx(db.ref('dispatch/' + orderId), (d) => {
+      if (d === null) return d;
+      if (!d.candidates || !d.candidates[uid]) { ok = false; return; }
+      d.declined = Object.assign({}, d.declined || {}, { [uid]: true });
+      if (Object.keys(d.candidates).every((u) => d.declined[u])) d.open = true;   // semua menolak → buka kepada semua
+      ok = true; return d;
+    });
+    await db.ref('riderOffers/' + uid + '/' + orderId).remove();
+    if (!ok) throw new HttpsError('failed-precondition', 'Tiada tawaran untuk pesanan ini.');
+    return { ok: true };
+  };
+
+  api.clearOffers = async (orderId) => {
+    const d = (await db.ref('dispatch/' + orderId).once('value')).val();
+    const up = {}; for (const uid of Object.keys((d && d.candidates) || {})) up['riderOffers/' + uid + '/' + orderId] = null;
+    if (Object.keys(up).length) await db.ref().update(up);
+  };
+
+  return api;
+};
+module.exports.canSee = canSee;
+module.exports.EXCLUSIVE_MS = EXCLUSIVE_MS;
