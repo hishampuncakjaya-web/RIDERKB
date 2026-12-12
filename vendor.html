@@ -49,6 +49,7 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
 .loc-help{font-size:12px;color:var(--mut);line-height:1.5;margin-top:7px}
 .mi .mut{color:var(--mut);line-height:1.5}
 @media(prefers-reduced-motion:no-preference){.tg,.btn{transition:background .18s ease,transform .12s ease}}
+.cov-prev{height:150px;border-radius:14px;background:#0B1B3D;display:grid;place-items:center;color:#cbd5e1;font-size:13px;background-size:cover;background-position:center;border:1px solid var(--line)}
 </style>
 <link rel="stylesheet" href="myriderku-brand.css">
 <link rel="stylesheet" href="myriderku-ui.css">
@@ -92,6 +93,11 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
   <label>Alamat</label><input id="sa" maxlength="200" autocomplete="street-address">
   <label>Penerangan ringkas</label><input id="sd" maxlength="160">
   <label>Promosi kedai (pilihan)</label><input id="sp" maxlength="80" placeholder="Cth: Diskaun 10% sebelum 12 tengah hari">
+  <label>Gambar kedai (gambar sebenar)</label>
+  <div class="cov-box"><div id="covPrev" class="cov-prev"><span>Tiada gambar lagi</span></div>
+    <div class="mut" style="font-size:12px;line-height:1.5;margin:6px 0">Ambil gambar sebenar hadapan kedai atau hidangan terbaik anda dalam cahaya terang. Gambar ini dipaparkan kepada pelanggan. Jangan guna gambar dari internet atau kartun.</div>
+    <input type="file" id="covIn" accept="image/*" capture="environment" hidden>
+    <div class="acts"><button class="btn gry" id="covBtn" type="button">📷 Ambil / pilih gambar</button><button class="btn gry hide" id="covDel" type="button">Buang</button></div><div class="mut" id="covMsg"></div></div>
   <label>📍 Lokasi kedai pada peta</label>
   <div class="loc-help">Cari lokasi kedai dengan GPS atau gerakkan pin ke pintu masuk kedai yang tepat. Lokasi hanya dikunci selepas anda menekan Simpan.</div>
   <div id="vendorMap" role="application" aria-label="Peta lokasi kedai vendor"></div>
@@ -146,7 +152,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="cloudinary-config.js"></script>
-<script src="common.js?v=91"></script>
+<script src="common.js?v=93"></script>
 <script src="map-controls.js?v=88"></script>
 <script src="v81-callables.js?v=93"></script>
 <script src="myriderku-chat.js?v=93"></script>
@@ -201,7 +207,7 @@ auth.onAuthStateChanged(u=>{
   if(R.adminGuard(u,'vendor'))return;
   const on=(ref,cb,er)=>{ref.on('value',cb,er||(e=>toast('Ralat: '+e.code)));offs.push(()=>ref.off('value',cb))};
   on(db.ref('vendors/'+u.uid),s=>{me=s.val();gate()});
-  on(db.ref('vshops/'+u.uid),s=>{shop=s.val();gate()});
+  on(db.ref('vshops/'+u.uid),s=>{shop=s.val();gate();try{drawCover()}catch(_){}});
 });
 }
 
@@ -305,6 +311,24 @@ $('#sgeo').onclick=()=>{if(!navigator.geolocation){$('#serr').textContent='Peran
 $('#sresetgeo').onclick=()=>{geo=null;if(vendorPin){vendorPin.remove();vendorPin=null}showGeo();$('#serr').textContent='Pilih lokasi dengan menekan peta atau My Location.'};
 $('#scan').onclick=()=>{editingProfile=false;setupShown=false;gate()};
 $('#editP').onclick=()=>{editingProfile=true;gate()};
+
+/* V93: gambar kedai sebenar — dimampatkan di telefon (≤1200px WebP/JPEG), disimpan melalui pelayan, dihidangkan oleh shopCover. */
+async function compressCover(file){
+  const img=await new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=rej;im.src=u});
+  for(const [mx,q] of [[1200,.78],[1000,.7],[900,.62],[760,.55]]){
+    const sc=Math.min(1,mx/Math.max(img.width,img.height)),w=Math.round(img.width*sc),h=Math.round(img.height*sc),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+    let d=c.toDataURL('image/webp',q); if(!/^data:image\/webp/.test(d)) d=c.toDataURL('image/jpeg',q); if(d.length<=350000) return d;
+  }
+  throw new Error('Gambar terlalu besar. Cuba gambar lain.');
+}
+function drawCover(){ const p=document.getElementById('covPrev'); if(!p) return; const v=shop&&shop.coverV;
+  if(v){ p.style.backgroundImage='url("'+MYRIDERKU_V81.fnUrl('shopCover')+'?u='+encodeURIComponent(user.uid)+'&v='+v+'")'; p.innerHTML=''; document.getElementById('covDel').classList.remove('hide'); }
+  else { p.style.backgroundImage=''; p.innerHTML='<span>Tiada gambar lagi</span>'; document.getElementById('covDel').classList.add('hide'); } }
+document.getElementById('covBtn').onclick=()=>document.getElementById('covIn').click();
+document.getElementById('covIn').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const m=document.getElementById('covMsg'); m.textContent='Memproses gambar…';
+  try{ const d=await compressCover(f); const p=document.getElementById('covPrev'); p.style.backgroundImage='url("'+d+'")'; p.innerHTML=''; m.textContent='Memuat naik…'; await MYRIDERKU_V81.vendorSetCover(d); m.textContent='✅ Gambar kedai disimpan'; }
+  catch(err){ m.textContent='Gagal: '+(err.message||err.code); drawCover(); } e.target.value=''; };
+document.getElementById('covDel').onclick=async()=>{ if(!confirm('Buang gambar kedai?')) return; try{ await MYRIDERKU_V81.vendorSetCover(null); document.getElementById('covMsg').textContent='Gambar dibuang'; }catch(err){ toast('Gagal: '+(err.message||err.code)) } };
 $('#ssave').onclick=async()=>{
   const n=$('#sn').value.trim();$('#serr').textContent='';
   if(!n){$('#serr').textContent='Isi nama kedai.';return}
@@ -478,7 +502,7 @@ function itemModal(id){
     const st=sv===''?-1:parseInt(sv,10);if(!(st>=-1&&st<=9999)||!Number.isFinite(st)){er.textContent='Stok tak sah (0 hingga 9999).';return}
     const v={n:n.slice(0,60),p:Math.round(p*100)/100,st,on:m.on!==false,pp:pp===null?null:Math.round(pp*100)/100,c:d.querySelector('#mc').value.trim().slice(0,30)||null,d:d.querySelector('#md').value.trim().slice(0,120)||null};
     const saveBtn=d.querySelector('#msv');saveBtn.disabled=true;saveBtn.textContent='Memuat naik…';
-    try{for(const f of selectedFiles){productImages.push(await uploadProductImage(f))}v.img=productImages.slice(0,3);await db.ref('vmenu/'+user.uid+'/'+(id||R.newId())).update(v);d.remove();toast('Produk dan gambar disimpan ✅')}catch(e){er.textContent='Gagal: '+(e.code||e.message);saveBtn.disabled=false;saveBtn.textContent='Simpan'}
+    try{for(const f of selectedFiles){productImages.push(await uploadProductImage(f))}v.img=productImages.slice(0,3);await db.ref('vmenu/'+user.uid+'/'+(id||R.newId())).update(v);if(v.img[0]&&/^https:\/\//.test(v.img[0])&&!(shop&&shop.thumb))db.ref('vshops/'+user.uid+'/thumb').set(v.img[0]).catch(()=>{});d.remove();toast('Produk dan gambar disimpan ✅')}catch(e){er.textContent='Gagal: '+(e.code||e.message);saveBtn.disabled=false;saveBtn.textContent='Simpan'}
   };
 }
 

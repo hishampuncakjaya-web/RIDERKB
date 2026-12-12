@@ -699,6 +699,12 @@ const chat = require("./chat")(db, requireAuth, isAdmin);
 exports.chatSend = onCall({ region: REGION }, chat.chatSend);
 exports.chatFetch = onCall({ region: REGION }, chat.chatFetch);
 
+const shops = require("./shops")(db, requireAuth, isAdmin);
+exports.vendorSetCover = onCall({ region: REGION }, shops.vendorSetCover);
+exports.shopCover = onRequest({ region: REGION }, shops.shopCover);
+exports.rateOrder = onCall({ region: REGION }, shops.rateOrder);
+exports.adminRebuildShopRatings = onCall({ region: REGION, timeoutSeconds: 300 }, shops.adminRebuildShopRatings);
+
 const mk = require("./marketplace")(db, requireAuth, isAdmin);
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);

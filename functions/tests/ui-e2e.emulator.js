@@ -9,7 +9,7 @@ const R=[]; let DBG=async()=>''; const T=async(n,f)=>{try{await f();R.push(['PAS
 const ok=(c,m)=>{if(!c)throw new Error(m||'assert')};
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
   const t={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json'}[path.extname(f)]||'application/octet-stream';s.writeHead(200,{'content-type':t});fs.createReadStream(f).pipe(s)}).listen(8088);
-const cfgPatch=`;(function(){var C=window.RKB_CFG.firebase;C.projectId='${PROJ}';C.databaseURL='https://${NS}.firebaseio.com';C.authDomain='localhost';
+const cfgPatch=`;(function(){var C=window.RKB_CFG.firebase;C.projectId='${PROJ}';C.databaseURL='https://${NS}.firebaseio.com';C.authDomain='localhost';window.MYRIDERKU_FN_BASE='http://127.0.0.1:5001/${PROJ}/asia-southeast1/';
 var o=firebase.initializeApp.bind(firebase);firebase.initializeApp=function(c,n){var a=o(c,n);try{a.auth().useEmulator('http://127.0.0.1:9099',{disableWarnings:true})}catch(e){}try{a.database().useEmulator('127.0.0.1',9000)}catch(e){}try{a.functions('asia-southeast1').useEmulator('127.0.0.1',5001)}catch(e){};return a}})();`;
 const dbUrl=p=>`http://127.0.0.1:9000/${p}.json?ns=${NS}&access_token=owner`;
 const dbGet=async p=>(await fetch(dbUrl(p))).json();
@@ -55,7 +55,9 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pr.fill('#amt','45'); say(null); await pr.click('#go'); await pr.waitForFunction(()=>/Baki boleh dikeluarkan RM40\.00/.test(document.getElementById('res').textContent),null,{timeout:20000}); });
   // --- Marketplace gaya food app ---
   const info2=[]; const SHOTS=process.env.SHOTS||null;
-  await dbPut('vshops',{venA:{name:'Nasi Kerabu Kak Yah',cat:'Makanan & Minuman',open:true,approved:true,promo:'Diskaun 10% hari ini',desc:'Nasi kerabu, solok lada',lat:6.125,lng:102.238},venB:{name:'Mini Mart Pak Mat',cat:'Runcit & Mini Mart',open:true,approved:true,lat:6.13,lng:102.25},venC:{name:'Kedai Tutup',cat:'Makanan & Minuman',open:false,approved:true,lat:6.1,lng:102.2}});
+  const testImg=await (await br.newPage()).evaluate(()=>{const c=document.createElement('canvas');c.width=800;c.height=450;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,800,450);gr.addColorStop(0,'#5b3a1e');gr.addColorStop(1,'#c98a4b');g.fillStyle=gr;g.fillRect(0,0,800,450);g.fillStyle='rgba(255,255,255,.85)';g.font='bold 54px sans-serif';g.fillText('GAMBAR UJIAN',190,240);return c.toDataURL('image/jpeg',.8)});
+  await dbPut('vcover/venA',{d:testImg,at:111});
+  await dbPut('vshops',{venA:{name:'Nasi Kerabu Kak Yah',cat:'Makanan & Minuman',open:true,approved:true,promo:'Diskaun 10% hari ini',desc:'Nasi kerabu, solok lada',lat:6.125,lng:102.238,coverV:111,rating:{sum:47,count:10,avg:4.7},reviews:[{n:'Siti A.',s:5,c:'Sedap dan cepat sampai',at:1}]},venB:{name:'Mini Mart Pak Mat',cat:'Runcit & Mini Mart',open:true,approved:true,lat:6.13,lng:102.25},venC:{name:'Kedai Tutup',cat:'Makanan & Minuman',open:false,approved:true,lat:6.1,lng:102.2}});
   const ps=await cc.newPage(); ps.on('pageerror',e=>info2.push('kedai: '+e.message));
   await T('Marketplace: kad kedai, promosi, kategori ikon, carian & susunan berfungsi', async()=>{
     await ps.setViewportSize({width:390,height:844});
@@ -66,7 +68,26 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await ps.click('[data-cat="Runcit & Mini Mart"]'); ok(await ps.locator('.mk-card').count()===1,'tapis kategori');
     await ps.click('[data-cat="Semua"]'); await ps.fill('#bizSearch','kerabu'); ok(await ps.locator('.mk-card').count()===1,'carian');
     await ps.fill('#bizSearch',''); await ps.click('[data-sort="az"]'); ok((await ps.locator('.mk-card .mk-nm').first().textContent())==='Mini Mart Pak Mat','susunan A–Z');
-    await ps.click('.mk-card[data-u="venA"]'); await ps.waitForFunction(()=>document.getElementById('ttl').textContent.includes('Kerabu'),null,{timeout:15000}); });
+    await ps.click('[data-sort="rec"]');
+    ok(/4\.7/.test(await ps.textContent('.mk-card[data-u="venA"] .mk-rt'))&&/\(10\)/.test(await ps.textContent('.mk-card[data-u="venA"] .mk-rt')),'bintang venA');
+    ok(/Baharu/.test(await ps.textContent('.mk-card[data-u="venB"] .mk-rt')),'venB baharu');
+    await ps.waitForFunction(()=>{const i=document.querySelector('.mk-card[data-u="venA"] img');return i&&i.complete&&i.naturalWidth>100},null,{timeout:20000});
+    ok(await ps.locator('.mk-card[data-u="venB"] img').count()===0&&/MM/.test(await ps.textContent('.mk-card[data-u="venB"] .mk-mono')),'monogram venB');
+    ok(await ps.locator('.mk-cat svg').count()>=10,'ikon garis');
+    if(SHOTS) await ps.screenshot({path:SHOTS+'/marketplace.png',fullPage:true});
+    await ps.click('.mk-card[data-u="venA"]'); await ps.waitForFunction(()=>document.getElementById('ttl').textContent.includes('Kerabu'),null,{timeout:15000});
+    ok(/Sedap dan cepat sampai/.test(await ps.textContent('.sp-rv')),'ulasan dipaparkan');
+    if(SHOTS) await ps.screenshot({path:SHOTS+'/kedai.png'}); });
+  await T('Penilaian: pelanggan nilai pesanan selesai (5 bintang + ulasan) → purata kedai dikemas kini pelayan', async()=>{
+    const cuid=await pc.evaluate(()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid);
+    await dbPut('vorders/venA/mkRATE0001',{ref:'RT1',status:'selesai',customerUid:cuid,name:'Aiman Hakim',total:10,pay:'cash',items:{i0:{n:'Nasi Kerabu',q:1,p:10}}});
+    const pv=await cc.newPage(); await pv.setViewportSize({width:390,height:844}); DBG=async()=>{ if(SHOTS) await pv.screenshot({path:SHOTS+'/fail-rate.png',fullPage:true}); return await pv.evaluate(()=>{const b=document.querySelector('#rvGo');if(!b)return 'tiada';if(b.disabled)return 'disabled n='+document.querySelectorAll('#rvGo').length;const r=b.getBoundingClientRect();const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return JSON.stringify(r)+' atas:'+(top&&(top.id||top.className||top.tagName))}); };
+    await pv.goto('http://127.0.0.1:8088/customer-shop.html?v=venA&o=mkRATE0001'); await pv.waitForSelector('#stars .star',{timeout:30000});
+    await pv.click('#stars .star[data-n="5"]'); await pv.fill('#rvTx','Layanan mesra, nasi masih panas'); await pv.click('#rvGo',{force:true});
+    await pv.waitForFunction(()=>/Terima kasih atas penilaian/.test(document.body.textContent),null,{timeout:20000});
+    let r=null; for(let i=0;i<20;i++){ r=await dbGet('vshops/venA/rating'); if(r&&r.count===11) break; await new Promise(z=>setTimeout(z,500)); } ok(r.count===11&&r.sum===52,'rating '+JSON.stringify(r));
+    let rv0=null; for(let i=0;i<20;i++){ const x=await dbGet('vshops/venA/reviews'); if(x&&x[0]&&x[0].n==='Aiman H.'){rv0=x;break} await new Promise(z=>setTimeout(z,500)); }
+    const rv=rv0||await dbGet('vshops/venA/reviews'); ok(rv[0].n==='Aiman H.'&&/nasi masih panas/.test(rv[0].c),'ulasan '+JSON.stringify(rv[0])); });
   // --- Chat Customer ↔ Rider ---
   await T('Chat: Customer hantar dari halaman jejak → Rider terima → balasan Rider muncul di Customer', async()=>{
     const cuid=await pc.evaluate(()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid); ok(cuid,'uid customer');

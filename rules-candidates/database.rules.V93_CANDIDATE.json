@@ -35,7 +35,16 @@
     "vshops": {
       "$uid": {
         ".read": true,
-        ".write": "auth != null && ((auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true) || (auth.uid == $uid && newData.child('approved').val() == data.child('approved').val() && newData.child('suspended').val() == data.child('suspended').val()))"
+        ".write": "auth != null && ((auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true) || (auth.uid == $uid && newData.child('approved').val() == data.child('approved').val() && newData.child('suspended').val() == data.child('suspended').val()))",
+        "rating": {
+          ".validate": "newData.val() == data.val()"
+        },
+        "reviews": {
+          ".validate": "newData.val() == data.val()"
+        },
+        "coverV": {
+          ".validate": "newData.val() == data.val()"
+        }
       },
       ".read": true
     },
@@ -302,6 +311,10 @@
           ]
         }
       }
+    },
+    "vcover": {
+      ".read": false,
+      ".write": false
     }
   }
 }

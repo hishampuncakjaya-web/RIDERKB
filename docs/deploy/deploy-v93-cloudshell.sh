@@ -47,11 +47,11 @@ for s in BILLPLZ_API_KEY BILLPLZ_XSIGN_KEY; do
 done
 (cd functions && npm ci --silent >/dev/null 2>&1) || bad "npm ci functions gagal"
 ALL=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.map(f=>'functions:'+f).join(',')))")
-if $FB deploy --project $PROJECT --only "$ALL" --non-interactive --force 2>&1 | tee $BK/deploy-functions.log | tail -5; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="OK (39 fungsi)"; okm "Functions dideploy"
+if $FB deploy --project $PROJECT --only "$ALL" --non-interactive --force 2>&1 | tee $BK/deploy-functions.log | tail -5; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="OK ($(echo "$ALL" | tr "," "\n" | wc -l) fungsi)"; okm "Functions dideploy"
 else
   bad "Deploy penuh gagal — cuba semula tanpa fungsi OTP WhatsApp & pembayaran (diasingkan)"
   PART=$(node -e "import('./.github/deploy/common.mjs').then(m=>console.log(m.FUNCTIONS.filter(f=>!['startWhatsAppOtp','verifyWhatsAppOtp','paymentCreate','billplzWebhook','adminReconcilePayments'].includes(f)).map(f=>'functions:'+f).join(',')))")
-  if $FB deploy --project $PROJECT --only "$PART" --non-interactive --force 2>&1 | tee -a $BK/deploy-functions.log | tail -5; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="SEPARA (34 fungsi; OTP & pembayaran diasingkan — lihat deploy-functions.log)"; else RES_FN="GAGAL (lihat $BK/deploy-functions.log)"; fi
+  if $FB deploy --project $PROJECT --only "$PART" --non-interactive --force 2>&1 | tee -a $BK/deploy-functions.log | tail -5; [ ${PIPESTATUS[0]} -eq 0 ]; then RES_FN="SEPARA ( OTP & pembayaran diasingkan — lihat deploy-functions.log)"; else RES_FN="GAGAL (lihat $BK/deploy-functions.log)"; fi
 fi
 echo "## 2. Functions" >> $REPORT; echo "- $RES_FN" >> $REPORT
 

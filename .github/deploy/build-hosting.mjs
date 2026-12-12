@@ -16,6 +16,11 @@ fs.rmSync('_site', { recursive: true, force: true });
 const repo = sh('git ls-files').split('\n').filter((f) => f && !EXCL.test(f));
 for (const f of repo) { fs.mkdirSync(path.join('_site', path.dirname(f)), { recursive: true }); fs.copyFileSync(f, path.join('_site', f)); }
 const kept = [];
+/* Fail konfigurasi yang LIVE mungkin isi dengan nilai sebenar (repo hanya ada contoh): kekalkan versi LIVE. */
+for (const f of ['cloudinary-config.js']) {
+  const r = await get(LIVE + '/' + f);
+  if (r.status === 200 && !/YOUR_CLOUD_NAME|YOUR_UNSIGNED_PRESET/.test(r.buf.toString())) { fs.writeFileSync(path.join('_site', f), r.buf); kept.push(f + ' (konfigurasi LIVE dikekalkan)'); }
+}
 for (const f of liveFiles) {
   if (fs.existsSync(path.join('_site', f))) continue;
   const r = await get(LIVE + '/' + f.split('/').map(encodeURIComponent).join('/'));

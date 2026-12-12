@@ -18,6 +18,9 @@
     vendorStatus:['updateVendorOrderStatus',function(orderId,action,prep,reason){return {orderId:orderId,action:action,prepMinutes:prep||0,reason:reason||''}}],
     adminWallet:['adminAdjustRiderWallet',function(riderUid,amount,note){return {riderUid:riderUid,amount:amount,note:note||''}}],
     customerReceipt:['customerConfirmReceipt',function(orderId,value,message){return {orderId:orderId,value:value,message:message||''}}],
+    vendorSetCover:['vendorSetCover',function(image){return image?{image:image}:{remove:true}}],
+    rateOrder:['rateOrder',function(vendorUid,orderId,stars,comment){return {vendorUid:vendorUid,orderId:orderId,stars:stars,comment:comment||''}}],
+    adminRebuildShopRatings:['adminRebuildShopRatings',function(){return {}}],
     chatSend:['chatSend',function(orderId,text){return {orderId:orderId,text:text}}],
     chatFetch:['chatFetch',function(orderId,since){return {orderId:orderId,since:since||0}}],
     listCustomerOrders:['listCustomerOrders',function(){return undefined}],
@@ -52,6 +55,8 @@
     fns=app.functions('asia-southeast1'); return fns;
   }
   var api={__v87:true,__v93:true};
+  /* URL fungsi HTTP (cth. gambar kedai). MYRIDERKU_FN_BASE boleh ditetapkan untuk emulator. */
+  api.fnUrl=function(name){ var b=g.MYRIDERKU_FN_BASE; if(!b){ var p=(g.RKB_CFG&&g.RKB_CFG.firebase&&g.RKB_CFG.firebase.projectId)||'riderkb-fe7e1'; b='https://asia-southeast1-'+p+'.cloudfunctions.net/'; } return b+name; };
   Object.keys(names).forEach(function(k){
     api[k]=function(){
       var a=arguments, spec=names[k];

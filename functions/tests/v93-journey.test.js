@@ -412,6 +412,33 @@ async function webhook(fields, key) {
     await fails(call('chatSend', 'C1', { orderId: O5, text: 'hello' }), 'failed-precondition');
   });
 
+  await T('PENILAIAN: hanya pelanggan pesanan selesai, sekali sahaja; purata & ulasan dikira pelayan', async () => {
+    const MK = 'mkUJIAN0001';
+    await db.ref('vorders/V1/' + MK + '/status').set('selesai'); await db.ref('vorders/V1/' + MK + '/rating').remove();
+    await fails(call('rateOrder', 'C2', { vendorUid: 'V1', orderId: MK, stars: 5 }), 'permission-denied');
+    await fails(call('rateOrder', 'C1', { vendorUid: 'V1', orderId: MK, stars: 9 }), 'invalid-argument');
+    await call('rateOrder', 'C1', { vendorUid: 'V1', orderId: MK, stars: 4, comment: 'Sedap <b>& cepat</b>' });
+    await fails(call('rateOrder', 'C1', { vendorUid: 'V1', orderId: MK, stars: 1 }), 'already-exists');
+    const r = await val('vshops/V1/rating'), rv = await val('vshops/V1/reviews');
+    expect(r.count === 1 && r.avg === 4 && rv[0].s === 4 && !/[<>]/.test(rv[0].c) && rv[0].n.length <= 17, JSON.stringify({ r, rv }));
+    await db.ref('vshops/V1/rating').set({ sum: 50, count: 1, avg: 50 });   // nilai rosak → bina semula
+    const b = await call('adminRebuildShopRatings', 'ADM', {}, ADMIN);
+    expect(b.ratings.V1.avg === 4 && b.ratings.V1.count === 1, JSON.stringify(b));
+    await fails(call('adminRebuildShopRatings', 'C1', {}), 'permission-denied');
+  });
+  await T('GAMBAR KEDAI: Vendor diluluskan muat naik gambar sebenar; bukan-vendor ditolak; HTTP hidang imej', async () => {
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    await fails(call('vendorSetCover', 'C1', { image: png }), 'permission-denied');
+    await fails(call('vendorSetCover', 'V1', { image: 'data:text/html;base64,PHNjcmlwdD4=' }), 'invalid-argument');
+    const r = await call('vendorSetCover', 'V1', { image: png });
+    expect((await val('vshops/V1/coverV')) === r.v, 'coverV');
+    let st = 0, ct = '', body = null;
+    await fn.shopCover({ query: { u: 'V1' } }, { set(k, v) { if (k === 'Content-Type') ct = v; return this; }, status(c) { st = c; return this; }, send(b) { body = b; return this; } });
+    expect(st === 200 && ct === 'image/png' && Buffer.isBuffer(body) && body.length > 50, st + ' ' + ct);
+    await fn.shopCover({ query: { u: 'TIADA' } }, { set() { return this; }, status(c) { st = c; return this; }, send() { return this; } });
+    expect(st === 404, 'tiada gambar → 404');
+  });
+
   for (const r of results) console.log((r[0] === 'PASS' ? '✅ ' : '❌ ') + r[1] + (r[2] ? '\n   → ' + r[2] : ''));
   const f = results.filter((r) => r[0] === 'FAIL').length;
   console.log(`\nJUMLAH: ${results.length - f}/${results.length} PASS`);
