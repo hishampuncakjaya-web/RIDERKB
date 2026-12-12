@@ -732,6 +732,9 @@ exports.pushOnVorder = onValueWritten({ ref: "/vorders/{v}/{id}", instance: RTDB
 const social = require("./social")(db, requireAuth, isAdmin, feat, () => perf.stats(false), push);
 exports.social = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB" }, social.api.social);
 exports.adminSocial = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB" }, social.api.adminSocial);
+/* Ikuti Kedai: menu / promosi baharu → notifikasi pengikut. BACA SAHAJA vmenu & vshops; ralat tidak menjejaskan Marketplace. */
+exports.socialOnMenu = onValueWritten({ ref: "/vmenu/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => social.onMenu(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()));
+exports.socialOnShopPromo = onValueWritten({ ref: "/vshops/{v}/promo", instance: RTDB_INSTANCE, region: REGION }, (e) => social.onShopPromo(e.params.v, e.data.before.val(), e.data.after.val()));
 exports.adminPerfConfig = onCall({ region: REGION, timeoutSeconds: 300 }, perf.adminPerfConfig);
 
 // PRO V2 — MYRIDERKU AI (bebas penyedia; kunci dalam Secret Manager; fail-closed)

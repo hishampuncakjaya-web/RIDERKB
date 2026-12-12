@@ -37,6 +37,9 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
       <select id="aArea"><option value="">Semua (suapan umum, tanpa notifikasi)</option></select>
       <button class="btn r" id="aBtn" type="button" style="margin-top:8px">Siarkan pengumuman</button> <span class="mut" id="aMsg"></span>
       <div class="mut" style="margin-top:6px">Pengumuman kawasan dihantar sebagai notifikasi kepada ahli kawasan itu (memerlukan suis Komuniti Kawasan).</div></div>
+    <div class="card" id="bdgCard"><h2>🏅 Rekod lencana</h2><div class="mut">Lencana diberi automatik oleh pelayan daripada rekod sebenar (pesanan selesai, penilaian, rujukan langsung). Klien tidak boleh menulis rekod ini. Tarik balik jika pencapaian didapati tidak sah — rekod kekal untuk audit dan tidak akan diberi semula.</div>
+      <div style="display:flex;gap:6px;margin:8px 0"><input id="bUid" placeholder="UID pengguna (dari laporan/profil)" style="flex:1"><button class="btn" id="bFind" type="button">Semak</button></div>
+      <div id="bUser"></div><h3 style="margin:10px 0 4px;font-size:15px">Diberi terkini</h3><div id="bRecent" class="mut">Memuatkan…</div></div>
     <div class="card"><h2>Siaran terkini</h2><div id="posts"></div></div>
     <div class="card"><h2>Kegiatan sosial</h2><div id="events"></div></div>
     <div class="card"><h2>Senarai kawasan</h2><textarea id="areas" rows="5"></textarea><div class="mut">Satu kawasan setiap baris.</div><button class="btn" id="arBtn" type="button" style="margin-top:8px">Simpan kawasan</button> <span class="mut" id="arMsg"></span></div>
@@ -59,15 +62,25 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
   var RS={kesat:'Kesat / menghina',spam:'Spam',palsu:'Palsu / menipu','tidak-sesuai':'Tidak sesuai',privasi:'Dedah maklumat peribadi',lain:'Lain-lain'};
   function load(){ return A('overview').then(function(o){
     $('rc').textContent='('+o.reports.length+')';
-    $('reports').innerHTML=o.reports.length?o.reports.map(function(r){ return '<div class="it"><b>'+esc(r.author||'—')+'</b> <span class="mut">· '+esc(RS[r.reason]||r.reason)+' · '+esc(dt(r.at))+(r.cid?' · komen':'')+(r.hidden?' · <span class="off">disembunyi</span>':'')+'</span><div class="t">'+esc(r.text)+'</div>'
-      +'<button class="btn r" data-h="1" data-id="'+esc(r.pid)+'" data-cid="'+esc(r.cid||'')+'" type="button">Sembunyikan</button><button class="btn" data-h="0" data-id="'+esc(r.pid)+'" data-cid="'+esc(r.cid||'')+'" type="button">Papar (tolak laporan)</button><button class="btn g" data-ban="'+esc(r.authorUid||'')+'" type="button">Gantung pengguna</button></div>'; }).join(''):'<span class="on">Tiada laporan menunggu.</span>';
+    $('reports').innerHTML=o.reports.length?o.reports.map(function(r){ return '<div class="it"><b>'+esc(r.author||'—')+'</b> <span class="mut">· '+esc(RS[r.reason]||r.reason)+' · '+esc(dt(r.at))+(r.team?' · <b>mesej Pasukan Pembimbing</b>':r.cid?' · komen':'')+(r.hidden?' · <span class="off">disembunyi</span>':'')+'</span><div class="t">'+esc(r.text)+'</div>'
+      +'<button class="btn r" data-h="1" data-id="'+esc(r.team?r.mid:r.pid)+'" data-cid="'+esc(r.cid||'')+'" data-team="'+esc(r.team||'')+'" type="button">Sembunyikan</button><button class="btn" data-h="0" data-id="'+esc(r.team?r.mid:r.pid)+'" data-cid="'+esc(r.cid||'')+'" data-team="'+esc(r.team||'')+'" type="button">Papar (tolak laporan)</button><button class="btn g" data-ban="'+esc(r.authorUid||'')+'" type="button">Gantung pengguna</button></div>'; }).join(''):'<span class="on">Tiada laporan menunggu.</span>';
     $('posts').innerHTML=o.posts.map(function(p){ return '<div class="it"><b>'+esc(p.n)+'</b> <span class="mut">· '+esc(p.r)+' · '+esc(p.kind)+' · '+esc(dt(p.at))+' · ❤ '+p.likes+' · 💬 '+p.comments+(p.hidden?' · <span class="off">disembunyi</span>':'')+(p.deleted?' · dipadam':'')+'</span><div class="t">'+esc(p.text)+'</div>'
       +(p.deleted?'':(p.hidden?'<button class="btn" data-h="0" data-id="'+esc(p.id)+'" type="button">Papar</button>':'<button class="btn r" data-h="1" data-id="'+esc(p.id)+'" type="button">Sembunyikan</button>')+'<button class="btn g" data-del="'+esc(p.id)+'" type="button">Padam</button>')+'</div>'; }).join('')||'<span class="mut">Belum ada siaran.</span>';
     $('events').innerHTML=o.events.map(function(e){ return '<div class="it"><b>'+esc(e.title)+'</b> <span class="mut">· '+esc(e.area)+' · '+esc(dt(e.at))+' · '+e.going+' hadir · oleh '+esc(e.n)+(e.hidden?' · <span class="off">disembunyi</span>':'')+'</span><div>'+(e.hidden?'<button class="btn" data-eh="0" data-id="'+esc(e.id)+'" type="button">Papar</button>':'<button class="btn r" data-eh="1" data-id="'+esc(e.id)+'" type="button">Sembunyikan</button>')+'</div></div>'; }).join('')||'<span class="mut">Belum ada kegiatan.</span>';
     $('areas').value=o.areas.join('\n'); $('aArea').innerHTML='<option value="">Semua (suapan umum, tanpa notifikasi)</option>'+o.areas.map(function(a){return '<option>'+esc(a)+'</option>'}).join('');
   },function(e){ $('reports').textContent=e.message; }); }
-  document.getElementById('app').addEventListener('click',function(ev){ var b=ev.target.closest('button'); if(!b) return;
-    if(b.dataset.h!=null) A('hide',{id:b.dataset.id,cid:b.dataset.cid||null,hidden:b.dataset.h==='1'}).then(load,function(e){alert(e.message)});
+  function badges(){ A('badges',{}).then(function(r){ $('bRecent').innerHTML=r.recent.length?r.recent.map(function(x){ return '<div class="it"><b>🏅 '+esc(x.n)+'</b> <span class="mut">· '+esc(dt(x.at))+' · <a href="#" data-bu="'+esc(x.uid)+'">'+esc(x.uid)+'</a></span><div class="t">'+esc(x.d)+'</div></div>'; }).join(''):'<span class="mut">Belum ada lencana diberi.</span>'; },function(e){ $('bRecent').textContent=e.message; }); }
+  function badgeUser(uid){ $('bUid').value=uid; $('bUser').innerHTML='<span class="mut">Memuatkan…</span>'; A('badges',{uid:uid}).then(function(r){
+    $('bUser').innerHTML='<div class="it"><b>'+esc(r.user.n||'—')+'</b> <span class="mut">· '+esc(r.user.role||'tiada peranan')+' · '+r.badges.length+' rekod</span>'+(r.badges.length?r.badges.map(function(b){ return '<div style="margin-top:6px">'+(b.revoked?'<s>':'')+'<b>'+esc(b.n)+'</b>'+(b.revoked?'</s> <span class="off">ditarik balik'+(b.why?': '+esc(b.why):'')+'</span>':'')+' <span class="mut">· '+esc(dt(b.at))+' · '+esc(b.d)+'</span> '
+      +(b.revoked?'<button class="btn" data-bk="'+esc(b.k)+'" data-bon="0" type="button">Pulihkan</button>':'<button class="btn r" data-bk="'+esc(b.k)+'" data-bon="1" type="button">Tarik balik</button>')+'</div>'; }).join(''):'<div class="mut">Tiada rekod lencana (rekod dicipta bila profil dibuka).</div>')+'</div>';
+  },function(e){ $('bUser').innerHTML='<span class="off">'+esc(e.message)+'</span>'; }); }
+  $('bFind').onclick=function(){ var u=$('bUid').value.trim(); if(u) badgeUser(u); };
+  $('bdgCard').addEventListener('click',function(ev){ var a=ev.target.closest('[data-bu]'); if(a){ ev.preventDefault(); badgeUser(a.dataset.bu); return; }
+    var b=ev.target.closest('[data-bk]'); if(!b) return; ev.stopPropagation(); var uid=$('bUid').value.trim(), rev=b.dataset.bon==='1';
+    var why=rev?prompt('Sebab menarik balik lencana ini?'):''; if(rev&&!why) return;
+    A('badgeRevoke',{uid:uid,k:b.dataset.bk,reason:why,on:rev?true:false}).then(function(){ badgeUser(uid); badges(); },function(e){ alert(e.message); }); });
+  document.getElementById('app').addEventListener('click',function(ev){ var b=ev.target.closest('button'); if(!b||b.closest('#bdgCard')) return;
+    if(b.dataset.h!=null) A('hide',{id:b.dataset.id,cid:b.dataset.cid||null,team:b.dataset.team||null,hidden:b.dataset.h==='1'}).then(load,function(e){alert(e.message)});
     else if(b.dataset.eh!=null) A('hide',{id:b.dataset.id,event:true,hidden:b.dataset.eh==='1'}).then(load,function(e){alert(e.message)});
     else if(b.dataset.del){ if(confirm('Padam siaran ini?')) A('del',{id:b.dataset.del}).then(load,function(e){alert(e.message)}); }
     else if(b.dataset.ban!=null){ if(!b.dataset.ban) return; var r=prompt('Gantung pengguna ini daripada aktiviti komuniti? Nyatakan sebab:'); if(r) A('ban',{uid:b.dataset.ban,reason:r}).then(function(){ alert('Pengguna digantung daripada komuniti.'); load(); },function(e){alert(e.message)}); }
@@ -88,7 +101,7 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
-    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); pst();
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); pst(); badges();
   });
 })();
 </script>

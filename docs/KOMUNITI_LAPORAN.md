@@ -86,3 +86,25 @@ Gambar skrin ujian: `docs/deploy/shots/komuniti/`.
 2. Salin kunci awam → Admin › 💬 Komuniti › Simpan kunci.
 3. Admin › 🔐 Kunci Ciri › hidupkan "Notifikasi Push ke Telefon" (taip AKTIF).
 4. Daftar peranti ini → Hantar ujian.
+
+## Fasa 1 lengkap — arahan rasmi Pengasas (empat modul sosial)
+
+| Modul | Status | Bukti |
+|---|---|---|
+| Suapan Komuniti | COMPLETED · TESTED | siar teks+gambar, suka, komen, **balas komen (satu peringkat)**, **padam komen** (penulis/pemilik siaran), lapor siaran & komen, padam siaran, Admin moderasi, pagination, had kadar, tapisan, **sekatan kandungan berulang** (siaran sama 24 jam, komen sama 1 jam) |
+| Ikuti Kedai | COMPLETED · TESTED | ikut/berhenti, senarai diikuti, profil kedai, **notifikasi automatik menu baharu / harga promosi / promosi kedai** (pencetus `socialOnMenu`, `socialOnShopPromo` — baca sahaja `vmenu`/`vshops`, sekali setiap item, maks 6 sehari), **senarai pengikut untuk vendor** (nama dipendekkan sahaja) |
+| Pasukan Pembimbing | COMPLETED · TESTED | rujukan langsung sebenar (`referrals`), status & pencapaian, sembang kumpulan, ucap tahniah, **lapor mesej pasukan** (2–3 laporan → disembunyi, Admin semak/papar semula) |
+| Lencana Pencapaian | COMPLETED · TESTED | **rekod kekal** `social/badges/{uid}/{kod}` = nama, sebab (nilai data), tarikh; ditulis pelayan sahaja melalui transaksi (tiada berganda); tahap 10/100/500/**1,000**; Pelanggan Aktif, Rider Berprestasi, Vendor Cemerlang, Kedai 5 Bintang, Pembimbing Aktif; suka siaran sendiri tidak dikira; notifikasi lencana; **Admin: log terkini, semak pengguna, tarik balik / pulihkan** (dilog `adminLogs`) |
+
+Tiada wang, bonus atau komisen baharu. Formula kewangan, wallet, ledger, pesanan dan `vmenu` disahkan tidak berubah oleh ujian.
+
+### Ujian (Firebase Emulator, kod sebenar)
+- `social.test.js` 15/15 · `social2.test.js` 9/9 (baharu) · `features` 11/11 · `push` 11/11 · `pro-v2` 17/17 · `v93-journey` 46/46 · regresi backend 64/64
+- UI e2e 29/29 (saiz telefon 390×844) termasuk balas komen & Admin rekod lencana. Tangkapan skrin: `docs/deploy/shots/komuniti/komuniti-balas.png`, `admin-lencana.png`
+- Smoke tempatan: LULUS
+
+### Status deployment: BLOCKED
+- Projek Firebase pada pelan **Spark** — Cloud Functions memerlukan billing aktif (Blaze).
+- Deploy dijalankan Pengasas di Cloud Shell: `bash docs/deploy/deploy-v93-cloudshell.sh` (backup, rollback, smoke automatik).
+- Rules V93 menunggu D12; modul sosial tidak memerlukan Rules dibuka (semua melalui backend).
+- Ujian telefon Android sebenar & push FCM sebenar: selepas deploy.

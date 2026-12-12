@@ -15,10 +15,16 @@
          social/likes/{pid}/{uid}, social/comments/{pid}/{cid}, social/follows/{uid}/{shop}, social/followers/{shop}/{uid},
          social/notif/{uid}/{nid}, social/profiles/{uid}, social/stats/{uid}, social/team/{mentorUid}/{mid},
          social/events/{eid}, social/eventGoing/{eid}/{uid}, social/areaMembers/{area}/{uid}, social/reports/{rid},
-         social/banned/{uid}, social/rl/{ymd}/{uid}. */
+         social/banned/{uid}, social/rl/{ymd}/{uid}, social/badges/{uid}/{kod}, social/badgeLog/{id}, social/dup/{uid}/{hash},
+         social/menuNotified/{vendor}/{item_jenis}.
+   Fasa 1 lengkap (arahan Pengasas): balas komen (satu peringkat), sekatan kandungan berulang, notifikasi menu/promosi
+   baharu kepada pengikut kedai (pencetus vmenu/vshops — baca sahaja), senarai pengikut untuk vendor, lapor mesej pasukan,
+   rekod lencana kekal (tarikh, sebab, bukti) yang hanya ditulis pelayan, sekali sahaja, boleh disemak & ditarik balik Admin. */
 'use strict';
 const { HttpsError } = require('firebase-functions/v2/https');
 const { tx } = require('./lib/tx');
+const crypto = require('crypto');
+const hash = (s) => crypto.createHash('sha256').update(String(s).toLowerCase().replace(/[^a-z0-9\u00C0-\uFFFF]+/g, '')).digest('hex').slice(0, 24);
 
 const IMG = /^data:image\/(jpeg|webp|png);base64,([A-Za-z0-9+/=]+)$/;
 const UID = /^[A-Za-z0-9_-]{1,128}$/;
@@ -81,7 +87,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     if (err) throw new HttpsError('resource-exhausted', err);
   }
   const PUSH_T = { suka: '❤️ %s menyukai siaran anda', komen: '💬 %s mengulas siaran anda', kedai: '🏪 %s membuat siaran baharu', ikut: '👥 %s mula mengikuti kedai anda',
-    tahniah: '🏆 %s mengucapkan tahniah', sertai: '📅 %s akan menyertai kegiatan anda', umum: '📢 Pengumuman MYRIDERKU' };
+    tahniah: '🏆 %s mengucapkan tahniah', balas: '↩️ %s membalas komen anda', menu: '🍽️ %s: menu baharu', promosi: '🏷️ %s: promosi baharu', lencana: '🏅 Lencana baharu untuk anda', sertai: '📅 %s akan menyertai kegiatan anda', umum: '📢 Pengumuman MYRIDERKU' };
   async function notify(to, n) {
     if (!to || !UID.test(to) || to === n.from) return;
     await db.ref('social/notif/' + to).push(Object.assign({ at: Date.now(), read: false }, n));
@@ -91,6 +97,13 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
       await push.toUser(to, [r], { title, body: n.text || 'Buka Komuniti MYRIDERKU', url: 'komuniti.html' + (r === 'customer' ? '?v=notif' : '?as=' + r + '&v=notif'), tag: 'kom-' + (n.pid || n.ev || n.t) });
   }
   async function bump(path, d) { await tx(db.ref(path), (c) => Math.max(0, (Number(c) || 0) + d)); }
+  /** Sekat kandungan berulang: teks sama oleh pengguna sama dalam tempoh windowMs ditolak. */
+  async function noDup(uid, scope, text, windowMs, what) {
+    const h = hash(scope + '|' + text); if (!h) return;
+    const now = Date.now(); let dup = false;
+    await tx(db.ref('social/dup/' + uid + '/' + h), (c) => { dup = false; if (c && now - Number(c) < windowMs) { dup = true; return; } return now; });
+    if (dup) throw new HttpsError('already-exists', what + ' yang sama telah dihantar. Elakkan kandungan berulang.');
+  }
 
   /* ---------- Lencana (data sebenar; tiada wang) ---------- */
   async function badgesFor(uid) {
@@ -99,27 +112,51 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     const R = s && s.rider && s.rider[uid], V = s && s.vendor && s.vendor[uid], C = s && s.customer && s.customer[uid];
     if (R) {
       const d = R.all.done;
-      if (d >= 500) add('r500', '500 Penghantaran', 'Rider veteran MYRIDERKU'); else if (d >= 100) add('r100', '100 Penghantaran', 'Rider berpengalaman'); else if (d >= 10) add('r10', '10 Penghantaran', 'Rider bermula');
+      if (d >= 10) add('r10', '10 Penghantaran', 'Rider bermula: ' + d + ' penghantaran selesai');
+      if (d >= 100) add('r100', '100 Penghantaran', 'Rider berpengalaman: ' + d + ' penghantaran selesai');
+      if (d >= 500) add('r500', '500 Penghantaran', 'Rider veteran: ' + d + ' penghantaran selesai');
+      if (d >= 1000) add('r1000', '1,000 Penghantaran', 'Rider legenda MYRIDERKU: ' + d + ' penghantaran selesai');
       if (R.all.rating >= 4.8 && R.all.rc >= 10) add('r5s', 'Rider 5 Bintang', 'Purata ≥ 4.8 daripada ' + R.all.rc + ' penilaian');
-      if (R.tier && (R.tier.k === 'emas' || R.tier.k === 'platinum')) add('tier', 'Peringkat ' + R.tier.n, 'Mata Prestasi tinggi');
+      if (R.tier && (R.tier.k === 'emas' || R.tier.k === 'platinum')) add('tier', 'Rider Berprestasi', 'Peringkat ' + R.tier.n + ' (Mata Prestasi tinggi)');
     }
     if (V) {
       const d = V.all.done;
-      if (d >= 500) add('v500', '500 Pesanan Kedai', 'Kedai mapan'); else if (d >= 100) add('v100', '100 Pesanan Kedai', 'Kedai pilihan'); else if (d >= 10) add('v10', '10 Pesanan Kedai', 'Kedai bermula');
-      if (V.tier && (V.tier.k === 'emas' || V.tier.k === 'platinum')) add('vtier', 'Kedai ' + V.tier.n, 'Mata Prestasi tinggi');
+      if (d >= 10) add('v10', '10 Pesanan Kedai', 'Kedai bermula: ' + d + ' pesanan selesai');
+      if (d >= 100) add('v100', '100 Pesanan Kedai', 'Kedai pilihan: ' + d + ' pesanan selesai');
+      if (d >= 500) add('v500', '500 Pesanan Kedai', 'Kedai mapan: ' + d + ' pesanan selesai');
+      if (d >= 1000) add('v1000', '1,000 Pesanan Kedai', 'Kedai ikonik: ' + d + ' pesanan selesai');
+      if (V.tier && (V.tier.k === 'emas' || V.tier.k === 'platinum')) add('vtier', 'Vendor Cemerlang', 'Peringkat ' + V.tier.n + ' (Mata Prestasi tinggi)');
     }
     const rt = sh && sh.rating;
     if (rt && Number(rt.avg) >= 4.8 && Number(rt.count) >= 10) add('v5s', 'Kedai 5 Bintang', 'Purata ' + rt.avg + ' daripada ' + rt.count + ' ulasan');
     if (Number(fc) >= 50) add('vpop', 'Kedai Popular', fc + ' pengikut');
-    if (C) { if (C >= 50) add('c50', 'Pelanggan Setia', C + ' pesanan selesai'); else if (C >= 10) add('c10', 'Pelanggan Tetap', C + ' pesanan selesai'); else if (C >= 1) add('c1', 'Pesanan Pertama', 'Ahli aktif MYRIDERKU'); }
+    if (C >= 1) add('c1', 'Pesanan Pertama', C + ' pesanan selesai');
+    if (C >= 10) add('c10', 'Pelanggan Aktif', C + ' pesanan selesai');
+    if (C >= 50) add('c50', 'Pelanggan Setia', C + ' pesanan selesai');
     const team = Object.values(refs || {}), act = team.filter((x) => x && x.status === 'active').length;
-    if (team.length >= 10) add('m10', 'Pembimbing 10 Jemputan', team.length + ' ahli dibimbing'); else if (team.length >= 1) add('m1', 'Pembimbing', 'Membimbing ' + team.length + ' ahli');
-    if (act >= 5) add('mteam', 'Pembina Pasukan', act + ' ahli pasukan aktif');
+    if (team.length >= 1) add('m1', 'Pembimbing', 'Membimbing ' + team.length + ' ahli (rujukan langsung)');
+    if (team.length >= 10) add('m10', 'Pembimbing 10 Jemputan', team.length + ' ahli dibimbing (rujukan langsung)');
+    if (act >= 5) add('mteam', 'Pembimbing Aktif', act + ' ahli pasukan aktif');
     const p = Number((st || {}).posts) || 0, lk = Number((st || {}).likes) || 0, ev = Number((st || {}).events) || 0;
-    if (p >= 20) add('s20', 'Aktif Komuniti', p + ' siaran'); else if (p >= 1) add('s1', 'Penyumbang Komuniti', p + ' siaran');
+    if (p >= 1) add('s1', 'Penyumbang Komuniti', p + ' siaran');
+    if (p >= 20) add('s20', 'Aktif Komuniti', p + ' siaran');
     if (lk >= 100) add('slike', 'Disukai Ramai', lk + ' suka diterima');
     if (ev >= 1) add('svol', 'Sukarelawan', 'Menyertai ' + ev + ' kegiatan sosial');
     return { list: B, done: { rider: R ? R.all.done : 0, vendor: V ? V.all.done : 0, customer: C || 0 }, tier: (R && R.tier && R.tier.n) || (V && V.tier && V.tier.n) || null, team: team.length, code: (pb && pb.code) || null };
+  }
+
+  /** Rekod lencana kekal: hanya pelayan menulis; setiap kod sekali sahaja (transaksi); yang ditarik balik Admin tidak diberi semula. */
+  async function syncBadges(uid, b) {
+    if (!UID.test(uid) || !b) return [];
+    const fresh = [];
+    for (const x of b.list) {
+      let added = false; const at = Date.now();
+      await tx(db.ref('social/badges/' + uid + '/' + x.k), (c) => { added = false; if (c) return; added = true; return { n: x.n, d: x.d, at }; });
+      if (added) { fresh.push(x); await db.ref('social/badgeLog').push({ uid, k: x.k, n: x.n, d: x.d, at }); }
+    }
+    for (const x of fresh.slice(0, 3)) await notify(uid, { t: 'lencana', fromN: 'MYRIDERKU', text: x.n + ' — ' + x.d });
+    const rec = (await val('social/badges/' + uid)) || {};
+    return Object.entries(rec).filter(([, r]) => r && !r.revoked).map(([k, r]) => ({ k, n: r.n, d: r.d, at: r.at })).sort((a, z) => z.at - a.at);
   }
 
   /* ---------- Suapan ---------- */
@@ -210,6 +247,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     await need('komuniti', 'Komuniti');
     const me = await author(uid, d.as);
     screen(clean(d.text, 1000), 'Siaran');            // tapis dahulu: kandungan ditolak tidak menggunakan kuota
+    await noDup(uid, 'post', clean(d.text, 1000), 24 * 3600e3, 'Siaran');
     await limit(uid, 'post', LIMITS.postsPerDay, LIMITS.postGapMs);
     const { pid, post } = await createPost(me, d);
     let notified = 0;
@@ -239,7 +277,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     let now = false;
     await tx(db.ref('social/likes/' + pid + '/' + uid), (c) => { now = !c; return c ? null : Date.now(); });
     await bump('social/posts/' + pid + '/likes', now ? 1 : -1);
-    if (p.uid !== 'admin') await bump('social/stats/' + p.uid + '/likes', now ? 1 : -1);
+    if (p.uid !== 'admin' && p.uid !== uid) await bump('social/stats/' + p.uid + '/likes', now ? 1 : -1);   // suka sendiri tidak dikira untuk lencana
     if (now) { let first = false; await tx(db.ref('social/likeNotified/' + pid + '/' + uid), (c) => { first = false; if (c) return; first = true; return 1; }); if (first) await notify(p.uid, { t: 'suka', from: uid, fromN: me.n, pid, text: String(p.text || '').slice(0, 60) }); }
     return { ok: true, liked: now, likes: Number(await val('social/posts/' + pid + '/likes')) || 0 };
   };
@@ -247,7 +285,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     await need('komuniti', 'Komuniti');
     const pid = String(d.id || ''); if (!KEY.test(pid)) throw new HttpsError('invalid-argument', 'Siaran tidak sah.');
     const c = (await db.ref('social/comments/' + pid).orderByKey().limitToLast(50).once('value')).val() || {};
-    return { ok: true, comments: Object.entries(c).filter(([, x]) => x && !x.hidden).map(([id, x]) => ({ id, uid: x.uid, n: x.n, r: x.r, text: x.text, at: x.at, mine: x.uid === uid })) };
+    return { ok: true, comments: Object.entries(c).filter(([, x]) => x && !x.hidden && !x.deleted).map(([id, x]) => ({ id, uid: x.uid, n: x.n, r: x.r, text: x.text, at: x.at, mine: x.uid === uid, re: x.re || null, reN: x.reN || null })) };
   };
   ops.comment = async (uid, d) => {
     await need('komuniti', 'Komuniti');
@@ -256,11 +294,33 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     const p = await val('social/posts/' + pid); if (!p || p.hidden || p.deleted) throw new HttpsError('not-found', 'Siaran tiada.');
     const text = clean(d.text, 300); if (text.length < 1) throw new HttpsError('invalid-argument', 'Komen kosong.');
     screen(text, 'Komen');
+    let parent = null, re = null;
+    if (d.re) {   // balas komen: satu peringkat sahaja (balasan kepada balasan dikaitkan dengan komen asal)
+      re = String(d.re); if (!KEY.test(re)) throw new HttpsError('invalid-argument', 'Komen tidak sah.');
+      parent = await val('social/comments/' + pid + '/' + re);
+      if (!parent || parent.hidden || parent.deleted) throw new HttpsError('not-found', 'Komen yang dibalas tiada lagi.');
+      if (parent.re) re = parent.re;
+    }
+    await noDup(uid, 'c' + pid, text, 3600e3, 'Komen');
     await limit(uid, 'comment', LIMITS.commentsPerDay, LIMITS.commentGapMs);
-    const ref = await db.ref('social/comments/' + pid).push({ uid, n: me.n, r: me.role, text, at: Date.now() });
+    const row = { uid, n: me.n, r: me.role, text, at: Date.now() };
+    if (re) { row.re = re; row.reN = parent.n || 'Ahli'; }
+    const ref = await db.ref('social/comments/' + pid).push(row);
     await bump('social/posts/' + pid + '/comments', 1);
-    await notify(p.uid, { t: 'komen', from: uid, fromN: me.n, pid, text: text.slice(0, 80) });
+    if (parent && parent.uid !== p.uid) await notify(parent.uid, { t: 'balas', from: uid, fromN: me.n, pid, text: text.slice(0, 80) });
+    await notify(p.uid, { t: parent && parent.uid === p.uid ? 'balas' : 'komen', from: uid, fromN: me.n, pid, text: text.slice(0, 80) });
     return { ok: true, id: ref.key };
+  };
+  ops.commentDel = async (uid, d) => {
+    const pid = String(d.id || ''), cid = String(d.cid || '');
+    if (!KEY.test(pid) || !KEY.test(cid)) throw new HttpsError('invalid-argument', 'Komen tidak sah.');
+    const c = await val('social/comments/' + pid + '/' + cid);
+    if (!c || c.deleted) throw new HttpsError('not-found', 'Komen tiada.');
+    const p = (await val('social/posts/' + pid)) || {};
+    if (c.uid !== uid && p.uid !== uid) throw new HttpsError('permission-denied', 'Hanya penulis komen atau pemilik siaran boleh memadam.');
+    await db.ref('social/comments/' + pid + '/' + cid).update({ deleted: true, text: '' });
+    await bump('social/posts/' + pid + '/comments', -1);
+    return { ok: true };
   };
   ops.report = async (uid, d) => {
     await need('komuniti', 'Komuniti');
@@ -303,6 +363,17 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     return { ok: true, shops };
   };
 
+  ops.followers = async (uid, d) => {
+    await need('ikutiKedai', 'Ikuti Kedai');
+    const me = await who(uid, 'vendor');
+    if (!me.roles.vendor) throw new HttpsError('permission-denied', 'Untuk vendor sahaja.');
+    const all = (await val('social/followers/' + uid)) || {};
+    const ids = Object.entries(all).sort((a, b) => b[1] - a[1]).slice(0, 100);
+    const list = await Promise.all(ids.map(async ([f, at]) => { const w = await who(f, 'customer'); return { uid: f, n: w.n || 'Ahli', at }; }));   // nama dipendekkan sahaja — tiada telefon/emel
+    const wk = Object.values(all).filter((t) => Date.now() - Number(t) < 7 * 864e5).length;
+    return { ok: true, count: Number(await val('social/followerCount/' + uid)) || 0, newWeek: wk, followers: list };
+  };
+
   /* ---------- Profil ---------- */
   ops.profile = async (uid, d) => {
     await need('komuniti', 'Komuniti');
@@ -311,11 +382,12 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     if (!t.role) throw new HttpsError('not-found', 'Profil tidak ditemui.');
     const [prof, st, fc] = await Promise.all([val('social/profiles/' + target), val('social/stats/' + target), val('social/followerCount/' + target)]);
     const b = (await on('lencana')) ? await badgesFor(target) : null;
+    const rec = b ? await syncBadges(target, b) : null;
     const keys = await keysFrom('social/byUser/' + target, null, 10);
     return { ok: true, me: target === uid, profile: { uid: target, n: t.n, role: t.role, roles: Object.keys(t.roles), bio: (prof || {}).bio || '', area: (prof || {}).area || null },
       stats: { posts: Number((st || {}).posts) || 0, likes: Number((st || {}).likes) || 0, events: Number((st || {}).events) || 0, followers: t.roles.vendor ? Number(fc) || 0 : null,
         done: b ? b.done : null, tier: b ? b.tier : null, team: b ? b.team : null },
-      badges: b ? b.list : null, posts: await loadPosts(keys, uid) };
+      badges: rec, posts: await loadPosts(keys, uid) };
   };
   ops.profileSave = async (uid, d) => {
     await need('komuniti', 'Komuniti');
@@ -337,7 +409,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
   /* ---------- Notifikasi ---------- */
   ops.notifs = async (uid) => {
     const ns = (await db.ref('social/notif/' + uid).orderByKey().limitToLast(40).once('value')).val() || {};
-    return { ok: true, items: Object.entries(ns).reverse().map(([id, x]) => ({ id, t: x.t, fromN: x.fromN || 'MYRIDERKU', from: x.from || null, pid: x.pid || null, ev: x.ev || null, text: x.text || '', at: x.at, read: !!x.read })) };
+    return { ok: true, items: Object.entries(ns).reverse().map(([id, x]) => ({ id, t: x.t, fromN: x.fromN || 'MYRIDERKU', from: x.from || null, pid: x.pid || null, ev: x.ev || null, shop: x.shop || null, text: x.text || '', at: x.at, read: !!x.read })) };
   };
   ops.notifsRead = async (uid) => {
     const ns = (await db.ref('social/notif/' + uid).orderByKey().limitToLast(40).once('value')).val() || {};
@@ -384,6 +456,22 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     await limit(uid, 'team', LIMITS.teamMsgPerDay, 2000);
     const ref = await db.ref('social/team/' + room).push({ uid, n: me.n, text, at: Date.now() });
     return { ok: true, id: ref.key };
+  };
+  ops.teamReport = async (uid, d) => {
+    await need('pasukan', 'Pasukan Pembimbing');
+    const room = String(d.room || ''); await teamAccess(uid, room);
+    const mid = String(d.mid || ''); if (!KEY.test(mid)) throw new HttpsError('invalid-argument', 'Mesej tidak sah.');
+    const m = await val('social/team/' + room + '/' + mid); if (!m) throw new HttpsError('not-found', 'Mesej tiada.');
+    if (m.uid === uid) throw new HttpsError('invalid-argument', 'Tidak boleh melaporkan mesej sendiri.');
+    const reason = REASONS.includes(d.reason) ? d.reason : 'lain';
+    let first = false;
+    await tx(db.ref('social/reportedBy/t_' + room + '_' + mid + '/' + uid), (c) => { first = false; if (c) return; first = true; return Date.now(); });
+    if (!first) return { ok: true, already: true };
+    await db.ref('social/reports').push({ team: room, mid, by: uid, reason, at: Date.now(), status: 'open' });
+    let n = 0; await tx(db.ref('social/team/' + room + '/' + mid + '/reports'), (c) => { n = (Number(c) || 0) + 1; return n; });
+    const lim = Object.keys((await val('referrals/' + room)) || {}).length >= 4 ? 3 : 2;   // pasukan kecil: 2 laporan
+    if (n >= lim) await db.ref('social/team/' + room + '/' + mid + '/hidden').set(true);
+    return { ok: true, hidden: n >= lim };
   };
   ops.congrats = async (uid, d) => {
     await need('pasukan', 'Pasukan Pembimbing');
@@ -463,6 +551,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
       const reports = [];
       for (const [id, r] of Object.entries(rep.val() || {}).reverse()) {
         if (r.status !== 'open') continue;
+        if (r.team) { const m = (await val('social/team/' + r.team + '/' + r.mid)) || {}; reports.push({ id, team: r.team, mid: r.mid, reason: r.reason, at: r.at, text: String(m.text || '').slice(0, 200), author: m.n, authorUid: m.uid, hidden: !!m.hidden }); continue; }
         const p = (await val('social/posts/' + r.pid)) || {}, c = r.cid ? (await val('social/comments/' + r.pid + '/' + r.cid)) || {} : null;
         reports.push({ id, pid: r.pid, cid: r.cid || null, reason: r.reason, at: r.at, text: String(c ? c.text : p.text || '').slice(0, 200), author: c ? c.n : p.n, authorUid: c ? c.uid : p.uid, hidden: !!(c ? c.hidden : p.hidden) });
       }
@@ -471,14 +560,15 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
         events: Object.entries(ev.val() || {}).reverse().map(([id, e]) => ({ id, title: e.title, area: e.area, at: e.at, going: e.going || 0, hidden: !!e.hidden, n: e.n })) };
     }
     if (op === 'hide') {
+      const team = d.team ? String(d.team) : null;
       const pid = String(d.id || ''), cid = d.cid ? String(d.cid) : null, kind = d.event ? 'event' : 'post';
-      if (!KEY.test(pid) || (cid && !KEY.test(cid))) throw new HttpsError('invalid-argument', 'ID tidak sah.');
-      const path = kind === 'event' ? 'social/events/' + pid : cid ? 'social/comments/' + pid + '/' + cid : 'social/posts/' + pid;
+      if (!KEY.test(pid) || (cid && !KEY.test(cid)) || (team && !UID.test(team))) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+      const path = team ? 'social/team/' + team + '/' + pid : kind === 'event' ? 'social/events/' + pid : cid ? 'social/comments/' + pid + '/' + cid : 'social/posts/' + pid;
       if (!(await val(path))) throw new HttpsError('not-found', 'Tiada.');
       await db.ref(path + '/hidden').set(d.hidden !== false ? true : null);
       if (d.hidden === false) await db.ref(path + '/reports').set(0);
       const rep = (await val('social/reports')) || {}; const up = {};
-      for (const [id, r] of Object.entries(rep)) if (r.status === 'open' && r.pid === pid && (r.cid || null) === cid) up[id + '/status'] = d.hidden !== false ? 'tindakan' : 'ditolak';
+      for (const [id, r] of Object.entries(rep)) if (r.status === 'open' && (team ? r.team === team && r.mid === pid : r.pid === pid && (r.cid || null) === cid)) up[id + '/status'] = d.hidden !== false ? 'tindakan' : 'ditolak';
       if (Object.keys(up).length) await db.ref('social/reports').update(up);
       await log({ target: path, hidden: d.hidden !== false });
       return { ok: true };
@@ -511,10 +601,60 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
       await log({ n: uniq.length });
       return { ok: true, areas: uniq };
     }
+    if (op === 'badges') {   // semak rekod lencana: terkini, atau seorang pengguna
+      if (d.uid) {
+        const u = String(d.uid); if (!UID.test(u)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+        const w = await who(u); const rec = (await val('social/badges/' + u)) || {};
+        return { ok: true, user: { uid: u, n: w.n, role: w.role }, badges: Object.entries(rec).map(([k, r]) => Object.assign({ k }, r)).sort((a, z) => z.at - a.at) };
+      }
+      const log = (await db.ref('social/badgeLog').orderByKey().limitToLast(60).once('value')).val() || {};
+      return { ok: true, recent: Object.entries(log).reverse().map(([id, x]) => Object.assign({ id }, x)) };
+    }
+    if (op === 'badgeRevoke') {
+      const u = String(d.uid || ''), k = String(d.k || '');
+      if (!UID.test(u) || !/^[a-z0-9]{1,12}$/.test(k)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+      const ref = db.ref('social/badges/' + u + '/' + k); const r = await val('social/badges/' + u + '/' + k);
+      if (!r) throw new HttpsError('not-found', 'Rekod lencana tiada.');
+      const on = d.on === false;   // on:false = pulihkan
+      await ref.update(on ? { revoked: null, revokedBy: null, revokedAt: null, why: null } : { revoked: true, revokedBy: by, revokedAt: Date.now(), why: clean(d.reason, 200) || 'Semakan Admin' });
+      await log({ uid: u, k, revoked: !on });
+      return { ok: true };
+    }
     if (op === 'del') return ops.del(by, d, true);
     throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.');
   };
-  return { api, screen, badgesFor };
+  /* ---------- Pencetus: menu & promosi kedai baharu → pengikut (baca sahaja vmenu/vshops; tidak menulis Marketplace) ---------- */
+  async function tellFollowers(v, kind, key, text) {
+    try {
+      if (!UID.test(v) || !(await on('komuniti')) || !(await on('ikutiKedai'))) return 0;
+      let first = false;
+      await tx(db.ref('social/menuNotified/' + v + '/' + key), (c) => { first = false; if (c) return; first = true; return Date.now(); });
+      if (!first) return 0;
+      let ok = false;   // had: 6 notifikasi kedai sehari (elak spam bila vendor muat naik banyak produk)
+      await tx(db.ref('social/rl/' + ymd(Date.now()) + '/' + v + '/shopNotif'), (c) => { ok = false; if ((Number(c) || 0) >= 6) return; ok = true; return (Number(c) || 0) + 1; });
+      if (!ok) return 0;
+      const sh = (await val('vshops/' + v)) || {}, vd = (await val('vendors/' + v)) || {};
+      if (vd.approved !== true || vd.suspended === true) return 0;
+      const n = String(sh.name || vd.shop || 'Kedai').replace(/[<>]/g, '').slice(0, 30);
+      const fol = Object.keys((await val('social/followers/' + v)) || {}).slice(0, 2000);
+      const msg = { t: kind, from: v, fromN: n, shop: v, text: String(text).slice(0, 80) };
+      for (let i = 0; i < fol.length; i += 100) await Promise.all(fol.slice(i, i + 100).map((f) => notify(f, msg).catch(() => {})));
+      return fol.length;
+    } catch (e) { console.warn('social tellFollowers', e.message); return 0; }
+  }
+  const onMenu = async (v, id, b, a) => {
+    if (!a || a.on === false || !a.n) return 0;
+    const nm = String(a.n).replace(/[<>]/g, '').slice(0, 60);
+    if (!b) return tellFollowers(v, 'menu', String(id).slice(0, 40) + '_m', 'Menu baharu: ' + nm);
+    if ((b.pp == null || b.pp === '') && a.pp != null && a.pp !== '') return tellFollowers(v, 'promosi', String(id).slice(0, 40) + '_p' + String(a.pp).replace(/\D/g, ''), 'Harga promosi untuk ' + nm);
+    return 0;
+  };
+  const onShopPromo = async (v, b, a) => {
+    const t = String(a || '').replace(/[<>]/g, '').trim();
+    if (!t || t === String(b || '').trim()) return 0;
+    return tellFollowers(v, 'promosi', 'promo_' + hash(t), t);
+  };
+  return { api, screen, badgesFor, onMenu, onShopPromo };
 };
 module.exports.screen = screen;
 module.exports.slug = slug;

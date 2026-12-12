@@ -222,6 +222,27 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok((await dbGet('social/posts/'+kPid+'/hidden'))===true,'disembunyi');
     if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-komuniti.png',fullPage:true});
     await pa.click('#posts .it:has-text("isi minyak") button[data-h="0"]'); await pa.waitForTimeout(800); });
+  await T('Komuniti Fasa 1: balas komen (pelanggan); Admin semak rekod lencana bertarikh → tarik balik → pulihkan', async()=>{
+    const pc=await cc.newPage(); proWatch(pc); await pc.setViewportSize({width:390,height:844});
+    await pc.goto('http://127.0.0.1:8088/komuniti.html'); await pc.waitForFunction(()=>/isi minyak/.test(document.getElementById('feed').textContent),null,{timeout:30000});
+    const cu=await pc.evaluate(()=>{const a=firebase.apps.find(x=>x.auth().currentUser);return a&&a.auth().currentUser.uid});
+    const cp=await dbGet('customers/'+cu); if(!(cp&&cp.name)){ await dbPut('customers/'+cu+'/name','Siti Pelanggan'); await pc.reload(); await pc.waitForFunction(()=>/isi minyak/.test(document.getElementById('feed').textContent),null,{timeout:30000}); }
+    const art='#feed .post[data-id="'+kPid+'"]';
+    await pc.click(art+' [data-cm]'); await pc.waitForSelector(art+' .cm [data-crep]',{timeout:20000});
+    await pc.click(art+' .cm [data-crep]'); await pc.waitForFunction(a=>{const r=document.querySelector(a+' .reto');return r&&!r.classList.contains('hide')&&/Membalas/.test(r.textContent)},art);
+    await pc.fill(art+' .cin input','Terima kasih atas tips, sangat membantu!'); await pc.click(art+' .cin button');
+    await pc.waitForSelector(art+' .cm.rp',{timeout:20000});
+    const cs=Object.values((await dbGet('social/comments/'+kPid))||{}); const rp=cs.find(c=>c.re);
+    ok(rp&&/membantu/.test(rp.text)&&rp.reN,'balasan direkod dengan pautan komen asal: '+JSON.stringify(rp));
+    if(SHOTS) await pc.screenshot({path:SHOTS+'/komuniti-balas.png'});
+    await pc.close();
+    await pa.goto('http://127.0.0.1:8088/admin-komuniti.html'); await pa.waitForFunction(()=>/Penyumbang Komuniti/.test(document.getElementById('bRecent').textContent),null,{timeout:30000});
+    await pa.click('#bRecent [data-bu="'+rUid+'"]'); await pa.waitForSelector('#bUser [data-bk="s1"][data-bon="1"]',{timeout:20000});
+    say('Semakan ujian'); await pa.click('#bUser [data-bk="s1"]'); await pa.waitForSelector('#bUser [data-bk="s1"][data-bon="0"]',{timeout:20000});
+    const b=await dbGet('social/badges/'+rUid+'/s1'); ok(b&&b.revoked===true&&b.why==='Semakan ujian'&&b.at>0,'ditarik balik, rekod kekal: '+JSON.stringify(b));
+    if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-lencana.png',fullPage:true});
+    await pa.click('#bUser [data-bk="s1"]'); await pa.waitForSelector('#bUser [data-bk="s1"][data-bon="1"]',{timeout:20000});
+    ok(!(await dbGet('social/badges/'+rUid+'/s1/revoked')),'dipulihkan'); });
   await T('Push telefon: lalai BELUM AKTIF (pengguna & Admin); kunci disimpan Admin → suis Kunci Ciri → butang Hidupkan dipaparkan kepada pengguna', async()=>{
     await prp.goto('http://127.0.0.1:8088/komuniti.html?as=rider&v=notif'); await prp.waitForFunction(()=>!/Menyemak/.test(document.getElementById('pushMsg').textContent),null,{timeout:30000});
     ok(/belum diaktifkan oleh Admin/.test(await prp.textContent('#pushMsg'))&&await prp.isHidden('#pushOn'),'pengguna: belum aktif — '+await prp.textContent('#pushMsg'));
