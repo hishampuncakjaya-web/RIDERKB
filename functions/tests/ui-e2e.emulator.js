@@ -243,6 +243,43 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-lencana.png',fullPage:true});
     await pa.click('#bUser [data-bk="s1"]'); await pa.waitForSelector('#bUser [data-bk="s1"][data-bon="1"]',{timeout:20000});
     ok(!(await dbGet('social/badges/'+rUid+'/s1/revoked')),'dipulihkan'); });
+  await T('Fasa A: stori 24 jam (siar & tonton), undian, ulasan pesanan bergambar dari pesanan selesai, cabaran mingguan, kad kongsi bergambar', async()=>{
+    await prp.goto('http://127.0.0.1:8088/komuniti.html?as=rider'); await prp.waitForSelector('#stBar [data-sadd]',{timeout:30000});
+    await prp.click('#stBar [data-sadd]'); await prp.waitForSelector('#sTx'); await prp.fill('#sTx','Jalan Kota Bharu lancar pagi ini'); await prp.click('.bgs [data-bg="1"]'); await prp.click('#sGo');
+    await prp.waitForSelector('#stBar [data-sg]',{timeout:20000});
+    const sts=await dbGet('social/stories'); const st=Object.values(sts||{})[0]; ok(st&&st.uid===rUid&&st.bg===1&&st.exp-st.at===864e5,'stori backend: '+JSON.stringify(st));
+    await prp.click('#stBar [data-sg]'); await prp.waitForSelector('#stV .tx',{timeout:10000}); ok(/lancar pagi/.test(await prp.textContent('#stV .tx')),'penonton stori');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/komuniti-stori.png'});
+    await prp.click('#stV [data-sx]'); await prp.waitForSelector('#stV',{state:'detached'});
+    await prp.click('#cPollB'); await prp.fill('#cText','Waktu paling sibuk penghantaran di kawasan anda?');
+    const pin=await prp.$$('#cPoll input'); await pin[0].fill('Pagi'); await pin[1].fill('Tengah hari'); await pin[2].fill('Malam');
+    const toasts=[]; prp.on('console',()=>{}); await prp.exposeFunction('__tlog',t=>toasts.push(t)).catch(()=>{});
+    await prp.evaluate(()=>{ new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{ if(n.className==='mrp-toast') window.__tlog(n.textContent); }))).observe(document.body,{childList:true}); });
+    await dbPut('social/rl',null);   // had jarak 20 saat antara siaran (dibuktikan dalam ujian backend)
+    await prp.click('#cPost'); await prp.waitForFunction(()=>{const a=document.querySelector('#feed .post');return a&&a.querySelector('[data-poll]')},null,{timeout:20000}).catch(()=>{ throw new Error('undian tidak muncul; toast: '+toasts.join(' | ')); });
+    const pollPid=await prp.getAttribute('#feed .post','data-id');
+    const pc=await cc.newPage(); proWatch(pc); await pc.setViewportSize({width:390,height:844});
+    await pc.goto('http://127.0.0.1:8088/komuniti.html'); await pc.waitForSelector('#feed .post[data-id="'+pollPid+'"] [data-pv="2"]',{timeout:30000});
+    await pc.click('#feed .post[data-id="'+pollPid+'"] [data-pv="2"]'); await pc.waitForSelector('#feed .post[data-id="'+pollPid+'"] [data-pv="2"].my',{timeout:20000});
+    ok(/100%/.test(await pc.textContent('#feed .post[data-id="'+pollPid+'"] [data-poll]')),'keputusan undian dipaparkan');
+    const cu=await pc.evaluate(()=>{const a=firebase.apps.find(x=>x.auth().currentUser);return a&&a.auth().currentUser.uid});
+    await dbPut('orders/ordUlasanUI01',{status:'selesai',customerUid:cu,riderUid:rUid,riderName:'Rider Ujian',service:'Penghantaran',ref:'MRK-UI01',t:{selesai:Date.now()-60000},createdAt:Date.now()-3600000});
+    await pc.click('#cRevB'); await pc.waitForSelector('[data-ro]',{timeout:20000}); await pc.click('[data-ro]');
+    await pc.waitForSelector('#rS'); await pc.click('#rS [data-st="5"]'); await pc.fill('#rTx','Rider sangat sopan dan cepat sampai, terima kasih!');
+    await pc.setInputFiles('#rIm',{name:'pesanan.jpg',mimeType:'image/jpeg',buffer:Buffer.from(testImg.split(',')[1],'base64')}); await pc.waitForSelector('#rPv:not(.hide)');
+    await pc.click('#rGo'); await pc.waitForFunction(()=>{const a=document.querySelector('#feed .post .rev');return a&&/Pesanan sebenar/.test(a.textContent)},null,{timeout:30000});
+    const rv=await dbGet('social/reviewed/ordUlasanUI01'); ok(rv&&rv.pid,'ulasan direkod');
+    const rp=await dbGet('social/posts/'+rv.pid); ok(rp.kind==='ulasan'&&rp.img===true&&rp.rev.stars===5&&rp.rev.kind==='servis','siaran ulasan: '+JSON.stringify(rp.rev));
+    ok(!(await dbGet('orders/ordUlasanUI01/rating')),'rating pesanan tidak disentuh');
+    if(SHOTS) await pc.screenshot({path:SHOTS+'/komuniti-ulasan.png'});
+    await pc.click('#feed .post[data-id="'+rv.pid+'"] [data-sh]'); await pc.waitForSelector('.mrp-bd img[alt="Kad kongsi"]',{timeout:20000});
+    const cw=await pc.evaluate(()=>{const i=document.querySelector('.mrp-bd img[alt="Kad kongsi"]');return i.naturalWidth+'x'+i.naturalHeight});
+    ok(cw==='1080x1350','kad kongsi dijana: '+cw);
+    if(SHOTS) await pc.screenshot({path:SHOTS+'/komuniti-kad-kongsi.png'});
+    await pc.close();
+    await prp.goto('http://127.0.0.1:8088/komuniti.html?as=rider&v=cab'); await prp.waitForFunction(()=>/Cabaran Minggu Ini/.test(document.getElementById('cab').textContent)&&document.querySelectorAll('#cab .board').length===4,null,{timeout:30000});
+    ok(/Bintang Komuniti/.test(await prp.textContent('#cab'))&&/Rider Paling Rajin/.test(await prp.textContent('#cab')),'papan cabaran');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/komuniti-cabaran.png',fullPage:true}); });
   await T('Push telefon: lalai BELUM AKTIF (pengguna & Admin); kunci disimpan Admin → suis Kunci Ciri → butang Hidupkan dipaparkan kepada pengguna', async()=>{
     await prp.goto('http://127.0.0.1:8088/komuniti.html?as=rider&v=notif'); await prp.waitForFunction(()=>!/Menyemak/.test(document.getElementById('pushMsg').textContent),null,{timeout:30000});
     ok(/belum diaktifkan oleh Admin/.test(await prp.textContent('#pushMsg'))&&await prp.isHidden('#pushOn'),'pengguna: belum aktif — '+await prp.textContent('#pushMsg'));

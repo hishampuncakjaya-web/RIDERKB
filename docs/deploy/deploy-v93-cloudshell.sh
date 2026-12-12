@@ -55,7 +55,7 @@ echo "## 1. Sandaran" >> $REPORT; echo "- Lokasi: \`$BK\` — $RES_BK; versi Hos
 say "2. Functions V93"
 export CLOUDSDK_CORE_DISABLE_PROMPTS=1   # tiada soalan tersembunyi (y/N) daripada gcloud
 say "  2a. Pastikan API Secret Manager, FCM (push) & Eventarc (pencetus) aktif"
-timeout 240 gcloud services enable secretmanager.googleapis.com fcm.googleapis.com eventarc.googleapis.com pubsub.googleapis.com --project $PROJECT --quiet </dev/null 2>&1 | tail -2
+timeout 240 gcloud services enable secretmanager.googleapis.com fcm.googleapis.com eventarc.googleapis.com pubsub.googleapis.com cloudscheduler.googleapis.com --project $PROJECT --quiet </dev/null 2>&1 | tail -2
 say "  2b. Placeholder kunci (Billplz & AI — kekal TIDAK aktif)"
 for s in BILLPLZ_API_KEY BILLPLZ_XSIGN_KEY AI_API_KEY; do
   if timeout 60 gcloud secrets describe $s --project $PROJECT --quiet </dev/null >/dev/null 2>&1; then echo "  $s sudah wujud"

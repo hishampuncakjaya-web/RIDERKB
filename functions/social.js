@@ -87,7 +87,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     if (err) throw new HttpsError('resource-exhausted', err);
   }
   const PUSH_T = { suka: '❤️ %s menyukai siaran anda', komen: '💬 %s mengulas siaran anda', kedai: '🏪 %s membuat siaran baharu', ikut: '👥 %s mula mengikuti kedai anda',
-    tahniah: '🏆 %s mengucapkan tahniah', balas: '↩️ %s membalas komen anda', menu: '🍽️ %s: menu baharu', promosi: '🏷️ %s: promosi baharu', lencana: '🏅 Lencana baharu untuk anda', sertai: '📅 %s akan menyertai kegiatan anda', umum: '📢 Pengumuman MYRIDERKU' };
+    tahniah: '🏆 %s mengucapkan tahniah', balas: '↩️ %s membalas komen anda', menu: '🍽️ %s: menu baharu', promosi: '🏷️ %s: promosi baharu', lencana: '🏅 Lencana baharu untuk anda', ulasan: '⭐ %s mengulas kedai anda', sertai: '📅 %s akan menyertai kegiatan anda', umum: '📢 Pengumuman MYRIDERKU' };
   async function notify(to, n) {
     if (!to || !UID.test(to) || to === n.from) return;
     await db.ref('social/notif/' + to).push(Object.assign({ at: Date.now(), read: false }, n));
@@ -145,6 +145,14 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     return { list: B, done: { rider: R ? R.all.done : 0, vendor: V ? V.all.done : 0, customer: C || 0 }, tier: (R && R.tier && R.tier.n) || (V && V.tier && V.tier.n) || null, team: team.length, code: (pb && pb.code) || null };
   }
 
+  /** Beri satu lencana (cth. Juara Mingguan) — sekali sahaja, pelayan sahaja. */
+  async function award(uid, k, n, d) {
+    if (!UID.test(uid) || !/^[a-z0-9]{1,12}$/.test(k)) return false;
+    let added = false; const at = Date.now();
+    await tx(db.ref('social/badges/' + uid + '/' + k), (c) => { added = false; if (c) return; added = true; return { n, d, at }; });
+    if (added) { await db.ref('social/badgeLog').push({ uid, k, n, d, at }); await notify(uid, { t: 'lencana', fromN: 'MYRIDERKU', text: n + ' — ' + d }); }
+    return added;
+  }
   /** Rekod lencana kekal: hanya pelayan menulis; setiap kod sekali sahaja (transaksi); yang ditarik balik Admin tidak diberi semula. */
   async function syncBadges(uid, b) {
     if (!UID.test(uid) || !b) return [];
@@ -164,7 +172,8 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     if (!p || p.hidden || p.deleted) return null;
     const liked = uid ? !!(await val('social/likes/' + pid + '/' + uid)) : false;
     return { id: pid, uid: p.uid, n: p.n, r: p.r, kind: p.kind, text: p.text, img: !!p.img, area: p.area || null, at: p.at, likes: p.likes || 0, comments: p.comments || 0, liked,
-      mine: p.uid === uid, ev: p.ev || null };
+      mine: p.uid === uid, ev: p.ev || null, rev: p.rev || null,
+      poll: p.poll ? { o: p.poll.o || [], c: (p.poll.o || []).map((_, j) => Number((p.poll.c || {})[j]) || 0), end: p.poll.end || null, my: uid ? await val('social/pollVotes/' + pid + '/' + uid) : null } : null };
   }
   async function keysFrom(path, before, n) {
     let q = db.ref(path).orderByKey();
@@ -184,7 +193,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     const ns = (await db.ref('social/notif/' + uid).orderByKey().limitToLast(30).once('value')).val() || {};
     const prof = (await val('social/profiles/' + uid)) || {};
     return { me: { uid, role: me.role, n: me.n, roles: Object.keys(me.roles), banned: me.banned, area: prof.area || null },
-      flags: { komuniti: flags.komuniti, ikutiKedai: flags.ikutiKedai, pasukan: flags.pasukan, lencana: flags.lencana, komunitiKawasan: flags.komunitiKawasan, kegiatanSosial: flags.kegiatanSosial },
+      flags: { komuniti: flags.komuniti, ikutiKedai: flags.ikutiKedai, pasukan: flags.pasukan, lencana: flags.lencana, stori: flags.stori, ulasanPesanan: flags.ulasanPesanan, cabaran: flags.cabaran, undian: flags.undian, komunitiKawasan: flags.komunitiKawasan, kegiatanSosial: flags.kegiatanSosial },
       unread: Object.values(ns).filter((x) => !x.read).length, areas: await areas(), kinds: KINDS };
   };
   ops.feed = async (uid, d) => {
@@ -236,6 +245,8 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     const post = { uid: me.uid, n: me.n, r: me.role, kind, text, img: !!img, at, likes: 0, comments: 0 };
     if (area) post.area = area;
     if (extra && extra.ev) post.ev = extra.ev;
+    if (extra && extra.rev) post.rev = extra.rev;
+    if (extra && extra.poll) post.poll = extra.poll;
     const up = { ['social/posts/' + pid]: post, ['social/byUser/' + me.uid + '/' + pid]: at };
     if (img) up['social/media/' + pid] = img;
     if (area) up['social/byArea/' + slug(area) + '/' + pid] = at;
@@ -247,9 +258,11 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     await need('komuniti', 'Komuniti');
     const me = await author(uid, d.as);
     screen(clean(d.text, 1000), 'Siaran');            // tapis dahulu: kandungan ditolak tidak menggunakan kuota
+    let poll = null;
+    if (d.poll) { if (!(await on('undian'))) throw new HttpsError('failed-precondition', 'Undian belum diaktifkan oleh Admin MYRIDERKU.'); poll = daily.pollIn(d); }
     await noDup(uid, 'post', clean(d.text, 1000), 24 * 3600e3, 'Siaran');
     await limit(uid, 'post', LIMITS.postsPerDay, LIMITS.postGapMs);
-    const { pid, post } = await createPost(me, d);
+    const { pid, post } = await createPost(me, d, poll ? { poll } : undefined);
     let notified = 0;
     if (me.role === 'vendor' && await on('ikutiKedai')) {
       const fol = Object.keys((await val('social/followers/' + uid)) || {}).slice(0, 2000);
@@ -277,7 +290,10 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     let now = false;
     await tx(db.ref('social/likes/' + pid + '/' + uid), (c) => { now = !c; return c ? null : Date.now(); });
     await bump('social/posts/' + pid + '/likes', now ? 1 : -1);
-    if (p.uid !== 'admin' && p.uid !== uid) await bump('social/stats/' + p.uid + '/likes', now ? 1 : -1);   // suka sendiri tidak dikira untuk lencana
+    if (p.uid !== 'admin' && p.uid !== uid) {   // suka sendiri tidak dikira untuk lencana / cabaran
+      await bump('social/stats/' + p.uid + '/likes', now ? 1 : -1);
+      if (now || Number(p.at) >= daily.weekStart(Date.now())) await bump('social/weekly/' + daily.wkKey(Date.now()) + '/likes/' + p.uid, now ? 1 : -1);
+    }
     if (now) { let first = false; await tx(db.ref('social/likeNotified/' + pid + '/' + uid), (c) => { first = false; if (c) return; first = true; return 1; }); if (first) await notify(p.uid, { t: 'suka', from: uid, fromN: me.n, pid, text: String(p.text || '').slice(0, 60) }); }
     return { ok: true, liked: now, likes: Number(await val('social/posts/' + pid + '/likes')) || 0 };
   };
@@ -534,6 +550,8 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     return { ok: true, going: want, count: Number(await val('social/events/' + id + '/going')) || 0 };
   };
 
+  const daily = require('./social-daily')({ db, val, on, need, who, author, limit, noDup, notify, createPost, clean, screen, bump, award, perfStats, UID, KEY, IMG });
+  Object.assign(ops, daily.ops);
   const api = {};
   api.social = async (req) => {
     const uid = requireAuth(req), d = req.data || {};
@@ -551,6 +569,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
       const reports = [];
       for (const [id, r] of Object.entries(rep.val() || {}).reverse()) {
         if (r.status !== 'open') continue;
+        if (r.story) { const st = (await val('social/stories/' + r.story)) || {}; reports.push({ id, story: r.story, reason: r.reason, at: r.at, text: st.text ? String(st.text).slice(0, 200) : (st.img ? '[stori gambar]' : '[stori telah tamat]'), author: st.n, authorUid: st.uid, hidden: !!st.hidden }); continue; }
         if (r.team) { const m = (await val('social/team/' + r.team + '/' + r.mid)) || {}; reports.push({ id, team: r.team, mid: r.mid, reason: r.reason, at: r.at, text: String(m.text || '').slice(0, 200), author: m.n, authorUid: m.uid, hidden: !!m.hidden }); continue; }
         const p = (await val('social/posts/' + r.pid)) || {}, c = r.cid ? (await val('social/comments/' + r.pid + '/' + r.cid)) || {} : null;
         reports.push({ id, pid: r.pid, cid: r.cid || null, reason: r.reason, at: r.at, text: String(c ? c.text : p.text || '').slice(0, 200), author: c ? c.n : p.n, authorUid: c ? c.uid : p.uid, hidden: !!(c ? c.hidden : p.hidden) });
@@ -560,15 +579,15 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
         events: Object.entries(ev.val() || {}).reverse().map(([id, e]) => ({ id, title: e.title, area: e.area, at: e.at, going: e.going || 0, hidden: !!e.hidden, n: e.n })) };
     }
     if (op === 'hide') {
-      const team = d.team ? String(d.team) : null;
+      const team = d.team ? String(d.team) : null, story = !!d.story;
       const pid = String(d.id || ''), cid = d.cid ? String(d.cid) : null, kind = d.event ? 'event' : 'post';
       if (!KEY.test(pid) || (cid && !KEY.test(cid)) || (team && !UID.test(team))) throw new HttpsError('invalid-argument', 'ID tidak sah.');
-      const path = team ? 'social/team/' + team + '/' + pid : kind === 'event' ? 'social/events/' + pid : cid ? 'social/comments/' + pid + '/' + cid : 'social/posts/' + pid;
+      const path = story ? 'social/stories/' + pid : team ? 'social/team/' + team + '/' + pid : kind === 'event' ? 'social/events/' + pid : cid ? 'social/comments/' + pid + '/' + cid : 'social/posts/' + pid;
       if (!(await val(path))) throw new HttpsError('not-found', 'Tiada.');
       await db.ref(path + '/hidden').set(d.hidden !== false ? true : null);
       if (d.hidden === false) await db.ref(path + '/reports').set(0);
       const rep = (await val('social/reports')) || {}; const up = {};
-      for (const [id, r] of Object.entries(rep)) if (r.status === 'open' && (team ? r.team === team && r.mid === pid : r.pid === pid && (r.cid || null) === cid)) up[id + '/status'] = d.hidden !== false ? 'tindakan' : 'ditolak';
+      for (const [id, r] of Object.entries(rep)) if (r.status === 'open' && (story ? r.story === pid : team ? r.team === team && r.mid === pid : r.pid === pid && (r.cid || null) === cid)) up[id + '/status'] = d.hidden !== false ? 'tindakan' : 'ditolak';
       if (Object.keys(up).length) await db.ref('social/reports').update(up);
       await log({ target: path, hidden: d.hidden !== false });
       return { ok: true };
@@ -620,6 +639,8 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
       await log({ uid: u, k, revoked: !on });
       return { ok: true };
     }
+    if (op === 'awardWeek') { const r = await daily.admin.awardWeek(d, by); await log({ wk: r.wk, winners: (r.winners || []).length }); return r; }
+    if (op === 'storyDel') { const r = await daily.admin.storyDel(d, by); await log({ story: String(d.id || '') }); return r; }
     if (op === 'del') return ops.del(by, d, true);
     throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.');
   };
@@ -654,7 +675,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     if (!t || t === String(b || '').trim()) return 0;
     return tellFollowers(v, 'promosi', 'promo_' + hash(t), t);
   };
-  return { api, screen, badgesFor, onMenu, onShopPromo };
+  return { api, screen, badgesFor, onMenu, onShopPromo, awardWeek: (now) => daily.awardWeek(now || Date.now(), 'jadual') };
 };
 module.exports.screen = screen;
 module.exports.slug = slug;

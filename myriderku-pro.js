@@ -186,6 +186,64 @@
     return s;
   }
 
+  /* ---------- Kad kongsi bergambar (canvas tempatan; tiada pelayan luar) ---------- */
+  function wrapText(ctx, text, x, y, maxW, lh, maxLines) {
+    var words = String(text || '').replace(/\s+/g, ' ').trim().split(' '), line = '', n = 0;
+    for (var i = 0; i < words.length; i++) {
+      var t = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(t).width > maxW && line) { if (n === maxLines - 1) { while (ctx.measureText(line + '…').width > maxW && line.length) line = line.slice(0, -1); ctx.fillText(line + '…', x, y + n * lh); return n + 1; } ctx.fillText(line, x, y + n * lh); n++; line = words[i]; }
+      else line = t;
+    }
+    if (line) { ctx.fillText(line, x, y + n * lh); n++; }
+    return n;
+  }
+  /** o: {kicker, title, body, foot, stars, url, img(dataURL)} → Promise<{dataUrl, blob}> */
+  function makeCard(o) {
+    return new Promise(function (ok) {
+      var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+      var draw = function (pic) {
+        var g = x.createLinearGradient(0, 0, W, 420); g.addColorStop(0, '#D70000'); g.addColorStop(1, '#8f0000'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+        x.fillStyle = '#D4AF37'; x.fillRect(0, 300, W, 8);
+        x.fillStyle = '#FFFFFF'; x.font = '900 64px system-ui, sans-serif'; x.fillText('MYRIDERKU', 80, 130);
+        x.font = '600 34px system-ui, sans-serif'; x.fillStyle = '#ffe9a8'; x.fillText(o.kicker || 'Komuniti MYRIDERKU', 80, 200);
+        var top = 360, cardH = H - top - 210; x.fillStyle = '#FFFFFF'; if (x.roundRect) { x.beginPath(); x.roundRect(60, top, W - 120, cardH, 40); x.fill(); } else x.fillRect(60, top, W - 120, cardH);
+        var y = top + 90;
+        if (o.stars) { x.font = '700 60px system-ui, sans-serif'; x.fillStyle = '#D4AF37'; x.fillText('★★★★★'.slice(0, o.stars) + '☆☆☆☆☆'.slice(0, 5 - o.stars), 110, y); y += 80; }
+        x.fillStyle = '#0B1B3D'; x.font = '900 58px system-ui, sans-serif'; y += wrapText(x, o.title || '', 110, y, W - 220, 70, 3) * 70 + 10;
+        if (pic) { var ph = Math.min(460, top + cardH - y - 150); if (ph > 160) { var sc = Math.max((W - 220) / pic.width, ph / pic.height), sw = (W - 220) / sc, sh = ph / sc; x.drawImage(pic, (pic.width - sw) / 2, (pic.height - sh) / 2, sw, sh, 110, y, W - 220, ph); y += ph + 50; } }
+        x.fillStyle = '#33405c'; x.font = '500 40px system-ui, sans-serif'; wrapText(x, o.body || '', 110, y + 10, W - 220, 54, pic ? 3 : 8);
+        x.fillStyle = '#8a7640'; x.font = '700 32px system-ui, sans-serif'; x.fillText(o.foot || '', 110, top + cardH - 60);
+        x.fillStyle = '#0B1B3D'; x.fillRect(0, H - 170, W, 170); x.fillStyle = '#D4AF37'; x.fillRect(0, H - 170, W, 6);
+        x.fillStyle = '#FFFFFF'; x.font = '800 38px system-ui, sans-serif'; x.fillText('Sertai MYRIDERKU — penghantaran & kedai tempatan', 80, H - 100);
+        x.fillStyle = '#ffe9a8'; x.font = '600 30px system-ui, sans-serif'; x.fillText(String(o.url || location.origin).replace(/^https?:\/\//, '').slice(0, 60), 80, H - 50);
+        var d = c.toDataURL('image/png'); if (c.toBlob) c.toBlob(function (b) { ok({ dataUrl: d, blob: b }); }, 'image/png'); else ok({ dataUrl: d, blob: null });
+      };
+      if (o.img) { var im = new Image(); im.onload = function () { draw(im); }; im.onerror = function () { draw(null); }; im.src = o.img; } else draw(null);
+    });
+  }
+  /** Kongsi kad: gambar (Web Share fail / muat turun) + pautan jemputan sebenar pengguna jika ada. */
+  function shareCard(o) {
+    var s = sheet('Kongsi kad', '<div class="mrp-c mrp-note">Menyediakan kad…</div>');
+    var urlP = (api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data && r.data.url; }).catch(function () { return null; }) : Promise.resolve(null));
+    urlP.then(function (ref) {
+      var url = ref || location.origin + '/index.html';
+      return makeCard(Object.assign({}, o, { url: url })).then(function (k) {
+        var file = k.blob && typeof File === 'function' ? new File([k.blob], 'myriderku.png', { type: 'image/png' }) : null;
+        var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+        s.bd.innerHTML = '<div class="mrp-c"><img src="' + k.dataUrl + '" alt="Kad kongsi" style="width:100%;border-radius:14px;display:block"></div>'
+          + (canFile ? '<button type="button" class="mrp-row" data-f="1"><span class="mrp-i">' + I('share', 18) + '</span><span><b>Kongsi gambar</b> ke WhatsApp, TikTok, Instagram…</span>›</button>' : '')
+          + '<a class="mrp-row" download="myriderku.png" href="' + k.dataUrl + '" style="text-decoration:none;color:inherit"><span class="mrp-i">' + I('img', 18) + '</span><span><b>Muat turun gambar</b></span>›</a>'
+          + '<button type="button" class="mrp-row" data-l="1"><span class="mrp-i">' + I('copy', 18) + '</span><span><b>Kongsi pautan</b>' + (ref ? ' (pautan jemputan anda)' : '') + '</span>›</button>'
+          + '<p class="mrp-note">Kad dijana dalam telefon anda. Perkongsian dibuat secara manual melalui akaun media sosial anda sendiri.</p>';
+        s.bd.addEventListener('click', function (e) {
+          if (e.target.closest('[data-f]')) navigator.share({ files: [file], title: 'MYRIDERKU', text: (o.title || 'MYRIDERKU') + ' ' + url }).catch(function () {});
+          if (e.target.closest('[data-l]')) { s.close(); share({ title: o.title || 'MYRIDERKU', text: (o.shareText || o.title || 'Komuniti MYRIDERKU'), url: url }); }
+        });
+      });
+    }).catch(function () { s.bd.innerHTML = '<div class="mrp-c mrp-note">Kad tidak dapat dijana pada peranti ini.</div>'; });
+    return s;
+  }
+
   /* ---------- Prestasi & Ranking ---------- */
   function perf(role) {
     role = role === 'vendor' ? 'vendor' : 'rider';
@@ -283,7 +341,7 @@
     function run() { S('status').then(function (st) {
       if (!st.flags || !st.flags.komuniti) { el.innerHTML = ''; return; }
       var q = function (v) { return url + (url.indexOf('?') < 0 ? '?' : '&') + 'v=' + v; };
-      var chips = [['Siar', 'feed', q('feed')]]; if (st.flags.pasukan) chips.push(['Pasukan', 'users', q('team')]); if (st.flags.kegiatanSosial) chips.push(['Kegiatan', 'cal', q('ev')]); chips.push(['Profil', 'user', q('prof')]); if (g.Notification && Notification.permission === 'default' && api().pushConfig) api().pushConfig().then(function (r) { if (r.data && r.data.active) { var c = el.querySelector('.mrp-kc'); if (c) c.insertAdjacentHTML('afterbegin', '<a href="' + q('notif') + '">' + I('bell', 16) + ' Notifikasi telefon</a>'); } }).catch(function () {});
+      var chips = [['Siar', 'feed', q('feed')]]; if (st.flags.pasukan) chips.push(['Pasukan', 'users', q('team')]); if (st.flags.kegiatanSosial) chips.push(['Kegiatan', 'cal', q('ev')]); if (st.flags.cabaran) chips.push(['Cabaran', 'trophy', q('cab')]); chips.push(['Profil', 'user', q('prof')]); if (g.Notification && Notification.permission === 'default' && api().pushConfig) api().pushConfig().then(function (r) { if (r.data && r.data.active) { var c = el.querySelector('.mrp-kc'); if (c) c.insertAdjacentHTML('afterbegin', '<a href="' + q('notif') + '">' + I('bell', 16) + ' Notifikasi telefon</a>'); } }).catch(function () {});
       el.innerHTML = '<div class="mrp-kom"><a class="mrp-kh" href="' + url + '"><span class="mrp-i">' + I('feed', 22) + '</span><span><b>Komuniti MYRIDERKU</b><small>Aktiviti terkini kedai & rakan anda</small></span>'
         + '<span class="mrp-kb' + (st.unread ? '' : ' z') + '">' + I('bell', 16) + ' ' + (st.unread > 9 ? '9+' : st.unread) + '</span></a><div class="mrp-kl">Memuatkan aktiviti…</div>'
         + '<div class="mrp-kc">' + chips.map(function (c) { return '<a href="' + c[2] + '">' + I(c[1], 16) + ' ' + c[0] + '</a>'; }).join('') + '</div></div>';
@@ -295,5 +353,5 @@
     }).catch(function () { el.innerHTML = ''; }); }
   }
 
-  g.MRPro = { community: community, grid: grid, shareReferral: shareReferral, wallet: wallet, share: share, perf: perf, ai: ai, sheet: sheet, toast: toast, icon: I, esc: esc };
+  g.MRPro = { community: community, grid: grid, shareReferral: shareReferral, wallet: wallet, share: share, shareCard: shareCard, makeCard: makeCard, perf: perf, ai: ai, sheet: sheet, toast: toast, icon: I, esc: esc };
 })(window);

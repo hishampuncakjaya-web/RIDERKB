@@ -108,3 +108,22 @@ Tiada wang, bonus atau komisen baharu. Formula kewangan, wallet, ledger, pesanan
 - Deploy dijalankan Pengasas di Cloud Shell: `bash docs/deploy/deploy-v93-cloudshell.sh` (backup, rollback, smoke automatik).
 - Rules V93 menunggu D12; modul sosial tidak memerlukan Rules dibuka (semua melalui backend).
 - Ujian telefon Android sebenar & push FCM sebenar: selepas deploy.
+
+## Fasa A — Aktiviti Harian (tanpa ciri wang)
+
+| Ciri | Status | Butiran |
+|---|---|---|
+| Stori 24 Jam | COMPLETED · TESTED | Teks berwarna (6 warna jenama) atau gambar sebenar; hilang selepas 24 jam (dibuang automatik); kiraan tontonan unik untuk pemilik sahaja; lapor (3 → sembunyi, Admin semak); padam; maks 5 sehari; tapisan & sekatan berulang |
+| Ulasan Bergambar Pesanan | COMPLETED · TESTED | Hanya pesanan **selesai milik pelanggan sendiri** dalam 14 hari; kedai dikenal pasti melalui `mkIndex`; 1–5 bintang + gambar → siaran "Pengalaman" dengan lencana "Pesanan sebenar"; kedai dimaklumkan; sekali bagi setiap pesanan. **Tidak mengubah rating pesanan atau penilaian kedai sedia ada.** Butang di `customer-track.html` selepas pesanan selesai |
+| Cabaran Mingguan | COMPLETED · TESTED | Rider Paling Rajin & Kedai Paling Laris (statistik Prestasi sebenar, termasuk had anti-manipulasi 3 pesanan/pelanggan/hari), Bintang Komuniti (suka daripada orang lain), Pembimbing Minggu Ini (rujukan langsung minggu ini). Juara diberi **lencana** oleh jadual `socialWeeklyAward` setiap Ahad 23:55 MYT (sekali seminggu). Tiada wang |
+| Kad Kongsi Bergambar | COMPLETED · TESTED | Kad 1080×1350 dijana dalam telefon (canvas, tiada pelayan luar) untuk siaran, ulasan, lencana dan kedudukan cabaran; Kongsi gambar (Web Share) / muat turun; pautan jemputan sebenar pengguna |
+| Undian | COMPLETED · TESTED | 2–4 pilihan berbeza, dibuka 3 hari, satu undi seorang (transaksi), keputusan % selepas mengundi |
+
+Suis Kunci Ciri baharu: `stori`, `ulasanPesanan`, `cabaran`, `undian` (lalai AKTIF, boleh dihentikan Admin).
+Deploy tambahan: pencetus jadual `socialWeeklyAward` (API Cloud Scheduler diaktifkan dalam skrip deploy).
+
+### Ujian
+- `social3.test.js` 8/8 (baharu) · social 15/15 · social2 9/9 · features 11/11 · push 11/11 · pro-v2 17/17 · journey 46/46 · regresi 64/64
+- UI e2e 30/30 termasuk stori, undian, ulasan pesanan bergambar, kad kongsi, cabaran. Tangkapan skrin: `docs/deploy/shots/komuniti/komuniti-stori.png`, `komuniti-ulasan.png`, `komuniti-kad-kongsi.png`, `komuniti-cabaran.png`
+- Smoke tempatan LULUS
+- Status deploy: **BLOCKED** (billing Google / pelan Spark), sama seperti di atas.

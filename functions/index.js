@@ -735,6 +735,9 @@ exports.adminSocial = onCall({ region: REGION, timeoutSeconds: 300, memory: "512
 /* Ikuti Kedai: menu / promosi baharu → notifikasi pengikut. BACA SAHAJA vmenu & vshops; ralat tidak menjejaskan Marketplace. */
 exports.socialOnMenu = onValueWritten({ ref: "/vmenu/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => social.onMenu(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()));
 exports.socialOnShopPromo = onValueWritten({ ref: "/vshops/{v}/promo", instance: RTDB_INSTANCE, region: REGION }, (e) => social.onShopPromo(e.params.v, e.data.before.val(), e.data.after.val()));
+/* Cabaran Mingguan: juara diberi LENCANA setiap Ahad 23:55 waktu Malaysia (sekali seminggu; tiada wang). */
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+exports.socialWeeklyAward = onSchedule({ schedule: "55 23 * * 0", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300 }, async () => { await social.awardWeek(); });
 exports.adminPerfConfig = onCall({ region: REGION, timeoutSeconds: 300 }, perf.adminPerfConfig);
 
 // PRO V2 — MYRIDERKU AI (bebas penyedia; kunci dalam Secret Manager; fail-closed)
