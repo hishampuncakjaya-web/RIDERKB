@@ -43,6 +43,20 @@ const T = async (name, fn) => { try { await fn(); results.push(['PASS', name]); 
   await T('Withdrawals: query uid sendiri dibenarkan; query uid orang lain ditolak', async () => { await assertSucceeds(db('rider1').ref('withdrawals').orderByChild('uid').equalTo('rider1').once('value')); await assertFails(db('rider2').ref('withdrawals').orderByChild('uid').equalTo('rider1').once('value')); });
   await T('settings/finance & payments: bukan admin tidak boleh baca/tulis', async () => { await deny(db('rider1'), 'settings/finance'); await assertFails(db('rider1').ref('settings/finance/formulaStart').set(0)); });
   await T('promoKit: awam boleh baca; hanya admin tulis', async () => { await assertSucceeds(db().ref('promoKit').once('value')); await assertFails(db('custA').ref('promoKit/p2').set({ caption: 'y' })); await assertSucceeds(db('adm', ADMIN).ref('promoKit/p2').set({ caption: 'y' })); });
+  /* Gambar produk: medan gambar hanya ditulis oleh pelayan (selepas imej disahkan Cloudinary); butiran lain kekal milik Vendor */
+  await env.withSecurityRulesDisabled(async c => c.database().ref('vmenu/ven1/item001').set({ n: 'Nasi', p: 8, st: -1, on: true, img: ['https://res.cloudinary.com/demo/image/upload/v1/myriderku/products/ven1/p_item001_a.webp'], imageUrls: ['https://res.cloudinary.com/demo/image/upload/v1/myriderku/products/ven1/p_item001_a.webp'], cloudinaryPublicIds: ['myriderku/products/ven1/p_item001_a'], imageCount: 1, productId: 'item001', updatedAt: 1 }));
+  await T('vmenu: Vendor boleh kemas kini butiran produk sendiri tanpa menyentuh gambar', async () => { await assertSucceeds(db('ven1').ref('vmenu/ven1/item001').update({ n: 'Nasi Ayam', p: 9, st: 5 })); await assertSucceeds(db('ven1').ref('vmenu/ven1/item002').update({ n: 'Teh', p: 2, st: -1, on: true })); });
+  await T('vmenu: Vendor TIDAK boleh tulis URL gambar sendiri (img / imageUrls / cloudinaryPublicIds / imageCount)', async () => {
+    await assertFails(db('ven1').ref('vmenu/ven1/item001/img').set(['https://contoh-jahat.test/x.jpg']));
+    await assertFails(db('ven1').ref('vmenu/ven1/item001/img/1').set('https://contoh-jahat.test/x.jpg'));
+    await assertFails(db('ven1').ref('vmenu/ven1/item002').update({ img: ['data:image/png;base64,AAAA'] }));
+    await assertFails(db('ven1').ref('vmenu/ven1/item001/imageUrls/0').set('https://contoh-jahat.test/y.jpg'));
+    await assertFails(db('ven1').ref('vmenu/ven1/item001/cloudinaryPublicIds').set(['lain']));
+    await assertFails(db('ven1').ref('vmenu/ven1/item001/imageCount').set(3));
+  });
+  await T('vmenu: Vendor lain tidak boleh ubah produk/gambar kedai ini; awam boleh baca menu', async () => { await assertFails(db('ven2').ref('vmenu/ven1/item001/n').set('X')); await assertFails(db('ven2').ref('vmenu/ven1/item001').remove()); await assertSucceeds(db().ref('vmenu/ven1').once('value')); });
+  await T('vmenu: Vendor boleh padam produk sendiri (imej dibersihkan oleh pelayan)', async () => { await assertSucceeds(db('ven1').ref('vmenu/ven1/item002').remove()); await assertSucceeds(db('ven1').ref('vmenu/ven1/item001').remove()); });
+  await T('imgPending / imgRL / imgUsage / imgTrash: tertutup kepada klien (termasuk Vendor)', async () => { for (const p of ['imgPending/ven1', 'imgRL/ven1', 'imgUsage/cache', 'imgTrash/ven1']) { await deny(db('ven1'), p); await assertFails(db('ven1').ref(p + '/x').set(1)); } });
   await env.cleanup();
   let pass = 0; for (const r of results) { if (r[0] === 'PASS') pass++; console.log(r.join(' | ')); }
   console.log(`\nJUMLAH: ${pass}/${results.length} PASS (Rules: ${path.basename(RULES)})`);

@@ -899,3 +899,20 @@ exports.withdrawRequest = onCall({ region: REGION }, async (req) => {
 /* Tanpa rahsia: aliran manual boleh di-deploy sebelum Billplz wujud. Untuk Payment Order API, tambah `secrets: PAY_SECRETS`
    di sini selepas rahsia dicipta (tanpanya panggilan API gagal secara selamat → payoutStatus 'gagal-api'). */
 exports.adminReviewWithdrawal = onCall({ region: REGION }, payments.adminReviewWithdrawal);
+
+/* Gambar produk Vendor — Cloudinary Free, signed upload. API Secret HANYA dalam Secret Manager (CLOUDINARY_API_SECRET);
+   Cloud Name & API Key ialah pemboleh ubah persekitaran (functions/.env.<projek>). Lalai = BELUM_DITETAPKAN → fail-closed. */
+const CLOUDINARY_API_SECRET = defineSecret("CLOUDINARY_API_SECRET");
+const CLOUDINARY_CLOUD_NAME = defineString("CLOUDINARY_CLOUD_NAME", { default: "BELUM_DITETAPKAN" });
+const CLOUDINARY_API_KEY = defineString("CLOUDINARY_API_KEY", { default: "BELUM_DITETAPKAN" });
+const IMG_SECRETS = [CLOUDINARY_API_SECRET];
+const images = require("./images")(db, requireAuth, isAdmin, {
+  cloudName: () => CLOUDINARY_CLOUD_NAME.value(),
+  apiKey: () => CLOUDINARY_API_KEY.value(),
+  apiSecret: () => CLOUDINARY_API_SECRET.value()
+});
+exports.productImageSign = onCall({ region: REGION, secrets: IMG_SECRETS }, images.productImageSign);
+exports.productImagesSet = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, images.productImagesSet);
+exports.adminImageStatus = onCall({ region: REGION, secrets: IMG_SECRETS }, images.adminImageStatus);
+exports.productImagesOnMenu = onValueWritten({ ref: "/vmenu/{v}/{id}", instance: RTDB_INSTANCE, region: REGION, secrets: IMG_SECRETS },
+  (e) => images.onMenuItemWritten(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()).catch((err) => console.error("productImagesOnMenu", err)));

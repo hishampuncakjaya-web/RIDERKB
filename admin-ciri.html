@@ -30,6 +30,8 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     <div class="card"><h2>Ciri & status</h2><div id="list">Memuatkan…</div><div class="mut" id="msg"></div></div>
     <div class="card"><h2><img src="myriderku-mascot.svg" alt="">MYRIDERKU AI</h2><div id="ai" class="mut">Memuatkan…</div>
       <a class="btn" href="admin-ai.html" style="display:inline-block;text-decoration:none;margin-top:8px">Urus AI & Prestasi ›</a></div>
+    <div class="card" id="imgCard"><h2>📷 Gambar Produk (Cloudinary Free)</h2><div id="imgSt" class="mut">Memuatkan…</div>
+      <button class="btn" id="imgRef" type="button" style="margin-top:8px">Semak kuota sekarang</button></div>
   </div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -58,11 +60,18 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     var word=on?'AKTIF':'HENTI', t=prompt((on?'Aktifkan':'Hentikan')+' "'+name+'" untuk semua pengguna?\nTaip '+word+' untuk sahkan:'); if(t!==word) return; load(k,on,word); };
   var AIR={ok:'AKTIF',disabled:'DIMATIKAN oleh Admin','no-key':'BELUM AKTIF — kunci API belum ditetapkan','no-model':'BELUM AKTIF — model/URL belum ditetapkan',budget:'DIHENTIKAN — had bulanan dicapai','global-limit':'DIHENTIKAN — had harian dicapai'};
   function ai(){ return V.adminAiConfig().then(function(r){ var s=r.data.state; $('ai').innerHTML='Status: <b class="'+(s.active?'on':'off')+'">'+esc(AIR[s.reason]||s.reason)+'</b> · Kunci API: <b class="'+(r.data.keyConfigured?'on':'off')+'">'+(r.data.keyConfigured?'Ditetapkan':'Belum ditetapkan')+'</b>'; },function(e){ $('ai').textContent=e.message; }); }
+  function imgs(refresh){ return V.adminImageStatus(refresh).then(function(r){ var x=r.data||{}, h;
+      if(!x.configured){ h='Status: <b class="off">BELUM AKTIF</b> — Vendor masih boleh simpan produk tanpa gambar.<br>Cloud Name: <b>'+(x.cloudName?esc(x.cloudName):'belum')+'</b> · API Key: <b>'+(x.apiKeySet?'ada':'belum')+'</b> · API Secret: <b>'+(x.apiSecretSet?'ada':'belum')+'</b><ol style="margin:8px 0 0 18px">'+(x.setup||[]).map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ol>'; }
+      else { var u=x.usage; h='Status: <b class="on">AKTIF</b> · Cloud Name: <b>'+esc(x.cloudName)+'</b> · API Secret: <b>disimpan di backend</b>';
+        h+= u ? '<br>Kredit bulanan digunakan: <b class="'+(u.pct>=x.warnPct?'off':'on')+'">'+esc(u.pct)+'%</b> ('+esc(u.credits.usage)+' / '+esc(u.credits.limit)+')'+(u.pct>=100?' — <b>KUOTA HABIS: muat naik dihentikan, gambar sedia ada kekal.</b>':u.pct>=x.warnPct?' — <b>AMARAN: menghampiri had percuma.</b> Tiada naik taraf automatik.':'')+'<br><small>Disemak: '+esc(new Date(u.at).toLocaleString('ms-MY'))+'</small>' : '<br>Kuota belum dapat dibaca.';
+        h+='<br><small>Had: '+esc(x.dailyLimitPerVendor)+' muat naik sehari setiap Vendor.'+(x.pendingDeletes?' '+esc(x.pendingDeletes)+' imej lama menunggu dipadam semula.':'')+'</small>'; }
+      $('imgSt').innerHTML=h; },function(e){ $('imgSt').textContent='Tidak dapat membaca status: '+e.message; }); }
+  $('imgRef').onclick=function(){ $('imgSt').textContent='Menyemak…'; imgs(true); };
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
     $('gate').classList.add('hide'); $('app').classList.remove('hide');
-    Promise.all([load(),ai()]).catch(function(){});
+    Promise.all([load(),ai(),imgs(false)]).catch(function(){});
   });
 })();
 </script>

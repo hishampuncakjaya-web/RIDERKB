@@ -51,7 +51,36 @@
     "vmenu": {
       "$uid": {
         ".read": true,
-        ".write": "auth != null && (auth.uid == $uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))"
+        ".write": "auth != null && (auth.uid == $uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        "$item": {
+          "img": {
+            ".validate": "newData.hasChildren() || newData.val() === data.val()",
+            "$i": {
+              ".validate": "newData.val() === data.val()"
+            }
+          },
+          "imageUrls": {
+            ".validate": "newData.hasChildren() || newData.val() === data.val()",
+            "$i": {
+              ".validate": "newData.val() === data.val()"
+            }
+          },
+          "cloudinaryPublicIds": {
+            ".validate": "newData.hasChildren() || newData.val() === data.val()",
+            "$i": {
+              ".validate": "newData.val() === data.val()"
+            }
+          },
+          "imageCount": {
+            ".validate": "newData.val() === data.val()"
+          },
+          "productId": {
+            ".validate": "newData.val() === data.val()"
+          },
+          "updatedAt": {
+            ".validate": "newData.val() === data.val()"
+          }
+        }
       },
       ".read": true
     },
@@ -337,6 +366,22 @@
       ".write": false
     },
     "push": {
+      ".read": false,
+      ".write": false
+    },
+    "imgPending": {
+      ".read": false,
+      ".write": false
+    },
+    "imgRL": {
+      ".read": false,
+      ".write": false
+    },
+    "imgTrash": {
+      ".read": false,
+      ".write": false
+    },
+    "imgUsage": {
       ".read": false,
       ".write": false
     }

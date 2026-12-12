@@ -5,6 +5,35 @@ const http=require('http'),fs=require('fs'),path=require('path');
 const { chromium } = require('playwright');
 const ROOT=process.env.ROOT||require('path').join(__dirname,'..','..'), FB=process.env.FIREBASE_SDK_DIR||require('path').dirname(require.resolve('firebase/package.json'))+'/';
 const NS='demo-myriderku', PROJ='demo-myriderku', ADMIN_EMAIL='mnhzuan@gmail.com';
+
+/* Stub Cloudinary tempatan (port 8091) untuk ujian UI gambar produk — mengesahkan tandatangan SHA-1 seperti Cloudinary sebenar.
+   Cloudinary sebenar tidak boleh dihubungi dari persekitaran ujian; muat naik ke akaun Cloudinary sebenar perlu diuji selepas konfigurasi. */
+const CLD_SECRET='rahsiaUjianCloudinary_JANGAN_BOCOR', CLD_KEY='123456789012345', CLD_NAME='myriderku-ujian';
+const CLD={store:{},destroyed:[],failNext:0,uploads:0};
+const cldSig=(p)=>require('crypto').createHash('sha1').update(Object.keys(p).sort().map(k=>k+'='+p[k]).join('&')+CLD_SECRET).digest('hex');
+http.createServer((q,s)=>{const ch=[];q.on('data',c=>ch.push(c));q.on('end',()=>{const body=Buffer.concat(ch),u=new URL(q.url,'http://x'),J=(st,o)=>{s.writeHead(st,{'content-type':'application/json','access-control-allow-origin':'*'});s.end(JSON.stringify(o))};
+  const authOk=q.headers.authorization==='Basic '+Buffer.from(CLD_KEY+':'+CLD_SECRET).toString('base64'), pre='/v1_1/'+CLD_NAME+'/';
+  if(q.method==='OPTIONS'){s.writeHead(204,{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST'});return s.end()}
+  if(!u.pathname.startsWith(pre)) return J(404,{error:{message:'cloud'}});
+  const rest=u.pathname.slice(pre.length);
+  if(rest==='image/upload'&&q.method==='POST'){
+    if(CLD.failNext>0){CLD.failNext--;return q.socket.destroy()}          // simulasi internet terputus semasa muat naik
+    const b='--'+/boundary=(.+)$/.exec(q.headers['content-type'])[1], f={}; let file=null;
+    body.toString('latin1').split(b).forEach(part=>{const m=/name="([^"]+)"(?:; filename="[^"]*")?\r\n(?:Content-Type: [^\r]+\r\n)?\r\n([\s\S]*)\r\n$/.exec(part);if(!m)return;if(/filename=/.test(part))file=Buffer.from(m[2],'latin1');else f[m[1]]=m[2]});
+    if(f.api_key!==CLD_KEY||cldSig({allowed_formats:f.allowed_formats,folder:f.folder,public_id:f.public_id,timestamp:f.timestamp})!==f.signature) return J(401,{error:{message:'Invalid Signature'}});
+    const fmt=file&&file.slice(8,12).toString()==='WEBP'?'webp':file&&file[0]===0xFF&&file[1]===0xD8?'jpg':file&&file[0]===0x89?'png':'lain';
+    if(!f.allowed_formats.split(',').includes(fmt)) return J(400,{error:{message:'Image format not allowed'}});
+    const pid=f.folder+'/'+f.public_id; CLD.uploads++;
+    CLD.store[pid]={public_id:pid,format:fmt,bytes:file.length,secure_url:'https://res.cloudinary.com/'+CLD_NAME+'/image/upload/v1700000000/'+pid+'.'+fmt,data:file};
+    const r=Object.assign({},CLD.store[pid]);delete r.data;return J(200,r)}
+  if(rest==='usage') return authOk?J(200,{plan:'Free',credits:{usage:1,limit:25,used_percent:4}}):J(401,{});
+  if(rest.startsWith('resources/image/upload/')){if(!authOk)return J(401,{});const r=CLD.store[decodeURIComponent(rest.slice(23))];if(!r)return J(404,{error:{message:'not found'}});const o=Object.assign({},r);delete o.data;return J(200,o)}
+  if(rest==='image/destroy'){const p=new URLSearchParams(body.toString()),pid=p.get('public_id');if(p.get('signature')!==cldSig({public_id:pid,timestamp:p.get('timestamp')}))return J(401,{});CLD.destroyed.push(pid);const had=!!CLD.store[pid];delete CLD.store[pid];return J(200,{result:had?'ok':'not found'})}
+  J(404,{})})}).listen(8091);
+function makePng(w,h,rgb){const z=require('zlib'),crc=b=>{let c,t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}c=0xFFFFFFFF;for(const x of b)c=t[(c^x)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+  const chunk=(ty,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(ty),d]);const c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c])};
+  const ih=Buffer.alloc(13);ih.writeUInt32BE(w,0);ih.writeUInt32BE(h,4);ih[8]=8;ih[9]=2;const row=Buffer.alloc(1+w*3);for(let x=0;x<w;x++){row[1+x*3]=rgb[0];row[2+x*3]=(rgb[1]+x)&255;row[3+x*3]=rgb[2]}
+  const raw=Buffer.concat(Array.from({length:h},()=>row));return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ih),chunk('IDAT',z.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))])}
 const R=[]; let DBG=async()=>''; const T=async(n,f)=>{try{await f();R.push(['PASS',n])}catch(e){R.push(['FAIL',n,String(e&&e.message||e).split('\n')[0]+' || '+(await DBG().catch(x=>'dbg:'+x))])}};
 const ok=(c,m)=>{if(!c)throw new Error(m||'assert')};
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
@@ -336,6 +365,69 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok(/tidak boleh dibatalkan|Sahkan diserah kepada Rider/.test(await pvd.textContent(card)),'tiada Batal selepas diambil');
     if(SHOTS) await pvd.screenshot({path:SHOTS+'/kedai-selepas-diambil.png'});
     await cv.close();
+  });
+  await T('Gambar produk (Cloudinary Free, signed): pilih → semak 5MB & format → muat naik 3 gambar dengan kemajuan → internet putus & cuba semula tanpa berganda → edit/tukar/padam → muat semula & log masuk semula → pelanggan nampak', async()=>{
+    const gUid=await mkUser('vendor.gambar@example.test','Rahsia123!',true);
+    await dbPut('vendors/'+gUid,{approved:true,name:'Vendor Gambar',shop:'Kedai Gambar',email:'vendor.gambar@example.test'});
+    await dbPut('vshops/'+gUid,{name:'Kedai Gambar',cat:'Makanan & Minuman',open:true,approved:true,lat:6.125,lng:102.238});
+    const cg=await ctx(); await cg.route('https://res.cloudinary.com/**',r=>{const m=/\/v\d+\/(.+)\.(\w+)$/.exec(new URL(r.request().url()).pathname),x=m&&CLD.store[m[1]];x?r.fulfill({body:x.data,contentType:'image/'+(x.format==='jpg'?'jpeg':x.format)}):r.fulfill({status:404,body:''})});
+    const pg=await cg.newPage(); watch(pg); await pg.setViewportSize({width:390,height:844});
+    const login=async()=>{ await pg.goto('http://127.0.0.1:8088/vendor.html'); await pg.waitForFunction(()=>window.RKB&&RKB.auth,null,{timeout:30000}); await pg.evaluate(()=>RKB.auth.signInWithEmailAndPassword('vendor.gambar@example.test','Rahsia123!')); await pg.waitForSelector('#addI',{state:'attached',timeout:30000}); await pg.waitForFunction(()=>!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); await pg.evaluate(()=>go('menu')); };
+    await login(); await pg.click('#addI'); await pg.waitForSelector('.modal #mi',{state:'attached'});
+    await pg.setInputFiles('#mi',{name:'besar.jpg',mimeType:'image/jpeg',buffer:Buffer.alloc(6*1024*1024,1)});
+    ok(/melebihi 5MB/.test(await pg.textContent('#merr')),'5MB: '+await pg.textContent('#merr'));
+    await pg.setInputFiles('#mi',{name:'anim.gif',mimeType:'image/gif',buffer:Buffer.from('GIF89a')});
+    ok(/Format tidak disokong/.test(await pg.textContent('#merr')),'format: '+await pg.textContent('#merr'));
+    await pg.fill('#mn','Burger Ujian'); await pg.fill('#mp','7');
+    await pg.setInputFiles('#mi',[1,2,3].map(i=>({name:'g'+i+'.png',mimeType:'image/png',buffer:makePng(600+i*10,400,[200,40*i,30])})));
+    ok(/3 gambar berjaya dipilih/.test(await pg.textContent('#imgStat')),'dipilih');
+    ok(await pg.locator('#imgPreview img').count()===3,'pratonton 3');
+    await pg.setInputFiles('#mi',[{name:'g4.png',mimeType:'image/png',buffer:makePng(300,300,[1,2,3])}]);
+    ok(/Maksimum 3/.test(await pg.textContent('#merr')),'had 3');
+    // Internet terputus semasa muat naik → mesej jelas + Cuba semula; butiran produk sudah disimpan sekali
+    CLD.failNext=1; await pg.click('#msv');
+    await pg.waitForFunction(()=>/Upload gagal/.test(document.getElementById('merr').textContent)&&document.getElementById('msv').textContent==='Cuba semula',null,{timeout:60000});
+    ok(/Internet terputus|Cuba semula/.test(await pg.textContent('#merr')),'sebab: '+await pg.textContent('#merr'));
+    const items1=Object.entries((await dbGet('vmenu/'+gUid))||{}).filter(([k,v])=>v.n==='Burger Ujian');
+    ok(items1.length===1&&!items1[0][1].img,'butiran disimpan sekali, tiada gambar separa');
+    if(SHOTS) await pg.screenshot({path:SHOTS+'/gambar-gagal-cuba-semula.png'});
+    await pg.click('#msv'); await pg.waitForSelector('.modal',{state:'detached',timeout:60000});
+    const all=Object.entries((await dbGet('vmenu/'+gUid))||{}).filter(([k,v])=>v.n==='Burger Ujian');
+    ok(all.length===1,'produk berganda: '+all.length);
+    const [iid,it]=all[0];
+    ok(it.imageCount===3&&it.imageUrls.length===3&&it.cloudinaryPublicIds.length===3&&it.productId===iid&&it.updatedAt>0,'rekod: '+JSON.stringify(it));
+    ok(it.imageUrls.every(u=>u.startsWith('https://res.cloudinary.com/'+CLD_NAME+'/'))&&!JSON.stringify(it).includes('base64'),'URL HTTPS, tiada Base64');
+    ok(CLD.uploads===3&&Object.values(CLD.store).filter(x=>x.public_id.includes(iid)).every(x=>x.format==='webp'),'3 muat naik WebP (tiada muat naik semula yang berganda): '+CLD.uploads);
+    await pg.waitForSelector('#mlist img[src^="https://res.cloudinary.com/"], img[src^="https://res.cloudinary.com/"]',{timeout:20000});
+    // Edit: buang gambar pertama, tambah satu baharu → gambar lain kekal, lama dipadam
+    await pg.click('[data-m="edit"][data-id="'+iid+'"]'); await pg.waitForSelector('.modal [data-rmkeep="0"]');
+    ok(await pg.locator('.modal [data-rmkeep]').count()===3,'3 gambar sedia ada dimuatkan');
+    await pg.click('.modal [data-rmkeep="0"]');
+    await pg.setInputFiles('#mi',[{name:'baru.png',mimeType:'image/png',buffer:makePng(500,500,[10,180,90])}]);
+    await pg.click('#msv'); await pg.waitForSelector('.modal',{state:'detached',timeout:60000});
+    const it2=await dbGet('vmenu/'+gUid+'/'+iid);
+    ok(it2.imageCount===3&&it2.imageUrls[0]===it.imageUrls[1]&&it2.imageUrls[1]===it.imageUrls[2]&&!it2.imageUrls.includes(it.imageUrls[0]),'edit/tukar: '+JSON.stringify(it2.imageUrls));
+    ok(CLD.destroyed.includes(it.cloudinaryPublicIds[0]),'gambar dibuang dipadam dari Cloudinary');
+    // Padam semua gambar → rekod dikemas kini
+    await pg.click('[data-m="edit"][data-id="'+iid+'"]'); await pg.waitForSelector('.modal [data-rmkeep="0"]');
+    await pg.click('.modal #imgClear'); await pg.click('#msv'); await pg.waitForSelector('.modal',{state:'detached',timeout:60000});
+    const it3=await dbGet('vmenu/'+gUid+'/'+iid); ok(it3.imageCount===0&&!it3.img&&it3.n==='Burger Ujian','padam gambar: '+JSON.stringify(it3));
+    // Tambah semula satu gambar, kemudian muat semula + log masuk semula → gambar muncul semula
+    await pg.click('[data-m="edit"][data-id="'+iid+'"]'); await pg.waitForSelector('.modal #mi',{state:'attached'});
+    await pg.setInputFiles('#mi',[{name:'akhir.png',mimeType:'image/png',buffer:makePng(640,480,[220,120,20])}]);
+    await pg.click('#msv'); await pg.waitForSelector('.modal',{state:'detached',timeout:60000});
+    const url=(await dbGet('vmenu/'+gUid+'/'+iid)).img[0];
+    await pg.reload(); await pg.waitForFunction(()=>window.RKB&&RKB.auth&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); await pg.evaluate(()=>go('menu'));
+    await pg.waitForSelector('img[src="'+url+'"]',{timeout:20000});
+    await pg.evaluate(()=>RKB.auth.signOut()); await login();
+    await pg.waitForSelector('img[src="'+url+'"]',{timeout:20000});
+    ok(await pg.$eval('img[src="'+url+'"]',i=>i.complete&&i.naturalWidth>0),'gambar dipaparkan selepas log masuk semula');
+    if(SHOTS) await pg.screenshot({path:SHOTS+'/gambar-menu-vendor.png'});
+    // Pelanggan melihat gambar produk
+    await ps.goto('http://127.0.0.1:8088/customer-shop.html?kedai='+gUid);
+    await ps.waitForSelector('img[src="'+url+'"]',{state:'attached',timeout:30000});
+    if(SHOTS) await ps.screenshot({path:SHOTS+'/gambar-pelanggan.png'});
+    await cg.close();
   });
   await T('Tiada ralat JavaScript daripada modul PRO V2', async()=>{ ok(proErr.length===0,proErr.join(' | ')); });
   await T('Tiada ralat JavaScript pada halaman yang diuji', async()=>{ ok(errs.length===0,errs.join(' | ')); ok(alerts.length===0,'alert: '+alerts.join(' | ')); });

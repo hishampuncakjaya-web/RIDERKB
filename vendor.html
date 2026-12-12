@@ -154,7 +154,6 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="cloudinary-config.js"></script>
 <script src="common.js?v=96"></script>
 <script src="map-controls.js?v=88"></script>
 <script src="v81-callables.js?v=98"></script>
@@ -496,22 +495,48 @@ $('#mlist').onclick=async e=>{
   }catch(err){toast('Gagal: '+(err.code||err.message))}
 };
 $('#addI').onclick=()=>itemModal(null);
+/* ---------- Gambar produk: Cloudinary Free (signed upload melalui backend) ----------
+   API Secret hanya di backend. Pelayar: semak jenis & saiz → mampat (≤1600px, WebP bila disokong) → minta tandatangan
+   sekali guna → muat naik terus ke Cloudinary dengan kemajuan → backend sahkan & simpan URL HTTPS pada produk.
+   Tiada Base64 disimpan dalam RTDB. Cuba semula guna ID produk & muat naik yang sama (tiada produk/gambar berganda). */
+const IMG_TYPES=/^image\/(jpeg|png|webp)$/, IMG_MAX=5*1024*1024;
 async function compressProductImage(file){
-  const img=await new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=reject;im.src=u});
+  const img=await new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(new Error('Fail ini bukan gambar yang sah.'))};im.src=u});
   const scale=Math.min(1,1600/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
-  return await new Promise(resolve=>c.toBlob(resolve,'image/webp',0.78));
+  let b=await new Promise(r=>c.toBlob(r,'image/webp',0.82));
+  if(!b||b.type!=='image/webp') b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));   // pelayar tanpa pengekod WebP
+  if(!b) throw new Error('Gagal memproses gambar.');
+  if(b.size>IMG_MAX) throw new Error('Gambar masih melebihi 5MB selepas dimampatkan.');
+  return b;
 }
-async function uploadProductImage(file){
-  const cfg=window.MYRIDERKU_IMAGE_CONFIG||{};
-  if(!cfg.cloudName||!cfg.uploadPreset||cfg.cloudName==='YOUR_CLOUD_NAME'||cfg.uploadPreset==='YOUR_UNSIGNED_PRESET')throw new Error('Tetapan Cloudinary belum lengkap. Isi cloudName dan uploadPreset dalam cloudinary-config.js.');
-  const blob=await compressProductImage(file);if(!blob)throw new Error('Gagal memproses imej.');
-  const fd=new FormData();fd.append('file',blob,file.name.replace(/\.[^.]+$/,'')+'.webp');fd.append('upload_preset',cfg.uploadPreset);fd.append('folder','myriderku/products');
-  const res=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloudName)}/image/upload`,{method:'POST',body:fd});
-  const data=await res.json();if(!res.ok||!data.secure_url)throw new Error(data.error?.message||'Muat naik imej gagal.');return data.secure_url;
+function imgErr(e){
+  const m=String((e&&e.message)||e||''), c=String((e&&e.code)||'');
+  if(/resource-exhausted/.test(c)) return m;
+  if(/failed-precondition/.test(c)) return m;
+  if(/unauthenticated/.test(c)) return 'Sesi tamat. Log masuk semula.';
+  if(/internal|unavailable|not-found/.test(c)&&!m) return 'Perkhidmatan muat naik tidak dapat dihubungi. Cuba lagi.';
+  return m||'Muat naik gagal. Cuba lagi.';
+}
+function uploadToCloudinary(blob,sig,onPct){
+  return new Promise((resolve,reject)=>{
+    if(!navigator.onLine) return reject(new Error('Tiada sambungan internet. Sambung semula dan tekan Cuba semula.'));
+    const fd=new FormData();fd.append('file',blob,sig.publicId+(blob.type==='image/webp'?'.webp':'.jpg'));
+    ['api_key','timestamp','signature','folder','public_id','allowed_formats'].forEach(k=>fd.append(k,{api_key:sig.apiKey,timestamp:sig.timestamp,signature:sig.signature,folder:sig.folder,public_id:sig.publicId,allowed_formats:sig.allowedFormats}[k]));
+    const x=new XMLHttpRequest();x.open('POST',sig.uploadUrl);x.timeout=120000;
+    x.upload.onprogress=e=>{if(e.lengthComputable)onPct(Math.round(100*e.loaded/e.total))};
+    x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}
+      if(x.status>=200&&x.status<300&&j.public_id) return resolve(j);
+      const em=(j.error&&j.error.message)||('HTTP '+x.status);
+      reject(new Error(/limit|quota|credit/i.test(em)||x.status===420?'Kuota percuma Cloudinary telah habis. Gambar sedia ada kekal. Cuba lagi kemudian.':'Cloudinary menolak gambar: '+em))};
+    x.onerror=()=>reject(new Error('Internet terputus semasa muat naik. Tekan Cuba semula.'));
+    x.ontimeout=()=>reject(new Error('Muat naik terlalu lama (sambungan perlahan). Tekan Cuba semula.'));
+    x.send(fd);
+  });
 }
 function itemModal(id){
   const m=id?menu[id]:{n:'',p:'',pp:null,st:-1,on:true,d:'',c:''};
+  const itemId=id||R.newId();   // ID tetap untuk modal ini → cuba semula tidak mencipta produk berganda
   const d=document.createElement('div');d.className='modal';
   d.innerHTML=`<div class="mbox"><h3 style="margin:0 0 4px">${id?'Edit':'Tambah'} produk</h3>
   <label>Nama produk</label><input id="mn" maxlength="60" value="${esc(m.n)}">
@@ -521,33 +546,70 @@ function itemModal(id){
   <label>Stok (kosong = tiada had)</label><input id="ms" type="number" inputmode="numeric" min="0" max="9999" step="1" value="${m.st===-1?'':esc(m.st)}">
   <label>Gambar produk (maksimum 3)</label>
   <input id="mi" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-  <div class="mut" id="imgHelp">Pilih gambar dari galeri. Imej akan dikecilkan sebelum dihantar. Maksimum 5MB setiap fail.</div>
+  <div class="mut" id="imgHelp">Pilih gambar dari galeri (JPG, PNG atau WebP, maksimum 5MB setiap fail). Gambar dikecilkan sebelum dimuat naik.</div>
   <div id="imgPreview" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"></div>
+  <div class="mut" id="imgStat" aria-live="polite"></div>
   <button class="btn gry sm" id="imgClear" type="button">Kosongkan gambar pilihan</button>
   <label>Kategori (pilihan)</label><input id="mc" maxlength="30" value="${esc(m.c||'')}">
   <label>Penerangan (pilihan)</label><input id="md" maxlength="120" value="${esc(m.d||'')}">
   <div class="err" id="merr"></div>
   <div class="acts"><button class="btn grn" id="msv">Simpan</button><button class="btn gry" id="mcn">Batal</button></div></div>`;
   document.body.appendChild(d);
-  let productImages=Array.isArray(m.img)?m.img.slice(0,3):[];
-  let selectedFiles=[];
-  const renderImages=()=>{const box=d.querySelector('#imgPreview');box.innerHTML=productImages.map((u,i)=>`<div style="position:relative"><img src="${esc(u)}" alt="Gambar ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px"><button type="button" data-rmimg="${i}" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#111;color:#fff">×</button></div>`).join('')+selectedFiles.map((f,i)=>`<div><img src="${URL.createObjectURL(f)}" alt="Pratonton ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px"><small>Baharu</small></div>`).join('');};
+  const orig=Array.isArray(m.img)?m.img.slice(0,3):[];
+  let keep=orig.slice();            // gambar sedia ada yang dikekalkan
+  let picks=[];                     // {file,url,st:'baru'|'naik'|'siap'|'gagal',pct,pid,err}
+  const er=d.querySelector('#merr'), stat=d.querySelector('#imgStat');
+  const ST={baru:'Dipilih',naik:'Memuat naik',siap:'Dimuat naik ✅',gagal:'Gagal ✖'};
+  const renderImages=()=>{const box=d.querySelector('#imgPreview');
+    box.innerHTML=keep.map((u,i)=>`<div style="position:relative;text-align:center"><img src="${esc(u)}" alt="Gambar ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px"><button type="button" data-rmkeep="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#111;color:#fff">×</button><div class="mut" style="font-size:11px">Sedia ada</div></div>`).join('')
+      +picks.map((p,i)=>`<div style="position:relative;text-align:center" data-pick="${i}"><img src="${esc(p.url)}" alt="Gambar baharu ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px;${p.st==='gagal'?'outline:2px solid #D70000':''}"><button type="button" data-rmpick="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#111;color:#fff">×</button><div class="mut" style="font-size:11px">${ST[p.st]}${p.st==='naik'?' '+(p.pct||0)+'%':''}</div></div>`).join('');
+    d.querySelector('#imgClear').classList.toggle('hide',!keep.length&&!picks.length)};
   renderImages();
-  d.querySelector('#mi').addEventListener('change',e=>{const files=[...e.target.files];if(productImages.length+files.length>3){d.querySelector('#merr').textContent='Maksimum 3 gambar. Buang gambar lama dahulu.';e.target.value='';return}if(files.some(f=>!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>5*1024*1024)){d.querySelector('#merr').textContent='Gunakan JPG, PNG atau WebP, maksimum 5MB setiap satu.';e.target.value='';return}selectedFiles=files;renderImages();});
-  d.querySelector('#imgPreview').addEventListener('click',e=>{const b=e.target.closest('[data-rmimg]');if(!b)return;productImages.splice(+b.dataset.rmimg,1);renderImages()});
-  d.querySelector('#imgClear').onclick=()=>{productImages=[];selectedFiles=[];d.querySelector('#mi').value='';renderImages()};
+  d.querySelector('#mi').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';er.textContent='';
+    if(keep.length+picks.length+files.length>3){er.textContent='Maksimum 3 gambar setiap produk. Buang gambar lain dahulu.';return}
+    const bad=files.find(f=>!IMG_TYPES.test(f.type));if(bad){er.textContent='Format tidak disokong ('+(bad.type||bad.name)+'). Gunakan JPG, PNG atau WebP.';return}
+    const big=files.find(f=>f.size>IMG_MAX);if(big){er.textContent='"'+big.name+'" melebihi 5MB. Pilih gambar lebih kecil.';return}
+    files.forEach(f=>{ if(!picks.some(p=>p.file.name===f.name&&p.file.size===f.size&&p.file.lastModified===f.lastModified)) picks.push({file:f,url:URL.createObjectURL(f),st:'baru',pct:0}) });   // elak gambar sama dipilih dua kali
+    stat.textContent=picks.length?picks.length+' gambar berjaya dipilih. Tekan Simpan untuk memuat naik.':'';renderImages()});
+  d.querySelector('#imgPreview').addEventListener('click',e=>{const k=e.target.closest('[data-rmkeep]'),p=e.target.closest('[data-rmpick]');
+    if(k){keep.splice(+k.dataset.rmkeep,1)} else if(p){const x=picks.splice(+p.dataset.rmpick,1)[0];if(x)URL.revokeObjectURL(x.url)} else return; renderImages()});
+  d.querySelector('#imgClear').onclick=()=>{keep=[];picks.forEach(p=>URL.revokeObjectURL(p.url));picks=[];stat.textContent='';renderImages()};
   const updatePricePreview=()=>{const raw=parseFloat(d.querySelector('#mpp').value||d.querySelector('#mp').value),base=Number.isFinite(raw)?raw:0,markup=Math.round(base*10)/100,customer=Math.round((base+markup)*100)/100;d.querySelector('#pricePreview').innerHTML=`Harga Vendor: <b>${rm(base)}</b><br>Markup MYRIDERKU: <b>${rm(markup)}</b><br>Harga pelanggan: <b>${rm(customer)}</b><br><small>Vendor menerima harga asal sepenuhnya.</small>`};
   d.querySelector('#mp').addEventListener('input',updatePricePreview);d.querySelector('#mpp').addEventListener('input',updatePricePreview);updatePricePreview();
-  d.querySelector('#mcn').onclick=()=>d.remove();
+  d.querySelector('#mcn').onclick=()=>{picks.forEach(p=>URL.revokeObjectURL(p.url));d.remove()};
+  let saved=false;
   d.querySelector('#msv').onclick=async()=>{
-    const n=d.querySelector('#mn').value.trim(),p=parseFloat(d.querySelector('#mp').value),ppv=d.querySelector('#mpp').value,sv=d.querySelector('#ms').value,er=d.querySelector('#merr');
+    const n=d.querySelector('#mn').value.trim(),p=parseFloat(d.querySelector('#mp').value),ppv=d.querySelector('#mpp').value,sv=d.querySelector('#ms').value;
+    er.textContent='';
     if(!n){er.textContent='Isi nama produk.';return}
     if(!(p>=0&&p<=1000)){er.textContent='Harga mesti antara 0 dan 1000.';return}
     const pp=ppv===''?null:parseFloat(ppv);if(pp!==null&&!(pp>=0&&pp<p)){er.textContent='Harga promosi mesti kurang daripada harga biasa.';return}
     const st=sv===''?-1:parseInt(sv,10);if(!(st>=-1&&st<=9999)||!Number.isFinite(st)){er.textContent='Stok tak sah (0 hingga 9999).';return}
     const v={n:n.slice(0,60),p:Math.round(p*100)/100,st,on:m.on!==false,pp:pp===null?null:Math.round(pp*100)/100,c:d.querySelector('#mc').value.trim().slice(0,30)||null,d:d.querySelector('#md').value.trim().slice(0,120)||null};
-    const saveBtn=d.querySelector('#msv');saveBtn.disabled=true;saveBtn.textContent='Memuat naik…';
-    try{for(const f of selectedFiles){productImages.push(await uploadProductImage(f))}v.img=productImages.slice(0,3);await db.ref('vmenu/'+user.uid+'/'+(id||R.newId())).update(v);if(v.img[0]&&/^https:\/\//.test(v.img[0])&&!(shop&&shop.thumb))db.ref('vshops/'+user.uid+'/thumb').set(v.img[0]).catch(()=>{});d.remove();toast('Produk dan gambar disimpan ✅')}catch(e){er.textContent='Gagal: '+(e.code||e.message);saveBtn.disabled=false;saveBtn.textContent='Simpan'}
+    const btn=d.querySelector('#msv');btn.disabled=true;btn.textContent='Menyimpan…';
+    try{
+      // 1) Butiran produk (tanpa medan gambar — gambar hanya ditulis oleh pelayan selepas disahkan)
+      await db.ref('vmenu/'+user.uid+'/'+itemId).update(v);saved=true;
+      // 2) Muat naik gambar baharu yang belum berjaya (yang sudah berjaya tidak dimuat naik semula)
+      const todo=picks.filter(x=>x.st!=='siap');
+      for(let i=0;i<todo.length;i++){const x=todo[i];x.st='naik';x.pct=0;x.err='';renderImages();
+        stat.textContent='Gambar sedang dimuat naik ('+(i+1)+'/'+todo.length+')…';btn.textContent='Memuat naik '+(i+1)+'/'+todo.length+'…';
+        try{const blob=await compressProductImage(x.file);const sig=(await MYRIDERKU_V81.imgSign(itemId)).data;
+          const r=await uploadToCloudinary(blob,sig,pct=>{x.pct=pct;const el=d.querySelector('[data-pick="'+picks.indexOf(x)+'"] .mut');if(el)el.textContent='Memuat naik '+pct+'%'});
+          x.pid=r.public_id;x.st='siap';renderImages();}
+        catch(e){x.st='gagal';x.err=imgErr(e);renderImages();throw Object.assign(new Error(x.err),{upload:true})}}
+      // 3) Pelayan sahkan gambar & kemas kini rekod produk (hanya jika gambar berubah)
+      const add=picks.filter(x=>x.st==='siap').map(x=>x.pid);
+      const changed=add.length||keep.length!==orig.length||keep.some((u,i)=>u!==orig[i]);
+      if(changed){stat.textContent='Mengesahkan gambar…';await MYRIDERKU_V81.imgSet(itemId,keep,add);stat.textContent='Upload berjaya ✅'}
+      picks.forEach(x=>URL.revokeObjectURL(x.url));d.remove();
+      toast(add.length?'Produk berjaya disimpan · '+add.length+' gambar dimuat naik ✅':'Produk berjaya disimpan ✅');
+    }catch(e){
+      const why=e.upload?e.message:imgErr(e);
+      er.textContent=(saved?'Butiran produk sudah disimpan. ':'')+'Upload gagal: '+why;
+      stat.textContent=saved?'Tekan "Cuba semula" untuk meneruskan — produk tidak akan berganda.':'';
+      btn.textContent='Cuba semula';
+    }finally{btn.disabled=false}
   };
 }
 
