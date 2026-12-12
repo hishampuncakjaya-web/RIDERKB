@@ -22,6 +22,15 @@ say "0. Semak akses projek $PROJECT"
 gcloud config set project $PROJECT >/dev/null 2>&1
 if ! gcloud projects describe $PROJECT >/dev/null 2>&1; then bad "Akaun $(gcloud config get-value account 2>/dev/null) tiada akses ke $PROJECT. Tukar akaun: gcloud auth login"; exit 1; fi
 okm "Akses projek OK ($(gcloud config get-value account 2>/dev/null))"
+BILL=$(timeout 60 gcloud billing projects describe $PROJECT --quiet --format="value(billingEnabled)" </dev/null 2>/dev/null)
+if [ "$BILL" = "False" ]; then
+  bad "BILLING projek $PROJECT TIDAK AKTIF (billingEnabled=${BILL:-tidak diketahui})."
+  echo "  Cloud Functions memerlukan pelan Blaze dengan billing aktif. Tiada apa-apa diubah."
+  echo "  Aktifkan di: https://console.cloud.google.com/billing/linkedaccount?project=$PROJECT"
+  echo "  atau Firebase Console → Usage and billing → Details & settings → Plan Blaze. Kemudian jalankan skrip ini semula."
+  exit 1
+fi
+if [ "$BILL" = "True" ]; then okm "Billing aktif"; else bad "Status billing tidak dapat dibaca — diteruskan; jika Functions gagal, Hosting LIVE tidak akan disentuh"; fi
 if command -v firebase >/dev/null 2>&1; then FB=firebase; else FB="npx -y firebase-tools@14"; fi
 if ! $FB projects:list >/dev/null 2>&1; then say "Firebase CLI perlu log masuk sekali:"; $FB login --no-localhost || { bad "Log masuk Firebase gagal"; exit 1; }; fi
 okm "Firebase CLI OK"
@@ -65,7 +74,10 @@ fi
 echo "## 2. Functions" >> $REPORT; echo "- $RES_FN" >> $REPORT
 
 say "3. Hosting — bina, pratonton, ujian"
-if node .github/deploy/build-hosting.mjs >> $REPORT; then
+if [ "${RES_FN#OK}" = "$RES_FN" ]; then
+  RES_HOST="TIDAK DIJALANKAN — Functions tidak dideploy sepenuhnya, jadi Hosting LIVE DIKEKALKAN (frontend baharu memerlukan backend baharu)"
+  bad "$RES_HOST"
+elif node .github/deploy/build-hosting.mjs >> $REPORT; then
   CH=$($FB hosting:channel:deploy v93-semak --expires 7d --project $PROJECT --config firebase.hosting.deploy.json --json 2>/dev/null | python3 -c "import sys,json;d=json.load(sys.stdin)['result'];print(list(d.values())[0]['url'])" 2>/dev/null)
   if [ -n "$CH" ] && node .github/deploy/smoke.mjs "$CH" >> $REPORT; then
     okm "Pratonton lulus: $CH"
