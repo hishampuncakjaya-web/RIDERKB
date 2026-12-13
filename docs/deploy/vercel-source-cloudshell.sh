@@ -5,8 +5,16 @@
 set -u
 OUT="$HOME/myriderku-api-v993"
 ZIP="$HOME/myriderku-api-v993.zip"
-echo "Masukkan Vercel Token (tulisan tidak akan kelihatan), kemudian tekan Enter:"
-read -rs VERCEL_TOKEN; echo
+AUTH="$HOME/.local/share/com.vercel.cli/auth.json"
+VERCEL_TOKEN=""
+if [ -f "$AUTH" ]; then
+  VERCEL_TOKEN=$(node -e "try{process.stdout.write(require(process.argv[1]).token||'')}catch(e){}" "$AUTH")
+  [ -n "$VERCEL_TOKEN" ] && echo "Menggunakan log masuk Vercel CLI sedia ada dalam Cloud Shell."
+fi
+if [ -z "$VERCEL_TOKEN" ]; then
+  echo "Masukkan Vercel Token (tulisan tidak akan kelihatan), kemudian tekan Enter:"
+  read -rs VERCEL_TOKEN; echo
+fi
 [ -n "$VERCEL_TOKEN" ] || { echo "Tiada token."; exit 1; }
 rm -rf "$OUT" "$ZIP"; mkdir -p "$OUT"
 VERCEL_TOKEN="$VERCEL_TOKEN" OUT="$OUT" node - <<'NODE'
