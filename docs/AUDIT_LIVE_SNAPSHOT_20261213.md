@@ -70,3 +70,24 @@ Implikasi:
   2. akses ke projek Vercel;
   3. trigger RTDB dan tugas berjadual V93 mesti diganti, kerana Vercel tiada trigger RTDB.
 - Terma pelan Vercel Hobby (percuma) adalah untuk kegunaan bukan komersial. Ini perlu diambil kira oleh Pengasas.
+
+## Penemuan 3: kod API Vercel (branch `live-api` dalam repo private `myriderku-backend`)
+Isi ZIP:
+- `MYRIDERKU_V100_STATUS_SYNC_FIXED/myriderku-api`, iaitu salinan API LIVE V100 / V99.1, bertarikh 22–25 Nov;
+- `MYRIDERKU_V106_FIX`, iaitu kerja V106 Fasa 1 (11 Dis), bertanda "TIADA deploy".
+
+Seni bina API:
+- `api/call.js` memuatkan `functions/index.js` yang ditulis gaya Firebase Functions.
+- `lib/functions-shim.js` menyediakan pengganti untuk `onCall`, `HttpsError` dan `defineSecret`.
+- Panggilan berjadual `processExpiredOffers` dicetuskan oleh penjadual luaran (cron-job.org) dengan `CRON_SECRET`.
+
+Fungsi yang dipanggil oleh frontend LIVE, dibandingkan antara versi:
+- **Tiada dalam V100, V106 mahupun V93 (11 fungsi):**
+  `submitPaymentProof`, `adminGetPaymentProof`, `adminListPendingPayments`, `adminRejectPaymentProof`,
+  `adminSavePaymentSettings`, `adminIndexLegacyPayments`, `adminRebuildViews`, `customerGetOrder`,
+  `getCodPolicy`, `getShopMenu`, `vendorListOrders`.
+  Frontend "K1" (9 Dis) memanggil fungsi-fungsi ini. Deploy Vercel 9 Dis mungkin datang daripada folder lain
+  yang belum ditemui. Ini perlu disahkan.
+- **Ada dalam V100 tetapi tiada dalam V93 (6 fungsi):**
+  `adminAssignRider`, `adminCancelOrder`, `adminVerifyManualPayment`, `getDispatchHistory`,
+  `processExpiredOffers`, `rejectOrderOffer`.
