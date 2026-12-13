@@ -60,56 +60,72 @@ function cleanId(v) {
 exports.acceptOrder = onCall({ region: REGION }, async (req) => {
   const uid = requireAuth(req);
   const orderId = cleanId(req.data && req.data.orderId);
-  const rootRef = db.ref("/");
-  let outcome = "not-found";
+  const messages = {
+    "not-found": "Pesanan atau akaun Rider tidak ditemui.",
+    "rider-ineligible": "Akaun Rider belum diluluskan, digantung atau tidak online.",
+    "already-claimed": "Pesanan telah diambil atau tidak lagi tersedia.",
+    "wallet-insufficient": "Baki Wallet tersedia tidak mencukupi untuk COD.",
+    "unpaid": "Bayaran pesanan ini belum disahkan Admin.",
+    "not-offered": "Pesanan ini sedang ditawarkan kepada Rider terdekat. Cuba lagi dalam 1 minit."
+  };
+  const fail = (k) => { throw new HttpsError("failed-precondition", messages[k] || "Pesanan tidak dapat diterima."); };
+  /* FASA 1 Rider OS (diluluskan Pengasas): transaksi SEMPIT. Dahulu satu transaksi pada akar (/) memuat turun SELURUH RTDB
+     setiap kali Rider menerima pesanan. Kini hanya riders/{uid} (tempahan baki COD) dan orders/{id} (tuntutan) disentuh.
+     Peraturan sama: Rider lulus/tidak digantung/online, pesanan 'baru' tanpa Rider, bayaran disahkan, hak tawaran (dispatch),
+     baki COD tersedia ≥ need. Dua Rider serentak: transaksi orders/{id} memastikan hanya seorang berjaya; tempahan baki
+     Rider yang kalah dilepaskan semula. Formula/medan wallet tidak berubah (walletReserved sahaja, seperti sebelum ini). */
+  const orderRef = db.ref("orders/" + orderId), riderRef = db.ref("riders/" + uid);
+  const [o0, r0, d0] = (await Promise.all([orderRef.get(), riderRef.get(), db.ref("dispatch/" + orderId).get()])).map((x) => x.val());
+  if (!o0 || !r0) fail("not-found");
+  if (r0.approved !== true || r0.suspended === true || r0.online !== true) fail("rider-ineligible");
+  if (o0.status !== "baru" || o0.riderUid) fail("already-claimed");
+  if (o0.payHold) fail("unpaid");
+  if (!canSee(d0, uid, Date.now())) fail("not-offered");
+  const need = o0.pay === "cash" ? money(o0.need || 0) : 0;
 
-  const tx = await rootRef.transaction((root) => {
-    if (!root) return root;
-    const order = root.orders && root.orders[orderId];
-    const rider = root.riders && root.riders[uid];
-    if (!order || !rider) { outcome = "not-found"; return; }
-    if (rider.approved !== true || rider.suspended === true || rider.online !== true) {
-      outcome = "rider-ineligible"; return;
-    }
-    if (order.status !== "baru" || order.riderUid) { outcome = "already-claimed"; return; }
-    if (order.payHold) { outcome = "unpaid"; return; }                 // Transfer/QR: tunggu Admin sahkan bayaran
-    if (!canSee(root.dispatch && root.dispatch[orderId], uid, Date.now())) { outcome = "not-offered"; return; }
-
-    const need = order.pay === "cash" ? money(order.need || 0) : 0;
-    const balance = money(rider.wallet || 0);
-    const reserved = money(rider.walletReserved || 0);
-    if (balance - reserved < need) { outcome = "wallet-insufficient"; return; }
-
-    const now = Date.now();
-    rider.walletReserved = Math.round((reserved + need) * 100) / 100;
-    order.status = "diterima";
-    order.riderUid = uid;
-    order.riderName = String(rider.name || "").slice(0, 80);
-    order.riderPhone = String(rider.phone || "").slice(0, 24);
-    order.riderPlate = String(rider.plate || "").slice(0, 24);
-    order.t = Object.assign({}, order.t || {}, { diterima: now });
-    if (need > 0) {
-      order.walletReservedBy = uid;
-      order.walletReservedAmount = need;
-      order.walletReservationReleased = false;
-    }
-    root.orders[orderId] = order;
-    root.riders[uid] = rider;
-    outcome = "accepted";
-    return root;
-  });
-
-  if (!tx.committed || outcome !== "accepted") {
-    const messages = {
-      "not-found": "Pesanan atau akaun Rider tidak ditemui.",
-      "rider-ineligible": "Akaun Rider belum diluluskan, digantung atau tidak online.",
-      "already-claimed": "Pesanan telah diambil atau tidak lagi tersedia.",
-      "wallet-insufficient": "Baki Wallet tersedia tidak mencukupi untuk COD.",
-      "unpaid": "Bayaran pesanan ini belum disahkan Admin.",
-      "not-offered": "Pesanan ini sedang ditawarkan kepada Rider terdekat. Cuba lagi dalam 1 minit."
-    };
-    throw new HttpsError("failed-precondition", messages[outcome] || "Pesanan tidak dapat diterima.");
+  // 1) Tempah baki COD pada rekod Rider sahaja
+  if (need > 0) {
+    let res = "not-found";
+    await tx(riderRef, (r) => {
+      if (!r) { res = "not-found"; return r; }   // null → pelayan menghantar nilai sebenar & transaksi diulang
+      if (r.approved !== true || r.suspended === true || r.online !== true) { res = "rider-ineligible"; return; }
+      const held = money(r.walletReserved || 0);
+      if (money(r.wallet || 0) - held < need) { res = "wallet-insufficient"; return; }
+      r.walletReserved = Math.round((held + need) * 100) / 100; res = "ok"; return r;
+    });
+    if (res !== "ok") fail(res);
   }
+  const release = async () => {
+    if (need <= 0) return;
+    await tx(riderRef.child("walletReserved"), (h) => Math.max(0, Math.round((money(h || 0) - need) * 100) / 100))
+      .catch((e) => console.error("acceptOrder release", orderId, uid, e));
+  };
+
+  // 2) Tuntut pesanan (hanya orders/{id})
+  let outcome = "not-found";
+  try {
+    await tx(orderRef, (order) => {
+      if (!order) { outcome = "not-found"; return order; }   // null → nilai sebenar daripada pelayan
+      if (order.status !== "baru" || order.riderUid) { outcome = "already-claimed"; return; }
+      if (order.payHold) { outcome = "unpaid"; return; }
+      if ((order.pay === "cash" ? money(order.need || 0) : 0) !== need) { outcome = "already-claimed"; return; }   // pesanan berubah: cuba semula
+      const now = Date.now();
+      order.status = "diterima";
+      order.riderUid = uid;
+      order.riderName = String(r0.name || "").slice(0, 80);
+      order.riderPhone = String(r0.phone || "").slice(0, 24);
+      order.riderPlate = String(r0.plate || "").slice(0, 24);
+      order.t = Object.assign({}, order.t || {}, { diterima: now });
+      if (need > 0) {
+        order.walletReservedBy = uid;
+        order.walletReservedAmount = need;
+        order.walletReservationReleased = false;
+      }
+      outcome = "accepted";
+      return order;
+    });
+  } catch (e) { await release(); throw e; }
+  if (outcome !== "accepted") { await release(); fail(outcome); }
   dispatchApi.clearOffers(orderId).catch((e) => console.error("clearOffers", orderId, e));
   return { ok: true, orderId, status: "diterima" };
 });
@@ -950,6 +966,11 @@ exports.adminGetPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS }, 
 exports.adminVerifyManualPayment = onCall({ region: REGION }, k1.adminVerifyManualPayment);
 exports.adminRejectPaymentProof = onCall({ region: REGION }, k1.adminRejectPaymentProof);
 exports.adminSavePaymentSettings = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, k1.adminSavePaymentSettings);
+/* Rider OS (FASA 1): suis, kumpulan perintis & pilihan paparan Rider (riderui.js). Paparan sahaja — tiada perubahan pesanan/wallet. */
+const riderUi = require("./riderui")(db, requireAuth, isAdmin, feat);
+exports.riderOsStatus = onCall({ region: REGION }, riderUi.riderOsStatus);
+exports.riderSetUi = onCall({ region: REGION }, riderUi.riderSetUi);
+exports.adminRiderOs = onCall({ region: REGION }, riderUi.adminRiderOs);
 /* Tempoh Simpan Gambar (imgretention.js): gambar tidak penting dibuang selepas tempoh; lalai MATI, Admin hidupkan. */
 const imgRet = require("./imgretention")(db, isAdmin, (p) => social.media.drop(p));
 social.hooks.feed = () => imgRet.maybe();

@@ -535,6 +535,55 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SHOTS) await ps.screenshot({path:SHOTS+'/gambar-pelanggan.png'});
     await cg.close();
   });
+  await T('Rider OS (FASA 1): pilihan Rider → pintu besi → ONLINE dengan GPS sebenar → radar → Sasaran Dikesan → leret terima → tugas aktif; pesanan diambil Rider lain → amaran ditutup; kembali Classic', async()=>{
+    await cr.grantPermissions(['geolocation'],{origin:'http://127.0.0.1:8088'}); await cr.setGeolocation({latitude:6.1200,longitude:102.2400,accuracy:8});
+    await dbPut('settings/features/riderOS',{on:true,by:'ujian',at:Date.now()});
+    // kosongkan tugas aktif Rider daripada ujian terdahulu supaya Rider boleh menerima pesanan baharu (data ujian sahaja)
+    const all=(await dbGet('orders'))||{}; for(const [k,o] of Object.entries(all)) if(o&&o.riderUid===rUid&&['diterima','diambil'].includes(o.status)) await dbPut('orders/'+k+'/status','selesai');
+    await dbPut('riders/'+rUid+'/walletReserved',0);
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForSelector('#rosTry',{timeout:40000});
+    ok(!(await prp.evaluate(()=>document.body.classList.contains('ros-on'))),'lalai Classic');
+    await prp.click('#rosTry'); await prp.waitForSelector('#rosOpen, #rosRadar',{timeout:20000});
+    if(await prp.$('#rosRadar')){ await prp.click('#rosClose'); await prp.waitForSelector('#rosOpen',{timeout:20000}); ok((await dbGet('riders/'+rUid+'/online'))!==true,'TUTUP PINTU → OFFLINE'); }
+    ok((await dbGet('riderPrefs/'+rUid+'/ui'))==='os','pilihan disimpan pelayan');
+    ok(await prp.isHidden('#app')&&await prp.isVisible('#rosTabs'),'Command Centre menggantikan paparan Classic');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-os-pintu.png'});
+    await prp.click('#rosOpen'); await prp.waitForSelector('#rosRadar',{timeout:30000});
+    ok((await dbGet('riders/'+rUid+'/online'))===true,'ONLINE selepas GPS sebenar (melalui fungsi Classic)');
+    const now=Date.now(), O=(id,lat,ref)=>({status:'baru',ref,service:'Penghantaran',vehicle:'Motosikal',km:2.1,price:6,pay:'online',need:0,customerUid:'custROS',createdAt:now,pick:{lat,lng:102.245,addr:'Kedai Radar '+ref},drop:{lat:6.13,lng:102.25,addr:'Rumah Pelanggan'}});
+    await dbPut('orders/ordROS00001',O('ordROS00001',6.1215,'ROS1'));
+    await prp.waitForSelector('#rosRadar .ros-blip',{timeout:30000});
+    ok(/PESANAN · 0\.\d km/.test(await prp.textContent('#rosRadar .ros-blab')),'radar: jarak sebenar dari GPS');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-os-radar.png'});
+    await prp.waitForSelector('#rosAlert:not(.hide) #rosSl',{timeout:30000});
+    ok(await prp.isHidden('#job'),'modal Classic digantikan');
+    ok(/Kedai Radar ROS1/.test(await prp.textContent('#rosAlert'))&&/UPAH ANDA/.test(await prp.textContent('#rosAlert')),'butiran pesanan sebenar');
+    ok(!/%|komisen/i.test(await prp.textContent('#rosAlert')),'tiada kadar komisen dipaparkan');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-os-sasaran.png'});
+    const kb=await prp.$('#rosKn').then(e=>e.boundingBox()), sb=await prp.$('#rosSl').then(e=>e.boundingBox());
+    await prp.mouse.move(kb.x+kb.width/2,kb.y+kb.height/2); await prp.mouse.down(); await prp.mouse.move(kb.x+60,kb.y+kb.height/2,{steps:4}); await prp.mouse.up();
+    await prp.waitForTimeout(500); ok((await dbGet('orders/ordROS00001/status'))==='baru','leret separuh tidak menerima');
+    await prp.mouse.move(kb.x+kb.width/2,kb.y+kb.height/2); await prp.mouse.down(); await prp.mouse.move(sb.x+sb.width-6,kb.y+kb.height/2,{steps:8}); await prp.mouse.up();
+    await prp.waitForFunction(()=>document.getElementById('rosAlert').classList.contains('hide')&&!document.body.classList.contains('ros-cmd'),null,{timeout:20000});
+    const acc=await dbGet('orders/ordROS00001'); ok(acc.status==='diterima'&&acc.riderUid===rUid,'diterima melalui acceptOrder sebenar: '+JSON.stringify([acc.status,acc.riderUid]));
+    ok(await prp.waitForFunction(()=>{const l=document.getElementById('list');return l&&l.offsetParent&&/ROS1/.test(l.textContent)},null,{timeout:15000}).then(()=>true,()=>false),'tab PESANAN: tugas aktif (aliran Classic) | '+(await prp.textContent('#list')).slice(0,200));
+    // pesanan kedua diambil Rider lain semasa amaran → amaran ditutup sendiri
+    await dbPut('orders/ordROS00001/status','selesai');
+    await prp.click('#rosTabs [data-v="cmd"]'); await dbPut('orders/ordROS00002',O('ordROS00002',6.1222,'ROS2'));
+    await prp.waitForSelector('#rosAlert:not(.hide) #rosSl',{timeout:30000});
+    await dbPut('orders/ordROS00002/riderUid','riderLain'); await dbPut('orders/ordROS00002/status','diterima');
+    await prp.waitForFunction(()=>document.getElementById('rosAlert').classList.contains('hide'),null,{timeout:25000});
+    ok((await dbGet('orders/ordROS00002/riderUid'))==='riderLain','tiada perubahan pada pesanan Rider lain');
+    // Profil: tetapan audio & kembali Classic
+    await prp.click('#rosTabs [data-v="prf"]'); await prp.waitForSelector('#rosVol');
+    await prp.click('#rosMain [data-a="mech"]'); ok(await prp.evaluate(()=>JSON.parse(localStorage.getItem('rosAudio')).mech===true),'tetapan audio disimpan');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-os-profil.png'});
+    await prp.click('#rosTabs [data-v="arn"]'); await prp.waitForFunction(()=>/Mata Prestasi/.test(document.getElementById('rosMain').textContent),null,{timeout:20000});
+    await prp.click('#rosTabs [data-v="prf"]'); await prp.click('#rosMain [data-act="classic"]');
+    await prp.waitForFunction(()=>!document.body.classList.contains('ros-on')&&!document.getElementById('app').classList.contains('hide'),null,{timeout:20000});
+    ok((await dbGet('riderPrefs/'+rUid+'/ui'))==='classic','kembali Classic disimpan');
+    try{ await prp.evaluate(()=>{ if(window.online) {} }); }catch(e){}
+  });
   await T('Tiada ralat JavaScript daripada modul PRO V2', async()=>{ ok(proErr.length===0,proErr.join(' | ')); });
   await T('Tiada ralat JavaScript pada halaman yang diuji', async()=>{ ok(errs.length===0,errs.join(' | ')); ok(alerts.length===0,'alert: '+alerts.join(' | ')); });
   await br.close(); srv.close();

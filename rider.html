@@ -114,7 +114,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="firebase-config.js"></script>
 <script src="common.js?v=96"></script>
 <script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=102"></script>
+<script src="v81-callables.js?v=103"></script>
 <script src="myriderku-pro.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>
@@ -360,6 +360,7 @@ const riderAisyahAlert = new Audio('rider-alert-aisyah.wav');
 riderAisyahAlert.preload='auto';
 let riderAisyahLastPlay=0;
 function playRiderAisyahAlert(){
+  if(window.RKB_RIDER&&RKB_RIDER.silent&&RKB_RIDER.silent()) return;   // Rider OS memainkan siren & suara sendiri
   try{
     const now=Date.now();
     if(now-riderAisyahLastPlay<1200)return;
@@ -390,11 +391,12 @@ function queueJob(k){
 function nextJob(){
   clearInterval(jobTimer); jobCur=null;
   while(jobQ.length){ const k=jobQ.shift(); if(orders[k]&&orders[k].status==='baru'){ jobCur=k; break } }
-  if(!jobCur){ $('#job').classList.add('hide'); return }
+  if(!jobCur){ $('#job').classList.add('hide'); if(window.RKB_RIDER&&RKB_RIDER.onJob) RKB_RIDER.onJob(null); return }
   const o=orders[jobCur], d=distTo(o);
   $('#jMeta').textContent=`#${o.ref} · ${o.service} · ${o.vehicle} · ${(+o.km||0).toFixed(1)} KM`+(d!=null?` · 📏 ${d.toFixed(1)} KM dari anda`:'')+(jobQ.length?` · +${jobQ.length} lagi`:'');
   $('#jP').textContent=o.pick.addr; $('#jD').textContent=o.drop.addr; $('#jN').textContent=o.notes||'-'; $('#jPay').textContent=payTxt(o); $('#jPrice').textContent=rm(RKB.riderPay(o));
   $('#jAcc').disabled=false; $('#job').classList.remove('hide'); playRiderAisyahAlert();
+  if(window.RKB_RIDER&&RKB_RIDER.onJob) RKB_RIDER.onJob(jobCur);   // Rider OS: papar Sasaran Dikesan
   jobTimer=setInterval(()=>{ if(!orders[jobCur]||orders[jobCur].status!=='baru'){ toast('Order dah diambil rider lain'); nextJob(); return } playRiderAisyahAlert() },4000);
 }
 $('#jSkip').onclick=()=>{ const k=jobCur; if(k&&MYRIDERKU_V81.riderDecline) MYRIDERKU_V81.riderDecline(k).catch(()=>{}); nextJob() };   /* V93: tolak = tawaran beralih kepada rider seterusnya */
@@ -567,8 +569,15 @@ function updSelf(){
   selfMk.bindPopup(`<b>🛵 ${esc(meNow.name||user.displayName||'Rider')}</b><hr><b>Status:</b> ${online?'Online':'Offline'}<br><b>Telefon:</b> ${esc(meNow.phone||'—')}<br><b>Kenderaan:</b> ${esc(meNow.vehicle||'Motor')}<br><b>No. pendaftaran:</b> ${esc(meNow.plate||'—')}<br><b>Kelajuan:</b> ${meNow.spd!=null?esc(String(meNow.spd))+' km/j':'—'}<br><b>Lokasi:</b> Kedudukan GPS anda`);
   if(!selfFit&&routeFor==='ov'){ selfFit=true; map.setView(selfPos,14) }
 }
+/* Jambatan baca-sahaja untuk Rider OS (rider-os.js). Rider OS memanggil fungsi Classic yang SAMA; tiada logik pesanan diduplikasi. */
+window.RKB_RIDER={ get user(){return user}, get me(){return me}, get orders(){return orders}, get online(){return online}, get selfPos(){return selfPos},
+  get lastFix(){return lastFix}, get gpsErr(){return gpsErr}, get gpsStarting(){return gpsStarting}, get jobCur(){return jobCur}, db, rm,
+  eligible, riderExtras, acceptOrder, queueJob, nextJob:()=>nextJob(), skip:()=>$('#jSkip').onclick(), toggleOnline:()=>$('#onBtn').onclick(),
+  showTab:t=>{ tab=t; render() }, onJob:null, silent:null };
 }
 </script>
+<link rel="stylesheet" href="rider-os.css?v=1">
+<script src="rider-os.js?v=1"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=79"></script>
 <style>

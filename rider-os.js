@@ -1,0 +1,289 @@
+/* MYRIDERKU RIDER OS — FASA 1 (Command Centre). Diluluskan Pengasas.
+   SENI BINA: lapisan paparan di atas rider.html. TIADA backend kedua. Semua tindakan memanggil fungsi Rider Classic sedia ada:
+     ONLINE/OFFLINE → #onBtn (startGps/stopGps) · Terima → acceptOrder() · Tolak → #jSkip · Senarai/status/bukti → paparan PESANAN (Classic)
+   Data: orders/selfPos/me daripada rider.html (pesanan & GPS SEBENAR). Prestasi: perfMe. Tiada data palsu, tiada pesaing rekaan.
+   Pilihan Rider: Rider OS ↔ Rider Classic (riderSetUi). Lalai Classic. Ralat → kembali ke Classic.
+   AUDIO (Web Audio + Web Speech, percuma): siren WEE-OO elektronik maks 3 kitaran, kemudian suara robot. Kelantangan app sahaja
+   (kelantangan sistem telefon TIDAK diubah). Berhenti serta-merta bila pesanan tiada lagi. Bilangan ulangan maks 3.
+   Amaran latar belakang / skrin terkunci: masih melalui notifikasi sedia ada (service worker) — BELUM disahkan pada peranti sebenar. */
+(function () {
+  'use strict';
+  var V = window.MYRIDERKU_V81, Q = function (s, r) { return (r || document).querySelector(s); };
+  if (!V || !V.riderOsStatus || !document.getElementById('app')) return;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var B = function () { return window.RKB_RIDER || {}; };   // jambatan baca-sahaja daripada rider.html
+  var G = function (name) { try { return B()[name]; } catch (e) { return undefined; } };
+  var S = { on: false, available: false, view: 'cmd', perf: null, seen: {}, alertK: null, alertT: null, sirenN: 0, expired: false, offerAt: null, busy: false };
+  var A = (function () { try { return Object.assign({ siren: true, voice: true, mech: false, vol: 0.9, rep: 3 }, JSON.parse(localStorage.getItem('rosAudio') || '{}')); } catch (e) { return { siren: true, voice: true, mech: false, vol: 0.9, rep: 3 }; } })();
+  var saveA = function () { try { localStorage.setItem('rosAudio', JSON.stringify(A)); } catch (e) {} };
+  var toast = function (t) { try { window.toast(t); } catch (e) {} };
+
+  /* ================= AUDIO ================= */
+  var ctx = null, sirenNodes = null, sirenTimer = null;
+  function ac() { try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { ctx = null; } return ctx; }
+  document.addEventListener('pointerdown', function () { if (S.on) ac(); }, { passive: true });
+  function mech() { if (!A.mech) return; var c = ac(); if (!c) return; var o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = 180; g.gain.setValueAtTime(0.25 * A.vol, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.08); o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.09); }
+  /** Siren WEE-OO: n kitaran (maks 3), setiap kitaran 1.2 s naik-turun. done() dipanggil selepas tamat. */
+  function siren(n, done) {
+    stopSiren(); var c = ac(); if (!c || !A.siren) { if (done) done(); return; }
+    n = Math.max(1, Math.min(3, n)); var t0 = c.currentTime + 0.05, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 2600;
+    for (var i = 0; i < n; i++) { var t = t0 + i * 1.2; o.frequency.setValueAtTime(620, t); o.frequency.linearRampToValueAtTime(1350, t + 0.6); o.frequency.linearRampToValueAtTime(620, t + 1.2); }
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.55 * A.vol, t0 + 0.05); g.gain.setValueAtTime(0.55 * A.vol, t0 + n * 1.2 - 0.08); g.gain.linearRampToValueAtTime(0, t0 + n * 1.2);
+    o.connect(f).connect(g).connect(c.destination); o.start(t0); o.stop(t0 + n * 1.2 + 0.05);
+    sirenNodes = { o: o, g: g }; sirenTimer = setTimeout(function () { sirenNodes = null; if (done) done(); }, n * 1200 + 120);
+  }
+  function stopSiren() { clearTimeout(sirenTimer); if (sirenNodes) { try { sirenNodes.g.gain.cancelScheduledValues(0); sirenNodes.g.gain.value = 0; sirenNodes.o.stop(); } catch (e) {} sirenNodes = null; } }
+  var VOICE = null;
+  function pickVoice() { try { var vs = speechSynthesis.getVoices() || []; VOICE = vs.find(function (v) { return /^ms/i.test(v.lang); }) || vs.find(function (v) { return /^id/i.test(v.lang); }) || null; } catch (e) { VOICE = null; } return VOICE; }
+  try { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); } catch (e) {}
+  function voiceName() { var v = VOICE || pickVoice(); return !('speechSynthesis' in window) ? 'Tiada sokongan suara pada pelayar ini' : !v ? 'Tiada suara Melayu/Indonesia pada telefon ini — suara dilangkau' : (/^ms/i.test(v.lang) ? 'Bahasa Melayu' : 'Bahasa Indonesia (paling hampir)') + ' · ' + v.name; }
+  function say(t) { if (!A.voice || !('speechSynthesis' in window)) return; var v = VOICE || pickVoice(); if (!v) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = 0.95; u.pitch = 0.55; u.volume = A.vol; speechSynthesis.speak(u); } catch (e) {} }
+  function hush() { stopSiren(); try { speechSynthesis.cancel(); } catch (e) {} }
+  var L = { amaran: 'AMARAN! AMARAN! PESANAN BAHARU! RIDER, SILA SEMAK DAN TERIMA PESANAN!', sasaran: 'SASARAN DIKESAN. PESANAN BERHAMPIRAN ANDA.',
+    terima: 'PESANAN BERJAYA DITERIMA. SILA MENUJU KE LOKASI PENGAMBILAN.', lain: 'MAKLUMAN. PESANAN TELAH DITERIMA OLEH RIDER LAIN.', tamat: 'TEMPOH KEUTAMAAN TAMAT. PESANAN KINI DIBUKA KEPADA RIDER LAIN.' };
+  /** Urutan amaran: siren (3 kitaran) → suara AMARAN; diulang A.rep kali (maks 3) selang 8 s selagi pesanan masih tersedia. */
+  function alarm(k) {
+    S.sirenN++; if (S.sirenN > Math.min(3, A.rep)) return;
+    siren(3, function () { if (S.alertK !== k) return; say(L.amaran); S.alertT = setTimeout(function () { if (S.alertK === k && avail(k)) alarm(k); }, 8000); });
+  }
+
+  /* ================= DATA RIDER CLASSIC ================= */
+  var orders = function () { return G('orders') || {}; };
+  var avail = function (k) { var o = orders()[k]; return !!(o && o.status === 'baru' && !o.riderUid); };
+  var me = function () { return G('me') || {}; };
+  var online = function () { return !!G('online'); };
+  var pos = function () { return G('selfPos') || null; };
+  var rm = function (v) { try { return G('rm')(v); } catch (e) { return 'RM ' + (+v || 0).toFixed(2); } };
+  function hav(a, b) { var R = 6371, t = function (x) { return x * Math.PI / 180; }, dLa = t(b[0] - a[0]), dLo = t(b[1] - a[1]); var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(t(a[0])) * Math.cos(t(b[0])) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
+  function brg(a, b) { var t = function (x) { return x * Math.PI / 180; }, y = Math.sin(t(b[1] - a[1])) * Math.cos(t(b[0])), x = Math.cos(t(a[0])) * Math.sin(t(b[0])) - Math.sin(t(a[0])) * Math.cos(t(b[0])) * Math.cos(t(b[1] - a[1])); return Math.atan2(y, x); }
+  function today() {
+    var u = G('user'), L0 = Object.values(orders()), t0 = new Date().setHours(0, 0, 0, 0), ex = G('riderExtras');
+    var d = L0.filter(function (o) { return u && o.riderUid === u.uid && o.status === 'selesai' && ((o.t && o.t.selesai) || 0) >= t0; });
+    return { n: d.length, sum: d.reduce(function (s, o) { try { return s + ex(o).total; } catch (e) { return s; } }, 0) };
+  }
+  function activeJob() { var u = G('user'); return Object.values(orders()).find(function (o) { return u && o.riderUid === u.uid && (o.status === 'diterima' || o.status === 'diambil'); }); }
+
+  /* ================= SHELL ================= */
+  var ICON = { cmd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>',
+    psn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+    kom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.6c1.9.7 3.1 2.6 3.5 5.4"/></svg>',
+    arn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 21h8"/></svg>',
+    prf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-7 8-7s7 2.5 8 7"/></svg>' };
+  function shell() {
+    if (Q('#ros')) return;
+    var w = document.createElement('div'); w.id = 'ros';
+    w.innerHTML = '<div id="rosMain"></div><nav id="rosTabs" aria-label="Rider OS">'
+      + [['cmd', 'COMMAND'], ['psn', 'PESANAN'], ['kom', 'KOMUNITI'], ['arn', 'ARENA'], ['prf', 'PROFIL']].map(function (t) { return '<button type="button" data-v="' + t[0] + '">' + ICON[t[0]] + t[1] + '</button>'; }).join('') + '</nav>'
+      + '<div id="rosAlert" class="hide" role="alertdialog" aria-modal="true" aria-labelledby="rosAlT"></div>';
+    document.body.appendChild(w);
+    Q('#rosTabs').onclick = function (e) { var b = e.target.closest('button[data-v]'); if (b) { mech(); go(b.dataset.v); } };
+  }
+  function go(v) {
+    if (v === 'kom') { location.href = 'komuniti.html?as=rider'; return; }
+    S.view = v === 'psn' ? 'psn' : v;
+    document.body.classList.toggle('ros-cmd', S.view !== 'psn');
+    Array.prototype.forEach.call(document.querySelectorAll('#rosTabs button'), function (b) { b.classList.toggle('on', b.dataset.v === S.view); });
+    if (S.view === 'psn') { window.scrollTo({ top: 0 }); return; }
+    Q('#rosMain').scrollTop = 0; draw(true);
+  }
+  function head(t) {
+    var m = me(), tier = S.perf && S.perf.me && S.perf.me.tier;
+    return '<div class="ros-hd"><div class="id"><b>' + t + '</b><small>' + esc(m.name || 'Rider') + (m.plate ? ' · ' + esc(m.plate) : '') + '</small></div>'
+      + (tier ? '<span class="ros-tier">' + esc(tier.n || tier.k || '') + '</span>' : '') + '</div>';
+  }
+
+  /* ---------- COMMAND ---------- */
+  var opening = false;
+  function cmd() {
+    var on = online(), a = activeJob(), h = head('COMMAND CENTRE');
+    if (!on) {
+      var m = me(), gpsErr = G('gpsErr') || '', net = navigator.onLine, starting = opening || G('gpsStarting');
+      h += '<div class="ros-plate ros-st"><span class="ros-led"></span><b>OFFLINE</b> — Pintu terkunci. Pesanan tidak diterima.</div>'
+        + '<div class="ros-vault' + (opening ? ' spin' : '') + '" id="rosVault">' + [[50, -2], [50, 102], [-2, 50], [102, 50], [16, 16], [84, 16], [16, 84], [84, 84]].map(function (p) { return '<i class="bo" style="left:calc(' + p[0] + '% - 3.5%);top:calc(' + p[1] + '% - 3.5%)"></i>'; }).join('')
+        + '<div class="ros-wheel"></div><div class="ros-hub">M</div></div>'
+        + '<button class="ros-go" id="rosOpen" type="button"' + (starting ? ' disabled' : '') + '>' + (starting ? 'MEMBUKA PINTU…' : '⏻  BUKA PINTU · ONLINE') + '</button>'
+        + '<div class="ros-chk"><b>Semakan sistem sebelum ONLINE</b><br>'
+        + (m.approved === true ? '<span class="ros-ok">✔</span> Akaun Rider diluluskan' : '<span class="ros-bad">✖</span> Akaun belum diluluskan') + '<br>'
+        + (net ? '<span class="ros-ok">✔</span> Sambungan internet' : '<span class="ros-bad">✖</span> Tiada internet') + '<br>'
+        + (gpsErr ? '<span class="ros-bad">✖</span> GPS: ' + esc(gpsErr) : starting ? '<span class="ros-wait">◌</span> Mencari isyarat GPS…' : '<span class="ros-wait">◌</span> GPS dihidupkan bila pintu dibuka') + '<br>'
+        + (ctx && ctx.state === 'running' ? '<span class="ros-ok">✔</span> Bunyi amaran sedia' : '<span class="ros-wait">◌</span> Bunyi amaran aktif selepas anda tekan butang') + '</div>';
+    } else {
+      var t = today(), p = S.perf && S.perf.me, lf = G('lastFix') || 0, age = lf ? Math.round((Date.now() - lf) / 1000) : null;
+      h += '<div class="ros-stats"><div class="ros-plate"><b>' + t.n + '</b><small>Pesanan hari ini</small></div><div class="ros-plate"><b>' + esc(rm(t.sum)) + '</b><small>Pendapatan hari ini</small></div>'
+        + '<div class="ros-plate"><b>' + (p ? (p.all.points || 0).toLocaleString('ms-MY') : '—') + '</b><small>Mata Prestasi</small></div></div>'
+        + '<div class="ros-radar" id="rosRadar"><div class="sw"></div><div class="x"></div><div class="me"></div></div>'
+        + '<div class="ros-plate ros-bar"><span><span class="ros-led on"></span><b>ONLINE · MENGIMBAS</b></span><span style="color:#aab4cc">' + (age == null ? 'GPS…' : 'GPS ' + age + ' s lalu') + '</span></div>'
+        + (a ? '<div class="ros-plate ros-job"><b>TUGAS AKTIF #' + esc(a.ref || '') + '</b><div style="font-size:12.5px;margin-top:4px">' + (a.status === 'diterima' ? 'Menuju lokasi pengambilan' : 'Menuju lokasi penghantaran') + '</div><button class="ros-sbtn" type="button" data-act="aktif">BUKA TUGAS</button></div>' : '')
+        + '<div class="ros-aud"><button type="button" data-a="siren" class="' + (A.siren ? '' : 'x') + '">🚨 Siren ' + (A.siren ? 'ON' : 'OFF') + '</button><button type="button" data-a="voice" class="' + (A.voice ? '' : 'x') + '">🤖 Suara ' + (A.voice ? 'ON' : 'OFF') + '</button><button type="button" data-a="mech" class="' + (A.mech ? '' : 'x') + '">⚙ Mekanikal ' + (A.mech ? 'ON' : 'OFF') + '</button><button type="button" data-act="prf">🔊 ' + Math.round(A.vol * 100) + '%</button></div>'
+        + '<button class="ros-go off" id="rosClose" type="button">TUTUP PINTU · OFFLINE</button>'
+        + '<div class="ros-note">Radar memaparkan pesanan SEBENAR yang tersedia untuk anda sahaja. Tiada Rider pesaing palsu dan tiada lokasi rekaan.</div>';
+    }
+    return h;
+  }
+  function radar() {
+    var R = Q('#rosRadar'); if (!R) return;
+    Array.prototype.forEach.call(R.querySelectorAll('.ros-blip,.ros-blab,.rg,.ros-empty'), function (x) { x.remove(); });
+    var me0 = pos(), list = Object.keys(orders()).filter(avail).map(function (k) { var o = orders()[k]; return { k: k, o: o, d: me0 && o.pick ? hav(me0, [o.pick.lat, o.pick.lng]) : null }; }).filter(function (x) { return x.d != null && x.d <= 15; });
+    var far = list.reduce(function (m, x) { return Math.max(m, x.d); }, 0), range = far <= 3 ? 3 : far <= 5 ? 5 : far <= 10 ? 10 : 15;
+    [1, 2, 3].forEach(function (i) { var s = document.createElement('span'); s.className = 'rg'; s.style.top = (50 - i * 16.4 - 1) + '%'; s.textContent = (range * i / 3).toFixed(range < 6 ? 0 : 1).replace(/\.0$/, '') + ' km'; R.appendChild(s); });
+    if (!me0) { var e0 = document.createElement('div'); e0.className = 'ros-empty'; e0.textContent = 'Menunggu GPS…'; R.appendChild(e0); return; }
+    if (!list.length) { var e = document.createElement('div'); e.className = 'ros-empty'; e.textContent = 'Tiada pesanan baharu berhampiran · terus mengimbas'; R.appendChild(e); }
+    var elig = G('eligible');
+    list.forEach(function (x) {
+      var a = brg(me0, [x.o.pick.lat, x.o.pick.lng]), r = Math.min(1, x.d / range) * 49, L0 = 50 + r * Math.sin(a), T0 = 50 - r * Math.cos(a), ok = !elig || elig(x.o);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ros-blip' + (ok ? '' : ' lock'); b.style.left = L0 + '%'; b.style.top = T0 + '%'; b.dataset.k = x.k; b.setAttribute('aria-label', 'Pesanan ' + x.d.toFixed(1) + ' km');
+      var l = document.createElement('span'); l.className = 'ros-blab'; l.style.left = L0 + '%'; l.style.top = T0 + '%'; l.textContent = (ok ? 'PESANAN · ' : '🔒 ') + x.d.toFixed(1) + ' km';
+      R.appendChild(b); R.appendChild(l);
+      if (!S.seen[x.k]) { S.seen[x.k] = 1; if (ok && !S.alertK) say(L.sasaran); }
+    });
+  }
+
+  /* ---------- ARENA (data sebenar perfMe; Liga Pembimbing = FASA 2) ---------- */
+  function arena() {
+    var p = S.perf, h = head('ARENA');
+    if (!p) return h + '<div class="ros-plate">Memuatkan prestasi sebenar…</div>';
+    var m = p.me || {}, wk = p.rank && p.rank.week, mo = p.rank && p.rank.month;
+    h += '<div class="ros-plate" style="text-align:center"><div class="ros-h3">PERINGKAT ANDA</div><div class="ros-big">' + esc((m.tier && (m.tier.n || m.tier.k)) || '—') + '</div><div style="font-size:12.5px;color:#c9cfdc">' + (m.all ? (m.all.points || 0).toLocaleString('ms-MY') : 0) + ' Mata Prestasi keseluruhan</div></div>'
+      + '<div class="ros-stats ros-sec"><div class="ros-plate"><b>' + ((m.week && m.week.done) || 0) + '</b><small>Selesai minggu ini</small></div><div class="ros-plate"><b>' + (wk ? '#' + wk.rank : '—') + '</b><small>Ranking minggu</small></div><div class="ros-plate"><b>' + (mo ? '#' + mo.rank : '—') + '</b><small>Ranking bulan</small></div></div>'
+      + '<div class="ros-plate ros-sec"><button class="ros-link" type="button" data-act="board">Papan ranking penuh <span>›</span></button><a class="ros-link" href="pembimbing.html">Program Pembimbing <span>›</span></a></div>'
+      + '<div class="ros-note">Peringkat: Gangsa · Perak · Emas · Platinum (formula Mata Prestasi sedia ada). Ranking tidak mempengaruhi agihan pesanan. Liga & cabaran Arena dibina dalam FASA 2.</div>';
+    return h;
+  }
+  /* ---------- PROFIL & TETAPAN ---------- */
+  function profil() {
+    var sw = function (k) { return '<button type="button" class="ros-sw' + (A[k] ? ' on' : '') + '" data-a="' + k + '" aria-pressed="' + !!A[k] + '"></button>'; };
+    return head('PROFIL · TETAPAN')
+      + '<div class="ros-plate"><div class="ros-h3">PAPARAN</div><div class="ros-seg"><button type="button" class="on">RIDER OS</button><button type="button" data-act="classic">RIDER CLASSIC</button></div><div class="ros-note" style="margin-top:6px">Tukar bila-bila masa. Pesanan, status dan wallet tidak terjejas.</div></div>'
+      + '<div class="ros-plate ros-sec"><div class="ros-h3">BUNYI AMARAN</div>'
+      + '<div class="ros-tg"><span>Siren Kecemasan<small>WEE-OO bila pesanan baharu (maks 3 kitaran)</small></span>' + sw('siren') + '</div>'
+      + '<div class="ros-tg"><span>Suara Robot<small>' + esc(voiceName()) + '</small></span>' + sw('voice') + '</div>'
+      + '<div class="ros-tg"><span>Bunyi Mekanikal<small>Butang & tab</small></span>' + sw('mech') + '</div>'
+      + '<div class="ros-tg"><span>Ulang Amaran<small>Selagi pesanan masih tersedia</small></span><span class="ros-seg" style="width:140px">' + [1, 2, 3].map(function (n) { return '<button type="button" data-rep="' + n + '" class="' + (A.rep === n ? 'on' : '') + '">' + n + '×</button>'; }).join('') + '</span></div>'
+      + '<div style="font-size:13px;margin-top:8px">Kelantangan amaran app <b style="float:right;color:#D4AF37" id="rosVolT">' + Math.round(A.vol * 100) + '%</b></div><input class="ros-rng" id="rosVol" type="range" min="10" max="100" step="5" value="' + Math.round(A.vol * 100) + '" aria-label="Kelantangan amaran">'
+      + '<div class="ros-note">Kelantangan sistem telefon tidak diubah. Jika telefon dalam mod senyap/getar, naikkan kelantangan media.</div>'
+      + '<button class="ros-sbtn" type="button" data-act="test">▶ UJI BUNYI</button></div>'
+      + '<div class="ros-plate ros-sec"><div class="ros-h3">AKAUN</div><button class="ros-link" type="button" data-act="plate">Profil & no. plat <span>›</span></button><a class="ros-link" href="pengeluaran.html?as=rider">Wallet & pengeluaran <span>›</span></a><a class="ros-link" href="pembimbing.html">Program Pembimbing <span>›</span></a></div>';
+  }
+  function draw(full) {
+    var M = Q('#rosMain'); if (!M || !S.on || S.view === 'psn') return;
+    var html = S.view === 'arn' ? arena() : S.view === 'prf' ? profil() : cmd();
+    if (full || M.dataset.sig !== S.view + online() + !!activeJob()) { M.innerHTML = html; M.dataset.sig = S.view + online() + !!activeJob(); }
+    else if (S.view === 'cmd') {   // kemas kini ringan tanpa menyentuh radar yang sedang beranimasi
+      var tmp = document.createElement('div'); tmp.innerHTML = html;
+      ['.ros-stats', '.ros-bar', '.ros-aud', '.ros-chk', '#rosOpen'].forEach(function (s) { var a = Q(s, M), b = Q(s, tmp); if (a && b && a.outerHTML !== b.outerHTML) a.outerHTML = b.outerHTML; });
+    }
+    if (S.view === 'cmd' && online()) radar();
+  }
+  document.addEventListener('click', function (e) {
+    if (!S.on) return;
+    var t = e.target.closest('#rosMain [data-a],#rosMain [data-act],#rosMain [data-rep],#rosOpen,#rosClose,#rosMain .ros-blip'); if (!t) return;
+    mech();
+    if (t.id === 'rosOpen') { ac(); opening = true; draw(true); setTimeout(function () { try { B().toggleOnline(); } catch (x) {} }, 700); var w = 0, iv = setInterval(function () { if (online() || G('gpsErr') || ++w > 40) { clearInterval(iv); opening = false; draw(true); } }, 500); return; }
+    if (t.id === 'rosClose') { try { B().toggleOnline(); } catch (x) {} setTimeout(function () { draw(true); }, 400); return; }
+    if (t.classList.contains('ros-blip')) { var k = t.dataset.k, o = orders()[k], el = G('eligible'); if (o && (!el || el(o))) { try { G('queueJob')(k); } catch (x) {} } else toast('Baki Wallet tersedia tidak mencukupi untuk pesanan COD ini.'); return; }
+    if (t.dataset.rep) { A.rep = +t.dataset.rep; saveA(); draw(true); return; }
+    if (t.dataset.a) { A[t.dataset.a] = !A[t.dataset.a]; saveA(); draw(true); return; }
+    var a = t.dataset.act;
+    if (a === 'aktif') { try { B().showTab('aktif'); } catch (x) {} go('psn'); }
+    else if (a === 'prf') go('prf');
+    else if (a === 'board') { try { MRPro.perf('rider'); } catch (x) {} }
+    else if (a === 'plate') { try { Q('#prof').click(); } catch (x) {} }
+    else if (a === 'test') { ac(); S.sirenN = 0; siren(1, function () { say(L.amaran); }); }
+    else if (a === 'classic') setUi('classic');
+  });
+  document.addEventListener('input', function (e) { if (e.target.id === 'rosVol') { A.vol = +e.target.value / 100; saveA(); var t = Q('#rosVolT'); if (t) t.textContent = e.target.value + '%'; } });
+
+  /* ---------- SASARAN DIKESAN (menggantikan modal #job bila Rider OS aktif) ---------- */
+  function txt(id) { var e = document.getElementById(id); return e ? e.textContent : ''; }
+  function openAlert(k) {
+    var o = orders()[k]; if (!o) return;
+    if (S.alertK !== k) { hush(); clearTimeout(S.alertT); S.alertK = k; S.sirenN = 0; S.expired = false; S.offerAt = null;
+      var u = G('user'), db = G('db'); if (u && db) db.ref('riderOffers/' + u.uid + '/' + k + '/at').once('value').then(function (s) { if (S.alertK === k) { S.offerAt = s.val(); tick(); } }).catch(function () {});
+      alarm(k); }
+    var me0 = pos(), d = me0 && o.pick ? hav(me0, [o.pick.lat, o.pick.lng]) : null;
+    Q('#rosAlert').innerHTML = '<div class="ros-al"><div class="sir"><div class="ros-lamp"></div><div><b id="rosAlT">SASARAN DIKESAN</b><small>PESANAN BAHARU' + (d != null ? ' · ' + d.toFixed(1) + ' KM DARI ANDA' : '') + '</small></div></div>'
+      + '<div class="ros-plate" style="margin-top:14px"><div class="ros-pt"><i style="background:#D4AF37"></i><div><b>AMBIL</b><small>' + esc(txt('jP')) + '</small></div></div><div class="ros-pt"><i style="background:#D70000"></i><div><b>HANTAR</b><small>' + esc(txt('jD')) + '</small></div></div>'
+      + (o.notes ? '<div class="ros-pt"><i style="background:#8792ad"></i><div><b>NOTA</b><small>' + esc(o.notes) + '</small></div></div>' : '') + '</div>'
+      + '<div class="ros-facts"><div><b>' + esc(txt('jPrice')) + '</b><small>UPAH ANDA</small></div><div><b>' + (+o.km || 0).toFixed(1) + ' km</b><small>JARAK HANTARAN</small></div><div><b>' + (o.pay === 'cash' ? 'COD' : 'ONLINE') + '</b><small>BAYARAN</small></div></div>'
+      + '<div class="ros-tm" id="rosTm"></div>'
+      + '<div class="ros-slide" id="rosSl"><div class="fl"></div><div class="ros-knob" id="rosKn">›</div><em>LERET UNTUK TERIMA</em></div>'
+      + '<button class="ros-dec" type="button" id="rosDec">Bukan sekarang</button></div>';
+    Q('#rosAlert').classList.remove('hide'); slider(k); tick();
+    Q('#rosDec').onclick = function () { closeAlert(); try { B().skip(); } catch (x) {} };
+  }
+  function tick() {
+    var el = Q('#rosTm'); if (!el || !S.alertK) return;
+    var left = S.offerAt ? Math.max(0, Math.ceil((S.offerAt + 60000 - Date.now()) / 1000)) : null;
+    if (left === null) { el.innerHTML = '<div class="ros-ring" style="background:#2a3150"><span>∞</span></div><div><b style="color:#D4AF37">TERBUKA</b><br>Pesanan ini dibuka kepada Rider yang layak. Siapa terima dahulu.</div>'; return; }
+    if (left === 0 && !S.expired) { S.expired = true; hush(); say(L.tamat); }
+    var pct = Math.round((left / 60) * 100);
+    el.innerHTML = '<div class="ros-ring" style="background:conic-gradient(#D4AF37 0 ' + pct + '%,#2a3150 ' + pct + '% 100%)"><span>' + left + '</span></div><div><b style="color:#D4AF37">' + (left ? 'KEUTAMAAN ANDA' : 'KEUTAMAAN TAMAT') + '</b><br>' + (left ? 'Anda antara Rider terdekat. Selepas 60 saat pesanan dibuka kepada Rider lain.' : 'Pesanan kini dibuka kepada Rider lain. Anda masih boleh menerima jika belum diambil.') + '</div>';
+  }
+  function closeAlert() { hush(); clearTimeout(S.alertT); S.alertK = null; var a = Q('#rosAlert'); if (a) { a.classList.add('hide'); a.innerHTML = ''; } }
+  function slider(k) {
+    var sl = Q('#rosSl'), kn = Q('#rosKn'), fl = Q('.fl', sl), x0 = null, max = 0, cur = 0;
+    var set = function (x) { cur = Math.max(0, Math.min(max, x)); kn.style.left = (4 + cur) + 'px'; fl.style.width = (62 + cur) + 'px'; };
+    kn.addEventListener('pointerdown', function (e) { if (S.busy) return; x0 = e.clientX - cur; max = sl.clientWidth - 58; try { kn.setPointerCapture(e.pointerId); } catch (x) {} ac(); });
+    kn.addEventListener('pointermove', function (e) { if (x0 != null) set(e.clientX - x0); });
+    var up = function () { if (x0 == null) return; x0 = null; if (cur >= max * 0.9) { set(max); accept(k); } else set(0); };
+    kn.addEventListener('pointerup', up); kn.addEventListener('pointercancel', function () { x0 = null; set(0); });
+    kn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); accept(k); } });
+    kn.tabIndex = 0; kn.setAttribute('role', 'button'); kn.setAttribute('aria-label', 'Terima pesanan');
+  }
+  async function accept(k) {
+    if (S.busy) return; S.busy = true; hush(); clearTimeout(S.alertT);
+    var sl = Q('#rosSl'); if (sl) { sl.classList.add('busy'); Q('em', sl).textContent = 'MENERIMA…'; }
+    var ok = false; try { ok = await G('acceptOrder')(k); } catch (e) { ok = false; }
+    S.busy = false; closeAlert();
+    try { G('nextJob')(); } catch (e) {}
+    if (ok) { say(L.terima); try { B().showTab('aktif'); } catch (e) {} go('psn'); }
+  }
+  /* Sambung ke aliran tawaran Rider Classic: nextJob() mengisi modal #job lalu memanggil RKB_RIDER.onJob(k).
+     Bila Rider OS aktif, modal Classic disorok dan Sasaran Dikesan dipaparkan; bunyi Classic disenyapkan (siren OS digunakan). */
+  function hook() {
+    var b = B(); if (!b || b.onJob === sync) return;
+    b.onJob = sync; b.silent = function () { return S.on; };
+  }
+  function sync(k) {
+    if (!S.on) return;
+    if (k) { var job = Q('#job'); if (job) job.classList.add('hide'); openAlert(k); }
+    else if (S.alertK) closeAlert();
+  }
+  setInterval(function () {   // pesanan sudah diambil Rider lain → hentikan amaran serta-merta
+    if (!S.on || !S.alertK || S.busy) return;
+    if (!avail(S.alertK)) { var k = S.alertK; closeAlert(); say(L.lain); try { if (G('jobCur') === k) G('nextJob')(); } catch (e) {} }
+    else tick();
+  }, 1000);
+
+  /* ================= HIDUP / MATI ================= */
+  async function setUi(ui) {
+    try { await V.riderSetUi(ui); } catch (e) { toast(e.message || 'Tidak dapat menukar paparan.'); return; }
+    if (ui === 'os') enable(); else disable();
+    toast(ui === 'os' ? 'Rider OS diaktifkan' : 'Kembali ke Rider Classic');
+  }
+  function enable() {
+    try { shell(); hook(); S.on = true; document.body.classList.add('ros-on'); go('cmd'); loadPerf(); try { Q('#rosTry') && Q('#rosTry').remove(); } catch (e) {} if (G('jobCur') && Q('#job') && !Q('#job').classList.contains('hide')) sync(G('jobCur')); }
+    catch (e) { console.error('Rider OS', e); disable(); }
+  }
+  function disable() {
+    S.on = false; closeAlert(); document.body.classList.remove('ros-on', 'ros-cmd'); var k = G('jobCur'); if (k && Q('#job')) Q('#job').classList.remove('hide'); tryBtn();
+  }
+  function tryBtn() {
+    if (!S.available || S.on || Q('#rosTry')) return; var acts = Q('.ridercard .acts'); if (!acts) return;
+    var b = document.createElement('button'); b.id = 'rosTry'; b.type = 'button'; b.className = 'btn gry sm ros-try'; b.textContent = '🤖 Cuba Rider OS'; b.onclick = function () { ac(); setUi('os'); }; acts.appendChild(b);
+  }
+  async function loadPerf() { try { var r = await V.perfMe('rider'); S.perf = (r && r.data) || r; draw(true); } catch (e) {} }
+  var booting = false;
+  async function boot() {
+    if (booting) return false;
+    var u = G('user'), m = me();
+    if (!u || m.approved !== true || Q('#app').classList.contains('hide')) return false;
+    booting = true;
+    try { var r = await V.riderOsStatus(); r = (r && r.data) || r; S.available = !!r.available; if (r.ui === 'os') enable(); else tryBtn(); } catch (e) { /* gagal → kekal Classic */ }
+    return true;
+  }
+  var bt = setInterval(function () { boot().then(function (ok) { if (ok) clearInterval(bt); }); }, 1500);
+  setInterval(function () { if (S.on) draw(false); }, 2000);
+  window.RiderOS = { enable: enable, disable: disable, state: S, audio: A };
+})();

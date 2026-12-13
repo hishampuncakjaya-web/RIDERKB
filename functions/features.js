@@ -24,6 +24,8 @@ const FEATURES = [
   { k: 'lencana', label: 'Lencana Pencapaian (data sebenar, tiada wang)', built: true, def: true, needs: 'Sudah berfungsi.' },
   { k: 'gambarKomuniti', label: 'Gambar Komuniti (siaran, stori & ulasan — simpanan Cloudinary)', built: true, def: false,
     needs: 'CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY dan CLOUDINARY_API_SECRET dalam environment variables backend. Tiada Base64 baharu dalam RTDB.' },
+  { k: 'riderOS', label: 'Rider OS (paparan Command Centre — pilihan Rider, Classic kekal lalai)', built: true, def: false,
+    needs: 'Sudah dibina. Pilih kumpulan perintis di Admin › Kunci Ciri › Rider OS, kemudian aktifkan.' },
   { k: 'stori', label: 'Stori 24 Jam (gambar/teks hilang selepas sehari)', built: true, def: true, needs: 'Sudah berfungsi.' },
   { k: 'ulasanPesanan', label: 'Ulasan Bergambar daripada Pesanan Selesai → Suapan', built: true, def: true, needs: 'Sudah berfungsi (pesanan sebenar sahaja).' },
   { k: 'cabaran', label: 'Cabaran Mingguan & Juara (lencana sahaja, tiada wang)', built: true, def: true, needs: 'Sudah berfungsi (data sebenar).' },
