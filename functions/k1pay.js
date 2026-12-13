@@ -24,7 +24,7 @@ const { tx } = require('./lib/tx');
 const fin = require('./lib/finance');
 const L = require('./lib/ledger');
 
-const PAY_MS = 15 * 60000, REJECT_MS = 10 * 60000, OVERDUE_MS = 10 * 60000, URL_TTL_S = 600;
+const BILL_MS = 60 * 60000, PAY_MS = 15 * 60000, REJECT_MS = 10 * 60000, OVERDUE_MS = 10 * 60000, URL_TTL_S = 600;
 const DAILY_PROOFS = 12, MAX_DATAURL = 1400000;
 const OPEN = ['manual_pending', 'proof_submitted', 'proof_rejected'];
 const NOT_SET = 'BELUM_DITETAPKAN';
@@ -119,7 +119,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       orderId: String(d.orderId), ref: o.ref || null, kind: loc.kind, pay: o.pay, status: o.status, paymentStatus: o.paymentStatus || null,
       payment: p ? { status: p.status, amountDue: p.amountDue, payBy: p.payBy, rejectReason: p.rejectReason || null, verified: !!p.verified, proofAt: (p.proof && p.proof.at) || null } : null,
       payTo: { bank: pub.bank || '', acc: pub.acc || '', name: pub.name || '', qr: pub.qr || '' },
-      uploadReady: cfg().ok, serverTime: Date.now(),
+      uploadReady: cfg().ok, billplz: !!(deps.billplzOn && await deps.billplzOn().catch(() => false)), serverTime: Date.now(),
     };
   };
 
@@ -277,6 +277,29 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     await db.ref().update({ 'settings/pay': pay, 'publicConfig/payment': { bank, acc, name, qr: qr || null } });
     await audit('settings', null, null, by, bank + ' ' + acc.slice(-4));
     return { ok: true, payment: { bank, acc, name, qr: qr || '' } };
+  };
+
+  /** Bil Billplz dicipta: lanjutkan tempoh sehingga BILL_MS supaya pesanan tidak dibatalkan semasa pelanggan membayar FPX. */
+  /** Sebelum bil Billplz dicipta: elak bayar dua kali (resit sedang disemak) atau bayar pesanan yang sudah tamat. */
+  api.billGuard = async (orderId, vendorUid) => {
+    let loc; try { loc = await locate(orderId, vendorUid); } catch (_) { return; }   // bukan pesanan K1 → semakan biasa paymentCreate
+    if (!loc.o.payHold) return;
+    await api.expireDue(Date.now(), orderId);
+    const o = (await val(loc.path)) || {}, p = o.payment || {};
+    if (p.status === 'proof_submitted') throw new HttpsError('failed-precondition', 'Resit anda sedang disemak Admin. Jangan bayar sekali lagi.');
+    if (p.status === 'expired_unpaid' || ['batal', 'ditolak'].includes(o.status)) throw new HttpsError('failed-precondition', 'Tempoh bayaran tamat dan pesanan telah dibatalkan.');
+  };
+
+  api.noteBill = async (orderId, vendorUid) => {
+    const loc = await locate(orderId, vendorUid), now = Date.now();
+    if (!loc.o.payHold) return;
+    await tx(db.ref(loc.path), (o) => {
+      if (o === null) return null;
+      if (!o.payHold || !o.payment || !['manual_pending', 'proof_rejected'].includes(o.payment.status)) return;
+      o.payment = Object.assign({}, o.payment, { billAt: now, payBy: Math.max(Number(o.payment.payBy || 0), now + BILL_MS) });
+      return o;
+    });
+    await db.ref('payQueue/' + orderId).update({ billAt: now, payBy: now + BILL_MS });
   };
 
   /* ---------- Tamat tempoh (cron setiap minit + semasa Admin/Customer membuka) ---------- */

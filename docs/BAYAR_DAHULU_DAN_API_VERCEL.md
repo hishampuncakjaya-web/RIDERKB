@@ -21,7 +21,19 @@ Status: **kod siap dan diuji di emulator. BELUM DI-DEPLOY.** Tiada perubahan dib
 6. Semua tindakan direkod dalam `paymentAudit`. Rujukan bank yang sama pada pesanan lain ditanda ⚠️.
 7. Pesanan **COD tidak berubah**.
 
-Untuk Billplz (kekal HOLD): jika diaktifkan kelak, pegangan pesanan hanya dilepaskan selepas callback disahkan pelayan.
+### Billplz (FPX / Kad) — dihidupkan atas arahan Pengasas ("on semuanya termasuklah billplz")
+
+- Pada skrin bayaran yang sama, pelanggan nampak butang **🏦 Bayar FPX / Kad (Billplz)** di atas pilihan Transfer/QR. Butang ini muncul **hanya** apabila:
+  1. tiga kunci Billplz ada dalam Environment Variables; **dan**
+  2. Admin menghidupkan **Bayaran Online** di Kunci Ciri (taip `AKTIF`).
+
+  Jika salah satu tiada, butang tidak dipaparkan; tiada butang hiasan.
+- Amaun bil dikira pelayan. Pesanan hanya ditanda **dibayar** selepas callback bertandatangan X-Signature **dan** semakan semula bil dengan Billplz. Pegangan (`payHold`) kemudian dilepaskan, dan pesanan dihantar kepada rider atau vendor.
+- Semasa bil Billplz dibuka, tempoh bayaran dilanjutkan kepada **60 minit**, supaya pesanan tidak dibatalkan ketika pelanggan berada di halaman FPX bank.
+- **Elak bayar dua kali:**
+  - jika resit Transfer/QR sedang disemak Admin, bil Billplz **tidak** boleh dicipta;
+  - pesanan yang sudah tamat tempoh juga tidak boleh dibayar.
+- Top Up Wallet kekal **AKAN DATANG** (suis berasingan); tidak berubah.
 
 Akaun dan QR rasmi diurus di Admin Kewangan → **Akaun bayaran rasmi**:
 - QR dimuat naik ke Cloudinary, dan RTDB menyimpan URL sahaja;
@@ -52,15 +64,17 @@ Akaun dan QR rasmi diurus di Admin Kewangan → **Akaun bayaran rasmi**:
 | Suite | Keputusan |
 |---|---|
 | k1pay (Bayar Dahulu backend) | 16/16 |
-| v93-journey | 49/49 |
+| v93-journey (termasuk Billplz + K1: butang, lanjutan 60 minit, sekatan bayar dua kali) | 50/50 |
 | regression | 64/64 |
 | social / social2 / social3 / features / push / pro-v2 / images | 15/15 · 9/9 · 8/8 · 11/11 · 11/11 · 17/17 · 15/15 |
 | rules-v93 | 24/24 |
-| API Vercel (handler sebenar + token Auth Emulator + jambatan frontend) | 10/10 |
+| API Vercel (handler sebenar + token Auth Emulator + jambatan frontend + laluan callback Billplz) | 11/11 |
+| Widget butang FPX (pelayar sebenar: tersembunyi bila OFF; bila ON membuka halaman Billplz) | 2/2 |
 | UI e2e (pelayar sebenar, termasuk 4 ujian Bayar Dahulu) | 38/38 |
 
 **Belum diuji:**
 - muat naik ke akaun Cloudinary sebenar (stub mengesahkan tandatangan);
 - deploy sebenar ke Vercel;
 - peranti Android sebenar;
-- pemindahan bank sebenar.
+- pemindahan bank sebenar;
+- **bayaran Billplz sebenar** (Billplz sandbox/LIVE tidak boleh dihubungi dari persekitaran ujian; API Billplz diganti stub yang meniru bil dan X-Signature).

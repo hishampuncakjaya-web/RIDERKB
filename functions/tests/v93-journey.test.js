@@ -317,6 +317,7 @@ async function webhook(fields, key) {
     await call('createCustomerOrder', 'C1', orderData(O3, { pay: 'online' }));
     await fails(call('paymentCreate', 'C1', { purpose: 'order', orderId: O3 }), 'failed-precondition', /belum diaktifkan/);
     expect(fetchLog.length === 0, 'Billplz dihubungi tanpa kunci');
+    expect((await call('customerGetPayment', 'C1', { orderId: O3 })).billplz === false, 'butang Billplz dipapar tanpa kunci');
   });
   process.env.BILLPLZ_API_KEY = 'kunci-ujian'; process.env.BILLPLZ_XSIGN_KEY = 'xsign-ujian'; process.env.BILLPLZ_COLLECTION_ID = 'col_ujian';
   /* Admin mengaktifkan suis Bayaran Online (Kunci Ciri) — hanya mungkin selepas kunci sebenar wujud. */
@@ -328,6 +329,18 @@ async function webhook(fields, key) {
     payId = r.payId; billId = (await val('payments/' + payId)).billId;
     expect(r.amount === 7.4 && BILLS[billId].amount === 740 && r.url.includes(billId), JSON.stringify(r));
     expect((await val('orders/' + O3 + '/paymentStatus')) !== 'paid' && (await val('orders/' + O3 + '/payHold')) === true, 'ditanda dibayar terlalu awal');
+  });
+  await T('BILLPLZ+K1: butang FPX dipapar bila aktif; tempoh dilanjutkan 60 minit semasa bil dibuka; resit dalam semakan → tiada bil kedua', async () => {
+    const g = await call('customerGetPayment', 'C1', { orderId: O3 });
+    expect(g.billplz === true && g.payment.payBy > Date.now() + 50 * 60000, JSON.stringify(g.payment));
+    expect((await val('payQueue/' + O3 + '/billAt')) > 0, 'billAt payQueue');
+    await db.ref('ratelimit').remove();
+    const O5 = 'ordUJIANBP01'; await call('createCustomerOrder', 'C1', orderData(O5, { pay: 'online' }));
+    await db.ref('orders/' + O5 + '/payment/status').set('proof_submitted');
+    const n = Object.keys((await val('payments')) || {}).length;
+    await fails(call('paymentCreate', 'C1', { purpose: 'order', orderId: O5 }), 'failed-precondition', /sedang disemak/);
+    expect(Object.keys((await val('payments')) || {}).length === n, 'bil kedua dicipta');
+    await db.ref('orders/' + O5).update({ status: 'batal' }); await db.ref('payQueue/' + O5).remove();
   });
   await T('WEBHOOK: tandatangan palsu ditolak (400); status kekal belum dibayar', async () => {
     const w = await webhook({ id: billId, paid: 'true', state: 'paid', amount: '740' }, 'kunci-salah');

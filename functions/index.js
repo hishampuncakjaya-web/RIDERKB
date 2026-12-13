@@ -901,7 +901,11 @@ exports.adminFeatureFlags = onCall({ region: REGION, secrets: PAY_SECRETS }, fea
 exports.paymentCreate = onCall({ region: REGION, secrets: PAY_SECRETS }, async (req) => {
   await feat.require("bayaranOnline", "Bayaran dalam talian belum diaktifkan oleh Admin MYRIDERKU. Sila guna Tunai/COD.");
   if ((req.data || {}).purpose === "topup") await feat.require("topup", "Top Up Wallet AKAN DATANG — belum diaktifkan.");
-  return payments.paymentCreate(req);
+  const d = req.data || {};
+  if (["order", "marketplace"].includes(d.purpose)) await k1.billGuard(String(d.orderId || ""), d.vendorUid);
+  const r = await payments.paymentCreate(req);
+  if (["order", "marketplace"].includes(d.purpose)) await k1.noteBill(String(d.orderId || ""), d.vendorUid).catch((e) => console.error("noteBill", e));   // jangan tamatkan semasa pelanggan di halaman FPX
+  return r;
 });
 exports.paymentStatus = onCall({ region: REGION }, payments.paymentStatus);
 exports.billplzWebhook = onRequest({ region: REGION, secrets: PAY_SECRETS }, payments.billplzWebhook);
@@ -933,7 +937,8 @@ const images = require("./images")(db, requireAuth, isAdmin, {
 /* Bayar Dahulu (Transfer / DuitNow QR) dengan pengesahan Admin — k1pay.js. Resit → Cloudinary peribadi (bukan RTDB). */
 const k1 = K1(db, requireAuth, isAdmin, {
   cld: { cloudName: () => CLOUDINARY_CLOUD_NAME.value(), apiKey: () => CLOUDINARY_API_KEY.value(), apiSecret: () => CLOUDINARY_API_SECRET.value() },
-  offer: (id, o) => dispatchApi.offer(id, o)
+  offer: (id, o) => dispatchApi.offer(id, o),
+  billplzOn: async () => featChecks.bayaranOnline() && await feat.isOn("bayaranOnline")
 });
 exports.customerGetPayment = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.customerGetPayment);
 exports.submitPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, k1.submitPaymentProof);

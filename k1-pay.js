@@ -58,6 +58,7 @@
         (rej ? '<div class="st bad">❌ Resit ditolak: ' + esc(p.rejectReason || '') + '<br>Sila hantar resit yang betul.</div>' : '') +
         '<div>Bayar jumlah TEPAT</div><div class="amt">' + esc(amt) + '</div>' +
         '<div>Masa tinggal: <span class="cd" data-cd>--:--</span></div>' +
+        (d.billplz ? '<button class="bt go" type="button" data-fpx>🏦 Bayar FPX / Kad (Billplz)</button><small>Disahkan automatik oleh bank. Atau bayar manual di bawah:</small>' : '') +
         (t.qr ? '<img class="qr" src="' + esc(t.qr) + '" alt="DuitNow QR MYRIDERKU">' : '') +
         ((t.bank || t.acc) ? '<div style="text-align:center"><b>' + esc(t.bank) + '</b><br>No. akaun: <b>' + esc(t.acc) + '</b><br>' + esc(t.name) + '</div>' : '') +
         (!t.qr && !t.acc ? '<div class="st bad">Maklumat akaun bayaran belum ditetapkan oleh Admin. Hubungi Admin melalui WhatsApp.</div>' : '') +
@@ -71,6 +72,12 @@
         '<button class="bt go" type="button" data-send disabled>Hantar resit untuk disemak</button></div>' +
         '<div class="msg" data-msg></div></div>';
       var cp = q('data-copy'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(String(t.acc).replace(/\s/g, '')); cp.textContent = 'Disalin ✓'; } catch (_) {} };
+      var fx = q('data-fpx'); if (fx) fx.onclick = function () {
+        fx.disabled = true; fx.textContent = 'Membuka Billplz…'; msg('');
+        api().paymentCreate({ purpose: o.vendorUid ? 'marketplace' : 'order', orderId: o.orderId, vendorUid: o.vendorUid || '' }).then(function (r) {
+          var u = r && (r.data || r).url; if (u && /^https:\/\//.test(u)) location.href = u; else throw new Error('Pautan bayaran tidak diterima.');
+        }).catch(function (e) { fx.disabled = false; fx.textContent = '🏦 Bayar FPX / Kad (Billplz)'; msg('⚠️ ' + ((e && e.message) || 'Billplz tidak dapat dibuka.')); });
+      };
       if (!d.uploadReady) return;
       q('data-pick').onclick = function () { q('data-file').click(); };
       q('data-file').onchange = function (e) {
