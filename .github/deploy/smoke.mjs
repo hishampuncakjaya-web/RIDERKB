@@ -17,6 +17,26 @@ for (const p of PAGES) {
 let broken = 0;
 for (const [u, from] of assets) { const r = await get(u, { method: 'GET' }); if (r.status !== 200) { broken++; fail.push(`Pautan/aset rosak ${u.replace(base, '')} (dari ${from}) → HTTP ${r.status}`); } }
 const br = await get(base + '/v81-callables.js?v=99'); if (!br.buf.toString().includes('__v93')) fail.push('v81-callables.js bukan V93');
+/* --api <url>: API Vercel hidup, pangkalan data OK, dan CORS membenarkan asal halaman ini. */
+if (A.includes('--api')) {
+  const api = A[A.indexOf('--api') + 1].replace(/\/$/, '');
+  const h = await get(api + '/api/health'); let j = {}; try { j = JSON.parse(h.buf.toString()); } catch (_) {}
+  info.push(`- API ${api}: HTTP ${h.status}, configured=${j.configured}, database=${j.database && j.database.ok}, callables=${j.callables}, billplz=${JSON.stringify(j.billplz)}`);
+  if (h.status !== 200 || !j.configured || !(j.database && j.database.ok)) fail.push('API tidak sihat: HTTP ' + h.status + ' ' + h.buf.toString().slice(0, 160));
+  const origin = new URL(base).origin;
+  const pre = await get(api + '/api/call?fn=featureFlags', { method: 'OPTIONS', headers: { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'authorization,content-type' } });
+  const allow = pre.headers && pre.headers.get('access-control-allow-origin');
+  info.push(`- CORS dari ${origin}: ${allow || 'TIADA'}`);
+  if (allow !== origin) fail.push(`API tidak membenarkan asal ${origin} (tambah dalam ALLOW_ORIGINS di Vercel)`);
+}
+/* --rules <dbUrl>: Rules V93 aktif — publicConfig boleh dibaca umum, orders DITOLAK tanpa log masuk. */
+if (A.includes('--rules')) {
+  const db = A[A.indexOf('--rules') + 1].replace(/\/$/, '');
+  const pub = await get(db + '/publicConfig.json?shallow=true'), ord = await get(db + '/orders.json?shallow=true');
+  info.push(`- Rules: publicConfig → ${pub.status}, orders tanpa log masuk → ${ord.status}`);
+  if (pub.status !== 200) fail.push('Rules: publicConfig tidak boleh dibaca (HTTP ' + pub.status + ')');
+  if (ord.status !== 401 && ord.status !== 403) fail.push('Rules: orders BOLEH dibaca tanpa log masuk (HTTP ' + ord.status + ') — Rules V93 tidak aktif');
+}
 let fnRows = [];
 if (A.includes('--functions')) { for (const n of FUNCTIONS) { const x = await probeFunction(n); fnRows.push(`| ${n} | ${x.status} | ${x.exists ? 'YA' : 'TIDAK'} | ${String(x.detail).replace(/\|/g, '/')} |`); if (!x.exists) fail.push('Fungsi tiada: ' + n); } }
 if (A.includes('--browser')) {

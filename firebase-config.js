@@ -4,7 +4,7 @@
 window.RKB_CFG = {
   /* Alamat API Vercel MYRIDERKU (cth. "https://myriderku-api-xxxx.vercel.app"). Kosong = guna Firebase Cloud Functions.
      Tukar HANYA selepas API baharu lulus /api/health. Rollback: kosongkan semula atau letak alamat lama. */
-  apiUrl: "",
+  apiUrl: "https://myriderku-backend.vercel.app",
   firebase: {
     apiKey: "AIzaSyCLe-RqEQ3-KhEEa7HxdaKjUOFkcPr4bFg",
     authDomain: "riderkb-fe7e1.firebaseapp.com",

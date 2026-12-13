@@ -78,3 +78,24 @@ Akaun dan QR rasmi diurus di Admin Kewangan → **Akaun bayaran rasmi**:
 - peranti Android sebenar;
 - pemindahan bank sebenar;
 - **bayaran Billplz sebenar** (Billplz sandbox/LIVE tidak boleh dihubungi dari persekitaran ujian; API Billplz diganti stub yang meniru bil dan X-Signature).
+
+## 4. Go-live (D12 diluluskan Pengasas)
+
+- API Vercel LIVE: `https://myriderku-backend.vercel.app`. Semakan Pengasas: `configured:true`, pangkalan data OK, 71 callable, Billplz `keys:true`, `mode:"live"`, `callback:true`.
+- `firebase-config.js` → `apiUrl: "https://myriderku-backend.vercel.app"`. Ujian emulator memaksa `apiUrl=''` supaya kekal pada emulator.
+- Skrip go-live Cloud Shell: `docs/deploy/golive-vercel-cloudshell.sh`. Urutannya:
+  1. semak API dan CORS untuk setiap domain Hosting;
+  2. sandaran RTDB, Rules LIVE dan versi Hosting. Jika sandaran gagal, skrip berhenti tanpa mengubah apa-apa;
+  3. binaan Hosting, saluran pratonton dan ujian asap;
+  4. Rules V93, kemudian Hosting LIVE, kemudian ujian asap LIVE:
+     - halaman dan aset;
+     - `/api/health`;
+     - CORS dari domain LIVE;
+     - `publicConfig` boleh dibaca, `orders` ditolak tanpa log masuk.
+
+     Jika ujian gagal, **rollback automatik** Rules dan Hosting;
+  5. suis Bayaran Online dihidupkan.
+- Tidak disentuh: data pengguna, baki wallet, rekod kewangan, Auth.
+- Belum diisi di Vercel (pilihan, tidak menghalang go-live):
+  - `WA_*`: OTP tidak diwajibkan untuk pelanggan;
+  - `CLOUDINARY_*`: tanpanya, skrin bayaran menunjukkan arahan hantar resit melalui WhatsApp, dan muat naik gambar produk tidak aktif.
