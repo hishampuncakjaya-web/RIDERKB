@@ -57,7 +57,7 @@ Akaun dan QR rasmi diurus di Admin Kewangan → **Akaun bayaran rasmi**:
 | social / social2 / social3 / features / push / pro-v2 / images | 15/15 · 9/9 · 8/8 · 11/11 · 11/11 · 17/17 · 15/15 |
 | rules-v93 | 24/24 |
 | API Vercel (handler sebenar + token Auth Emulator + jambatan frontend) | 10/10 |
-| UI e2e (pelayar sebenar) | lihat laporan sesi |
+| UI e2e (pelayar sebenar, termasuk 4 ujian Bayar Dahulu) | 38/38 |
 
 **Belum diuji:**
 - muat naik ke akaun Cloudinary sebenar (stub mengesahkan tandatangan);
