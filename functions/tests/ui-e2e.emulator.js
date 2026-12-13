@@ -20,7 +20,7 @@ http.createServer((q,s)=>{const ch=[];q.on('data',c=>ch.push(c));q.on('end',()=>
     const f=Object.fromEntries(new URLSearchParams(body.toString())), {file,api_key,signature,...sg}=f;
     if(api_key!==CLD_KEY||cldSig(sg)!==signature) return J(401,{error:{message:'Invalid Signature'}});
     const m=/^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(file||''); if(!m) return J(400,{error:{message:'file'}});
-    const pid=sg.folder+'/'+sg.public_id, fmt=m[1]==='jpeg'?'jpg':m[1], type=sg.type||'upload'; CLD.uploads++;
+    const pid=sg.folder+'/'+sg.public_id, fmt=m[1]==='jpeg'?'jpg':m[1], type=sg.type||'upload'; CLD.srvUploads=(CLD.srvUploads||0)+1;
     CLD.store[pid]={public_id:pid,format:fmt,type,bytes:m[2].length,secure_url:'https://res.cloudinary.com/'+CLD_NAME+'/image/'+type+'/v1700000000/'+pid+'.'+fmt,data:Buffer.from(m[2],'base64'),mime:'image/'+m[1]};
     const r=Object.assign({},CLD.store[pid]);delete r.data;delete r.mime;return J(200,r)}
   if(rest==='image/download'&&q.method==='GET'){   // pautan muat turun bertandatangan untuk aset peribadi
@@ -225,6 +225,8 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   await T('Bayar Dahulu: halaman jejak Customer memaparkan "Bayaran telah disahkan"', async()=>{
     await pk.reload(); await pk.waitForFunction(()=>/telah disahkan/.test(document.getElementById('payc').textContent),null,{timeout:30000});
     if(SHOTS) await pk.screenshot({path:SHOTS+'/k1-customer-disahkan.png',fullPage:true}); });
+  // Pengasingan ujian: pesanan K1 yang kini terbuka kepada Rider ditutup supaya pop-up tawaran tidak menghalang ujian Rider seterusnya.
+  await fetch(dbUrl('orders/'+K1ID),{method:'PATCH',body:JSON.stringify({status:'selesai'})}); await fetch(dbUrl('dispatch/'+K1ID),{method:'DELETE'});
   await T('Admin: ringkasan ledger 30 hari dimuatkan dari backend', async()=>{ await pa.reload(); await pa.waitForFunction(()=>/withdraw_hold/.test(document.getElementById('led').textContent),null,{timeout:30000}); });
   await T('Bukan admin (rider) tidak boleh buka panel kewangan', async()=>{ const p2=await cr.newPage(); await p2.goto('http://127.0.0.1:8088/admin-kewangan.html'); await p2.evaluate(()=>firebase.app('admin').auth().signInWithEmailAndPassword('rider.ujian@example.test','Rahsia123!')); await p2.waitForTimeout(1500); ok(!(await p2.isVisible('#app'))); });
   // --- PRO V2: Admin AI, grid Rider/Pelanggan, Wallet dikunci, Prestasi, AI fail-closed, Kongsi ---
