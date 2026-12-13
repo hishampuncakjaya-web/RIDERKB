@@ -112,9 +112,15 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
       cur.status = 'paid'; cur.paidAt = Date.now(); cur.providerPaidAt = bill.paid_at || null; first = true; p = cur; return cur;
     });
     if (!first || !p) return { first: false };
-    if (p.purpose === 'order') await db.ref('orders/' + p.orderId).update({ paymentStatus: 'paid', paymentId: payId });
+    if (p.purpose === 'order') {
+      await db.ref('orders/' + p.orderId).update({ paymentId: payId });
+      if (secrets.onOrderPaid) await secrets.onOrderPaid(p.orderId, null);          // lepaskan pegangan bayar-dahulu + tawar Rider
+      await db.ref('orders/' + p.orderId).update({ paymentStatus: 'paid' });
+    }
     if (p.purpose === 'marketplace') {
-      await db.ref('vorders/' + p.vendorUid + '/' + p.orderId).update({ paymentStatus: 'paid', paymentId: payId });
+      await db.ref('vorders/' + p.vendorUid + '/' + p.orderId).update({ paymentId: payId });
+      if (secrets.onOrderPaid) await secrets.onOrderPaid(p.orderId, p.vendorUid);
+      await db.ref('vorders/' + p.vendorUid + '/' + p.orderId).update({ paymentStatus: 'paid' });
       const del = await db.ref('orders/' + p.orderId).once('value');
       if (del.exists()) await db.ref('orders/' + p.orderId).update({ paymentStatus: 'paid', paymentId: payId });
     }

@@ -327,7 +327,7 @@ async function webhook(fields, key) {
     const r = await call('paymentCreate', 'C1', { purpose: 'order', orderId: O3 });
     payId = r.payId; billId = (await val('payments/' + payId)).billId;
     expect(r.amount === 7.4 && BILLS[billId].amount === 740 && r.url.includes(billId), JSON.stringify(r));
-    expect((await val('orders/' + O3 + '/paymentStatus')) == null, 'ditanda dibayar terlalu awal');
+    expect((await val('orders/' + O3 + '/paymentStatus')) !== 'paid' && (await val('orders/' + O3 + '/payHold')) === true, 'ditanda dibayar terlalu awal');
   });
   await T('WEBHOOK: tandatangan palsu ditolak (400); status kekal belum dibayar', async () => {
     const w = await webhook({ id: billId, paid: 'true', state: 'paid', amount: '740' }, 'kunci-salah');
@@ -341,7 +341,7 @@ async function webhook(fields, key) {
     BILLS[billId].paid = true; BILLS[billId].state = 'paid';
     const f = { id: billId, paid: 'true', state: 'paid', amount: '740' };
     await Promise.all([webhook(f, 'xsign-ujian'), webhook(f, 'xsign-ujian'), webhook(f, 'xsign-ujian')]);
-    expect((await val('payments/' + payId + '/status')) === 'paid' && (await val('orders/' + O3 + '/paymentStatus')) === 'paid', 'tidak dibayar');
+    expect((await val('payments/' + payId + '/status')) === 'paid' && (await val('orders/' + O3 + '/paymentStatus')) === 'paid' && !(await val('orders/' + O3 + '/payHold')) && (await val('payQueue/' + O3)) === null, 'tidak dibayar / pegangan tidak dilepaskan');
     expect(Object.keys(await val('ledger')).filter((k) => k.startsWith(payId)).length === 1, 'payment_in berganda');
     const st = await call('paymentStatus', 'C1', { payId }); expect(st.status === 'paid', 'paymentStatus');
     await fails(call('paymentStatus', 'C2', { payId }), 'not-found');

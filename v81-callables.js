@@ -45,6 +45,14 @@
     bankSave:['bankSave',function(p){return p}],
     adminBankList:['adminBankList',function(status){return {status:status||'pending'}}],
     adminBankReview:['adminBankReview',function(uid,action,note,updatedAt){return {uid:uid,action:action,note:note||'',updatedAt:updatedAt||''}}],
+    // Bayar Dahulu (Transfer / DuitNow QR) + pengesahan Admin — nama & susunan argumen serasi dengan LIVE K1
+    customerGetPayment:['customerGetPayment',function(orderId,vendorUid){var d={orderId:orderId};if(vendorUid)d.vendorUid=vendorUid;return d}],
+    submitPaymentProof:['submitPaymentProof',function(orderId,image,reference,vendorUid){var d={orderId:orderId,image:image,reference:reference||''};if(vendorUid)d.vendorUid=vendorUid;return d}],
+    adminListPendingPayments:['adminListPendingPayments',function(){return {}}],
+    adminGetPaymentProof:['adminGetPaymentProof',function(orderId){return {orderId:orderId}}],
+    adminVerifyPayment:['adminVerifyManualPayment',function(orderId,reference,amount,vendorUid){var d={orderId:orderId,reference:reference,amount:amount};if(vendorUid)d.vendorUid=vendorUid;return d}],
+    adminRejectPaymentProof:['adminRejectPaymentProof',function(orderId,reason,vendorUid){var d={orderId:orderId,reason:reason};if(vendorUid)d.vendorUid=vendorUid;return d}],
+    adminSavePaymentSettings:['adminSavePaymentSettings',function(d){return d}],
     adminListRewards:['adminListRewards',function(p){return p||{}}],
     adminReviewReward:['adminReviewReward',function(entryId,approve,note){return {entryId:entryId,approve:!!approve,note:note||''}}],
     adminResolveFlag:['adminResolveFlag',function(flagId,release){return {flagId:flagId,release:!!release}}],
@@ -71,8 +79,26 @@
     adminReviewWithdrawal:['adminReviewWithdrawal',function(id,action,note,reference){return {id:id,action:action,note:note||'',reference:reference||''}}]
   };
   var fns=null;
+  /* API Vercel (RKB_CFG.apiUrl ditetapkan): panggilan melalui fetch ke <apiUrl>/api/call?fn=<nama> dengan token Firebase.
+     Format ralat sama seperti SDK (e.code = 'functions/<kod>'), jadi halaman tidak perlu tahu backend mana digunakan. */
+  function apiBase(){ return String((g.RKB_CFG&&g.RKB_CFG.apiUrl)||'').replace(/\/$/,''); }
+  function fetchFns(base){
+    var m=/\/(admin|rider|vendor)(\.html)?\/?$/.exec(location.pathname), role=g.MYRIDERKU_ROLE||(m?m[1]:null), app;
+    try{ app=role?g.firebase.app(role):g.firebase.app(); }catch(e){ app=g.firebase.app(); }
+    return {httpsCallable:function(name){ return function(data){
+      var u=app.auth&&app.auth().currentUser;
+      return (u?u.getIdToken():Promise.resolve(null)).then(function(tok){
+        var h={'Content-Type':'application/json'}; if(tok) h.Authorization='Bearer '+tok;
+        return fetch(base+'/api/call?fn='+encodeURIComponent(name),{method:'POST',headers:h,body:JSON.stringify({data:data===undefined?null:data})});
+      }).then(function(r){ return r.json().catch(function(){return {}}).then(function(j){
+        if(!r.ok||(j&&j.error)){ var er=new Error((j&&j.error&&j.error.message)||('HTTP '+r.status)); er.code='functions/'+((j&&j.error&&j.error.code)||'internal'); er.details=j&&j.error&&j.error.details; throw er; }
+        return {data:j.result};
+      }); }, function(e){ var er=new Error('Sambungan ke pelayan MYRIDERKU gagal. Semak internet dan cuba lagi.'); er.code='functions/unavailable'; throw er; });
+    }; }};
+  }
   function getFns(){
     if(fns) return fns;
+    var base=apiBase(); if(base) return (fns=fetchFns(base));
     if(!g.firebase||!g.firebase.functions) throw new Error('Perkhidmatan Firebase Functions belum dimuat. Muat semula halaman.');
     var m=/\/(admin|rider|vendor)(\.html)?\/?$/.exec(location.pathname), role=g.MYRIDERKU_ROLE||(m?m[1]:null), app;
     try{ app=role?g.firebase.app(role):g.firebase.app(); }catch(e){ app=g.firebase.app(); }
@@ -85,7 +111,7 @@
   }
   var api={__v87:true,__v93:true};
   /* URL fungsi HTTP (cth. gambar kedai). MYRIDERKU_FN_BASE boleh ditetapkan untuk emulator. */
-  api.fnUrl=function(name){ var b=g.MYRIDERKU_FN_BASE; if(!b){ var p=(g.RKB_CFG&&g.RKB_CFG.firebase&&g.RKB_CFG.firebase.projectId)||'riderkb-fe7e1'; b='https://asia-southeast1-'+p+'.cloudfunctions.net/'; } return b+name; };
+  api.fnUrl=function(name){ var ab=apiBase(); if(ab) return ab+'/api/req/'+name; var b=g.MYRIDERKU_FN_BASE; if(!b){ var p=(g.RKB_CFG&&g.RKB_CFG.firebase&&g.RKB_CFG.firebase.projectId)||'riderkb-fe7e1'; b='https://asia-southeast1-'+p+'.cloudfunctions.net/'; } return b+name; };
   Object.keys(names).forEach(function(k){
     api[k]=function(){
       var a=arguments, spec=names[k];

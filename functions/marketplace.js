@@ -6,6 +6,7 @@
 'use strict';
 const { tx } = require('./lib/tx');
 const { HttpsError } = require('firebase-functions/v2/https');
+const K1 = require('./k1pay');
 const fin = require('./lib/finance');
 
 const r2 = (n) => Math.round((+n || 0) * 100) / 100;
@@ -73,6 +74,7 @@ module.exports = (db, requireAuth, isAdmin) => {
       status: 'baru', pay, notes, delivery, serverPriced: true, formula: fin.FORMULA_VERSION,
     };
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
+    if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
     const claim = await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (cur) => (cur !== null ? undefined : od));
     if (!claim.committed) {
       const ex = claim.snapshot.val();
@@ -80,6 +82,10 @@ module.exports = (db, requireAuth, isAdmin) => {
       throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
     }
     await db.ref('mkIndex/' + orderId).set({ vendorUid, customerUid: uid, at: now });
+    if (od.payHold) {
+      await db.ref('payQueue/' + orderId).set({ kind: 'kedai', vendorUid, at: now, payBy: od.payment.payBy });
+      return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0, payment: { status: od.payment.status, amountDue: od.payment.amountDue, payBy: od.payment.payBy } };
+    }
     return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0 };
   };
 

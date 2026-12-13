@@ -12,11 +12,11 @@ const { tx } = require('./lib/tx'); const txn = tx;
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret, defineString, defineBoolean } = require("firebase-functions/params");
 const crypto = require("crypto");
-const { initializeApp } = require("firebase-admin/app");
+const { initializeApp, getApps } = require("firebase-admin/app");
 const { getDatabase, ServerValue } = require("firebase-admin/database");
 const { getAuth } = require("firebase-admin/auth");
 
-initializeApp();
+if (!getApps().length) initializeApp();   // Vercel: aplikasi sudah dimulakan oleh pembungkus (kunci service account daripada env)
 const REGION = "asia-southeast1";
 const ADMIN_EMAIL = "mnhzuan@gmail.com";
 const db = getDatabase();
@@ -25,6 +25,7 @@ const WA_PHONE_NUMBER_ID = defineSecret("WA_PHONE_NUMBER_ID");
 const WA_VERIFY_TOKEN = defineSecret("WA_VERIFY_TOKEN");
 const WA_OTP_PEPPER = defineSecret("WA_OTP_PEPPER");
 const fin = require("./lib/finance");
+const K1 = require("./k1pay");
 const { canSee } = require("./dispatch");
 
 function requireAuth(req) {
@@ -71,6 +72,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
       outcome = "rider-ineligible"; return;
     }
     if (order.status !== "baru" || order.riderUid) { outcome = "already-claimed"; return; }
+    if (order.payHold) { outcome = "unpaid"; return; }                 // Transfer/QR: tunggu Admin sahkan bayaran
     if (!canSee(root.dispatch && root.dispatch[orderId], uid, Date.now())) { outcome = "not-offered"; return; }
 
     const need = order.pay === "cash" ? money(order.need || 0) : 0;
@@ -103,6 +105,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
       "rider-ineligible": "Akaun Rider belum diluluskan, digantung atau tidak online.",
       "already-claimed": "Pesanan telah diambil atau tidak lagi tersedia.",
       "wallet-insufficient": "Baki Wallet tersedia tidak mencukupi untuk COD.",
+      "unpaid": "Bayaran pesanan ini belum disahkan Admin.",
       "not-offered": "Pesanan ini sedang ditawarkan kepada Rider terdekat. Cuba lagi dalam 1 minit."
     };
     throw new HttpsError("failed-precondition", messages[outcome] || "Pesanan tidak dapat diterima.");
@@ -245,6 +248,7 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
   const tx = await txn(vref, (vendorOrder) => {
     if (vendorOrder === null) { outcome = "not-owned"; return vendorOrder; }
     if (!allowed.includes(String(vendorOrder.status))) { outcome = "bad-transition"; return; }
+    if (action === "accept" && vendorOrder.payHold) { outcome = "unpaid"; return; }   // Transfer/QR: tunggu Admin sahkan bayaran
     if (action === "ready") {
       const keys = Object.keys(vendorOrder.items || {}), chk = vendorOrder.chk || {};
       if (keys.some((k) => !chk[k])) { outcome = "unchecked"; return; }
@@ -262,6 +266,7 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
       "not-owned": "Pesanan ini bukan milik kedai anda.",
       "bad-transition": "Status pesanan telah berubah atau tindakan tidak dibenarkan.",
       "unchecked": "Sahkan setiap item satu persatu sebelum menanda pesanan siap.",
+      unpaid: "Pelanggan belum membayar (Transfer/QR). Pesanan boleh diterima selepas Admin MYRIDERKU mengesahkan bayaran.",
       paid: PAID_MSG
     };
     throw new HttpsError("failed-precondition", messages[outcome] || "Status tidak dapat dikemas kini.");
@@ -529,6 +534,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const order={ref,createdAt:now,status:"baru",customerUid:uid,service,vehicle,pick,drop,notes:text(src.notes,600),name:customer.name,km:Math.round(km*10)/10,rain,rainFee,fare,tip:0,price,pay,itemEst,need,
     riderPay:newFormula?fin.splitDelivery({fare,rainFee}).rm.rider:Math.round(price*80)/100,     // formula baharu hanya selepas formulaStart
     formula:newFormula?fin.FORMULA_VERSION:"legacy-80"};
+  if(pay==="online")Object.assign(order,K1.holdFields("tempah",order,now));   // bayar dahulu: tiada tawaran Rider sehingga Admin sahkan
   const phoneKey=customer.phone.replace(/[^0-9]/g,"");
   const contact={customerUid:uid,phone:customer.phone,phoneKey,recv:text(ci.recv,100)};
   const limitRef=db.ref("ratelimit/"+phoneKey);
@@ -566,6 +572,10 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
     console.error("Customer order persistence failed",orderId,e);
     throw new HttpsError("internal","Pesanan tidak dapat disimpan. Sila cuba semula.");
   }
+  if(order.payHold){
+    await k1.enqueue(orderId,"tempah",null,order.payment.payBy);
+    return{ok:true,orderId,ref,price,status:"baru",payment:{status:order.payment.status,amountDue:order.payment.amountDue,payBy:order.payment.payBy}};
+  }
   dispatchApi.offer(orderId,order).catch(e=>console.error("dispatch offer",orderId,e));
   return{ok:true,orderId,ref,price,status:"baru"};
 });
@@ -594,6 +604,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
     const available = o.status === "baru" && !o.riderUid;
     const assigned = o.riderUid === uid;
     if (!available && !assigned) continue;
+    if (available && o.payHold) continue;                              // Transfer/QR belum disahkan
     if (available && !canSee(disp[id], uid, nowL)) continue;          // tempoh eksklusif Rider terdekat
     result[id] = {
       ref: String(o.ref || id).slice(0, 40),
@@ -876,10 +887,11 @@ const safe = (f) => { try { const v = f(); return v === "BELUM_DITETAPKAN" ? "" 
 const bank = require("./bank")(db, requireAuth, isAdmin);
 const payments = require("./payments")(db, requireAuth, isAdmin, {
   bankOf: (uid) => bank.verifiedBank(uid),
+  onOrderPaid: (orderId, vendorUid) => k1.releaseExternal(orderId, vendorUid, "billplz"),
   apiKey: () => safe(() => BILLPLZ_API_KEY.value()), xKey: () => safe(() => BILLPLZ_XSIGN_KEY.value()),
   collectionId: () => safe(() => BILLPLZ_COLLECTION_ID.value()), payoutCollectionId: () => safe(() => BILLPLZ_PAYOUT_COLLECTION_ID.value()),
   sandbox: () => BILLPLZ_SANDBOX.value(),
-  callbackUrl: () => `https://${REGION}-${process.env.GCLOUD_PROJECT}.cloudfunctions.net/billplzWebhook`,
+  callbackUrl: () => process.env.API_BASE_URL ? String(process.env.API_BASE_URL).replace(/\/$/, "") + "/api/req?fn=billplzWebhook" : `https://${REGION}-${process.env.GCLOUD_PROJECT}.cloudfunctions.net/billplzWebhook`,
   returnUrl: () => (process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/") + "bayaran.html"
 });
 /* Bayaran Online: perlu kunci Billplz sebenar DAN suis Admin "bayaranOnline" (lalai MATI). Webhook TIDAK disekat
@@ -918,6 +930,19 @@ const images = require("./images")(db, requireAuth, isAdmin, {
   apiKey: () => CLOUDINARY_API_KEY.value(),
   apiSecret: () => CLOUDINARY_API_SECRET.value()
 });
+/* Bayar Dahulu (Transfer / DuitNow QR) dengan pengesahan Admin — k1pay.js. Resit → Cloudinary peribadi (bukan RTDB). */
+const k1 = K1(db, requireAuth, isAdmin, {
+  cld: { cloudName: () => CLOUDINARY_CLOUD_NAME.value(), apiKey: () => CLOUDINARY_API_KEY.value(), apiSecret: () => CLOUDINARY_API_SECRET.value() },
+  offer: (id, o) => dispatchApi.offer(id, o)
+});
+exports.customerGetPayment = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.customerGetPayment);
+exports.submitPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, k1.submitPaymentProof);
+exports.adminListPendingPayments = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.adminListPendingPayments);
+exports.adminGetPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.adminGetPaymentProof);
+exports.adminVerifyManualPayment = onCall({ region: REGION }, k1.adminVerifyManualPayment);
+exports.adminRejectPaymentProof = onCall({ region: REGION }, k1.adminRejectPaymentProof);
+exports.adminSavePaymentSettings = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, k1.adminSavePaymentSettings);
+exports.k1ExpireUnpaid = onSchedule({ schedule: "every 1 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION }, async () => { await k1.expireDue(Date.now()); });
 exports.productImageSign = onCall({ region: REGION, secrets: IMG_SECRETS }, images.productImageSign);
 exports.productImagesSet = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, images.productImagesSet);
 exports.adminImageStatus = onCall({ region: REGION, secrets: IMG_SECRETS }, images.adminImageStatus);

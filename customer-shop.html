@@ -88,7 +88,8 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=96"></script>
-<script src="v81-callables.js?v=100"></script>
+<script src="v81-callables.js?v=101"></script>
+<script src="k1-pay.js?v=1"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -320,15 +321,17 @@ function track(u,id){
   RKB.db.ref('vshops/'+u).once('value').then(s=>{ sh=s.val(); if(cur) draw(cur) }).catch(()=>{});
   RKB.readPublicPayment().then(v=>{ payD=v; if(cur) draw(cur) }).catch(()=>{});
   window.__redraw=()=>{ if(cur) draw(cur) };
+  let K1EL=null;
   let cur=null; const ref=RKB.db.ref('vorders/'+u+'/'+id), cb=s=>{ cur=s.val(); if(!cur){ view('<div class="card">Pesanan tak dijumpai.<div class="acts"><a class="btn" href="customer-shop.html">Ke senarai kedai</a></div></div>'); return } draw(cur) };
   ref.on('value',cb,()=>view('<div class="card">Tak dapat membaca pesanan. Cuba lagi.</div>')); off=()=>ref.off('value',cb);
   function draw(o){
     o=ext(o); if(window.MRChat&&!['ditolak','batal'].includes(o.status)) MRChat.attach(id,{title:(sh&&sh.name)||'Kedai'});
     const its=Object.values(o.items||{}).map(i=>`<div class="row"><span>${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`).join('');
     const fin=['selesai','ditolak','batal'].includes(o.status); if(fin){ try{ const l=JSON.parse(localStorage.getItem(SK)||'null'); if(l&&l.o===id) localStorage.removeItem(SK) }catch(_){} }
-    let h=`<div class="card"><div class="mut">#${esc(o.ref)} · ${esc(sh?sh.name:'')}</div><div class="big">${esc(ST_L[o.status]||o.status)}</div>${o.status==='diterima'&&o.prep?`<div class="mut">Anggaran siap ≈ ${esc(o.prep)} minit</div>`:''}${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}</div>`;
+    let h=`<div class="card"><div class="mut">#${esc(o.ref)} · ${esc(sh?sh.name:'')}</div><div class="big">${esc(o.payHold&&o.status==='baru'?'💳 Menunggu bayaran disahkan':(ST_L[o.status]||o.status))}</div>${o.status==='diterima'&&o.prep?`<div class="mut">Anggaran siap ≈ ${esc(o.prep)} minit</div>`:''}${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}</div>`;
     h+=`<div class="card">${its}<div class="row"><span><b>${(o.fee!=null||o.small>0)?'Jumlah produk':'Jumlah'}</b></span><span><b>${rm(o.total)}</b></span></div>${o.small>0?`<div class="row"><span>Caj pesanan kecil</span><span>${rm(o.small)}</span></div>`:''}${o.fee!=null?`<div class="row"><span>🛵 Upah rider</span><span>${rm(o.fee)}</span></div>`:''}${(o.fee!=null||o.small>0)?`<div class="row"><span><b>Jumlah bayar</b></span><span><b>${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</b></span></div>`:''}<div class="row"><span>Bayaran</span><span>${o.pay==='cash'?'Tunai':'Transfer / QR'}</span></div>${o.notes?`<div class="row"><span>Catatan</span><span>${esc(o.notes)}</span></div>`:''}${o.addr?`<div class="row"><span>Hantar ke</span><span>${esc(o.addr)}</span></div>`:''}</div>`;
-    if(o.pay==='online'&&!fin&&payD&&(payD.acc||payD.qr)) h+=`<div class="card"><div class="big">📲 Bayar ${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</div><div style="margin-top:6px;line-height:1.7">${payD.bank?esc(payD.bank)+'<br>':''}${payD.acc?'No. akaun: <b>'+esc(payD.acc)+'</b><br>':''}${payD.name?'Nama: '+esc(payD.name):''}</div>${payD.qr&&/^data:image\//.test(payD.qr)?`<img alt="QR bayaran" src="${esc(payD.qr)}" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">`:''}</div>`;
+    if(o.payment) h+='<div id="k1slot"></div>';   /* Bayar Dahulu: komponen K1Pay (status daripada pelayan) */
+    else if(o.pay==='online'&&!fin&&payD&&(payD.acc||payD.qr)) h+=`<div class="card"><div class="big">📲 Bayar ${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</div><div style="margin-top:6px;line-height:1.7">${payD.bank?esc(payD.bank)+'<br>':''}${payD.acc?'No. akaun: <b>'+esc(payD.acc)+'</b><br>':''}${payD.name?'Nama: '+esc(payD.name):''}</div>${payD.qr&&/^data:image\//.test(payD.qr)?`<img alt="QR bayaran" src="${esc(payD.qr)}" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">`:''}</div>`;
     const auto=o.fee!=null&&o.lat!=null&&o.addr&&sh&&sh.lat!=null;
     if(auto&&['diterima','siap'].includes(o.status)){
       if(!DS[id]) dispatchRider(id,o,sh);
@@ -340,6 +343,7 @@ function track(u,id){
     if(o.status==='selesai'){ h+=o.rating?`<div class="card"><div class="big">Terima kasih atas penilaian anda</div><div style="margin-top:6px">${STAR.repeat(Math.max(1,Math.min(5,+o.rating.stars||0)))}</div></div>`:'<div class="card"><div class="big">Bagaimana pesanan anda?</div><div class="mut" style="margin:4px 0 6px">Penilaian anda membantu pelanggan lain dan kedai tempatan.</div><div id="stars" role="radiogroup" aria-label="Penilaian bintang">'+[1,2,3,4,5].map(n=>`<button class="star" data-n="${n}" type="button" aria-label="${n} bintang"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button>`).join('')+'</div><div id="rvBox" class="hide"><textarea class="f" id="rvTx" maxlength="140" rows="2" placeholder="Ulasan ringkas (pilihan): rasa, kebersihan, layanan…"></textarea><button class="btn full" id="rvGo" type="button" style="margin-top:8px">Hantar penilaian</button></div></div>'; }
     h+='<div class="acts"><a class="btn gry" href="customer-shop.html">🏪 Semua kedai</a><a class="btn gry" href="customer.html">🛵 Hantar barang</a></div>';
     view(h);
+    const ks=$('#k1slot'); if(ks){ if(!K1EL){ K1EL=document.createElement('div'); K1Pay.mount(K1EL,{orderId:id,vendorUid:u}) } else if(K1EL._k1) K1EL._k1.refresh(); ks.appendChild(K1EL) }
     const rd=$('#rd'); if(rd) rd.onclick=()=>{ DS[id]=null; dispatchRider(id,ext(cur),sh) };
     const cx=$('#cx'); if(cx) cx.onclick=async()=>{ if(!confirm('Batalkan pesanan ini?')) return; cx.disabled=true; try{ await MYRIDERKU_V81.cancelMarketplaceOrder(u,id); toast('Pesanan dibatalkan.'); }catch(e){ toast(e&&e.message?e.message:'Tak dapat batal: kedai mungkin sudah memproses.'); cx.disabled=false } };
     const st=$('#stars'); let pick=0; if(st) st.onclick=e=>{ const b=e.target.closest('.star'); if(!b||rated) return; pick=+b.dataset.n; st.querySelectorAll('.star').forEach(x=>x.classList.toggle('on',+x.dataset.n<=pick)); $('#rvBox').classList.remove('hide') };

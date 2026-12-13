@@ -16,6 +16,18 @@ http.createServer((q,s)=>{const ch=[];q.on('data',c=>ch.push(c));q.on('end',()=>
   if(q.method==='OPTIONS'){s.writeHead(204,{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'POST'});return s.end()}
   if(!u.pathname.startsWith(pre)) return J(404,{error:{message:'cloud'}});
   const rest=u.pathname.slice(pre.length);
+  if(rest==='image/upload'&&q.method==='POST'&&/x-www-form-urlencoded/.test(q.headers['content-type']||'')){   // muat naik oleh PELAYAN (resit/QR Bayar Dahulu)
+    const f=Object.fromEntries(new URLSearchParams(body.toString())), {file,api_key,signature,...sg}=f;
+    if(api_key!==CLD_KEY||cldSig(sg)!==signature) return J(401,{error:{message:'Invalid Signature'}});
+    const m=/^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(file||''); if(!m) return J(400,{error:{message:'file'}});
+    const pid=sg.folder+'/'+sg.public_id, fmt=m[1]==='jpeg'?'jpg':m[1], type=sg.type||'upload'; CLD.uploads++;
+    CLD.store[pid]={public_id:pid,format:fmt,type,bytes:m[2].length,secure_url:'https://res.cloudinary.com/'+CLD_NAME+'/image/'+type+'/v1700000000/'+pid+'.'+fmt,data:Buffer.from(m[2],'base64'),mime:'image/'+m[1]};
+    const r=Object.assign({},CLD.store[pid]);delete r.data;delete r.mime;return J(200,r)}
+  if(rest==='image/download'&&q.method==='GET'){   // pautan muat turun bertandatangan untuk aset peribadi
+    const {api_key,signature,...sg}=Object.fromEntries(u.searchParams), r=CLD.store[sg.public_id];
+    if(api_key!==CLD_KEY||cldSig(sg)!==signature||+sg.expires_at<Date.now()/1000) return J(401,{error:{message:'Invalid Signature'}});
+    if(!r||r.type!=='authenticated') return J(404,{});
+    s.writeHead(200,{'content-type':r.mime,'access-control-allow-origin':'*'}); return s.end(r.data)}
   if(rest==='image/upload'&&q.method==='POST'){
     if(CLD.failNext>0){CLD.failNext--;return q.socket.destroy()}          // simulasi internet terputus semasa muat naik
     const b='--'+/boundary=(.+)$/.exec(q.headers['content-type'])[1], f={}; let file=null;
@@ -173,6 +185,46 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   await T('Admin: aktifkan formula memerlukan pengesahan bertaip "AKTIF" (salah taip = tiada perubahan)', async()=>{
     say('ya'); await pa.click('#actF'); await pa.waitForTimeout(800); ok(!(await dbGet('settings/finance/formulaStart')),'tidak berubah');
     say('AKTIF'); await pa.click('#actF'); await pa.waitForFunction(()=>/AKTIF sejak/.test(document.getElementById('fin').textContent),null,{timeout:20000}); ok((await dbGet('settings/finance/formulaStart'))>0); });
+  // --- Bayar Dahulu (Transfer / QR): Admin tetapkan akaun → Customer bayar & muat naik resit → Admin lihat & sahkan ---
+  await T('Bayar Dahulu: Admin simpan akaun bayaran rasmi + QR (QR ke Cloudinary, RTDB simpan URL sahaja)', async()=>{
+    await pa.waitForSelector('#k1card',{timeout:20000}); await pa.fill('#pBank','Maybank'); await pa.fill('#pAcc','5123 4567 8901'); await pa.fill('#pName','MYRIDERKU ENTERPRISE');
+    await pa.setInputFiles('#pQr',{name:'qr.png',mimeType:'image/png',buffer:makePng(300,300,[20,20,20])}); await pa.waitForFunction(()=>/^data:image/.test(document.getElementById('pQrP').src),null,{timeout:10000});
+    say(null); await pa.click('#pSave'); await pa.waitForFunction(()=>/Disimpan/.test(document.getElementById('pMsg').textContent),null,{timeout:20000});
+    const pub=await dbGet('publicConfig/payment'); ok(pub.bank==='Maybank'&&/^https:\/\/res\.cloudinary\.com\/myriderku-ujian\/image\/upload\//.test(pub.qr),'publicConfig '+JSON.stringify(pub)); ok(!/base64/.test(JSON.stringify(await dbGet('settings/pay'))),'Base64 dalam RTDB'); });
+  let K1ID='ordK1UI0001', pk=null;
+  await T('Bayar Dahulu: Customer tempah Transfer/QR → halaman jejak papar jumlah tepat, kiraan masa & akaun; Rider belum ditawarkan', async()=>{
+    const cuid=await pc.evaluate(()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid); ok(cuid,'uid');
+    await fetch(dbUrl('customers/'+cuid),{method:'PATCH',body:JSON.stringify({phone:'60123456789',phoneVerified:true,profileComplete:true,name:'Pelanggan K1',address:'Jalan K1',status:'active'})});
+    const r=await pc.evaluate(id=>MYRIDERKU_V81.createOrder({orderId:id,contact:{phone:'0123456789',recv:'Penerima'},order:{km:3,vehicle:'Motor',service:'Bungkusan / Pos',pay:'online',itemEst:0,pick:{lat:6.1254,lng:102.2381,addr:'Ambil A'},drop:{lat:6.13,lng:102.25,addr:'Hantar B'}}}).then(x=>x.data),K1ID);
+    ok(r.payment&&r.payment.status==='manual_pending','respon '+JSON.stringify(r)); ok(!(await dbGet('dispatch/'+K1ID)),'tidak sepatutnya ditawarkan');
+    pk=await cc.newPage(); pk.on('pageerror',e=>errs.push('k1 jejak: '+e.message)); await pk.setViewportSize({width:390,height:844});
+    DBG=async()=>JSON.stringify(await pk.evaluate(()=>({k1:(document.querySelector('#payc')||{}).textContent||'',h:document.getElementById('headline').textContent})));
+    await pk.goto('http://127.0.0.1:8088/customer-track.html?id='+K1ID);
+    await pk.waitForFunction(a=>{const e=document.querySelector('.k1p .amt');return e&&e.textContent==='RM'+a.toFixed(2)&&/\d+:\d\d/.test(document.querySelector('[data-cd]').textContent)},r.payment.amountDue,{timeout:30000});
+    ok(/5123 4567 8901/.test(await pk.textContent('#payc'))&&await pk.isVisible('.k1p img.qr'),'akaun/QR'); ok(/bayar dahulu/i.test(await pk.textContent('#headline')),'tajuk');
+    if(SHOTS) await pk.screenshot({path:SHOTS+'/k1-customer-bayar.png',fullPage:true}); });
+  await T('Bayar Dahulu: Customer muat naik resit → "Menunggu pengesahan"; resit disimpan peribadi (authenticated), bukan dalam RTDB', async()=>{
+    await pk.setInputFiles('.k1p [data-file]',{name:'resit.png',mimeType:'image/png',buffer:makePng(500,700,[240,240,240])});
+    await pk.waitForFunction(()=>!document.querySelector('.k1p [data-send]').disabled,null,{timeout:15000});
+    await pk.fill('.k1p [data-refin]','MBB778899001'); await pk.click('.k1p [data-send]');
+    await pk.waitForFunction(()=>/Menunggu pengesahan bayaran/.test(document.getElementById('payc').textContent),null,{timeout:30000});
+    const pr0=await dbGet('paymentProofs/'+K1ID); ok(pr0&&pr0.pid&&CLD.store[pr0.pid]&&CLD.store[pr0.pid].type==='authenticated','resit '+JSON.stringify(pr0));
+    ok(!/base64/.test(JSON.stringify(await dbGet('orders/'+K1ID))),'Base64 dalam pesanan');
+    if(SHOTS) await pk.screenshot({path:SHOTS+'/k1-customer-menunggu.png',fullPage:true}); });
+  await T('Bayar Dahulu: Admin nampak resit (pautan bertandatangan), sahkan dengan rujukan bank → pesanan dibayar & ditawarkan kepada Rider', async()=>{
+    DBG=async()=>JSON.stringify(await pa.evaluate(()=>({k1:document.getElementById('k1').textContent.slice(0,300)})))+' alerts:'+alerts.join('|');
+    await pa.click('#k1r'); await pa.waitForFunction(id=>!!document.querySelector('#k1 button[data-k="img"][data-id="'+id+'"]'),K1ID,{timeout:20000});
+    ok(/MBB778899001/.test(await pa.inputValue('#k1 input[data-ref="'+K1ID+'"]')),'rujukan diisi daripada resit');
+    await pa.click('#k1 button[data-k="img"][data-id="'+K1ID+'"]');
+    await pa.waitForFunction(id=>{const i=document.querySelector('[data-box="'+id+'"] img');return i&&i.complete&&i.naturalWidth===500},K1ID,{timeout:20000});
+    if(SHOTS) await pa.screenshot({path:SHOTS+'/k1-admin-semak.png',fullPage:true});
+    say(null); await pa.click('#k1 button[data-k="ok"][data-id="'+K1ID+'"]');
+    await pa.waitForFunction(()=>/Tiada bayaran menunggu/.test(document.getElementById('k1').textContent),null,{timeout:20000});
+    const o=await dbGet('orders/'+K1ID); ok(o.paymentStatus==='paid'&&!o.payHold&&o.payment.status==='verified_manual'&&o.payment.verifiedRef==='MBB778899001','pesanan '+JSON.stringify(o.payment));
+    ok((await dbGet('ledger/'+K1ID+'__payment_in')).kind==='payment_in','ledger'); ok(!!(await dbGet('dispatch/'+K1ID)),'ditawarkan kepada Rider'); });
+  await T('Bayar Dahulu: halaman jejak Customer memaparkan "Bayaran telah disahkan"', async()=>{
+    await pk.reload(); await pk.waitForFunction(()=>/telah disahkan/.test(document.getElementById('payc').textContent),null,{timeout:30000});
+    if(SHOTS) await pk.screenshot({path:SHOTS+'/k1-customer-disahkan.png',fullPage:true}); });
   await T('Admin: ringkasan ledger 30 hari dimuatkan dari backend', async()=>{ await pa.reload(); await pa.waitForFunction(()=>/withdraw_hold/.test(document.getElementById('led').textContent),null,{timeout:30000}); });
   await T('Bukan admin (rider) tidak boleh buka panel kewangan', async()=>{ const p2=await cr.newPage(); await p2.goto('http://127.0.0.1:8088/admin-kewangan.html'); await p2.evaluate(()=>firebase.app('admin').auth().signInWithEmailAndPassword('rider.ujian@example.test','Rahsia123!')); await p2.waitForTimeout(1500); ok(!(await p2.isVisible('#app'))); });
   // --- PRO V2: Admin AI, grid Rider/Pelanggan, Wallet dikunci, Prestasi, AI fail-closed, Kongsi ---

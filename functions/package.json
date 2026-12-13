@@ -1,8 +1,8 @@
 {
   "name": "myriderku-functions",
-  "version": "93.0.0",
+  "version": "94.0.0",
   "private": true,
-  "description": "MYRIDERKU backend V93 — Firebase Cloud Functions Gen 2 (asia-southeast1)",
+  "description": "MYRIDERKU backend V94 (V93 + Bayar Dahulu Transfer/QR) — Cloud Functions Gen 2 atau Vercel (myriderku-backend/myriderku-api)",
   "engines": { "node": "20" },
   "main": "index.js",
   "dependencies": {

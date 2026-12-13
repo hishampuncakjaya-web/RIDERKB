@@ -248,7 +248,7 @@ body.typing{padding-bottom:24px}
 <script src="firebase-config.js"></script>
 <script src="common.js?v=96"></script>
 <script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=100"></script>
+<script src="v81-callables.js?v=101"></script>
 <script src="myriderku-pro.js?v=4"></script>
 <script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('tempah')</script>
 <script>/* PRO V2 — grid menu Pelanggan (pautan ke fungsi sedia ada; Ride & fungsi wallet baharu dikunci) */
@@ -299,9 +299,9 @@ $$('.popt').forEach(b=>b.onclick=()=>{S.pay=b.dataset.p;$$('.popt').forEach(x=>x
 let PAY=null;
 function drawPay(){ const b=$('#payInfo'); if(S.pay!=='online'){ b.style.display='none'; return }
   b.style.display='block';
-  if(PAY&&(PAY.acc||PAY.qr)){ b.innerHTML='<b>📲 Bayar selepas barang sampai</b><br>'+(PAY.bank?esc(PAY.bank)+'<br>':'')+(PAY.acc?'No. akaun: <b>'+esc(PAY.acc)+'</b> <button type="button" class="chip" id="cpAcc" style="min-height:34px;padding:4px 10px">Salin</button><br>':'')+(PAY.name?'Nama: '+esc(PAY.name)+'<br>':'')+(PAY.qr?'<img alt="QR bayaran" src="'+PAY.qr+'">':'')+'<span style="color:var(--mut)">Butiran ini juga ada di halaman jejak order.</span>';
+  if(PAY&&(PAY.acc||PAY.qr)){ b.innerHTML='<b>💳 Bayar dahulu</b><br>Selepas tempahan dihantar, anda ada <b>15 minit</b> untuk bayar jumlah tepat dan muat naik resit di halaman jejak. Rider dicari selepas Admin MYRIDERKU sahkan bayaran.<br>'+(PAY.bank?esc(PAY.bank)+'<br>':'')+(PAY.acc?'No. akaun: <b>'+esc(PAY.acc)+'</b> <button type="button" class="chip" id="cpAcc" style="min-height:34px;padding:4px 10px">Salin</button><br>':'')+(PAY.name?'Nama: '+esc(PAY.name)+'<br>':'')+(PAY.qr?'<img alt="QR bayaran" src="'+PAY.qr+'">':'')+'<span style="color:var(--mut)">Butiran ini juga ada di halaman jejak order.</span>';
     const c=$('#cpAcc'); if(c) c.onclick=()=>{ try{ navigator.clipboard.writeText(PAY.acc); c.textContent='Disalin ✓' }catch(_){} } }
-  else b.innerHTML='<b>📲 Transfer / QR</b><br>Rider akan beri butiran bayaran semasa hantar. Anda bayar selepas barang sampai.' }
+  else b.innerHTML='<b>💳 Transfer / QR — bayar dahulu</b><br>Selepas tempahan dihantar, butiran akaun MYRIDERKU dipaparkan di halaman jejak. Bayar dalam 15 minit dan muat naik resit; Rider dicari selepas Admin sahkan bayaran.' }
 syncItem();
 $$('.opt').forEach(b=>b.onclick=()=>{S.vehicle=b.dataset.v;$$('.opt').forEach(x=>x.classList.toggle('on',x===b));price()});
 $('#rain').onchange=price;
@@ -701,6 +701,7 @@ async function send(){
     const opened=sendWA(buildMsg());   // WhatsApp dibuka hanya selepas order benar-benar masuk
     afterSend(trackUrl);
     if(held) $('#reas').textContent='Pesanan diterima dan sedang disemak oleh Admin. Rider belum ditugaskan sehingga semakan selesai.';
+    if(result&&result.data&&result.data.payment) $('#reas').textContent='Order diterima ✅ Sila BAYAR dalam 15 minit dan muat naik resit di halaman jejak (tekan butang di atas). Rider dicari selepas Admin sahkan bayaran.';
     if(!opened) note('Order dah masuk ✅. Tekan <a href="'+waUrl(buildMsg())+'" target="_blank" rel="noopener" style="color:#fbbf24;font-weight:800">di sini untuk hantar salinan ke WhatsApp</a> (pilihan).','#0b2a4a');
   };
   Promise.race([MYRIDERKU_V81.createOrder(payload),timeout]).then(done).catch(async e=>{

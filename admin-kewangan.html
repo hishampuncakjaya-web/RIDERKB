@@ -18,6 +18,16 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <main>
   <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin.html">admin.html</a> dahulu)</div>
   <div id="app" class="hide">
+    <div class="card" id="k1card"><h2>Bayaran Transfer / QR menunggu pengesahan <span class="mut" id="k1n"></span></h2>
+      <div class="mut">Semak penyata bank MYRIDERKU. Sahkan hanya jika wang <b>benar-benar diterima</b>: isi rujukan transaksi bank dan jumlah tepat. Selepas disahkan, pesanan Tempah ditawarkan kepada Rider dan pesanan Kedai muncul kepada Vendor. Pesanan tanpa resit dibatalkan automatik selepas 15 minit (tiada wang bergerak).</div>
+      <div id="k1up" class="warn hide" style="margin-top:8px"></div>
+      <div style="margin:8px 0"><button class="btn" id="k1r" type="button">↻ Muat semula</button> <span class="mut" id="k1t"></span></div>
+      <table><thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Jumlah</th><th>Status</th><th>Resit</th><th>Rujukan bank / Jumlah diterima</th><th></th></tr></thead><tbody id="k1"></tbody></table>
+      <details style="margin-top:8px"><summary class="mut">Jejak audit bayaran (30 terkini)</summary><div id="k1a" class="mut" style="line-height:1.7;margin-top:6px"></div></details></div>
+    <div class="card"><h2>Akaun bayaran rasmi MYRIDERKU (dipaparkan kepada pelanggan)</h2>
+      <div class="kv"><label>Nama bank<input id="pBank" maxlength="60" style="width:100%;padding:8px"></label><label>No. akaun<input id="pAcc" maxlength="40" inputmode="numeric" style="width:100%;padding:8px"></label><label>Nama pemegang akaun<input id="pName" maxlength="80" style="width:100%;padding:8px"></label></div>
+      <div style="margin-top:8px"><img id="pQrP" alt="QR semasa" style="max-width:160px;display:none;border:1px solid var(--line);border-radius:10px"> <label class="mut">Gambar DuitNow QR baharu (pilihan) <input type="file" id="pQr" accept="image/*"></label> <label class="mut"><input type="checkbox" id="pQrX"> Buang QR</label></div>
+      <div style="margin-top:8px"><button class="btn g" id="pSave" type="button">Simpan akaun bayaran</button> <span class="mut" id="pMsg"></span></div></div>
     <div class="card"><h2>Status formula kewangan</h2><div id="fin" class="kv"></div>
       <div class="warn" style="margin-top:10px">Formula Pengasas (Rider 79% · MYRIDERKU 19% · Pembimbing 2% jika layak, atau 79/21/0; marketplace 10% + 5% daripada bahagian MYRIDERKU) <b>hanya berkuat kuasa bagi pesanan yang dicipta selepas tarikh aktif</b>. Sebelum diaktifkan, pesanan kekal menggunakan kiraan LIVE semasa (rider 80%) tanpa potongan ledger. <b>autoApplyWallet</b> = wallet rider/vendor berubah serta-merta; jika mati, entri ledger direkod dan Admin menggunakannya secara manual.</div>
       <div style="margin-top:8px"><button class="btn r" id="actF" type="button">Aktifkan formula Pengasas (mulai sekarang)</button><button class="btn" id="togA" type="button">Tukar autoApplyWallet</button></div></div>
@@ -37,7 +47,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=100"></script>
+<script src="v81-callables.js?v=101"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -79,11 +89,43 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     if(a==='reject'){ note=prompt('Sebab penolakan (dipaparkan kepada pengguna):')||''; if(note.trim().length<3) return; }
     if(a==='verify'&&!confirm('Sahkan akaun bank ini? Pastikan nama pemegang sepadan dengan nama berdaftar.')) return;
     b.disabled=true; V.adminBankReview(b.dataset.u,a,note,b.dataset.t).then(loadBk,err); };
+  /* ---- Bayar Dahulu (Transfer / QR) ---- */
+  var K1S={manual_pending:'⏳ Belum bayar',proof_submitted:'🧾 Resit dihantar',proof_rejected:'❌ Resit ditolak'}, rmn=function(n){return 'RM'+(+n||0).toFixed(2)};
+  function loadK1(){ return V.adminListPendingPayments().then(function(r){ var d=r.data||{}, L=d.list||[], now=Date.now();
+    $('k1n').textContent=L.length?'('+L.length+')':''; $('k1t').textContent='Dikemas kini '+new Date().toLocaleTimeString('ms-MY');
+    $('k1up').classList.toggle('hide',!!d.uploadReady); $('k1up').textContent='Cloudinary belum ditetapkan: pelanggan belum boleh memuat naik resit dalam app. Anda masih boleh mengesahkan berdasarkan penyata bank.';
+    $('k1').innerHTML=L.map(function(x){ var w=x.status==='proof_submitted'?'menunggu '+x.waitMin+' min':'tamat dalam '+Math.max(0,Math.floor((x.payBy-now)/60000))+' min';
+      var dup=x.proof&&x.proof.dupOf?'<div class="off">⚠️ Rujukan sama dengan: '+esc(x.proof.dupOf.join(', '))+'</div>':'';
+      var key=esc(x.orderId), v=esc(x.vendorUid||'');
+      return '<tr style="'+(x.overdue?'background:#fde8e8':'')+'"><td><b>#'+esc(x.ref)+'</b><br><span class="mut">'+(x.kind==='kedai'?'🏪 Kedai':'🛵 Tempah')+'</span></td><td>'+esc(x.name)+'</td><td><b>'+rmn(x.amount)+'</b></td>'+
+        '<td>'+(K1S[x.status]||esc(x.status))+'<br><span class="mut">'+esc(w)+'</span>'+(x.rejectReason?'<br><span class="mut">Sebab tolak: '+esc(x.rejectReason)+'</span>':'')+dup+'</td>'+
+        '<td>'+(x.status==='proof_submitted'?'<button class="btn" data-k="img" data-id="'+key+'">🖼️ Lihat resit</button><div data-box="'+key+'"></div>':'<span class="mut">—</span>')+'</td>'+
+        '<td><input data-ref="'+key+'" value="'+esc(x.proof&&x.proof.reference||'')+'" placeholder="rujukan dalam penyata bank" style="width:100%;padding:6px"><input data-amt="'+key+'" type="number" step="0.01" value="'+(+x.amount||0).toFixed(2)+'" style="width:100%;padding:6px;margin-top:4px"></td>'+
+        '<td><button class="btn g" data-k="ok" data-id="'+key+'" data-v="'+v+'" data-a="'+(+x.amount||0).toFixed(2)+'">Sahkan diterima</button>'+(x.status==='proof_submitted'?'<button class="btn r" data-k="no" data-id="'+key+'" data-v="'+v+'">Tolak resit</button>':'')+'</td></tr>'; }).join('')||'<tr><td colspan="7" class="mut">Tiada bayaran menunggu ✅</td></tr>';
+    $('k1a').innerHTML=(d.audit||[]).map(function(a){return esc(dt(a.at))+' · '+esc(a.action)+' · '+esc(a.orderId||'')+(a.amount!=null?' · '+rmn(a.amount):'')+(a.note?' · '+esc(a.note):'')}).join('<br>')||'Tiada.';
+  }); }
+  $('k1r').onclick=function(){ loadK1().catch(err); };
+  $('k1').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; var id=b.dataset.id, k=b.dataset.k;
+    if(k==='img'){ b.disabled=true; V.adminGetPaymentProof(id).then(function(r){ document.querySelector('[data-box="'+CSS.escape(id)+'"]').innerHTML='<a href="'+esc(r.data.img)+'" target="_blank" rel="noopener"><img src="'+esc(r.data.img)+'" alt="Resit" style="max-width:220px;border-radius:8px;margin-top:6px"></a><div class="mut">Dihantar '+esc(dt(r.data.at))+' · pautan tamat 10 minit</div>'; b.disabled=false; },function(x){ b.disabled=false; err(x); }); return; }
+    if(k==='ok'){ var ref=document.querySelector('[data-ref="'+CSS.escape(id)+'"]').value.trim(), amt=+document.querySelector('[data-amt="'+CSS.escape(id)+'"]').value;
+      if(ref.replace(/[^A-Za-z0-9]/g,'').length<4) return alert('Isi rujukan transaksi bank (sekurang-kurangnya 4 huruf/nombor).');
+      if(!confirm('Sahkan RM'+amt.toFixed(2)+' telah DITERIMA dalam akaun MYRIDERKU (rujukan '+ref+')?')) return;
+      b.disabled=true; V.adminVerifyPayment(id,ref,amt,b.dataset.v).then(function(){ loadK1(); loadLed().catch(function(){}); },function(x){ b.disabled=false; err(x); }); return; }
+    if(k==='no'){ var why=(prompt('Sebab resit ditolak (dipaparkan kepada pelanggan; pelanggan diberi 10 minit):')||'').trim(); if(why.length<3) return;
+      b.disabled=true; V.adminRejectPaymentProof(id,why,b.dataset.v).then(loadK1,function(x){ b.disabled=false; err(x); }); } };
+  var qrData='';
+  function loadPay(){ return db.ref('settings/pay').once('value').then(function(s){ var p=s.val()||{}; $('pBank').value=p.bank||''; $('pAcc').value=p.acc||''; $('pName').value=p.name||'';
+    if(p.qr){ $('pQrP').src=p.qr; $('pQrP').style.display='inline-block'; } }); }
+  $('pQr').onchange=function(e){ var f=e.target.files&&e.target.files[0]; if(!f) return; var fr=new FileReader(); fr.onload=function(){ var im=new Image(); im.onload=function(){ var k=Math.min(1,700/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); var x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); qrData=c.toDataURL('image/jpeg',.85); $('pQrP').src=qrData; $('pQrP').style.display='inline-block'; }; im.src=fr.result; }; fr.readAsDataURL(f); };
+  $('pSave').onclick=function(){ var d={bank:$('pBank').value.trim(),acc:$('pAcc').value.trim(),name:$('pName').value.trim()}; if(qrData) d.qr=qrData; if($('pQrX').checked&&!qrData) d.removeQr=true;
+    if(!confirm('Simpan akaun bayaran ini? Pelanggan akan terus nampak maklumat baharu.')) return;
+    $('pSave').disabled=true; V.adminSavePaymentSettings(d).then(function(){ qrData=''; $('pQrX').checked=false; $('pMsg').textContent='✅ Disimpan & direkod dalam audit '+new Date().toLocaleTimeString('ms-MY'); $('pSave').disabled=false; loadPay(); },function(x){ $('pSave').disabled=false; err(x); }); };
+  setInterval(function(){ if(!document.hidden&&!$('app').classList.contains('hide')) loadK1().catch(function(){}); },30000);
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
     $('gate').classList.add('hide'); $('app').classList.remove('hide');
-    Promise.all([loadFin(),loadLed(),loadRw(),loadWd(),loadBk()]).catch(err);
+    Promise.all([loadK1(),loadPay(),loadFin(),loadLed(),loadRw(),loadWd(),loadBk()]).catch(err);
   });
 })();
 </script>

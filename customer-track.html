@@ -68,7 +68,8 @@
 <script src="firebase-config.js"></script>
 <script src="common.js?v=96"></script>
 <script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=100"></script>
+<script src="v81-callables.js?v=101"></script>
+<script src="k1-pay.js?v=1"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('jejak')</script>
 <script>
@@ -99,6 +100,7 @@ else{
     const S_=RKB.say; $('#headline').textContent=({baru:S_('Kami tengah carikan rider terdekat untuk anda…','Kito tengah cari rider paling dekak untuk demo…'),diterima:S_(`${o.riderName||'Rider'} dah terima order anda & tengah menuju lokasi ambil 🛵`,`${o.riderName||'Rider'} doh terima, tengah gi ambik barang 🛵`),diambil:S_(`${o.riderName||'Rider'} dah ambil barang anda & dalam perjalanan ke anda 🛵`,`${o.riderName||'Rider'} doh ambik, tengah mari ko demo 🛵`),selesai:S_('Sampai! Terima kasih sebab percayakan kami 🎉','Doh sampai! Terima kaseh ye 🎉'),batal:'Order ini telah dibatalkan.'})[o.status]||o.status;
     const live=o.riderLoc&&(o.status==='diterima'||o.status==='diambil');
     $('#sub').textContent=live?'Lokasi rider dikemas kini '+RKB.ago(o.riderLoc.t)+(o.riderLoc.spd!=null?' · '+o.riderLoc.spd+' km/j':''):(o.status==='baru'?'Biasanya rider terima dalam beberapa minit.':o.status==='selesai'?'Lokasi rider tidak lagi dikongsi.':'');
+    if(o.payHold&&o.status==='baru'){ $('#headline').textContent=o.payment&&o.payment.status==='proof_submitted'?'Resit diterima — menunggu Admin sahkan bayaran ⏳':'Sila bayar dahulu untuk teruskan pesanan 💳'; $('#sub').textContent='Rider dicari sebaik sahaja Admin MYRIDERKU mengesahkan bayaran anda.' }
     const over=o.status==='selesai'||o.status==='batal';
     if(o.riderUid&&window.MRChat) MRChat.attach(id,{title:o.riderName||'Rider'});
     const wa=RKB.tel(o.riderPhone||RKB.cfg.waNumber), c=[];
@@ -140,6 +142,9 @@ else{
   let payData=null, payLoaded=false;
   try{ payData=(JSON.parse(localStorage.getItem('rkb-settings')||'null')||{}).pay||null }catch(_){}
   function drawPayC(){
+    if(o.payment){   /* Bayar Dahulu: status & resit melalui pelayan; dibayar hanya selepas Admin sahkan */
+      const b=$('#payc'); b.classList.remove('hide'); b.style.padding='0'; b.style.background='none'; b.style.border='0';
+      K1Pay.mount(b,{orderId:id}); return }
     const b=$('#payc'), show=o.pay==='online'&&(o.status==='diambil'||o.status==='selesai');
     if(!show){ b.classList.add('hide'); return }
     if(/^Ambil pesanan kedai/.test(o.notes||'')){   /* job rider dari order kedai: upah sudah dibayar dalam jumlah order kedai */

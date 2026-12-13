@@ -318,6 +318,11 @@
       ".write": false
     },
     "bankAccounts": {".read": false, ".write": false, ".indexOn": ["status"]},
+    "payQueue": {".read": false, ".write": false},
+    "paymentProofs": {".read": false, ".write": false},
+    "paymentRefs": {".read": false, ".write": false},
+    "paymentAudit": {".read": false, ".write": false},
+    "payRL": {".read": false, ".write": false},
     "bankAudit": {".read": false, ".write": false},
     "bankRL": {".read": false, ".write": false},
     "withdrawals": {
