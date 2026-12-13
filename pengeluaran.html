@@ -20,9 +20,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
     <div class="card"><div class="mut">BAKI WALLET</div><div class="big" id="bal">RM0.00</div><div class="mut" id="balNote"></div></div>
     <div class="card"><b>Mohon pengeluaran</b>
       <label for="amt">Amaun (RM)</label><input id="amt" type="number" min="1" step="0.01" inputmode="decimal">
-      <label for="bank">Bank</label><select id="bank"><option value="">— Pilih bank —</option><option>MBBEMYKL</option><option>BIMBMYKL</option><option>BKRMMYKL</option><option>CIBBMYKL</option><option>PHBMMYKL</option><option>RHBBMYKL</option><option>HLBBMYKL</option><option>AFBQMYKL</option><option>BSNAMYK1</option><option>AGOBMYKL</option></select>
-      <label for="acc">No. akaun</label><input id="acc" inputmode="numeric" maxlength="20" autocomplete="off">
-      <label for="nm">Nama pemegang akaun</label><input id="nm" maxlength="80">
+      <label>Dibayar ke akaun bank</label><div id="bankBox" class="mut">Memuatkan maklumat bank…</div>
       <div class="mut" style="margin-top:8px">Caj pemindahan (jika ada) ditanggung pemohon dan ditolak daripada amaun. Amaun ditahan serta-merta dan dipulangkan jika permohonan ditolak. Bayaran diproses selepas kelulusan Admin.</div>
       <button class="btn" id="go" type="button">Hantar permohonan</button><div class="mut" id="res" style="margin-top:8px"></div></div>
     <div class="card"><b>Sejarah pengeluaran</b><table><thead><tr><th>Tarikh</th><th>Amaun</th><th>Bersih</th><th>Status</th></tr></thead><tbody id="hist"></tbody></table></div>
@@ -40,14 +38,22 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
   window.__as=as; window.__ap=ap;
 })();
 </script>
-<script src="v81-callables.js?v=99"></script>
+<script src="v81-callables.js?v=100"></script>
 <script>
 (function(){
   var as=window.__as, ap=window.__ap, app=ap?firebase.app(ap):firebase.app(), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
   var rm=function(n){return 'RM'+(+n||0).toFixed(2)}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var NODE={rider:'riders/',vendor:'vendors/',mentor:'pembimbing/'}[as], ST={requested:'Menunggu',approved:'Diluluskan',paid:'Dibayar',rejected:'Ditolak'};
   $('back').href=as==='mentor'?(ap?'pembimbing.html?as='+ap:'pembimbing.html'):as+'.html'; $('sub').textContent={rider:'Akaun Rider',vendor:'Akaun Vendor',mentor:'Wallet Pembimbing'}[as];
+  var BANK=null, BST={pending:'⏳ Sedang disemak Admin',verified:'✅ Disahkan',rejected:'❌ Ditolak'};
+  function loadBank(){ var href='bank.html?as='+as+(as==='mentor'&&ap?'&app='+ap:'')+'&from=pengeluaran';
+    V.bankGet().then(function(r){ BANK=r.data||{}; var b=BANK;
+      $('bankBox').innerHTML=!b.has?'Belum ada maklumat bank. <a href="'+esc(href)+'"><b>Isi Maklumat Bank</b></a> sebelum membuat pengeluaran.'
+        :'<b>'+esc(b.bankName)+' '+esc(b.account)+'</b> · '+esc(b.accountName)+'<br>'+esc(BST[b.status]||b.status)+(b.note?' — '+esc(b.note):'')+' · <a href="'+esc(href)+'">Kemas kini</a>';
+      $('go').disabled=b.status!=='verified'; })
+     .catch(function(e){ $('bankBox').textContent=(e&&e.message)||'Maklumat bank tidak dapat dimuatkan.'; }); }
   function load(u){
+    loadBank();
     db.ref(NODE+u.uid).once('value').then(function(s){ var n=s.val()||{}; $('msg').classList.add('hide'); $('app').classList.remove('hide');
       $('bal').textContent=rm(n.wallet); $('balNote').textContent=(+n.walletReserved>0?'Ditahan untuk COD aktif: '+rm(n.walletReserved)+'. ':'')+(as==='rider'?'Baki minimum COD dikekalkan.':''); })
      .catch(function(){ $('msg').textContent='Tidak dapat membaca akaun.'; });
@@ -55,10 +61,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
       $('hist').innerHTML=Object.keys(v).reverse().map(function(k){var w=v[k];return '<tr><td>'+new Date(w.createdAt).toLocaleDateString('ms-MY')+'</td><td>'+rm(w.amountSen/100)+'</td><td>'+rm(w.netSen/100)+'</td><td>'+esc(ST[w.status]||w.status)+'</td></tr>'}).join('')||'<tr><td colspan="4" class="mut">Tiada rekod.</td></tr>'; })
      .catch(function(){ $('hist').innerHTML='<tr><td colspan="4" class="mut">Sejarah tidak tersedia.</td></tr>'; });
   }
-  $('go').onclick=function(){ var p={role:as,amount:+$('amt').value,bankCode:$('bank').value,accountNo:$('acc').value,accountName:$('nm').value};
-    if(!confirm('Mohon pengeluaran '+rm(p.amount)+' ke akaun '+p.accountNo+'?')) return; $('go').disabled=true; $('res').textContent='Menghantar…';
+  $('go').onclick=function(){ var p={role:as,amount:+$('amt').value};
+    if(!BANK||BANK.status!=='verified'){ $('res').textContent='Maklumat Bank perlu disahkan Admin dahulu.'; return; }
+    if(!confirm('Mohon pengeluaran '+rm(p.amount)+' ke '+BANK.bankName+' '+BANK.account+'?')) return; $('go').disabled=true; $('res').textContent='Menghantar…';
     V.withdrawRequest(p).then(function(r){ var d=r.data; $('res').textContent='Permohonan diterima. Bersih '+rm(d.net)+' (caj '+rm(d.fee)+').'; load(app.auth().currentUser); })
-     .catch(function(e){ $('res').textContent=(e&&e.message)||'Tidak berjaya.'; }).then(function(){ $('go').disabled=false; }); };
+     .catch(function(e){ $('res').textContent=(e&&e.message)||'Tidak berjaya.'; }).then(function(){ $('go').disabled=!(BANK&&BANK.status==='verified'); }); };
   app.auth().onAuthStateChanged(function(u){ if(u) return load(u); $('msg').innerHTML='Sila log masuk dahulu di <a href="'+esc(ap?ap+'.html':'customer.html')+'">app</a>.'; });
 })();
 </script>

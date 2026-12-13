@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import { createRequire } from 'node:module';
 import { PAGES, FUNCTIONS, get, probeFunction } from './common.mjs';
 const base = process.argv[2].replace(/\/$/, ''), A = process.argv.slice(3), fail = [], info = [], rows = [];
-const MARK = { 'customer.html': 'myriderku-pro.js', 'rider.html': 'myriderku-pro.js', 'vendor.html': 'myriderku-pro.js', 'admin-ai.html': 'adminAiConfig', 'admin-ciri.html': 'adminFeatureFlags', 'komuniti.html': 'Komuniti MYRIDERKU', 'admin-komuniti.html': 'adminSocial', 'admin.html': 'admin-kewangan.html', 'pembimbing.html': 'Program Pembimbing', 'admin-kewangan.html': 'Kewangan', 'pengeluaran.html': 'Pengeluaran Wallet', 'bayaran.html': 'paymentStatus' };
+const MARK = { 'customer.html': 'myriderku-pro.js', 'rider.html': 'myriderku-pro.js', 'vendor.html': 'myriderku-pro.js', 'admin-ai.html': 'adminAiConfig', 'admin-ciri.html': 'adminFeatureFlags', 'komuniti.html': 'Komuniti MYRIDERKU', 'admin-komuniti.html': 'adminSocial', 'admin.html': 'admin-kewangan.html', 'pembimbing.html': 'Program Pembimbing', 'admin-kewangan.html': 'Kewangan', 'pengeluaran.html': 'Pengeluaran Wallet', 'bayaran.html': 'paymentStatus', 'bank.html': 'bankSave' };
 const assets = new Map();
 for (const p of PAGES) {
   const r = await get(base + '/' + p); const html = r.buf.toString();

@@ -24,6 +24,9 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     <div class="card"><h2>Ringkasan ledger (30 hari)</h2><div id="led" class="kv"></div><div style="margin-top:8px"><button class="btn g" id="rec" type="button">Rekonsiliasi bayaran Billplz tertunggak</button> <span class="mut" id="recMsg"></span></div></div>
     <div class="card"><h2>Ganjaran Pembimbing menunggu kelulusan</h2><table><thead><tr><th>Masa</th><th>Pembimbing</th><th>Jenis</th><th>Pesanan</th><th>Jumlah</th><th></th></tr></thead><tbody id="rw"></tbody></table></div>
     <div class="card"><h2>Bendera anti-penipuan</h2><table><thead><tr><th>Masa</th><th>Jenis</th><th>Pengguna</th><th>Butiran</th><th></th></tr></thead><tbody id="ff"></tbody></table></div>
+    <div class="card"><h2>Pengesahan Maklumat Bank</h2><div class="mut">Semak nama pemegang akaun sama dengan nama berdaftar. Pengeluaran hanya dibenarkan ke akaun yang disahkan. Setiap perubahan oleh pengguna perlu disahkan semula.</div>
+      <div style="margin:8px 0"><select id="bkSt"><option value="pending">Menunggu pengesahan</option><option value="verified">Disahkan</option><option value="rejected">Ditolak</option></select></div>
+      <table><thead><tr><th>Dikemas kini</th><th>Nama berdaftar</th><th>Bank / Akaun</th><th>Nama pemegang</th><th></th></tr></thead><tbody id="bk"></tbody></table></div>
     <div class="card"><h2>Permohonan pengeluaran</h2><div class="mut">Caj pengeluaran ditanggung pemohon. API Payment Order hanya digunakan jika <code>settings/payments.payoutApiEnabled</code> = true; jika tidak, bayar secara manual dan tekan "Tanda dibayar" dengan rujukan bank.</div>
       <table><thead><tr><th>Masa</th><th>Peranan</th><th>Bank / Akaun</th><th>Jumlah</th><th>Caj</th><th>Bersih</th><th>Status</th><th></th></tr></thead><tbody id="wd"></tbody></table></div>
   </div>
@@ -34,7 +37,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=99"></script>
+<script src="v81-callables.js?v=100"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -66,11 +69,21 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     if(a==='reject'){ note=prompt('Sebab penolakan:')||''; if(!note) return; }
     if(a==='approve'&&!confirm('Luluskan pengeluaran ini?')) return;
     b.disabled=true; V.adminReviewWithdrawal(b.dataset.id,a,note,ref).then(loadWd,err); };
+  function loadBk(){ return V.adminBankList($('bkSt').value).then(function(r){ var rows=(r.data&&r.data.rows)||[], RN={customer:'Customer',rider:'Rider',vendor:'Vendor'};
+    $('bk').innerHTML=rows.map(function(x){ var reg=Object.keys(x.registered||{}).map(function(k){return esc(RN[k]||k)+': '+esc(x.registered[k])}).join('<br>')||'<span class="mut">tiada profil</span>';
+      var prev=x.previous?'<br><span class="mut">Sebelum: '+esc(x.previous.bankCode)+' ****'+esc(x.previous.last4)+'</span>':'';
+      var act=x.status==='pending'?'<button class="btn" data-b="verify" data-u="'+esc(x.uid)+'" data-t="'+esc(x.updatedAt)+'">Sahkan</button><button class="btn r" data-b="reject" data-u="'+esc(x.uid)+'" data-t="'+esc(x.updatedAt)+'">Tolak</button>':(x.note?'<span class="mut">'+esc(x.note)+'</span>':'');
+      return '<tr><td>'+esc(dt(x.updatedAt))+'</td><td>'+reg+'</td><td>'+esc(x.bankName)+'<br><b>'+esc(x.accountNo)+'</b>'+prev+'</td><td>'+esc(x.accountName)+'</td><td>'+act+'</td></tr>'; }).join('')||'<tr><td colspan="5" class="mut">Tiada rekod.</td></tr>'; }); }
+  $('bkSt').onchange=function(){ loadBk().catch(err); };
+  $('bk').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; var a=b.dataset.b, note='';
+    if(a==='reject'){ note=prompt('Sebab penolakan (dipaparkan kepada pengguna):')||''; if(note.trim().length<3) return; }
+    if(a==='verify'&&!confirm('Sahkan akaun bank ini? Pastikan nama pemegang sepadan dengan nama berdaftar.')) return;
+    b.disabled=true; V.adminBankReview(b.dataset.u,a,note,b.dataset.t).then(loadBk,err); };
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
     $('gate').classList.add('hide'); $('app').classList.remove('hide');
-    Promise.all([loadFin(),loadLed(),loadRw(),loadWd()]).catch(err);
+    Promise.all([loadFin(),loadLed(),loadRw(),loadWd(),loadBk()]).catch(err);
   });
 })();
 </script>

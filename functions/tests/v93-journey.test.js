@@ -361,11 +361,43 @@ async function webhook(fields, key) {
   });
 
   /* ---------- 8. Pengeluaran ---------- */
+  await T('MAKLUMAT BANK: tiada bank → pengeluaran ditolak; simpan → menunggu Admin; disahkan → dibenarkan; bank daripada klien diabaikan', async () => {
+    await fails(call('withdrawRequest', 'R2', { role: 'rider', amount: 50, bankCode: 'MBBEMYKL', accountNo: '1234567890', accountName: 'Rider Dua' }), 'failed-precondition', /isi Maklumat Bank/);
+    await fails(call('bankSave', 'R2', { bankCode: 'MBBEMYKL', accountNo: '12ab', accountName: 'Rider Dua', confirm: true }), 'invalid-argument');
+    await fails(call('bankSave', 'R2', { bankCode: 'MBBEMYKL', accountNo: '5123456789', accountName: 'Rider Dua' }), 'failed-precondition', /sahkan/);
+    const s1 = await call('bankSave', 'R2', { bankCode: 'MBBEMYKL', accountNo: '5123-4567-89', accountName: 'Rider Dua', confirm: true });
+    expect(s1.status === 'pending' && s1.account === '****6789' && !JSON.stringify(s1).includes('5123456789'), JSON.stringify(s1));
+    await fails(call('withdrawRequest', 'R2', { role: 'rider', amount: 50 }), 'failed-precondition', /disemak/);
+    await fails(call('adminBankList', 'R2', {}), 'permission-denied');
+    const L1 = await call('adminBankList', 'ADM', { status: 'pending' }, ADMIN);
+    const row = L1.rows.find((x) => x.uid === 'R2');
+    expect(row && row.accountNo === '5123456789' && row.registered.rider !== undefined, JSON.stringify(L1));
+    await call('adminBankReview', 'ADM', { uid: 'R2', action: 'verify', updatedAt: row.updatedAt }, ADMIN);
+    expect((await call('bankGet', 'R2', {})).status === 'verified', 'verified');
+    await fails(call('adminBankReview', 'ADM', { uid: 'R2', action: 'verify' }, ADMIN), 'failed-precondition', /bukan lagi/);
+    for (const u of ['M1']) { await call('bankSave', u, { bankCode: 'BIMBMYKL', accountNo: '1400112233', accountName: 'Pembimbing Satu', confirm: true }); await call('adminBankReview', 'ADM', { uid: u, action: 'verify' }, ADMIN); }
+  });
   await T('PENGELUARAN: melebihi baki ditolak; permohonan sah menahan amaun serta-merta (caj ditanggung pemohon)', async () => {
     await fails(call('withdrawRequest', 'R2', { role: 'rider', amount: 6000, bankCode: 'MBBEMYKL', accountNo: '1234567890', accountName: 'Rider Dua' }), 'invalid-argument');
     await fails(call('withdrawRequest', 'R2', { role: 'rider', amount: 95, bankCode: 'MBBEMYKL', accountNo: '1234567890', accountName: 'Rider Dua' }), 'failed-precondition', /Baki/);
     const r = await call('withdrawRequest', 'R2', { role: 'rider', amount: 50, bankCode: 'MBBEMYKL', accountNo: '1234567890', accountName: 'Rider Dua' });
     expect(r.net === 49 && r.fee === 1 && (await val('riders/R2/wallet')) === 48.44, JSON.stringify(r) + ' ' + await val('riders/R2/wallet'));
+    const w = await val('withdrawals/' + r.id);
+    expect(w.accountNo === '5123456789' && w.bankCode === 'MBBEMYKL', 'bank disahkan digunakan, bukan input klien: ' + w.accountNo);
+  });
+  await T('MAKLUMAT BANK diubah selepas disahkan → kembali menunggu; pengeluaran disekat sehingga Admin sahkan semula; tolak perlu sebab', async () => {
+    await call('bankSave', 'R2', { bankCode: 'CIBBMYKL', accountNo: '8001234567', accountName: 'Rider Dua', confirm: true });
+    await fails(call('withdrawRequest', 'R2', { role: 'rider', amount: 20 }), 'failed-precondition', /disemak/);
+    expect((await val('bankAccounts/R2/previous/last4')) === '6789', 'rekod sebelum');
+    await fails(call('adminBankReview', 'ADM', { uid: 'R2', action: 'reject' }, ADMIN), 'invalid-argument', /sebab/);
+    await call('adminBankReview', 'ADM', { uid: 'R2', action: 'reject', note: 'Nama tidak sepadan' }, ADMIN);
+    const g = await call('bankGet', 'R2', {});
+    expect(g.status === 'rejected' && g.note === 'Nama tidak sepadan', JSON.stringify(g));
+    await fails(call('withdrawRequest', 'R2', { role: 'rider', amount: 20 }), 'failed-precondition', /ditolak/);
+    await call('bankSave', 'R2', { bankCode: 'MBBEMYKL', accountNo: '5123456789', accountName: 'Rider Dua', confirm: true });
+    await call('adminBankReview', 'ADM', { uid: 'R2', action: 'verify' }, ADMIN);
+    const audit = Object.values(await val('bankAudit/R2')).map((a) => a.action).join(',');
+    expect(audit === 'add,verified,change,rejected,change,verified', audit);
   });
   await T('SERENTAK: dua pengeluaran serentak yang melebihi baki → hanya satu berjaya, baki tidak negatif', async () => {
     const req = () => call('withdrawRequest', 'R2', { role: 'rider', amount: 30, bankCode: 'MBBEMYKL', accountNo: '1234567890', accountName: 'Rider Dua' });

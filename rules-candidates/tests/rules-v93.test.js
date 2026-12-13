@@ -56,6 +56,7 @@ const T = async (name, fn) => { try { await fn(); results.push(['PASS', name]); 
   });
   await T('vmenu: Vendor lain tidak boleh ubah produk/gambar kedai ini; awam boleh baca menu', async () => { await assertFails(db('ven2').ref('vmenu/ven1/item001/n').set('X')); await assertFails(db('ven2').ref('vmenu/ven1/item001').remove()); await assertSucceeds(db().ref('vmenu/ven1').once('value')); });
   await T('vmenu: Vendor boleh padam produk sendiri (imej dibersihkan oleh pelayan)', async () => { await assertSucceeds(db('ven1').ref('vmenu/ven1/item002').remove()); await assertSucceeds(db('ven1').ref('vmenu/ven1/item001').remove()); });
+  await T('Maklumat Bank: bankAccounts / bankAudit / bankRL tertutup kepada semua klien (pemilik pun mesti melalui backend)', async () => { for (const u of ['rider1', 'ven1', 'custA']) for (const p of ['bankAccounts/' + u, 'bankAudit/' + u, 'bankRL/' + u]) { await deny(db(u), p); await assertFails(db(u).ref(p).set({ accountNo: '1' })); } await deny(db('custA'), 'bankAccounts'); });
   await T('imgPending / imgRL / imgUsage / imgTrash: tertutup kepada klien (termasuk Vendor)', async () => { for (const p of ['imgPending/ven1', 'imgRL/ven1', 'imgUsage/cache', 'imgTrash/ven1']) { await deny(db('ven1'), p); await assertFails(db('ven1').ref(p + '/x').set(1)); } });
   await env.cleanup();
   let pass = 0; for (const r of results) { if (r[0] === 'PASS') pass++; console.log(r.join(' | ')); }

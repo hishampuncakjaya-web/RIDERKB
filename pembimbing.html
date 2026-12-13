@@ -45,7 +45,7 @@ input{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;fo
   firebase.initializeApp(c); if(as){ firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as; document.querySelector('.hero a').href=as+'.html'; }
 })();
 </script>
-<script src="v81-callables.js?v=99"></script>
+<script src="v81-callables.js?v=100"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
@@ -58,7 +58,7 @@ input{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;fo
       var d=r.data; $('msg').classList.add('hide'); $('app').classList.remove('hide');
       $('code').textContent=d.code; $('url').textContent=d.url; $('wa').href=d.share.whatsapp; $('fb').href=d.share.facebook; $('tg').href=d.share.telegram;
       $('sClicks').textContent=d.stats.clicks; $('sSign').textContent=d.stats.signups; $('sAct').textContent=d.stats.active;
-      $('ePend').textContent=rm(d.earnings.pending+d.earnings.approved); $('ePaid').textContent=rm(d.earnings.paid); $('wal').innerHTML='Baki wallet: '+rm(d.earnings.wallet)+' · <a href="pengeluaran.html?as=mentor'+(window.MYRIDERKU_ROLE?'&app='+window.MYRIDERKU_ROLE:'')+'">Keluarkan</a>';
+      $('ePend').textContent=rm(d.earnings.pending+d.earnings.approved); $('ePaid').textContent=rm(d.earnings.paid); $('wal').innerHTML='Baki wallet: '+rm(d.earnings.wallet)+' · <a href="pengeluaran.html?as=mentor'+(window.MYRIDERKU_ROLE?'&app='+window.MYRIDERKU_ROLE:'')+'">Keluarkan</a> · <a href="bank.html?as=mentor'+(window.MYRIDERKU_ROLE?'&app='+window.MYRIDERKU_ROLE:'')+'">Maklumat Bank</a>';
       $('rw').innerHTML=(d.rewards||[]).map(function(x){return '<tr><td>'+d8(x.at)+'</td><td>'+esc(KIND[x.kind]||x.kind)+'</td><td>'+rm((x.amountSen||0)/100)+'</td><td><span class="st '+esc(x.status)+'">'+esc(x.status)+'</span></td></tr>'}).join('')||'<tr><td colspan="4" class="mut">Belum ada ganjaran.</td></tr>';
       $('rf').innerHTML=(d.referrals||[]).map(function(x){return '<tr><td>'+esc(x.id)+'</td><td>'+esc(x.role||'')+'</td><td>'+esc(x.status||'')+(x.flagged?' ⚠️':'')+'</td><td>'+d8(x.at)+'</td></tr>'}).join('')||'<tr><td colspan="4" class="mut">Belum ada rakan berdaftar.</td></tr>';
       return V.pembimbingMe().then(function(m){ if(m.data.mentorCode){ $('claimBox').innerHTML='<b>Pembimbing anda:</b> <span class="code" style="font-size:18px">'+esc(m.data.mentorCode)+'</span>'; } });

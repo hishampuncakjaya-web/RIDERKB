@@ -873,7 +873,9 @@ const BILLPLZ_PAYOUT_COLLECTION_ID = defineString("BILLPLZ_PAYOUT_COLLECTION_ID"
 const BILLPLZ_SANDBOX = defineBoolean("BILLPLZ_SANDBOX", { default: true });
 const PAY_SECRETS = [BILLPLZ_API_KEY, BILLPLZ_XSIGN_KEY];
 const safe = (f) => { try { const v = f(); return v === "BELUM_DITETAPKAN" ? "" : v; } catch (_) { return ""; } };   // nilai lalai = belum ditetapkan → fail-closed
+const bank = require("./bank")(db, requireAuth, isAdmin);
 const payments = require("./payments")(db, requireAuth, isAdmin, {
+  bankOf: (uid) => bank.verifiedBank(uid),
   apiKey: () => safe(() => BILLPLZ_API_KEY.value()), xKey: () => safe(() => BILLPLZ_XSIGN_KEY.value()),
   collectionId: () => safe(() => BILLPLZ_COLLECTION_ID.value()), payoutCollectionId: () => safe(() => BILLPLZ_PAYOUT_COLLECTION_ID.value()),
   sandbox: () => BILLPLZ_SANDBOX.value(),
@@ -899,6 +901,11 @@ exports.withdrawRequest = onCall({ region: REGION }, async (req) => {
 /* Tanpa rahsia: aliran manual boleh di-deploy sebelum Billplz wujud. Untuk Payment Order API, tambah `secrets: PAY_SECRETS`
    di sini selepas rahsia dicipta (tanpanya panggilan API gagal secara selamat → payoutStatus 'gagal-api'). */
 exports.adminReviewWithdrawal = onCall({ region: REGION }, payments.adminReviewWithdrawal);
+/* Maklumat Bank (semua peranan). Disimpan di bankAccounts/{uid} (Rules: tiada akses klien); Admin sahkan setiap perubahan. */
+exports.bankGet = onCall({ region: REGION }, bank.bankGet);
+exports.bankSave = onCall({ region: REGION }, bank.bankSave);
+exports.adminBankList = onCall({ region: REGION }, bank.adminBankList);
+exports.adminBankReview = onCall({ region: REGION }, bank.adminBankReview);
 
 /* Gambar produk Vendor — Cloudinary Free, signed upload. API Secret HANYA dalam Secret Manager (CLOUDINARY_API_SECRET);
    Cloud Name & API Key ialah pemboleh ubah persekitaran (functions/.env.<projek>). Lalai = BELUM_DITETAPKAN → fail-closed. */

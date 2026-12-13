@@ -73,10 +73,35 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   const rUid=await mkUser('rider.ujian@example.test','Rahsia123!',true);
   await dbPut('riders/'+rUid,{approved:true,name:'Rider Ujian',wallet:100,walletReserved:0}); await dbPut('publicConfig/walletMinCash',10);
   const cr=await ctx(), pr=await cr.newPage(); watch(pr); DBG=async()=>JSON.stringify(await pr.evaluate(()=>({msg:document.getElementById('msg').textContent,bal:document.getElementById('bal').textContent,res:document.getElementById('res').textContent,hist:document.getElementById('hist').textContent})));
-  await T('Rider: pengeluaran RM50 → baki ditahan serta-merta (RM50), sejarah dipaparkan', async()=>{
+  await T('Maklumat Bank: tiada bank → pengeluaran dikunci; Rider isi bank → menunggu; Admin sahkan (nama berdaftar dipaparkan) → pengeluaran dibuka', async()=>{
+    const SH=process.env.SHOTS||null;
     await pr.goto('http://127.0.0.1:8088/pengeluaran.html?as=rider'); await pr.evaluate(()=>firebase.app('rider').auth().signInWithEmailAndPassword('rider.ujian@example.test','Rahsia123!'));
+    await pr.waitForFunction(()=>/Belum ada maklumat bank/.test(document.getElementById('bankBox').textContent),null,{timeout:20000});
+    ok(await pr.isDisabled('#go'),'butang pengeluaran mesti dikunci');
+    await pr.click('#bankBox a'); await pr.waitForFunction(()=>/Belum ada maklumat bank/.test((document.getElementById('cur')||{}).textContent||''),null,{timeout:20000});
+    await pr.selectOption('#bank','MBBEMYKL'); await pr.fill('#acc','5123 4567 8901'); await pr.fill('#nm','Rider Ujian'); await pr.click('#go');
+    await pr.waitForFunction(()=>/tandakan pengesahan/.test(document.getElementById('res').textContent),null,{timeout:10000});
+    await pr.check('#ok'); await pr.click('#go');
+    await pr.waitForFunction(()=>/Sedang disemak Admin/.test(document.getElementById('cur').textContent)&&/\*\*\*\*8901/.test(document.getElementById('cur').textContent),null,{timeout:20000});
+    ok(!/512345678901/.test(await pr.textContent('body')),'nombor penuh tidak dipaparkan kepada pengguna');
+    if(SH) await pr.screenshot({path:SH+'/bank-rider-menunggu.png'});
+    ok((await dbGet('bankAccounts/'+rUid+'/status'))==='pending','backend pending');
+    const cb=await ctx(), pb=await cb.newPage(); watch(pb);
+    await pb.goto('http://127.0.0.1:8088/admin-kewangan.html'); await pb.evaluate(e=>firebase.app('admin').auth().signInWithEmailAndPassword(e,'AdminRahsia1!'),ADMIN_EMAIL);
+    await pb.waitForFunction(()=>/512345678901/.test(document.getElementById('bk').textContent)&&/Rider: Rider Ujian/.test(document.getElementById('bk').textContent),null,{timeout:30000});
+    if(SH) await pb.screenshot({path:SH+'/bank-admin-sahkan.png',fullPage:true});
+    say(null); await pb.click('#bk button[data-b="verify"]');
+    await pb.waitForFunction(()=>/Tiada rekod/.test(document.getElementById('bk').textContent),null,{timeout:20000});
+    await cb.close();
+    ok((await dbGet('bankAccounts/'+rUid+'/status'))==='verified','backend verified');
+    await pr.reload(); await pr.waitForFunction(()=>/Disahkan/.test((document.getElementById('cur')||{}).textContent||''),null,{timeout:20000});
+    if(SH) await pr.screenshot({path:SH+'/bank-rider-disahkan.png'});
+    await pr.goto('http://127.0.0.1:8088/pengeluaran.html?as=rider');
+    await pr.waitForFunction(()=>/Maybank \*\*\*\*8901/.test(document.getElementById('bankBox').textContent)&&/Disahkan/.test(document.getElementById('bankBox').textContent),null,{timeout:20000});
+    ok(!(await pr.isDisabled('#go')),'pengeluaran dibuka selepas disahkan'); });
+  await T('Rider: pengeluaran RM50 ke akaun bank disahkan → baki ditahan serta-merta (RM50), sejarah dipaparkan', async()=>{
     await pr.waitForFunction(()=>document.getElementById('bal').textContent==='RM100.00',null,{timeout:20000});
-    await pr.fill('#amt','50'); await pr.selectOption('#bank','MBBEMYKL'); await pr.fill('#acc','1234567890'); await pr.fill('#nm','Rider Ujian'); say(null); await pr.click('#go');
+    await pr.fill('#amt','50'); say(null); await pr.click('#go');
     await pr.waitForFunction(()=>/Permohonan diterima/.test(document.getElementById('res').textContent),null,{timeout:20000});
     await pr.waitForFunction(()=>document.getElementById('bal').textContent==='RM50.00'&&/Menunggu/.test(document.getElementById('hist').textContent),null,{timeout:20000});
     ok((await dbGet('riders/'+rUid+'/wallet'))===50,'wallet backend'); });

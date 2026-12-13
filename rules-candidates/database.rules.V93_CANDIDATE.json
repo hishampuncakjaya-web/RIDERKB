@@ -317,6 +317,9 @@
       ".read": false,
       ".write": false
     },
+    "bankAccounts": {".read": false, ".write": false, ".indexOn": ["status"]},
+    "bankAudit": {".read": false, ".write": false},
+    "bankRL": {".read": false, ".write": false},
     "withdrawals": {
       ".read": "((auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)) || (auth != null && query.orderByChild == 'uid' && query.equalTo == auth.uid)",
       ".write": false,

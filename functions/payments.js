@@ -173,8 +173,9 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     const role = Object.keys(WALLET).includes(d.role) ? d.role : null;
     if (!role) throw new HttpsError('invalid-argument', 'Jenis akaun tidak sah.');
     const amount = Number(d.amount);
-    const bankCode = String(d.bankCode || '').slice(0, 20), accountNo = String(d.accountNo || '').replace(/\D/g, '').slice(0, 20), accountName = String(d.accountName || '').trim().slice(0, 80);
-    if (!bankCode || accountNo.length < 6 || accountName.length < 3) throw new HttpsError('invalid-argument', 'Maklumat bank tidak lengkap.');
+    /* Hanya akaun bank yang DISAHKAN Admin (bankAccounts/{uid}). Maklumat bank daripada klien diabaikan. */
+    if (!secrets.bankOf) throw new HttpsError('failed-precondition', 'Modul Maklumat Bank tidak tersedia.');
+    const { bankCode, accountNo, accountName } = await secrets.bankOf(uid);
     const ps = (await db.ref('settings/payments').once('value')).val() || {};
     const minW = Number(ps.withdrawMin || 20), feeRm = Number(ps.withdrawFee || 0);
     if (!(amount >= minW && amount <= 5000)) throw new HttpsError('invalid-argument', `Amaun pengeluaran mesti antara RM${minW} dan RM5000.`);
