@@ -226,7 +226,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pk.reload(); await pk.waitForFunction(()=>/telah disahkan/.test(document.getElementById('payc').textContent),null,{timeout:30000});
     if(SHOTS) await pk.screenshot({path:SHOTS+'/k1-customer-disahkan.png',fullPage:true}); });
   // Pengasingan ujian: pesanan K1 yang kini terbuka kepada Rider ditutup supaya pop-up tawaran tidak menghalang ujian Rider seterusnya.
-  await fetch(dbUrl('orders/'+K1ID),{method:'PATCH',body:JSON.stringify({status:'selesai'})}); await fetch(dbUrl('dispatch/'+K1ID),{method:'DELETE'});
+  await fetch(dbUrl('orders/'+K1ID),{method:'PATCH',body:JSON.stringify({status:'batal'})}); await fetch(dbUrl('dispatch/'+K1ID),{method:'DELETE'});
   await T('Admin: ringkasan ledger 30 hari dimuatkan dari backend', async()=>{ await pa.reload(); await pa.waitForFunction(()=>/withdraw_hold/.test(document.getElementById('led').textContent),null,{timeout:30000}); });
   await T('Bukan admin (rider) tidak boleh buka panel kewangan', async()=>{ const p2=await cr.newPage(); await p2.goto('http://127.0.0.1:8088/admin-kewangan.html'); await p2.evaluate(()=>firebase.app('admin').auth().signInWithEmailAndPassword('rider.ujian@example.test','Rahsia123!')); await p2.waitForTimeout(1500); ok(!(await p2.isVisible('#app'))); });
   // --- PRO V2: Admin AI, grid Rider/Pelanggan, Wallet dikunci, Prestasi, AI fail-closed, Kongsi ---
