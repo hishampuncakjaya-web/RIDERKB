@@ -72,6 +72,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   // --- Rider: pengeluaran wallet ---
   const rUid=await mkUser('rider.ujian@example.test','Rahsia123!',true);
   await dbPut('riders/'+rUid,{approved:true,name:'Rider Ujian',wallet:100,walletReserved:0}); await dbPut('publicConfig/walletMinCash',10);
+  await mkUser(ADMIN_EMAIL,'AdminRahsia1!',true);
   const cr=await ctx(), pr=await cr.newPage(); watch(pr); DBG=async()=>JSON.stringify(await pr.evaluate(()=>({msg:document.getElementById('msg').textContent,bal:document.getElementById('bal').textContent,res:document.getElementById('res').textContent,hist:document.getElementById('hist').textContent})));
   await T('Maklumat Bank: tiada bank → pengeluaran dikunci; Rider isi bank → menunggu; Admin sahkan (nama berdaftar dipaparkan) → pengeluaran dibuka', async()=>{
     const SH=process.env.SHOTS||null;
@@ -159,7 +160,6 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     const outsider=await pm.evaluate(()=>MYRIDERKU_V81.chatFetch('ordCHAT0001').then(()=>'boleh',e=>e.code||e.message)); ok(/permission-denied/.test(outsider),'orang luar: '+outsider); });
   if(info2.length) console.log('INFO (ralat JS halaman lama, bukan kegagalan ujian): '+info2.slice(0,5).join(' | '));
   // --- Admin: panel kewangan ---
-  await mkUser(ADMIN_EMAIL,'AdminRahsia1!',true);
   const ca=await ctx(), pa=await ca.newPage(); watch(pa); DBG=async()=>JSON.stringify(await pa.evaluate(()=>({gate:document.getElementById('gate').textContent,fin:document.getElementById('fin').textContent,wd:document.getElementById('wd').textContent.slice(0,200),led:document.getElementById('led').textContent.slice(0,200)})))+' alerts:'+alerts.join('|');
   await T('Admin: panel memerlukan sesi Admin (tanpa log masuk → gate)', async()=>{ await pa.goto('http://127.0.0.1:8088/admin-kewangan.html'); await pa.waitForTimeout(1500); ok(await pa.isVisible('#gate')&&!(await pa.isVisible('#app'))); });
   await T('Admin: status formula BELUM AKTIF dipaparkan; pengeluaran rider tersenarai', async()=>{
