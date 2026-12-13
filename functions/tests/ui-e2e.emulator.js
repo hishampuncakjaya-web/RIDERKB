@@ -74,6 +74,12 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   await T('Pembimbing (Customer A): halaman memaparkan kod & pautan kongsi sebenar dari backend', async()=>{
     await pm.goto('http://127.0.0.1:8088/pembimbing.html'); await pm.waitForFunction(()=>/^MR/.test(document.getElementById('code').textContent),null,{timeout:30000});
     code=await pm.textContent('#code'); const wa=await pm.getAttribute('#wa','href'); ok(/wa\.me\/\?text=/.test(wa)&&wa.includes(code),'pautan WA'); ok((await pm.textContent('#url')).includes('?ref='+code),'url'); });
+  await T('Pembimbing: 3 pautan jemputan ikut peranan (Pelanggan/Rider/Vendor) + WhatsApp; rider.html & vendor.html menyimpan ?ref=', async()=>{
+    const links=await pm.$$eval('#roleLinks [data-cp]',bs=>bs.map(b=>b.getAttribute('data-cp')));
+    const origin=new URL(await pm.textContent('#url')).origin;   // asal pautan rasmi dari backend (landing)
+    ok(links.length===3&&['customer','rider','vendor'].every((r,i)=>links[i]===origin+'/'+r+'.html?ref='+code),JSON.stringify(links));
+    const was=await pm.$$eval('#roleLinks a',as=>as.map(a=>a.href)); ok(was.length===3&&was.every((h,i)=>h.startsWith('https://wa.me/?text=')&&decodeURIComponent(h).includes(links[i])),'WA');
+    const cx=await ctx(); for(const r of ['rider','vendor']){ const pg=await cx.newPage(); await pg.goto('http://127.0.0.1:8088/'+r+'.html?ref='+code); ok(await pg.evaluate(()=>localStorage.getItem('mrk_ref'))===code,r+' ref'); await pg.evaluate(()=>localStorage.removeItem('mrk_ref')); await pg.close(); } await cx.close(); });
   const cc=await ctx(), pc=await cc.newPage(); watch(pc);
   await T('Atribusi automatik: Customer B buka index.html?ref=KOD → log masuk → dituntut sekali', async()=>{
     await pc.goto('http://127.0.0.1:8088/index.html?ref='+code); ok(await pc.evaluate(()=>localStorage.getItem('mrk_ref'))===code,'ref disimpan');
