@@ -32,6 +32,16 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
       <div class="warn" style="margin-top:10px"><b>Cara aktifkan:</b> (1) Firebase Console › Project settings › <b>Cloud Messaging</b> › Web configuration › <b>Web Push certificates</b> › Generate key pair. (2) Salin <b>Key pair</b> (kunci awam, selamat dipaparkan) ke kotak di bawah dan Simpan. (3) Aktifkan suis <b>Notifikasi Push ke Telefon</b> di <a href="admin-ciri.html">Kunci Ciri</a>. (4) Tekan <b>Daftar peranti ini</b>, kemudian <b>Hantar ujian</b>.</div>
       <input type="text" id="vk" placeholder="Kunci Web Push (Key pair), cth. BKx…" style="margin-top:8px" autocomplete="off">
       <button class="btn" id="vkSave" type="button" style="margin-top:8px">Simpan kunci</button> <button class="btn" id="pReg" type="button">Daftar peranti ini</button> <button class="btn r" id="pTest" type="button">Hantar ujian ke peranti saya</button> <span class="mut" id="pMsg"></span></div>
+    <div class="card" id="retCard"><h2>⏳ Tempoh Simpan Gambar (kekal percuma)</h2>
+      <div class="warn">Gambar <b>tidak penting</b> disimpan sementara sahaja supaya kuota percuma Firebase &amp; Cloudinary tidak habis. Bila tempoh tamat, <b>gambar sahaja</b> dibuang &mdash; teks siaran, suka, komen, bintang ulasan dan rekod pesanan <b>kekal</b>. <b>Tidak dibuang:</b> gambar produk, sampul kedai, QR DuitNow, resit bayaran, pengumuman Admin, bukti pesanan yang masih aktif. Gunakan <b>Semak</b> dahulu: ia hanya menyenaraikan, tiada pemadaman.</div>
+      <div class="kv" style="margin-top:8px">
+        <div>Stori<b>24 jam</b></div>
+        <div>Gambar siaran Komuniti<b><input id="rSi" type="number" min="3" max="365" style="width:70px"> hari</b></div>
+        <div>Gambar ulasan pesanan<b><input id="rUl" type="number" min="14" max="730" style="width:70px"> hari</b></div>
+        <div>Bukti Rider (selepas pesanan tamat)<b><input id="rBu" type="number" min="14" max="365" style="width:70px"> hari</b></div>
+        <div>Status<b id="rOn">…</b></div></div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="rSave" type="button">Simpan tempoh</button><button class="btn" id="rDry" type="button">Semak (tiada pemadaman)</button><button class="btn g" id="rTog" type="button">Hidupkan</button><button class="btn r hide" id="rRun" type="button">Jalankan sekarang</button></div>
+      <div id="rOut" class="mut" style="margin-top:6px"></div></div>
     <div class="card" id="cldCard"><h2>🖼 Gambar Komuniti → Cloudinary</h2>
       <div class="warn">Keputusan Pengasas: muat naik gambar Komuniti <b>dihentikan sementara</b> (Kunci Ciri › Gambar Komuniti) sehingga Cloud Name, API Key dan API Secret Cloudinary ditetapkan dalam environment variables backend. Gambar lama (Base64) <b>tidak dipadam</b>: alat ini memuat naik salinan ke Cloudinary, mengesahkan imej benar-benar dipaparkan, lalu suapan menggunakan URL itu. Data asal hanya dipadam selepas kelulusan Pengasas (tiada butang padam di sini).</div>
       <div id="mSt" class="kv" style="margin-top:8px">Memuatkan…</div>
@@ -57,7 +67,7 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=101"></script>
+<script src="v81-callables.js?v=102"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -74,8 +84,20 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
     $('events').innerHTML=o.events.map(function(e){ return '<div class="it"><b>'+esc(e.title)+'</b> <span class="mut">· '+esc(e.area)+' · '+esc(dt(e.at))+' · '+e.going+' hadir · oleh '+esc(e.n)+(e.hidden?' · <span class="off">disembunyi</span>':'')+'</span><div>'+(e.hidden?'<button class="btn" data-eh="0" data-id="'+esc(e.id)+'" type="button">Papar</button>':'<button class="btn r" data-eh="1" data-id="'+esc(e.id)+'" type="button">Sembunyikan</button>')+'</div></div>'; }).join('')||'<span class="mut">Belum ada kegiatan.</span>';
     $('areas').value=o.areas.join('\n'); $('aArea').innerHTML='<option value="">Semua (suapan umum, tanpa notifikasi)</option>'+o.areas.map(function(a){return '<option>'+esc(a)+'</option>'}).join('');
   },function(e){ $('reports').textContent=e.message; }); }
-  function mst(){ A('mediaStatus',{}).then(function(r){ var kb=Math.round(r.base64.bytes/1024);
-    $('mSt').innerHTML='<div>Cloudinary<b>'+(r.ready?'✓ ditetapkan':'✗ belum ditetapkan')+'</b></div><div>Suis gambar<b>'+(r.on?'HIDUP':'MATI')+'</b></div><div>Gambar Base64 dalam RTDB<b>'+r.base64.count+' ('+kb+' KB)</b></div><div>Sudah dipindah &amp; disahkan<b>'+r.migrated+'</b></div><div>Belum dipindah<b>'+r.pending+'</b></div><div>Ralat<b>'+r.errors+'</b></div>'+(r.quotaFull?'<div class="off">Kuota Cloudinary bulan ini habis</div>':'');
+  var R=function(op,d){ return V.adminImgRetention(op,d||{}).then(function(r){return r.data}); };
+  function rshow(r){ var c=r.conf; $('rSi').value=c.days.siaran; $('rUl').value=c.days.ulasan; $('rBu').value=c.days.bukti;
+    $('rOn').innerHTML=c.on?'<span style="color:#0a7d32">HIDUP</span>':'MATI'; $('rTog').textContent=c.on?'Matikan':'Hidupkan'; $('rTog').dataset.on=c.on?'1':''; $('rRun').classList.toggle('hide',!c.on);
+    if(r.runs&&r.runs.length){ var x=r.runs[0]; $('rOut').textContent='Larian terakhir '+dt(x.at)+' ('+x.by+'): siaran '+x.siaran+', ulasan '+x.ulasan+', bukti '+(x.bukti+x.buktiP)+(x.more?' · masih ada baki':''); } }
+  function rres(x){ return (x.dry?'Akan dibuang: ':'Dibuang: ')+'gambar siaran '+x.siaran+' · gambar ulasan '+x.ulasan+' · bukti hantar '+x.bukti+' · bukti ambil '+x.buktiP+(x.more?' · (had 300 setiap larian, baki pada larian seterusnya)':''); }
+  function rld(){ R('get').then(rshow,function(e){ $('rOut').innerHTML='<span class="off">'+esc(e.message)+'</span>'; }); }
+  var days=function(){ return {siaran:+$('rSi').value,ulasan:+$('rUl').value,bukti:+$('rBu').value}; };
+  $('rSave').onclick=function(){ R('set',{days:days()}).then(function(r){ rshow(r); $('rOut').textContent='Tempoh disimpan ✓'; },function(e){ $('rOut').innerHTML='<span class="off">'+esc(e.message)+'</span>'; }); };
+  $('rDry').onclick=function(){ $('rOut').textContent='…'; R('dry').then(function(r){ $('rOut').textContent=rres(r.result); },function(e){ $('rOut').innerHTML='<span class="off">'+esc(e.message)+'</span>'; }); };
+  $('rTog').onclick=function(){ var on=!this.dataset.on, w=on?'AKTIF':'HENTI'; var t=prompt(on?'Gambar melebihi tempoh akan DIBUANG SECARA KEKAL. Taip AKTIF untuk menghidupkan:':'Taip HENTI untuk mematikan:'); if(t==null) return;
+    R('set',{on:on,confirm:t.trim(),days:days()}).then(function(r){ rshow(r); },function(e){ $('rOut').innerHTML='<span class="off">'+esc(e.message)+'</span>'; }); };
+  $('rRun').onclick=function(){ if(!confirm('Jalankan pembersihan sekarang? Gambar melebihi tempoh dibuang kekal.')) return; $('rOut').textContent='…'; R('run').then(function(r){ $('rOut').textContent=rres(r.result); },function(e){ $('rOut').innerHTML='<span class="off">'+esc(e.message)+'</span>'; }); };
+  function mst(){ A('mediaStatus',{}).then(function(r){
+    $('mSt').innerHTML='<div>Cloudinary<b>'+(r.ready?'✓ ditetapkan':'✗ belum ditetapkan')+'</b></div><div>Suis gambar<b>'+(r.on?'HIDUP':'MATI')+'</b></div><div>Gambar Base64 dalam RTDB<b>'+r.base64.count+'</b></div><div>Sudah dipindah &amp; disahkan<b>'+r.migrated+'</b></div><div>Belum dipindah<b>'+r.pending+'</b></div><div>Ralat<b>'+r.errors+'</b></div>'+(r.quotaFull?'<div class="off">Kuota Cloudinary bulan ini habis</div>':'');
     $('mGo').disabled=!r.ready||!r.pending||r.quotaFull; $('mDry').disabled=!r.ready;
   },function(e){ $('mSt').innerHTML='<span class="off">'+esc(e.message)+'</span>'; }); }
   function mrun(dry){ $('mOut').textContent='…'; A('mediaMigrate',{limit:10,dryRun:dry}).then(function(r){
@@ -116,7 +138,7 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
-    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); pst(); badges(); mst();
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); pst(); badges(); mst(); rld();
   });
 })();
 </script>

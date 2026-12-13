@@ -344,6 +344,11 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pa.waitForFunction(()=>/Sudah dipindah/.test(document.getElementById('mSt').textContent),null,{timeout:20000});
     { const up0=CLD.uploads; await pa.click('#mDry'); await pa.waitForFunction(()=>/Akan dipindah/.test(document.getElementById('mOut').textContent),null,{timeout:20000}); ok(CLD.uploads===up0,'semakan tidak memuat naik'); }
     if(SHOTS) await pa.locator('#cldCard').screenshot({path:SHOTS+'/admin-gambar-komuniti.png'});
+    // Tempoh Simpan Gambar: lalai MATI; Semak hanya menyenaraikan (tiada pemadaman)
+    await pa.waitForFunction(()=>/MATI/.test(document.getElementById('rOn').textContent)&&document.getElementById('rSi').value==='30',null,{timeout:20000});
+    { const before=JSON.stringify(await dbGet('social/media')); await pa.click('#rDry'); await pa.waitForFunction(()=>/Akan dibuang/.test(document.getElementById('rOut').textContent),null,{timeout:20000});
+      ok(JSON.stringify(await dbGet('social/media'))===before,'Semak tidak memadam'); }
+    if(SHOTS) await pa.locator('#retCard').screenshot({path:SHOTS+'/admin-tempoh-gambar.png'});
     await pa.fill('#aText','Selamat datang ke Komuniti MYRIDERKU! Kongsi tips dan pengalaman anda.'); await pa.click('#aBtn'); await pa.waitForFunction(()=>/Disiarkan/.test(document.getElementById('aMsg').textContent),null,{timeout:20000});
     await pa.click('#posts .it:has-text("isi minyak") button[data-h="1"]'); await pa.waitForFunction(()=>/disembunyi/.test(document.querySelector('#posts').textContent),null,{timeout:20000});
     ok((await dbGet('social/posts/'+kPid+'/hidden'))===true,'disembunyi');

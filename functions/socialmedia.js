@@ -16,6 +16,7 @@
 'use strict';
 const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
+const { shallowKeys } = require('./lib/shallow');
 
 const NOT_SET = 'BELUM_DITETAPKAN';
 const IMG = /^data:image\/(jpeg|webp|png);base64,([A-Za-z0-9+/=]+)$/;
@@ -94,33 +95,22 @@ module.exports = function (db, feat, cfgFns) {
   api.drop = async (path) => { const c = await val(path); if (c && c.publicId) await destroy(c.publicId); };
 
   /* ---------- Admin: status & pindah Base64 → Cloudinary ---------- */
-  async function scan() {   // senarai pid yang ada Base64, dibaca dalam halaman kecil (kunci sahaja disimpan)
-    const ids = []; let last = null;
-    for (;;) {
-      let q = db.ref('social/media').orderByKey().limitToFirst(25);
-      if (last) q = q.startAfter(last);
-      const v = (await q.once('value')).val() || {};
-      const ks = Object.keys(v); if (!ks.length) break;
-      for (const k of ks) ids.push({ pid: k, len: String(v[k] || '').length });
-      last = ks[ks.length - 1]; if (ks.length < 25) break;
-    }
-    return ids;
-  }
-  api.status = async () => {
-    const [ids, done, errs, last] = await Promise.all([scan(), val('social/mediaCld'), val('social/mediaMig/errors'), val('social/mediaMig/last')]);
+  api.status = async () => {   // kunci sahaja (shallow) — gambar tidak dimuat turun semasa semakan
+    const [ids, done, errs, last] = await Promise.all([shallowKeys(db, 'social/media'), val('social/mediaCld'), val('social/mediaMig/errors'), val('social/mediaMig/last')]);
     const d = done || {};
-    const migrated = ids.filter((x) => d[x.pid] && d[x.pid].verifiedAt).length;
-    return { ok: true, ready: cfg().ok, on: await api.on(), base64: { count: ids.length, bytes: ids.reduce((a, x) => a + x.len, 0) },
+    const migrated = ids.filter((pid) => d[pid] && d[pid].verifiedAt).length;
+    return { ok: true, ready: cfg().ok, on: await api.on(), base64: { count: ids.length },
       migrated, pending: ids.length - migrated, errors: Object.keys(errs || {}).length, last: last || null,
-      quotaFull: await quotaFull(), note: 'Data Base64 asal tidak dipadam. Pemadaman hanya selepas kelulusan Pengasas.' };
+      quotaFull: await quotaFull(), note: 'Data Base64 asal tidak dipadam oleh alat pindah. Pembuangan hanya melalui Tempoh Simpan Gambar yang dihidupkan Admin.' };
   };
   api.migrate = async (d, by) => {
     const c = cfg();
     if (!c.ok) throw new HttpsError('failed-precondition', 'Tetapkan CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY dan CLOUDINARY_API_SECRET dalam environment variables backend dahulu.');
     const limit = Math.max(1, Math.min(MAX_BATCH, Math.floor(Number(d.limit) || 10))), dry = d.dryRun === true;
-    const [ids, done] = await Promise.all([scan(), val('social/mediaCld')]);
+    const [keys, done] = await Promise.all([shallowKeys(db, 'social/media'), val('social/mediaCld')]);
+    const ids = keys.map((pid) => ({ pid, len: null }));
     const left = ids.filter((x) => !((done || {})[x.pid] && done[x.pid].verifiedAt)), todo = left.slice(0, limit);
-    if (dry) return { ok: true, dryRun: true, wouldMigrate: todo.map((x) => ({ pid: x.pid, len: x.len })), pending: left.length };
+    if (dry) return { ok: true, dryRun: true, wouldMigrate: todo.map((x) => ({ pid: x.pid })), pending: left.length };
     const res = [];
     for (const x of todo) {
       const src = String((await val('social/media/' + x.pid)) || '');

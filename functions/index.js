@@ -950,6 +950,11 @@ exports.adminGetPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS }, 
 exports.adminVerifyManualPayment = onCall({ region: REGION }, k1.adminVerifyManualPayment);
 exports.adminRejectPaymentProof = onCall({ region: REGION }, k1.adminRejectPaymentProof);
 exports.adminSavePaymentSettings = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, k1.adminSavePaymentSettings);
+/* Tempoh Simpan Gambar (imgretention.js): gambar tidak penting dibuang selepas tempoh; lalai MATI, Admin hidupkan. */
+const imgRet = require("./imgretention")(db, isAdmin, (p) => social.media.drop(p));
+social.hooks.feed = () => imgRet.maybe();
+exports.adminImgRetention = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, imgRet.admin);
+exports.imgRetention = onSchedule({ schedule: "17 3 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300, secrets: ["CLOUDINARY_API_SECRET"] }, async () => { await imgRet.scheduled(); });
 exports.k1ExpireUnpaid = onSchedule({ schedule: "every 1 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION }, async () => { await k1.expireDue(Date.now()); });
 exports.productImageSign = onCall({ region: REGION, secrets: IMG_SECRETS }, images.productImageSign);
 exports.productImagesSet = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, images.productImagesSet);

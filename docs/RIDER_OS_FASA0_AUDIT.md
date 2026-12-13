@@ -108,6 +108,30 @@ Saya tidak membaca LIVE untuk mengira saiz sebenar. Selepas deploy, angka sebena
 
 ---
 
+## 5A. Dasar Tempoh Simpan Gambar (arahan Tuan: "gambar tidak penting simpan sekejap sahaja")
+
+Tujuan: semua gambar kekal dalam had **percuma** (Firebase Spark + Cloudinary Free) sehingga Tuan naik taraf.
+
+| Jenis gambar | Penting? | Tempoh simpan (lalai) | Selepas tempoh |
+|---|---|---|---|
+| Stori | Tidak | 24 jam (sedia ada) | Stori & gambar hilang |
+| Gambar siaran Komuniti | Tidak | **30 hari** (Admin boleh ubah 3–365) | Gambar sahaja dibuang; teks, suka, komen kekal |
+| Gambar ulasan pesanan | Sederhana | **90 hari** (14–730) | Gambar sahaja dibuang; teks & bintang kekal |
+| Bukti ambil/hantar Rider | Sementara (rujukan aduan) | **30 hari selepas pesanan tamat** (14–365) | Gambar dibuang; rekod masa bukti dalam pesanan kekal. Pesanan aktif tidak disentuh. |
+| Gambar produk, sampul kedai, QR DuitNow | **Penting** | Kekal | Tidak dibuang |
+| Resit bayaran (K1) | **Penting (kewangan)** | Kekal | Tidak dibuang |
+| Pengumuman Admin | Penting | Kekal | Tidak dibuang |
+
+**Cara kerja (`functions/imgretention.js`):**
+- **Lalai MATI.** Tuan hidupkan di Admin › Komuniti › "Tempoh Simpan Gambar" dengan menaip `AKTIF`. Pemadaman adalah kekal, jadi ia perlu kelulusan bertaip.
+- **Semak** dahulu: hanya menyenaraikan apa yang akan dibuang. Tiada pemadaman.
+- Berjalan sendiri paling kerap setiap 6 jam semasa Komuniti digunakan. Jadual harian 03:17 juga disediakan. Tiada cron tambahan diperlukan.
+- Had 300 gambar setiap larian. Setiap larian direkod dalam `imgRet/runs` dan setiap perubahan tetapan dilog dalam `adminLogs`.
+- Semakan guna senarai kunci sahaja (shallow), jadi gambar tidak dimuat turun semasa semakan dan kuota tidak terbazir.
+- Wallet, ledger, pesanan, sampul kedai dan QR disahkan **tidak disentuh** oleh ujian.
+
+**Kesan:** dengan hidup, saiz RTDB berhenti membesar akibat gambar lama. Gambar komuniti di Cloudinary juga dibuang selepas tempoh, jadi kuota Cloudinary Free kekal rendah.
+
 ## 6. Laporan Keselamatan
 
 | Perkara | Status |
@@ -152,11 +176,12 @@ Saya tidak membaca LIVE untuk mengira saiz sebenar. Selepas deploy, angka sebena
 | Ujian | Keputusan |
 |---|---|
 | `socialmedia.test.js` (baharu: suis, pindah, pengesahan, kuota, rahsia) | **10/10 PASS** |
+| `imgretention.test.js` (baharu: lalai MATI, Semak, tempoh, bukti aktif kekal, kewangan tidak disentuh, automatik 6 jam) | **6/6 PASS** |
 | `social.test.js` / `social2` / `social3` | 15/15 · 9/9 · 8/8 PASS |
 | `features.test.js` / `pro-v2` / `images` / `push` | 11/11 · 17/17 · 15/15 · 11/11 PASS |
 | `k1pay.test.js` / `v93-journey.test.js` | 16/16 · 50/50 PASS |
 | `backend-regression.test.js` (`BACKEND=functions/index.js`) | 64/64 PASS |
-| `ui-e2e.emulator.js` (Chromium sebenar) | **39/39 PASS**: termasuk notis gambar MATI, siaran gambar → Cloudinary (tiada Base64), panel Admin |
+| `ui-e2e.emulator.js` (Chromium sebenar) | **39/39 PASS**: termasuk notis gambar MATI, siaran gambar → Cloudinary (tiada Base64), panel Admin pindah & Tempoh Simpan Gambar |
 
 Ujian emulator **bukan** bukti LIVE berfungsi.
 
@@ -174,6 +199,7 @@ Ujian emulator **bukan** bukti LIVE berfungsi.
 
 **Baharu:**
 - `functions/socialmedia.js`
+- `functions/imgretention.js`, `functions/lib/shallow.js`, `functions/tests/imgretention.test.js`
 - `functions/tests/socialmedia.test.js`
 - `functions/tests/cld-stub.js`
 - `docs/RIDER_OS_FASA0_AUDIT.md`
@@ -186,7 +212,7 @@ Ujian emulator **bukan** bukti LIVE berfungsi.
 - `komuniti.html`
 - `admin-komuniti.html`
 - `myriderku-pro.js`
-- `sw.js` (cache `v96-12`)
+- `sw.js` (cache `v96-13`), `v81-callables.js` (`adminImgRetention`; versi `?v=102` di semua laman)
 - `admin.html`, `vendor.html`, `customer.html`, `rider.html` (versi skrip `myriderku-pro.js?v=5`)
 - `functions/tests/social.test.js`, `functions/tests/social3.test.js`, `functions/tests/ui-e2e.emulator.js`
 

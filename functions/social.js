@@ -55,6 +55,7 @@ const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u00
 
 module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
   const media = require('./socialmedia')(db, feat, cld || {});
+  const hooks = {};
   const val = async (p) => (await db.ref(p).once('value')).val();
   const on = (k) => feat.isOn(k);
   const need = async (k, label) => { if (!(await on(k))) throw new HttpsError('failed-precondition', label + ' belum diaktifkan oleh Admin MYRIDERKU.'); };
@@ -199,6 +200,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
   };
   ops.feed = async (uid, d) => {
     await need('komuniti', 'Komuniti');
+    if (hooks.feed) hooks.feed().catch((e) => console.warn('hook feed', e.message));   // cth. Tempoh Simpan Gambar (paling kerap 6 jam)
     const tab = ['semua', 'ikuti', 'kawasan'].includes(d.tab) ? d.tab : 'semua';
     const before = d.before && KEY.test(String(d.before)) ? String(d.before) : null;
     let keys = [];
@@ -681,7 +683,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     if (!t || t === String(b || '').trim()) return 0;
     return tellFollowers(v, 'promosi', 'promo_' + hash(t), t);
   };
-  return { api, screen, badgesFor, onMenu, onShopPromo, awardWeek: (now) => daily.awardWeek(now || Date.now(), 'jadual') };
+  return { api, media, hooks, screen, badgesFor, onMenu, onShopPromo, awardWeek: (now) => daily.awardWeek(now || Date.now(), 'jadual') };
 };
 module.exports.screen = screen;
 module.exports.slug = slug;

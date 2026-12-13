@@ -75,6 +75,7 @@
     pushUnregister:['pushUnregister',function(token){return {token:token}}],
     adminPush:['adminPush',function(op,d){var o=d||{};o.op=op||'status';return o}],
     adminSocial:['adminSocial',function(op,d){var o=d||{};o.op=op;return o}],
+    adminImgRetention:['adminImgRetention',function(op,d){var o=d||{};o.op=op||'get';return o}],
     adminFeatureFlags:['adminFeatureFlags',function(k,on,confirm){return k?{set:(function(o){o[k]=!!on;return o})({}),confirm:confirm||''}:{}}],
     adminReviewWithdrawal:['adminReviewWithdrawal',function(id,action,note,reference){return {id:id,action:action,note:note||'',reference:reference||''}}]
   };
