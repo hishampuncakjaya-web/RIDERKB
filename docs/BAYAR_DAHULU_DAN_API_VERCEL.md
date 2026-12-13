@@ -99,3 +99,19 @@ Akaun dan QR rasmi diurus di Admin Kewangan → **Akaun bayaran rasmi**:
 - Belum diisi di Vercel (pilihan, tidak menghalang go-live):
   - `WA_*`: OTP tidak diwajibkan untuk pelanggan;
   - `CLOUDINARY_*`: tanpanya, skrin bayaran menunjukkan arahan hantar resit melalui WhatsApp, dan muat naik gambar produk tidak aktif.
+
+### Keputusan go-live (dijalankan Pengasas di Cloud Shell, 13 Dis 2026)
+
+| Langkah | Keputusan |
+|---|---|
+| Sandaran | OK: 2.6M RTDB + Rules (8807 bait) di Cloud Shell `~/myriderku-sandaran/golive-20261213-125717` |
+| Versi Hosting sebelum (titik rollback) | `sites/riderkb-fe7e1/versions/8db7118edad91bc5` |
+| Pratonton | lulus ujian asap |
+| Rules V93 | aktif. `orders` tanpa log masuk → 401; `publicConfig` → 200 |
+| Hosting LIVE | dikemas kini ke commit `965145d`; ujian asap LIVE lulus |
+| API dari LIVE | HTTP 200, pangkalan data OK, 71 callable, CORS `riderkb-fe7e1.web.app` OK |
+| Bayaran Online (Billplz LIVE) | AKTIF (`adminSwitch:true`) |
+
+Larian pertama berhenti sebelum sebarang perubahan kerana CORS. Puncanya nilai `ALLOW_ORIGINS` di Vercel. Pembaikan API (`636b7a2`): domain rasmi sentiasa dibenarkan, dan nilai tambahan dibersihkan daripada kesilapan taip.
+
+**Belum diuji:** pesanan sebenar oleh pelanggan, bayaran Billplz sebenar, dan peranti Android sebenar selepas go-live.
