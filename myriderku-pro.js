@@ -144,6 +144,7 @@
       + '<div class="mrp-c">'
       + (role === 'customer' ? '' : row('bank', 'Keluarkan', 'Ke akaun bank anda — caj pengeluaran ditanggung pemohon', wd))
       + row('clock', 'Sejarah', 'Rekod pengeluaran & status', wd)
+      + row('bank', 'Maklumat Bank', 'Akaun untuk menerima pendapatan — disahkan Admin', 'bank.html?as=' + (role === 'rider' || role === 'vendor' ? role : 'customer'))
       + (role === 'customer' ? row('gift', 'Ganjaran Pembimbing', 'Lihat ganjaran jemputan anda', 'pembimbing.html') : '')
       + '</div><div class="mrp-c">'
       + row('plus', 'Top Up', 'Tambah baki melalui FPX/kad', '', true)

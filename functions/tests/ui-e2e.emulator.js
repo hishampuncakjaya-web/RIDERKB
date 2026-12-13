@@ -206,6 +206,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     const wBefore=JSON.stringify(await dbGet('withdrawals'));
     await prp.click('#proGrid .mrp-t:has-text("Wallet")'); await prp.waitForSelector('.mrp-bal');
     ok(/RM 50\.00/.test(await prp.textContent('.mrp-bal')),'baki: '+await prp.textContent('.mrp-bal'));
+    ok(await prp.$eval('a.mrp-row[href="bank.html?as=rider"]',a=>/Maklumat Bank/.test(a.textContent)).catch(()=>false),'pautan Maklumat Bank dalam Wallet');
     const soon=await prp.$$eval('.mrp-row.soon',e=>e.map(x=>x.textContent)); ok(soon.length===4&&soon.every(t=>/AKAN DATANG/.test(t))&&/Top Up/.test(soon[0])&&/Pindah/.test(soon[1])&&/Modal Pusingan/.test(soon[2])&&/Beli Guna Baki/.test(soon[3]),JSON.stringify(soon));
     for(const b of await prp.$$('.mrp-row.soon')) await b.click();
     await prp.waitForTimeout(500); ok(JSON.stringify(await dbGet('withdrawals'))===wBefore,'tiada transaksi');
