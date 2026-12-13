@@ -44,3 +44,29 @@ Audit ini baca sahaja. Tiada apa-apa yang di-deploy.
   Ini percanggahan dengan arahan "signed upload". Belum diluluskan. Tidak dibina.
 - Mengaktifkan Firebase Storage juga memerlukan pelan Blaze (berbayar), jadi ia tidak menyelesaikan
   masalah bil.
+
+## Penemuan 2: backend LIVE berjalan di Vercel, bukan Firebase Functions
+Semakan Cloud Shell pada 13 Dis 2026:
+- `gcloud functions list` memulangkan **kosong**. Tiada satu pun Cloud Function di projek ini.
+- `billingEnabled: false`.
+
+Dalam kod LIVE:
+- `firebase-config.js` menetapkan `apiUrl` kepada `https://myriderku-api.vercel.app`.
+- `common.js` dan `v81-callables.js` menghantar semua 33 panggilan backend sebagai
+  `POST {apiUrl}/api/call?fn=<nama>`, bersama token Firebase dalam header `Authorization: Bearer`.
+- Itulah sebabnya LIVE boleh berjalan walaupun projek berada di pelan Spark.
+
+Repo `myriderku-backend` (private) **bukan** kod backend tersebut:
+- ia hanya demo Express/Firestore;
+- ia tiada laluan `/api/call`.
+
+Kod sumber `myriderku-api.vercel.app` belum ditemui dalam GitHub.
+
+Implikasi:
+- V93 boleh dilancarkan **tanpa bil Google** dengan menjalankan backend V93 di Vercel, mengikut seni bina
+  LIVE sedia ada dan menggunakan RTDB yang sama.
+- Sebelum itu, beberapa perkara perlu dipastikan:
+  1. kod sumber API Vercel semasa, supaya 17 fungsi LIVE yang tiada dalam V93 tidak hilang;
+  2. akses ke projek Vercel;
+  3. trigger RTDB dan tugas berjadual V93 mesti diganti, kerana Vercel tiada trigger RTDB.
+- Terma pelan Vercel Hobby (percuma) adalah untuk kegunaan bukan komersial. Ini perlu diambil kira oleh Pengasas.
