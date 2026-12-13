@@ -53,7 +53,8 @@ function screen(text, what) {
 }
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B-\u001F\u007F<>]/g, ' ').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 
-module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
+module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
+  const media = require('./socialmedia')(db, feat, cld || {});
   const val = async (p) => (await db.ref(p).once('value')).val();
   const on = (k) => feat.isOn(k);
   const need = async (k, label) => { if (!(await on(k))) throw new HttpsError('failed-precondition', label + ' belum diaktifkan oleh Admin MYRIDERKU.'); };
@@ -193,7 +194,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     const ns = (await db.ref('social/notif/' + uid).orderByKey().limitToLast(30).once('value')).val() || {};
     const prof = (await val('social/profiles/' + uid)) || {};
     return { me: { uid, role: me.role, n: me.n, roles: Object.keys(me.roles), banned: me.banned, area: prof.area || null },
-      flags: { komuniti: flags.komuniti, ikutiKedai: flags.ikutiKedai, pasukan: flags.pasukan, lencana: flags.lencana, stori: flags.stori, ulasanPesanan: flags.ulasanPesanan, cabaran: flags.cabaran, undian: flags.undian, komunitiKawasan: flags.komunitiKawasan, kegiatanSosial: flags.kegiatanSosial },
+      flags: { gambarKomuniti: flags.gambarKomuniti && media.ready(), komuniti: flags.komuniti, ikutiKedai: flags.ikutiKedai, pasukan: flags.pasukan, lencana: flags.lencana, stori: flags.stori, ulasanPesanan: flags.ulasanPesanan, cabaran: flags.cabaran, undian: flags.undian, komunitiKawasan: flags.komunitiKawasan, kegiatanSosial: flags.kegiatanSosial },
       unread: Object.values(ns).filter((x) => !x.read).length, areas: await areas(), kinds: KINDS };
   };
   ops.feed = async (uid, d) => {
@@ -227,7 +228,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
   ops.media = async (uid, d) => {
     const pid = String(d.id || ''); if (!KEY.test(pid)) throw new HttpsError('invalid-argument', 'Siaran tidak sah.');
     const p = await val('social/posts/' + pid); if (!p || p.hidden || p.deleted) throw new HttpsError('not-found', 'Siaran tiada.');
-    return { ok: true, img: (await val('social/media/' + pid)) || null };
+    return { ok: true, img: await media.postImg(pid) };
   };
   async function createPost(me, d, extra) {
     const text = clean(d.text, 1000);
@@ -241,14 +242,16 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     if (img && (img.length > 360000 || !IMG.test(img))) throw new HttpsError('invalid-argument', 'Gambar tidak sah atau terlalu besar (maks ~260KB selepas mampatan).');
     let area = null;
     if (d.area) { const list = await areas(); if (!list.includes(String(d.area))) throw new HttpsError('invalid-argument', 'Kawasan tidak sah.'); area = String(d.area); }
-    const pid = db.ref('social/posts').push().key, at = Date.now();
+    const pid = db.ref('social/posts').push().key;
+    const cldImg = await media.take(img, 'siaran', pid);   // suis gambarKomuniti mati → ditolak; TIADA Base64 baharu dalam RTDB
+    const at = Date.now();
     const post = { uid: me.uid, n: me.n, r: me.role, kind, text, img: !!img, at, likes: 0, comments: 0 };
     if (area) post.area = area;
     if (extra && extra.ev) post.ev = extra.ev;
     if (extra && extra.rev) post.rev = extra.rev;
     if (extra && extra.poll) post.poll = extra.poll;
     const up = { ['social/posts/' + pid]: post, ['social/byUser/' + me.uid + '/' + pid]: at };
-    if (img) up['social/media/' + pid] = img;
+    if (cldImg) up['social/mediaCld/' + pid] = Object.assign(cldImg, { src: 'baru', verifiedAt: cldImg.at });
     if (area) up['social/byArea/' + slug(area) + '/' + pid] = at;
     await db.ref().update(up);
     if (me.uid !== 'admin') await bump('social/stats/' + me.uid + '/posts', 1);
@@ -276,7 +279,8 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     const pid = String(d.id || ''); if (!KEY.test(pid)) throw new HttpsError('invalid-argument', 'Siaran tidak sah.');
     const p = await val('social/posts/' + pid); if (!p) throw new HttpsError('not-found', 'Siaran tiada.');
     if (p.uid !== uid && !admin) throw new HttpsError('permission-denied', 'Hanya pemilik boleh memadam siaran.');
-    const up = { ['social/posts/' + pid + '/deleted']: true, ['social/posts/' + pid + '/text']: '', ['social/media/' + pid]: null, ['social/byUser/' + p.uid + '/' + pid]: null };
+    const up = { ['social/posts/' + pid + '/deleted']: true, ['social/posts/' + pid + '/text']: '', ['social/media/' + pid]: null, ['social/mediaCld/' + pid]: null, ['social/byUser/' + p.uid + '/' + pid]: null };
+    await media.drop('social/mediaCld/' + pid);   // pemilik/Admin memadam siaran sendiri (tingkah laku sedia ada)
     if (p.area) up['social/byArea/' + slug(p.area) + '/' + pid] = null;
     await db.ref().update(up);
     if (p.uid !== 'admin') await bump('social/stats/' + p.uid + '/posts', -1);
@@ -550,7 +554,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     return { ok: true, going: want, count: Number(await val('social/events/' + id + '/going')) || 0 };
   };
 
-  const daily = require('./social-daily')({ db, val, on, need, who, author, limit, noDup, notify, createPost, clean, screen, bump, award, perfStats, UID, KEY, IMG });
+  const daily = require('./social-daily')({ media, db, val, on, need, who, author, limit, noDup, notify, createPost, clean, screen, bump, award, perfStats, UID, KEY, IMG });
   Object.assign(ops, daily.ops);
   const api = {};
   api.social = async (req) => {
@@ -642,6 +646,8 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push) => {
     if (op === 'awardWeek') { const r = await daily.admin.awardWeek(d, by); await log({ wk: r.wk, winners: (r.winners || []).length }); return r; }
     if (op === 'storyDel') { const r = await daily.admin.storyDel(d, by); await log({ story: String(d.id || '') }); return r; }
     if (op === 'del') return ops.del(by, d, true);
+    if (op === 'mediaStatus') return media.status();
+    if (op === 'mediaMigrate') { const r = await media.migrate(d, by); if (!r.dryRun) await log({ tried: r.summary.tried, okCount: r.summary.ok }); return r; }
     throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.');
   };
   /* ---------- Pencetus: menu & promosi kedai baharu → pengikut (baca sahaja vmenu/vshops; tidak menulis Marketplace) ---------- */

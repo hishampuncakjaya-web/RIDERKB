@@ -117,7 +117,7 @@ textarea{resize:vertical;min-height:70px}
 })();
 </script>
 <script src="v81-callables.js?v=101"></script>
-<script src="myriderku-pro.js?v=4"></script>
+<script src="myriderku-pro.js?v=5"></script>
 <script>
 (function(){
   var AS=window.__as, app=window.MYRIDERKU_ROLE?firebase.app(window.MYRIDERKU_ROLE):firebase.app(), V=window.MYRIDERKU_V81, P=window.MRPro;
@@ -320,6 +320,10 @@ textarea{resize:vertical;min-height:70px}
       $('stBar').innerHTML=h||''; $('stBar').classList.toggle('hide',!h);
     },function(){ $('stBar').classList.add('hide'); }); }
   $('stBar').onclick=function(e){ if(e.target.closest('[data-sadd]')) return storyCompose(); var b=e.target.closest('[data-sg]'); if(b) viewStories(+b.dataset.sg,0); };
+  /* Gambar Komuniti dihentikan sementara (suis gambarKomuniti) sehingga simpanan Cloudinary siap — teks tetap berfungsi. */
+  function imgOff(){ return !(ST&&ST.flags&&ST.flags.gambarKomuniti); }
+  var IMG_OFF='Muat naik gambar dihentikan sementara. Siaran teks masih boleh dihantar.';
+  function noImg(inp){ if(!inp||!imgOff()) return; var l=inp.closest('label'); if(l){ var m=document.createElement('span'); m.className='mut'; m.setAttribute('data-imgoff',''); m.style.cssText='font-size:12px;flex:1'; m.textContent=IMG_OFF; l.replaceWith(m); } }
   function storyCompose(){ var bg=0, sim='';
     var s=P.sheet('Stori baharu (hilang selepas 24 jam)','<div class="mrp-c"><textarea id="sTx" maxlength="200" placeholder="Apa berlaku hari ini? (cth. menu istimewa, keadaan jalan)" style="width:100%;min-height:80px"></textarea>'
       +'<div class="bgs">'+[0,1,2,3,4,5].map(function(i){return '<button type="button" class="bg'+i+(i===0?' on':'')+'" data-bg="'+i+'" aria-label="Warna '+(i+1)+'"></button>'}).join('')+'</div>'
@@ -327,6 +331,7 @@ textarea{resize:vertical;min-height:70px}
       +'<div class="mut" style="margin-top:6px">Gunakan gambar sebenar. Stori ditapis automatik dan boleh dilaporkan. Maks 5 sehari.</div></div>');
     var q=function(x){return s.bd.querySelector(x)};
     s.bd.querySelector('.bgs').onclick=function(e){ var b=e.target.closest('[data-bg]'); if(!b) return; bg=+b.dataset.bg; this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)}); };
+    noImg(q('#sIm'));
     q('#sIm').onchange=function(){ var f=this.files&&this.files[0]; if(!f) return; compress(f).then(function(d){ sim=d; q('#sPv').src=d; q('#sPv').classList.remove('hide'); }).catch(function(){ toast('Gambar tidak dapat diproses.'); }); };
     q('#sGo').onclick=function(){ var t=q('#sTx').value.trim(); if(!t&&!sim) return toast('Tulis sesuatu atau pilih gambar.'); var b=this; b.disabled=true;
       var d={text:t,bg:bg}; if(sim) d.img=sim; S('storyPost',d).then(function(){ s.close(); toast('Stori disiarkan ✓ (24 jam)'); stories(); },err).then(function(){ b.disabled=false; }); }; }
@@ -365,6 +370,7 @@ textarea{resize:vertical;min-height:70px}
       +'<div class="mut" style="margin-top:6px">Ulasan disiarkan dalam Suapan Komuniti sebagai pengalaman pesanan sebenar. Satu ulasan bagi setiap pesanan.</div></div>');
     var q=function(x){return s.bd.querySelector(x)};
     q('#rS').onclick=function(e){ var b=e.target.closest('[data-st]'); if(!b) return; stars=+b.dataset.st; this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',+x.dataset.st<=stars); }); };
+    noImg(q('#rIm'));
     q('#rIm').onchange=function(){ var f=this.files&&this.files[0]; if(!f) return; compress(f).then(function(d){ rim=d; q('#rPv').src=d; q('#rPv').classList.remove('hide'); }).catch(function(){ toast('Gambar tidak dapat diproses.'); }); };
     q('#rGo').onclick=function(){ if(!stars) return toast('Pilih bilangan bintang.'); var t=q('#rTx').value.trim(); if(t.length<5) return toast('Ceritakan sedikit pengalaman anda.'); var b=this; b.disabled=true;
       var d={orderId:o.id,stars:stars,text:t}; if(rim) d.img=rim;
@@ -401,6 +407,7 @@ textarea{resize:vertical;min-height:70px}
       if(st.flags.komunitiKawasan){ $('tabArea').classList.remove('hide'); $('cArea').classList.remove('hide'); $('cArea').innerHTML='<option value="">Semua kawasan</option>'+st.areas.map(function(a){return '<option'+(a===st.me.area?' selected':'')+'>'+esc(a)+'</option>'}).join(''); }
       if(st.flags.kegiatanSosial){ $('navEv').classList.remove('hide'); $('eArea').innerHTML=st.areas.map(function(a){return '<option'+(a===st.me.area?' selected':'')+'>'+esc(a)+'</option>'}).join(''); }
       if(!st.flags.pasukan) $('navTeam').classList.add('hide');
+      noImg($('cImg'));
       if(ST.flags.undian&&st.me.role&&!st.me.banned) $('cPollB').classList.remove('hide');
       if(ST.flags.ulasanPesanan&&st.me.roles.indexOf('customer')>=0&&!st.me.banned) $('cRevB').classList.remove('hide');
       if(ST.flags.cabaran) $('cabB').classList.remove('hide');

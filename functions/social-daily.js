@@ -24,7 +24,7 @@ const wkKey = (t) => new Date(weekStart(t) + MYT).toISOString().slice(0, 10).rep
 const fmtDay = (t) => new Date(t + MYT).toISOString().slice(0, 10).split('-').reverse().join('/');
 
 module.exports = (h) => {
-  const { db, val, on, need, who, author, limit, noDup, notify, createPost, clean, screen, bump, award, perfStats, UID, KEY, IMG } = h;
+  const { media, db, val, on, need, who, author, limit, noDup, notify, createPost, clean, screen, bump, award, perfStats, UID, KEY, IMG } = h;
   const ops = {};
 
   /* ================= STORI 24 JAM ================= */
@@ -34,7 +34,8 @@ module.exports = (h) => {
     const up = {};
     for (const [sid, s] of Object.entries(old)) {
       if (!s || Number(s.exp) > now - 3600e3) continue;
-      Object.assign(up, { ['social/stories/' + sid]: null, ['social/storyMedia/' + sid]: null, ['social/storyViews/' + sid]: null });
+      if (s.img) await media.drop('social/storyCld/' + sid);
+      Object.assign(up, { ['social/stories/' + sid]: null, ['social/storyMedia/' + sid]: null, ['social/storyCld/' + sid]: null, ['social/storyViews/' + sid]: null });
       if (s.uid && UID.test(s.uid)) up['social/storyByUser/' + s.uid + '/' + sid] = null;
     }
     if (Object.keys(up).length) await db.ref().update(up);
@@ -49,10 +50,12 @@ module.exports = (h) => {
     if (img && (img.length > 360000 || !IMG.test(img))) throw new HttpsError('invalid-argument', 'Gambar tidak sah atau terlalu besar (maks ~260KB selepas mampatan).');
     if (text) await noDup(uid, 'story', text, DAY, 'Stori');
     await limit(uid, 'story', LIMITS.storiesPerDay, LIMITS.storyGapMs);
-    const sid = db.ref('social/stories').push().key, at = Date.now(), exp = at + STORY_TTL;
+    const sid = db.ref('social/stories').push().key;
+    const cldImg = await media.take(img, 'stori', sid);   // suis gambarKomuniti mati → stori gambar ditolak; stori teks kekal
+    const at = Date.now(), exp = at + STORY_TTL;
     const st = { uid, n: me.n, r: me.role, text, bg: Math.max(0, Math.min(5, Number(d.bg) || 0)), img: !!img, at, exp, views: 0 };
     const up = { ['social/stories/' + sid]: st, ['social/storyByUser/' + uid + '/' + sid]: exp };
-    if (img) up['social/storyMedia/' + sid] = img;
+    if (cldImg) up['social/storyCld/' + sid] = cldImg;
     await db.ref().update(up);
     purgeStories(40).catch(() => {});
     return { ok: true, id: sid, exp };
@@ -77,7 +80,7 @@ module.exports = (h) => {
   ops.storyMedia = async (uid, d) => {
     const sid = String(d.id || ''); if (!KEY.test(sid)) throw new HttpsError('invalid-argument', 'Stori tidak sah.');
     const s = await val('social/stories/' + sid); if (!s || s.hidden || Number(s.exp) <= Date.now()) throw new HttpsError('not-found', 'Stori telah tamat.');
-    return { ok: true, img: (await val('social/storyMedia/' + sid)) || null };
+    return { ok: true, img: await media.storyImg(sid) };
   };
   ops.storyView = async (uid, d) => {
     const sid = String(d.id || ''); if (!KEY.test(sid)) throw new HttpsError('invalid-argument', 'Stori tidak sah.');
@@ -92,7 +95,8 @@ module.exports = (h) => {
     const sid = String(d.id || ''); if (!KEY.test(sid)) throw new HttpsError('invalid-argument', 'Stori tidak sah.');
     const s = await val('social/stories/' + sid); if (!s) throw new HttpsError('not-found', 'Stori tiada.');
     if (s.uid !== uid && !admin) throw new HttpsError('permission-denied', 'Hanya pemilik boleh memadam stori.');
-    await db.ref().update({ ['social/stories/' + sid]: null, ['social/storyMedia/' + sid]: null, ['social/storyViews/' + sid]: null, ['social/storyByUser/' + s.uid + '/' + sid]: null });
+    if (s.img) await media.drop('social/storyCld/' + sid);
+    await db.ref().update({ ['social/stories/' + sid]: null, ['social/storyMedia/' + sid]: null, ['social/storyCld/' + sid]: null, ['social/storyViews/' + sid]: null, ['social/storyByUser/' + s.uid + '/' + sid]: null });
     return { ok: true };
   };
   ops.storyReport = async (uid, d) => {

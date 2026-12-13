@@ -32,6 +32,11 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
       <div class="warn" style="margin-top:10px"><b>Cara aktifkan:</b> (1) Firebase Console › Project settings › <b>Cloud Messaging</b> › Web configuration › <b>Web Push certificates</b> › Generate key pair. (2) Salin <b>Key pair</b> (kunci awam, selamat dipaparkan) ke kotak di bawah dan Simpan. (3) Aktifkan suis <b>Notifikasi Push ke Telefon</b> di <a href="admin-ciri.html">Kunci Ciri</a>. (4) Tekan <b>Daftar peranti ini</b>, kemudian <b>Hantar ujian</b>.</div>
       <input type="text" id="vk" placeholder="Kunci Web Push (Key pair), cth. BKx…" style="margin-top:8px" autocomplete="off">
       <button class="btn" id="vkSave" type="button" style="margin-top:8px">Simpan kunci</button> <button class="btn" id="pReg" type="button">Daftar peranti ini</button> <button class="btn r" id="pTest" type="button">Hantar ujian ke peranti saya</button> <span class="mut" id="pMsg"></span></div>
+    <div class="card" id="cldCard"><h2>🖼 Gambar Komuniti → Cloudinary</h2>
+      <div class="warn">Keputusan Pengasas: muat naik gambar Komuniti <b>dihentikan sementara</b> (Kunci Ciri › Gambar Komuniti) sehingga Cloud Name, API Key dan API Secret Cloudinary ditetapkan dalam environment variables backend. Gambar lama (Base64) <b>tidak dipadam</b>: alat ini memuat naik salinan ke Cloudinary, mengesahkan imej benar-benar dipaparkan, lalu suapan menggunakan URL itu. Data asal hanya dipadam selepas kelulusan Pengasas (tiada butang padam di sini).</div>
+      <div id="mSt" class="kv" style="margin-top:8px">Memuatkan…</div>
+      <div class="row" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mDry" type="button">Semak (tanpa muat naik)</button><button class="btn g" id="mGo" type="button">Pindah 10 gambar</button></div>
+      <div id="mOut" class="mut" style="margin-top:6px"></div></div>
     <div class="card"><h2>Laporan menunggu semakan <span class="mut" id="rc"></span></h2><div id="reports" class="mut">Memuatkan…</div></div>
     <div class="card"><h2>Pengumuman komuniti</h2><textarea id="aText" maxlength="1000" rows="3" placeholder="Pengumuman kepada komuniti MYRIDERKU"></textarea>
       <select id="aArea"><option value="">Semua (suapan umum, tanpa notifikasi)</option></select>
@@ -69,6 +74,15 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
     $('events').innerHTML=o.events.map(function(e){ return '<div class="it"><b>'+esc(e.title)+'</b> <span class="mut">· '+esc(e.area)+' · '+esc(dt(e.at))+' · '+e.going+' hadir · oleh '+esc(e.n)+(e.hidden?' · <span class="off">disembunyi</span>':'')+'</span><div>'+(e.hidden?'<button class="btn" data-eh="0" data-id="'+esc(e.id)+'" type="button">Papar</button>':'<button class="btn r" data-eh="1" data-id="'+esc(e.id)+'" type="button">Sembunyikan</button>')+'</div></div>'; }).join('')||'<span class="mut">Belum ada kegiatan.</span>';
     $('areas').value=o.areas.join('\n'); $('aArea').innerHTML='<option value="">Semua (suapan umum, tanpa notifikasi)</option>'+o.areas.map(function(a){return '<option>'+esc(a)+'</option>'}).join('');
   },function(e){ $('reports').textContent=e.message; }); }
+  function mst(){ A('mediaStatus',{}).then(function(r){ var kb=Math.round(r.base64.bytes/1024);
+    $('mSt').innerHTML='<div>Cloudinary<b>'+(r.ready?'✓ ditetapkan':'✗ belum ditetapkan')+'</b></div><div>Suis gambar<b>'+(r.on?'HIDUP':'MATI')+'</b></div><div>Gambar Base64 dalam RTDB<b>'+r.base64.count+' ('+kb+' KB)</b></div><div>Sudah dipindah &amp; disahkan<b>'+r.migrated+'</b></div><div>Belum dipindah<b>'+r.pending+'</b></div><div>Ralat<b>'+r.errors+'</b></div>'+(r.quotaFull?'<div class="off">Kuota Cloudinary bulan ini habis</div>':'');
+    $('mGo').disabled=!r.ready||!r.pending||r.quotaFull; $('mDry').disabled=!r.ready;
+  },function(e){ $('mSt').innerHTML='<span class="off">'+esc(e.message)+'</span>'; }); }
+  function mrun(dry){ $('mOut').textContent='…'; A('mediaMigrate',{limit:10,dryRun:dry}).then(function(r){
+    $('mOut').innerHTML=dry?('Akan dipindah: '+r.wouldMigrate.length+' gambar · baki '+r.pending):(r.summary.ok+' / '+r.summary.tried+' berjaya disahkan.'+r.results.filter(function(x){return !x.ok}).map(function(x){return '<div class="off">'+esc(x.pid)+': '+esc(x.why)+'</div>'}).join(''));
+    mst(); },function(e){ $('mOut').innerHTML='<span class="off">'+esc(e.message)+'</span>'; }); }
+  $('mDry').onclick=function(){ mrun(true); };
+  $('mGo').onclick=function(){ if(confirm('Pindah sehingga 10 gambar lama ke Cloudinary? Data asal TIDAK dipadam.')) mrun(false); };
   function badges(){ A('badges',{}).then(function(r){ $('bRecent').innerHTML=r.recent.length?r.recent.map(function(x){ return '<div class="it"><b>🏅 '+esc(x.n)+'</b> <span class="mut">· '+esc(dt(x.at))+' · <a href="#" data-bu="'+esc(x.uid)+'">'+esc(x.uid)+'</a></span><div class="t">'+esc(x.d)+'</div></div>'; }).join(''):'<span class="mut">Belum ada lencana diberi.</span>'; },function(e){ $('bRecent').textContent=e.message; }); }
   function badgeUser(uid){ $('bUid').value=uid; $('bUser').innerHTML='<span class="mut">Memuatkan…</span>'; A('badges',{uid:uid}).then(function(r){
     $('bUser').innerHTML='<div class="it"><b>'+esc(r.user.n||'—')+'</b> <span class="mut">· '+esc(r.user.role||'tiada peranan')+' · '+r.badges.length+' rekod</span>'+(r.badges.length?r.badges.map(function(b){ return '<div style="margin-top:6px">'+(b.revoked?'<s>':'')+'<b>'+esc(b.n)+'</b>'+(b.revoked?'</s> <span class="off">ditarik balik'+(b.why?': '+esc(b.why):'')+'</span>':'')+' <span class="mut">· '+esc(dt(b.at))+' · '+esc(b.d)+'</span> '
@@ -102,7 +116,7 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
-    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); pst(); badges();
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); pst(); badges(); mst();
   });
 })();
 </script>

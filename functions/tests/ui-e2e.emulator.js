@@ -55,6 +55,8 @@ var o=firebase.initializeApp.bind(firebase);firebase.initializeApp=function(c,n)
 const dbUrl=p=>`http://127.0.0.1:9000/${p}.json?ns=${NS}&access_token=owner`;
 const dbGet=async p=>(await fetch(dbUrl(p))).json();
 const dbPut=async(p,v)=>fetch(dbUrl(p),{method:'PUT',body:JSON.stringify(v)});
+/* Imej Cloudinary (stub) dilayan kepada pelayar dengan CORS seperti res.cloudinary.com sebenar (kad kongsi perlu kanvas tidak tercemar). */
+const cldRoute=c=>c.route('https://res.cloudinary.com/**',r=>{const m=/\/v\d+\/(.+)\.(\w+)$/.exec(new URL(r.request().url()).pathname),x=m&&CLD.store[m[1]];x?r.fulfill({body:x.data,contentType:'image/'+(x.format==='jpg'?'jpeg':x.format),headers:{'access-control-allow-origin':'*'}}):r.fulfill({status:404,body:''})});
 const authApi=(ep,b)=>fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/${ep}?key=fake`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer owner'},body:JSON.stringify(b)}).then(r=>r.json());
 async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp',{email,password:pw});if(verified)await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJ}/accounts:update`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer owner'},body:JSON.stringify({localId:r.localId,emailVerified:true})});return r.localId}
 (async()=>{
@@ -297,11 +299,17 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForSelector('#proKom .mrp-kom',{timeout:30000});
     await prp.goto('http://127.0.0.1:8088/komuniti.html?as=rider'); await prp.waitForFunction(()=>!document.getElementById('v-feed').classList.contains('hide')&&document.querySelectorAll('#cKind .chip').length>0,null,{timeout:30000});
     ok(/· Rider$/.test(await prp.textContent('#who')),'identiti: '+await prp.textContent('#who'));
+    // Keputusan Pengasas: gambar Komuniti MATI secara lalai → butang gambar diganti notis; teks masih boleh dihantar
+    ok(!!(await prp.$('[data-imgoff]'))&&!(await prp.$('#cImg')),'suis gambar MATI: pemilih gambar disorok');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/komuniti-gambar-mati.png'});
+    await dbPut('settings/features/gambarKomuniti',{on:true,by:'ujian',at:Date.now()}); await cldRoute(prp.context());
+    await prp.reload(); await prp.waitForFunction(()=>!document.getElementById('v-feed').classList.contains('hide')&&document.querySelectorAll('#cKind .chip').length>0&&document.getElementById('cImg'),null,{timeout:30000});
     await prp.fill('#cText','Tips rider: isi minyak sebelum jam 5 petang, stesen sesak waktu puncak.');
     await prp.setInputFiles('#cImg',{name:'jalan.jpg',mimeType:'image/jpeg',buffer:Buffer.from(testImg.split(',')[1],'base64')});
     await prp.waitForSelector('#cPrev:not(.hide)'); await prp.click('#cKind [data-k="tips"]'); await prp.click('#cPost');
     await prp.waitForFunction(()=>{const a=document.querySelector('#feed .post');return a&&/isi minyak/.test(a.textContent)},null,{timeout:30000});
     kPid=await prp.getAttribute('#feed .post','data-id');
+    ok((await dbGet('social/media/'+kPid))===null&&/^https:\/\/res\.cloudinary\.com\//.test(((await dbGet('social/mediaCld/'+kPid))||{}).url||''),'gambar siaran → Cloudinary, tiada Base64 RTDB');
     const post=await dbGet('social/posts/'+kPid); ok(post&&post.kind==='tips'&&post.img===true&&post.r==='rider'&&post.uid===rUid,'siaran backend '+JSON.stringify(post));
     await prp.waitForFunction(()=>{const i=document.querySelector('#feed .post img.pimg');return i&&i.complete&&i.naturalWidth>0},null,{timeout:20000});
     await prp.click('#feed .post [data-like]'); await prp.waitForSelector('#feed .post [data-like].on');
@@ -332,6 +340,10 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pk.click('#feedTabs [data-t="ikuti"]'); await pk.waitForFunction(()=>!/Memuatkan/.test(document.getElementById('feed').textContent),null,{timeout:20000}); });
   await T('Admin Komuniti: siaran tersenarai; sembunyi → hilang dari suapan; pengumuman disiarkan', async()=>{
     await pa.goto('http://127.0.0.1:8088/admin-komuniti.html'); await pa.waitForFunction(()=>/isi minyak/.test(document.getElementById('posts').textContent),null,{timeout:30000});
+    // Panel Gambar Komuniti → Cloudinary: status sebenar; Base64 lama TIDAK dipadam; semakan dryRun tidak memuat naik
+    await pa.waitForFunction(()=>/Sudah dipindah/.test(document.getElementById('mSt').textContent),null,{timeout:20000});
+    { const up0=CLD.uploads; await pa.click('#mDry'); await pa.waitForFunction(()=>/Akan dipindah/.test(document.getElementById('mOut').textContent),null,{timeout:20000}); ok(CLD.uploads===up0,'semakan tidak memuat naik'); }
+    if(SHOTS) await pa.locator('#cldCard').screenshot({path:SHOTS+'/admin-gambar-komuniti.png'});
     await pa.fill('#aText','Selamat datang ke Komuniti MYRIDERKU! Kongsi tips dan pengalaman anda.'); await pa.click('#aBtn'); await pa.waitForFunction(()=>/Disiarkan/.test(document.getElementById('aMsg').textContent),null,{timeout:20000});
     await pa.click('#posts .it:has-text("isi minyak") button[data-h="1"]'); await pa.waitForFunction(()=>/disembunyi/.test(document.querySelector('#posts').textContent),null,{timeout:20000});
     ok((await dbGet('social/posts/'+kPid+'/hidden'))===true,'disembunyi');
@@ -379,6 +391,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok(/100%/.test(await pc.textContent('#feed .post[data-id="'+pollPid+'"] [data-poll]')),'keputusan undian dipaparkan');
     const cu=await pc.evaluate(()=>{const a=firebase.apps.find(x=>x.auth().currentUser);return a&&a.auth().currentUser.uid});
     await dbPut('orders/ordUlasanUI01',{status:'selesai',customerUid:cu,riderUid:rUid,riderName:'Rider Ujian',service:'Penghantaran',ref:'MRK-UI01',t:{selesai:Date.now()-60000},createdAt:Date.now()-3600000});
+    await cldRoute(pc.context());
     await pc.click('#cRevB'); await pc.waitForSelector('[data-ro]',{timeout:20000}); await pc.click('[data-ro]');
     await pc.waitForSelector('#rS'); await pc.click('#rS [data-st="5"]'); await pc.fill('#rTx','Rider sangat sopan dan cepat sampai, terima kasih!');
     await pc.setInputFiles('#rIm',{name:'pesanan.jpg',mimeType:'image/jpeg',buffer:Buffer.from(testImg.split(',')[1],'base64')}); await pc.waitForSelector('#rPv:not(.hide)');

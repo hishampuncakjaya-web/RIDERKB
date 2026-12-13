@@ -219,7 +219,7 @@
         x.fillStyle = '#ffe9a8'; x.font = '600 30px system-ui, sans-serif'; x.fillText(String(o.url || location.origin).replace(/^https?:\/\//, '').slice(0, 60), 80, H - 50);
         var d = c.toDataURL('image/png'); if (c.toBlob) c.toBlob(function (b) { ok({ dataUrl: d, blob: b }); }, 'image/png'); else ok({ dataUrl: d, blob: null });
       };
-      if (o.img) { var im = new Image(); im.onload = function () { draw(im); }; im.onerror = function () { draw(null); }; im.src = o.img; } else draw(null);
+      if (o.img) { var im = new Image(); if (!/^data:/.test(o.img)) im.crossOrigin = 'anonymous'; im.onload = function () { draw(im); }; im.onerror = function () { draw(null); }; im.src = o.img; } else draw(null);
     });
   }
   /** Kongsi kad: gambar (Web Share fail / muat turun) + pautan jemputan sebenar pengguna jika ada. */

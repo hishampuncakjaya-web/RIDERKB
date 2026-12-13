@@ -22,6 +22,8 @@ const FEATURES = [
   { k: 'ikutiKedai', label: 'Ikuti Kedai', built: true, def: true, needs: 'Sudah berfungsi.' },
   { k: 'pasukan', label: 'Pasukan Pembimbing (ahli, tahniah, chat pasukan)', built: true, def: true, needs: 'Sudah berfungsi.' },
   { k: 'lencana', label: 'Lencana Pencapaian (data sebenar, tiada wang)', built: true, def: true, needs: 'Sudah berfungsi.' },
+  { k: 'gambarKomuniti', label: 'Gambar Komuniti (siaran, stori & ulasan — simpanan Cloudinary)', built: true, def: false,
+    needs: 'CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY dan CLOUDINARY_API_SECRET dalam environment variables backend. Tiada Base64 baharu dalam RTDB.' },
   { k: 'stori', label: 'Stori 24 Jam (gambar/teks hilang selepas sehari)', built: true, def: true, needs: 'Sudah berfungsi.' },
   { k: 'ulasanPesanan', label: 'Ulasan Bergambar daripada Pesanan Selesai → Suapan', built: true, def: true, needs: 'Sudah berfungsi (pesanan sebenar sahaja).' },
   { k: 'cabaran', label: 'Cabaran Mingguan & Juara (lencana sahaja, tiada wang)', built: true, def: true, needs: 'Sudah berfungsi (data sebenar).' },

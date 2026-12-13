@@ -23,10 +23,12 @@ const fails = async (p, code, re) => { try { await p; } catch (e) { if (code && 
 const val = async (p) => (await db.ref(p).once('value')).val();
 const flag = (k, on) => call('adminFeatureFlags', 'A1', { set: { [k]: on }, confirm: on ? 'AKTIF' : 'HENTI' }, ADMIN);
 const rl = () => db.ref('social/rl').remove();
+const CLD = require('./cld-stub'); CLD.install(); CLD.configure();   // gambar komuniti → Cloudinary (stub), bukan Base64 RTDB
 const IMG = 'data:image/jpeg;base64,' + Buffer.from('gambar-sebenar-ujian').toString('base64');
 
 (async () => {
   await db.ref().set(null);
+  await flag('gambarKomuniti', true);
   const now = Date.now(), orders = {};
   for (let i = 0; i < 12; i++) orders['ordSoc' + String(i).padStart(3, '0')] = { status: 'selesai', riderUid: 'R1', customerUid: i < 6 ? 'C1' : 'C2', t: { selesai: now - (i + 1) * 864e5 * 0.9 }, createdAt: now - 864e5 * 12 };
   await db.ref().update({
@@ -67,7 +69,7 @@ const IMG = 'data:image/jpeg;base64,' + Buffer.from('gambar-sebenar-ujian').toSt
     expect(f.posts[0].id === P2 && f.posts[0].img === true && f.posts[0].n === 'Aiman Z.' && f.posts[0].r === 'customer', JSON.stringify(f.posts[0]));
     expect(f.posts.find((p) => p.id === P1).kind === 'tips', 'jenis tips');
     expect(!JSON.stringify(f).includes('+60111'), 'tiada telefon');
-    expect((await S('C2', 'media', { id: P2 })).img === IMG, 'gambar');
+    expect(CLD.isCld((await S('C2', 'media', { id: P2 })).img) && (await val('social/media/' + P2)) === null, 'gambar = URL Cloudinary, tiada Base64 RTDB');
     await rl(); await fails(S('C1', 'post', { text: 'gambar palsu', img: 'data:text/html;base64,AAAA' }), 'invalid-argument', /Gambar/);
     await rl(); const pr = await S('C1', 'post', { text: 'Cuba promo', kind: 'promo' });
     expect((await val('social/posts/' + pr.id)).kind === 'umum', 'promo hanya untuk Vendor');

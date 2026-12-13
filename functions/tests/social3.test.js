@@ -23,12 +23,14 @@ const fails = async (p, code, re) => { try { await p; } catch (e) { if (code && 
 const val = async (p) => (await db.ref(p).once('value')).val();
 const flag = (k, on) => call('adminFeatureFlags', 'A1', { set: { [k]: on }, confirm: on ? 'AKTIF' : 'HENTI' }, ADMIN);
 const rl = () => db.ref('social/rl').remove();
+const CLD = require('./cld-stub'); CLD.install(); CLD.configure();   // gambar komuniti → Cloudinary (stub), bukan Base64 RTDB
 const IMG = 'data:image/jpeg;base64,' + Buffer.from('gambar-sebenar-ujian').toString('base64');
 
 const notifs = async (u) => Object.values((await val('social/notif/' + u)) || {});
 
 (async () => {
   await db.ref().set(null);
+  await flag('gambarKomuniti', true);
   const now = Date.now(), orders = {};
   for (let i = 0; i < 5; i++) orders['ordWk' + String(i).padStart(4, '0')] = { status: 'selesai', riderUid: 'R1', customerUid: 'C1', t: { selesai: now - i * 60e3 }, createdAt: now - 3600e3 };
   orders.ordWkR2a01 = { status: 'selesai', riderUid: 'R2', customerUid: 'C2', t: { selesai: now - 1000 }, createdAt: now - 3600e3 };
@@ -52,7 +54,7 @@ const notifs = async (u) => Object.values((await val('social/notif/' + u)) || {}
     let g = (await S('R1', 'stories', {})).groups;
     expect(g[0].uid === 'R1' && g[0].mine && g[0].items[0].id === s1 && g[0].items[0].views === 0, 'milik sendiri dahulu: ' + JSON.stringify(g[0]));
     expect(g.some((x) => x.uid === 'V1' && x.items[0].img), 'stori gambar');
-    expect((await S('C1', 'storyMedia', { id: s2 })).img === IMG, 'gambar stori');
+    expect(CLD.isCld((await S('C1', 'storyMedia', { id: s2 })).img) && (await val('social/storyMedia/' + s2)) === null, 'gambar stori = URL Cloudinary');
     await S('C1', 'storyView', { id: s1 }); await S('C1', 'storyView', { id: s1 }); await S('C2', 'storyView', { id: s1 }); await S('R1', 'storyView', { id: s1 });
     g = (await S('R1', 'stories', {})).groups;
     expect(g[0].items[0].views === 2, 'tontonan unik (bukan pemilik): ' + g[0].items[0].views);

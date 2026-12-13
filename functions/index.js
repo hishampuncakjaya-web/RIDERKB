@@ -829,9 +829,11 @@ const RTDB_INSTANCE = process.env.RTDB_INSTANCE || "riderkb-fe7e1-default-rtdb";
 exports.pushOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onOrder(e.params.id, e.data.before.val(), e.data.after.val()));
 exports.pushOnDispatch = onValueWritten({ ref: "/dispatch/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onDispatch(e.params.id, e.data.before.val(), e.data.after.val()));
 exports.pushOnVorder = onValueWritten({ ref: "/vorders/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onVorder(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()));
-const social = require("./social")(db, requireAuth, isAdmin, feat, () => perf.stats(false), push);
-exports.social = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB" }, social.api.social);
-exports.adminSocial = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB" }, social.api.adminSocial);
+/* Gambar Komuniti → Cloudinary (socialmedia.js). Nilai Cloudinary dibaca secara malas (ditakrif di bawah, bahagian Gambar produk). */
+const socialCld = { cloudName: () => CLOUDINARY_CLOUD_NAME.value(), apiKey: () => CLOUDINARY_API_KEY.value(), apiSecret: () => CLOUDINARY_API_SECRET.value() };
+const social = require("./social")(db, requireAuth, isAdmin, feat, () => perf.stats(false), push, socialCld);
+exports.social = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, social.api.social);
+exports.adminSocial = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, social.api.adminSocial);
 /* Ikuti Kedai: menu / promosi baharu → notifikasi pengikut. BACA SAHAJA vmenu & vshops; ralat tidak menjejaskan Marketplace. */
 exports.socialOnMenu = onValueWritten({ ref: "/vmenu/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => social.onMenu(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()));
 exports.socialOnShopPromo = onValueWritten({ ref: "/vshops/{v}/promo", instance: RTDB_INSTANCE, region: REGION }, (e) => social.onShopPromo(e.params.v, e.data.before.val(), e.data.after.val()));
@@ -896,8 +898,9 @@ const payments = require("./payments")(db, requireAuth, isAdmin, {
 });
 /* Bayaran Online: perlu kunci Billplz sebenar DAN suis Admin "bayaranOnline" (lalai MATI). Webhook TIDAK disekat
    supaya bil sedia ada tetap disahkan. */
+featChecks.gambarKomuniti = () => { try { const v = (f) => { const x = String(f() || "").trim(); return x && x !== "BELUM_DITETAPKAN"; }; return v(socialCld.cloudName) && v(socialCld.apiKey) && v(socialCld.apiSecret); } catch (_) { return false; } };
 featChecks.bayaranOnline = () => !!(safe(() => BILLPLZ_API_KEY.value()) && safe(() => BILLPLZ_XSIGN_KEY.value()) && safe(() => BILLPLZ_COLLECTION_ID.value()));
-exports.adminFeatureFlags = onCall({ region: REGION, secrets: PAY_SECRETS }, feat.api.adminFeatureFlags);
+exports.adminFeatureFlags = onCall({ region: REGION, secrets: [...PAY_SECRETS, "CLOUDINARY_API_SECRET"] }, feat.api.adminFeatureFlags);
 exports.paymentCreate = onCall({ region: REGION, secrets: PAY_SECRETS }, async (req) => {
   await feat.require("bayaranOnline", "Bayaran dalam talian belum diaktifkan oleh Admin MYRIDERKU. Sila guna Tunai/COD.");
   if ((req.data || {}).purpose === "topup") await feat.require("topup", "Top Up Wallet AKAN DATANG — belum diaktifkan.");
