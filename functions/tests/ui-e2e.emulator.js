@@ -67,8 +67,9 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await c.route('https://www.gstatic.com/firebasejs/**',r=>{const n=r.request().url().split('/').pop();const f=FB+n;fs.existsSync(f)?r.fulfill({path:f,contentType:'text/javascript'}):r.fulfill({status:404,body:''})});
     await c.addInitScript(()=>{ try{ sessionStorage.setItem('rkb_skip_install','1') }catch(e){} });
     await c.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',r=>r.fulfill({path:ROOT+'/customer-app/vendor/leaflet/1.9.4/leaflet.js',contentType:'text/javascript'}));
+    await c.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',r=>r.fulfill({path:ROOT+'/customer-app/vendor/leaflet/1.9.4/leaflet.css',contentType:'text/css'}));
     await c.route('**/firebase-config.js*',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(ROOT+'/firebase-config.js','utf8')+cfgPatch}));
-    await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>(r.request().url().startsWith('https://www.gstatic.com/firebasejs/')||r.request().url().includes('leaflet.min.js'))?r.fallback():r.abort());
+    await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>(r.request().url().startsWith('https://www.gstatic.com/firebasejs/')||/leaflet\.min\.(js|css)$/.test(r.request().url()))?r.fallback():r.abort());
     return c}
   const errs=[], alerts=[], ans=[]; const say=v=>ans.push(v);
   const watch=p=>{p.on('pageerror',e=>errs.push(p.url()+' :: '+e.message)); p.on('dialog',d=>{ if(d.type()==='alert'){ alerts.push(d.message()); return d.accept(); } const v=ans.length?ans.shift():undefined; return d.type()==='prompt'?d.accept(v==null?'':v):d.accept(); })};
@@ -554,7 +555,10 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     const now=Date.now(), O=(id,lat,ref)=>({status:'baru',ref,service:'Penghantaran',vehicle:'Motosikal',km:2.1,price:6,pay:'online',need:0,customerUid:'custROS',createdAt:now,pick:{lat,lng:102.245,addr:'Kedai Radar '+ref},drop:{lat:6.13,lng:102.25,addr:'Rumah Pelanggan'}});
     await dbPut('orders/ordROS00001',O('ordROS00001',6.1215,'ROS1'));
     await prp.waitForSelector('#rosRadar .ros-blip',{timeout:30000});
-    ok(/PESANAN · 0\.\d km/.test(await prp.textContent('#rosRadar .ros-blab')),'radar: jarak sebenar dari GPS');
+    ok(/PESANAN · 0\.\d km/.test(await prp.textContent('#rosRadar .ros-mlab')),'peta: jarak sebenar dari GPS');
+    const geo=await prp.evaluate(()=>{const c=document.querySelector('#rosRadar .leaflet-container'),me=document.querySelector('#rosRadar .ros-mei'),bl=document.querySelector('#rosRadar .ros-mblip');if(!c||!me||!bl)return null;const a=me.getBoundingClientRect(),b=bl.getBoundingClientRect();return {tiles:!!document.querySelector('#rosRadar .leaflet-tile-pane'),rings:document.querySelectorAll('#rosRadar .ros-rgl').length,dx:(b.left+b.width/2)-(a.left+a.width/2),dy:(b.top+b.height/2)-(a.top+a.height/2),attr:/OpenStreetMap/.test(c.textContent),size:[c.offsetWidth,c.offsetHeight],dbg:(()=>{try{const S=RiderOS.state,m=S.map,k=Object.keys(S.mk||{})[0];return {me:S.meM&&S.meM.getLatLng(),o:k&&S.mk[k].getLatLng(),pme:S.meM&&m.latLngToContainerPoint(S.meM.getLatLng()),po:k&&m.latLngToContainerPoint(S.mk[k].getLatLng()),z:m.getZoom(),sz:m.getSize()}}catch(e){return String(e)}})()}});
+    ok(geo&&geo.tiles&&geo.attr&&geo.rings===3,'peta sebenar Leaflet/OpenStreetMap + 3 gelang jarak: '+JSON.stringify(geo));
+    ok(geo.dx>0&&geo.dy<0,'penanda pesanan di lokasi pengambilan sebenar (timur laut Rider): '+JSON.stringify(geo));
     if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-os-radar.png'});
     await prp.waitForSelector('#rosAlert:not(.hide) #rosSl',{timeout:30000});
     ok(await prp.isHidden('#job'),'modal Classic digantikan');

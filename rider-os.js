@@ -112,17 +112,76 @@
       var t = today(), p = S.perf && S.perf.me, lf = G('lastFix') || 0, age = lf ? Math.round((Date.now() - lf) / 1000) : null;
       h += '<div class="ros-stats"><div class="ros-plate"><b>' + t.n + '</b><small>Pesanan hari ini</small></div><div class="ros-plate"><b>' + esc(rm(t.sum)) + '</b><small>Pendapatan hari ini</small></div>'
         + '<div class="ros-plate"><b>' + (p ? (p.all.points || 0).toLocaleString('ms-MY') : '—') + '</b><small>Mata Prestasi</small></div></div>'
-        + '<div class="ros-radar" id="rosRadar"><div class="sw"></div><div class="x"></div><div class="me"></div></div>'
+        + (window.L && window.L.map
+          ? '<div class="ros-radar ros-map" id="rosRadar"><div class="mp" id="rosMapEl"></div><div class="sw2" id="rosSw"></div><div class="ros-rl" id="rosRl">Memuatkan peta…</div><button type="button" class="ros-me" data-act="me" aria-label="Pusatkan pada lokasi saya">◎</button></div>'
+          : '<div class="ros-radar" id="rosRadar"><div class="sw"></div><div class="x"></div><div class="me"></div></div>')
         + '<div class="ros-plate ros-bar"><span><span class="ros-led on"></span><b>ONLINE · MENGIMBAS</b></span><span style="color:#aab4cc">' + (age == null ? 'GPS…' : 'GPS ' + age + ' s lalu') + '</span></div>'
         + (a ? '<div class="ros-plate ros-job"><b>TUGAS AKTIF #' + esc(a.ref || '') + '</b><div style="font-size:12.5px;margin-top:4px">' + (a.status === 'diterima' ? 'Menuju lokasi pengambilan' : 'Menuju lokasi penghantaran') + '</div><button class="ros-sbtn" type="button" data-act="aktif">BUKA TUGAS</button></div>' : '')
         + '<div class="ros-aud"><button type="button" data-a="siren" class="' + (A.siren ? '' : 'x') + '">🚨 Siren ' + (A.siren ? 'ON' : 'OFF') + '</button><button type="button" data-a="voice" class="' + (A.voice ? '' : 'x') + '">🤖 Suara ' + (A.voice ? 'ON' : 'OFF') + '</button><button type="button" data-a="mech" class="' + (A.mech ? '' : 'x') + '">⚙ Mekanikal ' + (A.mech ? 'ON' : 'OFF') + '</button><button type="button" data-act="prf">🔊 ' + Math.round(A.vol * 100) + '%</button></div>'
         + '<button class="ros-go off" id="rosClose" type="button">TUTUP PINTU · OFFLINE</button>'
-        + '<div class="ros-note">Radar memaparkan pesanan SEBENAR yang tersedia untuk anda sahaja. Tiada Rider pesaing palsu dan tiada lokasi rekaan.</div>';
+        + '<div class="ros-note">Peta memaparkan lokasi GPS anda dan lokasi pengambilan pesanan SEBENAR yang tersedia untuk anda sahaja. Tiada Rider pesaing palsu dan tiada lokasi rekaan. Peta © OpenStreetMap.</div>';
     }
     return h;
   }
+  /* Peta sebenar (OpenStreetMap + Leaflet, percuma): GPS Rider, gelang jarak, sapuan radar, penanda di lokasi pengambilan sebenar. */
+  function orderList(me0) {
+    return Object.keys(orders()).filter(avail).map(function (k) { var o = orders()[k]; return { k: k, o: o, d: me0 && o.pick ? hav(me0, [o.pick.lat, o.pick.lng]) : null }; }).filter(function (x) { return x.d != null && x.d <= 15; });
+  }
+  function sweepPos() {
+    var sw = Q('#rosSw'), me0 = pos(); if (!sw || !S.map || !me0) return;
+    try { var p = S.map.latLngToContainerPoint(me0); sw.style.left = p.x + 'px'; sw.style.top = p.y + 'px'; sw.style.display = ''; } catch (e) {}
+  }
   function radar() {
     var R = Q('#rosRadar'); if (!R) return;
+    var el = Q('#rosMapEl', R); var LF = window.L; if (!el || !LF || !LF.map) return radarDots(R);
+    var me0 = pos(), list = orderList(me0);
+    var far = list.reduce(function (m, x) { return Math.max(m, x.d); }, 0), range = far <= 3 ? 3 : far <= 5 ? 5 : far <= 10 ? 10 : 15;
+    if (!S.map || S.map.getContainer() !== el) {
+      if (S.map) { try { S.map.remove(); } catch (e) {} }
+      S.mk = {}; S.meM = null; S.rings = null; S.keys = null; S.follow = true;
+      S.map = LF.map(el, { zoomControl: false, attributionControl: true }).setView(me0 || [6.1254, 102.2381], 15);
+      LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(S.map);
+      LF.control.zoom({ position: 'bottomright' }).addTo(S.map);
+      S.map.on('dragstart', function () { S.follow = false; });
+      S.map.on('move zoom resize viewreset', sweepPos);
+      // Saiz panel boleh berubah selepas peta dicipta (animasi, papan kekunci, putaran skrin) → ukur semula & muat semula paparan
+      if (window.ResizeObserver) { var lastH = 0; new ResizeObserver(function () { var h = el.offsetHeight; if (!S.map || S.map.getContainer() !== el || !h || h === lastH) return; lastH = h; S.map.invalidateSize(); if (S.follow) S.keys = null; radar(); }).observe(el); }
+      [60, 300].forEach(function (t) { setTimeout(function () { try { S.map.invalidateSize(); sweepPos(); } catch (e) {} }, t); });
+    }
+    var st = Q('#rosRl', R);
+    if (!me0) { if (st) st.textContent = 'Menunggu GPS…'; var sw0 = Q('#rosSw', R); if (sw0) sw0.style.display = 'none'; return; }
+    if (!S.meM) S.meM = LF.marker(me0, { icon: LF.divIcon({ className: 'ros-mei', html: '<span></span>', iconSize: [22, 22] }), interactive: false, zIndexOffset: 1000, keyboard: false }).addTo(S.map);
+    else S.meM.setLatLng(me0);
+    if (!S.rings) S.rings = LF.layerGroup().addTo(S.map);
+    S.rings.clearLayers();
+    [1, 2, 3].forEach(function (i) {
+      var r = range * i / 3 * 1000, lab = (range * i / 3).toFixed(range < 6 ? 0 : 1).replace(/\.0$/, '') + ' km';
+      LF.circle(me0, { radius: r, color: '#D4AF37', weight: 1.5, opacity: 0.85, fill: false, dashArray: '5 7', interactive: false }).addTo(S.rings);
+      LF.marker([me0[0] + r / 111320, me0[1]], { icon: LF.divIcon({ className: 'ros-rgl', html: lab, iconSize: [46, 16] }), interactive: false, keyboard: false }).addTo(S.rings);
+    });
+    var elig = G('eligible'), keep = {};
+    list.forEach(function (x) {
+      keep[x.k] = 1;
+      var ok = !elig || elig(x.o), html = '<span class="ros-blip ros-mblip' + (ok ? '' : ' lock') + '" data-k="' + esc(x.k) + '"></span><b class="ros-mlab' + (ok ? '' : ' lock') + '">' + (ok ? 'PESANAN · ' : '🔒 ') + x.d.toFixed(1) + ' km</b>';
+      var m = S.mk[x.k];
+      if (!m) { m = S.mk[x.k] = LF.marker([x.o.pick.lat, x.o.pick.lng], { icon: LF.divIcon({ className: 'ros-mko', html: html, iconSize: [16, 16] }), title: 'Pesanan ' + x.d.toFixed(1) + ' km', zIndexOffset: 500 }).addTo(S.map); m.on('click', function () { mech(); pickOrder(x.k); }); m._h = html; }
+      else { m.setLatLng([x.o.pick.lat, x.o.pick.lng]); if (m._h !== html) { m.setIcon(LF.divIcon({ className: 'ros-mko', html: html, iconSize: [16, 16] })); m._h = html; } }
+      if (!S.seen[x.k]) { S.seen[x.k] = 1; if (ok && !S.alertK) say(L.sasaran); }
+    });
+    Object.keys(S.mk).forEach(function (k) { if (!keep[k]) { S.map.removeLayer(S.mk[k]); delete S.mk[k]; } });
+    if (st) st.textContent = list.length ? list.length + ' pesanan tersedia · jejari ' + range + ' km' : 'Tiada pesanan baharu berhampiran · terus mengimbas';
+    var keys = Object.keys(keep).sort().join(',');
+    if (S.follow) {
+      if (keys !== S.keys) {
+        S.map.invalidateSize(false);
+        if (list.length) S.map.fitBounds(LF.latLngBounds([me0].concat(list.map(function (x) { return [x.o.pick.lat, x.o.pick.lng]; }))).pad(0.3), { maxZoom: 16 });
+        else S.map.setView(me0, 15);
+      } else if (!list.length) S.map.panTo(me0, { animate: true });
+    }
+    S.keys = keys; sweepPos();
+  }
+  function pickOrder(k) { var o = orders()[k], el = G('eligible'); if (o && (!el || el(o))) { try { G('queueJob')(k); } catch (x) {} } else toast('Baki Wallet tersedia tidak mencukupi untuk pesanan COD ini.'); }
+  function radarDots(R) {
     Array.prototype.forEach.call(R.querySelectorAll('.ros-blip,.ros-blab,.rg,.ros-empty'), function (x) { x.remove(); });
     var me0 = pos(), list = Object.keys(orders()).filter(avail).map(function (k) { var o = orders()[k]; return { k: k, o: o, d: me0 && o.pick ? hav(me0, [o.pick.lat, o.pick.lng]) : null }; }).filter(function (x) { return x.d != null && x.d <= 15; });
     var far = list.reduce(function (m, x) { return Math.max(m, x.d); }, 0), range = far <= 3 ? 3 : far <= 5 ? 5 : far <= 10 ? 10 : 15;
@@ -177,11 +236,11 @@
   }
   document.addEventListener('click', function (e) {
     if (!S.on) return;
-    var t = e.target.closest('#rosMain [data-a],#rosMain [data-act],#rosMain [data-rep],#rosOpen,#rosClose,#rosMain .ros-blip'); if (!t) return;
+    var t = e.target.closest('#rosMain [data-a],#rosMain [data-act],#rosMain [data-rep],#rosOpen,#rosClose,#rosMain .ros-blip:not(.ros-mblip)'); if (!t) return;
     mech();
     if (t.id === 'rosOpen') { ac(); opening = true; draw(true); setTimeout(function () { try { B().toggleOnline(); } catch (x) {} }, 700); var w = 0, iv = setInterval(function () { if (online() || G('gpsErr') || ++w > 40) { clearInterval(iv); opening = false; draw(true); } }, 500); return; }
     if (t.id === 'rosClose') { try { B().toggleOnline(); } catch (x) {} setTimeout(function () { draw(true); }, 400); return; }
-    if (t.classList.contains('ros-blip')) { var k = t.dataset.k, o = orders()[k], el = G('eligible'); if (o && (!el || el(o))) { try { G('queueJob')(k); } catch (x) {} } else toast('Baki Wallet tersedia tidak mencukupi untuk pesanan COD ini.'); return; }
+    if (t.classList.contains('ros-blip')) { pickOrder(t.dataset.k); return; }
     if (t.dataset.rep) { A.rep = +t.dataset.rep; saveA(); draw(true); return; }
     if (t.dataset.a) { A[t.dataset.a] = !A[t.dataset.a]; saveA(); draw(true); return; }
     var a = t.dataset.act;
@@ -191,6 +250,7 @@
     else if (a === 'plate') { try { Q('#prof').click(); } catch (x) {} }
     else if (a === 'test') { ac(); S.sirenN = 0; siren(1, function () { say(L.amaran); }); }
     else if (a === 'classic') setUi('classic');
+    else if (a === 'me') { S.follow = true; S.keys = null; radar(); }
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'rosVol') { A.vol = +e.target.value / 100; saveA(); var t = Q('#rosVolT'); if (t) t.textContent = e.target.value + '%'; } });
 

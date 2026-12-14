@@ -95,3 +95,20 @@ body.ros-on:not(.ros-cmd) #rosMain{display:none}
 @keyframes rosLp{to{filter:brightness(1.6);box-shadow:0 0 34px #ff2a2a}}
 @keyframes rosIn{from{transform:scale(.9);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ros-radar .sw,.ros-blip,.ros-lamp{animation:none}}
+/* ---- Peta sebenar (OpenStreetMap) dalam COMMAND ---- */
+.ros-radar.ros-map{width:100%;aspect-ratio:auto;height:min(62vh,480px);min-height:300px;border-radius:20px;border:2px solid #D4AF37;background:#0B1B3D;box-shadow:0 0 0 1px rgba(212,175,55,.25),0 10px 30px rgba(0,0,0,.45);isolation:isolate}
+.ros-map .mp{position:absolute;inset:0;z-index:1;background:#13233f}
+.ros-map .leaflet-tile-pane{filter:saturate(1.05) brightness(.95)}
+.ros-map .sw2{position:absolute;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:450;display:none;
+  background:conic-gradient(from 0deg,rgba(64,217,122,.38),rgba(64,217,122,0) 65deg,transparent 360deg);animation:rosSw 3s linear infinite;mix-blend-mode:multiply}
+.ros-map .ros-rl{position:absolute;left:10px;right:56px;top:10px;z-index:500;padding:7px 11px;border-radius:12px;background:rgba(11,27,61,.86);color:#9fe6b8;font-size:12px;font-weight:700;border:1px solid rgba(212,175,55,.5);pointer-events:none}
+.ros-map .ros-me{position:absolute;right:10px;top:10px;z-index:500;width:38px;height:38px;border-radius:12px;border:1px solid #D4AF37;background:#0B1B3D;color:#D4AF37;font-size:20px;line-height:1;padding:0;cursor:pointer}
+.ros-map .leaflet-control-zoom a{background:#0B1B3D;color:#D4AF37;border-color:rgba(212,175,55,.5)}
+.ros-map .leaflet-control-attribution{font-size:9px;background:rgba(255,255,255,.75)}
+.ros-mei span{display:block;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid #D70000;box-shadow:0 0 0 7px rgba(215,0,0,.25),0 2px 6px rgba(0,0,0,.5);box-sizing:border-box}
+.ros-mko{overflow:visible}
+.ros-mko .ros-blip{position:absolute;left:1px;top:1px;margin:0}
+.ros-mlab{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:9px;background:#D70000;color:#fff;font:800 11px/1.3 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.45);border:1px solid #fff}
+.ros-mlab.lock{background:#5b6478}
+.ros-rgl{color:#8a6a00;font:800 10px/16px system-ui,sans-serif;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+@media (prefers-reduced-motion:reduce){.ros-map .sw2{animation:none}}
