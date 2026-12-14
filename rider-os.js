@@ -254,7 +254,7 @@
   function gateRemove() { clearInterval(GT.iv); GT.iv = null; GT.armed = false; if (GT.el) { GT.el.remove(); GT.el = null; } document.body.classList.remove('ros-gate-on'); }
   function gateOpen() {
     if (!GT.el || GT.el.classList.contains('open')) return; clearInterval(GT.iv); GT.iv = null;
-    draw(true); doorSfx('hiss'); GT.el.classList.remove('arm'); GT.el.classList.add('open');
+    GT.el.classList.remove('arm'); GT.el.classList.add('open'); doorSfx('hiss'); draw(true);
     setTimeout(function () { gateRemove(); if (S.view === 'cmd' && online()) { S.keys = null; radar(); } }, 2050);
   }
   function gate(closing) {
