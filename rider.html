@@ -576,8 +576,8 @@ window.RKB_RIDER={ get user(){return user}, get me(){return me}, get orders(){re
   showTab:t=>{ tab=t; render() }, onJob:null, silent:null };
 }
 </script>
-<link rel="stylesheet" href="rider-os.css?v=2">
-<script src="rider-os.js?v=2"></script>
+<link rel="stylesheet" href="rider-os.css?v=3">
+<script src="rider-os.js?v=3"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=79"></script>
 <style>
@@ -587,7 +587,8 @@ window.RKB_RIDER={ get user(){return user}, get me(){return me}, get orders(){re
 <script>
 (()=>{
  const attached=new WeakSet();
- function setup(c){if(attached.has(c))return;attached.add(c);let last=0,lastTouchGesture=0,old=null,exit=null;
+ function setup(c){if(attached.has(c)||(c.closest&&c.closest('#rosRadar')))return;   // peta Rider OS mempunyai kawalan sendiri
+attached.add(c);let last=0,lastTouchGesture=0,old=null,exit=null;
   const excluded=e=>e.target&&e.target.closest&&e.target.closest('.leaflet-marker-icon,.leaflet-interactive,.leaflet-popup,.leaflet-control');
   const invalidate=()=>{try{const id=c._leaflet_id;const map=id&&window.L&&L.Map&&L.Map._instances&&L.Map._instances[id];if(map)map.invalidateSize({pan:false});}catch(_){}};
   const toggle=()=>{

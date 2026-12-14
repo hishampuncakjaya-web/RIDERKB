@@ -127,15 +127,20 @@
   function orderList(me0) {
     return Object.keys(orders()).filter(avail).map(function (k) { var o = orders()[k]; return { k: k, o: o, d: me0 && o.pick ? hav(me0, [o.pick.lat, o.pick.lng]) : null }; }).filter(function (x) { return x.d != null && x.d <= 15; });
   }
+  /* Sapuan radar: bulatan berpusing tepat pada jejari luar (cth. 3 km) di sekeliling lokasi GPS Rider. */
   function sweepPos() {
     var sw = Q('#rosSw'), me0 = pos(); if (!sw || !S.map || !me0) return;
-    try { var p = S.map.latLngToContainerPoint(me0); sw.style.left = p.x + 'px'; sw.style.top = p.y + 'px'; sw.style.display = ''; } catch (e) {}
+    try {
+      var p = S.map.latLngToContainerPoint(me0), q = S.map.latLngToContainerPoint([me0[0] + (S.range || 3) * 1000 / 111320, me0[1]]), r = Math.max(20, Math.round(p.y - q.y));
+      sw.style.left = p.x + 'px'; sw.style.top = p.y + 'px'; sw.style.width = sw.style.height = (2 * r) + 'px'; sw.style.display = 'block';
+    } catch (e) {}
   }
   function radar() {
     var R = Q('#rosRadar'); if (!R) return;
     var el = Q('#rosMapEl', R); var LF = window.L; if (!el || !LF || !LF.map) return radarDots(R);
     var me0 = pos(), list = orderList(me0);
     var far = list.reduce(function (m, x) { return Math.max(m, x.d); }, 0), range = far <= 3 ? 3 : far <= 5 ? 5 : far <= 10 ? 10 : 15;
+    S.range = range;
     if (!S.map || S.map.getContainer() !== el) {
       if (S.map) { try { S.map.remove(); } catch (e) {} }
       S.mk = {}; S.meM = null; S.rings = null; S.keys = null; S.follow = true;
@@ -169,14 +174,15 @@
       if (!S.seen[x.k]) { S.seen[x.k] = 1; if (ok && !S.alertK) say(L.sasaran); }
     });
     Object.keys(S.mk).forEach(function (k) { if (!keep[k]) { S.map.removeLayer(S.mk[k]); delete S.mk[k]; } });
-    if (st) st.textContent = list.length ? list.length + ' pesanan tersedia · jejari ' + range + ' km' : 'Tiada pesanan baharu berhampiran · terus mengimbas';
-    var keys = Object.keys(keep).sort().join(',');
+    if (st) st.textContent = list.length ? '📡 ' + list.length + ' pesanan dalam ' + range + ' km' : '📡 Mengimbas ' + range + ' km · tiada pesanan';
+    // Paparan sentiasa memuatkan seluruh bulatan jejari (cth. 3 km) berpusat pada Rider; pesanan dalam jejari sentiasa kelihatan.
+    var keys = Object.keys(keep).sort().join(',') + '|' + range;
     if (S.follow) {
       if (keys !== S.keys) {
+        var dLa = range * 1000 / 111320, dLo = dLa / Math.cos(me0[0] * Math.PI / 180);
         S.map.invalidateSize(false);
-        if (list.length) S.map.fitBounds(LF.latLngBounds([me0].concat(list.map(function (x) { return [x.o.pick.lat, x.o.pick.lng]; }))).pad(0.3), { maxZoom: 16 });
-        else S.map.setView(me0, 15);
-      } else if (!list.length) S.map.panTo(me0, { animate: true });
+        S.map.fitBounds(LF.latLngBounds([me0[0] - dLa, me0[1] - dLo], [me0[0] + dLa, me0[1] + dLo]), { padding: [4, 4] });
+      } else S.map.panTo(me0, { animate: true });
     }
     S.keys = keys; sweepPos();
   }
