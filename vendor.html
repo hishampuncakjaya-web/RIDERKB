@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ms"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>MYRIDERKU Vendor</title><meta name="theme-color" content="#0B1B3D">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest-vendor.webmanifest">
@@ -32,8 +32,16 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
 .mi{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .mi:last-child{border:0}.mi .nm{font-weight:700}.mi.off .nm{opacity:.5;text-decoration:line-through}
 .qb{width:38px;min-height:38px;padding:0;border-radius:10px}
-.modal{position:fixed;inset:0;z-index:6000;background:#000c;display:flex;align-items:flex-end;justify-content:center;padding:12px}
-.mbox{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--card);border-radius:24px;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+.modal{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:6000;background:#000c;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.mbox{width:100%;max-width:520px;max-height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:24px;padding:18px 16px 16px;scroll-padding:64px 0 140px}
+/* Borang produk: tajuk melekat di atas, mesej + butang Simpan melekat di bawah (sentiasa kelihatan, juga semasa papan kekunci dibuka) */
+.mform>.mhead{position:sticky;top:-18px;z-index:3;margin:-18px -16px 6px;padding:16px 16px 10px;background:inherit;border-bottom:1px solid #e3e8ef;border-radius:24px 24px 0 0}
+.mform>.mhead h3{margin:0}
+.mform>.mfoot{position:sticky;bottom:-16px;z-index:3;margin:14px -16px -16px;padding:10px 16px 14px;background:inherit;border-top:1px solid #e3e8ef;border-radius:0 0 24px 24px}
+.mform>.mfoot .err:empty,.mform>.mfoot #imgStat:empty{display:none}
+.mform>.mfoot .err{max-height:30vh;overflow:auto;margin-bottom:8px;overflow-wrap:anywhere}
+.mform>.mfoot .acts{margin-top:0}
+.price-preview .pv-note{display:block;margin-top:4px;color:#3b5b4a}
 .big2{font-size:26px;font-weight:900}
 
 /* V52: kontras borang Vendor dan maklumat markup */
@@ -154,7 +162,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=96"></script>
+<script src="common.js?v=97"></script>
 <script src="map-controls.js?v=88"></script>
 <script src="v81-callables.js?v=103"></script>
 <script src="myriderku-pro.js?v=5"></script>
@@ -529,7 +537,15 @@ function uploadToCloudinary(blob,sig,onPct){
     x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}
       if(x.status>=200&&x.status<300&&j.public_id) return resolve(j);
       const em=(j.error&&j.error.message)||('HTTP '+x.status);
-      reject(new Error(/limit|quota|credit/i.test(em)||x.status===420?'Kuota percuma Cloudinary telah habis. Gambar sedia ada kekal. Cuba lagi kemudian.':'Cloudinary menolak gambar: '+em))};
+      // Mesej mentah Cloudinary (tandatangan / "String to sign") tidak dipaparkan kepada Vendor; hanya punca yang difahami.
+      const why=/limit|quota|credit/i.test(em)||x.status===420?'Kuota percuma Cloudinary telah habis. Gambar sedia ada kekal. Cuba lagi kemudian.'
+        :/invalid signature/i.test(em)?'Tetapan muat naik gambar di pelayan MYRIDERKU belum betul (kunci Cloudinary tidak sepadan). Admin MYRIDERKU perlu menyemak tetapan Cloudinary. Cuba semula selepas itu.'
+        :/api[_ ]?key/i.test(em)?'Tetapan muat naik gambar di pelayan MYRIDERKU belum betul (API Key Cloudinary). Cuba semula kemudian.'
+        :/stale request/i.test(em)?'Tandatangan muat naik telah tamat tempoh. Tekan Cuba semula.'
+        :/format|file type|invalid image/i.test(em)?'Format gambar ditolak. Gunakan JPG, PNG atau WebP.'
+        :/file size|too large/i.test(em)?'Gambar terlalu besar. Pilih gambar lebih kecil.'
+        :'Cloudinary menolak gambar ('+String(em).slice(0,80)+').';
+      reject(Object.assign(new Error(why),{cld:em}))};
     x.onerror=()=>reject(new Error('Internet terputus semasa muat naik. Tekan Cuba semula.'));
     x.ontimeout=()=>reject(new Error('Muat naik terlalu lama (sambungan perlahan). Tekan Cuba semula.'));
     x.send(fd);
@@ -539,22 +555,21 @@ function itemModal(id){
   const m=id?menu[id]:{n:'',p:'',pp:null,st:-1,on:true,d:'',c:''};
   const itemId=id||R.newId();   // ID tetap untuk modal ini → cuba semula tidak mencipta produk berganda
   const d=document.createElement('div');d.className='modal';
-  d.innerHTML=`<div class="mbox"><h3 style="margin:0 0 4px">${id?'Edit':'Tambah'} produk</h3>
-  <label>Nama produk</label><input id="mn" maxlength="60" value="${esc(m.n)}">
-  <label>Harga anda (RM): jumlah yang anda terima</label><input id="mp" type="number" inputmode="decimal" min="0" max="1000" step="0.10" value="${esc(m.p)}">
-  <div class="price-preview" id="pricePreview">Harga pelanggan dan markup MYRIDERKU akan dikira automatik.</div>
-  <label>Harga promosi anda (RM, pilihan)</label><input id="mpp" type="number" inputmode="decimal" min="0" max="1000" step="0.10" value="${m.pp!=null?esc(m.pp):''}">
-  <label>Stok (kosong = tiada had)</label><input id="ms" type="number" inputmode="numeric" min="0" max="9999" step="1" value="${m.st===-1?'':esc(m.st)}">
-  <label>Gambar produk (maksimum 3)</label>
+  d.innerHTML=`<div class="mbox mform" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mhead"><h3 id="mTitle">${id?'Edit':'Tambah'} produk</h3></div>
+  <label for="mn">Nama produk</label><input id="mn" maxlength="60" enterkeyhint="next" autocomplete="off" value="${esc(m.n)}">
+  <label for="mp">Harga anda (RM): jumlah yang anda terima</label><input id="mp" type="number" inputmode="decimal" enterkeyhint="next" min="0.10" max="1000" step="0.01" value="${esc(m.p)}">
+  <div class="price-preview" id="pricePreview" aria-live="polite"></div>
+  <label for="mpp">Harga promosi anda (RM, pilihan)</label><input id="mpp" type="number" inputmode="decimal" enterkeyhint="next" min="0.10" max="1000" step="0.01" value="${m.pp!=null?esc(m.pp):''}">
+  <label for="ms">Stok (kosong = tiada had)</label><input id="ms" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="9999" step="1" value="${m.st===-1?'':esc(m.st)}">
+  <label for="mi">Gambar produk (maksimum 3)</label>
   <input id="mi" type="file" accept="image/jpeg,image/png,image/webp" multiple>
   <div class="mut" id="imgHelp">Pilih gambar dari galeri (JPG, PNG atau WebP, maksimum 5MB setiap fail). Gambar dikecilkan sebelum dimuat naik.</div>
   <div id="imgPreview" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"></div>
-  <div class="mut" id="imgStat" aria-live="polite"></div>
   <button class="btn gry sm" id="imgClear" type="button">Kosongkan gambar pilihan</button>
-  <label>Kategori (pilihan)</label><input id="mc" maxlength="30" value="${esc(m.c||'')}">
-  <label>Penerangan (pilihan)</label><input id="md" maxlength="120" value="${esc(m.d||'')}">
-  <div class="err" id="merr"></div>
-  <div class="acts"><button class="btn grn" id="msv">Simpan</button><button class="btn gry" id="mcn">Batal</button></div></div>`;
+  <label for="mc">Kategori (pilihan)</label><input id="mc" maxlength="30" enterkeyhint="next" value="${esc(m.c||'')}">
+  <label for="md">Penerangan (pilihan)</label><input id="md" maxlength="120" enterkeyhint="done" value="${esc(m.d||'')}">
+  <div class="mfoot"><div class="mut" id="imgStat" aria-live="polite"></div><div class="err" id="merr" role="alert"></div>
+  <div class="acts"><button class="btn grn" id="msv" type="button">Simpan produk</button><button class="btn gry" id="mcn" type="button">Batal</button></div></div></div>`;
   document.body.appendChild(d);
   const orig=Array.isArray(m.img)?m.img.slice(0,3):[];
   let keep=orig.slice();            // gambar sedia ada yang dikekalkan
@@ -575,7 +590,8 @@ function itemModal(id){
   d.querySelector('#imgPreview').addEventListener('click',e=>{const k=e.target.closest('[data-rmkeep]'),p=e.target.closest('[data-rmpick]');
     if(k){keep.splice(+k.dataset.rmkeep,1)} else if(p){const x=picks.splice(+p.dataset.rmpick,1)[0];if(x)URL.revokeObjectURL(x.url)} else return; renderImages()});
   d.querySelector('#imgClear').onclick=()=>{keep=[];picks.forEach(p=>URL.revokeObjectURL(p.url));picks=[];stat.textContent='';renderImages()};
-  const updatePricePreview=()=>{const raw=parseFloat(d.querySelector('#mpp').value||d.querySelector('#mp').value),base=Number.isFinite(raw)?raw:0,markup=Math.round(base*10)/100,customer=Math.round((base+markup)*100)/100;d.querySelector('#pricePreview').innerHTML=`Harga Vendor: <b>${rm(base)}</b><br>Markup MYRIDERKU: <b>${rm(markup)}</b><br>Harga pelanggan: <b>${rm(customer)}</b><br><small>Vendor menerima harga asal sepenuhnya.</small>`};
+  const updatePricePreview=()=>{const pv=parseFloat(d.querySelector('#mp').value),ppv=parseFloat(d.querySelector('#mpp').value),reg=Number.isFinite(pv)&&pv>0?Math.round(pv*100)/100:0,promo=Number.isFinite(ppv)&&ppv>0&&ppv<reg?Math.round(ppv*100)/100:null,get=promo!=null?promo:reg;
+    d.querySelector('#pricePreview').innerHTML=`Harga anda: <b>${rm(reg)}</b>${promo!=null?`<br>Harga promosi anda: <b>${rm(promo)}</b>`:''}<br>Anda terima setiap unit: <b>${rm(get)}</b><span class="pv-note">100% harga anda · 0% komisen Vendor · tiada caj tambahan. Harga jualan kepada pelanggan ditetapkan oleh MYRIDERKU.</span>`};
   d.querySelector('#mp').addEventListener('input',updatePricePreview);d.querySelector('#mpp').addEventListener('input',updatePricePreview);updatePricePreview();
   d.querySelector('#mcn').onclick=()=>{picks.forEach(p=>URL.revokeObjectURL(p.url));d.remove()};
   let saved=false;
@@ -583,14 +599,16 @@ function itemModal(id){
     const n=d.querySelector('#mn').value.trim(),p=parseFloat(d.querySelector('#mp').value),ppv=d.querySelector('#mpp').value,sv=d.querySelector('#ms').value;
     er.textContent='';
     if(!n){er.textContent='Isi nama produk.';return}
-    if(!(p>=0&&p<=1000)){er.textContent='Harga mesti antara 0 dan 1000.';return}
-    const pp=ppv===''?null:parseFloat(ppv);if(pp!==null&&!(pp>=0&&pp<p)){er.textContent='Harga promosi mesti kurang daripada harga biasa.';return}
+    if(!(p>=0.1&&p<=1000)){er.textContent='Harga mesti antara RM0.10 dan RM1000.';d.querySelector('#mp').focus();return}
+    const pp=ppv===''?null:parseFloat(ppv);if(pp!==null&&!(pp>=0.1&&pp<p)){er.textContent='Harga promosi mesti sekurang-kurangnya RM0.10 dan kurang daripada harga biasa.';d.querySelector('#mpp').focus();return}
     const st=sv===''?-1:parseInt(sv,10);if(!(st>=-1&&st<=9999)||!Number.isFinite(st)){er.textContent='Stok tak sah (0 hingga 9999).';return}
     const v={n:n.slice(0,60),p:Math.round(p*100)/100,st,on:m.on!==false,pp:pp===null?null:Math.round(pp*100)/100,c:d.querySelector('#mc').value.trim().slice(0,30)||null,d:d.querySelector('#md').value.trim().slice(0,120)||null};
     const btn=d.querySelector('#msv');btn.disabled=true;btn.textContent='Menyimpan…';
     try{
-      // 1) Butiran produk (tanpa medan gambar — gambar hanya ditulis oleh pelayan selepas disahkan)
-      await db.ref('vmenu/'+user.uid+'/'+itemId).update(v);saved=true;
+      // 1) Butiran produk (tanpa medan gambar — gambar hanya ditulis oleh pelayan selepas disahkan).
+      //    ID produk tetap (itemId) → simpan semula / cuba semula mengemas kini produk yang SAMA, tiada pendua.
+      await db.ref('vmenu/'+user.uid+'/'+itemId).update(v);
+      if(!saved){saved=true;d.querySelector('#mTitle').textContent='Edit produk';d.querySelector('#mcn').textContent='Tutup';}
       // 2) Muat naik gambar baharu yang belum berjaya (yang sudah berjaya tidak dimuat naik semula)
       const todo=picks.filter(x=>x.st!=='siap');
       for(let i=0;i<todo.length;i++){const x=todo[i];x.st='naik';x.pct=0;x.err='';renderImages();
@@ -606,10 +624,13 @@ function itemModal(id){
       picks.forEach(x=>URL.revokeObjectURL(x.url));d.remove();
       toast(add.length?'Produk berjaya disimpan · '+add.length+' gambar dimuat naik ✅':'Produk berjaya disimpan ✅');
     }catch(e){
-      const why=e.upload?e.message:imgErr(e);
-      er.textContent=(saved?'Butiran produk sudah disimpan. ':'')+'Upload gagal: '+why;
-      stat.textContent=saved?'Tekan "Cuba semula" untuk meneruskan — produk tidak akan berganda.':'';
-      btn.textContent='Cuba semula';
+      const why=e.upload?e.message:imgErr(e), nFail=picks.filter(x=>x.st==='gagal').length;
+      if(saved){
+        stat.innerHTML='✅ <b>Produk sudah disimpan</b>'+(nFail?' · ❌ '+nFail+' gambar belum dimuat naik':'');
+        er.textContent='Muat naik gambar gagal: '+why+' Tekan "Cuba muat naik semula" (produk yang sama dikemas kini, tiada pendua) atau "Tutup" untuk simpan tanpa gambar baharu.';
+        btn.textContent='Cuba muat naik semula';
+      } else { stat.textContent=''; er.textContent='Produk belum disimpan: '+why; btn.textContent='Cuba semula'; }
+      er.scrollIntoView({block:'nearest'});
     }finally{btn.disabled=false}
   };
 }
@@ -632,6 +653,24 @@ function paintMore(){
   const r=L.filter(o=>o.rating).slice(0,20);
   $('#rev').innerHTML=r.length?r.map(o=>`<div class="row" style="display:block"><b>${'★'.repeat(+o.rating.stars||0)}${'☆'.repeat(5-(+o.rating.stars||0))}</b> <span class="mut">#${esc(o.ref)}</span>${o.rating.c?'<div>'+esc(o.rating.c)+'</div>':''}</div>`).join(''):'<div class="mut">Belum ada ulasan.</div>';
 }
+</script>
+<script>
+/* Papan kekunci Android: modal mengikut kawasan yang BENAR-BENAR kelihatan (visualViewport), medan aktif
+   ditatal ke tengah, butang Simpan kekal di bawah (melekat). Susun atur pulih sendiri bila papan kekunci ditutup. */
+(()=>{
+  const root=document.documentElement, vv=window.visualViewport;
+  const fit=()=>{ if(!vv) return; root.style.setProperty('--vvh',Math.round(vv.height)+'px'); root.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px'); };
+  const reveal=()=>{ const el=document.activeElement; if(!el||!el.closest||!el.closest('.mbox')||!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.type==='file') return;
+    try{ el.scrollIntoView({block:'center',inline:'nearest'}) }catch(_){ el.scrollIntoView() } };
+  let t=0; const later=()=>{ clearTimeout(t); t=setTimeout(reveal,120) };
+  if(vv){ vv.addEventListener('resize',()=>{ fit(); later() }); vv.addEventListener('scroll',fit); fit(); }
+  window.addEventListener('resize',later);
+  document.addEventListener('focusin',e=>{ if(e.target.closest&&e.target.closest('.mbox')) setTimeout(reveal,320) });
+  // "Seterusnya" pada papan kekunci → medan berikutnya (bukan hantar borang)
+  document.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const el=e.target; if(!el.closest||!el.closest('.mform')||el.tagName!=='INPUT') return;
+    e.preventDefault(); const f=[...el.closest('.mform').querySelectorAll('input:not([type=file]):not([disabled])')], i=f.indexOf(el);
+    if(i>=0&&i<f.length-1) f[i+1].focus(); else el.blur(); });
+})();
 </script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=79"></script>

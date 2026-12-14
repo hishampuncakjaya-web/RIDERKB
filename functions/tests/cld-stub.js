@@ -19,6 +19,8 @@ function install() {
     }
     if (!u.pathname.startsWith('/v1_1/' + CLOUD + '/')) return resp(404, { error: { message: 'cloud salah' } });
     const rest = u.pathname.slice(('/v1_1/' + CLOUD + '/').length), b = new URLSearchParams(opt.body || '');
+    const authOk = ((opt.headers || {}).Authorization || '') === 'Basic ' + Buffer.from(KEY + ':' + SECRET).toString('base64');
+    if (rest === 'ping') { S.pings = (S.pings || 0) + 1; return authOk ? resp(200, { status: 'ok' }) : resp(401, { error: { message: 'Invalid api_key or api_secret' } }); }
     const params = {}; for (const [k, v] of b) if (!['file', 'api_key', 'signature'].includes(k)) params[k] = v;
     if (b.get('api_key') !== KEY || b.get('signature') !== sha1(params)) return resp(401, { error: { message: 'Invalid Signature' } });
     if (rest === 'image/upload') {
@@ -35,4 +37,4 @@ function install() {
 const configure = () => Object.assign(process.env, { CLOUDINARY_CLOUD_NAME: CLOUD, CLOUDINARY_API_KEY: KEY, CLOUDINARY_API_SECRET: SECRET });
 const unconfigure = () => Object.assign(process.env, { CLOUDINARY_CLOUD_NAME: 'BELUM_DITETAPKAN', CLOUDINARY_API_KEY: 'BELUM_DITETAPKAN', CLOUDINARY_API_SECRET: 'BELUM_DITETAPKAN' });
 const isCld = (u) => typeof u === 'string' && u.startsWith('https://res.cloudinary.com/' + CLOUD + '/');
-module.exports = { install, configure, unconfigure, isCld, CLOUD };
+module.exports = { install, configure, unconfigure, isCld, CLOUD, KEY, SECRET };

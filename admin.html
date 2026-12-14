@@ -112,7 +112,7 @@
         <div class="card"><h3>💼 Dana Operasi & markup (Admin)</h3>
           <div class="mut" style="margin-bottom:6px">Rider melihat pendapatan bersih mereka. Dana Operasi ialah bahagian MYRIDERKU daripada upah penghantaran. Vendor menerima harga asal; markup produk dikira berasingan.</div>
           <div class="acts" style="margin-top:0"><div style="flex:1 1 45%"><label style="margin-top:0">Dana Operasi (% upah)</label><input id="sDana" type="number" step="1" min="0" max="50" inputmode="numeric"></div>
-          <div style="flex:1 1 45%"><label style="margin-top:0">Markup harga vendor (%)</label><input id="sMark" type="number" step="1" min="0" max="50" inputmode="numeric"></div></div>
+          <div style="flex:1 1 45%"><label style="margin-top:0" for="sMark">Markup marketplace (tetap)</label><input id="sMark" type="number" value="10" disabled aria-describedby="sMarkNote"><div class="mut" id="sMarkNote" style="font-size:12px">Polisi rasmi: MAX(RM1.00, 10% harga Vendor) seunit. Dikira oleh pelayan; tidak boleh diubah di sini.</div></div></div>
           <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px"><input id="sAuto" type="checkbox" style="width:22px;height:22px;flex:0 0 auto"><span>Wallet automatik selepas order selesai <span class="mut">(perlu Cloud Functions). Tunai: rekod Dana Operasi. Online: kredit pendapatan rider.</span></span></label>
           <div class="mut" style="margin-top:6px">Ubah nilai ini pada waktu sunyi. Pelanggan yang skrinnya dibuka sebelum perubahan perlu muat semula.</div></div>
         <div class="acts"><button class="btn full" id="sSave" type="button">💾 Simpan tetapan</button></div>
@@ -143,7 +143,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=96"></script>
+<script src="common.js?v=97"></script>
 <script src="map-controls.js?v=88"></script>
 <script src="v81-callables.js?v=103"></script>
 <script src="myriderku-pro.js?v=5"></script>
@@ -401,7 +401,7 @@ let SET={}, qrData='';
 const nv=(id,d)=>{ const v=$('#'+id).value.trim(); return v!==''&&isFinite(+v)&&+v>=0?+v:d };
 function fillSet(){
   const p=SET.pricing||{}, f=(id,v,d)=>{ if(document.activeElement!==$('#'+id)) $('#'+id).value=(v!=null?v:d) };
-  f('sBase',p.base,5); f('sFree',p.freeKm,5); f('sPer',p.perKm,1); f('sCar',p.car,10); f('sRain',p.rain,2); f('sAlert',SET.alertMin,5); if(document.activeElement!==$('#sAuto')) $('#sAuto').checked=SET.autoWallet===true; f('sDana',SET.platformShare!=null?SET.platformShare:(SET.riderShare!=null?100-SET.riderShare:(RKB.cfg.platformShare!=null?RKB.cfg.platformShare:100-(RKB.cfg.riderShare||80)))); f('sMark',SET.vendorMarkup,RKB.cfg.vendorMarkup!=null?RKB.cfg.vendorMarkup:10); if(SET.platformShare!=null) RKB.shares().rider=100-(+SET.platformShare); else if(SET.riderShare!=null) RKB.shares().rider=+SET.riderShare; if(SET.vendorMarkup!=null) RKB.shares().mark=+SET.vendorMarkup;
+  f('sBase',p.base,5); f('sFree',p.freeKm,5); f('sPer',p.perKm,1); f('sCar',p.car,10); f('sRain',p.rain,2); f('sAlert',SET.alertMin,5); if(document.activeElement!==$('#sAuto')) $('#sAuto').checked=SET.autoWallet===true; f('sDana',SET.platformShare!=null?SET.platformShare:(SET.riderShare!=null?100-SET.riderShare:(RKB.cfg.platformShare!=null?RKB.cfg.platformShare:100-(RKB.cfg.riderShare||80)))); $('#sMark').value=10; if(SET.platformShare!=null) RKB.shares().rider=100-(+SET.platformShare); else if(SET.riderShare!=null) RKB.shares().rider=+SET.riderShare; if(SET.vendorMarkup!=null) RKB.shares().mark=+SET.vendorMarkup;
   f('sWa',SET.wa,RKB.cfg.waNumber||''); const y=SET.pay||{}; f('sBank',y.bank,''); f('sAcc',y.acc,''); f('sName',y.name,'');
   qrData=y.qr||''; $('#sQrP').style.display=qrData?'block':'none'; if(qrData) $('#sQrP').src=qrData; $('#sQrX').classList.toggle('hide',!qrData);
   alertMin=+SET.alertMin>0?+SET.alertMin:5;
@@ -416,7 +416,7 @@ $('#sQrX').onclick=()=>{ qrData=''; $('#sQrP').style.display='none'; $('#sQrX').
 $('#sSave').onclick=async()=>{
   const wa=$('#sWa').value.replace(/\D/g,''); if(wa&&!/^60\d{8,11}$/.test(wa)) return toast('Nombor WhatsApp mesti bermula 60, cth 601139900099');
   const danaShare=Math.round(nv('sDana',20));
-  const o={pricing:{base:nv('sBase',5),freeKm:nv('sFree',5),perKm:nv('sPer',1),car:nv('sCar',10),rain:nv('sRain',2)},alertMin:Math.max(1,Math.round(nv('sAlert',5))),platformShare:danaShare,riderShare:100-danaShare,vendorMarkup:Math.round(nv('sMark',10)),autoWallet:$('#sAuto').checked};
+  const o={pricing:{base:nv('sBase',5),freeKm:nv('sFree',5),perKm:nv('sPer',1),car:nv('sCar',10),rain:nv('sRain',2)},alertMin:Math.max(1,Math.round(nv('sAlert',5))),platformShare:danaShare,riderShare:100-danaShare,vendorMarkup:10,autoWallet:$('#sAuto').checked};
   if(!(o.platformShare>=0&&o.platformShare<=50)) return toast('Dana Operasi mesti 0 hingga 50%');
   if(!(o.vendorMarkup>=0&&o.vendorMarkup<=50)) return toast('Markup vendor mesti 0 hingga 50%');
   if(wa) o.wa=wa;

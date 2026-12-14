@@ -87,7 +87,7 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=96"></script>
+<script src="common.js?v=97"></script>
 <script src="v81-callables.js?v=103"></script>
 <script src="k1-pay.js?v=2"></script>
 <script src="myriderku-chat.js?v=93"></script>
@@ -326,7 +326,9 @@ function track(u,id){
   ref.on('value',cb,()=>view('<div class="card">Tak dapat membaca pesanan. Cuba lagi.</div>')); off=()=>ref.off('value',cb);
   function draw(o){
     o=ext(o); if(window.MRChat&&!['ditolak','batal'].includes(o.status)) MRChat.attach(id,{title:(sh&&sh.name)||'Kedai'});
-    const its=Object.values(o.items||{}).map(i=>`<div class="row"><span>${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`).join('');
+    // Customer hanya nampak harga jualan akhir. cp = harga seunit Customer (pelayan). Pesanan lama tanpa cp: guna polisi semasa jika jumlahnya sepadan, jika tidak paparkan kuantiti sahaja.
+    const IL=Object.values(o.items||{}), cpOf=i=>i.cp!=null?+i.cp:RKB.vPrice(+i.p||0), fits=IL.every(i=>i.cp!=null)||Math.abs(IL.reduce((a,i)=>a+cpOf(i)*(+i.q||0),0)-(+o.total||0))<0.011;
+    const its=IL.map(i=>`<div class="row"><span>${esc(i.q)}× ${esc(i.n)}</span><span>${fits?rm(r2(cpOf(i)*(+i.q||0))):''}</span></div>`).join('');
     const fin=['selesai','ditolak','batal'].includes(o.status); if(fin){ try{ const l=JSON.parse(localStorage.getItem(SK)||'null'); if(l&&l.o===id) localStorage.removeItem(SK) }catch(_){} }
     let h=`<div class="card"><div class="mut">#${esc(o.ref)} · ${esc(sh?sh.name:'')}</div><div class="big">${esc(o.payHold&&o.status==='baru'?'💳 Menunggu bayaran disahkan':(ST_L[o.status]||o.status))}</div>${o.status==='diterima'&&o.prep?`<div class="mut">Anggaran siap ≈ ${esc(o.prep)} minit</div>`:''}${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}</div>`;
     h+=`<div class="card">${its}<div class="row"><span><b>${(o.fee!=null||o.small>0)?'Jumlah produk':'Jumlah'}</b></span><span><b>${rm(o.total)}</b></span></div>${o.small>0?`<div class="row"><span>Caj pesanan kecil</span><span>${rm(o.small)}</span></div>`:''}${o.fee!=null?`<div class="row"><span>🛵 Upah rider</span><span>${rm(o.fee)}</span></div>`:''}${(o.fee!=null||o.small>0)?`<div class="row"><span><b>Jumlah bayar</b></span><span><b>${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</b></span></div>`:''}<div class="row"><span>Bayaran</span><span>${o.pay==='cash'?'Tunai':'Transfer / QR'}</span></div>${o.notes?`<div class="row"><span>Catatan</span><span>${esc(o.notes)}</span></div>`:''}${o.addr?`<div class="row"><span>Hantar ke</span><span>${esc(o.addr)}</span></div>`:''}</div>`;

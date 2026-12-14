@@ -38,6 +38,7 @@ http.createServer((q,s)=>{const ch=[];q.on('data',c=>ch.push(c));q.on('end',()=>
     const pid=f.folder+'/'+f.public_id; CLD.uploads++;
     CLD.store[pid]={public_id:pid,format:fmt,bytes:file.length,secure_url:'https://res.cloudinary.com/'+CLD_NAME+'/image/upload/v1700000000/'+pid+'.'+fmt,data:file};
     const r=Object.assign({},CLD.store[pid]);delete r.data;return J(200,r)}
+  if(rest==='ping') return authOk?J(200,{status:'ok'}):J(401,{error:{message:'Invalid api_key or api_secret'}});
   if(rest==='usage') return authOk?J(200,{plan:'Free',credits:{usage:1,limit:25,used_percent:4}}):J(401,{});
   if(rest.startsWith('resources/image/upload/')){if(!authOk)return J(401,{});const r=CLD.store[decodeURIComponent(rest.slice(23))];if(!r)return J(404,{error:{message:'not found'}});const o=Object.assign({},r);delete o.data;return J(200,o)}
   if(rest==='image/destroy'){const p=new URLSearchParams(body.toString()),pid=p.get('public_id');if(p.get('signature')!==cldSig({public_id:pid,timestamp:p.get('timestamp')}))return J(401,{});CLD.destroyed.push(pid);const had=!!CLD.store[pid];delete CLD.store[pid];return J(200,{result:had?'ok':'not found'})}
@@ -490,8 +491,8 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok(/Maksimum 3/.test(await pg.textContent('#merr')),'had 3');
     // Internet terputus semasa muat naik → mesej jelas + Cuba semula; butiran produk sudah disimpan sekali
     step('pilih ok'); CLD.failNext=1; await pg.click('#msv');
-    await pg.waitForFunction(()=>/Upload gagal/.test(document.getElementById('merr').textContent)&&document.getElementById('msv').textContent==='Cuba semula',null,{timeout:60000});
-    ok(/Internet terputus|Cuba semula/.test(await pg.textContent('#merr')),'sebab: '+await pg.textContent('#merr'));
+    await pg.waitForFunction(()=>/Muat naik gambar gagal/.test(document.getElementById('merr').textContent)&&document.getElementById('msv').textContent==='Cuba muat naik semula',null,{timeout:60000});
+    ok(/Internet terputus|Cuba muat naik semula/.test(await pg.textContent('#merr'))&&/Produk sudah disimpan/.test(await pg.textContent('#imgStat')),'sebab: '+await pg.textContent('#merr'));
     const items1=Object.entries((await dbGet('vmenu/'+gUid))||{}).filter(([k,v])=>v.n==='Burger Ujian');
     ok(items1.length===1&&!items1[0][1].img,'butiran disimpan sekali, tiada gambar separa');
     if(SHOTS) await pg.screenshot({path:SHOTS+'/gambar-gagal-cuba-semula.png'});

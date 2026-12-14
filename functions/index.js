@@ -846,7 +846,9 @@ exports.pushOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTA
 exports.pushOnDispatch = onValueWritten({ ref: "/dispatch/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onDispatch(e.params.id, e.data.before.val(), e.data.after.val()));
 exports.pushOnVorder = onValueWritten({ ref: "/vorders/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onVorder(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()));
 /* Gambar Komuniti → Cloudinary (socialmedia.js). Nilai Cloudinary dibaca secara malas (ditakrif di bawah, bahagian Gambar produk). */
-const socialCld = { cloudName: () => CLOUDINARY_CLOUD_NAME.value(), apiKey: () => CLOUDINARY_API_KEY.value(), apiSecret: () => CLOUDINARY_API_SECRET.value() };
+/* Kunci Cloudinary dibersihkan (tanda petik, ruang, awalan NAMA=, CLOUDINARY_URL) — satu sumber untuk semua modul. */
+const cldCreds = require("./lib/cldcred").wrap({ cloudName: () => CLOUDINARY_CLOUD_NAME.value(), apiKey: () => CLOUDINARY_API_KEY.value(), apiSecret: () => CLOUDINARY_API_SECRET.value() });
+const socialCld = cldCreds;
 const social = require("./social")(db, requireAuth, isAdmin, feat, () => perf.stats(false), push, socialCld);
 exports.social = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, social.api.social);
 exports.adminSocial = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, social.api.adminSocial);
@@ -948,14 +950,10 @@ const CLOUDINARY_API_SECRET = defineSecret("CLOUDINARY_API_SECRET");
 const CLOUDINARY_CLOUD_NAME = defineString("CLOUDINARY_CLOUD_NAME", { default: "BELUM_DITETAPKAN" });
 const CLOUDINARY_API_KEY = defineString("CLOUDINARY_API_KEY", { default: "BELUM_DITETAPKAN" });
 const IMG_SECRETS = [CLOUDINARY_API_SECRET];
-const images = require("./images")(db, requireAuth, isAdmin, {
-  cloudName: () => CLOUDINARY_CLOUD_NAME.value(),
-  apiKey: () => CLOUDINARY_API_KEY.value(),
-  apiSecret: () => CLOUDINARY_API_SECRET.value()
-});
+const images = require("./images")(db, requireAuth, isAdmin, cldCreds);
 /* Bayar Dahulu (Transfer / DuitNow QR) dengan pengesahan Admin — k1pay.js. Resit → Cloudinary peribadi (bukan RTDB). */
 const k1 = K1(db, requireAuth, isAdmin, {
-  cld: { cloudName: () => CLOUDINARY_CLOUD_NAME.value(), apiKey: () => CLOUDINARY_API_KEY.value(), apiSecret: () => CLOUDINARY_API_SECRET.value() },
+  cld: cldCreds,
   offer: (id, o) => dispatchApi.offer(id, o),
   billplzOn: async () => featChecks.bayaranOnline() && await feat.isOn("bayaranOnline")
 });

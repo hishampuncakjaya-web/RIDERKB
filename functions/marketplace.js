@@ -11,8 +11,10 @@ const fin = require('./lib/finance');
 
 const r2 = (n) => Math.round((+n || 0) * 100) / 100;
 const text = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-// Polisi LIVE (common.js vMarkup): harga vendor < RM10 → RM1.00/unit; >= RM10 → 10%/unit, minimum RM1.00
-const vMarkup = (b) => { const base = r2(Math.max(0, +b || 0)); return base < 10 ? 1 : Math.max(1, r2(base * 0.10)); };
+// SATU fungsi harga rasmi (pelayan): MARKUP = MAX(RM1.00, harga Vendor × 10%) seunit; harga Customer = harga Vendor + markup.
+// Sama dengan common.js RKB.vMarkup (paparan sahaja). Jumlah kewangan SENTIASA dikira semula di sini.
+const vMarkup = (b) => { const base = r2(Math.max(0, +b || 0)); return Math.max(1, r2(base * 0.10)); };
+const vPrice = (b) => r2(Math.max(0, +b || 0) + vMarkup(b));
 const baseOf = (m) => (m.pp != null && +m.pp < +m.p) ? +m.pp : +m.p;   // harga vendor (customer-shop.html:62)
 const TAGRE = /\[#U=([\d.]+);K=([\d.]+);S=([\d.]+)\]\s?/;
 const UID = (v, what) => { const s = String(v || ''); if (!/^[A-Za-z0-9_-]{1,128}$/.test(s)) throw new HttpsError('invalid-argument', (what || 'ID') + ' tidak sah.'); return s; };
@@ -31,7 +33,7 @@ function priceCart(menu, items) {
     if (!(unit > 0 && unit <= 5000)) throw new HttpsError('failed-precondition', 'Harga item tidak sah.');
     const mk = vMarkup(unit);
     sub += unit * q; markup += mk * q;
-    out['i' + i] = { n: text(m.n, 60), q, p: unit, id };
+    out['i' + i] = { n: text(m.n, 60), q, p: unit, cp: r2(unit + mk), id };   // p = harga Vendor (diterima 100%), cp = harga jualan seunit kepada Customer
   });
   sub = r2(sub); markup = r2(markup);
   return { items: out, sub, markup, total: r2(sub + markup) };
@@ -171,3 +173,4 @@ module.exports = (db, requireAuth, isAdmin) => {
 };
 module.exports.priceCart = priceCart;
 module.exports.vMarkup = vMarkup;
+module.exports.vPrice = vPrice;

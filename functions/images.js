@@ -15,6 +15,7 @@ const { HttpsError } = require('firebase-functions/v2/https');
 const MAX_IMG = 3, MAX_BYTES = 5 * 1024 * 1024, FORMATS = ['jpg', 'jpeg', 'png', 'webp'];
 const DAILY_SIGN = 30, WARN_PCT = 80, USAGE_TTL = 6 * 3600 * 1000, PENDING_TTL = 24 * 3600 * 1000;
 const NOT_SET = 'BELUM_DITETAPKAN';
+const { shapeWarnings } = require('./lib/cldcred');
 
 module.exports = function (db, requireAuth, isAdmin, cfgFns) {
   // Ujian emulator sahaja: global.__cldFetch menggantikan Cloudinary (tiada rangkaian/akaun dalam ujian).
@@ -29,6 +30,27 @@ module.exports = function (db, requireAuth, isAdmin, cfgFns) {
     c.ok = !!(c.cloudName && c.apiKey && c.apiSecret && /^[a-z0-9_-]{2,64}$/i.test(c.cloudName));
     return c;
   };
+  /* Semakan pasangan API Key + API Secret (Admin API /ping, Basic auth). Pasangan yang sama digunakan untuk tandatangan,
+     jadi jika ini gagal (401/403), setiap muat naik akan ditolak "Invalid Signature". Cache dalam memori sahaja (10 minit);
+     tiada nilai/cincangan rahsia disimpan. Gagal rangkaian/tidak diketahui → tidak menyekat (Cloudinary tetap mengesahkan). */
+  const CRED_TTL = 10 * 60 * 1000; let credMemo = null;
+  async function credCheck(c, force) {
+    const key = crypto.createHash('sha256').update(c.cloudName + '|' + c.apiKey + '|' + c.apiSecret).digest('hex');   // memori sahaja
+    if (!force && credMemo && credMemo.key === key && Date.now() - credMemo.at < CRED_TTL) return credMemo.out;
+    let out;
+    try {
+      const r = await fetchImpl(BASE() + '/v1_1/' + c.cloudName + '/ping', { headers: { Authorization: auth(c) } });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) out = { state: 'ok' };
+      else if (r.status === 401 || r.status === 403) out = { state: 'salah', http: r.status, message: String((j.error && j.error.message) || '').replace(/[0-9a-f]{40}/gi, '…').slice(0, 160) };
+      else out = { state: 'tidak-disemak', http: r.status };
+    } catch (e) { out = { state: 'tidak-disemak', message: 'rangkaian: ' + String(e.message || e).slice(0, 80) }; }
+    out.at = Date.now(); credMemo = { key, at: Date.now(), out };
+    if (out.state === 'salah') await db.ref('imgUsage/credBad').set({ at: out.at, http: out.http || null }).catch(() => {});
+    else if (out.state === 'ok') await db.ref('imgUsage/credBad').remove().catch(() => {});
+    return out;
+  }
+  const BAD_CRED = 'Muat naik gambar belum boleh digunakan: tetapan Cloudinary di pelayan MYRIDERKU tidak sah (API Key dan API Secret tidak sepadan). Admin perlu membetulkan tetapan. Produk anda tetap boleh disimpan tanpa gambar.';
   const NOT_CONFIGURED = 'Muat naik gambar belum diaktifkan. Admin MYRIDERKU perlu tetapkan Cloudinary (Cloud Name, API Key dan API Secret). Produk masih boleh disimpan tanpa gambar.';
   const sign = (params, secret) => {
     const s = Object.keys(params).filter((k) => params[k] !== '' && params[k] != null).sort().map((k) => k + '=' + params[k]).join('&');
@@ -73,6 +95,7 @@ module.exports = function (db, requireAuth, isAdmin, cfgFns) {
     const itemId = String((req.data || {}).itemId || '');
     if (!itemIdOk(itemId)) throw new HttpsError('invalid-argument', 'ID produk tidak sah.');
     const c = cfg(); if (!c.ok) throw new HttpsError('failed-precondition', NOT_CONFIGURED);
+    if ((await credCheck(c, false)).state === 'salah') throw new HttpsError('failed-precondition', BAD_CRED);
     const u = await usage(c, false);
     if (u && u.pct >= 100) throw new HttpsError('resource-exhausted', 'Kuota percuma muat naik gambar MYRIDERKU bulan ini telah habis. Gambar sedia ada kekal dipaparkan. Cuba lagi apabila kuota dibuka semula.');
     const day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
@@ -169,16 +192,21 @@ module.exports = function (db, requireAuth, isAdmin, cfgFns) {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
     const c = cfg();
     const out = { configured: c.ok, cloudName: c.cloudName || null, apiKeySet: !!c.apiKey, apiSecretSet: !!c.apiSecret, warnPct: WARN_PCT, dailyLimitPerVendor: DAILY_SIGN,
-      setup: c.ok ? null : ['Daftar akaun Cloudinary Free (tanpa kad kredit).', 'Dashboard Cloudinary → salin Cloud Name, API Key dan API Secret.',
-        'Cloud Shell: firebase functions:secrets:set CLOUDINARY_API_SECRET --project riderkb-fe7e1 (tampal API Secret bila diminta).',
-        'Tambah dalam functions/.env.riderkb-fe7e1: CLOUDINARY_CLOUD_NAME=… dan CLOUDINARY_API_KEY=… (bukan rahsia).', 'Deploy semula Functions.'] };
-    if (c.ok) out.usage = await usage(c, !!(req.data && req.data.refresh));
+      setup: c.ok ? null : ['Daftar akaun Cloudinary Free (tanpa kad kredit).', 'Cloudinary Console → Settings → API Keys: salin Cloud Name, API Key dan API Secret (pasangan yang sama).',
+        'Vercel → projek API → Settings → Environment Variables: CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET (tampal nilai sahaja, tanpa tanda petik). Atau satu pemboleh ubah CLOUDINARY_URL=cloudinary://KEY:SECRET@CLOUD.',
+        'Redeploy projek Vercel, kemudian tekan Semak semula di sini.'] };
+    if (c.ok) {
+      out.credentials = await credCheck(c, !!(req.data && req.data.refresh));
+      out.usage = await usage(c, !!(req.data && req.data.refresh));
+    }
+    out.warnings = shapeWarnings(c);
     const trash = (await val('imgTrash')) || {};
     out.pendingDeletes = Object.values(trash).reduce((a, x) => a + Object.keys(x || {}).length, 0);
     return out;
   };
 
   api._sign = sign;
+  api._credReset = () => { credMemo = null; };
   api.PENDING_TTL = PENDING_TTL;
   return api;
 };

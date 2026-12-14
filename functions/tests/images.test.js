@@ -33,6 +33,7 @@ global.__cldFetch = async (url, opt = {}) => {
   const u = new URL(url);
   if (!u.pathname.startsWith('/v1_1/' + CLOUD + '/')) return resp(404, { error: { message: 'cloud salah' } });
   const rest = u.pathname.slice(('/v1_1/' + CLOUD + '/').length);
+  if (rest === 'ping') { CLD.pings = (CLD.pings || 0) + 1; return okAuth(opt.headers) ? resp(200, { status: 'ok' }) : resp(401, { error: { message: 'Invalid api_key or api_secret' } }); }
   if (rest === 'usage') return okAuth(opt.headers) ? resp(200, { plan: 'Free', credits: { usage: CLD.usagePct / 4, limit: 25, used_percent: CLD.usagePct }, storage: { usage: 1000 }, bandwidth: { usage: 2000 } }) : resp(401, { error: { message: 'auth' } });
   if (rest.startsWith('resources/image/upload/')) {
     if (!okAuth(opt.headers)) return resp(401, { error: { message: 'auth' } });
@@ -199,6 +200,31 @@ const upload = async (uid, itemId, o) => browserUpload(await call('productImageS
     expect(JSON.stringify(await val('vmenu/V1/itemBBB002/img')) === JSON.stringify(imgsBefore), 'gambar sedia ada tidak diusik');
     CLD.usagePct = 20; await call('adminImageStatus', 'A1', { refresh: true }, ADMIN);
     await call('productImageSign', 'V1', { itemId: 'itemBBB002' });
+  });
+  await T('Algoritma tandatangan = contoh rasmi dokumentasi Cloudinary (bebas daripada stub ujian)', async () => {
+    const imgs = require('../images.js')({ ref: () => ({}) }, () => {}, () => {}, { cloudName: () => '', apiKey: () => '', apiSecret: () => '' });
+    expect(imgs._sign({ timestamp: 1315060510, public_id: 'sample_image', eager: 'w_400,h_300,c_pad|w_260,h_200,c_crop' }, 'abcd') === 'bfd09f95f331f558cbd1320e67aa8d488770583e', 'tandatangan berbeza daripada dokumentasi Cloudinary');
+  });
+  await T('Invalid Signature: API Secret tidak sepadan → tandatangan TIDAK dikeluarkan (mesej jelas), Admin nampak TIDAK SAH; pulih selepas dibetulkan', async () => {
+    Object.assign(process.env, { CLOUDINARY_API_SECRET: 'rahsiaSalahYangTidakSepadan_123' });
+    await fails(call('productImageSign', 'V1', { itemId: 'itemAAA001' }), 'failed-precondition', /tidak sah \(API Key dan API Secret tidak sepadan\)/);
+    const s = await call('adminImageStatus', 'A1', { refresh: true }, ADMIN);
+    expect(s.credentials && s.credentials.state === 'salah' && !JSON.stringify(s).includes('rahsiaSalah'), JSON.stringify(s.credentials));
+    expect((await val('imgUsage/credBad')) && !JSON.stringify(await val('/')).includes('rahsiaSalah'), 'credBad / rahsia dalam RTDB');
+    configure();
+    const a = await call('productImageSign', 'V1', { itemId: 'itemAAA001' });
+    expect(sha1({ allowed_formats: a.allowedFormats, folder: a.folder, public_id: a.publicId, timestamp: a.timestamp }) === a.signature, 'pulih');
+    expect((await call('adminImageStatus', 'A1', { refresh: true }, ADMIN)).credentials.state === 'ok' && !(await val('imgUsage/credBad')), 'status SAH');
+  });
+  await T('Nilai kunci ditampal dengan tanda petik / awalan NAMA= / ruang / CLOUDINARY_URL → dibersihkan, tandatangan sah', async () => {
+    const chk = async () => { const a = await call('productImageSign', 'V1', { itemId: 'itemBBB002' }); expect(a.apiKey === KEY && sha1({ allowed_formats: a.allowedFormats, folder: a.folder, public_id: a.publicId, timestamp: a.timestamp }) === a.signature, 'tidak sah'); };
+    Object.assign(process.env, { CLOUDINARY_API_SECRET: '"' + SECRET + '"', CLOUDINARY_API_KEY: " '" + KEY + "'\n" }); await chk();
+    Object.assign(process.env, { CLOUDINARY_API_SECRET: 'CLOUDINARY_API_SECRET=' + SECRET + '\u200B' }); await chk();
+    Object.assign(process.env, { CLOUDINARY_API_SECRET: 'cloudinary://' + KEY + ':' + SECRET + '@' + CLOUD, CLOUDINARY_API_KEY: 'BELUM_DITETAPKAN' }); await chk();
+    Object.assign(process.env, { CLOUDINARY_API_SECRET: 'BELUM_DITETAPKAN', CLOUDINARY_API_KEY: 'BELUM_DITETAPKAN', CLOUDINARY_CLOUD_NAME: 'BELUM_DITETAPKAN', CLOUDINARY_URL: 'cloudinary://' + KEY + ':' + SECRET + '@' + CLOUD }); await chk();
+    delete process.env.CLOUDINARY_URL; configure();
+    const w = require('../lib/cldcred').shapeWarnings({ apiKey: KEY, apiSecret: KEY });
+    expect(w.some((x) => /tertukar/.test(x)), 'amaran medan tertukar');
   });
   await T('Had penyalahgunaan: maksimum 30 tandatangan sehari setiap Vendor', async () => {
     const day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
