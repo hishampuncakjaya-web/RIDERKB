@@ -231,8 +231,9 @@ function listen(){
   },e=>toast('Ralat baca order: '+e.code));
   let rpFirst=true; db.ref('reports').limitToLast(50).on('value',s=>{ const nw=s.val()||{}; const n=Object.keys(nw).filter(k=>!reps[k]).length; reps=nw; if(!rpFirst&&n){ RKB.beep(); const sos=Object.values(nw).some(x=>x.type==='sos'); toast((sos?'🆘 SOS rider! ':'⚠️ Laporan baru. ')+'Semak panel Laporan') } rpFirst=false; drawReps() },e=>toast('Ralat baca laporan: '+e.code));
   let pc=null; db.ref('riders').on('value',s=>{ riders=s.val()||{}; const n=Object.values(riders).filter(r=>r.approved!==true).length; if(pc!==null&&n>pc){RKB.beep();toast('🆕 Rider baru menunggu kelulusan')} pc=n; render() });
+  // dipanggil selepas Admin log masuk (sebelum ini dijalankan semasa muat halaman → PERMISSION_DENIED kerana belum log masuk)
+  db.ref('vorders').on('value',s=>{ vendorLiveOrders=s.val()||{}; renderVendorLive(); },e=>{ const el=$('#vLiveList');if(el)el.textContent='Tidak dapat memuatkan pesanan vendor: '+e.code; });
 }
-db.ref('vorders').on('value',s=>{ vendorLiveOrders=s.val()||{}; renderVendorLive(); },e=>{ const el=$('#vLiveList');if(el)el.textContent='Tidak dapat memuatkan pesanan vendor: '+e.code; });
   const list=()=>Object.entries(orders).filter(([k,o])=>o&&o.pick&&o.drop&&o.pick.lat!=null&&o.drop.lat!=null).map(([k,o])=>({k,...o})).sort((a,b)=>b.createdAt-a.createdAt);
 const isAct=o=>o.status==='diterima'||o.status==='diambil';
 let srvOff=0; RKB.db.ref('.info/serverTimeOffset').on('value',s=>{ srvOff=s.val()||0 });

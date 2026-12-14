@@ -263,7 +263,7 @@
     if (GT.el) return;
     var g = document.createElement('div'); g.id = 'rosGate'; g.className = 'ros-gate' + (closing ? ' shut' : '');
     g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'Rider OS — tekan ON untuk ONLINE');
-    g.innerHTML = '<div class="ros-gst"><div class="ros-iris"></div><i class="ros-core"></i>'
+    g.innerHTML = '<div class="ros-gst"><div class="ros-iris"></div><i class="ros-helm"></i><i class="ros-core"></i>'
       + '<button type="button" class="ros-gon" id="rosGateOn" aria-label="ON — mula ONLINE"></button></div>'
       + '<div class="ros-gbar"><span class="ros-gmsg" aria-live="polite">' + (navigator.onLine ? 'Tekan ON untuk ONLINE' : 'Tiada internet — semak sambungan anda') + '</span>'
       + '<button type="button" class="ros-gskip" id="rosGateSkip">Kekal OFFLINE ›</button></div>';
