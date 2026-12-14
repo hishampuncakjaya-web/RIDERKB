@@ -114,3 +114,38 @@ body.ros-on:not(.ros-cmd) #rosMain{display:none}
 .ros-mlab.lock{background:#5b6478}
 .ros-rgl{color:#8a6a00;font:800 10px/16px system-ui,sans-serif;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
 @media (prefers-reduced-motion:reduce){.ros-map .sw2{animation:none}}
+/* ---------- Pintu besi: skrin pembuka Rider OS ---------- */
+.ros-gate{position:fixed;inset:0;z-index:6500;background:#000;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.ros-gate-on{overflow:hidden}
+.ros-gst{position:absolute;top:0;left:50%;height:100%;height:100dvh;width:calc(100dvh * .5175);min-width:100vw;transform:translateX(-50%);}
+@supports not (height:100dvh){.ros-gst{width:calc(100vh * .5175)}}
+.ros-door{position:absolute;top:0;bottom:0;width:50%;pointer-events:none;background:url(rider-os-gate.jpg) no-repeat;background-size:200% 100%;transition:transform 1.15s cubic-bezier(.75,0,.25,1),filter .4s;will-change:transform}
+.ros-door.l{left:0;background-position:0 0;box-shadow:inset -3px 0 6px rgba(0,0,0,.7)}
+.ros-door.r{right:0;background-position:100% 0;box-shadow:inset 3px 0 6px rgba(0,0,0,.7)}
+.ros-seam{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:linear-gradient(#ffb02000,#ffd27a,#ff5a1f,#ffd27a,#ffb02000);opacity:0;pointer-events:none;transition:opacity .3s,width .3s,margin .3s}
+.ros-gon{position:absolute;left:50%;top:75.6%;width:42%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;cursor:pointer;z-index:3;transition:opacity .3s}
+.ros-gon:focus-visible{outline:3px solid #ffd27a;outline-offset:4px}
+.ros-gon:active{background:radial-gradient(circle,rgba(255,220,140,.35),rgba(255,120,40,0) 70%)}
+.ros-gbar{position:absolute;left:0;right:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.85) 45%);z-index:4;transition:opacity .3s}
+.ros-gmsg{font:700 13px/1.35 system-ui,sans-serif;color:#ffd27a;text-shadow:0 1px 3px #000}
+.ros-gmsg.bad{color:#ff8f7a}
+.ros-gskip{flex:none;font:600 12.5px system-ui,sans-serif;color:#e9e3d0;background:rgba(20,20,20,.7);border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:8px 12px}
+/* tekan ON: kunci dibuka — garis tengah menyala, pintu bergetar */
+.ros-gate.arm .ros-seam{opacity:1;width:4px;margin-left:-2px;box-shadow:0 0 14px 4px rgba(255,140,40,.8);animation:rosSeam .8s ease-in-out infinite alternate}
+.ros-gate.arm .ros-door.l{animation:rosRattleL .5s ease-in-out infinite}
+.ros-gate.arm .ros-door.r{animation:rosRattleR .5s ease-in-out infinite}
+.ros-gate.arm .ros-gon{background:radial-gradient(circle,rgba(255,230,160,.45),rgba(255,90,30,0) 70%);animation:rosOnPulse .8s ease-in-out infinite alternate}
+@keyframes rosSeam{from{opacity:.55}to{opacity:1}}
+@keyframes rosRattleL{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}
+@keyframes rosRattleR{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+@keyframes rosOnPulse{from{box-shadow:0 0 18px 6px rgba(255,120,40,.5)}to{box-shadow:0 0 42px 16px rgba(255,190,80,.85)}}
+/* pintu terbuka ke kiri & kanan */
+.ros-gate.open{background:transparent;pointer-events:none}
+.ros-gate.open .ros-door{animation:none;filter:brightness(.8)}
+.ros-gate.open .ros-door.l{transform:translateX(-102%)}
+.ros-gate.open .ros-door.r{transform:translateX(102%)}
+.ros-gate.open .ros-seam{opacity:1;width:24px;margin-left:-12px;box-shadow:0 0 50px 24px rgba(255,200,120,.7);animation:rosFlash .7s ease-out forwards}
+.ros-gate.open .ros-gon,.ros-gate.open .ros-gbar{opacity:0}
+@keyframes rosFlash{to{opacity:0;width:60vw;margin-left:-30vw}}
+@media (prefers-reduced-motion:reduce){.ros-door{transition:opacity .4s}.ros-gate.arm .ros-door{animation:none}.ros-gate.open .ros-door{transform:none;opacity:0}}
+.ros-gate.shut .ros-seam{animation:none;opacity:0}

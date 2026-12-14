@@ -84,7 +84,7 @@
     S.view = v === 'psn' ? 'psn' : v;
     document.body.classList.toggle('ros-cmd', S.view !== 'psn');
     Array.prototype.forEach.call(document.querySelectorAll('#rosTabs button'), function (b) { b.classList.toggle('on', b.dataset.v === S.view); });
-    if (S.view === 'psn') { window.scrollTo({ top: 0 }); return; }
+    if (S.view === 'psn') { gate(); window.scrollTo({ top: 0 }); return; }
     Q('#rosMain').scrollTop = 0; draw(true);
   }
   function head(t) {
@@ -230,6 +230,64 @@
       + '<button class="ros-sbtn" type="button" data-act="test">▶ UJI BUNYI</button></div>'
       + '<div class="ros-plate ros-sec"><div class="ros-h3">AKAUN</div><button class="ros-link" type="button" data-act="plate">Profil & no. plat <span>›</span></button><a class="ros-link" href="pengeluaran.html?as=rider">Wallet & pengeluaran <span>›</span></a><a class="ros-link" href="pembimbing.html">Program Pembimbing <span>›</span></a></div>';
   }
+  /* ---------- PINTU BESI (skrin pembuka Rider OS) ----------
+     Dipaparkan bila Rider OS aktif, tab COMMAND, dan Rider OFFLINE. Butang ON = fungsi ONLINE sedia ada (#onBtn → startGps).
+     Pintu hanya terbuka selepas GPS memberi bacaan sebenar (online = true). Ralat GPS dipaparkan; tiada status palsu.
+     "Kekal OFFLINE" menutup skrin ini sahaja. Bila Rider tekan TUTUP PINTU · OFFLINE, pintu tertutup semula. */
+  function noise(c, dur, f0, f1, vol) {
+    var n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
+    s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(vol * A.vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f).connect(g).connect(c.destination); s.start(); return s;
+  }
+  function doorSfx(kind) {   // kelantangan app sahaja; Siren & Mekanikal OFF → senyap
+    if (!A.siren && !A.mech) return; var c = ac(); if (!c) return;
+    try {
+      if (kind === 'clank') { noise(c, 0.18, 2400, 900, 0.9); var o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = 'triangle'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.25); g.gain.setValueAtTime(0.7 * A.vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28); o.connect(g).connect(c.destination); o.start(); o.stop(t + 0.3); }
+      else noise(c, 1.1, 600, 3200, 0.45);
+    } catch (e) {}
+  }
+  var GT = { el: null, armed: false, iv: null, skip: false };
+  function gateStatus(t, bad) { var m = GT.el && Q('.ros-gmsg', GT.el); if (m) { m.textContent = t; m.classList.toggle('bad', !!bad); } }
+  function gateRemove() { clearInterval(GT.iv); GT.iv = null; GT.armed = false; if (GT.el) { GT.el.remove(); GT.el = null; } document.body.classList.remove('ros-gate-on'); }
+  function gateOpen() {
+    if (!GT.el || GT.el.classList.contains('open')) return; clearInterval(GT.iv); GT.iv = null;
+    draw(true); doorSfx('hiss'); GT.el.classList.remove('arm'); GT.el.classList.add('open');
+    setTimeout(function () { gateRemove(); if (S.view === 'cmd' && online()) { S.keys = null; radar(); } }, 1250);
+  }
+  function gate(closing) {
+    var want = S.on && S.view === 'cmd' && !online() && !GT.skip;
+    if (!want) { if (GT.el && online()) gateOpen(); else if (GT.el && !GT.el.classList.contains('open')) gateRemove(); return; }
+    if (GT.el) return;
+    var g = document.createElement('div'); g.id = 'rosGate'; g.className = 'ros-gate' + (closing ? ' open shut' : '');
+    g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'Rider OS — tekan ON untuk ONLINE');
+    g.innerHTML = '<div class="ros-gst"><div class="ros-door l"></div><div class="ros-door r"></div><i class="ros-seam"></i>'
+      + '<button type="button" class="ros-gon" id="rosGateOn" aria-label="ON — mula ONLINE"></button></div>'
+      + '<div class="ros-gbar"><span class="ros-gmsg" aria-live="polite">' + (navigator.onLine ? 'Tekan ON untuk ONLINE' : 'Tiada internet — semak sambungan anda') + '</span>'
+      + '<button type="button" class="ros-gskip" id="rosGateSkip">Kekal OFFLINE ›</button></div>';
+    document.body.appendChild(g); GT.el = g; document.body.classList.add('ros-gate-on');
+    if (closing) { void g.offsetWidth; doorSfx('hiss'); setTimeout(function () { g.classList.remove('open'); setTimeout(function () { doorSfx('clank'); g.classList.remove('shut'); }, 1150); }, 30); }
+  }
+  function gateArm() {
+    if (!GT.el || GT.armed) return; GT.armed = true; ac(); doorSfx('clank');
+    GT.el.classList.add('arm'); Q('#rosGateOn', GT.el).disabled = true; gateStatus('Membuka kunci… mencari isyarat GPS');
+    try { B().toggleOnline(); } catch (x) {}
+    clearInterval(GT.iv);
+    GT.iv = setInterval(function () {
+      if (!GT.el) { clearInterval(GT.iv); return; }
+      if (online()) { gateOpen(); return; }
+      var err = G('gpsErr') || '', st = G('gpsStarting');
+      if (!st) { clearInterval(GT.iv); GT.armed = false; GT.el.classList.remove('arm'); Q('#rosGateOn', GT.el).disabled = false; gateStatus(err ? 'GPS: ' + err : 'Belum ONLINE — tekan ON sekali lagi', true); return; }
+      if (err) gateStatus(err);
+    }, 300);
+  }
+  document.addEventListener('click', function (e) {
+    if (!GT.el) return;
+    if (e.target.closest('#rosGateOn')) gateArm();
+    else if (e.target.closest('#rosGateSkip')) { GT.skip = true; mech(); gateRemove(); draw(true); }
+  });
   function draw(full) {
     var M = Q('#rosMain'); if (!M || !S.on || S.view === 'psn') return;
     var html = S.view === 'arn' ? arena() : S.view === 'prf' ? profil() : cmd();
@@ -239,13 +297,14 @@
       ['.ros-stats', '.ros-bar', '.ros-aud', '.ros-chk', '#rosOpen'].forEach(function (s) { var a = Q(s, M), b = Q(s, tmp); if (a && b && a.outerHTML !== b.outerHTML) a.outerHTML = b.outerHTML; });
     }
     if (S.view === 'cmd' && online()) radar();
+    gate();
   }
   document.addEventListener('click', function (e) {
     if (!S.on) return;
     var t = e.target.closest('#rosMain [data-a],#rosMain [data-act],#rosMain [data-rep],#rosOpen,#rosClose,#rosMain .ros-blip:not(.ros-mblip)'); if (!t) return;
     mech();
     if (t.id === 'rosOpen') { ac(); opening = true; draw(true); setTimeout(function () { try { B().toggleOnline(); } catch (x) {} }, 700); var w = 0, iv = setInterval(function () { if (online() || G('gpsErr') || ++w > 40) { clearInterval(iv); opening = false; draw(true); } }, 500); return; }
-    if (t.id === 'rosClose') { try { B().toggleOnline(); } catch (x) {} setTimeout(function () { draw(true); }, 400); return; }
+    if (t.id === 'rosClose') { try { B().toggleOnline(); } catch (x) {} setTimeout(function () { if (!online()) { GT.skip = false; gate(true); } draw(true); }, 400); return; }
     if (t.classList.contains('ros-blip')) { pickOrder(t.dataset.k); return; }
     if (t.dataset.rep) { A.rep = +t.dataset.rep; saveA(); draw(true); return; }
     if (t.dataset.a) { A[t.dataset.a] = !A[t.dataset.a]; saveA(); draw(true); return; }
@@ -333,7 +392,7 @@
     catch (e) { console.error('Rider OS', e); disable(); }
   }
   function disable() {
-    S.on = false; closeAlert(); document.body.classList.remove('ros-on', 'ros-cmd'); var k = G('jobCur'); if (k && Q('#job')) Q('#job').classList.remove('hide'); tryBtn();
+    S.on = false; closeAlert(); gateRemove(); document.body.classList.remove('ros-on', 'ros-cmd'); var k = G('jobCur'); if (k && Q('#job')) Q('#job').classList.remove('hide'); tryBtn();
   }
   function tryBtn() {
     if (!S.available || S.on || Q('#rosTry')) return; var acts = Q('.ridercard .acts'); if (!acts) return;
@@ -351,5 +410,5 @@
   }
   var bt = setInterval(function () { boot().then(function (ok) { if (ok) clearInterval(bt); }); }, 1500);
   setInterval(function () { if (S.on) draw(false); }, 2000);
-  window.RiderOS = { enable: enable, disable: disable, state: S, audio: A };
+  window.RiderOS = { enable: enable, disable: disable, state: S, audio: A, gate: GT };
 })();
