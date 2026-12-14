@@ -546,11 +546,11 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForSelector('#rosTry',{timeout:40000});
     ok(!(await prp.evaluate(()=>document.body.classList.contains('ros-on'))),'lalai Classic');
     await prp.click('#rosTry'); await prp.waitForSelector('#rosGateOn, #rosRadar',{timeout:20000});
-    if(await prp.$('#rosRadar')){ await prp.click('#rosClose'); await prp.waitForSelector('#rosGate',{timeout:20000}); ok((await dbGet('riders/'+rUid+'/online'))!==true,'TUTUP PINTU → OFFLINE → pintu besi tertutup semula'); await prp.waitForFunction(()=>{const g=document.querySelector('#rosGate');return g&&!g.classList.contains('open')&&!g.classList.contains('shut')},{timeout:5000}); }
+    if(await prp.$('#rosRadar')){ await prp.click('#rosClose'); await prp.waitForSelector('#rosGate',{timeout:20000}); ok((await dbGet('riders/'+rUid+'/online'))!==true,'TUTUP PINTU → OFFLINE → pintu besi tertutup semula'); await prp.waitForFunction(()=>{const g=document.querySelector('#rosGate');return g&&!g.classList.contains('shut')},{timeout:5000}); }
     // Skrin pembuka: pintu besi penuh skrin, butang ON sebenar di atas bulatan ON dalam gambar
-    const gt=await prp.evaluate(()=>{const g=document.querySelector('#rosGate'),on=document.querySelector('#rosGateOn'),l=document.querySelector('#rosGate .ros-door.l'),r=document.querySelector('#rosGate .ros-door.r');if(!g||!on||!l||!r)return null;const b=on.getBoundingClientRect(),st=document.querySelector('#rosGate .ros-gst').getBoundingClientRect();
-      return {full:g.getBoundingClientRect().height>=innerHeight-1,img:/rider-os-gate\.jpg/.test(getComputedStyle(l).backgroundImage),split:Math.round(l.getBoundingClientRect().right)===Math.round(r.getBoundingClientRect().left),onVis:b.top>0&&b.bottom<innerHeight&&b.width>100,cx:Math.round(b.left+b.width/2-(st.left+st.width/2)),cyPct:Math.round((b.top+b.height/2-st.top)/st.height*1000)/10,tabsCovered:document.elementFromPoint(innerWidth/2,innerHeight-30).closest('#rosGate')!=null}});
-    ok(gt&&gt.full&&gt.img&&gt.split&&gt.onVis&&Math.abs(gt.cx)<=1&&gt.cyPct>74&&gt.cyPct<77&&gt.tabsCovered,'pintu besi: gambar penuh skrin dibelah dua, butang ON pada bulatan ON: '+JSON.stringify(gt));
+    const gt=await prp.evaluate(()=>{const g=document.querySelector('#rosGate'),on=document.querySelector('#rosGateOn'),ir=document.querySelector('#rosGate .ros-iris');if(!g||!on||!ir)return null;const b=on.getBoundingClientRect(),st=document.querySelector('#rosGate .ros-gst').getBoundingClientRect();
+      return {full:g.getBoundingClientRect().height>=innerHeight-1,img:/rider-os-gate\.jpg/.test(getComputedStyle(ir).backgroundImage),onVis:b.top>0&&b.bottom<innerHeight&&b.width>100,cx:Math.round(b.left+b.width/2-(st.left+st.width/2)),cyPct:Math.round((b.top+b.height/2-st.top)/st.height*1000)/10,tabsCovered:document.elementFromPoint(innerWidth/2,innerHeight-30).closest('#rosGate')!=null}});
+    ok(gt&&gt.full&&gt.img&&gt.onVis&&Math.abs(gt.cx)<=1&&gt.cyPct>74&&gt.cyPct<77&&gt.tabsCovered,'pintu besi: gambar penuh skrin, butang ON pada bulatan ON: '+JSON.stringify(gt));
     const imgOk=await prp.evaluate(()=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth+'x'+i.naturalHeight);i.onerror=()=>r(null);i.src='rider-os-gate.jpg'}));
     ok(imgOk==='770x1488','gambar pintu dimuatkan: '+imgOk);
     if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-os-gate.png'});
@@ -564,9 +564,9 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok(hit.top==='rosGateOn'&&!hit.dis,'butang ON boleh ditekan: '+JSON.stringify(hit));
     try{ await prp.click('#rosGateOn',{timeout:15000}); }catch(e){ throw new Error('klik ON: '+String(e.message).replace(/\n/g,' ¶ ').slice(0,900)); }
     await prp.waitForSelector('#rosGate.open',{timeout:30000});
-    await prp.waitForTimeout(450); const mid=await prp.evaluate(()=>{const l=document.querySelector('#rosGate .ros-door.l'),r=document.querySelector('#rosGate .ros-door.r');return l&&r?{l:Math.round(l.getBoundingClientRect().right),r:Math.round(r.getBoundingClientRect().left),w:innerWidth}:null});
+    await prp.waitForTimeout(800); const mid=await prp.evaluate(()=>{const ir=document.querySelector('#rosGate .ros-iris');if(!ir)return null;const cs=getComputedStyle(ir),m=new DOMMatrix(cs.transform);return {hole:Math.round(parseFloat(cs.getPropertyValue('--hole'))),deg:Math.round(Math.atan2(m.b,m.a)*180/Math.PI),scale:Math.round(Math.hypot(m.a,m.b)*100)/100}});
     if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-os-gate-buka.png'});
-    ok(mid&&mid.l<mid.w/2-20&&mid.r>mid.w/2+20,'tekan ON → pintu besi terbuka ke kiri & kanan: '+JSON.stringify(mid));
+    ok(mid&&mid.hole>0&&mid.deg!==0&&mid.scale>1,'tekan ON → pusaran: berpusing, membesar, lubang terbuka dari tengah: '+JSON.stringify(mid));
     await prp.waitForSelector('#rosGate',{state:'detached',timeout:5000}); await prp.waitForSelector('#rosRadar',{timeout:30000});
     ok((await dbGet('riders/'+rUid+'/online'))===true,'ONLINE selepas GPS sebenar (melalui fungsi Classic) → COMMAND CENTRE');
     const now=Date.now(), O=(id,lat,ref)=>({status:'baru',ref,service:'Penghantaran',vehicle:'Motosikal',km:2.1,price:6,pay:'online',need:0,customerUid:'custROS',createdAt:now,pick:{lat,lng:102.245,addr:'Kedai Radar '+ref},drop:{lat:6.13,lng:102.25,addr:'Rumah Pelanggan'}});

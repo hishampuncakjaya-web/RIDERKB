@@ -230,7 +230,7 @@
       + '<button class="ros-sbtn" type="button" data-act="test">▶ UJI BUNYI</button></div>'
       + '<div class="ros-plate ros-sec"><div class="ros-h3">AKAUN</div><button class="ros-link" type="button" data-act="plate">Profil & no. plat <span>›</span></button><a class="ros-link" href="pengeluaran.html?as=rider">Wallet & pengeluaran <span>›</span></a><a class="ros-link" href="pembimbing.html">Program Pembimbing <span>›</span></a></div>';
   }
-  /* ---------- PINTU BESI (skrin pembuka Rider OS) ----------
+  /* ---------- PINTU BESI (skrin pembuka Rider OS: bukaan pusaran dari tengah) ----------
      Dipaparkan bila Rider OS aktif, tab COMMAND, dan Rider OFFLINE. Butang ON = fungsi ONLINE sedia ada (#onBtn → startGps).
      Pintu hanya terbuka selepas GPS memberi bacaan sebenar (online = true). Ralat GPS dipaparkan; tiada status palsu.
      "Kekal OFFLINE" menutup skrin ini sahaja. Bila Rider tekan TUTUP PINTU · OFFLINE, pintu tertutup semula. */
@@ -255,20 +255,20 @@
   function gateOpen() {
     if (!GT.el || GT.el.classList.contains('open')) return; clearInterval(GT.iv); GT.iv = null;
     draw(true); doorSfx('hiss'); GT.el.classList.remove('arm'); GT.el.classList.add('open');
-    setTimeout(function () { gateRemove(); if (S.view === 'cmd' && online()) { S.keys = null; radar(); } }, 1250);
+    setTimeout(function () { gateRemove(); if (S.view === 'cmd' && online()) { S.keys = null; radar(); } }, 2050);
   }
   function gate(closing) {
     var want = S.on && S.view === 'cmd' && !online() && !GT.skip;
     if (!want) { if (GT.el && online()) gateOpen(); else if (GT.el && !GT.el.classList.contains('open')) gateRemove(); return; }
     if (GT.el) return;
-    var g = document.createElement('div'); g.id = 'rosGate'; g.className = 'ros-gate' + (closing ? ' open shut' : '');
+    var g = document.createElement('div'); g.id = 'rosGate'; g.className = 'ros-gate' + (closing ? ' shut' : '');
     g.setAttribute('role', 'dialog'); g.setAttribute('aria-label', 'Rider OS — tekan ON untuk ONLINE');
-    g.innerHTML = '<div class="ros-gst"><div class="ros-door l"></div><div class="ros-door r"></div><i class="ros-seam"></i>'
+    g.innerHTML = '<div class="ros-gst"><div class="ros-iris"></div><i class="ros-core"></i>'
       + '<button type="button" class="ros-gon" id="rosGateOn" aria-label="ON — mula ONLINE"></button></div>'
       + '<div class="ros-gbar"><span class="ros-gmsg" aria-live="polite">' + (navigator.onLine ? 'Tekan ON untuk ONLINE' : 'Tiada internet — semak sambungan anda') + '</span>'
       + '<button type="button" class="ros-gskip" id="rosGateSkip">Kekal OFFLINE ›</button></div>';
     document.body.appendChild(g); GT.el = g; document.body.classList.add('ros-gate-on');
-    if (closing) { void g.offsetWidth; doorSfx('hiss'); setTimeout(function () { g.classList.remove('open'); setTimeout(function () { doorSfx('clank'); g.classList.remove('shut'); }, 1150); }, 30); }
+    if (closing) { doorSfx('hiss'); setTimeout(function () { doorSfx('clank'); g.classList.remove('shut'); }, 1600); }
   }
   function gateArm() {
     if (!GT.el || GT.armed) return; GT.armed = true; ac(); doorSfx('clank');
