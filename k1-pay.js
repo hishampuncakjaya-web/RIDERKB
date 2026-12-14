@@ -14,7 +14,12 @@
     '.k1p input[type=text]{width:100%;box-sizing:border-box;min-height:50px;border-radius:12px;border:2px solid #D4AF37;background:#fff;color:#111;font-size:17px;padding:8px 12px}' +
     '.k1p .pv{max-width:100%;max-height:240px;display:block;margin:8px auto;border-radius:10px}' +
     '.k1p .st{border-radius:12px;padding:10px;font-weight:700;margin:8px 0}.k1p .bad{background:#fee2e2;color:#7f1d1d}.k1p .good{background:#dcfce7;color:#14532d}.k1p .wait{background:#fef3c7;color:#713f12}' +
-    '.k1p .msg{min-height:22px;font-weight:700}.k1p .msg.er{color:#fecaca}.k1p .msg.ok{color:#bbf7d0}.k1p small{color:#e8dcb5}.k1p [hidden]{display:none!important}';
+    '.k1p .msg{min-height:22px;font-weight:700}.k1p .msg.er{color:#fecaca}.k1p .msg.ok{color:#bbf7d0}.k1p small{color:#e8dcb5}.k1p [hidden]{display:none!important}' +
+    /* Tema Pelanggan memaksa teks gelap dalam .card (!important) → teks kad bayaran tidak kelihatan atas latar biru gelap. Kunci warna kad di sini. */
+    'html body .k1p.k1p{background:#0B1B3D!important;color:#fff!important}html body .k1p.k1p *{color:inherit!important}html body .k1p.k1p h3{color:#F5D77A!important}' +
+    'html body .k1p.k1p .cd{color:#fff!important}html body .k1p.k1p b.ref{color:#0B1B3D!important}html body .k1p.k1p small{color:#e8dcb5!important}' +
+    'html body .k1p.k1p .bad{color:#7f1d1d!important}html body .k1p.k1p .good{color:#14532d!important}html body .k1p.k1p .wait{color:#713f12!important}' +
+    'html body .k1p.k1p .msg.er{color:#fecaca!important}html body .k1p.k1p .msg.ok{color:#bbf7d0!important}html body .k1p.k1p input[type=text]{color:#111!important}html body .k1p.k1p .bt{color:#fff!important}';
   function css() { if (document.getElementById('k1p-css')) return; var s = document.createElement('style'); s.id = 'k1p-css'; s.textContent = CSS; document.head.appendChild(s); }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var rm = function (n) { return 'RM' + (Number(n) || 0).toFixed(2); };
