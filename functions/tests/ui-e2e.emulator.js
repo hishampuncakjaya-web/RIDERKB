@@ -549,7 +549,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pn.fill('#prof .cpN','Siti Ujian Komuniti'); await pn.fill('#prof .cpP','019-876 5432'); await pn.fill('#prof .cpA','No 5, Jalan Hamzah, 15050 Kota Bharu');
     if(SHOTS) await pn.screenshot({path:SHOTS+'/komuniti-borang-pelanggan.png'});
     await Promise.all([pn.waitForNavigation({timeout:30000}), pn.click('#prof [data-cps]')]);
-    await pn.waitForFunction(()=>/Siti Ujian/.test(document.getElementById('who').textContent),null,{timeout:30000});
+    await pn.waitForFunction(()=>/Siti U\. · Pelanggan/.test(document.getElementById('who').textContent),null,{timeout:30000});
     ok(!(await pn.$('#cmp .cpf')),'selepas simpan: borang hilang, penyusun siaran dibuka');
     const c=await dbGet('customers/'+uid);
     ok(c&&c.name==='Siti Ujian Komuniti'&&c.phone==='60198765432'&&c.profileComplete===true&&c.phoneVerified!==true,'disimpan di customers/{uid}; telefon dinormalkan; TIDAK ditanda disahkan OTP');
