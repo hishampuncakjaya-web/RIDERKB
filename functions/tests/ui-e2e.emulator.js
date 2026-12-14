@@ -548,6 +548,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SHOTS) await pn.screenshot({path:SHOTS+'/komuniti-tiada-profil.png'});
     await pn.click('#prof .needp a'); await pn.waitForFunction(()=>location.hash==='#profil'&&document.activeElement&&document.activeElement.id==='name',null,{timeout:15000});
     ok(await pn.isVisible('#saveCustomerProfile'),'borang maklumat Customer dipaparkan');
+    await pn.waitForTimeout(2200); const ny=await pn.evaluate(()=>{const r=document.querySelector('#name').getBoundingClientRect();return r.top>0&&r.bottom<innerHeight}); ok(ny,'borang kelihatan pada skrin');
     if(SHOTS) await pn.screenshot({path:SHOTS+'/customer-borang-profil.png'});
     await cn.close(); });
   await T('Rider OS (FASA 1): pilihan Rider → pintu besi → ONLINE dengan GPS sebenar → radar → Sasaran Dikesan → leret terima → tugas aktif; pesanan diambil Rider lain → amaran ditutup; kembali Classic', async()=>{
