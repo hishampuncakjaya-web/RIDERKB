@@ -272,6 +272,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
   function cpFill(root){ var f=root&&root.querySelector('.cpf'); if(!f) return;
     try{ var l=JSON.parse(localStorage.getItem('rkb')||'null'); if(l){ if(l.n) f.querySelector('.cpN').value=l.n; if(l.p) f.querySelector('.cpP').value=l.p; } }catch(_){}
     if(V.getCustomerSession) V.getCustomerSession().then(function(r){ var p=r&&r.data||{}; if(p.name) f.querySelector('.cpN').value=p.name; if(p.phone) f.querySelector('.cpP').value='0'+String(p.phone).replace(/^60/,''); if(p.address) f.querySelector('.cpA').value=p.address; }).catch(function(){}); }
+  document.addEventListener('input',function(e){ var f=e.target.closest&&e.target.closest('.cpf'); if(f&&!f.querySelector('[data-cps]').disabled) f.querySelector('.cpM').textContent=''; });
   document.addEventListener('click',function(e){ var b=e.target.closest('[data-cps]'); if(!b) return; var f=b.closest('.cpf'), m=f.querySelector('.cpM');
     var n=f.querySelector('.cpN').value.trim(), ph=f.querySelector('.cpP').value.trim(), ad=f.querySelector('.cpA').value.trim();
     if(n.length<3){ m.textContent='Masukkan nama penuh (sekurang-kurangnya 3 huruf).'; f.querySelector('.cpN').focus(); return; }
