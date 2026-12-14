@@ -70,7 +70,7 @@ html body:not(.role-admin) .btn.n:not(.gry):not(.blu):not(.back):not(.wa){backgr
 html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){background:#D4AF37!important;color:#1b1300!important;box-shadow:none!important}
 /* Kotak siaran: alat (Gambar · Undian · Ulas pesanan) sebaris sama saiz, butang Siar penuh lebar */
 .cmp-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;align-items:stretch}
-.cmp-row>.btn,.cmp-row>label.btn{justify-content:center;padding:10px 8px;font-size:13.5px;white-space:nowrap}
+.cmp-row>.btn,.cmp-row>label.btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 6px;font-size:13px;line-height:1.2;text-align:center;white-space:normal;min-width:0}
 .cmp-row>#cArea,.cmp-row>#cPost,.cmp-row>[data-imgoff]{grid-column:1/-1}
 .cmp-row>#cPost{padding:12px;font-size:15px}
 /* Gambar siaran yang tiada lagi (tamat tempoh simpanan / gagal dimuat) */
