@@ -598,6 +598,7 @@ function waStatus(t){ const e=document.querySelector("#waVerifyStatus"); if(e)e.
 function customerProfileReady(v){ waProfileReady=!!v; }
 /* Dari Komuniti (customer.html#profil): terus ke borang maklumat Customer */
 if(location.hash==='#profil') setTimeout(()=>{ try{ show(1); const n=document.querySelector('#name'); n.scrollIntoView({block:'center'}); n.focus(); waStatus('Isi nama, telefon & alamat, kemudian tekan “Simpan maklumat Customer”. Selepas itu kembali ke Komuniti.'); }catch(_){} },400);
+  if(location.hash==='#profil') setTimeout(()=>{ try{ document.querySelector('#name').scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){} },1600);  // kad menu dimuat kemudian dan menolak borang ke bawah
 document.querySelector("#saveCustomerProfile")?.addEventListener("click", async()=>{
   try {
     await RKB.ensureGuestAuth();
