@@ -537,19 +537,25 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SHOTS) await ps.screenshot({path:SHOTS+'/gambar-pelanggan.png'});
     await cg.close();
   });
-  await T('Komuniti: Pelanggan baharu tanpa profil → panduan jelas + pautan terus ke borang maklumat Customer (bukan "Profil tidak ditemui")', async()=>{
+  await T('Komuniti: Pelanggan baharu tanpa profil → isi nama/telefon/alamat terus dalam Komuniti → disimpan untuk semua (tanpa OTP) → boleh berkongsi', async()=>{
     const cn=await ctx(), pn=await cn.newPage(); watch(pn); await pn.setViewportSize({width:390,height:844});
     await pn.goto('http://127.0.0.1:8088/customer.html'); await pn.waitForFunction(()=>window.RKB&&RKB.ensureGuestAuth,null,{timeout:30000});
-    await pn.evaluate(()=>RKB.ensureGuestAuth());
-    await pn.goto('http://127.0.0.1:8088/komuniti.html'); await pn.waitForSelector('#cmp .needp a[href="customer.html#profil"]',{timeout:30000});
-    ok(/Simpan maklumat Pelanggan dahulu/.test(await pn.textContent('#cmp')),'suapan: panduan simpan maklumat');
-    await pn.click('#nav [data-v="prof"]'); await pn.waitForSelector('#prof .needp',{timeout:10000});
+    const uid=await pn.evaluate(async()=>{ const u=await RKB.ensureGuestAuth(); return u.uid; });
+    await pn.goto('http://127.0.0.1:8088/komuniti.html'); await pn.waitForSelector('#cmp .cpf .cpN',{timeout:30000});
+    ok(/Lengkapkan maklumat Pelanggan/.test(await pn.textContent('#cmp')),'suapan: borang maklumat Pelanggan terus dalam Komuniti');
+    await pn.click('#nav [data-v="prof"]'); await pn.waitForSelector('#prof .cpf',{timeout:10000});
     ok(!/Profil tidak ditemui/.test(await pn.textContent('#prof')),'tab Profil: tiada "Profil tidak ditemui"');
-    if(SHOTS) await pn.screenshot({path:SHOTS+'/komuniti-tiada-profil.png'});
-    await pn.click('#prof .needp a'); await pn.waitForFunction(()=>location.hash==='#profil'&&document.activeElement&&document.activeElement.id==='name',null,{timeout:15000});
-    ok(await pn.isVisible('#saveCustomerProfile'),'borang maklumat Customer dipaparkan');
-    await pn.waitForTimeout(2200); const ny=await pn.evaluate(()=>{const r=document.querySelector('#name').getBoundingClientRect();return r.top>0&&r.bottom<innerHeight}); ok(ny,'borang kelihatan pada skrin');
-    if(SHOTS) await pn.screenshot({path:SHOTS+'/customer-borang-profil.png'});
+    await pn.click('#prof [data-cps]'); ok(/nama penuh/i.test(await pn.textContent('#prof .cpM')),'semakan: nama kosong ditolak dengan mesej jelas');
+    await pn.fill('#prof .cpN','Siti Ujian Komuniti'); await pn.fill('#prof .cpP','019-876 5432'); await pn.fill('#prof .cpA','No 5, Jalan Hamzah, 15050 Kota Bharu');
+    if(SHOTS) await pn.screenshot({path:SHOTS+'/komuniti-borang-pelanggan.png'});
+    await Promise.all([pn.waitForNavigation({timeout:30000}), pn.click('#prof [data-cps]')]);
+    await pn.waitForFunction(()=>/Siti Ujian/.test(document.getElementById('who').textContent),null,{timeout:30000});
+    ok(!(await pn.$('#cmp .cpf')),'selepas simpan: borang hilang, penyusun siaran dibuka');
+    const c=await dbGet('customers/'+uid);
+    ok(c&&c.name==='Siti Ujian Komuniti'&&c.phone==='60198765432'&&c.profileComplete===true&&c.phoneVerified!==true,'disimpan di customers/{uid}; telefon dinormalkan; TIDAK ditanda disahkan OTP');
+    await pn.goto('http://127.0.0.1:8088/customer.html'); await pn.waitForFunction(()=>document.querySelector('#customerAddress').value.indexOf('Jalan Hamzah')>=0,null,{timeout:30000});
+    ok(await pn.inputValue('#name')==='Siti Ujian Komuniti','app Pelanggan: maklumat yang sama dimuatkan (simpan sekali untuk semua)');
+    if(SHOTS) await pn.screenshot({path:SHOTS+'/komuniti-selepas-simpan.png'});
     await cn.close(); });
   await T('Rider OS (FASA 1): pilihan Rider → pintu besi → ONLINE dengan GPS sebenar → radar → Sasaran Dikesan → leret terima → tugas aktif; pesanan diambil Rider lain → amaran ditutup; kembali Classic', async()=>{
     await cr.grantPermissions(['geolocation'],{origin:'http://127.0.0.1:8088'}); await cr.setGeolocation({latitude:6.1200,longitude:102.2400,accuracy:8});

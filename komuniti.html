@@ -75,6 +75,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
 .cmp-row>#cPost{padding:12px;font-size:15px}
 /* Gambar siaran yang tiada lagi (tamat tempoh simpanan / gagal dimuat) */
 .needp{display:grid;gap:8px}.needp b{color:var(--navy);font-size:15.5px}.needp .mut{font-size:13.5px;line-height:1.5}.needp .btn{text-align:center;text-decoration:none;display:block}
+.cpf label{display:grid;gap:4px;font-weight:700;font-size:13px;color:var(--navy)}.cpf input,.cpf textarea{font:inherit;font-size:16px;font-weight:400;padding:11px 12px;border:1.5px solid #cfd6e4;border-radius:12px;background:#fff;color:#111;width:100%;box-sizing:border-box}.cpf input:focus,.cpf textarea:focus{outline:none;border-color:#c8102e}.cpf .cpM{min-height:1em}
 .pimg-x{display:flex;align-items:center;justify-content:center;gap:8px;min-height:84px;border-radius:12px;background:#f1f3f8;border:1px dashed #cfd5e1;color:#5f6b7f;font-size:13px;text-align:center;padding:12px}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -134,7 +135,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
   window.__as=as||'customer';
 })();
 </script>
-<script src="v81-callables.js?v=103"></script>
+<script src="v81-callables.js?v=104"></script>
 <script src="myriderku-pro.js?v=5"></script>
 <script>
 (function(){
@@ -258,10 +259,29 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
   }
   /* Tiada profil sah (Pelanggan belum simpan maklumat / akaun belum diluluskan): terangkan langkah sebenar, bukan "Profil tidak ditemui". */
   function needProf(){ var c=AS==='customer';
-    return '<div class="needp"><b>'+(c?'Simpan maklumat Pelanggan dahulu':'Akaun '+esc(ROLE[AS]||'')+' belum diluluskan')+'</b>'
-      +'<div class="mut">'+(c?'Untuk menyiar, mengulas dan mempunyai profil Komuniti, isi <b>nama</b>, <b>nombor telefon (disahkan)</b> dan <b>alamat</b> di app Pelanggan, kemudian tekan <b>Simpan maklumat Customer</b>. Selepas itu kembali ke sini. Anda masih boleh membaca suapan.':'Komuniti dibuka selepas Admin MYRIDERKU meluluskan akaun anda. Anda masih boleh membaca suapan.')+'</div>'
-      +'<a class="btn" href="'+(c?'customer.html#profil':esc(AS)+'.html')+'">'+(c?'Lengkapkan profil Pelanggan ›':'Buka app '+esc(ROLE[AS]||''))+'</a></div>'; }
-  function myProfile(){ if(ST&&ST.me&&!ST.me.role&&!ST.me.banned){ $('prof').innerHTML='<div class="card">'+needProf()+'</div>'; return; } $('prof').innerHTML='<div class="card mut">Memuatkan…</div>'; S('profile',{}).then(function(r){ $('prof').innerHTML=profHtml(r,true); loadImgs($('prof'));
+    if(c) return '<div class="needp cpf"><b>Lengkapkan maklumat Pelanggan</b>'
+      +'<div class="mut">Isi sekali di sini. Maklumat ini juga digunakan untuk tempahan dalam app Pelanggan. Anda masih boleh membaca suapan.</div>'
+      +'<label>Nama penuh<input class="cpN" autocomplete="name" maxlength="100" placeholder="Nama anda"></label>'
+      +'<label>No. telefon<input class="cpP" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Contoh: 0123456789"></label>'
+      +'<label>Alamat penuh<textarea class="cpA" rows="3" maxlength="300" autocomplete="street-address" placeholder="No. rumah, jalan, taman/kampung, poskod dan bandar"></textarea></label>'
+      +'<button type="button" class="btn" data-cps="1">Simpan &amp; mula berkongsi</button><div class="cpM mut" aria-live="polite"></div></div>';
+    return '<div class="needp"><b>Akaun '+esc(ROLE[AS]||'')+' belum diluluskan</b>'
+      +'<div class="mut">Komuniti dibuka selepas Admin MYRIDERKU meluluskan akaun anda. Anda masih boleh membaca suapan.</div>'
+      +'<a class="btn" href="'+esc(AS)+'.html">Buka app '+esc(ROLE[AS]||'')+'</a></div>'; }
+  /* Isi borang Pelanggan dengan maklumat sedia ada (server dahulu, kemudian yang disimpan di telefon oleh app Pelanggan). */
+  function cpFill(root){ var f=root&&root.querySelector('.cpf'); if(!f) return;
+    try{ var l=JSON.parse(localStorage.getItem('rkb')||'null'); if(l){ if(l.n) f.querySelector('.cpN').value=l.n; if(l.p) f.querySelector('.cpP').value=l.p; } }catch(_){}
+    if(V.getCustomerSession) V.getCustomerSession().then(function(r){ var p=r&&r.data||{}; if(p.name) f.querySelector('.cpN').value=p.name; if(p.phone) f.querySelector('.cpP').value='0'+String(p.phone).replace(/^60/,''); if(p.address) f.querySelector('.cpA').value=p.address; }).catch(function(){}); }
+  document.addEventListener('click',function(e){ var b=e.target.closest('[data-cps]'); if(!b) return; var f=b.closest('.cpf'), m=f.querySelector('.cpM');
+    var n=f.querySelector('.cpN').value.trim(), ph=f.querySelector('.cpP').value.trim(), ad=f.querySelector('.cpA').value.trim();
+    if(n.length<3){ m.textContent='Masukkan nama penuh (sekurang-kurangnya 3 huruf).'; f.querySelector('.cpN').focus(); return; }
+    if(ph.replace(/\D/g,'').length<9){ m.textContent='Masukkan nombor telefon yang sah, contoh 0123456789.'; f.querySelector('.cpP').focus(); return; }
+    if(ad.length<8){ m.textContent='Masukkan alamat penuh.'; f.querySelector('.cpA').focus(); return; }
+    b.disabled=true; m.textContent='Menyimpan…';
+    V.saveCustomerProfile(n,ad,ph).then(function(){ try{ localStorage.setItem('rkb',JSON.stringify({n:n,p:ph})); }catch(_){}
+      m.textContent='Disimpan ✓ Membuka Komuniti…'; toast('Maklumat Pelanggan disimpan ✓'); setTimeout(function(){ location.reload(); },900);
+    },function(x){ b.disabled=false; m.textContent=(x&&x.message)||'Tidak dapat disimpan. Semak internet dan cuba lagi.'; }); });
+  function myProfile(){ if(ST&&ST.me&&!ST.me.role&&!ST.me.banned){ $('prof').innerHTML='<div class="card">'+needProf()+'</div>'; cpFill($('prof')); return; } $('prof').innerHTML='<div class="card mut">Memuatkan…</div>'; S('profile',{}).then(function(r){ $('prof').innerHTML=profHtml(r,true); loadImgs($('prof'));
     $('pSave').onclick=function(){ var d={bio:$('pBio').value}; if($('pArea')) d.area=$('pArea').value; S('profileSave',d).then(function(){ toast('Profil disimpan ✓'); if(d.area!=null) ST.me.area=d.area; },err); };
     if($('pFollowers')) S('followers',{}).then(function(f){ $('pFollowers').innerHTML='<b>Pengikut kedai saya</b><div class="stat"><div><b>'+f.count+'</b><span class="mut">Pengikut</span></div><div><b>'+f.newWeek+'</b><span class="mut">Baru minggu ini</span></div></div>'
       +(f.followers.length?f.followers.map(function(x){return '<div class="mem"><div class="av customer">'+ini(x.n)+'</div><div class="grow"><b>'+esc(x.n)+'</b><div class="mut">Mengikuti sejak '+ago(x.at)+'</div></div></div>'}).join(''):'<div class="mut">Belum ada pengikut. Kongsi kedai anda dan buat siaran promosi.</div>')
@@ -427,7 +447,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
       if(!st.flags.komuniti){ $('msg').innerHTML='Komuniti MYRIDERKU sedang dihentikan sementara oleh Admin.'; return; }
       $('msg').classList.add('hide'); $('who').textContent=st.me.role?(st.me.n+' · '+ROLE[st.me.role]):'Lengkapkan profil anda untuk mula berkongsi';
       if(st.me.banned) $('cmp').innerHTML='<div class="mut">Akaun anda digantung daripada aktiviti komuniti. Hubungi Admin MYRIDERKU.</div>';
-      else if(!st.me.role) $('cmp').innerHTML=needProf();
+      else if(!st.me.role){ $('cmp').innerHTML=needProf(); cpFill($('cmp')); }
       else kinds();
       setUnread(st.unread);
       if(st.flags.komunitiKawasan){ $('tabArea').classList.remove('hide'); $('cArea').classList.remove('hide'); $('cArea').innerHTML='<option value="">Semua kawasan</option>'+st.areas.map(function(a){return '<option'+(a===st.me.area?' selected':'')+'>'+esc(a)+'</option>'}).join(''); }

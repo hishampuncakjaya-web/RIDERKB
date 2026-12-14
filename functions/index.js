@@ -488,9 +488,16 @@ exports.saveCustomerProfile = onCall({ region: REGION }, async (req) => {
   if (name.length < 3 || address.length < 8) throw new HttpsError("invalid-argument", "Nama penuh dan alamat lengkap diperlukan.");
   const ref = db.ref("customers/" + uid), snap = await ref.once("value"), p = snap.val() || {};
   if (p.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat.");
-  if (p.phoneVerified !== true || !p.phone) throw new HttpsError("failed-precondition", "Sahkan nombor telefon dahulu.");
-  await ref.update({ name, address, profileComplete: true, updatedAt: Date.now() });
-  return { ok: true, profileComplete: true };
+  // V91.1 (keputusan Pengasas): OTP bukan prasyarat simpan profil. Nombor yang sudah disahkan OTP kekal;
+  // jika belum, nombor disimpan TANPA ditanda phoneVerified (createCustomerOrder tetap menyemak sendiri).
+  const upd = { name, address, profileComplete: true, updatedAt: Date.now() };
+  if (!(p.phoneVerified === true && p.phone)) {
+    if (!d.phone) throw new HttpsError("invalid-argument", "Nombor telefon diperlukan.");
+    upd.phone = normalizeMsisdn(d.phone);
+    if (!p.createdAt) upd.createdAt = Date.now();
+  }
+  await ref.update(upd);
+  return { ok: true, profileComplete: true, phone: upd.phone || p.phone, verified: p.phoneVerified === true };
 });
 
 exports.adminListCustomers = onCall({ region: REGION }, async (req) => {
@@ -512,7 +519,7 @@ exports.adminSetCustomerBlocked = onCall({ region: REGION }, async (req) => {
   const reason = String(req.data && req.data.reason || "").trim().slice(0,300);
   if (!/^[A-Za-z0-9_-]{6,128}$/.test(uid)) throw new HttpsError("invalid-argument", "ID pengguna tidak sah.");
   const ref = db.ref("customers/" + uid), snap = await ref.once("value"), p = snap.val();
-  if (!p || !p.phoneVerified) throw new HttpsError("not-found", "Akaun Customer tidak ditemui.");
+  if (!p || !(p.phoneVerified || p.profileComplete)) throw new HttpsError("not-found", "Akaun Customer tidak ditemui.");
   await ref.update(blocked ? {
     status:"blocked", blockedAt:Date.now(), blockedBy:req.auth.uid,
     blockReason:reason || "Disekat oleh Admin"

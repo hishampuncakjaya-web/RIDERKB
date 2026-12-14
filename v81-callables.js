@@ -7,7 +7,7 @@
     startWhatsAppOtp:['startWhatsAppOtp',function(phone){return {phone:phone}}],
     verifyWhatsAppOtp:['verifyWhatsAppOtp',function(phone,otp){return {phone:phone,otp:otp}}],
     getCustomerSession:['getCustomerSession',function(){return undefined}],
-    saveCustomerProfile:['saveCustomerProfile',function(name,address){return {name:name,address:address}}],
+    saveCustomerProfile:['saveCustomerProfile',function(name,address,phone){return {name:name,address:address,phone:phone||''}}],
     adminListCustomers:['adminListCustomers',function(){return undefined}],
     adminSetCustomerBlocked:['adminSetCustomerBlocked',function(uid,blocked,reason){return {uid:uid,blocked:blocked,reason:reason||''}}],
     createOrder:['createCustomerOrder',function(p){return p}],
