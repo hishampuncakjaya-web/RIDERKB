@@ -537,6 +537,19 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SHOTS) await ps.screenshot({path:SHOTS+'/gambar-pelanggan.png'});
     await cg.close();
   });
+  await T('Komuniti: Pelanggan baharu tanpa profil → panduan jelas + pautan terus ke borang maklumat Customer (bukan "Profil tidak ditemui")', async()=>{
+    const cn=await ctx(), pn=await cn.newPage(); watch(pn); await pn.setViewportSize({width:390,height:844});
+    await pn.goto('http://127.0.0.1:8088/customer.html'); await pn.waitForFunction(()=>window.RKB&&RKB.ensureGuestAuth,null,{timeout:30000});
+    await pn.evaluate(()=>RKB.ensureGuestAuth());
+    await pn.goto('http://127.0.0.1:8088/komuniti.html'); await pn.waitForSelector('#cmp .needp a[href="customer.html#profil"]',{timeout:30000});
+    ok(/Simpan maklumat Pelanggan dahulu/.test(await pn.textContent('#cmp')),'suapan: panduan simpan maklumat');
+    await pn.click('#nav [data-v="prof"]'); await pn.waitForSelector('#prof .needp',{timeout:10000});
+    ok(!/Profil tidak ditemui/.test(await pn.textContent('#prof')),'tab Profil: tiada "Profil tidak ditemui"');
+    if(SHOTS) await pn.screenshot({path:SHOTS+'/komuniti-tiada-profil.png'});
+    await pn.click('#prof .needp a'); await pn.waitForFunction(()=>location.hash==='#profil'&&document.activeElement&&document.activeElement.id==='name',null,{timeout:15000});
+    ok(await pn.isVisible('#saveCustomerProfile'),'borang maklumat Customer dipaparkan');
+    if(SHOTS) await pn.screenshot({path:SHOTS+'/customer-borang-profil.png'});
+    await cn.close(); });
   await T('Rider OS (FASA 1): pilihan Rider → pintu besi → ONLINE dengan GPS sebenar → radar → Sasaran Dikesan → leret terima → tugas aktif; pesanan diambil Rider lain → amaran ditutup; kembali Classic', async()=>{
     await cr.grantPermissions(['geolocation'],{origin:'http://127.0.0.1:8088'}); await cr.setGeolocation({latitude:6.1200,longitude:102.2400,accuracy:8});
     await dbPut('settings/features/riderOS',{on:true,by:'ujian',at:Date.now()});

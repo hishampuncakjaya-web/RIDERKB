@@ -74,6 +74,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
 .cmp-row>#cArea,.cmp-row>#cPost,.cmp-row>[data-imgoff]{grid-column:1/-1}
 .cmp-row>#cPost{padding:12px;font-size:15px}
 /* Gambar siaran yang tiada lagi (tamat tempoh simpanan / gagal dimuat) */
+.needp{display:grid;gap:8px}.needp b{color:var(--navy);font-size:15.5px}.needp .mut{font-size:13.5px;line-height:1.5}.needp .btn{text-align:center;text-decoration:none;display:block}
 .pimg-x{display:flex;align-items:center;justify-content:center;gap:8px;min-height:84px;border-radius:12px;background:#f1f3f8;border:1px dashed #cfd5e1;color:#5f6b7f;font-size:13px;text-align:center;padding:12px}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -255,7 +256,12 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     h+='<div class="card"><b>Siaran terkini</b></div><div class="plist">'+(r.posts.length?r.posts.map(postHtml).join(''):'<div class="card empty">Belum ada siaran.</div>')+'</div>';
     return h;
   }
-  function myProfile(){ $('prof').innerHTML='<div class="card mut">Memuatkan…</div>'; S('profile',{}).then(function(r){ $('prof').innerHTML=profHtml(r,true); loadImgs($('prof'));
+  /* Tiada profil sah (Pelanggan belum simpan maklumat / akaun belum diluluskan): terangkan langkah sebenar, bukan "Profil tidak ditemui". */
+  function needProf(){ var c=AS==='customer';
+    return '<div class="needp"><b>'+(c?'Simpan maklumat Pelanggan dahulu':'Akaun '+esc(ROLE[AS]||'')+' belum diluluskan')+'</b>'
+      +'<div class="mut">'+(c?'Untuk menyiar, mengulas dan mempunyai profil Komuniti, isi <b>nama</b>, <b>nombor telefon (disahkan)</b> dan <b>alamat</b> di app Pelanggan, kemudian tekan <b>Simpan maklumat Customer</b>. Selepas itu kembali ke sini. Anda masih boleh membaca suapan.':'Komuniti dibuka selepas Admin MYRIDERKU meluluskan akaun anda. Anda masih boleh membaca suapan.')+'</div>'
+      +'<a class="btn" href="'+(c?'customer.html#profil':esc(AS)+'.html')+'">'+(c?'Lengkapkan profil Pelanggan ›':'Buka app '+esc(ROLE[AS]||''))+'</a></div>'; }
+  function myProfile(){ if(ST&&ST.me&&!ST.me.role&&!ST.me.banned){ $('prof').innerHTML='<div class="card">'+needProf()+'</div>'; return; } $('prof').innerHTML='<div class="card mut">Memuatkan…</div>'; S('profile',{}).then(function(r){ $('prof').innerHTML=profHtml(r,true); loadImgs($('prof'));
     $('pSave').onclick=function(){ var d={bio:$('pBio').value}; if($('pArea')) d.area=$('pArea').value; S('profileSave',d).then(function(){ toast('Profil disimpan ✓'); if(d.area!=null) ST.me.area=d.area; },err); };
     if($('pFollowers')) S('followers',{}).then(function(f){ $('pFollowers').innerHTML='<b>Pengikut kedai saya</b><div class="stat"><div><b>'+f.count+'</b><span class="mut">Pengikut</span></div><div><b>'+f.newWeek+'</b><span class="mut">Baru minggu ini</span></div></div>'
       +(f.followers.length?f.followers.map(function(x){return '<div class="mem"><div class="av customer">'+ini(x.n)+'</div><div class="grow"><b>'+esc(x.n)+'</b><div class="mut">Mengikuti sejak '+ago(x.at)+'</div></div></div>'}).join(''):'<div class="mut">Belum ada pengikut. Kongsi kedai anda dan buat siaran promosi.</div>')
@@ -420,7 +426,8 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     S('status').then(function(st){ ST=st;
       if(!st.flags.komuniti){ $('msg').innerHTML='Komuniti MYRIDERKU sedang dihentikan sementara oleh Admin.'; return; }
       $('msg').classList.add('hide'); $('who').textContent=st.me.role?(st.me.n+' · '+ROLE[st.me.role]):'Lengkapkan profil anda untuk mula berkongsi';
-      if(!st.me.role||st.me.banned) $('cmp').innerHTML='<div class="mut">'+(st.me.banned?'Akaun anda digantung daripada aktiviti komuniti. Hubungi Admin MYRIDERKU.':'Lengkapkan profil atau tunggu akaun diluluskan untuk mula berkongsi. Anda masih boleh membaca suapan.')+'</div>';
+      if(st.me.banned) $('cmp').innerHTML='<div class="mut">Akaun anda digantung daripada aktiviti komuniti. Hubungi Admin MYRIDERKU.</div>';
+      else if(!st.me.role) $('cmp').innerHTML=needProf();
       else kinds();
       setUnread(st.unread);
       if(st.flags.komunitiKawasan){ $('tabArea').classList.remove('hide'); $('cArea').classList.remove('hide'); $('cArea').innerHTML='<option value="">Semua kawasan</option>'+st.areas.map(function(a){return '<option'+(a===st.me.area?' selected':'')+'>'+esc(a)+'</option>'}).join(''); }

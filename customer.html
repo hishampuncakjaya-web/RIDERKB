@@ -596,6 +596,8 @@ let waProfileReady = false;
 let confirmedServerPrice = null;
 function waStatus(t){ const e=document.querySelector("#waVerifyStatus"); if(e)e.textContent=t; }
 function customerProfileReady(v){ waProfileReady=!!v; }
+/* Dari Komuniti (customer.html#profil): terus ke borang maklumat Customer */
+if(location.hash==='#profil') setTimeout(()=>{ try{ show(1); const n=document.querySelector('#name'); n.scrollIntoView({block:'center'}); n.focus(); waStatus('Isi nama, telefon & alamat, kemudian tekan “Simpan maklumat Customer”. Selepas itu kembali ke Komuniti.'); }catch(_){} },400);
 document.querySelector("#saveCustomerProfile")?.addEventListener("click", async()=>{
   try {
     await RKB.ensureGuestAuth();
