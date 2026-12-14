@@ -59,6 +59,23 @@ textarea{resize:vertical;min-height:70px}
 .meb{background:#fff3cf;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .starp{display:flex;gap:6px;font-size:34px;margin:8px 0}.starp button{background:none;border:0;cursor:pointer;color:#d5d9e2;padding:0;line-height:1}.starp button.on{color:#D4AF37}
 </style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<style id="komFix">
+/* Lapisan jenama global (v93) direka untuk kepala gelap & butang utama; dalam Komuniti (kad putih) ia menjadikan label tidak kelihatan dan semua butang merah. Pulihkan kontras di sini sahaja. */
+html body .post .hd .tag,html body .hd .tag{border:0!important;background:#e3e8f2!important;color:#24324f!important}
+html body .post .hd .tag.promo{background:#fde8e8!important;color:#b00000!important}html body .post .hd .tag.tips{background:#e1ecff!important;color:#173f8a!important}
+html body .post .hd .tag.kegiatan{background:#dff3e6!important;color:#0d5a30!important}html body .post .hd .tag.pengumuman{background:#fff0c2!important;color:#5c4400!important}
+html body .post .hd .tag.ulasan{background:#efe2ff!important;color:#561a8c!important}
+html body:not(.role-admin) .btn.o:not(.gry):not(.blu):not(.back):not(.wa){background:#fff!important;color:#0B1B3D!important;border:1.5px solid #d9dee8!important;box-shadow:none!important}
+html body:not(.role-admin) .btn.n:not(.gry):not(.blu):not(.back):not(.wa){background:#0B1B3D!important;box-shadow:none!important}
+html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){background:#D4AF37!important;color:#1b1300!important;box-shadow:none!important}
+/* Kotak siaran: alat (Gambar · Undian · Ulas pesanan) sebaris sama saiz, butang Siar penuh lebar */
+.cmp-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;align-items:stretch}
+.cmp-row>.btn,.cmp-row>label.btn{justify-content:center;padding:10px 8px;font-size:13.5px;white-space:nowrap}
+.cmp-row>#cArea,.cmp-row>#cPost,.cmp-row>[data-imgoff]{grid-column:1/-1}
+.cmp-row>#cPost{padding:12px;font-size:15px}
+/* Gambar siaran yang tiada lagi (tamat tempoh simpanan / gagal dimuat) */
+.pimg-x{display:flex;align-items:center;justify-content:center;gap:8px;min-height:84px;border-radius:12px;background:#f1f3f8;border:1px dashed #cfd5e1;color:#5f6b7f;font-size:13px;text-align:center;padding:12px}
+</style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head><body>
 <header class="top"><div class="row"><a class="bk" id="back" href="customer.html">‹ Kembali</a><button class="bell" id="bellB" type="button" aria-label="Notifikasi"><span id="bellI"></span><span class="dot hide" id="bellN">0</span></button></div>
@@ -164,7 +181,9 @@ textarea{resize:vertical;min-height:70px}
     return '<div class="poll" data-poll="1">'+q.o.map(function(o,i){ var pc=tot?Math.round(q.c[i]*100/tot):0; return '<button type="button" data-pv="'+i+'"'+(show||!ST.me.role?' disabled':'')+' class="'+(q.my===i?'my':'')+'">'+(show?'<i style="width:'+pc+'%"></i>':'')+'<span><span>'+(q.my===i?'✓ ':'')+esc(o)+'</span>'+(show?'<b>'+pc+'%</b>':'')+'</span></button>'; }).join('')
       +'<div class="mut">'+tot+' undi'+(closed?' · Undian ditutup':q.end?' · Tamat '+new Date(q.end).toLocaleDateString('ms-MY',{day:'numeric',month:'short'}):'')+'</div></div>'; }
   function loadImgs(root){ root.querySelectorAll('img[data-img]:not([src])').forEach(function(im){ var id=im.dataset.img;
-    (mediaCache[id]?Promise.resolve(mediaCache[id]):S('media',{id:id}).then(function(r){ mediaCache[id]=r.img; return r.img; })).then(function(d){ if(d) im.src=d; }).catch(function(){}); }); }
+    var gone=function(){ if(!im.parentNode) return; var x=document.createElement('div'); x.className='pimg-x'; x.textContent='📷 Gambar tidak lagi tersedia'; im.replaceWith(x); };
+    im.onerror=gone;
+    (mediaCache[id]?Promise.resolve(mediaCache[id]):S('media',{id:id}).then(function(r){ mediaCache[id]=r.img; return r.img; })).then(function(d){ if(d) im.src=d; else gone(); }).catch(gone); }); }
   function load(reset){
     if(reset){ next=null; $('feed').innerHTML='<div class="card mut">Memuatkan…</div>'; }
     var d={tab:tab}; if(next&&!reset) d.before=next;
