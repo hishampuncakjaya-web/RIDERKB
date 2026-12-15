@@ -561,6 +561,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     const oc=await dbGet('orderContacts/'+od.d.orderId); ok(oc&&oc.phone==='60198765432'&&oc.phoneVerified===false,'kontak pesanan: telefon profil + ditanda belum disahkan OTP');
     const od2=await pn.evaluate(async()=>{ try{ await MYRIDERKU_V81.createOrder({orderId:'KOMTESTX'+Date.now(),contact:{phone:'0111111111'},order:{km:2,vehicle:'Motor',service:'Hantar barang',pay:'cash',pick:{lat:6.12,lng:102.24,addr:'A1'},drop:{lat:6.13,lng:102.25,addr:'B1'}}}); return 'lulus'; }catch(e){ return e.code||e.message; } });
     ok(/failed-precondition/.test(od2),'telefon berbeza daripada profil ditolak: '+od2);
+    await dbPut('orders/'+od.d.orderId,null); await dbPut('orderContacts/'+od.d.orderId,null);   // jangan ganggu ujian Rider seterusnya
     await cn.close(); });
   await T('Rider OS (FASA 1): pilihan Rider → pintu besi → ONLINE dengan GPS sebenar → radar → Sasaran Dikesan → leret terima → tugas aktif; pesanan diambil Rider lain → amaran ditutup; kembali Classic', async()=>{
     await cr.grantPermissions(['geolocation'],{origin:'http://127.0.0.1:8088'}); await cr.setGeolocation({latitude:6.1200,longitude:102.2400,accuracy:8});
