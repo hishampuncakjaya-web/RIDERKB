@@ -201,25 +201,85 @@
   /** o: {kicker, title, body, foot, stars, url, img(dataURL)} → Promise<{dataUrl, blob}> */
   function makeCard(o) {
     return new Promise(function (ok) {
-      var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
-      var draw = function (pic) {
-        var g = x.createLinearGradient(0, 0, W, 420); g.addColorStop(0, '#D70000'); g.addColorStop(1, '#8f0000'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-        x.fillStyle = '#D4AF37'; x.fillRect(0, 300, W, 8);
-        x.fillStyle = '#FFFFFF'; x.font = '900 64px system-ui, sans-serif'; x.fillText('MYRIDERKU', 80, 130);
-        x.font = '600 34px system-ui, sans-serif'; x.fillStyle = '#ffe9a8'; x.fillText(o.kicker || 'Komuniti MYRIDERKU', 80, 200);
-        var top = 360, cardH = H - top - 210; x.fillStyle = '#FFFFFF'; if (x.roundRect) { x.beginPath(); x.roundRect(60, top, W - 120, cardH, 40); x.fill(); } else x.fillRect(60, top, W - 120, cardH);
-        var y = top + 90;
-        if (o.stars) { x.font = '700 60px system-ui, sans-serif'; x.fillStyle = '#D4AF37'; x.fillText('★★★★★'.slice(0, o.stars) + '☆☆☆☆☆'.slice(0, 5 - o.stars), 110, y); y += 80; }
-        x.fillStyle = '#0B1B3D'; x.font = '900 58px system-ui, sans-serif'; y += wrapText(x, o.title || '', 110, y, W - 220, 70, 3) * 70 + 10;
-        if (pic) { var ph = Math.min(460, top + cardH - y - 150); if (ph > 160) { var sc = Math.max((W - 220) / pic.width, ph / pic.height), sw = (W - 220) / sc, sh = ph / sc; x.drawImage(pic, (pic.width - sw) / 2, (pic.height - sh) / 2, sw, sh, 110, y, W - 220, ph); y += ph + 50; } }
-        x.fillStyle = '#33405c'; x.font = '500 40px system-ui, sans-serif'; wrapText(x, o.body || '', 110, y + 10, W - 220, 54, pic ? 3 : 8);
-        x.fillStyle = '#8a7640'; x.font = '700 32px system-ui, sans-serif'; x.fillText(o.foot || '', 110, top + cardH - 60);
-        x.fillStyle = '#0B1B3D'; x.fillRect(0, H - 170, W, 170); x.fillStyle = '#D4AF37'; x.fillRect(0, H - 170, W, 6);
-        x.fillStyle = '#FFFFFF'; x.font = '800 38px system-ui, sans-serif'; x.fillText('Sertai MYRIDERKU — penghantaran & kedai tempatan', 80, H - 100);
-        x.fillStyle = '#ffe9a8'; x.font = '600 30px system-ui, sans-serif'; x.fillText(String(o.url || location.origin).replace(/^https?:\/\//, '').slice(0, 60), 80, H - 50);
-        var d = c.toDataURL('image/png'); if (c.toBlob) c.toBlob(function (b) { ok({ dataUrl: d, blob: b }); }, 'image/png'); else ok({ dataUrl: d, blob: null });
+      var W = 1080, H = 1350, c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      var x = c.getContext('2d');
+      var rr = function (ctx, px, py, w, h, r) {
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(px, py, w, h, r);
+        else { ctx.moveTo(px+r,py); ctx.arcTo(px+w,py,px+w,py+h,r); ctx.arcTo(px+w,py+h,px,py+h,r); ctx.arcTo(px,py+h,px,py,r); ctx.arcTo(px,py,px+w,py,r); }
+        ctx.closePath();
       };
-      if (o.img) { var im = new Image(); if (!/^data:/.test(o.img)) im.crossOrigin = 'anonymous'; im.onload = function () { draw(im); }; im.onerror = function () { draw(null); }; im.src = o.img; } else draw(null);
+      var centered = function (text, cx, y, maxWidth, lineHeight, maxLines) {
+        var words = String(text || '').split(/\s+/), lines = [], line = '';
+        x.textAlign = 'center';
+        words.forEach(function (word) {
+          var test = line ? line + ' ' + word : word;
+          if (line && x.measureText(test).width > maxWidth) { lines.push(line); line = word; }
+          else line = test;
+        });
+        if (line) lines.push(line);
+        lines = lines.slice(0, maxLines || 4);
+        lines.forEach(function (ln, i) { x.fillText(ln, cx, y + i * lineHeight, maxWidth); });
+        x.textAlign = 'left';
+        return lines.length * lineHeight;
+      };
+      var draw = function (pic) {
+        var bg = x.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#07152f'); bg.addColorStop(.52, '#142b50'); bg.addColorStop(1, '#780909');
+        x.fillStyle = bg; x.fillRect(0, 0, W, H);
+        x.save(); x.globalAlpha = .12; x.strokeStyle = '#f4d77b'; x.lineWidth = 3;
+        [150, 235, 320].forEach(function (r) { x.beginPath(); x.arc(920, 270, r, 0, Math.PI * 2); x.stroke(); });
+        x.beginPath(); x.arc(80, 1110, 210, 0, Math.PI * 2); x.stroke(); x.restore();
+        x.fillStyle = '#D4AF37'; x.fillRect(0, 0, W, 10);
+        x.fillStyle = '#fff'; x.font = '900 68px system-ui, sans-serif'; x.fillText('MYRIDERKU', 76, 125);
+        x.fillStyle = '#f8df9b'; x.font = '700 27px system-ui, sans-serif'; x.fillText('PENGIKTIRAFAN RASMI', 80, 180);
+        x.fillStyle = '#D4AF37'; x.fillRect(80, 218, 920, 4);
+        var top = 270, panelH = 830;
+        x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 32; x.shadowOffsetY = 16;
+        rr(x, 54, top, W - 108, panelH, 42); x.fillStyle = '#fffaf0'; x.fill(); x.restore();
+        rr(x, 70, top + 16, W - 140, panelH - 32, 32); x.strokeStyle = '#D4AF37'; x.lineWidth = 4; x.stroke();
+        var cy = top + 150, cx = W / 2;
+        x.save();
+        x.fillStyle = '#b20c18'; x.beginPath(); x.moveTo(cx-62,cy+58); x.lineTo(cx-112,cy+185); x.lineTo(cx-38,cy+162); x.lineTo(cx,cy+220); x.lineTo(cx+38,cy+162); x.lineTo(cx+112,cy+185); x.lineTo(cx+62,cy+58); x.closePath(); x.fill();
+        x.fillStyle = '#e8b943'; x.beginPath(); x.arc(cx, cy, 100, 0, Math.PI*2); x.fill();
+        x.strokeStyle = '#fff0b6'; x.lineWidth = 8; x.beginPath(); x.arc(cx, cy, 82, 0, Math.PI*2); x.stroke();
+        x.fillStyle = '#8c1018'; x.beginPath(); x.arc(cx, cy, 68, 0, Math.PI*2); x.fill();
+        x.fillStyle = '#fff0b6'; x.font = '900 92px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('★', cx, cy+31); x.textAlign = 'left';
+        x.restore();
+        x.fillStyle = '#9a741d'; x.font = '800 27px system-ui, sans-serif'; x.textAlign = 'center';
+        x.fillText(String(o.kicker || 'LENCANA PENCAPAIAN').replace(/^🏅\s*/, '').toUpperCase(), cx, top + 335, 850);
+        x.fillStyle = '#14213d'; x.font = '900 66px system-ui, sans-serif';
+        var titleH = centered(o.title || 'Pencapaian MYRIDERKU', cx, top + 435, 820, 76, 2);
+        var y = top + 455 + titleH;
+        if (pic) {
+          var ph = Math.min(250, top + panelH - y - 210);
+          if (ph > 130) {
+            var iw = W - 250, sc = Math.max(iw / pic.width, ph / pic.height), sw = iw / sc, sh = ph / sc;
+            x.save(); rr(x, 125, y, iw, ph, 22); x.clip();
+            x.drawImage(pic, (pic.width-sw)/2, (pic.height-sh)/2, sw, sh, 125, y, iw, ph); x.restore();
+            y += ph + 28;
+          }
+        }
+        x.fillStyle = '#39465c'; x.font = '500 34px system-ui, sans-serif';
+        centered(o.body || 'Diiktiraf berdasarkan rekod sebenar di MYRIDERKU.', cx, y + 12, 820, 48, pic ? 3 : 4);
+        x.fillStyle = '#8a6b24'; x.font = '800 31px system-ui, sans-serif'; x.textAlign = 'center';
+        x.fillText(o.foot || '', cx, top + panelH - 72, 820); x.textAlign = 'left';
+        x.fillStyle = '#D4AF37'; x.fillRect(0, 1135, W, 6);
+        x.fillStyle = '#fff'; x.font = '800 35px system-ui, sans-serif';
+        x.fillText('Bangga menjadi sebahagian daripada MYRIDERKU', 76, 1205, 930);
+        x.fillStyle = '#f8df9b'; x.font = '600 28px system-ui, sans-serif';
+        x.fillText(String(o.url || location.origin).replace(/^https?:\/\//, '').slice(0, 65), 78, 1260, 920);
+        x.fillStyle = '#D4AF37'; x.fillRect(0, H - 10, W, 10);
+        var d = c.toDataURL('image/png');
+        if (c.toBlob) c.toBlob(function (b) { ok({ dataUrl: d, blob: b }); }, 'image/png');
+        else ok({ dataUrl: d, blob: null });
+      };
+      if (o.img) {
+        var im = new Image();
+        if (!/^data:/.test(o.img)) im.crossOrigin = 'anonymous';
+        im.onload = function () { draw(im); }; im.onerror = function () { draw(null); }; im.src = o.img;
+      } else draw(null);
     });
   }
   /** Kongsi kad: gambar (Web Share fail / muat turun) + pautan jemputan sebenar pengguna jika ada. */
