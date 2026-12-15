@@ -556,6 +556,11 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pn.goto('http://127.0.0.1:8088/customer.html'); await pn.waitForFunction(()=>document.querySelector('#customerAddress').value.indexOf('Jalan Hamzah')>=0,null,{timeout:30000});
     ok(await pn.inputValue('#name')==='Siti Ujian Komuniti','app Pelanggan: maklumat yang sama dimuatkan (simpan sekali untuk semua)');
     if(SHOTS) await pn.screenshot({path:SHOTS+'/komuniti-selepas-simpan.png'});
+    const od=await pn.evaluate(async()=>{ try{ const r=await MYRIDERKU_V81.createOrder({orderId:'KOMTEST'+Date.now(),contact:{phone:'0198765432'},order:{km:2,vehicle:'Motor',service:'Hantar barang',pay:'cash',pick:{lat:6.12,lng:102.24,addr:'Pasar Siti Khadijah'},drop:{lat:6.13,lng:102.25,addr:'Jalan Hamzah'}}}); return {ok:true,d:r.data}; }catch(e){ return {ok:false,m:e.message}; } });
+    ok(od.ok&&od.d&&od.d.orderId,'tempahan Rider berjaya tanpa OTP selepas profil disimpan: '+JSON.stringify(od));
+    const oc=await dbGet('orderContacts/'+od.d.orderId); ok(oc&&oc.phone==='60198765432'&&oc.phoneVerified===false,'kontak pesanan: telefon profil + ditanda belum disahkan OTP');
+    const od2=await pn.evaluate(async()=>{ try{ await MYRIDERKU_V81.createOrder({orderId:'KOMTESTX'+Date.now(),contact:{phone:'0111111111'},order:{km:2,vehicle:'Motor',service:'Hantar barang',pay:'cash',pick:{lat:6.12,lng:102.24,addr:'A1'},drop:{lat:6.13,lng:102.25,addr:'B1'}}}); return 'lulus'; }catch(e){ return e.code||e.message; } });
+    ok(/failed-precondition/.test(od2),'telefon berbeza daripada profil ditolak: '+od2);
     await cn.close(); });
   await T('Rider OS (FASA 1): pilihan Rider → pintu besi → ONLINE dengan GPS sebenar → radar → Sasaran Dikesan → leret terima → tugas aktif; pesanan diambil Rider lain → amaran ditutup; kembali Classic', async()=>{
     await cr.grantPermissions(['geolocation'],{origin:'http://127.0.0.1:8088'}); await cr.setGeolocation({latitude:6.1200,longitude:102.2400,accuracy:8});

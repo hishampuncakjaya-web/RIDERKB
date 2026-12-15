@@ -543,8 +543,10 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const verifiedSnap = await db.ref("customers/" + uid).once("value");
   const customer = verifiedSnap.val() || {};
   if (customer.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Admin.");
-  if (customer.phoneVerified !== true || customer.profileComplete !== true || !customer.phone || normalizeMsisdn(phone) !== customer.phone) {
-    throw new HttpsError("failed-precondition", "Lengkapkan login OTP, nama penuh dan alamat sebelum membuat tempahan.");
+  // V91.1 (keputusan Pengasas): OTP bukan prasyarat. Wajib profil lengkap (nama, telefon, alamat) dan telefon sepadan dengan profil.
+  // Had 30 saat per telefon di bawah kekal; kontak menyimpan status pengesahan untuk semakan Admin.
+  if (customer.profileComplete !== true || !customer.phone || normalizeMsisdn(phone) !== customer.phone) {
+    throw new HttpsError("failed-precondition", "Tekan “Simpan maklumat Customer” (nama penuh, telefon dan alamat) sebelum membuat tempahan.");
   }
   const pick=point(src.pick),drop=point(src.drop);if(!pick.addr||!drop.addr)throw new HttpsError("invalid-argument","Alamat ambil dan hantar diperlukan.");
   const itemEst=pay==="cash"?money(src.itemEst||0):0,rain=src.rain===true;
@@ -559,7 +561,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
     formula:newFormula?fin.FORMULA_VERSION:"legacy-80"};
   if(pay==="online")Object.assign(order,K1.holdFields("tempah",order,now));   // bayar dahulu: tiada tawaran Rider sehingga Admin sahkan
   const phoneKey=customer.phone.replace(/[^0-9]/g,"");
-  const contact={customerUid:uid,phone:customer.phone,phoneKey,recv:text(ci.recv,100)};
+  const contact={customerUid:uid,phone:customer.phone,phoneKey,phoneVerified:customer.phoneVerified===true,recv:text(ci.recv,100)};
   const limitRef=db.ref("ratelimit/"+phoneKey);
   const lock=await tx(limitRef, last=>{
     if(last&&now-Number(last)<30000)return;
