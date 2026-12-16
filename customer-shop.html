@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="icon-customer-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-customer.png">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 .shop{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .shop.off{opacity:.55}
@@ -23,6 +24,9 @@ input.f,textarea.f{width:100%;background:var(--card);border:1px solid var(--line
 .opts button.on{border-color:var(--gold,#a3e635);color:var(--gold,#a3e635)}
 .star{background:none;border:0;font-size:28px;opacity:.35;padding:4px}.star.on{opacity:1}
 body{padding-bottom:90px}
+#deliveryMap{height:270px;border-radius:16px;border:1px solid var(--line);z-index:0;margin-top:10px}
+.map-actions{display:flex;gap:8px;margin-top:8px}.map-actions button{flex:1;min-height:44px}
+.map-help{font-size:12px;color:var(--mut);line-height:1.5;margin-top:7px}
 </style>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="myriderku-brand.css">
@@ -44,6 +48,7 @@ body{padding-bottom:90px}
 </div>
 <div id="cartbar" class="hide"><button class="btn" id="cartGo" type="button"></button></div>
 <div id="toast" class="toast hide"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -68,7 +73,12 @@ const PR=Object.freeze({base:5,perKm:1});
 const FREE_KM=5;
 const feeOf=km=>+(PR.base+Math.max(0,+(+km).toFixed(1)-FREE_KM)*PR.perKm).toFixed(2);
 async function geocodeAddr(q){ try{ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my&viewbox=102.0,6.4,102.5,5.9&q='+encodeURIComponent(/kelantan/i.test(q)?q:q+', Kota Bharu, Kelantan')); const j=await r.json(); return j[0]?[+(+j[0].lat).toFixed(6),+(+j[0].lon).toFixed(6)]:null }catch(_){ return null } }
-let quote=null, QM='ambil', qSeq=0;
+async function reverseGeocode(pt){try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(pt[0])+'&lon='+encodeURIComponent(pt[1]));const j=await r.json();return j&&j.display_name?String(j.display_name).slice(0,200):''}catch(_){return ''}}
+let quote=null, QM='ambil', qSeq=0, deliveryMap=null, deliveryMarker=null, mapUpdating=false;
+function setDeliveryPin(pt,pan){geo=[+Number(pt[0]).toFixed(6),+Number(pt[1]).toFixed(6)];if(deliveryMarker)deliveryMarker.setLatLng(geo);if(deliveryMap&&pan)deliveryMap.setView(geo,16);getQuote();}
+async function addressFromPin(pt){const a=$('#addr'),g=$('#gpsT');if(!a)return;g.textContent='Mencari alamat lokasi…';const text=await reverseGeocode(pt);if(text){a.value=text;g.textContent='Lokasi pin dipilih · alamat dikemas kini';}else{g.textContent='Pin dipilih. Sila lengkapkan alamat rumah secara manual.';}getQuote();}
+function initDeliveryMap(){if(!window.L)return;const el=$('#deliveryMap');if(!el)return;if(deliveryMap){setTimeout(()=>deliveryMap.invalidateSize(),80);return;}const start=geo||((shop&&shop.lat!=null&&shop.lng!=null)?[+shop.lat,+shop.lng]:[6.1256,102.2386]);deliveryMap=L.map(el,{zoomControl:true}).setView(start,geo?16:13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(deliveryMap);deliveryMarker=L.marker(start,{draggable:true}).addTo(deliveryMap);deliveryMap.on('click',e=>{setDeliveryPin([e.latlng.lat,e.latlng.lng],false);addressFromPin(geo)});deliveryMarker.on('dragend',()=>{const p=deliveryMarker.getLatLng();setDeliveryPin([p.lat,p.lng],false);addressFromPin(geo)});setTimeout(()=>deliveryMap.invalidateSize(),120);}
+function clearDeliveryMap(){if(deliveryMap){deliveryMap.remove();deliveryMap=null;deliveryMarker=null;}}
 async function getQuote(){
   const my=++qSeq, ft=$('#feeT'), sc=(shop&&shop.lat!=null&&shop.lng!=null)?[+shop.lat,+shop.lng]:null;
   quote=null; refreshFee();
@@ -149,16 +159,18 @@ function checkout(){
   view(`<button class="btn gry sm" id="bk" type="button">‹ Ubah pesanan</button>
   <div class="card checkout-summary"><div class="big">${esc(shop.name)}</div><div class="checkout-lines">${lines}</div><div class="checkout-total"><span>Jumlah produk</span><strong>${rm(s.total)}</strong></div><div id="feeRow"></div></div>
   <div class="card"><div class="big">Cara terima</div><div class="opts" id="mode" style="margin-top:8px"><button class="on" data-m="ambil" type="button">🚶 Ambil sendiri</button><button data-m="hantar" type="button">🛵 Hantar (rider)</button></div>
-  <div id="addrBox" class="hide"><label class="l">Alamat hantar</label><input class="f" id="addr" maxlength="200" placeholder="No rumah, taman, kawasan"><div class="acts"><button class="btn gry sm" id="gps" type="button">📍 Guna lokasi saya</button></div><div class="mut" id="gpsT"></div><div class="mut" id="feeT" style="margin-top:6px">Upah rider dikira ikut jarak dari kedai ke lokasi anda. Satu order, satu bayaran. Rider dipanggil automatik bila kedai terima.</div></div></div>
+  <div id="addrBox" class="hide"><label class="l">Alamat hantar</label><input class="f" id="addr" maxlength="200" placeholder="No rumah, taman, kawasan"><div id="deliveryMap" role="application" aria-label="Peta lokasi penghantaran"></div><div class="map-actions"><button class="btn gry sm" id="gps" type="button">📍 Guna lokasi saya</button><button class="btn gry sm" id="resetMap" type="button">↺ Tetapkan semula</button></div><div class="map-help">Tekan peta atau seret pin untuk ubah lokasi penghantaran. Alamat dan upah rider akan dikemas kini mengikut pin.</div><div class="mut" id="gpsT"></div><div class="mut" id="feeT" style="margin-top:6px">Upah rider dikira ikut jarak dari kedai ke lokasi anda. Satu order, satu bayaran. Rider dipanggil automatik bila kedai terima.</div></div></div>
   <div class="card"><label class="l" style="margin-top:0">Nama</label><input class="f" id="nm" maxlength="60" value="${esc(nm)}" autocomplete="name"><label class="l">No. telefon</label><input class="f" id="ph" type="tel" inputmode="tel" maxlength="20" value="${esc(ph)}" placeholder="0123456789" autocomplete="tel"><label class="l">Catatan (pilihan)</label><textarea class="f" id="nt" maxlength="200" rows="2" placeholder="Cth: kurang pedas"></textarea>
   <div class="big" style="margin-top:12px">Bayaran</div><div class="opts" id="pay" style="margin-top:8px"><button class="on" data-p="cash" type="button">💵 Tunai</button><button data-p="online" type="button">📲 Transfer / QR</button></div></div>
   <div class="err" id="err" style="color:#fda4af;min-height:20px"></div><button class="btn full" id="go" type="button">🛒 Hantar pesanan · ${rm(s.total)}</button>`);
   $('#bk').onclick=drawMenu;
   $('#mode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; QM=mode; [...$('#mode').children].forEach(x=>x.classList.toggle('on',x===b)); $('#addrBox').classList.toggle('hide',mode!=='hantar'); if(mode==='hantar'&&(geo||$('#addr').value.trim())&&!quote) getQuote(); else refreshFee() };
   $('#pay').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pay=b.dataset.p; [...$('#pay').children].forEach(x=>x.classList.toggle('on',x===b)) };
-  geo=null; quote=null; QM='ambil'; qSeq++;
-  $('#addr').addEventListener('change',()=>{ geo=null; getQuote() });
-  $('#gps').onclick=()=>{ if(!navigator.geolocation){ $('#gpsT').textContent='Peranti tak sokong lokasi.'; return } $('#gpsT').textContent='Mengesan…'; navigator.geolocation.getCurrentPosition(p=>{ geo=[+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)]; $('#gpsT').textContent='✅ Lokasi dikesan'; if(!$('#addr').value.trim()) $('#addr').value='Lokasi GPS saya ('+geo.join(', ')+')'; getQuote() },()=>{ $('#gpsT').textContent='Tak dapat akses lokasi. Taip alamat sahaja.' },{enableHighAccuracy:true,timeout:12000}) };
+  geo=null; quote=null; QM='ambil'; qSeq++; clearDeliveryMap();
+  $('#addr').addEventListener('change',async()=>{ const q=$('#addr').value.trim(); if(!q)return; const pt=await geocodeAddr(q); if(pt){setDeliveryPin(pt,true);$('#gpsT').textContent='Pin dipadankan dengan alamat yang ditaip.';}else{$('#gpsT').textContent='Alamat belum dapat dipadankan. Pilih titik pada peta.';} });
+  $('#gps').onclick=()=>{ if(!navigator.geolocation){ $('#gpsT').textContent='Peranti tak sokong lokasi.'; return } $('#gpsT').textContent='Mengesan lokasi GPS…'; navigator.geolocation.getCurrentPosition(p=>{ const pt=[+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)];setDeliveryPin(pt,true);addressFromPin(pt);$('#gpsT').textContent='✅ Lokasi GPS dikesan'; },()=>{ $('#gpsT').textContent='Tak dapat akses lokasi. Benarkan kebenaran lokasi atau pilih pin pada peta.' },{enableHighAccuracy:true,timeout:15000,maximumAge:0}) };
+  $('#resetMap').onclick=()=>{const pt=(shop&&shop.lat!=null&&shop.lng!=null)?[+shop.lat,+shop.lng]:[6.1256,102.2386];setDeliveryPin(pt,true);$('#gpsT').textContent='Pin ditetapkan semula. Pilih lokasi rumah anda.'};
+  const modeObserver=new MutationObserver(()=>{if(!$('#addrBox').classList.contains('hide'))initDeliveryMap()});modeObserver.observe($('#addrBox'),{attributes:true,attributeFilter:['class']});
   $('#go').onclick=()=>place({get mode(){return mode},get pay(){return pay}},s); refreshFee();
 }
 async function place(st,s){
