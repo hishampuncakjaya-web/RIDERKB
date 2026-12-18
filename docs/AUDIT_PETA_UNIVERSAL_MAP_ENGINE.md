@@ -108,3 +108,12 @@ Setiap fasa: ujian emulator dan pelayar tanpa sambungan dahulu, kemudian **ujian
 ## 7. Perlindungan LIVE (seksyen 15)
 
 Audit ini tidak mengubah Firebase LIVE, Rules, konfigurasi hosting atau sebarang fail kod. Tiada penyedia ditukar, dan tiada deploy dibuat.
+
+## 8. Keputusan Pengasas (18 Dis 2026)
+
+> "map saya nak berfungsi seperti yang sedang live"
+
+- Fungsi peta **dikekalkan seperti LIVE V91.6/V91.7**. Pelan M1 hingga M7 **tidak dilaksanakan** tanpa arahan baharu.
+- Perbezaan peta dalam branch berbanding LIVE yang dikekalkan:
+  1. Pembaikan peta Vendor yang kelabu di LIVE (`let L` → `ORDERS`). Tanpa pembaikan ini, peta Vendor tidak dapat berfungsi seperti peta lain.
+  2. Pusat peta Customer dan Vendor serta bias carian alamat ikut lokasi pengguna, bukan Kota Bharu tetap. Ini mengikut arahan lokasi dinamik Pengasas. Pin, seret, laluan, skrin penuh dan zoom tidak berubah.
