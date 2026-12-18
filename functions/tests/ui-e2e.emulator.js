@@ -456,6 +456,12 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok(await pvd.$eval(card,d=>!!d.querySelector('.order-details .rider-assigned-card')&&!!d.querySelector('.order-details .acts [data-a="can"]')),'butang kekal dalam kad walaupun Rider ditugaskan');
     // Rider: butang ambil barang dikunci selagi kedai belum Siap
     await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForSelector('#tabs [data-t="aktif"]',{timeout:30000}); await prp.click('#tabs [data-t="aktif"]'); await prp.waitForFunction(id=>/Menunggu kedai sahkan item \(0\/2\)/.test((document.querySelector('[data-k="'+id+'"][data-a="lock"]')||{}).textContent||''),FID,{timeout:30000});
+    // V97: 'Lihat info' Rider dibuka sebagai popup yang kekal terbuka walaupun senarai dikemas kini (7 s)
+    await prp.click('details[data-k="'+FID+'"] summary.order-summary');
+    await prp.waitForSelector('#ocPop:not([hidden]) #ocpB [data-a="lock"]',{timeout:5000});
+    await prp.waitForTimeout(8000);
+    ok(await prp.$eval('#ocPop',p=>!p.hidden&&/Menunggu kedai/.test(p.textContent)),'Rider: popup Lihat info kekal terbuka selepas kemas kini senarai');
+    await prp.click('#ocPop .ocp-x'); ok(await prp.$eval('#ocPop',p=>p.hidden),'Rider: popup ditutup dengan ✕');
     await pvd.$eval(card+' [data-chk="i0"]',c=>c.click());
     for(let i=0;i<20&&!(await dbGet('vorders/'+vUid+'/'+FID+'/chk/i0'));i++) await pvd.waitForTimeout(300);
     await pvd.waitForFunction(s=>{const d=document.querySelector(s);return d&&d.querySelector('[data-chk="i0"]').checked},card,{timeout:15000});

@@ -55,6 +55,15 @@ html body #done .dn-acts .btn.gry{background:#f1f5f9!important;border:1px solid 
 @keyframes dnUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes dnDraw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){#done .mbox.dn,#done .dn-ok *{animation:none!important;stroke-dashoffset:0!important}}
+#ocPop{position:fixed;inset:0;z-index:5900;background:rgba(5,12,24,.62);display:flex;align-items:flex-end;justify-content:center}
+#ocPop[hidden]{display:none!important}
+html body #ocPop .ocp-sh{width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;margin:0!important;padding:0!important;border-radius:22px 22px 0 0!important;box-shadow:0 -10px 34px rgba(0,0,0,.35);animation:ocpU .18s ease-out;overflow:hidden}
+html body #ocPop .ocp-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(127,127,127,.25)}
+html body #ocPop .ocp-hd b{font-size:19px}
+html body #ocPop .ocp-x{flex:none;border:0;width:42px;height:42px;border-radius:12px;background:#e11d48!important;color:#fff!important;font-size:18px;font-weight:800;cursor:pointer}
+html body #ocPop .ocp-bd{overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 16px calc(18px + env(safe-area-inset-bottom))}
+body.ocp-lock{overflow:hidden}
+@keyframes ocpU{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 </style>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="myriderku-brand.css">
@@ -342,7 +351,7 @@ function card(o){
   const vWait=o.status==='diterima'&&o.marketplace&&!['siap','selesai'].includes(o.vendorStatus), vc=o.vendorCheck||{};
   if(vWait) nx=['lock','⏳ Menunggu kedai sahkan item'+(vc.total?' ('+(+vc.done||0)+'/'+vc.total+')':'')+' & tanda Siap','gry'];
   const p=[o.pick.lat,o.pick.lng], d=[o.drop.lat,o.drop.lng], dd=o.status==='baru'?distTo(o):null;
-  return `<details class="card order-compact" ${o.status==='baru'&&!ok?'style="opacity:.7"':''}><summary class="order-summary"><b>#${esc(o.ref)}</b><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge b-${o.status}">${o.status}</span></div>
+  return `<details class="card order-compact" data-k="${esc(o.k)}" ${o.status==='baru'&&!ok?'style="opacity:.7"':''}><summary class="order-summary"><b>#${esc(o.ref)}</b><span class="order-summary-hint">Lihat info <span aria-hidden="true">›</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge b-${o.status}">${o.status}</span></div>
   <div class="mut" style="margin:4px 0 8px">${RKB.hm(o.createdAt)} · ${esc(o.service)} · ${esc(o.vehicle)} · ${(+o.km||0).toFixed(1)} KM${dd!=null?` · 📏 ${dd.toFixed(1)} KM dari anda`:''}</div>
   <div class="row"><span>📍 Ambil</span><span>${esc(o.pick.addr)}</span></div>
   <div class="row"><span>🏁 Hantar</span><span>${esc(o.drop.addr)}</span></div>
@@ -357,6 +366,24 @@ function card(o){
   ${active(o)?`<div class="acts" style="margin-top:8px"><a class="btn gry sm" href="tel:+${RKB.tel(ph)}">📞 Call</a><a class="btn gry sm" target="_blank" href="https://wa.me/${RKB.tel(ph)}">💬 WhatsApp</a><a class="btn blu sm" target="_blank" href="${RKB.gmNav(o.status==='diterima'?p:d)}">🧭 ${o.status==='diterima'?'Ke Ambil':'Ke Hantar'}</a><a class="btn gry sm" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${RKB.f6(o.status==='diterima'?p:d)}&navigate=yes">🚙 Waze</a>${(()=>{ const m=String(rv).match(/\+?\d[\d\s-]{7,14}\d/), rp=m?RKB.tel(m[0]):''; return rp?`<a class="btn gry sm" href="tel:+${rp}">📞 Penerima</a><a class="btn gry sm" target="_blank" href="https://wa.me/${rp}">💬 Penerima</a>`:'' })()}</div>
   <div class="acts"><details class="more" style="flex:1 1 auto"><summary class="btn gry sm" style="display:block">⋯ Lagi</summary><div class="acts"><button class="btn gry sm" data-a="show" data-k="${o.k}">🗺️ Peta</button><a class="btn gry sm" target="_blank" href="${RKB.gmNav(p)}">🧭 Ke Ambil</a><a class="btn gry sm" target="_blank" href="${RKB.gmNav(d)}">🧭 Ke Hantar</a><a class="btn gry sm" target="_blank" href="${RKB.gmFull(p,d,o.vehicle)}">🗺️ Laluan penuh</a></div></details><button class="btn gry sm" data-a="chat" data-k="${o.k}" style="flex:0 0 auto">💬 Chat</button><button class="btn gry sm" data-a="sos" data-k="${o.k}" style="flex:0 0 auto;border:1px solid #ef4444">🆘 SOS</button></div>`:''}</div></details>`;
 }
+/* V97: "Lihat info" dibuka sebagai POPUP tetap. Senarai dikemas kini setiap 7 s (dan bila GPS berubah);
+   dahulu kad <details> tertutup/berkelip setiap kali senarai dilukis semula. Popup kekal terbuka dan
+   kandungannya dikemas kini di tempat yang sama. Butang dalam popup guna pengendali #list yang sama. */
+let popK=null;
+function ocPop(){ let p=document.getElementById('ocPop'); if(p) return p;
+  p=document.createElement('div'); p.id='ocPop'; p.hidden=true;
+  p.innerHTML='<div class="ocp-sh card" role="dialog" aria-modal="true" aria-labelledby="ocpT"><div class="ocp-hd"><b id="ocpT"></b><button type="button" class="ocp-x" aria-label="Tutup">✕</button></div><div class="ocp-bd" id="ocpB"></div></div>';
+  p.addEventListener('click',e=>{ if(e.target===p||(e.target.closest&&e.target.closest('.ocp-x'))) ocClose(); });
+  p.querySelector('#ocpB').addEventListener('click',e=>{ const b=e.target.closest('button[data-a]'); if(b&&b.dataset.a==='show') ocClose(); const h=$('#list').onclick; if(h) h(e); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&popK) ocClose(); });
+  document.body.appendChild(p); return p; }
+function ocClose(){ popK=null; const p=document.getElementById('ocPop'); if(p) p.hidden=true; document.body.classList.remove('ocp-lock'); }
+function ocFill(o){ const t=document.createElement('div'); t.innerHTML=card(o); const d=t.querySelector('.order-details'), B=document.getElementById('ocpB'), h=d?d.innerHTML:'';
+  if(B._h!==h){ const st=B.scrollTop; B.innerHTML=h; B._h=h; B.scrollTop=st; }
+  document.getElementById('ocpT').textContent='#'+(o.ref||''); }
+function ocOpen(k){ const o=list().find(x=>x.k===k); if(!o) return; popK=k; const p=ocPop(); document.getElementById('ocpB')._h=null; ocFill(o); p.hidden=false; document.body.classList.add('ocp-lock'); }
+function ocSync(L){ if(!popK) return; const o=(L||[]).find(x=>x.k===popK); if(!o){ ocClose(); return } ocFill(o); }
+document.addEventListener('click',e=>{ const s=e.target.closest&&e.target.closest('#list summary.order-summary'); if(!s) return; e.preventDefault(); const d=s.closest('details[data-k]'); if(d) ocOpen(d.getAttribute('data-k')); });
 function render(){
   if(!user||me.approved!==true) return; renderTabs();
   if(jobCur&&(!orders[jobCur]||orders[jobCur].status!=='baru')) nextJob();
@@ -366,7 +393,7 @@ function render(){
   $('#list').innerHTML=L.length?L.map(o=>{ let h=''; if(tab==='baru'&&!eligible(o)&&!shownHdr){ shownHdr=true; h='<div class="mut" style="margin:14px 2px 0;font-weight:700">🔒 Tak layak (nilai job melebihi wallet anda)</div>' } return h+card(o) }).join(''):`<div class="card mut" style="text-align:center">${tab==='baru'?'Tiada order baru. Skrin ni kemas kini sendiri.':'Tiada order.'}</div>`;
   const a=list().filter(active); a.forEach(o=>ensureContact(o.k));
   if(!a.length){ sel=null } else if(!sel||!a.find(o=>o.k===sel)){ sel=a[0].k }
-  updMap(); dutyUpdate();
+  updMap(); dutyUpdate(); ocSync(L);
 }
 $('#list').onclick=async e=>{
   const b=e.target.closest('button[data-a]'); if(!b) return; const k=b.dataset.k, a=b.dataset.a;

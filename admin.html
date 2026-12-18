@@ -554,6 +554,10 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <style>
 .leaflet-container.myr-map-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;border-radius:0!important;background:#fff}
 .myr-map-fs-exit{position:absolute;top:12px;right:12px;z-index:10000;border:0;border-radius:12px;padding:10px 13px;background:#111827;color:#fff;font-weight:700;box-shadow:0 2px 10px #0003}
+
+/* V97: butang skrin penuh peta Radar — teks dipaksa putih oleh '.card button{color:#fff!important}' lalu nampak kosong */
+html body.role-admin .leaflet-container .fsb{background:#fff!important;color:#0d1b2e!important;border:1px solid #d5dbe4!important}
+html body.role-admin .leaflet-container.fs .fsb{background:#e11d48!important;color:#fff!important;border-color:#e11d48!important}
 </style>
 <script>
 (()=>{
