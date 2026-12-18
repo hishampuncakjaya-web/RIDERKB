@@ -1,30 +1,219 @@
-<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MYRIDERKU</title>
-<meta name="theme-color" content="#2a0000">
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MYRIDERKU — Satu platform. Pelbagai keperluan.</title>
+<meta name="description" content="MYRIDERKU menghubungkan pelanggan, perniagaan dan rider tempatan di Kota Bharu dan sekitarnya.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="preload" as="image" href="myriderku-home.jpg">
-<style>
-html,body{margin:0;height:100%}
-body{background:#1c0000;font-family:system-ui,sans-serif;color:#f4e3b5;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;overflow-x:hidden}
-body::before{content:'';position:fixed;inset:-40px;background:url(myriderku-home.jpg) center/cover no-repeat;filter:blur(22px) brightness(.55);z-index:-1}
-.home{position:relative;box-shadow:0 0 40px 10px rgba(0,0,0,.6);width:min(100vw,calc(100dvh * .6874));aspect-ratio:1040/1513;background:url(myriderku-home.jpg) center/100% 100% no-repeat}
-@supports not (height:100dvh){.home{width:min(100vw,calc(100vh * .6874))}}
-.home h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.home a{position:absolute;left:10%;width:80%;border-radius:18px;color:transparent;font-size:1px;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s,background .12s}
-.home a span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.home a:active{transform:scale(.97);background:rgba(255,215,120,.16);box-shadow:0 0 26px 6px rgba(255,190,70,.55)}
-.home a:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
-.home .c{top:28.2%;height:10.2%}.home .r{top:41%;height:10.3%}.home .v{top:53.6%;height:10.3%}.home .a{top:66.2%;height:10.5%}
-.tip{font-size:12.5px;opacity:.75;text-align:center;padding:8px 16px calc(10px + env(safe-area-inset-bottom));max-width:420px}
-</style>
 <script>try{var q=/[?&]ref=([A-Za-z0-9]{4,16})/.exec(location.search);if(q)localStorage.setItem('mrk_ref',q[1].toUpperCase())}catch(e){}</script>
+<style>
+:root{--g:#1f8a3b;--gd:#166b2d;--gl:#e9f6ec;--ink:#0d1b2e;--mut:#4a5568;--line:#e6eaef}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;-webkit-text-size-adjust:100%}
+a{color:inherit}img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.hd{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hd .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:900;font-size:19px;letter-spacing:.2px;flex:none}
+.logo svg{width:34px;height:26px}
+.nav{display:flex;gap:4px;margin:0 auto;overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+.nav a{text-decoration:none;font-weight:600;font-size:14.5px;padding:8px 11px;border-radius:9px;white-space:nowrap;color:#1d2735}
+.nav a:hover,.nav a.on{color:var(--g)}
+.acts{display:flex;gap:8px;flex:none}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;font-size:15px;padding:11px 18px;border-radius:11px;text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform .12s,background .12s}
+.b:active{transform:scale(.97)}
+.b.g{background:var(--g);color:#fff}.b.g:hover{background:var(--gd)}
+.b.o{background:#fff;color:var(--ink);border-color:#cbd3dc}.b.o:hover{border-color:var(--ink)}
+.b.sm{font-size:13.5px;padding:8px 13px}
+.b svg{width:18px;height:18px;flex:none}
+.hero{background:linear-gradient(180deg,#f6f8f7,#fff)}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:26px;align-items:center;padding-top:34px;padding-bottom:30px}
+.hero h1{font-size:clamp(38px,6vw,60px);margin:0;font-weight:900;letter-spacing:-.5px;line-height:1}
+.hero h2{font-size:clamp(21px,2.6vw,30px);margin:12px 0 10px;line-height:1.2;font-weight:800}
+.hero p.lead{font-size:17px;color:#2d3748;line-height:1.5;margin:0 0 18px}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.feat{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;line-height:1.25}
+.ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--g);flex:none}
+.ic svg{width:22px;height:22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pc{position:relative;border-radius:18px;overflow:hidden;text-decoration:none;background:#ddd;aspect-ratio:3/4;box-shadow:0 8px 24px rgba(13,27,46,.12);transition:transform .15s}
+.pc:hover{transform:translateY(-3px)}.pc:active{transform:scale(.98)}
+.pc img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.pc .lb{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(255,255,255,.95);border-radius:13px;padding:9px 10px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.pc .lb .dot{width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;flex:none}.pc .lb .dot svg{width:19px;height:19px}
+.pc .lb b{display:block;font-size:15px}.pc .lb span{display:block;font-size:11.5px;color:var(--mut);line-height:1.25}
+.sec{padding:30px 0}
+.sec h3{font-size:clamp(22px,3vw,28px);margin:0 0 6px;font-weight:900}
+.sec .sub{color:var(--mut);margin:0 0 18px;font-size:15px}
+.what{display:grid;grid-template-columns:1.2fr repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.what>div{padding:22px 18px}.what>div+div{border-left:1px solid var(--line)}
+.what h3{font-size:24px}.what p{margin:0;color:#2d3748;line-height:1.5;font-size:15px}
+.who{display:flex;gap:12px}.who .ic{background:var(--g);color:#fff;border:0;border-radius:50%;width:46px;height:46px}
+.who b{display:block;font-size:17px;margin:2px 0 4px}
+.who p{font-size:14px!important}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;padding:14px 8px 12px;border-radius:14px;font-size:13px;font-weight:700;text-align:center;line-height:1.2;transition:transform .12s,box-shadow .12s}
+.cat:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-2px)}
+.cat i{font-style:normal;font-size:28px;line-height:1}
+.c1{background:#fff3e6}.c2{background:#eaf7ec}.c3{background:#fdecef}.c4{background:#e8f3fd}.c5{background:#eef0fb}.c6{background:#f3eefc}.c7{background:#fff8e1}.c8{background:#e6f6f4}
+.shead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.lnk{color:var(--g);font-weight:800;text-decoration:none;font-size:15px;white-space:nowrap}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+.step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.step .ic{width:46px;height:46px;margin-bottom:10px}
+.step b{display:flex;align-items:center;gap:8px;font-size:17px}
+.step b::before{counter-increment:s;content:counter(s);background:var(--g);color:#fff;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:13px}
+.step p{margin:6px 0 0;color:var(--mut);font-size:14px;line-height:1.45}
+.adv{background:var(--gl);border-radius:18px;padding:20px 22px}
+.adv h3{font-size:22px}.adv ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px}
+.adv li{display:flex;gap:10px;font-size:15px;line-height:1.4}
+.adv li::before{content:'✓';flex:none;width:21px;height:21px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:900;margin-top:1px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.role{display:flex;gap:12px;align-items:center;text-decoration:none;border:1.5px solid var(--line);border-radius:16px;padding:14px;background:#fff;transition:border-color .12s,transform .12s}
+.role:hover{border-color:var(--g)}.role:active{transform:scale(.98)}
+.role img{width:58px;height:58px;border-radius:12px;object-fit:cover;object-position:50% 20%;flex:none}
+.role b{display:block;font-size:17px}.role span{font-size:13px;color:var(--mut)}
+.role em{margin-left:auto;font-style:normal;color:var(--g);font-size:22px;font-weight:900}
+.faq details{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
+.faq summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:'⌄';font-size:20px;line-height:.8;transition:transform .15s}
+.faq details[open] summary::after{transform:rotate(180deg)}
+.faq details p{margin:0;padding:0 16px 14px;color:#2d3748;line-height:1.5;font-size:14.5px}
+.faq ol{padding:0 16px 14px 36px;margin:0;line-height:1.6;color:#2d3748;font-size:14.5px}
+.join{background:linear-gradient(135deg,#1f8a3b,#13652a);color:#fff;border-radius:20px;padding:26px 22px;text-align:center;align-self:start}
+.join h3{font-size:26px;margin:0 0 6px}.join p{margin:0 0 16px;opacity:.92}
+.join .b{background:#fff;color:var(--ink)}
+.ft{border-top:1px solid var(--line);padding:22px 0 calc(22px + env(safe-area-inset-bottom));color:var(--mut);font-size:13.5px;line-height:1.6}
+.ft a{color:var(--mut)}
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;padding-top:22px}
+  .what{grid-template-columns:1fr 1fr}.what>div:first-child{grid-column:1/-1}.what>div+div{border-left:0;border-top:1px solid var(--line)}
+  .two{grid-template-columns:1fr}.roles{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .hd .wrap{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:6px;gap:6px 10px}
+  .acts{margin-left:auto}.nav{order:3;width:100%;margin:0}
+  .nav a{padding:6px 9px;font-size:13.5px}
+  .feats{grid-template-columns:1fr;gap:8px}
+  .people{gap:7px}.pc{border-radius:14px}.pc .lb{left:5px;right:5px;bottom:5px;padding:6px;flex-direction:column;text-align:center;gap:4px}
+  .pc .lb .dot{width:28px;height:28px}.pc .lb span{display:none}.pc .lb b{font-size:13px}
+  .what{grid-template-columns:1fr}.steps{grid-template-columns:1fr}
+  .cats{grid-template-columns:repeat(3,1fr)}
+  .cta .b{flex:1}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
 </head>
 <body>
-<main class="home">
-<h1>MYRIDERKU — Platform Komuniti &amp; Penghantaran Tempatan</h1>
-<a class="c" href="customer.html"><span>Pelanggan — Buat Tempahan &amp; Beli Produk</span></a>
-<a class="r" href="rider.html"><span>Rider — Terima Tugasan &amp; Hantar</span></a>
-<a class="v" href="vendor.html"><span>Vendor — Jual Produk &amp; Urus Pesanan</span></a>
-<a class="a" href="admin.html"><span>Admin — Urus Platform &amp; Sistem</span></a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/></symbol>
+ <symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/></symbol>
+ <symbol id="i-moto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h6l3-6h-4l-2 3H8M14 7h3l1.5 4"/><path d="M3 11h5"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+ <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+ <symbol id="i-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="hd"><div class="wrap">
+ <a class="logo" href="#utama" aria-label="MYRIDERKU — Utama"><svg viewBox="0 0 34 26" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" x2="1"><stop offset="0" stop-color="#8c1d12"/><stop offset="1" stop-color="#e8452c"/></linearGradient></defs><path d="M3 23L11 4l7 11" fill="none" stroke="url(#lg1)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 15l5-11 8 19" fill="none" stroke="#25a244" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>MYRIDERKU</a>
+ <nav class="nav" aria-label="Menu utama">
+  <a href="#utama" class="on">Utama</a><a href="#tentang">Tentang Kami</a><a href="#fungsi">Perkhidmatan</a><a href="#kategori">Perniagaan</a><a href="rider.html">Rider</a><a href="#faq">Bantuan</a>
+ </nav>
+ <div class="acts"><a class="b o sm" href="#sertai">Log Masuk</a><a class="b g sm" href="#sertai">Daftar Sekarang</a></div>
+</div></header>
+
+<main>
+<section class="hero" id="utama"><div class="wrap">
+ <div>
+  <h1>MYRIDERKU</h1>
+  <h2>Satu platform. Pelbagai keperluan.<br>Lebih mudah untuk semua.</h2>
+  <p class="lead">Menghubungkan pelanggan, perniagaan dan rider tempatan melalui satu platform digital yang mudah digunakan.</p>
+  <div class="feats">
+   <div class="feat"><span class="ic"><svg><use href="#i-cart"/></svg></span>Beli &amp; Dapatkan Pelbagai Keperluan</div>
+   <div class="feat"><span class="ic"><svg><use href="#i-shop"/></svg></span>Kembangkan Perniagaan Anda</div>
+   <div class="feat"><span class="ic"><svg><use href="#i-moto"/></svg></span>Peluang Pendapatan Fleksibel</div>
+  </div>
+  <div class="cta"><a class="b g" href="#pasang"><svg><use href="#i-dl"/></svg>Pasang Aplikasi</a><a class="b o" href="#sertai">Sertai Sekarang <svg><use href="#i-arr"/></svg></a></div>
+ </div>
+ <div class="people">
+  <a class="pc" href="customer.html"><img src="home-c.jpg" alt="Pelanggan menggunakan telefon" width="580" height="492"><div class="lb"><span class="dot"><svg><use href="#i-cart"/></svg></span><div><b>Customer</b><span>Dapatkan pelbagai produk &amp; perkhidmatan</span></div></div></a>
+  <a class="pc" href="vendor.html"><img src="home-v.jpg" alt="Peniaga di hadapan kedai" width="600" height="492"><div class="lb"><span class="dot"><svg><use href="#i-shop"/></svg></span><div><b>Vendor</b><span>Jual produk &amp; perkhidmatan anda</span></div></div></a>
+  <a class="pc" href="rider.html"><img src="home-r.jpg" alt="Rider MYRIDERKU" width="660" height="492"><div class="lb"><span class="dot"><svg><use href="#i-moto"/></svg></span><div><b>Rider</b><span>Jana pendapatan dengan penghantaran</span></div></div></a>
+ </div>
+</div></section>
+
+<section class="sec" id="tentang"><div class="wrap"><div class="what">
+ <div><h3>Apa itu MYRIDERKU?</h3><p>MYRIDERKU ialah platform tempatan yang memudahkan urusan harian, menyokong perkembangan perniagaan kecil dan memberi peluang pendapatan kepada rider.</p></div>
+ <div class="who"><span class="ic"><svg><use href="#i-users"/></svg></span><div><b>Untuk Pelanggan</b><p>Tempah rider, beli dari kedai tempatan dan jejak pesanan dalam satu aplikasi.</p></div></div>
+ <div class="who"><span class="ic"><svg><use href="#i-shop"/></svg></span><div><b>Untuk Perniagaan</b><p>Pasarkan produk dan perkhidmatan anda kepada lebih ramai pelanggan.</p></div></div>
+ <div class="who"><span class="ic"><svg><use href="#i-moto"/></svg></span><div><b>Untuk Rider</b><p>Peluang menjana pendapatan dengan masa kerja yang fleksibel.</p></div></div>
+</div></div></section>
+
+<section class="sec" id="kategori" style="padding-top:6px"><div class="wrap">
+ <div class="shead"><div><h3>Pelbagai Kategori Perniagaan</h3><p class="sub">Bukan sekadar makanan. Pelbagai jenis perniagaan boleh menyertai MYRIDERKU.</p></div><a class="lnk" href="customer-shop.html">Lihat Semua Kedai →</a></div>
+ <div class="cats">
+  <a class="cat c1" href="customer-shop.html?cat=Makanan%20%26%20Minuman"><i>🍽️</i>Makanan &amp; Minuman</a>
+  <a class="cat c2" href="customer-shop.html?cat=Runcit%20%26%20Mini%20Mart"><i>🛒</i>Runcit &amp; Mini Mart</a>
+  <a class="cat c3" href="customer-shop.html?cat=Kecantikan%20%26%20Penjagaan%20Diri"><i>💄</i>Kecantikan &amp; Penjagaan Diri</a>
+  <a class="cat c4" href="customer-shop.html?cat=Fesyen%20%26%20Pakaian"><i>👕</i>Fesyen &amp; Pakaian</a>
+  <a class="cat c5" href="customer-shop.html?cat=Elektronik%20%26%20Telefon"><i>📱</i>Elektronik &amp; Telefon</a>
+  <a class="cat c2" href="customer-shop.html?cat=Pertanian%20%26%20Hasil%20Kampung"><i>🌱</i>Pertanian &amp; Hasil Kampung</a>
+  <a class="cat c6" href="customer-shop.html?cat=Servis%20%26%20Pembaikan"><i>🛠️</i>Servis &amp; Pembaikan</a>
+  <a class="cat c3" href="customer-shop.html?cat=Kesihatan%20%26%20Farmasi"><i>💊</i>Kesihatan &amp; Farmasi</a>
+  <a class="cat c4" href="customer-shop.html?cat=Automotif%20%26%20Alat%20Ganti"><i>🚗</i>Automotif &amp; Alat Ganti</a>
+  <a class="cat c7" href="customer-shop.html?cat=Hadiah%20%26%20Bunga"><i>🎁</i>Hadiah &amp; Bunga</a>
+  <a class="cat c8" href="customer-shop.html?cat=Hardware%20%26%20Perkakasan"><i>🔧</i>Hardware &amp; Perkakasan</a>
+  <a class="cat c5" href="customer-shop.html?cat=Dobi%20%26%20Cucian"><i>🧺</i>Dobi &amp; Cucian</a>
+  <a class="cat c6" href="customer-shop.html?cat=Lain-lain"><i>•••</i>Lain-lain</a>
+ </div>
+</div></section>
+
+<section class="sec" id="fungsi"><div class="wrap two">
+ <div><h3>Bagaimana MYRIDERKU Berfungsi?</h3><p class="sub">Tiga langkah mudah.</p>
+  <div class="steps">
+   <div class="step"><span class="ic"><svg><use href="#i-phone"/></svg></span><b>Pilih</b><p>Cari produk atau perkhidmatan yang anda perlukan, atau tempah rider untuk hantar barang.</p></div>
+   <div class="step"><span class="ic"><svg><use href="#i-cart"/></svg></span><b>Pesan</b><p>Buat pesanan dengan mudah dalam aplikasi.</p></div>
+   <div class="step"><span class="ic"><svg><use href="#i-moto"/></svg></span><b>Dapatkan</b><p>Pesanan dihantar oleh rider berdekatan ke lokasi anda. Jejak rider secara langsung.</p></div>
+  </div>
+ </div>
+ <div class="adv"><h3>Kelebihan Menggunakan MYRIDERKU</h3><ul>
+  <li>Menyokong pelbagai jenis perniagaan tempatan.</li>
+  <li>Mudah digunakan oleh semua.</li>
+  <li>Peluang pendapatan untuk rider.</li>
+  <li>Urusan pesanan, pembayaran dan penghantaran dalam satu platform.</li>
+ </ul></div>
+</div></section>
+
+<section class="sec" id="sertai"><div class="wrap">
+ <h3>Masuk atau Daftar</h3><p class="sub">Pilih peranan anda. Akaun Vendor dan Rider baharu perlu diluluskan oleh Admin MYRIDERKU.</p>
+ <div class="roles">
+  <a class="role" href="customer.html"><img src="home-c.jpg" alt=""><div><b>Pelanggan</b><span>Buat tempahan &amp; beli produk</span></div><em>›</em></a>
+  <a class="role" href="vendor.html"><img src="home-v.jpg" alt=""><div><b>Vendor</b><span>Jual produk &amp; urus pesanan</span></div><em>›</em></a>
+  <a class="role" href="rider.html"><img src="home-r.jpg" alt=""><div><b>Rider</b><span>Terima tugasan &amp; hantar</span></div><em>›</em></a>
+ </div>
+</div></section>
+
+<section class="sec faq" id="faq"><div class="wrap two">
+ <div><h3>Soalan Lazim (FAQ)</h3><p class="sub">Beberapa soalan yang sering ditanya.</p>
+  <details><summary>Siapa yang boleh menyertai MYRIDERKU?</summary><p>Pelanggan, peniaga (Vendor) dan rider di kawasan liputan kami. Pelanggan boleh terus menggunakan aplikasi. Vendor dan Rider perlu mendaftar dan menunggu kelulusan Admin MYRIDERKU.</p></details>
+  <details><summary>Adakah hanya perniagaan makanan boleh daftar?</summary><p>Tidak. Runcit, fesyen, kecantikan, kesihatan, elektronik, pertanian, servis, automotif, hadiah, dobi dan banyak lagi boleh menyertai.</p></details>
+  <details><summary>Bagaimana cara untuk menjadi rider?</summary><p>Buka <a href="rider.html">app Rider</a>, daftar dan lengkapkan maklumat anda. Selepas Admin meluluskan akaun, anda boleh ONLINE dan menerima tugasan berdekatan.</p></details>
+  <details><summary>Di mana kawasan liputan MYRIDERKU?</summary><p>Bandar Kota Bharu, Kubang Kerian, Pengkalan Chepa, Wakaf Bharu, Pasir Tumboh dan sekitarnya.</p></details>
+  <details id="pasang"><summary>Bagaimana memasang aplikasi MYRIDERKU?</summary><p>MYRIDERKU dipasang terus dari Chrome, tanpa Play Store:</p><ol><li>Pilih peranan anda di bahagian <a href="#sertai">Masuk atau Daftar</a>.</li><li>Dalam app itu, tekan ⋮ di Chrome → <b>Pasang app</b> (atau butang Pasang dalam app).</li><li>Ikon MYRIDERKU akan muncul di skrin utama telefon.</li></ol></details>
+ </div>
+ <div class="join"><h3>Sertai MYRIDERKU Hari Ini</h3><p>Sama ada anda pelanggan, peniaga atau rider, MYRIDERKU memudahkan urusan anda.</p><a class="b" href="#sertai">Daftar Sekarang <svg><use href="#i-arr"/></svg></a></div>
+</div></section>
 </main>
-<p class="tip">Untuk pasang app: tekan peranan anda di atas dahulu, kemudian dalam app itu tekan ⋮ di Chrome → <b>Pasang app</b> (atau butang Pasang dalam app).</p>
+
+<footer class="ft"><div class="wrap">© MYRIDERKU · Platform komuniti &amp; penghantaran tempatan, Kelantan.<br>
+<a href="komuniti.html">Komuniti</a> · <a href="customer-track.html">Jejak pesanan</a> · <a href="admin.html">Admin</a></div></footer>
+<script>
+(function(){
+ var p=document.getElementById('pasang');
+ document.querySelectorAll('a[href="#pasang"]').forEach(function(a){a.addEventListener('click',function(){p.open=true})});
+ var L=[].slice.call(document.querySelectorAll('.nav a[href^="#"]'));if(!('IntersectionObserver' in window))return;
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)L.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)})})},{rootMargin:'-45% 0px -50% 0px'});
+ L.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)});
+})();
+</script>
 </body></html>

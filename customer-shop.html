@@ -169,6 +169,7 @@ async function home(){
   const E=Object.entries(shops).sort((a,b)=>(!!b[1].open-!!a[1].open)||String(a[1].name).localeCompare(String(b[1].name)));
   let activeCat='Semua', query='';
   const cats=['Semua','Makanan & Minuman','Runcit & Mini Mart','Fesyen & Pakaian','Kecantikan & Penjagaan Diri','Kesihatan & Farmasi','Elektronik & Telefon','Hardware & Perkakasan','Automotif & Alat Ganti','Pertanian & Hasil Kampung','Hadiah & Bunga','Dobi & Cucian','Servis & Pembaikan','Lain-lain'];
+  { const qc=Q.get('cat'); if(qc&&cats.includes(qc)) activeCat=qc; }   // dari laman utama: kategori terus ditapis
   /* V93: laman utama gaya aplikasi makanan — carian, kategori ikon, promosi, susunan, jarak & anggaran masa. */
   let sort='rec', me=null; try{ me=JSON.parse(localStorage.getItem('rkb-geo')||'null') }catch(_){}
   const km=s=>me&&s.lat!=null?RKB.hav([me[0],me[1]],[+s.lat,+s.lng]):null;
