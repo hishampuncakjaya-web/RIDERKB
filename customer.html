@@ -296,12 +296,15 @@ function drawQN(){ $('#qn').innerHTML=(QN[S.service]||[]).map((t,i)=>`<button ty
 $('#qn').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const t=QN[S.service][+b.dataset.i], n=$('#notes'); n.value=(n.value.trim()?n.value.replace(/\s+$/,'')+'\n':'')+'• '+t; n.classList.remove('bad'); $('#notesM').textContent=''; n.focus(); n.setSelectionRange(n.value.length,n.value.length) };
 $$('.svc').forEach(b=>b.onclick=()=>{S.service=b.dataset.s;$$('.svc').forEach(x=>x.classList.toggle('on',x===b));syncItem();drawQN()});
 $$('.popt').forEach(b=>b.onclick=()=>{S.pay=b.dataset.p;$$('.popt').forEach(x=>x.classList.toggle('on',x===b));syncItem();drawPay()});
-let PAY=null;
+let PAY=null, FPX_ON=false;
+/* Suis Bayaran Online (Billplz) dari Admin: jika hidup, beritahu awal bahawa FPX/Kad ada di halaman jejak (sama seperti Kedai). */
+try{ if(window.MYRIDERKU_V81&&MYRIDERKU_V81.featureFlags) setTimeout(()=>MYRIDERKU_V81.featureFlags().then(r=>{ FPX_ON=!!(r&&r.data&&r.data.flags&&r.data.flags.bayaranOnline); const ob=document.querySelector('.popt[data-p="online"]'); if(ob&&FPX_ON) ob.textContent='🏦 FPX / Kad / QR'; drawPay() }).catch(()=>{}),1200) }catch(_){}
+const FPX_NOTE=()=>FPX_ON?'<div style="background:#e8f5ec;border:1.5px solid #1f8a3b;border-radius:12px;padding:10px 12px;margin:8px 0;color:#0d3b1c"><b>🏦 Boleh bayar FPX / Kad (Billplz)</b><br>Selepas tempahan dihantar, tekan butang <b>Bayar FPX / Kad</b> di halaman jejak. Bayaran disahkan automatik oleh bank — tiada resit perlu dimuat naik. Atau bayar manual di bawah:</div>':'';
 function drawPay(){ const b=$('#payInfo'); if(S.pay!=='online'){ b.style.display='none'; return }
   b.style.display='block';
-  if(PAY&&(PAY.acc||PAY.qr)){ b.innerHTML='<b>💳 Bayar dahulu</b><br>Selepas tempahan dihantar, anda ada <b>15 minit</b> untuk bayar jumlah tepat dan muat naik resit di halaman jejak. Rider dicari selepas Admin MYRIDERKU sahkan bayaran.<br>'+(PAY.bank?esc(PAY.bank)+'<br>':'')+(PAY.acc?'No. akaun: <b>'+esc(PAY.acc)+'</b> <button type="button" class="chip" id="cpAcc" style="min-height:34px;padding:4px 10px">Salin</button><br>':'')+(PAY.name?'Nama: '+esc(PAY.name)+'<br>':'')+(PAY.qr?'<img alt="QR bayaran" src="'+PAY.qr+'">':'')+'<span style="color:var(--mut)">Butiran ini juga ada di halaman jejak order.</span>';
+  if(PAY&&(PAY.acc||PAY.qr)){ b.innerHTML='<b>💳 Bayar dahulu</b><br>Selepas tempahan dihantar, anda ada <b>15 minit</b> untuk bayar jumlah tepat'+(FPX_ON?'':' dan muat naik resit')+' di halaman jejak. Rider dicari selepas bayaran disahkan.<br>'+FPX_NOTE()+(PAY.bank?esc(PAY.bank)+'<br>':'')+(PAY.acc?'No. akaun: <b>'+esc(PAY.acc)+'</b> <button type="button" class="chip" id="cpAcc" style="min-height:34px;padding:4px 10px">Salin</button><br>':'')+(PAY.name?'Nama: '+esc(PAY.name)+'<br>':'')+(PAY.qr?'<img alt="QR bayaran" src="'+PAY.qr+'">':'')+'<span style="color:var(--mut)">Butiran ini juga ada di halaman jejak order.</span>';
     const c=$('#cpAcc'); if(c) c.onclick=()=>{ try{ navigator.clipboard.writeText(PAY.acc); c.textContent='Disalin ✓' }catch(_){} } }
-  else b.innerHTML='<b>💳 Transfer / QR — bayar dahulu</b><br>Selepas tempahan dihantar, butiran akaun MYRIDERKU dipaparkan di halaman jejak. Bayar dalam 15 minit dan muat naik resit; Rider dicari selepas Admin sahkan bayaran.' }
+  else b.innerHTML=FPX_NOTE()+'<b>💳 Transfer / QR — bayar dahulu</b><br>Selepas tempahan dihantar, butiran akaun MYRIDERKU dipaparkan di halaman jejak. Bayar dalam 15 minit dan muat naik resit; Rider dicari selepas Admin sahkan bayaran.' }
 syncItem();
 $$('.opt').forEach(b=>b.onclick=()=>{S.vehicle=b.dataset.v;$$('.opt').forEach(x=>x.classList.toggle('on',x===b));price()});
 $('#rain').onchange=price;
@@ -553,7 +556,7 @@ $('#back').onclick=()=>{ if(postSend){ location.reload(); return } attempt=null;
 const mapLink=ll=>`https://www.google.com/maps?q=${ll[0].toFixed(6)},${ll[1].toFixed(6)}`;
 function summary(){
   const p=parts(), rows=[['Servis',S.service],['Ambil',$('#pick').value],['Hantar',$('#drop').value],...($('#recv').value.trim()?[['Penerima',$('#recv').value.trim()]]:[]),['Jarak',(S.km??0).toFixed(1)+' KM'],
-    ['Kenderaan',S.vehicle],['Bayaran',S.pay==='cash'?'Tunai'+(BUY.includes(S.service)&&+$('#itemEst').value?' · barang ≈ RM'+(+$('#itemEst').value).toFixed(2):''):'Transfer / QR'],['Catatan',$('#notes').value.trim()],['Nama',$('#name').value+' · '+$('#phone').value]];
+    ['Kenderaan',S.vehicle],['Bayaran',S.pay==='cash'?'Tunai'+(BUY.includes(S.service)&&+$('#itemEst').value?' · barang ≈ RM'+(+$('#itemEst').value).toFixed(2):''):(FPX_ON?'FPX / Kad / QR (bayar dahulu)':'Transfer / QR')],['Catatan',$('#notes').value.trim()],['Nama',$('#name').value+' · '+$('#phone').value]];
   let h=rows.map(r=>`<div class="row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
   const b=[['Upah asas',p.base]];
   if(p.extra) b.push(['Jarak ('+Math.max(0,(S.km??0)-FREE_KM).toFixed(1)+' KM tambahan × RM'+rmx(PER_KM)+')',p.extra]);
