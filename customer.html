@@ -140,11 +140,14 @@ body.typing{padding-bottom:24px}
   <button class="x" id="installX" type="button" aria-label="Tutup">✕</button>
 </div>
 
+<div id="cHome"></div>
 <div id="proGrid" style="margin:12px 16px 0"><a href="customer-shop.html">Kedai</a> · <a href="pembimbing.html">Pembimbing</a> · <a href="bank.html?as=customer">Maklumat Bank</a> · <a href="customer-rewards.html">Rewards</a></div>
+<div id="cNear"></div>
 <div id="proKom" style="margin:0 16px"></div>
 <div id="shopnote"></div>
 <div id="again"></div>
 
+<h2 class="ch-sec" id="tempahH">🛵 Hantar barang dengan rider<small>Pilih lokasi ambil &amp; hantar — rider tempatan akan menghantar</small></h2>
 <div class="steps" id="steps">
   <div class="st"><i>1</i>Lokasi</div><div class="st"><i>2</i>Butiran</div><div class="st"><i>3</i>Sahkan</div>
 </div>
@@ -251,6 +254,7 @@ body.typing{padding-bottom:24px}
 <script src="v81-callables.js?v=104"></script>
 <script src="myriderku-pro.js?v=6"></script>
 <script src="mrk-loc.js?v=1"></script>
+<script src="customer-home.js?v=1"></script>
 <script>
 /* Kepala halaman: lokasi dinamik (GPS atau pilihan manual). Tiada lokasi tetap. */
 (function(){ if(!window.MRKLoc) return;
