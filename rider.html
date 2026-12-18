@@ -163,7 +163,8 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="common.js?v=97"></script>
 <script src="map-controls.js?v=88"></script>
 <script src="v81-callables.js?v=104"></script>
-<script src="myriderku-pro.js?v=6"></script>
+<script src="myriderku-pro.js?v=7"></script>
+<script src="wallet-history.js?v=1"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,hav}=RKB;
@@ -293,8 +294,14 @@ function renderTabs(){
   const dn=L.filter(o=>mine(o)&&o.status==='selesai'), sum=a=>a.reduce((s,o)=>s+riderExtras(o).total,0), wk=dn.filter(o=>(o.t&&o.t.selesai||0)>=Date.now()-7*864e5), mo=dn.filter(o=>(o.t&&o.t.selesai||0)>=new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime()), rt=dn.filter(o=>o.rating&&o.rating.stars);
   $('#earn').innerHTML=`Hari ini: ${e.length} order · ${rm(sum(e))}<br>7 hari: ${wk.length} order · ${rm(sum(wk))}<br>Bulan ini: ${mo.length} order · ${rm(sum(mo))}`+(rt.length?`<br>⭐ <b>${(rt.reduce((s,o)=>s+o.rating.stars,0)/rt.length).toFixed(1)}</b> (${rt.length} penilaian)`:'');
   const w=walletBalance(), held=walletReserved(), available=walletAvailable();
-  $('#wal').innerHTML='💰 Wallet Rider: <b>'+rm(w)+'</b><br>Baki tersedia: <b>'+rm(available)+'</b>'+(held>0?'<br>Digunakan sementara: '+rm(held):'');
+  $('#wal').innerHTML='💰 Wallet Rider: <b>'+rm(w)+'</b><br>Baki tersedia: <b>'+rm(available)+'</b>'+(held>0?'<br>Digunakan sementara: '+rm(held):'')+'<br><a href="#" id="walHist" style="color:#93c5fd;font-weight:800;text-decoration:none">📋 Sejarah transaksi ›</a>';
+  const wh=$('#walHist'); if(wh) wh.onclick=e=>{e.preventDefault();openHist('w')};
   $('#topup').href='https://wa.me/'+RKB.tel(RKB.cfg.waNumber)+'?text='+encodeURIComponent('Salam admin, saya rider '+(me.name||'')+'. Nak top up wallet.');
+}
+/* Sejarah Transaksi (wallet-history.js): data sebenar wallet + order selesai */
+function openHist(mode){
+  if(!window.MRKWallet){ tab='selesai'; render(); return }
+  MRKWallet.open({uid:user&&user.uid,node:me,orders,mode,title:'Sejarah Transaksi',extras:riderExtras,completed:list().filter(o=>mine(o)&&o.status==='selesai')});
 }
 /* PRO V2 — grid menu Rider (aliran tugas sedia ada tidak diubah) */
 (function(){ if(!window.MRPro) return;
@@ -302,8 +309,8 @@ function renderTabs(){
   MRPro.grid($('#proGrid'),[
     {label:'Terima Order',ic:'bike',act:()=>jobs('baru')},
     {label:'Tugas Aktif',ic:'truck',act:()=>jobs('aktif')},
-    {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'rider',label:'Wallet Rider',balance:walletBalance(),sub:'Baki tersedia RM '+walletAvailable().toFixed(2)})},
-    {label:'Pendapatan',ic:'chart',act:()=>jobs('selesai')},
+    {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'rider',label:'Wallet Rider',balance:walletBalance(),sub:'Baki tersedia RM '+walletAvailable().toFixed(2),onHistory:()=>openHist('w')})},
+    {label:'Pendapatan',ic:'chart',act:()=>openHist('e')},
     {label:'Prestasi & Ranking',ic:'trophy',tone:'gold',act:()=>MRPro.perf('rider')},
     {label:'Jemput Rakan',ic:'users',act:()=>MRPro.shareReferral()},
     {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('rider')},
@@ -431,7 +438,7 @@ function showDone(k){
   $('#dT').textContent=m.t; $('#dM').textContent=m.m;
   $('#done').classList.remove('hide'); RKB.beep(); try{ navigator.vibrate&&navigator.vibrate([60,40,90]) }catch(_){}
 }
-$('#dList').onclick=()=>{ $('#done').classList.add('hide'); tab='selesai'; render(); setTimeout(()=>{const l=$('#tabs');l&&l.scrollIntoView({behavior:'smooth'})},50) };
+$('#dList').onclick=()=>{ $('#done').classList.add('hide'); openHist('e') };
 $('#dX').onclick=()=>$('#done').classList.add('hide');
 
 /* ---------- Pop up order baru (terdekat dulu) ---------- */

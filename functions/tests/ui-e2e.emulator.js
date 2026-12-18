@@ -275,7 +275,14 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     for(const b of await prp.$$('.mrp-row.soon')) await b.click();
     await prp.waitForTimeout(500); ok(JSON.stringify(await dbGet('withdrawals'))===wBefore,'tiada transaksi');
     await prp.waitForTimeout(3400); if(SHOTS) await prp.screenshot({path:SHOTS+'/wallet.png'});
-    await prp.click('.mrp-x'); });
+    // Sejarah Transaksi: skrin penuh, baki sebenar, tab Wallet & Pendapatan order, tiada tulisan ke DB
+    await prp.click('.mrp-row[data-hist]'); await prp.waitForSelector('#whSheet .wh-bal');
+    ok(/RM50\.00/.test(await prp.textContent('#whSheet .wh-bal')),'sejarah: baki '+await prp.textContent('#whSheet .wh-bal'));
+    await prp.waitForFunction(()=>!/Memuatkan/.test(document.getElementById('whBody').textContent),null,{timeout:15000});
+    await prp.click('#whSheet [data-m="e"]'); ok(await prp.$eval('#whSheet [data-m="e"]',b=>b.classList.contains('on')),'tab pendapatan');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/wallet-history.png'});
+    await prp.click('#whSheet .wh-back'); await prp.waitForFunction(()=>!document.getElementById('whSheet'),null,{timeout:5000});
+    ok(JSON.stringify(await dbGet('withdrawals'))===wBefore,'sejarah tidak menulis'); });
   await T('Rider PRO V2: Prestasi & Ranking dimuat dari backend (peringkat, formula telus)', async()=>{
     await prp.click('#proGrid .mrp-t:has-text("Prestasi")'); await prp.waitForSelector('.mrp-tier',{timeout:30000});
     ok(/Gangsa/.test(await prp.textContent('.mrp-tier')),'peringkat'); await prp.waitForFunction(()=>!/Memuatkan/.test(document.getElementById('mrpLb').textContent),null,{timeout:20000});

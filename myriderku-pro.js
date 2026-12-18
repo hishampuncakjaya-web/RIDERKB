@@ -142,8 +142,9 @@
     var row = function (ic, t, s, href, soon) { return soon ? '<button type="button" class="mrp-row soon" data-soon="' + esc(t) + '"><span class="mrp-i">' + I('lock', 18) + '</span><span>' + esc(t) + '<small>' + esc(s) + '</small></span><span class="mrp-pill">AKAN DATANG</span></button>' : '<a class="mrp-row" href="' + href + '"><span class="mrp-i">' + I(ic, 18) + '</span><span>' + esc(t) + '<small>' + esc(s) + '</small></span>›</a>'; };
     var html = '<div class="mrp-bal"><small>' + esc(opts.label || 'Baki Wallet') + '</small><b>' + (typeof bal === 'number' && isFinite(bal) ? 'RM ' + bal.toFixed(2) : '—') + '</b><small>' + esc(opts.sub || (typeof bal === 'number' ? 'Dikira oleh sistem (ledger pelayan)' : 'Baki dipaparkan dalam halaman Pengeluaran')) + '</small></div>'
       + '<div class="mrp-c">'
+      + (opts.onHistory ? '<button type="button" class="mrp-row" data-hist="1"><span class="mrp-i">' + I('clock', 18) + '</span><span>Sejarah Transaksi<small>Semua pergerakan wallet &amp; pendapatan order, ikut tarikh</small></span><span class="mrp-pill" style="background:#ecfdf3;color:#0b7a43">BAHARU</span></button>' : '')
       + (role === 'customer' ? '' : row('bank', 'Keluarkan', 'Ke akaun bank anda — caj pengeluaran ditanggung pemohon', wd))
-      + row('clock', 'Sejarah', 'Rekod pengeluaran & status', wd)
+      + row('clock', 'Status Pengeluaran', 'Rekod permohonan pengeluaran & status', wd)
       + row('bank', 'Maklumat Bank', 'Akaun untuk menerima pendapatan — disahkan Admin', 'bank.html?as=' + (role === 'rider' || role === 'vendor' ? role : 'customer'))
       + (role === 'customer' ? row('gift', 'Ganjaran Pembimbing', 'Lihat ganjaran jemputan anda', 'pembimbing.html') : '')
       + '</div><div class="mrp-c">'
@@ -153,7 +154,7 @@
       + row('cart', 'Beli Guna Baki Wallet', 'Bayar pesanan menggunakan baki', '', true)
       + '</div><p class="mrp-note">Fungsi bertanda <b>AKAN DATANG</b> dikunci dan tidak memproses sebarang transaksi sehingga integrasi pembayaran, keselamatan, rekonsiliasi dan keperluan undang-undang disahkan. Baki, rekod transaksi dan pengeluaran sedia ada tidak terjejas.</p>';
     var s = sheet('MYRIDERKU Wallet', html);
-    s.bd.addEventListener('click', function (e) { var b = e.target.closest('[data-soon]'); if (b) toast(b.dataset.soon + ' akan datang. Belum diaktifkan.'); });
+    s.bd.addEventListener('click', function (e) { var h = e.target.closest('[data-hist]'); if (h) { s.close(); opts.onHistory(); return; } var b = e.target.closest('[data-soon]'); if (b) toast(b.dataset.soon + ' akan datang. Belum diaktifkan.'); });
     return s;
   }
 
