@@ -67,8 +67,8 @@ input{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;fo
     }).catch(function(e){ $('msg').textContent='Tidak dapat memuatkan: '+(e&&e.message||'cuba lagi'); });
   }
   /* Pautan khusus peranan: asal + halaman app + ?ref=KOD (ditangkap oleh v81-callables.js / index.html, dituntut selepas log masuk). */
-  var ROLES=[['customer','🛵 Pelanggan','Jom tempah penghantaran & makanan di MYRIDERKU Kota Bharu. Daftar guna kod saya '],
-             ['rider','🏍️ Rider','Jom daftar sebagai Rider MYRIDERKU Kota Bharu. Guna kod saya '],
+  var ROLES=[['customer','🛵 Pelanggan','Jom tempah penghantaran & makanan di MYRIDERKU. Daftar guna kod saya '],
+             ['rider','🏍️ Rider','Jom daftar sebagai Rider MYRIDERKU di kawasan anda. Guna kod saya '],
              ['vendor','🏪 Vendor / Kedai','Jom buka kedai anda di MYRIDERKU Marketplace. Daftar guna kod saya ']];
   function drawRoles(code, url){
     var base; try{ base=new URL(url).origin+'/'; }catch(e){ base=location.origin+'/'; }

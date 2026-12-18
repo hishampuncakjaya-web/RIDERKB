@@ -25,7 +25,7 @@
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:150px}
 .wrap{max-width:480px;margin:0 auto}
 header{background:linear-gradient(135deg,#e11d48,#f97316);padding:22px 18px 24px;border-radius:0 0 28px 28px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;border:1px solid rgba(255,255,255,.5);padding:5px 12px;border-radius:99px;margin-bottom:8px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;border:1px solid rgba(255,255,255,.5);padding:5px 12px;border-radius:99px;margin-bottom:8px;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 h1{margin:0;font-size:27px;font-weight:900;letter-spacing:-.5px}
 .sub{font-size:13px;opacity:.9;margin-top:3px}
 .rider{background:rgba(0,0,0,.28);border-radius:14px;padding:10px 12px;text-align:center;font-size:12px;min-width:92px}
@@ -127,11 +127,11 @@ body.typing{padding-bottom:24px}
 <div class="wrap">
 <header>
   <div>
-    <span class="tag">RUNNER KAWASAN KOTA BHARU</span>
+    <span class="tag" id="locTag">📍 MYRIDERKU MALAYSIA</span>
     <h1>MYRIDERKU</h1>
     <div class="sub">Pantas • Amanah • Jimat</div>
   </div>
-  <div class="rider"><b><span class="dot"></span>Kota Bharu</b>Kawasan servis</div>
+  <button type="button" class="rider" id="locBox" aria-label="Lokasi anda — tekan untuk tukar" style="font:inherit;border:0;cursor:pointer;color:inherit"><b><span class="dot"></span><span id="locCity">Pilih lokasi</span></b><span id="locSub">Tekan untuk tetapkan</span><small style="display:block;opacity:.8;margin-top:3px;text-decoration:underline">Tukar lokasi</small></button>
 </header>
 
 <div id="install">
@@ -229,7 +229,7 @@ body.typing{padding-bottom:24px}
   <div style="font-size:12.5px;color:var(--mut);margin-top:12px;line-height:1.6">Upah ialah anggaran. Harga barang (jika beli) dibayar kepada rider. Bayar lepas sampai.</div>
 </section>
 
-<div class="foot"><button id="lg" type="button"></button><button id="th" type="button"></button><br>Liputan: Bandar Kota Bharu, Kubang Kerian, Pengkalan Chepa, Wakaf Bharu, Pasir Tumboh &amp; sekitarnya.</div>
+<div class="foot"><button id="lg" type="button"></button><button id="th" type="button"></button><br><span id="locFoot">MYRIDERKU — platform penghantaran &amp; kedai tempatan Malaysia.</span></div>
 </div>
 
 <div class="bar"><div class="bi">
@@ -250,6 +250,18 @@ body.typing{padding-bottom:24px}
 <script src="map-controls.js?v=88"></script>
 <script src="v81-callables.js?v=104"></script>
 <script src="myriderku-pro.js?v=6"></script>
+<script src="mrk-loc.js?v=1"></script>
+<script>
+/* Kepala halaman: lokasi dinamik (GPS atau pilihan manual). Tiada lokasi tetap. */
+(function(){ if(!window.MRKLoc) return;
+  const T=document.getElementById('locTag'), C=document.getElementById('locCity'), U=document.getElementById('locSub'), F=document.getElementById('locFoot');
+  function draw(v){ const l=MRKLoc.label(v); C.textContent=l.main; U.textContent=l.sub;
+    T.textContent=v&&(v.city||v.state)?'📍 '+String(v.city||v.district||v.state).toUpperCase():'📍 MYRIDERKU MALAYSIA';
+    if(F) F.textContent=v&&(v.city||v.state)?'Lokasi anda: '+[v.city,v.district,v.state].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ')+'. Rider & kedai berdekatan dipaparkan bila tersedia di kawasan anda.':'MYRIDERKU — platform penghantaran & kedai tempatan Malaysia.'; }
+  draw(MRKLoc.get()); MRKLoc.onChange(v=>{ draw(v); try{ drawHot() }catch(_){} try{ if(v&&!S.pick&&!S.drop) map.setView([v.lat,v.lng],13) }catch(_){} });
+  document.getElementById('locBox').onclick=()=>MRKLoc.pick();
+})();
+</script>
 <script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('tempah')</script>
 <script>/* PRO V2 — grid menu Pelanggan (pautan ke fungsi sedia ada; Ride & fungsi wallet baharu dikunci) */
 if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
@@ -270,7 +282,9 @@ let BASE = 5;                    // RM5 untuk 5 km pertama
 let FREE_KM = 5;                 // POLISI: RM5 meliputi 5 KM pertama
 let PER_KM = 1;                  // RM1 setiap km
 let CAR_EXTRA = 10, RAIN_EXTRA = 2;
-const CENTER = [6.1254, 102.2381]; // Kota Bharu
+const LOC0 = window.MRKLoc && MRKLoc.get();
+const CENTER = LOC0 ? [LOC0.lat, LOC0.lng] : [4.2, 108.0];   // lokasi pengguna; jika belum diketahui: seluruh Malaysia (BUKAN Kota Bharu)
+const CENTER_Z = LOC0 ? 13 : 5;
 /* ================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const S = {step:0, pick:null, drop:null, mode:'pick', service:'Tapau Makanan', vehicle:'Motor', km:null, pay:'cash'};
@@ -285,7 +299,10 @@ const HOT = [['Pasar Siti Khadijah','Pasar Siti Khadijah, Kota Bharu'],['HUSM','
 
 /* ---- UI asas ---- */
 $('#svcs').innerHTML = SERVICES.map((s,i)=>`<button class="svc ${i?'':'on'}" data-s="${s[1]}"><span class="e">${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></button>`).join('');
-$('#chips').innerHTML = HOT.map((h,i)=>`<button class="chip" data-i="${i}">${h[0]}</button>`).join('');
+/* Kawasan panas hanya untuk pengguna di sekitar Kota Bharu (lokasi sebenar), bukan lalai untuk semua. */
+function drawHot(){ const L0=window.MRKLoc&&MRKLoc.get(), near=!!(L0&&L0.lat>=5.8&&L0.lat<=6.5&&L0.lng>=101.9&&L0.lng<=102.6);
+  $('#chips').innerHTML = near?HOT.map((h,i)=>`<button class="chip" data-i="${i}">${h[0]}</button>`).join(''):''; $('#chips').style.display=near?'':'none'; }
+drawHot();
 const syncItem=()=>{ $('#itemBox').style.display=(BUY.includes(S.service)&&S.pay==='cash')?'':'none' };
 const QN={'Tapau Makanan':['Nasi kerabu','Nasi dagang','Colek / keropok lekor','Kurang pedas','Tanpa sambal','Air: '],
  'Bungkusan / Pos':['Ambil parcel J&T','Hantar dokumen','Ambil di kaunter pos','No. tracking: '],
@@ -310,7 +327,7 @@ $$('.opt').forEach(b=>b.onclick=()=>{S.vehicle=b.dataset.v;$$('.opt').forEach(x=
 $('#rain').onchange=price;
 
 /* ---- Peta ---- */
-const map = L.map('map',{zoomControl:true}).setView(CENTER,13);
+const map = L.map('map',{zoomControl:true}).setView(CENTER,CENTER_Z);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 const mkIcon = c => L.divIcon({className:'',html:`<div class="mk" style="background:${c}"></div>`,iconSize:[26,26],iconAnchor:[13,26]});
 const markers = {};
@@ -369,7 +386,8 @@ async function reverse(ll){
 }
 async function geocode(q){
   try{
-    const j=await nomi(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my&viewbox=102.0,6.4,102.5,5.9&q=${encodeURIComponent(q)}`,'g'+q.toLowerCase());
+    const B=window.MRKLoc?MRKLoc.bias():{viewbox:''};
+    const j=await nomi(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my${B.viewbox}&q=${encodeURIComponent(q)}`,'g'+q.toLowerCase()+B.viewbox);
     return j[0]?[+j[0].lat,+j[0].lon]:null;
   }catch(e){return null}
 }
@@ -382,14 +400,14 @@ function clearPoint(w){ S[w]=null; if(markers[w]){ map.removeLayer(markers[w]); 
     const v=el.value.trim(); if(v===last) return;
     if(!v){ clearPoint(w); return }
     geoBusy=(async()=>{
-      const ll=await geocode(v.toLowerCase().includes('kelantan')?v:v+', Kota Bharu, Kelantan');
+      const B=window.MRKLoc?MRKLoc.bias():{}; let ll=B.place&&!v.toLowerCase().includes(String(B.place).split(',')[0].toLowerCase())?await geocode(v+', '+B.place):null; if(!ll) ll=await geocode(v);
       if(el.value.trim()!==v) return;               // taipan berubah semasa mencari
       if(ll) setPoint(w,ll);
       else { clearPoint(w); $('#err').textContent='Lokasi "'+v.slice(0,30)+'" tak jumpa. Tekan peta untuk letak pin, atau cuba nama kawasan.' }
     })();
   });
 });
-$$('.chip').forEach(c=>c.onclick=async()=>{
+$('#chips').addEventListener('click',async e=>{ const c=e.target.closest('.chip'); if(!c) return;
   const h=HOT[c.dataset.i], w=S.mode, ll=await geocode(h[1]);
   if(!ll){$('#err').textContent='Kawasan tak jumpa, tekan peta.';return}
   setPoint(w,ll,h[0]);
@@ -732,7 +750,8 @@ function autoDetect(){
   if(!navigator.geolocation){g.textContent='Peranti tak sokong GPS. Tekan peta atau taip lokasi.';return}
   navigator.geolocation.getCurrentPosition(async p=>{
     const ll=[p.coords.latitude,p.coords.longitude];
-    if(!inArea(ll)){ g.textContent='📍 Anda di luar Kelantan, tak mengapa. Letak lokasi ambil dan hantar di Kota Bharu & sekitarnya (taip, tekan peta atau guna kawasan panas).'; return }   // contoh: customer di KL, order untuk keluarga di KB
+    if(window.MRKLoc) MRKLoc.detect();   // kemas kini bandar/negeri di kepala halaman
+    if(!S.drop&&!S.pick) map.setView(ll,15);
     if(S.drop||S.pick) return;               // jangan timpa jika pelanggan dah pilih
     setPoint('drop',ll,'Memuatkan alamat...');
     setMode('pick');   // lokasi hantar dah diisi, seterusnya pin ambil
@@ -740,7 +759,8 @@ function autoDetect(){
     g.innerHTML='✅ Lokasi anda dah diisi sebagai tempat <b>HANTAR</b>. Sekarang pilih tempat <b>AMBIL</b> (kedai, pasar atau rumah). <button type="button" class="chip" id="swapMine" style="margin-top:6px">⇄ Nak hantar DARI lokasi saya? Tukar</button>';
     const sw=$('#swapMine'); if(sw) sw.onclick=()=>{ const d=S.drop; if(!d) return; const v=$('#drop').value; clearPoint('drop'); $('#drop').value=''; setPoint('pick',d,v); setMode('drop'); g.textContent='✅ Lokasi anda dah diisi sebagai tempat AMBIL. Sekarang pilih tempat HANTAR.' };
   },err=>{
-    g.textContent=err.code===1?'Lokasi tak dibenarkan. Tak mengapa, tekan peta atau taip alamat.':'Lokasi tak dapat dikesan. Tekan peta atau taip alamat.';
+    g.innerHTML=(err.code===1?'GPS tidak dibenarkan. Tak mengapa — tekan peta, taip alamat,':'Lokasi tak dapat dikesan. Tekan peta, taip alamat,')+' atau <button type="button" class="chip" id="pickLoc" style="min-height:32px;padding:3px 10px">📍 Pilih lokasi anda</button>';
+    const pl=$('#pickLoc'); if(pl&&window.MRKLoc) pl.onclick=()=>MRKLoc.pick();
   },{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
 }
 /* ---- Cadangan berdekatan: kedai pilihan admin (⭐) + OpenStreetMap ---- */

@@ -90,6 +90,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=97"></script>
 <script src="v81-callables.js?v=104"></script>
 <script src="k1-pay.js?v=3"></script>
+<script src="mrk-loc.js?v=1"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -106,7 +107,9 @@ const PR=Object.freeze({base:5,perKm:1});
 /* POLISI: RM5.00 meliputi 5 KM pertama. Selepas itu RM1.00/KM tambahan; tiada pembundaran tambang. */
 const FREE_KM=5;
 const feeOf=km=>+(PR.base+Math.max(0,+(+km).toFixed(1)-FREE_KM)*PR.perKm).toFixed(2);
-async function geocodeAddr(q){ try{ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my&viewbox=102.0,6.4,102.5,5.9&q='+encodeURIComponent(/kelantan/i.test(q)?q:q+', Kota Bharu, Kelantan')); const j=await r.json(); return j[0]?[+(+j[0].lat).toFixed(6),+(+j[0].lon).toFixed(6)]:null }catch(_){ return null } }
+/* Carian alamat ikut kawasan pengguna (lokasi GPS/pilihan), bukan Kota Bharu tetap. */
+async function geocodeAddr(q){ try{ const B=window.MRKLoc?MRKLoc.bias():{viewbox:''}, go=async t=>{ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my'+(B.viewbox||'')+'&q='+encodeURIComponent(t)); const j=await r.json(); return j[0]?[+(+j[0].lat).toFixed(6),+(+j[0].lon).toFixed(6)]:null };
+  return (B.place&&!q.toLowerCase().includes(String(B.place).split(',')[0].toLowerCase())?await go(q+', '+B.place):null)||await go(q) }catch(_){ return null } }
 let quote=null, QM='ambil', qSeq=0;
 async function getQuote(){
   const my=++qSeq, ft=$('#feeT'), sc=(shop&&shop.lat!=null&&shop.lng!=null)?[+shop.lat,+shop.lng]:null;
