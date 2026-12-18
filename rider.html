@@ -17,11 +17,44 @@
 .mbox{width:100%;max-width:520px;background:var(--card);border-radius:24px;padding:18px 16px calc(16px + env(safe-area-inset-bottom));animation:pop .35s ease-out}
 #hazbar{position:sticky;top:0;z-index:2500;margin:10px 16px 0;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.5;border:2px solid #f59e0b}.more summary{list-style:none;cursor:pointer}.more summary::-webkit-details-marker{display:none}.more[open] summary{opacity:.7}
 
-/* Popup tahniah: kotak cerah -> teks gelap (dahulu teks putih atas latar krim = pudar) */
-html body.role-rider #done .mbox{background:#fffdf7!important;color:#0d1b2e!important;opacity:1}
-html body.role-rider #done #dT{color:#0d1b2e!important}
-html body.role-rider #done #dM{color:#334155!important}
-html body.role-rider #done #dE{color:#15803d!important}
+
+/* Resit "Penghantaran selesai" */
+html body #done .mbox.dn{padding:0!important;overflow:hidden;background:#fff!important;color:#0d1b2e!important;border:0!important;border-radius:24px 24px 0 0!important;max-width:520px;width:100%;opacity:1;animation:dnUp .32s cubic-bezier(.2,.9,.3,1.2)}
+#done.modal{align-items:flex-end!important}
+html body #done .dn-top{background:linear-gradient(135deg,#0f9d58,#0b7a43);padding:22px 20px 18px;text-align:center}
+html body #done .dn-top *{color:#fff!important}
+#done .dn-ok{width:58px;height:58px;margin:0 auto 8px}
+#done .dn-ok svg{width:58px;height:58px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#done .dn-ok circle{stroke:rgba(255,255,255,.45);stroke-dasharray:151;stroke-dashoffset:151;animation:dnDraw .5s .05s forwards}
+#done .dn-ok path{stroke-dasharray:40;stroke-dashoffset:40;animation:dnDraw .35s .45s forwards}
+#done .dn-h{font-size:20px;font-weight:900;letter-spacing:.2px}
+#done .dn-ref{font-size:13px;opacity:.9;margin-top:2px}
+#done .dn-body{padding:16px 20px calc(18px + env(safe-area-inset-bottom))}
+html body #done .dn-body .dn-lbl{color:#5b6b7f!important;font-size:13px;font-weight:700;text-align:center}
+html body #done .dn-body .dn-amt{color:#0d1b2e!important;font-size:40px;font-weight:900;text-align:center;line-height:1.1;margin:2px 0 10px;font-variant-numeric:tabular-nums}
+#done .dn-rows{border-top:1px dashed #d6dde6;border-bottom:1px dashed #d6dde6;padding:6px 0;margin-bottom:10px}
+#done .dn-rows:empty{display:none}
+html body #done .dn-r{display:flex;justify-content:space-between;padding:5px 0;font-size:14.5px;color:#334155!important}
+html body #done .dn-r b{color:#0d1b2e!important;font-variant-numeric:tabular-nums}
+html body #done .dn-r span{color:#334155!important}
+html body #done .dn-today span,html body #done .dn-body div{opacity:1}
+html body #done .dn-r.tot b,html body #done .dn-r.tot span{color:#0b7a43!important;font-weight:900}
+html body #done .dn-trip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
+html body #done .dn-trip span{background:#f1f5f9;color:#334155!important;border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:700}
+html body #done .dn-today{background:#ecfdf3;border:1px solid #bbf7d0;border-radius:14px;padding:10px 12px;font-size:14px;color:#14532d!important;text-align:center;margin-bottom:10px}
+html body #done .dn-today b{color:#14532d!important}
+#done .dn-today:empty{display:none}
+html body #done .dn-msg{text-align:center;margin-bottom:14px}
+html body #done .dn-msg b{display:block;color:#0d1b2e!important;font-size:15px;font-weight:900}
+html body #done .dn-msg span{display:block;color:#5b6b7f!important;font-size:13.5px;line-height:1.5;margin-top:2px}
+#done .dn-acts{display:flex;gap:10px}
+#done .dn-acts .btn{flex:1;margin:0}
+#done .dn-acts .btn.grn{flex:1.6}
+html body #done .dn-acts .btn.grn{background:linear-gradient(135deg,#0f9d58,#0b7a43)!important;border:0!important;color:#fff!important;box-shadow:0 8px 20px rgba(11,122,67,.3)!important}
+html body #done .dn-acts .btn.gry{background:#f1f5f9!important;border:1px solid #dbe3ec!important;color:#0d1b2e!important;box-shadow:none!important}
+@keyframes dnUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes dnDraw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#done .mbox.dn,#done .dn-ok *{animation:none!important;stroke-dashoffset:0!important}}
 </style>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="myriderku-brand.css">
@@ -96,12 +129,21 @@ html body.role-rider #done #dE{color:#15803d!important}
   <div class="acts"><button class="btn gry" id="jSkip" style="flex:0 0 32%">Bukan sekarang</button><button class="btn grn" id="jAcc" style="flex:1">✅ TERIMA</button></div>
 </div></div>
 
-<div id="done" class="modal hide"><div class="mbox" style="border:2px solid var(--grn);text-align:center;background:#fffdf7;color:#0d1b2e">
-  <div style="font-size:54px">🎉</div>
-  <div class="big" id="dT" style="margin:6px 0;color:#0d1b2e;font-weight:900"></div>
-  <div style="line-height:1.6;color:#374151;font-weight:600" id="dM"></div>
-  <div id="dE" style="margin:10px 0;color:#14532d;font-weight:800"></div>
-  <button class="btn grn full" id="dX">Aamiin, terima kasih 🤲</button>
+<div id="done" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="dHead"><div class="mbox dn">
+  <div class="dn-top">
+    <div class="dn-ok" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
+    <div class="dn-h" id="dHead">Penghantaran selesai</div>
+    <div class="dn-ref" id="dRef"></div>
+  </div>
+  <div class="dn-body">
+    <div class="dn-lbl">Pendapatan order ini</div>
+    <div class="dn-amt" id="dAmt">RM 0.00</div>
+    <div class="dn-rows" id="dRows"></div>
+    <div class="dn-trip" id="dTrip"></div>
+    <div class="dn-today" id="dToday"></div>
+    <div class="dn-msg"><b id="dT"></b><span id="dM"></span></div>
+    <div class="dn-acts"><button class="btn gry" id="dList" type="button">📋 Sejarah</button><button class="btn grn" id="dX" type="button">Teruskan 🛵</button></div>
+  </div>
 </div></div>
 <div id="toast" class="toast hide"></div>
 <script>
@@ -377,10 +419,19 @@ function playRiderAisyahAlert(){
   }catch(e){RKB.beep()}
 }
 function showDone(k){
-  const o=orders[k]||{}, m=RKB.msgRider();
-  $('#dT').textContent=m.t; $('#dM').textContent=m.m; const ex=riderExtras(o); $('#dE').textContent='Pendapatan: '+rm(ex.total)+' · #'+(o.ref||'');
-  $('#done').classList.remove('hide'); RKB.beep();
+  const o=Object.assign({},orders[k]||{}), m=RKB.msgRider(), ex=riderExtras(o), base=RKB.r2(ex.total-ex.bonus-ex.tip);
+  $('#dRef').textContent='#'+(o.ref||'')+' · '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'});
+  $('#dAmt').textContent=rm(ex.total);
+  $('#dRows').innerHTML=(ex.bonus>0||ex.tip>0)?`<div class="dn-r"><span>Upah penghantaran</span><b>${rm(base)}</b></div>${ex.bonus>0?`<div class="dn-r"><span>🎁 Bonus</span><b>${rm(ex.bonus)}</b></div>`:''}${ex.tip>0?`<div class="dn-r"><span>💚 Tip pelanggan</span><b>${rm(ex.tip)}</b></div>`:''}<div class="dn-r tot"><span>Jumlah</span><b>${rm(ex.total)}</b></div>`:'';
+  const km=+o.km||0;
+  $('#dTrip').innerHTML=[o.service?esc(o.service):'', km>0?km.toFixed(1)+' km':'', o.pay==='online'?'📲 Online':'💵 Tunai'].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
+  try{ const today=new Date().setHours(0,0,0,0), L2=list().filter(x=>mine(x)&&((x.status==='selesai'&&(x.t&&x.t.selesai||0)>=today)||x.k===k)),
+         seen=new Set(), u=L2.filter(x=>!seen.has(x.k)&&seen.add(x.k)), tot=u.reduce((s2,x)=>s2+riderExtras(x).total,0);
+       $('#dToday').innerHTML=`Hari ini: <b>${u.length} order</b> · <b>${rm(tot)}</b>`; }catch(_){ $('#dToday').textContent=''; }
+  $('#dT').textContent=m.t; $('#dM').textContent=m.m;
+  $('#done').classList.remove('hide'); RKB.beep(); try{ navigator.vibrate&&navigator.vibrate([60,40,90]) }catch(_){}
 }
+$('#dList').onclick=()=>{ $('#done').classList.add('hide'); tab='selesai'; render(); setTimeout(()=>{const l=$('#tabs');l&&l.scrollIntoView({behavior:'smooth'})},50) };
 $('#dX').onclick=()=>$('#done').classList.add('hide');
 
 /* ---------- Pop up order baru (terdekat dulu) ---------- */
