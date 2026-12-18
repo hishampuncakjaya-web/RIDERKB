@@ -55,6 +55,10 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
 .loc-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
 .loc-state{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card2);margin-top:10px;font-size:13px}
 .loc-help{font-size:12px;color:var(--mut);line-height:1.5;margin-top:7px}
+.loc-find{display:flex;gap:8px;margin-top:8px}.loc-find input{flex:1;min-width:0;margin:0}.loc-find .btn{flex:none;margin:0}
+html body #vendorMap .myr-map-fs-exit{background:#fff!important;color:#0d1b2e!important;border:1px solid #d5dbe4!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important}
+html body #vendorMap.myr-map-fs .myr-map-fs-exit{background:#e11d48!important;color:#fff!important;border-color:#e11d48!important}
+html body #locLock.unsaved{color:#b45309!important;font-weight:800}
 .mi .mut{color:var(--mut);line-height:1.5}
 @media(prefers-reduced-motion:no-preference){.tg,.btn{transition:background .18s ease,transform .12s ease}}
 .cov-prev{height:150px;border-radius:14px;background:#0B1B3D;display:grid;place-items:center;color:#cbd5e1;font-size:13px;background-size:cover;background-position:center;border:1px solid var(--line)}
@@ -109,7 +113,8 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
     <input type="file" id="covIn" accept="image/*" capture="environment" hidden>
     <div class="acts"><button class="btn gry" id="covBtn" type="button">📷 Ambil / pilih gambar</button><button class="btn gry hide" id="covDel" type="button">Buang</button></div><div class="mut" id="covMsg"></div></div>
   <label>📍 Lokasi kedai pada peta</label>
-  <div class="loc-help">Cari lokasi kedai dengan GPS atau gerakkan pin ke pintu masuk kedai yang tepat. Lokasi hanya dikunci selepas anda menekan Simpan.</div>
+  <div class="loc-help">Cari alamat, tekan <b>My Location</b>, <b>tekan pada peta</b> atau <b>seret pin</b> ke pintu masuk kedai yang tepat. Lokasi hanya dikunci selepas anda menekan Simpan.</div>
+  <div class="loc-find"><input id="sfind" maxlength="120" placeholder="Cari jalan / taman / bandar" autocomplete="off" enterkeyhint="search"><button class="btn gry" id="sfindB" type="button">🔎 Cari</button></div>
   <div id="vendorMap" role="application" aria-label="Peta lokasi kedai vendor"></div>
   <div class="loc-tools">
     <button class="btn gry" id="sgeo" type="button">◎ My Location</button>
@@ -268,7 +273,12 @@ function alarm(){ // ulang bunyi setiap 12s selagi ada order baru belum dijawab
 
 /* ---------- Profil kedai ---------- */
 let geo=null,vendorMap=null,vendorPin=null;
-function showGeo(){ $('#sl').textContent=geo?geo[0].toFixed(6)+', '+geo[1].toFixed(6):'belum ditetapkan'; }
+let savedGeo=null,savedLock=false;
+function showGeo(){ $('#sl').textContent=geo?geo[0].toFixed(6)+', '+geo[1].toFixed(6):'belum ditetapkan';
+  const ll=$('#locLock'); if(!ll) return; const same=!!(geo&&savedGeo&&Math.abs(geo[0]-savedGeo[0])<1e-6&&Math.abs(geo[1]-savedGeo[1])<1e-6);
+  if(savedLock&&same){ ll.textContent='🔒 Lokasi tersimpan'; ll.classList.remove('unsaved') }
+  else if(savedLock||geo){ ll.textContent='✏️ Belum disimpan — tekan Simpan'; ll.classList.add('unsaved') }
+  else { ll.textContent='Belum disimpan'; ll.classList.remove('unsaved') } }
 function setVendorGeo(lat,lng,zoom=true){
   geo=[+lat,+lng];showGeo();
   if(window.L&&vendorMap){if(vendorPin)vendorPin.setLatLng(geo);else vendorPin=window.L.marker(geo,{draggable:true}).addTo(vendorMap);
@@ -298,12 +308,12 @@ function initVendorMap(){
           tiles=LF.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
             maxZoom:20,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO',crossOrigin:true
           }).addTo(vendorMap);
-          tiles.once('load',()=>{$('#serr').textContent='';});
+          tiles.once('load',()=>{const e=$('#serr');if(/sumber peta|Peta tidak dapat/.test(e.textContent))e.textContent='';});
           tiles.on('tileerror',()=>{$('#serr').textContent='Peta tidak dapat dimuatkan. Semak sambungan internet atau sekatan rangkaian.';});
         }
       });
-      tiles.on('load',()=>{if(!usingFallback) $('#serr').textContent='';});
-      vendorMap.on('click',e=>setVendorGeo(e.latlng.lat,e.latlng.lng,false));
+      tiles.on('load',()=>{const e=$('#serr');if(!usingFallback&&/sumber peta|Peta tidak dapat/.test(e.textContent)) e.textContent='';});
+      vendorMap.on('click',e=>{setVendorGeo(e.latlng.lat,e.latlng.lng,false);$('#serr').textContent='Pin dialih. Semak kedudukan, kemudian tekan Simpan.';});
     }else{vendorMap.setView(center,z0);}
     if(vendorPin){vendorPin.remove();vendorPin=null;}
     if(geo){vendorPin=LF.marker(geo,{draggable:true}).addTo(vendorMap);vendorPin.on('dragend',e=>{const p=e.target.getLatLng();geo=[p.lat,p.lng];showGeo();});}
@@ -320,10 +330,17 @@ function openSetup(){
   $('#stT').textContent=shop?'Edit profil kedai':'Siapkan profil kedai';
   $('#sn').value=s.name||me.shop||'';$('#sbiz').value=s.businessType||'kedai';$('#sc').value=s.cat||'Makanan & Minuman';$('#sa').value=s.addr||'';$('#sd').value=s.desc||'';$('#sp').value=s.promo||'';
   geo=(s.lat!=null&&s.lng!=null)?[s.lat,s.lng]:null;showGeo();
-  $('#locLock').textContent=s.locationLocked?'🔒 Lokasi tersimpan':'Belum disimpan';
+  savedGeo=geo?geo.slice():null; savedLock=!!s.locationLocked; showGeo();
   $('#scan').classList.toggle('hide',!shop);setTimeout(initVendorMap,120);
 }
 $('#sgeo').onclick=()=>{if(!navigator.geolocation){$('#serr').textContent='Peranti tak sokong lokasi.';return}$('#serr').textContent='Mengesan lokasi GPS…';navigator.geolocation.getCurrentPosition(p=>{setVendorGeo(p.coords.latitude,p.coords.longitude);$('#serr').textContent='Lokasi GPS dipilih. Semak pin sebelum simpan.'},()=>{$('#serr').textContent='Lokasi tak dapat dikesan. Benarkan akses lokasi dan pastikan HTTPS.'},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
+async function vendorFind(){ const q=($('#sfind').value||$('#sa').value||'').trim(); if(q.length<3){$('#serr').textContent='Taip nama jalan, taman atau bandar untuk dicari.';$('#sfind').focus();return}
+  $('#serr').textContent='Mencari “'+q+'”…'; const B=window.MRKLoc&&MRKLoc.bias?MRKLoc.bias():{};
+  const go=async t=>{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my'+(B.viewbox||'')+'&q='+encodeURIComponent(t),{headers:{'Accept-Language':'ms'}});const j=await r.json();return j&&j[0]?j[0]:null};
+  try{ let h=await go(q); if(!h&&B.place) h=await go(q+', '+B.place); if(!h){$('#serr').textContent='Alamat tidak dijumpai. Cuba nama jalan/taman yang lain, atau tekan terus pada peta.';return}
+    setVendorGeo(+h.lat,+h.lon); $('#serr').textContent='Dijumpai: '+String(h.display_name||'').split(',').slice(0,3).join(',')+'. Seret pin ke pintu masuk kedai yang tepat, kemudian tekan Simpan.' }
+  catch(e){ $('#serr').textContent='Carian gagal. Semak internet dan cuba lagi.' } }
+$('#sfindB').onclick=vendorFind; $('#sfind').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vendorFind()}});
 $('#sresetgeo').onclick=()=>{geo=null;if(vendorPin){vendorPin.remove();vendorPin=null}showGeo();$('#serr').textContent='Pilih lokasi dengan menekan peta atau My Location.'};
 $('#scan').onclick=()=>{editingProfile=false;setupShown=false;gate()};
 $('#editP').onclick=()=>{editingProfile=true;gate()};
@@ -350,7 +367,7 @@ $('#ssave').onclick=async()=>{
   if(!n){$('#serr').textContent='Isi nama kedai.';return}
   if(!geo){$('#serr').textContent='Tetapkan lokasi kedai (butang 📍) supaya rider tahu tempat ambil.';return}
   const v={name:n.slice(0,60),businessType:$('#sbiz').value,cat:$('#sc').value,addr:$('#sa').value.trim().slice(0,200),desc:$('#sd').value.trim().slice(0,160),promo:$('#sp').value.trim().slice(0,80),lat:geo[0],lng:geo[1],locationLocked:true,locationUpdatedAt:Date.now(),open:!!(shop&&shop.open)};
-  try{await db.ref('vshops/'+user.uid).update(v);await db.ref('vendors/'+user.uid+'/shop').set(v.name);editingProfile=false;setupShown=false;toast('Profil dan lokasi kedai disimpan & dikunci ✅');gate()}
+  try{await db.ref('vshops/'+user.uid).update(v);await db.ref('vendors/'+user.uid+'/shop').set(v.name);savedGeo=geo.slice();savedLock=true;showGeo();editingProfile=false;setupShown=false;toast('Profil dan lokasi kedai disimpan & dikunci ✅');gate()}
   catch(e){$('#serr').textContent='Gagal simpan: '+(e.code||e.message)}
 };
 
