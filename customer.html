@@ -100,6 +100,41 @@ body.typing{padding-bottom:24px}
 .rdr{font-size:26px;line-height:34px;width:38px;height:38px;text-align:center;background:#fff;border:2.5px solid #2563eb;border-radius:50%;box-shadow:0 3px 10px #0007;animation:bob .5s ease-in-out infinite alternate}
 .rdr span{display:inline-block;transition:transform .25s}
 @keyframes bob{from{margin-top:0}to{margin-top:-4px}}
+
+/* ===== Tempah 3 langkah — gaya baharu ===== */
+.steps{padding:16px 22px 4px!important;margin:0 16px;background:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(13,27,46,.07);border:1px solid #edf1f5}
+.steps:before{left:56px!important;right:56px!important;top:31px!important;height:3px!important;border-radius:3px;background:#e6ebf1!important}
+.st{background:transparent!important;box-shadow:none!important;border:0!important;color:#64748b!important;font-weight:700!important;padding:0!important}
+.st i{width:32px!important;height:32px!important;background:#fff!important;border:2.5px solid #d5dde7!important;color:#64748b!important;font-weight:900!important;box-shadow:none!important}
+.st.on{color:#0b7a43!important}.st.on i{background:#0f9d58!important;border-color:#0f9d58!important;color:#fff!important;box-shadow:0 0 0 5px rgba(15,157,88,.16)!important}
+.st.done{color:#0b7a43!important}.st.done i{background:#e7f7ee!important;border-color:#0f9d58!important;color:#0b7a43!important}
+.rc{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(13,27,46,.08);border:1px solid #edf1f5;padding:6px 6px 8px;margin:6px 0 12px;position:relative}
+.rc-row{display:flex;align-items:center;gap:12px;width:100%;background:transparent!important;border:0!important;box-shadow:none!important;padding:10px 8px!important;border-radius:14px;text-align:left;font:inherit;color:#0d1b2e!important;cursor:pointer;min-height:0!important}
+.rc-row.on{background:#f3faf6!important}
+.rc-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto}
+.rc-ic.p{background:#e7f7ee;color:#0f9d58}.rc-ic.d{background:#fdecee;color:#e11d48}
+.rc-tx{flex:1;min-width:0;display:block}
+.rc-tx small{display:block;font-size:12.5px;font-weight:700;color:#64748b!important;margin-bottom:1px}
+.rc-tx b{display:block;font-size:16px;font-weight:800;color:#0d1b2e!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-tx b.ph{color:#94a3b8!important;font-weight:700}
+.rc-tx i{display:inline-block;font-style:normal;font-size:12.5px;font-weight:700;margin-top:4px;color:#0b7a43!important;background:#e9f7ef;border-radius:99px;padding:3px 10px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-ch{font-size:22px;color:#94a3b8;flex:0 0 auto;padding-right:4px}
+.rc-mid{position:relative;height:18px;margin:0 8px 0 64px}
+.rc-line{position:absolute;left:0;right:48px;top:9px;height:1px;background:#e6ebf1}
+.rc-sw{position:absolute;right:6px;top:-8px;z-index:1;width:34px;height:34px;min-height:0!important;padding:0!important;border-radius:50%!important;border:1.5px solid #dbe3ec!important;background:#fff!important;color:#0f9d58!important;display:grid;place-items:center;box-shadow:0 2px 8px rgba(13,27,46,.08)!important;cursor:pointer}
+.rc-sw:active{transform:rotate(180deg);transition:transform .25s}
+.rc-ft{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 0}
+.rc-ft:empty{display:none}
+.rc-ft span{background:#f1f5f9;color:#334155;border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:800}
+html body .steps .st,html body .steps .st.on,html body .steps .st.done{background:transparent!important;box-shadow:none!important}
+html body .steps .st.on{color:#0b7a43!important}
+html body .pins .pin.p.on{background:#e7f7ee!important;color:#0b7a43!important;border-color:#0f9d58!important}
+html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;border-color:#e11d48!important}
+#sum .row{padding:9px 0!important;border-bottom:1px dashed #e2e8f0!important}
+#sum .row span:first-child{color:#64748b!important;font-weight:700}
+#sum .row span:last-child{color:#0d1b2e!important;font-weight:700;text-align:right}
+#sum .sumtot{border-bottom:0!important;padding-top:12px!important}
+#sum .sumtot span{font-size:18px!important;font-weight:900!important}
 </style>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="myriderku-brand.css">
@@ -156,6 +191,12 @@ body.typing{padding-bottom:24px}
 <section>
   <div id="greet"></div>
   <h2 id="routeH">📍 Dari mana ➜ ke mana?</h2>
+  <div class="rc" id="rCard">
+    <button type="button" class="rc-row" id="rcP" data-w="pick"><span class="rc-ic p"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="rc-tx"><small>Lokasi ambil</small><b id="rcPv">Pilih lokasi ambil</b></span><span class="rc-ch">›</span></button>
+    <div class="rc-mid"><button type="button" class="rc-sw" id="rcSw" aria-label="Tukar lokasi ambil dan hantar" title="Tukar ambil ⇄ hantar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg></button><span class="rc-line"></span></div>
+    <button type="button" class="rc-row" id="rcD" data-w="drop"><span class="rc-ic d"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="rc-tx"><small>Lokasi hantar</small><b id="rcDv">Pilih destinasi</b><i id="rcR"></i></span><span class="rc-ch">›</span></button>
+    <div class="rc-ft" id="rcFt"></div>
+  </div>
   <div class="pins">
     <button class="pin p on" id="bP">📍 Pin ambil</button>
     <button class="pin d" id="bD">🏁 Pin hantar</button>
@@ -397,6 +438,30 @@ async function geocode(q){
 }
 let geoBusy=null;
 function clearPoint(w){ S[w]=null; if(markers[w]){ map.removeLayer(markers[w]); delete markers[w] } route() }
+/* Kad laluan Ambil/Hantar: papar alamat semasa, tekan baris untuk pilih pin, butang ⇄ untuk tukar. */
+let _rcSig='';
+function drawRC(){
+  const pv=$('#pick').value.trim(), dv=$('#drop').value.trim(), rv=$('#recv').value.trim(), sig=[pv,dv,rv,S.mode,S.km,!!S.pick,!!S.drop].join('|');
+  if(sig===_rcSig) return; _rcSig=sig;
+  const P=$('#rcPv'), D=$('#rcDv');
+  P.textContent=pv||'Pilih lokasi ambil'; P.classList.toggle('ph',!pv);
+  D.textContent=dv||'Pilih destinasi'; D.classList.toggle('ph',!dv);
+  $('#rcR').textContent=rv?'👤 '+rv:'+ Tambah penerima (jika bukan anda)';
+  $('#rcP').classList.toggle('on',S.mode==='pick'); $('#rcD').classList.toggle('on',S.mode==='drop');
+  $('#rcFt').innerHTML=S.pick&&S.drop&&S.km!=null?`<span>📏 ${(+S.km).toFixed(1)} km</span><span>🛵 ${esc(S.vehicle)}</span>`:'';
+}
+setInterval(()=>{ if(S.step===0) drawRC() },600);
+$('#rcP').onclick=()=>{ setMode('pick'); const el=$('#pick'); el.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>{ try{el.focus({preventScroll:true})}catch(_){} },350); drawRC() };
+$('#rcD').onclick=e=>{ setMode('drop'); const tgt=e.target.closest('#rcR')?$('#recv'):$('#drop'); tgt.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>{ try{tgt.focus({preventScroll:true})}catch(_){} },350); drawRC() };
+$('#rcSw').onclick=()=>{
+  const p=S.pick, d=S.drop, pv=$('#pick').value, dv=$('#drop').value;
+  if(!p&&!d&&!pv&&!dv) return;
+  clearPoint('pick'); clearPoint('drop');
+  $('#pick').value=dv; $('#drop').value=pv;
+  if(d) setPoint('pick',d,dv); if(p) setPoint('drop',p,pv);
+  setMode(S.pick&&!S.drop?'drop':'pick'); _rcSig=''; drawRC();
+  const g=$('#gps'); if(g&&/HANTAR|AMBIL/.test(g.textContent)) g.textContent='⇄ Lokasi ambil dan hantar telah ditukar.';
+};
 ['pick','drop'].forEach(w=>{
   const el=$('#'+w); let last='';
   el.addEventListener('focus',()=>last=el.value);
