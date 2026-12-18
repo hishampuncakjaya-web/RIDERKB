@@ -16,7 +16,10 @@
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&map.getContainer().classList.contains('myr-map-full'))close()});
       map.on('unload',close);return wrap;
     }});
-    map.addControl(new C());
+    /* V97: jangan tambah butang ⛶ kedua jika halaman sudah ada butang skrin penuh sendiri
+       (RKB.baseMap .fsb, #fsBtn Customer, atau butang helper V91.6) — elak dua butang bertindih. */
+    const hasOwn=()=>{const c=map.getContainer(),p=c.parentNode;return !!(c.querySelector('.fsb,.myr-map-fs-exit')||(p&&p.querySelector&&p.querySelector(':scope > .fsBtn')));};
+    setTimeout(()=>{ if(!hasOwn()) map.addControl(new C()); },600);
     const el=map.getContainer();
     let last=0; el.addEventListener('touchend',e=>{if(e.touches&&e.touches.length) return;const now=Date.now();if(now-last<320){const t=e.changedTouches&&e.changedTouches[0];if(t){const p=map.mouseEventToContainerPoint({clientX:t.clientX,clientY:t.clientY});map.setZoomAround(p,Math.min(map.getZoom()+1,map.getMaxZoom()),{animate:true});e.preventDefault()}}last=now},{passive:false});
   }

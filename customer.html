@@ -291,7 +291,7 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=98"></script>
-<script src="map-controls.js?v=88"></script>
+<script src="map-controls.js?v=89"></script>
 <script src="v81-callables.js?v=104"></script>
 <script src="myriderku-pro.js?v=7"></script>
 <script src="mrk-loc.js?v=1"></script>
@@ -999,7 +999,7 @@ try{ const last=localStorage.getItem('rkb-last');
   const excluded=e=>e.target&&e.target.closest&&e.target.closest('.leaflet-marker-icon,.leaflet-interactive,.leaflet-popup,.leaflet-control');
   const invalidate=()=>{try{const id=c._leaflet_id;const map=id&&window.L&&L.Map&&L.Map._instances&&L.Map._instances[id];if(map)map.invalidateSize({pan:false});}catch(_){}};
   const toggle=()=>{
-   const nativeFs=c.querySelector('.fsb');if(nativeFs){nativeFs.click();return;}
+   const nativeFs=c.querySelector('.fsb')||(c.parentNode&&c.parentNode.querySelector(':scope > .fsBtn'));if(nativeFs){nativeFs.click();return;}
    if(c.classList.contains('myr-map-fs')){c.classList.remove('myr-map-fs');document.body.style.overflow=old||'';if(exit)exit.remove();exit=null;}
    else{old=document.body.style.overflow;c.classList.add('myr-map-fs');document.body.style.overflow='hidden';exit=document.createElement('button');exit.type='button';exit.className='myr-map-fs-exit';exit.textContent='✕ Tutup skrin penuh';exit.addEventListener('click',toggle);c.appendChild(exit);}
    [80,250,500].forEach(t=>setTimeout(invalidate,t));
@@ -1007,7 +1007,7 @@ try{ const last=localStorage.getItem('rkb-last');
   c.addEventListener('touchend',e=>{if(excluded(e)||!e.changedTouches||e.changedTouches.length!==1)return;const now=Date.now();if(now-last<360){e.preventDefault();lastTouchGesture=now;toggle();last=0;}else last=now;},{passive:false});
   c.addEventListener('dblclick',e=>{if(excluded(e)||Date.now()-lastTouchGesture<700)return;e.preventDefault();e.stopPropagation();toggle();},true);
   // Peta tersuai yang tidak menggunakan RKB.baseMap tetap mendapat butang skrin penuh.
-  if(!c.querySelector('.fsb')){const b=document.createElement('button');b.type='button';b.className='myr-map-fs-exit';b.textContent='⛶ Skrin penuh';b.style.top='12px';b.style.right='12px';b.addEventListener('click',toggle);c.appendChild(b);}
+  if(!c.querySelector('.fsb')&&!(c.parentNode&&c.parentNode.querySelector(':scope > .fsBtn'))){const b=document.createElement('button');b.type='button';b.className='myr-map-fs-exit';b.textContent='⛶ Skrin penuh';b.style.top='12px';b.style.right='12px';b.addEventListener('click',toggle);c.appendChild(b);}
  }
  function scan(root=document){root.querySelectorAll('.leaflet-container').forEach(setup);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scan());else scan();
