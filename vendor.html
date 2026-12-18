@@ -155,6 +155,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__dip=e});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="mrk-loc.js?v=1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -191,7 +192,7 @@ $('#thB').textContent=RKB_THEME.label();$('#thB').onclick=()=>{RKB_THEME.cycle()
 const ST_L={baru:'🆕 Baru',diterima:'👨‍🍳 Disediakan',siap:'✅ Siap',selesai:'🎉 Selesai',ditolak:'❌ Ditolak',batal:'🚫 Dibatalkan'};
 
 let user=null,me=null,shop=null,menu={},orders={},payouts={},tab='order',offs=[],dataOffs=[],alarmT=null,editingProfile=false,regMode=false,setupShown=false,nullT=null;
-let L=[];
+let ORDERS=[];
 
 /* ---------- Auth ---------- */
 if(!R.ok){show('login');$('#login').innerHTML='<div class="card">Firebase belum disetup. Lihat FIREBASE-SETUP.md.</div>'}
@@ -261,8 +262,8 @@ function startData(){
 }
 function notify(){try{if('Notification' in window&&Notification.permission==='granted')new Notification('🆕 Order baru!',{body:'Buka app untuk terima atau tolak.',tag:'vorder'})}catch(e){}}
 function alarm(){ // ulang bunyi setiap 12s selagi ada order baru belum dijawab
-  clearInterval(alarmT);if(!L.some(o=>o.status==='baru'))return;
-  alarmT=setInterval(()=>{if(L.some(o=>o.status==='baru')&&shop&&shop.open)playVendorAisyahAlert();else clearInterval(alarmT)},4000);
+  clearInterval(alarmT);if(!ORDERS.some(o=>o.status==='baru'))return;
+  alarmT=setInterval(()=>{if(ORDERS.some(o=>o.status==='baru')&&shop&&shop.open)playVendorAisyahAlert();else clearInterval(alarmT)},4000);
 }
 
 /* ---------- Profil kedai ---------- */
@@ -270,7 +271,7 @@ let geo=null,vendorMap=null,vendorPin=null;
 function showGeo(){ $('#sl').textContent=geo?geo[0].toFixed(6)+', '+geo[1].toFixed(6):'belum ditetapkan'; }
 function setVendorGeo(lat,lng,zoom=true){
   geo=[+lat,+lng];showGeo();
-  if(window.L&&vendorMap){if(vendorPin)vendorPin.setLatLng(geo);else vendorPin=L.marker(geo,{draggable:true}).addTo(vendorMap);
+  if(window.L&&vendorMap){if(vendorPin)vendorPin.setLatLng(geo);else vendorPin=window.L.marker(geo,{draggable:true}).addTo(vendorMap);
     vendorPin.off('dragend').on('dragend',e=>{const p=e.target.getLatLng();geo=[p.lat,p.lng];showGeo()});
     if(zoom)vendorMap.setView(geo,17);}
 }
@@ -278,12 +279,15 @@ function initVendorMap(){
   const el=$('#vendorMap');
   if(!el){$('#serr').textContent='Ruang peta tidak ditemui.';return;}
   if(!window.L){$('#serr').textContent='Pustaka peta Leaflet gagal dimuatkan. Semak internet atau sekatan CDN.';return;}
-  const fallback=[6.1256,102.2386],center=geo||fallback;
+  /* Nota: senarai pesanan dinamakan ORDERS (dahulu 'L' yang menimpa pustaka peta Leaflet sehingga peta kosong). */
+  const LF=window.L;
+  /* Tiada lokasi lalai Kota Bharu: guna lokasi pengguna yang tersimpan, jika tiada paparan Malaysia. */
+  const LL=window.MRKLoc&&MRKLoc.get(), fallback=LL?[LL.lat,LL.lng]:[4.2,108.0], center=geo||fallback, z0=geo?17:(LL?14:5);
   try{
     if(!vendorMap){
-      vendorMap=L.map(el,{zoomControl:true,preferCanvas:true}).setView(center,geo?17:13);
+      vendorMap=LF.map(el,{zoomControl:true,preferCanvas:true}).setView(center,z0);
       let tileErrors=0,usingFallback=false;
-      let tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      let tiles=LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
         maxZoom:19,attribution:'&copy; OpenStreetMap',crossOrigin:true
       }).addTo(vendorMap);
       tiles.on('tileerror',()=>{
@@ -291,7 +295,7 @@ function initVendorMap(){
         if(tileErrors>=3&&!usingFallback){
           usingFallback=true;$('#serr').textContent='Menukar sumber peta…';
           try{vendorMap.removeLayer(tiles);}catch(e){}
-          tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
+          tiles=LF.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
             maxZoom:20,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO',crossOrigin:true
           }).addTo(vendorMap);
           tiles.once('load',()=>{$('#serr').textContent='';});
@@ -300,9 +304,9 @@ function initVendorMap(){
       });
       tiles.on('load',()=>{if(!usingFallback) $('#serr').textContent='';});
       vendorMap.on('click',e=>setVendorGeo(e.latlng.lat,e.latlng.lng,false));
-    }else{vendorMap.setView(center,geo?17:13);}
+    }else{vendorMap.setView(center,z0);}
     if(vendorPin){vendorPin.remove();vendorPin=null;}
-    if(geo){vendorPin=L.marker(geo,{draggable:true}).addTo(vendorMap);vendorPin.on('dragend',e=>{const p=e.target.getLatLng();geo=[p.lat,p.lng];showGeo();});}
+    if(geo){vendorPin=LF.marker(geo,{draggable:true}).addTo(vendorMap);vendorPin.on('dragend',e=>{const p=e.target.getLatLng();geo=[p.lat,p.lng];showGeo();});}
     [80,250,600,1200].forEach(t=>setTimeout(()=>{try{vendorMap.invalidateSize({pan:false});}catch(e){}},t));
     if(window.ResizeObserver&&!el.__rkbMapResizeObserver){
       el.__rkbMapResizeObserver=new ResizeObserver(()=>{try{vendorMap&&vendorMap.invalidateSize({pan:false});}catch(e){}});
@@ -354,7 +358,7 @@ $('#ssave').onclick=async()=>{
 $('#openB').onclick=async()=>{
   if(!shop)return;const to=!shop.open;
   if(to&&!Object.values(menu).some(m=>m.on&&m.st!==0)){toast('Tambah sekurang-kurangnya 1 produk yang ada stok dahulu.');return}
-  if(!to&&L.some(o=>o.status==='baru')&&!confirm('Ada order baru belum dijawab. Tutup kedai juga?'))return;
+  if(!to&&ORDERS.some(o=>o.status==='baru')&&!confirm('Ada order baru belum dijawab. Tutup kedai juga?'))return;
   try{await db.ref('vshops/'+user.uid+'/open').set(to);toast(to?'Kedai dibuka 🟢':'Kedai ditutup 🔴');if(to&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){toast('Gagal: '+(e.code||e.message))}
 };
 
@@ -388,18 +392,18 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
 /* ---------- Lukis ---------- */
 function paint(){
   if(!user||!me||!shop||$('#app').classList.contains('hide'))return;
-  L=Object.entries(orders).map(([id,o])=>Object.assign({id},o)).sort((a,b)=>b.createdAt-a.createdAt);
+  ORDERS=Object.entries(orders).map(([id,o])=>Object.assign({id},o)).sort((a,b)=>b.createdAt-a.createdAt);
   $('#shopT').textContent=shop.name+' 🏪';
   $$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==tab));
   $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===tab));
-  const nb=L.filter(o=>o.status==='baru').length,d=$('#nDot');d.textContent=nb;d.classList.toggle('hide',!nb);
+  const nb=ORDERS.filter(o=>o.status==='baru').length,d=$('#nDot');d.textContent=nb;d.classList.toggle('hide',!nb);
   const op=!!shop.open;$('#openB').classList.toggle('on',op);$('#openT').textContent=op?'Kedai BUKA 🟢':'Kedai TUTUP 🔴';$('#openS').textContent=op?'Menerima tempahan':'Pelanggan tak boleh tempah';
   if(tab==='order')paintOrders();else if(tab==='menu')paintMenu();else if(tab==='sales')paintSales();else paintMore();
 }
 function paintOrders(){
-  const t0=dayStart(Date.now()),T=calc(L,t0,t0+864e5);
-  $('#stats').innerHTML=[['Baru',L.filter(o=>o.status==='baru').length],['Disediakan',L.filter(o=>o.status==='diterima'||o.status==='siap').length],['Selesai hari ni',T.n],['Jualan anda',rm(T.net)]].map(x=>`<div class="stat"><b>${esc(x[1])}</b><small>${esc(x[0])}</small></div>`).join('');
-  const act=L.filter(o=>['baru','diterima','siap'].includes(o.status)),old=L.filter(o=>!['baru','diterima','siap'].includes(o.status)).slice(0,15);
+  const t0=dayStart(Date.now()),T=calc(ORDERS,t0,t0+864e5);
+  $('#stats').innerHTML=[['Baru',ORDERS.filter(o=>o.status==='baru').length],['Disediakan',ORDERS.filter(o=>o.status==='diterima'||o.status==='siap').length],['Selesai hari ni',T.n],['Jualan anda',rm(T.net)]].map(x=>`<div class="stat"><b>${esc(x[1])}</b><small>${esc(x[0])}</small></div>`).join('');
+  const act=ORDERS.filter(o=>['baru','diterima','siap'].includes(o.status)),old=ORDERS.filter(o=>!['baru','diterima','siap'].includes(o.status)).slice(0,15);
   const openIds=new Set([...document.querySelectorAll('#olist details.oc[open]')].map(d=>d.dataset.oid));   // kekalkan kad yang dibuka semasa kemas kini masa nyata
   $('#olist').innerHTML=(act.length?act.map(card).join(''):'<div class="card mut" style="text-align:center">Tiada order aktif. '+(shop.open?'Menunggu order…':'Buka kedai untuk terima order.')+'</div>')+(old.length?'<div class="mut" style="margin:14px 4px 4px">Terkini selesai / dibatalkan</div>'+old.map(card).join(''):'');
   openIds.forEach(id=>{ const d=[...document.querySelectorAll('#olist details.oc')].find(x=>x.dataset.oid===id); if(d) d.open=true; });
@@ -638,19 +642,19 @@ function itemModal(id){
 /* ---------- Jualan & payout ---------- */
 function paintSales(){
   const now=Date.now(),t0=dayStart(now),
-    td=calc(L,t0,t0+864e5),wk=calc(L,t0-6*864e5,t0+864e5),mo=calc(L,t0-29*864e5,t0+864e5);
+    td=calc(ORDERS,t0,t0+864e5),wk=calc(ORDERS,t0-6*864e5,t0+864e5),mo=calc(ORDERS,t0-29*864e5,t0+864e5);
   $('#sstats').innerHTML=[['Hari ini',td],['7 hari',wk],['30 hari',mo]].map(([k,x])=>`<div class="stat"><small>${k}</small><b>${rm(x.net)}</b><small>${x.n} order</small></div>`).join('');
-  const days=[];for(let i=6;i>=0;i--){const s=t0-i*864e5;days.push([new Date(s).toLocaleDateString('ms-MY',{weekday:'short'}),calc(L,s,s+864e5).net])}
+  const days=[];for(let i=6;i>=0;i--){const s=t0-i*864e5;days.push([new Date(s).toLocaleDateString('ms-MY',{weekday:'short'}),calc(ORDERS,s,s+864e5).net])}
   const mx=Math.max(1,...days.map(d=>d[1]));
   $('#bars').innerHTML=days.map(d=>`<div><small>${d[1]?Math.round(d[1]):''}</small><i style="height:${Math.round(d[1]/mx*80)}%"></i>${esc(d[0])}</div>`).join('');
-  const cnt={};L.forEach(o=>{if(o.status==='selesai'&&doneAt(o)>=t0-29*864e5)Object.values(o.items||{}).forEach(i=>{cnt[i.n]=(cnt[i.n]||0)+(+i.q||0)})});
+  const cnt={};ORDERS.forEach(o=>{if(o.status==='selesai'&&doneAt(o)>=t0-29*864e5)Object.values(o.items||{}).forEach(i=>{cnt[i.n]=(cnt[i.n]||0)+(+i.q||0)})});
   const tp=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
   $('#top').innerHTML=tp.length?tp.map(([n,q],i)=>`<div class="row"><span>${i+1}. ${esc(n)}</span><span>${esc(q)} unit</span></div>`).join(''):'<div class="mut">Belum ada data.</div>';
-  const P=Object.values(payouts).sort((a,b)=>b.t-a.t),last=P.length?Math.max(...P.map(p=>+p.upto||0)):0,un=calc(L,last,Infinity);
+  const P=Object.values(payouts).sort((a,b)=>b.t-a.t),last=P.length?Math.max(...P.map(p=>+p.upto||0)):0,un=calc(ORDERS,last,Infinity);
   $('#pay').innerHTML=`<div class="row"><span>Belum dibayar kepada anda</span><span>${rm(un.net)}</span></div><div class="mut" style="margin:4px 0 8px">${un.n} order selesai selepas bayaran terakhir. Admin akan merekod bayaran.</div>`+(P.length?P.slice(0,10).map(p=>`<div class="row"><span>${esc(new Date(p.t).toLocaleDateString('ms-MY'))}${p.note?' · '+esc(p.note):''}</span><span>${rm(p.amt)}</span></div>`).join(''):'<div class="mut">Belum ada rekod bayaran.</div>');
 }
 function paintMore(){
-  const r=L.filter(o=>o.rating).slice(0,20);
+  const r=ORDERS.filter(o=>o.rating).slice(0,20);
   $('#rev').innerHTML=r.length?r.map(o=>`<div class="row" style="display:block"><b>${'★'.repeat(+o.rating.stars||0)}${'☆'.repeat(5-(+o.rating.stars||0))}</b> <span class="mut">#${esc(o.ref)}</span>${o.rating.c?'<div>'+esc(o.rating.c)+'</div>':''}</div>`).join(''):'<div class="mut">Belum ada ulasan.</div>';
 }
 </script>
