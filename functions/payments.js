@@ -14,6 +14,7 @@ const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 const L = require('./lib/ledger');
 const fin = require('./lib/finance');
+const OF = require('./lib/onlinefee');
 
 const PURPOSES = ['order', 'marketplace', 'topup'];
 const r2 = (n) => Math.round((+n || 0) * 100) / 100;
@@ -84,22 +85,24 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     if (!PURPOSES.includes(d.purpose)) throw new HttpsError('invalid-argument', 'Tujuan pembayaran tidak sah.');
     const c = conf();
     const a = await amountFor(uid, d);
+    /* Caj pemprosesan FPX/Kad (ditanggung pembayar, keputusan Pengasas). Amaun asal a.sen tidak berubah. */
+    const baseSen = a.sen, feeSen = OF.feeSen(baseSen, await OF.read(db)), totalSen = baseSen + feeSen;
     const prof = (await db.ref('customers/' + uid).once('value')).val() || {};
     const payId = 'pay_' + Date.now().toString(36) + crypto.randomBytes(4).toString('hex');
-    await db.ref('payments/' + payId).set({ uid, customerUid: uid, purpose: d.purpose, ...a.ref, amountSen: a.sen, status: 'creating', provider: 'billplz', createdAt: Date.now() });
+    await db.ref('payments/' + payId).set({ uid, customerUid: uid, purpose: d.purpose, ...a.ref, amountSen: totalSen, baseSen, feeSen, status: 'creating', provider: 'billplz', createdAt: Date.now() });
     const bill = await bp(c, 'POST', 'v3/bills', {
       collection_id: c.collection, name: String(prof.name || 'Pelanggan MYRIDERKU').slice(0, 60),
       mobile: String(prof.phone || ''), email: String(d.email || prof.email || 'tiada-emel@myriderku.my'),
-      amount: String(a.sen), description: a.label.slice(0, 200),
+      amount: String(totalSen), description: (a.label + (feeSen ? ' + caj FPX RM' + (feeSen / 100).toFixed(2) : '')).slice(0, 200),
       callback_url: secrets.callbackUrl(), redirect_url: secrets.returnUrl() + '?p=' + payId,
       reference_1_label: 'PayID', reference_1: payId,
     });
-    if (!bill || !bill.id || Number(bill.amount) !== a.sen) throw new HttpsError('unavailable', 'Bil tidak dapat dicipta.');
+    if (!bill || !bill.id || Number(bill.amount) !== totalSen) throw new HttpsError('unavailable', 'Bil tidak dapat dicipta.');
     await Promise.all([
       db.ref('payments/' + payId).update({ status: 'pending', billId: bill.id, url: bill.url }),
       db.ref('billIndex/' + bill.id).set(payId),
     ]);
-    return { ok: true, payId, url: bill.url, amount: a.sen / 100 };
+    return { ok: true, payId, url: bill.url, amount: totalSen / 100, base: baseSen / 100, fee: feeSen / 100 };
   };
 
   /** Tandakan dibayar SEKALI dan kenakan kesannya. Hanya dipanggil selepas pengesahan pelayan-ke-pelayan. */
@@ -112,6 +115,9 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
       cur.status = 'paid'; cur.paidAt = Date.now(); cur.providerPaidAt = bill.paid_at || null; first = true; p = cur; return cur;
     });
     if (!first || !p) return { first: false };
+    /* Bayaran lama (sebelum caj FPX) tiada baseSen → seluruh amaun ialah amaun asal. */
+    const feeSen = Number.isInteger(p.feeSen) && p.feeSen > 0 ? p.feeSen : 0;
+    const baseSen = Number.isInteger(p.baseSen) ? p.baseSen : p.amountSen - feeSen;
     if (p.purpose === 'order') {
       await db.ref('orders/' + p.orderId).update({ paymentId: payId });
       if (secrets.onOrderPaid) await secrets.onOrderPaid(p.orderId, null);          // lepaskan pegangan bayar-dahulu + tawar Rider
@@ -127,10 +133,12 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     if (p.purpose === 'topup') {
       const path = (p.role === 'vendor' ? 'vendors/' : 'riders/') + p.uid;
       const id = L.entryId(payId, 'topup');
-      await L.postEntry(db, id, { orderId: payId, kind: 'wallet_topup', account: p.role + ':' + p.uid, amountSen: p.amountSen, status: 'recorded', applyTo: { path, field: 'wallet' }, note: 'Billplz ' + bill.id });
+      await L.postEntry(db, id, { orderId: payId, kind: 'wallet_topup', account: p.role + ':' + p.uid, amountSen: baseSen, status: 'recorded', applyTo: { path, field: 'wallet' }, note: 'Billplz ' + bill.id });
       await L.applyEntry(db, id, 'billplz');            // wang telah diterima & disahkan → kreditkan segera
     }
-    await L.postEntry(db, L.entryId(payId, 'payment_in'), { orderId: p.orderId || payId, kind: 'payment_in', account: 'platform', amountSen: p.amountSen, status: 'recorded', note: 'Billplz ' + bill.id + ' (' + p.purpose + ')' });
+    await L.postEntry(db, L.entryId(payId, 'payment_in'), { orderId: p.orderId || payId, kind: 'payment_in', account: 'platform', amountSen: baseSen, status: 'recorded', note: 'Billplz ' + bill.id + ' (' + p.purpose + ')' });
+    /* Caj FPX direkod berasingan (tiada applyTo → tiada kesan wallet; di luar komisen & penyelesaian). */
+    if (feeSen > 0) await L.postEntry(db, L.entryId(payId, 'payment_fee_in'), { orderId: p.orderId || payId, kind: 'payment_fee_in', account: 'platform', amountSen: feeSen, status: 'recorded', note: 'Caj pemprosesan FPX ditanggung pembayar · Billplz ' + bill.id });
     return { first: true };
   }
 
@@ -153,7 +161,7 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     const uid = requireAuth(req), payId = String((req.data || {}).payId || '');
     const p = (await db.ref('payments/' + payId).once('value')).val();
     if (!p || p.uid !== uid) throw new HttpsError('not-found', 'Bayaran tidak ditemui.');
-    return { status: p.status, amount: p.amountSen / 100, purpose: p.purpose, orderId: p.orderId || null };
+    return { status: p.status, amount: p.amountSen / 100, fee: (p.feeSen || 0) / 100, purpose: p.purpose, orderId: p.orderId || null };
   };
 
   /** Rekonsiliasi: semak semula bil 'pending' dengan Billplz (callback yang tercicir). */

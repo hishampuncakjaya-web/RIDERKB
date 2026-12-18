@@ -20,9 +20,12 @@
     'html body .k1p.k1p .cd{color:#fff!important}html body .k1p.k1p b.ref{color:#0B1B3D!important}html body .k1p.k1p small{color:#e8dcb5!important}' +
     'html body .k1p.k1p .bad{color:#7f1d1d!important}html body .k1p.k1p .good{color:#14532d!important}html body .k1p.k1p .wait{color:#713f12!important}' +
     'html body .k1p.k1p .msg.er{color:#fecaca!important}html body .k1p.k1p .msg.ok{color:#bbf7d0!important}html body .k1p.k1p input[type=text]{color:#111!important}html body .k1p.k1p .bt{color:#fff!important}';
+  CSS += '.k1p .fpxf{border:1px solid #D4AF37;border-radius:12px;padding:8px 12px;margin:10px 0 2px;font-size:15px}.k1p .fpxf div{display:flex;justify-content:space-between;gap:10px}' +
+    '.k1p .fpxf .t{border-top:1px dashed #D4AF37;margin-top:4px;padding-top:4px;font-size:17px;color:#F5D77A}html body .k1p.k1p .fpxf .t{color:#F5D77A!important}';
   function css() { if (document.getElementById('k1p-css')) return; var s = document.createElement('style'); s.id = 'k1p-css'; s.textContent = CSS; document.head.appendChild(s); }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var rm = function (n) { return 'RM' + (Number(n) || 0).toFixed(2); };
+  var fpxLbl = function (f) { return f ? '🏦 Bayar FPX / Kad · ' + rm(f.total) : '🏦 Bayar FPX / Kad (Billplz)'; };
   var api = function () { return g.MYRIDERKU_V81 || {}; };
 
   function compress(file) {
@@ -44,7 +47,8 @@
     function draw() {
       var d = st.d; if (!d) return;
       var p = d.payment || {}, s = p.status || '';
-      var key = [s, p.rejectReason || '', p.payBy || 0, d.status].join('|');
+      var fpx = d.fpx || null, fee = fpx && fpx.fee > 0 ? fpx : null;
+      var key = [s, p.rejectReason || '', p.payBy || 0, d.status, d.billplz ? 1 : 0, fee ? fee.fee : 0].join('|');
       if (key === st.key) return; st.key = key;
       if (o.onChange) try { o.onChange(d); } catch (_) {}
       var ref = String(d.ref || d.orderId), amt = rm(p.amountDue);
@@ -63,7 +67,8 @@
         (rej ? '<div class="st bad">❌ Resit ditolak: ' + esc(p.rejectReason || '') + '<br>Sila hantar resit yang betul.</div>' : '') +
         '<div>Bayar jumlah TEPAT</div><div class="amt">' + esc(amt) + '</div>' +
         '<div>Masa tinggal: <span class="cd" data-cd>--:--</span></div>' +
-        (d.billplz ? '<button class="bt go" type="button" data-fpx>🏦 Bayar FPX / Kad (Billplz)</button><small>Disahkan automatik oleh bank. Atau bayar manual di bawah:</small>' : '') +
+        (d.billplz ? (fee ? '<div class="fpxf" data-fpxf><div><span>Jumlah pesanan</span><b>' + esc(amt) + '</b></div><div><span>Caj pemprosesan FPX / Kad</span><b>' + esc(rm(fee.fee)) + '</b></div><div class="t"><span>Jumlah bayaran FPX</span><b>' + esc(rm(fee.total)) + '</b></div></div>' : '') +
+          '<button class="bt go" type="button" data-fpx>' + esc(fpxLbl(fee)) + '</button><small>Disahkan automatik oleh bank.' + (fee ? ' Caj pemprosesan ditanggung pembayar; Transfer/QR manual di bawah tiada caj ini.' : '') + ' Atau bayar manual di bawah:</small>' : '') +
         (t.qr ? '<img class="qr" src="' + esc(t.qr) + '" alt="DuitNow QR MYRIDERKU">' : '') +
         ((t.bank || t.acc) ? '<div style="text-align:center"><b>' + esc(t.bank) + '</b><br>No. akaun: <b>' + esc(t.acc) + '</b><br>' + esc(t.name) + '</div>' : '') +
         (!t.qr && !t.acc ? '<div class="st bad">Maklumat akaun bayaran belum ditetapkan oleh Admin. Hubungi Admin melalui WhatsApp.</div>' : '') +
@@ -80,8 +85,14 @@
       var fx = q('data-fpx'); if (fx) fx.onclick = function () {
         fx.disabled = true; fx.textContent = 'Membuka Billplz…'; msg('');
         api().paymentCreate({ purpose: o.vendorUid ? 'marketplace' : 'order', orderId: o.orderId, vendorUid: o.vendorUid || '' }).then(function (r) {
-          var u = r && (r.data || r).url; if (u && /^https:\/\//.test(u)) location.href = u; else throw new Error('Pautan bayaran tidak diterima.');
-        }).catch(function (e) { fx.disabled = false; fx.textContent = '🏦 Bayar FPX / Kad (Billplz)'; msg('⚠️ ' + ((e && e.message) || 'Billplz tidak dapat dibuka.')); });
+          var x = (r && (r.data || r)) || {}, u = x.url;
+          if (!(u && /^https:\/\//.test(u))) throw new Error('Pautan bayaran tidak diterima.');
+          /* Jika jumlah sebenar pelayan berbeza daripada paparan (contoh: Admin ubah kadar), minta pengesahan dahulu. */
+          var shown = fee ? fee.total : p.amountDue;
+          if (x.amount != null && Math.abs(Number(x.amount) - Number(shown)) > 0.001 &&
+              !window.confirm('Jumlah bayaran FPX: ' + rm(x.amount) + (x.fee ? ' (termasuk caj pemprosesan ' + rm(x.fee) + ')' : '') + '. Teruskan ke Billplz?')) { fx.disabled = false; fx.textContent = fpxLbl(fee); return; }
+          location.href = u;
+        }).catch(function (e) { fx.disabled = false; fx.textContent = fpxLbl(fee); msg('⚠️ ' + ((e && e.message) || 'Billplz tidak dapat dibuka.')); });
       };
       if (!d.uploadReady) return;
       q('data-pick').onclick = function () { q('data-file').click(); };

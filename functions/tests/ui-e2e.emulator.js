@@ -239,6 +239,23 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   await fetch(dbUrl('orders/'+K1ID),{method:'PATCH',body:JSON.stringify({status:'batal'})}); await fetch(dbUrl('dispatch/'+K1ID),{method:'DELETE'});
   await T('Admin: ringkasan ledger 30 hari dimuatkan dari backend', async()=>{ await pa.reload(); await pa.waitForFunction(()=>/withdraw_hold/.test(document.getElementById('led').textContent),null,{timeout:30000}); });
   await T('Bukan admin (rider) tidak boleh buka panel kewangan', async()=>{ const p2=await cr.newPage(); await p2.goto('http://127.0.0.1:8088/admin-kewangan.html'); await p2.evaluate(()=>firebase.app('admin').auth().signInWithEmailAndPassword('rider.ujian@example.test','Rahsia123!')); await p2.waitForTimeout(1500); ok(!(await p2.isVisible('#app'))); });
+  await T('Admin Tetapan: Simpan tidak memadam nod lain (features/finance/walletMinCash); caj FPX disahkan & disimpan', async()=>{
+    await dbPut('settings/features/ujianKekal',{on:true,by:'ujian'}); await dbPut('settings/finance/ujianKekal',7); await dbPut('publicConfig/walletMinCash',10);
+    const p3=await cr.newPage(); watch(p3); await p3.goto('http://127.0.0.1:8088/admin.html');
+    await p3.waitForSelector('#em',{timeout:30000}); await p3.fill('#em',ADMIN_EMAIL); await p3.fill('#pw','AdminRahsia1!'); await p3.click('#go');
+    await p3.waitForFunction(()=>!document.getElementById('app').classList.contains('hide')&&document.getElementById('sBase').value!=='',null,{timeout:30000});
+    const setv=(id,v)=>p3.evaluate(([i,x])=>{const e=document.getElementById(i);e.value=x;e.dispatchEvent(new Event('input'))},[id,v]);
+    await setv('sFeeRm','11'); await p3.evaluate(()=>document.getElementById('sSave').click()); await p3.waitForTimeout(800);
+    ok((await dbGet('settings/payments/onlineFeeRm'))==null,'kadar di luar had tidak disimpan');
+    await setv('sFeeRm','1'); await setv('sFeePct','1.5');
+    ok(/RM1\.30.*RM21\.30/.test(await p3.textContent('#sFeeEx')),'contoh caj: '+await p3.textContent('#sFeeEx'));
+    await p3.evaluate(()=>document.getElementById('sSave').click());
+    await p3.waitForFunction(()=>/Disimpan/.test(document.getElementById('sInfo').textContent),null,{timeout:20000});
+    ok((await dbGet('settings/payments/onlineFeeRm'))===1&&(await dbGet('settings/payments/onlineFeePct'))===1.5,'kadar disimpan');
+    ok((await dbGet('settings/features/ujianKekal'))!=null&&(await dbGet('settings/finance/ujianKekal'))===7,'nod settings lain terpadam');
+    ok((await dbGet('publicConfig/walletMinCash'))===10&&(await dbGet('publicConfig/pricing'))!=null&&(await dbGet('settings/pricing'))!=null,'publicConfig lain terpadam / harga tidak disimpan');
+    await dbPut('settings/payments/onlineFeeRm',0); await dbPut('settings/payments/onlineFeePct',0); await dbPut('settings/features/ujianKekal',null); await dbPut('settings/finance/ujianKekal',null);
+    await p3.close(); });
   // --- PRO V2: Admin AI, grid Rider/Pelanggan, Wallet dikunci, Prestasi, AI fail-closed, Kongsi ---
   const proErr=[]; const proWatch=p=>p.on('pageerror',e=>{ const t=String(e.stack||e.message); if(/myriderku-pro|MRPro/.test(t)) proErr.push(t.slice(0,200)); else info2.push('portal: '+e.message); });
   await T('Admin AI: lalai DIMATIKAN; aktif (taip AKTIF) tanpa kunci → BELUM AKTIF (fail-closed); kunci tidak didedahkan', async()=>{

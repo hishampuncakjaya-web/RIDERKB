@@ -22,6 +22,7 @@ const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 const { tx } = require('./lib/tx');
 const fin = require('./lib/finance');
+const OF = require('./lib/onlinefee');
 const L = require('./lib/ledger');
 
 const BILL_MS = 60 * 60000, PAY_MS = 15 * 60000, REJECT_MS = 10 * 60000, OVERDUE_MS = 10 * 60000, URL_TTL_S = 600;
@@ -115,11 +116,15 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     const o = (await val(loc.path)) || loc.o;
     const p = o.payment || null;
     const pub = (await val('publicConfig/payment')) || {};
+    const bpOn = !!(deps.billplzOn && await deps.billplzOn().catch(() => false));
+    /* Caj FPX/Kad dipapar SEBELUM Customer menekan butang Billplz (tiada caj untuk Transfer/QR manual). */
+    let fpx = null;
+    if (bpOn && p && p.amountDue > 0) { const base = fin.toSen(p.amountDue), fee = OF.feeSen(base, await OF.read(db)); fpx = { fee: fee / 100, total: (base + fee) / 100 }; }
     return {
       orderId: String(d.orderId), ref: o.ref || null, kind: loc.kind, pay: o.pay, status: o.status, paymentStatus: o.paymentStatus || null,
       payment: p ? { status: p.status, amountDue: p.amountDue, payBy: p.payBy, rejectReason: p.rejectReason || null, verified: !!p.verified, proofAt: (p.proof && p.proof.at) || null } : null,
       payTo: { bank: pub.bank || '', acc: pub.acc || '', name: pub.name || '', qr: pub.qr || '' },
-      uploadReady: cfg().ok, billplz: !!(deps.billplzOn && await deps.billplzOn().catch(() => false)), serverTime: Date.now(),
+      uploadReady: cfg().ok, billplz: bpOn, fpx, serverTime: Date.now(),
     };
   };
 

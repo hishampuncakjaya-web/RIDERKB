@@ -109,6 +109,11 @@
           <label>Gambar QR (pilihan)</label><input id="sQrF" type="file" accept="image/*">
           <img id="sQrP" alt="" style="display:none;max-width:180px;margin-top:8px;border-radius:10px;background:#fff">
           <div class="acts"><button class="btn gry sm hide" id="sQrX" type="button">🗑️ Buang QR</button></div></div>
+        <div class="card"><h3>🏦 Caj pemprosesan FPX / Kad (Billplz)</h3>
+          <div class="mut" style="margin-bottom:6px">Ditanggung PEMBAYAR untuk semua bayaran Billplz (pesanan, kedai, topup). Dipapar sebagai baris berasingan sebelum bayar. Tidak masuk komisen Rider/MYRIDERKU/Pembimbing atau bahagian Vendor. Tunai dan Transfer/QR manual tiada caj. Isi mengikut kadar sebenar dalam akaun Billplz MYRIDERKU. 0 = tiada caj.</div>
+          <div class="acts" style="margin-top:0"><div style="flex:1 1 45%"><label style="margin-top:0" for="sFeeRm">Caj tetap (RM, 0–10)</label><input id="sFeeRm" type="number" step="0.01" min="0" max="10" inputmode="decimal" placeholder="0.00"></div>
+          <div style="flex:1 1 45%"><label style="margin-top:0" for="sFeePct">Caj peratus (% , 0–5)</label><input id="sFeePct" type="number" step="0.01" min="0" max="5" inputmode="decimal" placeholder="0"></div></div>
+          <div class="mut" id="sFeeEx" style="margin-top:6px"></div></div>
         <div class="card"><h3>💼 Dana Operasi & markup (Admin)</h3>
           <div class="mut" style="margin-bottom:6px">Rider melihat pendapatan bersih mereka. Dana Operasi ialah bahagian MYRIDERKU daripada upah penghantaran. Vendor menerima harga asal; markup produk dikira berasingan.</div>
           <div class="acts" style="margin-top:0"><div style="flex:1 1 45%"><label style="margin-top:0">Dana Operasi (% upah)</label><input id="sDana" type="number" step="1" min="0" max="50" inputmode="numeric"></div>
@@ -186,7 +191,7 @@ auth.onAuthStateChanged(u=>{
     $('#verDone').onclick=async()=>{ try{ await u.reload(); await auth.currentUser.getIdToken(true) }catch(e){} location.reload() };
   }
   RKB.pushInit('admin',u);
-  if(!started){ started=true; listen(); initMap(); goTab(curTab); }
+  if(!started){ started=true; listenSettings(); listen(); initMap(); goTab(curTab); }
 });
 /* ---- Vendor ---- */
 const VDONE=o=>(o.t&&+o.t.selesai)||+o.createdAt||0;
@@ -404,17 +409,23 @@ function fillSet(){
   const p=SET.pricing||{}, f=(id,v,d)=>{ if(document.activeElement!==$('#'+id)) $('#'+id).value=(v!=null?v:d) };
   f('sBase',p.base,5); f('sFree',p.freeKm,5); f('sPer',p.perKm,1); f('sCar',p.car,10); f('sRain',p.rain,2); f('sAlert',SET.alertMin,5); if(document.activeElement!==$('#sAuto')) $('#sAuto').checked=SET.autoWallet===true; f('sDana',SET.platformShare!=null?SET.platformShare:(SET.riderShare!=null?100-SET.riderShare:(RKB.cfg.platformShare!=null?RKB.cfg.platformShare:100-(RKB.cfg.riderShare||80)))); $('#sMark').value=10; if(SET.platformShare!=null) RKB.shares().rider=100-(+SET.platformShare); else if(SET.riderShare!=null) RKB.shares().rider=+SET.riderShare; if(SET.vendorMarkup!=null) RKB.shares().mark=+SET.vendorMarkup;
   f('sWa',SET.wa,RKB.cfg.waNumber||''); const y=SET.pay||{}; f('sBank',y.bank,''); f('sAcc',y.acc,''); f('sName',y.name,'');
+  const pp=SET.payments||{}; f('sFeeRm',pp.onlineFeeRm,0); f('sFeePct',pp.onlineFeePct,0); feeEx();
   qrData=y.qr||''; $('#sQrP').style.display=qrData?'block':'none'; if(qrData) $('#sQrP').src=qrData; $('#sQrX').classList.toggle('hide',!qrData);
   alertMin=+SET.alertMin>0?+SET.alertMin:5;
 }
 /* V60: salinan awam (allowlist) untuk customer: harga + butiran bayaran sahaja */
 const publicOf=o=>{ const c={pricing:o.pricing||{},payout:{platformShare:o.platformShare!=null?+o.platformShare:20}}; if(o.pay){ const y={}; ['bank','acc','name','qr'].forEach(k=>{ if(o.pay[k]) y[k]=o.pay[k] }); if(Object.keys(y).length) c.payment=y } return c };
 let _pcSynced=false;
-db.ref('settings').on('value',sn=>{ SET=sn.val()||{}; fillSet(); render();
-  if(!_pcSynced&&SET.pricing){ _pcSynced=true; db.ref('publicConfig').once('value').then(x=>{ if(!x.exists()) return db.ref('publicConfig').set(publicOf(SET)) }).catch(()=>{}) } },e=>toast('Ralat tetapan: '+e.code));
+/* Didengar SELEPAS log masuk Admin: jika didaftar sebelum log masuk, RTDB menolak (permission_denied) dan borang kekal kosong. */
+let SET_OK=false;
+function listenSettings(){ db.ref('settings').on('value',sn=>{ SET=sn.val()||{}; SET_OK=true; fillSet(); render();
+  if(!_pcSynced&&SET.pricing){ _pcSynced=true; db.ref('publicConfig').once('value').then(x=>{ if(!x.exists()) return db.ref('publicConfig').set(publicOf(SET)) }).catch(()=>{}) } },e=>toast('Ralat tetapan: '+e.code)); }
 $('#sQrF').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; try{ qrData=await RKB.compressImg(f,600,.8); $('#sQrP').src=qrData; $('#sQrP').style.display='block'; $('#sQrX').classList.remove('hide'); toast('QR dimuat. Tekan Simpan tetapan.') }catch(_){ toast('Gambar tak dapat dibaca') } };
 $('#sQrX').onclick=()=>{ qrData=''; $('#sQrP').style.display='none'; $('#sQrX').classList.add('hide'); $('#sQrF').value='' };
+function feeEx(){ const a=+$('#sFeeRm').value||0,b=+$('#sFeePct').value||0,base=20,fee=Math.round(Math.round(a*100)+base*100*b/100)/100; $('#sFeeEx').textContent=(a||b)?('Contoh: pesanan RM'+base.toFixed(2)+' → caj FPX RM'+fee.toFixed(2)+', pembayar bayar RM'+(base+fee).toFixed(2)+'.'):'Tiada caj FPX dikenakan sekarang.'; }
+$('#sFeeRm').oninput=feeEx; $('#sFeePct').oninput=feeEx;
 $('#sSave').onclick=async()=>{
+  if(!SET_OK) return toast('Tetapan semasa belum dimuat. Muat semula halaman dahulu — elak menimpa harga sebenar dengan nilai lalai.');
   const wa=$('#sWa').value.replace(/\D/g,''); if(wa&&!/^60\d{8,11}$/.test(wa)) return toast('Nombor WhatsApp mesti bermula 60, cth 601139900099');
   const danaShare=Math.round(nv('sDana',20));
   const o={pricing:{base:nv('sBase',5),freeKm:nv('sFree',5),perKm:nv('sPer',1),car:nv('sCar',10),rain:nv('sRain',2)},alertMin:Math.max(1,Math.round(nv('sAlert',5))),platformShare:danaShare,riderShare:100-danaShare,vendorMarkup:10,autoWallet:$('#sAuto').checked};
@@ -424,8 +435,17 @@ $('#sSave').onclick=async()=>{
   const pay={bank:$('#sBank').value.trim().slice(0,60),acc:$('#sAcc').value.trim().slice(0,40),name:$('#sName').value.trim().slice(0,80)}; if(qrData) pay.qr=qrData;
   if(pay.bank||pay.acc||pay.name||pay.qr) o.pay=pay;
   if(o.pricing.base>200||o.pricing.car>200||o.pricing.rain>200||o.pricing.perKm>50) return toast('Nilai harga nampak terlalu tinggi, semak semula');
+  const feeRm=Math.round(nv('sFeeRm',0)*100)/100, feePct=Math.round(nv('sFeePct',0)*100)/100;
+  if(!(feeRm>=0&&feeRm<=10)) return toast('Caj FPX tetap mesti RM0 hingga RM10');
+  if(!(feePct>=0&&feePct<=5)) return toast('Caj FPX peratus mesti 0 hingga 5%');
+  /* Kemas kini ikut laluan: JANGAN ganti seluruh nod settings/publicConfig — nod lain (features, finance, ai, payments, riderOS, walletMinCash…) mesti kekal. */
+  const pub=publicOf(o), upd={};
+  Object.keys(o).forEach(k=>{ upd['settings/'+k]=o[k] });
+  if(!o.wa) upd['settings/wa']=null; if(!o.pay) upd['settings/pay']=null;
+  upd['settings/payments/onlineFeeRm']=feeRm; upd['settings/payments/onlineFeePct']=feePct;
+  upd['publicConfig/pricing']=pub.pricing; upd['publicConfig/payout/platformShare']=pub.payout.platformShare; upd['publicConfig/payment']=pub.payment||null;
   $('#sSave').disabled=true;
-  try{ await db.ref().update({settings:o,publicConfig:publicOf(o)}); $('#sInfo').textContent='✅ Disimpan '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+'. Customer terus guna harga baharu.'; toast('Tetapan disimpan ✅') }
+  try{ await db.ref().update(upd); $('#sInfo').textContent='✅ Disimpan '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+'. Customer terus guna harga baharu.'; toast('Tetapan disimpan ✅') }
   catch(err){ toast(err.code==='PERMISSION_DENIED'?'Tiada kebenaran. Tampal rules terkini (nod settings) di Firebase.':'Gagal: '+err.code) }
   $('#sSave').disabled=false;
 };

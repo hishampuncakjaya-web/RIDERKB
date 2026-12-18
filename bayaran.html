@@ -23,7 +23,7 @@
   if(!p){ show('⚠️','Rujukan bayaran tiada.'); return; }
   function poll(){
     window.MYRIDERKU_V81.paymentStatus(p).then(function(r){ var s=r.data;
-      if(s.status==='paid'){ show('✅','Bayaran disahkan','RM'+(+s.amount).toFixed(2)+' diterima.'); if(s.orderId) $('b').href=s.purpose==='marketplace'?'customer-shop.html':'customer-track.html?id='+encodeURIComponent(s.orderId); return; }
+      if(s.status==='paid'){ show('✅','Bayaran disahkan','RM'+(+s.amount).toFixed(2)+' diterima'+(+s.fee>0?' (termasuk caj pemprosesan FPX RM'+(+s.fee).toFixed(2)+')':'')+'.'); if(s.orderId) $('b').href=s.purpose==='marketplace'?'customer-shop.html':'customer-track.html?id='+encodeURIComponent(s.orderId); return; }
       if(++n>20){ show('🕒','Bayaran sedang diproses','Kami belum menerima pengesahan bank. Status akan dikemas kini secara automatik; anda boleh semak semula sebentar lagi.'); return; }
       show('⏳','Mengesahkan bayaran…'); setTimeout(poll,3000);
     }).catch(function(e){ show('⚠️','Tidak dapat menyemak bayaran',(e&&e.message)||''); });
