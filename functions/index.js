@@ -1049,6 +1049,8 @@ exports.paymentCreate = onCall({ region: REGION, secrets: PAY_SECRETS }, async (
 exports.paymentStatus = onCall({ region: REGION }, payments.paymentStatus);
 exports.billplzWebhook = onRequest({ region: REGION, secrets: PAY_SECRETS }, payments.billplzWebhook);
 exports.adminReconcilePayments = onCall({ region: REGION, secrets: PAY_SECRETS }, payments.adminReconcilePayments);
+exports.adminPaymentRefunds = onCall({ region: REGION }, payments.adminPaymentRefunds);
+exports.adminPaymentRefund = onCall({ region: REGION }, payments.adminPaymentRefund);
 exports.withdrawRequest = onCall({ region: REGION }, async (req) => {
   await feat.require("pengeluaran", "Pengeluaran wallet dihentikan sementara oleh Admin MYRIDERKU. Baki anda selamat.");
   return payments.withdrawRequest(req);
@@ -1073,9 +1075,10 @@ const images = require("./images")(db, requireAuth, isAdmin, cldCreds);
 const k1 = K1(db, requireAuth, isAdmin, {
   cld: cldCreds,
   offer: (id, o) => dispatchApi.offer(id, o),
-  billplzOn: async () => featChecks.bayaranOnline() && await feat.isOn("bayaranOnline")
+  billplzOn: async () => featChecks.bayaranOnline() && await feat.isOn("bayaranOnline"),
+  onExpired: (id) => payments.closeOrderBills(id, "expired")      // bil Billplz pesanan tamat ditutup → tidak boleh dibayar lewat
 });
-exports.customerGetPayment = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.customerGetPayment);
+exports.customerGetPayment = onCall({ region: REGION, secrets: [...IMG_SECRETS, ...PAY_SECRETS] }, k1.customerGetPayment);
 exports.submitPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, k1.submitPaymentProof);
 exports.adminListPendingPayments = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.adminListPendingPayments);
 exports.adminGetPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.adminGetPaymentProof);
@@ -1092,7 +1095,7 @@ const imgRet = require("./imgretention")(db, isAdmin, (p) => social.media.drop(p
 social.hooks.feed = () => imgRet.maybe();
 exports.adminImgRetention = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, imgRet.admin);
 exports.imgRetention = onSchedule({ schedule: "17 3 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300, secrets: ["CLOUDINARY_API_SECRET"] }, async () => { await imgRet.scheduled(); });
-exports.k1ExpireUnpaid = onSchedule({ schedule: "every 1 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION }, async () => { await k1.expireDue(Date.now()); });
+exports.k1ExpireUnpaid = onSchedule({ schedule: "every 1 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION, secrets: PAY_SECRETS }, async () => { const now = Date.now(); await k1.expireDue(now); await payments.sweepOpenBills(now); });
 exports.productImageSign = onCall({ region: REGION, secrets: IMG_SECRETS }, images.productImageSign);
 exports.productImagesSet = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, images.productImagesSet);
 exports.adminImageStatus = onCall({ region: REGION, secrets: IMG_SECRETS }, images.adminImageStatus);

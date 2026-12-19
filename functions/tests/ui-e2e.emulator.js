@@ -236,6 +236,35 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   await T('Bayar Dahulu: halaman jejak Customer memaparkan "Bayaran telah disahkan"', async()=>{
     await pk.reload(); await pk.waitForFunction(()=>/telah disahkan/.test(document.getElementById('payc').textContent),null,{timeout:30000});
     if(SHOTS) await pk.screenshot({path:SHOTS+'/k1-customer-disahkan.png',fullPage:true}); });
+  await T('Bayar lewat: pesanan batal tetapi FPX diterima → pelanggan nampak "akan dipulangkan"; Admin rekod pemulangan → pelanggan nampak "telah dipulangkan"; halaman Billplz papar status jelas', async()=>{
+    const LID='ordK1LATE01', pid='pay_uilate0001', pid2='pay_uiexp00001';
+    await fetch(dbUrl('ratelimit'),{method:'DELETE'});   // had 30 saat antara tempahan (anti-spam) — bukan sebahagian ujian ini
+    const r=await pc.evaluate(id=>MYRIDERKU_V81.createOrder({orderId:id,contact:{phone:'0123456789',recv:'Penerima'},order:{km:3,vehicle:'Motor',service:'Bungkusan / Pos',pay:'online',itemEst:0,pick:{lat:6.1254,lng:102.2381,addr:'Ambil A'},drop:{lat:6.13,lng:102.25,addr:'Hantar B'}}}).then(x=>x.data),LID);
+    const cuid=await pc.evaluate(()=>firebase.auth().currentUser.uid), sen=Math.round(r.payment.amountDue*100), at=Date.now();
+    /* Keadaan selepas backend mengesan bayaran lewat (logik backend diuji dalam v93-journey: BAYAR LEWAT). */
+    await fetch(dbUrl('orders/'+LID),{method:'PATCH',body:JSON.stringify({status:'batal','payment/status':'expired_unpaid',lateRefund:{payId:pid,amount:sen/100,state:'needed',reason:'paid_after_cancel',at}})});
+    await dbPut('payments/'+pid,{uid:cuid,customerUid:cuid,purpose:'order',orderId:LID,amountSen:sen,baseSen:sen,feeSen:0,status:'paid',provider:'billplz',billId:'billUI1',createdAt:at,refund:{state:'needed',reason:'paid_after_cancel',amountSen:sen,at}});
+    await dbPut('refundQueue/'+pid,{state:'needed',reason:'paid_after_cancel',amountSen:sen,orderId:LID,ref:'RKB-LATE',uid:cuid,purpose:'order',at});
+    await dbPut('payments/'+pid2,{uid:cuid,customerUid:cuid,purpose:'order',orderId:LID,amountSen:sen,status:'expired',provider:'billplz',billId:'billUI2',createdAt:at});
+    const pl=await cc.newPage(); pl.on('pageerror',e=>errs.push('lewat: '+e.message)); await pl.setViewportSize({width:390,height:844});
+    await pl.goto('http://127.0.0.1:8088/customer-track.html?id='+LID);
+    await pl.waitForFunction(()=>/Bayaran akan dipulangkan/.test((document.getElementById('payc')||{}).textContent||''),null,{timeout:30000});
+    ok(/telah dibatalkan sebelum bayaran anda diterima/.test(await pl.textContent('#payc'))&&(await pl.textContent('#payc')).includes('RM'+(sen/100).toFixed(2)),'teks pelanggan');
+    if(SHOTS) await pl.screenshot({path:SHOTS+'/lewat-pelanggan-perlu.png',fullPage:true});
+    await pl.goto('http://127.0.0.1:8088/bayaran.html?p='+pid); await pl.waitForFunction(()=>/Bayaran akan dipulangkan/.test(document.getElementById('t').textContent),null,{timeout:20000});
+    if(SHOTS) await pl.screenshot({path:SHOTS+'/lewat-bayaran-html.png'});
+    await pl.goto('http://127.0.0.1:8088/bayaran.html?p='+pid2); await pl.waitForFunction(()=>/Bil telah ditutup/.test(document.getElementById('t').textContent),null,{timeout:20000});
+    await pa.reload(); await pa.waitForFunction(id=>!!document.querySelector('#rf button[data-rf="'+id+'"]'),pid,{timeout:30000});
+    ok(/PERLU DIPULANGKAN/.test(await pa.textContent('#rf'))&&/Dibayar selepas pesanan dibatalkan/.test(await pa.textContent('#rf'))&&/perlu tindakan/.test(await pa.textContent('#rfN')),'senarai Admin');
+    if(SHOTS) await pa.screenshot({path:SHOTS+'/lewat-admin-senarai.png',fullPage:true});
+    say((sen/100).toFixed(2)); say('MBB PULANG 4455'); await pa.click('#rf button[data-rf="'+pid+'"]');
+    await pa.waitForFunction(()=>/Dipulangkan RM/.test(document.getElementById('rf').textContent)&&/MBB PULANG 4455/.test(document.getElementById('rf').textContent),null,{timeout:20000});
+    const p=await dbGet('payments/'+pid); ok(p.status==='refunded'&&p.refund.state==='done'&&p.refund.reference==='MBB PULANG 4455','backend '+JSON.stringify(p.refund));
+    ok((await dbGet('ledger/'+pid+'__payment_refund')).amountSen===-sen,'ledger payment_refund');
+    await pl.goto('http://127.0.0.1:8088/customer-track.html?id='+LID);
+    await pl.waitForFunction(()=>/Wang telah dipulangkan/.test((document.getElementById('payc')||{}).textContent||''),null,{timeout:30000});
+    if(SHOTS) await pl.screenshot({path:SHOTS+'/lewat-pelanggan-dipulangkan.png',fullPage:true});
+    await pl.close(); });
   // Pengasingan ujian: pesanan K1 yang kini terbuka kepada Rider ditutup supaya pop-up tawaran tidak menghalang ujian Rider seterusnya.
   await fetch(dbUrl('orders/'+K1ID),{method:'PATCH',body:JSON.stringify({status:'batal'})}); await fetch(dbUrl('dispatch/'+K1ID),{method:'DELETE'});
   await T('Admin: ringkasan ledger 30 hari dimuatkan dari backend', async()=>{ await pa.reload(); await pa.waitForFunction(()=>/withdraw_hold/.test(document.getElementById('led').textContent),null,{timeout:30000}); });

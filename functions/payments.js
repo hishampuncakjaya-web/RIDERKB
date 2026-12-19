@@ -88,6 +88,21 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     /* Caj pemprosesan FPX/Kad (ditanggung pembayar, keputusan Pengasas). Amaun asal a.sen tidak berubah. */
     const baseSen = a.sen, feeSen = OF.feeSen(baseSen, await OF.read(db)), totalSen = baseSen + feeSen;
     const prof = (await db.ref('customers/' + uid).once('value')).val() || {};
+    /* Satu bil terbuka sahaja bagi setiap pesanan (elak pelanggan membayar dua bil). Jumlah sama → guna semula bil sedia ada. */
+    const oid = (d.purpose === 'order' || d.purpose === 'marketplace') ? String(d.orderId || '') : '';
+    if (oid) {
+      const open = (await db.ref('payOpen/' + oid).once('value')).val();
+      if (open && open.payId) {
+        const op = (await db.ref('payments/' + open.payId).once('value')).val();
+        if (op && op.status === 'pending' && op.url && op.uid === uid && Number(op.amountSen) === totalSen)
+          return { ok: true, payId: open.payId, url: op.url, amount: totalSen / 100, base: baseSen / 100, fee: feeSen / 100, reused: true };
+        if (op && op.status === 'pending') {
+          const r = await closeBill(c, open.payId, 'superseded');
+          if (r === 'paid') throw new HttpsError('already-exists', 'Pesanan ini telah dibayar.');
+          if (r !== 'expired') throw new HttpsError('unavailable', 'Bil sebelum ini belum dapat ditutup. Cuba sebentar lagi.');
+        }
+      }
+    }
     const payId = 'pay_' + Date.now().toString(36) + crypto.randomBytes(4).toString('hex');
     await db.ref('payments/' + payId).set({ uid, customerUid: uid, purpose: d.purpose, ...a.ref, amountSen: totalSen, baseSen, feeSen, status: 'creating', provider: 'billplz', createdAt: Date.now() });
     const bill = await bp(c, 'POST', 'v3/bills', {
@@ -101,6 +116,7 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     await Promise.all([
       db.ref('payments/' + payId).update({ status: 'pending', billId: bill.id, url: bill.url }),
       db.ref('billIndex/' + bill.id).set(payId),
+      ...(oid ? [db.ref('payOpen/' + oid).set({ payId, billId: bill.id, purpose: d.purpose, vendorUid: d.purpose === 'marketplace' ? String(d.vendorUid || '') : null, at: Date.now() })] : []),
     ]);
     return { ok: true, payId, url: bill.url, amount: totalSen / 100, base: baseSen / 100, fee: feeSen / 100 };
   };
@@ -118,17 +134,21 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     /* Bayaran lama (sebelum caj FPX) tiada baseSen → seluruh amaun ialah amaun asal. */
     const feeSen = Number.isInteger(p.feeSen) && p.feeSen > 0 ? p.feeSen : 0;
     const baseSen = Number.isInteger(p.baseSen) ? p.baseSen : p.amountSen - feeSen;
-    if (p.purpose === 'order') {
-      await db.ref('orders/' + p.orderId).update({ paymentId: payId });
-      if (secrets.onOrderPaid) await secrets.onOrderPaid(p.orderId, null);          // lepaskan pegangan bayar-dahulu + tawar Rider
-      await db.ref('orders/' + p.orderId).update({ paymentStatus: 'paid' });
-    }
-    if (p.purpose === 'marketplace') {
-      await db.ref('vorders/' + p.vendorUid + '/' + p.orderId).update({ paymentId: payId });
-      if (secrets.onOrderPaid) await secrets.onOrderPaid(p.orderId, p.vendorUid);
-      await db.ref('vorders/' + p.vendorUid + '/' + p.orderId).update({ paymentStatus: 'paid' });
-      const del = await db.ref('orders/' + p.orderId).once('value');
-      if (del.exists()) await db.ref('orders/' + p.orderId).update({ paymentStatus: 'paid', paymentId: payId });
+    let late = null;
+    if (p.purpose === 'order' || p.purpose === 'marketplace') {
+      const path = p.purpose === 'order' ? 'orders/' + p.orderId : 'vorders/' + p.vendorUid + '/' + p.orderId;
+      const o = (await db.ref(path).once('value')).val();
+      let out = null;
+      if (o && secrets.onOrderPaid) out = ((await secrets.onOrderPaid(p.orderId, p.purpose === 'order' ? null : p.vendorUid).catch(() => null)) || {}).out || null;
+      late = lateReason(o, out, payId);
+      if (!late) {
+        await db.ref(path).update({ paymentId: payId, paymentStatus: 'paid' });
+        if (p.purpose === 'marketplace') {
+          const del = await db.ref('orders/' + p.orderId).once('value');
+          if (del.exists()) await db.ref('orders/' + p.orderId).update({ paymentStatus: 'paid', paymentId: payId });
+        }
+      } else await flagRefund(payId, p, path, o, late);
+      await dropOpen(p.orderId, payId);
     }
     if (p.purpose === 'topup') {
       const path = (p.role === 'vendor' ? 'vendors/' : 'riders/') + p.uid;
@@ -139,8 +159,109 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     await L.postEntry(db, L.entryId(payId, 'payment_in'), { orderId: p.orderId || payId, kind: 'payment_in', account: 'platform', amountSen: baseSen, status: 'recorded', note: 'Billplz ' + bill.id + ' (' + p.purpose + ')' });
     /* Caj FPX direkod berasingan (tiada applyTo → tiada kesan wallet; di luar komisen & penyelesaian). */
     if (feeSen > 0) await L.postEntry(db, L.entryId(payId, 'payment_fee_in'), { orderId: p.orderId || payId, kind: 'payment_fee_in', account: 'platform', amountSen: feeSen, status: 'recorded', note: 'Caj pemprosesan FPX ditanggung pembayar · Billplz ' + bill.id });
-    return { first: true };
+    if (late) await L.postEntry(db, L.entryId(payId, 'refund_due'), { orderId: p.orderId || payId, kind: 'refund_due', account: 'platform', amountSen: -p.amountSen, status: 'recorded', note: 'Perlu dipulangkan kepada pelanggan (' + late + ') · Billplz ' + bill.id });
+    return { first: true, late };
   }
+
+  /* ---------- Bayaran lewat / berganda (wang diterima tetapi pesanan tidak boleh diteruskan) ---------- */
+  const LATE_TXT = { paid_after_cancel: 'Dibayar selepas pesanan dibatalkan', double_payment: 'Bayaran berganda (pesanan sudah dibayar)', order_missing: 'Pesanan tidak ditemui' };
+  /** null = bayaran sah untuk pesanan ini; selain itu sebab wang perlu dipulangkan. */
+  function lateReason(o, out, payId) {
+    if (!o) return 'order_missing';
+    if (out === 'ok') return null;
+    if (o.paymentStatus === 'paid' || /^status-verified/.test(out || '')) return o.paymentId === payId ? null : 'double_payment';
+    if (['batal', 'ditolak'].includes(o.status) || out === 'cancelled' || out === 'status-expired_unpaid') return 'paid_after_cancel';
+    return null;                                    // pesanan lama tanpa pegangan bayar-dahulu: kekal seperti dahulu
+  }
+  async function flagRefund(payId, p, path, o, reason) {
+    const at = Date.now(), amount = p.amountSen / 100;
+    await db.ref('payments/' + payId + '/refund').set({ state: 'needed', reason, amountSen: p.amountSen, at });
+    await db.ref('refundQueue/' + payId).set({ state: 'needed', reason, amountSen: p.amountSen, orderId: p.orderId || null, ref: (o && o.ref) || null, uid: p.uid, purpose: p.purpose, vendorUid: p.vendorUid || null, at });
+    if (o) await db.ref(path + '/lateRefund').set({ payId, amount, state: 'needed', reason, at });
+    const cust = (await db.ref('customers/' + p.uid).once('value')).val() || {};
+    await db.ref('reports').push({ type: 'refund', from: 'Sistem bayaran', name: cust.name || '', phone: cust.phone || '', ref: (o && o.ref) || p.orderId || '', orderId: p.orderId || null, payId, t: at,
+      msg: '💸 ' + LATE_TXT[reason] + ': RM' + amount.toFixed(2) + ' diterima melalui Billplz. Pulangkan kepada pelanggan dan rekod di Admin Kewangan › Bayaran Perlu Dipulangkan.' });
+    console.warn('Bayaran perlu dipulangkan', payId, reason);
+  }
+  async function dropOpen(orderId, payId) {
+    if (!orderId) return;
+    await tx(db.ref('payOpen/' + orderId), (cur) => { if (cur === null || cur.payId === payId) return null; return; });
+  }
+
+  /** Tutup bil Billplz yang belum dibayar supaya tidak boleh dibayar lagi. 'expired' | 'paid' | 'retry' | 'skip'. */
+  async function closeBill(c, payId, reason) {
+    const p = (await db.ref('payments/' + payId).once('value')).val();
+    if (!p || p.status !== 'pending' || !p.billId) return 'skip';
+    let deleted = false;
+    try { await bp(c, 'DELETE', 'v3/bills/' + encodeURIComponent(p.billId)); deleted = true; } catch (_) { /* bil mungkin sudah dibayar → semak */ }
+    if (!deleted) {
+      const bill = await bp(c, 'GET', 'v3/bills/' + encodeURIComponent(p.billId)).catch(() => null);
+      if (bill && bill.paid === true && bill.state === 'paid') { await markPaid(payId, bill); return 'paid'; }
+      if (!bill || bill.state !== 'deleted') return 'retry';
+    }
+    let ok = false;
+    await tx(db.ref('payments/' + payId), (cur) => { if (cur === null) return null; if (cur.status !== 'pending') return; cur.status = 'expired'; cur.expiredAt = Date.now(); cur.closeReason = reason; ok = true; return cur; });
+    if (ok && p.orderId) await dropOpen(p.orderId, payId);
+    return ok ? 'expired' : 'skip';
+  }
+
+  /** Dipanggil bila pesanan bayar-dahulu tamat/dibatalkan. Gagal secara senyap (cron akan cuba semula). */
+  api.closeOrderBills = async (orderId, reason) => {
+    try {
+      const open = (await db.ref('payOpen/' + orderId).once('value')).val();
+      if (!open || !open.payId) return 'none';
+      return await closeBill(conf(), open.payId, reason || 'order_closed');
+    } catch (e) { console.error('closeOrderBills', orderId, e.message); return 'error'; }
+  };
+
+  /** Cron: tutup bil bagi pesanan yang sudah batal / dibayar cara lain / terlalu lama (24 jam). */
+  api.sweepOpenBills = async (now) => {
+    let c; try { c = conf(); } catch (_) { return { closed: 0 }; }
+    const all = (await db.ref('payOpen').limitToFirst(100).once('value')).val() || {};
+    let closed = 0;
+    for (const [orderId, e] of Object.entries(all)) {
+      if (!e || !e.payId) { await db.ref('payOpen/' + orderId).remove(); continue; }
+      const path = e.purpose === 'marketplace' && e.vendorUid ? 'vorders/' + e.vendorUid + '/' + orderId : 'orders/' + orderId;
+      const o = (await db.ref(path).once('value')).val();
+      const dead = !o || ['batal', 'ditolak'].includes(o.status) || (o.paymentStatus === 'paid' && o.paymentId !== e.payId) || Number(e.at) < now - 24 * 3600e3;
+      if (!dead) continue;
+      try { if ((await closeBill(c, e.payId, !o ? 'order_missing' : 'order_closed')) !== 'retry') closed++; } catch (err) { console.error('sweepOpenBills', orderId, err.message); }
+    }
+    return { closed };
+  };
+
+  /* ---------- Admin: bayaran perlu dipulangkan ---------- */
+  api.adminPaymentRefunds = async (req) => {
+    if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+    const q = (await db.ref('refundQueue').orderByKey().limitToLast(100).once('value')).val() || {};
+    const rows = await Promise.all(Object.entries(q).map(async ([payId, r]) => {
+      const cust = (await db.ref('customers/' + r.uid).once('value')).val() || {};
+      return { payId, ...r, amount: r.amountSen / 100, refunded: r.refundedSen != null ? r.refundedSen / 100 : null, reasonText: LATE_TXT[r.reason] || r.reason, name: cust.name || '', phone: cust.phone || '' };
+    }));
+    rows.sort((a, b) => (a.state === 'needed' ? 0 : 1) - (b.state === 'needed' ? 0 : 1) || b.at - a.at);
+    return { ok: true, rows };
+  };
+  api.adminPaymentRefund = async (req) => {
+    if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+    const d = req.data || {}, payId = String(d.payId || ''), reference = String(d.reference || '').trim().slice(0, 60);
+    if (!/^pay_[A-Za-z0-9]{6,40}$/.test(payId)) throw new HttpsError('invalid-argument', 'ID bayaran tidak sah.');
+    if (reference.length < 4) throw new HttpsError('invalid-argument', 'Masukkan no. rujukan pindahan bank pemulangan.');
+    const p = (await db.ref('payments/' + payId).once('value')).val();
+    if (!p || !p.refund) throw new HttpsError('not-found', 'Bayaran ini tidak memerlukan pemulangan.');
+    const sen = Math.round(Number(d.amount) * 100);
+    if (!(sen > 0 && sen <= p.amountSen)) throw new HttpsError('invalid-argument', 'Amaun pemulangan mesti antara RM0.01 dan RM' + (p.amountSen / 100).toFixed(2) + '.');
+    let ok = false; const at = Date.now();
+    await tx(db.ref('payments/' + payId), (cur) => {
+      if (cur === null) return null; if (!cur.refund || cur.refund.state !== 'needed') return;
+      cur.status = 'refunded'; cur.refund = Object.assign({}, cur.refund, { state: 'done', refundedSen: sen, reference, by: req.auth.uid, doneAt: at }); ok = true; return cur;
+    });
+    if (!ok) throw new HttpsError('failed-precondition', 'Pemulangan sudah direkodkan.');
+    await db.ref('refundQueue/' + payId).update({ state: 'done', refundedSen: sen, reference, doneAt: at });
+    const path = p.purpose === 'marketplace' ? 'vorders/' + p.vendorUid + '/' + p.orderId : 'orders/' + p.orderId;
+    if (p.orderId && (await db.ref(path + '/lateRefund').once('value')).exists()) await db.ref(path + '/lateRefund').update({ state: 'done', refunded: sen / 100, doneAt: at });
+    await L.postEntry(db, L.entryId(payId, 'payment_refund'), { orderId: p.orderId || payId, kind: 'payment_refund', account: 'platform', amountSen: -sen, status: 'recorded', note: 'Dipulangkan kepada pelanggan · rujukan ' + reference });
+    return { ok: true, refunded: sen / 100 };
+  };
 
   api.billplzWebhook = async (req, res) => {
     try {
@@ -151,7 +272,7 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
       if (!payId) return res.status(404).send('unknown bill');
       const bill = await bp(c, 'GET', 'v3/bills/' + encodeURIComponent(fields.id));    // semakan semula pelayan-ke-pelayan
       if (bill.paid === true && bill.state === 'paid') await markPaid(payId, bill);
-      else await db.ref('payments/' + payId).update({ lastState: String(bill.state || ''), lastCallbackAt: Date.now() });
+      else await db.ref('payments/' + payId).update({ lastState: String(bill.state || ''), lastCallbackAt: Date.now(), ...(fields.paid === 'false' || fields.paid === false ? { lastFailAt: Date.now() } : {}) });
       return res.status(200).send('OK');
     } catch (e) { console.error('billplzWebhook', e); return res.status(500).send('error'); }
   };
@@ -161,7 +282,10 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     const uid = requireAuth(req), payId = String((req.data || {}).payId || '');
     const p = (await db.ref('payments/' + payId).once('value')).val();
     if (!p || p.uid !== uid) throw new HttpsError('not-found', 'Bayaran tidak ditemui.');
-    return { status: p.status, amount: p.amountSen / 100, fee: (p.feeSen || 0) / 100, purpose: p.purpose, orderId: p.orderId || null };
+    const rf = p.refund || null;
+    return { status: p.status, amount: p.amountSen / 100, fee: (p.feeSen || 0) / 100, purpose: p.purpose, role: p.role || null, orderId: p.orderId || null, vendorUid: p.vendorUid || null,
+      failed: !!p.lastFailAt && p.status === 'pending',
+      refund: rf ? { state: rf.state, reason: rf.reason, amount: (rf.refundedSen != null ? rf.refundedSen : rf.amountSen) / 100 } : null };
   };
 
   /** Rekonsiliasi: semak semula bil 'pending' dengan Billplz (callback yang tercicir). */

@@ -23,6 +23,10 @@ global.fetch = async (url, opt = {}) => {
     BILLS[id] = { id, collection_id: f.collection_id, paid: false, state: 'due', amount: Number(f.amount), url: 'https://www.billplz-sandbox.com/bills/' + id, reference_1: f.reference_1 };
     return ok(BILLS[id]);
   }
+  if (m[1] === 'v3/bills' && m[2] && opt.method === 'DELETE') {   // Billplz: hanya bil 'due' boleh dipadam
+    const b = BILLS[m[2]]; if (!b || b.paid) return { ok: false, status: 422, json: async () => ({ error: { message: 'cannot delete' } }) };
+    b.state = 'deleted'; return ok({});
+  }
   if (m[1] === 'v3/bills' && m[2]) return BILLS[m[2]] ? ok(BILLS[m[2]]) : { ok: false, status: 404, json: async () => ({}) };
   return ok({ id: 'po1', status: 'processing' });
 };
@@ -483,6 +487,95 @@ async function webhook(fields, key) {
     const b = (await val('payments/' + r.payId)).billId; BILLS[b].paid = true; BILLS[b].state = 'paid';
     const rec = await call('adminReconcilePayments', 'ADM', {}, ADMIN);
     expect(rec.results[r.payId] === 'paid' && (await val('orders/' + O4 + '/paymentStatus')) === 'paid', JSON.stringify(rec));
+  });
+
+  /* ---------- 7b. Bayar lewat / berganda (keputusan Pengasas Dis 2026) ---------- */
+  const expireNow = async (id) => { const past = Date.now() - 1000; await db.ref('orders/' + id + '/payment/payBy').set(past); await db.ref('payQueue/' + id + '/payBy').set(past); };
+  const nReports = async (id) => Object.values((await val('reports')) || {}).filter((r) => r.type === 'refund' && r.orderId === id).length;
+  await T('SATU BIL: tekan FPX berulang → bil SAMA dipulangkan (tiada bil kedua)', async () => {
+    await db.ref('ratelimit').remove();
+    const O = 'ordUJIANLT01'; await call('createCustomerOrder', 'C1', orderData(O, { pay: 'online' }));
+    const n0 = billSeq, a = await call('paymentCreate', 'C1', { purpose: 'order', orderId: O }), b = await call('paymentCreate', 'C1', { purpose: 'order', orderId: O });
+    expect(a.payId === b.payId && a.url === b.url && b.reused === true && billSeq === n0 + 1, JSON.stringify([a, b]));
+    expect((await val('payOpen/' + O)).payId === a.payId, 'payOpen');
+  });
+  await T('TAMAT TEMPOH: pesanan dibatalkan → bil Billplz DITUTUP (tidak boleh dibayar lewat); status EXPIRED; tiada caj', async () => {
+    const O = 'ordUJIANLT01', pid = (await val('payOpen/' + O)).payId, bid = (await val('payments/' + pid)).billId;
+    await expireNow(O);
+    const g = await call('customerGetPayment', 'C1', { orderId: O });
+    expect(g.status === 'batal' && g.payment.status === 'expired_unpaid' && !g.lateRefund, JSON.stringify(g));
+    expect(BILLS[bid].state === 'deleted' && (await val('payments/' + pid + '/status')) === 'expired' && (await val('payOpen/' + O)) === null, 'bil tidak ditutup: ' + BILLS[bid].state + JSON.stringify([await val('payments/' + pid), await val('payOpen/' + O)]));
+    expect((await call('paymentStatus', 'C1', { payId: pid })).status === 'expired', 'paymentStatus expired');
+    expect(!Object.keys((await val('ledger')) || {}).some((k) => k.startsWith(pid)), 'tiada ledger untuk bil tamat');
+  });
+  let latePid;
+  await T('BAYAR LEWAT: pelanggan bayar sejurus sebelum bil ditutup → wang diterima, pesanan KEKAL batal, ditanda PERLU DIPULANGKAN + amaran Admin', async () => {
+    await db.ref('ratelimit').remove();
+    const O = 'ordUJIANLT02'; await call('createCustomerOrder', 'C1', orderData(O, { pay: 'online' }));
+    const r = await call('paymentCreate', 'C1', { purpose: 'order', orderId: O }), bid = (await val('payments/' + r.payId)).billId; latePid = r.payId;
+    BILLS[bid].paid = true; BILLS[bid].state = 'paid';          // dibayar di bank, callback belum sampai
+    await expireNow(O); await fn.k1ExpireUnpaid.run({});
+    const o = await val('orders/' + O), p = await val('payments/' + r.payId);
+    expect(o.status === 'batal' && o.paymentStatus !== 'paid' && !o.riderUid && o.lateRefund && o.lateRefund.state === 'needed' && o.lateRefund.reason === 'paid_after_cancel', JSON.stringify(o));
+    expect(p.status === 'paid' && p.refund.state === 'needed' && (await val('refundQueue/' + r.payId)).state === 'needed', JSON.stringify(p));
+    const E = require('../lib/ledger').entryId, led = await val('ledger');
+    expect(led[E(r.payId, 'payment_in')] && led[E(r.payId, 'refund_due')].amountSen === -p.amountSen, 'ledger refund_due');
+    expect((await nReports('ordUJIANLT02')) === 1, 'amaran Admin');
+    const w = await webhook({ id: bid, paid: 'true', state: 'paid', amount: String(p.amountSen) }, 'xsign-ujian');   // callback lewat
+    expect(w.status === 200 && (await nReports('ordUJIANLT02')) === 1 && (await val('orders/' + O + '/status')) === 'batal', 'callback ulang mesti idempotent');
+    const st = await call('paymentStatus', 'C1', { payId: r.payId }), g = await call('customerGetPayment', 'C1', { orderId: O });
+    expect(st.refund && st.refund.state === 'needed' && g.lateRefund && g.lateRefund.amount === p.amountSen / 100, JSON.stringify([st, g.lateRefund]));
+  });
+  await T('BAYAR SELEPAS BATAL (webhook): pesanan dibatalkan semasa bil terbuka → bayaran tidak menghidupkan semula pesanan; perlu dipulangkan', async () => {
+    await db.ref('ratelimit').remove();
+    const O = 'ordUJIANLT03'; await call('createCustomerOrder', 'C1', orderData(O, { pay: 'online' }));
+    const r = await call('paymentCreate', 'C1', { purpose: 'order', orderId: O }), p0 = await val('payments/' + r.payId);
+    await db.ref('orders/' + O).update({ status: 'batal' });
+    BILLS[p0.billId].paid = true; BILLS[p0.billId].state = 'paid';
+    await webhook({ id: p0.billId, paid: 'true', state: 'paid', amount: String(p0.amountSen) }, 'xsign-ujian');
+    const o = await val('orders/' + O);
+    expect(o.status === 'batal' && o.payHold === true && o.paymentStatus !== 'paid' && o.lateRefund.reason === 'paid_after_cancel', JSON.stringify(o));
+  });
+  await T('BAYARAN BERGANDA: pesanan sudah dibayar (resit disahkan Admin) → bil kedua yang dibayar ditanda perlu dipulangkan, pesanan tidak diubah', async () => {
+    await db.ref('ratelimit').remove();
+    const O = 'ordUJIANLT04'; await call('createCustomerOrder', 'C1', orderData(O, { pay: 'online' }));
+    const r = await call('paymentCreate', 'C1', { purpose: 'order', orderId: O }), p0 = await val('payments/' + r.payId);
+    await db.ref('orders/' + O).update({ paymentStatus: 'paid', payHold: null, paymentId: 'manual', 'payment/status': 'verified_manual', 'payment/verified': true });
+    BILLS[p0.billId].paid = true; BILLS[p0.billId].state = 'paid';
+    await webhook({ id: p0.billId, paid: 'true', state: 'paid', amount: String(p0.amountSen) }, 'xsign-ujian');
+    const o = await val('orders/' + O);
+    expect(o.paymentId === 'manual' && o.lateRefund && o.lateRefund.reason === 'double_payment' && (await val('payments/' + r.payId + '/refund/state')) === 'needed', JSON.stringify(o));
+  });
+  await T('CRON: bil terbuka bagi pesanan yang dibatalkan pelanggan ditutup oleh sapuan', async () => {
+    await db.ref('ratelimit').remove();
+    const O = 'ordUJIANLT05'; await call('createCustomerOrder', 'C1', orderData(O, { pay: 'online' }));
+    const r = await call('paymentCreate', 'C1', { purpose: 'order', orderId: O }), bid = (await val('payments/' + r.payId)).billId;
+    await db.ref('orders/' + O).update({ status: 'batal' }); await db.ref('payQueue/' + O).remove();
+    await fn.k1ExpireUnpaid.run({});
+    expect(BILLS[bid].state === 'deleted' && (await val('payments/' + r.payId + '/status')) === 'expired' && (await val('payOpen/' + O)) === null, BILLS[bid].state);
+  });
+  await T('REFUND ADMIN: senarai perlu dipulangkan; bukan Admin ditolak; amaun/rujukan disemak; rekod sekali sahaja; pelanggan nampak "dipulangkan"', async () => {
+    await fails(call('adminPaymentRefunds', 'C1', {}), 'permission-denied');
+    await fails(call('adminPaymentRefund', 'C1', { payId: latePid, amount: 1, reference: 'ABCD1234' }), 'permission-denied');
+    const L = await call('adminPaymentRefunds', 'ADM', {}, ADMIN), row = L.rows.find((x) => x.payId === latePid);
+    expect(row && row.state === 'needed' && row.name === 'Aiman Ujian' && L.rows.filter((x) => x.state === 'needed').length >= 3, JSON.stringify(L.rows.map((x) => [x.payId, x.state, x.reason])));
+    await fails(call('adminPaymentRefund', 'ADM', { payId: latePid, amount: row.amount + 1, reference: 'ABCD1234' }, ADMIN), 'invalid-argument');
+    await fails(call('adminPaymentRefund', 'ADM', { payId: latePid, amount: row.amount, reference: 'ab' }, ADMIN), 'invalid-argument');
+    await call('adminPaymentRefund', 'ADM', { payId: latePid, amount: row.amount, reference: 'MBB REF 998877' }, ADMIN);
+    await fails(call('adminPaymentRefund', 'ADM', { payId: latePid, amount: row.amount, reference: 'MBB REF 998877' }, ADMIN), 'failed-precondition');
+    const p = await val('payments/' + latePid), E = require('../lib/ledger').entryId;
+    expect(p.status === 'refunded' && p.refund.state === 'done' && (await val('ledger/' + E(latePid, 'payment_refund'))).amountSen === -p.amountSen, JSON.stringify(p));
+    expect((await val('orders/ordUJIANLT02/lateRefund/state')) === 'done', 'pesanan');
+    const st = await call('paymentStatus', 'C1', { payId: latePid }); expect(st.status === 'refunded' && st.refund.state === 'done', JSON.stringify(st));
+  });
+  await T('BAYARAN SAH TIDAK TERJEJAS: bil dibayar dalam masa → pesanan diteruskan, tiada tanda refund', async () => {
+    await db.ref('ratelimit').remove();
+    const O = 'ordUJIANLT06'; await call('createCustomerOrder', 'C1', orderData(O, { pay: 'online' }));
+    const r = await call('paymentCreate', 'C1', { purpose: 'order', orderId: O }), p0 = await val('payments/' + r.payId);
+    BILLS[p0.billId].paid = true; BILLS[p0.billId].state = 'paid';
+    await webhook({ id: p0.billId, paid: 'true', state: 'paid', amount: String(p0.amountSen) }, 'xsign-ujian');
+    const o = await val('orders/' + O);
+    expect(o.paymentStatus === 'paid' && !o.payHold && !o.lateRefund && !(await val('payments/' + r.payId + '/refund')) && (await val('payOpen/' + O)) === null, JSON.stringify(o));
   });
 
   /* ---------- 8. Pengeluaran ---------- */

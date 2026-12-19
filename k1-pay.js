@@ -48,14 +48,21 @@
       var d = st.d; if (!d) return;
       var p = d.payment || {}, s = p.status || '';
       var fpx = d.fpx || null, fee = fpx && fpx.fee > 0 ? fpx : null;
-      var key = [s, p.rejectReason || '', p.payBy || 0, d.status, d.billplz ? 1 : 0, fee ? fee.fee : 0].join('|');
+      var lr = d.lateRefund || null;
+      var key = [s, p.rejectReason || '', p.payBy || 0, d.status, d.billplz ? 1 : 0, fee ? fee.fee : 0, p.billAt || 0, lr ? lr.state : ''].join('|');
       if (key === st.key) return; st.key = key;
       if (o.onChange) try { o.onChange(d); } catch (_) {}
       var ref = String(d.ref || d.orderId), amt = rm(p.amountDue);
       if (!d.payment) { box.innerHTML = ''; return; }
-      if (p.verified) { box.innerHTML = '<div class="k1p"><div class="st good">✅ Bayaran ' + esc(amt) + ' telah disahkan oleh Admin MYRIDERKU. Terima kasih!</div></div>'; stop(); return; }
+      if (lr) {
+        box.innerHTML = '<div class="k1p"><h3>' + (lr.state === 'done' ? '✅ Wang telah dipulangkan' : '💸 Bayaran akan dipulangkan') + '</h3>' +
+          '<div>Pesanan <b class="ref">#' + esc(ref) + '</b> ' + (lr.reason === 'double_payment' ? 'sudah dibayar sebelum ini, jadi bayaran kedua anda' : 'telah dibatalkan sebelum bayaran anda diterima, jadi bayaran') + ' sebanyak <b>' + esc(rm(lr.state === 'done' && lr.refunded ? lr.refunded : lr.amount)) + '</b> ' +
+          (lr.state === 'done' ? 'telah dipulangkan oleh MYRIDERKU ke akaun anda.' : 'akan dipulangkan oleh Admin MYRIDERKU. Anda tidak perlu buat apa-apa — Admin akan menghubungi anda jika perlu.') + '</div></div>';
+        stop(); return;
+      }
+      if (p.verified) { var auto = /^verified_(?!manual)/.test(s); box.innerHTML = '<div class="k1p"><div class="st good">✅ Bayaran ' + esc(amt) + (auto ? ' disahkan automatik oleh bank. ' + (d.kind === 'kedai' ? 'Kedai kini boleh menerima pesanan anda.' : 'Kami sedang mencari Rider untuk anda.') : ' telah disahkan oleh Admin MYRIDERKU. Terima kasih!') + '</div></div>'; stop(); return; }
       if (s === 'expired_unpaid' || d.status === 'batal') {
-        box.innerHTML = '<div class="k1p"><h3>⌛ Tempoh bayaran tamat</h3><div>Pesanan <b class="ref">#' + esc(ref) + '</b> dibatalkan kerana tiada bayaran dalam tempoh.</div><small>Jika anda SUDAH membayar, hubungi Admin melalui WhatsApp dengan resit dan nombor pesanan ini.</small></div>';
+        box.innerHTML = '<div class="k1p"><h3>⌛ Tempoh bayaran tamat</h3><div>Pesanan <b class="ref">#' + esc(ref) + '</b> dibatalkan kerana tiada bayaran dalam tempoh.' + (p.billAt ? ' Bil FPX untuk pesanan ini telah ditutup — tiada caj dikenakan.' : '') + '</div><small>Jika anda SUDAH membayar melalui pindahan bank, hubungi Admin melalui WhatsApp dengan resit dan nombor pesanan ini. Bayaran FPX yang diterima selepas tamat tempoh akan dipulangkan secara automatik oleh Admin.</small></div>';
         stop(); return;
       }
       if (s === 'proof_submitted') {
@@ -66,9 +73,11 @@
       box.innerHTML = '<div class="k1p"><h3>💳 Bayar dahulu untuk teruskan pesanan</h3>' +
         (rej ? '<div class="st bad">❌ Resit ditolak: ' + esc(p.rejectReason || '') + '<br>Sila hantar resit yang betul.</div>' : '') +
         '<div>Bayar jumlah TEPAT</div><div class="amt">' + esc(amt) + '</div>' +
-        '<div>Masa tinggal: <span class="cd" data-cd>--:--</span></div>' +
+        '<div>Masa tinggal: <span class="cd" data-cd>--:--</span></div><small>Tiada bayaran dalam tempoh → pesanan dibatalkan automatik dan bil ditutup.</small>' +
         (d.billplz ? (fee ? '<div class="fpxf" data-fpxf><div><span>Jumlah pesanan</span><b>' + esc(amt) + '</b></div><div><span>Caj pemprosesan FPX / Kad</span><b>' + esc(rm(fee.fee)) + '</b></div><div class="t"><span>Jumlah bayaran FPX</span><b>' + esc(rm(fee.total)) + '</b></div></div>' : '') +
-          '<button class="bt go" type="button" data-fpx>' + esc(fpxLbl(fee)) + '</button><small>Disahkan automatik oleh bank.' + (fee ? ' Caj pemprosesan ditanggung pembayar; Transfer/QR manual di bawah tiada caj ini.' : '') + ' Atau bayar manual di bawah:</small>' : '') +
+          '<button class="bt go" type="button" data-fpx>' + esc(p.billAt ? '🏦 Sambung bayar FPX / Kad' + (fee ? ' · ' + rm(fee.total) : '') : fpxLbl(fee)) + '</button>' +
+          (p.billAt ? '<div class="st wait">Bil FPX anda sudah dibuka. Tekan butang di atas untuk sambung bayar bil yang SAMA (tiada bil kedua). Bil ditutup automatik bila masa tamat.</div>' : '') +
+          '<small>Disahkan automatik oleh bank.' + (fee ? ' Caj pemprosesan ditanggung pembayar; Transfer/QR manual di bawah tiada caj ini.' : '') + ' Atau bayar manual di bawah:</small>' : '') +
         (t.qr ? '<img class="qr" src="' + esc(t.qr) + '" alt="DuitNow QR MYRIDERKU">' : '') +
         ((t.bank || t.acc) ? '<div style="text-align:center"><b>' + esc(t.bank) + '</b><br>No. akaun: <b>' + esc(t.acc) + '</b><br>' + esc(t.name) + '</div>' : '') +
         (!t.qr && !t.acc ? '<div class="st bad">Maklumat akaun bayaran belum ditetapkan oleh Admin. Hubungi Admin melalui WhatsApp.</div>' : '') +

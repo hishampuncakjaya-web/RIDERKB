@@ -122,7 +122,8 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (bpOn && p && p.amountDue > 0) { const base = fin.toSen(p.amountDue), fee = OF.feeSen(base, await OF.read(db)); fpx = { fee: fee / 100, total: (base + fee) / 100 }; }
     return {
       orderId: String(d.orderId), ref: o.ref || null, kind: loc.kind, pay: o.pay, status: o.status, paymentStatus: o.paymentStatus || null,
-      payment: p ? { status: p.status, amountDue: p.amountDue, payBy: p.payBy, rejectReason: p.rejectReason || null, verified: !!p.verified, proofAt: (p.proof && p.proof.at) || null } : null,
+      payment: p ? { status: p.status, amountDue: p.amountDue, payBy: p.payBy, rejectReason: p.rejectReason || null, verified: !!p.verified, proofAt: (p.proof && p.proof.at) || null, billAt: p.billAt || null } : null,
+      lateRefund: o.lateRefund ? { amount: o.lateRefund.amount, state: o.lateRefund.state, reason: o.lateRefund.reason, refunded: o.lateRefund.refunded || null } : null,
       payTo: { bank: pub.bank || '', acc: pub.acc || '', name: pub.name || '', qr: pub.qr || '' },
       uploadReady: cfg().ok, billplz: bpOn, fpx, serverTime: Date.now(),
     };
@@ -325,7 +326,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
         o.payment = Object.assign({}, p, { status: 'expired_unpaid', expiredAt: now });
         amt = p.amountDue; out = 'expired'; return o;
       });
-      if (out === 'expired') { n++; await audit('expired_unpaid', orderId, amt, 'system'); }
+      if (out === 'expired') { n++; await audit('expired_unpaid', orderId, amt, 'system'); if (deps.onExpired) await deps.onExpired(orderId).catch(() => {}); }
       if (out === 'expired' || out === 'gone') await db.ref('payQueue/' + orderId).remove();
     }
     return { expired: n };

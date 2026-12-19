@@ -62,6 +62,8 @@
     adminLedgerSummary:['adminLedgerSummary',function(p){return p||{}}],
     adminSettleOrder:['adminSettleOrder',function(p){return p}],
     adminReconcilePayments:['adminReconcilePayments',function(){return {}}],
+    adminPaymentRefunds:['adminPaymentRefunds',function(){return {}}],
+    adminPaymentRefund:['adminPaymentRefund',function(payId,amount,reference){return {payId:payId,amount:amount,reference:reference}}],
     perfMe:['perfMe',function(role){return {role:role||''}}],
     perfBoard:['perfBoard',function(role,period){return {role:role,period:period}}],
     adminPerfConfig:['adminPerfConfig',function(p){return p||{}}],
