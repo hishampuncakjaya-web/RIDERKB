@@ -448,6 +448,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     S('status').then(function(st){ ST=st;
       if(!st.flags.komuniti){ $('msg').innerHTML='Komuniti MYRIDERKU sedang dihentikan sementara oleh Admin.'; return; }
       $('msg').classList.add('hide'); $('who').textContent=st.me.role?(st.me.n+' · '+ROLE[st.me.role]):'Lengkapkan profil anda untuk mula berkongsi';
+      try{
       if(st.me.banned) $('cmp').innerHTML='<div class="mut">Akaun anda digantung daripada aktiviti komuniti. Hubungi Admin MYRIDERKU.</div>';
       else if(!st.me.role){ $('cmp').innerHTML=needProf(); cpFill($('cmp')); }
       else kinds();
@@ -459,6 +460,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
       if(ST.flags.undian&&st.me.role&&!st.me.banned) $('cPollB').classList.remove('hide');
       if(ST.flags.ulasanPesanan&&st.me.roles.indexOf('customer')>=0&&!st.me.banned) $('cRevB').classList.remove('hide');
       if(ST.flags.cabaran) $('cabB').classList.remove('hide');
+      }catch(err){ try{ console.error(err); }catch(_){} }
       var start=(/[?&]v=(feed|ev|team|notif|prof|cab)\b/.exec(location.search)||[])[1]||'feed'; go(start);
       var rv=(/[?&]review=([A-Za-z0-9_-]{6,128})/.exec(location.search)||[])[1]; if(rv&&ST.flags.ulasanPesanan) reviewForm({id:rv,n:'pesanan anda',kind:'',at:0});
       setInterval(function(){ if(document.hidden) return; S('status').then(function(x){ setUnread(x.unread); }).catch(function(){}); },60000);
