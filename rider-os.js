@@ -161,7 +161,7 @@
     S.rings.clearLayers();
     [1, 2, 3].forEach(function (i) {
       var r = range * i / 3 * 1000, lab = (range * i / 3).toFixed(range < 6 ? 0 : 1).replace(/\.0$/, '') + ' km';
-      LF.circle(me0, { radius: r, color: '#D4AF37', weight: 1.5, opacity: 0.85, fill: false, dashArray: '5 7', interactive: false }).addTo(S.rings);
+      LF.circle(me0, { radius: r, color: '#EA6529', weight: 1.5, opacity: 0.85, fill: false, dashArray: '5 7', interactive: false }).addTo(S.rings);
       LF.marker([me0[0] + r / 111320, me0[1]], { icon: LF.divIcon({ className: 'ros-rgl', html: lab, iconSize: [46, 16] }), interactive: false, keyboard: false }).addTo(S.rings);
     });
     var elig = G('eligible'), keep = {};
@@ -225,7 +225,7 @@
       + '<div class="ros-tg"><span>Suara Robot<small>' + esc(voiceName()) + '</small></span>' + sw('voice') + '</div>'
       + '<div class="ros-tg"><span>Bunyi Mekanikal<small>Butang & tab</small></span>' + sw('mech') + '</div>'
       + '<div class="ros-tg"><span>Ulang Amaran<small>Selagi pesanan masih tersedia</small></span><span class="ros-seg" style="width:140px">' + [1, 2, 3].map(function (n) { return '<button type="button" data-rep="' + n + '" class="' + (A.rep === n ? 'on' : '') + '">' + n + '×</button>'; }).join('') + '</span></div>'
-      + '<div style="font-size:13px;margin-top:8px">Kelantangan amaran app <b style="float:right;color:#D4AF37" id="rosVolT">' + Math.round(A.vol * 100) + '%</b></div><input class="ros-rng" id="rosVol" type="range" min="10" max="100" step="5" value="' + Math.round(A.vol * 100) + '" aria-label="Kelantangan amaran">'
+      + '<div style="font-size:13px;margin-top:8px">Kelantangan amaran app <b style="float:right;color:#EA6529" id="rosVolT">' + Math.round(A.vol * 100) + '%</b></div><input class="ros-rng" id="rosVol" type="range" min="10" max="100" step="5" value="' + Math.round(A.vol * 100) + '" aria-label="Kelantangan amaran">'
       + '<div class="ros-note">Kelantangan sistem telefon tidak diubah. Jika telefon dalam mod senyap/getar, naikkan kelantangan media.</div>'
       + '<button class="ros-sbtn" type="button" data-act="test">▶ UJI BUNYI</button></div>'
       + '<div class="ros-plate ros-sec"><div class="ros-h3">AKAUN</div><button class="ros-link" type="button" data-act="plate">Profil & no. plat <span>›</span></button><a class="ros-link" href="pengeluaran.html?as=rider">Wallet & pengeluaran <span>›</span></a><a class="ros-link" href="pembimbing.html">Program Pembimbing <span>›</span></a></div>';
@@ -328,7 +328,7 @@
       alarm(k); }
     var me0 = pos(), d = me0 && o.pick ? hav(me0, [o.pick.lat, o.pick.lng]) : null;
     Q('#rosAlert').innerHTML = '<div class="ros-al"><div class="sir"><div class="ros-lamp"></div><div><b id="rosAlT">SASARAN DIKESAN</b><small>PESANAN BAHARU' + (d != null ? ' · ' + d.toFixed(1) + ' KM DARI ANDA' : '') + '</small></div></div>'
-      + '<div class="ros-plate" style="margin-top:14px"><div class="ros-pt"><i style="background:#D4AF37"></i><div><b>AMBIL</b><small>' + esc(txt('jP')) + '</small></div></div><div class="ros-pt"><i style="background:#D70000"></i><div><b>HANTAR</b><small>' + esc(txt('jD')) + '</small></div></div>'
+      + '<div class="ros-plate" style="margin-top:14px"><div class="ros-pt"><i style="background:#EA6529"></i><div><b>AMBIL</b><small>' + esc(txt('jP')) + '</small></div></div><div class="ros-pt"><i style="background:#EA6529"></i><div><b>HANTAR</b><small>' + esc(txt('jD')) + '</small></div></div>'
       + (o.notes ? '<div class="ros-pt"><i style="background:#8792ad"></i><div><b>NOTA</b><small>' + esc(o.notes) + '</small></div></div>' : '') + '</div>'
       + '<div class="ros-facts"><div><b>' + esc(txt('jPrice')) + '</b><small>UPAH ANDA</small></div><div><b>' + (+o.km || 0).toFixed(1) + ' km</b><small>JARAK HANTARAN</small></div><div><b>' + (o.pay === 'cash' ? 'COD' : 'ONLINE') + '</b><small>BAYARAN</small></div></div>'
       + '<div class="ros-tm" id="rosTm"></div>'
@@ -340,10 +340,10 @@
   function tick() {
     var el = Q('#rosTm'); if (!el || !S.alertK) return;
     var left = S.offerAt ? Math.max(0, Math.ceil((S.offerAt + 60000 - Date.now()) / 1000)) : null;
-    if (left === null) { el.innerHTML = '<div class="ros-ring" style="background:#2a3150"><span>∞</span></div><div><b style="color:#D4AF37">TERBUKA</b><br>Pesanan ini dibuka kepada Rider yang layak. Siapa terima dahulu.</div>'; return; }
+    if (left === null) { el.innerHTML = '<div class="ros-ring" style="background:#2a3150"><span>∞</span></div><div><b style="color:#EA6529">TERBUKA</b><br>Pesanan ini dibuka kepada Rider yang layak. Siapa terima dahulu.</div>'; return; }
     if (left === 0 && !S.expired) { S.expired = true; hush(); say(L.tamat); }
     var pct = Math.round((left / 60) * 100);
-    el.innerHTML = '<div class="ros-ring" style="background:conic-gradient(#D4AF37 0 ' + pct + '%,#2a3150 ' + pct + '% 100%)"><span>' + left + '</span></div><div><b style="color:#D4AF37">' + (left ? 'KEUTAMAAN ANDA' : 'KEUTAMAAN TAMAT') + '</b><br>' + (left ? 'Anda antara Rider terdekat. Selepas 60 saat pesanan dibuka kepada Rider lain.' : 'Pesanan kini dibuka kepada Rider lain. Anda masih boleh menerima jika belum diambil.') + '</div>';
+    el.innerHTML = '<div class="ros-ring" style="background:conic-gradient(#EA6529 0 ' + pct + '%,#2a3150 ' + pct + '% 100%)"><span>' + left + '</span></div><div><b style="color:#EA6529">' + (left ? 'KEUTAMAAN ANDA' : 'KEUTAMAAN TAMAT') + '</b><br>' + (left ? 'Anda antara Rider terdekat. Selepas 60 saat pesanan dibuka kepada Rider lain.' : 'Pesanan kini dibuka kepada Rider lain. Anda masih boleh menerima jika belum diambil.') + '</div>';
   }
   function closeAlert() { hush(); clearTimeout(S.alertT); S.alertK = null; var a = Q('#rosAlert'); if (a) { a.classList.add('hide'); a.innerHTML = ''; } }
   function slider(k) {

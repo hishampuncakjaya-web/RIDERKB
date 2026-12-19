@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ms"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MYRIDERKU Rider</title><meta name="theme-color" content="#0B1B3D">
+<title>MYRIDERKU Rider</title><meta name="theme-color" content="#1B3A5C">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest-rider.webmanifest">
 <link rel="icon" type="image/png" href="icon-rider-v3-192.png">
@@ -60,7 +60,7 @@ html body #done .dn-acts .btn.gry{background:#f1f5f9!important;border:1px solid 
 html body #ocPop .ocp-sh{width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;margin:0!important;padding:0!important;border-radius:22px 22px 0 0!important;box-shadow:0 -10px 34px rgba(0,0,0,.35);animation:ocpU .18s ease-out;overflow:hidden}
 html body #ocPop .ocp-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(127,127,127,.25)}
 html body #ocPop .ocp-hd b{font-size:19px}
-html body #ocPop .ocp-x{flex:none;border:0;width:42px;height:42px;border-radius:12px;background:#e11d48!important;color:#fff!important;font-size:18px;font-weight:800;cursor:pointer}
+html body #ocPop .ocp-x{flex:none;border:0;width:42px;height:42px;border-radius:12px;background:#EA6529!important;color:#fff!important;font-size:18px;font-weight:800;cursor:pointer}
 html body #ocPop .ocp-bd{overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 16px calc(18px + env(safe-area-inset-bottom))}
 body.ocp-lock{overflow:hidden}
 @keyframes ocpU{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
@@ -101,6 +101,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
 .mrk-box .mrk-amt{font-size:40px;font-weight:900;color:#0b7a43;line-height:1.1}
 .mrk-box p{margin:0 0 4px;color:#475569;font-size:14px}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1">
 </head><body class="role-rider">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP RIDER</span><h1>MYRIDERKU Rider</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=rider" style="text-decoration:none" title="Pengeluaran wallet"><i>🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=rider" style="text-decoration:none" title="Maklumat Bank" aria-label="Maklumat Bank"><i>💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=rider" style="text-decoration:none" title="Pembimbing"><i>🤝</i><span>Pembimbing</span></a><button class="hbtn vq hide" id="out"><span>Log keluar</span></button></div></header>
@@ -136,7 +137,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
   <div class="pad" style="padding-bottom:0"><div id="proGrid"></div><div id="proKom"></div></div>
   <div class="tabs" id="tabs"></div>
   <div class="pad">
-    <div id="mapbox"><div id="map" class="map"></div><div class="r26-legend"><span><i style="background:#F79009"></i>Order baru</span><span><i style="background:#12B76A"></i>Ambil</span><span><i style="background:#F04438"></i>Hantar</span><span><i style="background:#0B1B3D"></i>Anda</span><span><i style="background:#98A2B3"></i>Kamera/AES</span></div></div>
+    <div id="mapbox"><div id="map" class="map"></div><div class="r26-legend"><span><i style="background:#F79009"></i>Order baru</span><span><i style="background:#12B76A"></i>Ambil</span><span><i style="background:#F04438"></i>Hantar</span><span><i style="background:#1B3A5C"></i>Anda</span><span><i style="background:#98A2B3"></i>Kamera/AES</span></div></div>
     <div id="list"></div>
   </div>
 </div>
@@ -688,7 +689,7 @@ async function updMap(){
     if(routeFor!==sel+o.status){
       routeFor=sel+o.status; clearMarkers();
       if(o.status==='diterima') mm.p=L.marker([o.pick.lat,o.pick.lng],{icon:RKB.mkIcon('#10b981')}).addTo(map);   // pin ambil hilang lepas barang diambil
-      mm.d=L.marker([o.drop.lat,o.drop.lng],{icon:RKB.mkIcon('#e11d48')}).addTo(map);
+      mm.d=L.marker([o.drop.lat,o.drop.lng],{icon:RKB.mkIcon('#EA6529')}).addTo(map);
       map.invalidateSize(); const pts=[mm.d.getLatLng()]; if(mm.p) pts.push(mm.p.getLatLng()); if(selfPos) pts.push(L.latLng(selfPos[0],selfPos[1]));
       map.fitBounds(L.latLngBounds(pts),{padding:[40,40]});
     }

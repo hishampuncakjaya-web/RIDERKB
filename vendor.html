@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ms"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>MYRIDERKU Vendor</title><meta name="theme-color" content="#0B1B3D">
+<title>MYRIDERKU Vendor</title><meta name="theme-color" content="#1B3A5C">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest-vendor.webmanifest">
 <link rel="icon" type="image/png" href="icon-vendor-v3-192.png">
@@ -57,11 +57,11 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
 .loc-help{font-size:12px;color:var(--mut);line-height:1.5;margin-top:7px}
 .loc-find{display:flex;gap:8px;margin-top:8px}.loc-find input{flex:1;min-width:0;margin:0}.loc-find .btn{flex:none;margin:0}
 html body #vendorMap .myr-map-fs-exit{background:#fff!important;color:#0d1b2e!important;border:1px solid #d5dbe4!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important}
-html body #vendorMap.myr-map-fs .myr-map-fs-exit{background:#e11d48!important;color:#fff!important;border-color:#e11d48!important}
+html body #vendorMap.myr-map-fs .myr-map-fs-exit{background:#EA6529!important;color:#fff!important;border-color:#EA6529!important}
 html body #locLock.unsaved{color:#b45309!important;font-weight:800}
 .mi .mut{color:var(--mut);line-height:1.5}
 @media(prefers-reduced-motion:no-preference){.tg,.btn{transition:background .18s ease,transform .12s ease}}
-.cov-prev{height:150px;border-radius:14px;background:#0B1B3D;display:grid;place-items:center;color:#cbd5e1;font-size:13px;background-size:cover;background-position:center;border:1px solid var(--line)}
+.cov-prev{height:150px;border-radius:14px;background:#1B3A5C;display:grid;place-items:center;color:#cbd5e1;font-size:13px;background-size:cover;background-position:center;border:1px solid var(--line)}
 </style>
 <link rel="stylesheet" href="myriderku-brand.css">
 <link rel="stylesheet" href="myriderku-ui.css">
@@ -86,6 +86,7 @@ html body #locLock.unsaved{color:#b45309!important;font-weight:800}
 html body .v-esc{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5b400;color:#3d2c00!important;font-size:13px;font-weight:700;line-height:1.45}
 html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#05603a!important}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1">
 </head><body class="role-vendor">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="Program Pembimbing"><i aria-hidden="true">🤝</i><span>Pembimbing</span></a></div></header>
@@ -635,8 +636,8 @@ function itemModal(id){
   const er=d.querySelector('#merr'), stat=d.querySelector('#imgStat');
   const ST={baru:'Dipilih',naik:'Memuat naik',siap:'Dimuat naik ✅',gagal:'Gagal ✖'};
   const renderImages=()=>{const box=d.querySelector('#imgPreview');
-    box.innerHTML=keep.map((u,i)=>`<div style="position:relative;text-align:center"><img src="${esc(u)}" alt="Gambar ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px"><button type="button" data-rmkeep="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#0B1B3D;color:#fff;width:24px;height:24px;min-height:0;min-width:0;padding:0;line-height:24px;font-size:15px;box-shadow:none">×</button><div class="mut" style="font-size:11px">Sedia ada</div></div>`).join('')
-      +picks.map((p,i)=>`<div style="position:relative;text-align:center" data-pick="${i}"><img src="${esc(p.url)}" alt="Gambar baharu ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px;${p.st==='gagal'?'outline:2px solid #D70000':''}"><button type="button" data-rmpick="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#0B1B3D;color:#fff;width:24px;height:24px;min-height:0;min-width:0;padding:0;line-height:24px;font-size:15px;box-shadow:none">×</button><div class="mut" style="font-size:11px">${ST[p.st]}${p.st==='naik'?' '+(p.pct||0)+'%':''}</div></div>`).join('');
+    box.innerHTML=keep.map((u,i)=>`<div style="position:relative;text-align:center"><img src="${esc(u)}" alt="Gambar ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px"><button type="button" data-rmkeep="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#1B3A5C;color:#fff;width:24px;height:24px;min-height:0;min-width:0;padding:0;line-height:24px;font-size:15px;box-shadow:none">×</button><div class="mut" style="font-size:11px">Sedia ada</div></div>`).join('')
+      +picks.map((p,i)=>`<div style="position:relative;text-align:center" data-pick="${i}"><img src="${esc(p.url)}" alt="Gambar baharu ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px;${p.st==='gagal'?'outline:2px solid #EA6529':''}"><button type="button" data-rmpick="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#1B3A5C;color:#fff;width:24px;height:24px;min-height:0;min-width:0;padding:0;line-height:24px;font-size:15px;box-shadow:none">×</button><div class="mut" style="font-size:11px">${ST[p.st]}${p.st==='naik'?' '+(p.pct||0)+'%':''}</div></div>`).join('');
     d.querySelector('#imgClear').classList.toggle('hide',!keep.length&&!picks.length)};
   renderImages();
   d.querySelector('#mi').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';er.textContent='';

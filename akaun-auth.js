@@ -119,7 +119,7 @@
       + '#mra input:focus{outline:3px solid rgba(46,144,250,.18);border-color:#1E3A8A}'
       + '#mra .pw{position:relative}#mra .pw input{padding-right:64px}#mra .pw button{position:absolute;right:6px;top:6px;height:34px;padding:0 10px;border:0;border-radius:8px;background:#F2F4F7;color:#344054;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}'
       + '#mra .hint{font-size:12.5px;color:#667085;margin-top:6px}'
-      + '#mra .go{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:#0B1B3D;color:#fff;font:inherit;font-weight:600;font-size:15.5px;cursor:pointer}'
+      + '#mra .go{width:100%;min-height:48px;margin-top:16px;border:0;border-radius:12px;background:#1B3A5C;color:#fff;font:inherit;font-weight:600;font-size:15.5px;cursor:pointer}'
       + '#mra .go:disabled,#mra .g:disabled{opacity:.55}'
       + '#mra .lnk{background:none;border:0;padding:0;margin-top:10px;color:#175CD3;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}'
       + '#mra .err{min-height:20px;margin-top:10px;font-size:13.5px;color:#B42318}#mra .err.ok{color:#027A48}'
