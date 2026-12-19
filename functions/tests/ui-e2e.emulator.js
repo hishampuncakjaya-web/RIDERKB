@@ -166,6 +166,26 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     let r=null; for(let i=0;i<20;i++){ r=await dbGet('vshops/venA/rating'); if(r&&r.count===11) break; await new Promise(z=>setTimeout(z,500)); } ok(r.count===11&&r.sum===52,'rating '+JSON.stringify(r));
     let rv0=null; for(let i=0;i<20;i++){ const x=await dbGet('vshops/venA/reviews'); if(x&&x[0]&&x[0].n==='Aiman H.'){rv0=x;break} await new Promise(z=>setTimeout(z,500)); }
     const rv=rv0||await dbGet('vshops/venA/reviews'); ok(rv[0].n==='Aiman H.'&&/nasi masih panas/.test(rv[0].c),'ulasan '+JSON.stringify(rv[0])); });
+  await T('Kembali: Pesan semula (dari pesanan selesai & laman kedai), Kedai kegemaran, Kad kongsi kedai', async()=>{
+    const cuid=await pc.evaluate(()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid);
+    await dbPut('vmenu/venA/roNK',{n:'Nasi Kerabu Ayam',p:8,on:true}); await dbPut('vmenu/venA/roTH',{n:'Teh O Ais',p:2,on:true,st:1});
+    await dbPut('vorders/venA/mkRO0001',{ref:'RO1',status:'selesai',customerUid:cuid,name:'Aiman Hakim',total:12,pay:'cash',rating:{stars:5},items:{i0:{n:'Nasi Kerabu Ayam',q:2,p:8,id:'roNK'},i1:{n:'Teh O Ais',q:3,p:2,id:'roTH'},i2:{n:'Item Lama',q:1,p:3,id:'roGONE'}}});
+    const pr=await cc.newPage(); pr.on('pageerror',e=>info2.push('kembali: '+e.message)); await pr.setViewportSize({width:390,height:844}); DBG=async()=>{ if(SHOTS) await pr.screenshot({path:SHOTS+'/fail-kembali.png',fullPage:true}); return (await pr.textContent('#v')).slice(0,300) };
+    await pr.goto('http://127.0.0.1:8088/customer-shop.html?v=venA&o=mkRO0001'); await pr.evaluate(()=>{localStorage.removeItem('rkb-fav');localStorage.removeItem('rkb-reorder')});
+    await pr.waitForSelector('#roB',{timeout:30000}); ok(await pr.locator('#shB2').count()===1,'butang kongsi');
+    if(SHOTS) await pr.screenshot({path:SHOTS+'/kembali-selesai.png',fullPage:true});
+    await pr.click('#favB2'); ok((await pr.evaluate(()=>localStorage.getItem('rkb-fav'))||'').includes('venA'),'kegemaran disimpan');
+    await pr.click('#roB'); await pr.waitForFunction(()=>!document.getElementById('cartbar').classList.contains('hide'),null,{timeout:15000});
+    const cb=await pr.textContent('#cartGo'); ok(/3 item/.test(cb),'troli: 2 nasi + 1 teh (stok 1), item hilang diabaikan: '+cb);
+    ok(await pr.locator('#favB.on').count()===1,'hati aktif di laman kedai');
+    await pr.click('#shB'); await pr.waitForSelector('#mrpk',{timeout:10000}); ok(/Nasi Kerabu Kak Yah/.test(await pr.textContent('#mrpk')),'kad kongsi kedai');
+    if(SHOTS) await pr.screenshot({path:SHOTS+'/kembali-kongsi.png'});
+    await pr.click('#mrpk .mrpk-x'); await pr.click('#bk'); await pr.waitForSelector('.mk-fav[data-u="venA"]',{timeout:15000});
+    await pr.evaluate(()=>localStorage.setItem('rkb-reorder',JSON.stringify([{v:'venA',c:{roNK:1},t:'1× Nasi Kerabu Ayam',at:Date.now()}]))); await pr.goto('http://127.0.0.1:8088/customer-shop.html');
+    await pr.waitForSelector('[data-ro="0"]',{timeout:30000}); if(SHOTS) await pr.screenshot({path:SHOTS+'/kembali-utama.png'});
+    await pr.click('[data-ro="0"]'); await pr.waitForFunction(()=>/1 item/.test(document.getElementById('cartGo').textContent)&&!document.getElementById('cartbar').classList.contains('hide'),null,{timeout:15000});
+    await pr.evaluate(()=>{localStorage.removeItem('rkb-fav');localStorage.removeItem('rkb-reorder')}); await pr.close();
+    await dbPut('vmenu/venA/roNK',null); await dbPut('vmenu/venA/roTH',null); });
   // --- Chat Customer ↔ Rider ---
   await T('Chat: Customer hantar dari halaman jejak → Rider terima → balasan Rider muncul di Customer', async()=>{
     const cuid=await pc.evaluate(()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid); ok(cuid,'uid customer');
