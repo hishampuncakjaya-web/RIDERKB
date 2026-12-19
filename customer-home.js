@@ -127,7 +127,7 @@
       if (!window.RKB || !RKB.db) { SHOPS = {}; drawNear(root); return; }
       var p = RKB.ensureGuestAuth ? Promise.resolve(RKB.ensureGuestAuth()).catch(function () {}) : Promise.resolve();
       p.then(function () { return RKB.db.ref('vshops').once('value'); })
-        .then(function (s) { SHOPS = s.val() || {}; drawNear(root); })
+        .then(function (s) { var all = s.val() || {}; SHOPS = {}; Object.keys(all).forEach(function (k) { if (all[k] && all[k].suspended !== true) SHOPS[k] = all[k]; }); drawNear(root); })
         .catch(function () { SHOPS = {}; root.innerHTML = '<div class="ch-empty">Tak dapat memuatkan senarai kedai. <a href="customer-shop.html">Buka Kedai ›</a></div>'; });
     };
     go();

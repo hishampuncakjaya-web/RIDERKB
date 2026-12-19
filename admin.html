@@ -58,7 +58,7 @@
         <div class="radar-map-wrap"><div id="map" class="map" style="height:min(66vh,620px);min-height:390px"></div><button id="radarMyLocation" class="radar-my-location" type="button" aria-label="Lokasi saya">◎ Lokasi saya</button><div class="radar-live-pill"><i></i> LIVE GPS</div><div class="radar-map-legend"><span>🟢 Online</span><span>🟡 Bertugas</span><span>🔴 Ambil / hantar</span><span>⚪ Isyarat lama</span></div></div>
         <div class="mut" style="margin-top:9px">Label Rider memaparkan nama, kelajuan GPS dan umur isyarat. Kelajuan tidak dipaparkan jika data tiada atau sudah lapuk.</div><div id="rChips" class="radar-rider-list"></div>
       </div></div>
-      <div data-tab="vendor" class="hide"><div class="card" style="margin-top:0"><h3>Vendor <button class="btn gry sm" id="vCalc" type="button" style="float:right">↻ Kira bayaran</button></h3><div class="mut" id="vInfo">Tekan "Kira bayaran" untuk muat jualan belum dibayar.</div><div id="vendors"></div></div></div>
+      <div data-tab="vendor" class="hide"><div class="card" style="margin-top:0"><h3>Vendor <button class="btn gry sm" id="vCalc" type="button" style="float:right">↻ Kira bayaran</button></h3><div class="mut" id="vInfo">Tekan "Kira bayaran" untuk muat jualan belum dibayar.</div><style>html body.role-admin #vendors .btn.gry:not(#_a){background:#eef3f7!important;color:#203a54!important;border:1px solid #ccd7e1!important;box-shadow:none!important;text-shadow:none!important}html body #vArkL:not(#_a){display:inline-flex!important;align-items:center;gap:8px;margin:10px 0 4px;font-size:13.5px;font-weight:600;color:#475467;cursor:pointer;width:auto!important}html body #vArk:not(#_a){width:18px!important;height:18px!important;min-height:0!important;flex:none;margin:0!important;padding:0!important;box-shadow:none!important}</style><label id="vArkL"><input type="checkbox" id="vArk">Tunjuk vendor diarkib (<span id="vArkN">0</span>)</label><div id="vendors"></div></div></div>
       <div data-tab="rider" class="hide"><div class="card" style="margin-top:0"><h3>Rider</h3><div id="riders"></div></div></div>
       <div data-tab="kedai" class="hide">
       <div class="card" style="margin-top:0"><h3>📷 Kamera laju / AES / speed trap</h3>
@@ -178,7 +178,7 @@ function renderVendorLive(){
  const up=$('#vLiveUpdated');if(up)up.textContent='Dikemas kini '+new Date().toLocaleTimeString('ms-MY');
 }
 
-let vendors={}, vshops={}, vcalc=null, reps={}, orders={}, riders={}, filter='semua', q='', map=null, rm_={}, om={}, first=true, started=false;
+let vendors={}, vshops={}, vArch={}, showArk=false, vcalc=null, reps={}, orders={}, riders={}, filter='semua', q='', map=null, rm_={}, om={}, first=true, started=false;
 $('#go').onclick=async()=>{ $('#lerr').textContent=''; try{ await auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value) }catch(e){ const m={'auth/invalid-credential':'E-mel atau kata laluan salah.','auth/user-not-found':'Akaun Admin belum didaftarkan dalam Firebase Authentication.','auth/wrong-password':'Kata laluan salah.','auth/too-many-requests':'Terlalu banyak cubaan. Cuba lagi kemudian.','auth/network-request-failed':'Sambungan internet bermasalah.','auth/invalid-email':'Format e-mel tidak sah.'}; $('#lerr').textContent=(m[e&&e.code]||'Log masuk gagal: '+(e&&e.code||'ralat tidak diketahui')); } };
 $('#out').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(u=>{
@@ -204,16 +204,21 @@ function vUnpaid(u){ // order selesai selepas bayaran terakhir -> {net (bayar ve
   return {net:Math.round(g*100)/100,plat:Math.round((tot-g)*100)/100,n,upto};
 }
 function renderV(){
-  const E=Object.entries(vendors).sort((a,b)=>(a[1].approved===true)-(b[1].approved===true)||String(a[1].shop||'').localeCompare(String(b[1].shop||'')));
+  const isArk=u=>!!vArch[u]; $('#vArkN').textContent=Object.keys(vendors).filter(isArk).length;
+  const E=Object.entries(vendors).filter(([u])=>showArk?isArk(u):!isArk(u)).sort((a,b)=>(a[1].approved===true)-(b[1].approved===true)||String(a[1].shop||'').localeCompare(String(b[1].shop||'')));
   $('#vendors').innerHTML=E.length?E.map(([u,v])=>{
     const ok=v.approved===true,sp=v.approved===false,sh=vshops[u],un=vUnpaid(u);
     return `<div class="row" style="align-items:center"><span>${ok&&sh&&sh.open?'<span class="on-dot"></span>':'<span class="off-dot"></span>'}${esc(v.shop||v.name||u)}<br><small class="mut">${esc(v.name||'')} · ${esc(v.phone||'')} · ${esc(v.email||'')}</small><br><small>${ok?'✅ Aktif':sp?'⛔ Digantung':'⏳ Menunggu'}${sh?' · '+(sh.open?'Buka':'Tutup'):' · profil belum lengkap'}${un?' · Bayar vendor '+rm(un.net)+' · Untung platform '+rm(un.plat)+' ('+un.n+' order)':''}</small></span>
-    <span class="acts" style="justify-content:flex-end">${ok?`<button class="btn gry sm" data-v="pay" data-u="${esc(u)}">💸</button><button class="btn gry sm" data-v="rev" data-u="${esc(u)}">Gantung</button>`:`<button class="btn grn sm" data-v="ok" data-u="${esc(u)}">✅ ${sp?'Aktifkan':'Lulus'}</button>`}</span></div>`}).join(''):'<div class="mut">Belum ada vendor mendaftar.</div>';
+    <span class="acts" style="justify-content:flex-end">${isArk(u)?`<small class="mut" style="align-self:center">🗄 Diarkib ${vArch[u].at?new Date(vArch[u].at).toLocaleDateString('ms-MY'):''}${vArch[u].reason?' · '+esc(vArch[u].reason):''}</small><button class="btn gry sm" data-v="unark" data-u="${esc(u)}">Pulihkan</button>`:(ok?`<button class="btn gry sm" data-v="pay" data-u="${esc(u)}">💸</button><button class="btn gry sm" data-v="rev" data-u="${esc(u)}">Gantung</button>`:`<button class="btn grn sm" data-v="ok" data-u="${esc(u)}">✅ ${sp?'Aktifkan':'Lulus'}</button>`)+`<button class="btn gry sm" data-v="ark" data-u="${esc(u)}">${v.approved===undefined?'Tolak & arkib':'Arkib'}</button>`}</span></div>`}).join(''):(showArk?'<div class="mut">Tiada vendor diarkib.</div>':'<div class="mut">Belum ada vendor mendaftar.</div>');
 }
 $('#vendors').onclick=async e=>{
   const b=e.target.closest('[data-v]'); if(!b) return; const u=b.dataset.u,a=b.dataset.v,v=vendors[u]||{};
   try{
     if(a==='ok'){ await db.ref('vendors/'+u+'/approved').set(true); toast('Vendor diluluskan ✅') }
+    if(a==='ark'){ await archiveVendor(u,v); return }
+    if(a==='unark'){ if(!confirm('Pulihkan '+(v.shop||'vendor')+'? Vendor kembali ke status Digantung; tekan Aktifkan untuk membuka semula.'))return;
+      await db.ref().update({['vendors/'+u+'/suspended']:null,['vendors/'+u+'/archived']:null,['vendors/'+u+'/archivedAt']:null,['vendors/'+u+'/approved']:false,
+        ['vshops/'+u+'/suspended']:null,['settings/vendorArchive/'+u]:null}); toast('Vendor dipulihkan (Digantung)'); return }
     if(a==='rev'){ if(!confirm('Gantung '+(v.shop||'vendor')+'? Kedai akan ditutup serta-merta.'))return;
       const up={['vendors/'+u+'/approved']:false}; if(vshops[u]) up['vshops/'+u+'/open']=false; await db.ref().update(up); toast('Vendor digantung') }
     if(a==='pay'){ if(!vcalc){toast('Tekan ↻ Kira bayaran dahulu');return} const un=vUnpaid(u); if(!un||!un.n){toast('Tiada jualan belum dibayar');return}
@@ -229,9 +234,31 @@ async function loadVcalc(){
   catch(err){ $('#vInfo').textContent='Gagal muat: '+(err.code||err.message) }
 }
 $('#vCalc').onclick=loadVcalc;
+$('#vArk').onchange=e=>{ showArk=e.target.checked; renderV() };
+/* Arkib vendor: sembunyi & tutup kedai TANPA memadam data. Disekat jika ada pesanan berjalan atau jualan belum dibayar.
+   Penanda yang vendor tidak boleh ubah (Rules): vendors/{u}.approved=false & suspended=true, vshops/{u}.suspended=true;
+   rekod arkib di settings/vendorArchive/{u} (Admin sahaja). Pesanan, bayaran, wallet & ulasan kekal. */
+async function archiveVendor(u,v){
+  const name=v.shop||v.name||'vendor';
+  const [os,ps]=await Promise.all([db.ref('vorders/'+u).once('value'),db.ref('vpayouts/'+u).once('value')]);
+  const ord=os.val()||{}, pay=ps.val()||{};
+  const open=Object.values(ord).filter(o=>o&&!['selesai','ditolak','batal'].includes(o.status));
+  if(open.length){ alert('Tidak boleh arkib '+name+': masih ada '+open.length+' pesanan sedang berjalan. Selesaikan atau batalkan dahulu.'); return }
+  const last=Math.max(0,...Object.values(pay).map(p=>+p.upto||0)); let due=0,n=0;
+  Object.values(ord).forEach(o=>{ if(o.status!=='selesai')return; if(VDONE(o)>last){ due+=o.sub!=null?+o.sub:Object.values(o.items||{}).reduce((a,i)=>a+(+i.p||0)*(+i.q||0),0); n++ } });
+  if(n){ alert('Tidak boleh arkib '+name+': ada '+n+' jualan belum dibayar kepada vendor (RM'+(Math.round(due*100)/100).toFixed(2)+'). Rekod bayaran (💸) dahulu.'); return }
+  const reason=prompt('Arkib '+name+'?\nKedai ditutup & disembunyikan daripada pelanggan, vendor tidak boleh log masuk ke portal. Data TIDAK dipadam dan boleh dipulihkan.\n\nSebab (pilihan):','');
+  if(reason===null) return;
+  const r=String(reason).trim().slice(0,120), now=firebase.database.ServerValue.TIMESTAMP;
+  const up={['vendors/'+u+'/approved']:false,['vendors/'+u+'/suspended']:true,['vendors/'+u+'/archived']:true,['vendors/'+u+'/archivedAt']:now,
+    ['settings/vendorArchive/'+u]:{at:now,shop:String(name).slice(0,80),reason:r||null,by:(firebase.auth().currentUser||{}).uid||null}};
+  if(vshops[u]){ up['vshops/'+u+'/open']=false; up['vshops/'+u+'/suspended']=true; }
+  await db.ref().update(up); toast('Vendor diarkib 🗄');
+}
 function listen(){
   db.ref('vendors').on('value',s=>{ const nw=s.val()||{}, n=Object.values(nw).filter(v=>v.approved===undefined).length, o=Object.values(vendors).filter(v=>v.approved===undefined).length; if(started&&n>o&&Object.keys(vendors).length+1>0&&listen._v){RKB.beep();toast('🆕 Vendor baru menunggu kelulusan')} listen._v=true; vendors=nw; renderV(); try{ if(typeof render==='function') render() }catch(_){} },e=>toast('Ralat vendor: '+e.code));
   db.ref('vshops').on('value',s=>{ vshops=s.val()||{}; renderV() },()=>{});
+  db.ref('settings/vendorArchive').on('value',s=>{ vArch=s.val()||{}; renderV() },()=>{});
   db.ref('orderContacts').on('value',s=>{ contacts=s.val()||{}; render() },e=>toast('Ralat nombor pelanggan: '+e.code));
   db.ref('orders').orderByChild('createdAt').limitToLast(300).on('value',s=>{
     const prev=Object.keys(orders).length; orders=s.val()||{};
