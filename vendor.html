@@ -176,6 +176,8 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="map-controls.js?v=89"></script>
 <script src="v81-callables.js?v=104"></script>
 <script src="myriderku-pro.js?v=7"></script>
+<script src="qrcode.js?v=1"></script>
+<script src="promo-kedai.js?v=1"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('KB Vendor')</script>
 <script>
@@ -389,7 +391,13 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
 (function(){ if(!window.MRPro) return;
   const go=t=>{tab=t;paint();scrollTo({top:0,behavior:'smooth'})};
   const shopUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'customer-shop.html?kedai='+encodeURIComponent(user?user.uid:'');
-  const shareShop=()=>MRPro.share({title:'Kongsi kedai anda',sheetTitle:'Promosi & Media Sosial',url:shopUrl(),text:'Jom pesan dari '+((shop&&shop.name)||'kedai kami')+' di MYRIDERKU! 🛵'});
+  const shareShop=async()=>{   // pautan kedai + kod rujukan Vendor sendiri, poster QR & statistik sebenar
+    if(!user||!window.MRPromo) return MRPro.share({title:'Kongsi kedai anda',sheetTitle:'Promosi & Media Sosial',url:shopUrl(),text:'Jom pesan dari '+((shop&&shop.name)||'kedai kami')+' di MYRIDERKU! 🛵'});
+    let code=null,stats=null; try{ const r=await MYRIDERKU_V81.pembimbingDashboard(); const x=r.data||{}; code=x.code||null;
+      stats=[['Klik pautan kedai (30 hari)',String((x.shopPromo&&x.shopPromo.clicks30)||0)],['Pelanggan baharu melalui kod anda',String((x.stats&&x.stats.signups)||0)]] }catch(_){}
+    const cov=shop&&shop.coverV&&MYRIDERKU_V81.fnUrl?MYRIDERKU_V81.fnUrl('shopCover')+'?u='+encodeURIComponent(user.uid)+'&v='+shop.coverV:null;
+    MRPromo.open({vuid:user.uid,code,stats,coverUrl:cov,shop:{name:(shop&&shop.name)||(me&&me.shop)||'Kedai',cat:shop&&shop.cat,promo:shop&&shop.promo}});
+  };
   MRPro.grid($('#proGrid'),[
     {label:'Promosi',ic:'promo',act:()=>{const b=$('#editP');b&&b.click()}},
     {label:'Kongsi Kedai',ic:'share',act:shareShop},

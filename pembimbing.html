@@ -27,6 +27,9 @@ input{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;fo
       <div class="mut" id="url" style="word-break:break-all;margin-top:6px"></div>
       <div class="share"><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><a class="btn n" id="fb" target="_blank" rel="noopener">Facebook</a><a class="btn n" id="tg" target="_blank" rel="noopener">Telegram</a><button class="btn g" id="tt" type="button">TikTok (salin)</button></div></div>
     <div class="card"><b>Pautan jemputan ikut peranan</b><div class="mut">Setiap pautan membuka terus app yang betul. Kod anda direkod selepas rakan log masuk.</div><div id="roleLinks"></div></div>
+    <div class="card" id="pkBox"><b>Promosikan Kedai</b><div class="mut">Pilih kedai untuk dikongsi. Pautan &amp; poster QR membawa kod anda — pelanggan baharu yang mendaftar melaluinya direkod untuk anda. Kedai pula mendapat pelanggan.</div>
+      <input id="pkQ" type="search" placeholder="Cari kedai atau kategori" autocomplete="off" style="width:100%;box-sizing:border-box;margin-top:10px;min-height:42px;border:1px solid #ddd;border-radius:10px;padding:0 12px;font:inherit">
+      <div id="pkList" style="margin-top:8px"><div class="mut">Memuatkan kedai…</div></div></div>
     <div class="grid"><div class="tile"><span class="mut">Klik</span><b id="sClicks">0</b></div><div class="tile"><span class="mut">Daftar</span><b id="sSign">0</b></div><div class="tile"><span class="mut">Aktif</span><b id="sAct">0</b></div></div>
     <div class="card" style="margin-top:12px"><div class="row"><b>Ganjaran</b><span class="mut" id="wal"></span></div>
       <div class="row mut" style="margin-top:6px"><span>Menunggu kelulusan: <b id="ePend">RM0.00</b></span><span>Dibayar ke wallet: <b id="ePaid">RM0.00</b></span></div>
@@ -39,6 +42,7 @@ input{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;fo
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 (function(){ /* ?as=rider|vendor guna sesi log masuk app berkenaan; lalai = Customer */
@@ -47,6 +51,8 @@ input{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;fo
 })();
 </script>
 <script src="v81-callables.js?v=104"></script>
+<script src="qrcode.js?v=1"></script>
+<script src="promo-kedai.js?v=1"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
@@ -57,7 +63,7 @@ input{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;fo
   function load(){
     V.pembimbingDashboard().then(function(r){
       var d=r.data; $('msg').classList.add('hide'); $('app').classList.remove('hide');
-      $('code').textContent=d.code; $('url').textContent=d.url; $('wa').href=d.share.whatsapp; $('fb').href=d.share.facebook; $('tg').href=d.share.telegram;
+      MYCODE=d.code; loadShops(); $('code').textContent=d.code; $('url').textContent=d.url; $('wa').href=d.share.whatsapp; $('fb').href=d.share.facebook; $('tg').href=d.share.telegram;
       drawRoles(d.code, d.url);
       $('sClicks').textContent=d.stats.clicks; $('sSign').textContent=d.stats.signups; $('sAct').textContent=d.stats.active;
       $('ePend').textContent=rm(d.earnings.pending+d.earnings.approved); $('ePaid').textContent=rm(d.earnings.paid); $('wal').innerHTML='Baki wallet: '+rm(d.earnings.wallet)+' · <a href="pengeluaran.html?as=mentor'+(window.MYRIDERKU_ROLE?'&app='+window.MYRIDERKU_ROLE:'')+'">Keluarkan</a> · <a href="bank.html?as=mentor'+(window.MYRIDERKU_ROLE?'&app='+window.MYRIDERKU_ROLE:'')+'">Maklumat Bank</a>';
@@ -85,6 +91,19 @@ input{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;fo
   $('cBtn').onclick=function(){ var c=$('cIn').value.trim().toUpperCase(); if(!c) return; $('cBtn').disabled=true;
     V.pembimbingClaim(c,localStorage.getItem('mrk_dev')||'').then(function(){ $('cMsg').textContent='Berjaya. Terima kasih!'; load(); })
      .catch(function(e){ $('cMsg').textContent=e&&e.message||'Tidak berjaya.'; }).then(function(){ $('cBtn').disabled=false; }); };
+  /* Promosikan Kedai: senarai kedai aktif (vshops dibaca awam), kongsi dengan kod Pembimbing sendiri */
+  var SHOPS=null, MYCODE=null;
+  function drawShops(){
+    if(!SHOPS) return; var q=($('pkQ').value||'').trim().toLowerCase();
+    var E=Object.keys(SHOPS).map(function(k){return [k,SHOPS[k]]}).filter(function(e){var s=e[1]; return s&&s.name&&s.suspended!==true&&(!q||(String(s.name)+' '+String(s.cat||'')).toLowerCase().indexOf(q)>=0)})
+      .sort(function(a,b){return (!!b[1].open-!!a[1].open)||String(a[1].name).localeCompare(String(b[1].name))}).slice(0,50);
+    $('pkList').innerHTML=E.length?E.map(function(e){var s=e[1]; return '<div class="row" style="border-top:1px solid #eee;padding:10px 0;align-items:center"><div style="min-width:0"><b>'+esc(s.name)+'</b><div class="mut" style="font-size:13px">'+esc(s.cat||'')+(s.open?' · Buka':' · Tutup')+(s.promo?' · '+esc(String(s.promo).slice(0,40)):'')+'</div></div><button class="btn n" type="button" data-pk="'+esc(e[0])+'">Kongsi</button></div>'}).join(''):'<div class="mut">Tiada kedai ditemui.</div>';
+  }
+  $('pkQ').oninput=drawShops;
+  $('pkList').onclick=function(ev){ var b=ev.target.closest('[data-pk]'); if(!b||!window.MRPromo) return; var k=b.getAttribute('data-pk'), s=SHOPS[k]||{};
+    var cov=s.coverV&&V.fnUrl?V.fnUrl('shopCover')+'?u='+encodeURIComponent(k)+'&v='+s.coverV:null;
+    MRPromo.open({vuid:k,code:MYCODE,coverUrl:cov,shop:{name:s.name,cat:s.cat,promo:s.promo}}); };
+  function loadShops(){ if(SHOPS) return; try{ app.database().ref('vshops').once('value').then(function(sn){ SHOPS=sn.val()||{}; drawShops(); },function(){ $('pkList').innerHTML='<div class="mut">Senarai kedai tidak dapat dimuatkan.</div>'; }); }catch(e){ $('pkBox').classList.add('hide'); } }
   window.addEventListener('mrk-ref-claimed',function(){ load(); });
   app.auth().onAuthStateChanged(function(u){
     if(u) return load();

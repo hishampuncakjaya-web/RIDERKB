@@ -138,7 +138,13 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     const rewards = Object.entries(p.rewards || {}).map(([id, r]) => ({ id, ...r })).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 100);
     const sum = (st) => rewards.filter((r) => st.includes(r.status)).reduce((s, r) => s + (r.amountSen || 0), 0) / 100;
     const list = Object.entries(refs).map(([mid, r]) => ({ id: mid.slice(0, 4) + '…', role: r.role, status: r.status, at: r.at, flagged: !!r.flags }));
+    let shopPromo = null;   // Vendor: klik pautan kedai (oleh Vendor sendiri & Pembimbing) 30 hari terakhir
+    if ((await db.ref('vshops/' + uid + '/name').once('value')).exists()) {
+      const since = day(Date.now() - 29 * 86400000), per = (await db.ref('vpromo/' + uid).orderByKey().startAt(since).once('value')).val() || {};
+      shopPromo = { clicks30: Object.values(per).reduce((a, n) => a + (Number(n) || 0), 0) };
+    }
     return {
+      shopPromo,
       ...links(p.code), status: p.status,
       stats: { clicks: (p.stats && p.stats.clicks) || 0, signups: list.length, active: list.filter((r) => r.status === 'active').length },
       earnings: { pending: sum(['pending']), approved: sum(['approved']), paid: sum(['applied']), rejected: sum(['rejected']), wallet: Number(p.wallet || 0) },
@@ -149,7 +155,12 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
   /** Klik pautan rujukan: kira (IP di-hash, tiada IP mentah disimpan) dan arahkan ke laman pendaftaran. */
   api.refClick = async (req, res) => {
     const code = String((req.query && (req.query.c || req.query.ref)) || (req.path || '').split('/').pop() || '').toUpperCase();
-    const dest = landing + (CODE_RE.test(code) ? '?ref=' + encodeURIComponent(code) : '');
+    // Promosi kedai: ?k=<uid Vendor> → terus ke kedai itu (hanya kedai wujud & tidak digantung/diarkib), kod rujukan dibawa.
+    const k = String((req.query && req.query.k) || '');
+    let shop = null;
+    if (/^[A-Za-z0-9_-]{6,128}$/.test(k)) { try { const s = (await db.ref('vshops/' + k).once('value')).val(); if (s && s.suspended !== true) shop = k; } catch (_) {} }
+    const q = CODE_RE.test(code) ? 'ref=' + encodeURIComponent(code) : '';
+    const dest = shop ? landing + 'customer-shop.html?kedai=' + encodeURIComponent(shop) + (q ? '&' + q : '') : landing + (q ? '?' + q : '');
     try {
       if (CODE_RE.test(code) && (await db.ref('refCodes/' + code).once('value')).exists()) {
         const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
@@ -160,6 +171,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
           await Promise.all([
             tx(db.ref('refClicks/' + code + '/' + day(Date.now())), (n) => (Number(n) || 0) + 1),
             tx(db.ref('pembimbing/' + uid + '/stats/clicks'), (n) => (Number(n) || 0) + 1),
+            shop ? tx(db.ref('vpromo/' + shop + '/' + day(Date.now())), (n) => (Number(n) || 0) + 1) : null,   // klik pautan promosi kedai (sesiapa yang berkongsi)
           ]);
         }
       }
