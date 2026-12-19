@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>.role-customer .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}</style>
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">JEJAK ORDER</span><h1 id="ref">MYRIDERKU</h1><div class="sm" id="when"></div></div><a class="hbtn" href="customer.html">＋ Tempah</a></header>
@@ -32,6 +33,7 @@
   <div id="main" class="hide">
     <div class="card"><div class="stp" id="stp"></div></div>
     <div class="card"><div class="big" id="headline"></div><div class="mut" id="sub" style="margin-top:6px"></div><div id="rinfo" style="margin-top:8px;font-size:13px;line-height:1.6"></div><div class="acts" id="contact"></div><div class="acts" style="margin-top:8px"><button class="btn gry sm hide" id="notif" type="button">🔔 Aktifkan notifikasi</button><button class="btn gry sm" id="rep" type="button">⚠️ Lapor masalah</button></div></div>
+    <div class="acts" style="margin:0 0 8px"><button id="shr" class="btn gry full" type="button">🔗 Kongsi jejak kepada penerima</button></div>
     <div class="acts hide" id="cxl" style="margin:8px 0"><button class="btn gry full" id="cxlB" type="button" style="border:1px solid #ef4444">🚫 Batalkan order (rider belum terima)</button></div>
     <div class="card hide" id="conf"></div>
     <div class="card hide" id="rate"></div>
@@ -39,7 +41,6 @@
     <div class="card hide" id="payc"></div>
     <div id="map" class="map"></div>
     <div class="card" id="sum" style="margin-top:12px"></div>
-    <div class="acts" style="margin:0 0 8px"><button id="shr" class="btn gry full" type="button">🔗 Kongsi jejak kepada penerima</button></div>
     <div id="again2" class="hide" style="margin:6px 0 4px"><a class="btn full" href="customer.html" style="display:block">🔁 Tempah lagi</a></div>
     <div style="text-align:center;margin:14px 0 6px"><button id="lg" type="button" style="background:none;border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:8px 14px;font:inherit;font-size:12.5px;min-height:0"></button></div>
   </div>
@@ -128,7 +129,7 @@ else{
     if(o.arrivedAt&&!prevArr&&wasSt!==null&&o.status==='diterima') notify('MYRIDERKU · #'+o.ref,'Rider dah sampai di lokasi ambil 📍');
     prevArr=o.arrivedAt||null;
     $('#again2').classList.toggle('hide',!over); $('#shr').classList.toggle('hide',over); drawConf(); drawRate(); loadProof(); drawPayC();
-    const rows=[['Servis',o.service],['Kenderaan',o.vehicle],['Ambil',o.pick.addr],['Hantar',o.drop.addr],['Jarak',(+o.km||0).toFixed(1)+' KM'],['Bayaran',o.pay==='online'?'Transfer / QR':'Tunai'+(+o.itemEst?' · barang ≈ '+rm(o.itemEst):'')],['Nota',o.notes||'-'],[o.status==='selesai'?'Harga akhir':'Jumlah tambang',rm(o.price)]];
+    const rows=[['Servis',o.service],['Kenderaan',o.vehicle],['Ambil',o.pick.addr],['Hantar',o.drop.addr],['Jarak',(+o.km||0).toFixed(1)+' KM'],['Bayaran',o.pay==='online'?'Transfer / QR':'Tunai'+(+o.itemEst?' · barang ≈ '+rm(o.itemEst):'')],['Nota',o.notes||'-'],[o.status==='selesai'?'Harga akhir':'Jumlah tambang',rm(o.price)+(+o.rainFee?' (termasuk caj hujan '+rm(o.rainFee)+')':'')]];
     $('#sum').innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
   }
   $('#dX').onclick=()=>$('#done').classList.add('hide');

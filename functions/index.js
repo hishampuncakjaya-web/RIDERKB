@@ -652,6 +652,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       need: Number(o.need || 0),
       riderPay: Number(o.riderPay || 0),
       notes: assigned ? String(o.notes || "").slice(0, 300) : "",
+      name: assigned ? String(o.name || "").slice(0, 80) : "",   // nama pelanggan hanya selepas Rider terima (privasi tawaran)
       t: o.t && typeof o.t === "object" ? o.t : {},
       offered: !!(disp[id] && disp[id].candidates && disp[id].candidates[uid]),
       pickPhoto: o.pickPhoto || null, dropPhoto: o.dropPhoto || null, arrivedAt: o.arrivedAt || null, arrivedDropAt: o.arrivedDropAt || null,

@@ -359,7 +359,7 @@ function card(o){
   <div class="row"><span>Ambil</span><span>${esc(o.pick.addr)}</span></div>
   <div class="row"><span>Hantar</span><span>${esc(o.drop.addr)}</span></div>
   <div class="row"><span>Nota</span><span>${esc(o.notes||'-')}</span></div>
-  <div class="row"><span>Pelanggan</span><span>${esc(o.name)} · ${o.status==='selesai'?'nombor disembunyikan':(ph?esc(ph):'nombor dipaparkan selepas anda terima')}${rv&&o.status!=='selesai'?'<br>Penerima: '+esc(rv):''}</span></div>
+  <div class="row"><span>Pelanggan</span><span>${o.name?esc(o.name)+'<br>':''}${o.status==='selesai'?'nombor disembunyikan':(ph?`<a href="tel:+${esc(RKB.tel(ph))}">${esc(String(ph).replace(/^\+?60/,'0'))}</a>`:'nombor dipaparkan selepas anda terima')}${rv&&o.status!=='selesai'?'<br>Penerima: '+esc(rv):''}</span></div>
   <div class="row"><span>Bayaran</span><span>${payTxt(o)}</span></div>
   <div class="row"><span>Pendapatan penghantaran</span><b>${rm(RKB.riderPay(o))}${o.rain?' (hujan)':''}</b></div>
   ${riderEarningsRows(o)}

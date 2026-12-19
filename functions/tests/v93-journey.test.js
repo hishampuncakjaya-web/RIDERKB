@@ -148,6 +148,7 @@ async function webhook(fields, key) {
     const l = await call('listRiderOrders', 'R4'); expect(!l.orders[O1], 'R4 nampak pesanan');
     await fails(call('acceptOrder', 'R4', { orderId: O1 }), 'failed-precondition', /Rider terdekat/);
     const l1 = await call('listRiderOrders', 'R1'); expect(l1.orders[O1] && l1.orders[O1].offered === true, 'R1 tidak nampak tawaran');
+    expect(l1.orders[O1].name === '', 'PRIVASI: nama pelanggan dipaparkan sebelum Rider terima');
   });
   await T('AUTO-DISPATCH: Rider menolak → dikeluarkan daripada calon', async () => {
     await call('riderDeclineOrder', 'R1', { orderId: O1 });
@@ -158,6 +159,8 @@ async function webhook(fields, key) {
     await db.ref('dispatch/' + O1 + '/open').set(true);
     const rs = await Promise.allSettled([call('acceptOrder', 'R2', { orderId: O1 }), call('acceptOrder', 'R4', { orderId: O1 })]);
     expect(rs.filter((x) => x.status === 'fulfilled').length === 1, rs.map((x) => x.status).join());
+    { const win = rs[0].status === 'fulfilled' ? 'R2' : 'R4', nm = await val('orders/' + O1 + '/name'), lw = await call('listRiderOrders', win);
+      expect(nm && lw.orders[O1] && lw.orders[O1].name === nm, 'Rider yang terima nampak nama pelanggan: ' + JSON.stringify(lw.orders[O1] && lw.orders[O1].name)); }
     const o = await val('orders/' + O1); expect(['R2', 'R4'].includes(o.riderUid) && o.status === 'diterima', 'status');
     if (o.riderUid === 'R4') { await db.ref('orders/' + O1).update({ riderUid: 'R2', walletReservedBy: 'R2' }); await db.ref('riders/R4/walletReserved').set(0); await db.ref('riders/R2/walletReserved').set(o.walletReservedAmount || 0); }
   });
