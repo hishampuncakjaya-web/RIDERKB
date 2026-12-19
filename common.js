@@ -328,6 +328,8 @@
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dip=window.__dip=e; });
   function standalone(){ try{ return ['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches})||navigator.standalone===true }catch(e){ return false } }
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream, KEY='rkb_fab_x';
+  var UA=navigator.userAgent, crios=/CriOS/i.test(UA), inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//i.test(UA);
+  var SHR='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   R.installFab=function(appName){
     if(standalone()) return;
     try{ if(+localStorage.getItem(KEY)>Date.now()) return }catch(e){}
@@ -352,7 +354,8 @@
         if(dip){ var d=dip; d.prompt(); (d.userChoice||Promise.resolve()).then(function(c){ dip=window.__dip=null; if(c&&c.outcome==='accepted') gone(); }).catch(function(){}); return; }
         var h=document.createElement('div'); h.id='rkFabH';
         h.innerHTML='<div class="sh" role="dialog" aria-modal="true" aria-label="Cara pasang app"><b class="t">Pasang '+appName+' di telefon</b>Buka terus dari skrin utama, lebih laju dan boleh terima notifikasi order.'
-          +(ios?'<ol><li>Tekan ikon <b>Kongsi</b> (petak dengan anak panah ke atas) di Safari.</li><li>Pilih <b>Tambah ke Skrin Utama</b>.</li><li>Tekan <b>Tambah</b>.</li></ol>'
+          +(ios&&inapp?'<ol><li>Anda sedang membuka pautan dalam app lain (WhatsApp/Facebook/Instagram). Tekan <b>⋯</b> atau ikon kompas, pilih <b>Buka dalam Safari</b>.</li><li>Di Safari, tekan ikon <b>Kongsi</b> '+SHR+' di bawah skrin.</li><li>Pilih <b>Tambah ke Skrin Utama</b>, kemudian <b>Tambah</b>.</li></ol>'
+           :ios?'<ol><li>Tekan ikon <b>Kongsi</b> '+SHR+' '+(crios?'di atas, sebelah alamat (Chrome)':'di bawah skrin (Safari)')+'.</li><li>Skrol ke bawah, pilih <b>Tambah ke Skrin Utama</b>.</li><li>Tekan <b>Tambah</b>. Ikon MYRIDERKU muncul di skrin utama.</li></ol><small style="color:#667085">Notifikasi pesanan di iPhone berfungsi selepas app ditambah ke Skrin Utama (iOS 16.4 ke atas).</small>'
                :'<ol><li>Tekan menu <b>⋮</b> di penjuru atas Chrome.</li><li>Pilih <b>Pasang app</b> atau <b>Tambah ke skrin utama</b>.</li></ol>')
           +'<button class="ok" type="button">Faham</button></div>';
         h.onclick=function(e){ if(e.target===h||e.target.classList.contains('ok')) h.remove(); };
