@@ -80,7 +80,7 @@ html body #locLock.unsaved{color:#b45309!important;font-weight:800}
 <link rel="stylesheet" href="myriderku-standard.css?v=1">
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
-<link rel="stylesheet" href="vendor-2026.css?v=1">
+<link rel="stylesheet" href="vendor-2026.css?v=2">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head><body class="role-vendor">
 <div class="wrap">
@@ -137,20 +137,20 @@ html body #locLock.unsaved{color:#b45309!important;font-weight:800}
   <div id="proGrid"></div><div id="proKom"></div>
  </div>
  <div data-p="menu" class="pad hide">
-  <button class="btn full" id="addI">➕ Tambah produk</button>
+  <button class="btn full" id="addI">+ Tambah produk</button>
   <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
  </div>
  <div data-p="sales" class="pad hide">
   <div class="stats" id="sstats"></div>
   <div class="card"><h3>7 hari terakhir (jualan anda)</h3><div class="bars" id="bars"></div></div>
   <div class="card"><h3>Produk terlaris (30 hari)</h3><div id="top"></div></div>
-  <div class="card"><h3>💸 Bayaran (Payout)</h3><div id="pay"></div></div>
+  <div class="card"><h3>Bayaran (Payout)</h3><div id="pay"></div></div>
  </div>
  <div data-p="more" class="pad hide">
-  <div class="card"><h3>⭐ Ulasan pelanggan</h3><div id="rev"></div></div>
+  <div class="card"><h3>Ulasan pelanggan</h3><div id="rev"></div></div>
   <div class="card"><h3>Tetapan</h3>
-   <button class="btn gry full" id="editP" type="button">✏️ Edit profil &amp; promosi kedai</button>
-   <a class="btn grn full" id="waAdm" target="_blank" rel="noopener" style="margin-top:8px">💬 Sokongan / aduan (WhatsApp)</a>
+   <button class="btn gry full" id="editP" type="button">Edit profil &amp; promosi kedai</button>
+   <a class="btn grn full" id="waAdm" target="_blank" rel="noopener" style="margin-top:8px">Sokongan / aduan (WhatsApp)</a>
    <button class="btn gry full" id="thB" type="button" style="margin-top:8px"></button>
    <button class="btn gry full out" type="button" style="margin-top:8px">Log keluar</button></div>
    </div>
@@ -198,7 +198,7 @@ const show=id=>['login','pend','susp','setup','app'].forEach(x=>$('#'+x).classLi
 const waLink=(m)=>'https://wa.me/'+(R.cfg.waNumber||'')+(m?'?text='+encodeURIComponent(m):'');
 $('#waAdm').href=waLink('Salam admin, saya vendor MYRIDERKU.');$('#waSup').href=waLink('Salam admin, akaun vendor saya digantung.');
 $('#thB').textContent=RKB_THEME.label();$('#thB').onclick=()=>{RKB_THEME.cycle();$('#thB').textContent=RKB_THEME.label()};
-const ST_L={baru:'🆕 Baru',diterima:'👨‍🍳 Disediakan',siap:'✅ Siap',selesai:'🎉 Selesai',ditolak:'❌ Ditolak',batal:'🚫 Dibatalkan'};
+const ST_L={baru:'Baru',diterima:'Disediakan',siap:'Siap',selesai:'Selesai',ditolak:'Ditolak',batal:'Dibatalkan'};
 
 let user=null,me=null,shop=null,menu={},orders={},payouts={},tab='order',offs=[],dataOffs=[],alarmT=null,editingProfile=false,regMode=false,setupShown=false,nullT=null;
 let ORDERS=[];
@@ -415,7 +415,7 @@ function paint(){
   $$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==tab));
   $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===tab));
   const nb=ORDERS.filter(o=>o.status==='baru').length,d=$('#nDot');d.textContent=nb;d.classList.toggle('hide',!nb);
-  const op=!!shop.open;$('#openB').classList.toggle('on',op);$('#openT').textContent=op?'Kedai BUKA 🟢':'Kedai TUTUP 🔴';$('#openS').textContent=op?'Menerima tempahan':'Pelanggan tak boleh tempah';
+  const op=!!shop.open;$('#openB').classList.toggle('on',op);$('#openT').textContent=op?'Kedai dibuka':'Kedai ditutup';$('#openS').textContent=op?'Menerima tempahan':'Pelanggan tak boleh tempah';
   if(tab==='order')paintOrders();else if(tab==='menu')paintMenu();else if(tab==='sales')paintSales();else paintMore();
 }
 function paintOrders(){
@@ -434,29 +434,29 @@ function sumItems(o){ const L=Object.values(o.items||{}); if(!L.length) return '
 function card(o){
   const chk=o.chk||{}, ik=Object.keys(o.items||{}), nChk=ik.filter(k=>chk[k]).length, allChk=ik.length>0&&nChk===ik.length;
   const picked=['diambil','selesai'].includes(o.riderStatus), isDel=o.delivery===true, paidLock=o.status!=='baru'&&o.paymentStatus==='paid';
-  const canBtn=(picked||paidLock)?'':`<button class="btn gry" data-a="can" data-id="${esc(o.id)}">🚫 Batal</button>`;
+  const canBtn=(picked||paidLock)?'':`<button class="btn gry" data-a="can" data-id="${esc(o.id)}">Batal</button>`;
   const items=o.status==='diterima'
     ? '<div class="mut" style="margin-bottom:4px"><b>Sahkan setiap item satu persatu</b> semasa disediakan ('+nChk+'/'+ik.length+')</div>'+ik.map(k=>{const i=o.items[k];return `<label class="it" style="cursor:pointer;align-items:center"><span><input type="checkbox" data-chk="${esc(k)}" data-id="${esc(o.id)}" ${chk[k]?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></label>`}).join('')
     : ik.map(k=>{const i=o.items[k];return `<div class="it"><span>${chk[k]?'✅ ':''}${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`}).join('');
   const w=['baru','diterima'].includes(o.status)?mismatch(o,menu):[];
   let acts='';
-  if(o.status==='baru')acts=`<button class="btn grn" data-a="acc" data-id="${esc(o.id)}">✅ Terima</button><button class="btn gry" data-a="rej" data-id="${esc(o.id)}">❌ Tolak</button>`;
-  if(o.status==='diterima')acts=`<button class="btn grn" data-a="rdy" data-id="${esc(o.id)}" ${allChk?'':'disabled title="Sahkan semua item dahulu"'}>🍽️ Dah siap${allChk?'':' ('+nChk+'/'+ik.length+')'}</button>${canBtn}`;
+  if(o.status==='baru')acts=`<button class="btn grn" data-a="acc" data-id="${esc(o.id)}">Terima pesanan</button><button class="btn gry" data-a="rej" data-id="${esc(o.id)}">Tolak</button>`;
+  if(o.status==='diterima')acts=`<button class="btn grn" data-a="rdy" data-id="${esc(o.id)}" ${allChk?'':'disabled title="Sahkan semua item dahulu"'}>Tandakan siap${allChk?'':' ('+nChk+'/'+ik.length+')'}</button>${canBtn}`;
   if(o.status==='siap'){
     if(isDel&&!picked) acts=`<div class="mut" style="flex-basis:100%">🛵 ${o.riderUid?'Rider dalam perjalanan ke kedai. Serahkan barang bila Rider tiba — Rider akan tekan "Ambil barang".':'Menunggu Rider menerima tugasan.'}</div>${canBtn}`;
-    else acts=`<button class="btn grn" data-a="fin" data-id="${esc(o.id)}">🎉 ${isDel?'Sahkan diserah kepada Rider':'Dah diserah kepada pelanggan'}</button>${isDel?'':canBtn}`;
+    else acts=`<button class="btn grn" data-a="fin" data-id="${esc(o.id)}">${isDel?'Sahkan diserah kepada Rider':'Dah diserah kepada pelanggan'}</button>${isDel?'':canBtn}`;
   }
   if(!picked&&paidLock&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">💳 Pelanggan sudah bayar dalam talian — pembatalan perlu melalui Admin MYRIDERKU.</div>`;
   if(picked&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">🔒 Rider sudah mengambil barang — pesanan tidak boleh dibatalkan.</div>`;
-  if(!['selesai','ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="chat" data-id="${esc(o.id)}">💬 Chat pelanggan</button>`;
+  if(!['selesai','ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="chat" data-id="${esc(o.id)}">Chat pelanggan</button>`;
   const ph=R.tel(o.phone);
-  return `<details class="card oc s-${esc(o.status)} order-compact" data-oid="${esc(o.id)}"${o.status==='diterima'||(o.status==='siap'&&isDel&&picked)?' open':''}><summary class="order-summary v26-sum"><span class="v26-sum-l"><span class="v26-row1"><span class="v26-st st-${esc(o.status)}">${esc(ST_L[o.status]||o.status)}</span><b>#${esc(o.ref)}</b></span><span class="v26-row2">${esc(o.name||'Pelanggan')} · ${esc(R.ago(o.createdAt))}</span><span class="v26-row3">${esc(sumItems(o))}</span></span><span class="v26-sum-r"><b>${rm(subOf(o))}</b><span class="v26-tags"><span class="v26-tag">${isDel?'🛵 Hantar':'🛍️ Ambil'}</span><span class="v26-tag ${o.pay==='cash'?'':'paid'}">${o.pay==='cash'?'Tunai':(o.paymentStatus==='paid'?'Dibayar':'Online')}</span></span><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge">${esc(ST_L[o.status]||o.status)}</span></div>
+  return `<details class="card oc s-${esc(o.status)} order-compact" data-oid="${esc(o.id)}"${o.status==='diterima'||(o.status==='siap'&&isDel&&picked)?' open':''}><summary class="order-summary v26-sum"><span class="v26-sum-l"><span class="v26-row1"><span class="v26-st st-${esc(o.status)}">${esc(ST_L[o.status]||o.status)}</span><b>#${esc(o.ref)}</b></span><span class="v26-row2">${esc(o.name||'Pelanggan')} · ${esc(R.ago(o.createdAt))}</span><span class="v26-row3">${esc(sumItems(o))}</span></span><span class="v26-sum-r"><b>${rm(subOf(o))}</b><span class="v26-tags"><span class="v26-tag">${isDel?'Hantar':'Ambil sendiri'}</span><span class="v26-tag ${o.pay==='cash'?'':'paid'}">${o.pay==='cash'?'Tunai':(o.paymentStatus==='paid'?'Dibayar':'Online')}</span></span><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge">${esc(ST_L[o.status]||o.status)}</span></div>
   <div class="mut">${esc(R.ago(o.createdAt))} · ${esc(o.pay==='cash'?'Tunai':'Online')}</div>
   <div style="margin:8px 0">${items}<div class="it" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><b>Anda terima</b><b>${rm(subOf(o))}</b></div></div>
-  ${o.notes?`<div class="mut">📝 ${esc(String(o.notes).replace(/\[#U=[\d.]+;K=[\d.]+;S=[\d.]+\]\s?/,''))}</div>`:''}
+  ${o.notes?`<div class="mut">Nota: ${esc(String(o.notes).replace(/\[#U=[\d.]+;K=[\d.]+;S=[\d.]+\]\s?/,''))}</div>`:''}
   ${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}
-  ${o.addr?`<div class="mut">📍 ${esc(o.addr)}</div>`:''}
-  <div class="mut" style="margin-top:6px">👤 ${esc(o.name)} · <a href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">${esc(o.phone)}</a></div>
+  ${o.addr?`<div class="mut">Alamat: ${esc(o.addr)}</div>`:''}
+  <div class="mut" style="margin-top:6px">${esc(o.name)} · <a href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">${esc(o.phone)}</a></div>
   ${(o.riderUid||o.riderName)&&!['selesai','ditolak','batal'].includes(o.status)?`<details class="rider-assigned-card" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft,rgba(0,0,0,.03))"><summary style="cursor:pointer;font-weight:800">🛵 ${esc(o.riderName||'Rider ditugaskan')} · Lihat butiran</summary><div style="margin-top:7px"><b>${esc(o.riderName||'Rider')}</b></div><div class="mut">${esc(o.riderPlate||'No. pendaftaran belum direkod')} · ${esc(o.riderStatus||'Dalam proses penghantaran')}</div>${o.riderPhone?`<div class="acts"><a class="btn blu sm" href="tel:${esc(String(o.riderPhone))}">📞 Telefon Rider</a><a class="btn grn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(R.tel(o.riderPhone))}">💬 WhatsApp</a></div>`:''}${o.riderLoc&&o.riderLoc.t?`<div class="mut" style="margin-top:5px">📍 Lokasi ${Date.now()-(+o.riderLoc.t)>90000?'tidak terkini':'dikemas kini '+esc(R.ago(o.riderLoc.t))}</div>`:'<div class="mut">Lokasi langsung belum dikongsi kepada Vendor.</div>'}</details>`:''}
   ${w.length?'<div class="warn">⚠️ Semak sebelum terima:<br>'+w.map(esc).join('<br>')+'</div>':''}
   ${acts?`<div class="acts">${acts}</div>`:''}</div></details>`;
@@ -516,10 +516,10 @@ function paintMenu(){
   const E=Object.entries(menu).sort((a,b)=>String(a[1].n).localeCompare(String(b[1].n)));
   $('#mCount').textContent=E.length?'('+E.length+')':'';
   $('#mlist').innerHTML=E.length?E.map(([id,m])=>{
-    const out=m.st===0,pr=m.pp!=null&&m.pp<m.p?`<s class="mut">${rm(m.p)}</s> <b>${rm(m.pp)}</b> 🏷️`:`<b>${rm(m.p)}</b>`;
+    const out=m.st===0,pr=m.pp!=null&&m.pp<m.p?`<s class="mut">${rm(m.p)}</s> <b>${rm(m.pp)}</b> <span class="v26-chip c-promo">Promo</span>`:`<b>${rm(m.p)}</b>`;
     return `<div class="mi v26-mi ${m.on&&!out?'':'off'}">${m.img&&m.img[0]?`<img class="v26-th" src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy">`:`<span class="v26-th v26-th0" aria-hidden="true">${esc(String(m.n||'?').trim().charAt(0).toUpperCase())}</span>`}<div class="v26-mb" style="min-width:0"><div class="nm">${esc(m.n)}</div><div class="v26-pr">${pr}</div><div class="v26-chips"><span class="v26-chip ${out?'c-bad':m.st>0&&m.st<=3?'c-warn':''}">${m.st===-1?'Stok tiada had':out?'HABIS':'Stok: '+esc(m.st)}</span>${m.c?`<span class="v26-chip">${esc(m.c)}</span>`:''}${m.on?'':'<span class="v26-chip">Disembunyi</span>'}</div>
-    <div class="acts" style="margin-top:6px">${m.st===-1?'':`<button class="btn gry qb" data-m="dec" data-id="${esc(id)}" aria-label="Kurang stok">−</button><button class="btn gry qb" data-m="inc" data-id="${esc(id)}" aria-label="Tambah stok">+</button>`}<button class="btn gry sm" data-m="edit" data-id="${esc(id)}">✏️ Edit</button><button class="btn gry sm" data-m="del" data-id="${esc(id)}">🗑️</button></div></div>
-    <button class="tg ${m.on?'on':''}" data-m="tog" data-id="${esc(id)}" aria-label="Sedia / tidak sedia"></button></div>`}).join(''):'<div class="mut">Belum ada produk. Tekan ➕ Tambah produk.</div>';
+    <div class="acts" style="margin-top:6px">${m.st===-1?'':`<button class="btn gry qb" data-m="dec" data-id="${esc(id)}" aria-label="Kurang stok">−</button><button class="btn gry qb" data-m="inc" data-id="${esc(id)}" aria-label="Tambah stok">+</button>`}<button class="btn gry sm" data-m="edit" data-id="${esc(id)}">Edit</button><button class="btn gry sm" data-m="del" data-id="${esc(id)}" aria-label="Padam produk">Padam</button></div></div>
+    <button class="tg ${m.on?'on':''}" data-m="tog" data-id="${esc(id)}" aria-label="Sedia / tidak sedia"></button></div>`}).join(''):'<div class="mut">Belum ada produk. Tekan + Tambah produk.</div>';
 }
 $('#mlist').onclick=async e=>{
   const b=e.target.closest('[data-m]');if(!b)return;const id=b.dataset.id,m=menu[id];if(!m)return;const ref=db.ref('vmenu/'+user.uid+'/'+id);
