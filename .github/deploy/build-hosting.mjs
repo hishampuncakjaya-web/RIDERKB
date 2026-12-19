@@ -5,7 +5,11 @@
 import fs from 'node:fs'; import path from 'node:path';
 import { SITE, LIVE, sh, get } from './common.mjs';
 const token = sh('gcloud auth print-access-token');
-const api = async (u) => { const r = await fetch('https://firebasehosting.googleapis.com/v1beta1/' + u, { headers: { authorization: 'Bearer ' + token } }); if (!r.ok) throw new Error(u + ' → HTTP ' + r.status + ' ' + (await r.text()).slice(0, 300)); return r.json(); };
+let quota = '';
+// Log masuk gcloud manual (bukan kelayakan automatik Cloud Shell/akaun servis) memerlukan projek kuota: cuba semula dengan pengepala itu.
+const api = async (u) => { const go = () => fetch('https://firebasehosting.googleapis.com/v1beta1/' + u, { headers: Object.assign({ authorization: 'Bearer ' + token }, quota ? { 'x-goog-user-project': quota } : {}) }); let r = await go();
+  if (r.status === 403 && !quota) { const t = await r.text(); if (/quota project/i.test(t)) { quota = SITE; r = await go(); } else throw new Error(u + ' → HTTP 403 ' + t.slice(0, 300)); }
+  if (!r.ok) throw new Error(u + ' → HTTP ' + r.status + ' ' + (await r.text()).slice(0, 300)); return r.json(); };
 const ch = await api(`sites/${SITE}/channels/live`);
 const ver = ch.release && ch.release.version; if (!ver) throw new Error('Tiada release LIVE ditemui.');
 const cfg = ver.config || {};
