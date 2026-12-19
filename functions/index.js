@@ -1049,6 +1049,11 @@ exports.paymentCreate = onCall({ region: REGION, secrets: PAY_SECRETS }, async (
 exports.paymentStatus = onCall({ region: REGION }, payments.paymentStatus);
 exports.billplzWebhook = onRequest({ region: REGION, secrets: PAY_SECRETS }, payments.billplzWebhook);
 exports.adminReconcilePayments = onCall({ region: REGION, secrets: PAY_SECRETS }, payments.adminReconcilePayments);
+/* Admin Pro (Command Centre): papan pemuka, transaksi & audit — baca sahaja, Admin sahaja. */
+const adminPro = require("./adminpro")(db, isAdmin);
+exports.adminOverview = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminOverview);
+exports.adminTransactions = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminTransactions);
+exports.adminAuditLog = onCall({ region: REGION }, adminPro.adminAuditLog);
 exports.adminPaymentRefunds = onCall({ region: REGION }, payments.adminPaymentRefunds);
 exports.adminPaymentRefund = onCall({ region: REGION }, payments.adminPaymentRefund);
 exports.withdrawRequest = onCall({ region: REGION }, async (req) => {

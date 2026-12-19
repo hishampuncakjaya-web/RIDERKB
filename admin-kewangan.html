@@ -14,9 +14,9 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 </style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head><body>
-<header><a href="admin.html">‹ Panel Admin</a><b>Kewangan · Ledger · Pembimbing · Pengeluaran</b></header>
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>Kewangan · Ledger · Pembimbing · Pengeluaran</b></header>
 <main>
-  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin.html">admin.html</a> dahulu)</div>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
   <div id="app" class="hide">
     <div class="card" id="k1card"><h2>Bayaran Transfer / QR menunggu pengesahan <span class="mut" id="k1n"></span></h2>
       <div class="mut">Semak penyata bank MYRIDERKU. Sahkan hanya jika wang <b>benar-benar diterima</b>: isi rujukan transaksi bank dan jumlah tepat. Selepas disahkan, pesanan Tempah ditawarkan kepada Rider dan pesanan Kedai muncul kepada Vendor. Pesanan tanpa resit dibatalkan automatik selepas 15 minit (tiada wang bergerak).</div>
@@ -31,16 +31,16 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
       <div class="kv"><label>Nama bank<input id="pBank" maxlength="60" style="width:100%;padding:8px"></label><label>No. akaun<input id="pAcc" maxlength="40" inputmode="numeric" style="width:100%;padding:8px"></label><label>Nama pemegang akaun<input id="pName" maxlength="80" style="width:100%;padding:8px"></label></div>
       <div style="margin-top:8px"><img id="pQrP" alt="QR semasa" style="max-width:160px;display:none;border:1px solid var(--line);border-radius:10px"> <label class="mut">Gambar DuitNow QR baharu (pilihan) <input type="file" id="pQr" accept="image/*"></label> <label class="mut"><input type="checkbox" id="pQrX"> Buang QR</label></div>
       <div style="margin-top:8px"><button class="btn g" id="pSave" type="button">Simpan akaun bayaran</button> <span class="mut" id="pMsg"></span></div></div>
-    <div class="card"><h2>Status formula kewangan</h2><div id="fin" class="kv"></div>
+    <div class="card" id="finCard"><h2>Status formula kewangan</h2><div id="fin" class="kv"></div>
       <div class="warn" style="margin-top:10px">Formula Pengasas (Rider 79% · MYRIDERKU 19% · Pembimbing 2% jika layak, atau 79/21/0; marketplace 10% + 5% daripada bahagian MYRIDERKU) <b>hanya berkuat kuasa bagi pesanan yang dicipta selepas tarikh aktif</b>. Sebelum diaktifkan, pesanan kekal menggunakan kiraan LIVE semasa (rider 80%) tanpa potongan ledger. <b>autoApplyWallet</b> = wallet rider/vendor berubah serta-merta; jika mati, entri ledger direkod dan Admin menggunakannya secara manual.</div>
       <div style="margin-top:8px"><button class="btn r" id="actF" type="button">Aktifkan formula Pengasas (mulai sekarang)</button><button class="btn" id="togA" type="button">Tukar autoApplyWallet</button><button class="btn" id="togR" type="button">Tukar wallet Rider auto</button></div></div>
     <div class="card"><h2>Ringkasan ledger (30 hari)</h2><div id="led" class="kv"></div><div style="margin-top:8px"><button class="btn g" id="rec" type="button">Rekonsiliasi bayaran Billplz tertunggak</button> <span class="mut" id="recMsg"></span></div></div>
-    <div class="card"><h2>Ganjaran Pembimbing menunggu kelulusan</h2><table><thead><tr><th>Masa</th><th>Pembimbing</th><th>Jenis</th><th>Pesanan</th><th>Jumlah</th><th></th></tr></thead><tbody id="rw"></tbody></table></div>
-    <div class="card"><h2>Bendera anti-penipuan</h2><table><thead><tr><th>Masa</th><th>Jenis</th><th>Pengguna</th><th>Butiran</th><th></th></tr></thead><tbody id="ff"></tbody></table></div>
-    <div class="card"><h2>Pengesahan Maklumat Bank</h2><div class="mut">Semak nama pemegang akaun sama dengan nama berdaftar. Pengeluaran hanya dibenarkan ke akaun yang disahkan. Setiap perubahan oleh pengguna perlu disahkan semula.</div>
+    <div class="card" id="rwCard"><h2>Ganjaran Pembimbing menunggu kelulusan</h2><table><thead><tr><th>Masa</th><th>Pembimbing</th><th>Jenis</th><th>Pesanan</th><th>Jumlah</th><th></th></tr></thead><tbody id="rw"></tbody></table></div>
+    <div class="card" id="ffCard"><h2>Bendera anti-penipuan</h2><table><thead><tr><th>Masa</th><th>Jenis</th><th>Pengguna</th><th>Butiran</th><th></th></tr></thead><tbody id="ff"></tbody></table></div>
+    <div class="card" id="bkCard"><h2>Pengesahan Maklumat Bank</h2><div class="mut">Semak nama pemegang akaun sama dengan nama berdaftar. Pengeluaran hanya dibenarkan ke akaun yang disahkan. Setiap perubahan oleh pengguna perlu disahkan semula.</div>
       <div style="margin:8px 0"><select id="bkSt"><option value="pending">Menunggu pengesahan</option><option value="verified">Disahkan</option><option value="rejected">Ditolak</option></select></div>
       <table><thead><tr><th>Dikemas kini</th><th>Nama berdaftar</th><th>Bank / Akaun</th><th>Nama pemegang</th><th></th></tr></thead><tbody id="bk"></tbody></table></div>
-    <div class="card"><h2>Permohonan pengeluaran</h2><div class="mut">Caj pengeluaran ditanggung pemohon. API Payment Order hanya digunakan jika <code>settings/payments.payoutApiEnabled</code> = true; jika tidak, bayar secara manual dan tekan "Tanda dibayar" dengan rujukan bank.</div>
+    <div class="card" id="wdCard"><h2>Permohonan pengeluaran</h2><div class="mut">Caj pengeluaran ditanggung pemohon. API Payment Order hanya digunakan jika <code>settings/payments.payoutApiEnabled</code> = true; jika tidak, bayar secara manual dan tekan "Tanda dibayar" dengan rujukan bank.</div>
       <table><thead><tr><th>Masa</th><th>Peranan</th><th>Bank / Akaun</th><th>Jumlah</th><th>Caj</th><th>Bersih</th><th>Status</th><th></th></tr></thead><tbody id="wd"></tbody></table></div>
   </div>
 </main>
@@ -50,7 +50,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=107"></script>
+<script src="v81-callables.js?v=108"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
