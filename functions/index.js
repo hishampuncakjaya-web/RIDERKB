@@ -261,6 +261,28 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
     return { ok: true, orderId, action, deliveryCancelled: true };
   }
 
+  /* --- Escrow Ambil Sendiri + Tunai: kunci bahagian MYRIDERKU (markup) daripada wallet Vendor semasa terima --- */
+  const vo0 = (action === "accept" || action === "cancel" || action === "complete") ? (await vref.once("value")).val() : null;
+  const selfCash = (o) => !!o && o.escrow === 1 && o.delivery !== true && o.pay === "cash" && o.paymentStatus !== "paid";
+  const vShare = (o) => Math.round((Number(o.markup || 0) + Number(o.small || 0)) * 100) / 100;
+  const vendRef = db.ref("vendors/" + uid);
+  let vLocked = 0;
+  if (action === "accept" && selfCash(vo0) && vo0.status === "baru" && vShare(vo0) > 0) {
+    const need = vShare(vo0); let res = "not-found";
+    await txn(vendRef, (v) => {
+      if (v === null) { res = "not-found"; return v; }
+      const held = Math.round((Number(v.walletReserved) || 0) * 100) / 100, bal = Math.round((Number(v.wallet) || 0) * 100) / 100;
+      if (bal - held < need) { res = "insufficient"; return; }
+      v.walletReserved = Math.round((held + need) * 100) / 100; res = "ok"; return v;
+    });
+    if (res !== "ok") throw new HttpsError("failed-precondition", res === "insufficient"
+      ? "Baki wallet kedai tidak mencukupi untuk pesanan Ambil Sendiri + Tunai (perlu RM" + need.toFixed(2) + " dikunci). Top up wallet kedai, atau minta pelanggan bayar online."
+      : "Rekod kedai tidak ditemui.");
+    vLocked = need;
+  }
+  const vRelease = async (amt) => { if (amt > 0) await txn(vendRef.child("walletReserved"), (h) => Math.max(0, Math.round(((Number(h) || 0) - amt) * 100) / 100)).catch((e) => console.error("vRelease", orderId, e)); };
+  let vUnlock = 0;   // kunci yang dilepaskan oleh panggilan ini (batal / selesai)
+
   // V93: transaksi pada pesanan kedai itu sahaja (bukan akar). Pesanan penghantaran (orders/{id}) TIDAK ditimpa
   // dengan status kedai — hanya medan vendorStatus dicerminkan, supaya aliran Rider kekal betul.
   const tx = await txn(vref, (vendorOrder) => {
@@ -275,7 +297,11 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
     const now = Date.now();
     vendorOrder.status = next;
     vendorOrder.t = Object.assign({}, vendorOrder.t || {}, { [timeKey]: now });
-    if (action === "accept") { vendorOrder.prep = prep; vendorOrder.stk = true; }
+    if (action === "accept") { vendorOrder.prep = prep; vendorOrder.stk = true; if (vLocked > 0) { vendorOrder.vLock = vLocked; vendorOrder.vLockAt = now; } }
+    vUnlock = 0;
+    if ((action === "cancel" || action === "complete") && Number(vendorOrder.vLock) > 0 && !vendorOrder.vLockReleased) {
+      vUnlock = Number(vendorOrder.vLock); vendorOrder.vLockReleased = now;
+    }
     if (action === "reject" || action === "cancel") { vendorOrder.reason = reason || (action === "reject" ? "Ditolak kedai" : "Dibatalkan kedai"); vendorOrder.stk = false; }
     outcome = "updated"; snapshot = vendorOrder; return vendorOrder;
   });
@@ -287,7 +313,12 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
       unpaid: "Pelanggan belum membayar (Transfer/QR). Pesanan boleh diterima selepas Admin MYRIDERKU mengesahkan bayaran.",
       paid: PAID_MSG
     };
+    await vRelease(vLocked);   // terima gagal → lepaskan kunci yang baru dibuat
     throw new HttpsError("failed-precondition", messages[outcome] || "Status tidak dapat dikemas kini.");
+  }
+  if (vUnlock > 0) {
+    await vRelease(vUnlock);
+    if (action === "complete") { try { await settleApi.escrowVendorMarkup(uid, orderId, vUnlock); } catch (e) { console.error("escrowVendorMarkup", orderId, e); } }
   }
   let offerFor = null;
   if (action === "accept" && snapshot && snapshot.delivery === true) {
@@ -349,6 +380,12 @@ function cashDue(o) {
   return Math.round((money(o.price || 0) + money(o.tip || 0) + (mk ? money(o.itemEst || 0) : 0)) * 100) / 100;
 }
 
+/** Escrow: harga asal kedai (RM) yang dibayar dari wallet Rider ke wallet Vendor semasa barang diambil (pesanan kedai tunai sahaja). */
+function escrowVendorPay(o) {
+  if (!o || o.pay !== 'cash' || o.escrow !== 1 || !(o.marketplace && o.marketplace.vendorUid)) return 0;
+  return money(o.vendorSub || 0);
+}
+
 /** Rider status updates are server-validated; COD reservation is released atomically on completion. */
 exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
   const uid = requireAuth(req);
@@ -373,6 +410,16 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
     const now = Date.now();
     order.status = next;
     order.t = Object.assign({}, order.t || {}, { [next]: now });
+    if (action === 'pickup' && escrowVendorPay(order) > 0 && !order.vendorPaidAt) {
+      // Escrow: barang diserahkan → harga asal kedai dibayar daripada wang Rider yang DIKUNCI (tukar kunci kepada bayaran).
+      const rider = root.riders && root.riders[uid];
+      if (!rider) { outcome = 'rider-not-found'; return; }
+      const pay = escrowVendorPay(order), held = money(rider.walletReserved || 0);
+      rider.walletReserved = Math.max(0, Math.round((held - pay) * 100) / 100);
+      order.walletReservedAmount = Math.max(0, Math.round((money(order.walletReservedAmount || 0) - pay) * 100) / 100);
+      order.vendorPaidAt = now;
+      root.riders[uid] = rider;
+    }
     if (action === 'complete') {
       const rider = root.riders && root.riders[uid];
       if (order.pay === 'cash' && order.walletReservedBy === uid && !order.walletReservationReleased) {
@@ -404,7 +451,11 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
   if (ord && ord.marketplace && ord.marketplace.vendorUid) {
     db.ref('vorders/' + ord.marketplace.vendorUid + '/' + orderId).update({ riderStatus: action === 'pickup' ? 'diambil' : 'selesai', riderLoc: null }).catch(() => {});
   }
-  if (action === 'complete') { try { await settleApi.settleDelivery(orderId); } catch (e) { console.error('settleDelivery', orderId, e); } }
+  if (action === 'pickup' || action === 'complete') { try { await settleApi.escrowVendorPay(orderId); } catch (e) { console.error('escrowVendorPay', orderId, e); } }
+  if (action === 'complete') {
+    try { await settleApi.escrowRiderMarkup(orderId); } catch (e) { console.error('escrowRiderMarkup', orderId, e); }
+    try { await settleApi.settleDelivery(orderId); } catch (e) { console.error('settleDelivery', orderId, e); }
+  }
   return { ok:true, orderId, status: action === 'pickup' ? 'diambil' : 'selesai' };
 });
 
@@ -599,9 +650,9 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const price=Math.round((fare+rainFee)*100)/100;                        // jumlah dibayar Customer (tanpa tip) — sama seperti LIVE
   const fcfg=(await db.ref("settings/finance").once("value")).val()||{};
   const newFormula=!!fcfg.formulaStart&&Date.now()>=Number(fcfg.formulaStart);
-  const cfg=await db.ref("publicConfig/walletMinCash").once("value"),minCash=Math.max(0,Number(cfg.val())||0),need=pay==="cash"?Math.round((minCash+itemEst)*100)/100:0;
+  const cfg=await db.ref("publicConfig/walletMinCash").once("value"),minCash=Math.max(0,Number(cfg.val())||0),need=pay==="cash"?Math.max(Math.round((fare+(rain?2:0)+itemEst)*100)/100,minCash):0;   // Escrow: kunci ≥ jumlah dibayar pelanggan (tambang+hujan+barang) & ≥ paras minimum
   const now=Date.now(),ref=text(src.ref,30)||("RKB-"+orderId.slice(0,4).toUpperCase());
-  const order={ref,createdAt:now,status:"baru",customerUid:uid,service,vehicle,pick,drop,notes:text(src.notes,600),name:customer.name,km:Math.round(km*10)/10,rain,rainFee,fare,tip:0,price,pay,itemEst,need,
+  const order={ref,createdAt:now,status:"baru",customerUid:uid,service,vehicle,pick,drop,notes:text(src.notes,600),name:customer.name,km:Math.round(km*10)/10,rain,rainFee,fare,tip:0,price,pay,itemEst,need,...(pay==="cash"?{escrow:1}:{}),
     riderPay:newFormula?fin.splitDelivery({fare,rainFee}).rm.rider:Math.round(price*80)/100,     // formula baharu hanya selepas formulaStart
     formula:newFormula?fin.FORMULA_VERSION:"legacy-80"};
   if(pay==="online")Object.assign(order,K1.holdFields("tempah",order,now));   // bayar dahulu: tiada tawaran Rider sehingga Admin sahkan
@@ -695,6 +746,8 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       need: Number(o.need || 0),
       tip: Number(o.tip || 0),
       cashDue: cashDue(o),                                            // jumlah wajib dikutip (pelayan)
+      vendorPay: escrowVendorPay(o) || null,                          // escrow: dibayar ke kedai dari wallet semasa ambil barang
+      vendorPaidAt: assigned ? Number(o.vendorPaidAt || 0) || null : null,
       cashCollectedAt: assigned ? Number(o.cashCollectedAt || 0) || null : null,
       cashIssue: assigned && o.cashIssue ? { at: Number(o.cashIssue.at || 0), resolvedAt: Number(o.cashIssue.resolvedAt || 0) || null } : null,
       riderPay: Number(o.riderPay || 0),

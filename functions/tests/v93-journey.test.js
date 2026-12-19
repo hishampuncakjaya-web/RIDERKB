@@ -273,13 +273,16 @@ async function webhook(fields, key) {
     await fails(call('updateVendorOrderStatus', 'V2', { orderId: MK, action: 'accept' }), 'failed-precondition', /bukan milik/);
     await call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'accept', prepMinutes: 15 });
     const d = await val('orders/' + MK);
-    expect(d && d.status === 'baru' && d.marketplace.vendorUid === 'V1' && d.fare === 5 && d.need === 10 + 33.2 && d.vendorStatus === 'diterima', JSON.stringify(d && { s: d.status, f: d.fare, n: d.need }));
+    expect(d && d.status === 'baru' && d.marketplace.vendorUid === 'V1' && d.fare === 5 && d.need === 38.2 && d.vendorStatus === 'diterima', JSON.stringify(d && { s: d.status, f: d.fare, n: d.need }));
+    expect(d.escrow === 1 && d.vendorSub === 30 && d.mkShare === 3.2 && d.itemEst === 33.2, 'escrow: kunci = jumlah pelanggan RM38.20; kedai RM30; MYRIDERKU RM3.20 ' + JSON.stringify({ e: d.escrow, v: d.vendorSub, m: d.mkShare }));
     expect((await val('dispatch/' + MK)).candidates, 'tiada dispatch');
     await fails(call('cancelMarketplaceOrder', 'C1', { vendorUid: 'V1', orderId: MK }), 'failed-precondition', /memproses/);
   });
   await T('MARKETPLACE: Rider terima, GPS dikongsi kepada Vendor, hantar selesai; kedai siap & selesai → ganjaran 10%/5%', async () => {
     await db.ref('dispatch/' + MK + '/open').set(true);
+    const rw0 = await val('riders/R1/wallet'), rh0 = Number(await val('riders/R1/walletReserved') || 0);
     await call('acceptOrder', 'R1', { orderId: MK });
+    expect(Math.round((Number(await val('riders/R1/walletReserved')) - rh0) * 100) === 3820 && (await val('riders/R1/wallet')) === rw0, 'ESCROW: RM38.20 dikunci, wallet belum ditolak');
     // Aliran Pengasas: Rider TIDAK boleh ambil barang sebelum kedai sahkan setiap item & tanda Siap.
     await fails(call('riderUpdateOrderStatus', 'R1', { orderId: MK, action: 'pickup' }), 'failed-precondition', /belum mengesahkan/);
     await fails(call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'ready' }), 'failed-precondition', /satu persatu/);
@@ -299,7 +302,16 @@ async function webhook(fields, key) {
     const vo = await val('vorders/V1/' + MK);
     expect(g.vendor && vo.riderLoc && vo.riderName === 'Rider Satu' && vo.riderStatus === 'diterima', 'GPS Vendor');
     await fails(call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'complete' }), 'failed-precondition', /Ambil barang/);
+    const vw0 = Number(await val('vendors/V1/wallet') || 0);
     await call('riderUpdateOrderStatus', 'R1', { orderId: MK, action: 'pickup' });
+    {
+      const Lp = await val('ledger'), od = await val('orders/' + MK);
+      expect(Math.round((rw0 - (await val('riders/R1/wallet'))) * 100) === 3000 && Math.round(((await val('vendors/V1/wallet')) - vw0) * 100) === 3000, 'ESCROW serahan: Rider −RM30, Vendor +RM30');
+      expect(Lp[MK + '__rider_vendor_pay'].status === 'applied' && Lp[MK + '__vendor_cod_sale'].status === 'applied' && od.vendorPaidAt > 0 && od.walletReservedAmount === 8.2, 'ledger serahan ' + JSON.stringify({ a: od.walletReservedAmount }));
+      expect(Math.round((Number(await val('riders/R1/walletReserved')) - rh0) * 100) === 820, 'kunci berbaki RM8.20');
+    }
+    await call('riderUpdateOrderStatus', 'R1', { orderId: MK, action: 'pickup' }).catch(() => {});   // tekan berulang
+    expect(Math.round(((await val('vendors/V1/wallet')) - vw0) * 100) === 3000, 'Vendor dibayar dua kali');
     // Selepas Rider ambil barang: kedai TIDAK boleh batal.
     await fails(call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'cancel', reason: 'cuba' }), 'failed-precondition', /tidak boleh dibatalkan/);
     expect((await val('orders/' + MK + '/status')) === 'diambil' && (await val('vorders/V1/' + MK + '/status')) === 'siap', 'batal selepas ambil tidak mengubah apa-apa');
@@ -311,6 +323,35 @@ async function webhook(fields, key) {
     expect(L[MK + '__mentor_mk_customer_5pct'].amountSen === 16 && L[MK + '__mentor_mk_customer_5pct'].account === 'mentor:M1', 'Pembimbing Customer');
     expect(L[MK + '__mentor_fare_2pct'].amountSen === 10 && L[MK + '__rider_commission_due'].amountSen === -105, 'upah penghantaran: ' + JSON.stringify(L[MK + '__rider_commission_due']));
     expect((await val('vorders/V1/' + MK)).riderStatus === 'selesai', 'riderStatus Vendor');
+    // ESCROW akhir: Rider kutip RM38.20 tunai; wallet −RM30 (kedai) −RM3.20 (markup) −RM1.05 (upah) = −RM34.25 → bersih RM3.95 (79% upah)
+    expect(L[MK + '__rider_markup_due'].amountSen === -320 && L[MK + '__rider_markup_due'].status === 'applied', 'markup ditolak dari Rider');
+    expect(Math.round((rw0 - (await val('riders/R1/wallet'))) * 100) === 3425 && Number(await val('riders/R1/walletReserved') || 0) === rh0, 'wallet Rider akhir ' + (await val('riders/R1/wallet')));
+    expect(Math.round(((await val('vendors/V1/wallet')) - vw0) * 100) === 3000 && !L[MK + '__vendor_sale'].applyTo, 'Vendor tidak dikreditkan dua kali (vendor_sale COD rekod sahaja)');
+  });
+  await T('ESCROW Ambil Sendiri + Tunai: wallet kedai tidak cukup → tidak boleh terima; cukup → RM kunci; selesai → markup ditolak; batal → kunci dilepas', async () => {
+    const self = (id) => ({ vendorUid: 'V1', orderId: id, delivery: false, order: { name: 'Aiman Ujian', phone: '0123456789', pay: 'cash', total: 33.2, items: { i0: { id: 'm1', q: 1 }, i1: { id: 'm2', q: 1 } } } });
+    const base = Object.assign({}, mkOrder().order.items);
+    const S1 = 'mkSELF00001', S2 = 'mkSELF00002';
+    const o1 = self(S1); o1.order.items = base; const o2 = self(S2); o2.order.items = base;
+    await db.ref('ratelimit').remove(); await call('createMarketplaceOrder', 'C1', o1);
+    await db.ref('ratelimit').remove(); await call('createMarketplaceOrder', 'C1', o2);
+    const keepW = await val('vendors/V1/wallet');
+    await db.ref('vendors/V1').update({ wallet: 2, walletReserved: 0 });
+    await fails(call('updateVendorOrderStatus', 'V1', { orderId: S1, action: 'accept' }), 'failed-precondition', /Baki wallet kedai/);
+    expect((await val('vorders/V1/' + S1 + '/status')) === 'baru' && Number(await val('vendors/V1/walletReserved') || 0) === 0, 'tiada perubahan');
+    await db.ref('vendors/V1/wallet').set(10);
+    await call('updateVendorOrderStatus', 'V1', { orderId: S1, action: 'accept' });
+    await call('updateVendorOrderStatus', 'V1', { orderId: S2, action: 'accept' });
+    expect(Number(await val('vendors/V1/walletReserved')) === 6.4 && (await val('vorders/V1/' + S1 + '/vLock')) === 3.2 && (await val('vendors/V1/wallet')) === 10, 'kunci 2 × RM3.20');
+    await call('updateVendorOrderStatus', 'V1', { orderId: S2, action: 'cancel', reason: 'habis' });
+    expect(Number(await val('vendors/V1/walletReserved')) === 3.2 && (await val('vendors/V1/wallet')) === 10, 'batal → kunci dilepaskan tanpa potongan');
+    for (const it of ['i0', 'i1']) await call('updateVendorOrderStatus', 'V1', { orderId: S1, action: 'check', item: it });
+    await call('updateVendorOrderStatus', 'V1', { orderId: S1, action: 'ready' });
+    await call('updateVendorOrderStatus', 'V1', { orderId: S1, action: 'complete' });
+    await call('updateVendorOrderStatus', 'V1', { orderId: S1, action: 'complete' }).catch(() => {});   // tekan berulang
+    const e = await val('ledger/' + S1 + '__vendor_markup_due');
+    expect(e && e.amountSen === -320 && e.status === 'applied' && (await val('vendors/V1/wallet')) === 6.8 && Number(await val('vendors/V1/walletReserved') || 0) === 0, 'selesai → wallet kedai 10 − 3.20 = 6.80 ' + JSON.stringify({ w: await val('vendors/V1/wallet'), e }));
+    await db.ref('vendors/V1').update({ wallet: keepW, walletReserved: 0 });
   });
 
   await T('MARKETPLACE: kedai batal selepas Rider terima (belum ambil) → penghantaran dibatal & tempahan COD Rider dilepaskan; bayaran online selepas terima → perlu Admin', async () => {
@@ -544,21 +585,26 @@ async function webhook(fields, key) {
     const w1 = await val('riders/R1/wallet'), e = await val('ledger/' + O7 + '__rider_commission_due'), m = await val('riders/R1/walletApplied/' + O7 + '__rider_commission_due');
     expect(Math.round((w0 - w1) * 100) === 156 && e.status === 'applied' && m.b === Math.round(w1 * 100) && (await val('orders/' + O7 + '/settlement/autoApplied')) === true, 'auto: ' + JSON.stringify({ w0, w1, e: e && e.status, m }));
   });
-  await T('SEKATAN: baki Rider negatif (berhutang) → job Tunai DITOLAK walaupun paras minimum 0; tiada tempahan baki', async () => {
+  await T('SEKATAN + ESCROW: kunci = jumlah dibayar pelanggan walaupun paras minimum 0; baki negatif/kurang → DITOLAK; cukup → dikunci', async () => {
     const keepW = await val('riders/R1/wallet'), keepMin = await val('publicConfig/walletMinCash');
     await db.ref('publicConfig/walletMinCash').set(0);
     await db.ref('ratelimit').remove();
     const O8 = 'ordUJIAN0008'; const d8 = orderData(O8); d8.contact.phone = '0123450000'; await call('createCustomerOrder', 'C2', d8);
-    expect((await val('orders/' + O8 + '/need')) === 0, 'need bukan 0');
+    const n8 = await val('orders/' + O8 + '/need'), p8 = await val('orders/' + O8 + '/price');
+    expect(n8 === p8 && n8 > 0 && (await val('orders/' + O8 + '/escrow')) === 1, 'kunci bukan jumlah pelanggan: ' + n8 + ' vs ' + p8);
     await db.ref('dispatch/' + O8 + '/open').set(true);
     await new Promise((r) => setTimeout(r, 300)); await db.ref('dispatch/' + O8 + '/open').set(true);
     await db.ref('riders/R1/wallet').set(-2.5);
     await fails(call('acceptOrder', 'R1', { orderId: O8 }), 'failed-precondition', /Wallet/);
     const o8 = await val('orders/' + O8);
     expect(o8.status === 'baru' && !o8.riderUid && ((await val('riders/R1/walletReserved')) || 0) === 0, 'pesanan/tempahan berubah');
-    await db.ref('riders/R1/wallet').set(0);                  // baki 0, paras 0 → dibenarkan semula
+    await db.ref('riders/R1/wallet').set(Math.round((n8 - 0.01) * 100) / 100);   // kurang 1 sen daripada jumlah pelanggan
+    await fails(call('acceptOrder', 'R1', { orderId: O8 }), 'failed-precondition', /Wallet/);
+    await db.ref('riders/R1/wallet').set(n8);                  // tepat sama → dibenarkan & dikunci penuh
     await call('acceptOrder', 'R1', { orderId: O8 });
-    expect((await val('orders/' + O8 + '/riderUid')) === 'R1' && ((await val('riders/R1/walletReserved')) || 0) === 0, 'terima pada baki 0');
+    expect((await val('orders/' + O8 + '/riderUid')) === 'R1' && Number(await val('riders/R1/walletReserved')) === n8, 'kunci penuh');
+    await call('releaseCodReservation', 'R1', { orderId: O8 });
+    expect(Number(await val('riders/R1/walletReserved') || 0) === 0, 'kunci dilepaskan semasa batal');
     await db.ref('orders/' + O8).update({ status: 'batal' });
     await db.ref('riders/R1/wallet').set(keepW); await db.ref('publicConfig/walletMinCash').set(keepMin);
   });

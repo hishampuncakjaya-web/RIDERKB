@@ -121,6 +121,36 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await rp.waitForSelector('[data-k="ORDTUNAI02"][data-a="lock"]', { state: 'attached', timeout: 30000 });
     if (SHOTS) await wait(700), await rp.screenshot({ path: SHOTS + '/tunai-sekatan.png' });
   });
+  await T('ESCROW kedai: Rider nampak "Kedai dibayar automatik RM 20.00"; tekan ambil → wallet Rider −RM20, wallet Vendor +RM20; Vendor nampak dijamin → dikreditkan', async () => {
+    const vUid = await mkUser('kedai.tunai@example.test', 'Rahsia123!'), M = 'ORDTUNAI03';
+    await dbPut('vendors/' + vUid, { approved: true, name: 'Kedai Tunai', shop: 'Kedai Tunai', email: 'kedai.tunai@example.test', wallet: 0 });
+    await dbPut('vshops/' + vUid, { name: 'Kedai Tunai', cat: 'Makanan & Minuman', open: true, approved: true, lat: 6.1254, lng: 102.2381 });
+    await dbPut('riders/' + rUid + '/wallet', 100); await dbPut('riders/' + rUid + '/walletReserved', 27);
+    await dbPut('vorders/' + vUid + '/' + M, { ref: 'KDI-TN03', createdAt: Date.now() - 600000, customerUid: cUid, vendorUid: vUid, name: 'Pelanggan Ujian', phone: '0123456789', items: { i0: { n: 'Nasi Kerabu', q: 2, p: 11, base: 10 } }, sub: 20, markup: 2, total: 22,
+      status: 'siap', pay: 'cash', delivery: true, escrow: 1, chk: { i0: 1 }, riderUid: rUid, riderName: 'Rider Tunai', riderStatus: 'diterima', t: { diterima: Date.now() - 500000, siap: Date.now() - 60000 } });
+    await dbPut('orders/' + M, { ref: 'RKB-TN03', createdAt: Date.now() - 600000, status: 'diterima', customerUid: cUid, name: 'Pelanggan Ujian', service: 'Tapau Makanan', vehicle: 'Motor', marketplace: { vendorUid: vUid, ref: 'KDI-TN03' },
+      pick: { lat: 6.1254, lng: 102.2381, addr: 'Kedai Tunai' }, drop: { lat: 6.13, lng: 102.243, addr: 'No 2, Lorong Ujian' }, km: 0.3, fare: 5, rain: false, rainFee: 0, tip: 0, price: 5, pay: 'cash',
+      itemEst: 22, need: 27, escrow: 1, vendorSub: 20, mkShare: 2, riderPay: 3.95, riderUid: rUid, walletReservedBy: rUid, walletReservedAmount: 27, walletReservationReleased: false,
+      vendorStatus: 'siap', vendorCheck: { done: 1, total: 1 }, t: { diterima: Date.now() - 500000 }, arrivedAt: Date.now() - 60000, pickPhoto: 'data:image/png;base64,iVBORw0KGgo=' });
+    const cv = await ctx(), pv = await cv.newPage(); pv.on('pageerror', (e) => errs.push('vendor ' + e.message));
+    await pv.goto('http://127.0.0.1:8088/vendor.html'); await pv.waitForFunction(() => window.RKB && RKB.auth, null, { timeout: 30000 });
+    await pv.evaluate(() => RKB.auth.signInWithEmailAndPassword('kedai.tunai@example.test', 'Rahsia123!'));
+    await pv.waitForFunction(() => /Pembayaran dijamin MYRIDERKU: RM 20\.00/.test(document.body.textContent), null, { timeout: 40000 });
+    if (SHOTS) { await pv.evaluate(() => { const e = [...document.querySelectorAll('.v-esc')][0]; e && e.scrollIntoView({ block: 'center' }); }); await wait(700); await pv.screenshot({ path: SHOTS + '/escrow-vendor-dijamin.png' }); }
+    await rp.reload(); await rp.waitForSelector('#tabs [data-t="aktif"]', { timeout: 30000 }); await rp.click('#tabs [data-t="aktif"]');
+    await rp.waitForSelector('details[data-k="' + M + '"]', { state: 'attached', timeout: 40000 });
+    await rp.evaluate((k) => document.querySelector('details[data-k="' + k + '"] summary.order-summary').click(), M);
+    await rp.waitForFunction(() => /Kedai dibayar automatik RM 20\.00 dari wallet anda/.test((document.querySelector('#ocPop:not([hidden]) .mrk-cash') || {}).textContent || ''), null, { timeout: 15000 });
+    const box = await rp.textContent('#ocPop .mrk-cash');
+    ok(/RM 27\.00/.test(box) && /Produk RM 22\.00 \+ upah RM 5\.00/.test(box), 'kotak escrow: ' + box);
+    if (SHOTS) await wait(700), await rp.screenshot({ path: SHOTS + '/escrow-rider-ambil.png' });
+    ok(await popBtn('diambil'), 'butang ambil barang');
+    const w = await until(async () => { const r = await dbGet('riders/' + rUid), v = await dbGet('vendors/' + vUid + '/wallet'); return r && r.wallet === 80 && v === 20 ? { r, v } : null; }, 30000, 'bayaran kedai');
+    ok(w.r.walletReserved === 7, 'kunci berbaki 7: ' + w.r.walletReserved);
+    await pv.waitForFunction(() => /RM 20\.00 dikreditkan ke wallet kedai/.test(document.body.textContent), null, { timeout: 30000 });
+    if (SHOTS) { await pv.evaluate(() => { const e = [...document.querySelectorAll('.v-esc')][0]; e && e.scrollIntoView({ block: 'center' }); }); await wait(700); await pv.screenshot({ path: SHOTS + '/escrow-vendor-dikredit.png' }); }
+    await cv.close();
+  });
   await T('TIADA ralat JavaScript halaman', async () => { ok(!errs.length, errs.join(' | ')); });
 
   R.forEach((r) => console.log(r[0], r[1], r[2] ? '\n   → ' + r[2] : ''));

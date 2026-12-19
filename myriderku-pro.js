@@ -135,6 +135,20 @@
   }
 
   /* ---------- Wallet ---------- */
+  /* Top Up wallet Rider/Vendor melalui Billplz (backend paymentCreate purpose 'topup', RM10–RM1000; dikreditkan selepas webhook sah). */
+  function topup(role, btn) {
+    var v = window.prompt('Amaun top up (RM10 – RM1000):', '50'); if (v === null) return;
+    var amt = Math.round(Number(String(v).replace(/[^0-9.]/g, '')) * 100) / 100;
+    if (!(amt >= 10 && amt <= 1000)) { toast('Amaun mesti antara RM10 dan RM1000.'); return; }
+    var api = window.MYRIDERKU_V81; if (!api || !api.paymentCreate) { toast('Sambungan pembayaran tidak tersedia.'); return; }
+    btn.disabled = true;
+    api.paymentCreate({ purpose: 'topup', role: role, amount: amt }).then(function (r) {
+      var x = (r && (r.data || r)) || {}, u = x.url;
+      if (!(u && /^https:\/\//.test(u))) throw new Error('Pautan bayaran tidak diterima.');
+      if (x.amount != null && Number(x.amount) !== amt && !window.confirm('Jumlah bayaran FPX: RM' + Number(x.amount).toFixed(2) + (x.fee ? ' (termasuk caj pemprosesan RM' + Number(x.fee).toFixed(2) + ')' : '') + '. Teruskan ke Billplz?')) { btn.disabled = false; return; }
+      location.href = u;
+    }).catch(function (e) { btn.disabled = false; toast((e && e.message) || 'Top up tidak dapat dibuka.'); });
+  }
   function wallet(opts) {
     opts = opts || {}; var role = opts.role || 'customer';
     var wd = 'pengeluaran.html' + (role === 'rider' || role === 'vendor' ? '?as=' + role : '');
@@ -148,13 +162,14 @@
       + row('bank', 'Maklumat Bank', 'Akaun untuk menerima pendapatan — disahkan Admin', 'bank.html?as=' + (role === 'rider' || role === 'vendor' ? role : 'customer'))
       + (role === 'customer' ? row('gift', 'Ganjaran Pembimbing', 'Lihat ganjaran jemputan anda', 'pembimbing.html') : '')
       + '</div><div class="mrp-c">'
-      + row('plus', 'Top Up', 'Tambah baki melalui FPX/kad', '', true)
+      + (opts.topup && (role === 'rider' || role === 'vendor') ? '<button type="button" class="mrp-row" data-topup="1"><span class="mrp-i">' + I('plus', 18) + '</span><span>Top Up<small>Tambah baki melalui FPX (Billplz) — caj pemprosesan ditanggung pembayar</small></span></button>' : row('plus', 'Top Up', 'Tambah baki melalui FPX/kad', '', true))
       + row('swap', 'Pindah Wang', 'Pindah baki kepada pengguna lain', '', true)
       + row('cycle', 'Modal Pusingan', 'Guna baki untuk modal jual-beli', '', true)
       + row('cart', 'Beli Guna Baki Wallet', 'Bayar pesanan menggunakan baki', '', true)
       + '</div><p class="mrp-note">Fungsi bertanda <b>AKAN DATANG</b> dikunci dan tidak memproses sebarang transaksi sehingga integrasi pembayaran, keselamatan, rekonsiliasi dan keperluan undang-undang disahkan. Baki, rekod transaksi dan pengeluaran sedia ada tidak terjejas.</p>';
     var s = sheet('MYRIDERKU Wallet', html);
-    s.bd.addEventListener('click', function (e) { var h = e.target.closest('[data-hist]'); if (h) { s.close(); opts.onHistory(); return; } var b = e.target.closest('[data-soon]'); if (b) toast(b.dataset.soon + ' akan datang. Belum diaktifkan.'); });
+    s.bd.addEventListener('click', function (e) { var h = e.target.closest('[data-hist]'); if (h) { s.close(); opts.onHistory(); return; }
+      var tu = e.target.closest('[data-topup]'); if (tu) { topup(role, tu); return; } var b = e.target.closest('[data-soon]'); if (b) toast(b.dataset.soon + ' akan datang. Belum diaktifkan.'); });
     return s;
   }
 

@@ -76,6 +76,7 @@ module.exports = (db, requireAuth, isAdmin) => {
       name, phone, phoneKey: phone.replace(/\D/g, '').replace(/^0/, '60'), items: priced.items,
       sub: priced.sub, markup: priced.markup, total: priced.total, pricingPolicy: 'vendor_full_price_plus_platform_markup_v1',
       status: 'baru', pay, notes, delivery, serverPriced: true, formula: fin.FORMULA_VERSION,
+      escrow: 1,                                              // Escrow wallet (Pengasas, Dis 2026): penyelesaian tunai melalui wallet
     };
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
     if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
@@ -159,7 +160,10 @@ module.exports = (db, requireAuth, isAdmin) => {
       drop: { lat: +o.lat, lng: +o.lng, addr: text(o.addr, 200) },
       notes: text('Ambil pesanan kedai ' + sh.name + ' #' + o.ref + (cash ? ' (KUTIP TUNAI RM' + r2(productTotal + fare).toFixed(2) + ': produk RM' + productTotal.toFixed(2) + ' + upah RM' + fare.toFixed(2) + ')' : ' (sudah dibayar online, tiada kutipan)'), 600),
       name: text(o.name, 60), km: o.km, rain: false, rainFee: 0, fare, tip: 0, price: fare, pay: o.pay,
-      itemEst: cash ? productTotal : 0, need: cash ? r2(cfg + productTotal) : 0,
+      itemEst: cash ? productTotal : 0,
+      // Escrow: Rider wajib ada & dikunci SEKURANG-KURANGNYA jumlah dibayar pelanggan (produk + upah), dan ≥ paras minimum.
+      need: cash ? (o.escrow === 1 ? Math.max(r2(productTotal + fare), cfg) : r2(cfg + productTotal)) : 0,
+      ...(cash && o.escrow === 1 ? { escrow: 1, vendorSub: r2(o.sub), mkShare: r2((+o.markup || 0) + (+o.small || 0)) } : {}),
       split: fin.splitDelivery({ fare, eligibleMentor: false }).rm, formula: fin.FORMULA_VERSION,
     };
     const fc = (await db.ref('settings/finance').once('value')).val() || {};

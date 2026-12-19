@@ -55,6 +55,43 @@ module.exports = (db, isAdmin, pb) => {
     return { settled: true, settlement };
   };
 
+  /* ===== Escrow wallet (keputusan Pengasas, Dis 2026). Tidak bergantung pada formulaStart: markup & harga kedai bukan formula upah.
+     Semua entri ID tetap + applyEntry sekali sahaja → selamat diulang (internet putus / tekan berulang). ===== */
+  const apply = async (id) => { try { return await L.applyEntry(db, id, 'escrow'); } catch (e) { console.error('escrow apply', id, e.message); return null; } };
+
+  /** Barang kedai diambil: wallet Rider −harga asal kedai, wallet Vendor +harga asal kedai (tiada tunai bertukar tangan). */
+  api.escrowVendorPay = async (orderId) => {
+    const o = (await db.ref('orders/' + orderId).once('value')).val();
+    if (!o || !o.vendorPaidAt || o.escrow !== 1 || o.pay !== 'cash' || !o.riderUid || !(o.marketplace && o.marketplace.vendorUid)) return { paid: false };
+    const sen = Math.round(Number(o.vendorSub || 0) * 100); if (!(sen > 0)) return { paid: false };
+    const vUid = o.marketplace.vendorUid, base = { orderId, formula: 'escrow-v1' };
+    const a = L.entryId(orderId, 'rider_vendor_pay'), b = L.entryId(orderId, 'vendor_cod_sale');
+    await L.postEntry(db, a, { ...base, kind: 'rider_vendor_pay', account: 'rider:' + o.riderUid, amountSen: -sen, status: 'recorded', applyTo: { path: 'riders/' + o.riderUid, field: 'wallet' }, note: 'Bayaran harga kedai dari wallet (escrow)' });
+    await L.postEntry(db, b, { ...base, kind: 'vendor_cod_sale', account: 'vendor:' + vUid, amountSen: sen, vendorUid: vUid, status: 'recorded', applyTo: { path: 'vendors/' + vUid, field: 'wallet' }, note: 'Jualan tunai dijamin MYRIDERKU (escrow Rider)' });
+    await apply(a); await apply(b);
+    return { paid: true, sen };
+  };
+
+  /** Order kedai tunai selesai: Rider pegang tunai markup → bahagian MYRIDERKU ditolak dari wallet Rider. */
+  api.escrowRiderMarkup = async (orderId) => {
+    const o = (await db.ref('orders/' + orderId).once('value')).val();
+    if (!o || o.status !== 'selesai' || o.escrow !== 1 || o.pay !== 'cash' || !o.riderUid || !(o.marketplace && o.marketplace.vendorUid)) return { done: false };
+    const sen = Math.round(Number(o.mkShare || 0) * 100); if (!(sen > 0)) return { done: false };
+    const id = L.entryId(orderId, 'rider_markup_due');
+    await L.postEntry(db, id, { orderId, formula: 'escrow-v1', kind: 'rider_markup_due', account: 'rider:' + o.riderUid, amountSen: -sen, status: 'recorded', applyTo: { path: 'riders/' + o.riderUid, field: 'wallet' }, note: 'Bahagian MYRIDERKU daripada harga produk (dikutip tunai oleh Rider)' });
+    await apply(id);
+    return { done: true, sen };
+  };
+
+  /** Ambil Sendiri + Tunai selesai: Vendor pegang tunai penuh → bahagian MYRIDERKU (dikunci semasa terima) ditolak dari wallet Vendor. */
+  api.escrowVendorMarkup = async (vendorUid, orderId, rm) => {
+    const sen = Math.round(Number(rm || 0) * 100); if (!(sen > 0)) return { done: false };
+    const id = L.entryId(orderId, 'vendor_markup_due');
+    await L.postEntry(db, id, { orderId, formula: 'escrow-v1', kind: 'vendor_markup_due', account: 'vendor:' + vendorUid, vendorUid, amountSen: -sen, status: 'recorded', applyTo: { path: 'vendors/' + vendorUid, field: 'wallet' }, note: 'Bahagian MYRIDERKU daripada harga produk (Ambil Sendiri, tunai dikutip kedai)' });
+    await apply(id);
+    return { done: true, sen };
+  };
+
   api.settleMarketplace = async (vendorUid, orderId) => {
     const ref = db.ref('vorders/' + vendorUid + '/' + orderId);
     const o = (await ref.once('value')).val();
@@ -69,7 +106,7 @@ module.exports = (db, isAdmin, pb) => {
     const online = paidOnline(o);
     await Promise.all([
       L.postEntry(db, L.entryId(orderId, 'vendor_sale'), { ...base, kind: 'vendor_sale', account: 'vendor:' + vendorUid, amountSen: s.vendor, status: 'recorded',
-        ...(online ? { applyTo: { path: 'vendors/' + vendorUid, field: 'wallet' } } : { note: 'COD: dibayar terus kepada kedai (tiada kesan wallet)' }) }),
+        ...(online ? { applyTo: { path: 'vendors/' + vendorUid, field: 'wallet' } } : { note: o.escrow === 1 ? (o.delivery === true ? 'COD escrow: dibayar dari wallet Rider semasa serahan (vendor_cod_sale)' : 'Ambil Sendiri tunai: dikutip terus oleh kedai; bahagian MYRIDERKU ditolak (vendor_markup_due)') : 'COD: dibayar terus kepada kedai (tiada kesan wallet)' }) }),
       L.postEntry(db, L.entryId(orderId, 'platform_markup'), { ...base, kind: 'platform_markup', account: 'platform', amountSen: s.platform, status: 'recorded' }),
     ]);
     if (vMentor && s.vendorMentor > 0) await pb.recordReward({ mentorUid: vMentor, menteeUid: vendorUid, orderId, kind: 'mentor_mk_vendor_10pct', amountSen: s.vendorMentor, formula: sp.version });

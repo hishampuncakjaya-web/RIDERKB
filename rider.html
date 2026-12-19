@@ -92,6 +92,7 @@ html body .mrk-cash small{display:block;font-size:12px;font-weight:900;letter-sp
 html body .mrk-cash b{display:block;font-size:30px;line-height:1.15;font-weight:900;color:#1d1400!important;margin:2px 0}
 html body .mrk-cash span{display:block;font-size:13px;color:#5c4400!important}
 html body .mrk-cash.bad{background:#fff1f0;border-color:#e5484d}
+html body .mrk-cash .mrk-esc{margin-top:8px;padding-top:8px;border-top:1px dashed #e0b400;font-weight:800;color:#0b5e36!important}
 html body .mrk-cash.bad small{color:#b42318!important}
 .mrk-ask{position:fixed;inset:0;z-index:9800;background:rgba(8,15,30,.55);display:flex;align-items:flex-end;justify-content:center}
 .mrk-box{width:100%;max-width:520px;background:#fff;color:#0d1b2e;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;text-align:center}
@@ -187,8 +188,8 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="common.js?v=100"></script>
 <script src="map-controls.js?v=89"></script>
 <script src="v81-callables.js?v=106"></script>
-<script src="myriderku-pro.js?v=7"></script>
-<script src="wallet-history.js?v=2"></script>
+<script src="myriderku-pro.js?v=8"></script>
+<script src="wallet-history.js?v=3"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,hav}=RKB;
@@ -335,7 +336,7 @@ function openHist(mode){
   MRPro.grid($('#proGrid'),[
     {label:'Terima Order',ic:'bike',act:()=>jobs('baru')},
     {label:'Tugas Aktif',ic:'truck',act:()=>jobs('aktif')},
-    {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'rider',label:'Wallet Rider',balance:walletBalance(),sub:'Baki tersedia RM '+walletAvailable().toFixed(2),onHistory:()=>openHist('w')})},
+    {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'rider',topup:true,label:'Wallet Rider',balance:walletBalance(),sub:'Baki tersedia RM '+walletAvailable().toFixed(2),onHistory:()=>openHist('w')})},
     {label:'Pendapatan',ic:'chart',act:()=>openHist('e')},
     {label:'Prestasi & Ranking',ic:'trophy',tone:'gold',act:()=>MRPro.perf('rider')},
     {label:'Jemput Rakan',ic:'users',act:()=>MRPro.shareReferral()},
@@ -354,7 +355,8 @@ function cashBox(o){
   if(o.pay!=='cash'||!['diterima','diambil'].includes(o.status)) return '';
   const mk=o.marketplace&&+o.itemEst>0;
   return `<div class="mrk-cash${cashOpen(o)?' bad':''}"><small>${cashOpen(o)?'⚠️ Dilaporkan: pelanggan belum bayar · Admin dimaklumkan':'💵 KUTIP TUNAI DARIPADA PELANGGAN'}</small><b>${rm(cashDue(o))}</b>`+
-    `<span>${mk?'Produk '+rm(o.itemEst)+' + upah '+rm(RKB.r2(cashDue(o)-(+o.itemEst||0))):'Tambang'+(+o.rainFee?' (termasuk caj hujan '+rm(o.rainFee)+')':'')+(+o.tip?' + tip '+rm(o.tip):'')}${itemNote(o)}</span></div>`;
+    `<span>${mk?'Produk '+rm(o.itemEst)+' + upah '+rm(RKB.r2(cashDue(o)-(+o.itemEst||0))):'Tambang'+(+o.rainFee?' (termasuk caj hujan '+rm(o.rainFee)+')':'')+(+o.tip?' + tip '+rm(o.tip):'')}${itemNote(o)}</span>`+
+    (+o.vendorPay>0?`<span class="mrk-esc">${o.vendorPaidAt?'✓ Kedai sudah dibayar '+rm(o.vendorPay)+' dari wallet anda':'🔒 Kedai dibayar automatik '+rm(o.vendorPay)+' dari wallet anda semasa ambil barang. JANGAN bayar tunai kepada kedai.'}</span>`:'')+`</div>`;
 }
 /* Pengesahan tunai sebelum Selesai: 'ok' | 'nopay' | null (batal). */
 function cashAsk(o){
@@ -392,7 +394,7 @@ function riderEarningsRows(o){
 const RST={baru:'Baru',diterima:'Ke kedai',diambil:'Dalam penghantaran',selesai:'Selesai',batal:'Dibatalkan'};
 function card(o){
   const ok=eligible(o), C=contacts[o.k]||{}, ph=RKB.phoneOf(o,C), rv=C.recv||o.recv||'';
-  let nx=o.status==='baru'?(ok?['terima','Terima order','grn']:['lock','Wallet tidak mencukupi · tersedia '+rm(walletAvailable())+', perlu '+rm(o.need),'gry']):{diterima:(o.pickPhoto?['diambil','Barang dah diambil','blu']:null),diambil:(o.dropPhoto?['selesai',o.pay==='cash'?'Terima tunai '+rm(cashDue(o))+' & selesai':'Hantar selesai','grn']:null)}[o.status];
+  let nx=o.status==='baru'?(ok?['terima','Terima order','grn']:['lock','Wallet tidak mencukupi · tersedia '+rm(walletAvailable())+', perlu '+rm(o.need),'gry']):{diterima:(o.pickPhoto?['diambil',+o.vendorPay>0&&!o.vendorPaidAt?'Barang dah diambil · bayar kedai '+rm(o.vendorPay)+' dari wallet':'Barang dah diambil','blu']:null),diambil:(o.dropPhoto?['selesai',o.pay==='cash'?'Terima tunai '+rm(cashDue(o))+' & selesai':'Hantar selesai','grn']:null)}[o.status];
   // Pesanan Marketplace: Rider hanya boleh ambil barang selepas kedai sahkan setiap item dan tanda Siap (dikuatkuasa juga di backend).
   const vWait=o.status==='diterima'&&o.marketplace&&!['siap','selesai'].includes(o.vendorStatus), vc=o.vendorCheck||{};
   if(vWait) nx=['lock','Menunggu kedai sahkan item'+(vc.total?' ('+(+vc.done||0)+'/'+vc.total+')':'')+' & tanda Siap','gry'];
@@ -485,7 +487,7 @@ async function acceptOrder(k){
     toast(/ditawarkan kepada Rider terdekat/.test(err.message||'')?err.message:code.includes('failed-precondition')?'Pesanan telah diambil atau Wallet COD tidak mencukupi.':'Gagal terima: '+(err.message||code));
     return false;
   }
-  tab='aktif'; sel=k; startGps(); toast('Order diterima. Baki COD ditempah sementara.'); render(); return true;
+  tab='aktif'; sel=k; startGps(); toast((orders[k]&&orders[k].pay==='cash'&&+orders[k].need>0)?'Order diterima. '+rm(orders[k].need)+' dikunci dari wallet sehingga order selesai.':'Order diterima.'); render(); return true;
 }
 // MYRIDERKU custom Aisyah voice alert (Rider)
 const riderAisyahAlert = new Audio('rider-alert-aisyah.wav');

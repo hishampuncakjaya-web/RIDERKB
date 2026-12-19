@@ -22,7 +22,10 @@
     rider_earning: ['Pendapatan order', 'Bayaran online dikreditkan ke wallet'],
     rider_commission_due: ['Caj platform order tunai', 'Tunai dikutip Rider; caj platform ditolak dari wallet'],
     rider_tip: ['Tip pelanggan order', 'Tip 100% untuk Rider'],
+    rider_vendor_pay: ['Bayaran kedai order', 'Harga kedai dibayar dari wallet semasa ambil barang (tunai dikutip daripada pelanggan)'],
+    rider_markup_due: ['Bahagian MYRIDERKU produk order', 'Dikutip tunai daripada pelanggan; ditolak dari wallet'],
     topup: ['Tambah nilai wallet', 'Bayaran online (FPX/Kad)'],
+    wallet_topup: ['Tambah nilai wallet', 'Bayaran FPX (Billplz)'],
     withdraw_hold: ['Pengeluaran ke bank', 'Permohonan pengeluaran'],
     withdraw_release: ['Pengeluaran dipulangkan', 'Permohonan tidak diluluskan']
   };
@@ -83,7 +86,7 @@
       var i = id.lastIndexOf('__'), ref = i > 0 ? id.slice(0, i) : id, kind = i > 0 ? id.slice(i + 2) : '';
       var k = KIND[kind] || ['Transaksi wallet', ''], o = orders && orders[ref];
       var tag = o && o.ref ? '#' + o.ref : (/^wd_/.test(ref) ? '' : '#' + ref.slice(-6).toUpperCase());
-      rows.push({ t: t, a: a, title: k[0] + (tag && /order/.test(k[0]) ? ' ' + tag : ''), desc: k[1], ic: kind === 'topup' ? '💳' : /withdraw/.test(kind) ? '🏦' : kind === 'rider_tip' ? '💚' : a < 0 ? '🧾' : '🛵',
+      rows.push({ t: t, a: a, title: k[0] + (tag && /order/.test(k[0]) ? ' ' + tag : ''), desc: k[1], ic: kind === 'topup' || kind === 'wallet_topup' ? '💳' : kind === 'rider_vendor_pay' ? '🏪' : /withdraw/.test(kind) ? '🏦' : kind === 'rider_tip' ? '💚' : a < 0 ? '🧾' : '🛵',
         known: m.b != null && isFinite(+m.b) ? (+m.b) / 100 : null });   // baki selepas sebenar (disimpan pelayan sejak Dis 2026)
     });
     Object.keys(log || {}).forEach(function (id) {

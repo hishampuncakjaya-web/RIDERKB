@@ -82,6 +82,10 @@ html body #locLock.unsaved{color:#b45309!important;font-weight:800}
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="stylesheet" href="vendor-2026.css?v=3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+html body .v-esc{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5b400;color:#3d2c00!important;font-size:13px;font-weight:700;line-height:1.45}
+html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#05603a!important}
+</style>
 </head><body class="role-vendor">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="Program Pembimbing"><i aria-hidden="true">🤝</i><span>Pembimbing</span></a></div></header>
@@ -175,7 +179,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=100"></script>
 <script src="map-controls.js?v=89"></script>
 <script src="v81-callables.js?v=106"></script>
-<script src="myriderku-pro.js?v=7"></script>
+<script src="myriderku-pro.js?v=8"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=1"></script>
 <script src="kongsi-jejak.js?v=1"></script>
@@ -186,7 +190,18 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const doneAt=o=>(o.t&&+o.t.selesai)||+o.createdAt||0;
 const itemsSum=o=>Math.round(Object.values(o.items||{}).reduce((a,i)=>a+(+i.p||0)*(+i.q||0),0)*100)/100;
-const subOf=o=>o.sub!=null?+o.sub:itemsSum(o);                 // apa yang vendor terima (harga asal vendor, tanpa markup platform)
+const subOf=o=>o.sub!=null?+o.sub:itemsSum(o);
+/* Escrow wallet (pesanan tunai baharu): kedai tidak terima tunai daripada Rider; Ambil Sendiri: bahagian MYRIDERKU dikunci dari wallet kedai. */
+function escBox(o){
+  if(o.escrow!==1||o.pay!=='cash'||['ditolak','batal'].includes(o.status)) return '';
+  const r2=n=>Math.round(n*100)/100, f=n=>'RM '+r2(+n||0).toFixed(2);
+  if(o.delivery===true){
+    const paid=['diambil','selesai'].includes(o.riderStatus);
+    return `<div class="v-esc ${paid?'ok':''}">${paid?'✓ '+f(subOf(o))+' dikreditkan ke wallet kedai (dibayar MYRIDERKU)':'🔒 Pembayaran dijamin MYRIDERKU: '+f(subOf(o))+' masuk ke wallet kedai sebaik Rider ambil barang. Jangan terima tunai daripada Rider.'}</div>`;
+  }
+  const share=r2((+o.markup||0)+(+o.small||0)), total=r2(subOf(o)+share);
+  return `<div class="v-esc">💵 Kutip tunai <b>${f(total)}</b> daripada pelanggan semasa ambil barang. Caj platform MYRIDERKU ${f(share)} ${o.status==='selesai'?'telah ditolak dari wallet kedai':(+o.vLock>0?'dikunci dari wallet kedai, ditolak bila Selesai':'akan dikunci dari wallet kedai bila anda terima pesanan')}.</div>`;
+}                 // apa yang vendor terima (harga asal vendor, tanpa markup platform)
 function calc(list,from,to){let g=0,n=0;list.forEach(o=>{if(o.status!=='selesai')return;const t=doneAt(o);if(t>=from&&t<to){g+=subOf(o);n++}});return{net:Math.round(g*100)/100,n}}
 function mismatch(o,menu){ // amaran jika bahagian vendor / harga item tak sepadan menu vendor
   const w=[];const sum=itemsSum(o);if(o.sub!=null&&Math.abs(sum-(+o.sub))>0.009)w.push('Jumlah order RM'+(+o.sub).toFixed(2)+' tak sama dengan jumlah item RM'+sum.toFixed(2));
@@ -402,7 +417,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
   MRPro.grid($('#proGrid'),[
     {label:'Promosi',ic:'promo',act:()=>{const b=$('#editP');b&&b.click()}},
     {label:'Kongsi Kedai',ic:'share',act:shareShop},
-    {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'vendor',label:'Wallet Kedai'})},
+    {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'vendor',topup:true,label:'Wallet Kedai',balance:Math.round((+(me&&me.wallet)||0)*100)/100,sub:'Baki tersedia RM '+(Math.round(((+(me&&me.wallet)||0)-(+(me&&me.walletReserved)||0))*100)/100).toFixed(2)+((+(me&&me.walletReserved)||0)>0?' · dikunci RM '+(+me.walletReserved).toFixed(2):'')})},
     {label:'Jaringan',ic:'users',href:'pembimbing.html?as=vendor'},
     {label:'Prestasi',ic:'trophy',tone:'gold',act:()=>MRPro.perf('vendor')},
     {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('vendor')},
@@ -465,6 +480,7 @@ function card(o){
   const noteTxt=String(o.notes||'').replace(/\[#U=[\d.]+;K=[\d.]+;S=[\d.]+\]\s?/,'').replace(/^\s*\[(HANTAR|AMBIL SENDIRI)\]\s*/,'').trim();
   return `<details class="card oc s-${esc(o.status)} order-compact" data-oid="${esc(o.id)}"${o.status==='diterima'||(o.status==='siap'&&isDel&&picked)?' open':''}><summary class="order-summary v26-sum"><span class="v26-sum-l"><span class="v26-row1"><span class="v26-st st-${esc(o.status)}">${esc(ST_L[o.status]||o.status)}</span><b>#${esc(o.ref)}</b></span><span class="v26-row2">${esc(o.name||'Pelanggan')} · ${esc(R.ago(o.createdAt))}</span><span class="v26-row3">${esc(sumItems(o))}</span></span><span class="v26-sum-r"><b>${rm(subOf(o))}</b><span class="v26-tags"><span class="v26-tag">${delTag?'Hantar':'Ambil sendiri'}</span><span class="v26-tag ${o.pay==='cash'?'':'paid'}">${o.pay==='cash'?'Tunai':(o.paymentStatus==='paid'?'Dibayar':'Online')}</span></span><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge">${esc(ST_L[o.status]||o.status)}</span></div>
   <div class="mut">${esc(R.ago(o.createdAt))} · ${esc(o.pay==='cash'?'Tunai':'Online')}</div>
+  ${escBox(o)}
   <div style="margin:8px 0">${items}<div class="it" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><b>Anda terima</b><b>${rm(subOf(o))}</b></div></div>
   ${noteTxt?`<div class="mut">Nota: ${esc(noteTxt)}</div>`:''}
   ${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}

@@ -187,6 +187,7 @@ const mkOrder = (id, pay) => ({ vendorUid: 'V1', orderId: id, delivery: false, o
   await T('KEDAI tunai tidak terjejas: Vendor terus boleh terima', async () => {
     await db.ref('ratelimit').remove();
     await established('C1'); await call('createMarketplaceOrder', 'C1', mkOrder('k1kedai002', 'cash'));
+    await db.ref('vendors/V1/wallet').set(20);   // escrow Ambil Sendiri + Tunai: kedai perlu baki untuk kunci bahagian MYRIDERKU
     const a = await call('updateVendorOrderStatus', 'V1', { orderId: 'k1kedai002', action: 'accept' });
     expect(a.ok && !(await val('vorders/V1/k1kedai002')).payHold, 'tunai');
   });
