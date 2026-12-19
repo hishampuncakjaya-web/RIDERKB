@@ -67,7 +67,11 @@ $FB database:get / --project $PROJECT -o $BK/rtdb.json >/dev/null 2>&1 && [ -s $
 RES_BK="OK ($(du -h $BK/rtdb.json | cut -f1) RTDB + Rules)"; okm "RTDB dieksport"
 LIVEJ=$(curl -s -m 60 -H "Authorization: Bearer $TOKEN" -H "$Q" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live")
 PREV=$(echo "$LIVEJ" | python3 -c "import sys,json;print(json.load(sys.stdin)['release']['version']['name'])" 2>/dev/null)
-[ -n "$PREV" ] || { echo "$LIVEJ" | head -c 600; echo; stop "Versi Hosting LIVE tidak dapat dibaca."; }
+if [ -z "$PREV" ]; then
+  echo "  (API Hosting terus: $(echo "$LIVEJ" | tr -d '\n' | head -c 300)) — cuba melalui Firebase CLI"
+  PREV=$($FB hosting:channel:list --site $SITE --project $PROJECT --json 2>/dev/null | python3 -c "import sys,json;d=json.load(sys.stdin)['result'];c=d.get('channels',d) if isinstance(d,dict) else d;print([x for x in c if x['name'].endswith('/channels/live')][0]['release']['version']['name'])" 2>/dev/null)
+fi
+[ -n "$PREV" ] || stop "Versi Hosting LIVE tidak dapat dibaca."
 echo "$PREV" > $BK/hosting-versi-sebelum.txt; okm "Versi Hosting LIVE semasa: $PREV"
 echo "## Sandaran" >> $REPORT; echo "- \`$BK\` — $RES_BK; Hosting sebelum: \`$PREV\`" >> $REPORT
 
@@ -81,7 +85,7 @@ okm "Pratonton lulus: $CH"
 rollback(){
   bad "ROLLBACK: $*"
   curl -s -m 60 -X PUT -H "$H" --data-binary @$BK/rules-sebelum.json "$DB/.settings/rules.json" >/dev/null && RES_RULES="DIPULIHKAN ke Rules asal" || RES_RULES="ROLLBACK GAGAL — pulihkan manual dari $BK/rules-sebelum.json"
-  curl -s -m 60 -X POST -H "Authorization: Bearer $(gcloud auth print-access-token --quiet </dev/null)" -H "$Q" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live/releases?versionName=$PREV" >/dev/null && RES_HOST="DIPULIHKAN ke $PREV" || RES_HOST="ROLLBACK GAGAL — pulihkan manual versi $PREV"
+  curl -s -m 60 -X POST -H "Authorization: Bearer $(gcloud auth print-access-token --quiet </dev/null)" -H "$Q" -f "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live/releases?versionName=$PREV" >/dev/null || $FB hosting:clone "$SITE:@${PREV##*/}" "$SITE:live" --project $PROJECT >/dev/null 2>&1; [ $? = 0 ] && RES_HOST="DIPULIHKAN ke $PREV" || RES_HOST="ROLLBACK GAGAL — pulihkan manual versi $PREV"
 }
 
 say "4a. Rules V93"
