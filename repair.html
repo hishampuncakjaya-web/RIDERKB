@@ -22,7 +22,7 @@ button:disabled{opacity:.6}pre{white-space:pre-wrap;word-break:break-word;font-s
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head><body><div class="w">
 <h1>🛠️ MYRIDERKU · Semak & Baiki</h1>
-<p>Halaman ini berdiri sendiri, jadi masih boleh dibuka walaupun app utama rosak. Versi: <b>V87</b></p>
+<p>Halaman ini berdiri sendiri, jadi masih boleh dibuka walaupun app utama rosak. Versi semakan: <b>2026</b> (versi app dibaca terus daripada server).</p>
 <div id="sum" class="sum warn">Sedang menyemak…</div>
 <button id="fix" class="r">🔧 Baiki automatik (padam cache lama &amp; muat semula)</button>
 <button id="rerun" class="g">🔄 Semak semula</button>
@@ -34,11 +34,11 @@ button:disabled{opacity:.6}pre{white-space:pre-wrap;word-break:break-word;font-s
 </div>
 <script>
 (function(){
-var EXPECT='v87',$=function(s){return document.querySelector(s)},res=[],list=$('#list');
+var EXPECT='',$=function(s){return document.querySelector(s)},res=[],list=$('#list');
 function add(st,title,detail,fix){res.push({st:st,title:title,detail:detail||'',fix:fix||''});render()}
 function render(){
   list.innerHTML=res.map(function(r){var ic={ok:'✅',bad:'❌',warn:'⚠️',info:'ℹ️'}[r.st];
-    return '<div class="row"><div class="ic">'+ic+'</div><div class="t"><b>'+esc(r.title)+'</b><small>'+esc(r.detail)+'</small>'+(r.fix?'<small class="fix">➜ '+esc(r.fix)+'</small>':'')+'</div></div>'}).join('');
+    return '<div class="row"><div class="ic">'+ic+'</div><div class="t"><b>'+esc(r.title)+'</b><small>'+esc(r.detail)+'</small>'+(r.fix&&r.st!=='ok'&&r.st!=='info'?'<small class="fix">➜ '+esc(r.fix)+'</small>':'')+'</div></div>'}).join('');
   var bad=res.filter(function(r){return r.st==='bad'}).length,warn=res.filter(function(r){return r.st==='warn'}).length,s=$('#sum');
   s.className='sum '+(bad?'bad':warn?'warn':'ok');
   s.textContent=bad?('❌ '+bad+' masalah ditemui. Tekan "Baiki automatik" dahulu.'):warn?('⚠️ Berfungsi, tetapi ada '+warn+' amaran.'):'✅ Semua semakan lulus.';
@@ -61,12 +61,14 @@ async function run(){
   // 2. Fail projek
   var files=['index.html','customer.html','customer-track.html','customer-shop.html','rider.html','vendor.html','admin.html','common.js','v81-callables.js','firebase-config.js','theme.js','sw.js','health-check.js','myriderku-standard.js','app.css','theme.css','myriderku-v87-fixes.css','myriderku-admin-radar-v65.css'],missing=[],txt={};
   await Promise.all(files.map(async function(f){try{var r=await get(f);if(!r.ok)missing.push(f+' ('+r.status+')');else if(/\.(js|css)$/.test(f))txt[f]=await r.text()}catch(e){missing.push(f+' ('+e.message+')')}}));
-  add(missing.length?'bad':'ok','Fail projek ('+files.length+')',missing.length?'Hilang: '+missing.join(', '):'Semua fail wujud di server',missing.length?'Muat naik semula SEMUA fail daripada zip V87 ke host (GitHub/Netlify).':'');
+  add(missing.length?'bad':'ok','Fail projek ('+files.length+')',missing.length?'Hilang: '+missing.join(', '):'Semua fail wujud di server',missing.length?'Deploy semula frontend melalui Cloud Shell (skrip golive).':'');
   // 3. Versi
   var sw=txt['sw.js']||'';
-  if(sw)add(sw.indexOf('myriderku-'+EXPECT)>=0?'ok':'warn','Versi service worker',(sw.match(/CACHE\s*=\s*'([^']+)'/)||[])[1]||'?',sw.indexOf('myriderku-'+EXPECT)>=0?'':'Server masih ada versi lama. Muat naik fail V87.');
+  var swv=(sw.match(/CACHE\s*=\s*'([^']+)'/)||[])[1]||'';
+  if(swv)EXPECT=swv.replace(/^myriderku-/,'');
+  add(swv?'ok':'warn','Versi app di server',swv||'Tidak dapat dibaca','Deploy semula frontend melalui Cloud Shell.');
   var br=txt['v81-callables.js']||'',cm=txt['common.js']||'';
-  add(br.indexOf('MYRIDERKU_V81')>=0&&cm.indexOf('MYRIDERKU_V81')>=0?'ok':'bad','Jambatan fungsi (V81)',br&&cm.indexOf('MYRIDERKU_V81')>=0?'Ada dalam common.js dan v81-callables.js':'Tiada dalam fail server','Punca ralat "MYRIDERKU_V81 is not defined". Muat naik common.js &amp; v81-callables.js V87.'.replace('&amp;','&'));
+  add(br.indexOf('MYRIDERKU_V81')>=0&&cm.indexOf('MYRIDERKU_V81')>=0?'ok':'bad','Jambatan fungsi (V81)',br&&cm.indexOf('MYRIDERKU_V81')>=0?'Ada dalam common.js dan v81-callables.js':'Tiada dalam fail server','Punca ralat "MYRIDERKU_V81 is not defined". Deploy semula frontend melalui Cloud Shell.');
   // 4. Config Firebase
   var cfg=null;try{await loadScript('firebase-config.js?_r='+Date.now());cfg=window.RKB_CFG&&window.RKB_CFG.firebase}catch(e){}
   if(!cfg||!cfg.projectId||!cfg.apiKey){add('bad','Konfigurasi Firebase','firebase-config.js kosong atau tidak sah','Semak firebase-config.js.')}
@@ -79,10 +81,19 @@ async function run(){
     // 6. Database
     try{var r=await to(fetch(cfg.databaseURL+'/.json?shallow=true&limitToFirst=1'));add('ok','Realtime Database','Boleh dicapai (status '+r.status+(r.status===401?' = dilindungi rules, normal':'')+')')}
     catch(e){add('bad','Realtime Database','Tidak dapat dicapai: '+e.message,'Semak databaseURL dalam firebase-config.js & internet.')}
-    // 7. Cloud Functions
-    var names=['getCustomerSession','createCustomerOrder','listRiderOrders','riderUpdateOrderStatus','updateVendorOrderStatus','adminAdjustRiderWallet'],fb=[];
-    await Promise.all(names.map(async function(n){try{await to(fetch('https://asia-southeast1-'+cfg.projectId+'.cloudfunctions.net/'+n,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"data":{}}'}))}catch(e){fb.push(n)}}));
-    add(fb.length?'bad':'ok','Cloud Functions (asia-southeast1)',fb.length?'Tidak dikesan: '+fb.join(', '):'Semua fungsi utama menjawab','Jalankan: firebase deploy --only functions (wilayah asia-southeast1). Tanpa ini order & status rider gagal.');
+    // 7. Backend (API Vercel jika apiUrl ditetapkan; jika tidak, Firebase Cloud Functions)
+    var api=String((window.RKB_CFG&&window.RKB_CFG.apiUrl)||'').replace(/\/$/,'');
+    if(api){
+      // Panggilan tanpa log masuk: pelayan sihat menjawab 401 'unauthenticated' (dengan CORS) — tiada data dibaca/ditulis.
+      try{var hr=await to(fetch(api+'/api/call?fn=listCustomerOrders',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"data":{}}',cache:'no-store'})),hj=null;try{hj=await hr.json()}catch(_){}
+        var code=hj&&hj.error&&hj.error.code,okApi=hr.status===401&&code==='unauthenticated';
+        add(okApi?'ok':'bad','Backend MYRIDERKU (API Vercel)',okApi?'Menjawab dan fungsi pesanan tersedia':('HTTP '+hr.status+(code?' · '+code:'')+(hr.status===503?' · pelayan belum dikonfigurasi':hr.status===404?' · fungsi tidak ditemui':'')),'Semak Vercel → Deployments (status Ready) dan pemboleh ubah persekitaran.');
+      }catch(e){add('bad','Backend MYRIDERKU (API Vercel)','Tidak dapat dicapai: '+e.message,'Semak internet, atau status Vercel → Deployments.')}
+    }else{
+      var names=['getCustomerSession','createCustomerOrder','listRiderOrders','riderUpdateOrderStatus','updateVendorOrderStatus','adminAdjustRiderWallet'],fb=[];
+      await Promise.all(names.map(async function(n){try{await to(fetch('https://asia-southeast1-'+cfg.projectId+'.cloudfunctions.net/'+n,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"data":{}}'}))}catch(e){fb.push(n)}}));
+      add(fb.length?'bad':'ok','Cloud Functions (asia-southeast1)',fb.length?'Tidak dikesan: '+fb.join(', '):'Semua fungsi utama menjawab','Jalankan: firebase deploy --only functions (wilayah asia-southeast1).');
+    }
   }
   // 8. Peta
   try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js');add('ok','Peta (Leaflet)','Dimuat')}catch(e){add('bad','Peta (Leaflet)',e.message,'Semak internet; cdnjs mungkin disekat.')}
@@ -94,7 +105,7 @@ async function run(){
   try{
     var regs=navigator.serviceWorker?await navigator.serviceWorker.getRegistrations():[],keys=window.caches?await caches.keys():[];
     add(regs.length?'ok':'info','Service worker',regs.length?regs.length+' aktif':'Tiada');
-    var old=keys.filter(function(k){return k.indexOf(EXPECT)<0});
+    var old=EXPECT?keys.filter(function(k){return k.indexOf(EXPECT)<0}):[];
     add(old.length?'warn':'ok','Cache app',keys.length?keys.join(', '):'Kosong',old.length?'Ada cache versi lama. Tekan "Baiki automatik".':'');
   }catch(e){add('info','Service worker/cache',e.message)}
 }
