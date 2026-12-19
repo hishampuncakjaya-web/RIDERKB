@@ -68,7 +68,7 @@
     + '.mrp-bd{padding:14px 16px 20px;overflow:auto;flex:1}'
     + '.mrp-c{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(11,27,61,.06)}'
     + '.mrp-row{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #eef0f4;font-weight:700;font-size:14.5px;color:#0B1B3D;text-decoration:none;background:none;border-left:0;border-right:0;border-top:0;width:100%;font-family:inherit;text-align:left;cursor:pointer}'
-    + '.mrp-row:last-child{border-bottom:0}.mrp-row .mrp-i{width:36px;height:36px;border-radius:12px;flex:none}.mrp-row>span:not(.mrp-i):not(.mrp-pill){flex:1}.mrp-pill{flex:none}.mrp-row small{display:block;color:#6b7590;font-weight:600;font-size:12px}'
+    + '.mrp-row:last-child{border-bottom:0}[data-tuslot]>.mrp-row:last-child{border-bottom:1px solid #eef0f4}.mrp-row .mrp-i{width:36px;height:36px;border-radius:12px;flex:none}.mrp-row>span:not(.mrp-i):not(.mrp-pill){flex:1}.mrp-pill{flex:none}.mrp-row small{display:block;color:#6b7590;font-weight:600;font-size:12px}'
     + '.mrp-row.soon{color:#6b7590}.mrp-row.soon .mrp-i{background:linear-gradient(145deg,#c9ced8,#9aa3b2);box-shadow:none}'
     + '.mrp-pill{background:#D4AF37;color:#2b1d00;font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;white-space:nowrap}'
     + '.mrp-bal{background:linear-gradient(130deg,#E31B1B,#9a0000);color:#fff;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 12px 26px rgba(215,0,0,.25)}'
@@ -162,12 +162,18 @@
       + row('bank', 'Maklumat Bank', 'Akaun untuk menerima pendapatan — disahkan Admin', 'bank.html?as=' + (role === 'rider' || role === 'vendor' ? role : 'customer'))
       + (role === 'customer' ? row('gift', 'Ganjaran Pembimbing', 'Lihat ganjaran jemputan anda', 'pembimbing.html') : '')
       + '</div><div class="mrp-c">'
-      + (opts.topup && (role === 'rider' || role === 'vendor') ? '<button type="button" class="mrp-row" data-topup="1"><span class="mrp-i">' + I('plus', 18) + '</span><span>Top Up<small>Tambah baki melalui FPX (Billplz) — caj pemprosesan ditanggung pembayar</small></span></button>' : row('plus', 'Top Up', 'Tambah baki melalui FPX/kad', '', true))
+      + '<div data-tuslot="1" style="display:contents">' + row('plus', 'Top Up', 'Tambah baki melalui FPX/kad', '', true) + '</div>'
       + row('swap', 'Pindah Wang', 'Pindah baki kepada pengguna lain', '', true)
       + row('cycle', 'Modal Pusingan', 'Guna baki untuk modal jual-beli', '', true)
       + row('cart', 'Beli Guna Baki Wallet', 'Bayar pesanan menggunakan baki', '', true)
       + '</div><p class="mrp-note">Fungsi bertanda <b>AKAN DATANG</b> dikunci dan tidak memproses sebarang transaksi sehingga integrasi pembayaran, keselamatan, rekonsiliasi dan keperluan undang-undang disahkan. Baki, rekod transaksi dan pengeluaran sedia ada tidak terjejas.</p>';
     var s = sheet('MYRIDERKU Wallet', html);
+    /* Top Up hanya aktif bila Admin hidupkan suis 'topup' DAN 'bayaranOnline' (backend juga menyemak — fail-closed). */
+    var api0 = window.MYRIDERKU_V81;
+    if (opts.topup && (role === 'rider' || role === 'vendor') && api0 && api0.featureFlags) api0.featureFlags().then(function (r) {
+      var f = (r && (r.data || r) || {}).flags || {}, slot = s.bd.querySelector('[data-tuslot]');
+      if (slot && f.topup === true && f.bayaranOnline === true) slot.innerHTML = '<button type="button" class="mrp-row" data-topup="1"><span class="mrp-i">' + I('plus', 18) + '</span><span>Top Up<small>Tambah baki melalui FPX (Billplz) — caj pemprosesan ditanggung pembayar</small></span></button>';
+    }).catch(function () {});
     s.bd.addEventListener('click', function (e) { var h = e.target.closest('[data-hist]'); if (h) { s.close(); opts.onHistory(); return; }
       var tu = e.target.closest('[data-topup]'); if (tu) { topup(role, tu); return; } var b = e.target.closest('[data-soon]'); if (b) toast(b.dataset.soon + ' akan datang. Belum diaktifkan.'); });
     return s;

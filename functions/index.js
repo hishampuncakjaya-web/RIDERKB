@@ -1035,6 +1035,7 @@ const payments = require("./payments")(db, requireAuth, isAdmin, {
    supaya bil sedia ada tetap disahkan. */
 featChecks.gambarKomuniti = () => { try { const v = (f) => { const x = String(f() || "").trim(); return x && x !== "BELUM_DITETAPKAN"; }; return v(socialCld.cloudName) && v(socialCld.apiKey) && v(socialCld.apiSecret); } catch (_) { return false; } };
 featChecks.bayaranOnline = () => !!(safe(() => BILLPLZ_API_KEY.value()) && safe(() => BILLPLZ_XSIGN_KEY.value()) && safe(() => BILLPLZ_COLLECTION_ID.value()));
+featChecks.topup = featChecks.bayaranOnline;
 exports.adminFeatureFlags = onCall({ region: REGION, secrets: [...PAY_SECRETS, "CLOUDINARY_API_SECRET"] }, feat.api.adminFeatureFlags);
 exports.paymentCreate = onCall({ region: REGION, secrets: PAY_SECRETS }, async (req) => {
   await feat.require("bayaranOnline", "Bayaran dalam talian belum diaktifkan oleh Admin MYRIDERKU. Sila guna Tunai/COD.");

@@ -292,6 +292,16 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     const soon=await prp.$$eval('.mrp-row.soon',e=>e.map(x=>x.textContent)); ok(soon.length===4&&soon.every(t=>/AKAN DATANG/.test(t))&&/Top Up/.test(soon[0])&&/Pindah/.test(soon[1])&&/Modal Pusingan/.test(soon[2])&&/Beli Guna Baki/.test(soon[3]),JSON.stringify(soon));
     for(const b of await prp.$$('.mrp-row.soon')) await b.click();
     await prp.waitForTimeout(500); ok(JSON.stringify(await dbGet('withdrawals'))===wBefore,'tiada transaksi');
+    // Top Up: kekal DIKUNCI selagi suis Admin MATI; aktif hanya bila 'topup' & 'bayaranOnline' dihidupkan
+    ok(!(await prp.$('[data-topup]')),'Top Up terkunci bila suis MATI');
+    await dbPut('settings/features/topup',{on:true,at:1}); await dbPut('settings/features/bayaranOnline',{on:true,at:1});
+    await prp.keyboard.press('Escape').catch(()=>{}); await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===8&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
+    await prp.click('#proGrid .mrp-t:has-text("Wallet")'); await prp.waitForSelector('[data-topup]',{timeout:15000});
+    ok((await prp.$$('.mrp-row.soon')).length===3,'3 fungsi lain kekal AKAN DATANG');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/wallet-topup-on.png'});
+    await dbPut('settings/features/topup',null); await dbPut('settings/features/bayaranOnline',null);
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===8&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
+    await prp.click('#proGrid .mrp-t:has-text("Wallet")'); await prp.waitForSelector('.mrp-bal');
     await prp.waitForTimeout(3400); if(SHOTS) await prp.screenshot({path:SHOTS+'/wallet.png'});
     // Sejarah Transaksi: skrin penuh, baki sebenar, tab Wallet & Pendapatan order, tiada tulisan ke DB
     await prp.click('.mrp-row[data-hist]'); await prp.waitForSelector('#whSheet .wh-bal');

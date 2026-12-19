@@ -29,7 +29,8 @@ const F = (r, k) => r.features.find((x) => x.k === k);
     const r = await call('adminFeatureFlags', 'A1', {}, ADMIN);
     expect(F(r, 'bayaranOnline').on === false && F(r, 'bayaranOnline').ready === false, 'bayaranOnline');
     expect(F(r, 'pengeluaran').on === true && F(r, 'prestasi').on === true, 'kill switch lalai hidup');
-    for (const k of ['topup', 'pindahWang', 'modalPusingan', 'beliGunaBaki', 'ridePenumpang', 'iklanBerbayar']) expect(F(r, k).built === false && F(r, k).on === false, k);
+    for (const k of ['pindahWang', 'modalPusingan', 'beliGunaBaki', 'ridePenumpang', 'iklanBerbayar']) expect(F(r, k).built === false && F(r, k).on === false, k);
+    expect(F(r, 'topup').built === true && F(r, 'topup').on === false && F(r, 'topup').ready === false, 'topup dibina, lalai MATI, belum sedia tanpa kunci Billplz');
     const p = await call('featureFlags', null, {});
     expect(p.flags.bayaranOnline === false && p.flags.pengeluaran === true && p.flags.topup === false, JSON.stringify(p));
     expect(Object.keys(p).join() === 'ok,flags', 'awam: tiada maklumat konfigurasi');
@@ -39,8 +40,9 @@ const F = (r, k) => r.features.find((x) => x.k === k);
     await fails(call('adminFeatureFlags', 'C1', { set: { prestasi: false }, confirm: 'HENTI' }), 'permission-denied');
   });
   await T('Ciri belum dibina TIDAK BOLEH diaktifkan walaupun Admin taip AKTIF', async () => {
-    for (const k of ['topup', 'pindahWang', 'modalPusingan', 'beliGunaBaki', 'ridePenumpang', 'iklanBerbayar'])
+    for (const k of ['pindahWang', 'modalPusingan', 'beliGunaBaki', 'ridePenumpang', 'iklanBerbayar'])
       await fails(call('adminFeatureFlags', 'A1', { set: { [k]: true }, confirm: 'AKTIF' }, ADMIN), 'failed-precondition', /belum dibina/);
+    await fails(call('adminFeatureFlags', 'A1', { set: { topup: true }, confirm: 'AKTIF' }, ADMIN), 'failed-precondition', /belum sedia/);
     expect((await val('settings/features')) === null, 'tiada apa disimpan');
   });
   await T('Bayaran Online: tanpa kunci Billplz sebenar → tidak boleh diaktifkan; paymentCreate disekat (COD)', async () => {
