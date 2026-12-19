@@ -16,13 +16,13 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:900px;ma
 code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
 </style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
 </head><body>
 <header><a href="admin-pro.html">‹ Admin Pro</a><b>MYRIDERKU AI · Prestasi</b></header>
 <main>
   <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
   <div id="app" class="hide">
-    <div class="card"><h2><img src="myriderku-mascot.svg" alt="">Status MYRIDERKU AI</h2><div id="st" class="kv"></div>
+    <div class="card"><h2><img src="myriderku-mark-tile.png" alt="">Status MYRIDERKU AI</h2><div id="st" class="kv"></div>
       <div class="warn" style="margin-top:10px"><b>Kunci API</b> disimpan dalam Google Secret Manager sebagai <code>AI_API_KEY</code>, bukan di sini dan bukan dalam pangkalan data. Untuk menetapkannya, jalankan dalam Cloud Shell:<br>
         <code>printf '%s' 'KUNCI_ANDA' | gcloud secrets versions add AI_API_KEY --data-file=- --project riderkb-fe7e1</code><br>
         kemudian deploy semula fungsi <code>aiStatus, aiAsk, adminAiConfig</code>. Selagi kunci belum ditetapkan, AI kekal <b>BELUM AKTIF</b> (fail-closed).</div></div>

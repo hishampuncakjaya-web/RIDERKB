@@ -48,7 +48,7 @@
     more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
   };
   var I = function (k, sz) { return '<svg viewBox="0 0 24 24" width="' + (sz || 24) + '" height="' + (sz || 24) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[k] || P.help) + '</svg>'; };
-  var MASCOT = 'myriderku-mascot.svg';
+  var MASCOT = 'myriderku-mark-tile.png';
 
   var css = ''
     + '.mrp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 14px}'

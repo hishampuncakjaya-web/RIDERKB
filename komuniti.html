@@ -79,7 +79,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
 .pimg-x{display:flex;align-items:center;justify-content:center;gap:8px;min-height:84px;border-radius:12px;background:#f1f3f8;border:1px dashed #cfd5e1;color:#5f6b7f;font-size:13px;text-align:center;padding:12px}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
 </head><body>
 <header class="top"><div class="row"><a class="bk" id="back" href="customer.html">‹ Kembali</a><button class="bell" id="bellB" type="button" aria-label="Notifikasi"><span id="bellI"></span><span class="dot hide" id="bellN">0</span></button></div>
   <h1>Komuniti MYRIDERKU</h1><small id="who">Memuatkan…</small></header>
@@ -193,7 +193,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     return S('feed',d).then(function(r){
       if(reset) $('feed').innerHTML='';
       if(r.needArea){ $('feed').innerHTML='<div class="card empty">Pilih kawasan anda di <b>Profil</b> untuk melihat komuniti kawasan.</div>'; $('more').classList.add('hide'); return; }
-      if(!r.posts.length&&reset){ $('feed').innerHTML='<div class="card empty"><img src="myriderku-mascot.svg" alt=""><div>'+esc(r.empty||'Belum ada siaran. Jadilah yang pertama berkongsi!')+'</div></div>'; }
+      if(!r.posts.length&&reset){ $('feed').innerHTML='<div class="card empty"><img src="myriderku-mark-tile.png" alt=""><div>'+esc(r.empty||'Belum ada siaran. Jadilah yang pertama berkongsi!')+'</div></div>'; }
       var w=document.createElement('div'); w.innerHTML=r.posts.map(postHtml).join(''); while(w.firstChild) $('feed').appendChild(w.firstChild);
       next=r.next; $('more').classList.toggle('hide',r.posts.length<20); loadImgs($('feed'));
     },function(e){ $('feed').innerHTML='<div class="card mut">'+esc(e.message)+'</div>'; });
