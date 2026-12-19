@@ -5,7 +5,7 @@
   "description": "Tempah runner Kota Bharu: tapau, pos, beli barang, ambil & hantar",
   "lang": "ms",
   "start_url": "./customer.html",
-  "scope": "./customer",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFFFFF",
