@@ -120,7 +120,7 @@
       ]],
       ['Pesanan & komuniti', [
         { k: 'track', ic: '📦', t: 'Jejak pesanan terakhir', s: last ? 'ID ' + last : 'Belum ada pesanan di telefon ini', href: last ? 'customer-track.html?id=' + encodeURIComponent(last) : '' },
-        { k: 'ref', ic: '🤝', t: 'Jemput rakan', s: 'Program Pembimbing (rujukan terus)', href: 'pembimbing.html' },
+        { k: 'ref', ic: '🤝', t: 'Jemput & Promosi', s: 'Jemput rakan, promosi kedai & lihat ganjaran', href: 'pembimbing.html' },
         { k: 'kom', ic: '💬', t: 'Komuniti', s: 'Suapan, profil & kedai yang diikuti', href: 'komuniti.html' }
       ]],
       ['Akaun', [

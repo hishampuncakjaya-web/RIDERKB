@@ -76,8 +76,9 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
   await pp.goto('http://127.0.0.1:8088/pembimbing.html'); await pp.waitForFunction(() => /^MR/.test(document.getElementById('code').textContent), null, { timeout: 30000 });
   const pCode = (await pp.textContent('#code')).trim();
   await T('Pembimbing: senarai kedai — kedai diarkib/digantung disembunyikan, kedai buka didahulukan, carian berfungsi', async () => {
+    await pp.click('#tabs [data-t="kedai"]');
     await pp.waitForSelector('#pkList [data-pk]', { timeout: 20000 });
-    const names = await pp.$$eval('#pkList [data-pk]', (b) => b.map((x) => x.closest('.row').querySelector('b').textContent));
+    const names = await pp.$$eval('#pkList [data-pk]', (b) => b.map((x) => x.closest('.shop').querySelector('b').textContent));
     ok(names.join('|') === 'Kedai Promo Kita|Kedai Tutup', names.join('|'));
     await pp.fill('#pkQ', 'tutup'); ok((await pp.$$('#pkList [data-pk]')).length === 1, 'carian'); await pp.fill('#pkQ', '');
   });

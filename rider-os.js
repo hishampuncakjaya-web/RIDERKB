@@ -211,7 +211,7 @@
     var m = p.me || {}, wk = p.rank && p.rank.week, mo = p.rank && p.rank.month;
     h += '<div class="ros-plate" style="text-align:center"><div class="ros-h3">PERINGKAT ANDA</div><div class="ros-big">' + esc((m.tier && (m.tier.n || m.tier.k)) || '—') + '</div><div style="font-size:12.5px;color:#c9cfdc">' + (m.all ? (m.all.points || 0).toLocaleString('ms-MY') : 0) + ' Mata Prestasi keseluruhan</div></div>'
       + '<div class="ros-stats ros-sec"><div class="ros-plate"><b>' + ((m.week && m.week.done) || 0) + '</b><small>Selesai minggu ini</small></div><div class="ros-plate"><b>' + (wk ? '#' + wk.rank : '—') + '</b><small>Ranking minggu</small></div><div class="ros-plate"><b>' + (mo ? '#' + mo.rank : '—') + '</b><small>Ranking bulan</small></div></div>'
-      + '<div class="ros-plate ros-sec"><button class="ros-link" type="button" data-act="board">Papan ranking penuh <span>›</span></button><a class="ros-link" href="pembimbing.html">Program Pembimbing <span>›</span></a></div>'
+      + '<div class="ros-plate ros-sec"><button class="ros-link" type="button" data-act="board">Papan ranking penuh <span>›</span></button><a class="ros-link" href="pembimbing.html?as=rider">Jemput &amp; Promosi <span>›</span></a></div>'
       + '<div class="ros-note">Peringkat: Gangsa · Perak · Emas · Platinum (formula Mata Prestasi sedia ada). Ranking tidak mempengaruhi agihan pesanan. Liga & cabaran Arena dibina dalam FASA 2.</div>';
     return h;
   }
@@ -228,7 +228,7 @@
       + '<div style="font-size:13px;margin-top:8px">Kelantangan amaran app <b style="float:right;color:#EA6529" id="rosVolT">' + Math.round(A.vol * 100) + '%</b></div><input class="ros-rng" id="rosVol" type="range" min="10" max="100" step="5" value="' + Math.round(A.vol * 100) + '" aria-label="Kelantangan amaran">'
       + '<div class="ros-note">Kelantangan sistem telefon tidak diubah. Jika telefon dalam mod senyap/getar, naikkan kelantangan media.</div>'
       + '<button class="ros-sbtn" type="button" data-act="test">▶ UJI BUNYI</button></div>'
-      + '<div class="ros-plate ros-sec"><div class="ros-h3">AKAUN</div><button class="ros-link" type="button" data-act="plate">Profil & no. plat <span>›</span></button><a class="ros-link" href="pengeluaran.html?as=rider">Wallet & pengeluaran <span>›</span></a><a class="ros-link" href="pembimbing.html">Program Pembimbing <span>›</span></a></div>';
+      + '<div class="ros-plate ros-sec"><div class="ros-h3">AKAUN</div><button class="ros-link" type="button" data-act="plate">Profil & no. plat <span>›</span></button><a class="ros-link" href="pengeluaran.html?as=rider">Wallet & pengeluaran <span>›</span></a><a class="ros-link" href="pembimbing.html?as=rider">Jemput &amp; Promosi <span>›</span></a></div>';
   }
   /* ---------- PINTU BESI (skrin pembuka Rider OS: bukaan pusaran dari tengah) ----------
      Dipaparkan bila Rider OS aktif, tab COMMAND, dan Rider OFFLINE. Butang ON = fungsi ONLINE sedia ada (#onBtn → startGps).

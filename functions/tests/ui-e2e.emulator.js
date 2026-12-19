@@ -82,7 +82,8 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     const links=await pm.$$eval('#roleLinks [data-cp]',bs=>bs.map(b=>b.getAttribute('data-cp')));
     const origin=new URL(await pm.textContent('#url')).origin;   // asal pautan rasmi dari backend (landing)
     ok(links.length===3&&['customer','rider','vendor'].every((r,i)=>links[i]===origin+'/'+r+'.html?ref='+code),JSON.stringify(links));
-    const was=await pm.$$eval('#roleLinks a',as=>as.map(a=>a.href)); ok(was.length===3&&was.every((h,i)=>h.startsWith('https://wa.me/?text=')&&decodeURIComponent(h).includes(links[i])),'WA');
+    for(const [i,r] of ['customer','rider','vendor'].entries()){ await pm.click('#roleLinks [data-sh="'+r+'"]'); await pm.waitForSelector('.mrp-soc a',{timeout:10000});
+      const wa=await pm.$eval('.mrp-soc a',a=>a.href); ok(wa.startsWith('https://wa.me/?text=')&&decodeURIComponent(wa).includes(links[i]),'WA '+r); await pm.click('.mrp-x'); await pm.waitForFunction(()=>!document.querySelector('.mrp-soc'),null,{timeout:5000}); }
     const cx=await ctx(); for(const r of ['rider','vendor']){ const pg=await cx.newPage(); await pg.goto('http://127.0.0.1:8088/'+r+'.html?ref='+code); ok(await pg.evaluate(()=>localStorage.getItem('mrk_ref'))===code,r+' ref'); await pg.evaluate(()=>localStorage.removeItem('mrk_ref')); await pg.close(); } await cx.close(); });
   const cc=await ctx(), pc=await cc.newPage(); watch(pc);
   await T('Atribusi automatik: Customer B buka index.html?ref=KOD → log masuk → dituntut sekali', async()=>{
@@ -351,10 +352,15 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await prp.waitForFunction(()=>{const i=document.querySelector('#mrpAi img');return i&&i.complete&&i.naturalWidth>0},null,{timeout:10000});
     if(SHOTS) await prp.screenshot({path:SHOTS+'/ai.png'}); await prp.click('.mrp-x'); });
   await T('Rider PRO V2: Jemput Rakan → pautan rujukan SEBENAR ke WhatsApp/Facebook/Telegram/X/TikTok/IG/YouTube', async()=>{
-    await prp.click('#proGrid .mrp-t:has-text("Jemput Rakan")'); await prp.waitForSelector('.mrp-soc a',{timeout:30000});
+    await prp.click('#proGrid .mrp-t:has-text("Jemput & Promosi")'); await prp.waitForURL(/pembimbing\.html\?as=rider/,{timeout:15000});
+    await prp.waitForFunction(()=>/^MR/.test(document.getElementById('code').textContent),null,{timeout:30000});
+    ok(!/\d+\s*%/.test(await prp.evaluate(()=>document.body.innerText)),'kadar komisen tidak dipaparkan kepada Rider');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/jemput-promosi-rider.png'});
+    await prp.click('#shareMain'); await prp.waitForSelector('.mrp-soc a',{timeout:30000});
     const hrefs=await prp.$$eval('.mrp-soc a',e=>e.map(a=>a.href)); ok(hrefs.length===7,'7 platform');
     ok(/^https:\/\/wa\.me\/\?text=.*ref%3D[A-Z0-9]+/.test(hrefs[0]),'WhatsApp: '+hrefs[0]); ok(/facebook\.com\/sharer/.test(hrefs[1])&&/t\.me\/share/.test(hrefs[2])&&/twitter\.com\/intent/.test(hrefs[3]),'platform');
-    await prp.waitForTimeout(600); if(SHOTS) await prp.screenshot({path:SHOTS+'/kongsi.png'}); await prp.click('.mrp-x'); });
+    await prp.waitForTimeout(600); if(SHOTS) await prp.screenshot({path:SHOTS+'/kongsi.png'}); await prp.click('.mrp-x');
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===8&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); });
   await T('Pelanggan PRO V2: grid 8 menu; Ride penumpang dikunci (D5)', async()=>{
     const pcu=await cc.newPage(); proWatch(pcu); await pcu.setViewportSize({width:390,height:844});
     await pcu.goto('http://127.0.0.1:8088/customer.html'); await pcu.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===8,null,{timeout:30000});

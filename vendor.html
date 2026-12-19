@@ -180,7 +180,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=103"></script>
 <script src="map-controls.js?v=89"></script>
 <script src="v81-callables.js?v=108"></script>
-<script src="myriderku-pro.js?v=10"></script>
+<script src="myriderku-pro.js?v=11"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=1"></script>
 <script src="kongsi-jejak.js?v=1"></script>
@@ -419,7 +419,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
     {label:'Promosi',ic:'promo',act:()=>{const b=$('#editP');b&&b.click()}},
     {label:'Kongsi Kedai',ic:'share',act:shareShop},
     {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'vendor',topup:true,label:'Wallet Kedai',balance:Math.round((+(me&&me.wallet)||0)*100)/100,sub:'Baki tersedia RM '+(Math.round(((+(me&&me.wallet)||0)-(+(me&&me.walletReserved)||0))*100)/100).toFixed(2)+((+(me&&me.walletReserved)||0)>0?' · dikunci RM '+(+me.walletReserved).toFixed(2):'')})},
-    {label:'Jaringan',ic:'users',href:'pembimbing.html?as=vendor'},
+    {label:'Jemput & Promosi',ic:'users',href:'pembimbing.html?as=vendor'},
     {label:'Prestasi',ic:'trophy',tone:'gold',act:()=>MRPro.perf('vendor')},
     {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('vendor')},
     {label:'Ulasan',ic:'star',act:()=>go('more')},

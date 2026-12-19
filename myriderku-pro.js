@@ -162,7 +162,7 @@
       + (role === 'customer' ? '' : row('bank', 'Keluarkan', 'Ke akaun bank anda — caj pengeluaran ditanggung pemohon', wd))
       + row('clock', 'Status Pengeluaran', 'Rekod permohonan pengeluaran & status', wd)
       + row('bank', 'Maklumat Bank', 'Akaun untuk menerima pendapatan — disahkan Admin', 'bank.html?as=' + (role === 'rider' || role === 'vendor' ? role : 'customer'))
-      + (role === 'customer' ? row('gift', 'Ganjaran Pembimbing', 'Lihat ganjaran jemputan anda', 'pembimbing.html') : '')
+      + (role === 'customer' ? row('gift', 'Ganjaran Jemputan', 'Lihat ganjaran Jemput & Promosi anda', 'pembimbing.html#ganjaran') : '')
       + '</div><div class="mrp-c">'
       + '<div data-tuslot="1" style="display:contents">' + row('plus', 'Top Up', 'Tambah baki melalui FPX/kad', '', true) + '</div>'
       + row('swap', 'Pindah Wang', 'Pindah baki kepada pengguna lain', '', true)

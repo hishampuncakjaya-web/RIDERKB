@@ -189,7 +189,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="common.js?v=103"></script>
 <script src="map-controls.js?v=89"></script>
 <script src="v81-callables.js?v=108"></script>
-<script src="myriderku-pro.js?v=10"></script>
+<script src="myriderku-pro.js?v=11"></script>
 <script src="wallet-history.js?v=3"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>
@@ -340,7 +340,7 @@ function openHist(mode){
     {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'rider',topup:true,label:'Wallet Rider',balance:walletBalance(),sub:'Baki tersedia RM '+walletAvailable().toFixed(2),onHistory:()=>openHist('w')})},
     {label:'Pendapatan',ic:'chart',act:()=>openHist('e')},
     {label:'Prestasi & Ranking',ic:'trophy',tone:'gold',act:()=>MRPro.perf('rider')},
-    {label:'Jemput Rakan',ic:'users',act:()=>MRPro.shareReferral()},
+    {label:'Jemput & Promosi',ic:'users',href:'pembimbing.html?as=rider'},
     {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('rider')},
     {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
   ]);
@@ -721,7 +721,7 @@ window.RKB_RIDER={ get user(){return user}, get me(){return me}, get orders(){re
 }
 </script>
 <link rel="stylesheet" href="rider-os.css?v=5">
-<script src="rider-os.js?v=5"></script>
+<script src="rider-os.js?v=6"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=79"></script>
 <style>

@@ -177,7 +177,7 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 </div>
 
 <div id="cHome"></div>
-<div id="proGrid" style="margin:12px 16px 0"><a href="customer-shop.html">Kedai</a> · <a href="pembimbing.html">Pembimbing</a> · <a href="bank.html?as=customer">Maklumat Bank</a> · <a href="customer-rewards.html">Rewards</a></div>
+<div id="proGrid" style="margin:12px 16px 0"><a href="customer-shop.html">Kedai</a> · <a href="pembimbing.html">Jemput &amp; Promosi</a> · <a href="bank.html?as=customer">Maklumat Bank</a> · <a href="customer-rewards.html">Rewards</a></div>
 <div id="cNear"></div>
 <div id="proKom" style="margin:0 16px"></div>
 <div id="shopnote"></div>
@@ -295,7 +295,7 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 <script src="akaun-auth.js?v=3"></script>
 <script src="map-controls.js?v=89"></script>
 <script src="v81-callables.js?v=108"></script>
-<script src="myriderku-pro.js?v=10"></script>
+<script src="myriderku-pro.js?v=11"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=1"></script>
 <script>
@@ -316,7 +316,7 @@ if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
   {label:'Beli di Kedai',ic:'store',href:'customer-shop.html'},
   {label:'Jejak Pesanan',ic:'map',act:function(){var l='';try{l=localStorage.getItem('rkb-last')||''}catch(e){} if(l) location.href='customer-track.html?id='+encodeURIComponent(l); else MRPro.toast('Belum ada pesanan untuk dijejak.')}},
   {label:'Ganjaran & VIP',ic:'gift',tone:'gold',href:'customer-rewards.html'},
-  {label:'Jemput Rakan',ic:'users',href:'pembimbing.html'},
+  {label:'Jemput & Promosi',ic:'users',href:'pembimbing.html'},
   {label:'Wallet',ic:'wallet',tone:'gold',act:function(){MRPro.wallet({role:'customer'})}},
   {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:function(){MRPro.ai('customer')}},
   {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
