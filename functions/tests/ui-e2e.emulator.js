@@ -205,6 +205,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   await T('Bayar Dahulu: Customer tempah Transfer/QR → halaman jejak papar jumlah tepat, kiraan masa & akaun; Rider belum ditawarkan', async()=>{
     const cuid=await pc.evaluate(()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid); ok(cuid,'uid');
     await fetch(dbUrl('customers/'+cuid),{method:'PATCH',body:JSON.stringify({phone:'60123456789',phoneVerified:true,profileComplete:true,name:'Pelanggan K1',address:'Jalan K1',status:'active'})});
+    await pc.evaluate((async(em)=>{const u=firebase.auth().currentUser; if(u.isAnonymous) await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em,'Rahsia123!')); await u.getIdToken(true);}),'k1.pelanggan@example.test');   // anti-scam LIVE: pesanan perlu akaun sebenar (sesi tetamu dipautkan, UID kekal)
     const r=await pc.evaluate(id=>MYRIDERKU_V81.createOrder({orderId:id,contact:{phone:'0123456789',recv:'Penerima'},order:{km:3,vehicle:'Motor',service:'Bungkusan / Pos',pay:'online',itemEst:0,pick:{lat:6.1254,lng:102.2381,addr:'Ambil A'},drop:{lat:6.13,lng:102.25,addr:'Hantar B'}}}).then(x=>x.data),K1ID);
     ok(r.payment&&r.payment.status==='manual_pending','respon '+JSON.stringify(r)); ok(!(await dbGet('dispatch/'+K1ID)),'tidak sepatutnya ditawarkan');
     pk=await cc.newPage(); pk.on('pageerror',e=>errs.push('k1 jejak: '+e.message)); await pk.setViewportSize({width:390,height:844});
@@ -586,6 +587,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pn.goto('http://127.0.0.1:8088/customer.html'); await pn.waitForFunction(()=>document.querySelector('#customerAddress').value.indexOf('Jalan Hamzah')>=0,null,{timeout:30000});
     ok(await pn.inputValue('#name')==='Siti Ujian Komuniti','app Pelanggan: maklumat yang sama dimuatkan (simpan sekali untuk semua)');
     if(SHOTS) await pn.screenshot({path:SHOTS+'/komuniti-selepas-simpan.png'});
+    await pn.evaluate((async(em)=>{const u=firebase.auth().currentUser; if(u.isAnonymous) await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em,'Rahsia123!')); await u.getIdToken(true);}),'komuniti.pelanggan@example.test');   // anti-scam LIVE: daftar akaun sebelum menempah (UID kekal)
     const od=await pn.evaluate(async()=>{ try{ const r=await MYRIDERKU_V81.createOrder({orderId:'KOMTEST'+Date.now(),contact:{phone:'0198765432'},order:{km:2,vehicle:'Motor',service:'Hantar barang',pay:'cash',pick:{lat:6.12,lng:102.24,addr:'Pasar Siti Khadijah'},drop:{lat:6.13,lng:102.25,addr:'Jalan Hamzah'}}}); return {ok:true,d:r.data}; }catch(e){ return {ok:false,m:e.message}; } });
     ok(od.ok&&od.d&&od.d.orderId,'tempahan Rider berjaya tanpa OTP selepas profil disimpan: '+JSON.stringify(od));
     const oc=await dbGet('orderContacts/'+od.d.orderId); ok(oc&&oc.phone==='60198765432'&&oc.phoneVerified===false,'kontak pesanan: telefon profil + ditanda belum disahkan OTP');
