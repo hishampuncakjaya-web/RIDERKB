@@ -181,7 +181,7 @@
   const readPublicPayment=()=>readPublicConfig().then(v=>v.payment||null);
   const riderPay=o=>o&&o.riderPay!=null?+o.riderPay:r2((+(o&&o.price)||0)*_sh.rider/100);          // bahagian rider (apa yang rider nampak)
   const platCut=o=>r2((+(o&&o.price)||0)-riderPay(o));                                              // untung platform daripada upah (admin sahaja)
-  const vMarkup=b=>{const base=r2(Math.max(0,+b||0));return base<10?1:Math.max(1,r2(base*0.10))};   // POLISI: <RM10 = RM1.00/unit; >=RM10 = 10%/unit, minimum RM1.00
+  const vMarkup=b=>{const base=r2(Math.max(0,+b||0));return Math.max(1,r2(base*0.10))};   // POLISI RASMI: MAX(RM1.00, harga Vendor × 10%) seunit — sama dengan functions/marketplace.js (pelayan menentukan jumlah)
   const vPrice=b=>r2(Math.max(0,+b||0)+vMarkup(b)); // Polisi rasmi: markup MYRIDERKU atas harga vendor (lihat vMarkup); vendor kekal terima harga asal
   // akaun admin tersangkut di halaman rider/vendor: tunjuk mesej jelas (bukan skrin kosong)
   const adminGuard=(u,role)=>{
@@ -197,7 +197,13 @@
   async function ensureGuestAuth(){
     if(!auth) throw new Error('Firebase Authentication tidak tersedia.');
     if(auth.currentUser) return auth.currentUser;
-    const result=await auth.signInAnonymously();
+    /* Tunggu sesi tersimpan dipulihkan dahulu. Tanpa ini, sesi tetamu baharu dibuka sebelum akaun
+       Pelanggan (E-mel/Google) sempat dipulihkan — pelanggan terkeluar dan UID bertukar. */
+    const restored=await new Promise(res=>{ const off=auth.onAuthStateChanged(u=>{ off(); res(u) }) });
+    if(restored) return restored;
+    if(auth.currentUser) return auth.currentUser;
+    if(!ensureGuestAuth._p) ensureGuestAuth._p=auth.signInAnonymously().finally(()=>{ ensureGuestAuth._p=null });   // elak dua sesi tetamu serentak
+    const result=await ensureGuestAuth._p;
     if(!result || !result.user) throw new Error('Sesi pelanggan tidak dapat disahkan.');
     return result.user;
   }
@@ -233,38 +239,38 @@
 
 
 /* ===== Push sebenar (FCM): notifikasi sampai walaupun app ditutup =====
-   Perlu: vapidKey dalam firebase-config.js + Cloud Functions (folder functions/) sudah di-deploy. */
+   V96: token didaftarkan MELALUI BACKEND (pushRegister) — bukan tulis terus ke RTDB. Kunci awam Web Push diambil daripada
+   firebase-config.js (vapidKey) atau ditetapkan Admin (pushConfig). Tiada kunci / suis MATI = push tidak diaktifkan. */
 (function(){
   var R=window.RKB; if(!R||!R.ok) return;
-  var cur=null, wait=false;
+  var cur=null, wait=false, keyP=null;
   function ok(){ return 'serviceWorker' in navigator&&'Notification' in window&&'PushManager' in window&&window.firebase&&firebase.messaging&&(!firebase.messaging.isSupported||firebase.messaging.isSupported()) }
-  async function reg(role,user){
-    try{
-      if(!ok()) return;
-      var sw=await navigator.serviceWorker.ready;
-      var tok=await firebase.messaging().getToken({vapidKey:R.cfg.vapidKey,serviceWorkerRegistration:sw});
-      if(!tok) return;
-      cur={role:role,uid:user.uid,token:tok};
-      await R.db.ref('fcmTokens/'+role+'/'+user.uid+'/'+tok).set(Date.now());
-    }catch(e){ console.warn('push',e) }
+  function V(){ return window.MYRIDERKU_V81 }
+  function key(){
+    if(keyP) return keyP; var v=V();
+    if(!v||!v.pushConfig) return Promise.resolve('');
+    keyP=v.pushConfig().then(function(r){ var d=r.data||{}; return d.active?(R.cfg.vapidKey||d.vapidKey||''):'' },function(){ return '' });
+    return keyP;
   }
-  // pelanggan (tanpa log masuk): token dikaitkan dengan id order, dibuang bila order selesai/batal oleh Cloud Function
+  async function token(){ var k=await key(); if(!k||!ok()) return null; var sw=await navigator.serviceWorker.ready; return firebase.messaging().getToken({vapidKey:k,serviceWorkerRegistration:sw}) }
+  function ask(fn){
+    if(Notification.permission==='granted') return fn();
+    if(Notification.permission==='default'&&!wait){ wait=true; var h=function(){ removeEventListener('click',h,true); Notification.requestPermission().then(function(p){ wait=false; if(p==='granted') fn() }) }; addEventListener('click',h,true) }
+  }
+  // pelanggan menjejak pesanan: token dikaitkan dengan id pesanan; dibuang oleh backend bila pesanan tamat
   R.pushCustomer=function(id){
-    if(!id||!R.cfg.vapidKey||!('Notification' in window)||!ok()) return;
-    var go=async function(){ try{ var sw=await navigator.serviceWorker.ready; var tok=await firebase.messaging().getToken({vapidKey:R.cfg.vapidKey,serviceWorkerRegistration:sw}); if(tok) await R.db.ref('fcmTokens/customer/'+id+'/'+tok).set(Date.now()) }catch(e){ console.warn('push',e) } };
-    if(Notification.permission==='granted') return go();
-    if(Notification.permission==='default'){ var h=function(){ removeEventListener('click',h); Notification.requestPermission().then(function(p){ if(p==='granted') go() }) }; addEventListener('click',h) }
+    if(!id||!('Notification' in window)||!ok()) return;
+    key().then(function(k){ if(k) ask(async function(){ try{ var t=await token(); if(t) await V().pushOrder(id,t) }catch(e){ console.warn('push',e) } }) });
   };
   R.pushInit=function(role,user){
-    if(!user||!R.cfg.vapidKey||!('Notification' in window)) return;
+    if(!user||!('Notification' in window)) return;
     if(cur&&cur.uid===user.uid&&cur.role===role) return;
-    if(Notification.permission==='granted') return reg(role,user);
-    if(Notification.permission==='default'&&!wait){ wait=true; var h=function(){ removeEventListener('click',h); Notification.requestPermission().then(function(p){ wait=false; if(p==='granted') reg(role,user) }) }; addEventListener('click',h) }
+    key().then(function(k){ if(k) ask(async function(){ try{ var t=await token(); if(!t) return; await V().pushRegister(role,t); cur={role:role,uid:user.uid,token:t} }catch(e){ console.warn('push',e) } }) });
   };
   // buang token sebelum log keluar supaya telefon ini tak terima push akaun lama
   if(!R.auth) return;   // halaman pelanggan tak muat modul auth
   var os=R.auth.signOut.bind(R.auth);
-  R.auth.signOut=async function(){ try{ if(cur){ await R.db.ref('fcmTokens/'+cur.role+'/'+cur.uid+'/'+cur.token).remove(); try{ await firebase.messaging().deleteToken() }catch(e){} cur=null } }catch(e){} return os() };
+  R.auth.signOut=async function(){ try{ if(cur){ await V().pushUnregister(cur.token); try{ await firebase.messaging().deleteToken() }catch(e){} cur=null } }catch(e){} return os() };
 })();
 
 
@@ -281,19 +287,19 @@
     try{ if(sessionStorage.getItem('rkb_skip_install')==='1') return }catch(e){}
     var hard=(mode===true||mode==='hard');
     var g=document.createElement('div'); g.id='rkGate';
-    g.style.cssText='position:fixed;inset:0;z-index:9000;background:linear-gradient(160deg,#075b35,#168447 70%,#54ad62);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
+    g.style.cssText='position:fixed;inset:0;z-index:9000;background:linear-gradient(160deg,#1B3A5C,#22476E 62%,#8a0000);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
     var help=ios?'Tekan ikon <b>Kongsi ⬆️</b> di Safari, pilih <b>Tambah ke Skrin Utama</b>, kemudian buka app dari skrin utama.':'Tekan butang <b>Pasang app</b> di bawah. Kalau tak keluar: tekan <b>⋮</b> di Chrome, pilih <b>Pasang app</b> / <b>Tambah ke skrin utama</b>.';
     g.innerHTML='<div style="background:#fff;color:#173126;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:system-ui,-apple-system,Segoe UI,sans-serif">'
       +'<div style="font-size:48px">📲</div>'
       +'<div style="font-size:21px;font-weight:800;margin:6px 0">Pasang app '+appName+'</div>'
       +'<div style="color:#52665a;line-height:1.6;font-size:14.5px;margin-bottom:14px">Lebih laju, jejak order masa nyata dan terima notifikasi terus dari skrin utama. Percuma, tak guna ruang telefon banyak.</div>'
-      +'<div id="rkgHelp" style="background:#eaf6ec;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.55;color:#075b35;margin-bottom:14px">'+help+'</div>'
-      +'<button id="rkgGo" type="button" style="display:'+(ios?'none':'block')+';width:100%;min-height:50px;border:0;border-radius:16px;background:linear-gradient(135deg,#1b9852,#08713e);color:#fff;font:inherit;font-weight:800;font-size:17px">Pasang app</button>'
-      +(hard?'':'<button id="rkgSkip" type="button" style="margin-top:12px;width:100%;background:#fff;border:2px solid #168447;border-radius:16px;color:#075b35;font:inherit;font-weight:800;font-size:15px;min-height:48px">Teruskan di pelayar ›</button>')
+      +'<div id="rkgHelp" style="background:#FDF1E8;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.55;color:#1B3A5C;margin-bottom:14px">'+help+'</div>'
+      +'<button id="rkgGo" type="button" style="display:'+(ios?'none':'block')+';width:100%;min-height:50px;border:0;border-radius:16px;background:linear-gradient(135deg,#F2843F,#C64A16);color:#fff;font:inherit;font-weight:800;font-size:17px">Pasang app</button>'
+      +(hard?'':'<button id="rkgSkip" type="button" style="margin-top:12px;width:100%;background:#fff;border:2px solid #EA6529;border-radius:16px;color:#1B3A5C;font:inherit;font-weight:800;font-size:15px;min-height:48px">Teruskan di pelayar ›</button>')
       +'</div>';
     document.body.appendChild(g);
     var go=g.querySelector('#rkgGo'); if(!ios) go.style.display='block';
-    go.onclick=function(){ if(!dip){ g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #168447'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
+    go.onclick=function(){ if(!dip){ g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #EA6529'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
     var sk=g.querySelector('#rkgSkip'); if(sk) sk.onclick=function(){ try{ sessionStorage.setItem('rkb_skip_install','1') }catch(e){} g.remove() };
     window.addEventListener('appinstalled',function(){ g.querySelector('#rkgHelp').innerHTML='✅ Dah dipasang! Tutup halaman ini dan buka app dari skrin utama.'; go.style.display='none'; if(sk) sk.style.display='none' });
   };
@@ -302,10 +308,65 @@
       if(document.getElementById('rkTabs')) return;
       var h=document.querySelector('.hd')||document.querySelector('header'); if(!h) return;
       var last=''; try{ last=localStorage.getItem('rkb-last')||'' }catch(e){}
-      var t=[['tempah','🛵','Tempah','customer.html'],['kedai','🏪','Kedai','customer-shop.html'],['jejak','📍','Jejak',last?('customer-track.html?id='+encodeURIComponent(last)):'']];
-      var n=document.createElement('nav'); n.id='rkTabs'; n.className='rkt'; n.setAttribute('aria-label','Navigasi utama');
+      var I=function(d){return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px">'+d+'</svg>'};
+      var t=[['tempah',I('<rect x="2" y="7" width="13" height="10" rx="1.5"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>'),'Tempah','customer.html'],['kedai',I('<path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/>'),'Kedai','customer-shop.html'],['jejak',I('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>'),'Jejak',last?('customer-track.html?id='+encodeURIComponent(last)):''],['komuniti',I('<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),'Komuniti','komuniti.html'],['akaun',I('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),'Profil','akaun.html']];
+      if(!document.getElementById('rktS')){ var st=document.createElement('style'); st.id='rktS'; st.textContent='html body .rkt.r5{gap:4px;padding:6px 6px}html body .rkt.r5 a,html body .rkt.r5 .off{flex-direction:column;gap:1px;min-height:50px;font-size:11.5px;padding:3px 2px;border-radius:12px;min-width:0}html body .rkt.r5 a>span,html body .rkt.r5 .off>span{line-height:1}'; document.head.appendChild(st); }
+      var n=document.createElement('nav'); n.id='rkTabs'; n.className='rkt r5'; n.setAttribute('aria-label','Navigasi utama');
       n.innerHTML=t.map(function(x){ var on=x[0]===active; return x[3]?'<a href="'+x[3]+'" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+'><span>'+x[1]+'</span>'+x[2]+'</a>':'<span class="off" title="Belum ada tempahan"><span>'+x[1]+'</span>'+x[2]+'</span>' }).join('');
       h.insertAdjacentElement('afterend',n);
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
+  };
+})();
+
+/* ===== Butang terapung "Pasang app" (Pelanggan) — TIDAK memaksa =====
+   Pelanggan boleh terus guna di pelayar. Butang kecil di penjuru bawah; tekan → tawaran pasang asli (Android/Chrome)
+   atau arahan ringkas (iPhone / Chrome tanpa tawaran). ✕ menyembunyikan selama 7 hari. Tiada butang bila app sudah dipasang. */
+(function(){
+  var R=window.RKB; if(!R) return;
+  var dip=window.__dip||null;
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dip=window.__dip=e; });
+  function standalone(){ try{ return ['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches})||navigator.standalone===true }catch(e){ return false } }
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream, KEY='rkb_fab_x2'; /* x2: dipaparkan semula selepas app dipindah ke folder sendiri (c/ r/ v/ a/) */
+  var UA=navigator.userAgent, crios=/CriOS/i.test(UA), inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//i.test(UA);
+  var SHR='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  R.installFab=function(appName){
+    if(standalone()) return;
+    try{ if(+localStorage.getItem(KEY)>Date.now()) return }catch(e){}
+    function build(){
+      if(document.getElementById('rkFab')) return;
+      var st=document.createElement('style'); st.id='rkFabS';
+      st.textContent='#rkFab{position:fixed;right:14px;bottom:calc(var(--fabb,16px) + env(safe-area-inset-bottom));z-index:2400;display:flex;align-items:center;gap:2px;background:#1B3A5C;color:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(27,58,92,.28);font:600 13.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:bottom .2s,opacity .2s}'
+        +'#rkFab button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:44px}'
+        +'#rkFab .go{display:flex;align-items:center;gap:7px;padding:0 6px 0 14px}#rkFab .go svg{width:18px;height:18px}'
+        +'#rkFab .x{width:34px;padding:0 10px 0 4px;opacity:.7;font-size:15px}'
+        +'#rkFabH{position:fixed;inset:0;z-index:9500;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center}'
+        +'#rkFabH .sh{background:#fff;color:#101828;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
+        +'#rkFabH b.t{display:block;font-size:17px;margin-bottom:6px}#rkFabH ol{margin:10px 0 14px;padding-left:20px;color:#344054}#rkFabH li{margin:4px 0}'
+        +'#rkFabH .ok{width:100%;min-height:46px;border:0;border-radius:10px;background:#1B3A5C;color:#fff;font:inherit;font-weight:600}';
+      document.head.appendChild(st);
+      var f=document.createElement('div'); f.id='rkFab'; f.setAttribute('role','group'); f.setAttribute('aria-label','Pasang app');
+      f.innerHTML='<button class="go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Pasang app</button><button class="x" type="button" aria-label="Sembunyikan butang pasang app">✕</button>';
+      document.body.appendChild(f);
+      function gone(){ f.remove(); clearInterval(tm); }
+      f.querySelector('.x').onclick=function(){ try{ localStorage.setItem(KEY,String(Date.now()+7*864e5)) }catch(e){} gone(); };
+      f.querySelector('.go').onclick=function(){
+        if(dip){ var d=dip; d.prompt(); (d.userChoice||Promise.resolve()).then(function(c){ dip=window.__dip=null; if(c&&c.outcome==='accepted') gone(); }).catch(function(){}); return; }
+        var h=document.createElement('div'); h.id='rkFabH';
+        h.innerHTML='<div class="sh" role="dialog" aria-modal="true" aria-label="Cara pasang app"><b class="t">Pasang '+appName+' di telefon</b>Buka terus dari skrin utama, lebih laju dan boleh terima notifikasi order.'
+          +(ios&&inapp?'<ol><li>Anda sedang membuka pautan dalam app lain (WhatsApp/Facebook/Instagram). Tekan <b>⋯</b> atau ikon kompas, pilih <b>Buka dalam Safari</b>.</li><li>Di Safari, tekan ikon <b>Kongsi</b> '+SHR+' di bawah skrin.</li><li>Pilih <b>Tambah ke Skrin Utama</b>, kemudian <b>Tambah</b>.</li></ol>'
+           :ios?'<ol><li>Tekan ikon <b>Kongsi</b> '+SHR+' '+(crios?'di atas, sebelah alamat (Chrome)':'di bawah skrin (Safari)')+'.</li><li>Skrol ke bawah, pilih <b>Tambah ke Skrin Utama</b>.</li><li>Tekan <b>Tambah</b>. Ikon MYRIDERKU muncul di skrin utama.</li></ol><small style="color:#667085">Notifikasi pesanan di iPhone berfungsi selepas app ditambah ke Skrin Utama (iOS 16.4 ke atas).</small>'
+               :'<ol><li>Tekan menu <b>⋮</b> di penjuru atas Chrome.</li><li>Pilih <b>Pasang app</b> atau <b>Tambah ke skrin utama</b>.</li></ol>')
+          +'<button class="ok" type="button">Faham</button></div>';
+        h.onclick=function(e){ if(e.target===h||e.target.classList.contains('ok')) h.remove(); };
+        document.body.appendChild(h);
+      };
+      window.addEventListener('appinstalled',gone);
+      // Elak menutup bar/butang tetap di bawah skrin (cth butang Tempah atau navigasi bawah)
+      function place(){ var y=innerHeight-4, el=document.elementFromPoint(innerWidth/2,y), off=16;
+        for(var e=el;e&&e!==document.body;e=e.parentElement){ if(e===f) break; var p=getComputedStyle(e).position; if(p==='fixed'||p==='sticky'){ var r=e.getBoundingClientRect(); if(r.bottom>=innerHeight-6&&r.height<innerHeight*.5){ off=Math.round(innerHeight-r.top+12); } break; } }
+        f.style.setProperty('--fabb',off+'px'); }
+      place(); var tm=setInterval(place,1200); addEventListener('resize',place);
     }
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
   };

@@ -1,0 +1,1108 @@
+/* MYRIDERKU — backend V93 (Firebase Cloud Functions Gen 2, asia-southeast1, Node 20).
+   Asas: calon V92 (= staging-v89-1 + pembaikan transaksi null-first + callable Customer).
+   V93 menambah:
+     - 4 callable yang dipanggil halaman LIVE tetapi hilang daripada GitHub (marketplace.js).
+     - Formula kewangan rasmi Pengasas + ledger idempotent (lib/finance.js, lib/ledger.js, settle.js).
+       DIKAWAL: tiada perubahan wang/riderPay sehingga Admin menetapkan settings/finance.formulaStart.
+     - Penghantaran automatik kepada Rider terdekat (dispatch.js).
+     - Universal Program Pembimbing (pembimbing.js).
+     - Pembayaran Billplz fail-closed, topup, pengeluaran, rekonsiliasi (payments.js).
+   Formula LIVE asal (riderPay 80%) kekal untuk pesanan sebelum formulaStart. */
+const { tx } = require('./lib/tx'); const txn = tx;
+const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
+const { defineSecret, defineString, defineBoolean } = require("firebase-functions/params");
+const crypto = require("crypto");
+const { initializeApp, getApps } = require("firebase-admin/app");
+const { getDatabase, ServerValue } = require("firebase-admin/database");
+const { getAuth } = require("firebase-admin/auth");
+
+if (!getApps().length) initializeApp();   // Vercel: aplikasi sudah dimulakan oleh pembungkus (kunci service account daripada env)
+const REGION = "asia-southeast1";
+const ADMIN_EMAIL = "mnhzuan@gmail.com";
+const db = getDatabase();
+const WA_ACCESS_TOKEN = defineSecret("WA_ACCESS_TOKEN");
+const WA_PHONE_NUMBER_ID = defineSecret("WA_PHONE_NUMBER_ID");
+const WA_VERIFY_TOKEN = defineSecret("WA_VERIFY_TOKEN");
+const WA_OTP_PEPPER = defineSecret("WA_OTP_PEPPER");
+const fin = require("./lib/finance");
+const K1 = require("./k1pay");
+const { canSee } = require("./dispatch");
+
+function requireAuth(req) {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Sila log masuk.");
+  return req.auth.uid;
+}
+function isAdmin(req) {
+  return !!req.auth &&
+    String(req.auth.token.email || "").toLowerCase() === ADMIN_EMAIL &&
+    req.auth.token.email_verified === true;
+}
+function money(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0 || n > 100000) {
+    throw new HttpsError("invalid-argument", "Nilai wang tidak sah.");
+  }
+  return Math.round(n * 100) / 100;
+}
+function cleanId(v) {
+  const s = String(v || "");
+  if (!/^[A-Za-z0-9_-]{6,100}$/.test(s)) {
+    throw new HttpsError("invalid-argument", "ID pesanan tidak sah.");
+  }
+  return s;
+}
+
+/**
+ * Atomically claims a new order and reserves COD wallet funds.
+ * Client must NOT write orders/{id}, riders/{uid}/walletReserved,
+ * or wallet fields directly after this endpoint is integrated.
+ */
+exports.acceptOrder = onCall({ region: REGION }, async (req) => {
+  const uid = requireAuth(req);
+  const orderId = cleanId(req.data && req.data.orderId);
+  const messages = {
+    "not-found": "Pesanan atau akaun Rider tidak ditemui.",
+    "rider-ineligible": "Akaun Rider belum diluluskan, digantung atau tidak online.",
+    "already-claimed": "Pesanan telah diambil atau tidak lagi tersedia.",
+    "wallet-insufficient": "Baki Wallet tersedia tidak mencukupi untuk COD.",
+    "unpaid": "Bayaran pesanan ini belum disahkan Admin.",
+    "not-offered": "Pesanan ini sedang ditawarkan kepada Rider terdekat. Cuba lagi dalam 1 minit."
+  };
+  const fail = (k) => { throw new HttpsError("failed-precondition", messages[k] || "Pesanan tidak dapat diterima."); };
+  /* FASA 1 Rider OS (diluluskan Pengasas): transaksi SEMPIT. Dahulu satu transaksi pada akar (/) memuat turun SELURUH RTDB
+     setiap kali Rider menerima pesanan. Kini hanya riders/{uid} (tempahan baki COD) dan orders/{id} (tuntutan) disentuh.
+     Peraturan sama: Rider lulus/tidak digantung/online, pesanan 'baru' tanpa Rider, bayaran disahkan, hak tawaran (dispatch),
+     baki COD tersedia ≥ need. Dua Rider serentak: transaksi orders/{id} memastikan hanya seorang berjaya; tempahan baki
+     Rider yang kalah dilepaskan semula. Formula/medan wallet tidak berubah (walletReserved sahaja, seperti sebelum ini). */
+  const orderRef = db.ref("orders/" + orderId), riderRef = db.ref("riders/" + uid);
+  const [o0, r0, d0] = (await Promise.all([orderRef.get(), riderRef.get(), db.ref("dispatch/" + orderId).get()])).map((x) => x.val());
+  if (!o0 || !r0) fail("not-found");
+  if (r0.approved !== true || r0.suspended === true || r0.online !== true) fail("rider-ineligible");
+  if (o0.status !== "baru" || o0.riderUid) fail("already-claimed");
+  if (o0.payHold) fail("unpaid");
+  if (!canSee(d0, uid, Date.now())) fail("not-offered");
+  const need = o0.pay === "cash" ? money(o0.need || 0) : 0;
+
+  // 1) Tempah baki COD pada rekod Rider sahaja. Pesanan tunai: baki tersedia mesti ≥ need walaupun need = 0
+  //    (Rider berbaki negatif — berhutang caj platform — tidak boleh ambil job tunai; job online masih dibenarkan).
+  if (o0.pay === "cash") {
+    let res = "not-found";
+    await tx(riderRef, (r) => {
+      if (!r) { res = "not-found"; return r; }   // null → pelayan menghantar nilai sebenar & transaksi diulang
+      if (r.approved !== true || r.suspended === true || r.online !== true) { res = "rider-ineligible"; return; }
+      const held = money(r.walletReserved || 0);
+      if (Math.round((Number(r.wallet) || 0) * 100) / 100 - held < need) { res = "wallet-insufficient"; return; }
+      if (need <= 0) { res = "ok"; return; }                 // tiada tempahan baki; semakan sahaja
+      r.walletReserved = Math.round((held + need) * 100) / 100; res = "ok"; return r;
+    });
+    if (res !== "ok") fail(res);
+  }
+  const release = async () => {
+    if (need <= 0) return;
+    await tx(riderRef.child("walletReserved"), (h) => Math.max(0, Math.round((money(h || 0) - need) * 100) / 100))
+      .catch((e) => console.error("acceptOrder release", orderId, uid, e));
+  };
+
+  // 2) Tuntut pesanan (hanya orders/{id})
+  let outcome = "not-found";
+  try {
+    await tx(orderRef, (order) => {
+      if (!order) { outcome = "not-found"; return order; }   // null → nilai sebenar daripada pelayan
+      if (order.status !== "baru" || order.riderUid) { outcome = "already-claimed"; return; }
+      if (order.payHold) { outcome = "unpaid"; return; }
+      if ((order.pay === "cash" ? money(order.need || 0) : 0) !== need) { outcome = "already-claimed"; return; }   // pesanan berubah: cuba semula
+      const now = Date.now();
+      order.status = "diterima";
+      order.riderUid = uid;
+      order.riderName = String(r0.name || "").slice(0, 80);
+      order.riderPhone = String(r0.phone || "").slice(0, 24);
+      order.riderPlate = String(r0.plate || "").slice(0, 24);
+      order.t = Object.assign({}, order.t || {}, { diterima: now });
+      if (need > 0) {
+        order.walletReservedBy = uid;
+        order.walletReservedAmount = need;
+        order.walletReservationReleased = false;
+      }
+      outcome = "accepted";
+      return order;
+    });
+  } catch (e) { await release(); throw e; }
+  if (outcome !== "accepted") { await release(); fail(outcome); }
+  dispatchApi.clearOffers(orderId).catch((e) => console.error("clearOffers", orderId, e));
+  return { ok: true, orderId, status: "diterima" };
+});
+
+/** Idempotently releases the COD reservation when an order is cancelled/closed. */
+exports.releaseCodReservation = onCall({ region: REGION }, async (req) => {
+  const uid = requireAuth(req);
+  const orderId = cleanId(req.data && req.data.orderId);
+  let outcome = "not-found";
+  const tx = await db.ref("/").transaction((root) => {
+    if (!root) return root;
+    const order = root.orders && root.orders[orderId];
+    if (!order) { outcome = "not-found"; return; }
+    if (order.riderUid !== uid && !isAdmin(req)) {
+      outcome = "forbidden"; return;
+    }
+    if (order.pay !== "cash" || !order.walletReservedBy || order.walletReservationReleased) {
+      outcome = "nothing-to-release"; return root;
+    }
+    const rider = root.riders && root.riders[order.walletReservedBy];
+    if (!rider) { outcome = "rider-not-found"; return; }
+    const amount = money(order.walletReservedAmount || order.need || 0);
+    const held = money(rider.walletReserved || 0);
+    rider.walletReserved = Math.max(0, Math.round((held - amount) * 100) / 100);
+    order.walletReservationReleased = true;
+    order.walletReservationReleasedAt = Date.now();
+    root.riders[order.walletReservedBy] = rider;
+    root.orders[orderId] = order;
+    outcome = "released";
+    return root;
+  });
+  if (!tx.committed && outcome !== "nothing-to-release") {
+    const messages = {
+      "not-found": "Pesanan tidak ditemui.",
+      "forbidden": "Tidak dibenarkan.",
+      "rider-not-found": "Rekod Rider tidak ditemui."
+    };
+    throw new HttpsError("failed-precondition", messages[outcome] || "Tidak dapat melepaskan tempahan Wallet.");
+  }
+  return { ok: true, released: outcome === "released" };
+});
+
+/**
+ * Vendor-only status transition. Keeps global orders and vorders mirror in sync.
+ * Actions: accept, reject, check (sahkan item satu persatu), ready, complete, cancel.
+ * Aliran (keputusan Pengasas): Terima → sahkan SETIAP item → Siap → Rider ambil (hanya selepas Siap) → Diserah.
+ * Batal oleh kedai dibenarkan sebelum Rider mengambil barang sahaja; jika Rider sudah menerima tugasan, pesanan
+ * penghantaran turut dibatalkan dan tempahan Wallet COD Rider dilepaskan (atomik). Selepas diambil: tidak boleh batal.
+ */
+exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
+  const uid = requireAuth(req);
+  const orderId = cleanId(req.data && req.data.orderId);
+  const action = String(req.data && req.data.action || "");
+  const prep = Math.max(0, Math.min(240, Math.round(Number(req.data && req.data.prepMinutes) || 0)));
+  const reason = String(req.data && req.data.reason || "").trim().slice(0, 120);
+  const transitions = {
+    accept: [["baru"], "diterima"],
+    reject: [["baru"], "ditolak"],
+    ready: [["diterima"], "siap"],
+    complete: [["siap"], "selesai"],
+    cancel: [["baru", "diterima", "siap"], "batal"]
+  };
+  const PICKED = ["diambil", "selesai"];
+  const ownsDel = (o) => !!o && ((o.marketplace && o.marketplace.vendorUid === uid) || o.vendorUid === uid);   // format V93 & format lama
+  const PAID_MSG = "Pelanggan sudah membayar dalam talian. Pembatalan selepas pesanan diterima perlu diuruskan oleh Admin MYRIDERKU (pemulangan wang).";
+  const vref = db.ref("vorders/" + uid + "/" + orderId);
+
+  /* --- Sahkan item satu persatu (hanya semasa disediakan) --- */
+  if (action === "check") {
+    const idx = String(req.data && req.data.item || ""), on = !(req.data && req.data.on === false);
+    if (!/^i\d{1,2}$/.test(idx)) throw new HttpsError("invalid-argument", "Item tidak sah.");
+    let out = "not-owned", prog = null;
+    await txn(vref, (o) => {
+      if (o === null) { out = "not-owned"; return o; }
+      if (o.status !== "diterima") { out = "bad-state"; return; }
+      if (!o.items || !o.items[idx]) { out = "no-item"; return; }
+      o.chk = Object.assign({}, o.chk || {}); if (on) o.chk[idx] = Date.now(); else delete o.chk[idx];
+      const keys = Object.keys(o.items); prog = { done: keys.filter((k) => o.chk[k]).length, total: keys.length };
+      out = "ok"; return o;
+    });
+    if (out !== "ok") throw new HttpsError("failed-precondition", { "not-owned": "Pesanan ini bukan milik kedai anda.", "bad-state": "Item hanya boleh disahkan semasa pesanan sedang disediakan.", "no-item": "Item tidak ditemui dalam pesanan." }[out] || "Gagal.");
+    const del = await db.ref("orders/" + orderId).once("value");
+    if (ownsDel(del.val())) await db.ref("orders/" + orderId + "/vendorCheck").set(prog);
+    return { ok: true, orderId, action, check: prog };
+  }
+  if (!transitions[action]) throw new HttpsError("invalid-argument", "Tindakan Vendor tidak sah.");
+  const [allowed, next] = transitions[action];
+  const timeKey = ({ accept: "diterima", reject: "ditolak", ready: "siap", complete: "selesai", cancel: "batal" })[action];
+  const delSnap = await db.ref("orders/" + orderId).once("value");
+  const delivery0 = delSnap.val();
+
+  /* --- Diserah: pesanan penghantaran hanya selepas Rider mengambil barang --- */
+  if (action === "complete" && ownsDel(delivery0) && !PICKED.includes(delivery0.status)) {
+    throw new HttpsError("failed-precondition", delivery0.riderUid ? "Tunggu Rider tekan \"Ambil barang\" semasa menerima pesanan di kedai anda." : "Pesanan ini belum ada Rider. Tunggu Rider datang mengambil barang.");
+  }
+
+  let outcome = "not-owned", snapshot = null;
+  /* --- Batal selepas diterima dengan pesanan penghantaran wujud: atomik merentas vorders, orders & wallet Rider --- */
+  if (action === "cancel" && ownsDel(delivery0)) {
+    const t = await db.ref("/").transaction((root) => {
+      if (root === null) return root;
+      outcome = "not-owned"; snapshot = null;
+      const vo = root.vorders && root.vorders[uid] && root.vorders[uid][orderId];
+      const od = root.orders && root.orders[orderId];
+      if (!vo || !od) { outcome = "not-owned"; return; }
+      if (!allowed.includes(String(vo.status))) { outcome = "bad-transition"; return; }
+      if (PICKED.includes(od.status)) { outcome = "picked"; return; }
+      if (vo.status !== "baru" && vo.paymentStatus === "paid") { outcome = "paid"; return; }   // tiada polisi refund automatik — Admin uruskan
+      const now = Date.now();
+      vo.status = "batal"; vo.reason = reason || "Dibatalkan kedai"; vo.stk = false; vo.t = Object.assign({}, vo.t || {}, { batal: now });
+      if (od.status !== "batal") {
+        od.status = "batal"; od.vendorStatus = "batal"; od.cancelledBy = "vendor"; od.reason = "Dibatalkan kedai: " + (reason || "tiada sebab");
+        od.t = Object.assign({}, od.t || {}, { batal: now });
+        if (od.pay === "cash" && od.walletReservedBy && !od.walletReservationReleased) {   // lepaskan tempahan COD (sama seperti releaseCodReservation)
+          const rider = root.riders && root.riders[od.walletReservedBy];
+          if (rider) {
+            const amount = money(od.walletReservedAmount || od.need || 0), held = money(rider.walletReserved || 0);
+            rider.walletReserved = Math.max(0, Math.round((held - amount) * 100) / 100);
+            root.riders[od.walletReservedBy] = rider;
+          }
+          od.walletReservationReleased = true; od.walletReservationReleasedAt = now;
+        }
+      }
+      root.vorders[uid][orderId] = vo; root.orders[orderId] = od;
+      snapshot = vo; outcome = "updated"; return root;
+    });
+    if (!t.committed || outcome !== "updated") {
+      throw new HttpsError("failed-precondition", { "not-owned": "Pesanan ini bukan milik kedai anda.", "bad-transition": "Status pesanan telah berubah atau tindakan tidak dibenarkan.", picked: "Rider sudah mengambil barang. Pesanan tidak boleh dibatalkan lagi — hubungi Admin MYRIDERKU jika ada masalah.", paid: PAID_MSG }[outcome] || "Status tidak dapat dikemas kini.");
+    }
+    dispatchApi.clearOffers(orderId).catch((e) => console.error("clearOffers", orderId, e));
+    return { ok: true, orderId, action, deliveryCancelled: true };
+  }
+
+  /* --- Escrow Ambil Sendiri + Tunai: kunci bahagian MYRIDERKU (markup) daripada wallet Vendor semasa terima --- */
+  const vo0 = (action === "accept" || action === "cancel" || action === "complete") ? (await vref.once("value")).val() : null;
+  const selfCash = (o) => !!o && o.escrow === 1 && o.delivery !== true && o.pay === "cash" && o.paymentStatus !== "paid";
+  const vShare = (o) => Math.round((Number(o.markup || 0) + Number(o.small || 0)) * 100) / 100;
+  const vendRef = db.ref("vendors/" + uid);
+  let vLocked = 0;
+  if (action === "accept" && selfCash(vo0) && vo0.status === "baru" && vShare(vo0) > 0) {
+    const need = vShare(vo0); let res = "not-found";
+    await txn(vendRef, (v) => {
+      if (v === null) { res = "not-found"; return v; }
+      const held = Math.round((Number(v.walletReserved) || 0) * 100) / 100, bal = Math.round((Number(v.wallet) || 0) * 100) / 100;
+      if (bal - held < need) { res = "insufficient"; return; }
+      v.walletReserved = Math.round((held + need) * 100) / 100; res = "ok"; return v;
+    });
+    if (res !== "ok") throw new HttpsError("failed-precondition", res === "insufficient"
+      ? "Baki wallet kedai tidak mencukupi untuk pesanan Ambil Sendiri + Tunai (perlu RM" + need.toFixed(2) + " dikunci). Top up wallet kedai, atau minta pelanggan bayar online."
+      : "Rekod kedai tidak ditemui.");
+    vLocked = need;
+  }
+  const vRelease = async (amt) => { if (amt > 0) await txn(vendRef.child("walletReserved"), (h) => Math.max(0, Math.round(((Number(h) || 0) - amt) * 100) / 100)).catch((e) => console.error("vRelease", orderId, e)); };
+  let vUnlock = 0;   // kunci yang dilepaskan oleh panggilan ini (batal / selesai)
+
+  // V93: transaksi pada pesanan kedai itu sahaja (bukan akar). Pesanan penghantaran (orders/{id}) TIDAK ditimpa
+  // dengan status kedai — hanya medan vendorStatus dicerminkan, supaya aliran Rider kekal betul.
+  const tx = await txn(vref, (vendorOrder) => {
+    if (vendorOrder === null) { outcome = "not-owned"; return vendorOrder; }
+    if (!allowed.includes(String(vendorOrder.status))) { outcome = "bad-transition"; return; }
+    if (action === "accept" && vendorOrder.payHold) { outcome = "unpaid"; return; }   // Transfer/QR: tunggu Admin sahkan bayaran
+    if (action === "ready") {
+      const keys = Object.keys(vendorOrder.items || {}), chk = vendorOrder.chk || {};
+      if (keys.some((k) => !chk[k])) { outcome = "unchecked"; return; }
+    }
+    if (action === "cancel" && vendorOrder.status !== "baru" && vendorOrder.paymentStatus === "paid") { outcome = "paid"; return; }
+    const now = Date.now();
+    vendorOrder.status = next;
+    vendorOrder.t = Object.assign({}, vendorOrder.t || {}, { [timeKey]: now });
+    if (action === "accept") { vendorOrder.prep = prep; vendorOrder.stk = true; if (vLocked > 0) { vendorOrder.vLock = vLocked; vendorOrder.vLockAt = now; } }
+    vUnlock = 0;
+    if ((action === "cancel" || action === "complete") && Number(vendorOrder.vLock) > 0 && !vendorOrder.vLockReleased) {
+      vUnlock = Number(vendorOrder.vLock); vendorOrder.vLockReleased = now;
+    }
+    if (action === "reject" || action === "cancel") { vendorOrder.reason = reason || (action === "reject" ? "Ditolak kedai" : "Dibatalkan kedai"); vendorOrder.stk = false; }
+    outcome = "updated"; snapshot = vendorOrder; return vendorOrder;
+  });
+  if (!tx.committed || outcome !== "updated") {
+    const messages = {
+      "not-owned": "Pesanan ini bukan milik kedai anda.",
+      "bad-transition": "Status pesanan telah berubah atau tindakan tidak dibenarkan.",
+      "unchecked": "Sahkan setiap item satu persatu sebelum menanda pesanan siap.",
+      unpaid: "Pelanggan belum membayar (Transfer/QR). Pesanan boleh diterima selepas Admin MYRIDERKU mengesahkan bayaran.",
+      paid: PAID_MSG
+    };
+    await vRelease(vLocked);   // terima gagal → lepaskan kunci yang baru dibuat
+    throw new HttpsError("failed-precondition", messages[outcome] || "Status tidak dapat dikemas kini.");
+  }
+  if (vUnlock > 0) {
+    await vRelease(vUnlock);
+    if (action === "complete") { try { await settleApi.escrowVendorMarkup(uid, orderId, vUnlock); } catch (e) { console.error("escrowVendorMarkup", orderId, e); } }
+  }
+  let offerFor = null;
+  if (action === "accept" && snapshot && snapshot.delivery === true) {
+    try { if ((await mk.createDeliveryForMarketplace(uid, orderId)).created) offerFor = orderId; }
+    catch (e) { console.error("createDeliveryForMarketplace", orderId, e); }
+  }
+  const del = await db.ref("orders/" + orderId).once("value");
+  if (ownsDel(del.val())) {
+    const up = { vendorStatus: next };
+    if (action === "accept") up.vendorCheck = { done: 0, total: Object.keys((snapshot && snapshot.items) || {}).length };
+    await db.ref("orders/" + orderId).update(up);
+  }
+  if (offerFor) await dispatchApi.offer(orderId, Object.assign({}, del.val(), { vendorStatus: next })).catch((e) => console.error("offer", orderId, e));
+  if (action === "complete") { try { await settleApi.settleMarketplace(uid, orderId); } catch (e) { console.error("settleMarketplace", orderId, e); } }
+  return { ok: true, orderId, action };
+});
+
+/** Admin-only server-side wallet adjustment; every adjustment is logged. */
+exports.adminAdjustRiderWallet = onCall({ region: REGION }, async (req) => {
+  if (!isAdmin(req)) throw new HttpsError("permission-denied", "Admin sahaja.");
+  const uid = String(req.data && req.data.riderUid || "");
+  const amount = Number(req.data && req.data.amount);
+  const note = String(req.data && req.data.note || "").trim().slice(0, 160);
+  if (!uid || !Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 10000) {
+    throw new HttpsError("invalid-argument", "UID atau jumlah pelarasan tidak sah.");
+  }
+  let result = null;
+  const tx = await db.ref("/").transaction((root) => {
+    result = null;
+    if (root === null) return root; // [P1]
+    if (!root.riders || !root.riders[uid]) return;
+    const rider = root.riders[uid];
+    const bal = money(rider.wallet || 0);
+    const held = money(rider.walletReserved || 0);
+    const next = Math.round((bal + amount) * 100) / 100;
+    if (next < held || next < 0) return;
+    rider.wallet = next;
+    const logRef = root.walletLog || (root.walletLog = {});
+    const list = logRef[uid] || (logRef[uid] = {});
+    const id = `fn_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+    list[id] = { amount, balanceAfter: next, note, by: req.auth.uid, at: Date.now(), source: "admin-function" };
+    root.riders[uid] = rider;
+    root.walletLog[uid] = list;
+    result = { balance: next };
+    return root;
+  });
+  if (!tx.committed || !result) throw new HttpsError("failed-precondition", "Pelarasan gagal; baki tidak boleh kurang daripada jumlah COD yang ditempah.");
+  return { ok: true, ...result };
+});
+
+
+
+
+/** Jumlah tunai yang WAJIB dikutip Rider daripada pelanggan (tambang + caj hujan + tip; + harga produk kedai bagi pesanan Marketplace).
+    Pesanan 'beli barang' biasa: harga barang ikut resit sebenar (itemEst hanya anggaran) — tidak dimasukkan di sini. */
+function cashDue(o) {
+  if (!o || o.pay !== 'cash') return 0;
+  const mk = !!(o.marketplace && o.marketplace.vendorUid);
+  return Math.round((money(o.price || 0) + money(o.tip || 0) + (mk ? money(o.itemEst || 0) : 0)) * 100) / 100;
+}
+
+/** Escrow: harga asal kedai (RM) yang dibayar dari wallet Rider ke wallet Vendor semasa barang diambil (pesanan kedai tunai sahaja). */
+function escrowVendorPay(o) {
+  if (!o || o.pay !== 'cash' || o.escrow !== 1 || !(o.marketplace && o.marketplace.vendorUid)) return 0;
+  return money(o.vendorSub || 0);
+}
+
+/** Rider status updates are server-validated; COD reservation is released atomically on completion. */
+exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
+  const uid = requireAuth(req);
+  const orderId = cleanId(req.data && req.data.orderId);
+  const action = String(req.data && req.data.action || '');
+  const transitions = { pickup: ['diterima','diambil'], complete: ['diambil','selesai'] };
+  if (!transitions[action]) throw new HttpsError('invalid-argument', 'Tindakan Rider tidak sah.');
+  let outcome = 'not-found';
+  const tx = await db.ref('/').transaction((root) => {
+    if (root === null) return root; // [P1] panggilan pertama boleh null (cache kosong) — jangan batal
+    outcome = 'not-found';
+    if (!root.orders || !root.orders[orderId]) { outcome='not-found'; return; }
+    const order = root.orders[orderId];
+    if (order.riderUid !== uid) { outcome='forbidden'; return; }
+    const [expected, next] = transitions[action];
+    if (order.status !== expected) { outcome='bad-transition'; return; }
+    if (action === 'complete' && order.pay === 'cash' && !(req.data && req.data.cashConfirmed === true)) { outcome = 'cash-unconfirmed'; return; }   // Rider wajib sahkan tunai diterima
+    if (action === 'pickup' && order.marketplace && order.marketplace.vendorUid) {   // Rider ambil hanya selepas kedai sahkan semua item & tanda Siap
+      const vo = root.vorders && root.vorders[order.marketplace.vendorUid] && root.vorders[order.marketplace.vendorUid][orderId];
+      if (!vo || !['siap', 'selesai'].includes(vo.status)) { outcome = vo && ['batal', 'ditolak'].includes(vo.status) ? 'vendor-cancelled' : 'vendor-not-ready'; return; }
+    }
+    const now = Date.now();
+    order.status = next;
+    order.t = Object.assign({}, order.t || {}, { [next]: now });
+    if (action === 'pickup' && escrowVendorPay(order) > 0 && !order.vendorPaidAt) {
+      // Escrow: barang diserahkan → harga asal kedai dibayar daripada wang Rider yang DIKUNCI (tukar kunci kepada bayaran).
+      const rider = root.riders && root.riders[uid];
+      if (!rider) { outcome = 'rider-not-found'; return; }
+      const pay = escrowVendorPay(order), held = money(rider.walletReserved || 0);
+      rider.walletReserved = Math.max(0, Math.round((held - pay) * 100) / 100);
+      order.walletReservedAmount = Math.max(0, Math.round((money(order.walletReservedAmount || 0) - pay) * 100) / 100);
+      order.vendorPaidAt = now;
+      root.riders[uid] = rider;
+    }
+    if (action === 'complete') {
+      const rider = root.riders && root.riders[uid];
+      if (order.pay === 'cash' && order.walletReservedBy === uid && !order.walletReservationReleased) {
+        if (!rider) { outcome='rider-not-found'; return; }
+        const held = money(rider.walletReserved || 0);
+        const amount = money(order.walletReservedAmount || order.need || 0);
+        rider.walletReserved = Math.max(0, Math.round((held - amount) * 100) / 100);
+        root.riders[uid] = rider;
+        order.walletReservationReleased = true;
+        order.walletReservationReleasedAt = now;
+      }
+      if (order.pay === 'cash') {
+        order.cashCollected = cashDue(order); order.cashCollectedAt = now;
+        if (order.cashIssue && !order.cashIssue.resolvedAt) order.cashIssue = Object.assign({}, order.cashIssue, { resolvedAt: now, resolution: 'collected' });
+      }
+      order.riderLoc = null;
+      order.doneGps = req.data && req.data.doneGps === true;
+      if (Number.isFinite(Number(req.data && req.data.doneDist))) order.doneDist = Math.max(0, Number(req.data.doneDist));
+    }
+    root.orders[orderId] = order; outcome='updated'; return root;
+  });
+  if (!tx.committed || outcome !== 'updated') {
+    const msg = { 'not-found':'Pesanan tidak ditemui.', forbidden:'Pesanan ini bukan milik anda.', 'bad-transition':'Status pesanan telah berubah.', 'rider-not-found':'Rekod Rider tidak ditemui.',
+      'vendor-not-ready':'Kedai belum mengesahkan semua item dan menanda pesanan Siap. Tunggu kedai sebelum mengambil barang.', 'vendor-cancelled':'Pesanan ini telah dibatalkan oleh kedai.',
+      'cash-unconfirmed':'Sahkan dahulu bahawa anda sudah menerima tunai daripada pelanggan.' };
+    throw new HttpsError('failed-precondition', msg[outcome] || 'Status gagal dikemas kini.');
+  }
+  const ord = tx.snapshot.val() && tx.snapshot.val().orders ? tx.snapshot.val().orders[orderId] : null;
+  if (ord && ord.marketplace && ord.marketplace.vendorUid) {
+    db.ref('vorders/' + ord.marketplace.vendorUid + '/' + orderId).update({ riderStatus: action === 'pickup' ? 'diambil' : 'selesai', riderLoc: null }).catch(() => {});
+  }
+  if (action === 'pickup' || action === 'complete') { try { await settleApi.escrowVendorPay(orderId); } catch (e) { console.error('escrowVendorPay', orderId, e); } }
+  if (action === 'complete') {
+    try { await settleApi.escrowRiderMarkup(orderId); } catch (e) { console.error('escrowRiderMarkup', orderId, e); }
+    try { await settleApi.settleDelivery(orderId); } catch (e) { console.error('settleDelivery', orderId, e); }
+  }
+  return { ok:true, orderId, status: action === 'pickup' ? 'diambil' : 'selesai' };
+});
+
+/** Rider: pelanggan tidak membayar tunai. Tanda pesanan bermasalah (tidak diselesaikan) dan maklumkan Admin. Tiada perubahan wang. */
+exports.riderCashIssue = onCall({ region: REGION }, async (req) => {
+  const uid = requireAuth(req);
+  const orderId = cleanId(req.data && req.data.orderId);
+  const note = String(req.data && req.data.note || '').trim().slice(0, 300);
+  const lat = Number(req.data && req.data.lat), lng = Number(req.data && req.data.lng);
+  const loc = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat: +lat.toFixed(6), lng: +lng.toFixed(6) } : null;
+  let outcome = 'not-found', snap = null;
+  const t = await txn(db.ref('orders/' + orderId), (o) => {
+    if (o === null) return o;
+    if (o.riderUid !== uid) { outcome = 'forbidden'; return; }
+    if (o.pay !== 'cash') { outcome = 'not-cash'; return; }
+    if (!['diterima', 'diambil'].includes(o.status)) { outcome = 'bad-status'; return; }
+    if (o.cashIssue && !o.cashIssue.resolvedAt) { outcome = 'already'; snap = o; return; }
+    o.cashIssue = { at: Date.now(), by: uid, note, due: cashDue(o), loc };
+    outcome = 'flagged'; snap = o; return o;
+  });
+  if (outcome === 'already') return { ok: true, already: true };
+  if (!t.committed || outcome !== 'flagged') {
+    throw new HttpsError('failed-precondition', { 'not-found': 'Pesanan tidak ditemui.', forbidden: 'Pesanan ini bukan milik anda.', 'not-cash': 'Pesanan ini dibayar online.', 'bad-status': 'Status pesanan tidak membenarkan laporan ini.' }[outcome] || 'Laporan gagal.');
+  }
+  const r = (await db.ref('riders/' + uid).once('value')).val() || {};
+  await db.ref('reports').push({ t: Date.now(), type: 'nopay', from: 'rider', uid, orderId, ref: String(snap.ref || ''), name: String(r.name || '').slice(0, 80), phone: String(r.phone || '').slice(0, 24),
+    msg: 'Pelanggan tidak bayar tunai RM' + cashDue(snap).toFixed(2) + (note ? ' — ' + note : ''), loc });
+  return { ok: true };
+});
+
+/** Rider arrival timestamps are written only for the assigned rider. */
+exports.riderMarkArrival = onCall({ region: REGION }, async (req) => {
+  const uid = requireAuth(req);
+  const orderId = cleanId(req.data && req.data.orderId);
+  const kind = String(req.data && req.data.kind || '');
+  if (!['pickup','drop'].includes(kind)) throw new HttpsError('invalid-argument','Lokasi ketibaan tidak sah.');
+  const ref = db.ref('orders/' + orderId);
+  let marked = false;
+  const tx = await txn(ref, order => {
+    marked = false;
+    if (order === null) return order; // [P1]
+    if (order.riderUid !== uid) return;
+    if (kind === 'pickup' && order.status === 'diterima' && !order.arrivedAt) {
+      order.arrivedAt = Date.now(); order.t = Object.assign({}, order.t || {}, { arrived: order.arrivedAt }); marked = true; return order;
+    }
+    if (kind === 'drop' && order.status === 'diambil' && !order.arrivedDropAt) {
+      order.arrivedDropAt = Date.now(); order.t = Object.assign({}, order.t || {}, { arrivedDrop: order.arrivedDropAt }); marked = true; return order;
+    }
+    return;
+  });
+  if (!tx.committed || !marked) throw new HttpsError('failed-precondition','Ketibaan tidak dapat direkodkan. Semak pemilikan dan status pesanan.');
+  return { ok:true, orderId, kind };
+});
+
+/** Customer receipt confirmation / non-receipt report.
+ * Only the authenticated customer who created a completed order may submit it.
+ * Uses Admin SDK so customers do not need direct write access to orders/{id}/conf.
+ */
+exports.customerConfirmReceipt = onCall({ region: REGION }, async (req) => {
+  const uid = requireAuth(req);
+  const orderId = cleanId(req.data && req.data.orderId);
+  const value = String(req.data && req.data.value || '');
+  const message = String(req.data && req.data.message || '').trim().slice(0, 240);
+  if (!['ok', 'issue'].includes(value)) {
+    throw new HttpsError('invalid-argument', 'Pilihan pengesahan tidak sah.');
+  }
+  if (value === 'issue' && !message) {
+    throw new HttpsError('invalid-argument', 'Sila pilih sebab laporan.');
+  }
+  const customerSnap = await db.ref('customers/' + uid).once('value');
+  const customerProfile = customerSnap.val() || {};
+  if (customerProfile.status === 'blocked') {
+    throw new HttpsError('permission-denied', 'Akaun Customer disekat. Pengesahan pesanan tidak dibenarkan.');
+  }
+  const orderRef = db.ref('orders/' + orderId);
+  let applied = false;
+  const tx = await txn(orderRef, (order) => {
+    applied = false;
+    if (order === null) return order; // [P1]
+    if (order.customerUid !== uid || order.status !== 'selesai') return;
+    if (order.conf) return;
+    order.conf = { v: value, t: Date.now() };
+    if (value === 'issue') order.conf.m = message;
+    applied = true;
+    return order;
+  });
+  if (!tx.committed || !applied) {
+    const snap = await orderRef.once('value');
+    const order = snap.val();
+    if (order && order.customerUid !== uid) throw new HttpsError('permission-denied', 'Anda bukan pemilik pesanan ini.');
+    if (order && order.conf) throw new HttpsError('already-exists', 'Pengesahan atau laporan telah dihantar.');
+    if (order && order.status !== 'selesai') throw new HttpsError('failed-precondition', 'Pengesahan hanya tersedia selepas pesanan selesai.');
+    throw new HttpsError('not-found', 'Pesanan tidak ditemui.');
+  }
+  if (value === 'issue') {
+    const reportId = 'receipt_' + orderId;
+    await db.ref('reports/' + reportId).set({
+      type: 'customer', orderId, ref: String(tx.snapshot.val().ref || ''),
+      from: 'customer', customerUid: uid,
+      name: String(tx.snapshot.val().name || ''),
+      msg: 'BELUM TERIMA: ' + message, status: 'baru', createdAt: Date.now()
+    });
+  }
+  return { ok: true, orderId, value };
+});
+
+
+function safePhone(raw) { return normalizeMsisdn(raw); }
+
+exports.getCustomerSession = onCall({ region: REGION }, async (req) => {
+  const uid = requireAuth(req);
+  const snap = await db.ref("customers/" + uid).once("value");
+  const p = snap.val() || {};
+  if (p.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Admin.");
+  return { uid, phone: p.phone || "", verified: p.phoneVerified === true,
+    profileComplete: p.profileComplete === true, status: p.status || "active",
+    name: p.name || "", address: p.address || "" };
+});
+
+exports.saveCustomerProfile = onCall({ region: REGION }, async (req) => {
+  const uid = requireAuth(req), d = req.data || {};
+  const name = String(d.name || "").trim().replace(/\s+/g, " ").slice(0,100);
+  const address = String(d.address || "").trim().slice(0,300);
+  if (name.length < 3 || address.length < 8) throw new HttpsError("invalid-argument", "Nama penuh dan alamat lengkap diperlukan.");
+  const ref = db.ref("customers/" + uid), snap = await ref.once("value"), p = snap.val() || {};
+  if (p.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat.");
+  // V91.1 (keputusan Pengasas): OTP bukan prasyarat simpan profil. Nombor yang sudah disahkan OTP kekal;
+  // jika belum, nombor disimpan TANPA ditanda phoneVerified (createCustomerOrder tetap menyemak sendiri).
+  const upd = { name, address, profileComplete: true, updatedAt: Date.now() };
+  if (!(p.phoneVerified === true && p.phone)) {
+    if (!d.phone) throw new HttpsError("invalid-argument", "Nombor telefon diperlukan.");
+    upd.phone = normalizeMsisdn(d.phone);
+    if (!p.createdAt) upd.createdAt = Date.now();
+  }
+  await ref.update(upd);
+  return { ok: true, profileComplete: true, phone: upd.phone || p.phone, verified: p.phoneVerified === true };
+});
+
+exports.adminListCustomers = onCall({ region: REGION }, async (req) => {
+  if (!isAdmin(req)) throw new HttpsError("permission-denied", "Akses Admin sahaja.");
+  const snap = await db.ref("customers").once("value");
+  const data = snap.val() || {};
+  return Object.entries(data).map(([uid,p]) => ({
+    uid, name: p && p.name || "", phone: p && p.phone || "",
+    address: p && p.address || "", status: p && p.status || "active",
+    profileComplete: !!(p && p.profileComplete), createdAt: p && p.createdAt || 0,
+    blockedAt: p && p.blockedAt || 0, blockReason: p && p.blockReason || ""
+  })).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+});
+
+exports.adminSetCustomerBlocked = onCall({ region: REGION }, async (req) => {
+  if (!isAdmin(req)) throw new HttpsError("permission-denied", "Akses Admin sahaja.");
+  const uid = String(req.data && req.data.uid || "");
+  const blocked = req.data && req.data.blocked === true;
+  const reason = String(req.data && req.data.reason || "").trim().slice(0,300);
+  if (!/^[A-Za-z0-9_-]{6,128}$/.test(uid)) throw new HttpsError("invalid-argument", "ID pengguna tidak sah.");
+  const ref = db.ref("customers/" + uid), snap = await ref.once("value"), p = snap.val();
+  if (!p || !(p.phoneVerified || p.profileComplete)) throw new HttpsError("not-found", "Akaun Customer tidak ditemui.");
+  await ref.update(blocked ? {
+    status:"blocked", blockedAt:Date.now(), blockedBy:req.auth.uid,
+    blockReason:reason || "Disekat oleh Admin"
+  } : {
+    status:"active", unblockedAt:Date.now(), unblockedBy:req.auth.uid,
+    blockReason:null, blockedAt:null, blockedBy:null
+  });
+  if (blocked) {
+    try { await getAuth().revokeRefreshTokens(uid); }
+    catch (e) { console.error("Unable to revoke Customer refresh tokens", uid, e); }
+  }
+  return { ok:true, status:blocked?"blocked":"active" };
+});
+
+const custGuard = require("./lib/custguard");
+exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
+  const uid=requireAuth(req), d=req.data||{}, src=d.order||{}, ci=d.contact||{}, orderId=cleanId(d.orderId);
+  const text=(v,n)=>String(v==null?"":v).trim().slice(0,n);
+  const point=p=>{const lat=Number(p&&p.lat),lng=Number(p&&p.lng);if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180)throw new HttpsError("invalid-argument","Lokasi tidak sah.");return{lat,lng,addr:text(p.addr,200)};};
+  const phone=text(ci.phone,20),km=Number(src.km),vehicle=text(src.vehicle,20),service=text(src.service,40),pay=text(src.pay,20);
+  if(!phone||!Number.isFinite(km)||km<=0||km>250||!["Motor","Kereta"].includes(vehicle)||!["cash","online"].includes(pay)||!service)throw new HttpsError("invalid-argument","Maklumat tempahan tidak lengkap atau tidak sah.");
+  const verifiedSnap = await db.ref("customers/" + uid).once("value");
+  const customer = verifiedSnap.val() || {};
+  if (customer.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Admin.");
+  await custGuard.beforeOrder(db, req, uid, pay);   // anti-akaun palsu: akaun sebenar + had tunai akaun baharu
+  // V91.1 (keputusan Pengasas): OTP bukan prasyarat. Wajib profil lengkap (nama, telefon, alamat) dan telefon sepadan dengan profil.
+  // Had 30 saat per telefon di bawah kekal; kontak menyimpan status pengesahan untuk semakan Admin.
+  if (customer.profileComplete !== true || !customer.phone || normalizeMsisdn(phone) !== customer.phone) {
+    throw new HttpsError("failed-precondition", "Tekan “Simpan maklumat Customer” (nama penuh, telefon dan alamat) sebelum membuat tempahan.");
+  }
+  const pick=point(src.pick),drop=point(src.drop);if(!pick.addr||!drop.addr)throw new HttpsError("invalid-argument","Alamat ambil dan hantar diperlukan.");
+  const itemEst=pay==="cash"?money(src.itemEst||0):0,rain=src.rain===true;
+  const fare=fin.deliveryFare(km,vehicle),rainFee=rain?2:0;
+  const price=Math.round((fare+rainFee)*100)/100;                        // jumlah dibayar Customer (tanpa tip) — sama seperti LIVE
+  const fcfg=(await db.ref("settings/finance").once("value")).val()||{};
+  const newFormula=!!fcfg.formulaStart&&Date.now()>=Number(fcfg.formulaStart);
+  const cfg=await db.ref("publicConfig/walletMinCash").once("value"),minCash=Math.max(0,Number(cfg.val())||0),need=pay==="cash"?Math.max(Math.round((fare+(rain?2:0)+itemEst)*100)/100,minCash):0;   // Escrow: kunci ≥ jumlah dibayar pelanggan (tambang+hujan+barang) & ≥ paras minimum
+  const now=Date.now(),ref=text(src.ref,30)||("RKB-"+orderId.slice(0,4).toUpperCase());
+  const order={ref,createdAt:now,status:"baru",customerUid:uid,service,vehicle,pick,drop,notes:text(src.notes,600),name:customer.name,km:Math.round(km*10)/10,rain,rainFee,fare,tip:0,price,pay,itemEst,need,...(pay==="cash"?{escrow:1}:{}),
+    riderPay:newFormula?fin.splitDelivery({fare,rainFee}).rm.rider:Math.round(price*80)/100,     // formula baharu hanya selepas formulaStart
+    formula:newFormula?fin.FORMULA_VERSION:"legacy-80"};
+  if(pay==="online")Object.assign(order,K1.holdFields("tempah",order,now));   // bayar dahulu: tiada tawaran Rider sehingga Admin sahkan
+  const phoneKey=customer.phone.replace(/[^0-9]/g,"");
+  const contact={customerUid:uid,phone:customer.phone,phoneKey,phoneVerified:customer.phoneVerified===true,recv:text(ci.recv,100)};
+  const limitRef=db.ref("ratelimit/"+phoneKey);
+  const lock=await tx(limitRef, last=>{
+    if(last&&now-Number(last)<30000)return;
+    return now;
+  });
+  if(!lock.committed)throw new HttpsError("resource-exhausted","Sila tunggu 30 saat sebelum menghantar tempahan baharu.");
+
+  // Claim each order ID atomically; never overwrite an existing order.
+  const orderRef=db.ref("orders/"+orderId);
+  let orderClaimed=false;
+  try{
+    const claim=await tx(orderRef, current=>{
+      if(current!==null)return;
+      return order;
+    });
+    if(!claim.committed){
+      throw new HttpsError("already-exists","ID pesanan telah digunakan. Sila jana ID pesanan baharu.");
+    }
+    orderClaimed=true;
+    await db.ref("orderContacts/"+orderId).set(contact);
+    await custGuard.record(db, uid, orderId, "o", pay);
+  }catch(e){
+    if(orderClaimed){
+      try{
+        await tx(orderRef, current=>{
+          if(current&&current.customerUid===uid&&current.createdAt===now&&current.status==="baru")return null;
+          return;
+        });
+      }catch(cleanupError){
+        console.error("Unable to roll back incomplete customer order",orderId,cleanupError);
+      }
+    }
+    if(e instanceof HttpsError)throw e;
+    console.error("Customer order persistence failed",orderId,e);
+    throw new HttpsError("internal","Pesanan tidak dapat disimpan. Sila cuba semula.");
+  }
+  if(order.payHold){
+    await k1.enqueue(orderId,"tempah",null,order.payment.payBy);
+    return{ok:true,orderId,ref,price,status:"baru",payment:{status:order.payment.status,amountDue:order.payment.amountDue,payBy:order.payment.payBy}};
+  }
+  dispatchApi.offer(orderId,order).catch(e=>console.error("dispatch offer",orderId,e));
+  return{ok:true,orderId,ref,price,status:"baru"};
+});
+
+
+
+/**
+ * Rider-safe dispatch feed.
+ * Returns only fields needed to evaluate/operate a job; no customer name,
+ * phone, receiver details, or orderContacts. Admin SDK reads the source.
+ */
+exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
+  const uid = requireAuth(req);
+  const riderSnap = await db.ref("riders/" + uid).once("value");
+  const rider = riderSnap.val() || {};
+  if (rider.approved !== true || rider.suspended === true) {
+    throw new HttpsError("permission-denied", "Akaun Rider belum diluluskan atau sedang digantung.");
+  }
+  const [ordersSnap, dispSnap] = await Promise.all([db.ref("orders").orderByChild("status").equalTo("baru").once("value"), db.ref("dispatch").once("value")]);
+  const mineSnap = await db.ref("orders").orderByChild("riderUid").equalTo(uid).once("value");
+  const all = Object.assign({}, ordersSnap.val() || {}, mineSnap.val() || {});
+  const disp = dispSnap.val() || {}, nowL = Date.now();
+  const result = {};
+  for (const [id, o] of Object.entries(all)) {
+    if (!o || typeof o !== "object") continue;
+    const available = o.status === "baru" && !o.riderUid;
+    const assigned = o.riderUid === uid;
+    if (!available && !assigned) continue;
+    if (available && o.payHold) continue;                              // Transfer/QR belum disahkan
+    if (available && !canSee(disp[id], uid, nowL)) continue;          // tempoh eksklusif Rider terdekat
+    result[id] = {
+      ref: String(o.ref || id).slice(0, 40),
+      createdAt: Number(o.createdAt || 0),
+      status: String(o.status || ""),
+      riderUid: assigned ? uid : null,
+      service: String(o.service || "").slice(0, 40),
+      vehicle: String(o.vehicle || "").slice(0, 20),
+      pick: o.pick && { lat: Number(o.pick.lat), lng: Number(o.pick.lng), addr: String(o.pick.addr || "").slice(0, 200) },
+      drop: o.drop && { lat: Number(o.drop.lat), lng: Number(o.drop.lng), addr: String(o.drop.addr || "").slice(0, 200) },
+      km: Number(o.km || 0),
+      rain: o.rain === true,
+      rainFee: Number(o.rainFee || 0),
+      price: Number(o.price || 0),
+      pay: String(o.pay || ""),
+      itemEst: Number(o.itemEst || 0),
+      need: Number(o.need || 0),
+      tip: Number(o.tip || 0),
+      cashDue: cashDue(o),                                            // jumlah wajib dikutip (pelayan)
+      vendorPay: escrowVendorPay(o) || null,                          // escrow: dibayar ke kedai dari wallet semasa ambil barang
+      vendorPaidAt: assigned ? Number(o.vendorPaidAt || 0) || null : null,
+      cashCollectedAt: assigned ? Number(o.cashCollectedAt || 0) || null : null,
+      cashIssue: assigned && o.cashIssue ? { at: Number(o.cashIssue.at || 0), resolvedAt: Number(o.cashIssue.resolvedAt || 0) || null } : null,
+      riderPay: Number(o.riderPay || 0),
+      notes: assigned ? String(o.notes || "").slice(0, 300) : "",
+      name: assigned ? String(o.name || "").slice(0, 80) : "",   // nama pelanggan hanya selepas Rider terima (privasi tawaran)
+      t: o.t && typeof o.t === "object" ? o.t : {},
+      offered: !!(disp[id] && disp[id].candidates && disp[id].candidates[uid]),
+      pickPhoto: o.pickPhoto || null, dropPhoto: o.dropPhoto || null, arrivedAt: o.arrivedAt || null, arrivedDropAt: o.arrivedDropAt || null,
+      // Status kedai (Marketplace) supaya Rider nampak bila barang boleh diambil — tiada data peribadi kedai.
+      marketplace: !!(o.marketplace && o.marketplace.vendorUid),
+      vendorStatus: o.marketplace ? String(o.vendorStatus || "") : null,
+      vendorCheck: o.marketplace && o.vendorCheck ? { done: Number(o.vendorCheck.done || 0), total: Number(o.vendorCheck.total || 0) } : null
+    };
+  }
+  return { orders: result, serverTime: Date.now() };
+});
+
+function normalizeMsisdn(raw) {
+  let n = String(raw || "").replace(/[^\d]/g, "");
+  if (n.startsWith("0")) n = "60" + n.slice(1);
+  if (!n.startsWith("60") || n.length < 10 || n.length > 12) {
+    throw new HttpsError("invalid-argument", "Masukkan nombor Malaysia yang sah, contoh 0123456789.");
+  }
+  return n;
+}
+function otpDigest(uid, phone, otp) {
+  return crypto.createHmac("sha256", WA_OTP_PEPPER.value()).update(uid + "|" + phone + "|" + otp).digest("hex");
+}
+
+/** Sends a Meta-approved WhatsApp Authentication template OTP. */
+exports.startWhatsAppOtp = onCall({
+  region: REGION,
+  secrets: [WA_ACCESS_TOKEN, WA_PHONE_NUMBER_ID, WA_OTP_PEPPER]
+}, async (req) => {
+  const uid = requireAuth(req);
+  const phone = normalizeMsisdn(req.data && req.data.phone);
+  const now = Date.now();
+  const existingUid = (await db.ref("customerPhoneIndex/" + phone).once("value")).val();
+  if (existingUid) {
+    const existingProfile = (await db.ref("customers/" + existingUid).once("value")).val() || {};
+    if (existingProfile.status === "blocked") throw new HttpsError("permission-denied", "Nombor ini disekat oleh Admin MYRIDERKU.");
+  }
+  const phoneCooldownRef = db.ref("privatePhoneOtpPhoneIndex/" + phone);
+  const phoneCooldown = await tx(phoneCooldownRef, v => {
+    if (v && Number(v.lastSentAt) && now - Number(v.lastSentAt) < 60000) return;
+    return { lastSentAt: now, uid };
+  });
+  if (!phoneCooldown.committed) {
+    throw new HttpsError("resource-exhausted", "Nombor ini baru menerima OTP. Sila tunggu 60 saat.");
+  }
+  const ref = db.ref("privatePhoneOtp/" + uid);
+  // Reserve cooldown atomically BEFORE contacting Meta to prevent parallel send spam.
+  const reservation = await tx(ref, v => {
+    v = v || {};
+    if (v.lastSentAt && now - Number(v.lastSentAt) < 60000) return;
+    return { phone, lastSentAt: now, sending: true, attempts: 0, verified: false };
+  });
+  if (!reservation.committed) {
+    throw new HttpsError("resource-exhausted", "Sila tunggu 60 saat sebelum meminta kod baharu.");
+  }
+  const otp = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+  const token = WA_ACCESS_TOKEN.value();
+  const phoneNumberId = WA_PHONE_NUMBER_ID.value();
+  const graphVersion = process.env.META_GRAPH_VERSION || "v27.0";
+  const templateName = process.env.WA_OTP_TEMPLATE_NAME || "myriderku_otp";
+  const templateLanguage = process.env.WA_OTP_TEMPLATE_LANGUAGE || "en";
+  const url = `https://graph.facebook.com/${graphVersion}/${phoneNumberId}/messages`;
+  // This payload is for an approved AUTHENTICATION template with a COPY_CODE OTP button.
+  const payload = {
+    messaging_product: "whatsapp",
+    recipient_type: "individual",
+    to: phone,
+    type: "template",
+    template: {
+      name: templateName,
+      language: { code: templateLanguage },
+      components: [
+        { type: "body", parameters: [{ type: "text", text: otp }] },
+        { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: otp }] }
+      ]
+    }
+  };
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      console.error("WhatsApp Cloud API send failed", response.status, result);
+      await ref.update({ sending: false, sendFailedAt: Date.now() });
+      throw new HttpsError("unavailable", "WhatsApp gagal menghantar kod. Semak nombor atau cuba sebentar lagi.");
+    }
+    await ref.update({
+      digest: otpDigest(uid, phone, otp),
+      expiresAt: now + 5 * 60 * 1000,
+      sending: false,
+      attempts: 0,
+      verified: false,
+      messageId: result.messages && result.messages[0] && result.messages[0].id || null
+    });
+    return { ok: true, expiresInSeconds: 300, retryAfterSeconds: 60 };
+  } catch (e) {
+    if (e instanceof HttpsError) throw e;
+    await ref.update({ sending: false, sendFailedAt: Date.now() });
+    console.error("WhatsApp Cloud API request error", e);
+    throw new HttpsError("unavailable", "Sambungan WhatsApp tidak berjaya. Cuba semula selepas 60 saat.");
+  }
+});
+
+/** Verifies the OTP and records the verified phone against the authenticated UID. */
+exports.verifyWhatsAppOtp = onCall({
+  region: REGION,
+  secrets: [WA_OTP_PEPPER]
+}, async (req) => {
+  const tempUid = requireAuth(req);
+  const phone = normalizeMsisdn(req.data && req.data.phone);
+  const otp = String(req.data && req.data.otp || "").replace(/\D/g, "");
+  if (!/^\d{6}$/.test(otp)) throw new HttpsError("invalid-argument", "Kod OTP mesti 6 digit.");
+  const otpRef = db.ref("privatePhoneOtp/" + tempUid);
+  let outcome = "invalid";
+  const tx = await txn(otpRef, v => {
+    outcome = "expired";
+    if (v === null) return v; // [P1]
+    if (v.phone !== phone || v.verified || Number(v.expiresAt) < Date.now() || Number(v.attempts || 0) >= 5) {
+      outcome = "expired"; return;
+    }
+    const expected = String(v.digest || ""), actual = otpDigest(tempUid, phone, otp);
+    const ok = expected.length === actual.length && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(actual));
+    if (!ok) { v.attempts = Number(v.attempts || 0) + 1; outcome = "wrong"; return v; }
+    v.verified = true; v.verifiedAt = Date.now(); outcome = "verified"; return v;
+  });
+  if (outcome !== "verified" || !tx.committed) {
+    const messages = { expired:"Kod tamat tempoh atau had cubaan dicapai. Minta kod baharu.", wrong:"Kod tidak tepat. Semak semula kod WhatsApp." };
+    throw new HttpsError("failed-precondition", messages[outcome] || "Pengesahan gagal.");
+  }
+
+  // Claim the phone number exactly once. The index is the uniqueness lock.
+  const indexRef = db.ref("customerPhoneIndex/" + phone);
+  const claim = await txn(indexRef, existing => existing || tempUid);
+  if (!claim.committed) throw new HttpsError("aborted", "Nombor telefon sedang digunakan. Cuba semula.");
+  const customerUid = String(claim.snapshot.val());
+  const customerRef = db.ref("customers/" + customerUid);
+  const existing = (await customerRef.once("value")).val() || {};
+  if (existing.status === "blocked") {
+    throw new HttpsError("permission-denied", "Nombor ini disekat oleh Admin MYRIDERKU. Hubungi Admin untuk semakan.");
+  }
+  if (existing.phone && existing.phone !== phone) {
+    throw new HttpsError("failed-precondition", "Akaun ini telah dipautkan kepada nombor telefon lain.");
+  }
+  await customerRef.update({
+    phone, phoneVerified:true, phoneVerifiedAt:Date.now(),
+    status: existing.status || "active",
+    createdAt: existing.createdAt || Date.now(),
+    lastLoginAt:Date.now(),
+    ...(existing.name ? {} : { profileComplete:false })
+  });
+  const customToken = await getAuth().createCustomToken(customerUid, { customer:true, phoneVerified:true });
+  return { ok:true, verified:true, customToken, uid:customerUid, existingAccount:customerUid !== tempUid,
+    profileComplete:existing.profileComplete===true, name:existing.name||"", address:existing.address||"" };
+});
+
+
+/* ===================== V93: modul tambahan ===================== */
+const customerCallables = require("./customer");
+exports.listCustomerOrders = onCall({ region: REGION }, (req) => customerCallables.listCustomerOrders(db, requireAuth(req), req.data));
+exports.customerCancelOrder = onCall({ region: REGION }, async (req) => {
+  const r = await customerCallables.customerCancelOrder(db, requireAuth(req), req.data);
+  dispatchApi.clearOffers(String(req.data && req.data.orderId)).catch(() => {});
+  return r;
+});
+
+const dispatchApi = require("./dispatch")(db, requireAuth);
+exports.riderDeclineOrder = onCall({ region: REGION }, dispatchApi.riderDeclineOrder);
+
+const chat = require("./chat")(db, requireAuth, isAdmin);
+exports.chatSend = onCall({ region: REGION }, chat.chatSend);
+exports.chatFetch = onCall({ region: REGION }, chat.chatFetch);
+
+const shops = require("./shops")(db, requireAuth, isAdmin);
+exports.vendorSetCover = onCall({ region: REGION }, shops.vendorSetCover);
+exports.shopCover = onRequest({ region: REGION }, shops.shopCover);
+/* Kongsi Jejak: pautan jejak awam bertoken untuk penerima (data ringkas sahaja) */
+const trackShare = require("./trackshare")(db, requireAuth, isAdmin);
+exports.trackShareCreate = onCall({ region: REGION }, trackShare.trackShareCreate);
+exports.trackPublic = onRequest({ region: REGION }, trackShare.trackPublic);
+exports.rateOrder = onCall({ region: REGION }, shops.rateOrder);
+exports.adminRebuildShopRatings = onCall({ region: REGION, timeoutSeconds: 300 }, shops.adminRebuildShopRatings);
+
+// PRO V2 — Mata Prestasi, Peringkat & Ranking (data sebenar; tiada wang)
+const perf = require("./perf")(db, requireAuth, isAdmin);
+/* Kunci Ciri (suis Admin, dikuatkuasa backend). Semakan kesediaan Billplz dipasang selepas rahsia ditakrifkan di bawah. */
+const featChecks = {};
+const feat = require("./features")(db, isAdmin, featChecks);
+const PERF_OFF = "Prestasi & Ranking dihentikan sementara oleh Admin MYRIDERKU.";
+exports.perfMe = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfMe(req); });
+exports.perfBoard = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfBoard(req); });
+exports.featureFlags = onCall({ region: REGION }, feat.api.featureFlags);
+/* Komuniti MYRIDERKU (modul berasingan; tiada kaitan dengan tempahan/pembayaran/wallet). */
+/* Notifikasi push telefon (FCM) — fail-closed sehingga Admin tetapkan kunci Web Push & aktifkan suis pushTelefon. */
+const push = require("./push")(db, isAdmin, feat);
+featChecks.pushTelefon = () => push.ready();
+exports.pushConfig = onCall({ region: REGION }, push.api.pushConfig);
+exports.pushRegister = onCall({ region: REGION }, push.api.pushRegister);
+exports.pushUnregister = onCall({ region: REGION }, push.api.pushUnregister);
+exports.adminPush = onCall({ region: REGION }, push.api.adminPush);
+/* Pencetus RTDB BERASINGAN: hanya membaca perubahan dan menghantar push. Tidak menulis ke pesanan, wallet atau ledger;
+   ralat push tidak menjejaskan tempahan. */
+const { onValueWritten } = require("firebase-functions/v2/database");
+const RTDB_INSTANCE = process.env.RTDB_INSTANCE || "riderkb-fe7e1-default-rtdb";
+exports.pushOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onOrder(e.params.id, e.data.before.val(), e.data.after.val()));
+exports.pushOnDispatch = onValueWritten({ ref: "/dispatch/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onDispatch(e.params.id, e.data.before.val(), e.data.after.val()));
+exports.pushOnVorder = onValueWritten({ ref: "/vorders/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onVorder(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()));
+/* Gambar Komuniti → Cloudinary (socialmedia.js). Nilai Cloudinary dibaca secara malas (ditakrif di bawah, bahagian Gambar produk). */
+/* Kunci Cloudinary dibersihkan (tanda petik, ruang, awalan NAMA=, CLOUDINARY_URL) — satu sumber untuk semua modul. */
+const cldCreds = require("./lib/cldcred").wrap({ cloudName: () => CLOUDINARY_CLOUD_NAME.value(), apiKey: () => CLOUDINARY_API_KEY.value(), apiSecret: () => CLOUDINARY_API_SECRET.value() });
+const socialCld = cldCreds;
+const social = require("./social")(db, requireAuth, isAdmin, feat, () => perf.stats(false), push, socialCld);
+exports.social = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, social.api.social);
+exports.adminSocial = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, social.api.adminSocial);
+/* Ikuti Kedai: menu / promosi baharu → notifikasi pengikut. BACA SAHAJA vmenu & vshops; ralat tidak menjejaskan Marketplace. */
+exports.socialOnMenu = onValueWritten({ ref: "/vmenu/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => social.onMenu(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()));
+exports.socialOnShopPromo = onValueWritten({ ref: "/vshops/{v}/promo", instance: RTDB_INSTANCE, region: REGION }, (e) => social.onShopPromo(e.params.v, e.data.before.val(), e.data.after.val()));
+/* Cabaran Mingguan: juara diberi LENCANA setiap Ahad 23:55 waktu Malaysia (sekali seminggu; tiada wang). */
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+exports.socialWeeklyAward = onSchedule({ schedule: "55 23 * * 0", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300 }, async () => { await social.awardWeek(); });
+exports.adminPerfConfig = onCall({ region: REGION, timeoutSeconds: 300 }, perf.adminPerfConfig);
+
+// PRO V2 — MYRIDERKU AI (bebas penyedia; kunci dalam Secret Manager; fail-closed)
+const AI_API_KEY = defineSecret("AI_API_KEY");
+const ai = require("./ai")(db, requireAuth, isAdmin, AI_API_KEY);
+exports.aiStatus = onCall({ region: REGION, secrets: [AI_API_KEY] }, ai.aiStatus);
+exports.aiAsk = onCall({ region: REGION, secrets: [AI_API_KEY], timeoutSeconds: 60 }, ai.aiAsk);
+exports.adminAiConfig = onCall({ region: REGION, secrets: [AI_API_KEY] }, ai.adminAiConfig);
+exports.adminAiUsage = onCall({ region: REGION }, ai.adminAiUsage);
+
+const mk = require("./marketplace")(db, requireAuth, isAdmin);
+exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
+exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);
+exports.riderSaveProof = onCall({ region: REGION }, mk.riderSaveProof);
+exports.riderPublishLocation = onCall({ region: REGION }, mk.riderPublishLocation);
+
+const pb = require("./pembimbing")(db, requireAuth, isAdmin, {
+  landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/",
+  accountCreated: async (uid) => Date.parse((await getAuth().getUser(uid)).metadata.creationTime)
+});
+exports.pembimbingMe = onCall({ region: REGION }, pb.pembimbingMe);
+exports.pembimbingClaim = onCall({ region: REGION }, pb.pembimbingClaim);
+exports.pembimbingDevice = onCall({ region: REGION }, pb.pembimbingDevice);
+exports.pembimbingDashboard = onCall({ region: REGION }, pb.pembimbingDashboard);
+exports.refClick = onRequest({ region: REGION }, pb.refClick);
+exports.adminListRewards = onCall({ region: REGION }, pb.adminListRewards);
+exports.adminReviewReward = onCall({ region: REGION }, pb.adminReviewReward);
+exports.adminResolveFlag = onCall({ region: REGION }, pb.adminResolveFlag);
+
+const settleApi = require("./settle")(db, isAdmin, pb);
+exports.adminApplyLedger = onCall({ region: REGION }, settleApi.adminApplyLedger);
+exports.adminLedgerSummary = onCall({ region: REGION }, settleApi.adminLedgerSummary);
+exports.adminSettleOrder = onCall({ region: REGION }, async (req) => {
+  if (!isAdmin(req)) throw new HttpsError("permission-denied", "Admin sahaja.");
+  const d = req.data || {};
+  return d.vendorUid ? settleApi.settleMarketplace(String(d.vendorUid), cleanId(d.orderId)) : settleApi.settleDelivery(cleanId(d.orderId));
+});
+
+/* Pembayaran Billplz — rahsia dipasang HANYA pada fungsi pembayaran, supaya fungsi lain boleh di-deploy tanpanya. */
+const BILLPLZ_API_KEY = defineSecret("BILLPLZ_API_KEY");
+const BILLPLZ_XSIGN_KEY = defineSecret("BILLPLZ_XSIGN_KEY");
+const BILLPLZ_COLLECTION_ID = defineString("BILLPLZ_COLLECTION_ID", { default: "BELUM_DITETAPKAN" });
+const BILLPLZ_PAYOUT_COLLECTION_ID = defineString("BILLPLZ_PAYOUT_COLLECTION_ID", { default: "BELUM_DITETAPKAN" });
+const BILLPLZ_SANDBOX = defineBoolean("BILLPLZ_SANDBOX", { default: true });
+const PAY_SECRETS = [BILLPLZ_API_KEY, BILLPLZ_XSIGN_KEY];
+const safe = (f) => { try { const v = f(); return v === "BELUM_DITETAPKAN" ? "" : v; } catch (_) { return ""; } };   // nilai lalai = belum ditetapkan → fail-closed
+const bank = require("./bank")(db, requireAuth, isAdmin);
+const payments = require("./payments")(db, requireAuth, isAdmin, {
+  bankOf: (uid) => bank.verifiedBank(uid),
+  onOrderPaid: (orderId, vendorUid) => k1.releaseExternal(orderId, vendorUid, "billplz"),
+  apiKey: () => safe(() => BILLPLZ_API_KEY.value()), xKey: () => safe(() => BILLPLZ_XSIGN_KEY.value()),
+  collectionId: () => safe(() => BILLPLZ_COLLECTION_ID.value()), payoutCollectionId: () => safe(() => BILLPLZ_PAYOUT_COLLECTION_ID.value()),
+  sandbox: () => BILLPLZ_SANDBOX.value(),
+  callbackUrl: () => process.env.API_BASE_URL ? String(process.env.API_BASE_URL).replace(/\/$/, "") + "/api/req?fn=billplzWebhook" : `https://${REGION}-${process.env.GCLOUD_PROJECT}.cloudfunctions.net/billplzWebhook`,
+  returnUrl: () => (process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/") + "bayaran.html"
+});
+/* Bayaran Online: perlu kunci Billplz sebenar DAN suis Admin "bayaranOnline" (lalai MATI). Webhook TIDAK disekat
+   supaya bil sedia ada tetap disahkan. */
+featChecks.gambarKomuniti = () => { try { const v = (f) => { const x = String(f() || "").trim(); return x && x !== "BELUM_DITETAPKAN"; }; return v(socialCld.cloudName) && v(socialCld.apiKey) && v(socialCld.apiSecret); } catch (_) { return false; } };
+featChecks.bayaranOnline = () => !!(safe(() => BILLPLZ_API_KEY.value()) && safe(() => BILLPLZ_XSIGN_KEY.value()) && safe(() => BILLPLZ_COLLECTION_ID.value()));
+featChecks.topup = featChecks.bayaranOnline;
+exports.adminFeatureFlags = onCall({ region: REGION, secrets: [...PAY_SECRETS, "CLOUDINARY_API_SECRET"] }, feat.api.adminFeatureFlags);
+exports.paymentCreate = onCall({ region: REGION, secrets: PAY_SECRETS }, async (req) => {
+  await feat.require("bayaranOnline", "Bayaran dalam talian belum diaktifkan oleh Admin MYRIDERKU. Sila guna Tunai/COD.");
+  if ((req.data || {}).purpose === "topup") await feat.require("topup", "Top Up Wallet AKAN DATANG — belum diaktifkan.");
+  const d = req.data || {};
+  if (["order", "marketplace"].includes(d.purpose)) await k1.billGuard(String(d.orderId || ""), d.vendorUid);
+  const r = await payments.paymentCreate(req);
+  if (["order", "marketplace"].includes(d.purpose)) await k1.noteBill(String(d.orderId || ""), d.vendorUid).catch((e) => console.error("noteBill", e));   // jangan tamatkan semasa pelanggan di halaman FPX
+  return r;
+});
+exports.paymentStatus = onCall({ region: REGION }, payments.paymentStatus);
+exports.billplzWebhook = onRequest({ region: REGION, secrets: PAY_SECRETS }, payments.billplzWebhook);
+exports.adminReconcilePayments = onCall({ region: REGION, secrets: PAY_SECRETS }, payments.adminReconcilePayments);
+/* Admin Pro (Command Centre): papan pemuka, transaksi & audit — baca sahaja, Admin sahaja. */
+const adminPro = require("./adminpro")(db, isAdmin);
+exports.adminOverview = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminOverview);
+exports.adminTransactions = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminTransactions);
+exports.adminAuditLog = onCall({ region: REGION }, adminPro.adminAuditLog);
+exports.adminPaymentRefunds = onCall({ region: REGION }, payments.adminPaymentRefunds);
+exports.adminPaymentRefund = onCall({ region: REGION }, payments.adminPaymentRefund);
+exports.withdrawRequest = onCall({ region: REGION }, async (req) => {
+  await feat.require("pengeluaran", "Pengeluaran wallet dihentikan sementara oleh Admin MYRIDERKU. Baki anda selamat.");
+  return payments.withdrawRequest(req);
+});
+/* Tanpa rahsia: aliran manual boleh di-deploy sebelum Billplz wujud. Untuk Payment Order API, tambah `secrets: PAY_SECRETS`
+   di sini selepas rahsia dicipta (tanpanya panggilan API gagal secara selamat → payoutStatus 'gagal-api'). */
+exports.adminReviewWithdrawal = onCall({ region: REGION }, payments.adminReviewWithdrawal);
+/* Maklumat Bank (semua peranan). Disimpan di bankAccounts/{uid} (Rules: tiada akses klien); Admin sahkan setiap perubahan. */
+exports.bankGet = onCall({ region: REGION }, bank.bankGet);
+exports.bankSave = onCall({ region: REGION }, bank.bankSave);
+exports.adminBankList = onCall({ region: REGION }, bank.adminBankList);
+exports.adminBankReview = onCall({ region: REGION }, bank.adminBankReview);
+
+/* Gambar produk Vendor — Cloudinary Free, signed upload. API Secret HANYA dalam Secret Manager (CLOUDINARY_API_SECRET);
+   Cloud Name & API Key ialah pemboleh ubah persekitaran (functions/.env.<projek>). Lalai = BELUM_DITETAPKAN → fail-closed. */
+const CLOUDINARY_API_SECRET = defineSecret("CLOUDINARY_API_SECRET");
+const CLOUDINARY_CLOUD_NAME = defineString("CLOUDINARY_CLOUD_NAME", { default: "BELUM_DITETAPKAN" });
+const CLOUDINARY_API_KEY = defineString("CLOUDINARY_API_KEY", { default: "BELUM_DITETAPKAN" });
+const IMG_SECRETS = [CLOUDINARY_API_SECRET];
+const images = require("./images")(db, requireAuth, isAdmin, cldCreds);
+/* Bayar Dahulu (Transfer / DuitNow QR) dengan pengesahan Admin — k1pay.js. Resit → Cloudinary peribadi (bukan RTDB). */
+const k1 = K1(db, requireAuth, isAdmin, {
+  cld: cldCreds,
+  offer: (id, o) => dispatchApi.offer(id, o),
+  billplzOn: async () => featChecks.bayaranOnline() && await feat.isOn("bayaranOnline"),
+  onExpired: (id) => payments.closeOrderBills(id, "expired")      // bil Billplz pesanan tamat ditutup → tidak boleh dibayar lewat
+});
+exports.customerGetPayment = onCall({ region: REGION, secrets: [...IMG_SECRETS, ...PAY_SECRETS] }, k1.customerGetPayment);
+exports.submitPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, k1.submitPaymentProof);
+exports.adminListPendingPayments = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.adminListPendingPayments);
+exports.adminGetPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.adminGetPaymentProof);
+exports.adminVerifyManualPayment = onCall({ region: REGION }, k1.adminVerifyManualPayment);
+exports.adminRejectPaymentProof = onCall({ region: REGION }, k1.adminRejectPaymentProof);
+exports.adminSavePaymentSettings = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, k1.adminSavePaymentSettings);
+/* Rider OS (FASA 1): suis, kumpulan perintis & pilihan paparan Rider (riderui.js). Paparan sahaja — tiada perubahan pesanan/wallet. */
+const riderUi = require("./riderui")(db, requireAuth, isAdmin, feat);
+exports.riderOsStatus = onCall({ region: REGION }, riderUi.riderOsStatus);
+exports.riderSetUi = onCall({ region: REGION }, riderUi.riderSetUi);
+exports.adminRiderOs = onCall({ region: REGION }, riderUi.adminRiderOs);
+/* Tempoh Simpan Gambar (imgretention.js): gambar tidak penting dibuang selepas tempoh; lalai MATI, Admin hidupkan. */
+const imgRet = require("./imgretention")(db, isAdmin, (p) => social.media.drop(p));
+social.hooks.feed = () => imgRet.maybe();
+exports.adminImgRetention = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, imgRet.admin);
+exports.imgRetention = onSchedule({ schedule: "17 3 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300, secrets: ["CLOUDINARY_API_SECRET"] }, async () => { await imgRet.scheduled(); });
+exports.k1ExpireUnpaid = onSchedule({ schedule: "every 1 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION, secrets: PAY_SECRETS }, async () => { const now = Date.now(); await k1.expireDue(now); await payments.sweepOpenBills(now); });
+exports.productImageSign = onCall({ region: REGION, secrets: IMG_SECRETS }, images.productImageSign);
+exports.productImagesSet = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, images.productImagesSet);
+exports.adminImageStatus = onCall({ region: REGION, secrets: IMG_SECRETS }, images.adminImageStatus);
+exports.productImagesOnMenu = onValueWritten({ ref: "/vmenu/{v}/{id}", instance: RTDB_INSTANCE, region: REGION, secrets: IMG_SECRETS },
+  (e) => images.onMenuItemWritten(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()).catch((err) => console.error("productImagesOnMenu", err)));

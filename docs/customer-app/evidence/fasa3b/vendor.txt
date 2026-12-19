@@ -1,0 +1,2 @@
+Vendor: 13/13 checksum sepadan; rujukan vendor dalam index.html: 6
+JUMLAH: PASS

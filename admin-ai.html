@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#1B3A5C"><title>MYRIDERKU Admin · AI & Prestasi</title>
+<style>
+:root{--red:#EA6529;--gold:#EA6529;--navy:#1B3A5C;--ink:#14213d;--mut:#5f6b7f;--line:#e3e7ef;--bg:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:900px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy);display:flex;align-items:center;gap:8px}h2 img{width:34px;height:34px}
+.mut{color:var(--mut);font-size:12px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}
+.btn{border:0;border-radius:9px;padding:9px 13px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px}.btn.r{background:var(--red)}.btn.g{background:var(--gold);color:#1b1300}.btn:disabled{opacity:.4}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}.kv div{border:1px solid var(--line);border-radius:10px;padding:9px}.kv b{display:block;font-size:16px;color:var(--navy);word-break:break-all}
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.fm label{font-size:12px;font-weight:700;color:var(--mut)}.fm input,.fm select{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit;margin-top:3px}
+.warn{background:#fff7e0;border:1px solid #efd27f;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6}.on{color:#11683a;font-weight:800}.off{color:var(--red);font-weight:800}.hide{display:none}
+.roles label{margin-right:14px;font-weight:700}
+code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
+</style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
+</head><body>
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>MYRIDERKU AI · Prestasi</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="card"><h2><img src="myriderku-mark-tile.png" alt="">Status MYRIDERKU AI</h2><div id="st" class="kv"></div>
+      <div class="warn" style="margin-top:10px"><b>Kunci API</b> disimpan dalam Google Secret Manager sebagai <code>AI_API_KEY</code>, bukan di sini dan bukan dalam pangkalan data. Untuk menetapkannya, jalankan dalam Cloud Shell:<br>
+        <code>printf '%s' 'KUNCI_ANDA' | gcloud secrets versions add AI_API_KEY --data-file=- --project riderkb-fe7e1</code><br>
+        kemudian deploy semula fungsi <code>aiStatus, aiAsk, adminAiConfig</code>. Selagi kunci belum ditetapkan, AI kekal <b>BELUM AKTIF</b> (fail-closed).</div></div>
+    <div class="card"><h2>Konfigurasi penyedia & kawalan kos</h2>
+      <div class="fm">
+        <div><label>Penyedia</label><select id="provider"><option value="deepseek">DeepSeek</option><option value="openai">OpenAI</option><option value="custom">Lain-lain (OpenAI-compatible)</option></select></div>
+        <div><label>Model (cth. deepseek-chat)</label><input id="model" placeholder="ikut penyedia"></div>
+        <div><label>URL API (kosong = lalai penyedia)</label><input id="baseUrl" placeholder="https://…/chat/completions"></div>
+        <div><label>Token maksimum setiap jawapan</label><input id="maxTokens" type="number" min="64" max="1500"></div>
+        <div><label>Had soalan / pengguna / hari</label><input id="dailyPerUser" type="number" min="0"></div>
+        <div><label>Had soalan keseluruhan / hari</label><input id="dailyGlobal" type="number" min="0"></div>
+        <div><label>Had token / bulan</label><input id="monthlyTokenCap" type="number" min="0"></div>
+        <div><label>Bajet / bulan (USD, 0 = guna had token sahaja)</label><input id="monthlyBudgetUsd" type="number" min="0" step="0.01"></div>
+        <div><label>Harga input (USD / 1 juta token)</label><input id="priceInPer1M" type="number" min="0" step="0.001"></div>
+        <div><label>Harga output (USD / 1 juta token)</label><input id="priceOutPer1M" type="number" min="0" step="0.001"></div>
+      </div>
+      <div class="roles" style="margin:12px 0">Dibuka untuk: <label><input type="checkbox" data-r="customer"> Pelanggan</label><label><input type="checkbox" data-r="rider"> Rider</label><label><input type="checkbox" data-r="vendor"> Vendor</label><label><input type="checkbox" data-r="admin"> Admin</label></div>
+      <button class="btn" id="save" type="button">Simpan konfigurasi</button> <button class="btn r" id="onB" type="button">Aktifkan AI</button> <button class="btn g" id="offB" type="button">Matikan AI</button>
+      <span class="mut" id="msg"></span></div>
+    <div class="card"><h2>Penggunaan bulan ini</h2><div id="use" class="kv"></div>
+      <table style="margin-top:10px"><thead><tr><th>Masa</th><th>Peranan</th><th>Status</th><th>Token</th><th>Kos (USD)</th></tr></thead><tbody id="log"></tbody></table>
+      <div class="mut" style="margin-top:6px">Log hanya menyimpan metadata. Kandungan soalan dan jawapan tidak disimpan.</div></div>
+    <div class="card"><h2>Mata Prestasi & Ranking</h2>
+      <div class="mut" style="margin-bottom:8px">Formula telus (perf-v1): Mata = wSelesai × pesanan selesai + wBintang × Σ(bintang − 3). Pesanan sendiri tidak dikira; had pesanan dikira bagi setiap pelanggan sehari. Tiada wang atau komisen terlibat.</div>
+      <div class="fm"><div><label>wSelesai</label><input id="wSelesai" type="number" min="0" max="100"></div><div><label>wBintang</label><input id="wBintang" type="number" min="0" max="100"></div>
+        <div><label>Had pesanan / pelanggan / hari</label><input id="perCustomerPerDay" type="number" min="1" max="50"></div><div><label>Minimum pesanan untuk ranking</label><input id="minRank" type="number" min="0" max="100"></div></div>
+      <button class="btn" id="pSave" type="button" style="margin-top:10px">Simpan & kira semula</button> <span class="mut" id="pMsg"></span></div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=108"></script>
+<script>
+(function(){
+  var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var dt=function(t){return t?new Date(t).toLocaleString('ms-MY'):'—'};
+  var NUM=['maxTokens','dailyPerUser','dailyGlobal','monthlyTokenCap','monthlyBudgetUsd','priceInPer1M','priceOutPer1M'];
+  var REASON={ok:'AKTIF',disabled:'DIMATIKAN oleh Admin','no-key':'BELUM AKTIF — kunci API belum ditetapkan','no-model':'BELUM AKTIF — model/URL belum ditetapkan',budget:'DIHENTIKAN — had bulanan dicapai','global-limit':'DIHENTIKAN — had harian dicapai'};
+  function show(r){
+    var c=r.data.config, s=r.data.state;
+    $('st').innerHTML='<div>Status<b class="'+(s.active?'on':'off')+'">'+esc(REASON[s.reason]||s.reason)+'</b></div><div>Kunci API (Secret Manager)<b class="'+(r.data.keyConfigured?'on':'off')+'">'+(r.data.keyConfigured?'Ditetapkan':'Belum ditetapkan')+'</b></div><div>Penyedia<b>'+esc(c.provider)+'</b></div><div>Model berkesan<b>'+esc(r.data.effective.model||'—')+'</b></div><div>URL berkesan<b style="font-size:12px">'+esc(r.data.effective.url||'—')+'</b></div>';
+    $('provider').value=c.provider; $('model').value=c.model||''; $('baseUrl').value=c.baseUrl||'';
+    NUM.forEach(function(k){ $(k).value=c[k]; });
+    document.querySelectorAll('[data-r]').forEach(function(x){ x.checked=c.roles[x.dataset.r]!==false; });
+    $('onB').disabled=c.enabled===true; $('offB').disabled=c.enabled!==true;
+  }
+  function load(set){ $('msg').textContent='…'; return V.adminAiConfig(set).then(function(r){ show(r); $('msg').textContent=set?'Disimpan ✓':''; },function(e){ $('msg').textContent=e.message; }); }
+  function usage(){ return V.adminAiUsage().then(function(r){ var u=r.data.usage||{};
+    $('use').innerHTML='<div>Bulan<b>'+esc(r.data.month)+'</b></div><div>Permintaan<b>'+(u.req||0)+'</b></div><div>Berjaya<b>'+(u.ok||0)+'</b></div><div>Token<b>'+(u.tokens||0).toLocaleString()+'</b></div><div>Anggaran kos<b>USD '+(u.cost||0).toFixed(4)+'</b></div><div>Hari ini<b>'+r.data.today+' soalan</b></div>';
+    $('log').innerHTML=(r.data.recent||[]).map(function(x){return '<tr><td>'+esc(dt(x.at))+'</td><td>'+esc(x.role)+'</td><td>'+(x.ok?'<span class="on">OK</span>':'<span class="off">'+esc(x.err||'gagal')+'</span>')+'</td><td>'+x.tok+'</td><td>'+(+x.cost||0).toFixed(5)+'</td></tr>'}).join('')||'<tr><td colspan="5" class="mut">Belum ada penggunaan.</td></tr>'; }); }
+  $('save').onclick=function(){ var s={provider:$('provider').value,model:$('model').value.trim(),baseUrl:$('baseUrl').value.trim(),roles:{}};
+    NUM.forEach(function(k){ if($(k).value!=='') s[k]=Number($(k).value); });
+    document.querySelectorAll('[data-r]').forEach(function(x){ s.roles[x.dataset.r]=x.checked; }); load(s); };
+  $('onB').onclick=function(){ var t=prompt('Aktifkan MYRIDERKU AI untuk pengguna?\nAI kekal fail-closed jika kunci API belum ditetapkan.\nTaip AKTIF untuk sahkan:'); if(t!=='AKTIF') return; load({enabled:true,confirm:'AKTIF'}); };
+  $('offB').onclick=function(){ if(confirm('Matikan MYRIDERKU AI untuk semua pengguna?')) load({enabled:false}); };
+  function perf(p){ $('pMsg').textContent='Mengira…'; return V.adminPerfConfig(p||{}).then(function(r){ var c=r.data.cfg; ['wSelesai','wBintang','perCustomerPerDay','minRank'].forEach(function(k){ $(k).value=c[k]; });
+    $('pMsg').textContent='Dikira '+dt(r.data.at)+' · '+r.data.riders+' rider · '+r.data.vendors+' kedai'; },function(e){ $('pMsg').textContent=e.message; }); }
+  $('pSave').onclick=function(){ var p={}; ['wSelesai','wBintang','perCustomerPerDay','minRank'].forEach(function(k){ if($(k).value!=='') p[k]=Number($(k).value); }); perf(p); };
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide');
+    Promise.all([load(),usage(),perf()]).catch(function(){});
+  });
+})();
+</script>
+</body></html>

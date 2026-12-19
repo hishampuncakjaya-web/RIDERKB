@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ms"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MYRIDERKU | Kedai</title><meta name="theme-color" content="#182E4A">
+<title>MYRIDERKU | Kedai</title><meta name="theme-color" content="#1B3A5C">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-customer-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-customer.png">
+<link rel="icon" type="image/png" href="icon-customer-v3-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-customer-v3.png">
 <link rel="stylesheet" href="app.css">
 <style>
 .shop{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
@@ -32,6 +32,9 @@ body{padding-bottom:90px}
 <link rel="stylesheet" href="myriderku-v38-design.css?v=39">
 <link rel="stylesheet" href="myriderku-v41-fixes.css?v=41">
 <link rel="stylesheet" href="myriderku-v43-complete.css?v=44">
+<link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Pesan terus dari kedai rakan kami</div></div><a class="hbtn" href="index.html">‹ Utama</a></header>
@@ -43,8 +46,8 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=38"></script>
-<script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('kedai')</script>
+<script src="common.js?v=101"></script>
+<script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,r2}=RKB;
 const Q=new URLSearchParams(location.search);
@@ -64,7 +67,7 @@ async function home(){
   view('<div class="card mut">Memuatkan kedai…</div>');
   let last=null; try{ last=JSON.parse(localStorage.getItem(SK)||'null') }catch(_){}
   try{ shops=(await RKB.db.ref('vshops').once('value')).val()||{} }catch(e){ view('<div class="card">Tak dapat memuatkan kedai. Semak internet dan cuba lagi.<div class="acts"><button class="btn" onclick="home()">🔄 Cuba lagi</button></div></div>'); return }
-  const E=Object.entries(shops).sort((a,b)=>(!!b[1].open-!!a[1].open)||String(a[1].name).localeCompare(String(b[1].name)));
+  const E=Object.entries(shops).filter(([,s])=>s&&s.suspended!==true).sort((a,b)=>(!!b[1].open-!!a[1].open)||String(a[1].name).localeCompare(String(b[1].name)));
   let activeCat='Semua', query='';
   const cats=['Semua','Makanan & Minuman','Runcit & Mini Mart','Fesyen & Pakaian','Kecantikan & Penjagaan Diri','Kesihatan & Farmasi','Elektronik & Telefon','Hardware & Perkakasan','Automotif & Alat Ganti','Pertanian & Hasil Kampung','Hadiah & Bunga','Dobi & Cucian','Servis & Pembaikan','Lain-lain'];
   const draw=()=>{

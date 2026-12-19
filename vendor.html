@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ms"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MYRIDERKU Vendor</title><meta name="theme-color" content="#182E4A">
+<meta charset="utf-8"><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>MYRIDERKU Vendor</title><meta name="theme-color" content="#1B3A5C">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest-vendor.webmanifest">
-<link rel="icon" type="image/png" href="icon-vendor-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-vendor.png">
+<link rel="icon" type="image/png" href="icon-vendor-v3-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-vendor-v3.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MYRIDERKU Vendor">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
@@ -32,8 +32,16 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
 .mi{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .mi:last-child{border:0}.mi .nm{font-weight:700}.mi.off .nm{opacity:.5;text-decoration:line-through}
 .qb{width:38px;min-height:38px;padding:0;border-radius:10px}
-.modal{position:fixed;inset:0;z-index:6000;background:#000c;display:flex;align-items:flex-end;justify-content:center;padding:12px}
-.mbox{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--card);border-radius:24px;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+.modal{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:6000;background:#000c;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.mbox{width:100%;max-width:520px;max-height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border-radius:24px;padding:18px 16px 16px;scroll-padding:64px 0 140px}
+/* Borang produk: tajuk melekat di atas, mesej + butang Simpan melekat di bawah (sentiasa kelihatan, juga semasa papan kekunci dibuka) */
+.mform>.mhead{position:sticky;top:-18px;z-index:3;margin:-18px -16px 6px;padding:16px 16px 10px;background:inherit;border-bottom:1px solid #e3e8ef;border-radius:24px 24px 0 0}
+.mform>.mhead h3{margin:0}
+.mform>.mfoot{position:sticky;bottom:-16px;z-index:3;margin:14px -16px -16px;padding:10px 16px 14px;background:inherit;border-top:1px solid #e3e8ef;border-radius:0 0 24px 24px}
+.mform>.mfoot .err:empty,.mform>.mfoot #imgStat:empty{display:none}
+.mform>.mfoot .err{max-height:30vh;overflow:auto;margin-bottom:8px;overflow-wrap:anywhere}
+.mform>.mfoot .acts{margin-top:0}
+.price-preview .pv-note{display:block;margin-top:4px;color:#3b5b4a}
 .big2{font-size:26px;font-weight:900}
 
 /* V52: kontras borang Vendor dan maklumat markup */
@@ -47,8 +55,13 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
 .loc-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
 .loc-state{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card2);margin-top:10px;font-size:13px}
 .loc-help{font-size:12px;color:var(--mut);line-height:1.5;margin-top:7px}
+.loc-find{display:flex;gap:8px;margin-top:8px}.loc-find input{flex:1;min-width:0;margin:0}.loc-find .btn{flex:none;margin:0}
+html body #vendorMap .myr-map-fs-exit{background:#fff!important;color:#0d1b2e!important;border:1px solid #d5dbe4!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important}
+html body #vendorMap.myr-map-fs .myr-map-fs-exit{background:#EA6529!important;color:#fff!important;border-color:#EA6529!important}
+html body #locLock.unsaved{color:#b45309!important;font-weight:800}
 .mi .mut{color:var(--mut);line-height:1.5}
 @media(prefers-reduced-motion:no-preference){.tg,.btn{transition:background .18s ease,transform .12s ease}}
+.cov-prev{height:150px;border-radius:14px;background:#1B3A5C;display:grid;place-items:center;color:#cbd5e1;font-size:13px;background-size:cover;background-position:center;border:1px solid var(--line)}
 </style>
 <link rel="stylesheet" href="myriderku-brand.css">
 <link rel="stylesheet" href="myriderku-ui.css">
@@ -66,9 +79,17 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
 <link rel="stylesheet" href="health-check.css?v=78">
 <link rel="stylesheet" href="myriderku-standard.css?v=1">
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
+<link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="stylesheet" href="vendor-2026.css?v=3">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+html body .v-esc{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5b400;color:#3d2c00!important;font-size:13px;font-weight:700;line-height:1.45}
+html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#05603a!important}
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
 </head><body class="role-vendor">
 <div class="wrap">
-<header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div></header>
+<header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="Program Pembimbing"><i aria-hidden="true">🤝</i><span>Pembimbing</span></a></div></header>
 
 <div id="login" class="pad hide"><div class="card"><form id="lf" onsubmit="return false"><h3 id="ltitle">Log masuk vendor</h3>
   <div id="regf" class="hide"><label>Nama pemilik</label><input id="rn" autocomplete="name" maxlength="60"><label>No. telefon</label><input id="rp" type="tel" placeholder="0123456789" autocomplete="tel" maxlength="20"><label>Nama kedai</label><input id="rs" maxlength="60"></div>
@@ -92,8 +113,14 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
   <label>Alamat</label><input id="sa" maxlength="200" autocomplete="street-address">
   <label>Penerangan ringkas</label><input id="sd" maxlength="160">
   <label>Promosi kedai (pilihan)</label><input id="sp" maxlength="80" placeholder="Cth: Diskaun 10% sebelum 12 tengah hari">
+  <label>Gambar kedai (gambar sebenar)</label>
+  <div class="cov-box"><div id="covPrev" class="cov-prev"><span>Tiada gambar lagi</span></div>
+    <div class="mut" style="font-size:12px;line-height:1.5;margin:6px 0">Ambil gambar sebenar hadapan kedai atau hidangan terbaik anda dalam cahaya terang. Gambar ini dipaparkan kepada pelanggan. Jangan guna gambar dari internet atau kartun.</div>
+    <input type="file" id="covIn" accept="image/*" capture="environment" hidden>
+    <div class="acts"><button class="btn gry" id="covBtn" type="button">📷 Ambil / pilih gambar</button><button class="btn gry hide" id="covDel" type="button">Buang</button></div><div class="mut" id="covMsg"></div></div>
   <label>📍 Lokasi kedai pada peta</label>
-  <div class="loc-help">Cari lokasi kedai dengan GPS atau gerakkan pin ke pintu masuk kedai yang tepat. Lokasi hanya dikunci selepas anda menekan Simpan.</div>
+  <div class="loc-help">Cari alamat, tekan <b>My Location</b>, <b>tekan pada peta</b> atau <b>seret pin</b> ke pintu masuk kedai yang tepat. Lokasi hanya dikunci selepas anda menekan Simpan.</div>
+  <div class="loc-find"><input id="sfind" maxlength="120" placeholder="Cari jalan / taman / bandar" autocomplete="off" enterkeyhint="search"><button class="btn gry" id="sfindB" type="button">🔎 Cari</button></div>
   <div id="vendorMap" role="application" aria-label="Peta lokasi kedai vendor"></div>
   <div class="loc-tools">
     <button class="btn gry" id="sgeo" type="button">◎ My Location</button>
@@ -107,28 +134,32 @@ html[data-theme="light"] .warn{background:#fff4dc;color:#7a4b00}
 <div id="app" class="hide">
  <div data-p="order" class="pad">
   <div class="card"><div class="sw"><div><div class="big" id="openT">Kedai TUTUP</div><div class="mut" id="openS">Pelanggan tak boleh tempah</div></div><button class="tg" id="openB" type="button" aria-label="Buka atau tutup kedai"></button></div></div>
-  <div class="stats" id="stats"></div>
+  <div class="stats v26-stats" id="stats"></div>
+  <div class="v26-h" id="oHead">Pesanan aktif</div>
   <div id="olist"></div>
+  <div id="ohist"></div>
+  <div class="v26-h">Alat kedai</div>
+  <div id="proGrid"></div><div id="proKom"></div>
  </div>
  <div data-p="menu" class="pad hide">
-  <button class="btn full" id="addI">➕ Tambah produk</button>
-  <div class="card"><h3>Menu &amp; Stok</h3><div id="mlist"></div></div>
+  <button class="btn full" id="addI">+ Tambah produk</button>
+  <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
  </div>
  <div data-p="sales" class="pad hide">
   <div class="stats" id="sstats"></div>
   <div class="card"><h3>7 hari terakhir (jualan anda)</h3><div class="bars" id="bars"></div></div>
   <div class="card"><h3>Produk terlaris (30 hari)</h3><div id="top"></div></div>
-  <div class="card"><h3>💸 Bayaran (Payout)</h3><div id="pay"></div></div>
+  <div class="card"><h3>Bayaran (Payout)</h3><div id="pay"></div></div>
  </div>
  <div data-p="more" class="pad hide">
-  <div class="card"><h3>⭐ Ulasan pelanggan</h3><div id="rev"></div></div>
+  <div class="card"><h3>Ulasan pelanggan</h3><div id="rev"></div></div>
   <div class="card"><h3>Tetapan</h3>
-   <button class="btn gry full" id="editP" type="button">✏️ Edit profil &amp; promosi kedai</button>
-   <a class="btn grn full" id="waAdm" target="_blank" rel="noopener" style="margin-top:8px">💬 Sokongan / aduan (WhatsApp)</a>
+   <button class="btn gry full" id="editP" type="button">Edit profil &amp; promosi kedai</button>
+   <a class="btn grn full" id="waAdm" target="_blank" rel="noopener" style="margin-top:8px">Sokongan / aduan (WhatsApp)</a>
    <button class="btn gry full" id="thB" type="button" style="margin-top:8px"></button>
    <button class="btn gry full out" type="button" style="margin-top:8px">Log keluar</button></div>
    </div>
- <nav class="nav"><button data-n="order" class="on"><b>🧾</b>Order<span class="dot hide" id="nDot"></span></button><button data-n="menu"><b>🍔</b>Menu</button><button data-n="sales"><b>📊</b>Jualan</button><button data-n="more"><b>⚙️</b>Lagi</button></nav>
+ <nav class="nav"><button data-n="order" class="on"><b>🧾</b>Order<span class="dot hide" id="nDot"></span></button><button data-n="menu"><b>🍔</b>Menu</button><button data-n="sales"><b>📊</b>Jualan</button><button data-href="komuniti.html?as=vendor" type="button"><b>💬</b>Komuniti</button><button data-n="more"><b>⚙️</b>Lagi</button></nav>
 </div>
 </div>
 <div class="toast hide" id="toast"></div>
@@ -138,6 +169,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__dip=e});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="mrk-loc.js?v=1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -145,17 +177,32 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="cloudinary-config.js"></script>
-<script src="common.js?v=91"></script>
-<script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=91"></script>
+<script src="common.js?v=101"></script>
+<script src="map-controls.js?v=89"></script>
+<script src="v81-callables.js?v=108"></script>
+<script src="myriderku-pro.js?v=9"></script>
+<script src="qrcode.js?v=1"></script>
+<script src="promo-kedai.js?v=1"></script>
+<script src="kongsi-jejak.js?v=1"></script>
+<script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('KB Vendor')</script>
 <script>
 /*PURE*/
 const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const doneAt=o=>(o.t&&+o.t.selesai)||+o.createdAt||0;
 const itemsSum=o=>Math.round(Object.values(o.items||{}).reduce((a,i)=>a+(+i.p||0)*(+i.q||0),0)*100)/100;
-const subOf=o=>o.sub!=null?+o.sub:itemsSum(o);                 // apa yang vendor terima (harga asal vendor, tanpa markup platform)
+const subOf=o=>o.sub!=null?+o.sub:itemsSum(o);
+/* Escrow wallet (pesanan tunai baharu): kedai tidak terima tunai daripada Rider; Ambil Sendiri: bahagian MYRIDERKU dikunci dari wallet kedai. */
+function escBox(o){
+  if(o.escrow!==1||o.pay!=='cash'||['ditolak','batal'].includes(o.status)) return '';
+  const r2=n=>Math.round(n*100)/100, f=n=>'RM '+r2(+n||0).toFixed(2);
+  if(o.delivery===true){
+    const paid=['diambil','selesai'].includes(o.riderStatus);
+    return `<div class="v-esc ${paid?'ok':''}">${paid?'✓ '+f(subOf(o))+' dikreditkan ke wallet kedai (dibayar MYRIDERKU)':'🔒 Pembayaran dijamin MYRIDERKU: '+f(subOf(o))+' masuk ke wallet kedai sebaik Rider ambil barang. Jangan terima tunai daripada Rider.'}</div>`;
+  }
+  const share=r2((+o.markup||0)+(+o.small||0)), total=r2(subOf(o)+share);
+  return `<div class="v-esc">💵 Kutip tunai <b>${f(total)}</b> daripada pelanggan semasa ambil barang. Caj platform MYRIDERKU ${f(share)} ${o.status==='selesai'?'telah ditolak dari wallet kedai':(+o.vLock>0?'dikunci dari wallet kedai, ditolak bila Selesai':'akan dikunci dari wallet kedai bila anda terima pesanan')}.</div>`;
+}                 // apa yang vendor terima (harga asal vendor, tanpa markup platform)
 function calc(list,from,to){let g=0,n=0;list.forEach(o=>{if(o.status!=='selesai')return;const t=doneAt(o);if(t>=from&&t<to){g+=subOf(o);n++}});return{net:Math.round(g*100)/100,n}}
 function mismatch(o,menu){ // amaran jika bahagian vendor / harga item tak sepadan menu vendor
   const w=[];const sum=itemsSum(o);if(o.sub!=null&&Math.abs(sum-(+o.sub))>0.009)w.push('Jumlah order RM'+(+o.sub).toFixed(2)+' tak sama dengan jumlah item RM'+sum.toFixed(2));
@@ -170,10 +217,10 @@ const show=id=>['login','pend','susp','setup','app'].forEach(x=>$('#'+x).classLi
 const waLink=(m)=>'https://wa.me/'+(R.cfg.waNumber||'')+(m?'?text='+encodeURIComponent(m):'');
 $('#waAdm').href=waLink('Salam admin, saya vendor MYRIDERKU.');$('#waSup').href=waLink('Salam admin, akaun vendor saya digantung.');
 $('#thB').textContent=RKB_THEME.label();$('#thB').onclick=()=>{RKB_THEME.cycle();$('#thB').textContent=RKB_THEME.label()};
-const ST_L={baru:'🆕 Baru',diterima:'👨‍🍳 Disediakan',siap:'✅ Siap',selesai:'🎉 Selesai',ditolak:'❌ Ditolak',batal:'🚫 Dibatalkan'};
+const ST_L={baru:'Baru',diterima:'Disediakan',siap:'Siap',selesai:'Selesai',ditolak:'Ditolak',batal:'Dibatalkan'};
 
 let user=null,me=null,shop=null,menu={},orders={},payouts={},tab='order',offs=[],dataOffs=[],alarmT=null,editingProfile=false,regMode=false,setupShown=false,nullT=null;
-let L=[];
+let ORDERS=[];
 
 /* ---------- Auth ---------- */
 if(!R.ok){show('login');$('#login').innerHTML='<div class="card">Firebase belum disetup. Lihat FIREBASE-SETUP.md.</div>'}
@@ -200,7 +247,7 @@ auth.onAuthStateChanged(u=>{
   if(R.adminGuard(u,'vendor'))return;
   const on=(ref,cb,er)=>{ref.on('value',cb,er||(e=>toast('Ralat: '+e.code)));offs.push(()=>ref.off('value',cb))};
   on(db.ref('vendors/'+u.uid),s=>{me=s.val();gate()});
-  on(db.ref('vshops/'+u.uid),s=>{shop=s.val();gate()});
+  on(db.ref('vshops/'+u.uid),s=>{shop=s.val();gate();try{drawCover()}catch(_){}});
 });
 }
 
@@ -237,21 +284,27 @@ function startData(){
   on(db.ref('vpayouts/'+user.uid),s=>{payouts=s.val()||{};paint()});
   const q=db.ref('vorders/'+user.uid).orderByChild('createdAt').limitToLast(300);
   let first=true;const seen=new Set();
-  on(q,s=>{orders=s.val()||{};const nw=Object.keys(orders).filter(k=>orders[k].status==='baru'&&!seen.has(k));Object.keys(orders).forEach(k=>seen.add(k));
+  on(q,s=>{orders=Object.fromEntries(Object.entries(s.val()||{}).filter(([,o])=>!(o&&o.payHold)));   /* Transfer/QR: muncul selepas Admin sahkan bayaran */
+    const nw=Object.keys(orders).filter(k=>orders[k].status==='baru'&&!seen.has(k));Object.keys(orders).forEach(k=>seen.add(k));
     if(!first&&nw.length){playVendorAisyahAlert();toast('🆕 Order baru!');notify()}first=false;paint();alarm()});
 }
 function notify(){try{if('Notification' in window&&Notification.permission==='granted')new Notification('🆕 Order baru!',{body:'Buka app untuk terima atau tolak.',tag:'vorder'})}catch(e){}}
 function alarm(){ // ulang bunyi setiap 12s selagi ada order baru belum dijawab
-  clearInterval(alarmT);if(!L.some(o=>o.status==='baru'))return;
-  alarmT=setInterval(()=>{if(L.some(o=>o.status==='baru')&&shop&&shop.open)playVendorAisyahAlert();else clearInterval(alarmT)},4000);
+  clearInterval(alarmT);if(!ORDERS.some(o=>o.status==='baru'))return;
+  alarmT=setInterval(()=>{if(ORDERS.some(o=>o.status==='baru')&&shop&&shop.open)playVendorAisyahAlert();else clearInterval(alarmT)},4000);
 }
 
 /* ---------- Profil kedai ---------- */
 let geo=null,vendorMap=null,vendorPin=null;
-function showGeo(){ $('#sl').textContent=geo?geo[0].toFixed(6)+', '+geo[1].toFixed(6):'belum ditetapkan'; }
+let savedGeo=null,savedLock=false;
+function showGeo(){ $('#sl').textContent=geo?geo[0].toFixed(6)+', '+geo[1].toFixed(6):'belum ditetapkan';
+  const ll=$('#locLock'); if(!ll) return; const same=!!(geo&&savedGeo&&Math.abs(geo[0]-savedGeo[0])<1e-6&&Math.abs(geo[1]-savedGeo[1])<1e-6);
+  if(savedLock&&same){ ll.textContent='🔒 Lokasi tersimpan'; ll.classList.remove('unsaved') }
+  else if(savedLock||geo){ ll.textContent='✏️ Belum disimpan — tekan Simpan'; ll.classList.add('unsaved') }
+  else { ll.textContent='Belum disimpan'; ll.classList.remove('unsaved') } }
 function setVendorGeo(lat,lng,zoom=true){
   geo=[+lat,+lng];showGeo();
-  if(window.L&&vendorMap){if(vendorPin)vendorPin.setLatLng(geo);else vendorPin=L.marker(geo,{draggable:true}).addTo(vendorMap);
+  if(window.L&&vendorMap){if(vendorPin)vendorPin.setLatLng(geo);else vendorPin=window.L.marker(geo,{draggable:true}).addTo(vendorMap);
     vendorPin.off('dragend').on('dragend',e=>{const p=e.target.getLatLng();geo=[p.lat,p.lng];showGeo()});
     if(zoom)vendorMap.setView(geo,17);}
 }
@@ -259,12 +312,15 @@ function initVendorMap(){
   const el=$('#vendorMap');
   if(!el){$('#serr').textContent='Ruang peta tidak ditemui.';return;}
   if(!window.L){$('#serr').textContent='Pustaka peta Leaflet gagal dimuatkan. Semak internet atau sekatan CDN.';return;}
-  const fallback=[6.1256,102.2386],center=geo||fallback;
+  /* Nota: senarai pesanan dinamakan ORDERS (dahulu 'L' yang menimpa pustaka peta Leaflet sehingga peta kosong). */
+  const LF=window.L;
+  /* Tiada lokasi lalai Kota Bharu: guna lokasi pengguna yang tersimpan, jika tiada paparan Malaysia. */
+  const LL=window.MRKLoc&&MRKLoc.get(), fallback=LL?[LL.lat,LL.lng]:[4.2,108.0], center=geo||fallback, z0=geo?17:(LL?14:5);
   try{
     if(!vendorMap){
-      vendorMap=L.map(el,{zoomControl:true,preferCanvas:true}).setView(center,geo?17:13);
+      vendorMap=LF.map(el,{zoomControl:true,preferCanvas:true}).setView(center,z0);
       let tileErrors=0,usingFallback=false;
-      let tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      let tiles=LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
         maxZoom:19,attribution:'&copy; OpenStreetMap',crossOrigin:true
       }).addTo(vendorMap);
       tiles.on('tileerror',()=>{
@@ -272,18 +328,18 @@ function initVendorMap(){
         if(tileErrors>=3&&!usingFallback){
           usingFallback=true;$('#serr').textContent='Menukar sumber peta…';
           try{vendorMap.removeLayer(tiles);}catch(e){}
-          tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
+          tiles=LF.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{
             maxZoom:20,subdomains:'abcd',attribution:'&copy; OpenStreetMap &copy; CARTO',crossOrigin:true
           }).addTo(vendorMap);
-          tiles.once('load',()=>{$('#serr').textContent='';});
+          tiles.once('load',()=>{const e=$('#serr');if(/sumber peta|Peta tidak dapat/.test(e.textContent))e.textContent='';});
           tiles.on('tileerror',()=>{$('#serr').textContent='Peta tidak dapat dimuatkan. Semak sambungan internet atau sekatan rangkaian.';});
         }
       });
-      tiles.on('load',()=>{if(!usingFallback) $('#serr').textContent='';});
-      vendorMap.on('click',e=>setVendorGeo(e.latlng.lat,e.latlng.lng,false));
-    }else{vendorMap.setView(center,geo?17:13);}
+      tiles.on('load',()=>{const e=$('#serr');if(!usingFallback&&/sumber peta|Peta tidak dapat/.test(e.textContent)) e.textContent='';});
+      vendorMap.on('click',e=>{setVendorGeo(e.latlng.lat,e.latlng.lng,false);$('#serr').textContent='Pin dialih. Semak kedudukan, kemudian tekan Simpan.';});
+    }else{vendorMap.setView(center,z0);}
     if(vendorPin){vendorPin.remove();vendorPin=null;}
-    if(geo){vendorPin=L.marker(geo,{draggable:true}).addTo(vendorMap);vendorPin.on('dragend',e=>{const p=e.target.getLatLng();geo=[p.lat,p.lng];showGeo();});}
+    if(geo){vendorPin=LF.marker(geo,{draggable:true}).addTo(vendorMap);vendorPin.on('dragend',e=>{const p=e.target.getLatLng();geo=[p.lat,p.lng];showGeo();});}
     [80,250,600,1200].forEach(t=>setTimeout(()=>{try{vendorMap.invalidateSize({pan:false});}catch(e){}},t));
     if(window.ResizeObserver&&!el.__rkbMapResizeObserver){
       el.__rkbMapResizeObserver=new ResizeObserver(()=>{try{vendorMap&&vendorMap.invalidateSize({pan:false});}catch(e){}});
@@ -297,19 +353,44 @@ function openSetup(){
   $('#stT').textContent=shop?'Edit profil kedai':'Siapkan profil kedai';
   $('#sn').value=s.name||me.shop||'';$('#sbiz').value=s.businessType||'kedai';$('#sc').value=s.cat||'Makanan & Minuman';$('#sa').value=s.addr||'';$('#sd').value=s.desc||'';$('#sp').value=s.promo||'';
   geo=(s.lat!=null&&s.lng!=null)?[s.lat,s.lng]:null;showGeo();
-  $('#locLock').textContent=s.locationLocked?'🔒 Lokasi tersimpan':'Belum disimpan';
+  savedGeo=geo?geo.slice():null; savedLock=!!s.locationLocked; showGeo();
   $('#scan').classList.toggle('hide',!shop);setTimeout(initVendorMap,120);
 }
 $('#sgeo').onclick=()=>{if(!navigator.geolocation){$('#serr').textContent='Peranti tak sokong lokasi.';return}$('#serr').textContent='Mengesan lokasi GPS…';navigator.geolocation.getCurrentPosition(p=>{setVendorGeo(p.coords.latitude,p.coords.longitude);$('#serr').textContent='Lokasi GPS dipilih. Semak pin sebelum simpan.'},()=>{$('#serr').textContent='Lokasi tak dapat dikesan. Benarkan akses lokasi dan pastikan HTTPS.'},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
+async function vendorFind(){ const q=($('#sfind').value||$('#sa').value||'').trim(); if(q.length<3){$('#serr').textContent='Taip nama jalan, taman atau bandar untuk dicari.';$('#sfind').focus();return}
+  $('#serr').textContent='Mencari “'+q+'”…'; const B=window.MRKLoc&&MRKLoc.bias?MRKLoc.bias():{};
+  const go=async t=>{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my'+(B.viewbox||'')+'&q='+encodeURIComponent(t),{headers:{'Accept-Language':'ms'}});const j=await r.json();return j&&j[0]?j[0]:null};
+  try{ let h=await go(q); if(!h&&B.place) h=await go(q+', '+B.place); if(!h){$('#serr').textContent='Alamat tidak dijumpai. Cuba nama jalan/taman yang lain, atau tekan terus pada peta.';return}
+    setVendorGeo(+h.lat,+h.lon); $('#serr').textContent='Dijumpai: '+String(h.display_name||'').split(',').slice(0,3).join(',')+'. Seret pin ke pintu masuk kedai yang tepat, kemudian tekan Simpan.' }
+  catch(e){ $('#serr').textContent='Carian gagal. Semak internet dan cuba lagi.' } }
+$('#sfindB').onclick=vendorFind; $('#sfind').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();vendorFind()}});
 $('#sresetgeo').onclick=()=>{geo=null;if(vendorPin){vendorPin.remove();vendorPin=null}showGeo();$('#serr').textContent='Pilih lokasi dengan menekan peta atau My Location.'};
 $('#scan').onclick=()=>{editingProfile=false;setupShown=false;gate()};
 $('#editP').onclick=()=>{editingProfile=true;gate()};
+
+/* V93: gambar kedai sebenar — dimampatkan di telefon (≤1200px WebP/JPEG), disimpan melalui pelayan, dihidangkan oleh shopCover. */
+async function compressCover(file){
+  const img=await new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=rej;im.src=u});
+  for(const [mx,q] of [[1200,.78],[1000,.7],[900,.62],[760,.55]]){
+    const sc=Math.min(1,mx/Math.max(img.width,img.height)),w=Math.round(img.width*sc),h=Math.round(img.height*sc),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+    let d=c.toDataURL('image/webp',q); if(!/^data:image\/webp/.test(d)) d=c.toDataURL('image/jpeg',q); if(d.length<=350000) return d;
+  }
+  throw new Error('Gambar terlalu besar. Cuba gambar lain.');
+}
+function drawCover(){ const p=document.getElementById('covPrev'); if(!p) return; const v=shop&&shop.coverV;
+  if(v){ p.style.backgroundImage='url("'+MYRIDERKU_V81.fnUrl('shopCover')+'?u='+encodeURIComponent(user.uid)+'&v='+v+'")'; p.innerHTML=''; document.getElementById('covDel').classList.remove('hide'); }
+  else { p.style.backgroundImage=''; p.innerHTML='<span>Tiada gambar lagi</span>'; document.getElementById('covDel').classList.add('hide'); } }
+document.getElementById('covBtn').onclick=()=>document.getElementById('covIn').click();
+document.getElementById('covIn').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; const m=document.getElementById('covMsg'); m.textContent='Memproses gambar…';
+  try{ const d=await compressCover(f); const p=document.getElementById('covPrev'); p.style.backgroundImage='url("'+d+'")'; p.innerHTML=''; m.textContent='Memuat naik…'; await MYRIDERKU_V81.vendorSetCover(d); m.textContent='✅ Gambar kedai disimpan'; }
+  catch(err){ m.textContent='Gagal: '+(err.message||err.code); drawCover(); } e.target.value=''; };
+document.getElementById('covDel').onclick=async()=>{ if(!confirm('Buang gambar kedai?')) return; try{ await MYRIDERKU_V81.vendorSetCover(null); document.getElementById('covMsg').textContent='Gambar dibuang'; }catch(err){ toast('Gagal: '+(err.message||err.code)) } };
 $('#ssave').onclick=async()=>{
   const n=$('#sn').value.trim();$('#serr').textContent='';
   if(!n){$('#serr').textContent='Isi nama kedai.';return}
   if(!geo){$('#serr').textContent='Tetapkan lokasi kedai (butang 📍) supaya rider tahu tempat ambil.';return}
   const v={name:n.slice(0,60),businessType:$('#sbiz').value,cat:$('#sc').value,addr:$('#sa').value.trim().slice(0,200),desc:$('#sd').value.trim().slice(0,160),promo:$('#sp').value.trim().slice(0,80),lat:geo[0],lng:geo[1],locationLocked:true,locationUpdatedAt:Date.now(),open:!!(shop&&shop.open)};
-  try{await db.ref('vshops/'+user.uid).update(v);await db.ref('vendors/'+user.uid+'/shop').set(v.name);editingProfile=false;setupShown=false;toast('Profil dan lokasi kedai disimpan & dikunci ✅');gate()}
+  try{await db.ref('vshops/'+user.uid).update(v);await db.ref('vendors/'+user.uid+'/shop').set(v.name);savedGeo=geo.slice();savedLock=true;showGeo();editingProfile=false;setupShown=false;toast('Profil dan lokasi kedai disimpan & dikunci ✅');gate()}
   catch(e){$('#serr').textContent='Gagal simpan: '+(e.code||e.message)}
 };
 
@@ -317,51 +398,109 @@ $('#ssave').onclick=async()=>{
 $('#openB').onclick=async()=>{
   if(!shop)return;const to=!shop.open;
   if(to&&!Object.values(menu).some(m=>m.on&&m.st!==0)){toast('Tambah sekurang-kurangnya 1 produk yang ada stok dahulu.');return}
-  if(!to&&L.some(o=>o.status==='baru')&&!confirm('Ada order baru belum dijawab. Tutup kedai juga?'))return;
+  if(!to&&ORDERS.some(o=>o.status==='baru')&&!confirm('Ada order baru belum dijawab. Tutup kedai juga?'))return;
   try{await db.ref('vshops/'+user.uid+'/open').set(to);toast(to?'Kedai dibuka 🟢':'Kedai ditutup 🔴');if(to&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){toast('Gagal: '+(e.code||e.message))}
 };
 
 /* ---------- Navigasi tab ---------- */
 $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.dataset.n;paint()};
+/* PRO V2 — grid menu Vendor (fungsi sedia ada + Prestasi, AI, Kongsi, Wallet; tiada perubahan aliran pesanan) */
+(function(){ if(!window.MRPro) return;
+  const go=t=>{tab=t;paint();scrollTo({top:0,behavior:'smooth'})};
+  const shopUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'').replace(/\/(?:c|r|v|a)\/$/,'/')+'customer-shop.html?kedai='+encodeURIComponent(user?user.uid:'');
+  const shareShop=async()=>{   // pautan kedai + kod rujukan Vendor sendiri, poster QR & statistik sebenar
+    if(!user||!window.MRPromo) return MRPro.share({title:'Kongsi kedai anda',sheetTitle:'Promosi & Media Sosial',url:shopUrl(),text:'Jom pesan dari '+((shop&&shop.name)||'kedai kami')+' di MYRIDERKU! 🛵'});
+    let code=null,stats=null; try{ const r=await MYRIDERKU_V81.pembimbingDashboard(); const x=r.data||{}; code=x.code||null;
+      stats=[['Klik pautan kedai (30 hari)',String((x.shopPromo&&x.shopPromo.clicks30)||0)],['Pelanggan baharu melalui kod anda',String((x.stats&&x.stats.signups)||0)]] }catch(_){}
+    const cov=shop&&shop.coverV&&MYRIDERKU_V81.fnUrl?MYRIDERKU_V81.fnUrl('shopCover')+'?u='+encodeURIComponent(user.uid)+'&v='+shop.coverV:null;
+    MRPromo.open({vuid:user.uid,code,stats,coverUrl:cov,shop:{name:(shop&&shop.name)||(me&&me.shop)||'Kedai',cat:shop&&shop.cat,promo:shop&&shop.promo}});
+  };
+  MRPro.grid($('#proGrid'),[
+    {label:'Promosi',ic:'promo',act:()=>{const b=$('#editP');b&&b.click()}},
+    {label:'Kongsi Kedai',ic:'share',act:shareShop},
+    {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'vendor',topup:true,label:'Wallet Kedai',balance:Math.round((+(me&&me.wallet)||0)*100)/100,sub:'Baki tersedia RM '+(Math.round(((+(me&&me.wallet)||0)-(+(me&&me.walletReserved)||0))*100)/100).toFixed(2)+((+(me&&me.walletReserved)||0)>0?' · dikunci RM '+(+me.walletReserved).toFixed(2):'')})},
+    {label:'Jaringan',ic:'users',href:'pembimbing.html?as=vendor'},
+    {label:'Prestasi',ic:'trophy',tone:'gold',act:()=>MRPro.perf('vendor')},
+    {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('vendor')},
+    {label:'Ulasan',ic:'star',act:()=>go('more')},
+    {label:'Bantuan',ic:'help',act:()=>{const a=$('#waAdm');a&&a.href&&open(a.href,'_blank','noopener')}}
+  ]);
+  if(MRPro.community) MRPro.community($('#proKom'),'vendor');
+  $$('.nav [data-href]').forEach(b=>{const e=b.querySelector('b');if(e)e.innerHTML=MRPro.icon('feed',22);b.onclick=()=>{location.href=b.dataset.href}});
+  const nI={order:'order',menu:'box',sales:'chart',more:'store'};
+  $$('.nav button').forEach(b=>{const k=nI[b.dataset.n],e=b.querySelector('b');if(k&&e)e.innerHTML=MRPro.icon(k,22)});
+})();
 
 /* ---------- Lukis ---------- */
 function paint(){
   if(!user||!me||!shop||$('#app').classList.contains('hide'))return;
-  L=Object.entries(orders).map(([id,o])=>Object.assign({id},o)).sort((a,b)=>b.createdAt-a.createdAt);
-  $('#shopT').textContent=shop.name+' 🏪';
+  ORDERS=Object.entries(orders).map(([id,o])=>Object.assign({id},o)).sort((a,b)=>b.createdAt-a.createdAt);
+  $('#shopT').textContent=shop.name;
+  $('#who').textContent=[shop.cat||'Kedai',String(shop.addr||'').split(',').slice(-1)[0].trim()].filter(Boolean).join(' · ');
   $$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==tab));
   $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===tab));
-  const nb=L.filter(o=>o.status==='baru').length,d=$('#nDot');d.textContent=nb;d.classList.toggle('hide',!nb);
-  const op=!!shop.open;$('#openB').classList.toggle('on',op);$('#openT').textContent=op?'Kedai BUKA 🟢':'Kedai TUTUP 🔴';$('#openS').textContent=op?'Menerima tempahan':'Pelanggan tak boleh tempah';
+  const nb=ORDERS.filter(o=>o.status==='baru').length,d=$('#nDot');d.textContent=nb;d.classList.toggle('hide',!nb);
+  const op=!!shop.open;$('#openB').classList.toggle('on',op);$('#openT').textContent=op?'Kedai dibuka':'Kedai ditutup';$('#openS').textContent=op?'Menerima tempahan':'Pelanggan tak boleh tempah';
   if(tab==='order')paintOrders();else if(tab==='menu')paintMenu();else if(tab==='sales')paintSales();else paintMore();
 }
 function paintOrders(){
-  const t0=dayStart(Date.now()),T=calc(L,t0,t0+864e5);
-  $('#stats').innerHTML=[['Baru',L.filter(o=>o.status==='baru').length],['Disediakan',L.filter(o=>o.status==='diterima'||o.status==='siap').length],['Selesai hari ni',T.n],['Jualan anda',rm(T.net)]].map(x=>`<div class="stat"><b>${esc(x[1])}</b><small>${esc(x[0])}</small></div>`).join('');
-  const act=L.filter(o=>['baru','diterima','siap'].includes(o.status)),old=L.filter(o=>!['baru','diterima','siap'].includes(o.status)).slice(0,15);
-  $('#olist').innerHTML=(act.length?act.map(card).join(''):'<div class="card mut" style="text-align:center">Tiada order aktif. '+(shop.open?'Menunggu order…':'Buka kedai untuk terima order.')+'</div>')+(old.length?'<div class="mut" style="margin:14px 4px 4px">Terkini selesai / dibatalkan</div>'+old.map(card).join(''):'');
+  const t0=dayStart(Date.now()),T=calc(ORDERS,t0,t0+864e5);
+  const nNew=ORDERS.filter(o=>o.status==='baru').length;
+  $('#stats').innerHTML=[['Baru',nNew,'new'],['Disediakan',ORDERS.filter(o=>o.status==='diterima'||o.status==='siap').length,'prep'],['Selesai hari ini',T.n,'done'],['Jualan hari ini',rm(T.net),'money']].map(x=>`<div class="stat k-${x[2]}${x[2]==='new'&&nNew?' hot':''}"><b>${esc(x[1])}</b><small>${esc(x[0])}</small></div>`).join('');
+  const act=ORDERS.filter(o=>['baru','diterima','siap'].includes(o.status)),old=ORDERS.filter(o=>!['baru','diterima','siap'].includes(o.status)).slice(0,15);
+  const openIds=new Set([...document.querySelectorAll('#olist details.oc[open],#ohist details.oc[open]')].map(d=>d.dataset.oid));   // kekalkan kad yang dibuka semasa kemas kini masa nyata
+  $('#oHead').textContent='Pesanan aktif'+(act.length?' ('+act.length+')':'');
+  $('#olist').innerHTML=act.length?act.map(card).join(''):'<div class="card v26-empty"><div class="v26-empty-i" aria-hidden="true">'+(shop.open?'🛎️':'🌙')+'</div><b>Tiada pesanan aktif</b><div class="mut">'+(shop.open?'Pesanan baharu akan muncul di sini dengan bunyi amaran.':'Buka kedai untuk mula menerima pesanan.')+'</div></div>';
+  const hWasOpen=!!document.querySelector('#ohist details.v26-hist[open]');
+  $('#ohist').innerHTML=old.length?'<details class="card v26-hist"'+(hWasOpen?' open':'')+'><summary>Sejarah terkini <span class="mut">('+old.length+' pesanan selesai / batal)</span></summary>'+old.map(card).join('')+'</details>':'';
+  openIds.forEach(id=>{ const d=[...document.querySelectorAll('#olist details.oc,#ohist details.oc')].find(x=>x.dataset.oid===id); if(d) d.open=true; });
 }
+function sumItems(o){ const L=Object.values(o.items||{}); if(!L.length) return ''; const f=L.slice(0,2).map(i=>(+i.q||1)+'× '+i.n).join(', '); return L.length>2?f+' +'+(L.length-2)+' lagi':f; }
 function card(o){
-  const items=Object.values(o.items||{}).map(i=>`<div class="it"><span>${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`).join('');
+  const chk=o.chk||{}, ik=Object.keys(o.items||{}), nChk=ik.filter(k=>chk[k]).length, allChk=ik.length>0&&nChk===ik.length;
+  const picked=['diambil','selesai'].includes(o.riderStatus), isDel=o.delivery===true, paidLock=o.status!=='baru'&&o.paymentStatus==='paid';
+  const canBtn=(picked||paidLock)?'':`<button class="btn gry" data-a="can" data-id="${esc(o.id)}">Batal</button>`;
+  const items=o.status==='diterima'
+    ? '<div class="mut" style="margin-bottom:4px"><b>Sahkan setiap item satu persatu</b> semasa disediakan ('+nChk+'/'+ik.length+')</div>'+ik.map(k=>{const i=o.items[k];return `<label class="it" style="cursor:pointer;align-items:center"><span><input type="checkbox" data-chk="${esc(k)}" data-id="${esc(o.id)}" ${chk[k]?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></label>`}).join('')
+    : ik.map(k=>{const i=o.items[k];return `<div class="it"><span>${chk[k]?'✅ ':''}${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`}).join('');
   const w=['baru','diterima'].includes(o.status)?mismatch(o,menu):[];
   let acts='';
-  if(o.status==='baru')acts=`<button class="btn grn" data-a="acc" data-id="${esc(o.id)}">✅ Terima</button><button class="btn gry" data-a="rej" data-id="${esc(o.id)}">❌ Tolak</button>`;
-  if(o.status==='diterima')acts=`<button class="btn grn" data-a="rdy" data-id="${esc(o.id)}">🍽️ Dah siap</button><button class="btn gry" data-a="can" data-id="${esc(o.id)}">🚫 Batal</button>`;
-  if(o.status==='siap')acts=`<button class="btn grn" data-a="fin" data-id="${esc(o.id)}">🎉 Dah diserah</button><button class="btn gry" data-a="can" data-id="${esc(o.id)}">🚫 Batal</button>`;
-  const ph=R.tel(o.phone);
-  return `<details class="card oc s-${esc(o.status)} order-compact"><summary class="order-summary"><b>#${esc(o.ref)}</b><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge">${esc(ST_L[o.status]||o.status)}</span></div>
+  if(o.status==='baru')acts=`<button class="btn grn" data-a="acc" data-id="${esc(o.id)}">Terima pesanan</button><button class="btn gry" data-a="rej" data-id="${esc(o.id)}">Tolak</button>`;
+  if(o.status==='diterima')acts=`<button class="btn grn" data-a="rdy" data-id="${esc(o.id)}" ${allChk?'':'disabled title="Sahkan semua item dahulu"'}>Tandakan siap${allChk?'':' ('+nChk+'/'+ik.length+')'}</button>${canBtn}`;
+  if(o.status==='siap'){
+    if(isDel&&!picked) acts=`<div class="mut" style="flex-basis:100%">🛵 ${o.riderUid?'Rider dalam perjalanan ke kedai. Serahkan barang bila Rider tiba — Rider akan tekan "Ambil barang".':'Menunggu Rider menerima tugasan.'}</div>${canBtn}`;
+    else acts=`<button class="btn grn" data-a="fin" data-id="${esc(o.id)}">${isDel?'Sahkan diserah kepada Rider':'Dah diserah kepada pelanggan'}</button>${isDel?'':canBtn}`;
+  }
+  if(!picked&&paidLock&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">💳 Pelanggan sudah bayar dalam talian — pembatalan perlu melalui Admin MYRIDERKU.</div>`;
+  if(picked&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">🔒 Rider sudah mengambil barang — pesanan tidak boleh dibatalkan.</div>`;
+  if(!['selesai','ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="chat" data-id="${esc(o.id)}">Chat pelanggan</button>`;
+  if(isDel&&(o.riderUid||o.riderName)&&o.riderStatus!=='selesai'&&!['ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="trk" data-id="${esc(o.id)}">Kongsi jejak</button>`;
+  const ph=R.tel(o.phone), closed=['selesai','ditolak','batal'].includes(o.status);
+  /* Paparan sahaja: pesanan lama mungkin tiada medan delivery tetapi ada tag [HANTAR] dalam nota. Tindakan tetap guna isDel. */
+  const delTag=o.delivery===true||(o.delivery==null&&/^\s*\[HANTAR\]/.test(String(o.notes||'')));
+  const noteTxt=String(o.notes||'').replace(/\[#U=[\d.]+;K=[\d.]+;S=[\d.]+\]\s?/,'').replace(/^\s*\[(HANTAR|AMBIL SENDIRI)\]\s*/,'').trim();
+  return `<details class="card oc s-${esc(o.status)} order-compact" data-oid="${esc(o.id)}"${o.status==='diterima'||(o.status==='siap'&&isDel&&picked)?' open':''}><summary class="order-summary v26-sum"><span class="v26-sum-l"><span class="v26-row1"><span class="v26-st st-${esc(o.status)}">${esc(ST_L[o.status]||o.status)}</span><b>#${esc(o.ref)}</b></span><span class="v26-row2">${esc(o.name||'Pelanggan')} · ${esc(R.ago(o.createdAt))}</span><span class="v26-row3">${esc(sumItems(o))}</span></span><span class="v26-sum-r"><b>${rm(subOf(o))}</b><span class="v26-tags"><span class="v26-tag">${delTag?'Hantar':'Ambil sendiri'}</span><span class="v26-tag ${o.pay==='cash'?'':'paid'}">${o.pay==='cash'?'Tunai':(o.paymentStatus==='paid'?'Dibayar':'Online')}</span></span><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge">${esc(ST_L[o.status]||o.status)}</span></div>
   <div class="mut">${esc(R.ago(o.createdAt))} · ${esc(o.pay==='cash'?'Tunai':'Online')}</div>
+  ${escBox(o)}
   <div style="margin:8px 0">${items}<div class="it" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><b>Anda terima</b><b>${rm(subOf(o))}</b></div></div>
-  ${o.notes?`<div class="mut">📝 ${esc(String(o.notes).replace(/\[#U=[\d.]+;K=[\d.]+;S=[\d.]+\]\s?/,''))}</div>`:''}
+  ${noteTxt?`<div class="mut">Nota: ${esc(noteTxt)}</div>`:''}
   ${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}
-  ${o.addr?`<div class="mut">📍 ${esc(o.addr)}</div>`:''}
-  <div class="mut" style="margin-top:6px">👤 ${esc(o.name)} · <a href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">${esc(o.phone)}</a></div>
-  ${o.riderUid||o.riderName?`<details class="rider-assigned-card" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft,rgba(0,0,0,.03))"><summary style="cursor:pointer;font-weight:800">🛵 ${esc(o.riderName||'Rider ditugaskan')} · Lihat butiran</summary><div style="margin-top:7px"><b>${esc(o.riderName||'Rider')}</b></div><div class="mut">${esc(o.riderPlate||'No. pendaftaran belum direkod')} · ${esc(o.riderStatus||'Dalam proses penghantaran')}</div>${o.riderPhone?`<div class="acts"><a class="btn blu sm" href="tel:${esc(String(o.riderPhone))}">📞 Telefon Rider</a><a class="btn grn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(R.tel(o.riderPhone))}">💬 WhatsApp</a></div>`:''}${o.riderLoc&&o.riderLoc.t?`<div class="mut" style="margin-top:5px">📍 Lokasi ${Date.now()-(+o.riderLoc.t)>90000?'tidak terkini':'dikemas kini '+esc(R.ago(o.riderLoc.t))}</div>`:'<div class="mut">Lokasi langsung belum dikongsi kepada Vendor.</div>'}</div></details>`:''}
+  ${o.addr&&!closed?`<div class="mut">Alamat: ${esc(o.addr)}</div>`:''}
+  ${closed?`<div class="mut" style="margin-top:6px">${esc(o.name||'Pelanggan')} · Maklumat hubungan & alamat disembunyikan selepas pesanan ditutup.</div>`:`<div class="mut" style="margin-top:6px">${esc(o.name)} · <a href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">${esc(o.phone)}</a></div>`}
+  ${(o.riderUid||o.riderName)&&!['selesai','ditolak','batal'].includes(o.status)?`<details class="rider-assigned-card" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft,rgba(0,0,0,.03))"><summary style="cursor:pointer;font-weight:800">🛵 ${esc(o.riderName||'Rider ditugaskan')} · Lihat butiran</summary><div style="margin-top:7px"><b>${esc(o.riderName||'Rider')}</b></div><div class="mut">${esc(o.riderPlate||'No. pendaftaran belum direkod')} · ${esc(o.riderStatus||'Dalam proses penghantaran')}</div>${o.riderPhone?`<div class="acts"><a class="btn blu sm" href="tel:${esc(String(o.riderPhone))}">📞 Telefon Rider</a><a class="btn grn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(R.tel(o.riderPhone))}">💬 WhatsApp</a></div>`:''}${o.riderLoc&&o.riderLoc.t?`<div class="mut" style="margin-top:5px">📍 Lokasi ${Date.now()-(+o.riderLoc.t)>90000?'tidak terkini':'dikemas kini '+esc(R.ago(o.riderLoc.t))}</div>`:'<div class="mut">Lokasi langsung belum dikongsi kepada Vendor.</div>'}</details>`:''}
   ${w.length?'<div class="warn">⚠️ Semak sebelum terima:<br>'+w.map(esc).join('<br>')+'</div>':''}
   ${acts?`<div class="acts">${acts}</div>`:''}</div></details>`;
 }
+$('#olist').addEventListener('change',async e=>{
+  const c=e.target.closest('[data-chk]');if(!c)return;c.disabled=true;
+  try{ const r=await MYRIDERKU_V81.vendorCheck(c.dataset.id,c.dataset.chk,c.checked); const p=r&&r.data&&r.data.check; if(p&&p.done===p.total) toast('Semua item disahkan ✅ Tekan "Dah siap".'); }
+  catch(err){ c.checked=!c.checked; toast('Gagal: '+(err.message||err.code)); } finally{ c.disabled=false; }
+});
 $('#olist').onclick=async e=>{
-  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const id=b.dataset.id,o=orders[id];if(!o)return;b.disabled=true;
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const id=b.dataset.id,o=orders[id];if(!o)return;
+  if(b.dataset.a==='chat'){ if(window.MRChat) MRChat.open(id,{title:'Pelanggan #'+(o.ref||'')}); return }
+  if(b.dataset.a==='trk'){ if(window.MRTrack) MRTrack.share(id,o.ref); return }
+  b.disabled=true;
   const base='vorders/'+user.uid+'/'+id+'/'; let stockTaken=false;
   try{
     if(b.dataset.a==='acc'){
@@ -376,10 +515,10 @@ $('#olist').onclick=async e=>{
     else if(b.dataset.a==='fin'){await MYRIDERKU_V81.vendorStatus(id,'complete');toast('Selesai 🎉')}
     else if(b.dataset.a==='can'){
       const why=prompt('Sebab batal:','');if(why===null)return;
-      await MYRIDERKU_V81.vendorStatus(id,'cancel',0,(why||'Dibatalkan kedai').trim().slice(0,120));
-      await returnStock(o);toast('Order dibatalkan');
+      const cr=await MYRIDERKU_V81.vendorStatus(id,'cancel',0,(why||'Dibatalkan kedai').trim().slice(0,120));
+      await returnStock(o);toast(cr&&cr.data&&cr.data.deliveryCancelled?'Order dibatalkan · Rider dimaklumkan':'Order dibatalkan');
     }
-  }catch(err){if(stockTaken) await restoreTakenStock(o);toast('Gagal: '+(err.code||err.message))}
+  }catch(err){if(stockTaken) await restoreTakenStock(o);toast('Gagal: '+(err.message||err.code))}
   finally{b.disabled=false}
 };
 /* stok: tolak semasa terima, pulang semasa batal. Transaksi atomik supaya tak jadi negatif. */
@@ -406,11 +545,12 @@ async function restoreTakenStock(o){for(const i of Object.values(o.items||{}))if
 /* ---------- Menu & stok ---------- */
 function paintMenu(){
   const E=Object.entries(menu).sort((a,b)=>String(a[1].n).localeCompare(String(b[1].n)));
+  $('#mCount').textContent=E.length?'('+E.length+')':'';
   $('#mlist').innerHTML=E.length?E.map(([id,m])=>{
-    const out=m.st===0,pr=m.pp!=null&&m.pp<m.p?`<s class="mut">${rm(m.p)}</s> <b>${rm(m.pp)}</b> 🏷️`:`<b>${rm(m.p)}</b>`;
-    return `<div class="mi ${m.on&&!out?'':'off'}"><div style="min-width:0"><div class="nm">${esc(m.n)}</div>${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;margin:6px 0">`:``}<div class="mut">${pr} · ${m.st===-1?'Stok: tiada had':'Stok: '+esc(m.st)}${out?' · <b style="color:#ef4444">HABIS</b>':''}</div>
-    <div class="acts" style="margin-top:6px">${m.st===-1?'':`<button class="btn gry qb" data-m="dec" data-id="${esc(id)}" aria-label="Kurang stok">−</button><button class="btn gry qb" data-m="inc" data-id="${esc(id)}" aria-label="Tambah stok">+</button>`}<button class="btn gry sm" data-m="edit" data-id="${esc(id)}">✏️ Edit</button><button class="btn gry sm" data-m="del" data-id="${esc(id)}">🗑️</button></div></div>
-    <button class="tg ${m.on?'on':''}" data-m="tog" data-id="${esc(id)}" aria-label="Sedia / tidak sedia"></button></div>`}).join(''):'<div class="mut">Belum ada produk. Tekan ➕ Tambah produk.</div>';
+    const out=m.st===0,pr=m.pp!=null&&m.pp<m.p?`<s class="mut">${rm(m.p)}</s> <b>${rm(m.pp)}</b> <span class="v26-chip c-promo">Promo</span>`:`<b>${rm(m.p)}</b>`;
+    return `<div class="mi v26-mi ${m.on&&!out?'':'off'}">${m.img&&m.img[0]?`<img class="v26-th" src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy">`:`<span class="v26-th v26-th0" aria-hidden="true">${esc(String(m.n||'?').trim().charAt(0).toUpperCase())}</span>`}<div class="v26-mb" style="min-width:0"><div class="nm">${esc(m.n)}</div><div class="v26-pr">${pr}</div><div class="v26-chips"><span class="v26-chip ${out?'c-bad':m.st>0&&m.st<=3?'c-warn':''}">${m.st===-1?'Stok tiada had':out?'HABIS':'Stok: '+esc(m.st)}</span>${m.c?`<span class="v26-chip">${esc(m.c)}</span>`:''}${m.on?'':'<span class="v26-chip">Disembunyi</span>'}</div>
+    <div class="acts" style="margin-top:6px">${m.st===-1?'':`<button class="btn gry qb" data-m="dec" data-id="${esc(id)}" aria-label="Kurang stok">−</button><button class="btn gry qb" data-m="inc" data-id="${esc(id)}" aria-label="Tambah stok">+</button>`}<button class="btn gry sm" data-m="edit" data-id="${esc(id)}">Edit</button><button class="btn gry sm" data-m="del" data-id="${esc(id)}" aria-label="Padam produk">Padam</button></div></div>
+    <button class="tg ${m.on?'on':''}" data-m="tog" data-id="${esc(id)}" aria-label="Sedia / tidak sedia"></button></div>`}).join(''):'<div class="mut">Belum ada produk. Tekan + Tambah produk.</div>';
 }
 $('#mlist').onclick=async e=>{
   const b=e.target.closest('[data-m]');if(!b)return;const id=b.dataset.id,m=menu[id];if(!m)return;const ref=db.ref('vmenu/'+user.uid+'/'+id);
@@ -423,82 +563,176 @@ $('#mlist').onclick=async e=>{
   }catch(err){toast('Gagal: '+(err.code||err.message))}
 };
 $('#addI').onclick=()=>itemModal(null);
+/* ---------- Gambar produk: Cloudinary Free (signed upload melalui backend) ----------
+   API Secret hanya di backend. Pelayar: semak jenis & saiz → mampat (≤1600px, WebP bila disokong) → minta tandatangan
+   sekali guna → muat naik terus ke Cloudinary dengan kemajuan → backend sahkan & simpan URL HTTPS pada produk.
+   Tiada Base64 disimpan dalam RTDB. Cuba semula guna ID produk & muat naik yang sama (tiada produk/gambar berganda). */
+const IMG_TYPES=/^image\/(jpeg|png|webp)$/, IMG_MAX=5*1024*1024;
 async function compressProductImage(file){
-  const img=await new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=reject;im.src=u});
+  const img=await new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(new Error('Fail ini bukan gambar yang sah.'))};im.src=u});
   const scale=Math.min(1,1600/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
-  return await new Promise(resolve=>c.toBlob(resolve,'image/webp',0.78));
+  let b=await new Promise(r=>c.toBlob(r,'image/webp',0.82));
+  if(!b||b.type!=='image/webp') b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));   // pelayar tanpa pengekod WebP
+  if(!b) throw new Error('Gagal memproses gambar.');
+  if(b.size>IMG_MAX) throw new Error('Gambar masih melebihi 5MB selepas dimampatkan.');
+  return b;
 }
-async function uploadProductImage(file){
-  const cfg=window.MYRIDERKU_IMAGE_CONFIG||{};
-  if(!cfg.cloudName||!cfg.uploadPreset||cfg.cloudName==='YOUR_CLOUD_NAME'||cfg.uploadPreset==='YOUR_UNSIGNED_PRESET')throw new Error('Tetapan Cloudinary belum lengkap. Isi cloudName dan uploadPreset dalam cloudinary-config.js.');
-  const blob=await compressProductImage(file);if(!blob)throw new Error('Gagal memproses imej.');
-  const fd=new FormData();fd.append('file',blob,file.name.replace(/\.[^.]+$/,'')+'.webp');fd.append('upload_preset',cfg.uploadPreset);fd.append('folder','myriderku/products');
-  const res=await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloudName)}/image/upload`,{method:'POST',body:fd});
-  const data=await res.json();if(!res.ok||!data.secure_url)throw new Error(data.error?.message||'Muat naik imej gagal.');return data.secure_url;
+function imgErr(e){
+  const m=String((e&&e.message)||e||''), c=String((e&&e.code)||'');
+  if(/resource-exhausted/.test(c)) return m;
+  if(/failed-precondition/.test(c)) return m;
+  if(/unauthenticated/.test(c)) return 'Sesi tamat. Log masuk semula.';
+  if(/internal|unavailable|not-found/.test(c)&&!m) return 'Perkhidmatan muat naik tidak dapat dihubungi. Cuba lagi.';
+  return m||'Muat naik gagal. Cuba lagi.';
+}
+function uploadToCloudinary(blob,sig,onPct){
+  return new Promise((resolve,reject)=>{
+    if(!navigator.onLine) return reject(new Error('Tiada sambungan internet. Sambung semula dan tekan Cuba semula.'));
+    const fd=new FormData();fd.append('file',blob,sig.publicId+(blob.type==='image/webp'?'.webp':'.jpg'));
+    ['api_key','timestamp','signature','folder','public_id','allowed_formats'].forEach(k=>fd.append(k,{api_key:sig.apiKey,timestamp:sig.timestamp,signature:sig.signature,folder:sig.folder,public_id:sig.publicId,allowed_formats:sig.allowedFormats}[k]));
+    const x=new XMLHttpRequest();x.open('POST',sig.uploadUrl);x.timeout=120000;
+    x.upload.onprogress=e=>{if(e.lengthComputable)onPct(Math.round(100*e.loaded/e.total))};
+    x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}
+      if(x.status>=200&&x.status<300&&j.public_id) return resolve(j);
+      const em=(j.error&&j.error.message)||('HTTP '+x.status);
+      // Mesej mentah Cloudinary (tandatangan / "String to sign") tidak dipaparkan kepada Vendor; hanya punca yang difahami.
+      const why=/limit|quota|credit/i.test(em)||x.status===420?'Kuota percuma Cloudinary telah habis. Gambar sedia ada kekal. Cuba lagi kemudian.'
+        :/invalid signature/i.test(em)?'Tetapan muat naik gambar di pelayan MYRIDERKU belum betul (kunci Cloudinary tidak sepadan). Admin MYRIDERKU perlu menyemak tetapan Cloudinary. Cuba semula selepas itu.'
+        :/api[_ ]?key/i.test(em)?'Tetapan muat naik gambar di pelayan MYRIDERKU belum betul (API Key Cloudinary). Cuba semula kemudian.'
+        :/stale request/i.test(em)?'Tandatangan muat naik telah tamat tempoh. Tekan Cuba semula.'
+        :/format|file type|invalid image/i.test(em)?'Format gambar ditolak. Gunakan JPG, PNG atau WebP.'
+        :/file size|too large/i.test(em)?'Gambar terlalu besar. Pilih gambar lebih kecil.'
+        :'Cloudinary menolak gambar ('+String(em).slice(0,80)+').';
+      reject(Object.assign(new Error(why),{cld:em}))};
+    x.onerror=()=>reject(new Error('Internet terputus semasa muat naik. Tekan Cuba semula.'));
+    x.ontimeout=()=>reject(new Error('Muat naik terlalu lama (sambungan perlahan). Tekan Cuba semula.'));
+    x.send(fd);
+  });
 }
 function itemModal(id){
   const m=id?menu[id]:{n:'',p:'',pp:null,st:-1,on:true,d:'',c:''};
+  const itemId=id||R.newId();   // ID tetap untuk modal ini → cuba semula tidak mencipta produk berganda
   const d=document.createElement('div');d.className='modal';
-  d.innerHTML=`<div class="mbox"><h3 style="margin:0 0 4px">${id?'Edit':'Tambah'} produk</h3>
-  <label>Nama produk</label><input id="mn" maxlength="60" value="${esc(m.n)}">
-  <label>Harga anda (RM): jumlah yang anda terima</label><input id="mp" type="number" inputmode="decimal" min="0" max="1000" step="0.10" value="${esc(m.p)}">
-  <div class="price-preview" id="pricePreview">Harga pelanggan dan markup MYRIDERKU akan dikira automatik.</div>
-  <label>Harga promosi anda (RM, pilihan)</label><input id="mpp" type="number" inputmode="decimal" min="0" max="1000" step="0.10" value="${m.pp!=null?esc(m.pp):''}">
-  <label>Stok (kosong = tiada had)</label><input id="ms" type="number" inputmode="numeric" min="0" max="9999" step="1" value="${m.st===-1?'':esc(m.st)}">
-  <label>Gambar produk (maksimum 3)</label>
+  d.innerHTML=`<div class="mbox mform" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mhead"><h3 id="mTitle">${id?'Edit':'Tambah'} produk</h3></div>
+  <label for="mn">Nama produk</label><input id="mn" maxlength="60" enterkeyhint="next" autocomplete="off" value="${esc(m.n)}">
+  <label for="mp">Harga anda (RM): jumlah yang anda terima</label><input id="mp" type="number" inputmode="decimal" enterkeyhint="next" min="0.10" max="1000" step="0.01" value="${esc(m.p)}">
+  <div class="price-preview" id="pricePreview" aria-live="polite"></div>
+  <label for="mpp">Harga promosi anda (RM, pilihan)</label><input id="mpp" type="number" inputmode="decimal" enterkeyhint="next" min="0.10" max="1000" step="0.01" value="${m.pp!=null?esc(m.pp):''}">
+  <label for="ms">Stok (kosong = tiada had)</label><input id="ms" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="9999" step="1" value="${m.st===-1?'':esc(m.st)}">
+  <label for="mi">Gambar produk (maksimum 3)</label>
   <input id="mi" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-  <div class="mut" id="imgHelp">Pilih gambar dari galeri. Imej akan dikecilkan sebelum dihantar. Maksimum 5MB setiap fail.</div>
+  <div class="mut" id="imgHelp">Pilih gambar dari galeri (JPG, PNG atau WebP, maksimum 5MB setiap fail). Gambar dikecilkan sebelum dimuat naik.</div>
   <div id="imgPreview" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"></div>
   <button class="btn gry sm" id="imgClear" type="button">Kosongkan gambar pilihan</button>
-  <label>Kategori (pilihan)</label><input id="mc" maxlength="30" value="${esc(m.c||'')}">
-  <label>Penerangan (pilihan)</label><input id="md" maxlength="120" value="${esc(m.d||'')}">
-  <div class="err" id="merr"></div>
-  <div class="acts"><button class="btn grn" id="msv">Simpan</button><button class="btn gry" id="mcn">Batal</button></div></div>`;
+  <label for="mc">Kategori (pilihan)</label><input id="mc" maxlength="30" enterkeyhint="next" value="${esc(m.c||'')}">
+  <label for="md">Penerangan (pilihan)</label><input id="md" maxlength="120" enterkeyhint="done" value="${esc(m.d||'')}">
+  <div class="mfoot"><div class="mut" id="imgStat" aria-live="polite"></div><div class="err" id="merr" role="alert"></div>
+  <div class="acts"><button class="btn grn" id="msv" type="button">Simpan produk</button><button class="btn gry" id="mcn" type="button">Batal</button></div></div></div>`;
   document.body.appendChild(d);
-  let productImages=Array.isArray(m.img)?m.img.slice(0,3):[];
-  let selectedFiles=[];
-  const renderImages=()=>{const box=d.querySelector('#imgPreview');box.innerHTML=productImages.map((u,i)=>`<div style="position:relative"><img src="${esc(u)}" alt="Gambar ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px"><button type="button" data-rmimg="${i}" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#111;color:#fff">×</button></div>`).join('')+selectedFiles.map((f,i)=>`<div><img src="${URL.createObjectURL(f)}" alt="Pratonton ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px"><small>Baharu</small></div>`).join('');};
+  const orig=Array.isArray(m.img)?m.img.slice(0,3):[];
+  let keep=orig.slice();            // gambar sedia ada yang dikekalkan
+  let picks=[];                     // {file,url,st:'baru'|'naik'|'siap'|'gagal',pct,pid,err}
+  const er=d.querySelector('#merr'), stat=d.querySelector('#imgStat');
+  const ST={baru:'Dipilih',naik:'Memuat naik',siap:'Dimuat naik ✅',gagal:'Gagal ✖'};
+  const renderImages=()=>{const box=d.querySelector('#imgPreview');
+    box.innerHTML=keep.map((u,i)=>`<div style="position:relative;text-align:center"><img src="${esc(u)}" alt="Gambar ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px"><button type="button" data-rmkeep="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#1B3A5C;color:#fff;width:24px;height:24px;min-height:0;min-width:0;padding:0;line-height:24px;font-size:15px;box-shadow:none">×</button><div class="mut" style="font-size:11px">Sedia ada</div></div>`).join('')
+      +picks.map((p,i)=>`<div style="position:relative;text-align:center" data-pick="${i}"><img src="${esc(p.url)}" alt="Gambar baharu ${i+1}" style="width:76px;height:76px;object-fit:cover;border-radius:10px;${p.st==='gagal'?'outline:2px solid #EA6529':''}"><button type="button" data-rmpick="${i}" aria-label="Buang gambar" style="position:absolute;right:2px;top:2px;border:0;border-radius:50%;background:#1B3A5C;color:#fff;width:24px;height:24px;min-height:0;min-width:0;padding:0;line-height:24px;font-size:15px;box-shadow:none">×</button><div class="mut" style="font-size:11px">${ST[p.st]}${p.st==='naik'?' '+(p.pct||0)+'%':''}</div></div>`).join('');
+    d.querySelector('#imgClear').classList.toggle('hide',!keep.length&&!picks.length)};
   renderImages();
-  d.querySelector('#mi').addEventListener('change',e=>{const files=[...e.target.files];if(productImages.length+files.length>3){d.querySelector('#merr').textContent='Maksimum 3 gambar. Buang gambar lama dahulu.';e.target.value='';return}if(files.some(f=>!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>5*1024*1024)){d.querySelector('#merr').textContent='Gunakan JPG, PNG atau WebP, maksimum 5MB setiap satu.';e.target.value='';return}selectedFiles=files;renderImages();});
-  d.querySelector('#imgPreview').addEventListener('click',e=>{const b=e.target.closest('[data-rmimg]');if(!b)return;productImages.splice(+b.dataset.rmimg,1);renderImages()});
-  d.querySelector('#imgClear').onclick=()=>{productImages=[];selectedFiles=[];d.querySelector('#mi').value='';renderImages()};
-  const updatePricePreview=()=>{const raw=parseFloat(d.querySelector('#mpp').value||d.querySelector('#mp').value),base=Number.isFinite(raw)?raw:0,markup=Math.round(base*10)/100,customer=Math.round((base+markup)*100)/100;d.querySelector('#pricePreview').innerHTML=`Harga Vendor: <b>${rm(base)}</b><br>Markup MYRIDERKU: <b>${rm(markup)}</b><br>Harga pelanggan: <b>${rm(customer)}</b><br><small>Vendor menerima harga asal sepenuhnya.</small>`};
+  d.querySelector('#mi').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';er.textContent='';
+    if(keep.length+picks.length+files.length>3){er.textContent='Maksimum 3 gambar setiap produk. Buang gambar lain dahulu.';return}
+    const bad=files.find(f=>!IMG_TYPES.test(f.type));if(bad){er.textContent='Format tidak disokong ('+(bad.type||bad.name)+'). Gunakan JPG, PNG atau WebP.';return}
+    const big=files.find(f=>f.size>IMG_MAX);if(big){er.textContent='"'+big.name+'" melebihi 5MB. Pilih gambar lebih kecil.';return}
+    files.forEach(f=>{ if(!picks.some(p=>p.file.name===f.name&&p.file.size===f.size&&p.file.lastModified===f.lastModified)) picks.push({file:f,url:URL.createObjectURL(f),st:'baru',pct:0}) });   // elak gambar sama dipilih dua kali
+    stat.textContent=picks.length?picks.length+' gambar berjaya dipilih. Tekan Simpan untuk memuat naik.':'';renderImages()});
+  d.querySelector('#imgPreview').addEventListener('click',e=>{const k=e.target.closest('[data-rmkeep]'),p=e.target.closest('[data-rmpick]');
+    if(k){keep.splice(+k.dataset.rmkeep,1)} else if(p){const x=picks.splice(+p.dataset.rmpick,1)[0];if(x)URL.revokeObjectURL(x.url)} else return; renderImages()});
+  d.querySelector('#imgClear').onclick=()=>{keep=[];picks.forEach(p=>URL.revokeObjectURL(p.url));picks=[];stat.textContent='';renderImages()};
+  const updatePricePreview=()=>{const pv=parseFloat(d.querySelector('#mp').value),ppv=parseFloat(d.querySelector('#mpp').value),reg=Number.isFinite(pv)&&pv>0?Math.round(pv*100)/100:0,promo=Number.isFinite(ppv)&&ppv>0&&ppv<reg?Math.round(ppv*100)/100:null,get=promo!=null?promo:reg;
+    d.querySelector('#pricePreview').innerHTML=`Harga anda: <b>${rm(reg)}</b>${promo!=null?`<br>Harga promosi anda: <b>${rm(promo)}</b>`:''}<br>Anda terima setiap unit: <b>${rm(get)}</b><span class="pv-note">100% harga anda · 0% komisen Vendor · tiada caj tambahan. Harga jualan kepada pelanggan ditetapkan oleh MYRIDERKU.</span>`};
   d.querySelector('#mp').addEventListener('input',updatePricePreview);d.querySelector('#mpp').addEventListener('input',updatePricePreview);updatePricePreview();
-  d.querySelector('#mcn').onclick=()=>d.remove();
+  d.querySelector('#mcn').onclick=()=>{picks.forEach(p=>URL.revokeObjectURL(p.url));d.remove()};
+  let saved=false;
   d.querySelector('#msv').onclick=async()=>{
-    const n=d.querySelector('#mn').value.trim(),p=parseFloat(d.querySelector('#mp').value),ppv=d.querySelector('#mpp').value,sv=d.querySelector('#ms').value,er=d.querySelector('#merr');
+    const n=d.querySelector('#mn').value.trim(),p=parseFloat(d.querySelector('#mp').value),ppv=d.querySelector('#mpp').value,sv=d.querySelector('#ms').value;
+    er.textContent='';
     if(!n){er.textContent='Isi nama produk.';return}
-    if(!(p>=0&&p<=1000)){er.textContent='Harga mesti antara 0 dan 1000.';return}
-    const pp=ppv===''?null:parseFloat(ppv);if(pp!==null&&!(pp>=0&&pp<p)){er.textContent='Harga promosi mesti kurang daripada harga biasa.';return}
+    if(!(p>=0.1&&p<=1000)){er.textContent='Harga mesti antara RM0.10 dan RM1000.';d.querySelector('#mp').focus();return}
+    const pp=ppv===''?null:parseFloat(ppv);if(pp!==null&&!(pp>=0.1&&pp<p)){er.textContent='Harga promosi mesti sekurang-kurangnya RM0.10 dan kurang daripada harga biasa.';d.querySelector('#mpp').focus();return}
     const st=sv===''?-1:parseInt(sv,10);if(!(st>=-1&&st<=9999)||!Number.isFinite(st)){er.textContent='Stok tak sah (0 hingga 9999).';return}
     const v={n:n.slice(0,60),p:Math.round(p*100)/100,st,on:m.on!==false,pp:pp===null?null:Math.round(pp*100)/100,c:d.querySelector('#mc').value.trim().slice(0,30)||null,d:d.querySelector('#md').value.trim().slice(0,120)||null};
-    const saveBtn=d.querySelector('#msv');saveBtn.disabled=true;saveBtn.textContent='Memuat naik…';
-    try{for(const f of selectedFiles){productImages.push(await uploadProductImage(f))}v.img=productImages.slice(0,3);await db.ref('vmenu/'+user.uid+'/'+(id||R.newId())).update(v);d.remove();toast('Produk dan gambar disimpan ✅')}catch(e){er.textContent='Gagal: '+(e.code||e.message);saveBtn.disabled=false;saveBtn.textContent='Simpan'}
+    const btn=d.querySelector('#msv');btn.disabled=true;btn.textContent='Menyimpan…';
+    try{
+      // 1) Butiran produk (tanpa medan gambar — gambar hanya ditulis oleh pelayan selepas disahkan).
+      //    ID produk tetap (itemId) → simpan semula / cuba semula mengemas kini produk yang SAMA, tiada pendua.
+      await db.ref('vmenu/'+user.uid+'/'+itemId).update(v);
+      if(!saved){saved=true;d.querySelector('#mTitle').textContent='Edit produk';d.querySelector('#mcn').textContent='Tutup';}
+      // 2) Muat naik gambar baharu yang belum berjaya (yang sudah berjaya tidak dimuat naik semula)
+      const todo=picks.filter(x=>x.st!=='siap');
+      for(let i=0;i<todo.length;i++){const x=todo[i];x.st='naik';x.pct=0;x.err='';renderImages();
+        stat.textContent='Gambar sedang dimuat naik ('+(i+1)+'/'+todo.length+')…';btn.textContent='Memuat naik '+(i+1)+'/'+todo.length+'…';
+        try{const blob=await compressProductImage(x.file);const sig=(await MYRIDERKU_V81.imgSign(itemId)).data;
+          const r=await uploadToCloudinary(blob,sig,pct=>{x.pct=pct;const el=d.querySelector('[data-pick="'+picks.indexOf(x)+'"] .mut');if(el)el.textContent='Memuat naik '+pct+'%'});
+          x.pid=r.public_id;x.st='siap';renderImages();}
+        catch(e){x.st='gagal';x.err=imgErr(e);renderImages();throw Object.assign(new Error(x.err),{upload:true})}}
+      // 3) Pelayan sahkan gambar & kemas kini rekod produk (hanya jika gambar berubah)
+      const add=picks.filter(x=>x.st==='siap').map(x=>x.pid);
+      const changed=add.length||keep.length!==orig.length||keep.some((u,i)=>u!==orig[i]);
+      if(changed){stat.textContent='Mengesahkan gambar…';await MYRIDERKU_V81.imgSet(itemId,keep,add);stat.textContent='Upload berjaya ✅'}
+      picks.forEach(x=>URL.revokeObjectURL(x.url));d.remove();
+      toast(add.length?'Produk berjaya disimpan · '+add.length+' gambar dimuat naik ✅':'Produk berjaya disimpan ✅');
+    }catch(e){
+      const why=e.upload?e.message:imgErr(e), nFail=picks.filter(x=>x.st==='gagal').length;
+      if(saved){
+        stat.innerHTML='✅ <b>Produk sudah disimpan</b>'+(nFail?' · ❌ '+nFail+' gambar belum dimuat naik':'');
+        er.textContent='Muat naik gambar gagal: '+why+' Tekan "Cuba muat naik semula" (produk yang sama dikemas kini, tiada pendua) atau "Tutup" untuk simpan tanpa gambar baharu.';
+        btn.textContent='Cuba muat naik semula';
+      } else { stat.textContent=''; er.textContent='Produk belum disimpan: '+why; btn.textContent='Cuba semula'; }
+      er.scrollIntoView({block:'nearest'});
+    }finally{btn.disabled=false}
   };
 }
 
 /* ---------- Jualan & payout ---------- */
 function paintSales(){
   const now=Date.now(),t0=dayStart(now),
-    td=calc(L,t0,t0+864e5),wk=calc(L,t0-6*864e5,t0+864e5),mo=calc(L,t0-29*864e5,t0+864e5);
+    td=calc(ORDERS,t0,t0+864e5),wk=calc(ORDERS,t0-6*864e5,t0+864e5),mo=calc(ORDERS,t0-29*864e5,t0+864e5);
   $('#sstats').innerHTML=[['Hari ini',td],['7 hari',wk],['30 hari',mo]].map(([k,x])=>`<div class="stat"><small>${k}</small><b>${rm(x.net)}</b><small>${x.n} order</small></div>`).join('');
-  const days=[];for(let i=6;i>=0;i--){const s=t0-i*864e5;days.push([new Date(s).toLocaleDateString('ms-MY',{weekday:'short'}),calc(L,s,s+864e5).net])}
+  const days=[];for(let i=6;i>=0;i--){const s=t0-i*864e5;days.push([new Date(s).toLocaleDateString('ms-MY',{weekday:'short'}),calc(ORDERS,s,s+864e5).net])}
   const mx=Math.max(1,...days.map(d=>d[1]));
   $('#bars').innerHTML=days.map(d=>`<div><small>${d[1]?Math.round(d[1]):''}</small><i style="height:${Math.round(d[1]/mx*80)}%"></i>${esc(d[0])}</div>`).join('');
-  const cnt={};L.forEach(o=>{if(o.status==='selesai'&&doneAt(o)>=t0-29*864e5)Object.values(o.items||{}).forEach(i=>{cnt[i.n]=(cnt[i.n]||0)+(+i.q||0)})});
+  const cnt={};ORDERS.forEach(o=>{if(o.status==='selesai'&&doneAt(o)>=t0-29*864e5)Object.values(o.items||{}).forEach(i=>{cnt[i.n]=(cnt[i.n]||0)+(+i.q||0)})});
   const tp=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
   $('#top').innerHTML=tp.length?tp.map(([n,q],i)=>`<div class="row"><span>${i+1}. ${esc(n)}</span><span>${esc(q)} unit</span></div>`).join(''):'<div class="mut">Belum ada data.</div>';
-  const P=Object.values(payouts).sort((a,b)=>b.t-a.t),last=P.length?Math.max(...P.map(p=>+p.upto||0)):0,un=calc(L,last,Infinity);
+  const P=Object.values(payouts).sort((a,b)=>b.t-a.t),last=P.length?Math.max(...P.map(p=>+p.upto||0)):0,un=calc(ORDERS,last,Infinity);
   $('#pay').innerHTML=`<div class="row"><span>Belum dibayar kepada anda</span><span>${rm(un.net)}</span></div><div class="mut" style="margin:4px 0 8px">${un.n} order selesai selepas bayaran terakhir. Admin akan merekod bayaran.</div>`+(P.length?P.slice(0,10).map(p=>`<div class="row"><span>${esc(new Date(p.t).toLocaleDateString('ms-MY'))}${p.note?' · '+esc(p.note):''}</span><span>${rm(p.amt)}</span></div>`).join(''):'<div class="mut">Belum ada rekod bayaran.</div>');
 }
 function paintMore(){
-  const r=L.filter(o=>o.rating).slice(0,20);
+  const r=ORDERS.filter(o=>o.rating).slice(0,20);
   $('#rev').innerHTML=r.length?r.map(o=>`<div class="row" style="display:block"><b>${'★'.repeat(+o.rating.stars||0)}${'☆'.repeat(5-(+o.rating.stars||0))}</b> <span class="mut">#${esc(o.ref)}</span>${o.rating.c?'<div>'+esc(o.rating.c)+'</div>':''}</div>`).join(''):'<div class="mut">Belum ada ulasan.</div>';
 }
 </script>
+<script>
+/* Papan kekunci Android: modal mengikut kawasan yang BENAR-BENAR kelihatan (visualViewport), medan aktif
+   ditatal ke tengah, butang Simpan kekal di bawah (melekat). Susun atur pulih sendiri bila papan kekunci ditutup. */
+(()=>{
+  const root=document.documentElement, vv=window.visualViewport;
+  const fit=()=>{ if(!vv) return; root.style.setProperty('--vvh',Math.round(vv.height)+'px'); root.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px'); };
+  const reveal=()=>{ const el=document.activeElement; if(!el||!el.closest||!el.closest('.mbox')||!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.type==='file') return;
+    try{ el.scrollIntoView({block:'center',inline:'nearest'}) }catch(_){ el.scrollIntoView() } };
+  let t=0; const later=()=>{ clearTimeout(t); t=setTimeout(reveal,120) };
+  if(vv){ vv.addEventListener('resize',()=>{ fit(); later() }); vv.addEventListener('scroll',fit); fit(); }
+  window.addEventListener('resize',later);
+  document.addEventListener('focusin',e=>{ if(e.target.closest&&e.target.closest('.mbox')) setTimeout(reveal,320) });
+  // "Seterusnya" pada papan kekunci → medan berikutnya (bukan hantar borang)
+  document.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const el=e.target; if(!el.closest||!el.closest('.mform')||el.tagName!=='INPUT') return;
+    e.preventDefault(); const f=[...el.closest('.mform').querySelectorAll('input:not([type=file]):not([disabled])')], i=f.indexOf(el);
+    if(i>=0&&i<f.length-1) f[i+1].focus(); else el.blur(); });
+})();
+</script>
 <script src="myriderku-standard.js?v=1"></script>
-<script src="health-check.js?v=78"></script>
+<script src="health-check.js?v=79"></script>
 <style>
 .leaflet-container.myr-map-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;border-radius:0!important;background:#fff}
 .myr-map-fs-exit{position:absolute;top:12px;right:12px;z-index:10000;border:0;border-radius:12px;padding:10px 13px;background:#111827;color:#fff;font-weight:700;box-shadow:0 2px 10px #0003}

@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ms"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MYRIDERKU Admin</title><meta name="theme-color" content="#182E4A">
+<meta charset="utf-8"><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MYRIDERKU Admin</title><meta name="theme-color" content="#1B3A5C">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest-admin.webmanifest">
-<link rel="icon" type="image/png" href="icon-admin-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-admin.png">
+<link rel="icon" type="image/png" href="icon-admin-v3-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-admin-v3.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MYRIDERKU Admin">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -29,9 +29,12 @@
 <link rel="stylesheet" href="health-check.css?v=78">
 <link rel="stylesheet" href="myriderku-standard.css?v=1">
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
+<link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
 </head><body class="role-admin">
 <div class="wrap wide">
-<header class="hd"><div><span class="tag">ADMIN</span><h1>MYRIDERKU Admin 🧑‍💼</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:8px"><button class="hbtn" id="thB" type="button"></button><button class="hbtn hide" id="out">Log keluar</button></div></header>
+<header class="hd"><div><span class="tag">ADMIN</span><h1>MYRIDERKU Admin 🧑‍💼</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:8px"><a class="hbtn" href="admin-pro.html" style="text-decoration:none;background:#EA6529;color:#1B3A5C">✨ Admin Pro</a><a class="hbtn" href="admin-kewangan.html" style="text-decoration:none">💰 Kewangan</a><a class="hbtn" href="admin-ai.html" style="text-decoration:none">🤖 AI &amp; Prestasi</a><a class="hbtn" href="admin-ciri.html" style="text-decoration:none">🔐 Kunci Ciri</a><a class="hbtn" href="admin-komuniti.html" style="text-decoration:none">💬 Komuniti</a><button class="hbtn" id="thB" type="button"></button><button class="hbtn hide" id="out">Log keluar</button></div></header>
 
 <div id="login" class="pad hide" style="max-width:520px;margin:0 auto">
   <div class="card"><form id="lf" onsubmit="return false"><h3>Log masuk admin</h3>
@@ -56,7 +59,7 @@
         <div class="radar-map-wrap"><div id="map" class="map" style="height:min(66vh,620px);min-height:390px"></div><button id="radarMyLocation" class="radar-my-location" type="button" aria-label="Lokasi saya">◎ Lokasi saya</button><div class="radar-live-pill"><i></i> LIVE GPS</div><div class="radar-map-legend"><span>🟢 Online</span><span>🟡 Bertugas</span><span>🔴 Ambil / hantar</span><span>⚪ Isyarat lama</span></div></div>
         <div class="mut" style="margin-top:9px">Label Rider memaparkan nama, kelajuan GPS dan umur isyarat. Kelajuan tidak dipaparkan jika data tiada atau sudah lapuk.</div><div id="rChips" class="radar-rider-list"></div>
       </div></div>
-      <div data-tab="vendor" class="hide"><div class="card" style="margin-top:0"><h3>Vendor <button class="btn gry sm" id="vCalc" type="button" style="float:right">↻ Kira bayaran</button></h3><div class="mut" id="vInfo">Tekan "Kira bayaran" untuk muat jualan belum dibayar.</div><div id="vendors"></div></div></div>
+      <div data-tab="vendor" class="hide"><div class="card" style="margin-top:0"><h3>Vendor <button class="btn gry sm" id="vCalc" type="button" style="float:right">↻ Kira bayaran</button></h3><div class="mut" id="vInfo">Tekan "Kira bayaran" untuk muat jualan belum dibayar.</div><style>html body.role-admin #vendors .btn.gry:not(#_a){background:#eef3f7!important;color:#203a54!important;border:1px solid #ccd7e1!important;box-shadow:none!important;text-shadow:none!important}html body #vArkL:not(#_a){display:inline-flex!important;align-items:center;gap:8px;margin:10px 0 4px;font-size:13.5px;font-weight:600;color:#475467;cursor:pointer;width:auto!important}html body #vArk:not(#_a){width:18px!important;height:18px!important;min-height:0!important;flex:none;margin:0!important;padding:0!important;box-shadow:none!important}</style><label id="vArkL"><input type="checkbox" id="vArk">Tunjuk vendor diarkib (<span id="vArkN">0</span>)</label><div id="vendors"></div></div></div>
       <div data-tab="rider" class="hide"><div class="card" style="margin-top:0"><h3>Rider</h3><div id="riders"></div></div></div>
       <div data-tab="kedai" class="hide">
       <div class="card" style="margin-top:0"><h3>📷 Kamera laju / AES / speed trap</h3>
@@ -107,10 +110,18 @@
           <label>Gambar QR (pilihan)</label><input id="sQrF" type="file" accept="image/*">
           <img id="sQrP" alt="" style="display:none;max-width:180px;margin-top:8px;border-radius:10px;background:#fff">
           <div class="acts"><button class="btn gry sm hide" id="sQrX" type="button">🗑️ Buang QR</button></div></div>
+        <div class="card"><h3>🏦 Caj pemprosesan FPX / Kad (Billplz)</h3>
+          <div class="mut" style="margin-bottom:6px">Ditanggung PEMBAYAR untuk semua bayaran Billplz (pesanan, kedai, topup). Dipapar sebagai baris berasingan sebelum bayar. Tidak masuk komisen Rider/MYRIDERKU/Pembimbing atau bahagian Vendor. Tunai dan Transfer/QR manual tiada caj. Isi mengikut kadar sebenar dalam akaun Billplz MYRIDERKU. 0 = tiada caj.</div>
+          <div class="acts" style="margin-top:0"><div style="flex:1 1 45%"><label style="margin-top:0" for="sFeeRm">Caj tetap (RM, 0–10)</label><input id="sFeeRm" type="number" step="0.01" min="0" max="10" inputmode="decimal" placeholder="0.00"></div>
+          <div style="flex:1 1 45%"><label style="margin-top:0" for="sFeePct">Caj peratus (% , 0–5)</label><input id="sFeePct" type="number" step="0.01" min="0" max="5" inputmode="decimal" placeholder="0"></div></div>
+          <div class="mut" id="sFeeEx" style="margin-top:6px"></div></div>
+        <div class="card"><h3>🔐 Akaun Pelanggan</h3>
+          <div class="mut" style="margin-bottom:6px">Pelanggan boleh melihat kedai, menu &amp; harga tanpa akaun. Semasa tempah atau checkout kedai, mereka wajib daftar / log masuk (E-mel atau Google, percuma). Sesi tetamu dihubungkan kepada akaun — pesanan &amp; profil tidak hilang. Matikan hanya jika log masuk bermasalah.</div>
+          <label style="display:flex;gap:10px;align-items:center;margin-top:0"><input type="checkbox" id="sAcct" style="width:auto;min-height:0"> Wajib akaun untuk transaksi Pelanggan</label></div>
         <div class="card"><h3>💼 Dana Operasi & markup (Admin)</h3>
           <div class="mut" style="margin-bottom:6px">Rider melihat pendapatan bersih mereka. Dana Operasi ialah bahagian MYRIDERKU daripada upah penghantaran. Vendor menerima harga asal; markup produk dikira berasingan.</div>
           <div class="acts" style="margin-top:0"><div style="flex:1 1 45%"><label style="margin-top:0">Dana Operasi (% upah)</label><input id="sDana" type="number" step="1" min="0" max="50" inputmode="numeric"></div>
-          <div style="flex:1 1 45%"><label style="margin-top:0">Markup harga vendor (%)</label><input id="sMark" type="number" step="1" min="0" max="50" inputmode="numeric"></div></div>
+          <div style="flex:1 1 45%"><label style="margin-top:0" for="sMark">Markup marketplace (tetap)</label><input id="sMark" type="number" value="10" disabled aria-describedby="sMarkNote"><div class="mut" id="sMarkNote" style="font-size:12px">Polisi rasmi: MAX(RM1.00, 10% harga Vendor) seunit. Dikira oleh pelayan; tidak boleh diubah di sini.</div></div></div>
           <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px"><input id="sAuto" type="checkbox" style="width:22px;height:22px;flex:0 0 auto"><span>Wallet automatik selepas order selesai <span class="mut">(perlu Cloud Functions). Tunai: rekod Dana Operasi. Online: kredit pendapatan rider.</span></span></label>
           <div class="mut" style="margin-top:6px">Ubah nilai ini pada waktu sunyi. Pelanggan yang skrinnya dibuka sebelum perubahan perlu muat semula.</div></div>
         <div class="acts"><button class="btn full" id="sSave" type="button">💾 Simpan tetapan</button></div>
@@ -141,9 +152,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=91"></script>
-<script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=91"></script>
+<script src="common.js?v=101"></script>
+<script src="map-controls.js?v=89"></script>
+<script src="v81-callables.js?v=108"></script>
+<script src="myriderku-pro.js?v=9"></script>
 <script>RKB.gateInstall('KB Admin')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm}=RKB;
@@ -167,7 +179,7 @@ function renderVendorLive(){
  const up=$('#vLiveUpdated');if(up)up.textContent='Dikemas kini '+new Date().toLocaleTimeString('ms-MY');
 }
 
-let vendors={}, vshops={}, vcalc=null, reps={}, orders={}, riders={}, filter='semua', q='', map=null, rm_={}, om={}, first=true, started=false;
+let vendors={}, vshops={}, vArch={}, showArk=false, vcalc=null, reps={}, orders={}, riders={}, filter='semua', q='', map=null, rm_={}, om={}, first=true, started=false;
 $('#go').onclick=async()=>{ $('#lerr').textContent=''; try{ await auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value) }catch(e){ const m={'auth/invalid-credential':'E-mel atau kata laluan salah.','auth/user-not-found':'Akaun Admin belum didaftarkan dalam Firebase Authentication.','auth/wrong-password':'Kata laluan salah.','auth/too-many-requests':'Terlalu banyak cubaan. Cuba lagi kemudian.','auth/network-request-failed':'Sambungan internet bermasalah.','auth/invalid-email':'Format e-mel tidak sah.'}; $('#lerr').textContent=(m[e&&e.code]||'Log masuk gagal: '+(e&&e.code||'ralat tidak diketahui')); } };
 $('#out').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(u=>{
@@ -183,7 +195,7 @@ auth.onAuthStateChanged(u=>{
     $('#verDone').onclick=async()=>{ try{ await u.reload(); await auth.currentUser.getIdToken(true) }catch(e){} location.reload() };
   }
   RKB.pushInit('admin',u);
-  if(!started){ started=true; listen(); initMap(); goTab(curTab); }
+  if(!started){ started=true; listenSettings(); listen(); initMap(); goTab(curTab); }
 });
 /* ---- Vendor ---- */
 const VDONE=o=>(o.t&&+o.t.selesai)||+o.createdAt||0;
@@ -193,16 +205,21 @@ function vUnpaid(u){ // order selesai selepas bayaran terakhir -> {net (bayar ve
   return {net:Math.round(g*100)/100,plat:Math.round((tot-g)*100)/100,n,upto};
 }
 function renderV(){
-  const E=Object.entries(vendors).sort((a,b)=>(a[1].approved===true)-(b[1].approved===true)||String(a[1].shop||'').localeCompare(String(b[1].shop||'')));
+  const isArk=u=>!!vArch[u]; $('#vArkN').textContent=Object.keys(vendors).filter(isArk).length;
+  const E=Object.entries(vendors).filter(([u])=>showArk?isArk(u):!isArk(u)).sort((a,b)=>(a[1].approved===true)-(b[1].approved===true)||String(a[1].shop||'').localeCompare(String(b[1].shop||'')));
   $('#vendors').innerHTML=E.length?E.map(([u,v])=>{
     const ok=v.approved===true,sp=v.approved===false,sh=vshops[u],un=vUnpaid(u);
     return `<div class="row" style="align-items:center"><span>${ok&&sh&&sh.open?'<span class="on-dot"></span>':'<span class="off-dot"></span>'}${esc(v.shop||v.name||u)}<br><small class="mut">${esc(v.name||'')} · ${esc(v.phone||'')} · ${esc(v.email||'')}</small><br><small>${ok?'✅ Aktif':sp?'⛔ Digantung':'⏳ Menunggu'}${sh?' · '+(sh.open?'Buka':'Tutup'):' · profil belum lengkap'}${un?' · Bayar vendor '+rm(un.net)+' · Untung platform '+rm(un.plat)+' ('+un.n+' order)':''}</small></span>
-    <span class="acts" style="justify-content:flex-end">${ok?`<button class="btn gry sm" data-v="pay" data-u="${esc(u)}">💸</button><button class="btn gry sm" data-v="rev" data-u="${esc(u)}">Gantung</button>`:`<button class="btn grn sm" data-v="ok" data-u="${esc(u)}">✅ ${sp?'Aktifkan':'Lulus'}</button>`}</span></div>`}).join(''):'<div class="mut">Belum ada vendor mendaftar.</div>';
+    <span class="acts" style="justify-content:flex-end">${isArk(u)?`<small class="mut" style="align-self:center">🗄 Diarkib ${vArch[u].at?new Date(vArch[u].at).toLocaleDateString('ms-MY'):''}${vArch[u].reason?' · '+esc(vArch[u].reason):''}</small><button class="btn gry sm" data-v="unark" data-u="${esc(u)}">Pulihkan</button>`:(ok?`<button class="btn gry sm" data-v="pay" data-u="${esc(u)}">💸</button><button class="btn gry sm" data-v="rev" data-u="${esc(u)}">Gantung</button>`:`<button class="btn grn sm" data-v="ok" data-u="${esc(u)}">✅ ${sp?'Aktifkan':'Lulus'}</button>`)+`<button class="btn gry sm" data-v="ark" data-u="${esc(u)}">${v.approved===undefined?'Tolak & arkib':'Arkib'}</button>`}</span></div>`}).join(''):(showArk?'<div class="mut">Tiada vendor diarkib.</div>':'<div class="mut">Belum ada vendor mendaftar.</div>');
 }
 $('#vendors').onclick=async e=>{
   const b=e.target.closest('[data-v]'); if(!b) return; const u=b.dataset.u,a=b.dataset.v,v=vendors[u]||{};
   try{
     if(a==='ok'){ await db.ref('vendors/'+u+'/approved').set(true); toast('Vendor diluluskan ✅') }
+    if(a==='ark'){ await archiveVendor(u,v); return }
+    if(a==='unark'){ if(!confirm('Pulihkan '+(v.shop||'vendor')+'? Vendor kembali ke status Digantung; tekan Aktifkan untuk membuka semula.'))return;
+      await db.ref().update({['vendors/'+u+'/suspended']:null,['vendors/'+u+'/archived']:null,['vendors/'+u+'/archivedAt']:null,['vendors/'+u+'/approved']:false,
+        ['vshops/'+u+'/suspended']:null,['settings/vendorArchive/'+u]:null}); toast('Vendor dipulihkan (Digantung)'); return }
     if(a==='rev'){ if(!confirm('Gantung '+(v.shop||'vendor')+'? Kedai akan ditutup serta-merta.'))return;
       const up={['vendors/'+u+'/approved']:false}; if(vshops[u]) up['vshops/'+u+'/open']=false; await db.ref().update(up); toast('Vendor digantung') }
     if(a==='pay'){ if(!vcalc){toast('Tekan ↻ Kira bayaran dahulu');return} const un=vUnpaid(u); if(!un||!un.n){toast('Tiada jualan belum dibayar');return}
@@ -218,9 +235,31 @@ async function loadVcalc(){
   catch(err){ $('#vInfo').textContent='Gagal muat: '+(err.code||err.message) }
 }
 $('#vCalc').onclick=loadVcalc;
+$('#vArk').onchange=e=>{ showArk=e.target.checked; renderV() };
+/* Arkib vendor: sembunyi & tutup kedai TANPA memadam data. Disekat jika ada pesanan berjalan atau jualan belum dibayar.
+   Penanda yang vendor tidak boleh ubah (Rules): vendors/{u}.approved=false & suspended=true, vshops/{u}.suspended=true;
+   rekod arkib di settings/vendorArchive/{u} (Admin sahaja). Pesanan, bayaran, wallet & ulasan kekal. */
+async function archiveVendor(u,v){
+  const name=v.shop||v.name||'vendor';
+  const [os,ps]=await Promise.all([db.ref('vorders/'+u).once('value'),db.ref('vpayouts/'+u).once('value')]);
+  const ord=os.val()||{}, pay=ps.val()||{};
+  const open=Object.values(ord).filter(o=>o&&!['selesai','ditolak','batal'].includes(o.status));
+  if(open.length){ alert('Tidak boleh arkib '+name+': masih ada '+open.length+' pesanan sedang berjalan. Selesaikan atau batalkan dahulu.'); return }
+  const last=Math.max(0,...Object.values(pay).map(p=>+p.upto||0)); let due=0,n=0;
+  Object.values(ord).forEach(o=>{ if(o.status!=='selesai')return; if(VDONE(o)>last){ due+=o.sub!=null?+o.sub:Object.values(o.items||{}).reduce((a,i)=>a+(+i.p||0)*(+i.q||0),0); n++ } });
+  if(n){ alert('Tidak boleh arkib '+name+': ada '+n+' jualan belum dibayar kepada vendor (RM'+(Math.round(due*100)/100).toFixed(2)+'). Rekod bayaran (💸) dahulu.'); return }
+  const reason=prompt('Arkib '+name+'?\nKedai ditutup & disembunyikan daripada pelanggan, vendor tidak boleh log masuk ke portal. Data TIDAK dipadam dan boleh dipulihkan.\n\nSebab (pilihan):','');
+  if(reason===null) return;
+  const r=String(reason).trim().slice(0,120), now=firebase.database.ServerValue.TIMESTAMP;
+  const up={['vendors/'+u+'/approved']:false,['vendors/'+u+'/suspended']:true,['vendors/'+u+'/archived']:true,['vendors/'+u+'/archivedAt']:now,
+    ['settings/vendorArchive/'+u]:{at:now,shop:String(name).slice(0,80),reason:r||null,by:(firebase.auth().currentUser||{}).uid||null}};
+  if(vshops[u]){ up['vshops/'+u+'/open']=false; up['vshops/'+u+'/suspended']=true; }
+  await db.ref().update(up); toast('Vendor diarkib 🗄');
+}
 function listen(){
   db.ref('vendors').on('value',s=>{ const nw=s.val()||{}, n=Object.values(nw).filter(v=>v.approved===undefined).length, o=Object.values(vendors).filter(v=>v.approved===undefined).length; if(started&&n>o&&Object.keys(vendors).length+1>0&&listen._v){RKB.beep();toast('🆕 Vendor baru menunggu kelulusan')} listen._v=true; vendors=nw; renderV(); try{ if(typeof render==='function') render() }catch(_){} },e=>toast('Ralat vendor: '+e.code));
   db.ref('vshops').on('value',s=>{ vshops=s.val()||{}; renderV() },()=>{});
+  db.ref('settings/vendorArchive').on('value',s=>{ vArch=s.val()||{}; renderV() },()=>{});
   db.ref('orderContacts').on('value',s=>{ contacts=s.val()||{}; render() },e=>toast('Ralat nombor pelanggan: '+e.code));
   db.ref('orders').orderByChild('createdAt').limitToLast(300).on('value',s=>{
     const prev=Object.keys(orders).length; orders=s.val()||{};
@@ -228,8 +267,9 @@ function listen(){
   },e=>toast('Ralat baca order: '+e.code));
   let rpFirst=true; db.ref('reports').limitToLast(50).on('value',s=>{ const nw=s.val()||{}; const n=Object.keys(nw).filter(k=>!reps[k]).length; reps=nw; if(!rpFirst&&n){ RKB.beep(); const sos=Object.values(nw).some(x=>x.type==='sos'); toast((sos?'🆘 SOS rider! ':'⚠️ Laporan baru. ')+'Semak panel Laporan') } rpFirst=false; drawReps() },e=>toast('Ralat baca laporan: '+e.code));
   let pc=null; db.ref('riders').on('value',s=>{ riders=s.val()||{}; const n=Object.values(riders).filter(r=>r.approved!==true).length; if(pc!==null&&n>pc){RKB.beep();toast('🆕 Rider baru menunggu kelulusan')} pc=n; render() });
+  // dipanggil selepas Admin log masuk (sebelum ini dijalankan semasa muat halaman → PERMISSION_DENIED kerana belum log masuk)
+  db.ref('vorders').on('value',s=>{ vendorLiveOrders=s.val()||{}; renderVendorLive(); },e=>{ const el=$('#vLiveList');if(el)el.textContent='Tidak dapat memuatkan pesanan vendor: '+e.code; });
 }
-db.ref('vorders').on('value',s=>{ vendorLiveOrders=s.val()||{}; renderVendorLive(); },e=>{ const el=$('#vLiveList');if(el)el.textContent='Tidak dapat memuatkan pesanan vendor: '+e.code; });
   const list=()=>Object.entries(orders).filter(([k,o])=>o&&o.pick&&o.drop&&o.pick.lat!=null&&o.drop.lat!=null).map(([k,o])=>({k,...o})).sort((a,b)=>b.createdAt-a.createdAt);
 const isAct=o=>o.status==='diterima'||o.status==='diambil';
 let srvOff=0; RKB.db.ref('.info/serverTimeOffset').on('value',s=>{ srvOff=s.val()||0 });
@@ -365,6 +405,7 @@ document.querySelector("#customerList")?.addEventListener("click",async e=>{
 const TABS=[['order','📋 Order'],['peta','🗺️ Peta'],['rider','🛵 Rider'],['vendor','🏪 Vendor'],['kedai','⭐ Kedai & Kamera'],['customer','👤 Customer'],['tetapan','⚙️ Tetapan']];
 let curTab='order', retTab=null;
 try{ const t=sessionStorage.getItem('rkb-atab'); if(TABS.some(x=>x[0]===t)) curTab=t }catch(_){}
+try{ const q=new URLSearchParams(location.search).get('tab'); if(TABS.some(x=>x[0]===q)) curTab=q }catch(_){}   /* pautan terus dari Admin Pro */
 function drawTabs(badges){
   badges=badges||{};
   $('#mtabs').innerHTML=TABS.map(t=>`<button class="tab ${curTab===t[0]?'on':''}" data-t="${t[0]}" type="button">${t[1]}${badges[t[0]]?' <span style="background:#fff;color:#16a34a;border-radius:99px;padding:1px 7px;font-size:11.5px;margin-left:3px">'+badges[t[0]]+'</span>':''}</button>`).join('');
@@ -398,30 +439,47 @@ let SET={}, qrData='';
 const nv=(id,d)=>{ const v=$('#'+id).value.trim(); return v!==''&&isFinite(+v)&&+v>=0?+v:d };
 function fillSet(){
   const p=SET.pricing||{}, f=(id,v,d)=>{ if(document.activeElement!==$('#'+id)) $('#'+id).value=(v!=null?v:d) };
-  f('sBase',p.base,5); f('sFree',p.freeKm,5); f('sPer',p.perKm,1); f('sCar',p.car,10); f('sRain',p.rain,2); f('sAlert',SET.alertMin,5); if(document.activeElement!==$('#sAuto')) $('#sAuto').checked=SET.autoWallet===true; f('sDana',SET.platformShare!=null?SET.platformShare:(SET.riderShare!=null?100-SET.riderShare:(RKB.cfg.platformShare!=null?RKB.cfg.platformShare:100-(RKB.cfg.riderShare||80)))); f('sMark',SET.vendorMarkup,RKB.cfg.vendorMarkup!=null?RKB.cfg.vendorMarkup:10); if(SET.platformShare!=null) RKB.shares().rider=100-(+SET.platformShare); else if(SET.riderShare!=null) RKB.shares().rider=+SET.riderShare; if(SET.vendorMarkup!=null) RKB.shares().mark=+SET.vendorMarkup;
+  f('sBase',p.base,5); f('sFree',p.freeKm,5); f('sPer',p.perKm,1); f('sCar',p.car,10); f('sRain',p.rain,2); f('sAlert',SET.alertMin,5); if(document.activeElement!==$('#sAuto')) $('#sAuto').checked=SET.autoWallet===true; f('sDana',SET.platformShare!=null?SET.platformShare:(SET.riderShare!=null?100-SET.riderShare:(RKB.cfg.platformShare!=null?RKB.cfg.platformShare:100-(RKB.cfg.riderShare||80)))); $('#sMark').value=10; if(SET.platformShare!=null) RKB.shares().rider=100-(+SET.platformShare); else if(SET.riderShare!=null) RKB.shares().rider=+SET.riderShare; if(SET.vendorMarkup!=null) RKB.shares().mark=+SET.vendorMarkup;
   f('sWa',SET.wa,RKB.cfg.waNumber||''); const y=SET.pay||{}; f('sBank',y.bank,''); f('sAcc',y.acc,''); f('sName',y.name,'');
+  const pp=SET.payments||{}; f('sFeeRm',pp.onlineFeeRm,0); f('sFeePct',pp.onlineFeePct,0); feeEx();
+  if(document.activeElement!==$('#sAcct')) $('#sAcct').checked=SET.customerAccount!==false;
   qrData=y.qr||''; $('#sQrP').style.display=qrData?'block':'none'; if(qrData) $('#sQrP').src=qrData; $('#sQrX').classList.toggle('hide',!qrData);
   alertMin=+SET.alertMin>0?+SET.alertMin:5;
 }
 /* V60: salinan awam (allowlist) untuk customer: harga + butiran bayaran sahaja */
 const publicOf=o=>{ const c={pricing:o.pricing||{},payout:{platformShare:o.platformShare!=null?+o.platformShare:20}}; if(o.pay){ const y={}; ['bank','acc','name','qr'].forEach(k=>{ if(o.pay[k]) y[k]=o.pay[k] }); if(Object.keys(y).length) c.payment=y } return c };
 let _pcSynced=false;
-db.ref('settings').on('value',sn=>{ SET=sn.val()||{}; fillSet(); render();
-  if(!_pcSynced&&SET.pricing){ _pcSynced=true; db.ref('publicConfig').once('value').then(x=>{ if(!x.exists()) return db.ref('publicConfig').set(publicOf(SET)) }).catch(()=>{}) } },e=>toast('Ralat tetapan: '+e.code));
+/* Didengar SELEPAS log masuk Admin: jika didaftar sebelum log masuk, RTDB menolak (permission_denied) dan borang kekal kosong. */
+let SET_OK=false;
+function listenSettings(){ db.ref('settings').on('value',sn=>{ SET=sn.val()||{}; SET_OK=true; fillSet(); render();
+  if(!_pcSynced&&SET.pricing){ _pcSynced=true; db.ref('publicConfig').once('value').then(x=>{ if(!x.exists()) return db.ref('publicConfig').set(publicOf(SET)) }).catch(()=>{}) } },e=>toast('Ralat tetapan: '+e.code)); }
 $('#sQrF').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; try{ qrData=await RKB.compressImg(f,600,.8); $('#sQrP').src=qrData; $('#sQrP').style.display='block'; $('#sQrX').classList.remove('hide'); toast('QR dimuat. Tekan Simpan tetapan.') }catch(_){ toast('Gambar tak dapat dibaca') } };
 $('#sQrX').onclick=()=>{ qrData=''; $('#sQrP').style.display='none'; $('#sQrX').classList.add('hide'); $('#sQrF').value='' };
+function feeEx(){ const a=+$('#sFeeRm').value||0,b=+$('#sFeePct').value||0,base=20,fee=Math.round(Math.round(a*100)+base*100*b/100)/100; $('#sFeeEx').textContent=(a||b)?('Contoh: pesanan RM'+base.toFixed(2)+' → caj FPX RM'+fee.toFixed(2)+', pembayar bayar RM'+(base+fee).toFixed(2)+'.'):'Tiada caj FPX dikenakan sekarang.'; }
+$('#sFeeRm').oninput=feeEx; $('#sFeePct').oninput=feeEx;
 $('#sSave').onclick=async()=>{
+  if(!SET_OK) return toast('Tetapan semasa belum dimuat. Muat semula halaman dahulu — elak menimpa harga sebenar dengan nilai lalai.');
   const wa=$('#sWa').value.replace(/\D/g,''); if(wa&&!/^60\d{8,11}$/.test(wa)) return toast('Nombor WhatsApp mesti bermula 60, cth 601139900099');
   const danaShare=Math.round(nv('sDana',20));
-  const o={pricing:{base:nv('sBase',5),freeKm:nv('sFree',5),perKm:nv('sPer',1),car:nv('sCar',10),rain:nv('sRain',2)},alertMin:Math.max(1,Math.round(nv('sAlert',5))),platformShare:danaShare,riderShare:100-danaShare,vendorMarkup:Math.round(nv('sMark',10)),autoWallet:$('#sAuto').checked};
+  const o={pricing:{base:nv('sBase',5),freeKm:nv('sFree',5),perKm:nv('sPer',1),car:nv('sCar',10),rain:nv('sRain',2)},alertMin:Math.max(1,Math.round(nv('sAlert',5))),platformShare:danaShare,riderShare:100-danaShare,vendorMarkup:10,autoWallet:$('#sAuto').checked};
   if(!(o.platformShare>=0&&o.platformShare<=50)) return toast('Dana Operasi mesti 0 hingga 50%');
   if(!(o.vendorMarkup>=0&&o.vendorMarkup<=50)) return toast('Markup vendor mesti 0 hingga 50%');
   if(wa) o.wa=wa;
   const pay={bank:$('#sBank').value.trim().slice(0,60),acc:$('#sAcc').value.trim().slice(0,40),name:$('#sName').value.trim().slice(0,80)}; if(qrData) pay.qr=qrData;
   if(pay.bank||pay.acc||pay.name||pay.qr) o.pay=pay;
   if(o.pricing.base>200||o.pricing.car>200||o.pricing.rain>200||o.pricing.perKm>50) return toast('Nilai harga nampak terlalu tinggi, semak semula');
+  const feeRm=Math.round(nv('sFeeRm',0)*100)/100, feePct=Math.round(nv('sFeePct',0)*100)/100;
+  if(!(feeRm>=0&&feeRm<=10)) return toast('Caj FPX tetap mesti RM0 hingga RM10');
+  if(!(feePct>=0&&feePct<=5)) return toast('Caj FPX peratus mesti 0 hingga 5%');
+  /* Kemas kini ikut laluan: JANGAN ganti seluruh nod settings/publicConfig — nod lain (features, finance, ai, payments, riderOS, walletMinCash…) mesti kekal. */
+  const pub=publicOf(o), upd={};
+  Object.keys(o).forEach(k=>{ upd['settings/'+k]=o[k] });
+  if(!o.wa) upd['settings/wa']=null; if(!o.pay) upd['settings/pay']=null;
+  const acct=$('#sAcct').checked; upd['settings/customerAccount']=acct; upd['publicConfig/customerAccount']=acct;
+  upd['settings/payments/onlineFeeRm']=feeRm; upd['settings/payments/onlineFeePct']=feePct;
+  upd['publicConfig/pricing']=pub.pricing; upd['publicConfig/payout/platformShare']=pub.payout.platformShare; upd['publicConfig/payment']=pub.payment||null;
   $('#sSave').disabled=true;
-  try{ await db.ref().update({settings:o,publicConfig:publicOf(o)}); $('#sInfo').textContent='✅ Disimpan '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+'. Customer terus guna harga baharu.'; toast('Tetapan disimpan ✅') }
+  try{ await db.ref().update(upd); $('#sInfo').textContent='✅ Disimpan '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+'. Customer terus guna harga baharu.'; toast('Tetapan disimpan ✅') }
   catch(err){ toast(err.code==='PERMISSION_DENIED'?'Tiada kebenaran. Tampal rules terkini (nod settings) di Firebase.':'Gagal: '+err.code) }
   $('#sSave').disabled=false;
 };
@@ -480,7 +538,7 @@ function updMap(LST){
   if(!map) return; const keep=new Set();
   LST.filter(o=>o.status==='baru'||isAct(o)).forEach(o=>{
     ['p','d'].forEach(w=>{ if(w==='p'&&o.status==='diambil') return; const key=o.k+w, pt=w==='p'?o.pick:o.drop; keep.add(key);
-      if(!om[key]) om[key]=L.marker([pt.lat,pt.lng],{icon:RKB.mkIcon(w==='p'?'#10b981':'#e11d48')}).addTo(map).bindPopup(`#${esc(o.ref)} ${w==='p'?'Ambil':'Hantar'}`); });
+      if(!om[key]) om[key]=L.marker([pt.lat,pt.lng],{icon:RKB.mkIcon(w==='p'?'#10b981':'#EA6529')}).addTo(map).bindPopup(`#${esc(o.ref)} ${w==='p'?'Ambil':'Hantar'}`); });
   });
   Object.keys(om).forEach(k=>{ if(!keep.has(k)){ map.removeLayer(om[k]); delete om[k] } });
   const rk=new Set(), actU=new Set(LST.filter(isAct).map(o=>o.riderUid).filter(Boolean));
@@ -546,10 +604,26 @@ async function loadRadarWeather(){
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 <script src="myriderku-standard.js?v=1"></script>
-<script src="health-check.js?v=78"></script>
+<script src="health-check.js?v=79"></script>
 <style>
 .leaflet-container.myr-map-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;border-radius:0!important;background:#fff}
 .myr-map-fs-exit{position:absolute;top:12px;right:12px;z-index:10000;border:0;border-radius:12px;padding:10px 13px;background:#111827;color:#fff;font-weight:700;box-shadow:0 2px 10px #0003}
+
+/* V97: butang skrin penuh peta Radar — teks dipaksa putih oleh '.card button{color:#fff!important}' lalu nampak kosong */
+html body.role-admin .leaflet-container .fsb{background:#fff!important;color:#0d1b2e!important;border:1px solid #d5dbe4!important}
+html body.role-admin .leaflet-container.fs .fsb{background:#EA6529!important;color:#fff!important;border-color:#EA6529!important}
+/* V98: kawalan peta Radar tidak lagi bertindih di penjuru kanan atas (sebelum ini nampak sebagai kotak putih kosong).
+   Kiri atas: zum (+/−) dan LIVE GPS. Kanan atas: Skrin penuh, kemudian Lokasi saya di bawahnya. Legenda di atas kredit peta. */
+html body.role-admin #radarCard .radar-live-pill{top:12px!important;right:auto!important;left:58px!important}
+html body.role-admin #radarCard button.radar-my-location{top:60px!important;right:12px!important;background:#fff!important;color:#0f2a3d!important;-webkit-text-fill-color:#0f2a3d!important;border:1px solid #b6c8d8!important}
+html body.role-admin #radarCard .leaflet-container .fsb{color:#0d1b2e!important;-webkit-text-fill-color:#0d1b2e!important}
+html body.role-admin #radarCard .radar-map-legend{bottom:26px!important}
+/* V98: tab Admin satu baris boleh ditatal di telefon (sebelum ini 3 baris besar) */
+@media (max-width:700px){
+  html body.role-admin #mtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:8px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  html body.role-admin #mtabs::-webkit-scrollbar{display:none}
+  html body.role-admin #mtabs .tab{flex:none!important;white-space:nowrap!important;padding:9px 14px!important;font-size:14px!important;min-height:0!important;scroll-snap-align:start}
+}
 </style>
 <script>
 (()=>{

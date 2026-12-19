@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ms"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MYRIDERKU | Kedai</title><meta name="theme-color" content="#182E4A">
+<title>MYRIDERKU | Kedai</title><meta name="theme-color" content="#1B3A5C">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-customer-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-customer.png">
+<link rel="icon" type="image/png" href="icon-customer-v3-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-customer-v3.png">
 <link rel="stylesheet" href="app.css">
 <style>
 .shop{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
@@ -22,6 +22,41 @@ input.f,textarea.f{width:100%;background:var(--card);border:1px solid var(--line
 .opts{display:flex;gap:10px}.opts button{flex:1;padding:13px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-weight:600}
 .opts button.on{border-color:var(--gold,#a3e635);color:var(--gold,#a3e635)}
 .star{background:none;border:0;font-size:28px;opacity:.35;padding:4px}.star.on{opacity:1}
+.mk-search{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;background:var(--card,#fff);border:2px solid #EA6529;border-radius:16px;padding:4px 14px;margin-bottom:12px;box-shadow:0 6px 18px #0b1b3d14}
+.mk-search input{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-size:15px;padding:10px 0;outline:none}
+.mk-cats{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}.mk-cats::-webkit-scrollbar{display:none}
+.mk-cat{flex:0 0 auto;width:74px;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;color:inherit;font:600 11px system-ui;cursor:pointer;text-align:center}
+.mk-cat span{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:26px;background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);box-shadow:0 3px 10px #0b1b3d10}
+.mk-cat.on span{background:#EA6529;border-color:#EA6529;box-shadow:0 6px 16px #d7000044}.mk-cat.on{color:#EA6529}
+.mk-h{font-weight:900;font-size:16px;margin:16px 2px 10px}
+.mk-promos{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.mk-promos::-webkit-scrollbar{display:none}
+.mk-promo{flex:0 0 72%;max-width:280px;border-radius:18px;cursor:pointer;font:inherit}
+.mk-promo b{display:block;font-size:17px;margin-bottom:4px}.mk-promo span{font-size:12px;opacity:.8}
+.mk-sort{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 2px 10px;flex-wrap:wrap}
+.mk-chip{border:1px solid var(--line,#e5e7eb);background:var(--card,#fff);color:inherit;border-radius:99px;padding:7px 12px;font:700 12px system-ui;margin-left:4px;cursor:pointer}.mk-chip.on{background:#1B3A5C;color:#fff;border-color:#1B3A5C}
+.mk-loc{width:100%;border:1px dashed #EA6529;background:#fffaf0;color:#5a4300;border-radius:14px;padding:11px;font:700 13px system-ui;margin-bottom:10px;cursor:pointer}
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.mk-card{display:block;text-align:left;padding:0;border:1px solid var(--line,#e5e7eb);border-radius:18px;overflow:hidden;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer;box-shadow:0 4px 14px #0b1b3d0f;transition:transform .12s}
+.mk-card:active{transform:scale(.98)}.mk-card.off{opacity:.55;filter:grayscale(.5)}
+.mk-cover{position:relative;height:92px;display:grid;place-items:center}.mk-ic{font-size:40px;filter:drop-shadow(0 3px 6px #0004)}
+.mk-pr{position:absolute;left:8px;bottom:8px;background:#EA6529;color:#1b1300;font:800 10.5px system-ui;border-radius:8px;padding:3px 7px;max-width:85%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-st{position:absolute;right:8px;top:8px;background:#0008;color:#fff;font:800 10px system-ui;border-radius:8px;padding:3px 7px}.mk-st.on{background:#16a34a}
+.mk-bd{padding:10px 12px 12px}.mk-nm{display:block;font-size:14.5px;line-height:1.25}.mk-mt{font-size:11.5px;color:var(--mut,#6b7280);margin-top:4px}.mk-ds{font-size:11.5px;color:var(--mut,#6b7280);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mk-track{display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;color:#fff;background:#1B3A5C;border-radius:14px;padding:12px 14px;margin:4px 0 6px;border-left:5px solid #EA6529}.mk-track span{color:#EA6529;font-weight:800;font-size:13px}
+.mk-cover{position:relative;height:118px;background:linear-gradient(135deg,#1B3A5C,#1d3a6e);overflow:hidden}
+.mk-cover img,.sp-cov img,.mk-pcov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.mk-mono{position:absolute;inset:0;z-index:0;display:grid;place-items:center;font:800 30px/1 Georgia,'Times New Roman',serif;letter-spacing:2px;color:#EA6529}
+.mk-card{position:relative}.mk-card .mk-pr{position:absolute;left:8px;top:88px;bottom:auto;height:auto;z-index:2;display:inline-flex;gap:4px;align-items:center;background:#EA6529;color:#1b1300;font:800 10.5px system-ui;border-radius:8px;padding:3px 7px;max-width:85%;overflow:hidden;white-space:nowrap}
+.mk-st{z-index:2}.mk-row{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+.mk-rt{display:inline-flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap}.mk-rt b{font-weight:800}.mk-rt i{font-style:normal;color:var(--mut,#6b7280);font-size:11px}.mk-rt.nw{font:700 10px system-ui;background:#eef2ff;color:#1B3A5C;border-radius:6px;padding:2px 6px}
+.mk-mt svg{vertical-align:-2px}.mk-cat span{color:#1B3A5C}.mk-cat.on span{color:#fff}
+.mk-promo.shop{display:block;position:relative;padding:0;overflow:hidden;background:var(--card,#fff);color:inherit;border:1px solid #ecd9a0;text-align:left}.mk-promo b{display:block;font-size:15px;margin:10px 12px 2px;color:#8a6a00}.mk-promo span{display:block;font-size:12px;margin:0 12px 12px;color:var(--mut,#6b7280)}
+.mk-pcov{position:relative;height:96px;background:linear-gradient(135deg,#1B3A5C,#1d3a6e);overflow:hidden}.mk-pcov .mk-mono{font-size:34px}
+.sp-hero{border-radius:20px;overflow:hidden;background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);margin:10px 0;box-shadow:0 6px 18px #0b1b3d12}
+.sp-cov{position:relative;height:180px;background:linear-gradient(135deg,#1B3A5C,#1d3a6e)}.sp-cov .mk-mono{font-size:54px}
+.sp-in{padding:14px 16px}.sp-in h2{margin:0 0 6px;font-size:21px}.sp-mt{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mut,#6b7280)}.sp-ad,.sp-pr{font-size:13px;margin-top:6px;color:var(--mut,#6b7280)}.sp-pr{color:#8a6a00;font-weight:700}
+.sp-rv{display:flex;gap:10px;overflow-x:auto;padding:2px 0 10px}.sp-r{flex:0 0 72%;max-width:280px;background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px}.sp-r p{margin:6px 0;font-size:13px;line-height:1.45}.sp-r span{font-size:11px;color:var(--mut,#6b7280)}
+#stars .star{background:none;border:0;padding:3px;opacity:1;color:#cbd5e1;cursor:pointer}#stars .star svg path{fill:currentColor}#stars .star.on{color:#EA6529}
 body{padding-bottom:90px}
 </style>
 <link rel="stylesheet" href="theme.css">
@@ -37,6 +72,9 @@ body{padding-bottom:90px}
 <link rel="stylesheet" href="myriderku-v64-polish.css?v=64">
 <link rel="stylesheet" href="myriderku-v73-ceria-multipage.css?v=73">
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
+<link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Pesan terus dari kedai rakan kami</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
@@ -50,9 +88,13 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=91"></script>
-<script src="v81-callables.js?v=91"></script>
-<script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('kedai')</script>
+<script src="common.js?v=101"></script>
+<script src="akaun-auth.js?v=3"></script>
+<script src="v81-callables.js?v=108"></script>
+<script src="k1-pay.js?v=5"></script>
+<script src="mrk-loc.js?v=1"></script>
+<script src="myriderku-chat.js?v=93"></script>
+<script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,r2}=RKB;
 const Q=new URLSearchParams(location.search);
@@ -67,7 +109,9 @@ const PR=Object.freeze({base:5,perKm:1});
 /* POLISI: RM5.00 meliputi 5 KM pertama. Selepas itu RM1.00/KM tambahan; tiada pembundaran tambang. */
 const FREE_KM=5;
 const feeOf=km=>+(PR.base+Math.max(0,+(+km).toFixed(1)-FREE_KM)*PR.perKm).toFixed(2);
-async function geocodeAddr(q){ try{ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my&viewbox=102.0,6.4,102.5,5.9&q='+encodeURIComponent(/kelantan/i.test(q)?q:q+', Kota Bharu, Kelantan')); const j=await r.json(); return j[0]?[+(+j[0].lat).toFixed(6),+(+j[0].lon).toFixed(6)]:null }catch(_){ return null } }
+/* Carian alamat ikut kawasan pengguna (lokasi GPS/pilihan), bukan Kota Bharu tetap. */
+async function geocodeAddr(q){ try{ const B=window.MRKLoc?MRKLoc.bias():{viewbox:''}, go=async t=>{ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my'+(B.viewbox||'')+'&q='+encodeURIComponent(t)); const j=await r.json(); return j[0]?[+(+j[0].lat).toFixed(6),+(+j[0].lon).toFixed(6)]:null };
+  return (B.place&&!q.toLowerCase().includes(String(B.place).split(',')[0].toLowerCase())?await go(q+', '+B.place):null)||await go(q) }catch(_){ return null } }
 let quote=null, QM='ambil', qSeq=0;
 async function getQuote(){
   const my=++qSeq, ft=$('#feeT'), sc=(shop&&shop.lat!=null&&shop.lng!=null)?[+shop.lat,+shop.lng]:null;
@@ -95,25 +139,66 @@ const TAGRE=/\[#U=([\d.]+);K=([\d.]+);S=([\d.]+)\]\s?/;
 function ext(o){ const m=String(o.notes||'').match(TAGRE); if(!m) return o; return {...o,notes:String(o.notes).replace(TAGRE,''),fee:o.addr?+m[1]:undefined,km:+m[2],small:+m[3]} }
 
 if(!RKB.ok){ view('<div class="card">Sistem belum tersedia. Sila cuba sebentar lagi.</div>') }
-else RKB.loadShares().then(()=>{ const v=Q.get('v'), o=Q.get('o'); if(v&&o) track(v,o); else home() });
+else RKB.loadShares().then(()=>{ const v=Q.get('v'), o=Q.get('o'), k=Q.get('kedai'); if(v&&o) track(v,o); else if(k&&/^[A-Za-z0-9_-]{6,128}$/.test(k)) home().then(()=>{ if(shops[k]) openShop(k); else toast('Kedai tidak ditemui.') }); else home() });
 
 /* ---------- Senarai kedai ---------- */
+/* V93: ikon garis moden (tanpa kartun) + gambar sebenar kedai + penilaian */
+const SV=(d,c)=>`<svg viewBox="0 0 24 24" width="${c||22}" height="${c||22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={
+ 'Semua':'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ 'Makanan & Minuman':'<path d="M7 2v8a2 2 0 0 0 2 2v10M5 2v6M9 2v6M17 2c-2 1.5-3 4-3 7v4h3v9"/>',
+ 'Runcit & Mini Mart':'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/>',
+ 'Fesyen & Pakaian':'<path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0z"/>',
+ 'Kecantikan & Penjagaan Diri':'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+ 'Kesihatan & Farmasi':'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
+ 'Elektronik & Telefon':'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+ 'Hardware & Perkakasan':'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>',
+ 'Automotif & Alat Ganti':'<path d="M5 17h9M3 17v-4l2-5a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 8l2 5v4h-1.5"/><circle cx="7.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/>',
+ 'Pertanian & Hasil Kampung':'<path d="M5 21c0-9 6-15 16-16-1 10-7 16-16 16z"/><path d="M5 21l8-8"/>',
+ 'Hadiah & Bunga':'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zM12 8s2-5 4.5-3.5S15 8 12 8z"/>',
+ 'Dobi & Cucian':'<rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M8 5.5h.01M11 5.5h.01"/>',
+ 'Servis & Pembaikan':'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+ 'Lain-lain':'<path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', pin:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>', track:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'};
+const STAR='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#EA6529" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+const coverUrl=(u,s)=>s&&s.coverV?MYRIDERKU_V81.fnUrl('shopCover')+'?u='+encodeURIComponent(u)+'&v='+encodeURIComponent(s.coverV):(s&&/^https:\/\//.test(s.thumb||'')?s.thumb:'');
+const initials=n=>String(n||'?').replace(/[^\p{L}\p{N} ]/gu,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'K';
+const rateTag=s=>s&&s.rating&&s.rating.count?`<span class="mk-rt">${STAR}<b>${(+s.rating.avg).toFixed(1)}</b><i>(${+s.rating.count})</i></span>`:'<span class="mk-rt nw">Baharu</span>';
+const coverHtml=(u,s,cls)=>{ const url=coverUrl(u,s), mono=`<span class="mk-mono">${esc(initials(s.name))}</span>`; return `<div class="${cls}">${url?`<img src="${esc(url)}" alt="Gambar ${esc(s.name)}" loading="lazy" decoding="async" onerror="this.remove()">`:''}${mono}</div>` };
 async function home(){
   cart={}; $('#cartbar').classList.add('hide'); $('#ttl').textContent='Kedai MYRIDERKU';
   view('<div class="card mut">Memuatkan kedai…</div>');
   let last=null; try{ last=JSON.parse(localStorage.getItem(SK)||'null') }catch(_){}
   try{ shops=(await RKB.db.ref('vshops').once('value')).val()||{} }catch(e){ view('<div class="card">Tak dapat memuatkan kedai. Semak internet dan cuba lagi.<div class="acts"><button class="btn" onclick="home()">🔄 Cuba lagi</button></div></div>'); return }
-  const E=Object.entries(shops).sort((a,b)=>(!!b[1].open-!!a[1].open)||String(a[1].name).localeCompare(String(b[1].name)));
+  const E=Object.entries(shops).filter(([,s])=>s&&s.suspended!==true).sort((a,b)=>(!!b[1].open-!!a[1].open)||String(a[1].name).localeCompare(String(b[1].name)));
   let activeCat='Semua', query='';
   const cats=['Semua','Makanan & Minuman','Runcit & Mini Mart','Fesyen & Pakaian','Kecantikan & Penjagaan Diri','Kesihatan & Farmasi','Elektronik & Telefon','Hardware & Perkakasan','Automotif & Alat Ganti','Pertanian & Hasil Kampung','Hadiah & Bunga','Dobi & Cucian','Servis & Pembaikan','Lain-lain'];
+  { const qc=Q.get('cat'); if(qc&&cats.includes(qc)) activeCat=qc; const qq=Q.get('q'); if(qq) query=String(qq).trim().toLowerCase().slice(0,60); }   // dari laman utama: kategori terus ditapis
+  /* V93: laman utama gaya aplikasi makanan — carian, kategori ikon, promosi, susunan, jarak & anggaran masa. */
+  let sort='rec', me=null; try{ me=JSON.parse(localStorage.getItem('rkb-geo')||'null') }catch(_){}
+  const km=s=>me&&s.lat!=null?RKB.hav([me[0],me[1]],[+s.lat,+s.lng]):null;
+  const eta=k=>k==null?null:Math.round(15+k*3);
+  const card=([u,s])=>{ const k=km(s), e=eta(k);
+    return `<button class="mk-card shop ${s.open?'':'off'}" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-cover')}${s.promo?`<span class="mk-pr">${SV(IC.tag,12)} ${esc(String(s.promo).slice(0,28))}</span>`:''}<span class="mk-st ${s.open?'on':''}">${s.open?'Buka':'Tutup'}</span><div class="mk-bd"><div class="mk-row"><b class="mk-nm">${esc(s.name)}</b>${rateTag(s)}</div><div class="mk-mt">${esc(s.cat||'Kedai')}</div><div class="mk-mt">${k!=null?`${SV(IC.pin,12)} ${k.toFixed(1)} km`:''}${e!=null&&s.open?` &nbsp;${SV(IC.clock,12)} ~${e} min`:''}</div></div></button>` };
   const draw=()=>{
-    const filtered=E.filter(([u,s])=>(activeCat==='Semua'||String(s.cat||'').toLowerCase()===activeCat.toLowerCase())&&(!query||[s.name,s.cat,s.addr,s.desc].join(' ').toLowerCase().includes(query)));
-    let h=`<div class="card"><label class="l" for="bizSearch">Cari perniagaan, produk atau servis</label><input class="f" id="bizSearch" placeholder="Contoh: nasi kerabu, bengkel, dobi..." value="${esc(query)}"><div class="mut" style="margin-top:8px">${E.length} perniagaan dalam direktori MYRIDERKU</div></div><div class="card" style="display:flex;gap:7px;overflow:auto;padding:10px">${cats.map(c=>`<button type="button" class="btn ${c===activeCat?'':'gry'} sm" data-cat="${esc(c)}" style="white-space:nowrap;flex:0 0 auto">${esc(c)}</button>`).join('')}</div>`;
-    if(last) h+=`<a class="card" href="customer-shop.html?v=${encodeURIComponent(last.v)}&o=${encodeURIComponent(last.o)}" style="display:block;text-decoration:none;border-color:#3b82f6">📡 <b>Order kedai anda</b> · tekan untuk lihat status</a>`;
-    h+=filtered.length?filtered.map(([u,s])=>`<button class="card shop ${s.open?'':'off'}" data-u="${esc(u)}" type="button"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(s.name)}</b><span class="badge">${s.open?'🟢 Buka':'🔴 Tutup'}</span></div><div class="mut">${esc(s.cat||'')}${s.addr?' · '+esc(s.addr):''}</div>${s.businessType?`<div class="mut">${s.businessType==='rumah'?'Perniagaan dari rumah':s.businessType==='individu'?'Penyedia servis':'Kedai fizikal'}</div>`:''}${s.promo?`<div style="margin-top:4px">🏷️ ${esc(s.promo)}</div>`:''}${s.desc?`<div class="mut" style="margin-top:4px">${esc(s.desc)}</div>`:''}</button>`).join(''):'<div class="card mut" style="text-align:center">Tiada perniagaan dalam carian ini. Cuba kategori atau kata kunci lain.</div>';
+    let filtered=E.filter(([u,s])=>(activeCat==='Semua'||String(s.cat||'').toLowerCase()===activeCat.toLowerCase())&&(!query||[s.name,s.cat,s.addr,s.desc,s.promo].join(' ').toLowerCase().includes(query)));
+    const cmp={rec:(a,b)=>(!!b[1].open-!!a[1].open)||(!!b[1].promo-!!a[1].promo)||((km(a[1])??99)-(km(b[1])??99))||String(a[1].name).localeCompare(String(b[1].name)),
+      near:(a,b)=>(!!b[1].open-!!a[1].open)||((km(a[1])??999)-(km(b[1])??999)),az:(a,b)=>String(a[1].name).localeCompare(String(b[1].name))}[sort];
+    filtered=filtered.slice().sort(cmp);
+    const open=filtered.filter(x=>x[1].open), closed=filtered.filter(x=>!x[1].open), promos=E.filter(([u,s])=>s.open&&s.promo).slice(0,8);
+    let h=`<div class="mk-search">${SV(IC.search,20)}<input id="bizSearch" placeholder="Cari kedai, makanan atau servis…" value="${esc(query)}" aria-label="Cari"></div>`;
+    h+=`<div class="mk-cats">${cats.map(c=>`<button type="button" class="mk-cat ${c===activeCat?'on':''}" data-cat="${esc(c)}"><span>${SV(IC[c]||IC['Lain-lain'],24)}</span>${esc(c.split(' & ')[0])}</button>`).join('')}</div>`;
+    if(last) h+=`<a class="mk-track" href="customer-shop.html?v=${encodeURIComponent(last.v)}&o=${encodeURIComponent(last.o)}">${SV(IC.track,18)} <b>Pesanan anda sedang berjalan</b><span>Lihat status ›</span></a>`;
+    if(promos.length&&!query&&activeCat==='Semua') h+=`<div class="mk-h">Promosi hari ini</div><div class="mk-promos">${promos.map(([u,s])=>`<button class="mk-promo shop" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-pcov')}<b>${esc(String(s.promo).slice(0,40))}</b><span>${esc(s.name)}</span></button>`).join('')}</div>`;
+    h+=`<div class="mk-sort"><span class="mk-h" style="margin:0">${open.length} kedai dibuka</span><div>${[['rec','Disyorkan'],['near','Terdekat'],['az','A–Z']].map(([k,l])=>`<button type="button" class="mk-chip ${sort===k?'on':''}" data-sort="${k}">${l}</button>`).join('')}</div></div>`;
+    if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
+    h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>';
+    if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
     view(h);
-    const inp=$('#bizSearch'); if(inp){inp.oninput=()=>{query=inp.value.trim().toLowerCase();const y=scrollY;draw();scrollTo(0,y)}}
-    $('#v').onclick=e=>{const c=e.target.closest('[data-cat]');if(c){activeCat=c.dataset.cat;draw();return}const b=e.target.closest('.shop');if(b)openShop(b.dataset.u)};
+    const inp=$('#bizSearch'); if(inp){inp.oninput=()=>{query=inp.value.trim().toLowerCase();const y=scrollY,pos=inp.selectionStart;draw();scrollTo(0,y);const n=$('#bizSearch');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}
+    const lb=$('#mkLoc'); if(lb) lb.onclick=()=>{ if(!navigator.geolocation) return toast('Peranti tidak menyokong lokasi.'); lb.textContent='Mengesan lokasi…'; navigator.geolocation.getCurrentPosition(p=>{ me=[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)]; try{localStorage.setItem('rkb-geo',JSON.stringify(me))}catch(_){} sort='near'; draw() },()=>{ toast('Lokasi tidak dibenarkan.'); draw() },{enableHighAccuracy:false,timeout:10000,maximumAge:600000}) };
+    $('#v').onclick=e=>{const c=e.target.closest('[data-cat]');if(c){activeCat=c.dataset.cat;draw();return}const so=e.target.closest('[data-sort]');if(so){sort=so.dataset.sort;draw();return}const b=e.target.closest('.shop');if(b)openShop(b.dataset.u)};
   }; draw();
 }
 window.home=home;
@@ -129,13 +214,25 @@ async function openShop(u){
 const items=()=>Object.entries(menu).filter(([k,m])=>m&&m.on!==false&&m.n).sort((a,b)=>String(a[1].c||'~').localeCompare(String(b[1].c||'~'))||String(a[1].n).localeCompare(String(b[1].n)));
 function sums(){ let sub=0, total=0, markup=0,n=0; Object.entries(cart).forEach(([k,q])=>{ const m=menu[k]; if(m){ const unit=base(m), customer=RKB.vPrice(unit); sub+=unit*q; total+=customer*q; markup+=(customer-unit)*q; n+=q } }); sub=r2(sub); markup=r2(markup); total=r2(total); return {sub,markup,n,total} }
 function drawMenu(){
-  const I=items(); let cat=null, h=`<button class="btn gry sm" id="bk" type="button">‹ Semua kedai</button><div class="card"><div class="mut">${esc(shop.addr||'')}</div>${shop.promo?`<div>🏷️ ${esc(shop.promo)}</div>`:''}</div>`;
+  const rv=Array.isArray(shop.reviews)?shop.reviews:Object.values(shop.reviews||{});
+  const I=items(); let cat=null, h=`<button class="btn gry sm" id="bk" type="button">‹ Semua kedai</button><div class="sp-hero">${coverHtml(uid,shop,'sp-cov')}<div class="sp-in"><h2>${esc(shop.name)}</h2><div class="sp-mt">${rateTag(shop)}<span>${esc(shop.cat||'')}</span></div>${shop.addr?`<div class="sp-ad">${SV(IC.pin,13)} ${esc(shop.addr)}</div>`:''}${shop.promo?`<div class="sp-pr">${SV(IC.tag,13)} ${esc(shop.promo)}</div>`:''}</div></div>${rv.length?`<div class="sp-rv">${rv.slice(0,5).map(r=>`<div class="sp-r"><div>${STAR.repeat(Math.max(1,Math.min(5,+r.s||0)))}</div><p>${esc(r.c)}</p><span>${esc(r.n)}</span></div>`).join('')}</div>`:''}`;
   h+=I.length?'<div class="card">'+I.map(([k,m])=>{ const out=m.st===0, q=cart[k]||0, max=m.st>0?Math.min(99,m.st):99, pr=RKB.vPrice(base(m)), was=(m.pp!=null&&+m.pp<+m.p)?RKB.vPrice(+m.p):0;
     return `<div class="it">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${was?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
   view(h); cartBar();
   $('#bk').onclick=home;
+  folBtn();
   $('#v').onclick=e=>{ const b=e.target.closest('button[data-k]'); if(!b||b.disabled) return; const k=b.dataset.k, q=Math.max(0,(cart[k]||0)+(+b.dataset.d)); if(q) cart[k]=q; else delete cart[k]; const y=scrollY; drawMenu(); scrollTo({top:y}) };
+}
+/* Komuniti: butang Ikuti Kedai (backend social; disembunyi jika suis dimatikan / belum log masuk). Tidak menyentuh pesanan. */
+const folSt={};
+function folBtn(){
+  const V=window.MYRIDERKU_V81, host=document.querySelector('.sp-in'), u=uid; if(!V||!V.social||!host) return;
+  const paint=st=>{ if(uid!==u||!st||!st.enabled) return; let b=$('#folB'); if(!b){ b=document.createElement('button'); b.id='folB'; b.type='button'; b.className='btn sm'; b.style.marginTop='8px'; host.appendChild(b) }
+    b.textContent=st.following?'✓ Diikuti · '+st.followers+' pengikut':'＋ Ikuti kedai'+(st.followers?' · '+st.followers+' pengikut':''); b.classList.toggle('gry',!!st.following);
+    b.onclick=()=>{ b.disabled=true; V.social('follow',{shop:u,on:!st.following}).then(r=>{ folSt[u]={enabled:true,following:r.data.following,followers:r.data.followers}; toast(r.data.following?'Anda mengikuti kedai ini. Siaran & promosi baharu akan dimaklumkan.':'Berhenti mengikuti.'); paint(folSt[u]) },e=>toast(e.message)).then(()=>{ b.disabled=false }) } };
+  if(folSt[u]) return paint(folSt[u]);
+  V.social('followState',{shop:u}).then(r=>{ folSt[u]=r.data; paint(r.data) },()=>{});
 }
 function cartBar(){ const s=sums(), b=$('#cartbar'); b.classList.toggle('hide',!s.n); $('#cartGo').textContent=`🛒 ${s.n} item · ${rm(s.total)} · Semak & pesan`; $('#cartGo').onclick=checkout }
 
@@ -167,6 +264,9 @@ async function place(st,s){
   if(st.mode==='hantar'&&!addr) return err('Isi alamat hantar.');
   if(st.mode==='hantar'){ if(!quote||!geo){ err('Mengira upah rider…'); await getQuote() } if(!quote||!geo) return err('Upah rider belum dapat dikira. Tekan “Guna lokasi saya” atau taip alamat lebih jelas.'); err('') }
   try{ const w=30000-(Date.now()-(+localStorage.getItem('rkb-lastsend')||0)); if(w>0) return err('Sila tunggu '+Math.ceil(w/1000)+' saat sebelum hantar lagi.') }catch(_){}
+  /* Akaun wajib untuk transaksi (E-mel / Google). Sesi tetamu dihubungkan: UID kekal. */
+  if(window.MRAuth){ try{ await MRAuth.require({reason:'Daftar atau log masuk untuk membuat pesanan. Pesanan dan resit anda disimpan dalam akaun, walaupun anda tukar telefon.',name:nm}); }
+    catch(e){ if(e&&e.code==='busy') return; return err(e&&e.code==='cancelled'?'Pesanan belum dihantar. Daftar atau log masuk untuk meneruskan.':MRAuth.msg(e)); } }
   const b=$('#go'); b.disabled=true; b.textContent='⏳ Menghantar…'; err('');
   // semak semula: kedai masih buka & stok mencukupi
   try{
@@ -211,15 +311,10 @@ async function dispatchRider(id,o,sh){
   try{
     let ex=null; try{ ex=await RKB.db.ref('orders/'+id+'/ref').once('value') }catch(_){}
     if(ex&&ex.exists()){ return done('ok') }
-    let g=null; try{ g=await RKB.ensureGuestAuth() }catch(_){}
-    const TS=firebase.database.ServerValue.TIMESTAMP, cash=o.pay==='cash', minCash=+(RKB.cfg.walletMinCash??0), pk=RKB.phoneKey(o.phone||'');
-    if(!pk) return done('fail');
-    const order={ref:'RKB-'+id.slice(0,4).toUpperCase(),createdAt:TS,status:'baru',...(g?{customerUid:g.uid}:{}),service:'Tapau Makanan',vehicle:'Motor',
-      pick:{lat:+sh.lat,lng:+sh.lng,addr:(sh.name+(sh.addr?', '+sh.addr:'')).slice(0,200)},drop:{lat:+o.lat,lng:+o.lng,addr:String(o.addr).slice(0,200)},
-      notes:('Ambil pesanan kedai '+sh.name+' #'+o.ref+(cash?' (KUTIP TUNAI '+rm(r2(o.total+(o.small||0)+(+o.fee||0)))+' daripada customer: produk '+rm(o.total)+' + upah '+rm(o.fee)+')':' (sudah dibayar online, tiada kutipan)')).slice(0,600),name:String(o.name||'').slice(0,60),km:+o.km||0,rain:false,price:+o.fee,pay:o.pay,itemEst:0,need:cash?r2(RKB.platCut({price:+o.fee})+minCash):0};
-    const up={}; up['orders/'+id]=order; up['orderContacts/'+id]={phone:String(o.phone).slice(0,20),phoneKey:pk}; up['ratelimit/'+pk]=TS;
-    await Promise.race([RKB.db.ref().update(up),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),9000))]);
-    done('ok');
+    /* V93: order rider dicipta oleh backend (updateVendorOrderStatus) semasa kedai terima pesanan, dan
+       rider berdekatan ditawarkan secara automatik. Klien TIDAK lagi menulis orders/ terus. */
+    if(o.riderUid||o.riderStatus) return done('ok');
+    DS[id]=null; setTimeout(()=>{ if(window.__redraw) window.__redraw() },5000); return;
   }catch(e){
     console.error('dispatch',e);
     try{ const ex=await RKB.db.ref('orders/'+id+'/ref').once('value'); if(ex&&ex.exists()) return done('ok') }catch(_){}
@@ -235,15 +330,19 @@ function track(u,id){
   RKB.db.ref('vshops/'+u).once('value').then(s=>{ sh=s.val(); if(cur) draw(cur) }).catch(()=>{});
   RKB.readPublicPayment().then(v=>{ payD=v; if(cur) draw(cur) }).catch(()=>{});
   window.__redraw=()=>{ if(cur) draw(cur) };
+  let K1EL=null;
   let cur=null; const ref=RKB.db.ref('vorders/'+u+'/'+id), cb=s=>{ cur=s.val(); if(!cur){ view('<div class="card">Pesanan tak dijumpai.<div class="acts"><a class="btn" href="customer-shop.html">Ke senarai kedai</a></div></div>'); return } draw(cur) };
   ref.on('value',cb,()=>view('<div class="card">Tak dapat membaca pesanan. Cuba lagi.</div>')); off=()=>ref.off('value',cb);
   function draw(o){
-    o=ext(o);
-    const its=Object.values(o.items||{}).map(i=>`<div class="row"><span>${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`).join('');
+    o=ext(o); if(window.MRChat&&!['ditolak','batal'].includes(o.status)) MRChat.attach(id,{title:(sh&&sh.name)||'Kedai'});
+    // Customer hanya nampak harga jualan akhir. cp = harga seunit Customer (pelayan). Pesanan lama tanpa cp: guna polisi semasa jika jumlahnya sepadan, jika tidak paparkan kuantiti sahaja.
+    const IL=Object.values(o.items||{}), cpOf=i=>i.cp!=null?+i.cp:RKB.vPrice(+i.p||0), fits=IL.every(i=>i.cp!=null)||Math.abs(IL.reduce((a,i)=>a+cpOf(i)*(+i.q||0),0)-(+o.total||0))<0.011;
+    const its=IL.map(i=>`<div class="row"><span>${esc(i.q)}× ${esc(i.n)}</span><span>${fits?rm(r2(cpOf(i)*(+i.q||0))):''}</span></div>`).join('');
     const fin=['selesai','ditolak','batal'].includes(o.status); if(fin){ try{ const l=JSON.parse(localStorage.getItem(SK)||'null'); if(l&&l.o===id) localStorage.removeItem(SK) }catch(_){} }
-    let h=`<div class="card"><div class="mut">#${esc(o.ref)} · ${esc(sh?sh.name:'')}</div><div class="big">${esc(ST_L[o.status]||o.status)}</div>${o.status==='diterima'&&o.prep?`<div class="mut">Anggaran siap ≈ ${esc(o.prep)} minit</div>`:''}${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}</div>`;
+    let h=`<div class="card"><div class="mut">#${esc(o.ref)} · ${esc(sh?sh.name:'')}</div><div class="big">${esc(o.payHold&&o.status==='baru'?'💳 Menunggu bayaran disahkan':(ST_L[o.status]||o.status))}</div>${o.status==='diterima'&&o.prep?`<div class="mut">Anggaran siap ≈ ${esc(o.prep)} minit</div>`:''}${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}</div>`;
     h+=`<div class="card">${its}<div class="row"><span><b>${(o.fee!=null||o.small>0)?'Jumlah produk':'Jumlah'}</b></span><span><b>${rm(o.total)}</b></span></div>${o.small>0?`<div class="row"><span>Caj pesanan kecil</span><span>${rm(o.small)}</span></div>`:''}${o.fee!=null?`<div class="row"><span>🛵 Upah rider</span><span>${rm(o.fee)}</span></div>`:''}${(o.fee!=null||o.small>0)?`<div class="row"><span><b>Jumlah bayar</b></span><span><b>${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</b></span></div>`:''}<div class="row"><span>Bayaran</span><span>${o.pay==='cash'?'Tunai':'Transfer / QR'}</span></div>${o.notes?`<div class="row"><span>Catatan</span><span>${esc(o.notes)}</span></div>`:''}${o.addr?`<div class="row"><span>Hantar ke</span><span>${esc(o.addr)}</span></div>`:''}</div>`;
-    if(o.pay==='online'&&!fin&&payD&&(payD.acc||payD.qr)) h+=`<div class="card"><div class="big">📲 Bayar ${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</div><div style="margin-top:6px;line-height:1.7">${payD.bank?esc(payD.bank)+'<br>':''}${payD.acc?'No. akaun: <b>'+esc(payD.acc)+'</b><br>':''}${payD.name?'Nama: '+esc(payD.name):''}</div>${payD.qr&&/^data:image\//.test(payD.qr)?`<img alt="QR bayaran" src="${esc(payD.qr)}" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">`:''}</div>`;
+    if(o.payment) h+='<div id="k1slot"></div>';   /* Bayar Dahulu: komponen K1Pay (status daripada pelayan) */
+    else if(o.pay==='online'&&!fin&&payD&&(payD.acc||payD.qr)) h+=`<div class="card"><div class="big">📲 Bayar ${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</div><div style="margin-top:6px;line-height:1.7">${payD.bank?esc(payD.bank)+'<br>':''}${payD.acc?'No. akaun: <b>'+esc(payD.acc)+'</b><br>':''}${payD.name?'Nama: '+esc(payD.name):''}</div>${payD.qr&&/^data:image\//.test(payD.qr)?`<img alt="QR bayaran" src="${esc(payD.qr)}" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">`:''}</div>`;
     const auto=o.fee!=null&&o.lat!=null&&o.addr&&sh&&sh.lat!=null;
     if(auto&&['diterima','siap'].includes(o.status)){
       if(!DS[id]) dispatchRider(id,o,sh);
@@ -252,15 +351,17 @@ function track(u,id){
       const p=new URLSearchParams({pk:sh.lat+','+sh.lng,pa:(sh.name+(sh.addr?', '+sh.addr:'')).slice(0,200),da:o.addr,n:('Ambil pesanan kedai '+sh.name+' #'+o.ref+(o.pay==='online'?' (sudah dibayar kepada kedai)':' (bayar kedai: '+rm(o.total)+')')).slice(0,300)}); if(o.lat!=null) p.set('dk',o.lat+','+o.lng);
       h+=`<a class="btn full" style="display:block;text-align:center;text-decoration:none;margin:8px 0" href="customer.html?${p.toString().replace(/\+/g,'%20')}">🛵 Panggil rider hantar</a>`; }
     if(o.status==='baru') h+='<div class="acts"><button class="btn gry full" id="cx" type="button" style="border:1px solid #ef4444">🚫 Batalkan pesanan</button></div>';
-    if(o.status==='selesai'){ h+=o.rating?`<div class="card"><div class="big">Terima kasih! ${'⭐'.repeat(+o.rating.stars||0)}</div></div>`:'<div class="card"><div class="big">Macam mana pesanan tadi?</div><div id="stars">'+[1,2,3,4,5].map(n=>`<button class="star" data-n="${n}" type="button">⭐</button>`).join('')+'</div></div>'; }
+    if(o.status==='selesai'){ h+=o.rating?`<div class="card"><div class="big">Terima kasih atas penilaian anda</div><div style="margin-top:6px">${STAR.repeat(Math.max(1,Math.min(5,+o.rating.stars||0)))}</div></div>`:'<div class="card"><div class="big">Bagaimana pesanan anda?</div><div class="mut" style="margin:4px 0 6px">Penilaian anda membantu pelanggan lain dan kedai tempatan.</div><div id="stars" role="radiogroup" aria-label="Penilaian bintang">'+[1,2,3,4,5].map(n=>`<button class="star" data-n="${n}" type="button" aria-label="${n} bintang"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button>`).join('')+'</div><div id="rvBox" class="hide"><textarea class="f" id="rvTx" maxlength="140" rows="2" placeholder="Ulasan ringkas (pilihan): rasa, kebersihan, layanan…"></textarea><button class="btn full" id="rvGo" type="button" style="margin-top:8px">Hantar penilaian</button></div></div>'; }
     h+='<div class="acts"><a class="btn gry" href="customer-shop.html">🏪 Semua kedai</a><a class="btn gry" href="customer.html">🛵 Hantar barang</a></div>';
     view(h);
+    const ks=$('#k1slot'); if(ks){ if(!K1EL){ K1EL=document.createElement('div'); K1Pay.mount(K1EL,{orderId:id,vendorUid:u}) } else if(K1EL._k1) K1EL._k1.refresh(); ks.appendChild(K1EL) }
     const rd=$('#rd'); if(rd) rd.onclick=()=>{ DS[id]=null; dispatchRider(id,ext(cur),sh) };
     const cx=$('#cx'); if(cx) cx.onclick=async()=>{ if(!confirm('Batalkan pesanan ini?')) return; cx.disabled=true; try{ await MYRIDERKU_V81.cancelMarketplaceOrder(u,id); toast('Pesanan dibatalkan.'); }catch(e){ toast(e&&e.message?e.message:'Tak dapat batal: kedai mungkin sudah memproses.'); cx.disabled=false } };
-    const st=$('#stars'); if(st) st.onclick=async e=>{ const b=e.target.closest('.star'); if(!b||rated) return; rated=true; try{ await ref.child('rating').set({stars:+b.dataset.n,t:Date.now()}) }catch(_){ rated=false; toast('Tak dapat hantar penilaian.') } };
+    const st=$('#stars'); let pick=0; if(st) st.onclick=e=>{ const b=e.target.closest('.star'); if(!b||rated) return; pick=+b.dataset.n; st.querySelectorAll('.star').forEach(x=>x.classList.toggle('on',+x.dataset.n<=pick)); $('#rvBox').classList.remove('hide') };
+    const rg=$('#rvGo'); if(rg) rg.onclick=async()=>{ if(!pick||rated) return; rated=true; rg.disabled=true; try{ await MYRIDERKU_V81.rateOrder(u,id,pick,$('#rvTx').value) ; toast('Terima kasih! Penilaian dihantar.') }catch(e){ rated=false; rg.disabled=false; toast(e&&e.message||'Tak dapat hantar penilaian.') } };
   }
 }
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
-<script>RKB.installBanner('MYRIDERKU')</script>
+
 </body></html>

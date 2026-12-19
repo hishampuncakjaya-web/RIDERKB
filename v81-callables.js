@@ -1,11 +1,13 @@
-/* MYRIDERKU V87 callable bridge (tahan ralat). Selamat dimuat dua kali. */
+/* MYRIDERKU V93 callable bridge (tahan ralat). Selamat dimuat dua kali.
+   V93: tambah 5 pemetaan yang dipanggil halaman tetapi hilang (marketplace, batal, bukti, lokasi)
+   serta Pembimbing, bayaran Billplz, pengeluaran dan panel Admin kewangan. */
 (function(g){
-  if (g.MYRIDERKU_V81 && g.MYRIDERKU_V81.__v87) return;
+  if (g.MYRIDERKU_V81 && g.MYRIDERKU_V81.__v93) return;
   var names={
     startWhatsAppOtp:['startWhatsAppOtp',function(phone){return {phone:phone}}],
     verifyWhatsAppOtp:['verifyWhatsAppOtp',function(phone,otp){return {phone:phone,otp:otp}}],
     getCustomerSession:['getCustomerSession',function(){return undefined}],
-    saveCustomerProfile:['saveCustomerProfile',function(name,address){return {name:name,address:address}}],
+    saveCustomerProfile:['saveCustomerProfile',function(name,address,phone){return {name:name,address:address,phone:phone||''}}],
     adminListCustomers:['adminListCustomers',function(){return undefined}],
     adminSetCustomerBlocked:['adminSetCustomerBlocked',function(uid,blocked,reason){return {uid:uid,blocked:blocked,reason:reason||''}}],
     createOrder:['createCustomerOrder',function(p){return p}],
@@ -13,19 +15,114 @@
     listRiderOrders:['listRiderOrders',function(){return undefined}],
     riderStatus:['riderUpdateOrderStatus',function(orderId,action,extra){return Object.assign({orderId:orderId,action:action},extra||{})}],
     riderArrival:['riderMarkArrival',function(orderId,kind){return {orderId:orderId,kind:kind}}],
+    riderCashIssue:['riderCashIssue',function(orderId,note,loc){return {orderId:orderId,note:note||'',lat:loc?loc.lat:null,lng:loc?loc.lng:null}}],
     vendorStatus:['updateVendorOrderStatus',function(orderId,action,prep,reason){return {orderId:orderId,action:action,prepMinutes:prep||0,reason:reason||''}}],
+    imgSign:['productImageSign',function(itemId){return {itemId:itemId}}],
+    imgSet:['productImagesSet',function(itemId,keep,add){return {itemId:itemId,keep:keep||[],add:add||[]}}],
+    adminImageStatus:['adminImageStatus',function(refresh){return {refresh:!!refresh}}],
+    vendorCheck:['updateVendorOrderStatus',function(orderId,item,on){return {orderId:orderId,action:'check',item:item,on:on!==false}}],
     adminWallet:['adminAdjustRiderWallet',function(riderUid,amount,note){return {riderUid:riderUid,amount:amount,note:note||''}}],
-    customerReceipt:['customerConfirmReceipt',function(orderId,value,message){return {orderId:orderId,value:value,message:message||''}}]
+    customerReceipt:['customerConfirmReceipt',function(orderId,value,message){return {orderId:orderId,value:value,message:message||''}}],
+    vendorSetCover:['vendorSetCover',function(image){return image?{image:image}:{remove:true}}],
+    rateOrder:['rateOrder',function(vendorUid,orderId,stars,comment){return {vendorUid:vendorUid,orderId:orderId,stars:stars,comment:comment||''}}],
+    adminRebuildShopRatings:['adminRebuildShopRatings',function(){return {}}],
+    chatSend:['chatSend',function(orderId,text){return {orderId:orderId,text:text}}],
+    chatFetch:['chatFetch',function(orderId,since){return {orderId:orderId,since:since||0}}],
+    listCustomerOrders:['listCustomerOrders',function(){return undefined}],
+    customerCancelOrder:['customerCancelOrder',function(orderId){return {orderId:orderId}}],
+    createMarketplaceOrder:['createMarketplaceOrder',function(p){return p}],
+    cancelMarketplaceOrder:['cancelMarketplaceOrder',function(vendorUid,orderId){return {vendorUid:vendorUid,orderId:orderId}}],
+    riderSaveProof:['riderSaveProof',function(orderId,kind,image){return {orderId:orderId,kind:kind,image:image}}],
+    riderLocation:['riderPublishLocation',function(orderId,loc){return {orderId:orderId,loc:loc}}],
+    riderDecline:['riderDeclineOrder',function(orderId){return {orderId:orderId}}],
+    pembimbingMe:['pembimbingMe',function(){return undefined}],
+    pembimbingClaim:['pembimbingClaim',function(code,deviceId){return {code:code,deviceId:deviceId||''}}],
+    pembimbingDevice:['pembimbingDevice',function(deviceId){return {deviceId:deviceId}}],
+    pembimbingDashboard:['pembimbingDashboard',function(){return undefined}],
+    trackShare:['trackShareCreate',function(orderId){return {orderId:orderId}}],
+    paymentCreate:['paymentCreate',function(p){return p}],
+    paymentStatus:['paymentStatus',function(payId){return {payId:payId}}],
+    withdrawRequest:['withdrawRequest',function(p){return p}],
+    bankGet:['bankGet',function(){return {}}],
+    bankSave:['bankSave',function(p){return p}],
+    adminBankList:['adminBankList',function(status){return {status:status||'pending'}}],
+    adminBankReview:['adminBankReview',function(uid,action,note,updatedAt){return {uid:uid,action:action,note:note||'',updatedAt:updatedAt||''}}],
+    // Bayar Dahulu (Transfer / DuitNow QR) + pengesahan Admin — nama & susunan argumen serasi dengan LIVE K1
+    customerGetPayment:['customerGetPayment',function(orderId,vendorUid){var d={orderId:orderId};if(vendorUid)d.vendorUid=vendorUid;return d}],
+    submitPaymentProof:['submitPaymentProof',function(orderId,image,reference,vendorUid){var d={orderId:orderId,image:image,reference:reference||''};if(vendorUid)d.vendorUid=vendorUid;return d}],
+    adminListPendingPayments:['adminListPendingPayments',function(){return {}}],
+    adminGetPaymentProof:['adminGetPaymentProof',function(orderId){return {orderId:orderId}}],
+    adminVerifyPayment:['adminVerifyManualPayment',function(orderId,reference,amount,vendorUid){var d={orderId:orderId,reference:reference,amount:amount};if(vendorUid)d.vendorUid=vendorUid;return d}],
+    adminRejectPaymentProof:['adminRejectPaymentProof',function(orderId,reason,vendorUid){var d={orderId:orderId,reason:reason};if(vendorUid)d.vendorUid=vendorUid;return d}],
+    adminSavePaymentSettings:['adminSavePaymentSettings',function(d){return d}],
+    adminListRewards:['adminListRewards',function(p){return p||{}}],
+    adminReviewReward:['adminReviewReward',function(entryId,approve,note){return {entryId:entryId,approve:!!approve,note:note||''}}],
+    adminResolveFlag:['adminResolveFlag',function(flagId,release){return {flagId:flagId,release:!!release}}],
+    adminApplyLedger:['adminApplyLedger',function(p){return p}],
+    adminLedgerSummary:['adminLedgerSummary',function(p){return p||{}}],
+    adminSettleOrder:['adminSettleOrder',function(p){return p}],
+    adminReconcilePayments:['adminReconcilePayments',function(){return {}}],
+    adminOverview:['adminOverview',function(){return {}}],
+    adminTransactions:['adminTransactions',function(p){return p||{}}],
+    adminAuditLog:['adminAuditLog',function(){return {}}],
+    adminPaymentRefunds:['adminPaymentRefunds',function(){return {}}],
+    adminPaymentRefund:['adminPaymentRefund',function(payId,amount,reference){return {payId:payId,amount:amount,reference:reference}}],
+    perfMe:['perfMe',function(role){return {role:role||''}}],
+    perfBoard:['perfBoard',function(role,period){return {role:role,period:period}}],
+    adminPerfConfig:['adminPerfConfig',function(p){return p||{}}],
+    aiStatus:['aiStatus',function(role){return {role:role||'customer'}}],
+    aiAsk:['aiAsk',function(role,message,history){return {role:role||'customer',message:message,history:history||[]}}],
+    adminAiConfig:['adminAiConfig',function(set){return set?{set:set}:{}}],
+    adminAiUsage:['adminAiUsage',function(){return {}}],
+    featureFlags:['featureFlags',function(){return {}}],
+    social:['social',function(op,d){var o=d||{};o.op=op;return o}],
+    pushConfig:['pushConfig',function(){return {}}],
+    pushRegister:['pushRegister',function(role,token){return {role:role||'customer',token:token}}],
+    pushOrder:['pushRegister',function(orderId,token){return {orderId:orderId,token:token}}],
+    pushUnregister:['pushUnregister',function(token){return {token:token}}],
+    adminPush:['adminPush',function(op,d){var o=d||{};o.op=op||'status';return o}],
+    adminSocial:['adminSocial',function(op,d){var o=d||{};o.op=op;return o}],
+    adminImgRetention:['adminImgRetention',function(op,d){var o=d||{};o.op=op||'get';return o}],
+    riderOsStatus:['riderOsStatus',function(){return {}}],
+    riderSetUi:['riderSetUi',function(ui){return {ui:ui}}],
+    adminRiderOs:['adminRiderOs',function(op,d){var o=d||{};o.op=op||'get';return o}],
+    adminFeatureFlags:['adminFeatureFlags',function(k,on,confirm){return k?{set:(function(o){o[k]=!!on;return o})({}),confirm:confirm||''}:{}}],
+    adminReviewWithdrawal:['adminReviewWithdrawal',function(id,action,note,reference){return {id:id,action:action,note:note||'',reference:reference||''}}]
   };
   var fns=null;
+  /* API Vercel (RKB_CFG.apiUrl ditetapkan): panggilan melalui fetch ke <apiUrl>/api/call?fn=<nama> dengan token Firebase.
+     Format ralat sama seperti SDK (e.code = 'functions/<kod>'), jadi halaman tidak perlu tahu backend mana digunakan. */
+  function apiBase(){ return String((g.RKB_CFG&&g.RKB_CFG.apiUrl)||'').replace(/\/$/,''); }
+  function fetchFns(base){
+    var m=/\/(admin|rider|vendor)(\.html)?\/?$/.exec(location.pathname), role=g.MYRIDERKU_ROLE||(m?m[1]:null), app;
+    try{ app=role?g.firebase.app(role):g.firebase.app(); }catch(e){ app=g.firebase.app(); }
+    return {httpsCallable:function(name){ return function(data){
+      var u=app.auth&&app.auth().currentUser;
+      return (u?u.getIdToken():Promise.resolve(null)).then(function(tok){
+        var h={'Content-Type':'application/json'}; if(tok) h.Authorization='Bearer '+tok;
+        return fetch(base+'/api/call?fn='+encodeURIComponent(name),{method:'POST',headers:h,body:JSON.stringify({data:data===undefined?null:data})});
+      }).then(function(r){ return r.json().catch(function(){return {}}).then(function(j){
+        if(!r.ok||(j&&j.error)){ var er=new Error((j&&j.error&&j.error.message)||('HTTP '+r.status)); er.code='functions/'+((j&&j.error&&j.error.code)||'internal'); er.details=j&&j.error&&j.error.details; throw er; }
+        return {data:j.result};
+      }); }, function(e){ var er=new Error('Sambungan ke pelayan MYRIDERKU gagal. Semak internet dan cuba lagi.'); er.code='functions/unavailable'; throw er; });
+    }; }};
+  }
   function getFns(){
     if(fns) return fns;
+    var base=apiBase(); if(base) return (fns=fetchFns(base));
     if(!g.firebase||!g.firebase.functions) throw new Error('Perkhidmatan Firebase Functions belum dimuat. Muat semula halaman.');
-    var m=/\/(admin|rider|vendor)(\.html)?\/?$/.exec(location.pathname), role=m?m[1]:null, app;
+    var m=/\/(admin|rider|vendor)(\.html)?\/?$/.exec(location.pathname), role=g.MYRIDERKU_ROLE||(m?m[1]:null), app;
     try{ app=role?g.firebase.app(role):g.firebase.app(); }catch(e){ app=g.firebase.app(); }
-    fns=app.functions('asia-southeast1'); return fns;
+    fns=app.functions('asia-southeast1');
+    /* SDK Functions 10.x cuba mendapatkan token Messaging pada SETIAP panggilan bila kebenaran notifikasi diberi; jika
+       service worker lalai gagal didaftar, janji yang ditolak terlepas dari try/catch SDK dan panggilan (tempahan, wallet…)
+       turut gagal. Backend MYRIDERKU tidak menggunakan token itu (push didaftar melalui pushRegister), jadi ia dimatikan. */
+    try{ var cp=fns._delegate&&fns._delegate.contextProvider; if(cp&&typeof cp.getMessagingToken==='function') cp.getMessagingToken=function(){ return Promise.resolve(undefined); }; }catch(e){}
+    return fns;
   }
-  var api={__v87:true};
+  var api={__v87:true,__v93:true};
+  /* URL fungsi HTTP (cth. gambar kedai). MYRIDERKU_FN_BASE boleh ditetapkan untuk emulator. */
+  api.fnUrl=function(name){ var ab=apiBase(); if(ab) return ab+'/api/req/'+name; var b=g.MYRIDERKU_FN_BASE; if(!b){ var p=(g.RKB_CFG&&g.RKB_CFG.firebase&&g.RKB_CFG.firebase.projectId)||'riderkb-fe7e1'; b='https://asia-southeast1-'+p+'.cloudfunctions.net/'; } return b+name; };
   Object.keys(names).forEach(function(k){
     api[k]=function(){
       var a=arguments, spec=names[k];
@@ -36,4 +133,26 @@
     };
   });
   g.MYRIDERKU_V81=api;
+  /* V93 Pembimbing: tangkap ?ref=KOD dan tuntut sekali selepas log masuk (atribusi automatik).
+     Backend mengesahkan semua syarat (sekali sahaja, 7 hari, bukan diri sendiri, anti-fraud). */
+  try{
+    var q=/[?&]ref=([A-Za-z0-9]{4,16})/.exec(location.search);
+    if(q) localStorage.setItem('mrk_ref',q[1].toUpperCase());
+    var dev=localStorage.getItem('mrk_dev');
+    if(!dev){ var b=new Uint8Array(12); (g.crypto||{}).getRandomValues&&g.crypto.getRandomValues(b); dev='d'+Array.prototype.map.call(b,function(x){return (x%36).toString(36)}).join(''); localStorage.setItem('mrk_dev',dev); }
+    var hook=function(){
+      var fb; try{ var m2=/\/(admin|rider|vendor)(\.html)?\/?$/.exec(location.pathname), r=g.MYRIDERKU_ROLE||(m2?m2[1]:null); fb=r?g.firebase.app(r):g.firebase.app(); }catch(e){ return; }
+      if(!fb.auth) return;
+      fb.auth().onAuthStateChanged(function(u){
+        if(!u) return;
+        var dk='mrk_dev_'+u.uid;
+        if(!localStorage.getItem(dk)) api.pembimbingDevice(dev).then(function(){ localStorage.setItem(dk,'1') }).catch(function(){});
+        var code=localStorage.getItem('mrk_ref'); if(!code) return;
+        api.pembimbingClaim(code,dev).then(function(){ localStorage.removeItem('mrk_ref'); try{ g.dispatchEvent(new CustomEvent('mrk-ref-claimed',{detail:{code:code}})) }catch(e){} }).catch(function(e){
+          var c=String(e&&e.code||''); if(/already-exists|failed-precondition|invalid-argument|not-found|permission-denied/.test(c)) localStorage.removeItem('mrk_ref');
+        });
+      });
+    };
+    if(g.firebase&&g.firebase.apps&&g.firebase.apps.length) setTimeout(hook,0); else g.addEventListener('load',hook);
+  }catch(e){}
 })(window);

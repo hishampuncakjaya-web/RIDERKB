@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ms"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MYRIDERKU | Jejak Pesanan</title><meta name="theme-color" content="#182E4A">
+<title>MYRIDERKU | Jejak Pesanan</title><meta name="theme-color" content="#1B3A5C">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-customer-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-customer.png">
+<link rel="icon" type="image/png" href="icon-customer-v3-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-customer-v3.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="app.css">
 <style>#toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:7000;background:#0d6b4d;border:1px solid #10b981;border-radius:14px;padding:12px 14px;font-weight:700;display:none}.star{background:none;border:0;font-size:34px;padding:2px 4px;filter:grayscale(1);opacity:.5}.star.on{filter:none;opacity:1}@keyframes pop{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}.modal{position:fixed;inset:0;z-index:6000;background:#000c;display:flex;align-items:flex-end;justify-content:center;padding:12px}.mbox{width:100%;max-width:520px;background:var(--card);border:2px solid var(--grn);border-radius:24px;padding:20px 16px calc(16px + env(safe-area-inset-bottom));animation:pop .35s ease-out;text-align:center}</style>
@@ -17,6 +17,9 @@
 <link rel="stylesheet" href="myriderku-v38-design.css?v=39">
 <link rel="stylesheet" href="myriderku-v41-fixes.css?v=41">
 <link rel="stylesheet" href="myriderku-v43-complete.css?v=44">
+<link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">JEJAK ORDER</span><h1 id="ref">MYRIDERKU</h1><div class="sm" id="when"></div></div><a class="hbtn" href="index.html">＋ Tempah</a></header>
@@ -58,8 +61,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=46"></script>
-<script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('jejak')</script>
+<script src="common.js?v=101"></script>
+<script>RKB.installFab('MYRIDERKU');RKB.customerTabs('jejak')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,ST}=RKB;
 const id=new URLSearchParams(location.search).get('id');
@@ -75,7 +78,7 @@ else{
   function initMap(){
     if(map) return; map=RKB.baseMap('map');
     pm=L.marker([o.pick.lat,o.pick.lng],{icon:RKB.mkIcon('#10b981')}).addTo(map).bindPopup('Lokasi ambil');
-    dm=L.marker([o.drop.lat,o.drop.lng],{icon:RKB.mkIcon('#e11d48')}).addTo(map).bindPopup('Lokasi hantar');
+    dm=L.marker([o.drop.lat,o.drop.lng],{icon:RKB.mkIcon('#EA6529')}).addTo(map).bindPopup('Lokasi hantar');
     map.fitBounds(L.latLngBounds([pm.getLatLng(),dm.getLatLng()]),{padding:[40,40]});
     nav=RKB.makeNav(map);
   }
@@ -142,7 +145,7 @@ else{
   function notify(title,body){
     try{ navigator.vibrate&&navigator.vibrate([200,100,200]) }catch(_){}
     const tb=$('#toast'); tb.textContent=body; tb.style.display='block'; setTimeout(()=>tb.style.display='none',6000);
-    try{ if(canN&&Notification.permission==='granted'){ if(navigator.serviceWorker&&navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icon-customer-192.png',data:{url:location.href}})).catch(()=>new Notification(title,{body,icon:'icon-customer-192.png'})); else new Notification(title,{body,icon:'icon-customer-192.png'}) } }catch(_){}
+    try{ if(canN&&Notification.permission==='granted'){ if(navigator.serviceWorker&&navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icon-customer-v3-192.png',data:{url:location.href}})).catch(()=>new Notification(title,{body,icon:'icon-customer-v3-192.png'})); else new Notification(title,{body,icon:'icon-customer-v3-192.png'}) } }catch(_){}
   }
   function drawLg(){ $('#lg').textContent='🗣️ Loghat: '+(RKB.kb()?'Hidup':'Mati') } drawLg();
   const thb=document.createElement('button'); thb.type='button'; thb.className='themeBtn'; thb.textContent=RKB_THEME.label(); thb.onclick=()=>{ RKB_THEME.cycle(); thb.textContent=RKB_THEME.label() }; $('#lg').after(thb);

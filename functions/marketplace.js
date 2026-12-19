@@ -1,0 +1,183 @@
+/* MYRIDERKU V93 — Marketplace & operasi Rider yang hilang daripada sumber GitHub (dipanggil oleh halaman LIVE):
+     createMarketplaceOrder  (customer-shop.html:193)   cancelMarketplaceOrder (customer-shop.html:259)
+     riderSaveProof          (rider.html:472)           riderPublishLocation   (rider.html:478, README_V91_7)
+   Dipulihkan berdasarkan KONTRAK DATA frontend LIVE (bukan salinan sumber V91 yang hilang).
+   Prinsip: harga dikira semula di pelayan daripada vmenu; jumlah daripada pelanggan hanya untuk semakan. */
+'use strict';
+const { tx } = require('./lib/tx');
+const { HttpsError } = require('firebase-functions/v2/https');
+const K1 = require('./k1pay');
+const fin = require('./lib/finance');
+const custGuard = require('./lib/custguard');
+
+const r2 = (n) => Math.round((+n || 0) * 100) / 100;
+const text = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+// SATU fungsi harga rasmi (pelayan): MARKUP = MAX(RM1.00, harga Vendor × 10%) seunit; harga Customer = harga Vendor + markup.
+// Sama dengan common.js RKB.vMarkup (paparan sahaja). Jumlah kewangan SENTIASA dikira semula di sini.
+const vMarkup = (b) => { const base = r2(Math.max(0, +b || 0)); return Math.max(1, r2(base * 0.10)); };
+const vPrice = (b) => r2(Math.max(0, +b || 0) + vMarkup(b));
+const baseOf = (m) => (m.pp != null && +m.pp < +m.p) ? +m.pp : +m.p;   // harga vendor (customer-shop.html:62)
+const TAGRE = /\[#U=([\d.]+);K=([\d.]+);S=([\d.]+)\]\s?/;
+const UID = (v, what) => { const s = String(v || ''); if (!/^[A-Za-z0-9_-]{1,128}$/.test(s)) throw new HttpsError('invalid-argument', (what || 'ID') + ' tidak sah.'); return s; };
+const ID = (v, what) => { const s = String(v || ''); if (!/^[A-Za-z0-9_-]{6,128}$/.test(s)) throw new HttpsError('invalid-argument', (what || 'ID') + ' tidak sah.'); return s; };
+
+function priceCart(menu, items) {
+  const list = Object.values(items || {});
+  if (!list.length || list.length > 40) throw new HttpsError('invalid-argument', 'Troli kosong atau terlalu besar.');
+  let sub = 0, markup = 0; const out = {};
+  list.forEach((it, i) => {
+    const id = text(it && it.id, 40), q = Math.round(Number(it && it.q));
+    const m = menu[id];
+    if (!m || m.on === false || m.st === 0) throw new HttpsError('failed-precondition', 'Item tidak lagi tersedia. Sila semak semula troli.');
+    if (!Number.isInteger(q) || q < 1 || q > 50 || (m.st > 0 && q > m.st)) throw new HttpsError('failed-precondition', 'Stok berubah, sila semak semula pesanan.');
+    const unit = r2(baseOf(m));
+    if (!(unit > 0 && unit <= 5000)) throw new HttpsError('failed-precondition', 'Harga item tidak sah.');
+    const mk = vMarkup(unit);
+    sub += unit * q; markup += mk * q;
+    out['i' + i] = { n: text(m.n, 60), q, p: unit, cp: r2(unit + mk), id };   // p = harga Vendor (diterima 100%), cp = harga jualan seunit kepada Customer
+  });
+  sub = r2(sub); markup = r2(markup);
+  return { items: out, sub, markup, total: r2(sub + markup) };
+}
+
+module.exports = (db, requireAuth, isAdmin) => {
+  const api = {};
+
+  api.createMarketplaceOrder = async (req) => {
+    const uid = requireAuth(req), d = req.data || {}, src = d.order || {};
+    const vendorUid = UID(d.vendorUid, 'Kedai'), orderId = ID(d.orderId, 'ID pesanan'), delivery = d.delivery === true;
+    const [shopS, vendS, menuS, custS] = await Promise.all(['vshops/' + vendorUid, 'vendors/' + vendorUid, 'vmenu/' + vendorUid, 'customers/' + uid].map((p) => db.ref(p).once('value')));
+    const shop = shopS.val(), vendor = vendS.val() || {}, cust = custS.val() || {};
+    if (!shop) throw new HttpsError('not-found', 'Kedai tidak ditemui.');
+    if (shop.open === false || vendor.suspended === true || vendor.approved === false) throw new HttpsError('failed-precondition', 'Kedai tidak menerima pesanan sekarang.');
+    if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Admin.');
+    const priced = priceCart(menuS.val() || {}, src.items);
+    if (src.total != null && Math.abs(Number(src.total) - priced.total) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
+    const pay = ['cash', 'online'].includes(src.pay) ? src.pay : null;
+    if (!pay) throw new HttpsError('invalid-argument', 'Kaedah bayaran tidak sah.');
+    await custGuard.beforeOrder(db, req, uid, pay);   // anti-akaun palsu: akaun sebenar + had tunai akaun baharu
+    const name = text(src.name, 60), phone = text(src.phone, 20);
+    if (name.length < 2 || phone.replace(/\D/g, '').length < 9) throw new HttpsError('invalid-argument', 'Nama dan telefon diperlukan.');
+    let fee = null, km = 0, addr = '', lat = null, lng = null;
+    const tag = String(src.notes || '').match(TAGRE);
+    if (delivery) {
+      lat = Number(src.lat); lng = Number(src.lng); addr = text(src.addr, 200); km = tag ? Number(tag[2]) : NaN;
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || !addr) throw new HttpsError('invalid-argument', 'Lokasi penghantaran tidak sah.');
+      if (!(km > 0 && km <= 60)) throw new HttpsError('invalid-argument', 'Jarak penghantaran tidak sah.');
+      km = Math.round(km * 10) / 10; fee = fin.deliveryFare(km, 'Motor');
+      if (tag && Math.abs(Number(tag[1]) - fee) > 0.011) throw new HttpsError('failed-precondition', 'Upah penghantaran telah berubah. Sila semak semula.');
+    }
+    const now = Date.now();
+    const lock = await tx(db.ref('ratelimit/mk_' + uid), (last) => (last && now - Number(last) < 15000) ? undefined : now);
+    if (!lock.committed) throw new HttpsError('resource-exhausted', 'Sila tunggu sebentar sebelum menghantar pesanan baharu.');
+    const notes = (delivery ? '[HANTAR] ' : '[AMBIL SENDIRI] ') + `[#U=${delivery ? fee.toFixed(2) : '0.00'};K=${delivery ? km : 0};S=0.00] ` + text(String(src.notes || '').replace(TAGRE, '').replace(/^\[(HANTAR|AMBIL SENDIRI)\]\s*/, ''), 240);
+    const od = {
+      ref: 'KDI-' + orderId.slice(0, 4).toUpperCase(), createdAt: now, customerUid: uid, vendorUid,
+      name, phone, phoneKey: phone.replace(/\D/g, '').replace(/^0/, '60'), items: priced.items,
+      sub: priced.sub, markup: priced.markup, total: priced.total, pricingPolicy: 'vendor_full_price_plus_platform_markup_v1',
+      status: 'baru', pay, notes, delivery, serverPriced: true, formula: fin.FORMULA_VERSION,
+      escrow: 1,                                              // Escrow wallet (Pengasas, Dis 2026): penyelesaian tunai melalui wallet
+    };
+    if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
+    if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
+    const claim = await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (cur) => (cur !== null ? undefined : od));
+    if (!claim.committed) {
+      const ex = claim.snapshot.val();
+      if (ex && ex.customerUid === uid) return { ok: true, orderId, ref: ex.ref, total: ex.total, fee: ex.fee || 0, duplicate: true }; // cuba semula yang selamat
+      throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
+    }
+    await db.ref('mkIndex/' + orderId).set({ vendorUid, customerUid: uid, at: now });
+    await custGuard.record(db, uid, orderId, 'm', pay, vendorUid);
+    if (od.payHold) {
+      await db.ref('payQueue/' + orderId).set({ kind: 'kedai', vendorUid, at: now, payBy: od.payment.payBy });
+      return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0, payment: { status: od.payment.status, amountDue: od.payment.amountDue, payBy: od.payment.payBy } };
+    }
+    return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0 };
+  };
+
+  api.cancelMarketplaceOrder = async (req) => {
+    const uid = requireAuth(req), d = req.data || {};
+    const vendorUid = UID(d.vendorUid, 'Kedai'), orderId = ID(d.orderId, 'ID pesanan');
+    let out = 'not-found';
+    await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (o) => {
+      if (o === null) return o;
+      if (o.customerUid !== uid && !isAdmin(req)) { out = 'forbidden'; return; }
+      if (o.status !== 'baru') { out = 'too-late'; return; }
+      o.status = 'batal'; o.reason = 'Dibatalkan pelanggan'; o.t = Object.assign({}, o.t || {}, { batal: Date.now() }); out = 'ok'; return o;
+    });
+    const msg = { 'not-found': 'Pesanan tidak ditemui.', forbidden: 'Pesanan ini bukan milik anda.', 'too-late': 'Kedai sudah memproses pesanan ini. Hubungi kedai.' };
+    if (out !== 'ok') throw new HttpsError('failed-precondition', msg[out]);
+    return { ok: true, orderId, status: 'batal' };
+  };
+
+  api.riderSaveProof = async (req) => {
+    const uid = requireAuth(req), d = req.data || {};
+    const orderId = ID(d.orderId, 'ID pesanan'), kind = String(d.kind || '');
+    const img = String(d.image || d.data || '');
+    if (!['pickup', 'drop'].includes(kind)) throw new HttpsError('invalid-argument', 'Jenis bukti tidak sah.');
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > 400000) throw new HttpsError('invalid-argument', 'Gambar tidak sah atau terlalu besar (maks ~300KB).');
+    const o = (await db.ref('orders/' + orderId).once('value')).val();
+    if (!o) throw new HttpsError('not-found', 'Pesanan tidak ditemui.');
+    if (o.riderUid !== uid) throw new HttpsError('permission-denied', 'Pesanan ini bukan milik anda.');
+    const okStatus = kind === 'pickup' ? o.status === 'diterima' : o.status === 'diambil';
+    if (!okStatus) throw new HttpsError('failed-precondition', kind === 'pickup' ? 'Bukti ambil hanya sebelum barang diambil.' : 'Bukti hantar hanya semasa penghantaran.');
+    const up = {};
+    up[(kind === 'pickup' ? 'proofsP/' : 'proofs/') + orderId] = img;
+    up['orders/' + orderId + '/' + (kind === 'pickup' ? 'pickPhoto' : 'dropPhoto')] = Date.now();
+    await db.ref().update(up);
+    return { ok: true, orderId, kind };
+  };
+
+  api.riderPublishLocation = async (req) => {
+    const uid = requireAuth(req), d = req.data || {};
+    const orderId = ID(d.orderId, 'ID pesanan'), loc = d.loc || {};
+    const lat = Number(loc.lat), lng = Number(loc.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) throw new HttpsError('invalid-argument', 'Lokasi tidak sah.');
+    const [oS, iS] = await Promise.all([db.ref('orders/' + orderId).once('value'), db.ref('mkIndex/' + orderId).once('value')]);
+    const o = oS.val(), ix = iS.val();
+    if (!o || o.riderUid !== uid) throw new HttpsError('permission-denied', 'Pesanan ini bukan milik anda.');
+    if (!['diterima', 'diambil'].includes(o.status)) throw new HttpsError('failed-precondition', 'Pesanan tidak aktif.');
+    if (!ix) return { ok: true, vendor: false };            // bukan pesanan marketplace — tiada Vendor untuk dimaklumkan
+    await db.ref('vorders/' + ix.vendorUid + '/' + orderId).update({
+      riderUid: uid, riderName: text(o.riderName, 80), riderPhone: text(o.riderPhone, 24), riderPlate: text(o.riderPlate, 24),
+      riderStatus: o.status, riderLoc: { lat: +lat.toFixed(6), lng: +lng.toFixed(6), t: Date.now() },
+    });
+    return { ok: true, vendor: true };
+  };
+
+  /** Dipanggil oleh updateVendorOrderStatus selepas 'accept': cipta pesanan penghantaran di pelayan (ganti tulisan terus klien). */
+  api.createDeliveryForMarketplace = async (vendorUid, orderId) => {
+    const [vo, shop] = await Promise.all([db.ref('vorders/' + vendorUid + '/' + orderId).once('value'), db.ref('vshops/' + vendorUid).once('value')]);
+    const o = vo.val(), sh = shop.val();
+    if (!o || o.delivery !== true || !sh || sh.lat == null || o.lat == null) return { created: false };
+    const cfg = Number((await db.ref('publicConfig/walletMinCash').once('value')).val()) || 0;
+    const cash = o.pay === 'cash', productTotal = r2(o.total + (o.small || 0));
+    const fare = fin.deliveryFare(o.km, 'Motor');
+    const order = {
+      ref: 'RKB-' + orderId.slice(0, 4).toUpperCase(), createdAt: Date.now(), status: 'baru', customerUid: o.customerUid,
+      service: 'Tapau Makanan', vehicle: 'Motor', marketplace: { vendorUid, ref: o.ref },
+      pick: { lat: +sh.lat, lng: +sh.lng, addr: text(sh.name + (sh.addr ? ', ' + sh.addr : ''), 200) },
+      drop: { lat: +o.lat, lng: +o.lng, addr: text(o.addr, 200) },
+      notes: text('Ambil pesanan kedai ' + sh.name + ' #' + o.ref + (cash ? ' (KUTIP TUNAI RM' + r2(productTotal + fare).toFixed(2) + ': produk RM' + productTotal.toFixed(2) + ' + upah RM' + fare.toFixed(2) + ')' : ' (sudah dibayar online, tiada kutipan)'), 600),
+      name: text(o.name, 60), km: o.km, rain: false, rainFee: 0, fare, tip: 0, price: fare, pay: o.pay,
+      itemEst: cash ? productTotal : 0,
+      // Escrow: Rider wajib ada & dikunci SEKURANG-KURANGNYA jumlah dibayar pelanggan (produk + upah), dan ≥ paras minimum.
+      need: cash ? (o.escrow === 1 ? Math.max(r2(productTotal + fare), cfg) : r2(cfg + productTotal)) : 0,
+      ...(cash && o.escrow === 1 ? { escrow: 1, vendorSub: r2(o.sub), mkShare: r2((+o.markup || 0) + (+o.small || 0)) } : {}),
+      split: fin.splitDelivery({ fare, eligibleMentor: false }).rm, formula: fin.FORMULA_VERSION,
+    };
+    const fc = (await db.ref('settings/finance').once('value')).val() || {};
+    const newFormula = !!fc.formulaStart && Date.now() >= Number(fc.formulaStart);
+    order.riderPay = newFormula ? order.split.rider : r2(fare * 0.8);   // formula baharu hanya selepas formulaStart
+    order.formula = newFormula ? fin.FORMULA_VERSION : 'legacy-80';
+    if (!newFormula) delete order.split;
+    const claim = await tx(db.ref('orders/' + orderId), (cur) => (cur !== null ? undefined : order));
+    if (claim.committed) await db.ref('orderContacts/' + orderId).set({ customerUid: o.customerUid, phone: o.phone, phoneKey: o.phoneKey || '' });
+    return { created: claim.committed };
+  };
+
+  return api;
+};
+module.exports.priceCart = priceCart;
+module.exports.vMarkup = vMarkup;
+module.exports.vPrice = vPrice;

@@ -91,7 +91,7 @@ html[data-theme="light"] select,html[data-theme="light"] input,html[data-theme="
 .pinfo{background:var(--card);border:1px dashed var(--gold);border-radius:14px;padding:12px 14px;margin-top:10px;font-size:13.5px;line-height:1.6}
 .pinfo b{color:var(--gold)}
 .pinfo img{display:block;max-width:220px;width:100%;margin:8px auto 0;border-radius:10px;background:#fff}
-.fld.bad{border-color:#e11d48!important;outline:2px solid #e11d4855}
+.fld.bad{border-color:#EA6529!important;outline:2px solid #e11d4855}
 .fmsg{color:#fda4af;font-size:12.5px;margin-top:4px;min-height:0}
 html[data-theme="light"] .fmsg{color:#b4123a}
 .sumtot{font-weight:900}

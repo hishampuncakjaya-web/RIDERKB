@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ms"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MYRIDERKU | Jejak Pesanan</title><meta name="theme-color" content="#182E4A">
+<title>MYRIDERKU | Jejak Pesanan</title><meta name="theme-color" content="#1B3A5C">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-customer-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-customer.png">
+<link rel="icon" type="image/png" href="icon-customer-v3-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-customer-v3.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="app.css">
@@ -22,6 +22,10 @@
 <link rel="stylesheet" href="myriderku-mascot-v2.css?v=2">
 <link rel="stylesheet" href="myriderku-v73-ceria-multipage.css?v=73">
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
+<link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>.role-customer .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">JEJAK ORDER</span><h1 id="ref">MYRIDERKU</h1><div class="sm" id="when"></div></div><a class="hbtn" href="customer.html">＋ Tempah</a></header>
@@ -30,6 +34,7 @@
   <div id="main" class="hide">
     <div class="card"><div class="stp" id="stp"></div></div>
     <div class="card"><div class="big" id="headline"></div><div class="mut" id="sub" style="margin-top:6px"></div><div id="rinfo" style="margin-top:8px;font-size:13px;line-height:1.6"></div><div class="acts" id="contact"></div><div class="acts" style="margin-top:8px"><button class="btn gry sm hide" id="notif" type="button">🔔 Aktifkan notifikasi</button><button class="btn gry sm" id="rep" type="button">⚠️ Lapor masalah</button></div></div>
+    <div class="acts" style="margin:0 0 8px"><button id="shr" class="btn gry full" type="button">🔗 Kongsi jejak kepada penerima</button></div>
     <div class="acts hide" id="cxl" style="margin:8px 0"><button class="btn gry full" id="cxlB" type="button" style="border:1px solid #ef4444">🚫 Batalkan order (rider belum terima)</button></div>
     <div class="card hide" id="conf"></div>
     <div class="card hide" id="rate"></div>
@@ -37,7 +42,6 @@
     <div class="card hide" id="payc"></div>
     <div id="map" class="map"></div>
     <div class="card" id="sum" style="margin-top:12px"></div>
-    <div class="acts" style="margin:0 0 8px"><button id="shr" class="btn gry full" type="button">🔗 Kongsi pautan jejak</button></div>
     <div id="again2" class="hide" style="margin:6px 0 4px"><a class="btn full" href="customer.html" style="display:block">🔁 Tempah lagi</a></div>
     <div style="text-align:center;margin:14px 0 6px"><button id="lg" type="button" style="background:none;border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:8px 14px;font:inherit;font-size:12.5px;min-height:0"></button></div>
   </div>
@@ -64,10 +68,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=91"></script>
-<script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=91"></script>
-<script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('jejak')</script>
+<script src="common.js?v=101"></script>
+<script src="map-controls.js?v=89"></script>
+<script src="v81-callables.js?v=108"></script>
+<script src="k1-pay.js?v=5"></script>
+<script src="myriderku-chat.js?v=93"></script>
+<script src="kongsi-jejak.js?v=1"></script>
+<script>RKB.installFab('MYRIDERKU');RKB.customerTabs('jejak')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,ST}=RKB;
 const id=new URLSearchParams(location.search).get('id');
@@ -83,7 +90,7 @@ else{
   function initMap(){
     if(map) return; map=RKB.baseMap('map');
     pm=L.marker([o.pick.lat,o.pick.lng],{icon:RKB.mkIcon('#10b981')}).addTo(map).bindPopup('Lokasi ambil');
-    dm=L.marker([o.drop.lat,o.drop.lng],{icon:RKB.mkIcon('#e11d48')}).addTo(map).bindPopup('Lokasi hantar');
+    dm=L.marker([o.drop.lat,o.drop.lng],{icon:RKB.mkIcon('#EA6529')}).addTo(map).bindPopup('Lokasi hantar');
     map.fitBounds(L.latLngBounds([pm.getLatLng(),dm.getLatLng()]),{padding:[40,40]});
     nav=RKB.makeNav(map);
   }
@@ -96,7 +103,9 @@ else{
     const S_=RKB.say; $('#headline').textContent=({baru:S_('Kami tengah carikan rider terdekat untuk anda…','Kito tengah cari rider paling dekak untuk demo…'),diterima:S_(`${o.riderName||'Rider'} dah terima order anda & tengah menuju lokasi ambil 🛵`,`${o.riderName||'Rider'} doh terima, tengah gi ambik barang 🛵`),diambil:S_(`${o.riderName||'Rider'} dah ambil barang anda & dalam perjalanan ke anda 🛵`,`${o.riderName||'Rider'} doh ambik, tengah mari ko demo 🛵`),selesai:S_('Sampai! Terima kasih sebab percayakan kami 🎉','Doh sampai! Terima kaseh ye 🎉'),batal:'Order ini telah dibatalkan.'})[o.status]||o.status;
     const live=o.riderLoc&&(o.status==='diterima'||o.status==='diambil');
     $('#sub').textContent=live?'Lokasi rider dikemas kini '+RKB.ago(o.riderLoc.t)+(o.riderLoc.spd!=null?' · '+o.riderLoc.spd+' km/j':''):(o.status==='baru'?'Biasanya rider terima dalam beberapa minit.':o.status==='selesai'?'Lokasi rider tidak lagi dikongsi.':'');
+    if(o.payHold&&o.status==='baru'){ $('#headline').textContent=o.payment&&o.payment.status==='proof_submitted'?'Resit diterima — menunggu Admin sahkan bayaran ⏳':'Sila bayar dahulu untuk teruskan pesanan 💳'; $('#sub').textContent='Rider dicari sebaik sahaja Admin MYRIDERKU mengesahkan bayaran anda.' }
     const over=o.status==='selesai'||o.status==='batal';
+    if(o.riderUid&&window.MRChat) MRChat.attach(id,{title:o.riderName||'Rider'});
     const wa=RKB.tel(o.riderPhone||RKB.cfg.waNumber), c=[];
     if(!over&&o.riderPhone) c.push(`<a class="btn blu sm" href="tel:+${wa}">📞 Call ${rn}</a>`);
     if(!over&&wa) c.push(`<a class="btn grn sm" href="https://wa.me/${wa}?text=${encodeURIComponent('Salam, order #'+o.ref)}">💬 WhatsApp</a>`);
@@ -120,8 +129,9 @@ else{
     if(chg){ const msg={diterima:RKB.say('Rider dah terima order anda 🛵','Rider doh terima order demo 🛵'),diambil:RKB.say('Barang dah diambil, rider menuju ke lokasi anda 📦','Barang doh ambik, rider tengah mari 📦'),selesai:RKB.say('Order anda dah sampai! 🎉','Doh sampai! 🎉'),batal:'Order dibatalkan'}[o.status]; if(msg) notify('MYRIDERKU · #'+o.ref,msg) }
     if(o.arrivedAt&&!prevArr&&wasSt!==null&&o.status==='diterima') notify('MYRIDERKU · #'+o.ref,'Rider dah sampai di lokasi ambil 📍');
     prevArr=o.arrivedAt||null;
-    $('#again2').classList.toggle('hide',!over); drawConf(); drawRate(); loadProof(); drawPayC();
-    const rows=[['Servis',o.service],['Kenderaan',o.vehicle],['Ambil',o.pick.addr],['Hantar',o.drop.addr],['Jarak',(+o.km||0).toFixed(1)+' KM'],['Bayaran',o.pay==='online'?'Transfer / QR':'Tunai'+(+o.itemEst?' · barang ≈ '+rm(o.itemEst):'')],['Nota',o.notes||'-'],[o.status==='selesai'?'Harga akhir':'Jumlah tambang',rm(o.price)]];
+    $('#again2').classList.toggle('hide',!over); $('#shr').classList.toggle('hide',over); drawConf(); drawRate(); loadProof(); drawPayC();
+    const rows=[['Servis',o.service],['Kenderaan',o.vehicle],['Ambil',o.pick.addr],['Hantar',o.drop.addr],['Jarak',(+o.km||0).toFixed(1)+' KM'],['Bayaran',o.pay==='online'?'Transfer / QR':(()=>{ const mk=!!(o.marketplace&&o.marketplace.vendorUid), due=Math.round(((+o.price||0)+(+o.tip||0)+(mk?(+o.itemEst||0):0))*100)/100, it=(+o.itemEst&&!mk)?' + harga barang ikut resit (≈ '+rm(o.itemEst)+')':'';
+      return o.cashCollectedAt?'Tunai '+rm(o.cashCollected||due)+' diterima Rider ✓':['batal'].includes(o.status)?'Tunai':'💵 Tunai · sediakan '+rm(due)+it+' untuk Rider'; })()],['Nota',o.notes||'-'],[o.status==='selesai'?'Harga akhir':'Jumlah tambang',rm(o.price)+(+o.rainFee?' (termasuk caj hujan '+rm(o.rainFee)+')':'')]];
     $('#sum').innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
   }
   $('#dX').onclick=()=>$('#done').classList.add('hide');
@@ -136,6 +146,9 @@ else{
   let payData=null, payLoaded=false;
   try{ payData=(JSON.parse(localStorage.getItem('rkb-settings')||'null')||{}).pay||null }catch(_){}
   function drawPayC(){
+    if(o.payment){   /* Bayar Dahulu: status & resit melalui pelayan; dibayar hanya selepas Admin sahkan */
+      const b=$('#payc'); b.classList.remove('hide'); b.style.padding='0'; b.style.background='none'; b.style.border='0';
+      K1Pay.mount(b,{orderId:id}); return }
     const b=$('#payc'), show=o.pay==='online'&&(o.status==='diambil'||o.status==='selesai');
     if(!show){ b.classList.add('hide'); return }
     if(/^Ambil pesanan kedai/.test(o.notes||'')){   /* job rider dari order kedai: upah sudah dibayar dalam jumlah order kedai */
@@ -146,7 +159,8 @@ else{
     b.innerHTML='<div class="big">📲 Bayar upah: '+rm(o.price)+'</div>'+((d.acc||d.qr)?'<div style="margin-top:8px;line-height:1.7">'+(d.bank?esc(d.bank)+'<br>':'')+(d.acc?'No. akaun: <b>'+esc(d.acc)+'</b><br>':'')+(d.name?'Nama: '+esc(d.name)+'<br>':'')+'</div>'+(d.acc?'<button class="btn gry sm" id="cpA" type="button" style="margin-top:6px">📋 Salin no. akaun</button>':'')+(d.qr?'<img alt="QR bayaran" src="'+d.qr+'" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">':''):'<div class="mut" style="margin-top:6px">Rider akan beri butiran bayaran. Sila bayar selepas barang sampai.</div>');
     const c=$('#cpA'); if(c) c.onclick=()=>{ try{ navigator.clipboard.writeText(d.acc); c.textContent='✓ Disalin' }catch(_){} };
   }
-  $('#shr').onclick=async()=>{ const u=location.href, t='Jejak order MYRIDERKU #'+(o?o.ref:''); try{ if(navigator.share) await navigator.share({title:t,url:u}); else { await navigator.clipboard.writeText(u); notify('MYRIDERKU','Pautan disalin ✓') } }catch(_){} };
+  /* Kongsi Jejak: pautan bertoken untuk penerima (boleh dibuka tanpa log masuk; data ringkas; tamat bila pesanan tamat) */
+  $('#shr').onclick=()=>{ if(!o) return; if(o.status==='selesai'||o.status==='batal'){ notify('MYRIDERKU','Pesanan ini telah tamat — jejak tidak lagi dikongsi.'); return } if(window.MRTrack) MRTrack.share(id,o.ref); };
   /* notifikasi (berfungsi semasa halaman ini dibuka) */
   const canN='Notification' in window;
   function syncN(){ $('#notif').classList.toggle('hide',!(canN&&Notification.permission==='default')) } syncN();
@@ -154,7 +168,7 @@ else{
   function notify(title,body){
     try{ navigator.vibrate&&navigator.vibrate([200,100,200]) }catch(_){}
     const tb=$('#toast'); tb.textContent=body; tb.style.display='block'; setTimeout(()=>tb.style.display='none',6000);
-    try{ if(canN&&Notification.permission==='granted'){ if(navigator.serviceWorker&&navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icon-customer-192.png',data:{url:location.href}})).catch(()=>new Notification(title,{body,icon:'icon-customer-192.png'})); else new Notification(title,{body,icon:'icon-customer-192.png'}) } }catch(_){}
+    try{ if(canN&&Notification.permission==='granted'){ if(navigator.serviceWorker&&navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icon-customer-v3-192.png',data:{url:location.href}})).catch(()=>new Notification(title,{body,icon:'icon-customer-v3-192.png'})); else new Notification(title,{body,icon:'icon-customer-v3-192.png'}) } }catch(_){}
   }
   function drawLg(){ $('#lg').textContent='🗣️ Loghat: '+(RKB.kb()?'Hidup':'Mati') } drawLg();
   const thb=document.createElement('button'); thb.type='button'; thb.className='themeBtn'; thb.textContent=RKB_THEME.label(); thb.onclick=()=>{ RKB_THEME.cycle(); thb.textContent=RKB_THEME.label() }; $('#lg').after(thb);
@@ -179,6 +193,10 @@ else{
   };
   /* ajak ulasan Google (jujur, tanpa menetapkan bintang) */
   function reviewBlock(){
+    const kom='<a class="btn full" href="komuniti.html?review='+encodeURIComponent(id)+'" style="margin-top:10px;display:block;text-align:center;background:#EA6529;color:#fff">📸 Kongsi pengalaman di Komuniti MYRIDERKU</a>';
+    return kom+reviewBlock0();
+  }
+  function reviewBlock0(){
     const u=(RKB.cfg&&RKB.cfg.reviewUrl)||''; if(!u) return '<div class="mut" style="margin-top:12px">━━━━━━━━━━━━━<br><b>TERIMA KASIH ORANG BAIK</b> 💛</div>';
     return '<div class="mut" style="margin-top:12px;line-height:1.6;text-align:left">Semoga urusan <b>ORANG BAIK</b> sentiasa dipermudahkan dan dilimpahi rezeki yang berkat. Kalau anda berpuas hati dengan servis kami, ulasan jujur anda, boleh sertakan gambar atau video, sangat bermakna untuk kami.</div>'
       +'<a class="btn blu full" target="_blank" rel="noopener" href="'+esc(u)+'" style="margin-top:10px;display:block;text-align:center">⭐ Tulis ulasan di Google</a>'
@@ -224,7 +242,7 @@ else{
   setInterval(()=>{ if(o&&o.riderLoc&&(o.status==='diterima'||o.status==='diambil')) $('#sub').textContent='Lokasi rider dikemas kini '+RKB.ago(o.riderLoc.t) },10000);
 }
 </script>
-<script>RKB.installBanner('MYRIDERKU')</script>
+
 <style>
 .leaflet-container.myr-map-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;border-radius:0!important;background:#fff}
 .myr-map-fs-exit{position:absolute;top:12px;right:12px;z-index:10000;border:0;border-radius:12px;padding:10px 13px;background:#111827;color:#fff;font-weight:700;box-shadow:0 2px 10px #0003}

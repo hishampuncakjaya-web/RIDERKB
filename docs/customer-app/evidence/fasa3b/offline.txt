@@ -1,0 +1,7 @@
+PASS | Service Worker berdaftar dengan skop /customer-app/ sahaja
+PASS | Shell & aset app (termasuk vendor) disimpan dalam cache myr-customer-v4
+PASS | Luar talian: muat semula masih membuka app & banner luar talian dipaparkan
+PASS | Kembali dalam talian: banner hilang
+PASS | Tiada ralat JavaScript
+
+JUMLAH: 5/5 PASS (luar talian)

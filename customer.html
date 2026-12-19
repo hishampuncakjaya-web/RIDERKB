@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ms">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MYRIDERKU | Tempahan & Marketplace</title>
-<meta name="theme-color" content="#182E4A">
+<meta name="theme-color" content="#1B3A5C">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-customer-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-customer.png">
+<link rel="icon" type="image/png" href="icon-customer-v3-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-customer-v3.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MYRIDERKU">
@@ -20,12 +20,12 @@
 .nb button{flex:0 0 auto;border:0;border-radius:11px;padding:9px 12px;font:inherit;font-weight:800;font-size:12.5px;color:#fff;background:#0d6b4d}
 .popt{flex:1;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-weight:600}
 .popt.on{border-color:var(--grn);color:var(--grn);background:#0d2a22}
-:root{--bg:#0c1220;--card:#151d30;--card2:#1b2540;--line:#26324f;--txt:#eef1f8;--mut:#8a96b3;--red:#e11d48;--org:#f59e0b;--grn:#10b981}
+:root{--bg:#0c1220;--card:#151d30;--card2:#1b2540;--line:#26324f;--txt:#eef1f8;--mut:#8a96b3;--red:#EA6529;--org:#f59e0b;--grn:#10b981}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:150px}
 .wrap{max-width:480px;margin:0 auto}
-header{background:linear-gradient(135deg,#e11d48,#f97316);padding:22px 18px 24px;border-radius:0 0 28px 28px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;border:1px solid rgba(255,255,255,.5);padding:5px 12px;border-radius:99px;margin-bottom:8px}
+header{background:linear-gradient(135deg,#EA6529,#f97316);padding:22px 18px 24px;border-radius:0 0 28px 28px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;border:1px solid rgba(255,255,255,.5);padding:5px 12px;border-radius:99px;margin-bottom:8px;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 h1{margin:0;font-size:27px;font-weight:900;letter-spacing:-.5px}
 .sub{font-size:13px;opacity:.9;margin-top:3px}
 .rider{background:rgba(0,0,0,.28);border-radius:14px;padding:10px 12px;text-align:center;font-size:12px;min-width:92px}
@@ -71,7 +71,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:transparent
 .btns{display:flex;gap:10px}
 body.typing .bar{display:none}
 body.typing{padding-bottom:24px}
-.btn{flex:1;border:0;border-radius:16px;padding:16px;font:inherit;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#e11d48,#f97316)}
+.btn{flex:1;border:0;border-radius:16px;padding:16px;font:inherit;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#EA6529,#f97316)}
 .btn.back{flex:0 0 90px;background:var(--card);border:1px solid var(--line)}
 .btn.wa{background:linear-gradient(135deg,#059669,#10b981)}
 .btn:disabled{opacity:.45}
@@ -82,7 +82,7 @@ body.typing{padding-bottom:24px}
 #mapWrap.fs{position:fixed;inset:0;z-index:3000;margin:0;background:var(--bg)}
 #mapWrap.fs #map{height:100%;border-radius:0;border:0}
 .fsBtn{position:absolute;top:10px;right:10px;z-index:1100;background:#fff;color:#111;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;font-size:13px;box-shadow:0 2px 10px #0006}
-#mapWrap.fs .fsBtn{top:calc(10px + env(safe-area-inset-top));background:#e11d48;color:#fff;padding:12px 18px;font-size:15px}
+#mapWrap.fs .fsBtn{top:calc(10px + env(safe-area-inset-top));background:#EA6529;color:#fff;padding:12px 18px;font-size:15px}
 .fsbar{display:none}
 #mapWrap.fs .fsbar{display:block;position:absolute;left:10px;right:10px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:1100;background:#0c1220ee;border:1px solid var(--line);border-radius:18px;padding:10px}
 .fsbar .pins{margin-bottom:8px}
@@ -92,7 +92,7 @@ body.typing{padding-bottom:24px}
 #install.show{display:flex}
 #install .t{flex:1;font-size:13px;line-height:1.45}
 #install b{display:block;font-size:14px}
-#install button{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#e11d48,#f97316)}
+#install button{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#EA6529,#f97316)}
 #install .x{background:transparent;color:var(--mut);padding:6px;font-size:18px}
 .mk{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 8px #0008}
 .flow{stroke-dasharray:12 11;animation:flow 1s linear infinite}
@@ -100,6 +100,41 @@ body.typing{padding-bottom:24px}
 .rdr{font-size:26px;line-height:34px;width:38px;height:38px;text-align:center;background:#fff;border:2.5px solid #2563eb;border-radius:50%;box-shadow:0 3px 10px #0007;animation:bob .5s ease-in-out infinite alternate}
 .rdr span{display:inline-block;transition:transform .25s}
 @keyframes bob{from{margin-top:0}to{margin-top:-4px}}
+
+/* ===== Tempah 3 langkah — gaya baharu ===== */
+.steps{padding:16px 22px 4px!important;margin:0 16px;background:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(13,27,46,.07);border:1px solid #edf1f5}
+.steps:before{left:56px!important;right:56px!important;top:31px!important;height:3px!important;border-radius:3px;background:#e6ebf1!important}
+.st{background:transparent!important;box-shadow:none!important;border:0!important;color:#64748b!important;font-weight:700!important;padding:0!important}
+.st i{width:32px!important;height:32px!important;background:#fff!important;border:2.5px solid #d5dde7!important;color:#64748b!important;font-weight:900!important;box-shadow:none!important}
+.st.on{color:#0b7a43!important}.st.on i{background:#0f9d58!important;border-color:#0f9d58!important;color:#fff!important;box-shadow:0 0 0 5px rgba(15,157,88,.16)!important}
+.st.done{color:#0b7a43!important}.st.done i{background:#e7f7ee!important;border-color:#0f9d58!important;color:#0b7a43!important}
+.rc{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(13,27,46,.08);border:1px solid #edf1f5;padding:6px 6px 8px;margin:6px 0 12px;position:relative}
+.rc-row{display:flex;align-items:center;gap:12px;width:100%;background:transparent!important;border:0!important;box-shadow:none!important;padding:10px 8px!important;border-radius:14px;text-align:left;font:inherit;color:#0d1b2e!important;cursor:pointer;min-height:0!important}
+.rc-row.on{background:#f3faf6!important}
+.rc-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto}
+.rc-ic.p{background:#e7f7ee;color:#0f9d58}.rc-ic.d{background:#fdecee;color:#EA6529}
+.rc-tx{flex:1;min-width:0;display:block}
+.rc-tx small{display:block;font-size:12.5px;font-weight:700;color:#64748b!important;margin-bottom:1px}
+.rc-tx b{display:block;font-size:16px;font-weight:800;color:#0d1b2e!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-tx b.ph{color:#94a3b8!important;font-weight:700}
+.rc-tx i{display:inline-block;font-style:normal;font-size:12.5px;font-weight:700;margin-top:4px;color:#0b7a43!important;background:#e9f7ef;border-radius:99px;padding:3px 10px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-ch{font-size:22px;color:#94a3b8;flex:0 0 auto;padding-right:4px}
+.rc-mid{position:relative;height:18px;margin:0 8px 0 64px}
+.rc-line{position:absolute;left:0;right:48px;top:9px;height:1px;background:#e6ebf1}
+.rc-sw{position:absolute;right:6px;top:-8px;z-index:1;width:34px;height:34px;min-height:0!important;padding:0!important;border-radius:50%!important;border:1.5px solid #dbe3ec!important;background:#fff!important;color:#0f9d58!important;display:grid;place-items:center;box-shadow:0 2px 8px rgba(13,27,46,.08)!important;cursor:pointer}
+.rc-sw:active{transform:rotate(180deg);transition:transform .25s}
+.rc-ft{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 0}
+.rc-ft:empty{display:none}
+.rc-ft span{background:#f1f5f9;color:#334155;border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:800}
+html body .steps .st,html body .steps .st.on,html body .steps .st.done{background:transparent!important;box-shadow:none!important}
+html body .steps .st.on{color:#0b7a43!important}
+html body .pins .pin.p.on{background:#e7f7ee!important;color:#0b7a43!important;border-color:#0f9d58!important}
+html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;border-color:#EA6529!important}
+#sum .row{padding:9px 0!important;border-bottom:1px dashed #e2e8f0!important}
+#sum .row span:first-child{color:#64748b!important;font-weight:700}
+#sum .row span:last-child{color:#0d1b2e!important;font-weight:700;text-align:right}
+#sum .sumtot{border-bottom:0!important;padding-top:12px!important}
+#sum .sumtot span{font-size:18px!important;font-weight:900!important}
 </style>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="myriderku-brand.css">
@@ -120,16 +155,19 @@ body.typing{padding-bottom:24px}
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="myriderku-royal-yellow.css?v=1">
+<link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
 </head>
 <body class="role-customer">
 <div class="wrap">
 <header>
   <div>
-    <span class="tag">RUNNER KAWASAN KOTA BHARU</span>
-    <h1>MYRIDERKU</h1>
+    <span class="tag" id="locTag">📍 MYRIDERKU MALAYSIA</span>
+    <h1><img src="myriderku-logo-w.png" alt="MYRIDERKU" style="height:30px;max-width:100%;width:auto;display:block;margin:6px 0 4px"></h1>
     <div class="sub">Pantas • Amanah • Jimat</div>
   </div>
-  <div class="rider"><b><span class="dot"></span>Kota Bharu</b>Kawasan servis</div>
+  <button type="button" class="rider" id="locBox" aria-label="Lokasi anda — tekan untuk tukar" style="font:inherit;border:0;cursor:pointer;color:inherit"><b><span class="dot"></span><span id="locCity">Pilih lokasi</span></b><span id="locSub">Tekan untuk tetapkan</span><small style="display:block;opacity:.8;margin-top:3px;text-decoration:underline">Tukar lokasi</small></button>
 </header>
 
 <div id="install">
@@ -138,12 +176,14 @@ body.typing{padding-bottom:24px}
   <button class="x" id="installX" type="button" aria-label="Tutup">✕</button>
 </div>
 
-<a class="nb" href="customer-shop.html" style="margin:14px 18px 0;text-decoration:none;color:inherit"><div class="i"><b>🏪 Pesan terus dari kedai</b><small>Pilih menu daripada kedai rakan MYRIDERKU</small></div><span style="font-size:20px">›</span></a>
-
-<a class="nb" href="customer-rewards.html" style="margin:10px 18px 0;text-decoration:none;color:inherit"><div class="i"><b>🎁 MYRIDERKU Rewards & VIP</b><small>Coins, keahlian VIP, voucher dan promosi</small></div><span style="font-size:20px">›</span></a>
+<div id="cHome"></div>
+<div id="proGrid" style="margin:12px 16px 0"><a href="customer-shop.html">Kedai</a> · <a href="pembimbing.html">Pembimbing</a> · <a href="bank.html?as=customer">Maklumat Bank</a> · <a href="customer-rewards.html">Rewards</a></div>
+<div id="cNear"></div>
+<div id="proKom" style="margin:0 16px"></div>
 <div id="shopnote"></div>
 <div id="again"></div>
 
+<h2 class="ch-sec" id="tempahH">🛵 Hantar barang dengan rider<small>Pilih lokasi ambil &amp; hantar — rider tempatan akan menghantar</small></h2>
 <div class="steps" id="steps">
   <div class="st"><i>1</i>Lokasi</div><div class="st"><i>2</i>Butiran</div><div class="st"><i>3</i>Sahkan</div>
 </div>
@@ -152,6 +192,12 @@ body.typing{padding-bottom:24px}
 <section>
   <div id="greet"></div>
   <h2 id="routeH">📍 Dari mana ➜ ke mana?</h2>
+  <div class="rc" id="rCard">
+    <button type="button" class="rc-row" id="rcP" data-w="pick"><span class="rc-ic p"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="rc-tx"><small>Lokasi ambil</small><b id="rcPv">Pilih lokasi ambil</b></span><span class="rc-ch">›</span></button>
+    <div class="rc-mid"><button type="button" class="rc-sw" id="rcSw" aria-label="Tukar lokasi ambil dan hantar" title="Tukar ambil ⇄ hantar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg></button><span class="rc-line"></span></div>
+    <button type="button" class="rc-row" id="rcD" data-w="drop"><span class="rc-ic d"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="rc-tx"><small>Lokasi hantar</small><b id="rcDv">Pilih destinasi</b><i id="rcR"></i></span><span class="rc-ch">›</span></button>
+    <div class="rc-ft" id="rcFt"></div>
+  </div>
   <div class="pins">
     <button class="pin p on" id="bP">📍 Pin ambil</button>
     <button class="pin d" id="bD">🏁 Pin hantar</button>
@@ -228,7 +274,7 @@ body.typing{padding-bottom:24px}
   <div style="font-size:12.5px;color:var(--mut);margin-top:12px;line-height:1.6">Upah ialah anggaran. Harga barang (jika beli) dibayar kepada rider. Bayar lepas sampai.</div>
 </section>
 
-<div class="foot"><button id="lg" type="button"></button><button id="th" type="button"></button><br>Liputan: Bandar Kota Bharu, Kubang Kerian, Pengkalan Chepa, Wakaf Bharu, Pasir Tumboh &amp; sekitarnya.</div>
+<div class="foot"><button id="lg" type="button"></button><button id="th" type="button"></button><br><span id="locFoot">MYRIDERKU — platform penghantaran &amp; kedai tempatan Malaysia.</span></div>
 </div>
 
 <div class="bar"><div class="bi">
@@ -245,10 +291,37 @@ body.typing{padding-bottom:24px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=91"></script>
-<script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=91"></script>
-<script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('tempah')</script>
+<script src="common.js?v=101"></script>
+<script src="akaun-auth.js?v=3"></script>
+<script src="map-controls.js?v=89"></script>
+<script src="v81-callables.js?v=108"></script>
+<script src="myriderku-pro.js?v=9"></script>
+<script src="mrk-loc.js?v=1"></script>
+<script src="customer-home.js?v=1"></script>
+<script>
+/* Kepala halaman: lokasi dinamik (GPS atau pilihan manual). Tiada lokasi tetap. */
+(function(){ if(!window.MRKLoc) return;
+  const T=document.getElementById('locTag'), C=document.getElementById('locCity'), U=document.getElementById('locSub'), F=document.getElementById('locFoot');
+  function draw(v){ const l=MRKLoc.label(v); C.textContent=l.main; U.textContent=l.sub;
+    T.textContent=v&&(v.city||v.state)?'📍 '+String(v.city||v.district||v.state).toUpperCase():'📍 MYRIDERKU MALAYSIA';
+    if(F) F.textContent=v&&(v.city||v.state)?'Lokasi anda: '+[v.city,v.district,v.state].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ')+'. Rider & kedai berdekatan dipaparkan bila tersedia di kawasan anda.':'MYRIDERKU — platform penghantaran & kedai tempatan Malaysia.'; }
+  draw(MRKLoc.get()); MRKLoc.onChange(v=>{ draw(v); try{ drawHot() }catch(_){} try{ if(v&&!S.pick&&!S.drop) map.setView([v.lat,v.lng],13) }catch(_){} });
+  document.getElementById('locBox').onclick=()=>MRKLoc.pick();
+})();
+</script>
+<script>RKB.installFab('MYRIDERKU');RKB.customerTabs('tempah')</script>
+<script>/* PRO V2 — grid menu Pelanggan (pautan ke fungsi sedia ada; Ride & fungsi wallet baharu dikunci) */
+if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
+  {label:'Hantar Barang',ic:'truck',act:function(){var e=document.getElementById('steps');if(e)e.scrollIntoView({behavior:'smooth'})}},
+  {label:'Beli di Kedai',ic:'store',href:'customer-shop.html'},
+  {label:'Jejak Pesanan',ic:'map',act:function(){var l='';try{l=localStorage.getItem('rkb-last')||''}catch(e){} if(l) location.href='customer-track.html?id='+encodeURIComponent(l); else MRPro.toast('Belum ada pesanan untuk dijejak.')}},
+  {label:'Ganjaran & VIP',ic:'gift',tone:'gold',href:'customer-rewards.html'},
+  {label:'Jemput Rakan',ic:'users',href:'pembimbing.html'},
+  {label:'Wallet',ic:'wallet',tone:'gold',act:function(){MRPro.wallet({role:'customer'})}},
+  {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:function(){MRPro.ai('customer')}},
+  {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
+]);
+if(window.MRPro&&MRPro.community) MRPro.community(document.getElementById('proKom'),'customer');</script>
 <script>
 /* ===== TETAPAN (ubah di sini) ===== */
 let WA_NUMBER = (window.RKB_CFG&&RKB_CFG.waNumber)||"601139900099";  // nombor WhatsApp rider, format 60xxxxxxxxx
@@ -256,7 +329,9 @@ let BASE = 5;                    // RM5 untuk 5 km pertama
 let FREE_KM = 5;                 // POLISI: RM5 meliputi 5 KM pertama
 let PER_KM = 1;                  // RM1 setiap km
 let CAR_EXTRA = 10, RAIN_EXTRA = 2;
-const CENTER = [6.1254, 102.2381]; // Kota Bharu
+const LOC0 = window.MRKLoc && MRKLoc.get();
+const CENTER = LOC0 ? [LOC0.lat, LOC0.lng] : [4.2, 108.0];   // lokasi pengguna; jika belum diketahui: seluruh Malaysia (BUKAN Kota Bharu)
+const CENTER_Z = LOC0 ? 13 : 5;
 /* ================================== */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const S = {step:0, pick:null, drop:null, mode:'pick', service:'Tapau Makanan', vehicle:'Motor', km:null, pay:'cash'};
@@ -271,7 +346,10 @@ const HOT = [['Pasar Siti Khadijah','Pasar Siti Khadijah, Kota Bharu'],['HUSM','
 
 /* ---- UI asas ---- */
 $('#svcs').innerHTML = SERVICES.map((s,i)=>`<button class="svc ${i?'':'on'}" data-s="${s[1]}"><span class="e">${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></button>`).join('');
-$('#chips').innerHTML = HOT.map((h,i)=>`<button class="chip" data-i="${i}">${h[0]}</button>`).join('');
+/* Kawasan panas hanya untuk pengguna di sekitar Kota Bharu (lokasi sebenar), bukan lalai untuk semua. */
+function drawHot(){ const L0=window.MRKLoc&&MRKLoc.get(), near=!!(L0&&L0.lat>=5.8&&L0.lat<=6.5&&L0.lng>=101.9&&L0.lng<=102.6);
+  $('#chips').innerHTML = near?HOT.map((h,i)=>`<button class="chip" data-i="${i}">${h[0]}</button>`).join(''):''; $('#chips').style.display=near?'':'none'; }
+drawHot();
 const syncItem=()=>{ $('#itemBox').style.display=(BUY.includes(S.service)&&S.pay==='cash')?'':'none' };
 const QN={'Tapau Makanan':['Nasi kerabu','Nasi dagang','Colek / keropok lekor','Kurang pedas','Tanpa sambal','Air: '],
  'Bungkusan / Pos':['Ambil parcel J&T','Hantar dokumen','Ambil di kaunter pos','No. tracking: '],
@@ -282,18 +360,21 @@ function drawQN(){ $('#qn').innerHTML=(QN[S.service]||[]).map((t,i)=>`<button ty
 $('#qn').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const t=QN[S.service][+b.dataset.i], n=$('#notes'); n.value=(n.value.trim()?n.value.replace(/\s+$/,'')+'\n':'')+'• '+t; n.classList.remove('bad'); $('#notesM').textContent=''; n.focus(); n.setSelectionRange(n.value.length,n.value.length) };
 $$('.svc').forEach(b=>b.onclick=()=>{S.service=b.dataset.s;$$('.svc').forEach(x=>x.classList.toggle('on',x===b));syncItem();drawQN()});
 $$('.popt').forEach(b=>b.onclick=()=>{S.pay=b.dataset.p;$$('.popt').forEach(x=>x.classList.toggle('on',x===b));syncItem();drawPay()});
-let PAY=null;
+let PAY=null, FPX_ON=false;
+/* Suis Bayaran Online (Billplz) dari Admin: jika hidup, beritahu awal bahawa FPX/Kad ada di halaman jejak (sama seperti Kedai). */
+try{ if(window.MYRIDERKU_V81&&MYRIDERKU_V81.featureFlags) setTimeout(()=>MYRIDERKU_V81.featureFlags().then(r=>{ FPX_ON=!!(r&&r.data&&r.data.flags&&r.data.flags.bayaranOnline); const ob=document.querySelector('.popt[data-p="online"]'); if(ob&&FPX_ON) ob.textContent='🏦 FPX / Kad / QR'; drawPay() }).catch(()=>{}),1200) }catch(_){}
+const FPX_NOTE=()=>FPX_ON?'<div style="background:#e8f5ec;border:1.5px solid #1f8a3b;border-radius:12px;padding:10px 12px;margin:8px 0;color:#0d3b1c"><b>🏦 Boleh bayar FPX / Kad (Billplz)</b><br>Selepas tempahan dihantar, tekan butang <b>Bayar FPX / Kad</b> di halaman jejak. Bayaran disahkan automatik oleh bank — tiada resit perlu dimuat naik. Atau bayar manual di bawah:</div>':'';
 function drawPay(){ const b=$('#payInfo'); if(S.pay!=='online'){ b.style.display='none'; return }
   b.style.display='block';
-  if(PAY&&(PAY.acc||PAY.qr)){ b.innerHTML='<b>📲 Bayar selepas barang sampai</b><br>'+(PAY.bank?esc(PAY.bank)+'<br>':'')+(PAY.acc?'No. akaun: <b>'+esc(PAY.acc)+'</b> <button type="button" class="chip" id="cpAcc" style="min-height:34px;padding:4px 10px">Salin</button><br>':'')+(PAY.name?'Nama: '+esc(PAY.name)+'<br>':'')+(PAY.qr?'<img alt="QR bayaran" src="'+PAY.qr+'">':'')+'<span style="color:var(--mut)">Butiran ini juga ada di halaman jejak order.</span>';
+  if(PAY&&(PAY.acc||PAY.qr)){ b.innerHTML='<b>💳 Bayar dahulu</b><br>Selepas tempahan dihantar, anda ada <b>15 minit</b> untuk bayar jumlah tepat'+(FPX_ON?'':' dan muat naik resit')+' di halaman jejak. Rider dicari selepas bayaran disahkan.<br>'+FPX_NOTE()+(PAY.bank?esc(PAY.bank)+'<br>':'')+(PAY.acc?'No. akaun: <b>'+esc(PAY.acc)+'</b> <button type="button" class="chip" id="cpAcc" style="min-height:34px;padding:4px 10px">Salin</button><br>':'')+(PAY.name?'Nama: '+esc(PAY.name)+'<br>':'')+(PAY.qr?'<img alt="QR bayaran" src="'+PAY.qr+'">':'')+'<span style="color:var(--mut)">Butiran ini juga ada di halaman jejak order.</span>';
     const c=$('#cpAcc'); if(c) c.onclick=()=>{ try{ navigator.clipboard.writeText(PAY.acc); c.textContent='Disalin ✓' }catch(_){} } }
-  else b.innerHTML='<b>📲 Transfer / QR</b><br>Rider akan beri butiran bayaran semasa hantar. Anda bayar selepas barang sampai.' }
+  else b.innerHTML=FPX_NOTE()+'<b>💳 Transfer / QR — bayar dahulu</b><br>Selepas tempahan dihantar, butiran akaun MYRIDERKU dipaparkan di halaman jejak. Bayar dalam 15 minit dan muat naik resit; Rider dicari selepas Admin sahkan bayaran.' }
 syncItem();
 $$('.opt').forEach(b=>b.onclick=()=>{S.vehicle=b.dataset.v;$$('.opt').forEach(x=>x.classList.toggle('on',x===b));price()});
 $('#rain').onchange=price;
 
 /* ---- Peta ---- */
-const map = L.map('map',{zoomControl:true}).setView(CENTER,13);
+const map = L.map('map',{zoomControl:true}).setView(CENTER,CENTER_Z);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 const mkIcon = c => L.divIcon({className:'',html:`<div class="mk" style="background:${c}"></div>`,iconSize:[26,26],iconAnchor:[13,26]});
 const markers = {};
@@ -314,7 +395,7 @@ function setPoint(which,latlng,label){
   S[which]=latlng;
   if(markers[which]) markers[which].setLatLng(latlng);
   else{
-    const m=L.marker(latlng,{icon:mkIcon(which==='pick'?'#10b981':'#e11d48'),draggable:true}).addTo(map);
+    const m=L.marker(latlng,{icon:mkIcon(which==='pick'?'#10b981':'#EA6529'),draggable:true}).addTo(map);
     m.on('dragend',async()=>{
       const p=m.getLatLng(); S[which]=[p.lat,p.lng];
       $('#'+which).value='Memuatkan alamat...';
@@ -352,12 +433,37 @@ async function reverse(ll){
 }
 async function geocode(q){
   try{
-    const j=await nomi(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my&viewbox=102.0,6.4,102.5,5.9&q=${encodeURIComponent(q)}`,'g'+q.toLowerCase());
+    const B=window.MRKLoc?MRKLoc.bias():{viewbox:''};
+    const j=await nomi(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my${B.viewbox}&q=${encodeURIComponent(q)}`,'g'+q.toLowerCase()+B.viewbox);
     return j[0]?[+j[0].lat,+j[0].lon]:null;
   }catch(e){return null}
 }
 let geoBusy=null;
 function clearPoint(w){ S[w]=null; if(markers[w]){ map.removeLayer(markers[w]); delete markers[w] } route() }
+/* Kad laluan Ambil/Hantar: papar alamat semasa, tekan baris untuk pilih pin, butang ⇄ untuk tukar. */
+let _rcSig='';
+function drawRC(){
+  const pv=$('#pick').value.trim(), dv=$('#drop').value.trim(), rv=$('#recv').value.trim(), sig=[pv,dv,rv,S.mode,S.km,!!S.pick,!!S.drop].join('|');
+  if(sig===_rcSig) return; _rcSig=sig;
+  const P=$('#rcPv'), D=$('#rcDv');
+  P.textContent=pv||'Pilih lokasi ambil'; P.classList.toggle('ph',!pv);
+  D.textContent=dv||'Pilih destinasi'; D.classList.toggle('ph',!dv);
+  $('#rcR').textContent=rv?'👤 '+rv:'+ Tambah penerima (jika bukan anda)';
+  $('#rcP').classList.toggle('on',S.mode==='pick'); $('#rcD').classList.toggle('on',S.mode==='drop');
+  $('#rcFt').innerHTML=S.pick&&S.drop&&S.km!=null?`<span>📏 ${(+S.km).toFixed(1)} km</span><span>🛵 ${esc(S.vehicle)}</span>`:'';
+}
+setInterval(()=>{ if(S.step===0) drawRC() },600);
+$('#rcP').onclick=()=>{ setMode('pick'); const el=$('#pick'); el.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>{ try{el.focus({preventScroll:true})}catch(_){} },350); drawRC() };
+$('#rcD').onclick=e=>{ setMode('drop'); const tgt=e.target.closest('#rcR')?$('#recv'):$('#drop'); tgt.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>{ try{tgt.focus({preventScroll:true})}catch(_){} },350); drawRC() };
+$('#rcSw').onclick=()=>{
+  const p=S.pick, d=S.drop, pv=$('#pick').value, dv=$('#drop').value;
+  if(!p&&!d&&!pv&&!dv) return;
+  clearPoint('pick'); clearPoint('drop');
+  $('#pick').value=dv; $('#drop').value=pv;
+  if(d) setPoint('pick',d,dv); if(p) setPoint('drop',p,pv);
+  setMode(S.pick&&!S.drop?'drop':'pick'); _rcSig=''; drawRC();
+  const g=$('#gps'); if(g&&/HANTAR|AMBIL/.test(g.textContent)) g.textContent='⇄ Lokasi ambil dan hantar telah ditukar.';
+};
 ['pick','drop'].forEach(w=>{
   const el=$('#'+w); let last='';
   el.addEventListener('focus',()=>last=el.value);
@@ -365,14 +471,14 @@ function clearPoint(w){ S[w]=null; if(markers[w]){ map.removeLayer(markers[w]); 
     const v=el.value.trim(); if(v===last) return;
     if(!v){ clearPoint(w); return }
     geoBusy=(async()=>{
-      const ll=await geocode(v.toLowerCase().includes('kelantan')?v:v+', Kota Bharu, Kelantan');
+      const B=window.MRKLoc?MRKLoc.bias():{}; let ll=B.place&&!v.toLowerCase().includes(String(B.place).split(',')[0].toLowerCase())?await geocode(v+', '+B.place):null; if(!ll) ll=await geocode(v);
       if(el.value.trim()!==v) return;               // taipan berubah semasa mencari
       if(ll) setPoint(w,ll);
       else { clearPoint(w); $('#err').textContent='Lokasi "'+v.slice(0,30)+'" tak jumpa. Tekan peta untuk letak pin, atau cuba nama kawasan.' }
     })();
   });
 });
-$$('.chip').forEach(c=>c.onclick=async()=>{
+$('#chips').addEventListener('click',async e=>{ const c=e.target.closest('.chip'); if(!c) return;
   const h=HOT[c.dataset.i], w=S.mode, ll=await geocode(h[1]);
   if(!ll){$('#err').textContent='Kawasan tak jumpa, tekan peta.';return}
   setPoint(w,ll,h[0]);
@@ -539,7 +645,7 @@ $('#back').onclick=()=>{ if(postSend){ location.reload(); return } attempt=null;
 const mapLink=ll=>`https://www.google.com/maps?q=${ll[0].toFixed(6)},${ll[1].toFixed(6)}`;
 function summary(){
   const p=parts(), rows=[['Servis',S.service],['Ambil',$('#pick').value],['Hantar',$('#drop').value],...($('#recv').value.trim()?[['Penerima',$('#recv').value.trim()]]:[]),['Jarak',(S.km??0).toFixed(1)+' KM'],
-    ['Kenderaan',S.vehicle],['Bayaran',S.pay==='cash'?'Tunai'+(BUY.includes(S.service)&&+$('#itemEst').value?' · barang ≈ RM'+(+$('#itemEst').value).toFixed(2):''):'Transfer / QR'],['Catatan',$('#notes').value.trim()],['Nama',$('#name').value+' · '+$('#phone').value]];
+    ['Kenderaan',S.vehicle],['Bayaran',S.pay==='cash'?'Tunai'+(BUY.includes(S.service)&&+$('#itemEst').value?' · barang ≈ RM'+(+$('#itemEst').value).toFixed(2):''):(FPX_ON?'FPX / Kad / QR (bayar dahulu)':'Transfer / QR')],['Catatan',$('#notes').value.trim()],['Nama',$('#name').value+' · '+$('#phone').value]];
   let h=rows.map(r=>`<div class="row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
   const b=[['Upah asas',p.base]];
   if(p.extra) b.push(['Jarak ('+Math.max(0,(S.km??0)-FREE_KM).toFixed(1)+' KM tambahan × RM'+rmx(PER_KM)+')',p.extra]);
@@ -582,6 +688,9 @@ let waProfileReady = false;
 let confirmedServerPrice = null;
 function waStatus(t){ const e=document.querySelector("#waVerifyStatus"); if(e)e.textContent=t; }
 function customerProfileReady(v){ waProfileReady=!!v; }
+/* Dari Komuniti (customer.html#profil): terus ke borang maklumat Customer */
+if(location.hash==='#profil') setTimeout(()=>{ try{ show(1); const n=document.querySelector('#name'); n.scrollIntoView({block:'center'}); n.focus(); waStatus('Isi nama, telefon & alamat, kemudian tekan “Simpan maklumat Customer”. Selepas itu kembali ke Komuniti.'); }catch(_){} },400);
+  if(location.hash==='#profil') setTimeout(()=>{ try{ document.querySelector('#name').scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){} },1600);  // kad menu dimuat kemudian dan menolak borang ke bawah
 document.querySelector("#saveCustomerProfile")?.addEventListener("click", async()=>{
   try {
     await RKB.ensureGuestAuth();
@@ -611,6 +720,16 @@ async function send(){
   if(sending) return;
   if(!waProfileReady){
     $('#err').textContent='Sila tekan “Simpan maklumat Customer” dahulu sebelum menghantar pesanan.'; return;
+  }
+  /* Akaun wajib untuk transaksi (E-mel / Google). Sesi tetamu dihubungkan: UID & profil kekal. */
+  if(RKB.ok&&window.MRAuth){
+    const before=(firebase.auth().currentUser||{}).uid;
+    try{ await MRAuth.require({reason:'Daftar atau log masuk untuk menghantar tempahan. Pesanan, resit dan ganjaran anda disimpan dalam akaun, walaupun anda tukar telefon.',name:$('#name').value.trim()}); }
+    catch(e){ if(e&&e.code==='busy') return; $('#err').textContent=e&&e.code==='cancelled'?'Tempahan belum dihantar. Daftar atau log masuk untuk meneruskan.':MRAuth.msg(e); return; }
+    const now=firebase.auth().currentUser;
+    if(now&&now.uid!==before){   // log masuk ke akaun sedia ada: pastikan maklumat tempahan ini tersimpan dalam akaun tersebut
+      try{ await MYRIDERKU_V81.saveCustomerProfile($('#name').value.trim(),$('#customerAddress').value.trim(),$('#phone').value.trim()); }catch(_){}
+    }
   }
   let guestUser=null;
   if(RKB.ok){
@@ -687,6 +806,7 @@ async function send(){
     const opened=sendWA(buildMsg());   // WhatsApp dibuka hanya selepas order benar-benar masuk
     afterSend(trackUrl);
     if(held) $('#reas').textContent='Pesanan diterima dan sedang disemak oleh Admin. Rider belum ditugaskan sehingga semakan selesai.';
+    if(result&&result.data&&result.data.payment) $('#reas').textContent='Order diterima ✅ Sila BAYAR dalam 15 minit dan muat naik resit di halaman jejak (tekan butang di atas). Rider dicari selepas Admin sahkan bayaran.';
     if(!opened) note('Order dah masuk ✅. Tekan <a href="'+waUrl(buildMsg())+'" target="_blank" rel="noopener" style="color:#fbbf24;font-weight:800">di sini untuk hantar salinan ke WhatsApp</a> (pilihan).','#0b2a4a');
   };
   Promise.race([MYRIDERKU_V81.createOrder(payload),timeout]).then(done).catch(async e=>{
@@ -695,6 +815,9 @@ async function send(){
     // Callable response is the authoritative acknowledgement; no direct-write fallback.
     sending=false; trackUrl=''; closeWaTab();
     const code=e&&e.code;
+    if(/failed-precondition|permission-denied|resource-exhausted|invalid-argument/.test(String(code||''))&&e.message){   // ditolak pelayan dengan sebab jelas (cth. akaun baharu: satu pesanan tunai)
+      setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='⚠️ '+e.message; note('⚠️ <b>Order belum masuk.</b> '+RKB.esc(e.message)); return;
+    }
     const why=code==='TIMEOUT'?'Talian lemah atau tiada internet.':code==='PERMISSION_DENIED'?'Sistem tidak membenarkan tempahan ini. Sila hubungi Admin dengan kod ralat untuk semakan.':'Sambungan bermasalah.';
     setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='⚠️ Order belum masuk. '+why+' Tekan sekali lagi atau lihat bawah ringkasan.';
     note('⚠️ <b>Order belum masuk ke sistem rider.</b> '+why+'<br>Anda boleh <b>tekan sekali lagi</b> untuk cuba semula, atau <a href="#" id="waonly" style="color:#fbbf24;font-weight:800">hantar terus melalui WhatsApp (tanpa jejak live)</a>.');
@@ -711,7 +834,8 @@ function autoDetect(){
   if(!navigator.geolocation){g.textContent='Peranti tak sokong GPS. Tekan peta atau taip lokasi.';return}
   navigator.geolocation.getCurrentPosition(async p=>{
     const ll=[p.coords.latitude,p.coords.longitude];
-    if(!inArea(ll)){ g.textContent='📍 Anda di luar Kelantan, tak mengapa. Letak lokasi ambil dan hantar di Kota Bharu & sekitarnya (taip, tekan peta atau guna kawasan panas).'; return }   // contoh: customer di KL, order untuk keluarga di KB
+    if(window.MRKLoc) MRKLoc.detect();   // kemas kini bandar/negeri di kepala halaman
+    if(!S.drop&&!S.pick) map.setView(ll,15);
     if(S.drop||S.pick) return;               // jangan timpa jika pelanggan dah pilih
     setPoint('drop',ll,'Memuatkan alamat...');
     setMode('pick');   // lokasi hantar dah diisi, seterusnya pin ambil
@@ -719,7 +843,8 @@ function autoDetect(){
     g.innerHTML='✅ Lokasi anda dah diisi sebagai tempat <b>HANTAR</b>. Sekarang pilih tempat <b>AMBIL</b> (kedai, pasar atau rumah). <button type="button" class="chip" id="swapMine" style="margin-top:6px">⇄ Nak hantar DARI lokasi saya? Tukar</button>';
     const sw=$('#swapMine'); if(sw) sw.onclick=()=>{ const d=S.drop; if(!d) return; const v=$('#drop').value; clearPoint('drop'); $('#drop').value=''; setPoint('pick',d,v); setMode('drop'); g.textContent='✅ Lokasi anda dah diisi sebagai tempat AMBIL. Sekarang pilih tempat HANTAR.' };
   },err=>{
-    g.textContent=err.code===1?'Lokasi tak dibenarkan. Tak mengapa, tekan peta atau taip alamat.':'Lokasi tak dapat dikesan. Tekan peta atau taip alamat.';
+    g.innerHTML=(err.code===1?'GPS tidak dibenarkan. Tak mengapa — tekan peta, taip alamat,':'Lokasi tak dapat dikesan. Tekan peta, taip alamat,')+' atau <button type="button" class="chip" id="pickLoc" style="min-height:32px;padding:3px 10px">📍 Pilih lokasi anda</button>';
+    const pl=$('#pickLoc'); if(pl&&window.MRKLoc) pl.onclick=()=>MRKLoc.pick();
   },{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
 }
 /* ---- Cadangan berdekatan: kedai pilihan admin (⭐) + OpenStreetMap ---- */
@@ -827,31 +952,7 @@ $('#saved').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const
     S.pay=p.pay; $$('.popt').forEach(x=>x.classList.toggle('on',x.dataset.p===p.pay)); $('#itemEst').value=p.itemEst||''; syncItem(); drawPay(); drawQN(); price(); show(1); $('#again').innerHTML='' };
 })();
 
-/* ---- PWA: pasang di telefon ---- */
-(function(){
-  const box=$('#install'), btn=$('#installBtn'), txt=$('#installTxt');
-  const standalone=['standalone','fullscreen','minimal-ui'].some(m=>matchMedia('(display-mode: '+m+')').matches)||navigator.standalone===true;
-  let dismissed=false; try{dismissed=+localStorage.getItem('rkb-install-x')>Date.now()}catch(_){}
-  if(standalone||dismissed) return;
-  let deferred=null;
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
-  $('#installX').onclick=()=>{box.classList.remove('show');try{localStorage.setItem('rkb-install-x',String(Date.now()+3*864e5))}catch(_){}};
-  window.addEventListener('beforeinstallprompt',e=>{   // Android / Chrome: tawaran pasang terus
-    e.preventDefault(); deferred=e; btn.style.display='';
-    box.classList.add('show');
-  });
-  btn.onclick=async()=>{
-    if(!deferred) return;
-    deferred.prompt(); await deferred.userChoice; deferred=null; box.classList.remove('show');
-  };
-  window.addEventListener('appinstalled',()=>box.classList.remove('show'));
-  if(!ios) setTimeout(()=>{ if(!deferred&&!box.classList.contains('show')){ btn.style.display='none'; txt.innerHTML='Tekan <b style="display:inline">⋮</b> di Chrome, kemudian <b style="display:inline">Pasang app</b> / <b style="display:inline">Tambah ke skrin utama</b>.'; box.classList.add('show') } },4000);
-  if(ios){                                              // iPhone: tiada prompt, tunjuk arahan
-    btn.style.display='none';
-    txt.innerHTML='Tekan ikon <b style="display:inline">Kongsi ⬆️</b> di Safari, kemudian <b style="display:inline">Tambah ke Skrin Utama</b>.';
-    box.classList.add('show');
-  }
-})();
+/* ---- PWA: pasang app — kini butang terapung RKB.installFab (common.js), tidak memaksa ---- */
 if('serviceWorker' in navigator){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 
 function drawGreet(){ $('#greet').textContent=RKB.say('Nak tapau atau hantar apa hari ni?','Hari ni nok tapau gapo?'); $('#lg').textContent='🗣️ Loghat Kelantan: '+(RKB.kb()?'Hidup':'Mati') }
@@ -877,7 +978,7 @@ try{ const last=localStorage.getItem('rkb-last');
   if(last&&RKB.ok) RKB.db.ref('orders/'+last+'/status').once('value').then(v=>{const st=v.val(); if(st&&st!=='selesai'&&st!=='batal') $('#install').insertAdjacentHTML('beforebegin',`<a href="customer-track.html?id=${last}" style="display:block;margin:14px 18px 0;background:#0b2a4a;border:1px solid #3b82f6;border-radius:16px;padding:12px 14px;color:#93c5fd;font-weight:800;text-decoration:none;text-align:center">📡 Order aktif anda: ${st} · tekan untuk jejak</a>`)}).catch(()=>{}) }catch(_){}
 </script>
 <script src="myriderku-standard.js?v=1"></script>
-<script src="health-check.js?v=78"></script>
+<script src="health-check.js?v=79"></script>
 <style>
 .leaflet-container.myr-map-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;border-radius:0!important;background:#fff}
 .myr-map-fs-exit{position:absolute;top:12px;right:12px;z-index:10000;border:0;border-radius:12px;padding:10px 13px;background:#111827;color:#fff;font-weight:700;box-shadow:0 2px 10px #0003}
@@ -889,7 +990,7 @@ try{ const last=localStorage.getItem('rkb-last');
   const excluded=e=>e.target&&e.target.closest&&e.target.closest('.leaflet-marker-icon,.leaflet-interactive,.leaflet-popup,.leaflet-control');
   const invalidate=()=>{try{const id=c._leaflet_id;const map=id&&window.L&&L.Map&&L.Map._instances&&L.Map._instances[id];if(map)map.invalidateSize({pan:false});}catch(_){}};
   const toggle=()=>{
-   const nativeFs=c.querySelector('.fsb');if(nativeFs){nativeFs.click();return;}
+   const nativeFs=c.querySelector('.fsb')||(c.parentNode&&c.parentNode.querySelector(':scope > .fsBtn'));if(nativeFs){nativeFs.click();return;}
    if(c.classList.contains('myr-map-fs')){c.classList.remove('myr-map-fs');document.body.style.overflow=old||'';if(exit)exit.remove();exit=null;}
    else{old=document.body.style.overflow;c.classList.add('myr-map-fs');document.body.style.overflow='hidden';exit=document.createElement('button');exit.type='button';exit.className='myr-map-fs-exit';exit.textContent='✕ Tutup skrin penuh';exit.addEventListener('click',toggle);c.appendChild(exit);}
    [80,250,500].forEach(t=>setTimeout(invalidate,t));
@@ -897,7 +998,7 @@ try{ const last=localStorage.getItem('rkb-last');
   c.addEventListener('touchend',e=>{if(excluded(e)||!e.changedTouches||e.changedTouches.length!==1)return;const now=Date.now();if(now-last<360){e.preventDefault();lastTouchGesture=now;toggle();last=0;}else last=now;},{passive:false});
   c.addEventListener('dblclick',e=>{if(excluded(e)||Date.now()-lastTouchGesture<700)return;e.preventDefault();e.stopPropagation();toggle();},true);
   // Peta tersuai yang tidak menggunakan RKB.baseMap tetap mendapat butang skrin penuh.
-  if(!c.querySelector('.fsb')){const b=document.createElement('button');b.type='button';b.className='myr-map-fs-exit';b.textContent='⛶ Skrin penuh';b.style.top='12px';b.style.right='12px';b.addEventListener('click',toggle);c.appendChild(b);}
+  if(!c.querySelector('.fsb')&&!(c.parentNode&&c.parentNode.querySelector(':scope > .fsBtn'))){const b=document.createElement('button');b.type='button';b.className='myr-map-fs-exit';b.textContent='⛶ Skrin penuh';b.style.top='12px';b.style.right='12px';b.addEventListener('click',toggle);c.appendChild(b);}
  }
  function scan(root=document){root.querySelectorAll('.leaflet-container').forEach(setup);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scan());else scan();

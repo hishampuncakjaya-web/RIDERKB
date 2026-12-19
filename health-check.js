@@ -102,9 +102,13 @@
   }else set('gps','na','GPS operasi disemak pada aplikasi Rider dan Admin sahaja.');
  }
  function checkCloud(){
-  const c=window.MYRIDERKU_IMAGE_CONFIG||{};
-  if(!c.cloudName||!c.uploadPreset||/YOUR_|ISI|PLACEHOLDER/i.test(String(c.cloudName)+' '+String(c.uploadPreset))){set('cloudinary','na','Cloud Name atau Unsigned Upload Preset belum dikonfigurasi.','Isi cloudinary-config.js. Jangan masukkan API Secret dalam frontend.')}
-  else set('cloudinary','warn','Konfigurasi Cloud Name dan preset dikesan ('+c.cloudName+'). Upload sebenar tidak diuji kerana ia akan mencipta fail ujian dalam akaun.','Sahkan melalui ujian upload terkawal atau backend; status ini bukan bukti upload berjaya.');
+  // Gambar produk kini melalui backend (Cloudinary signed upload); API Secret tidak pernah ada di frontend.
+  const f=window.MYRIDERKU_V81&&MYRIDERKU_V81.adminImageStatus;
+  if(!f){set('cloudinary','na','Muat naik gambar produk melalui backend (signed upload).','Semak status Cloudinary di Admin → Kunci Ciri.');return}
+  f().then(r=>{const x=r&&r.data||{};
+    if(!x.configured) set('cloudinary','na','Cloudinary belum dikonfigurasi di backend (Cloud Name / API Key / API Secret).','Ikut langkah dalam Admin → Kunci Ciri → Gambar Produk.');
+    else set('cloudinary',x.usage&&x.usage.pct>=80?'warn':'ok','Cloudinary dikonfigurasi ('+x.cloudName+')'+(x.usage?' · kuota bulanan '+x.usage.pct+'%':'')+'.','Status ini bukan bukti upload berjaya; uji dengan akaun Vendor.')
+  }).catch(e=>set('cloudinary','na','Status Cloudinary hanya boleh disemak oleh Admin ('+(e.code||e.message)+').',''));
  }
  async function checkWeather(){
   try{const url='https://api.open-meteo.com/v1/forecast?latitude=6.1254&longitude=102.2381&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FKuala_Lumpur';
