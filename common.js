@@ -197,7 +197,13 @@
   async function ensureGuestAuth(){
     if(!auth) throw new Error('Firebase Authentication tidak tersedia.');
     if(auth.currentUser) return auth.currentUser;
-    const result=await auth.signInAnonymously();
+    /* Tunggu sesi tersimpan dipulihkan dahulu. Tanpa ini, sesi tetamu baharu dibuka sebelum akaun
+       Pelanggan (E-mel/Google) sempat dipulihkan — pelanggan terkeluar dan UID bertukar. */
+    const restored=await new Promise(res=>{ const off=auth.onAuthStateChanged(u=>{ off(); res(u) }) });
+    if(restored) return restored;
+    if(auth.currentUser) return auth.currentUser;
+    if(!ensureGuestAuth._p) ensureGuestAuth._p=auth.signInAnonymously().finally(()=>{ ensureGuestAuth._p=null });   // elak dua sesi tetamu serentak
+    const result=await ensureGuestAuth._p;
     if(!result || !result.user) throw new Error('Sesi pelanggan tidak dapat disahkan.');
     return result.user;
   }

@@ -88,6 +88,7 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=99"></script>
+<script src="akaun-auth.js?v=3"></script>
 <script src="v81-callables.js?v=104"></script>
 <script src="k1-pay.js?v=4"></script>
 <script src="mrk-loc.js?v=1"></script>
@@ -262,6 +263,9 @@ async function place(st,s){
   if(st.mode==='hantar'&&!addr) return err('Isi alamat hantar.');
   if(st.mode==='hantar'){ if(!quote||!geo){ err('Mengira upah rider…'); await getQuote() } if(!quote||!geo) return err('Upah rider belum dapat dikira. Tekan “Guna lokasi saya” atau taip alamat lebih jelas.'); err('') }
   try{ const w=30000-(Date.now()-(+localStorage.getItem('rkb-lastsend')||0)); if(w>0) return err('Sila tunggu '+Math.ceil(w/1000)+' saat sebelum hantar lagi.') }catch(_){}
+  /* Akaun wajib untuk transaksi (E-mel / Google). Sesi tetamu dihubungkan: UID kekal. */
+  if(window.MRAuth){ try{ await MRAuth.require({reason:'Daftar atau log masuk untuk membuat pesanan. Pesanan dan resit anda disimpan dalam akaun, walaupun anda tukar telefon.',name:nm}); }
+    catch(e){ if(e&&e.code==='busy') return; return err(e&&e.code==='cancelled'?'Pesanan belum dihantar. Daftar atau log masuk untuk meneruskan.':MRAuth.msg(e)); } }
   const b=$('#go'); b.disabled=true; b.textContent='⏳ Menghantar…'; err('');
   // semak semula: kedai masih buka & stok mencukupi
   try{

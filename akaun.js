@@ -82,7 +82,31 @@
       + '<span class="ak-ic" aria-hidden="true">' + it.ic + '</span><span class="ak-tx"><b>' + esc(it.t) + '</b>' + (it.s ? '<small>' + esc(it.s) + '</small>' : '') + '</span>'
       + (it.v ? '<span class="ak-val">' + esc(it.v) + '</span>' : '<span class="ak-go" aria-hidden="true">›</span>') + '</' + tag + '>';
   }
-  var ACT = {};
+  var ACT = {}, CU = null;
+  /* Akaun log masuk (MRAuth): E-mel / Google. Tetamu boleh daftar; sesi tetamu dihubungkan (UID & profil kekal). */
+  function acctRow() {
+    if (!window.MRAuth) return null;
+    if (!MRAuth.isMember(CU)) return { k: 'acct', ic: '🔐', t: 'Daftar / Log masuk', s: 'Simpan pesanan, resit & ganjaran dalam akaun (E-mel atau Google)' };
+    var pw = MRAuth.providers(CU).indexOf('password') >= 0;
+    return { k: 'acct', ic: '🔐', t: 'Akaun MYRIDERKU', s: (CU.email || 'Akaun') + ' · ' + MRAuth.providerLabel(CU) + (pw && !CU.emailVerified ? ' · e-mel belum disahkan' : '') };
+  }
+  function acctSheet() {
+    if (!MRAuth.isMember(CU)) { MRAuth.open({ name: P.name || local().n || '' }).then(function () { location.reload(); }, function () { }); return; }
+    var pw = MRAuth.providers(CU).indexOf('password') >= 0, unv = pw && !CU.emailVerified;
+    var s = MRPro.sheet('Akaun MYRIDERKU', '<div class="ak-f">'
+      + '<div class="ak-note" style="margin:0 0 10px"><b style="display:block;font-size:15px;color:inherit">' + esc(CU.email || '') + '</b>Log masuk dengan ' + esc(MRAuth.providerLabel(CU)) + (unv ? ' · e-mel belum disahkan' : (pw ? ' · e-mel disahkan' : '')) + '</div>'
+      + (unv ? '<button type="button" class="ak-btn" id="akaV" style="margin-top:8px">Hantar semula e-mel pengesahan</button>' : '')
+      + (pw ? '<button type="button" class="ak-btn" id="akaP" style="margin-top:8px">Tukar kata laluan</button>' : '')
+      + '<button type="button" class="ak-btn" id="akaO" style="margin-top:8px">Log keluar</button>'
+      + '<div class="ak-msg" id="akaM" aria-live="polite"></div></div>');
+    var m = s.bd.querySelector('#akaM'), v = s.bd.querySelector('#akaV'), pb = s.bd.querySelector('#akaP');
+    if (v) v.onclick = function () { v.disabled = true; MRAuth.resendVerify().then(function () { m.textContent = 'E-mel pengesahan dihantar. Semak peti masuk dan folder spam.'; }, function (e) { v.disabled = false; m.textContent = MRAuth.msg(e); }); };
+    if (pb) pb.onclick = function () { pb.disabled = true; MRAuth.resetPw(CU.email).then(function () { m.textContent = 'Pautan tukar kata laluan dihantar ke ' + CU.email + '.'; }, function (e) { pb.disabled = false; m.textContent = MRAuth.msg(e); }); };
+    s.bd.querySelector('#akaO').onclick = function () {
+      if (!confirm('Log keluar dari akaun ini di telefon ini?')) return;
+      MRAuth.signOut().then(function () { try { localStorage.removeItem('rkb'); } catch (e) { } location.reload(); });
+    };
+  }
   function draw() {
     var last = ls('rkb-last', ''), a = addrGet(), nA = ['home', 'work'].filter(function (k) { return a[k]; }).length;
     var loc = window.MRKLoc ? MRKLoc.label() : null, kb = window.RKB && RKB.kb ? RKB.kb() : false;
@@ -100,6 +124,7 @@
         { k: 'kom', ic: '💬', t: 'Komuniti', s: 'Suapan, profil & kedai yang diikuti', href: 'komuniti.html' }
       ]],
       ['Akaun', [
+        acctRow(),
         { k: 'edit', ic: '👤', t: 'Maklumat peribadi', s: 'Nama, telefon & alamat' },
         { k: 'loc', ic: '📍', t: 'Lokasi saya', s: loc ? [loc.main, loc.sub].filter(Boolean).join(' · ') : 'Pilih lokasi' },
         { k: 'addr', ic: '🏠', t: 'Alamat tersimpan', s: nA ? nA + ' alamat (Rumah / Pejabat)' : 'Belum ada' }
@@ -125,6 +150,7 @@
   ACT.wallet = function () { if (window.MRPro && MRPro.wallet) MRPro.wallet({ role: 'customer' }); };
   ACT.track = function () { toast('Belum ada pesanan untuk dijejak di telefon ini.'); };
   ACT.edit = edit;
+  ACT.acct = function () { if (window.MRAuth) acctSheet(); };
   ACT.loc = function () { if (window.MRKLoc) MRKLoc.pick(); };
   ACT.addr = addrSheet;
   ACT.loghat = function () { var on = RKB.toggleLoghat(); draw(); toast(on ? 'Loghat Kelantan dihidupkan' : 'Loghat Kelantan dimatikan'); };
@@ -166,5 +192,6 @@
       drawCard();
     }).catch(function (e) { $('akPhone').textContent = (e && e.message) || 'Profil tidak dapat dimuat. Semak internet.'; });
   }
+  if (window.firebase && firebase.auth) firebase.auth().onAuthStateChanged(function (u) { CU = u; draw(); });
   draw(); load(); ver();
 })();

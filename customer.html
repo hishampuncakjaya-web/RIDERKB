@@ -291,6 +291,7 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=99"></script>
+<script src="akaun-auth.js?v=3"></script>
 <script src="map-controls.js?v=89"></script>
 <script src="v81-callables.js?v=104"></script>
 <script src="myriderku-pro.js?v=7"></script>
@@ -718,6 +719,16 @@ async function send(){
   if(sending) return;
   if(!waProfileReady){
     $('#err').textContent='Sila tekan “Simpan maklumat Customer” dahulu sebelum menghantar pesanan.'; return;
+  }
+  /* Akaun wajib untuk transaksi (E-mel / Google). Sesi tetamu dihubungkan: UID & profil kekal. */
+  if(RKB.ok&&window.MRAuth){
+    const before=(firebase.auth().currentUser||{}).uid;
+    try{ await MRAuth.require({reason:'Daftar atau log masuk untuk menghantar tempahan. Pesanan, resit dan ganjaran anda disimpan dalam akaun, walaupun anda tukar telefon.',name:$('#name').value.trim()}); }
+    catch(e){ if(e&&e.code==='busy') return; $('#err').textContent=e&&e.code==='cancelled'?'Tempahan belum dihantar. Daftar atau log masuk untuk meneruskan.':MRAuth.msg(e); return; }
+    const now=firebase.auth().currentUser;
+    if(now&&now.uid!==before){   // log masuk ke akaun sedia ada: pastikan maklumat tempahan ini tersimpan dalam akaun tersebut
+      try{ await MYRIDERKU_V81.saveCustomerProfile($('#name').value.trim(),$('#customerAddress').value.trim(),$('#phone').value.trim()); }catch(_){}
+    }
   }
   let guestUser=null;
   if(RKB.ok){
