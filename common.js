@@ -327,7 +327,7 @@
   var dip=window.__dip||null;
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dip=window.__dip=e; });
   function standalone(){ try{ return ['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches})||navigator.standalone===true }catch(e){ return false } }
-  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream, KEY='rkb_fab_x';
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream, KEY='rkb_fab_x2'; /* x2: dipaparkan semula selepas app dipindah ke folder sendiri (c/ r/ v/ a/) */
   var UA=navigator.userAgent, crios=/CriOS/i.test(UA), inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//i.test(UA);
   var SHR='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   R.installFab=function(appName){
