@@ -611,6 +611,18 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 /* V97: butang skrin penuh peta Radar — teks dipaksa putih oleh '.card button{color:#fff!important}' lalu nampak kosong */
 html body.role-admin .leaflet-container .fsb{background:#fff!important;color:#0d1b2e!important;border:1px solid #d5dbe4!important}
 html body.role-admin .leaflet-container.fs .fsb{background:#e11d48!important;color:#fff!important;border-color:#e11d48!important}
+/* V98: kawalan peta Radar tidak lagi bertindih di penjuru kanan atas (sebelum ini nampak sebagai kotak putih kosong).
+   Kiri atas: zum (+/−) dan LIVE GPS. Kanan atas: Skrin penuh, kemudian Lokasi saya di bawahnya. Legenda di atas kredit peta. */
+html body.role-admin #radarCard .radar-live-pill{top:12px!important;right:auto!important;left:58px!important}
+html body.role-admin #radarCard button.radar-my-location{top:60px!important;right:12px!important;background:#fff!important;color:#0f2a3d!important;-webkit-text-fill-color:#0f2a3d!important;border:1px solid #b6c8d8!important}
+html body.role-admin #radarCard .leaflet-container .fsb{color:#0d1b2e!important;-webkit-text-fill-color:#0d1b2e!important}
+html body.role-admin #radarCard .radar-map-legend{bottom:26px!important}
+/* V98: tab Admin satu baris boleh ditatal di telefon (sebelum ini 3 baris besar) */
+@media (max-width:700px){
+  html body.role-admin #mtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:8px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  html body.role-admin #mtabs::-webkit-scrollbar{display:none}
+  html body.role-admin #mtabs .tab{flex:none!important;white-space:nowrap!important;padding:9px 14px!important;font-size:14px!important;min-height:0!important;scroll-snap-align:start}
+}
 </style>
 <script>
 (()=>{
