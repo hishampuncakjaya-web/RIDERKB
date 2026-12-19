@@ -16,7 +16,7 @@ p.lead{color:var(--mut);margin:0;font-size:15px}
 .icons{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;text-align:center}
 .icons figure{margin:0}.icons figcaption{font-size:13px;font-weight:600;margin-top:10px;color:var(--ink)}.icons small{display:block;color:var(--mut);font-weight:500}
 .ic{width:100%;aspect-ratio:1;border-radius:24%;display:grid;place-items:center;box-shadow:0 10px 30px rgba(11,27,61,.18)}
-.ic svg{width:62%}
+.ic svg{width:62%}.ic2{width:100%;display:block;border-radius:23%;box-shadow:0 10px 30px rgba(11,27,61,.18)}
 .sw{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.sw div{border-radius:14px;height:86px;padding:10px;font-size:12px;font-weight:600;display:flex;flex-direction:column;justify-content:flex-end}
 .type div{margin:6px 0}.t1{font-size:40px;font-weight:800;letter-spacing:-.035em}.t2{font-size:22px;font-weight:700;letter-spacing:-.02em}.t3{font-size:15px;color:#334155}.t4{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -61,11 +61,23 @@ ul.pr{margin:0;padding-left:18px;color:#334155;font-size:14px;line-height:1.7}
 
 <h2>2 · Ikon app (skrin utama telefon)</h2>
 <div class="card"><div class="icons">
- <figure><div class="ic" style="background:#F5C518"><svg style="color:#0B1B3D;--dot:#0B1B3D"><use href="#mark"/></svg></div><figcaption>MYRIDERKU<small>Pelanggan</small></figcaption></figure>
- <figure><div class="ic" style="background:#0B1B3D"><svg style="color:#fff"><use href="#mark"/></svg></div><figcaption>MYRIDERKU Rider<small>Rider</small></figcaption></figure>
- <figure><div class="ic" style="background:#0E7A55"><svg style="color:#fff"><use href="#mark"/></svg></div><figcaption>MYRIDERKU Vendor<small>Vendor</small></figcaption></figure>
- <figure><div class="ic" style="background:#111827"><svg style="color:#fff;--dot:#9CA3AF"><use href="#mark"/></svg></div><figcaption>MYRIDERKU Admin<small>Admin</small></figcaption></figure>
-</div><p class="lead" style="margin-top:18px">Satu tanda yang sama, warna latar membezakan peranan, seperti jenama antarabangsa (app pengguna, app pemandu, app peniaga). Nama app dipaparkan oleh telefon di bawah ikon, jadi ikon tidak perlu tulisan.</p></div>
+ <figure><svg viewBox="0 0 100 100" class="ic2"><rect width="100" height="100" rx="23" fill="#F5C518"/>
+<g transform="translate(9 9) scale(.17)" style="color:#0B1B3D;--dot:#0B1B3D"><use href="#mark"/></g>
+<g transform="translate(29 21) scale(1.75)" fill="none" stroke="#0B1B3D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></g>
+<text x="50" y="86" text-anchor="middle" font-family="Inter" font-weight="800" font-size="9" letter-spacing=".6" fill="#0B1B3D">PELANGGAN</text></svg><figcaption>MYRIDERKU<small>Beg beli-belah: tempah &amp; beli</small></figcaption></figure>
+ <figure><svg viewBox="0 0 100 100" class="ic2"><rect width="100" height="100" rx="23" fill="#0B1B3D"/>
+<g transform="translate(9 9) scale(.17)" style="color:#FFFFFF;--dot:#F5C518"><use href="#mark"/></g>
+<g transform="translate(29 21) scale(1.75)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="7" height="5.5" rx="1"/><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M3.5 14.5h8.5l2.5-5"/><path d="M13.5 5h3l2 12.5"/><path d="M8 17.5h8"/></g>
+<text x="50" y="86" text-anchor="middle" font-family="Inter" font-weight="800" font-size="11" letter-spacing=".6" fill="#F5C518">RIDER</text></svg><figcaption>MYRIDERKU Rider<small>Motosikal: ambil &amp; hantar</small></figcaption></figure>
+ <figure><svg viewBox="0 0 100 100" class="ic2"><rect width="100" height="100" rx="23" fill="#0E7A55"/>
+<g transform="translate(9 9) scale(.17)" style="color:#FFFFFF;--dot:#F5C518"><use href="#mark"/></g>
+<g transform="translate(29 21) scale(1.75)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.6-5h12.8L20 9"/><path d="M4 9h16v1.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 10.5z"/><path d="M5.5 13v7h13v-7"/><path d="M10 20v-4h4v4"/></g>
+<text x="50" y="86" text-anchor="middle" font-family="Inter" font-weight="800" font-size="11" letter-spacing=".6" fill="#FFFFFF">VENDOR</text></svg><figcaption>MYRIDERKU Vendor<small>Kedai: urus jualan</small></figcaption></figure>
+ <figure><svg viewBox="0 0 100 100" class="ic2"><rect width="100" height="100" rx="23" fill="#111827"/>
+<g transform="translate(9 9) scale(.17)" style="color:#FFFFFF;--dot:#9CA3AF"><use href="#mark"/></g>
+<g transform="translate(29 21) scale(1.75)" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7.5 12.5l3-3 2.5 2 3.5-4"/></g>
+<text x="50" y="86" text-anchor="middle" font-family="Inter" font-weight="800" font-size="11" letter-spacing=".6" fill="#9CA3AF">ADMIN</text></svg><figcaption>MYRIDERKU Admin<small>Papan pemuka: kawalan</small></figcaption></figure>
+</div><p class="lead" style="margin-top:18px">Setiap ikon kini ada <b>3 penanda</b> supaya fungsi jelas sekali pandang: <b>simbol fungsi</b> di tengah (beg, motosikal, kedai, papan pemuka), <b>nama peranan</b> di bawah, dan <b>warna</b> berbeza. Logo M kecil di penjuru kekalkan jenama yang sama, seperti app pemandu dan app peniaga jenama antarabangsa.</p></div>
 
 <h2>3 · Warna</h2>
 <div class="card"><div class="sw">
