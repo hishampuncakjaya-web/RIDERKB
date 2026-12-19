@@ -184,3 +184,13 @@ Ujian emulator/staging **bukan** bukti LIVE berfungsi.
 4. Gagal hantar / pemulangan → siapa tanggung? (berkait D3)
 5. Hari selesai automatik (cadangan: 7 hari selepas "Dihantar").
 6. Modal baki prabayar & paras amaran.
+
+### Keputusan Pengasas — 19 Dis 2026
+
+| # | Perkara | Keputusan |
+|---|---|---|
+| 1 | Pendekatan | **Tunggu penyedia dipilih.** Tiada pembangunan sehingga Pengasas mendapat jawapan senarai semak §8. |
+| 2 | Margin pos | **RM1.50 + penimbal 5%**: caj = `bundar_naik_10sen(kos × 1.05 + 1.50)` (contoh kos RM7.00 → RM8.90). Boleh diubah Admin. |
+| 3–4 | Berat salah / gagal hantar | **Pihak bersalah.** Berat salah → wallet Vendor. Alamat salah / pelanggan tiada → caj pemulangan ditolak daripada pemulangan wang pelanggan. MYRIDERKU tidak menanggung. |
+| 5 | Selesai automatik | **7 hari selepas "Dihantar"** jika pelanggan tidak menekan "Diterima". |
+| 6 | Modal prabayar & paras amaran | Belum diputuskan — bergantung pada cara bayar penyedia. |
