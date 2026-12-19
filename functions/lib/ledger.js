@@ -58,7 +58,7 @@ async function applyEntry(db, id, by, guard) {
     const next = cur + claimed.amountSen;
     if (guard && typeof guard.minAfterSen === 'function' && next < guard.minAfterSen(node)) { insufficient = true; return; } // baki tidak cukup → batal
     node[field] = next / 100;
-    marks[id] = { a: claimed.amountSen, t: Date.now() };
+    marks[id] = { a: claimed.amountSen, t: Date.now(), b: next };   // b = baki selepas (sen) untuk Sejarah Transaksi
     node.walletApplied = marks;
     balanceAfter = node[field]; wrote = true;
     return node;

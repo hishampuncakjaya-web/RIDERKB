@@ -30,20 +30,24 @@ module.exports = (db, isAdmin, pb) => {
     const sp = fin.splitDelivery({ fare, rainFee: o.rainFee || 0, tip: o.tip || 0, eligibleMentor: !!mentorUid });
     const s = sp.sen, rid = o.riderUid, base = { orderId, formula: sp.version };
     const auto = c.autoApplyWallet === true, online = paidOnline(o);
+    // Keputusan Pengasas (Dis 2026): wallet Rider berubah AUTOMATIK sebaik order selesai (pendapatan online / caj platform order tunai),
+    // seperti app penghantaran utama. Suis kecemasan Admin: settings/finance/riderAutoApply = false.
+    const riderAuto = auto || c.riderAutoApply !== false;
     const posts = [];
     posts.push(L.postEntry(db, L.entryId(orderId, 'platform_fare'), { ...base, kind: 'platform_fare', account: 'platform', amountSen: s.platform, status: 'recorded' }));
     if (online) {
-      posts.push(L.postEntry(db, L.entryId(orderId, 'rider_earning'), { ...base, kind: 'rider_earning', account: 'rider:' + rid, amountSen: s.rider, status: 'recorded', applyTo: { path: 'riders/' + rid, field: 'wallet' } }));
+      posts.push(L.postEntry(db, L.entryId(orderId, 'rider_earning'), { ...base, kind: 'rider_earning', account: 'rider:' + rid, amountSen: s.rider - s.tip, status: 'recorded', applyTo: { path: 'riders/' + rid, field: 'wallet' } }));
+      if (s.tip > 0) posts.push(L.postEntry(db, L.entryId(orderId, 'rider_tip'), { ...base, kind: 'rider_tip', account: 'rider:' + rid, amountSen: s.tip, status: 'recorded', applyTo: { path: 'riders/' + rid, field: 'wallet' } }));   // Tip 100% Rider, baris berasingan
     } else {
       posts.push(L.postEntry(db, L.entryId(orderId, 'rider_cash_collected'), { ...base, kind: 'rider_cash_collected', account: 'rider:' + rid, amountSen: s.customerTotal, status: 'recorded', note: 'Tunai dikutip Rider (tiada kesan wallet)' }));
       if (s.platform + s.mentor > 0) posts.push(L.postEntry(db, L.entryId(orderId, 'rider_commission_due'), { ...base, kind: 'rider_commission_due', account: 'rider:' + rid, amountSen: -(s.platform + s.mentor), status: 'recorded', applyTo: { path: 'riders/' + rid, field: 'wallet' } }));
     }
     await Promise.all(posts);
     if (mentorUid && s.mentor > 0) await pb.recordReward({ mentorUid, menteeUid: o.customerUid, orderId, kind: 'mentor_fare_2pct', amountSen: s.mentor, formula: sp.version });
-    const settlement = { version: sp.version, at: Date.now(), mentorUid: mentorUid || null, ...sp.rm, mode: online ? 'online' : 'cash', autoApplied: auto };
+    const settlement = { version: sp.version, at: Date.now(), mentorUid: mentorUid || null, ...sp.rm, mode: online ? 'online' : 'cash', autoApplied: riderAuto };
     await db.ref('orders/' + orderId + '/settlement').set(settlement);
-    if (auto) {
-      for (const k of online ? ['rider_earning'] : ['rider_commission_due']) {
+    if (riderAuto) {
+      for (const k of online ? ['rider_earning', 'rider_tip'] : ['rider_commission_due']) {
         const id = L.entryId(orderId, k);
         if ((await db.ref('ledger/' + id).once('value')).exists()) await L.applyEntry(db, id, 'auto');
       }

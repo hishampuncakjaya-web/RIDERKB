@@ -69,7 +69,7 @@
 <script src="firebase-config.js"></script>
 <script src="common.js?v=100"></script>
 <script src="map-controls.js?v=89"></script>
-<script src="v81-callables.js?v=105"></script>
+<script src="v81-callables.js?v=106"></script>
 <script src="k1-pay.js?v=4"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script src="kongsi-jejak.js?v=1"></script>
@@ -129,7 +129,8 @@ else{
     if(o.arrivedAt&&!prevArr&&wasSt!==null&&o.status==='diterima') notify('MYRIDERKU · #'+o.ref,'Rider dah sampai di lokasi ambil 📍');
     prevArr=o.arrivedAt||null;
     $('#again2').classList.toggle('hide',!over); $('#shr').classList.toggle('hide',over); drawConf(); drawRate(); loadProof(); drawPayC();
-    const rows=[['Servis',o.service],['Kenderaan',o.vehicle],['Ambil',o.pick.addr],['Hantar',o.drop.addr],['Jarak',(+o.km||0).toFixed(1)+' KM'],['Bayaran',o.pay==='online'?'Transfer / QR':'Tunai'+(+o.itemEst?' · barang ≈ '+rm(o.itemEst):'')],['Nota',o.notes||'-'],[o.status==='selesai'?'Harga akhir':'Jumlah tambang',rm(o.price)+(+o.rainFee?' (termasuk caj hujan '+rm(o.rainFee)+')':'')]];
+    const rows=[['Servis',o.service],['Kenderaan',o.vehicle],['Ambil',o.pick.addr],['Hantar',o.drop.addr],['Jarak',(+o.km||0).toFixed(1)+' KM'],['Bayaran',o.pay==='online'?'Transfer / QR':(()=>{ const mk=!!(o.marketplace&&o.marketplace.vendorUid), due=Math.round(((+o.price||0)+(+o.tip||0)+(mk?(+o.itemEst||0):0))*100)/100, it=(+o.itemEst&&!mk)?' + harga barang ikut resit (≈ '+rm(o.itemEst)+')':'';
+      return o.cashCollectedAt?'Tunai '+rm(o.cashCollected||due)+' diterima Rider ✓':['batal'].includes(o.status)?'Tunai':'💵 Tunai · sediakan '+rm(due)+it+' untuk Rider'; })()],['Nota',o.notes||'-'],[o.status==='selesai'?'Harga akhir':'Jumlah tambang',rm(o.price)+(+o.rainFee?' (termasuk caj hujan '+rm(o.rainFee)+')':'')]];
     $('#sum').innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
   }
   $('#dX').onclick=()=>$('#done').classList.add('hide');

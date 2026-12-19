@@ -15,6 +15,7 @@
     listRiderOrders:['listRiderOrders',function(){return undefined}],
     riderStatus:['riderUpdateOrderStatus',function(orderId,action,extra){return Object.assign({orderId:orderId,action:action},extra||{})}],
     riderArrival:['riderMarkArrival',function(orderId,kind){return {orderId:orderId,kind:kind}}],
+    riderCashIssue:['riderCashIssue',function(orderId,note,loc){return {orderId:orderId,note:note||'',lat:loc?loc.lat:null,lng:loc?loc.lng:null}}],
     vendorStatus:['updateVendorOrderStatus',function(orderId,action,prep,reason){return {orderId:orderId,action:action,prepMinutes:prep||0,reason:reason||''}}],
     imgSign:['productImageSign',function(itemId){return {itemId:itemId}}],
     imgSet:['productImagesSet',function(itemId,keep,add){return {itemId:itemId,keep:keep||[],add:add||[]}}],

@@ -83,14 +83,16 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
   if (!canSee(d0, uid, Date.now())) fail("not-offered");
   const need = o0.pay === "cash" ? money(o0.need || 0) : 0;
 
-  // 1) Tempah baki COD pada rekod Rider sahaja
-  if (need > 0) {
+  // 1) Tempah baki COD pada rekod Rider sahaja. Pesanan tunai: baki tersedia mesti ≥ need walaupun need = 0
+  //    (Rider berbaki negatif — berhutang caj platform — tidak boleh ambil job tunai; job online masih dibenarkan).
+  if (o0.pay === "cash") {
     let res = "not-found";
     await tx(riderRef, (r) => {
       if (!r) { res = "not-found"; return r; }   // null → pelayan menghantar nilai sebenar & transaksi diulang
       if (r.approved !== true || r.suspended === true || r.online !== true) { res = "rider-ineligible"; return; }
       const held = money(r.walletReserved || 0);
-      if (money(r.wallet || 0) - held < need) { res = "wallet-insufficient"; return; }
+      if (Math.round((Number(r.wallet) || 0) * 100) / 100 - held < need) { res = "wallet-insufficient"; return; }
+      if (need <= 0) { res = "ok"; return; }                 // tiada tempahan baki; semakan sahaja
       r.walletReserved = Math.round((held + need) * 100) / 100; res = "ok"; return r;
     });
     if (res !== "ok") fail(res);
@@ -339,6 +341,14 @@ exports.adminAdjustRiderWallet = onCall({ region: REGION }, async (req) => {
 
 
 
+/** Jumlah tunai yang WAJIB dikutip Rider daripada pelanggan (tambang + caj hujan + tip; + harga produk kedai bagi pesanan Marketplace).
+    Pesanan 'beli barang' biasa: harga barang ikut resit sebenar (itemEst hanya anggaran) — tidak dimasukkan di sini. */
+function cashDue(o) {
+  if (!o || o.pay !== 'cash') return 0;
+  const mk = !!(o.marketplace && o.marketplace.vendorUid);
+  return Math.round((money(o.price || 0) + money(o.tip || 0) + (mk ? money(o.itemEst || 0) : 0)) * 100) / 100;
+}
+
 /** Rider status updates are server-validated; COD reservation is released atomically on completion. */
 exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
   const uid = requireAuth(req);
@@ -355,6 +365,7 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
     if (order.riderUid !== uid) { outcome='forbidden'; return; }
     const [expected, next] = transitions[action];
     if (order.status !== expected) { outcome='bad-transition'; return; }
+    if (action === 'complete' && order.pay === 'cash' && !(req.data && req.data.cashConfirmed === true)) { outcome = 'cash-unconfirmed'; return; }   // Rider wajib sahkan tunai diterima
     if (action === 'pickup' && order.marketplace && order.marketplace.vendorUid) {   // Rider ambil hanya selepas kedai sahkan semua item & tanda Siap
       const vo = root.vorders && root.vorders[order.marketplace.vendorUid] && root.vorders[order.marketplace.vendorUid][orderId];
       if (!vo || !['siap', 'selesai'].includes(vo.status)) { outcome = vo && ['batal', 'ditolak'].includes(vo.status) ? 'vendor-cancelled' : 'vendor-not-ready'; return; }
@@ -373,6 +384,10 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
         order.walletReservationReleased = true;
         order.walletReservationReleasedAt = now;
       }
+      if (order.pay === 'cash') {
+        order.cashCollected = cashDue(order); order.cashCollectedAt = now;
+        if (order.cashIssue && !order.cashIssue.resolvedAt) order.cashIssue = Object.assign({}, order.cashIssue, { resolvedAt: now, resolution: 'collected' });
+      }
       order.riderLoc = null;
       order.doneGps = req.data && req.data.doneGps === true;
       if (Number.isFinite(Number(req.data && req.data.doneDist))) order.doneDist = Math.max(0, Number(req.data.doneDist));
@@ -381,7 +396,8 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
   });
   if (!tx.committed || outcome !== 'updated') {
     const msg = { 'not-found':'Pesanan tidak ditemui.', forbidden:'Pesanan ini bukan milik anda.', 'bad-transition':'Status pesanan telah berubah.', 'rider-not-found':'Rekod Rider tidak ditemui.',
-      'vendor-not-ready':'Kedai belum mengesahkan semua item dan menanda pesanan Siap. Tunggu kedai sebelum mengambil barang.', 'vendor-cancelled':'Pesanan ini telah dibatalkan oleh kedai.' };
+      'vendor-not-ready':'Kedai belum mengesahkan semua item dan menanda pesanan Siap. Tunggu kedai sebelum mengambil barang.', 'vendor-cancelled':'Pesanan ini telah dibatalkan oleh kedai.',
+      'cash-unconfirmed':'Sahkan dahulu bahawa anda sudah menerima tunai daripada pelanggan.' };
     throw new HttpsError('failed-precondition', msg[outcome] || 'Status gagal dikemas kini.');
   }
   const ord = tx.snapshot.val() && tx.snapshot.val().orders ? tx.snapshot.val().orders[orderId] : null;
@@ -390,6 +406,33 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
   }
   if (action === 'complete') { try { await settleApi.settleDelivery(orderId); } catch (e) { console.error('settleDelivery', orderId, e); } }
   return { ok:true, orderId, status: action === 'pickup' ? 'diambil' : 'selesai' };
+});
+
+/** Rider: pelanggan tidak membayar tunai. Tanda pesanan bermasalah (tidak diselesaikan) dan maklumkan Admin. Tiada perubahan wang. */
+exports.riderCashIssue = onCall({ region: REGION }, async (req) => {
+  const uid = requireAuth(req);
+  const orderId = cleanId(req.data && req.data.orderId);
+  const note = String(req.data && req.data.note || '').trim().slice(0, 300);
+  const lat = Number(req.data && req.data.lat), lng = Number(req.data && req.data.lng);
+  const loc = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat: +lat.toFixed(6), lng: +lng.toFixed(6) } : null;
+  let outcome = 'not-found', snap = null;
+  const t = await txn(db.ref('orders/' + orderId), (o) => {
+    if (o === null) return o;
+    if (o.riderUid !== uid) { outcome = 'forbidden'; return; }
+    if (o.pay !== 'cash') { outcome = 'not-cash'; return; }
+    if (!['diterima', 'diambil'].includes(o.status)) { outcome = 'bad-status'; return; }
+    if (o.cashIssue && !o.cashIssue.resolvedAt) { outcome = 'already'; snap = o; return; }
+    o.cashIssue = { at: Date.now(), by: uid, note, due: cashDue(o), loc };
+    outcome = 'flagged'; snap = o; return o;
+  });
+  if (outcome === 'already') return { ok: true, already: true };
+  if (!t.committed || outcome !== 'flagged') {
+    throw new HttpsError('failed-precondition', { 'not-found': 'Pesanan tidak ditemui.', forbidden: 'Pesanan ini bukan milik anda.', 'not-cash': 'Pesanan ini dibayar online.', 'bad-status': 'Status pesanan tidak membenarkan laporan ini.' }[outcome] || 'Laporan gagal.');
+  }
+  const r = (await db.ref('riders/' + uid).once('value')).val() || {};
+  await db.ref('reports').push({ t: Date.now(), type: 'nopay', from: 'rider', uid, orderId, ref: String(snap.ref || ''), name: String(r.name || '').slice(0, 80), phone: String(r.phone || '').slice(0, 24),
+    msg: 'Pelanggan tidak bayar tunai RM' + cashDue(snap).toFixed(2) + (note ? ' — ' + note : ''), loc });
+  return { ok: true };
 });
 
 /** Rider arrival timestamps are written only for the assigned rider. */
@@ -650,6 +693,10 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       pay: String(o.pay || ""),
       itemEst: Number(o.itemEst || 0),
       need: Number(o.need || 0),
+      tip: Number(o.tip || 0),
+      cashDue: cashDue(o),                                            // jumlah wajib dikutip (pelayan)
+      cashCollectedAt: assigned ? Number(o.cashCollectedAt || 0) || null : null,
+      cashIssue: assigned && o.cashIssue ? { at: Number(o.cashIssue.at || 0), resolvedAt: Number(o.cashIssue.resolvedAt || 0) || null } : null,
       riderPay: Number(o.riderPay || 0),
       notes: assigned ? String(o.notes || "").slice(0, 300) : "",
       name: assigned ? String(o.name || "").slice(0, 80) : "",   // nama pelanggan hanya selepas Rider terima (privasi tawaran)
