@@ -331,6 +331,7 @@
   var UA=navigator.userAgent, crios=/CriOS/i.test(UA), inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//i.test(UA);
   var SHR='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
   R.installFab=function(appName){
+    return; /* diganti mrk-install.js (butang terapung bersatu untuk semua app) */
     if(standalone()) return;
     try{ if(+localStorage.getItem(KEY)>Date.now()) return }catch(e){}
     function build(){
