@@ -1,7 +1,10 @@
-<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MYRIDERKU — Satu platform. Pelbagai keperluan.</title>
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MYRIDERKU — Pesan dari kedai tempatan, dihantar rider tempatan</title>
 <meta name="description" content="MYRIDERKU menghubungkan pelanggan, perniagaan dan rider tempatan di seluruh Malaysia.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website"><meta property="og:title" content="MYRIDERKU — Pesan dari kedai tempatan, dihantar rider tempatan">
+<meta property="og:description" content="Makanan, runcit, servis dan pelbagai keperluan dari peniaga di kawasan anda. Lihat kedai tanpa perlu daftar.">
+<meta property="og:image" content="https://riderkb-fe7e1.web.app/home-c.jpg"><meta name="twitter:card" content="summary_large_image">
 <script>try{var q=/[?&]ref=([A-Za-z0-9]{4,16})/.exec(location.search);if(q)localStorage.setItem('mrk_ref',q[1].toUpperCase())}catch(e){}</script>
 <style>
 :root{--g:#EA6529;--gd:#C64A16;--gl:#FDF1E8;--ink:#0d1b2e;--mut:#4a5568;--line:#e6eaef}
@@ -32,7 +35,7 @@ a{color:inherit}img{max-width:100%;display:block}
 .feat{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;line-height:1.25}
 .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--g);flex:none}
 .ic svg{width:22px;height:22px}
-.cta{display:flex;gap:10px;flex-wrap:wrap}
+.cta,.hcta{display:flex;gap:10px;flex-wrap:wrap}.hero h1.hl{margin-bottom:14px}
 .people{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pc{position:relative;border-radius:18px;overflow:hidden;text-decoration:none;background:#ddd;aspect-ratio:3/4;box-shadow:0 8px 24px rgba(13,27,46,.12);transition:transform .15s}
 .pc:hover{transform:translateY(-3px)}.pc:active{transform:scale(.98)}
@@ -84,6 +87,36 @@ a{color:inherit}img{max-width:100%;display:block}
 .join .b{background:#fff;color:var(--ink)}
 .ft{border-top:1px solid var(--line);padding:22px 0 calc(22px + env(safe-area-inset-bottom));color:var(--mut);font-size:13.5px;line-height:1.6}
 .ft a{color:var(--mut)}
+.eye{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px 6px 8px;font-size:12.5px;font-weight:800;color:#1B3A5C;margin-bottom:14px}
+.eye i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+.hero h1.hl{font-size:clamp(32px,5.2vw,54px);line-height:1.06;letter-spacing:-.8px;color:#1B3A5C}
+.hero h1.hl em{font-style:normal;color:var(--g)}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0;display:flex;gap:6px;align-items:center}.note svg{width:16px;height:16px;color:#16834a;flex:none}
+.doorh{font-size:13px;font-weight:800;color:var(--mut);margin:0 0 8px;text-transform:uppercase;letter-spacing:.6px}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.wc{border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff}
+.wc .ic{background:var(--gl);border:0;margin-bottom:10px}
+.wc b{display:block;font-size:17px;margin-bottom:8px;color:#1B3A5C}
+.wc ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}.wc li{font-size:14.5px;line-height:1.4;padding-left:20px;position:relative;color:#2d3748}
+.wc li::before{content:'';position:absolute;left:2px;top:6px;width:9px;height:5px;border-left:2.5px solid var(--g);border-bottom:2.5px solid var(--g);transform:rotate(-45deg)}
+.wc a{display:inline-block;margin-top:12px}
+.share{background:linear-gradient(135deg,#1B3A5C,#12283F);color:#fff;border-radius:22px;padding:24px 22px;display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center}
+.share h3{color:#fff;margin:0 0 6px}.share p{margin:0;opacity:.9;line-height:1.5}
+.sbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sbtn a,.sbtn button{display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:14.5px;padding:12px;border-radius:12px;border:0;cursor:pointer;text-decoration:none;color:#fff}
+.sbtn svg{width:18px;height:18px}
+.s-wa{background:#25D366}.s-fb{background:#1877F2}.s-tg{background:#229ED9}.s-cp{background:rgba(255,255,255,.14)}
+.share .rw{grid-column:1/-1;font-size:13.5px;opacity:.92}.share .rw a{color:#FFC9A8;font-weight:800}
+.dock{display:none}
+@media (max-width:900px){.why{grid-template-columns:1fr}.share{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .hd .wrap{flex-wrap:nowrap!important;height:58px!important;padding-top:0!important;padding-bottom:0!important}
+  .hd .nav{display:none}.logo img{height:30px!important}
+  .dock{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(13,27,46,.08)}
+  .dock .b{flex:1;padding:13px}.dock .b.o{flex:0 0 auto}
+  body{padding-bottom:78px}
+  .hero .hcta{display:none}
+}
 @media (max-width:900px){
   .hero .wrap{grid-template-columns:1fr;padding-top:22px}
   .what{grid-template-columns:1fr 1fr}.what>div:first-child{grid-column:1/-1}.what>div+div{border-left:0;border-top:1px solid var(--line)}
@@ -100,7 +133,7 @@ a{color:inherit}img{max-width:100%;display:block}
   .pc .lb .dot{width:28px;height:28px}.pc .lb span{display:none}.pc .lb b{font-size:13px}
   .what{grid-template-columns:1fr}.steps{grid-template-columns:1fr}
   .cats{grid-template-columns:repeat(3,1fr)}
-  .cta .b{flex:1}
+  .cta .b,.hcta .b{flex:1}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
@@ -114,6 +147,9 @@ a{color:inherit}img{max-width:100%;display:block}
  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2A5 5 0 0 1 21.5 19"/></symbol>
  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
  <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></symbol>
+ <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
  <symbol id="i-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 
@@ -122,35 +158,36 @@ a{color:inherit}img{max-width:100%;display:block}
  <nav class="nav" aria-label="Menu utama">
   <a href="#utama" class="on">Utama</a><a href="#tentang">Tentang Kami</a><a href="#fungsi">Perkhidmatan</a><a href="#kategori">Perniagaan</a><a href="rider.html">Rider</a><a href="#faq">Bantuan</a>
  </nav>
- <div class="acts"><a class="b o sm" href="#sertai">Log Masuk</a><a class="b g sm" href="#sertai">Daftar Sekarang</a></div>
+ <div class="acts"><a class="b g sm" href="#sertai">Masuk / Daftar</a></div>
 </div></header>
 
 <main>
 <section class="hero" id="utama"><div class="wrap">
  <div>
-  <h1>MYRIDERKU</h1>
-  <h2>Satu platform. Pelbagai keperluan.<br>Lebih mudah untuk semua.</h2>
-  <p class="lead">Menghubungkan pelanggan, perniagaan dan rider tempatan melalui satu platform digital yang mudah digunakan.</p>
-  <div class="feats">
-   <div class="feat"><span class="ic"><svg><use href="#i-cart"/></svg></span>Beli &amp; Dapatkan Pelbagai Keperluan</div>
-   <div class="feat"><span class="ic"><svg><use href="#i-shop"/></svg></span>Kembangkan Perniagaan Anda</div>
-   <div class="feat"><span class="ic"><svg><use href="#i-moto"/></svg></span>Peluang Pendapatan Fleksibel</div>
-  </div>
-  <div class="cta"><a class="b g" href="#pasang"><svg><use href="#i-dl"/></svg>Pasang Aplikasi</a><a class="b o" href="#sertai">Sertai Sekarang <svg><use href="#i-arr"/></svg></a></div>
+  <span class="eye"><i></i>Platform tempatan untuk seluruh Malaysia</span>
+  <h1 class="hl">Pesan dari kedai tempatan.<br><em>Dihantar rider tempatan.</em></h1>
+  <p class="lead">Makanan, barang runcit, servis dan pelbagai keperluan daripada peniaga di kawasan anda. Mudah, cepat, dan wang kekal dalam komuniti kita.</p>
+  <div class="hcta"><a class="b g" href="customer-shop.html"><svg><use href="#i-shop"/></svg>Lihat Kedai Berdekatan</a><button type="button" class="b o" data-share><svg><use href="#i-share"/></svg>Kongsi</button></div>
+  <p class="note"><svg><use href="#i-ok"/></svg>Lihat kedai tanpa perlu daftar. Akaun hanya diperlukan semasa membuat pesanan.</p>
  </div>
+ <div>
+  <p class="doorh">Pilih pintu anda</p>
  <div class="people">
-  <a class="pc" href="customer.html"><img src="home-c.jpg" alt="Pelanggan menggunakan telefon" width="580" height="492"><div class="lb"><span class="dot"><svg><use href="#i-cart"/></svg></span><div><b>Customer</b><span>Dapatkan pelbagai produk &amp; perkhidmatan</span></div></div></a>
-  <a class="pc" href="vendor.html"><img src="home-v.jpg" alt="Peniaga di hadapan kedai" width="600" height="492"><div class="lb"><span class="dot"><svg><use href="#i-shop"/></svg></span><div><b>Vendor</b><span>Jual produk &amp; perkhidmatan anda</span></div></div></a>
-  <a class="pc" href="rider.html"><img src="home-r.jpg" alt="Rider MYRIDERKU" width="660" height="492"><div class="lb"><span class="dot"><svg><use href="#i-moto"/></svg></span><div><b>Rider</b><span>Jana pendapatan dengan penghantaran</span></div></div></a>
+  <a class="pc" href="customer.html"><img src="home-c.jpg" alt="Pelanggan menggunakan telefon" width="580" height="492"><div class="lb"><span class="dot"><svg><use href="#i-cart"/></svg></span><div><b>Saya nak pesan</b><span>Beli dari kedai berdekatan &amp; jejak rider</span></div></div></a>
+  <a class="pc" href="vendor.html"><img src="home-v.jpg" alt="Peniaga di hadapan kedai" width="600" height="492"><div class="lb"><span class="dot"><svg><use href="#i-shop"/></svg></span><div><b>Saya ada kedai</b><span>Kedai online anda sendiri</span></div></div></a>
+  <a class="pc" href="rider.html"><img src="home-r.jpg" alt="Rider MYRIDERKU" width="660" height="492"><div class="lb"><span class="dot"><svg><use href="#i-moto"/></svg></span><div><b>Saya nak jadi rider</b><span>Pendapatan ikut masa anda</span></div></div></a>
+ </div>
  </div>
 </div></section>
 
-<section class="sec" id="tentang"><div class="wrap"><div class="what">
- <div><h3>Apa itu MYRIDERKU?</h3><p>MYRIDERKU ialah platform tempatan yang memudahkan urusan harian, menyokong perkembangan perniagaan kecil dan memberi peluang pendapatan kepada rider.</p></div>
- <div class="who"><span class="ic"><svg><use href="#i-users"/></svg></span><div><b>Untuk Pelanggan</b><p>Tempah rider, beli dari kedai tempatan dan jejak pesanan dalam satu aplikasi.</p></div></div>
- <div class="who"><span class="ic"><svg><use href="#i-shop"/></svg></span><div><b>Untuk Perniagaan</b><p>Pasarkan produk dan perkhidmatan anda kepada lebih ramai pelanggan.</p></div></div>
- <div class="who"><span class="ic"><svg><use href="#i-moto"/></svg></span><div><b>Untuk Rider</b><p>Peluang menjana pendapatan dengan masa kerja yang fleksibel.</p></div></div>
-</div></div></section>
+<section class="sec" id="tentang"><div class="wrap">
+ <h3>Kenapa orang pilih MYRIDERKU?</h3><p class="sub">Satu platform yang memberi manfaat kepada semua yang terlibat: pelanggan, peniaga dan rider tempatan.</p>
+ <div class="why">
+  <div class="wc"><span class="ic"><svg><use href="#i-cart"/></svg></span><b>Untuk Pelanggan</b><ul><li>Kedai tempatan berdekatan dalam satu app</li><li>Jejak rider anda secara langsung di peta</li><li>Bayar online atau tunai</li></ul><a class="lnk" href="customer-shop.html">Lihat kedai →</a></div>
+  <div class="wc"><span class="ic"><svg><use href="#i-shop"/></svg></span><b>Untuk Peniaga</b><ul><li>Kedai online anda sendiri, siap dengan menu</li><li>Pautan &amp; kod QR promosi untuk dikongsi</li><li>Rider tempatan menghantar pesanan anda</li></ul><a class="lnk" href="vendor.html">Buka kedai →</a></div>
+  <div class="wc"><span class="ic"><svg><use href="#i-moto"/></svg></span><b>Untuk Rider</b><ul><li>Pilih masa kerja anda sendiri</li><li>Semua tip pelanggan milik anda</li><li>Pendapatan terus ke Wallet dalam app</li></ul><a class="lnk" href="rider.html">Jadi rider →</a></div>
+ </div>
+</div></section>
 
 <section class="sec" id="kategori" style="padding-top:6px"><div class="wrap">
  <div class="shead"><div><h3>Pelbagai Kategori Perniagaan</h3><p class="sub">Bukan sekadar makanan. Pelbagai jenis perniagaan boleh menyertai MYRIDERKU.</p></div><a class="lnk" href="customer-shop.html">Lihat Semua Kedai →</a></div>
@@ -196,6 +233,12 @@ a{color:inherit}img{max-width:100%;display:block}
  </div>
 </div></section>
 
+<section class="sec" id="kongsi"><div class="wrap"><div class="share">
+ <div><h3>Kenal seseorang yang perlukan MYRIDERKU?</h3><p>Kongsikan dengan keluarga, rakan, kumpulan WhatsApp dan komuniti anda. Setiap kongsian membantu peniaga dan rider tempatan berkembang.</p></div>
+ <div class="sbtn"><a class="s-wa" data-sh="wa" href="#" target="_blank" rel="noopener">WhatsApp</a><a class="s-fb" data-sh="fb" href="#" target="_blank" rel="noopener">Facebook</a><a class="s-tg" data-sh="tg" href="#" target="_blank" rel="noopener">Telegram</a><button type="button" class="s-cp" data-sh="cp"><svg><use href="#i-link"/></svg><span>Salin pautan</span></button></div>
+ <div class="rw">Sudah ada akaun? Kongsi dengan <a href="pembimbing.html#jemput">kod jemputan anda sendiri</a> untuk menerima ganjaran.</div>
+</div></div></section>
+
 <section class="sec faq" id="faq"><div class="wrap two">
  <div><h3>Soalan Lazim (FAQ)</h3><p class="sub">Beberapa soalan yang sering ditanya.</p>
   <details><summary>Siapa yang boleh menyertai MYRIDERKU?</summary><p>Pelanggan, peniaga (Vendor) dan rider di kawasan liputan kami. Pelanggan boleh terus menggunakan aplikasi. Vendor dan Rider perlu mendaftar dan menunggu kelulusan Admin MYRIDERKU.</p></details>
@@ -208,10 +251,15 @@ a{color:inherit}img{max-width:100%;display:block}
 </div></section>
 </main>
 
+<div class="dock"><a class="b g" href="customer-shop.html"><svg><use href="#i-shop"/></svg>Lihat Kedai</a><button type="button" class="b o" data-share aria-label="Kongsi MYRIDERKU"><svg><use href="#i-share"/></svg>Kongsi</button></div>
 <footer class="ft"><div class="wrap">© MYRIDERKU · Platform komuniti &amp; penghantaran tempatan Malaysia.<br>
 <a href="komuniti.html">Komuniti</a> · <a href="customer-track.html">Jejak pesanan</a> · <a href="admin-pro.html">Admin</a></div></footer>
 <script>
 (function(){
+ var U=location.origin+'/',T='MYRIDERKU — pesan dari kedai tempatan, dihantar rider tempatan. Lihat kedai berdekatan anda di sini:',M=T+' '+U,e=encodeURIComponent;
+ var H={wa:'https://wa.me/?text='+e(M),fb:'https://www.facebook.com/sharer/sharer.php?u='+e(U),tg:'https://t.me/share/url?url='+e(U)+'&text='+e(T)};
+ document.querySelectorAll('[data-sh]').forEach(function(a){var k=a.getAttribute('data-sh');if(H[k])a.href=H[k];else a.addEventListener('click',function(){var sp=a.querySelector('span'),done=function(){sp.textContent='Pautan disalin';setTimeout(function(){sp.textContent='Salin pautan'},2000)};if(navigator.clipboard)navigator.clipboard.writeText(U).then(done,function(){prompt('Salin pautan ini:',U)});else prompt('Salin pautan ini:',U)})});
+ document.querySelectorAll('[data-share]').forEach(function(b){b.addEventListener('click',function(){if(navigator.share)navigator.share({title:'MYRIDERKU',text:T,url:U}).catch(function(){});else{var k=document.getElementById('kongsi');k.scrollIntoView({behavior:'smooth'})}})});
  var p=document.getElementById('pasang');
  document.querySelectorAll('a[href="#pasang"]').forEach(function(a){a.addEventListener('click',function(){p.open=true})});
  var L=[].slice.call(document.querySelectorAll('.nav a[href^="#"]'));if(!('IntersectionObserver' in window))return;
