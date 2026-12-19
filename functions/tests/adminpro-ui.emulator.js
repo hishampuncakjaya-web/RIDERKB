@@ -32,23 +32,27 @@ async function mkUser(email, pw) { const r = await authApi('accounts:signUp', { 
   Object.assign(ledger, { LR: { kind: 'rider_earning', account: 'rider:R1', amountSen: 790, at: now - 1800e3, orderId: 'oh0', status: 'applied', appliedAt: now }, LZ: { kind: 'payment_in', account: 'platform', amountSen: 1500, at: now - 3 * DAY, orderId: 'PROCARI99', status: 'recorded', note: 'FPX' } });
   await dbPatch({
     customers: { C1: { name: 'Aiman', createdAt: now - MIN }, C2: { name: 'Siti', createdAt: now - 2 * DAY } },
-    riders: { R1: { approved: true, name: 'Hakim', online: true, t: now, lat: 3.139, lng: 101.687, heading: 45, spd: 28, createdAt: now - 30 * DAY }, R3: { approved: true, name: 'Faris Bebas', phone: '0123456789', plate: 'WXY1234', online: true, t: now, lat: 3.150, lng: 101.700, heading: 90, spd: 0, createdAt: now - 30 * DAY }, R2: { name: 'Rider Baharu', plate: 'VBX1', createdAt: now - 5 * MIN } },
+    riders: { R1: { approved: true, name: 'Hakim', online: true, t: now, lat: 3.139, lng: 101.687, heading: 45, spd: 28, createdAt: now - 30 * DAY }, R4: { approved: true, name: 'Lama Sekali', online: true, t: now - 5 * MIN, lat: 3.10, lng: 101.62, createdAt: now - 30 * DAY }, R3: { approved: true, name: 'Faris Bebas', phone: '0123456789', plate: 'WXY1234', online: true, t: now, lat: 3.150, lng: 101.700, heading: 90, spd: 0, createdAt: now - 30 * DAY }, R2: { name: 'Rider Baharu', plate: 'VBX1', createdAt: now - 5 * MIN } },
     vendors: { V1: { approved: true, shop: 'Kedai Aktif', createdAt: now - 30 * DAY } },
     orders, ledger,
     reports: { p1: { type: 'sos', ref: 'RKB-JALAN', msg: 'Kemalangan kecil', t: now - 2 * MIN } },
     refundQueue: { pay1: { state: 'needed', orderId: 'ob', amountSen: 1500, at: now - MIN } },
     payments: { pay1: { purpose: 'order', orderId: 'ob', uid: 'C1', amountSen: 1500, feeSen: 100, status: 'paid', billId: 'billSAH1', createdAt: now - 50 * MIN, refund: { state: 'needed' } } },
+    hazards: { h1: { lat: 3.142, lng: 101.69, type: 'aes', label: 'Kamera AES Jalan Ujian', limit: 90 } },
     adminLogs: { a1: { type: 'feature', feature: 'topup', from: false, to: true, at: now - MIN, by: 'adminuid' } },
   });
 
   const br = await chromium.launch(); const errs = [];
   async function ctx(mobile, dark) {
-    const c = await br.newContext(Object.assign({ serviceWorkers: 'block', colorScheme: dark ? 'dark' : 'light', deviceScaleFactor: SHOTS ? 2 : 1 }, mobile ? { isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } } : { viewport: { width: 1440, height: 900 } }));
+    const c = await br.newContext(Object.assign({ serviceWorkers: 'block', colorScheme: dark ? 'dark' : 'light', deviceScaleFactor: SHOTS ? 2 : 1 }, mobile ? { isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } } : { viewport: { width: 1440, height: 900 }, geolocation: { latitude: 3.1, longitude: 101.6 }, permissions: ['geolocation'] }));
     await c.route('https://www.gstatic.com/firebasejs/**', (r) => { const f = FB + r.request().url().split('/').pop(); fs.existsSync(f) ? r.fulfill({ path: f, contentType: 'text/javascript' }) : r.fulfill({ status: 404, body: '' }); });
     await c.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet/**', (r) => { const f = LF + '/' + r.request().url().split('/').pop().replace('.min.', '.'); LF && fs.existsSync(f) ? r.fulfill({ path: f, contentType: f.endsWith('.css') ? 'text/css' : 'text/javascript' }) : r.abort(); });
     await c.route('**/firebase-config.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(ROOT + '/firebase-config.js', 'utf8') + cfgPatch }));
     await c.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/**', (r) => { const f = MC + '/' + r.request().url().split('/').pop(); MC && fs.existsSync(f) ? r.fulfill({ path: f, contentType: f.endsWith('.css') ? 'text/css' : 'text/javascript' }) : r.abort(); });
-    await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => /^https:\/\/(www\.gstatic\.com\/firebasejs|cdnjs\.cloudflare\.com\/ajax\/libs\/leaflet(\.markercluster)?)\//.test(r.request().url()) ? r.fallback() : r.abort());
+    await c.route('https://router.project-osrm.org/**', (r) => { const m = r.request().url().match(/driving\/([\d.-]+),([\d.-]+);([\d.-]+),([\d.-]+)/); const a = [+m[1], +m[2]], b = [+m[3], +m[4]];
+      r.fulfill({ json: { routes: [{ geometry: { type: 'LineString', coordinates: [a, [a[0], (a[1] + b[1]) / 2], [b[0], (a[1] + b[1]) / 2], b] } }] } }); });
+    await c.route('https://api.open-meteo.com/**', (r) => r.fulfill({ json: { current: { time: '2026-12-19T12:00', temperature_2m: 31.4, precipitation: 0, weather_code: 1, wind_speed_10m: 9 } } }));
+    await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => /^https:\/\/(www\.gstatic\.com\/firebasejs|cdnjs\.cloudflare\.com\/ajax\/libs\/leaflet(\.markercluster)?|router\.project-osrm\.org|api\.open-meteo\.com)\//.test(r.request().url()) ? r.fallback() : r.abort());
     return c;
   }
   const shot = async (p, n) => { if (SHOTS) { await p.waitForTimeout(600); await p.screenshot({ path: SHOTS + '/' + n + '.png' }); } };
@@ -132,9 +136,9 @@ async function mkUser(email, pw) { const r = await authApi('accounts:signUp', { 
   /* ---------- Radar Langsung ---------- */
   const RS = () => pd.evaluate(() => { const R = MRKRadar.state(); return { on: R.on, mk: Object.keys(R.mk).sort(), pins: Object.keys(R.pins), n: [...document.querySelectorAll('[data-n]')].map((e) => e.dataset.n + '=' + e.textContent).join(',') }; });
   await T('Radar: Rider aktif & bebas + pin pesanan menunggu + angka langsung daripada RTDB sebenar', async () => {
-    await pd.click('a.it[href="#radar"]'); await pd.waitForFunction(() => window.MRKRadar && MRKRadar.state().mk && MRKRadar.state().loaded && Object.keys(MRKRadar.state().mk).length === 2, null, { timeout: 30000 });
-    const s = await RS(); ok(s.mk.join() === 'R1,R3' && s.pins.join() === 'ow', JSON.stringify(s));
-    ok(s.n === 'online=2,tugas=1,wait=1,lama=0', s.n);
+    await pd.click('a.it[href="#radar"]'); await pd.waitForFunction(() => window.MRKRadar && MRKRadar.state().mk && MRKRadar.state().loaded && Object.keys(MRKRadar.state().mk).length === 3, null, { timeout: 30000 });
+    const s = await RS(); ok(s.mk.join() === 'R1,R3,R4' && s.pins.join() === 'ow', JSON.stringify(s));
+    ok(s.n === 'online=2,bebas=1,tugas=1,wait=1,lama=1', s.n);
     ok((await pd.textContent('#ttl')).startsWith('Radar Langsung'), 'tajuk');
     ok(/RKB-WAIT · 1[45] min/.test(await pd.textContent('.rk-pin')), 'label pin');
   });
@@ -166,8 +170,7 @@ async function mkUser(email, pw) { const r = await authApi('accounts:signUp', { 
     await pd.click('.rk-pn [data-close]'); await pd.waitForSelector('.rk-pn:not(.open)', { state: 'attached' });
   });
   await T('Radar: tapisan status, togol pesanan menunggu, carian Rider/pesanan', async () => {
-    await pd.click('[data-f] [data-v="lama"]'); await pd.waitForFunction(() => Object.keys(MRKRadar.state().mk).length === 0);
-    ok(/Tiada Rider dalam tapisan/.test(await pd.textContent('.rk-emp')) || (await pd.$$('.rk-pin')).length > 0, 'mesej kosong');
+    await pd.click('[data-f] [data-v="lama"]'); await pd.waitForFunction(() => Object.keys(MRKRadar.state().mk).join() === 'R4');
     await pd.click('[data-f] [data-v="online"]'); await pd.waitForFunction(() => Object.keys(MRKRadar.state().mk).join() === 'R3');
     await pd.click('[data-f] [data-v="semua"]'); await pd.click('[data-t] [data-v="wait"]'); await pd.waitForFunction(() => Object.keys(MRKRadar.state().pins).length === 0);
     await pd.click('[data-t] [data-v="wait"]');
@@ -176,6 +179,34 @@ async function mkUser(email, pw) { const r = await authApi('accounts:signUp', { 
     await pd.fill('[data-q]', 'RKB-WAIT'); await pd.waitForSelector('.rk-sr:not(.hide) button[data-k="o"]'); await pd.press('[data-q]', 'Enter');
     await pd.waitForFunction(() => /Menunggu Rider/.test(document.querySelector('.rk-pn').textContent), null, { timeout: 10000 });
     await pd.click('.rk-pn [data-close]');
+  });
+  await T('Radar (ciri Peta asal): laluan jalan sebenar semua tugasan aktif + titik ambil/hantar, Kamera/AES, cuaca kawasan, umur isyarat', async () => {
+    await pd.waitForSelector('path.rk-road', { state: 'attached', timeout: 15000 });
+    ok((await pd.$$('path.rk-pd')).length >= 1, 'titik ambil/hantar');
+    await pd.waitForSelector('[data-haz="h1"]', { timeout: 10000 });
+    await pd.click('[data-t] [data-v="haz"]'); ok(!(await pd.$('[data-haz="h1"]')), 'togol kamera');
+    await pd.click('[data-t] [data-v="haz"]'); await pd.waitForSelector('[data-haz="h1"]');
+    await pd.waitForFunction(() => /Cerah berawan · 31°C/.test(document.querySelector('[data-wx]').textContent), null, { timeout: 15000 });
+    await pd.click('[data-fit]'); await pd.waitForSelector('[data-rider="R4"] .rk-l', { timeout: 10000 });
+    ok(/Lama · isyarat 5 min lalu/.test(await pd.textContent('[data-rider="R4"] .rk-l')), await pd.textContent('[data-rider="R4"] .rk-l'));
+    await pd.click('[data-t] [data-v="route"]'); await pd.waitForFunction(() => !document.querySelector('path.rk-road'));
+    await pd.click('[data-t] [data-v="route"]'); await pd.waitForSelector('path.rk-road', { state: 'attached' });
+    await shot(pd, 'pro-radar-asal');
+  });
+  await T('Radar: Senarai Rider & pesanan, Lokasi saya, Skrin penuh, Bunyi bila pesanan baharu menunggu', async () => {
+    await pd.click('[data-list]'); await pd.waitForFunction(() => /Senarai langsung/.test(document.querySelector('.rk-pn.open') ? document.querySelector('.rk-pn').textContent : ''), null, { timeout: 10000 });
+    const t = await pd.textContent('.rk-pn'); ok(/Hakim/.test(t) && /Faris Bebas/.test(t) && /Lama Sekali/.test(t) && /#RKB-WAIT/.test(t), t.slice(0, 300));
+    await shot(pd, 'pro-radar-senarai');
+    await pd.click('.rk-pn [data-r="R3"]'); await pd.waitForFunction(() => /WXY1234/.test(document.querySelector('.rk-pn').textContent));
+    await pd.click('.rk-pn [data-close]');
+    await pd.click('[data-loc]'); await pd.waitForSelector('path.rk-me', { state: 'attached', timeout: 10000 });
+    await pd.click('[data-fs]'); await pd.waitForFunction(() => !!document.fullscreenElement || document.querySelector('.rk').classList.contains('fsx'), null, { timeout: 5000 });
+    await pd.click('[data-fs]'); await pd.waitForFunction(() => !document.fullscreenElement && !document.querySelector('.rk').classList.contains('fsx'), null, { timeout: 5000 });
+    await pd.click('[data-t] [data-v="sound"]');
+    await dbPatch({ 'orders/ow2': { ref: 'RKB-BARU2', status: 'baru', createdAt: Date.now(), service: 'Hantar Barang', pick: { lat: 3.135, lng: 101.70, addr: 'Jalan Baru' }, drop: { lat: 3.15, lng: 101.72, addr: 'Jalan Tuju' } } });
+    await pd.waitForFunction(() => MRKRadar.state().newWait === 1 && !!MRKRadar.state().pins.ow2, null, { timeout: 15000 });
+    await pd.click('[data-t] [data-v="sound"]'); await dbPatch({ 'orders/ow2': null });
+    await pd.waitForFunction(() => !MRKRadar.state().pins.ow2, null, { timeout: 15000 });
   });
   await T('Radar: mod gelap peta & keluar dari Radar menutup pendengar data', async () => {
     await pd.click('#thm'); ok(/invert/.test(await pd.$eval('.rk .leaflet-tile-pane', (e) => getComputedStyle(e).filter)), 'penapis gelap');
@@ -219,7 +250,7 @@ async function mkUser(email, pw) { const r = await authApi('accounts:signUp', { 
     ok(!(await pm.evaluate(() => document.body.classList.contains('drawer'))), 'laci ditutup selepas pilih');
     ok((await pm.$eval('.tb thead', (e) => getComputedStyle(e).display)) === 'none', 'kad mudah alih');
     await shot(pm, 'pro-telefon-transaksi');
-    await pm.click('#mb'); await pm.click('a.it[href="#radar"]'); await pm.waitForFunction(() => window.MRKRadar && MRKRadar.state().mk && Object.keys(MRKRadar.state().mk).length === 2, null, { timeout: 30000 });
+    await pm.click('#mb'); await pm.click('a.it[href="#radar"]'); await pm.waitForFunction(() => window.MRKRadar && MRKRadar.state().mk && Object.keys(MRKRadar.state().mk).length === 3, null, { timeout: 30000 });
     ok((await pm.evaluate(() => document.documentElement.scrollWidth)) <= 391, 'radar tiada skrol mendatar');
     await shot(pm, 'pro-telefon-radar');
     await pm.evaluate(() => MRKRadar.state().pins.ow.fire('click')); await pm.waitForSelector('.rk-pn.open'); await pm.waitForTimeout(400);
