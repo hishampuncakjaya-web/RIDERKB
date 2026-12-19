@@ -63,7 +63,7 @@
     + '.mrp-ov{position:fixed;inset:0;background:rgba(5,11,28,.55);z-index:9500;display:flex;align-items:flex-end;justify-content:center;animation:mrpF .18s}'
     + '.mrp-sh{background:#f7f8fb;width:100%;max-width:560px;max-height:92vh;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:mrpU .22s;font-family:inherit;color:#1B3A5C}'
     + '.mrp-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(130deg,#1B3A5C,#22476E 60%,#C64A16);color:#fff}'
-    + '.mrp-hd h3{margin:0;font-size:17px;flex:1;color:#fff}.mrp-hd img{width:40px;height:40px}'
+    + '.mrp-hd h3,html body .mrp-sh .mrp-hd h3{margin:0;font-size:17px;flex:1;color:#fff!important}.mrp-hd img{width:40px;height:40px}'
     + '.mrp-x{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:12px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer}'
     + '.mrp-bd{padding:14px 16px 20px;overflow:auto;flex:1}'
     + '.mrp-c{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(27,58,92,.06)}'
@@ -71,8 +71,10 @@
     + '.mrp-row:last-child{border-bottom:0}[data-tuslot]>.mrp-row:last-child{border-bottom:1px solid #eef0f4}.mrp-row .mrp-i{width:36px;height:36px;border-radius:12px;flex:none}.mrp-row>span:not(.mrp-i):not(.mrp-pill){flex:1}.mrp-pill{flex:none}.mrp-row small{display:block;color:#6b7590;font-weight:600;font-size:12px}'
     + '.mrp-row.soon{color:#6b7590}.mrp-row.soon .mrp-i{background:linear-gradient(145deg,#c9ced8,#9aa3b2);box-shadow:none}'
     + '.mrp-pill{background:#EA6529;color:#2b1d00;font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;white-space:nowrap}'
-    + '.mrp-bal{background:linear-gradient(130deg,#F2843F,#9a0000);color:#fff;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 12px 26px rgba(234,101,41,.25)}'
-    + '.mrp-bal b{display:block;font-size:30px;margin-top:4px}.mrp-bal small{opacity:.9}'
+    + '.mrp-bal{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 100% 0,rgba(234,101,41,.55),rgba(234,101,41,0) 55%),linear-gradient(135deg,#1B3A5C,#12283F);color:#fff;border-radius:20px;padding:18px 18px 16px;margin-bottom:12px;box-shadow:0 12px 26px rgba(18,40,63,.28)}'
+    + '.mrp-bal small{display:block;color:rgba(255,255,255,.86)!important;opacity:1!important;font-size:13px;font-weight:600;letter-spacing:.02em}'
+    + '.mrp-bal b{display:block;color:#fff!important;font-size:32px;font-weight:800;letter-spacing:-.01em;margin:6px 0 4px;font-variant-numeric:tabular-nums}'
+    + '.mrp-bal .mrp-bs{color:rgba(255,255,255,.78)!important;font-weight:500;letter-spacing:0}.mrp-bal b.ld{font-size:16px;font-weight:600;color:rgba(255,255,255,.8)!important;margin:12px 0 8px}'
     + '.mrp-note{font-size:12.5px;color:#5b6479;line-height:1.5}'
     + '.mrp-kom{background:#fff;border:1px solid #e6e9f0;border-radius:16px;padding:12px;margin:12px 0;box-shadow:0 2px 10px rgba(27,58,92,.05)}'
     + '.mrp-kh{display:flex;align-items:center;gap:10px;text-decoration:none;color:#1B3A5C}.mrp-kh .mrp-i{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#F2843F,#C64A16);color:#fff;display:grid;place-items:center;flex:none}'
@@ -154,7 +156,7 @@
     var wd = 'pengeluaran.html' + (role === 'rider' || role === 'vendor' ? '?as=' + role : '');
     var bal = opts.balance;
     var row = function (ic, t, s, href, soon) { return soon ? '<button type="button" class="mrp-row soon" data-soon="' + esc(t) + '"><span class="mrp-i">' + I('lock', 18) + '</span><span>' + esc(t) + '<small>' + esc(s) + '</small></span><span class="mrp-pill">AKAN DATANG</span></button>' : '<a class="mrp-row" href="' + href + '"><span class="mrp-i">' + I(ic, 18) + '</span><span>' + esc(t) + '<small>' + esc(s) + '</small></span>›</a>'; };
-    var html = '<div class="mrp-bal"><small>' + esc(opts.label || 'Baki Wallet') + '</small><b>' + (typeof bal === 'number' && isFinite(bal) ? 'RM ' + bal.toFixed(2) : '—') + '</b><small>' + esc(opts.sub || (typeof bal === 'number' ? 'Dikira oleh sistem (ledger pelayan)' : 'Baki dipaparkan dalam halaman Pengeluaran')) + '</small></div>'
+    var html = '<div class="mrp-bal"><small>' + esc(opts.label || 'Baki Wallet') + '</small>' + (typeof bal === 'number' && isFinite(bal) ? '<b>RM ' + bal.toFixed(2) + '</b>' : '<b class="ld" data-wbal>Memuatkan baki…</b>') + '<small class="mrp-bs" data-wsub>' + esc(opts.sub || (typeof bal === 'number' ? 'Dikira oleh sistem (ledger pelayan)' : 'Ganjaran Pembimbing yang telah diluluskan')) + '</small></div>'
       + '<div class="mrp-c">'
       + (opts.onHistory ? '<button type="button" class="mrp-row" data-hist="1"><span class="mrp-i">' + I('clock', 18) + '</span><span>Sejarah Transaksi<small>Semua pergerakan wallet &amp; pendapatan order, ikut tarikh</small></span><span class="mrp-pill" style="background:#ecfdf3;color:#0b7a43">BAHARU</span></button>' : '')
       + (role === 'customer' ? '' : row('bank', 'Keluarkan', 'Ke akaun bank anda — caj pengeluaran ditanggung pemohon', wd))
@@ -168,6 +170,17 @@
       + row('cart', 'Beli Guna Baki Wallet', 'Bayar pesanan menggunakan baki', '', true)
       + '</div><p class="mrp-note">Fungsi bertanda <b>AKAN DATANG</b> dikunci dan tidak memproses sebarang transaksi sehingga integrasi pembayaran, keselamatan, rekonsiliasi dan keperluan undang-undang disahkan. Baki, rekod transaksi dan pengeluaran sedia ada tidak terjejas.</p>';
     var s = sheet('MYRIDERKU Wallet', html);
+    /* Pelanggan: baki sebenar dibaca daripada pelayan (ganjaran Pembimbing diluluskan) — tiada angka rekaan. */
+    var wb = s.bd.querySelector('[data-wbal]');
+    if (wb) {
+      var api1 = window.MYRIDERKU_V81;
+      if (!api1 || !api1.pembimbingDashboard) { wb.textContent = 'Baki tidak dapat dibaca sekarang'; }
+      else api1.pembimbingDashboard().then(function (r) {
+        var d = (r && (r.data || r)) || {}, w = d.earnings && +d.earnings.wallet;
+        if (typeof w === 'number' && isFinite(w)) { wb.className = ''; wb.textContent = 'RM ' + w.toFixed(2); }
+        else wb.textContent = 'Baki tidak dapat dibaca sekarang';
+      }).catch(function () { wb.textContent = 'Log masuk untuk melihat baki'; var sb = s.bd.querySelector('[data-wsub]'); if (sb) sb.textContent = 'Baki wallet dikaitkan dengan akaun anda'; });
+    }
     /* Top Up hanya aktif bila Admin hidupkan suis 'topup' DAN 'bayaranOnline' (backend juga menyemak — fail-closed). */
     var api0 = window.MYRIDERKU_V81;
     if (opts.topup && (role === 'rider' || role === 'vendor') && api0 && api0.featureFlags) api0.featureFlags().then(function (r) {

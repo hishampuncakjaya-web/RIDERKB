@@ -88,7 +88,7 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=102"></script>
+<script src="common.js?v=103"></script>
 <script src="akaun-auth.js?v=3"></script>
 <script src="v81-callables.js?v=108"></script>
 <script src="k1-pay.js?v=5"></script>
@@ -112,6 +112,28 @@ const feeOf=km=>+(PR.base+Math.max(0,+(+km).toFixed(1)-FREE_KM)*PR.perKm).toFixe
 /* Carian alamat ikut kawasan pengguna (lokasi GPS/pilihan), bukan Kota Bharu tetap. */
 async function geocodeAddr(q){ try{ const B=window.MRKLoc?MRKLoc.bias():{viewbox:''}, go=async t=>{ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=my'+(B.viewbox||'')+'&q='+encodeURIComponent(t)); const j=await r.json(); return j[0]?[+(+j[0].lat).toFixed(6),+(+j[0].lon).toFixed(6)]:null };
   return (B.place&&!q.toLowerCase().includes(String(B.place).split(',')[0].toLowerCase())?await go(q+', '+B.place):null)||await go(q) }catch(_){ return null } }
+/* Peta pin boleh seret: pelanggan betulkan titik hantar (pintu rumah). Leaflet dimuat bila perlu sahaja. */
+let pinMap=null, pinMk=null, pinHost=null;
+function leaflet(){ if(window.L&&L.map) return Promise.resolve(); if(leaflet._p) return leaflet._p;
+  leaflet._p=new Promise((ok,no)=>{ const c=document.createElement('link'); c.rel='stylesheet'; c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c);
+    const j=document.createElement('script'); j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; j.onload=ok; j.onerror=()=>{ leaflet._p=null; no() }; document.head.appendChild(j) }); return leaflet._p }
+function pinIcon(c,svg){ return L.divIcon({className:'',iconSize:[34,42],iconAnchor:[17,40],html:'<svg width="34" height="42" viewBox="0 0 34 42"><path d="M17 41s15-12.6 15-24A15 15 0 0 0 2 17c0 11.4 15 24 15 24z" fill="'+c+'" stroke="#fff" stroke-width="2.5"/>'+svg+'</svg>'}) }
+function movePin(ll){ geo=[+(+ll.lat).toFixed(6),+(+ll.lng).toFixed(6)]; const a=$('#addr'); if(a&&(!a.value.trim()||/^Lokasi (GPS|pin) saya/.test(a.value))) a.value='Lokasi pin saya ('+geo.join(', ')+')'; const t=$('#pinT'); if(t) t.textContent='Pin dikemas kini. Mengira semula upah…'; getQuote() }
+async function showPin(sc,pt){
+  const w=$('#pinWrap'), host=$('#pinMap'); if(!w||!host) return;
+  try{ await leaflet() }catch(_){ return }
+  if(!$('#pinMap')||QM!=='hantar') return; w.classList.remove('hide');
+  if(pinHost!==host){ if(pinMap) try{ pinMap.remove() }catch(_){}
+    pinHost=host; pinMap=L.map(host,{zoomControl:true,attributionControl:true}).setView(pt,17);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(pinMap);
+    L.marker(sc,{icon:pinIcon('#1B3A5C','<path d="M10 15l1.5-4h11l1.5 4M10 15v8h14v-8M10 15h14" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>'),interactive:false}).addTo(pinMap);
+    pinMk=L.marker(pt,{icon:pinIcon('#EA6529','<circle cx="17" cy="16" r="5" fill="#fff"/>'),draggable:true,autoPan:true}).addTo(pinMap);
+    pinMk.on('dragend',()=>movePin(pinMk.getLatLng()));
+    pinMap.on('click',e=>{ pinMk.setLatLng(e.latlng); movePin(e.latlng) });
+    setTimeout(()=>pinMap.invalidateSize(),120);
+  } else { pinMk.setLatLng(pt); pinMap.panTo(pt) }
+  const t=$('#pinT'); if(t) t.textContent='Seret pin (atau tekan peta) ke pintu rumah anda supaya Rider sampai tepat. Upah dikira semula.';
+}
 let quote=null, QM='ambil', qSeq=0;
 async function getQuote(){
   const my=++qSeq, ft=$('#feeT'), sc=(shop&&shop.lat!=null&&shop.lng!=null)?[+shop.lat,+shop.lng]:null;
@@ -122,7 +144,7 @@ async function getQuote(){
   if(!pt){ if(ft) ft.textContent='Lokasi belum dapat dikesan. Tekan “Guna lokasi saya” atau taip alamat lebih jelas.'; return }
   let km=RKB.hav(sc,pt)*1.3, est=true; // Anggaran sama seperti pengiraan server supaya harga checkout konsisten
   if(my!==qSeq) return;
-  km=+km.toFixed(1); quote={km,fee:feeOf(km),est}; if(ft) ft.textContent='Upah rider dikira ikut jarak dari kedai ke lokasi anda. Satu order, satu bayaran.';
+  km=+km.toFixed(1); quote={km,fee:feeOf(km),est}; showPin(sc,pt); if(ft) ft.textContent='Upah rider dikira ikut jarak dari kedai ke lokasi anda. Satu order, satu bayaran.';
   refreshFee();
 }
 const SMALL_MIN=10, SMALL_FEE=0;                 // dimansuhkan: polisi baharu guna markup RM1/unit (bawah RM10). Order lama yang ada caj kecil masih dipaparkan betul
@@ -246,12 +268,12 @@ function checkout(){
   view(`<button class="btn gry sm" id="bk" type="button">‹ Ubah pesanan</button>
   <div class="card checkout-summary"><div class="big">${esc(shop.name)}</div><div class="checkout-lines">${lines}</div><div class="checkout-total"><span>Jumlah produk</span><strong>${rm(s.total)}</strong></div><div id="feeRow"></div></div>
   <div class="card"><div class="big">Cara terima</div><div class="opts" id="mode" style="margin-top:8px"><button class="on" data-m="ambil" type="button">🚶 Ambil sendiri</button><button data-m="hantar" type="button">🛵 Hantar (rider)</button></div>
-  <div id="addrBox" class="hide"><label class="l">Alamat hantar</label><input class="f" id="addr" maxlength="200" placeholder="No rumah, taman, kawasan"><div class="acts"><button class="btn gry sm" id="gps" type="button">📍 Guna lokasi saya</button></div><div class="mut" id="gpsT"></div><div class="mut" id="feeT" style="margin-top:6px">Upah rider dikira ikut jarak dari kedai ke lokasi anda. Satu order, satu bayaran. Rider dipanggil automatik bila kedai terima.</div></div></div>
+  <div id="addrBox" class="hide"><label class="l">Alamat hantar</label><input class="f" id="addr" maxlength="200" placeholder="No rumah, taman, kawasan"><div class="acts"><button class="btn gry sm" id="gps" type="button">📍 Guna lokasi saya</button></div><div class="mut" id="gpsT"></div><div id="pinWrap" class="hide" style="margin-top:10px"><div id="pinMap" style="height:230px;border-radius:14px;overflow:hidden;border:1px solid #E6EBF2"></div><div class="mut" id="pinT" style="margin-top:6px">Seret pin (atau tekan peta) ke pintu rumah anda supaya Rider sampai tepat. Upah dikira semula.</div></div><div class="mut" id="feeT" style="margin-top:6px">Upah rider dikira ikut jarak dari kedai ke lokasi anda. Satu order, satu bayaran. Rider dipanggil automatik bila kedai terima.</div></div></div>
   <div class="card"><label class="l" style="margin-top:0">Nama</label><input class="f" id="nm" maxlength="60" value="${esc(nm)}" autocomplete="name"><label class="l">No. telefon</label><input class="f" id="ph" type="tel" inputmode="tel" maxlength="20" value="${esc(ph)}" placeholder="0123456789" autocomplete="tel"><label class="l">Catatan (pilihan)</label><textarea class="f" id="nt" maxlength="200" rows="2" placeholder="Cth: kurang pedas"></textarea>
   <div class="big" style="margin-top:12px">Bayaran</div><div class="opts" id="pay" style="margin-top:8px"><button class="on" data-p="cash" type="button">💵 Tunai</button><button data-p="online" type="button">📲 Transfer / QR</button></div></div>
   <div class="err" id="err" style="color:#fda4af;min-height:20px"></div><button class="btn full" id="go" type="button">🛒 Hantar pesanan · ${rm(s.total)}</button>`);
   $('#bk').onclick=drawMenu;
-  $('#mode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; QM=mode; [...$('#mode').children].forEach(x=>x.classList.toggle('on',x===b)); $('#addrBox').classList.toggle('hide',mode!=='hantar'); if(mode==='hantar'&&(geo||$('#addr').value.trim())&&!quote) getQuote(); else refreshFee() };
+  $('#mode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; QM=mode; [...$('#mode').children].forEach(x=>x.classList.toggle('on',x===b)); $('#addrBox').classList.toggle('hide',mode!=='hantar'); if(mode==='hantar'&&pinMap) setTimeout(()=>pinMap.invalidateSize(),60); if(mode==='hantar'&&(geo||$('#addr').value.trim())&&!quote) getQuote(); else refreshFee() };
   $('#pay').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pay=b.dataset.p; [...$('#pay').children].forEach(x=>x.classList.toggle('on',x===b)) };
   geo=null; quote=null; QM='ambil'; qSeq++;
   $('#addr').addEventListener('change',()=>{ geo=null; getQuote() });

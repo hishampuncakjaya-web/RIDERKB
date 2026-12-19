@@ -287,7 +287,7 @@
     try{ if(sessionStorage.getItem('rkb_skip_install')==='1') return }catch(e){}
     var hard=(mode===true||mode==='hard');
     var g=document.createElement('div'); g.id='rkGate';
-    g.style.cssText='position:fixed;inset:0;z-index:9000;background:linear-gradient(160deg,#1B3A5C,#22476E 62%,#8a0000);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
+    g.style.cssText='position:fixed;inset:0;z-index:9000;background:linear-gradient(160deg,#1B3A5C,#22476E 62%,#C64A16);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
     var help=ios?'Tekan ikon <b>Kongsi ⬆️</b> di Safari, pilih <b>Tambah ke Skrin Utama</b>, kemudian buka app dari skrin utama.':'Tekan butang <b>Pasang app</b> di bawah. Kalau tak keluar: tekan <b>⋮</b> di Chrome, pilih <b>Pasang app</b> / <b>Tambah ke skrin utama</b>.';
     g.innerHTML='<div style="background:#fff;color:#173126;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:system-ui,-apple-system,Segoe UI,sans-serif">'
       +'<div style="font-size:48px">📲</div>'
