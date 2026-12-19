@@ -80,10 +80,11 @@ html body #locLock.unsaved{color:#b45309!important;font-weight:800}
 <link rel="stylesheet" href="myriderku-standard.css?v=1">
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="stylesheet" href="vendor-2026.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head><body class="role-vendor">
 <div class="wrap">
-<header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet">🏦</a><a class="hbtn" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank" aria-label="Maklumat Bank">💳</a><a class="hbtn" href="pembimbing.html?as=vendor" style="text-decoration:none">🤝</a></div></header>
+<header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="Program Pembimbing"><i aria-hidden="true">🤝</i><span>Pembimbing</span></a></div></header>
 
 <div id="login" class="pad hide"><div class="card"><form id="lf" onsubmit="return false"><h3 id="ltitle">Log masuk vendor</h3>
   <div id="regf" class="hide"><label>Nama pemilik</label><input id="rn" autocomplete="name" maxlength="60"><label>No. telefon</label><input id="rp" type="tel" placeholder="0123456789" autocomplete="tel" maxlength="20"><label>Nama kedai</label><input id="rs" maxlength="60"></div>
@@ -128,13 +129,16 @@ html body #locLock.unsaved{color:#b45309!important;font-weight:800}
 <div id="app" class="hide">
  <div data-p="order" class="pad">
   <div class="card"><div class="sw"><div><div class="big" id="openT">Kedai TUTUP</div><div class="mut" id="openS">Pelanggan tak boleh tempah</div></div><button class="tg" id="openB" type="button" aria-label="Buka atau tutup kedai"></button></div></div>
-  <div id="proGrid"></div><div id="proKom"></div>
-  <div class="stats" id="stats"></div>
+  <div class="stats v26-stats" id="stats"></div>
+  <div class="v26-h" id="oHead">Pesanan aktif</div>
   <div id="olist"></div>
+  <div id="ohist"></div>
+  <div class="v26-h">Alat kedai</div>
+  <div id="proGrid"></div><div id="proKom"></div>
  </div>
  <div data-p="menu" class="pad hide">
   <button class="btn full" id="addI">➕ Tambah produk</button>
-  <div class="card"><h3>Menu &amp; Stok</h3><div id="mlist"></div></div>
+  <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
  </div>
  <div data-p="sales" class="pad hide">
   <div class="stats" id="sstats"></div>
@@ -387,18 +391,14 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
   const shopUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'customer-shop.html?kedai='+encodeURIComponent(user?user.uid:'');
   const shareShop=()=>MRPro.share({title:'Kongsi kedai anda',sheetTitle:'Promosi & Media Sosial',url:shopUrl(),text:'Jom pesan dari '+((shop&&shop.name)||'kedai kami')+' di MYRIDERKU! 🛵'});
   MRPro.grid($('#proGrid'),[
-    {label:'Pesanan',ic:'order',act:()=>{go('order');setTimeout(()=>{const o=$('#olist');o&&o.scrollIntoView({behavior:'smooth'})},50)}},
-    {label:'Produk',ic:'box',act:()=>go('menu')},
     {label:'Promosi',ic:'promo',act:()=>{const b=$('#editP');b&&b.click()}},
     {label:'Kongsi Kedai',ic:'share',act:shareShop},
     {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'vendor',label:'Wallet Kedai'})},
     {label:'Jaringan',ic:'users',href:'pembimbing.html?as=vendor'},
-    {label:'Analitik',ic:'chart',act:()=>go('sales')},
     {label:'Prestasi',ic:'trophy',tone:'gold',act:()=>MRPro.perf('vendor')},
     {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('vendor')},
     {label:'Ulasan',ic:'star',act:()=>go('more')},
-    {label:'Bantuan',ic:'help',act:()=>{const a=$('#waAdm');a&&a.href&&open(a.href,'_blank','noopener')}},
-    {label:'Iklan Berbayar',ic:'tag',soon:true,soonMsg:'Iklan berbayar automatik belum tersedia. Gunakan Kongsi Kedai untuk promosi di media sosial anda.'}
+    {label:'Bantuan',ic:'help',act:()=>{const a=$('#waAdm');a&&a.href&&open(a.href,'_blank','noopener')}}
   ]);
   if(MRPro.community) MRPro.community($('#proKom'),'vendor');
   $$('.nav [data-href]').forEach(b=>{const e=b.querySelector('b');if(e)e.innerHTML=MRPro.icon('feed',22);b.onclick=()=>{location.href=b.dataset.href}});
@@ -410,7 +410,8 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
 function paint(){
   if(!user||!me||!shop||$('#app').classList.contains('hide'))return;
   ORDERS=Object.entries(orders).map(([id,o])=>Object.assign({id},o)).sort((a,b)=>b.createdAt-a.createdAt);
-  $('#shopT').textContent=shop.name+' 🏪';
+  $('#shopT').textContent=shop.name;
+  $('#who').textContent=[shop.cat||'Kedai',String(shop.addr||'').split(',').slice(-1)[0].trim()].filter(Boolean).join(' · ');
   $$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==tab));
   $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===tab));
   const nb=ORDERS.filter(o=>o.status==='baru').length,d=$('#nDot');d.textContent=nb;d.classList.toggle('hide',!nb);
@@ -419,12 +420,17 @@ function paint(){
 }
 function paintOrders(){
   const t0=dayStart(Date.now()),T=calc(ORDERS,t0,t0+864e5);
-  $('#stats').innerHTML=[['Baru',ORDERS.filter(o=>o.status==='baru').length],['Disediakan',ORDERS.filter(o=>o.status==='diterima'||o.status==='siap').length],['Selesai hari ni',T.n],['Jualan anda',rm(T.net)]].map(x=>`<div class="stat"><b>${esc(x[1])}</b><small>${esc(x[0])}</small></div>`).join('');
+  const nNew=ORDERS.filter(o=>o.status==='baru').length;
+  $('#stats').innerHTML=[['Baru',nNew,'new'],['Disediakan',ORDERS.filter(o=>o.status==='diterima'||o.status==='siap').length,'prep'],['Selesai hari ini',T.n,'done'],['Jualan hari ini',rm(T.net),'money']].map(x=>`<div class="stat k-${x[2]}${x[2]==='new'&&nNew?' hot':''}"><b>${esc(x[1])}</b><small>${esc(x[0])}</small></div>`).join('');
   const act=ORDERS.filter(o=>['baru','diterima','siap'].includes(o.status)),old=ORDERS.filter(o=>!['baru','diterima','siap'].includes(o.status)).slice(0,15);
-  const openIds=new Set([...document.querySelectorAll('#olist details.oc[open]')].map(d=>d.dataset.oid));   // kekalkan kad yang dibuka semasa kemas kini masa nyata
-  $('#olist').innerHTML=(act.length?act.map(card).join(''):'<div class="card mut" style="text-align:center">Tiada order aktif. '+(shop.open?'Menunggu order…':'Buka kedai untuk terima order.')+'</div>')+(old.length?'<div class="mut" style="margin:14px 4px 4px">Terkini selesai / dibatalkan</div>'+old.map(card).join(''):'');
-  openIds.forEach(id=>{ const d=[...document.querySelectorAll('#olist details.oc')].find(x=>x.dataset.oid===id); if(d) d.open=true; });
+  const openIds=new Set([...document.querySelectorAll('#olist details.oc[open],#ohist details.oc[open]')].map(d=>d.dataset.oid));   // kekalkan kad yang dibuka semasa kemas kini masa nyata
+  $('#oHead').textContent='Pesanan aktif'+(act.length?' ('+act.length+')':'');
+  $('#olist').innerHTML=act.length?act.map(card).join(''):'<div class="card v26-empty"><div class="v26-empty-i" aria-hidden="true">'+(shop.open?'🛎️':'🌙')+'</div><b>Tiada pesanan aktif</b><div class="mut">'+(shop.open?'Pesanan baharu akan muncul di sini dengan bunyi amaran.':'Buka kedai untuk mula menerima pesanan.')+'</div></div>';
+  const hWasOpen=!!document.querySelector('#ohist details.v26-hist[open]');
+  $('#ohist').innerHTML=old.length?'<details class="card v26-hist"'+(hWasOpen?' open':'')+'><summary>Sejarah terkini <span class="mut">('+old.length+' pesanan selesai / batal)</span></summary>'+old.map(card).join('')+'</details>':'';
+  openIds.forEach(id=>{ const d=[...document.querySelectorAll('#olist details.oc,#ohist details.oc')].find(x=>x.dataset.oid===id); if(d) d.open=true; });
 }
+function sumItems(o){ const L=Object.values(o.items||{}); if(!L.length) return ''; const f=L.slice(0,2).map(i=>(+i.q||1)+'× '+i.n).join(', '); return L.length>2?f+' +'+(L.length-2)+' lagi':f; }
 function card(o){
   const chk=o.chk||{}, ik=Object.keys(o.items||{}), nChk=ik.filter(k=>chk[k]).length, allChk=ik.length>0&&nChk===ik.length;
   const picked=['diambil','selesai'].includes(o.riderStatus), isDel=o.delivery===true, paidLock=o.status!=='baru'&&o.paymentStatus==='paid';
@@ -444,7 +450,7 @@ function card(o){
   if(picked&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">🔒 Rider sudah mengambil barang — pesanan tidak boleh dibatalkan.</div>`;
   if(!['selesai','ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="chat" data-id="${esc(o.id)}">💬 Chat pelanggan</button>`;
   const ph=R.tel(o.phone);
-  return `<details class="card oc s-${esc(o.status)} order-compact" data-oid="${esc(o.id)}"${o.status==='diterima'||(o.status==='siap'&&isDel&&picked)?' open':''}><summary class="order-summary"><b>#${esc(o.ref)}</b><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge">${esc(ST_L[o.status]||o.status)}</span></div>
+  return `<details class="card oc s-${esc(o.status)} order-compact" data-oid="${esc(o.id)}"${o.status==='diterima'||(o.status==='siap'&&isDel&&picked)?' open':''}><summary class="order-summary v26-sum"><span class="v26-sum-l"><span class="v26-row1"><span class="v26-st st-${esc(o.status)}">${esc(ST_L[o.status]||o.status)}</span><b>#${esc(o.ref)}</b></span><span class="v26-row2">${esc(o.name||'Pelanggan')} · ${esc(R.ago(o.createdAt))}</span><span class="v26-row3">${esc(sumItems(o))}</span></span><span class="v26-sum-r"><b>${rm(subOf(o))}</b><span class="v26-tags"><span class="v26-tag">${isDel?'🛵 Hantar':'🛍️ Ambil'}</span><span class="v26-tag ${o.pay==='cash'?'':'paid'}">${o.pay==='cash'?'Tunai':(o.paymentStatus==='paid'?'Dibayar':'Online')}</span></span><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge">${esc(ST_L[o.status]||o.status)}</span></div>
   <div class="mut">${esc(R.ago(o.createdAt))} · ${esc(o.pay==='cash'?'Tunai':'Online')}</div>
   <div style="margin:8px 0">${items}<div class="it" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><b>Anda terima</b><b>${rm(subOf(o))}</b></div></div>
   ${o.notes?`<div class="mut">📝 ${esc(String(o.notes).replace(/\[#U=[\d.]+;K=[\d.]+;S=[\d.]+\]\s?/,''))}</div>`:''}
@@ -508,9 +514,10 @@ async function restoreTakenStock(o){for(const i of Object.values(o.items||{}))if
 /* ---------- Menu & stok ---------- */
 function paintMenu(){
   const E=Object.entries(menu).sort((a,b)=>String(a[1].n).localeCompare(String(b[1].n)));
+  $('#mCount').textContent=E.length?'('+E.length+')':'';
   $('#mlist').innerHTML=E.length?E.map(([id,m])=>{
     const out=m.st===0,pr=m.pp!=null&&m.pp<m.p?`<s class="mut">${rm(m.p)}</s> <b>${rm(m.pp)}</b> 🏷️`:`<b>${rm(m.p)}</b>`;
-    return `<div class="mi ${m.on&&!out?'':'off'}"><div style="min-width:0"><div class="nm">${esc(m.n)}</div>${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;margin:6px 0">`:``}<div class="mut">${pr} · ${m.st===-1?'Stok: tiada had':'Stok: '+esc(m.st)}${out?' · <b style="color:#ef4444">HABIS</b>':''}</div>
+    return `<div class="mi v26-mi ${m.on&&!out?'':'off'}">${m.img&&m.img[0]?`<img class="v26-th" src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy">`:`<span class="v26-th v26-th0" aria-hidden="true">${esc(String(m.n||'?').trim().charAt(0).toUpperCase())}</span>`}<div class="v26-mb" style="min-width:0"><div class="nm">${esc(m.n)}</div><div class="v26-pr">${pr}</div><div class="v26-chips"><span class="v26-chip ${out?'c-bad':m.st>0&&m.st<=3?'c-warn':''}">${m.st===-1?'Stok tiada had':out?'HABIS':'Stok: '+esc(m.st)}</span>${m.c?`<span class="v26-chip">${esc(m.c)}</span>`:''}${m.on?'':'<span class="v26-chip">Disembunyi</span>'}</div>
     <div class="acts" style="margin-top:6px">${m.st===-1?'':`<button class="btn gry qb" data-m="dec" data-id="${esc(id)}" aria-label="Kurang stok">−</button><button class="btn gry qb" data-m="inc" data-id="${esc(id)}" aria-label="Tambah stok">+</button>`}<button class="btn gry sm" data-m="edit" data-id="${esc(id)}">✏️ Edit</button><button class="btn gry sm" data-m="del" data-id="${esc(id)}">🗑️</button></div></div>
     <button class="tg ${m.on?'on':''}" data-m="tog" data-id="${esc(id)}" aria-label="Sedia / tidak sedia"></button></div>`}).join(''):'<div class="mut">Belum ada produk. Tekan ➕ Tambah produk.</div>';
 }
