@@ -7,7 +7,7 @@
   var d = document;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function apiBase() { return String((window.RKB_CFG && window.RKB_CFG.apiUrl) || '').replace(/\/$/, ''); }
-  function appBase() { return location.origin + location.pathname.replace(/[^/]*$/, ''); }
+  function appBase() { return location.origin + location.pathname.replace(/[^/]*$/, '').replace(/\/(?:c|r|v|a)\/$/, '/'); }
 
   /* Pautan pendek melalui API (klik dikira, terus ke kedai); jika API tiada → pautan terus ke kedai + ?ref= */
   function link(vuid, code) {

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ms"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta charset="utf-8"><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>MYRIDERKU Vendor</title><meta name="theme-color" content="#1B3A5C">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest-vendor.webmanifest">
@@ -407,7 +407,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
 /* PRO V2 — grid menu Vendor (fungsi sedia ada + Prestasi, AI, Kongsi, Wallet; tiada perubahan aliran pesanan) */
 (function(){ if(!window.MRPro) return;
   const go=t=>{tab=t;paint();scrollTo({top:0,behavior:'smooth'})};
-  const shopUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'customer-shop.html?kedai='+encodeURIComponent(user?user.uid:'');
+  const shopUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'').replace(/\/(?:c|r|v|a)\/$/,'/')+'customer-shop.html?kedai='+encodeURIComponent(user?user.uid:'');
   const shareShop=async()=>{   // pautan kedai + kod rujukan Vendor sendiri, poster QR & statistik sebenar
     if(!user||!window.MRPromo) return MRPro.share({title:'Kongsi kedai anda',sheetTitle:'Promosi & Media Sosial',url:shopUrl(),text:'Jom pesan dari '+((shop&&shop.name)||'kedai kami')+' di MYRIDERKU! 🛵'});
     let code=null,stats=null; try{ const r=await MYRIDERKU_V81.pembimbingDashboard(); const x=r.data||{}; code=x.code||null;

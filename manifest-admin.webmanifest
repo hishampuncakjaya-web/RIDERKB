@@ -1,15 +1,15 @@
 {
-  "id": "./admin.html",
+  "id": "/admin.html",
   "name": "MYRIDERKU Admin",
   "short_name": "MYRIDERKU Admin",
   "description": "Panel admin: order, rider, vendor dan tetapan",
   "lang": "ms",
-  "start_url": "./admin.html",
-  "scope": "./",
+  "start_url": "./a/admin.html",
+  "scope": "./a/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFFFFF",
-  "theme_color": "#0B1B3D",
+  "theme_color": "#1B3A5C",
   "icons": [
     {
       "src": "icon-admin-v3-192.png",

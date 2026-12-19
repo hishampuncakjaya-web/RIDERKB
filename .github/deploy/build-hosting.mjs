@@ -25,11 +25,29 @@ for (const f of ['cloudinary-config.js']) {
   const r = await get(LIVE + '/' + f);
   if (r.status === 200 && !/YOUR_CLOUD_NAME|YOUR_UNSIGNED_PRESET/.test(r.buf.toString())) { fs.writeFileSync(path.join('_site', f), r.buf); kept.push(f + ' (konfigurasi LIVE dikekalkan)'); }
 }
+const APPS = { c: 'manifest.webmanifest', r: 'manifest-rider.webmanifest', v: 'manifest-vendor.webmanifest', a: 'manifest-admin.webmanifest' };
+const inApp = (f) => Object.prototype.hasOwnProperty.call(APPS, f.split('/')[0]) && f.includes('/');
 for (const f of liveFiles) {
+  if (inApp(f)) continue; /* dijana semula di bawah */
   if (fs.existsSync(path.join('_site', f))) continue;
   const r = await get(LIVE + '/' + f.split('/').map(encodeURIComponent).join('/'));
   if (r.status !== 200) throw new Error(`Fail LIVE "${f}" tidak dapat disalin (HTTP ${r.status}) — deploy dihentikan supaya tiada fail LIVE hilang.`);
   fs.mkdirSync(path.join('_site', path.dirname(f)), { recursive: true }); fs.writeFileSync(path.join('_site', f), r.buf); kept.push(f);
+}
+/* Folder setiap app (c/ r/ v/ a/): salinan penuh laman supaya setiap PWA ada skop sendiri — Chrome Android hanya benarkan satu app
+   bagi satu skop. Manifest dalam folder app itu sendiri ditukar ke skop "./"; manifest app lain menunjuk ke folder masing-masing. */
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => { const p = path.join(d, e.name); return e.isDirectory() ? walk(p) : [p]; });
+const base = walk('_site').map((p) => path.relative('_site', p)).filter((f) => !inApp(f));
+for (const d of Object.keys(APPS)) {
+  for (const f of base) {
+    const to = path.join('_site', d, f); fs.mkdirSync(path.dirname(to), { recursive: true });
+    if (f in Object.fromEntries(Object.values(APPS).map((m) => [m, 1]))) {
+      const m = JSON.parse(fs.readFileSync(path.join('_site', f), 'utf8'));
+      const own = APPS[d] === f;
+      for (const k of ['start_url', 'scope']) m[k] = String(m[k]).replace(/^\.\/([crva])\//, (x, g) => own ? './' : '../' + g + '/');
+      fs.writeFileSync(to, JSON.stringify(m, null, 2));
+    } else fs.copyFileSync(path.join('_site', f), to);
+  }
 }
 /* Tukar konfigurasi API → firebase.json */
 const KNOWN = new Set(['headers', 'redirects', 'rewrites', 'cleanUrls', 'trailingSlashBehavior']);
@@ -49,5 +67,5 @@ if (cfg.rewrites) hosting.rewrites = cfg.rewrites.map((r) => {
 });
 fs.writeFileSync('firebase.hosting.deploy.json', JSON.stringify({ hosting }, null, 2));
 if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `prev_version=${ver.name}\n`);
-console.log([`## Binaan Hosting`, '', `- Versi LIVE sebelum deploy (titik rollback): \`${ver.name}\``, `- Fail di LIVE: ${liveFiles.length}; fail dari commit ini: ${repo.length}; fail LIVE-sahaja yang dikekalkan: ${kept.length}`,
+console.log([`## Binaan Hosting`, '', `- Versi LIVE sebelum deploy (titik rollback): \`${ver.name}\``, `- Fail di LIVE: ${liveFiles.length}; fail dari commit ini: ${repo.length}; folder app c/ r/ v/ a/: ${base.length} fail setiap satu; fail LIVE-sahaja yang dikekalkan: ${kept.length}`,
   kept.length ? '- Dikekalkan: ' + kept.map((f) => '`' + f + '`').join(', ') : '', `- Konfigurasi LIVE disalin: ${JSON.stringify({ cleanUrls: hosting.cleanUrls, trailingSlash: hosting.trailingSlash, headers: (hosting.headers || []).length, redirects: (hosting.redirects || []).length, rewrites: (hosting.rewrites || []).length })}`, ''].join('\n'));

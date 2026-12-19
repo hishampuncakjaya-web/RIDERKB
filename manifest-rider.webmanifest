@@ -1,15 +1,15 @@
 {
-  "id": "./rider.html",
+  "id": "/rider.html",
   "name": "MYRIDERKU Rider",
   "short_name": "MYRIDERKU Rider",
   "description": "App rider: terima order, navigasi dan kongsi lokasi",
   "lang": "ms",
-  "start_url": "./rider.html",
-  "scope": "./",
+  "start_url": "./r/rider.html",
+  "scope": "./r/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFFFFF",
-  "theme_color": "#0B1B3D",
+  "theme_color": "#1B3A5C",
   "icons": [
     {
       "src": "icon-rider-v3-192.png",

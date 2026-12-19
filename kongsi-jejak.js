@@ -5,7 +5,7 @@
   'use strict';
   var d = document;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function base() { return location.origin + location.pathname.replace(/[^/]*$/, ''); }
+  function base() { return location.origin + location.pathname.replace(/[^/]*$/, '').replace(/\/(?:c|r|v|a)\/$/, '/'); }
   function css() {
     if (d.getElementById('mrtjS')) return;
     var s = d.createElement('style'); s.id = 'mrtjS';
