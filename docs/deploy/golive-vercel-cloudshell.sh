@@ -31,6 +31,7 @@ if ! $FB projects:list >/dev/null 2>&1; then say "Firebase CLI perlu log masuk s
 okm "Firebase CLI OK"
 TOKEN=$(gcloud auth print-access-token --quiet </dev/null)
 H="Authorization: Bearer $TOKEN"
+Q="x-goog-user-project: $PROJECT"
 
 say "Ambil kod (cawangan $BRANCH)"
 if [ -d $DIR/.git ]; then git -C $DIR fetch -q origin $BRANCH && git -C $DIR checkout -q -B $BRANCH FETCH_HEAD; else git clone -q --branch $BRANCH https://github.com/hishampuncakjaya-web/RIDERKB.git $DIR; fi
@@ -46,7 +47,7 @@ print('  configured=%s database=%s callables=%s billplz=%s' % (j.get('configured
 ok = j.get('configured') and (j.get('database') or {}).get('ok') and (j.get('callables') or 0) >= 70
 sys.exit(0 if ok else 1)" || stop "API tidak sihat: $HJ"
 okm "API sihat"
-DOMS="$SITE.web.app $SITE.firebaseapp.com $(curl -s -m 30 -H "$H" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/domains" | python3 -c "import sys,json;print(' '.join(d['domainName'] for d in json.load(sys.stdin).get('domains',[])))" 2>/dev/null)"
+DOMS="$SITE.web.app $SITE.firebaseapp.com $(curl -s -m 30 -H "$H" -H "$Q" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/domains" | python3 -c "import sys,json;print(' '.join(d['domainName'] for d in json.load(sys.stdin).get('domains',[])))" 2>/dev/null)"
 for d in $DOMS; do
   A=$(curl -s -m 20 -o /dev/null -D - -X OPTIONS -H "Origin: https://$d" -H "Access-Control-Request-Method: POST" "$API/api/call?fn=featureFlags" | tr -d '\r' | awk -F': ' 'tolower($1)=="access-control-allow-origin"{print $2}')
   [ "$A" = "https://$d" ] && okm "CORS https://$d" || stop "API tidak membenarkan https://$d — di Vercel, tambah dalam ALLOW_ORIGINS (dipisah koma), Redeploy, kemudian jalankan skrip ini semula."
@@ -64,8 +65,9 @@ fi
 okm "Rules LIVE disandarkan ($(wc -c < $BK/rules-sebelum.json) bait)"
 $FB database:get / --project $PROJECT -o $BK/rtdb.json >/dev/null 2>&1 && [ -s $BK/rtdb.json ] || stop "Eksport RTDB gagal — tiada perubahan dibuat."
 RES_BK="OK ($(du -h $BK/rtdb.json | cut -f1) RTDB + Rules)"; okm "RTDB dieksport"
-PREV=$(curl -s -m 60 -H "Authorization: Bearer $TOKEN" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live" | python3 -c "import sys,json;print(json.load(sys.stdin)['release']['version']['name'])" 2>/dev/null)
-[ -n "$PREV" ] || stop "Versi Hosting LIVE tidak dapat dibaca."
+LIVEJ=$(curl -s -m 60 -H "Authorization: Bearer $TOKEN" -H "$Q" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live")
+PREV=$(echo "$LIVEJ" | python3 -c "import sys,json;print(json.load(sys.stdin)['release']['version']['name'])" 2>/dev/null)
+[ -n "$PREV" ] || { echo "$LIVEJ" | head -c 600; echo; stop "Versi Hosting LIVE tidak dapat dibaca."; }
 echo "$PREV" > $BK/hosting-versi-sebelum.txt; okm "Versi Hosting LIVE semasa: $PREV"
 echo "## Sandaran" >> $REPORT; echo "- \`$BK\` — $RES_BK; Hosting sebelum: \`$PREV\`" >> $REPORT
 
@@ -79,7 +81,7 @@ okm "Pratonton lulus: $CH"
 rollback(){
   bad "ROLLBACK: $*"
   curl -s -m 60 -X PUT -H "$H" --data-binary @$BK/rules-sebelum.json "$DB/.settings/rules.json" >/dev/null && RES_RULES="DIPULIHKAN ke Rules asal" || RES_RULES="ROLLBACK GAGAL — pulihkan manual dari $BK/rules-sebelum.json"
-  curl -s -m 60 -X POST -H "Authorization: Bearer $(gcloud auth print-access-token --quiet </dev/null)" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live/releases?versionName=$PREV" >/dev/null && RES_HOST="DIPULIHKAN ke $PREV" || RES_HOST="ROLLBACK GAGAL — pulihkan manual versi $PREV"
+  curl -s -m 60 -X POST -H "Authorization: Bearer $(gcloud auth print-access-token --quiet </dev/null)" -H "$Q" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live/releases?versionName=$PREV" >/dev/null && RES_HOST="DIPULIHKAN ke $PREV" || RES_HOST="ROLLBACK GAGAL — pulihkan manual versi $PREV"
 }
 
 say "4a. Rules V93"
@@ -111,5 +113,5 @@ echo "URL LIVE       : https://$SITE.web.app/"
 grep -E "^\*\*(LULUS|GAGAL)|^- (API|CORS|Rules)" $REPORT | tail -8
 echo "Laporan penuh  : $REPORT"
 echo "Rollback manual Rules  : curl -X PUT -H \"Authorization: Bearer \$(gcloud auth print-access-token)\" --data-binary @$BK/rules-sebelum.json \"$DB/.settings/rules.json\""
-echo "Rollback manual Hosting: curl -X POST -H \"Authorization: Bearer \$(gcloud auth print-access-token)\" \"https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live/releases?versionName=$PREV\""
+echo "Rollback manual Hosting: curl -X POST -H \"Authorization: Bearer \$(gcloud auth print-access-token)\" -H \"x-goog-user-project: $PROJECT\" \"https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live/releases?versionName=$PREV\""
 echo "====================================================================="
