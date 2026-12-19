@@ -83,10 +83,11 @@ body.ocp-lock{overflow:hidden}
 <link rel="stylesheet" href="myriderku-standard.css?v=1">
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="stylesheet" href="rider-2026.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head><body class="role-rider">
 <div class="wrap">
-<header class="hd"><div><span class="tag">APP RIDER</span><h1>MYRIDERKU Rider 🛵</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn" href="pengeluaran.html?as=rider" style="text-decoration:none" title="Pengeluaran wallet">🏦</a><a class="hbtn" href="bank.html?as=rider" style="text-decoration:none" title="Maklumat Bank" aria-label="Maklumat Bank">💳</a><a class="hbtn" href="pembimbing.html?as=rider" style="text-decoration:none" title="Pembimbing">🤝</a><button class="hbtn hide" id="out">Log keluar</button></div></header>
+<header class="hd"><div><span class="tag">APP RIDER</span><h1>MYRIDERKU Rider</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=rider" style="text-decoration:none" title="Pengeluaran wallet"><i>🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=rider" style="text-decoration:none" title="Maklumat Bank" aria-label="Maklumat Bank"><i>💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=rider" style="text-decoration:none" title="Pembimbing"><i>🤝</i><span>Pembimbing</span></a><button class="hbtn vq hide" id="out"><span>Log keluar</span></button></div></header>
 
 <div id="gate" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:46px">📲</div><div class="big">Pasang app MYRIDERKU dahulu</div><div class="mut" style="margin:8px 0 12px;line-height:1.6">Rider wajib guna app yang dipasang supaya lokasi, order dan notifikasi sentiasa berfungsi semasa bertugas.</div><button id="gInstall" class="btn full hide">📲 Pasang app sekarang</button><div id="gHelp" class="mut" style="margin-top:12px;line-height:1.7"></div></div></div>
 
@@ -109,17 +110,17 @@ body.ocp-lock{overflow:hidden}
   <div id="dutybar" class="hide" style="position:sticky;top:0;z-index:2600;margin:10px 16px 0;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.5;background:#7f1d1d;border:2px solid #ef4444"></div>
   <div id="hazbar" class="hide"></div>
   <div class="pad" style="padding-bottom:0">
-    <div class="card ridercard" style="margin:0">
-      <div><b id="onTxt">Offline</b><div class="mut" id="earn"></div><div class="mut" id="wal"></div><a class="mut" id="prof" href="#" style="display:block;color:#93c5fd;font-weight:700;text-decoration:none">🪪 Profil &amp; no. plat</a><a class="mut" id="topup" target="_blank" style="color:#93c5fd;font-weight:700;text-decoration:none">➕ Top up wallet</a></div>
-      <div class="acts"><button class="btn sm" id="onBtn">Mula kongsi lokasi</button>
-      <button class="btn gry sm" id="tstSnd">🔊 Test bunyi order</button>
-      <button class="btn gry sm" id="thBtn" type="button"></button></div>
+    <div class="card ridercard r26-card" style="margin:0">
+      <div class="r26-status"><div><b id="onTxt">Offline</b><div class="mut" id="onSub"></div></div><button class="btn sm" id="onBtn">Mula kongsi lokasi</button></div>
+      <div id="earn" class="r26-earn"></div>
+      <div id="wal" class="r26-wal"></div>
+      <div class="r26-links acts"><a id="prof" href="#">Profil &amp; no. plat</a><a id="topup" target="_blank" rel="noopener">Top up wallet</a><button class="btn gry sm" id="tstSnd" type="button">Uji bunyi order</button><button class="btn gry sm" id="thBtn" type="button"></button></div>
     </div>
   </div>
   <div class="pad" style="padding-bottom:0"><div id="proGrid"></div><div id="proKom"></div></div>
   <div class="tabs" id="tabs"></div>
   <div class="pad">
-    <div id="mapbox"><div id="map" class="map"></div><div class="mut" style="margin:8px 0 4px">🟠 Order baru &nbsp; 🟢 Ambil &nbsp; 🔴 Hantar &nbsp; 🛵 Anda &nbsp; 📷🚔 Kamera/AES</div></div>
+    <div id="mapbox"><div id="map" class="map"></div><div class="r26-legend"><span><i style="background:#F79009"></i>Order baru</span><span><i style="background:#12B76A"></i>Ambil</span><span><i style="background:#F04438"></i>Hantar</span><span><i style="background:#0B1B3D"></i>Anda</span><span><i style="background:#98A2B3"></i>Kamera/AES</span></div></div>
     <div id="list"></div>
   </div>
 </div>
@@ -127,15 +128,14 @@ body.ocp-lock{overflow:hidden}
 
 <input type="file" id="proofIn" accept="image/*" capture="environment" class="hide">
 <div id="job" class="modal hide"><div class="mbox" style="border:2px solid var(--org)">
-  <div style="text-align:center;font-size:44px;animation:ring .6s ease-in-out infinite alternate">🔔</div>
-  <div style="text-align:center;font-weight:900;font-size:20px;letter-spacing:.5px">ORDER BARU MASUK!</div>
+  <div class="r26-jh"><span class="r26-pulse" aria-hidden="true"></span>Order baru masuk</div>
   <div class="mut" style="text-align:center;margin-bottom:6px" id="jMeta"></div>
-  <div class="row"><span>📍 Ambil</span><span id="jP"></span></div>
-  <div class="row"><span>🏁 Hantar</span><span id="jD"></span></div>
-  <div class="row"><span>📝 Nota</span><span id="jN"></span></div>
-  <div class="row"><span>💳 Bayaran</span><span id="jPay"></span></div>
-  <div class="mut" style="text-align:center;margin-top:10px">💰 Upah anda</div><div style="text-align:center;font-size:34px;font-weight:900;margin:0 0 4px" id="jPrice"></div>
-  <div class="acts"><button class="btn gry" id="jSkip" style="flex:0 0 32%">Bukan sekarang</button><button class="btn grn" id="jAcc" style="flex:1">✅ TERIMA</button></div>
+  <div class="row"><span>Ambil</span><span id="jP"></span></div>
+  <div class="row"><span>Hantar</span><span id="jD"></span></div>
+  <div class="row"><span>Nota</span><span id="jN"></span></div>
+  <div class="row"><span>Bayaran</span><span id="jPay"></span></div>
+  <div class="mut r26-jl" style="text-align:center;margin-top:10px">Upah anda</div><div style="text-align:center;font-size:34px;font-weight:900;margin:0 0 4px" id="jPrice"></div>
+  <div class="acts"><button class="btn gry" id="jSkip" style="flex:0 0 32%">Bukan sekarang</button><button class="btn grn" id="jAcc" style="flex:1">Terima order</button></div>
 </div></div>
 
 <div id="done" class="modal hide" role="dialog" aria-modal="true" aria-labelledby="dHead"><div class="mbox dn">
@@ -151,7 +151,7 @@ body.ocp-lock{overflow:hidden}
     <div class="dn-trip" id="dTrip"></div>
     <div class="dn-today" id="dToday"></div>
     <div class="dn-msg"><b id="dT"></b><span id="dM"></span></div>
-    <div class="dn-acts"><button class="btn gry" id="dList" type="button">📋 Sejarah</button><button class="btn grn" id="dX" type="button">Teruskan 🛵</button></div>
+    <div class="dn-acts"><button class="btn gry" id="dList" type="button">Sejarah</button><button class="btn grn" id="dX" type="button">Teruskan</button></div>
   </div>
 </div></div>
 <div id="toast" class="toast hide"></div>
@@ -298,12 +298,14 @@ const dropDistM=o=>selfPos?Math.round(hav(selfPos,[o.drop.lat,o.drop.lng])*1000)
 const tooFar=o=>{ const d=dropDistM(o); return (d!=null&&d>dropR())?d:null };
 function renderTabs(){
   const L=list(), n={baru:L.filter(o=>o.status==='baru').length,aktif:L.filter(active).length,selesai:L.filter(o=>mine(o)&&o.status==='selesai').length};
-  $('#tabs').innerHTML=[['baru','🆕 Baru'],['aktif','🛵 Aktif'],['selesai','✅ Selesai']].map(t=>`<button class="tab ${tab===t[0]?'on':''}" data-t="${t[0]}">${t[1]} (${n[t[0]]})</button>`).join('');
+  $('#tabs').innerHTML=[['baru','Baru'],['aktif','Aktif'],['selesai','Selesai']].map(t=>`<button class="tab ${tab===t[0]?'on':''}" data-t="${t[0]}">${t[1]} <span class="r26-n">${n[t[0]]}</span></button>`).join('');
   const today=new Date().setHours(0,0,0,0), e=L.filter(o=>mine(o)&&o.status==='selesai'&&(o.t&&o.t.selesai||0)>=today);
   const dn=L.filter(o=>mine(o)&&o.status==='selesai'), sum=a=>a.reduce((s,o)=>s+riderExtras(o).total,0), wk=dn.filter(o=>(o.t&&o.t.selesai||0)>=Date.now()-7*864e5), mo=dn.filter(o=>(o.t&&o.t.selesai||0)>=new Date(new Date().getFullYear(),new Date().getMonth(),1).getTime()), rt=dn.filter(o=>o.rating&&o.rating.stars);
-  $('#earn').innerHTML=`Hari ini: ${e.length} order · ${rm(sum(e))}<br>7 hari: ${wk.length} order · ${rm(sum(wk))}<br>Bulan ini: ${mo.length} order · ${rm(sum(mo))}`+(rt.length?`<br>⭐ <b>${(rt.reduce((s,o)=>s+o.rating.stars,0)/rt.length).toFixed(1)}</b> (${rt.length} penilaian)`:'');
+  const tile=(l,a)=>`<div class="r26-k"><small>${l}</small><b>${rm(sum(a))}</b><span>${a.length} order</span></div>`;
+  $('#earn').innerHTML=tile('Hari ini',e)+tile('7 hari',wk)+tile('Bulan ini',mo);
+  $('#onSub').textContent=(me.plate?me.plate+' · ':'')+(rt.length?'Penilaian '+(rt.reduce((s,o)=>s+o.rating.stars,0)/rt.length).toFixed(1)+' / 5 ('+rt.length+')':'Belum ada penilaian');
   const w=walletBalance(), held=walletReserved(), available=walletAvailable();
-  $('#wal').innerHTML='💰 Wallet Rider: <b>'+rm(w)+'</b><br>Baki tersedia: <b>'+rm(available)+'</b>'+(held>0?'<br>Digunakan sementara: '+rm(held):'')+'<br><a href="#" id="walHist" style="color:#93c5fd;font-weight:800;text-decoration:none">📋 Sejarah transaksi ›</a>';
+  $('#wal').innerHTML='<div class="r26-wl"><small>Wallet Rider</small><b>'+rm(w)+'</b></div><div class="r26-wr"><span>Baki tersedia <b>'+rm(available)+'</b></span>'+(held>0?'<span>Digunakan sementara <b>'+rm(held)+'</b></span>':'')+'</div><a href="#" id="walHist">Sejarah transaksi</a>';
   const wh=$('#walHist'); if(wh) wh.onclick=e=>{e.preventDefault();openHist('w')};
   $('#topup').href='https://wa.me/'+RKB.tel(RKB.cfg.waNumber)+'?text='+encodeURIComponent('Salam admin, saya rider '+(me.name||'')+'. Nak top up wallet.');
 }
@@ -328,7 +330,7 @@ function openHist(mode){
   if(MRPro.community) MRPro.community($('#proKom'),'rider');
 })();
 $('#tabs').onclick=e=>{ askNotif();const b=e.target.closest('.tab'); if(b){tab=b.dataset.t;render()}};
-const payTxt=o=>(o.pay==='online'?'📲 Online/Transfer':'💵 Tunai')+(+o.itemEst?` · barang ≈ ${rm(o.itemEst)}`:'');
+const payTxt=o=>(o.pay==='online'?'Online/Transfer':'Tunai')+(+o.itemEst?` · barang ≈ ${rm(o.itemEst)}`:'');
 /* nombor pelanggan disimpan di orderContacts: hanya boleh dibaca selepas order ini ditugaskan kepada rider */
 function ensureContact(k){
   if(contacts[k]||cPend[k]||(cTry[k]||0)>=6) return; cPend[k]=1; cTry[k]=(cTry[k]||0)+1;
@@ -342,29 +344,30 @@ function riderExtras(o){
 }
 function riderEarningsRows(o){
   const x=riderExtras(o);
-  return `${x.bonus>0?`<div class="row"><span>🎁 Bonus</span><b>${rm(x.bonus)}</b></div>`:''}${x.tip>0?`<div class="row"><span>💚 Tip pelanggan</span><b>${rm(x.tip)}</b></div>`:''}${x.bonus>0||x.tip>0?`<div class="row" style="font-weight:800;color:#15803d"><span>Jumlah pendapatan</span><b>${rm(x.total)}</b></div>`:''}`;
+  return `${x.bonus>0?`<div class="row"><span>Bonus</span><b>${rm(x.bonus)}</b></div>`:''}${x.tip>0?`<div class="row"><span>Tip pelanggan</span><b>${rm(x.tip)}</b></div>`:''}${x.bonus>0||x.tip>0?`<div class="row" style="font-weight:800;color:#15803d"><span>Jumlah pendapatan</span><b>${rm(x.total)}</b></div>`:''}`;
 }
+const RST={baru:'Baru',diterima:'Ke kedai',diambil:'Dalam penghantaran',selesai:'Selesai',batal:'Dibatalkan'};
 function card(o){
   const ok=eligible(o), C=contacts[o.k]||{}, ph=RKB.phoneOf(o,C), rv=C.recv||o.recv||'';
-  let nx=o.status==='baru'?(ok?['terima','✅ Terima order','grn']:['lock','🔒 Wallet tidak mencukupi · tersedia '+rm(walletAvailable())+', perlu '+rm(o.need),'gry']):{diterima:(o.pickPhoto?['diambil','📦 Barang dah diambil','blu']:null),diambil:(o.dropPhoto?['selesai','🎉 Hantar selesai','grn']:null)}[o.status];
+  let nx=o.status==='baru'?(ok?['terima','Terima order','grn']:['lock','Wallet tidak mencukupi · tersedia '+rm(walletAvailable())+', perlu '+rm(o.need),'gry']):{diterima:(o.pickPhoto?['diambil','Barang dah diambil','blu']:null),diambil:(o.dropPhoto?['selesai','Hantar selesai','grn']:null)}[o.status];
   // Pesanan Marketplace: Rider hanya boleh ambil barang selepas kedai sahkan setiap item dan tanda Siap (dikuatkuasa juga di backend).
   const vWait=o.status==='diterima'&&o.marketplace&&!['siap','selesai'].includes(o.vendorStatus), vc=o.vendorCheck||{};
-  if(vWait) nx=['lock','⏳ Menunggu kedai sahkan item'+(vc.total?' ('+(+vc.done||0)+'/'+vc.total+')':'')+' & tanda Siap','gry'];
+  if(vWait) nx=['lock','Menunggu kedai sahkan item'+(vc.total?' ('+(+vc.done||0)+'/'+vc.total+')':'')+' & tanda Siap','gry'];
   const p=[o.pick.lat,o.pick.lng], d=[o.drop.lat,o.drop.lng], dd=o.status==='baru'?distTo(o):null;
-  return `<details class="card order-compact" data-k="${esc(o.k)}" ${o.status==='baru'&&!ok?'style="opacity:.7"':''}><summary class="order-summary"><b>#${esc(o.ref)}</b><span class="order-summary-hint">Lihat info <span aria-hidden="true">›</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge b-${o.status}">${o.status}</span></div>
-  <div class="mut" style="margin:4px 0 8px">${RKB.hm(o.createdAt)} · ${esc(o.service)} · ${esc(o.vehicle)} · ${(+o.km||0).toFixed(1)} KM${dd!=null?` · 📏 ${dd.toFixed(1)} KM dari anda`:''}</div>
-  <div class="row"><span>📍 Ambil</span><span>${esc(o.pick.addr)}</span></div>
-  <div class="row"><span>🏁 Hantar</span><span>${esc(o.drop.addr)}</span></div>
-  <div class="row"><span>📝 Nota</span><span>${esc(o.notes||'-')}</span></div>
-  <div class="row"><span>👤 Pelanggan</span><span>${esc(o.name)} · ${o.status==='selesai'?'🔒 nombor disembunyikan':(ph?esc(ph):'🔒 nombor dipaparkan selepas anda terima')}${rv&&o.status!=='selesai'?'<br>Penerima: '+esc(rv):''}</span></div>
-  <div class="row"><span>💳 Bayaran</span><span>${payTxt(o)}</span></div>
-  <div class="row"><span>💰 Pendapatan penghantaran</span><b>${rm(RKB.riderPay(o))}${o.rain?' (hujan)':''}</b></div>
+  return `<details class="card order-compact" data-k="${esc(o.k)}" ${o.status==='baru'&&!ok?'style="opacity:.7"':''}><summary class="order-summary r26-sum"><span class="r26-sl"><span class="r26-r1"><span class="r26-st rs-${esc(o.status)}">${esc(RST[o.status]||o.status)}</span><b>#${esc(o.ref)}</b></span><span class="r26-rt"><i class="r26-dp"></i>${esc(o.pick&&o.pick.addr||'-')}</span><span class="r26-rt"><i class="r26-dd"></i>${esc(o.drop&&o.drop.addr||'-')}</span><span class="r26-r3">${(+o.km||0).toFixed(1)} km${dd!=null?' · '+dd.toFixed(1)+' km dari anda':''} · ${esc(RKB.hm(o.createdAt))}</span></span><span class="r26-sr"><b>${rm(riderExtras(o).total)}</b><span class="r26-tag ${o.pay==='online'?'paid':''}">${o.pay==='online'?'Online':'Tunai'}</span><span class="order-summary-hint">Lihat info <span aria-hidden="true">›</span></span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge b-${o.status}">${o.status}</span></div>
+  <div class="mut" style="margin:4px 0 8px">${RKB.hm(o.createdAt)} · ${esc(o.service)} · ${esc(o.vehicle)} · ${(+o.km||0).toFixed(1)} KM${dd!=null?` · ${dd.toFixed(1)} KM dari anda`:''}</div>
+  <div class="row"><span>Ambil</span><span>${esc(o.pick.addr)}</span></div>
+  <div class="row"><span>Hantar</span><span>${esc(o.drop.addr)}</span></div>
+  <div class="row"><span>Nota</span><span>${esc(o.notes||'-')}</span></div>
+  <div class="row"><span>Pelanggan</span><span>${esc(o.name)} · ${o.status==='selesai'?'nombor disembunyikan':(ph?esc(ph):'nombor dipaparkan selepas anda terima')}${rv&&o.status!=='selesai'?'<br>Penerima: '+esc(rv):''}</span></div>
+  <div class="row"><span>Bayaran</span><span>${payTxt(o)}</span></div>
+  <div class="row"><span>Pendapatan penghantaran</span><b>${rm(RKB.riderPay(o))}${o.rain?' (hujan)':''}</b></div>
   ${riderEarningsRows(o)}
-  ${o.status==='selesai'&&RKB.confState(o)?`<div class="row"><span>🧾 Pengesahan</span><span>${esc(RKB.confState(o).t)}</span></div>`:''}
-  <div class="acts">${nx?`<button class="btn ${nx[2]} full" data-a="${nx[0]}" data-k="${o.k}" ${nx[0]==='lock'?'disabled':''}>${nx[1]}</button>`:''}${o.status==='baru'&&o.offered?`<button class="btn gry full" data-a="tolak" data-k="${o.k}">✖ Tolak tawaran</button>`:''}
-  ${mine(o)&&o.status==='diterima'&&!o.arrivedAt?`<button class="btn blu full" data-a="arrive" data-k="${o.k}">📍 Dah sampai di lokasi ambil</button>`:''}${mine(o)&&o.status==='diterima'&&o.arrivedAt&&!o.pickPhoto?`<button class="btn blu full" data-a="proofP" data-k="${o.k}">📷 Ambil gambar barang</button>`:''}${mine(o)&&o.status==='diambil'&&!o.arrivedDropAt?`<button class="btn blu full" data-a="arriveD" data-k="${o.k}">📍 Dah sampai di lokasi hantar</button>`:''}${mine(o)&&o.status==='diambil'&&o.arrivedDropAt&&!o.dropPhoto?`<button class="btn blu full" data-a="proofD" data-k="${o.k}">📷 Ambil gambar bukti hantar</button>`:''}</div>
-  ${active(o)?`<div class="acts" style="margin-top:8px"><a class="btn gry sm" href="tel:+${RKB.tel(ph)}">📞 Call</a><a class="btn gry sm" target="_blank" href="https://wa.me/${RKB.tel(ph)}">💬 WhatsApp</a><a class="btn blu sm" target="_blank" href="${RKB.gmNav(o.status==='diterima'?p:d)}">🧭 ${o.status==='diterima'?'Ke Ambil':'Ke Hantar'}</a><a class="btn gry sm" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${RKB.f6(o.status==='diterima'?p:d)}&navigate=yes">🚙 Waze</a>${(()=>{ const m=String(rv).match(/\+?\d[\d\s-]{7,14}\d/), rp=m?RKB.tel(m[0]):''; return rp?`<a class="btn gry sm" href="tel:+${rp}">📞 Penerima</a><a class="btn gry sm" target="_blank" href="https://wa.me/${rp}">💬 Penerima</a>`:'' })()}</div>
-  <div class="acts"><details class="more" style="flex:1 1 auto"><summary class="btn gry sm" style="display:block">⋯ Lagi</summary><div class="acts"><button class="btn gry sm" data-a="show" data-k="${o.k}">🗺️ Peta</button><a class="btn gry sm" target="_blank" href="${RKB.gmNav(p)}">🧭 Ke Ambil</a><a class="btn gry sm" target="_blank" href="${RKB.gmNav(d)}">🧭 Ke Hantar</a><a class="btn gry sm" target="_blank" href="${RKB.gmFull(p,d,o.vehicle)}">🗺️ Laluan penuh</a></div></details><button class="btn gry sm" data-a="chat" data-k="${o.k}" style="flex:0 0 auto">💬 Chat</button><button class="btn gry sm" data-a="sos" data-k="${o.k}" style="flex:0 0 auto;border:1px solid #ef4444">🆘 SOS</button></div>`:''}</div></details>`;
+  ${o.status==='selesai'&&RKB.confState(o)?`<div class="row"><span>Pengesahan</span><span>${esc(RKB.confState(o).t)}</span></div>`:''}
+  <div class="acts">${nx?`<button class="btn ${nx[2]} full" data-a="${nx[0]}" data-k="${o.k}" ${nx[0]==='lock'?'disabled':''}>${nx[1]}</button>`:''}${o.status==='baru'&&o.offered?`<button class="btn gry full" data-a="tolak" data-k="${o.k}">Tolak tawaran</button>`:''}
+  ${mine(o)&&o.status==='diterima'&&!o.arrivedAt?`<button class="btn blu full" data-a="arrive" data-k="${o.k}">Dah sampai di lokasi ambil</button>`:''}${mine(o)&&o.status==='diterima'&&o.arrivedAt&&!o.pickPhoto?`<button class="btn blu full" data-a="proofP" data-k="${o.k}">Ambil gambar barang</button>`:''}${mine(o)&&o.status==='diambil'&&!o.arrivedDropAt?`<button class="btn blu full" data-a="arriveD" data-k="${o.k}">Dah sampai di lokasi hantar</button>`:''}${mine(o)&&o.status==='diambil'&&o.arrivedDropAt&&!o.dropPhoto?`<button class="btn blu full" data-a="proofD" data-k="${o.k}">Ambil gambar bukti hantar</button>`:''}</div>
+  ${active(o)?`<div class="acts" style="margin-top:8px"><a class="btn gry sm" href="tel:+${RKB.tel(ph)}">Telefon</a><a class="btn gry sm" target="_blank" href="https://wa.me/${RKB.tel(ph)}">WhatsApp</a><a class="btn blu sm" target="_blank" href="${RKB.gmNav(o.status==='diterima'?p:d)}">${o.status==='diterima'?'Navigasi ke Ambil':'Navigasi ke Hantar'}</a><a class="btn gry sm" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${RKB.f6(o.status==='diterima'?p:d)}&navigate=yes">Waze</a>${(()=>{ const m=String(rv).match(/\+?\d[\d\s-]{7,14}\d/), rp=m?RKB.tel(m[0]):''; return rp?`<a class="btn gry sm" href="tel:+${rp}">Telefon penerima</a><a class="btn gry sm" target="_blank" href="https://wa.me/${rp}">WhatsApp penerima</a>`:'' })()}</div>
+  <div class="acts"><details class="more" style="flex:1 1 auto"><summary class="btn gry sm" style="display:block">Lagi</summary><div class="acts"><button class="btn gry sm" data-a="show" data-k="${o.k}">Lihat di peta</button><a class="btn gry sm" target="_blank" href="${RKB.gmNav(p)}">Ke Ambil</a><a class="btn gry sm" target="_blank" href="${RKB.gmNav(d)}">Ke Hantar</a><a class="btn gry sm" target="_blank" href="${RKB.gmFull(p,d,o.vehicle)}">Laluan penuh</a></div></details><button class="btn gry sm" data-a="chat" data-k="${o.k}" style="flex:0 0 auto">Chat</button><button class="btn gry sm" data-a="sos" data-k="${o.k}" style="flex:0 0 auto">SOS</button></div>`:''}</div></details>`;
 }
 /* V97: "Lihat info" dibuka sebagai POPUP tetap. Senarai dikemas kini setiap 7 s (dan bila GPS berubah);
    dahulu kad <details> tertutup/berkelip setiap kali senarai dilukis semula. Popup kekal terbuka dan
@@ -390,7 +393,7 @@ function render(){
   const L=list().filter(o=>tab==='baru'?o.status==='baru':tab==='aktif'?active(o):(mine(o)&&o.status==='selesai'));
   if(tab==='baru') L.sort((a,b)=>(eligible(b)-eligible(a))||(b.createdAt-a.createdAt));
   let shownHdr=false;
-  $('#list').innerHTML=L.length?L.map(o=>{ let h=''; if(tab==='baru'&&!eligible(o)&&!shownHdr){ shownHdr=true; h='<div class="mut" style="margin:14px 2px 0;font-weight:700">🔒 Tak layak (nilai job melebihi wallet anda)</div>' } return h+card(o) }).join(''):`<div class="card mut" style="text-align:center">${tab==='baru'?'Tiada order baru. Skrin ni kemas kini sendiri.':'Tiada order.'}</div>`;
+  $('#list').innerHTML=L.length?L.map(o=>{ let h=''; if(tab==='baru'&&!eligible(o)&&!shownHdr){ shownHdr=true; h='<div class="mut r26-sec">Tak layak (nilai job melebihi wallet anda)</div>' } return h+card(o) }).join(''):`<div class="card mut r26-empty"><b>${tab==='baru'?'Tiada order baru':tab==='aktif'?'Tiada tugas aktif':'Belum ada order selesai'}</b>${tab==='baru'?'Senarai ini dikemas kini sendiri setiap beberapa saat.':''}</div>`;
   const a=list().filter(active); a.forEach(o=>ensureContact(o.k));
   if(!a.length){ sel=null } else if(!sel||!a.find(o=>o.k===sel)){ sel=a[0].k }
   updMap(); dutyUpdate(); ocSync(L);
@@ -484,7 +487,7 @@ function nextJob(){
   while(jobQ.length){ const k=jobQ.shift(); if(orders[k]&&orders[k].status==='baru'){ jobCur=k; break } }
   if(!jobCur){ $('#job').classList.add('hide'); if(window.RKB_RIDER&&RKB_RIDER.onJob) RKB_RIDER.onJob(null); return }
   const o=orders[jobCur], d=distTo(o);
-  $('#jMeta').textContent=`#${o.ref} · ${o.service} · ${o.vehicle} · ${(+o.km||0).toFixed(1)} KM`+(d!=null?` · 📏 ${d.toFixed(1)} KM dari anda`:'')+(jobQ.length?` · +${jobQ.length} lagi`:'');
+  $('#jMeta').textContent=`#${o.ref} · ${o.service} · ${o.vehicle} · ${(+o.km||0).toFixed(1)} KM`+(d!=null?` · ${d.toFixed(1)} KM dari anda`:'')+(jobQ.length?` · +${jobQ.length} lagi`:'');
   $('#jP').textContent=o.pick.addr; $('#jD').textContent=o.drop.addr; $('#jN').textContent=o.notes||'-'; $('#jPay').textContent=payTxt(o); $('#jPrice').textContent=rm(RKB.riderPay(o));
   $('#jAcc').disabled=false; $('#job').classList.remove('hide'); playRiderAisyahAlert();
   if(window.RKB_RIDER&&RKB_RIDER.onJob) RKB_RIDER.onJob(jobCur);   // Rider OS: papar Sasaran Dikesan
