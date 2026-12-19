@@ -312,3 +312,53 @@
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
   };
 })();
+
+/* ===== Butang terapung "Pasang app" (Pelanggan) — TIDAK memaksa =====
+   Pelanggan boleh terus guna di pelayar. Butang kecil di penjuru bawah; tekan → tawaran pasang asli (Android/Chrome)
+   atau arahan ringkas (iPhone / Chrome tanpa tawaran). ✕ menyembunyikan selama 7 hari. Tiada butang bila app sudah dipasang. */
+(function(){
+  var R=window.RKB; if(!R) return;
+  var dip=window.__dip||null;
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dip=window.__dip=e; });
+  function standalone(){ try{ return ['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches})||navigator.standalone===true }catch(e){ return false } }
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream, KEY='rkb_fab_x';
+  R.installFab=function(appName){
+    if(standalone()) return;
+    try{ if(+localStorage.getItem(KEY)>Date.now()) return }catch(e){}
+    function build(){
+      if(document.getElementById('rkFab')) return;
+      var st=document.createElement('style'); st.id='rkFabS';
+      st.textContent='#rkFab{position:fixed;right:14px;bottom:calc(var(--fabb,16px) + env(safe-area-inset-bottom));z-index:2400;display:flex;align-items:center;gap:2px;background:#0B1B3D;color:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(11,27,61,.28);font:600 13.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:bottom .2s,opacity .2s}'
+        +'#rkFab button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:44px}'
+        +'#rkFab .go{display:flex;align-items:center;gap:7px;padding:0 6px 0 14px}#rkFab .go svg{width:18px;height:18px}'
+        +'#rkFab .x{width:34px;padding:0 10px 0 4px;opacity:.7;font-size:15px}'
+        +'#rkFabH{position:fixed;inset:0;z-index:9500;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center}'
+        +'#rkFabH .sh{background:#fff;color:#101828;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
+        +'#rkFabH b.t{display:block;font-size:17px;margin-bottom:6px}#rkFabH ol{margin:10px 0 14px;padding-left:20px;color:#344054}#rkFabH li{margin:4px 0}'
+        +'#rkFabH .ok{width:100%;min-height:46px;border:0;border-radius:10px;background:#0B1B3D;color:#fff;font:inherit;font-weight:600}';
+      document.head.appendChild(st);
+      var f=document.createElement('div'); f.id='rkFab'; f.setAttribute('role','group'); f.setAttribute('aria-label','Pasang app');
+      f.innerHTML='<button class="go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Pasang app</button><button class="x" type="button" aria-label="Sembunyikan butang pasang app">✕</button>';
+      document.body.appendChild(f);
+      function gone(){ f.remove(); clearInterval(tm); }
+      f.querySelector('.x').onclick=function(){ try{ localStorage.setItem(KEY,String(Date.now()+7*864e5)) }catch(e){} gone(); };
+      f.querySelector('.go').onclick=function(){
+        if(dip){ var d=dip; d.prompt(); (d.userChoice||Promise.resolve()).then(function(c){ dip=window.__dip=null; if(c&&c.outcome==='accepted') gone(); }).catch(function(){}); return; }
+        var h=document.createElement('div'); h.id='rkFabH';
+        h.innerHTML='<div class="sh" role="dialog" aria-modal="true" aria-label="Cara pasang app"><b class="t">Pasang '+appName+' di telefon</b>Buka terus dari skrin utama, lebih laju dan boleh terima notifikasi order.'
+          +(ios?'<ol><li>Tekan ikon <b>Kongsi</b> (petak dengan anak panah ke atas) di Safari.</li><li>Pilih <b>Tambah ke Skrin Utama</b>.</li><li>Tekan <b>Tambah</b>.</li></ol>'
+               :'<ol><li>Tekan menu <b>⋮</b> di penjuru atas Chrome.</li><li>Pilih <b>Pasang app</b> atau <b>Tambah ke skrin utama</b>.</li></ol>')
+          +'<button class="ok" type="button">Faham</button></div>';
+        h.onclick=function(e){ if(e.target===h||e.target.classList.contains('ok')) h.remove(); };
+        document.body.appendChild(h);
+      };
+      window.addEventListener('appinstalled',gone);
+      // Elak menutup bar/butang tetap di bawah skrin (cth butang Tempah atau navigasi bawah)
+      function place(){ var y=innerHeight-4, el=document.elementFromPoint(innerWidth/2,y), off=16;
+        for(var e=el;e&&e!==document.body;e=e.parentElement){ if(e===f) break; var p=getComputedStyle(e).position; if(p==='fixed'||p==='sticky'){ var r=e.getBoundingClientRect(); if(r.bottom>=innerHeight-6&&r.height<innerHeight*.5){ off=Math.round(innerHeight-r.top+12); } break; } }
+        f.style.setProperty('--fabb',off+'px'); }
+      place(); var tm=setInterval(place,1200); addEventListener('resize',place);
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
+  };
+})();

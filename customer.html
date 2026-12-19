@@ -290,7 +290,7 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=98"></script>
+<script src="common.js?v=99"></script>
 <script src="map-controls.js?v=89"></script>
 <script src="v81-callables.js?v=104"></script>
 <script src="myriderku-pro.js?v=7"></script>
@@ -307,7 +307,7 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
   document.getElementById('locBox').onclick=()=>MRKLoc.pick();
 })();
 </script>
-<script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('tempah')</script>
+<script>RKB.installFab('MYRIDERKU');RKB.customerTabs('tempah')</script>
 <script>/* PRO V2 — grid menu Pelanggan (pautan ke fungsi sedia ada; Ride & fungsi wallet baharu dikunci) */
 if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
   {label:'Hantar Barang',ic:'truck',act:function(){var e=document.getElementById('steps');if(e)e.scrollIntoView({behavior:'smooth'})}},
@@ -937,31 +937,7 @@ $('#saved').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const
     S.pay=p.pay; $$('.popt').forEach(x=>x.classList.toggle('on',x.dataset.p===p.pay)); $('#itemEst').value=p.itemEst||''; syncItem(); drawPay(); drawQN(); price(); show(1); $('#again').innerHTML='' };
 })();
 
-/* ---- PWA: pasang di telefon ---- */
-(function(){
-  const box=$('#install'), btn=$('#installBtn'), txt=$('#installTxt');
-  const standalone=['standalone','fullscreen','minimal-ui'].some(m=>matchMedia('(display-mode: '+m+')').matches)||navigator.standalone===true;
-  let dismissed=false; try{dismissed=+localStorage.getItem('rkb-install-x')>Date.now()}catch(_){}
-  if(standalone||dismissed) return;
-  let deferred=null;
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
-  $('#installX').onclick=()=>{box.classList.remove('show');try{localStorage.setItem('rkb-install-x',String(Date.now()+3*864e5))}catch(_){}};
-  window.addEventListener('beforeinstallprompt',e=>{   // Android / Chrome: tawaran pasang terus
-    e.preventDefault(); deferred=e; btn.style.display='';
-    box.classList.add('show');
-  });
-  btn.onclick=async()=>{
-    if(!deferred) return;
-    deferred.prompt(); await deferred.userChoice; deferred=null; box.classList.remove('show');
-  };
-  window.addEventListener('appinstalled',()=>box.classList.remove('show'));
-  if(!ios) setTimeout(()=>{ if(!deferred&&!box.classList.contains('show')){ btn.style.display='none'; txt.innerHTML='Tekan <b style="display:inline">⋮</b> di Chrome, kemudian <b style="display:inline">Pasang app</b> / <b style="display:inline">Tambah ke skrin utama</b>.'; box.classList.add('show') } },4000);
-  if(ios){                                              // iPhone: tiada prompt, tunjuk arahan
-    btn.style.display='none';
-    txt.innerHTML='Tekan ikon <b style="display:inline">Kongsi ⬆️</b> di Safari, kemudian <b style="display:inline">Tambah ke Skrin Utama</b>.';
-    box.classList.add('show');
-  }
-})();
+/* ---- PWA: pasang app — kini butang terapung RKB.installFab (common.js), tidak memaksa ---- */
 if('serviceWorker' in navigator){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 
 function drawGreet(){ $('#greet').textContent=RKB.say('Nak tapau atau hantar apa hari ni?','Hari ni nok tapau gapo?'); $('#lg').textContent='🗣️ Loghat Kelantan: '+(RKB.kb()?'Hidup':'Mati') }

@@ -87,12 +87,12 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=98"></script>
+<script src="common.js?v=99"></script>
 <script src="v81-callables.js?v=104"></script>
 <script src="k1-pay.js?v=4"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="myriderku-chat.js?v=93"></script>
-<script>RKB.gateInstall('MYRIDERKU');RKB.customerTabs('kedai')</script>
+<script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,r2}=RKB;
 const Q=new URLSearchParams(location.search);
@@ -358,5 +358,5 @@ function track(u,id){
 }
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
-<script>RKB.installBanner('MYRIDERKU')</script>
+
 </body></html>
