@@ -830,6 +830,10 @@ exports.chatFetch = onCall({ region: REGION }, chat.chatFetch);
 const shops = require("./shops")(db, requireAuth, isAdmin);
 exports.vendorSetCover = onCall({ region: REGION }, shops.vendorSetCover);
 exports.shopCover = onRequest({ region: REGION }, shops.shopCover);
+/* Kongsi Jejak: pautan jejak awam bertoken untuk penerima (data ringkas sahaja) */
+const trackShare = require("./trackshare")(db, requireAuth, isAdmin);
+exports.trackShareCreate = onCall({ region: REGION }, trackShare.trackShareCreate);
+exports.trackPublic = onRequest({ region: REGION }, trackShare.trackPublic);
 exports.rateOrder = onCall({ region: REGION }, shops.rateOrder);
 exports.adminRebuildShopRatings = onCall({ region: REGION, timeoutSeconds: 300 }, shops.adminRebuildShopRatings);
 

@@ -39,7 +39,7 @@
     <div class="card hide" id="payc"></div>
     <div id="map" class="map"></div>
     <div class="card" id="sum" style="margin-top:12px"></div>
-    <div class="acts" style="margin:0 0 8px"><button id="shr" class="btn gry full" type="button">🔗 Kongsi pautan jejak</button></div>
+    <div class="acts" style="margin:0 0 8px"><button id="shr" class="btn gry full" type="button">🔗 Kongsi jejak kepada penerima</button></div>
     <div id="again2" class="hide" style="margin:6px 0 4px"><a class="btn full" href="customer.html" style="display:block">🔁 Tempah lagi</a></div>
     <div style="text-align:center;margin:14px 0 6px"><button id="lg" type="button" style="background:none;border:1px solid var(--line);color:var(--mut);border-radius:99px;padding:8px 14px;font:inherit;font-size:12.5px;min-height:0"></button></div>
   </div>
@@ -68,9 +68,10 @@
 <script src="firebase-config.js"></script>
 <script src="common.js?v=100"></script>
 <script src="map-controls.js?v=89"></script>
-<script src="v81-callables.js?v=104"></script>
+<script src="v81-callables.js?v=105"></script>
 <script src="k1-pay.js?v=4"></script>
 <script src="myriderku-chat.js?v=93"></script>
+<script src="kongsi-jejak.js?v=1"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('jejak')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,ST}=RKB;
@@ -126,7 +127,7 @@ else{
     if(chg){ const msg={diterima:RKB.say('Rider dah terima order anda 🛵','Rider doh terima order demo 🛵'),diambil:RKB.say('Barang dah diambil, rider menuju ke lokasi anda 📦','Barang doh ambik, rider tengah mari 📦'),selesai:RKB.say('Order anda dah sampai! 🎉','Doh sampai! 🎉'),batal:'Order dibatalkan'}[o.status]; if(msg) notify('MYRIDERKU · #'+o.ref,msg) }
     if(o.arrivedAt&&!prevArr&&wasSt!==null&&o.status==='diterima') notify('MYRIDERKU · #'+o.ref,'Rider dah sampai di lokasi ambil 📍');
     prevArr=o.arrivedAt||null;
-    $('#again2').classList.toggle('hide',!over); drawConf(); drawRate(); loadProof(); drawPayC();
+    $('#again2').classList.toggle('hide',!over); $('#shr').classList.toggle('hide',over); drawConf(); drawRate(); loadProof(); drawPayC();
     const rows=[['Servis',o.service],['Kenderaan',o.vehicle],['Ambil',o.pick.addr],['Hantar',o.drop.addr],['Jarak',(+o.km||0).toFixed(1)+' KM'],['Bayaran',o.pay==='online'?'Transfer / QR':'Tunai'+(+o.itemEst?' · barang ≈ '+rm(o.itemEst):'')],['Nota',o.notes||'-'],[o.status==='selesai'?'Harga akhir':'Jumlah tambang',rm(o.price)]];
     $('#sum').innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
   }
@@ -155,7 +156,8 @@ else{
     b.innerHTML='<div class="big">📲 Bayar upah: '+rm(o.price)+'</div>'+((d.acc||d.qr)?'<div style="margin-top:8px;line-height:1.7">'+(d.bank?esc(d.bank)+'<br>':'')+(d.acc?'No. akaun: <b>'+esc(d.acc)+'</b><br>':'')+(d.name?'Nama: '+esc(d.name)+'<br>':'')+'</div>'+(d.acc?'<button class="btn gry sm" id="cpA" type="button" style="margin-top:6px">📋 Salin no. akaun</button>':'')+(d.qr?'<img alt="QR bayaran" src="'+d.qr+'" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">':''):'<div class="mut" style="margin-top:6px">Rider akan beri butiran bayaran. Sila bayar selepas barang sampai.</div>');
     const c=$('#cpA'); if(c) c.onclick=()=>{ try{ navigator.clipboard.writeText(d.acc); c.textContent='✓ Disalin' }catch(_){} };
   }
-  $('#shr').onclick=async()=>{ const u=location.href, t='Jejak order MYRIDERKU #'+(o?o.ref:''); try{ if(navigator.share) await navigator.share({title:t,url:u}); else { await navigator.clipboard.writeText(u); notify('MYRIDERKU','Pautan disalin ✓') } }catch(_){} };
+  /* Kongsi Jejak: pautan bertoken untuk penerima (boleh dibuka tanpa log masuk; data ringkas; tamat bila pesanan tamat) */
+  $('#shr').onclick=()=>{ if(!o) return; if(o.status==='selesai'||o.status==='batal'){ notify('MYRIDERKU','Pesanan ini telah tamat — jejak tidak lagi dikongsi.'); return } if(window.MRTrack) MRTrack.share(id,o.ref); };
   /* notifikasi (berfungsi semasa halaman ini dibuka) */
   const canN='Notification' in window;
   function syncN(){ $('#notif').classList.toggle('hide',!(canN&&Notification.permission==='default')) } syncN();

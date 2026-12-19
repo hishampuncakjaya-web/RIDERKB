@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MYRIDERKU | Jejak Penghantaran</title><meta name="theme-color" content="#0B1B3D">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--ink:#101828;--mut:#667085;--line:#EAECF0;--navy:#0B1B3D;--red:#C8102E;--bg:#F4F6FA;--ok:#067647}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.top{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:800;letter-spacing:.4px;font-size:17px}.brand small{display:block;font-weight:500;font-size:12px;opacity:.8;letter-spacing:0}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.lbl{font-size:12.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.st{font-size:20px;font-weight:750;margin:2px 0 10px}
+.bar{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.bar i{height:5px;border-radius:9px;background:#E4E7EC}.bar i.on{background:var(--red)}
+.eta{display:flex;align-items:center;gap:12px;margin-top:12px}.eta b{font-size:30px;line-height:1;white-space:nowrap;flex:none}.eta span{color:var(--mut);font-size:13.5px;flex:1;min-width:0}
+#map{height:52vh;min-height:300px;border-radius:16px;border:1px solid var(--line);margin-bottom:12px;z-index:0}
+.rd{display:flex;gap:12px;align-items:center}.av{width:46px;height:46px;border-radius:50%;background:#EEF2FF;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none}
+.rd .n{font-weight:700;font-size:16px}.rd .m{color:var(--mut);font-size:13.5px}.pl{display:inline-block;background:#F2F4F7;border-radius:6px;padding:0 6px;font-weight:700;color:#344054;letter-spacing:.5px}
+.steps{list-style:none;margin:0;padding:0}.steps li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);color:var(--mut);font-size:14px}.steps li:first-child{border-top:0}
+.steps li.done{color:var(--ink)}.steps li.done:before{content:"✓";color:var(--ok);font-weight:800;margin-right:8px}.steps li span:first-child{flex:1}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:12px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:11px;background:var(--navy);color:#fff;text-decoration:none;font-weight:650;padding:0 16px;border:0;font:inherit;cursor:pointer}
+.mut{color:var(--mut);font-size:13.5px}.hide{display:none!important}.big{font-size:40px;text-align:center}
+.rdr{width:38px;height:38px;border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:18px}
+.mk{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.fsb{background:#fff;border:1px solid #D0D5DD;border-radius:8px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer}
+#map.fs{position:fixed!important;inset:0;height:100%!important;border-radius:0;z-index:5000;margin:0}
+.rlbl{display:none}.flow{stroke-dasharray:14 10;animation:fl 1s linear infinite}@keyframes fl{to{stroke-dashoffset:-24}}
+</style>
+</head><body>
+<div class="top"><div class="brand">MYRIDERKU<small>Jejak penghantaran</small></div><div class="mut" id="ref" style="color:#cbd5e1"></div></div>
+<div class="wrap">
+  <div class="card" id="msg">Memuatkan maklumat penghantaran…</div>
+  <div id="main" class="hide">
+    <div class="card">
+      <div class="lbl" id="lbl">Status</div>
+      <div class="st" id="st"></div>
+      <div class="bar" id="bar"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="eta hide" id="eta"><b id="etaN"></b><span id="etaT"></span></div>
+      <div class="mut" id="sub" style="margin-top:8px"></div>
+    </div>
+    <div id="map"></div>
+    <div class="card hide" id="rider"><div class="rd"><div class="av" id="av"></div><div><div class="n" id="rn"></div><div class="m"><span class="pl" id="rp"></span> · <span id="rv"></span></div><div class="m" id="rl"></div></div></div></div>
+    <div class="card"><div class="lbl" style="margin-bottom:4px">Perjalanan</div><ul class="steps" id="steps"></ul></div>
+  </div>
+  <div class="card cta" id="cta"><div><b>Hantar barang dengan MYRIDERKU</b><div class="mut">Rider tempatan, jejak secara langsung.</div></div><a class="btn" id="ctaA" href="customer.html">Tempah</a></div>
+  <div class="mut" style="text-align:center">Maklumat dipaparkan secara ringkas untuk privasi. Pautan tamat selepas penghantaran selesai.</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js?v=100"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, tok=new URLSearchParams(location.search).get('t')||'';
+  var cfg=window.RKB_CFG||{}, ab=String(cfg.apiUrl||'').replace(/\/$/,'');
+  function ep(){ if(ab) return ab+'/api/req/trackPublic'; var b=window.MYRIDERKU_FN_BASE; if(!b){ var p=(cfg.firebase&&cfg.firebase.projectId)||'riderkb-fe7e1'; b='https://asia-southeast1-'+p+'.cloudfunctions.net/'; } return b+'trackPublic'; }
+  var hm=function(t){return t?new Date(t).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'}):''};
+  var ago=function(t){var s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?s+' saat lalu':Math.round(s/60)+' min lalu'};
+  function msg(h){ $('main').classList.add('hide'); var m=$('msg'); m.classList.remove('hide'); m.innerHTML=h; }
+  if(!/^[A-Za-z0-9_-]{20,64}$/.test(tok)){ msg('<div class="big">🔗</div><b>Pautan jejak tidak sah.</b><div class="mut">Minta pengirim berkongsi semula pautan jejak.</div>'); return; }
+  var map=null, nav=null, rMk=null, pMk=null, dMk=null, timer=null, last=null, fails=0, eta={k:'',t:0,min:null}, stopped=false;
+  var ST={baru:'Mencari Rider',diterima:'Rider menuju lokasi ambil',diambil:'Dalam perjalanan ke destinasi',selesai:'Penghantaran selesai',batal:'Pesanan dibatalkan'};
+  function level(d){ if(d.st==='selesai') return 5; if(d.st==='diambil') return d.at.tibaHantar?4:3; if(d.st==='diterima') return d.at.tibaAmbil?2:1; return 0; }
+  function initMap(d){
+    if(map||!window.L||!window.RKB) return; map=RKB.baseMap('map'); nav=RKB.makeNav(map);
+    if(d.pick) pMk=L.marker([d.pick.lat,d.pick.lng],{icon:RKB.mkIcon('#10b981')}).addTo(map).bindPopup('Kawasan ambil');
+    if(d.drop) dMk=L.marker([d.drop.lat,d.drop.lng],{icon:RKB.mkIcon('#C8102E')}).addTo(map).bindPopup('Destinasi');
+    var pts=[pMk,dMk].filter(Boolean).map(function(m){return m.getLatLng()}); if(pts.length) map.fitBounds(L.latLngBounds(pts),{padding:[40,40],maxZoom:16});
+  }
+  /* Anggaran masa: laluan jalan (OSRM percuma, sama seperti peta LIVE) setiap ≥60 saat; jika gagal → jarak lurus × 1.35 */
+  function calcEta(d){
+    if(!d.loc||!(d.st==='diterima'||d.st==='diambil')) return Promise.resolve(null);
+    var from=[d.loc.lat,d.loc.lng], tgt=d.st==='diterima'?[d.pick.lat,d.pick.lng]:[d.drop.lat,d.drop.lng], spd=d.veh==='Kereta'?26:30;
+    var extra=d.st==='diterima'?(RKB.hav([d.pick.lat,d.pick.lng],[d.drop.lat,d.drop.lng])*1.35/spd*60+4):0;
+    var k=d.st+':'+from.map(function(x){return x.toFixed(3)}).join(',');
+    if(eta.k===k||(Date.now()-eta.t<60000&&eta.min!=null&&eta.k.split(':')[0]===d.st)) return Promise.resolve(eta.min);
+    var fb=RKB.hav(from,tgt)*1.35/spd*60;
+    return RKB.getRoute(from,tgt).then(function(r){ var m=r&&r.duration?r.duration/60*1.15:fb; eta={k:k,t:Date.now(),min:Math.max(1,Math.round(m+extra))}; return eta.min; },function(){ eta={k:k,t:Date.now(),min:Math.max(1,Math.round(fb+extra))}; return eta.min; });
+  }
+  function render(d){
+    $('msg').classList.add('hide'); $('main').classList.remove('hide');
+    $('ref').textContent=d.ref?'#'+d.ref:'';
+    var lv=level(d); Array.prototype.forEach.call($('bar').children,function(x,i){ x.classList.toggle('on',i<lv||(lv===0&&i===0&&d.st!=='batal')); });
+    $('st').textContent=d.wait?'Menunggu pengesahan bayaran':(d.st==='diterima'&&d.at.tibaAmbil?'Rider tiba di lokasi ambil':d.st==='diambil'&&d.at.tibaHantar?'Rider telah tiba':ST[d.st]||'Status dikemas kini');
+    var A=d.at||{}, S=[['Pesanan dibuat',A.dibuat],['Rider ditemui',A.diterima],['Barang diambil',A.diambil],['Rider tiba',A.tibaHantar],['Selesai',A.selesai]];
+    $('steps').innerHTML=S.map(function(s){return '<li class="'+(s[1]?'done':'')+'"><span>'+s[0]+'</span><span>'+hm(s[1])+'</span></li>'}).join('');
+    if(d.rc){ $('ctaA').href='customer.html?ref='+encodeURIComponent(d.rc); }
+    if(d.ended){
+      stopped=true; $('lbl').textContent='Status akhir'; $('eta').classList.add('hide'); $('map').classList.add('hide'); $('rider').classList.add('hide');
+      $('sub').textContent=d.st==='selesai'?'Barang telah dihantar'+(d.endedAt?' pada '+hm(d.endedAt):'')+'. Lokasi Rider tidak lagi dikongsi.':'Penghantaran ini tidak diteruskan.';
+      if(nav) nav.clear(); return;
+    }
+    initMap(d);
+    if(d.rider){ $('rider').classList.remove('hide'); $('av').textContent=(d.rider.n||'R').charAt(0).toUpperCase(); $('rn').textContent=d.rider.n; $('rp').textContent=d.rider.plate||'—'; $('rv').textContent=d.veh; $('rl').textContent=d.loc?'Lokasi dikemas kini '+ago(d.loc.t):'Menunggu lokasi terkini Rider'; }
+    else $('rider').classList.add('hide');
+    $('sub').textContent=d.st==='baru'?(d.wait?'Rider akan dicari sebaik bayaran disahkan.':'Biasanya Rider menerima pesanan dalam beberapa minit.'):(d.loc?'':'Lokasi Rider belum dikemas kini — paparan akan dikemas kini secara automatik.');
+    if(map){
+      var o={status:d.st,ref:d.ref||'x',pick:d.pick||d.drop,drop:d.drop};
+      if(d.loc){ var ll=[d.loc.lat,d.loc.lng]; if(!rMk){ rMk=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="rdr">'+(d.veh==='Kereta'?'🚗':'🛵')+'</div>',iconSize:[38,38],iconAnchor:[19,19]}),zIndexOffset:900}).addTo(map); var b=[ll]; if(dMk) b.push(dMk.getLatLng()); if(pMk&&d.st==='diterima') b.push(pMk.getLatLng()); map.fitBounds(L.latLngBounds(b),{padding:[50,50],maxZoom:16}); } else RKB.glide(rMk,ll,1500); }
+      else if(rMk){ map.removeLayer(rMk); rMk=null; }
+      if(pMk){ if(d.st==='diambil'){ if(map.hasLayer(pMk)) map.removeLayer(pMk); } else if(!map.hasLayer(pMk)) pMk.addTo(map); }
+      try{ nav.update(o,d.loc?[d.loc.lat,d.loc.lng]:null); }catch(e){}
+    }
+    calcEta(d).then(function(m){
+      if(m==null){ $('eta').classList.add('hide'); return; }
+      $('eta').classList.remove('hide'); $('etaN').textContent='≈ '+m+' min';
+      $('etaT').textContent=(d.st==='diterima'?'anggaran sampai ke destinasi':'anggaran tiba')+' · sekitar '+hm(Date.now()+m*60000);
+    });
+  }
+  function poll(){
+    if(stopped) return; clearTimeout(timer);
+    fetch(ep()+'?t='+encodeURIComponent(tok),{cache:'no-store'}).then(function(r){
+      if(r.status===404||r.status===400){ stopped=true; msg('<div class="big">🔗</div><b>Pautan jejak tidak ditemui.</b><div class="mut">Pautan mungkin salah atau telah dibatalkan. Minta pengirim berkongsi semula.</div>'); return null; }
+      if(r.status===410){ stopped=true; msg('<div class="big">✅</div><b>Pautan jejak ini telah tamat.</b><div class="mut">Penghantaran ini sudah lama selesai.</div>'); return null; }
+      if(!r.ok) throw new Error('http '+r.status); return r.json();
+    }).then(function(d){ if(!d) return; fails=0; last=d; render(d); })
+      .catch(function(){ fails++; if(!last) msg('<b>Tidak dapat memuatkan maklumat.</b><div class="mut">Semak sambungan internet. Mencuba semula secara automatik…</div>'); })
+      .then(function(){ if(!stopped) timer=setTimeout(poll,document.hidden?30000:Math.min(60000,10000*Math.max(1,fails))); });
+  }
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&!stopped) poll(); });
+  poll();
+})();
+</script>
+</body></html>

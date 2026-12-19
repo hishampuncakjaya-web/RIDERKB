@@ -174,10 +174,11 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="firebase-config.js"></script>
 <script src="common.js?v=100"></script>
 <script src="map-controls.js?v=89"></script>
-<script src="v81-callables.js?v=104"></script>
+<script src="v81-callables.js?v=105"></script>
 <script src="myriderku-pro.js?v=7"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=1"></script>
+<script src="kongsi-jejak.js?v=1"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('KB Vendor')</script>
 <script>
@@ -457,6 +458,7 @@ function card(o){
   if(!picked&&paidLock&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">💳 Pelanggan sudah bayar dalam talian — pembatalan perlu melalui Admin MYRIDERKU.</div>`;
   if(picked&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">🔒 Rider sudah mengambil barang — pesanan tidak boleh dibatalkan.</div>`;
   if(!['selesai','ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="chat" data-id="${esc(o.id)}">Chat pelanggan</button>`;
+  if(isDel&&(o.riderUid||o.riderName)&&o.riderStatus!=='selesai'&&!['ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="trk" data-id="${esc(o.id)}">Kongsi jejak</button>`;
   const ph=R.tel(o.phone), closed=['selesai','ditolak','batal'].includes(o.status);
   /* Paparan sahaja: pesanan lama mungkin tiada medan delivery tetapi ada tag [HANTAR] dalam nota. Tindakan tetap guna isDel. */
   const delTag=o.delivery===true||(o.delivery==null&&/^\s*\[HANTAR\]/.test(String(o.notes||'')));
@@ -480,6 +482,7 @@ $('#olist').addEventListener('change',async e=>{
 $('#olist').onclick=async e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const id=b.dataset.id,o=orders[id];if(!o)return;
   if(b.dataset.a==='chat'){ if(window.MRChat) MRChat.open(id,{title:'Pelanggan #'+(o.ref||'')}); return }
+  if(b.dataset.a==='trk'){ if(window.MRTrack) MRTrack.share(id,o.ref); return }
   b.disabled=true;
   const base='vorders/'+user.uid+'/'+id+'/'; let stockTaken=false;
   try{

@@ -38,6 +38,7 @@
     pembimbingClaim:['pembimbingClaim',function(code,deviceId){return {code:code,deviceId:deviceId||''}}],
     pembimbingDevice:['pembimbingDevice',function(deviceId){return {deviceId:deviceId}}],
     pembimbingDashboard:['pembimbingDashboard',function(){return undefined}],
+    trackShare:['trackShareCreate',function(orderId){return {orderId:orderId}}],
     paymentCreate:['paymentCreate',function(p){return p}],
     paymentStatus:['paymentStatus',function(payId){return {payId:payId}}],
     withdrawRequest:['withdrawRequest',function(p){return p}],
