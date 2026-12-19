@@ -534,6 +534,7 @@ exports.adminSetCustomerBlocked = onCall({ region: REGION }, async (req) => {
   return { ok:true, status:blocked?"blocked":"active" };
 });
 
+const custGuard = require("./lib/custguard");
 exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const uid=requireAuth(req), d=req.data||{}, src=d.order||{}, ci=d.contact||{}, orderId=cleanId(d.orderId);
   const text=(v,n)=>String(v==null?"":v).trim().slice(0,n);
@@ -543,6 +544,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const verifiedSnap = await db.ref("customers/" + uid).once("value");
   const customer = verifiedSnap.val() || {};
   if (customer.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Admin.");
+  await custGuard.beforeOrder(db, req, uid, pay);   // anti-akaun palsu: akaun sebenar + had tunai akaun baharu
   // V91.1 (keputusan Pengasas): OTP bukan prasyarat. Wajib profil lengkap (nama, telefon, alamat) dan telefon sepadan dengan profil.
   // Had 30 saat per telefon di bawah kekal; kontak menyimpan status pengesahan untuk semakan Admin.
   if (customer.profileComplete !== true || !customer.phone || normalizeMsisdn(phone) !== customer.phone) {
@@ -582,6 +584,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
     }
     orderClaimed=true;
     await db.ref("orderContacts/"+orderId).set(contact);
+    await custGuard.record(db, uid, orderId, "o", pay);
   }catch(e){
     if(orderClaimed){
       try{

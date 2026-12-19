@@ -155,14 +155,14 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
     await c7.close();
   });
   await T('Admin matikan syarat (publicConfig/customerAccount=false) → checkout tetamu terus tanpa tetingkap', async () => {
-    await dbPut('publicConfig/customerAccount', false);
+    await dbPut('publicConfig/customerAccount', false); await dbPut('settings/customerAccount', false);
     const c6 = await ctx(), p6 = await c6.newPage(); watch(p6);
     await toCheckout(p6, 'Tetamu Dibenarkan', '0131112222'); const n0 = (await orders()).length;
     await p6.click('#go');
     for (let i = 0; i < 40 && (await orders()).length === n0; i++) await p6.waitForTimeout(300);
     ok(!(await p6.$('#mra')), 'tiada tetingkap'); ok((await orders()).length === n0 + 1, 'pesanan tetamu dibuat');
     ok((await uidOf(p6)).anon === true, 'kekal tetamu');
-    await dbPut('publicConfig/customerAccount', null); await c6.close();
+    await dbPut('publicConfig/customerAccount', null); await dbPut('settings/customerAccount', null); await c6.close();
   });
   await T('Tiada ralat JavaScript', async () => { ok(!errs.length, errs.join(' | ')); });
   R.forEach((r) => console.log(r[0] + ' | ' + r[1] + (r[2] ? ' || ' + r[2] : '')));

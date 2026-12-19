@@ -28,10 +28,12 @@ const call = (name, uid, data, token) => fn[name].run({ auth: uid ? { uid, token
 const fails = async (p, code, re) => { try { await p; } catch (e) { if (code && e.code !== code) throw new Error(`kod ${e.code} ≠ ${code}: ${e.message}`); if (re && !re.test(e.message)) throw new Error('mesej: ' + e.message); return e; } throw new Error('sepatutnya gagal'); };
 const val = async (p) => (await db.ref(p).once('value')).val();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Pelanggan sedia ada (sudah ada pesanan selesai): had tunai akaun baharu (lib/custguard) tidak terpakai.
+const established = (uid) => db.ref().update({ ['orders/estDone' + uid + 'x/status']: 'selesai', ['orders/estDone' + uid + 'x/customerUid']: uid, ['custOrders/' + uid + '/estDone' + uid + 'x']: { k: 'o', pay: 'cash', at: 1 } });
 let seq = 0;
 const order = async (cust, vendor, items, extra) => {
   const orderId = 'ordMK' + String(++seq).padStart(5, '0') + 'x';
-  await db.ref('ratelimit/mk_' + cust).remove();
+  await db.ref('ratelimit/mk_' + cust).remove(); await established(cust);
   const r = await call('createMarketplaceOrder', cust, Object.assign({ vendorUid: vendor, orderId, delivery: false,
     order: { items, pay: 'cash', name: 'Pelanggan Ujian', phone: '0123456789' } }, extra || {}));
   return { orderId, r };

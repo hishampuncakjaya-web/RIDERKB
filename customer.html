@@ -814,6 +814,9 @@ async function send(){
     // Callable response is the authoritative acknowledgement; no direct-write fallback.
     sending=false; trackUrl=''; closeWaTab();
     const code=e&&e.code;
+    if(/failed-precondition|permission-denied|resource-exhausted|invalid-argument/.test(String(code||''))&&e.message){   // ditolak pelayan dengan sebab jelas (cth. akaun baharu: satu pesanan tunai)
+      setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='⚠️ '+e.message; note('⚠️ <b>Order belum masuk.</b> '+RKB.esc(e.message)); return;
+    }
     const why=code==='TIMEOUT'?'Talian lemah atau tiada internet.':code==='PERMISSION_DENIED'?'Sistem tidak membenarkan tempahan ini. Sila hubungi Admin dengan kod ralat untuk semakan.':'Sambungan bermasalah.';
     setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='⚠️ Order belum masuk. '+why+' Tekan sekali lagi atau lihat bawah ringkasan.';
     note('⚠️ <b>Order belum masuk ke sistem rider.</b> '+why+'<br>Anda boleh <b>tekan sekali lagi</b> untuk cuba semula, atau <a href="#" id="waonly" style="color:#fbbf24;font-weight:800">hantar terus melalui WhatsApp (tanpa jejak live)</a>.');

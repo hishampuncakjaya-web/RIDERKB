@@ -39,6 +39,8 @@ const results = [];
 const T = async (name, f) => { try { await f(); results.push(['PASS', name]); } catch (e) { results.push(['FAIL', name, String(e && (e.stack || e.message) || e).split('\n').slice(0, 3).join(' | ')]); } };
 const expect = (c, m) => { if (!c) throw new Error(m); };
 const call = (name, uid, data, token) => fn[name].run({ auth: uid ? { uid, token: token || {} } : null, data: data || {}, rawRequest: { headers: {} } });
+// Pelanggan sedia ada (sudah ada pesanan selesai): had tunai akaun baharu (lib/custguard) tidak terpakai.
+const established = (uid) => db.ref().update({ ['orders/estDone' + uid + 'x/status']: 'selesai', ['orders/estDone' + uid + 'x/customerUid']: uid, ['custOrders/' + uid + '/estDone' + uid + 'x']: { k: 'o', pay: 'cash', at: 1 } });
 const fails = async (p, code, re) => { try { await p; } catch (e) { if (code && e.code !== code) throw new Error(`kod ${e.code} ≠ ${code}: ${e.message}`); if (re && !re.test(e.message)) throw new Error('mesej: ' + e.message); return e; } throw new Error('sepatutnya gagal (' + code + ')'); };
 const val = async (p) => (await db.ref(p).once('value')).val();
 const near = { lat: 6.1254, lng: 102.2381 };
@@ -184,7 +186,7 @@ const mkOrder = (id, pay) => ({ vendorUid: 'V1', orderId: id, delivery: false, o
   });
   await T('KEDAI tunai tidak terjejas: Vendor terus boleh terima', async () => {
     await db.ref('ratelimit').remove();
-    await call('createMarketplaceOrder', 'C1', mkOrder('k1kedai002', 'cash'));
+    await established('C1'); await call('createMarketplaceOrder', 'C1', mkOrder('k1kedai002', 'cash'));
     const a = await call('updateVendorOrderStatus', 'V1', { orderId: 'k1kedai002', action: 'accept' });
     expect(a.ok && !(await val('vorders/V1/k1kedai002')).payHold, 'tunai');
   });

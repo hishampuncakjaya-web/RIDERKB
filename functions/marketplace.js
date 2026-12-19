@@ -8,6 +8,7 @@ const { tx } = require('./lib/tx');
 const { HttpsError } = require('firebase-functions/v2/https');
 const K1 = require('./k1pay');
 const fin = require('./lib/finance');
+const custGuard = require('./lib/custguard');
 
 const r2 = (n) => Math.round((+n || 0) * 100) / 100;
 const text = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
@@ -54,6 +55,7 @@ module.exports = (db, requireAuth, isAdmin) => {
     if (src.total != null && Math.abs(Number(src.total) - priced.total) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
     const pay = ['cash', 'online'].includes(src.pay) ? src.pay : null;
     if (!pay) throw new HttpsError('invalid-argument', 'Kaedah bayaran tidak sah.');
+    await custGuard.beforeOrder(db, req, uid, pay);   // anti-akaun palsu: akaun sebenar + had tunai akaun baharu
     const name = text(src.name, 60), phone = text(src.phone, 20);
     if (name.length < 2 || phone.replace(/\D/g, '').length < 9) throw new HttpsError('invalid-argument', 'Nama dan telefon diperlukan.');
     let fee = null, km = 0, addr = '', lat = null, lng = null;
@@ -84,6 +86,7 @@ module.exports = (db, requireAuth, isAdmin) => {
       throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
     }
     await db.ref('mkIndex/' + orderId).set({ vendorUid, customerUid: uid, at: now });
+    await custGuard.record(db, uid, orderId, 'm', pay, vendorUid);
     if (od.payHold) {
       await db.ref('payQueue/' + orderId).set({ kind: 'kedai', vendorUid, at: now, payBy: od.payment.payBy });
       return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0, payment: { status: od.payment.status, amountDue: od.payment.amountDue, payBy: od.payment.payBy } };
