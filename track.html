@@ -61,7 +61,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=105-mg"></script>
+<script src="common.js?v=106-mg"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('jejak')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,ST}=RKB;
@@ -147,7 +147,7 @@ else{
     const tb=$('#toast'); tb.textContent=body; tb.style.display='block'; setTimeout(()=>tb.style.display='none',6000);
     try{ if(canN&&Notification.permission==='granted'){ if(navigator.serviceWorker&&navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icon-customer-v5-192.png',data:{url:location.href}})).catch(()=>new Notification(title,{body,icon:'icon-customer-v5-192.png'})); else new Notification(title,{body,icon:'icon-customer-v5-192.png'}) } }catch(_){}
   }
-  function drawLg(){ $('#lg').textContent='🗣️ Loghat: '+(RKB.kb()?'Hidup':'Mati') } drawLg();
+  function drawLg(){ $('#lg').textContent='🗣️ Loghat: '+(RKB.kb()?'Hidup':'Mati'); $('#lg').style.display=RKB.kb()?'':'none' } drawLg();
   const thb=document.createElement('button'); thb.type='button'; thb.className='themeBtn'; thb.textContent=RKB_THEME.label(); thb.onclick=()=>{ RKB_THEME.cycle(); thb.textContent=RKB_THEME.label() }; $('#lg').after(thb);
   $('#lg').onclick=()=>{ RKB.toggleLoghat(); drawLg(); if(o) render() };
   /* helaian pilihan sebab: satu ketik, tiada kotak prompt() pelayar */

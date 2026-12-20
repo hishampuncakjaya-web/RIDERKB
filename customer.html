@@ -303,7 +303,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=105-mg"></script>
+<script src="common.js?v=106-mg"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=111"></script>
@@ -1046,8 +1046,12 @@ $('#saved').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const
 /* ---- PWA: pasang app — kini butang terapung RKB.installFab (common.js), tidak memaksa ---- */
 if('serviceWorker' in navigator){ const regSW=()=>navigator.serviceWorker.register('sw.js').catch(()=>{}); if(document.readyState==='complete') regSW(); else { addEventListener('load',regSW,{once:true}); setTimeout(regSW,3000); } }
 
-function drawGreet(){ $('#greet').textContent=RKB.say('Nak tapau atau hantar apa hari ni?','Hari ni nok tapau gapo?'); $('#lg').textContent='🗣️ Loghat Kelantan: '+(RKB.kb()?'Hidup':'Mati') }
-$('#lg').onclick=()=>{ RKB.toggleLoghat(); drawGreet() }; drawGreet();
+/* Sapaan peribadi: nama & bandar pengguna SENDIRI (dari telefon mereka), bukan nama satu negeri — MYRIDERKU milik setiap pengguna. */
+function greetName(){ try{ const n=String((JSON.parse(localStorage.getItem('rkb')||'{}')||{}).n||'').trim().split(/\s+/)[0]||''; return n?n.charAt(0).toLocaleUpperCase('ms-MY')+n.slice(1).toLocaleLowerCase('ms-MY'):'' }catch(e){ return '' } }
+function greetCity(){ try{ const L=window.MRKLoc&&MRKLoc.get(); return (L&&(L.city||L.district))||'' }catch(e){ return '' } }
+function drawGreet(){ const h=new Date().getHours(), w=h<12?'Selamat pagi':h<15?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam', n=greetName(), c=greetCity();
+  $('#greet').textContent=(n?w+', '+n+'! ':w+'! ')+(RKB.kb()?'Hari ni nok tapau gapo'+(c?' di '+c:'')+'?':'Nak hantar atau beli apa'+(c?' di '+c:'')+' hari ni?'); $('#lg').textContent='🗣️ Loghat tempatan: '+(RKB.kb()?'Hidup':'Mati'); $('#lg').style.display=RKB.kb()?'':'none' }
+$('#lg').onclick=()=>{ RKB.toggleLoghat(); drawGreet() }; drawGreet(); try{ window.MRKLoc&&MRKLoc.onChange(drawGreet) }catch(e){}
 /* ---- Tetapan dari admin (harga, WhatsApp, bayaran): cache dulu, kemudian kemas kini ---- */
 function applySettings(st){ if(!st) return; const p=st.pricing||{}, n=(v,d)=>(v!==undefined&&v!==null&&v!==''&&isFinite(+v)&&+v>=0)?+v:d;
   /* POLISI: BASE & PER_KM dikunci (tetapan admin tak mengatasi) */ CAR_EXTRA=n(p.car,CAR_EXTRA); RAIN_EXTRA=n(p.rain,RAIN_EXTRA);

@@ -130,7 +130,7 @@
         { k: 'addr', ic: '🏠', t: 'Alamat tersimpan', s: nA ? nA + ' alamat (Rumah / Pejabat)' : 'Belum ada' }
       ]],
       ['Keutamaan', [
-        { k: 'loghat', ic: '🗣️', t: 'Loghat Kelantan', v: kb ? 'Hidup' : 'Mati' },
+        { k: 'loghat', ic: '🗣️', t: 'Loghat tempatan', s: kb ? 'Loghat Kelantan' : 'Pilihan · lalai Bahasa Melayu biasa', v: kb ? 'Hidup' : 'Mati' },
         { k: 'theme', ic: th === 'dark' ? '🌙' : '☀️', t: 'Tema', v: th === 'dark' ? 'Gelap' : 'Cerah' },
         { k: 'style', ic: '🎨', t: 'Gaya paparan', v: sty === 'klasik' ? 'Klasik' : 'Ceria' }
       ]],
@@ -153,7 +153,7 @@
   ACT.acct = function () { if (window.MRAuth) acctSheet(); };
   ACT.loc = function () { if (window.MRKLoc) MRKLoc.pick(); };
   ACT.addr = addrSheet;
-  ACT.loghat = function () { var on = RKB.toggleLoghat(); draw(); toast(on ? 'Loghat Kelantan dihidupkan' : 'Loghat Kelantan dimatikan'); };
+  ACT.loghat = function () { var on = RKB.toggleLoghat(); draw(); toast(on ? 'Loghat tempatan (Kelantan) dihidupkan' : 'Bahasa Melayu biasa digunakan'); };
   ACT.theme = function () { RKB_THEME.cycle(); draw(); };
   ACT.style = function () { RKB_STYLE.cycle(); draw(); };
   ACT.ai = function () { if (window.MRPro && MRPro.ai) MRPro.ai('customer'); };
