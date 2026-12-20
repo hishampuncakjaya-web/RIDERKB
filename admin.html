@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87-mg">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=3" defer></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-admin-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=3" defer></script>
 </head><body class="role-admin">
 <div class="wrap wide">
 <header class="hd"><div><span class="tag">ADMIN</span><h1>MYRIDERKU Admin 🧑‍💼</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:8px"><a class="hbtn" href="admin-pro.html" style="text-decoration:none;background:#D3122A;color:#4A0B13">✨ Admin Pro</a><a class="hbtn" href="admin-kewangan.html" style="text-decoration:none">💰 Kewangan</a><a class="hbtn" href="admin-ai.html" style="text-decoration:none">🤖 AI &amp; Prestasi</a><a class="hbtn" href="admin-ciri.html" style="text-decoration:none">🔐 Kunci Ciri</a><a class="hbtn" href="admin-komuniti.html" style="text-decoration:none">💬 Komuniti</a><button class="hbtn" id="thB" type="button"></button><button class="hbtn hide" id="out">Log keluar</button></div></header>
@@ -279,7 +279,9 @@ setInterval(()=>{ if(started) render() },15000);
 function stats(L){
   const today=new Date().setHours(0,0,0,0), T=L.filter(o=>o.createdAt>=today), D=T.filter(o=>o.status==='selesai');
   const per={}; D.forEach(o=>{const n=o.riderName||'-'; per[n]=per[n]||{n:0,s:0}; per[n].n++; per[n].s+=RKB.riderPay(o)});
-  $('#stats').innerHTML=[['Order hari ini',T.length],['Baru',L.filter(o=>o.status==='baru').length],['Aktif',L.filter(isAct).length],['Selesai hari ini',D.length],['Upah dikutip hari ini',rm(D.reduce((a,o)=>a+(+o.price||0),0))],['Bahagian rider',rm(D.reduce((a,o)=>a+RKB.riderPay(o),0))],['Dana Operasi',rm(D.reduce((a,o)=>a+RKB.platCut(o),0))],['Rider online',Object.values(riders).filter(isOn).length],['Rider menunggu',Object.values(riders).filter(r=>r.approved!==true).length]].map(x=>`<div class="stat"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('');
+  const SI={box:'<path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5V17l9 4.5 9-4.5V7.5M12 12v9.5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',bike:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h5l3-6h3M9 8h4l2 3"/>',done:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/>',cash:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="8" width="17" height="11" rx="2.5"/><path d="M16 13.5h2"/>',bank:'<path d="M3 9.5 12 4l9 5.5zM5 10v7M9.5 10v7M14.5 10v7M19 10v7M3.5 20h17"/>',live:'<circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',wait:'<path d="M7 3.5h10M7 20.5h10M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5M16 3.5c0 4.5-8 4.5-8 8.5s8 4 8 8.5"/>'};
+  const onN=Object.values(riders).filter(isOn).length;
+  $('#stats').innerHTML=[['Order hari ini',T.length,'box','r'],['Baru',L.filter(o=>o.status==='baru').length,'bell','g'],['Aktif',L.filter(isAct).length,'bike','r'],['Selesai hari ini',D.length,'done','m'],['Upah dikutip hari ini',rm(D.reduce((a,o)=>a+(+o.price||0),0)),'cash','g'],['Bahagian rider',rm(D.reduce((a,o)=>a+RKB.riderPay(o),0)),'wallet','r'],['Dana Operasi',rm(D.reduce((a,o)=>a+RKB.platCut(o),0)),'bank','m'],['Rider online',onN,'live',onN?'ok':'m'],['Rider menunggu',Object.values(riders).filter(r=>r.approved!==true).length,'wait','g']].map(x=>`<div class="stat s27 t-${x[3]}"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true">${SI[x[2]]}</svg></span><b>${x[1]}</b><small>${x[0]}</small></div>`).join('');
   return per;
 }
 setInterval(()=>{ if(started) render() },15000);
@@ -408,7 +410,7 @@ try{ const t=sessionStorage.getItem('rkb-atab'); if(TABS.some(x=>x[0]===t)) curT
 try{ const q=new URLSearchParams(location.search).get('tab'); if(TABS.some(x=>x[0]===q)) curTab=q }catch(_){}   /* pautan terus dari Admin Pro */
 function drawTabs(badges){
   badges=badges||{};
-  $('#mtabs').innerHTML=TABS.map(t=>`<button class="tab ${curTab===t[0]?'on':''}" data-t="${t[0]}" type="button">${t[1]}${badges[t[0]]?' <span style="background:#fff;color:#16a34a;border-radius:99px;padding:1px 7px;font-size:11.5px;margin-left:3px">'+badges[t[0]]+'</span>':''}</button>`).join('');
+  $('#mtabs').innerHTML=TABS.map(t=>`<button class="tab ${curTab===t[0]?'on':''}" data-t="${t[0]}" type="button">${t[1]}${badges[t[0]]?' <span class="tbadge">'+badges[t[0]]+'</span>':''}</button>`).join('');
 }
 function goTab(t){
   curTab=t; try{ sessionStorage.setItem('rkb-atab',t) }catch(_){}

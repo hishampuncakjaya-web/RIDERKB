@@ -1,0 +1,40 @@
+/* MYRIDERKU Admin 2027 — lapisan visual terakhir (merah emas, moden). Visual sahaja: tiada logik/data diubah. */
+body.role-admin{background:#F6F2EE!important;color:#1F1A1C}
+body.role-admin .wrap{background:transparent!important}
+/* Kad statistik */
+body.role-admin #stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px!important;margin:4px 0 16px}
+@media(min-width:720px){body.role-admin #stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){body.role-admin #stats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+body.role-admin #stats .stat.s27{position:relative;background:#fff!important;color:#1F1A1C!important;border:1px solid #EDE3DE!important;border-left:1px solid #EDE3DE!important;border-top:1px solid #EDE3DE!important;border-radius:18px!important;box-shadow:0 1px 2px rgba(34,5,10,.04),0 8px 24px rgba(34,5,10,.06)!important;padding:14px 14px 13px!important;margin:0!important;text-align:left;min-height:0;overflow:hidden}
+@media(max-width:719px){body.role-admin #stats .stat.s27:last-child:nth-child(odd){grid-column:1/-1}}
+body.role-admin #stats .stat.s27::before{content:none!important;display:none!important}
+body.role-admin #stats .stat.s27::after{content:"";position:absolute;right:-28px;top:-28px;width:84px;height:84px;border-radius:50%;background:var(--tint);opacity:.55}
+body.role-admin #stats .si{position:relative;z-index:1;display:inline-flex;width:38px;height:38px;border-radius:12px;align-items:center;justify-content:center;background:var(--tint)!important;color:var(--tone)!important;margin-bottom:12px}
+body.role-admin #stats .si svg{width:21px;height:21px;fill:none;stroke:currentColor!important;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.role-admin #stats .stat.s27 b{position:relative;z-index:1;display:block;font-size:24px!important;line-height:1.1;font-weight:800!important;letter-spacing:-.4px;color:#1F1A1C!important;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.role-admin #stats .stat.s27 small{position:relative;z-index:1;display:block;margin-top:4px;font-size:12.5px!important;font-weight:600;color:#7A6A6E!important;opacity:1!important}
+.stat.t-r{--tone:#D3122A;--tint:#FDECEE}.stat.t-g{--tone:#A8770F;--tint:#FBF1D9}.stat.t-m{--tone:#6B0F1B;--tint:#F5E6E8}.stat.t-ok{--tone:#0F9D58;--tint:#E6F6EE}
+body.role-admin #stats .stat.t-ok .si::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#12B76A;box-shadow:0 0 0 3px #fff;transform:translate(13px,-13px);animation:mrkPulse 1.8s ease-out infinite}
+@keyframes mrkPulse{0%{box-shadow:0 0 0 3px #fff,0 0 0 3px rgba(18,183,106,.45)}100%{box-shadow:0 0 0 3px #fff,0 0 0 11px rgba(18,183,106,0)}}
+/* Tab utama */
+body.role-admin #mtabs{display:flex!important;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 12px!important;border-bottom:1px solid #EDE3DE!important;margin-bottom:14px;background:transparent!important}
+body.role-admin #mtabs::-webkit-scrollbar{display:none}
+body.role-admin #mtabs .tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:#fff!important;color:#4A3A3E!important;border:1px solid #E6DAD5!important;border-radius:999px!important;padding:9px 16px!important;font-weight:700!important;font-size:14px!important;box-shadow:none!important}
+body.role-admin #mtabs .tab.on{background:linear-gradient(135deg,#D3122A,#9B0D1B)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 6px 16px rgba(211,18,42,.28)!important}
+body.role-admin #mtabs .tbadge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;background:#E9B949;color:#22050A}
+/* Kad umum */
+body.role-admin #app .card{background:#fff!important;border:1px solid #EDE3DE!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(34,5,10,.04),0 10px 28px rgba(34,5,10,.06)!important;color:#1F1A1C!important}
+body.role-admin #app .card h3{color:#22050A!important}
+/* Radar */
+body.role-admin #radarCard .radar-head h3{color:#22050A!important;font-size:21px!important;font-weight:800!important;letter-spacing:-.3px;opacity:1!important;-webkit-text-fill-color:#22050A!important;background:none!important}
+body.role-admin #radarCard .radar-kicker{color:#B10F22!important;opacity:1!important;-webkit-text-fill-color:#B10F22!important;letter-spacing:1.6px}
+body.role-admin #radarCard .radar-head .mut{color:#7A6A6E!important}
+body.role-admin #radarCard .radar-stats{gap:10px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media(min-width:720px){body.role-admin #radarCard .radar-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+body.role-admin #radarCard .radar-stats>div{background:linear-gradient(150deg,#4A0B13,#22050A)!important;border:1px solid rgba(233,185,73,.28)!important;border-radius:16px!important;padding:14px!important;color:#fff!important;box-shadow:0 8px 20px rgba(34,5,10,.18)!important}
+body.role-admin #radarCard .radar-stats b{color:#E9B949!important;font-size:26px!important;font-weight:800!important;font-variant-numeric:tabular-nums}
+body.role-admin #radarCard .radar-stats small{color:#F6E9EA!important;font-size:12.5px!important;font-weight:600!important;opacity:.9!important;margin-top:6px!important}
+body.role-admin #radarCard .radar-tools .btn{background:#fff!important;color:#4A0B13!important;border:1px solid #E6DAD5!important;border-radius:999px!important;box-shadow:none!important;font-weight:700!important}
+body.role-admin #radarCard .radar-weather-text{color:#7A6A6E!important}
+body.role-admin #radarCard .radar-map-wrap,body.role-admin #radarCard .radar-map-wrap #map{border-color:rgba(74,11,19,.35)!important;background:#EFE7E3!important;border-radius:18px!important}
+body.role-admin #radarCard .radar-live-pill,body.role-admin #radarCard .radar-my-location{color:#4A0B13!important}
