@@ -166,7 +166,7 @@ body.mini .brand{justify-content:center;padding:18px 0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=109"></script>
+<script src="v81-callables.js?v=110"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="admin-pro-radar.js?v=2"></script>
@@ -198,7 +198,7 @@ var I=function(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24"><
 /* ---------- navigasi (7 kategori). null = belum dibina → AKAN DATANG (dikunci, tiada fungsi palsu) ---------- */
 var NAV=[
  ['COMMAND CENTRE',[['dashboard','grid','Dashboard Utama','#dashboard'],['tindakan','bell','Perlu Tindakan','#tindakan'],['radar','map','Radar Langsung','#radar'],['aktiviti','activity','Aktiviti Sistem','#aktiviti']]],
- ['PENGURUSAN PENGGUNA',[['customer','users','Pelanggan','admin.html?tab=customer'],['rider','bike','Rider','admin.html?tab=rider'],['vendor','store','Vendor','admin.html?tab=vendor'],['verify','shield','Pengesahan Akaun Bank','admin-kewangan.html#bkCard'],['komuniti','msg','Komuniti & Moderasi','admin-komuniti.html'],['grow','search','Kedai Dicari','admin-grow.html']]],
+ ['PENGURUSAN PENGGUNA',[['customer','users','Pelanggan','admin.html?tab=customer'],['rider','bike','Rider','admin.html?tab=rider'],['vendor','store','Vendor','admin.html?tab=vendor'],['verify','shield','Pengesahan Akaun Bank','admin-kewangan.html#bkCard'],['komuniti','msg','Komuniti & Moderasi','admin-komuniti.html'],['grow','search','Kedai Dicari','admin-grow.html'],['hebahan','msg','Hebahan','admin-hebahan.html']]],
  ['PENGURUSAN OPERASI',[['order','list','Semua Tempahan','admin.html?tab=order'],['dispatch','send','Dispatch & Tugasan','admin.html?tab=order'],['aduan','alert','Aduan & SOS','admin.html'],['interstate','truck','Interstate Logistics',null]]],
  ['KEWANGAN',[['kewangan','wallet','Dashboard Kewangan','admin-kewangan.html'],['transaksi','receipt','Transaksi (Ledger)','#transaksi'],['billplz','card','FPX / Billplz','#billplz'],['qr','qr','Transfer / QR','admin-kewangan.html#k1card'],['refund','undo','Bayaran Dipulangkan','admin-kewangan.html#rfCard'],['wd','bank','Pengeluaran','admin-kewangan.html#wdCard'],['komisen','percent','Komisen & Settlement','admin-kewangan.html#finCard']]],
  ['MARKETPLACE',[['kedai','box','Kedai, Produk & Pesanan','admin.html?tab=kedai']]],

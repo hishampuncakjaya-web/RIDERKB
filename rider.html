@@ -188,7 +188,8 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="firebase-config.js"></script>
 <script src="common.js?v=104-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=109"></script>
+<script src="v81-callables.js?v=110"></script>
+<script src="mrk-hebahan.js?v=1"></script>
 <script src="myriderku-pro.js?v=11-mg"></script>
 <script src="wallet-history.js?v=3"></script>
 <script src="myriderku-chat.js?v=93"></script>
@@ -345,6 +346,7 @@ function openHist(mode){
     {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
   ]);
   /* Jemput Peniaga (P0): dipaparkan hanya bila suis Admin jemputPeniaga AKTIF — tiada butang hiasan. */
+  try{ if(window.MRKHebahan) MRKHebahan.start('rider',$('#proGrid')); }catch(_){}   /* Hebahan Admin */
   try{ MYRIDERKU_V81.featureFlags().then(r=>{const f=r&&r.data&&r.data.flags; const g=$('#proGrid'); if(!f||!f.jemputPeniaga||!g||document.getElementById('mgInv')) return;
     g.insertAdjacentHTML('afterend','<a id="mgInv" href="kedai-dicari.html?as=rider" style="display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#4A0B13,#22050A);box-shadow:0 8px 20px rgba(74,11,19,.18)"><span style="font-size:26px">🔎</span><span style="flex:1"><b style="display:block;font-size:15px">Jemput Peniaga</b><small style="color:#F4D58A;font-size:12.5px">Kedai yang dicari pelanggan — kenal pemiliknya? Kongsi jemputan.</small></span><span style="color:#E9B949;font-weight:800">›</span></a>'); }).catch(()=>{}); }catch(_){}
   if(MRPro.community) MRPro.community($('#proKom'),'rider');

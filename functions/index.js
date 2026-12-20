@@ -1009,6 +1009,10 @@ const grow = require("./grow")(db, requireAuth, isAdmin, feat, { push, ensureCod
   accountCreated: async (uid) => Date.parse((await getAuth().getUser(uid)).metadata.creationTime) });
 exports.grow = onCall({ region: REGION, timeoutSeconds: 60 }, grow.api.grow);
 exports.adminGrow = onCall({ region: REGION, timeoutSeconds: 300 }, grow.api.adminGrow);
+/* Hebahan Admin: pengumuman kepada Rider / Vendor / Customer (tiada wang disentuh). */
+const hebahan = require("./hebahan")(db, isAdmin, { push });
+exports.hebahan = onCall({ region: REGION, timeoutSeconds: 60 }, hebahan.api.hebahan);
+exports.adminHebahan = onCall({ region: REGION, timeoutSeconds: 300 }, hebahan.api.adminHebahan);
 
 const settleApi = require("./settle")(db, isAdmin, pb);
 exports.adminApplyLedger = onCall({ region: REGION }, settleApi.adminApplyLedger);
