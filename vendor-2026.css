@@ -190,7 +190,7 @@ html body.role-vendor #proKom .mrp-kc a{background:var(--sf);border:1px solid va
 html[data-theme="dark"] body.role-vendor{
   --p:#3D6BE0; --p2:#5B8DEF; --bg:#0B111C; --sf:#121A29; --sf2:#162034; --bd:#253149; --bd2:#34425E; --tx:#E8ECF4; --tx2:#C2CADA; --mt:#98A2B3; --mt2:#6B778C;
   --sb:#1A2438; --sb2:#1F2A40; --hd:#4A0B13; --navbg:rgba(18,26,41,.96);
-  --okb:#2A0E12; --okt:#E96C7D; --wrb:#2E2310; --wrt:#FDB022; --erb:#2D1515; --ert:#FDA29B; --inb:#0F2240; --int:#84CAFF;
+  --okb:#0E2A1F; --okt:#6CE9A6; --wrb:#2E2310; --wrt:#FDB022; --erb:#2D1515; --ert:#FDA29B; --inb:#0F2240; --int:#84CAFF;
   color-scheme:dark;
 }
 html[data-theme="dark"] body.role-vendor .card:not(#_r){box-shadow:none!important}

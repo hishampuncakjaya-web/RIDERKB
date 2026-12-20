@@ -8,13 +8,13 @@
 html,body{color-scheme:light!important}
 body{
  background:radial-gradient(circle at 8% 0%,#fff0bd 0,transparent 24%),
-            radial-gradient(circle at 95% 8%,#dff5ff 0,transparent 25%),
+            radial-gradient(circle at 95% 8%,#FBF3EC 0,transparent 25%),
             #fffaf0!important;
  color:var(--v73-ink)!important;
 }
 body.role-customer,body.role-rider,body.role-vendor,body.role-admin{
  background:radial-gradient(circle at 5% 0%,#fff0bd 0,transparent 23%),
-            radial-gradient(circle at 96% 8%,#dff5ff 0,transparent 25%),
+            radial-gradient(circle at 96% 8%,#FBF3EC 0,transparent 25%),
             #fffaf0!important;
  color:var(--v73-ink)!important;
 }

@@ -2,7 +2,7 @@
 :root{--mr-green:#841625;--mr-deep:#5B0712;--mr-lime:#E6C16A;--mr-cream:#f5f8f4;--mr-ink:#31171A;--mr-muted:#718278;--mr-border:#EBE7E2;--mr-card:#fff;--mr-shadow:0 10px 28px rgba(66,19,25,.08)}
 html{scroll-behavior:smooth} body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em} button,a,input,select,textarea{touch-action:manipulation} button{cursor:pointer} :focus-visible{outline:3px solid #E6C16A!important;outline-offset:2px!important}
 /* Customer + rider + vendor: bright, clean, green marketplace */
-body:not(.role-admin){--bg:#f3f7f3;--card:#fff;--card2:#F6F3F0;--line:#EBE6E1;--txt:#31171A;--mut:#718278;--red:#841625;--org:#d39a24;--grn:#841625;color:var(--txt);background:var(--bg)}
+body:not(.role-admin){--bg:#f3f7f3;--card:#fff;--card2:#F6F3F0;--line:#EBE6E1;--txt:#31171A;--mut:#718278;--red:#841625;--org:#d39a24;--grn:#168447;color:var(--txt);background:var(--bg)}
 body:not(.role-admin) .hd,body:not(.role-admin)> .wrap>header,body:not(.role-admin) header.hd{background:linear-gradient(125deg,#5B0712 0%,#841625 65%,#AD5460 100%);color:#fff;border:0;border-radius:0 0 26px 26px;box-shadow:0 8px 22px rgba(91,7,18,.15)}
 body:not(.role-admin) .card,body:not(.role-admin) .stat,body:not(.role-admin) .sum{background:#fff;border:1px solid var(--mr-border);box-shadow:var(--mr-shadow);border-radius:20px}
 body:not(.role-admin) .btn,body:not(.role-admin) .btn:not(.gry):not(.blu):not(.back){background:linear-gradient(135deg,#981B2C,#700917);box-shadow:0 7px 16px rgba(125,14,29,.18);border-radius:15px}
@@ -22,12 +22,12 @@ body:not(.role-admin) .price{background:#F5EFE9;border-color:#E9D4D7;color:#5B07
 body:not(.role-admin) .bar{background:linear-gradient(#f3f7f3cc,#f3f7f3 30%)}
 body:not(.role-admin) .map{border:1px solid #E8E2DC;box-shadow:var(--mr-shadow)}
 body:not(.role-admin) .badge{background:#F6F3EF;border-color:#E9E3DC;color:#634246}
-body:not(.role-admin) .b-selesai{background:#F6EEE5;color:#700917;border-color:#DCA9B0}
+body:not(.role-admin) .b-selesai{background:#E6F6EE;color:#05603A;border-color:#A6E3C4}
 body:not(.role-admin) .b-baru{background:#fff6df;color:#98640a;border-color:#f1d48b}
 body:not(.role-admin) .b-batal{background:#fff0f0;color:#b42335;border-color:#f2c2c7}
 body:not(.role-admin) .rider{background:rgba(0,0,0,.2);color:#fff}
 /* Admin: dark operations console, high-contrast map and metrics */
-body.role-admin{--bg:#150B0C;--card:#221214;--card2:#2D191C;--line:#43292C;--txt:#F8F5F1;--mut:#B39A9D;--red:#E6C16A;--grn:#B63647;background:#150B0C;color:#F8F5F1}
+body.role-admin{--bg:#150B0C;--card:#221214;--card2:#2D191C;--line:#43292C;--txt:#F8F5F1;--mut:#B39A9D;--red:#E6C16A;--grn:#36b66c;background:#150B0C;color:#F8F5F1}
 body.role-admin .hd{background:linear-gradient(120deg,#1C070A,#4B1018 65%,#681722);border-bottom:1px solid #773C44}
 body.role-admin .card,body.role-admin .stat{background:linear-gradient(145deg,#271417,#201012);border:1px solid #43292C;border-radius:18px;box-shadow:0 12px 30px #0003}
 body.role-admin .btn{background:linear-gradient(135deg,#DCB458,#9C4B56);color:#240C0F}
@@ -68,7 +68,7 @@ html[data-theme="dark"][data-style="klasik"] body:not(.role-admin) .btn.gry,
 html[data-theme="dark"][data-style="klasik"] body:not(.role-admin) .hbtn{background:#2D1A1D;color:#E3CFD2;border-color:#402A2D}
 html[data-theme="dark"][data-style="klasik"] body:not(.role-admin) .map{border-color:#402A2D;box-shadow:none}
 html[data-theme="dark"][data-style="klasik"] body:not(.role-admin) .b-baru{background:#2a2a12;color:#f1d48b;border-color:#6b5a1c}
-html[data-theme="dark"][data-style="klasik"] body:not(.role-admin) .b-selesai{background:#3A1217;color:#E08F9A;border-color:#6B2A33}
+html[data-theme="dark"][data-style="klasik"] body:not(.role-admin) .b-selesai{background:#0B3B26;color:#6EE7B7;border-color:#166B47}
 html[data-theme="dark"][data-style="klasik"] body:not(.role-admin) .b-batal{background:#3a1519;color:#f2a3ab;border-color:#6b2a31}
 html[data-theme="dark"][data-style="klasik"] body:not(.role-admin) .mut,
 html[data-theme="dark"][data-style="klasik"] body:not(.role-admin) .sm{color:#B59B9E}

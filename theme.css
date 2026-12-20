@@ -50,7 +50,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);border-col
 @media(prefers-reduced-motion:reduce){.cf{display:none}.rdr,.pulse,.rt #priceTxt,.rt #kmTxt{animation:none}html{scroll-behavior:auto}}
 
 /* ===== Tema CERAH (sesuai bawah matahari) ===== */
-html[data-theme="light"]{--bg:#FAF7F4;--card:#ffffff;--card2:#F3EEE8;--line:#E3CFD2;--txt:#261215;--mut:#55695c;--red:#16a34a;--org:#7D1A27;--grn:#8A0F1F;--gold:#7D1A27;color-scheme:light}
+html[data-theme="light"]{--bg:#FAF7F4;--card:#ffffff;--card2:#F3EEE8;--line:#E3CFD2;--txt:#261215;--mut:#55695c;--red:#16a34a;--org:#7D1A27;--grn:#0f8a5f;--gold:#7D1A27;color-scheme:light}
 html[data-theme="light"] body{background:var(--bg);color:var(--txt)}
 html[data-theme="light"] a{color:#801523}
 html[data-theme="light"] .svc.on{background:#F4ECE3}
@@ -66,7 +66,7 @@ html[data-theme="light"] .st.on{color:var(--txt)}
 html[data-theme="light"] .stp .done,html[data-theme="light"] .stp .now{color:var(--txt)}
 html[data-theme="light"] .b-baru{background:#fff1d6;color:#8a5a00}
 html[data-theme="light"] .b-diterima,html[data-theme="light"] .b-diambil{background:#e1eeff;color:#1d4ed8}
-html[data-theme="light"] .b-selesai{background:#F5EBDF;color:#6B0B18}
+html[data-theme="light"] .b-selesai{background:#E6F6EE;color:#05603A}
 html[data-theme="light"] .b-batal{background:#fde4ea;color:#16a34a}
 html[data-theme="light"] .err{color:#b4123a}
 html[data-theme="light"] .rlbl,html[data-theme="light"] .spd{background:#fff;color:#261215}

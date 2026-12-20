@@ -63,12 +63,12 @@ html body.role-admin .badge,html body.role-rider .badge{border:1px solid transpa
 html[data-theme="light"] body.role-admin .b-baru,html[data-theme="light"] body.role-rider .b-baru{background:#fff1d0;color:#8a5a00;border-color:#f0d594}
 html[data-theme="light"] body.role-admin .b-diterima,html[data-theme="light"] body.role-admin .b-diambil,
 html[data-theme="light"] body.role-rider .b-diterima,html[data-theme="light"] body.role-rider .b-diambil{background:#dfeaff;color:#1d4ed8;border-color:#b9cffb}
-html[data-theme="light"] body.role-admin .b-selesai,html[data-theme="light"] body.role-rider .b-selesai{background:#F4E9DC;color:#6B0B18;border-color:#E0AEB5}
+html[data-theme="light"] body.role-admin .b-selesai,html[data-theme="light"] body.role-rider .b-selesai{background:#E6F6EE;color:#05603A;border-color:#A6E3C4}
 html[data-theme="light"] body.role-admin .b-batal,html[data-theme="light"] body.role-rider .b-batal{background:#fde3e8;color:#b4123a;border-color:#f4b4c1}
 html[data-theme="dark"] body.role-admin .b-baru,html[data-theme="dark"] body.role-rider .b-baru{background:#4a3a14;color:#ffd98a;border-color:#8a6d22}
 html[data-theme="dark"] body.role-admin .b-diterima,html[data-theme="dark"] body.role-admin .b-diambil,
 html[data-theme="dark"] body.role-rider .b-diterima,html[data-theme="dark"] body.role-rider .b-diambil{background:#1d3a66;color:#bcd6ff;border-color:#3d68a8}
-html[data-theme="dark"] body.role-admin .b-selesai,html[data-theme="dark"] body.role-rider .b-selesai{background:#46171D;color:#F0A9B2;border-color:#8A2F3B}
+html[data-theme="dark"] body.role-admin .b-selesai,html[data-theme="dark"] body.role-rider .b-selesai{background:#0B3B26;color:#6EE7B7;border-color:#166B47}
 html[data-theme="dark"] body.role-admin .b-batal,html[data-theme="dark"] body.role-rider .b-batal{background:#5a1f2d;color:#ffc2cf;border-color:#a8445a}
 
 /* Bar amaran (menggantikan gaya sebaris yang gelap) */

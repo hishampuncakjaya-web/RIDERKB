@@ -12,7 +12,7 @@ button,.btn{font-weight:800!important;letter-spacing:0!important}
 .btn{border-radius:14px!important;box-shadow:0 4px 0 rgba(18,42,65,.12)}
 .badge{font-weight:800!important}
 /* Customer: fresh green marketplace */
-body.role-customer{--bg:#FBF7F2;--card:#fff;--card2:#F7F0E8;--line:#E8D5D8;--txt:#172b45;--mut:#52647a;--grn:#941526;--red:#e04444;--org:#f3a51b;background:#FBF7F2!important;color:#172b45!important}
+body.role-customer{--bg:#FBF7F2;--card:#fff;--card2:#F7F0E8;--line:#E8D5D8;--txt:#172b45;--mut:#52647a;--grn:#159447;--red:#e04444;--org:#f3a51b;background:#FBF7F2!important;color:#172b45!important}
 .role-customer .wrap{max-width:560px!important}
 .role-customer header{background:linear-gradient(125deg,#7A0A19,#16a34a 58%,#C96E7A)!important;color:#fff!important;border-radius:0 0 28px 28px!important;padding:22px 20px 25px!important;box-shadow:0 10px 24px #087c3c22}
 .role-customer header h1{font-size:clamp(25px,6vw,32px)!important;color:#fff!important}
@@ -28,7 +28,7 @@ body.role-customer{--bg:#FBF7F2;--card:#fff;--card2:#F7F0E8;--line:#E8D5D8;--txt
 .role-customer .btn.back{background:#fff!important;color:#29415a!important;border:1px solid #cbd7e2!important}
 .role-customer #map{border:2px solid #E4CFD2!important;border-radius:20px!important}
 /* Rider: confident orange workflow */
-body.role-rider{--bg:#fff8ed;--card:#fff;--card2:#fff0d7;--line:#f0dfc4;--txt:#172b45;--mut:#52647a;--grn:#941526;--org:#ee9417;--red:#d94b3d;background:#fff8ed!important;color:#172b45!important}
+body.role-rider{--bg:#fff8ed;--card:#fff;--card2:#fff0d7;--line:#f0dfc4;--txt:#172b45;--mut:#52647a;--grn:#159447;--org:#ee9417;--red:#d94b3d;background:#fff8ed!important;color:#172b45!important}
 .role-rider .wrap{max-width:620px!important}
 .role-rider .hd{background:linear-gradient(125deg,#d97706,#f59e0b 60%,#fbbf24)!important;color:#fff!important;border-radius:0 0 28px 28px!important;padding:22px 18px!important;box-shadow:0 10px 24px #b76b0d24}
 .role-rider .hd h1,.role-rider .hd .sm,.role-rider .hd .tag{color:#fff!important}
@@ -41,7 +41,7 @@ body.role-rider{--bg:#fff8ed;--card:#fff;--card2:#fff0d7;--line:#f0dfc4;--txt:#1
 .role-rider .ridercard{border-top:4px solid #f59e0b!important}
 .role-rider .stats>*,.role-rider .stat{background:#fff!important;color:#172b45!important;border:1px solid #f0dfc4!important;border-radius:18px!important}
 /* Vendor: purple storefront */
-body.role-vendor{--bg:#faf5ff;--card:#fff;--card2:#f3e8ff;--line:#e8d9f6;--txt:#172b45;--mut:#52647a;--grn:#941526;--org:#8b43c7;--red:#d94870;background:#faf5ff!important;color:#172b45!important}
+body.role-vendor{--bg:#faf5ff;--card:#fff;--card2:#f3e8ff;--line:#e8d9f6;--txt:#172b45;--mut:#52647a;--grn:#159447;--org:#8b43c7;--red:#d94870;background:#faf5ff!important;color:#172b45!important}
 .role-vendor .wrap{max-width:650px!important}
 .role-vendor .hd{background:linear-gradient(125deg,#6b21a8,#9333ea 60%,#c084fc)!important;color:#fff!important;border-radius:0 0 28px 28px!important;padding:22px 18px!important;box-shadow:0 10px 24px #6b21a822}
 .role-vendor .hd h1,.role-vendor .hd .sm,.role-vendor .hd .tag{color:#fff!important}
@@ -54,7 +54,7 @@ body.role-vendor{--bg:#faf5ff;--card:#fff;--card2:#f3e8ff;--line:#e8d9f6;--txt:#
 .role-vendor .oc{border-left-width:5px!important}
 .role-vendor .stats>*,.role-vendor .stat{background:#fff!important;color:#172b45!important;border:1px solid #e8d9f6!important;border-radius:18px!important}
 /* Admin: blue command centre, dark navy radar */
-body.role-admin{--bg:#edf5ff;--card:#fff;--card2:#e7f0fc;--line:#d4e2f1;--txt:#172b45;--mut:#52647a;--grn:#941526;--org:#e99a19;--red:#dc4545;background:#edf5ff!important;color:#172b45!important}
+body.role-admin{--bg:#edf5ff;--card:#fff;--card2:#e7f0fc;--line:#d4e2f1;--txt:#172b45;--mut:#52647a;--grn:#159447;--org:#e99a19;--red:#dc4545;background:#edf5ff!important;color:#172b45!important}
 .role-admin .wrap{max-width:1180px!important}
 .role-admin .hd{background:linear-gradient(125deg,#12345b,#1764a5 65%,#2788cf)!important;color:#fff!important;border-radius:0 0 28px 28px!important;padding:22px 20px!important;box-shadow:0 10px 26px #12345b24}
 .role-admin .hd h1,.role-admin .hd .sm,.role-admin .hd .tag{color:#fff!important}
