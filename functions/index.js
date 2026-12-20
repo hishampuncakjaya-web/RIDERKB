@@ -454,7 +454,8 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
   if (action === 'pickup' || action === 'complete') { try { await settleApi.escrowVendorPay(orderId); } catch (e) { console.error('escrowVendorPay', orderId, e); } }
   if (action === 'complete') {
     try { await settleApi.escrowRiderMarkup(orderId); } catch (e) { console.error('escrowRiderMarkup', orderId, e); }
-    try { await settleApi.settleDelivery(orderId); } catch (e) { console.error('settleDelivery', orderId, e); }
+    try { await settleApi.settleDelivery(orderId); } catch (e) { console.error('settleDelivery', orderId, e); }    /* Kedai Dicari (P0): rekod permintaan sebenar SELEPAS wang selesai; ralat tidak menjejaskan pesanan. Trigger RTDB tidak berjalan di Vercel. */
+    try { await grow.onOrderDone(orderId); } catch (e) { console.error('growOnOrderDone', orderId, e); }
   }
   return { ok:true, orderId, status: action === 'pickup' ? 'diambil' : 'selesai' };
 });
@@ -1003,6 +1004,11 @@ exports.refClick = onRequest({ region: REGION }, pb.refClick);
 exports.adminListRewards = onCall({ region: REGION }, pb.adminListRewards);
 exports.adminReviewReward = onCall({ region: REGION }, pb.adminReviewReward);
 exports.adminResolveFlag = onCall({ region: REGION }, pb.adminResolveFlag);
+/* Enjin Pertumbuhan P0: Kedai Dicari, Sokong Kedai, Jemput Peniaga (grow/* pelayan sahaja; tiada wang disentuh). */
+const grow = require("./grow")(db, requireAuth, isAdmin, feat, { push, ensureCode: async (uid) => { try { const p = await pb.ensure(uid); return (p && p.code) || null; } catch (_) { return null; } },
+  accountCreated: async (uid) => Date.parse((await getAuth().getUser(uid)).metadata.creationTime) });
+exports.grow = onCall({ region: REGION, timeoutSeconds: 60 }, grow.api.grow);
+exports.adminGrow = onCall({ region: REGION, timeoutSeconds: 300 }, grow.api.adminGrow);
 
 const settleApi = require("./settle")(db, isAdmin, pb);
 exports.adminApplyLedger = onCall({ region: REGION }, settleApi.adminApplyLedger);
