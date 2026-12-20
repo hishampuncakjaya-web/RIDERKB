@@ -14,6 +14,8 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
 .it{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
 .it b{font-size:14.5px}.src{font-size:12px;color:var(--mut)}.pill{display:inline-block;font:800 11px system-ui;border-radius:20px;padding:2px 8px;margin-left:6px;background:#FDECEE;color:#9B0D1B}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.kv label{font-size:12px;font-weight:700;color:var(--mut)}.kv input{width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.mt{width:100%;border-collapse:collapse;font-size:13px}.mt th,.mt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.mt th{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}.mt td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.fn{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 12px}.fn div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.fn b{display:block;font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums}.fn span{font-size:11.5px;color:var(--mut)}
 .fl span{display:inline-block;margin-right:12px;font-weight:700}.on{color:#11683a}.off{color:var(--red)}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -28,6 +30,9 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
     <div class="card"><h2>Calon kedai</h2>
       <div class="tabs" id="tabs"></div>
       <div id="list" class="mut">Memuatkan…</div></div>
+    <div class="card"><h2>Metrik pertumbuhan</h2><div class="mut">Diukur daripada data sebenar: klik pautan kongsi, jemputan, pendaftaran dan <b>pesanan selesai</b> di kedai yang diaktifkan. Angka 0 bermaksud belum berlaku — tiada anggaran.</div>
+      <div class="tabs" id="mDays" style="margin-top:8px"><button type="button" data-d="7" class="on">7 hari</button><button type="button" data-d="30">30 hari</button><button type="button" data-d="90">90 hari</button></div>
+      <div id="met" class="mut">Memuatkan…</div></div>
     <div class="card"><h2>Imbas pesanan lepas</h2><div class="mut">Kumpul calon daripada pesanan Tempah yang sudah selesai (idempoten — pesanan yang sama tidak dikira dua kali).</div>
       <button class="btn" id="scan" type="button" style="margin-top:8px">Imbas 30 hari</button> <span id="scanMsg" class="mut"></span></div>
     <div class="card"><h2>Ambang</h2><div class="kv" id="cfg"></div><button class="btn" id="cfgSave" type="button" style="margin-top:8px">Simpan ambang</button> <span id="cfgMsg" class="mut"></span>
@@ -66,7 +71,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
       if(['semakan','dicari','dijemput'].indexOf(cur)>=0) a.push('<button class="btn" data-a="merge" data-id="'+r.id+'">Gabung ke…</button>');
       if(['dicari','dijemput','mendaftar'].indexOf(cur)>=0) a.push('<button class="btn g" data-a="activate" data-id="'+r.id+'">Aktifkan</button>','<button class="btn r" data-a="remove" data-id="'+r.id+'">Keluarkan</button>');
       return '<div class="it"><div><b>'+esc(r.name)+'</b><span class="pill">'+esc(r.area)+'</span><span class="pill">'+esc(CAT[r.cat]||r.cat)+'</span>'
-        +'<div class="src">Pesanan: '+(s.orders||0)+' · Carian (pengguna unik): '+(s.misses||0)+' · Penyokong dikira: '+(s.supporters||0)+(s.suggest?' · dicadang pelanggan':'')
+        +'<div class="src">Pesanan: '+(s.orders||0)+' · Carian (pengguna unik): '+(s.misses||0)+' · Penyokong dikira: '+(s.supporters||0)+(s.suggest?' · dicadang pelanggan':'')+(s.scout?' · dijumpai '+esc(r.scoutN||'')+' ('+esc(r.scoutRole==='vendor'?'Vendor':'Rider')+')':'')+(r.invitedBy?' · dijemput '+esc(r.invitedBy.n||'')+' ('+esc(r.invitedBy.role==='vendor'?'Vendor':'Rider')+')':'')+(r.pc?' · poskod '+esc(r.pc)+(r.town?' '+esc(r.town):''):'')
         +(r.geo?' · <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+r.geo.lat+'&mlon='+r.geo.lng+'#map=17/'+r.geo.lat+'/'+r.geo.lng+'">peta (anggaran)</a>':'')
         +(r.vendorUid?' · Vendor: '+esc(r.vendorUid.slice(0,8))+'… '+(r.vendorApproved?'<b class="on">diluluskan</b>':'<b class="off">belum lulus</b>'):'')
         +(r.mergedInto?' · digabung':'')+'</div></div><div>'+a.join('')+'</div></div>';
@@ -87,12 +92,31 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
     if(!p) return; b.disabled=true;
     p.then(function(d){ if(d&&d.notified!=null) alert(d.notified+' penyokong dimaklumkan.'); return load(); }).catch(function(e){ b.disabled=false; alert(e.message); });
   };
+  var mD=7, FN=[['klik','Klik pautan kongsi'],['invview','Buka pautan jemputan'],['support','Sokongan'],['suggest','Cadangan pelanggan'],['scout','Dijumpai Rider/Vendor'],['invite','Jemputan dijana'],['claim','Peniaga mendaftar'],['activate','Kedai diaktifkan'],['order','Pesanan Tempah (calon)'],['miss','Carian tanpa hasil']];
+  var SRC={wa:'WhatsApp',fb:'Facebook',tt:'TikTok',ig:'Instagram',kongsi:'Kongsi (telefon)',kad:'Kad episod',jejak:'Halaman Jejak',copy:'Salin pautan'};
+  function dt(t){ return t?new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short'}):'—'; }
+  function metrics(){
+    $('met').textContent='Memuatkan…';
+    G('stats',{days:mD}).then(function(m){
+      var t=m.tot||{}, klik=0, bySrc=[]; Object.keys(t).forEach(function(k){ if(k.indexOf('klik_')===0){ klik+=t[k]; bySrc.push([SRC[k.slice(5)]||k.slice(5),t[k]]); } }); t.klik=klik;
+      bySrc.sort(function(a,b){return b[1]-a[1]});
+      var bs=m.byStatus||{};
+      $('met').innerHTML='<div class="fn">'+FN.map(function(f){ return '<div><b>'+(t[f[0]]||0)+'</b><span>'+f[1]+'</span></div>'; }).join('')
+        +'<div><b>'+(m.orders||0)+'</b><span>Pesanan selesai di kedai aktif (semua masa)</span></div><div><b>'+(m.withOrders||0)+'</b><span>Kedai aktif yang sudah ada pesanan</span></div></div>'
+        +(bySrc.length?'<div class="mut" style="margin-bottom:8px">Klik ikut sumber: '+bySrc.map(function(x){return esc(x[0])+' <b>'+x[1]+'</b>'}).join(' · ')+'</div>':'')
+        +'<div class="mut" style="margin-bottom:8px">Calon ikut status: '+ST.map(function(s){return s[1]+' <b>'+(bs[s[0]]||0)+'</b>'}).join(' · ')+'</div>'
+        +((m.shops||[]).length?'<div style="overflow-x:auto"><table class="mt"><thead><tr><th>Kedai diaktifkan</th><th>Poskod</th><th>Penggerak</th><th>Diaktifkan</th><th>Pesanan pertama</th><th style="text-align:right">Pesanan selesai</th></tr></thead><tbody>'
+          +m.shops.map(function(x){ return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.pc||'—')+'</td><td>'+esc(x.scout||'—')+'</td><td>'+dt(x.activatedAt)+'</td><td>'+dt(x.first)+'</td><td class="n">'+x.orders+'</td></tr>'; }).join('')+'</tbody></table></div>'
+          :'<div class="mut">Belum ada kedai yang diaktifkan melalui Kedai Dicari.</div>');
+    }).catch(function(e){ $('met').textContent=e.message; });
+  }
+  $('mDays').onclick=function(e){ var b=e.target.closest('[data-d]'); if(!b) return; mD=+b.dataset.d; Array.prototype.forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); }); metrics(); };
   $('scan').onclick=function(){ var b=this; b.disabled=true; $('scanMsg').textContent='Mengimbas…'; G('scan',{days:30}).then(function(d){ $('scanMsg').textContent=d.seen+' pesanan disemak, '+d.added+' rekod baharu.'; load(); }).catch(function(e){ $('scanMsg').textContent=e.message; }).then(function(){ b.disabled=false; }); };
   $('cfgSave').onclick=function(){ var set={}; Array.prototype.forEach.call(document.querySelectorAll('#cfg [data-k]'),function(i){ set[i.dataset.k]=+i.value; }); $('cfgMsg').textContent='…'; G('settings',{set:set}).then(function(){ $('cfgMsg').textContent='Disimpan ✓'; }).catch(function(e){ $('cfgMsg').textContent=e.message; }); };
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
-    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); metrics();
   });
 })();
 </script>

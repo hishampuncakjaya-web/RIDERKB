@@ -21,9 +21,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .sh{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .sh h3{margin:0 0 6px;font-size:18px}.sh label{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:12px 0;line-height:1.4}.sh input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--or)}
 .lnk{background:var(--soft);border-radius:12px;padding:10px;font-size:12.5px;word-break:break-all;margin:10px 0;color:var(--mr)}
-html body .btn.gd{background:var(--gold)!important;color:var(--mr2)!important;box-shadow:none!important}html body .btn.gh{background:#fff!important;color:var(--mr)!important;border:1.5px solid #e2d6d0!important;box-shadow:none!important}
+html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){background:var(--gold)!important;color:var(--mr2)!important;box-shadow:none!important}html body:not(.role-admin) .btn.gh:not(.x1):not(.x2):not(.x3):not(.x4){background:#fff!important;color:var(--mr)!important;border:1.5px solid #e2d6d0!important;box-shadow:none!important}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .note{font-size:12px;color:var(--mut);margin-top:10px}
+.sf{display:grid;gap:8px;margin-top:10px}.sf input,.sf select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+.sf .two{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.sf label{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4}.sf input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--or)}
+.gps{font-size:12.5px;color:var(--mut)}.ok{color:#0F7A3D!important}.bad{color:#B10F22!important}
+#bd{background:linear-gradient(135deg,var(--mr),var(--mr2));color:#fff;border:0}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -39,6 +43,17 @@ html body .btn.gd{background:var(--gold)!important;color:var(--mr2)!important;bo
     <div class="card" id="msg">Memuatkan…</div>
     <div class="card hide" id="box"><div class="ar" id="ar"></div><div id="list"></div>
       <div class="note">Ganjaran (jika ada) hanya melalui Program Pembimbing sedia ada selepas kedai mendaftar menggunakan kod anda dan diluluskan Admin. Tiada ganjaran berganda.</div></div>
+    <div class="card hide" id="sc"><b style="font-size:16px">+ Saya jumpa kedai baharu</b><div class="mut">Kedai sebenar yang belum ada di MYRIDERKU? Cadangkan — Admin semak dahulu sebelum dipaparkan kepada pelanggan.</div>
+      <button class="btn gd full" type="button" id="scOpen" style="margin-top:10px">Cadang kedai yang saya jumpa</button>
+      <form class="sf hide" id="sf" autocomplete="off" novalidate>
+        <input id="sN" maxlength="60" placeholder="Nama kedai (cth: Nasi Kukus Pak Mat)" required>
+        <select id="sC"><option value="makan">Makanan / minuman</option><option value="barang">Barang / runcit / pasar</option><option value="lain">Lain-lain</option></select>
+        <div class="two"><input id="sP" inputmode="numeric" maxlength="5" pattern="\d{5}" placeholder="Poskod" required><input id="sT" maxlength="30" placeholder="Bandar (pilihan)"></div>
+        <button class="btn gh" type="button" id="sG">📍 Guna lokasi saya sekarang (pilihan)</button><div class="gps" id="sGi">Lokasi dibundarkan ~500m, untuk memadankan pesanan berdekatan sahaja.</div>
+        <label><input type="checkbox" id="sK"> Ini kedai sebenar yang masih beroperasi. Saya tidak menulis alamat rumah atau nombor telefon sesiapa.</label>
+        <button class="btn full" type="submit" id="sS" disabled>Hantar cadangan</button><div class="note" id="sO"></div>
+      </form></div>
+    <div class="card hide mg-bd" id="bd"></div>
   </div>
 </div>
 <script>
@@ -49,11 +64,11 @@ html body .btn.gd{background:var(--gold)!important;color:var(--mr2)!important;bo
 </script>
 <script src="v81-callables.js?v=109"></script>
 <script src="mrk-loc.js?v=1"></script>
-<script src="mrk-grow.js?v=1"></script>
+<script src="mrk-grow.js?v=2"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, ROLE=window.MYRIDERKU_ROLE, G=window.MRKGrow, esc=G.esc, app=firebase.app(ROLE);
-  var area=G.myState(), items=[], states=[];
+  var area=G.myState(), items=[], states=[], geo=null;
   function toast(t){ $('msg').classList.remove('hide'); $('msg').textContent=t; setTimeout(function(){ if(items.length) $('msg').classList.add('hide'); },4000); }
   window.toast=toast;
   function err(e){ return String((e&&e.message)||'Ralat. Cuba lagi.'); }
@@ -62,16 +77,37 @@ html body .btn.gd{background:var(--gold)!important;color:var(--mr2)!important;bo
     return G.call('list',x).then(function(r){
       if(!r.on||!r.jemput){ $('msg').textContent='Ciri Jemput Peniaga belum diaktifkan oleh Admin MYRIDERKU.'; $('box').classList.add('hide'); return; }
       states=r.states||[]; items=(r.items||[]).filter(function(i){ return i.status==='dicari'||i.status==='dijemput'; });
-      $('msg').classList.add('hide'); $('box').classList.remove('hide'); draw();
+      $('msg').classList.add('hide'); $('box').classList.remove('hide'); $('sc').classList.remove('hide'); draw();
+      if(r.kawasan) G.css(), G.board(area).then(function(b){ if(!b||!b.on) return; $('bd').classList.remove('hide'); G.drawBoard($('bd'),b); });
     }).catch(function(e){ $('msg').textContent=err(e); });
   }
   function draw(){
     $('ar').innerHTML=['Semua'].concat(states).map(function(s){ var on=(s==='Semua'&&!area)||s===area; return '<button type="button" data-a="'+esc(s)+'" class="'+(on?'on':'')+'">'+esc(s.replace('W.P. ',''))+'</button>'; }).join('');
-    $('list').innerHTML=items.length?items.map(function(i){ return '<div class="it"><div class="t"><b>'+esc(i.name)+'</b><small>'+esc(i.catN)+' · '+esc(i.area)+(i.supporters?' · '+i.supporters+' penyokong':'')+'</small></div><button class="btn gd" type="button" data-i="'+esc(i.id)+'">Saya kenal peniaga ini</button></div>'; }).join('')
+    $('list').innerHTML=items.length?items.map(function(i){ return '<div class="it"><div class="t"><b>'+esc(i.name)+'</b><small>'+esc(i.catN)+' · '+esc(i.pc?i.pc+(i.town?' '+i.town:''):i.area)+(i.scoutN?' · dijumpai '+esc(i.scoutN):'')+(i.supporters?' · '+i.supporters+' penyokong':'')+'</small></div><button class="btn gd" type="button" data-i="'+esc(i.id)+'">Saya kenal peniaga ini</button></div>'; }).join('')
       :'<div class="mut" style="padding:8px 0">Tiada kedai dicari untuk kawasan ini buat masa ini.</div>';
   }
   $('ar').onclick=function(e){ var b=e.target.closest('[data-a]'); if(!b) return; area=b.dataset.a==='Semua'?null:b.dataset.a; load(); };
   $('list').onclick=function(e){ var b=e.target.closest('[data-i]'); if(!b) return; var it=items.find(function(x){return x.id===b.dataset.i}); if(it) sheet(it); };
+  $('scOpen').onclick=function(){ this.classList.add('hide'); $('sf').classList.remove('hide'); $('sN').focus(); };
+  $('sK').onchange=function(){ $('sS').disabled=!this.checked; };
+  $('sP').oninput=function(){ this.value=this.value.replace(/\D/g,'').slice(0,5); };
+  $('sG').onclick=function(){
+    if(!navigator.geolocation){ $('sGi').textContent='Lokasi tidak disokong pada peranti ini.'; return; }
+    $('sGi').textContent='Mendapatkan lokasi…';
+    navigator.geolocation.getCurrentPosition(function(p){ geo={lat:p.coords.latitude,lng:p.coords.longitude}; $('sGi').className='gps ok'; $('sGi').textContent='Lokasi ditambah ✓ (dibundarkan ~500m)'; },
+      function(){ geo=null; $('sGi').className='gps bad'; $('sGi').textContent='Lokasi tidak dapat diambil — tidak mengapa, poskod sudah memadai.'; },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+  };
+  $('sf').onsubmit=function(e){
+    e.preventDefault(); var b=$('sS'), pc=$('sP').value;
+    if(!/^\d{5}$/.test(pc)){ $('sO').className='note bad'; $('sO').textContent='Masukkan poskod 5 angka.'; return; }
+    var x={name:$('sN').value.trim(),cat:$('sC').value,pc:pc,town:$('sT').value.trim(),consent:true,as:ROLE}; if(geo){ x.lat=geo.lat; x.lng=geo.lng; }
+    b.disabled=true; b.textContent='Menghantar…';
+    G.call('scout',x).then(function(r){
+      $('sO').className='note ok'; $('sO').textContent=r.review?'Terima kasih! Cadangan dihantar untuk semakan Admin. Nama anda dicatat sebagai penemu kedai ini.':(r.mine?'Kedai ini sudah ada dalam senarai dan anda dicatat sebagai penemunya.':'Kedai ini sudah ada dalam senarai Kedai Dicari — terima kasih!');
+      $('sN').value=''; $('sT').value=''; $('sK').checked=false; geo=null; $('sGi').className='gps'; $('sGi').textContent='Lokasi dibundarkan ~500m, untuk memadankan pesanan berdekatan sahaja.'; b.textContent='Hantar cadangan';
+      load();
+    }).catch(function(e){ b.disabled=false; b.textContent='Hantar cadangan'; $('sO').className='note bad'; $('sO').textContent=err(e); });
+  };
   function sheet(it){
     var ov=document.createElement('div'); ov.className='ov';
     ov.innerHTML='<div class="sh" role="dialog" aria-modal="true"><h3>Jemput '+esc(it.name)+'</h3><div class="mut">Pautan jemputan menunjukkan permintaan sebenar pelanggan (tanpa maklumat peribadi) dan nama ringkas anda.</div>'

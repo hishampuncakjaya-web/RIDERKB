@@ -150,6 +150,61 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   await T('Pautan kongsi ?dicari= menyerlahkan kedai berkenaan', async () => {
     await pc.goto(SHOP + '?dicari=-NGrowAAA01&src=wa'); await pc.waitForSelector('.mg-i.fx[data-gid="-NGrowAAA01"]', { timeout: 30000 });
   });
+  const YMD = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10).replace(/-/g, '');
+  await T('P1: klik pautan kongsi ?src=wa direkod sebagai metrik klik_wa (sekali sahaja setiap sesi)', async () => {
+    let n = null; for (let i = 0; i < 20 && !n; i++) { await pc.waitForTimeout(500); n = await dbGet('grow/stats/' + YMD + '/klik_wa'); }
+    ok(n === 1, 'klik_wa=' + n);
+    await pc.reload(); await pc.waitForSelector('.mg-i.fx', { timeout: 30000 }); await pc.waitForTimeout(2500);
+    ok((await dbGet('grow/stats/' + YMD + '/klik_wa')) === 1, 'dikira berganda dalam sesi sama');
+  });
+
+  // ---------- P1: Scout (Rider jumpa kedai baharu) ----------
+  await T('P1 Rider: "+ Saya jumpa kedai baharu" → poskod wajib + persetujuan → calon semakan dengan nama penemu', async () => {
+    await pr.goto('http://127.0.0.1:8088/kedai-dicari.html?as=rider'); await pr.waitForSelector('#sc:not(.hide)', { timeout: 30000 });
+    await pr.click('#scOpen'); await pr.fill('#sN', 'Laksa Kuala Pak Su'); await pr.selectOption('#sC', 'makan'); await pr.fill('#sP', '16xx0'); await pr.fill('#sT', 'Kota Bharu');
+    ok(await pr.$eval('#sS', (b) => b.disabled), 'hantar tanpa persetujuan');
+    await pr.check('#sK'); ok((await pr.inputValue('#sP')) === '160', 'poskod terima huruf'); await pr.click('#sS');
+    await pr.waitForFunction(() => /Admin|poskod/i.test(document.getElementById('sO').textContent), null, { timeout: 15000 });
+    ok(/5 angka/.test(await pr.textContent('#sO')), 'poskod tidak sah diterima');
+    await pr.fill('#sP', '16100'); await pr.click('#sS');
+    await pr.waitForFunction(() => /semakan Admin/.test(document.getElementById('sO').textContent), null, { timeout: 20000 });
+    const all = (await dbGet('grow/cand')) || {}, c = Object.values(all).find((x) => /Laksa Kuala Pak Su/i.test(x.name));
+    ok(c && c.status === 'semakan' && c.pc === '16100' && c.area === 'Kelantan' && c.scoutBy === rUid && c.scoutN === 'Hakim R.', JSON.stringify(c));
+    ok(!(await pr.textContent('#list')).includes('Laksa Kuala'), 'dipaparkan sebelum lulus');
+    if (SHOTS) { await pr.$eval('#sc', (e) => e.scrollIntoView()); await pr.screenshot({ path: SHOTS + '/grow-scout.png' }); }
+  });
+
+  // ---------- P1: Misi Kawasan, Battle, Kad episod ----------
+  await dbPut('grow/cand/-NGrowCCC03', { name: 'Ayam Percik Mek Na', nameKey: 'ayampercikmekna', cat: 'makan', area: 'Kelantan', pc: '16100', town: 'Kota Bharu', status: 'dicari', src: { orders: 2 }, createdAt: now, updatedAt: now });
+  await dbPut('grow/cand/-NGrowDDD04', { name: 'Kedai Sedia Ada', nameKey: 'kedaisediaada', cat: 'makan', area: 'Kelantan', pc: '16100', town: 'Kota Bharu', status: 'aktif', vendorUid: 'VSHOPG1', scoutBy: rUid, scoutN: 'Hakim R.', scoutRole: 'rider', src: { scout: 1 }, activatedAt: now, notifiedAt: now, createdAt: now, updatedAt: now });
+  await dbPut('vorders/VSHOPG1/ordGrUi01', { status: 'selesai', createdAt: now, total: 12 });
+  for (const k of ['cabaranKawasan', 'kadViral']) await setFlag(k, true);
+  await T('P1 Customer: Misi Kawasan (poskod 16100: 1/2 aktif), Battle minggu ini & Penggerak terbaik — dari data sebenar', async () => {
+    await pc.goto(SHOP); await shopReady(); await pc.waitForSelector('#mgBoard .mg-m', { timeout: 30000 });
+    const t = await pc.textContent('#mgBoard');
+    ok(/16100 Kota Bharu/.test(t) && /1\/2 aktif/.test(t), t); ok(/Battle Kawasan/.test(t) && /11/.test(t), 'mata battle: ' + t);
+    ok(/Hakim R\./.test(t) && /1 kedai aktif/.test(t), 'penggerak: ' + t);
+    for (const bad of ['+6013', 'ABC123', rUid]) ok(!t.includes(bad), 'bocor: ' + bad);
+    if (SHOTS) await (await pc.$('#mgBoard')).screenshot({ path: SHOTS + '/grow-misi-battle.png' });
+  });
+  await T('P1 Customer: Kongsi dengan kadViral → kad episod (gambar) + WhatsApp dengan src=kad', async () => {
+    await pc.evaluate(() => { try { navigator.canShare = undefined; navigator.share = undefined; } catch (_) {} });
+    await pc.click('[data-gk="-NGrowAAA01"]'); await pc.waitForSelector('.mg-ov .mg-cd img', { timeout: 15000 });
+    ok((await pc.getAttribute('.mg-ov img', 'src')).startsWith('data:image/png'), 'bukan gambar');
+    const wa = decodeURIComponent(await pc.getAttribute('.mg-ov a[href^="https://wa.me"]', 'href')); ok(wa.includes('src=kad') && wa.includes('Nasi Kerabu Kak Yah') && /sedang dicari/.test(wa), wa);
+    if (SHOTS) await pc.screenshot({ path: SHOTS + '/grow-kad-episod.png' });
+    await pc.click('.mg-ov button'); ok(!(await pc.$('.mg-ov')), 'tidak tertutup');
+  });
+  await T('P1 Admin: kad Metrik — klik ikut sumber, kedai diaktifkan dengan pesanan selesai & penggerak', async () => {
+    const ca = await ctx(false), pa = await ca.newPage(); pa.on('pageerror', (e) => errs.push('admin :: ' + e.message));
+    await pa.goto('http://127.0.0.1:8088/admin-grow.html'); await pa.evaluate((e) => firebase.app('admin').auth().signInWithEmailAndPassword(e, 'AdminRahsia1!'), ADMIN_EMAIL);
+    await pa.waitForSelector('#met table.mt', { timeout: 30000 });
+    const t = await pa.textContent('#met'); ok(/WhatsApp\s*1/.test(t), 'klik sumber: ' + t); ok(/Kedai Sedia Ada/.test(t) && /Hakim R\./.test(t), t);
+    ok((await pa.textContent('#met table.mt tbody tr td.n')).trim() === '1', 'pesanan selesai');
+    const l = await pa.textContent('#list'); ok(/dijumpai Hakim R\. \(Rider\)/.test(l) && /poskod 16100/.test(l), l);
+    if (SHOTS) { await pa.$eval('#met', (e) => e.scrollIntoView()); await pa.screenshot({ path: SHOTS + '/grow-admin-metrik.png' }); }
+    await ca.close();
+  });
   await T('Jejak: suis iklanJejak AKTIF → blok iklan kelihatan (halaman jejak tidak berubah selain itu)', async () => {
     const pj = await cc.newPage(); await pj.goto('http://127.0.0.1:8088/jejak.html?t=TIADATOKENSAH0000000000000');
     await pj.waitForFunction(() => !document.getElementById('iklan').classList.contains('hide'), null, { timeout: 20000 });

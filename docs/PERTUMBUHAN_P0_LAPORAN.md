@@ -73,3 +73,39 @@ Rujukan: `docs/PERTUMBUHAN_VIRAL_SPESIFIKASI.md` (bahagian 5.1–5.4).
 3. Semak tab **Semakan**: luluskan nama yang betul, tolak rumah persendirian atau kedai yang sudah berdaftar.
 4. Bila sudah ada beberapa kedai diluluskan, aktifkan **Jemput Peniaga**, kemudian **Iklan Jejak**.
 5. Bila sebuah kedai mendaftar dan Vendor diluluskan, tekan **Aktifkan** pada calon itu supaya penyokong dimaklumkan.
+
+---
+
+# Fasa P1 — Scout, Misi Kawasan, Battle mingguan, Kad episod, Metrik
+
+Dibina atas arahan Pengasas "ok awak buatkan yang terbaik" selepas perbandingan dengan dokumen *Community Viral Engine*. Semua bahagian di bawah suis (lalai **TUTUP**) dan **tidak menyentuh wang**.
+
+## Apa yang dibina
+
+| Ciri | Suis | Fungsi |
+|---|---|---|
+| **Saya jumpa kedai baharu** (Scout) | `jemputPeniaga` | Rider/Vendor yang diluluskan mencadangkan kedai sebenar: nama, kategori, **poskod wajib (5 angka)**, bandar (pilihan), lokasi GPS (pilihan, dibundarkan ~500m), persetujuan wajib. Masuk sebagai **Semakan**, nama penemu (ringkas, cth "Hakim R.") dicatat. Had 20/hari. |
+| **Misi Kawasan** | `cabaranKawasan` | Setiap poskod yang ada ≥ 2 kedai diluluskan: bar kemajuan *aktif / jumlah* (cth 16100 Kota Bharu 1/2 aktif). |
+| **Battle Kawasan mingguan** | `cabaranKawasan` | Mata dikira daripada data sebenar: +10 setiap kedai diaktifkan minggu ini, +1 setiap pesanan **selesai** di kedai itu (had 30/kedai). Juara minggu lepas dipaparkan. Minggu bermula Isnin 00:00 MYT. |
+| **Penggerak terbaik** | `cabaranKawasan` | Rider/Vendor yang menjumpai/menjemput kedai yang kini **aktif** (bukan sekadar klik). |
+| **Kad kongsi episod** | `kadViral` | Gambar 1080×1350 dijana dalam telefon (tiada muat naik, tiada Base64 ke RTDB). Episod 1 dicari → 2 N penyokong (hanya bila ≥ ambang) → 3 mendaftar → 4 AKTIF. Kongsi terus (Android) atau Muat turun + WhatsApp. |
+| **Metrik klik** | (sentiasa bila Kedai Dicari aktif) | Pautan `?dicari=…&src=wa|fb|tt|ig|kongsi|kad|jejak|copy` dikira sekali setiap sesi pelayar (had 500/kedai/hari). |
+| **Kad Metrik Admin** | — | `admin-grow.html`: 7/30/90 hari — klik ikut sumber, buka jemputan, sokongan, cadangan, scout, jemputan, pendaftaran, pengaktifan, **pesanan selesai di kedai aktif**, jadual kedai (poskod, penggerak, tarikh aktif, pesanan pertama). Senarai calon menunjukkan penemu, pengajak dan poskod. |
+
+## Keputusan reka bentuk (untung MYRIDERKU, tiada risiko)
+- **Tiada ganjaran baharu.** Ganjaran Rider/Vendor yang membawa kedai kekal melalui Program Pembimbing sedia ada (`mentor_mk_vendor_10pct`). Cadangan "komisen scout 90 hari" dalam dokumen luar **tidak** dibina kerana ia mengubah formula komisen (dilarang).
+- Mata Battle hanya daripada **pesanan selesai**, bukan klik atau tontonan — sukar dimanipulasi.
+- Kadar komisen tidak dipaparkan di mana-mana.
+- Tiada kiraan detik palsu, tiada janji, tiada heatmap lokasi individu.
+
+## Ujian P1 (emulator sahaja — BUKAN bukti LIVE)
+| Ujian | Keputusan |
+|---|---|
+| `grow.test.js` (P0 + Scout, Misi & Battle, Metrik) | 15/15 |
+| `grow-ui.emulator.js` (P0 + klik src=wa sekali/sesi, borang Scout, Misi/Battle/Penggerak, kad episod, Metrik Admin) | 18/18 |
+
+## Cara mengaktifkan P1 (selepas deploy)
+1. Pastikan P0 sudah berjalan beberapa hari dan ada kedai diluluskan dengan poskod.
+2. Kunci Ciri: aktifkan **Kad Kongsi Episod Kedai Dicari** (`kadViral`).
+3. Bila ≥ 2 kedai diluluskan dalam poskod yang sama, aktifkan **Misi Kawasan & Battle Kawasan Mingguan** (`cabaranKawasan`).
+4. Pantau Admin › Kedai Dicari › **Metrik pertumbuhan** — ukuran utama ialah *pesanan selesai di kedai aktif*, bukan klik.

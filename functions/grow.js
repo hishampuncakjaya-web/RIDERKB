@@ -393,10 +393,10 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
       const all = (await val('grow/cand')) || {}, st = d.status ? String(d.status) : null;
       const rows = await Promise.all(Object.entries(all).filter(([, c]) => c && (!st || c.status === st)).map(async ([id, c]) => {
         const v = c.vendorUid ? await val('vendors/' + c.vendorUid) : null;
-        return { id, name: c.name, cat: c.cat, area: c.area, status: c.status, src: c.src || {}, geo: c.geo || null, createdAt: c.createdAt, updatedAt: c.updatedAt, vendorUid: c.vendorUid || null, vendorApproved: !!(v && v.approved === true), mergedInto: c.mergedInto || null };
+        return { id, name: c.name, cat: c.cat, area: c.area, status: c.status, src: c.src || {}, geo: c.geo || null, createdAt: c.createdAt, updatedAt: c.updatedAt, vendorUid: c.vendorUid || null, vendorApproved: !!(v && v.approved === true), mergedInto: c.mergedInto || null, pc: c.pc || null, town: c.town || null, scoutN: c.scoutN || null, scoutRole: c.scoutRole || null, invitedBy: c.invitedBy ? { n: c.invitedBy.n || null, role: c.invitedBy.role || null } : null };
       }));
       rows.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      return { ok: true, rows: rows.slice(0, 300), states: STATES, cfg: await cfg(), flags: { kedaiDicari: await on('kedaiDicari'), sokongKedai: await on('sokongKedai'), jemputPeniaga: await on('jemputPeniaga') } };
+      return { ok: true, rows: rows.slice(0, 300), states: STATES, cfg: await cfg(), flags: { kedaiDicari: await on('kedaiDicari'), sokongKedai: await on('sokongKedai'), jemputPeniaga: await on('jemputPeniaga'), kadViral: await on('kadViral'), cabaranKawasan: await on('cabaranKawasan'), iklanJejak: await on('iklanJejak') } };
     }
     if (op === 'approve') {
       const c = await getC(d.id);

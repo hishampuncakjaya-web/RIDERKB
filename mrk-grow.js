@@ -11,6 +11,8 @@
   var call = function (op, x) { var v = V(); if (!v || !v.grow) return Promise.reject(new Error('API belum dimuat')); return v.grow(op, x || {}).then(function (r) { return r.data || {}; }); };
   var Q = new URLSearchParams(g.location.search);
   var focus = /^-?[A-Za-z0-9_-]{6,40}$/.test(Q.get('dicari') || '') ? Q.get('dicari') : null;
+  var hitSent = false;
+  function hit() { if (hitSent) return; hitSent = true; var src = Q.get('src'); if (!src) return; try { if (g.sessionStorage.getItem('mg_hit_' + (focus || '') + src)) return; g.sessionStorage.setItem('mg_hit_' + (focus || '') + src, '1'); } catch (_) {} var x = { src: src }; if (focus) x.c = focus; call('hit', x).catch(function () {}); }
   var toast = function (t) { if (typeof g.toast === 'function') g.toast(t); else alert(t); };
   var errMsg = function (e) { return String((e && e.message) || 'Ralat. Cuba lagi.').replace(/^(FirebaseError:\s*)/, ''); };
   function myState() {
@@ -27,7 +29,13 @@
       + '.mg-b{border:0;border-radius:12px;min-height:38px;padding:0 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:#E9B949;color:#22050A;display:inline-flex;align-items:center;gap:5px}.mg-b.on{background:#fff;color:#9B0D1B}.mg-b.gh{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}'
       + '.mg-f{display:flex;gap:6px;margin-top:10px}.mg-f input{flex:1;min-width:0;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;padding:0 12px;min-height:40px;font:inherit;font-size:14px}.mg-f input::placeholder{color:rgba(255,255,255,.6)}'
       + '.mg-miss{margin:12px 0;border:1.5px dashed #D3122A;background:#FDECEE;border-radius:16px;padding:14px;color:#4A0B13}.mg-miss b{display:block;font-size:15px}.mg-miss p{margin:4px 0 10px;font-size:13px;color:#5b6678}'
-      + '.mg-miss .mg-b{background:#D3122A;color:#fff}.mg-e{font-size:12.5px;opacity:.8;padding:8px 2px}';
+      + '.mg-miss .mg-b{background:#D3122A;color:#fff}.mg-e{font-size:12.5px;opacity:.8;padding:8px 2px}'
+      + '.mg-bd{margin-top:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:12px}.mg-bd h4{margin:0 0 6px;font-size:14px;color:#E9B949!important;display:flex;gap:6px;align-items:center}.mg-bd .r{font-size:11.5px;opacity:.75;margin:-2px 0 8px}'
+      + '.mg-ms{display:grid;gap:8px;margin-bottom:12px}.mg-m{background:rgba(255,255,255,.07);border-radius:12px;padding:9px 11px}.mg-m b{font-size:13.5px;color:#fff}.mg-m small{float:right;color:#F4D58A!important;font-size:12px;font-weight:700}'
+      + '.mg-pb{height:8px;border-radius:9px;background:rgba(255,255,255,.14);margin-top:6px;overflow:hidden}.mg-pb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#E9B949,#F4D58A)}'
+      + '.mg-rk{display:grid;gap:5px;margin-bottom:12px}.mg-rk div{display:flex;gap:8px;align-items:center;font-size:13px}.mg-rk .n{width:22px;height:22px;border-radius:50%;background:#E9B949;color:#22050A;font-weight:900;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}.mg-rk .p{margin-left:auto;color:#F4D58A;font-weight:800}'
+      + '.mg-ch{background:rgba(233,185,73,.15);border:1px solid rgba(233,185,73,.4);border-radius:12px;padding:8px 10px;font-size:12.5px;margin-bottom:10px}'
+      + '.mg-ov{position:fixed;inset:0;z-index:9999;background:rgba(34,5,10,.7);display:flex;align-items:center;justify-content:center;padding:16px}.mg-cd{background:#fff;border-radius:18px;padding:14px;max-width:380px;width:100%;text-align:center}.mg-cd img{width:100%;border-radius:12px}.mg-cd .mg-r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mg-cd a,.mg-cd button{min-height:44px;border-radius:12px;border:0;font:inherit;font-weight:800;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}.mg-cd .p1{background:#D3122A;color:#fff}.mg-cd .p2{background:#F6F2EE;color:#4A0B13}';
     d.head.appendChild(s);
   }
   function load(force) {
@@ -44,14 +52,66 @@
     return Promise.resolve(u);
   }
   function shareUrl(c, src) { return g.location.origin + '/customer-shop.html?dicari=' + encodeURIComponent(c) + '&src=' + src; }
+  /* ---------- P1: Misi Kawasan & Battle mingguan (data sebenar daripada pelayan) ---------- */
+  var boards = {};
+  function board(a) { var k = a || '*'; if (boards[k]) return boards[k]; return (boards[k] = call('board', a ? { area: a } : {}).catch(function () { return { on: false }; })); }
+  function drawBoard(bx, b) {
+    if (!b || !b.on) { bx.remove(); return; }
+    var lbl = function (x) { return esc(x.pc + (x.town ? ' ' + x.town : '')); }, h = '';
+    if (b.champion) h += '<div class="mg-ch">🏆 Juara minggu lepas: <b>' + lbl(b.champion) + '</b> (' + b.champion.n + ' mata)</div>';
+    if (b.missions && b.missions.length) h += '<h4>🎯 Misi Kawasan</h4><div class="r">Kedai yang dicari di setiap poskod — berapa yang sudah aktif di MYRIDERKU.</div><div class="mg-ms">'
+      + b.missions.slice(0, 6).map(function (m) { var pct = Math.round(100 * m.aktif / m.total); return '<div class="mg-m"><b>' + lbl(m) + '</b><small>' + m.aktif + '/' + m.total + ' aktif</small><div class="mg-pb"><i style="width:' + Math.max(pct, 3) + '%"></i></div></div>'; }).join('') + '</div>';
+    if (b.battle && b.battle.length) h += '<h4>⚔️ Battle Kawasan minggu ini</h4><div class="r">+' + b.rules.activate + ' mata setiap kedai diaktifkan · +1 setiap pesanan selesai di kedai itu</div><div class="mg-rk">'
+      + b.battle.slice(0, 5).map(function (x, i) { return '<div><span class="n">' + (i + 1) + '</span>' + lbl(x) + '<span class="p">' + x.n + '</span></div>'; }).join('') + '</div>';
+    if (b.scouts && b.scouts.length) h += '<h4>🧭 Penggerak terbaik</h4><div class="mg-rk">'
+      + b.scouts.slice(0, 3).map(function (x, i) { return '<div><span class="n">' + (i + 1) + '</span>' + esc(x.n) + ' <small style="opacity:.7">(' + (x.role === 'vendor' ? 'Vendor' : 'Rider') + ')</small><span class="p">' + x.all + ' kedai aktif</span></div>'; }).join('') + '</div>';
+    if (!h) h = '<div class="mg-e">Misi Kawasan bermula bila sekurang-kurangnya 2 kedai dicari diluluskan dalam poskod yang sama. Sokong & kongsi untuk memulakannya!</div>';
+    bx.innerHTML = h;
+  }
+  /* ---------- P1: Kad Kongsi episod (gambar dijana dalam telefon; angka sebenar sahaja) ---------- */
+  function episode(it) {
+    if (it.status === 'aktif') return ['EPISOD 4/4', 'KINI AKTIF di MYRIDERKU! 🎉', 'Terima kasih semua penyokong'];
+    if (it.status === 'mendaftar') return ['EPISOD 3/4', 'Hampir! Kedai sedang mendaftar', 'Sikit lagi boleh pesan terus'];
+    if (it.supporters) return ['EPISOD 2/4', it.supporters + ' orang sudah menyokong', 'Jom cukupkan sokongan kawasan kita'];
+    return ['EPISOD 1/4', 'Kedai ini sedang dicari!', 'Pelanggan mahu pesan dari sini'];
+  }
+  function wrap(cx, t, maxW) { var w = String(t).split(/\s+/), lines = [], cur = ''; w.forEach(function (x) { var n = cur ? cur + ' ' + x : x; if (cx.measureText(n).width > maxW && cur) { lines.push(cur); cur = x; } else cur = n; }); if (cur) lines.push(cur); return lines.slice(0, 3); }
+  function makeCard(it) {
+    var W = 1080, H = 1350, cv = d.createElement('canvas'); cv.width = W; cv.height = H; var cx = cv.getContext('2d'), ep = episode(it);
+    var g1 = cx.createLinearGradient(0, 0, W, H); g1.addColorStop(0, '#6B0F1B'); g1.addColorStop(1, '#22050A'); cx.fillStyle = g1; cx.fillRect(0, 0, W, H);
+    cx.fillStyle = 'rgba(233,185,73,.12)'; cx.beginPath(); cx.arc(W - 120, 140, 320, 0, 7); cx.fill();
+    var F = 'Inter,system-ui,sans-serif';
+    cx.fillStyle = '#E9B949'; cx.font = '800 44px ' + F; cx.fillText('MYRIDERKU', 80, 130);
+    cx.fillStyle = 'rgba(255,255,255,.75)'; cx.font = '700 34px ' + F; cx.fillText('KEDAI DICARI · ' + ep[0], 80, 190);
+    cx.fillStyle = '#fff'; cx.font = '900 96px ' + F; var y = 420; wrap(cx, it.name, W - 160).forEach(function (l) { cx.fillText(l, 80, y); y += 110; });
+    cx.fillStyle = '#F4D58A'; cx.font = '700 40px ' + F; cx.fillText((it.pc ? it.pc + (it.town ? ' ' + it.town : '') + ' · ' : '') + it.area, 80, y + 10);
+    cx.fillStyle = '#E9B949'; if (cx.roundRect) { cx.beginPath(); cx.roundRect(80, y + 80, W - 160, 230, 36); cx.fill(); } else cx.fillRect(80, y + 80, W - 160, 230);
+    cx.fillStyle = '#22050A'; cx.font = '900 62px ' + F; wrap(cx, ep[1], W - 240).slice(0, 2).forEach(function (l, i) { cx.fillText(l, 120, y + 170 + i * 72); });
+    cx.font = '600 36px ' + F; cx.fillText(ep[2], 120, y + 285);
+    cx.fillStyle = '#fff'; cx.font = '800 46px ' + F; cx.fillText('Sokong di MYRIDERKU', 80, H - 150);
+    cx.fillStyle = 'rgba(255,255,255,.7)'; cx.font = '600 32px ' + F; cx.fillText(g.location.host + ' · Kedai Dicari', 80, H - 95);
+    return cv;
+  }
+  function shareCard(it) {
+    var cv = makeCard(it), url = shareUrl(it.id, 'kad'), text = episode(it)[1] + ' — ' + it.name + '. Sokong di MYRIDERKU: ' + url;
+    cv.toBlob(function (b) {
+      var f = null; try { f = new File([b], 'myriderku-kedai-dicari.png', { type: 'image/png' }); } catch (_) {}
+      if (f && g.navigator.canShare && g.navigator.canShare({ files: [f] })) return g.navigator.share({ files: [f], text: text }).catch(function () {});
+      var ov = d.createElement('div'); ov.className = 'mg-ov'; var u = cv.toDataURL('image/png');
+      ov.innerHTML = '<div class="mg-cd"><img alt="Kad Kedai Dicari" src="' + u + '"><div class="mg-r2"><a class="p1" download="myriderku-kedai-dicari.png" href="' + u + '">Muat turun</a><a class="p1" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text) + '">WhatsApp</a></div><div class="mg-r2" style="grid-template-columns:1fr"><button type="button" class="p2">Tutup</button></div></div>';
+      ov.onclick = function (e) { if (e.target === ov || e.target.closest('button')) ov.remove(); }; d.body.appendChild(ov);
+    }, 'image/png');
+  }
   function share(it) {
+    if (data && data.kad) return shareCard(it);
     var text = 'Jom sokong ' + it.name + ' supaya boleh dipesan di MYRIDERKU!' + (it.supporters ? ' Sudah ' + it.supporters + ' orang menyokong.' : '');
     var url = shareUrl(it.id, 'wa');
     if (g.navigator.share) return g.navigator.share({ title: 'Kedai Dicari — MYRIDERKU', text: text, url: shareUrl(it.id, 'kongsi') }).catch(function () {});
     g.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
   }
   function item(it) {
-    return '<div class="mg-i' + (it.id === focus ? ' fx' : '') + '" data-gid="' + esc(it.id) + '"><div class="t"><b>' + esc(it.name) + '</b><small>' + esc(it.catN) + ' · ' + esc(it.area)
+    return '<div class="mg-i' + (it.id === focus ? ' fx' : '') + '" data-gid="' + esc(it.id) + '"><div class="t"><b>' + esc(it.name) + '</b><small>' + esc(it.catN) + ' · ' + esc(it.pc ? it.pc + (it.town ? ' ' + it.town : '') : it.area)
+      + (it.scoutN ? ' · dijumpai ' + esc(it.scoutN) : '')
       + (it.supporters ? ' · ' + it.supporters + ' penyokong' : '') + (it.status === 'mendaftar' ? ' · sedang mendaftar' : it.status === 'dijemput' ? ' · telah dijemput' : '') + '</small></div>'
       + (data.sokong ? '<button type="button" class="mg-b' + (it.mine ? ' on' : '') + '" data-gs="' + esc(it.id) + '">' + (it.mine ? '✓ Disokong' : '♥ Sokong') + '</button>' : '')
       + '<button type="button" class="mg-b gh" data-gk="' + esc(it.id) + '" aria-label="Kongsi">↗</button></div>';
@@ -64,6 +124,7 @@
     el.innerHTML = '<div class="mg-box"><h3>🔎 Kedai Dicari</h3><p>Kedai yang dicari pelanggan tetapi belum ada di MYRIDERKU. Sokong dan kongsi supaya kami jemput mereka.</p>'
       + '<div class="mg-ar">' + states.map(function (s) { var on = (s === 'Semua' && !area) || s === area; return '<button type="button" data-ga="' + esc(s) + '" class="' + (on ? 'on' : '') + '">' + esc(s.replace('W.P. ', '')) + '</button>'; }).join('') + '</div>'
       + (items.length ? '<div class="mg-l">' + items.slice(0, 12).map(item).join('') + '</div>' : '<div class="mg-e">Belum ada kedai dicari yang diluluskan untuk kawasan ini.</div>')
+      + (r.kawasan ? '<div class="mg-bd" id="mgBoard"></div>' : '')
       + (r.sokong ? '<form class="mg-f" data-gf="1"><input name="n" maxlength="60" placeholder="Cadangkan kedai kegemaran anda…" aria-label="Nama kedai"><button class="mg-b" type="submit">Cadang</button></form>' : '')
       + '</div>';
     el.onclick = function (e) {
@@ -72,6 +133,7 @@
       var k = e.target.closest('[data-gk]'); if (k) { var it2 = items.find(function (x) { return x.id === k.dataset.gk; }); if (it2) share(it2); }
     };
     var f = el.querySelector('[data-gf]'); if (f) f.onsubmit = function (e) { e.preventDefault(); suggest(f.n.value, f.querySelector('button')); };
+    if (r.kawasan) board(area).then(function (b) { var bx = el.querySelector('#mgBoard'); if (bx) drawBoard(bx, b); });
     if (focus && !render.scrolled) { render.scrolled = 1; var fx = el.querySelector('.mg-i.fx'); if (fx) setTimeout(function () { fx.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300); }
   }
   function support(it, el, btn) {
@@ -110,6 +172,7 @@
     var q = String(o.query || '').trim();
     load().then(function (r) {
       if (!r || !r.on || !host.isConnected) return;
+      hit();
       if (q) { if (o.empty && q.length >= 3 && !host.querySelector('.mg-miss')) missBox(host, q); return; }
       var el = d.getElementById('mrkGrow');
       if (!el || !host.contains(el)) { el = d.createElement('div'); el.id = 'mrkGrow'; host.appendChild(el); }
@@ -135,5 +198,5 @@
       if (d.readyState === 'complete') setTimeout(go, 0); else g.addEventListener('load', go);   // tunggu app Firebase peranan dimulakan
     } catch (_) {}
   }
-  g.MRKGrow = { shop: shop, claimHook: claimHook, call: call, myState: myState, esc: esc };
+  g.MRKGrow = { shop: shop, claimHook: claimHook, call: call, myState: myState, esc: esc, board: board, drawBoard: drawBoard, css: css };
 })(window);
