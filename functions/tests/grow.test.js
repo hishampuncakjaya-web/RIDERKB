@@ -194,6 +194,44 @@ const OLD = Date.now() - 30 * 864e5;
     const l = await A('list'); expect(l.rows.length > 3 && l.flags.kedaiDicari === true, 'list admin');
   });
 
+  await T('P1 Scout: Rider "Saya jumpa kedai" — persetujuan & poskod wajib, pelanggan ditolak, masuk semakan, nama scout dipapar selepas lulus', async () => {
+    await fails(G('R1', 'scout', { name: 'Satay Kajang Pak Long', pc: '43000' }), 'failed-precondition');
+    await fails(G('C1', 'scout', { name: 'Satay Kajang Pak Long', pc: '43000', consent: true }), 'permission-denied');
+    await fails(G('R1', 'scout', { name: 'Satay Kajang Pak Long', pc: '99999', consent: true }), 'invalid-argument');
+    await fails(G('R1', 'scout', { name: 'No 4 Jalan Rumah', pc: '43000', consent: true }), 'invalid-argument');
+    const r = await G('R1', 'scout', { name: 'Satay Kajang Pak Long', pc: '43000', town: 'Kajang', cat: 'makan', consent: true, lat: 2.99, lng: 101.79 });
+    expect(r.review && r.mine, 'semakan');
+    const c = await val('grow/cand/' + r.id); expect(c.area === 'Selangor' && c.pc === '43000' && c.town === 'Kajang' && c.scoutBy === 'R1' && c.scoutN === 'Ahmad H.' && c.src.scout === 1, JSON.stringify(c));
+    expect(!(await G(null, 'list')).items.some((x) => x.id === r.id), 'scout semakan kelihatan');
+    await A('approve', { id: r.id });
+    const it = (await G(null, 'list', { area: 'Selangor' })).items.find((x) => x.id === r.id); expect(it && it.scoutN === 'Ahmad H.' && it.pc === '43000', JSON.stringify(it));
+    const again = await G('R2', 'scout', { name: 'Satay Kajang Pak Long', pc: '43000', consent: true }); expect(again.id === r.id && !again.mine, 'pendua tidak dicipta');
+  });
+
+  await T('P1 Misi & Battle Kawasan: suis mati → tiada; data sebenar (kedai aktif +10, pesanan selesai di kedai gerakan), juara & scout', async () => {
+    expect((await G(null, 'board')).on === false, 'board hidup walaupun suis mati');
+    await flag('cabaranKawasan', true);
+    const s2 = await G('R1', 'scout', { name: 'Ayam Percik Wan', pc: '15050', town: 'Kota Bharu', consent: true }); await A('approve', { id: s2.id });
+    const t = Date.now();
+    await db.ref('vorders/VN').set({ o1: { status: 'selesai', createdAt: t - 3600e3 }, o2: { status: 'selesai', createdAt: t - 7200e3 }, o3: { status: 'batal', createdAt: t } });
+    await db.ref('grow/boardCache').remove();
+    const b = await G(null, 'board', { area: 'Kelantan' });
+    const m = b.missions.find((x) => x.pc === '15050'); expect(m && m.total === 2 && m.aktif === 1 && m.town === 'Kota Bharu', JSON.stringify(b.missions));
+    const bt = b.battle.find((x) => x.pc === '15050'); expect(bt && bt.n === 12, 'mata ' + JSON.stringify(b.battle));
+    expect(b.scouts[0] && b.scouts[0].n === 'Ahmad H.' && b.scouts[0].all === 1, JSON.stringify(b.scouts));
+    expect(!JSON.stringify(b).includes('R1') && !JSON.stringify(b).includes('VN'), 'uid bocor dalam papan');
+    expect(!(await G(null, 'board', { area: 'Johor' })).missions.some((x) => x.pc === '15050'), 'penapis negeri');
+  });
+
+  await T('P1 Metrik corong: klik pautan kongsi (tanpa log masuk), jemputan, sokongan, kedai aktif & pesanan pertama', async () => {
+    await G(null, 'hit', { c: cidA, src: 'wa' }); await G(null, 'hit', { src: 'tt' }); await G(null, 'hit', { src: 'bukan' });
+    const st = await A('stats', { days: 7 });
+    expect(st.tot.klik_wa === 1 && st.tot.klik_tt === 1 && !st.tot.klik_bukan, JSON.stringify(st.tot));
+    expect(st.tot.invite >= 1 && st.tot.support >= 1 && st.tot.scout >= 2 && st.tot.activate === 1 && st.tot.claim === 1, JSON.stringify(st.tot));
+    const sh = st.shops.find((x) => x.id === cidA); expect(sh && sh.orders === 2 && st.withOrders === 1, JSON.stringify(st.shops));
+    expect(sh.scout === 'Ahmad H.', 'kredit jemputan');
+  });
+
   await T('11. Rules LIVE (calon V93): klien tanpa auth / log masuk tidak boleh baca atau tulis grow/* terus', async () => {
     const base = `http://${DBHOST}`, ROOT = __dirname + '/../..';
     for (const rf of ['rules-candidates/database.rules.V93_CANDIDATE.json']) {   // rules yang dipasang oleh skrip go-live

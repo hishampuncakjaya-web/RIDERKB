@@ -24,7 +24,7 @@ const { screen } = require('./social');
 
 const STATES = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'W.P. Kuala Lumpur', 'W.P. Labuan', 'W.P. Putrajaya'];
 const OTHER = 'Lain-lain';
-const DEF = { missMin: 3, missDays: 30, supportShow: 5, invOrdersMin: 3, invDays: 90, invPerDayVendor: 5, invPerDayRider: 0, invExpDays: 14, suggestPerDay: 5, missPerDay: 20 };
+const DEF = { missMin: 3, missDays: 30, supportShow: 5, invOrdersMin: 3, invDays: 90, invPerDayVendor: 5, invPerDayRider: 0, invExpDays: 14, suggestPerDay: 5, missPerDay: 20, scoutPerDay: 20, missionMin: 2, battleActivate: 10, battleOrderCap: 30 };
 const SHOW = ['dicari', 'dijemput', 'mendaftar', 'aktif'];
 const OPEN = ['dicari', 'dijemput'];
 const BUY = { 'Tapau Makanan': 'makan', 'Beli Barang / Pasar': 'barang' };
@@ -64,6 +64,14 @@ function stateOf(addr) {
   if (/malacca|melaka/.test(low)) return 'Melaka';
   return STATES.find((x) => !/^W\.P\./.test(x) && low.includes(x.toLowerCase())) || null;
 }
+/** Poskod & bandar daripada alamat ("…, 15050 Kota Bharu, Kelantan") — kawasan misi (P1). */
+function pcOf(addr) {
+  const m = /\b(\d{5})\b\s*,?\s*([A-Za-z][A-Za-z .'-]{2,30})?/.exec(String(addr || ''));
+  if (!m || !stateFromPostcode(m[1])) return { pc: null, town: null };
+  const town = m[2] ? clean(m[2].replace(/\s+(malaysia|kelantan|terengganu|selangor|johor|kedah|perak|pahang|melaka|sabah|sarawak|perlis)$/i, ''), 30) : null;
+  return { pc: m[1], town: town && !/^(malaysia)$/i.test(town) ? town : null };
+}
+const MYT_WEEK = (t) => { const d = new Date(t + MYT), day = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day) - MYT; };   // Isnin 00:00 MYT
 const normArea = (a) => { const s = String(a || '').trim(); return STATES.find((x) => x.toLowerCase() === s.toLowerCase()) || OTHER; };
 
 /** Nama kedai daripada teks (segmen pertama). null jika kelihatan seperti alamat rumah / nombor telefon / terlalu umum. */
@@ -106,16 +114,21 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     return Number.isFinite(born) && Date.now() - born >= DAY;
   }
   async function log(type, x) { await db.ref('grow/log').push(Object.assign({ type, at: Date.now() }, x)); }
+  /** Kaunter corong harian (metrik Admin): grow/stats/{ymd}/{kunci}. Ralat diabaikan. */
+  const STATK = /^[a-z]+(_[a-z]+)?$/;
+  async function stat(k, n) { if (!STATK.test(k)) return; try { await tx(db.ref('grow/stats/' + ymd(Date.now()) + '/' + k), (c) => (Number(c) || 0) + (n || 1)); } catch (_) {} }
 
   /** Cari atau cipta calon (status 'semakan'). Pulangkan cid. */
-  async function upsert(name, area, cat, geo, srcKey, by) {
+  async function upsert(name, area, cat, geo, srcKey, by, extra) {
+    extra = extra || {};
     const a = slug(area) || 'lain-lain', k = nameKey(name);
     const newId = db.ref('grow/cand').push().key; let cid = null;
     await tx(db.ref('grow/candKey/' + a + '/' + k), (c) => { cid = c || newId; return cid; });
     const now = Date.now();
     await tx(db.ref('grow/cand/' + cid), (c) => {
-      if (c) { c.updatedAt = now; if (!c.geo && geo) c.geo = geo; return c; }
-      return { name, nameKey: k, cat: CATS[cat] ? cat : 'lain', area, geo: geo || null, src: { orders: 0, misses: 0, supporters: 0, suggest: srcKey === 'suggest' ? 1 : 0 }, status: 'semakan', by: by || null, createdAt: now, updatedAt: now };
+      if (c) { c.updatedAt = now; if (!c.geo && geo) c.geo = geo; if (!c.pc && extra.pc) { c.pc = extra.pc; c.town = extra.town || null; } if (extra.scoutBy && !c.scoutBy) { c.scoutBy = extra.scoutBy; c.scoutN = extra.scoutN; c.scoutRole = extra.scoutRole; } return c; }
+      return { name, nameKey: k, cat: CATS[cat] ? cat : 'lain', area, geo: geo || null, pc: extra.pc || null, town: extra.town || null, src: { orders: 0, misses: 0, supporters: 0, suggest: srcKey === 'suggest' ? 1 : 0, scout: srcKey === 'scout' ? 1 : 0 }, status: 'semakan', by: by || null,
+        scoutBy: extra.scoutBy || null, scoutN: extra.scoutN || null, scoutRole: extra.scoutRole || null, createdAt: now, updatedAt: now };
     });
     return cid;
   }
@@ -133,7 +146,8 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     const s = c.src || {};
     return { id, name: c.name, cat: c.cat, catN: CATS[c.cat] || CATS.lain, area: c.area, status: c.status,
       supporters: (s.supporters || 0) >= C.supportShow ? s.supporters : null,   // bawah ambang: tidak dipaparkan
-      hot: (s.orders || 0) + (s.misses || 0) + (s.supporters || 0), mine: !!mine };
+      hot: (s.orders || 0) + (s.misses || 0) + (s.supporters || 0), mine: !!mine, pc: c.pc || null, town: c.town || null,
+      scoutN: c.status !== 'semakan' && c.scoutN ? c.scoutN : null };
   }
 
   /* ---------- Kedai Dicari: pesanan Tempah selesai (dipanggil selepas Rider tekan Selesai) ---------- */
@@ -148,7 +162,8 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     const lat = Number(o.pick.lat), lng = Number(o.pick.lng);
     const geo = Number.isFinite(lat) && Number.isFinite(lng) ? { lat: Math.round(lat * 200) / 200, lng: Math.round(lng * 200) / 200 } : null;   // ~500 m
     const area = stateOf(o.pick.addr) || OTHER;
-    const cid = await upsert(name, area, BUY[o.service], geo, 'orders');
+    const cid = await upsert(name, area, BUY[o.service], geo, 'orders', null, pcOf(o.pick.addr));
+    stat('order');
     const t = Number(o.t && o.t.selesai) || Date.now();
     await db.ref('grow/cand/' + cid + '/ord/' + orderId).set(t);
     await tx(db.ref('grow/cand/' + cid + '/src/orders'), (c) => (Number(c) || 0) + 1);
@@ -167,7 +182,8 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     items = items.map(([id, c], i) => pub(id, c, C, mine[i])).sort((a, b) => b.hot - a.hot).slice(0, 60);
     let one = null;
     if (d.c && KEY.test(String(d.c))) { const c = all[d.c]; if (c && SHOW.includes(c.status)) one = pub(String(d.c), c, C, uid ? await val('grow/support/' + d.c + '/' + uid) : false); }
-    return { ok: true, on: true, sokong: sk, jemput: ji, items, one, states: STATES, area };
+    const [kad, kaw] = await Promise.all([on('kadViral'), on('cabaranKawasan')]);
+    return { ok: true, on: true, sokong: sk, jemput: ji, kad, kawasan: kaw, items, one, states: STATES, area };
   };
   ops.support = async (uid, d) => {
     await need('sokongKedai', 'Sokong Kedai');
@@ -178,7 +194,7 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     const ref = db.ref('grow/support/' + cid + '/' + uid);
     if (d.on === false) { await ref.remove(); return { ok: true, on: false, supporters: await recountSupport(cid) }; }
     await limit(uid, 'support', 60);
-    if (!(await val('grow/support/' + cid + '/' + uid))) await ref.set({ at: Date.now(), ok: await counted(uid) });
+    if (!(await val('grow/support/' + cid + '/' + uid))) { await ref.set({ at: Date.now(), ok: await counted(uid) }); stat('support'); }
     const n = await recountSupport(cid), C = await cfg();
     return { ok: true, on: true, supporters: n >= C.supportShow ? n : null };
   };
@@ -196,7 +212,7 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     const c = await val('grow/cand/' + cid);
     if (!(await val('grow/support/' + cid + '/' + uid))) await db.ref('grow/support/' + cid + '/' + uid).set({ at: Date.now(), ok: await counted(uid) });
     await recountSupport(cid);
-    await log('suggest', { cid, by: uid });
+    await log('suggest', { cid, by: uid }); stat('suggest');
     return { ok: true, id: cid, status: c.status, review: c.status === 'semakan' };
   };
   ops.logMiss = async (uid, d) => {
@@ -212,6 +228,7 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     let cid = await val('grow/candKey/' + a + '/' + nameKey(name));
     if (!cid && n >= C.missMin) cid = await upsert(name, area, 'lain', null, 'misses');
     if (cid) await db.ref('grow/cand/' + cid + '/src/misses').set(n);
+    stat('miss');
     return { ok: true };
   };
   /** Jemput Peniaga — Rider / Vendor yang diluluskan sahaja; persetujuan wajib. */
@@ -236,7 +253,8 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     await db.ref('grow/inv/' + tok).set({ cid, by: uid, role, n: name, code: code || null, at: now, exp: now + C.invExpDays * DAY });
     await db.ref('grow/invBy/' + uid + '/' + cid).set(tok);
     if (c.status === 'dicari') await db.ref('grow/cand/' + cid).update({ status: 'dijemput', updatedAt: now });
-    await log('invite', { cid, by: uid, role });
+    await log('invite', { cid, by: uid, role }); stat('invite');
+    await db.ref('grow/cand/' + cid + '/invitedBy').transaction((x) => x || { uid, n: name, role });
     return { ok: true, tok, url: 'jemput.html?i=' + tok };
   };
   /** Laman jemputan awam: data sebenar sahaja, kiraan bawah ambang tidak dipaparkan. */
@@ -247,7 +265,7 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     const c = (await val('grow/cand/' + iv.cid)) || {}, C = await cfg();
     if (!SHOW.includes(c.status)) throw new HttpsError('not-found', 'Jemputan ini tidak lagi sah.');
     const ord = await recentOrders(iv.cid, C.invDays), sup = (c.src && c.src.supporters) || 0;
-    await tx(db.ref('grow/inv/' + tok + '/views'), (x) => (Number(x) || 0) + 1);
+    await tx(db.ref('grow/inv/' + tok + '/views'), (x) => (Number(x) || 0) + 1); stat('invview');
     return { ok: true, c: iv.cid, name: c.name, area: c.area, catN: CATS[c.cat] || CATS.lain, status: c.status,
       orders: ord >= C.invOrdersMin ? ord : null, days: C.invDays, supporters: sup >= C.supportShow ? sup : null,
       by: iv.n, role: iv.role, code: iv.code || null, expired: Date.now() > iv.exp };
@@ -267,8 +285,79 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     });
     if (res === 'diambil') throw new HttpsError('already-exists', 'Kedai ini telah dituntut oleh akaun lain. Hubungi Admin MYRIDERKU.');
     if (res !== 'ok') throw new HttpsError('failed-precondition', 'Jemputan ini tidak lagi sah.');
-    await log('claim', { cid, by: uid });
+    await log('claim', { cid, by: uid }); stat('claim');
     return { ok: true };
+  };
+
+  /* ---------- P1: Rider/Vendor "Saya jumpa kedai ini" (Cari Sampai Jumpa) ---------- */
+  ops.scout = async (uid, d) => {
+    await need('jemputPeniaga', 'Jemput Peniaga');
+    if (!uid) throw new HttpsError('unauthenticated', 'Sila log masuk.');
+    if (d.consent !== true) throw new HttpsError('failed-precondition', 'Sahkan dahulu bahawa ini kedai sebenar yang masih beroperasi.');
+    const [r, v] = await Promise.all([val('riders/' + uid), val('vendors/' + uid)]);
+    const okR = r && r.approved === true && r.suspended !== true, okV = v && v.approved === true && v.suspended !== true;
+    const role = d.as === 'vendor' && okV ? 'vendor' : okR ? 'rider' : okV ? 'vendor' : null;
+    if (!role) throw new HttpsError('permission-denied', 'Hanya Rider atau Vendor yang diluluskan boleh mencadangkan kedai.');
+    const raw = clean(d.name, 60); screen(raw, 'Nama kedai');
+    const name = shopName(raw); if (!name) throw new HttpsError('invalid-argument', 'Tulis nama kedai sahaja (bukan alamat rumah atau nombor telefon).');
+    const pc = /^\d{5}$/.test(String(d.pc || '')) && stateFromPostcode(d.pc) ? String(d.pc) : null;
+    if (!pc) throw new HttpsError('invalid-argument', 'Masukkan poskod kedai (5 angka) yang sah.');
+    const C = await cfg(); await limit(uid, 'scout', C.scoutPerDay);
+    const lat = Number(d.lat), lng = Number(d.lng);
+    const geo = Number.isFinite(lat) && Number.isFinite(lng) && lat > 0.5 && lat < 7.6 && lng > 99.5 && lng < 119.5 ? { lat: Math.round(lat * 200) / 200, lng: Math.round(lng * 200) / 200 } : null;
+    const town = clean(d.town, 30).replace(/[^A-Za-z .'-]/g, '').trim() || null;
+    const sn = role === 'vendor' ? clean(((await val('vshops/' + uid)) || {}).name || v.shop || 'Kedai MYRIDERKU', 30) : short(r.name, 'Rider');
+    const cid = await upsert(name, stateFromPostcode(pc), CATS[d.cat] ? d.cat : 'lain', geo, 'scout', uid, { pc, town, scoutBy: uid, scoutN: sn, scoutRole: role });
+    await log('scout', { cid, by: uid, role }); stat('scout');
+    const c = await val('grow/cand/' + cid);
+    return { ok: true, id: cid, status: c.status, review: c.status === 'semakan', mine: c.scoutBy === uid };
+  };
+  /** Klik pautan kongsi (?dicari=&src=) — metrik corong sahaja; dihadkan setiap calon setiap hari. */
+  const SRCS = ['wa', 'fb', 'tt', 'ig', 'kongsi', 'kad', 'jejak', 'copy'];
+  ops.hit = async (uid, d) => {
+    const src = SRCS.includes(String(d.src)) ? String(d.src) : null; if (!src || !(await on('kedaiDicari'))) return { ok: true };
+    const cid = KEY.test(String(d.c || '')) ? String(d.c) : null;
+    if (cid) { let over = false; await tx(db.ref('grow/hits/' + ymd(Date.now()) + '/' + cid), (c) => { c = Number(c) || 0; over = c >= 500; return over ? c : c + 1; }); if (over) return { ok: true }; }
+    stat('klik_' + src); return { ok: true };
+  };
+  /** Misi Kawasan (poskod) + Battle Kawasan mingguan + Scout. Data SEBENAR: kedai aktif & pesanan selesai di kedai gerakan. */
+  async function boardData(area) {
+    const key = 'grow/boardCache/' + (slug(area) || 'semua'), cached = await val(key), now = Date.now();
+    if (cached && now - cached.at < 10 * 60 * 1000) return cached.data;
+    const C = await cfg(), all = (await val('grow/cand')) || {}, wk = MYT_WEEK(now), pw = wk - 7 * DAY;
+    const mis = {}, pts = { cur: {}, prev: {} }, sc = {};
+    const add = (o, pc, town, n) => { if (!o[pc]) o[pc] = { pc, town: town || null, n: 0 }; o[pc].n += n; if (!o[pc].town && town) o[pc].town = town; };
+    for (const [, c] of Object.entries(all)) {
+      if (!c || !SHOW.includes(c.status) || (area && c.area !== area) || !c.pc) continue;
+      const m = mis[c.pc] || (mis[c.pc] = { pc: c.pc, town: c.town || null, area: c.area, total: 0, aktif: 0 });
+      m.total++; if (!m.town && c.town) m.town = c.town;
+      if (c.status !== 'aktif' || !c.vendorUid) continue;
+      m.aktif++;
+      const at = Number(c.activatedAt || c.notifiedAt || 0);
+      if (at >= wk) add(pts.cur, c.pc, c.town, C.battleActivate); else if (at >= pw) add(pts.prev, c.pc, c.town, C.battleActivate);
+      const credit = c.scoutBy ? { uid: c.scoutBy, n: c.scoutN, role: c.scoutRole } : c.invitedBy || null;
+      if (credit && credit.uid) { const s = sc[credit.uid] || (sc[credit.uid] = { n: credit.n || 'Ahli', role: credit.role || 'rider', all: 0, week: 0 }); s.all++; if (at >= wk) s.week++; }
+      const vo = (await val('vorders/' + c.vendorUid)) || {};
+      let cw = 0, cp = 0;
+      for (const o of Object.values(vo)) {
+        if (!o || o.status !== 'selesai') continue; const t = Number((o.t && o.t.selesai) || o.doneAt || o.updatedAt || o.createdAt || 0);
+        if (t >= wk && cw < C.battleOrderCap) cw++; else if (t >= pw && t < wk && cp < C.battleOrderCap) cp++;
+      }
+      if (cw) add(pts.cur, c.pc, c.town, cw); if (cp) add(pts.prev, c.pc, c.town, cp);
+    }
+    const top = (o) => Object.values(o).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 10);
+    const data = {
+      missions: Object.values(mis).filter((m) => m.total >= C.missionMin).sort((a, b) => (b.aktif / b.total - a.aktif / a.total) || (b.total - a.total)).slice(0, 12),
+      battle: top(pts.cur), champion: top(pts.prev)[0] || null, weekStart: wk,
+      scouts: Object.values(sc).filter((s) => s.all > 0).sort((a, b) => (b.week - a.week) || (b.all - a.all)).slice(0, 5),
+      rules: { activate: C.battleActivate, orderCap: C.battleOrderCap } };
+    await db.ref(key).set({ at: now, data });
+    return data;
+  }
+  ops.board = async (uid, d) => {
+    if (!(await on('cabaranKawasan'))) return { ok: true, on: false };
+    const area = d.area ? normArea(d.area) : null;
+    return Object.assign({ ok: true, on: true, area }, await boardData(area === OTHER ? null : area));
   };
 
   async function notifySupporters(cid, c) {
@@ -286,10 +375,10 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     const d = req.data || {}, op = String(d.op || '');
     if (!Object.prototype.hasOwnProperty.call(ops, op)) throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.');
     let uid = req.auth ? req.auth.uid : null;
-    if (!['list', 'invitePublic'].includes(op)) requireAuth(req);
+    if (!['list', 'invitePublic', 'hit', 'board'].includes(op)) requireAuth(req);
     const anon = !!(req.auth && req.auth.token && req.auth.token.firebase && req.auth.token.firebase.sign_in_provider === 'anonymous');
     if (anon && op === 'logMiss') return { ok: true, skipped: true };
-    if (anon && ['support', 'suggest', 'invite', 'claim'].includes(op)) throw new HttpsError('unauthenticated', 'Daftar atau log masuk akaun MYRIDERKU dahulu.');
+    if (anon && ['support', 'suggest', 'invite', 'claim', 'scout'].includes(op)) throw new HttpsError('unauthenticated', 'Daftar atau log masuk akaun MYRIDERKU dahulu.');
     if (anon) uid = null;
     return ops[op](uid, d);
   };
@@ -342,7 +431,9 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
       const v = await val('vendors/' + vu);
       if (!v || v.approved !== true) throw new HttpsError('failed-precondition', 'Vendor ini belum diluluskan. Luluskan Vendor dahulu.');
       let first = false;
-      await tx(db.ref('grow/cand/' + d.id), (x) => { first = false; if (x === null) return x; first = !x.notifiedAt; x.status = 'aktif'; x.vendorUid = vu; x.updatedAt = now; if (first) x.notifiedAt = now; return x; });
+      await tx(db.ref('grow/cand/' + d.id), (x) => { first = false; if (x === null) return x; first = !x.notifiedAt; x.status = 'aktif'; x.vendorUid = vu; x.updatedAt = now; if (first) { x.notifiedAt = now; x.activatedAt = now; } return x; });
+      if (first) stat('activate');
+      await db.ref('grow/boardCache').remove();   // papan Battle dikira semula
       const notified = first ? await notifySupporters(d.id, Object.assign({}, c, { vendorUid: vu })) : 0;
       await alog({ id: d.id, vendorUid: vu, notified }); return { ok: true, notified };
     }
@@ -353,6 +444,17 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
       let seen = 0, added = 0;
       for (const id of Object.keys(snap.val() || {})) { seen++; const r = await onOrderDone(id).catch(() => ({})); if (r && r.ok) added++; }
       await alog({ days, seen, added }); return { ok: true, seen, added };
+    }
+    if (op === 'stats') {
+      const days = Math.min(90, Math.max(1, Number(d.days) || 30)), tot = {}, series = [];
+      const st = (await db.ref('grow/stats').orderByKey().startAt(ymd(now - (days - 1) * DAY)).once('value')).val() || {};
+      for (const [day, o] of Object.entries(st)) { series.push(Object.assign({ day }, o)); for (const [k, n] of Object.entries(o || {})) tot[k] = (tot[k] || 0) + (Number(n) || 0); }
+      const all = (await val('grow/cand')) || {}, byStatus = {}, shops = [];
+      for (const [id, c] of Object.entries(all)) { byStatus[c.status] = (byStatus[c.status] || 0) + 1;
+        if (c.status === 'aktif' && c.vendorUid) { const vo = Object.values((await val('vorders/' + c.vendorUid)) || {}).filter((o) => o && o.status === 'selesai');
+          shops.push({ id, name: c.name, pc: c.pc || null, orders: vo.length, first: vo.length ? Math.min(...vo.map((o) => Number(o.createdAt) || Infinity)) : null, activatedAt: c.activatedAt || c.notifiedAt || null, scout: c.scoutN || (c.invitedBy && c.invitedBy.n) || null }); } }
+      shops.sort((a, b) => b.orders - a.orders);
+      return { ok: true, days, tot, series, byStatus, shops: shops.slice(0, 50), withOrders: shops.filter((x) => x.orders > 0).length, orders: shops.reduce((a, x) => a + x.orders, 0) };
     }
     if (op === 'settings') {
       if (d.set && typeof d.set === 'object') {
@@ -366,8 +468,9 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.');
   };
 
-  return { api, onOrderDone, STATES };
+  return { api, onOrderDone, STATES, boardData };
 };
 module.exports.shopName = shopName;
 module.exports.stateOf = stateOf;
 module.exports.nameKey = nameKey;
+module.exports.pcOf = pcOf;
