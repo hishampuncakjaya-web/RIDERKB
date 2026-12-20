@@ -26,8 +26,42 @@ Fail `.wav` lama masih ada dalam repo tetapi tidak lagi dirujuk atau dimainkan o
   Firebase atau pelayan — tiada kos, tiada Base64 dalam pangkalan data.
 - Getaran tetap berlaku untuk semua pilihan.
 
+## 2b. Bunyi berbeza ikut jenis notifikasi
+Dalam lembaran tetapan pengguna pilih **"Satu bunyi untuk semua"** (lalai) atau **"Bunyi ikut jenis"**. Dalam mod ikut jenis,
+setiap jenis boleh guna mana-mana 6 pilihan di atas, termasuk **fail bunyi berbeza** bagi setiap jenis (cth. nada Zedge A untuk
+pesanan baharu, nada Zedge B untuk pembatalan). Butang ▶ di sebelah setiap jenis menguji bunyinya.
+Bila mod ikut jenis mula dibuka, setiap jenis bermula dengan pilihan "semua" yang sedang digunakan.
+
+Hanya jenis yang benar-benar dicetuskan oleh app tersebut disenaraikan (tiada pilihan hiasan):
+
+| App | Jenis | Dicetuskan bila |
+|---|---|---|
+| Rider | 🆕 Tawaran pesanan baharu | Tawaran pesanan (Classic & Rider OS) |
+| Rider | ❌ Pesanan dibatalkan | Pesanan yang sedang dibawa Rider dibatalkan (pop up baharu) |
+| Rider | ✅ Pesanan selesai | Skrin "Selesai" selepas tamat penghantaran |
+| Rider | 💬 Mesej & hebahan Admin | Balasan baharu Chat Admin; hebahan Admin baharu |
+| Vendor | 🛎️ Pesanan baharu | Pesanan baharu (diulang selagi belum dijawab & kedai dibuka) |
+| Vendor | 🛵 Rider datang & ambil barang | Rider ditugaskan ke pesanan penghantaran; Rider tanda ambil barang |
+| Vendor | ❌ Pesanan dibatalkan | Pesanan dibatalkan oleh pelanggan / Admin |
+| Vendor | 💬 Mesej & hebahan Admin | Balasan baharu Chat Admin; hebahan Admin baharu |
+| Pelanggan | 👍 Pesanan diterima | Rider terima / kedai terima pesanan |
+| Pelanggan | 📦 Barang diambil Rider | Status "diambil" |
+| Pelanggan | 📍 Rider tiba | Rider sampai di lokasi ambil |
+| Pelanggan | 🍽️ Pesanan kedai siap | Kedai tanda "siap" |
+| Pelanggan | ✅ Pesanan selesai | Penghantaran / pesanan kedai selesai |
+| Pelanggan | ❌ Pesanan dibatalkan / ditolak | Dibatalkan, atau kedai tolak pesanan |
+| Pelanggan | 💬 Mesej & hebahan Admin | Balasan baharu Chat Admin; hebahan Admin baharu (laman Kedai) |
+| Admin | 🆕 Pesanan baharu | Pesanan baharu masuk konsol |
+| Admin | ⏰ Pesanan belum ada Rider | Pesanan menunggu lebih had minit |
+| Admin | 🆘 SOS & laporan Rider | Laporan / SOS baharu |
+| Admin | 📝 Pendaftaran baharu | Rider / Vendor baharu menunggu kelulusan |
+
+Had ulangan 1.2 saat dikira bagi setiap jenis, supaya bunyi jenis lain (cth. pembatalan) tidak ditelan oleh bunyi pesanan baharu
+yang sedang berulang.
+
 ## 3. Semasa app ditutup (notifikasi push)
-Bunyi ditentukan oleh telefon. Lembaran tetapan memaparkan panduan:
+Bunyi ditentukan oleh telefon — **satu bunyi untuk semua notifikasi app** (had Android/Chrome bagi app web; bunyi ikut jenis
+hanya berlaku semasa app dibuka). Lembaran tetapan memaparkan panduan:
 1. Muat turun nada (cth. dari app Zedge) dan tetapkan sebagai bunyi notifikasi.
 2. Tetapan telefon › Apl › MYRIDERKU (jika app belum dipasang: Chrome) › Notifikasi.
 3. Kategori notifikasi › Bunyi › pilih nada.
@@ -45,13 +79,15 @@ Service worker kini menetapkan `silent: false` secara jelas bagi notifikasi push
 | Admin | Butang **🔔 Bunyi** di kepala konsol |
 
 ## 5. Bila bunyi dimainkan
-- Vendor: pesanan baharu (diulang selagi belum dijawab dan kedai dibuka, seperti dahulu).
-- Rider: tawaran pesanan baharu.
-- Customer: pop up status pesanan (Rider terima, diambil, tiba, kedai siap, dll.) — sebelum ini getar sahaja.
-- Admin: pesanan baharu, SOS Rider, pendaftaran baharu.
+Lihat jadual jenis dalam bahagian 2b. Peristiwa baharu yang dibina untuk ini: Rider — pop up + bunyi bila pesanan yang sedang dibawa dibatalkan; Vendor — bunyi bila Rider ditugaskan/ambil barang dan bila pesanan dibatalkan; Pelanggan — bunyi bila pesanan selesai di halaman jejak; Chat Admin & Hebahan — bunyi bila ada balasan / hebahan baharu.
 
 ## 6. Ujian (emulator sahaja — bukan bukti LIVE)
-- `functions/tests/sound-ui.emulator.js` (baharu, 9 kes): tiada rujukan suara/wav; pesanan baharu Vendor → Loceng (bukan suara);
+- `functions/tests/sound-ui.emulator.js` (14 kes). Tambahan bagi bunyi ikut jenis: senarai jenis Vendor (4), Pelanggan (7),
+  Rider (4), Admin (4); pilihan berbeza bagi setiap jenis termasuk fail berbeza; peristiwa sebenar memainkan bunyi jenisnya
+  (Vendor: Rider ditugaskan/ambil barang, dibatalkan → fail sendiri; Pelanggan: diterima, tiba, diambil, selesai; Rider: pesanan
+  dibatalkan → pop up + bunyi; Admin: pesanan baharu, belum ada Rider, pendaftaran, SOS).
+- `support-ui` & `hebahan-ui`: kini turut menyemak bunyi "Mesej & hebahan Admin" dimainkan.
+- Kes asal: tiada rujukan suara/wav; pesanan baharu Vendor → Loceng (bukan suara);
   lembaran tetapan 6 pilihan + panduan Zedge; pilihan disimpan; fail bunyi dipilih, disimpan dalam telefon dan dimainkan, tiada
   dimuat naik ke Firebase; mod telefon → notifikasi sistem `silent:false`; Customer pop up berbunyi; menu Customer & Rider; Rider OS
   tiada "Suara Robot"; tiada ralat JS.

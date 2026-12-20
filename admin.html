@@ -153,11 +153,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=108-mg"></script>
-<script src="mrk-sound.js?v=1"></script>
+<script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=111"></script>
 <script src="myriderku-pro.js?v=12-mg"></script>
-<script src="mrk-alert.js?v=4"></script>
+<script src="mrk-alert.js?v=5"></script>
 <script>RKB.gateInstall('KB Admin')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm}=RKB;
@@ -276,13 +276,13 @@ async function archiveVendor(u,v){
   await db.ref().update(up); toast('Vendor diarkib 🗄');
 }
 function listen(){
-  db.ref('vendors').on('value',s=>{ const nw=s.val()||{}, n=Object.values(nw).filter(v=>v.approved===undefined).length, o=Object.values(vendors).filter(v=>v.approved===undefined).length; if(started&&n>o&&Object.keys(vendors).length+1>0&&listen._v){RKB.beep();toast('🆕 Vendor baru menunggu kelulusan')} listen._v=true; vendors=nw; renderV(); try{ if(typeof render==='function') render() }catch(_){} },e=>toast('Ralat vendor: '+e.code));
+  db.ref('vendors').on('value',s=>{ const nw=s.val()||{}, n=Object.values(nw).filter(v=>v.approved===undefined).length, o=Object.values(vendors).filter(v=>v.approved===undefined).length; if(started&&n>o&&Object.keys(vendors).length+1>0&&listen._v){RKB.beep({kind:'reg',title:'📝 Vendor baharu',body:'Menunggu kelulusan',tag:'a-reg'});toast('🆕 Vendor baru menunggu kelulusan')} listen._v=true; vendors=nw; renderV(); try{ if(typeof render==='function') render() }catch(_){} },e=>toast('Ralat vendor: '+e.code));
   db.ref('vshops').on('value',s=>{ vshops=s.val()||{}; renderV() },()=>{});
   db.ref('settings/vendorArchive').on('value',s=>{ vArch=s.val()||{}; renderV() },()=>{});
   db.ref('orderContacts').on('value',s=>{ contacts=s.val()||{}; render() },e=>toast('Ralat nombor pelanggan: '+e.code));
   db.ref('orders').orderByChild('createdAt').limitToLast(300).on('value',s=>{
     const prev=Object.keys(orders).length, had=orders; orders=s.val()||{};
-    if(!first&&Object.keys(orders).length>prev){ RKB.beep({title:'🆕 Order baru',body:'Pesanan baharu masuk ke konsol Admin',tag:'a-order'}); toast('🆕 Order baru!') }
+    if(!first&&Object.keys(orders).length>prev){ RKB.beep({kind:'order',title:'🆕 Order baru',body:'Pesanan baharu masuk ke konsol Admin',tag:'a-order'}); toast('🆕 Order baru!') }
     /* Pop up skrin penuh bagi setiap pesanan baharu yang tiba semasa konsol dibuka */
     if(!first&&window.MRKAlert) Object.entries(orders).forEach(([k,o])=>{ if(had[k]||!o||o.status!=='baru') return;
       MRKAlert.show({id:'a-'+k,tone:'new',icon:'🆕',kicker:'Pesanan baharu',title:'#'+(o.ref||k),sub:(o.service||(o.marketplace?'Pesanan kedai':'Penghantaran'))+(o.km?' · '+o.km+' km':''),
@@ -291,8 +291,8 @@ function listen(){
         note:'MYRIDERKU sedang mencari Rider terdekat secara automatik. Pantau jika tiada Rider menerima dalam beberapa minit.',close:'OK'}); });
     first=false; render();
   },e=>toast('Ralat baca order: '+e.code));
-  let rpFirst=true; db.ref('reports').limitToLast(50).on('value',s=>{ const nw=s.val()||{}; const n=Object.keys(nw).filter(k=>!reps[k]).length, reps0=reps; reps=nw; if(!rpFirst&&n&&window.MRKAlert) Object.entries(nw).forEach(([k,x])=>{ if(reps0[k]||!x||x.type!=='sos') return; MRKAlert.show({beep:true,id:'sos-'+k,tone:'bad',icon:'🆘',kicker:'SOS Rider',title:'Rider memerlukan bantuan segera',sub:[x.from,x.name,x.ref?'#'+x.ref:''].filter(Boolean).join(' · ')+(x.msg?' — '+String(x.msg).slice(0,140):''),primary:{label:'Buka panel Laporan',fn:()=>{ const e=document.getElementById('repCard'); if(e) e.scrollIntoView({behavior:'smooth'}); }},close:'Tutup'}); }); if(!rpFirst&&n){ RKB.beep(); const sos=Object.values(nw).some(x=>x.type==='sos'); toast((sos?'🆘 SOS rider! ':'⚠️ Laporan baru. ')+'Semak panel Laporan') } rpFirst=false; drawReps() },e=>toast('Ralat baca laporan: '+e.code));
-  let pc=null; db.ref('riders').on('value',s=>{ riders=s.val()||{}; const n=Object.values(riders).filter(r=>r.approved!==true).length; if(pc!==null&&n>pc){RKB.beep();toast('🆕 Rider baru menunggu kelulusan')} pc=n; render() });
+  let rpFirst=true; db.ref('reports').limitToLast(50).on('value',s=>{ const nw=s.val()||{}; const n=Object.keys(nw).filter(k=>!reps[k]).length, reps0=reps; reps=nw; if(!rpFirst&&n&&window.MRKAlert) Object.entries(nw).forEach(([k,x])=>{ if(reps0[k]||!x||x.type!=='sos') return; MRKAlert.show({id:'sos-'+k,tone:'bad',icon:'🆘',kicker:'SOS Rider',title:'Rider memerlukan bantuan segera',sub:[x.from,x.name,x.ref?'#'+x.ref:''].filter(Boolean).join(' · ')+(x.msg?' — '+String(x.msg).slice(0,140):''),primary:{label:'Buka panel Laporan',fn:()=>{ const e=document.getElementById('repCard'); if(e) e.scrollIntoView({behavior:'smooth'}); }},close:'Tutup'}); }); if(!rpFirst&&n){ RKB.beep({kind:'sos',title:'🆘 Laporan / SOS Rider',body:n+' laporan baharu',tag:'a-sos'}); const sos=Object.values(nw).some(x=>x.type==='sos'); toast((sos?'🆘 SOS rider! ':'⚠️ Laporan baru. ')+'Semak panel Laporan') } rpFirst=false; drawReps() },e=>toast('Ralat baca laporan: '+e.code));
+  let pc=null; db.ref('riders').on('value',s=>{ riders=s.val()||{}; const n=Object.values(riders).filter(r=>r.approved!==true).length; if(pc!==null&&n>pc){RKB.beep({kind:'reg',title:'📝 Rider baharu',body:'Menunggu kelulusan',tag:'a-reg'});toast('🆕 Rider baru menunggu kelulusan')} pc=n; render() });
   // dipanggil selepas Admin log masuk (sebelum ini dijalankan semasa muat halaman → PERMISSION_DENIED kerana belum log masuk)
   db.ref('vorders').on('value',s=>{ vendorLiveOrders=s.val()||{}; renderVendorLive(); },e=>{ const el=$('#vLiveList');if(el)el.textContent='Tidak dapat memuatkan pesanan vendor: '+e.code; });
 }
@@ -460,7 +460,7 @@ function lateCheck(L){
   const box=$('#late'); box.classList.toggle('hide',!late.length);
   if(late.length){
     box.innerHTML='⏰ <b>'+late.length+' order belum ada rider lebih '+alertMin+' minit</b><br><small>'+late.slice(0,4).map(o=>'#'+esc(o.ref)+' ('+Math.round((nowS()-o.createdAt)/60000)+' min)').join(' · ')+(late.length>4?' …':'')+' · tekan untuk tugaskan rider</small>';
-    const fresh=late.filter(o=>!alerted.has(o.k)); if(fresh.length){ fresh.forEach(o=>alerted.add(o.k)); RKB.beep() }
+    const fresh=late.filter(o=>!alerted.has(o.k)); if(fresh.length){ fresh.forEach(o=>alerted.add(o.k)); RKB.beep({kind:'late',title:'⏰ Pesanan belum ada Rider',body:fresh.length+' pesanan menunggu lebih '+alertMin+' minit',tag:'a-late'}) }
   }
   return late.length;
 }

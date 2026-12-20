@@ -101,12 +101,12 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=108-mg"></script>
-<script src="mrk-sound.js?v=1"></script>
+<script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="v81-callables.js?v=111"></script>
-<script src="mrk-hebahan.js?v=1"></script>
-<script src="mrk-sokongan.js?v=1"></script>
-<script src="mrk-alert.js?v=4"></script>
+<script src="mrk-hebahan.js?v=2"></script>
+<script src="mrk-sokongan.js?v=2"></script>
+<script src="mrk-alert.js?v=5"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="mrk-grow.js?v=2"></script>
@@ -406,11 +406,11 @@ function track(u,id){
     o=ext(o);
     /* Pop up skrin penuh bila status pesanan kedai berubah semasa halaman dibuka. */
     if(window.MRKAlert&&pSt!==null&&pSt!==o.status){ const sn=(sh&&sh.name)||'Kedai', del=o.delivery===true||(o.delivery==null&&/^\s*\[HANTAR\]/.test(String(o.notes||''))), A={
-        diterima:{tone:'ok',icon:'👨‍🍳',kicker:'Pesanan diterima',title:sn+' sedang menyediakan',sub:o.prep?'Anggaran siap dalam '+o.prep+' minit.':'Pesanan anda sedang disediakan.'},
-        siap:{tone:'ok',icon:'✅',kicker:'Pesanan siap',title:'Pesanan #'+o.ref+' sudah siap!',sub:del?'Rider akan mengambil dan menghantar pesanan anda.':'Sila ambil pesanan anda di '+sn+'.'},
-        selesai:{tone:'ok',icon:'🎉',kicker:'Selesai',title:'Terima kasih!',sub:'Pesanan anda telah selesai. Jangan lupa nilai kedai.'},
-        ditolak:{tone:'bad',icon:'❌',kicker:'Pesanan ditolak',title:sn+' tidak dapat terima pesanan',sub:o.reason?'Sebab: '+o.reason:'Maaf, sila cuba kedai lain.'},
-        batal:{tone:'bad',icon:'🚫',kicker:'Dibatalkan',title:'Pesanan #'+o.ref+' dibatalkan',sub:o.reason?'Sebab: '+o.reason:''} }[o.status];
+        diterima:{kind:'accept',tone:'ok',icon:'👨‍🍳',kicker:'Pesanan diterima',title:sn+' sedang menyediakan',sub:o.prep?'Anggaran siap dalam '+o.prep+' minit.':'Pesanan anda sedang disediakan.'},
+        siap:{kind:'ready',tone:'ok',icon:'✅',kicker:'Pesanan siap',title:'Pesanan #'+o.ref+' sudah siap!',sub:del?'Rider akan mengambil dan menghantar pesanan anda.':'Sila ambil pesanan anda di '+sn+'.'},
+        selesai:{kind:'done',tone:'ok',icon:'🎉',kicker:'Selesai',title:'Terima kasih!',sub:'Pesanan anda telah selesai. Jangan lupa nilai kedai.'},
+        ditolak:{kind:'cancel',tone:'bad',icon:'❌',kicker:'Pesanan ditolak',title:sn+' tidak dapat terima pesanan',sub:o.reason?'Sebab: '+o.reason:'Maaf, sila cuba kedai lain.'},
+        batal:{kind:'cancel',tone:'bad',icon:'🚫',kicker:'Dibatalkan',title:'Pesanan #'+o.ref+' dibatalkan',sub:o.reason?'Sebab: '+o.reason:''} }[o.status];
       if(A) MRKAlert.show(Object.assign({beep:true,id:'s-'+id+'-'+o.status,close:'OK'},A)); }
     pSt=o.status; if(window.MRChat&&!['ditolak','batal'].includes(o.status)) MRChat.attach(id,{title:(sh&&sh.name)||'Kedai'});
     // Customer hanya nampak harga jualan akhir. cp = harga seunit Customer (pelayan). Pesanan lama tanpa cp: guna polisi semasa jika jumlahnya sepadan, jika tidak paparkan kuantiti sahaja.

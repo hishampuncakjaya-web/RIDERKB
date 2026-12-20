@@ -28,6 +28,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   async function ctx(pub) {
     const c = await br.newContext({ serviceWorkers: 'block', isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
     await c.addInitScript(() => { try { sessionStorage.setItem('rkb_skip_install', '1'); } catch (e) {} });
+    await c.addInitScript(() => { try { Object.defineProperty(window, 'MRKSound', { configurable: true, get: () => undefined, set(v) { const o = v.play; v.play = function (i) { (window.__snd = window.__snd || []).push(i || {}); return o.apply(this, arguments); }; Object.defineProperty(window, 'MRKSound', { value: v, writable: true, configurable: true }); } }); } catch (e) {} });   // perhati bunyi (mrk-sound.js)
     await c.route('https://www.gstatic.com/firebasejs/**', (r) => { const f = FB + r.request().url().split('/').pop(); fs.existsSync(f) ? r.fulfill({ path: f, contentType: 'text/javascript' }) : r.fulfill({ status: 404, body: '' }); });
     await c.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet/**', (r) => { const f = LF + '/' + r.request().url().split('/').pop().replace('.min.', '.'); LF && fs.existsSync(f) ? r.fulfill({ path: f, contentType: f.endsWith('.css') ? 'text/css' : 'text/javascript' }) : r.abort(); });
     await c.route('**/firebase-config.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(ROOT + '/firebase-config.js', 'utf8') + (pub ? pubPatch : cfgPatch) }));
@@ -70,9 +71,10 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     await pa.waitForFunction(() => /sedang semak/.test(document.getElementById('ls').textContent) && /Dihantar/.test(document.getElementById('er').textContent), null, { timeout: 15000 });
     if (SHOTS) await pa.screenshot({ path: SHOTS + '/sokongan-admin.png', fullPage: true });
   });
-  await T('Rider: lencana balasan baharu muncul (muat semula) → buka → balasan Admin dipapar, lencana hilang', async () => {
+  await T('Rider: lencana + BUNYI "Mesej Admin" bila ada balasan baharu (muat semula) → buka → balasan Admin dipapar, lencana hilang', async () => {
     await pr.reload(); await pr.waitForSelector('#mrkSokongan i b', { state: 'visible', timeout: 40000 });
     ok((await pr.textContent('#mrkSokongan i b')) === '1' && /balasan baharu/.test(await pr.textContent('#mrkSokongan small')), 'lencana');
+    await pr.waitForFunction(() => (window.__snd || []).some((i) => i.kind === 'msg' && /Admin/.test(i.title || '')), null, { timeout: 10000 }).catch(() => { throw new Error('bunyi Mesej Admin tidak dimainkan'); });
     if (SHOTS) { await pr.$eval('#mrkSokongan', (e) => e.scrollIntoView({ block: 'center' })); await pr.screenshot({ path: SHOTS + '/sokongan-rider-kad.png' }); }
     await pr.click('#mrkSokongan'); await pr.waitForFunction(() => /Admin MYRIDERKU/.test(document.querySelector('#mrs .ls').textContent) && /sedang semak/.test(document.querySelector('#mrs .ls').textContent), null, { timeout: 15000 });
     await pr.waitForFunction(() => getComputedStyle(document.querySelector('#mrkSokongan i b')).display === 'none', null, { timeout: 10000 });

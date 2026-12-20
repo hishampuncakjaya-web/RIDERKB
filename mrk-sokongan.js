@@ -5,7 +5,9 @@
    Pautan ?sokongan=1 (daripada notifikasi push) membuka chat terus. */
 (function (g) {
   'use strict';
-  var d = g.document, S = { role: null, open: false, since: 0, msgs: {}, t: null, unread: 0, card: null, ui: null };
+  var d = g.document, S = { role: null, open: false, since: 0, msgs: {}, t: null, unread: 0, card: null, ui: null, openedAt: 0 };
+  /* Bunyi "Mesej & hebahan Admin" (mrk-sound.js) — hanya bila ada balasan BAHARU daripada Admin. */
+  function ding(n) { try { if (g.RKB && g.RKB.beep) g.RKB.beep({ kind: 'msg', title: '💬 Balasan daripada Admin MYRIDERKU', body: n > 1 ? n + ' mesej baharu' : 'Buka Chat untuk membaca', tag: 'sokongan' }); } catch (_) {} }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var call = function (op, x) { var v = g.MYRIDERKU_V81; if (!v || !v.support) return Promise.reject(new Error('API belum dimuat')); var o = x || {}; o.as = S.role; return v.support(op, o).then(function (r) { return r.data || {}; }); };
   var hm = function (t) { try { var x = new Date(t), n = new Date(); return (x.toDateString() === n.toDateString() ? '' : x.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' }) + ' ') + x.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } };
@@ -68,13 +70,15 @@
   function fetchNew() {
     return call('fetch', { since: S.since }).then(function (r) {
       var added = 0;
-      (r.messages || []).forEach(function (m) { if (!S.msgs[m.id]) { S.msgs[m.id] = m; added++; } if (m.at > S.since) S.since = m.at; });
+      var fresh = 0;
+      (r.messages || []).forEach(function (m) { if (!S.msgs[m.id]) { S.msgs[m.id] = m; added++; if (m.from !== 'user' && m.at > S.openedAt) fresh++; } if (m.at > S.since) S.since = m.at; });
+      if (fresh) ding(fresh);
       S.unread = 0; badge(); if (added || !S.ui.ls.children.length) render(); S.ui.er.textContent = '';
     }).catch(function (e) { S.ui.er.textContent = (e && e.message) || 'Sambungan terganggu.'; });
   }
   function peek() {
     if (S.open || d.hidden) return;
-    call('peek').then(function (r) { S.unread = Number(r.unread) || 0; badge(); }).catch(function () {});
+    call('peek').then(function (r) { var n = Number(r.unread) || 0; if (n > S.unread) ding(n - S.unread); S.unread = n; badge(); }).catch(function () {});
   }
   function loop() {
     clearTimeout(S.t);
@@ -86,7 +90,7 @@
       .catch(function (e) { ui.er.textContent = (e && e.message) || 'Mesej tidak dihantar.'; })
       .then(function () { ui.sd.disabled = false; ui.ta.focus(); });
   }
-  function open() { css(); build(); S.open = true; S.ui.box.classList.add('on'); render(); fetchNew(); loop(); setTimeout(function () { S.ui.ta.focus(); }, 60); }
+  function open() { css(); build(); if (!S.openedAt) S.openedAt = Date.now(); S.open = true; S.ui.box.classList.add('on'); render(); fetchNew(); loop(); setTimeout(function () { S.ui.ta.focus(); }, 60); }
   function close() { S.open = false; if (S.ui) S.ui.box.classList.remove('on'); loop(); }
   function authOf(role) {
     try { if (g.firebase && g.firebase.apps && g.firebase.apps.some(function (x) { return x.name === role; })) return g.firebase.app(role).auth(); } catch (_) {}

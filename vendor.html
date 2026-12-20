@@ -180,12 +180,12 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=108-mg"></script>
-<script src="mrk-sound.js?v=1"></script>
+<script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=111"></script>
-<script src="mrk-hebahan.js?v=1"></script>
-<script src="mrk-sokongan.js?v=1"></script>
-<script src="mrk-alert.js?v=4"></script>
+<script src="mrk-hebahan.js?v=2"></script>
+<script src="mrk-sokongan.js?v=2"></script>
+<script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="myriderku-pro.js?v=12-mg"></script>
 <script src="qrcode.js?v=1"></script>
@@ -271,7 +271,17 @@ function gate(){
 let started=false;
 function stopData(){dataOffs.forEach(f=>f());dataOffs=[];started=false}
 /* Bunyi pesanan baharu: bunyi pilihan Vendor (mrk-sound.js). Suara rakaman dibuang (keputusan Pengasas). */
-function playVendorAlert(){ const n=ORDERS?ORDERS.filter(o=>o.status==='baru').length:0; R.beep({title:'🛎️ Pesanan baharu',body:n>1?n+' pesanan menunggu jawapan anda':'Buka app untuk terima pesanan',tag:'v-baru'}) }
+/* Peristiwa lain pesanan (bunyi ikut jenis): Rider ditugaskan / ambil barang, pesanan dibatalkan. Vendor sendiri tidak pernah set 'batal' (tolak = 'ditolak'). */
+let prevV={};
+function snapV(){ prevV={}; Object.entries(orders).forEach(([k,o])=>{ if(o) prevV[k]={s:o.status,r:o.riderUid||'',rs:o.riderStatus||''} }) }
+function vendorEvents(){
+  Object.entries(orders).forEach(([k,o])=>{ const p=prevV[k]; if(!o||!p) return; const ref='#'+(o.ref||'');
+    if(p.s!=='batal'&&o.status==='batal'){ R.beep({kind:'cancel',title:'❌ Pesanan dibatalkan',body:'Pesanan '+ref+' telah dibatalkan',tag:'v-batal-'+k}); toast('❌ Pesanan '+ref+' dibatalkan'); return; }
+    if(o.delivery===true&&p.rs!=='diambil'&&o.riderStatus==='diambil'){ R.beep({kind:'rider',title:'🛵 Rider telah ambil barang',body:'Pesanan '+ref,tag:'v-rider-'+k}); toast('🛵 Rider telah ambil pesanan '+ref); return; }
+    if(o.delivery===true&&!p.r&&o.riderUid&&!['batal','ditolak','selesai'].includes(o.status)){ R.beep({kind:'rider',title:'🛵 Rider dalam perjalanan ke kedai',body:'Pesanan '+ref+(o.riderName?' · '+R.up(o.riderName):''),tag:'v-rider-'+k}); toast('🛵 Rider menuju ke kedai untuk '+ref); }
+  });
+}
+function playVendorAlert(){ const n=ORDERS?ORDERS.filter(o=>o.status==='baru').length:0; R.beep({kind:'order',title:'🛎️ Pesanan baharu',body:n>1?n+' pesanan menunggu jawapan anda':'Buka app untuk terima pesanan',tag:'v-baru'}) }
 function startData(){
   if(started)return;started=true;R.pushInit('vendor',user);
   const on=(ref,cb)=>{ref.on('value',cb,e=>toast('Ralat: '+e.code));dataOffs.push(()=>ref.off('value',cb))};
@@ -281,7 +291,9 @@ function startData(){
   let first=true;const seen=new Set();
   on(q,s=>{orders=Object.fromEntries(Object.entries(s.val()||{}).filter(([,o])=>!(o&&o.payHold)));   /* Transfer/QR: muncul selepas Admin sahkan bayaran */
     const nw=Object.keys(orders).filter(k=>orders[k].status==='baru'&&!seen.has(k));Object.keys(orders).forEach(k=>seen.add(k));
-    if(!first&&nw.length){playVendorAlert();toast('🆕 Order baru!');notify()}first=false;paint();alarm();popNew()});
+    if(!first&&nw.length){playVendorAlert();toast('🆕 Order baru!');notify()}
+    if(!first) vendorEvents(); snapV();
+    first=false;paint();alarm();popNew()});
 }
 /* Pop up SKRIN PENUH bagi setiap pesanan baharu yang belum dijawab — termasuk yang sudah menunggu semasa app dibuka.
    Butang memanggil butang kad sebenar (data-a="acc"/"rej"); tiada logik pesanan baharu di sini. */

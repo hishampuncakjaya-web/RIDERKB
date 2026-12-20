@@ -27,6 +27,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   async function ctx(pub) {
     const c = await br.newContext({ serviceWorkers: 'block', isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
     await c.addInitScript(() => { try { sessionStorage.setItem('rkb_skip_install', '1'); } catch (e) {} });
+    await c.addInitScript(() => { try { Object.defineProperty(window, 'MRKSound', { configurable: true, get: () => undefined, set(v) { const o = v.play; v.play = function (i) { (window.__snd = window.__snd || []).push(i || {}); return o.apply(this, arguments); }; Object.defineProperty(window, 'MRKSound', { value: v, writable: true, configurable: true }); } }); } catch (e) {} });   // perhati bunyi (mrk-sound.js)
     await c.route('https://www.gstatic.com/firebasejs/**', (r) => { const f = FB + r.request().url().split('/').pop(); fs.existsSync(f) ? r.fulfill({ path: f, contentType: 'text/javascript' }) : r.fulfill({ status: 404, body: '' }); });
     await c.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet/**', (r) => { const f = LF + '/' + r.request().url().split('/').pop().replace('.min.', '.'); LF && fs.existsSync(f) ? r.fulfill({ path: f, contentType: f.endsWith('.css') ? 'text/css' : 'text/javascript' }) : r.abort(); });
     await c.route('**/firebase-config.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(ROOT + '/firebase-config.js', 'utf8') + (pub ? pubPatch : cfgPatch) }));
@@ -61,9 +62,10 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   });
 
   const cr = await ctx(false); let pr;
-  await T('Rider: kad Hebahan muncul di atas menu dengan butang Buka & Faham', async () => {
+  await T('Rider: kad Hebahan muncul di atas menu (dengan bunyi "Mesej & hebahan Admin") dengan butang Buka & Faham', async () => {
     pr = await rider(cr); await pr.waitForSelector('#mrkHebahan .mhb-c', { timeout: 30000 });
     const t = await pr.textContent('#mrkHebahan'); ok(/Cuti Umum Isnin/.test(t) && /seperti biasa/.test(t) && !/pelanggan/.test(t), t);
+    await pr.waitForFunction(() => (window.__snd || []).some((i) => i.kind === 'msg' && /Hebahan/.test(i.title || '')), null, { timeout: 10000 }).catch(() => { throw new Error('bunyi Hebahan tidak dimainkan'); });
     ok((await pr.getAttribute('#mrkHebahan a.go', 'href')) === 'rider.html', 'pautan');
     if (SHOTS) { await pr.$eval('#mrkHebahan', (e) => e.scrollIntoView({ block: 'center' })); await pr.screenshot({ path: SHOTS + '/hebahan-rider.png' }); }
   });

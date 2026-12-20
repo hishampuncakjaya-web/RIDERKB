@@ -24,7 +24,7 @@
   document.addEventListener('pointerdown', function () { if (S.on) ac(); }, { passive: true });
   function mech() { if (!A.mech) return; var c = ac(); if (!c) return; var o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = 180; g.gain.setValueAtTime(0.25 * A.vol, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.08); o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.09); }
   /* Bunyi amaran: bunyi pilihan Rider (mrk-sound.js). Suara robot & siren terbina dibuang (keputusan Pengasas). */
-  function snd() { if (!A.siren) return; try { if (window.MRKSound) MRKSound.play({ title: '🆕 Pesanan baharu', body: 'Sila semak dan terima pesanan', tag: 'r-job' }, true); else RKB.beep(); } catch (e) {} }
+  function snd() { if (!A.siren) return; try { if (window.MRKSound) MRKSound.play({ kind: 'order', title: '🆕 Pesanan baharu', body: 'Sila semak dan terima pesanan', tag: 'r-job' }, true); else RKB.beep(); } catch (e) {} }
   function hush() { try { if (window.MRKSound && MRKSound.stop) MRKSound.stop(); } catch (e) {} }
   /** Amaran: bunyi pilihan Rider; diulang A.rep kali (maks 3) selang 8 s selagi pesanan masih tersedia. */
   function alarm(k) {

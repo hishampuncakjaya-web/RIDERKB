@@ -43,6 +43,10 @@
       var items = (r && r.items) || []; if (!items.length || !anchor.parentNode) return;
       var box = d.createElement('div'); box.className = 'mhb'; box.id = 'mrkHebahan';
       anchor.parentNode.insertBefore(box, anchor); render(box, items);
+      /* Bunyi "Mesej & hebahan Admin" sekali bagi setiap hebahan baharu (id disimpan dalam telefon ini). */
+      try { var seen = JSON.parse(localStorage.getItem('mrkHbSeen') || '[]'), nw = items.filter(function (x) { return seen.indexOf(x.id) < 0; });
+        if (nw.length) { localStorage.setItem('mrkHbSeen', JSON.stringify(seen.concat(nw.map(function (x) { return x.id; })).slice(-50)));
+          if (g.RKB && g.RKB.beep) g.RKB.beep({ kind: 'msg', title: '📣 Hebahan Admin MYRIDERKU', body: String(nw[0].title || '').slice(0, 100), tag: 'hebahan' }); } } catch (_) {}
       box.onclick = function (e) {
         var b = e.target.closest('[data-hok]'); if (!b) return; var id = b.dataset.hok;
         items = items.filter(function (x) { return x.id !== id; }); render(box, items);

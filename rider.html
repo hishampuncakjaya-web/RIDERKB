@@ -187,11 +187,12 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=108-mg"></script>
-<script src="mrk-sound.js?v=1"></script>
+<script src="mrk-sound.js?v=2"></script>
+<script src="mrk-alert.js?v=5"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=111"></script>
-<script src="mrk-hebahan.js?v=1"></script>
-<script src="mrk-sokongan.js?v=1"></script>
+<script src="mrk-hebahan.js?v=2"></script>
+<script src="mrk-sokongan.js?v=2"></script>
 <script src="myriderku-pro.js?v=12-mg"></script>
 <script src="wallet-history.js?v=4"></script>
 <script src="myriderku-chat.js?v=93"></script>
@@ -291,7 +292,15 @@ async function refreshRiderOrders(){
     const res=await MYRIDERKU_V81.listRiderOrders();
     const incoming=(res&&res.data&&res.data.orders)||{};
     const prev=new Set(Object.keys(orders).filter(k=>orders[k].status==='baru'));
+    const was=orders;
     orders=incoming;
+    /* Pesanan yang SEDANG dibawa Rider ini dibatalkan (pelanggan/Admin) → pop up + bunyi "Pesanan dibatalkan". */
+    if(!first) Object.keys(orders).forEach(k=>{ const p=was[k], o=orders[k];
+      if(p&&o&&o.riderUid&&['diterima','diambil'].includes(p.status)&&o.status==='batal'){
+        RKB.beep({kind:'cancel',title:'❌ Pesanan dibatalkan',body:'Pesanan #'+(o.ref||'')+' telah dibatalkan',tag:'r-batal-'+k});
+        if(window.MRKAlert) MRKAlert.show({id:'r-batal-'+k,tone:'bad',icon:'❌',kicker:'Pesanan dibatalkan',title:'Pesanan #'+(o.ref||'')+' dibatalkan',sub:'Tidak perlu teruskan penghantaran ini. Hubungi Admin melalui Chat jika perlu.',close:'OK'});
+        else toast('❌ Pesanan #'+(o.ref||'')+' dibatalkan');
+      } });
     const nw=Object.keys(orders).filter(k=>orders[k].status==='baru'&&!prev.has(k));
     if(first) Object.keys(orders).filter(k=>orders[k].status==='baru'&&Date.now()-orders[k].createdAt<600000).forEach(scheduleJob);
     else nw.forEach(scheduleJob);
@@ -502,7 +511,7 @@ async function acceptOrder(k){
 /* Bunyi tawaran pesanan: bunyi pilihan Rider (mrk-sound.js). Suara rakaman dibuang (keputusan Pengasas). */
 function playRiderAlert(){
   if(window.RKB_RIDER&&RKB_RIDER.silent&&RKB_RIDER.silent()) return;   // Rider OS memainkan amaran sendiri
-  const o=orders[jobCur]; RKB.beep({title:'🆕 Order baharu'+(o&&o.ref?' #'+o.ref:''),body:o&&o.pick?String(o.pick.addr||'').slice(0,80):'Buka app untuk terima order',tag:'r-job'});
+  const o=orders[jobCur]; RKB.beep({kind:'order',title:'🆕 Order baharu'+(o&&o.ref?' #'+o.ref:''),body:o&&o.pick?String(o.pick.addr||'').slice(0,80):'Buka app untuk terima order',tag:'r-job'});
 }
 function showDone(k){
   const o=Object.assign({},orders[k]||{}), m=RKB.msgRider(), ex=riderExtras(o), base=RKB.r2(ex.total-ex.bonus-ex.tip);
@@ -515,7 +524,7 @@ function showDone(k){
          seen=new Set(), u=L2.filter(x=>!seen.has(x.k)&&seen.add(x.k)), tot=u.reduce((s2,x)=>s2+riderExtras(x).total,0);
        $('#dToday').innerHTML=`Hari ini: <b>${u.length} order</b> · <b>${rm(tot)}</b>`; }catch(_){ $('#dToday').textContent=''; }
   $('#dT').textContent=m.t; $('#dM').textContent=m.m;
-  $('#done').classList.remove('hide'); RKB.beep(); try{ navigator.vibrate&&navigator.vibrate([60,40,90]) }catch(_){}
+  $('#done').classList.remove('hide'); RKB.beep({kind:'done',title:'✅ Pesanan selesai',body:'#'+(o.ref||'')+' · '+rm(ex.total),tag:'r-done'}); try{ navigator.vibrate&&navigator.vibrate([60,40,90]) }catch(_){}
 }
 $('#dList').onclick=()=>{ $('#done').classList.add('hide'); openHist('e') };
 $('#dX').onclick=()=>$('#done').classList.add('hide');
@@ -720,7 +729,7 @@ window.RKB_RIDER={ get user(){return user}, get me(){return me}, get orders(){re
 }
 </script>
 <link rel="stylesheet" href="rider-os.css?v=5">
-<script src="rider-os.js?v=7"></script>
+<script src="rider-os.js?v=8"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=79"></script>
 <style>
