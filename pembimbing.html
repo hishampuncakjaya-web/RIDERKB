@@ -123,7 +123,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       <div style="margin-top:12px" id="rw"></div>
     </div>
     <div class="card"><div class="h2">Rakan yang anda jemput</div><div id="rf" style="margin-top:6px"></div></div>
-    <div class="note" id="rates"><b>Kadar ganjaran (ketetapan Pengasas):</b> 2% daripada upah penghantaran rakan yang layak; marketplace 10% (Pembimbing Vendor) / 5% (Pembimbing Customer), diambil daripada bahagian MYRIDERKU. Semua ganjaran berstatus <i>menunggu</i> sehingga disemak Admin. Sistem anti-penipuan aktif (rujukan sendiri, peranti sama dan kitaran disekat).</div>
+    <div class="note hide" id="rates"></div>
     <div class="note hide" id="ratesR">Semua ganjaran dikira oleh sistem dan berstatus <i>menunggu</i> sehingga disemak Admin. Sistem anti-penipuan aktif (rujukan sendiri, peranti sama dan kitaran disekat).</div>
   </section>
 </main></div>
@@ -148,15 +148,14 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var d8=function(t){return t?new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}):'—'};
   var ROLE=window.MYRIDERKU_ROLE||'customer', RIDER=ROLE==='rider';
-  /* Kadar komisen TIDAK dipaparkan kepada Rider (ketetapan Pengasas) */
-  var KIND=RIDER?{mentor_fare_2pct:'Ganjaran penghantaran',mentor_mk_vendor_10pct:'Ganjaran marketplace',mentor_mk_customer_5pct:'Ganjaran marketplace'}
-                :{mentor_fare_2pct:'Upah 2%',mentor_mk_vendor_10pct:'Marketplace Vendor 10%',mentor_mk_customer_5pct:'Marketplace Customer 5%'};
+  /* Keputusan Pengasas: kadar & pecahan syarikat TIDAK dipaparkan kepada mana-mana pengguna (Rider, Vendor, Customer). */
+  var KIND={mentor_fare_2pct:'Ganjaran penghantaran',mentor_mk_vendor_10pct:'Ganjaran kedai',mentor_mk_customer_5pct:'Ganjaran beli-belah'};
   var STS={pending:'Menunggu semakan',approved:'Diluluskan',applied:'Dibayar ke wallet',paid:'Dibayar',rejected:'Ditolak',void:'Dibatalkan',active:'Aktif'};
   var ROLEN={customer:'Pelanggan',rider:'Rider',vendor:'Vendor'};
   var app=window.MYRIDERKU_ROLE?firebase.app(window.MYRIDERKU_ROLE):firebase.app(), V=window.MYRIDERKU_V81, P=window.MRPro;
   var D=null, MYCODE=null, URL0='';
   $('intro').textContent={customer:'Kongsi MYRIDERKU dengan kawan dan kedai kegemaran anda.',rider:'Jemput kawan jadi Rider atau pelanggan, dan bantu kedai tempatan dapat pelanggan.',vendor:'Promosi kedai anda dan jemput rakan niaga ke MYRIDERKU.'}[ROLE];
-  if(RIDER){ $('rates').classList.add('hide'); $('ratesR').classList.remove('hide'); }
+  $('rates').classList.add('hide'); $('ratesR').classList.remove('hide');
   var q=window.MYRIDERKU_ROLE?'&app='+window.MYRIDERKU_ROLE:''; $('wdBtn').href='pengeluaran.html?as=mentor'+q; $('bankBtn').href='bank.html?as=mentor'+q;
 
   /* ---- Tab ---- */

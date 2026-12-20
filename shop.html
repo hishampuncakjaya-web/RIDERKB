@@ -46,7 +46,7 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=106-mg"></script>
+<script src="common.js?v=107-mg"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,r2}=RKB;
@@ -163,7 +163,7 @@ function track(u,id){
   RKB.db.ref('vshops/'+u).once('value').then(s=>{ sh=s.val(); if(cur) draw(cur) }).catch(()=>{});
   RKB.db.ref('settings/pay').once('value').then(s=>{ payD=s.val(); if(cur) draw(cur) }).catch(()=>{});
   let cur=null; const ref=RKB.db.ref('vorders/'+u+'/'+id), cb=s=>{ cur=s.val(); if(!cur){ view('<div class="card">Pesanan tak dijumpai.<div class="acts"><a class="btn" href="shop.html">Ke senarai kedai</a></div></div>'); return } draw(cur) };
-  ref.on('value',cb,()=>view('<div class="card">Tak dapat membaca pesanan. Cuba lagi.</div>')); off=()=>ref.off('value',cb);
+  off=RKB.listen(ref,cb,()=>view('<div class="card">Tak dapat membaca pesanan. Cuba lagi.</div>'));   /* cuba semula jika sesi belum pulih */
   function draw(o){
     const its=Object.values(o.items||{}).map(i=>`<div class="row"><span>${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`).join('');
     const fin=['selesai','ditolak','batal'].includes(o.status); if(fin){ try{ const l=JSON.parse(localStorage.getItem(SK)||'null'); if(l&&l.o===id) localStorage.removeItem(SK) }catch(_){} }

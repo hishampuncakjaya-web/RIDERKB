@@ -152,10 +152,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=106-mg"></script>
+<script src="common.js?v=107-mg"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=111"></script>
 <script src="myriderku-pro.js?v=11-mg"></script>
+<script src="mrk-alert.js?v=2"></script>
 <script>RKB.gateInstall('KB Admin')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm}=RKB;
@@ -279,10 +280,17 @@ function listen(){
   db.ref('settings/vendorArchive').on('value',s=>{ vArch=s.val()||{}; renderV() },()=>{});
   db.ref('orderContacts').on('value',s=>{ contacts=s.val()||{}; render() },e=>toast('Ralat nombor pelanggan: '+e.code));
   db.ref('orders').orderByChild('createdAt').limitToLast(300).on('value',s=>{
-    const prev=Object.keys(orders).length; orders=s.val()||{};
-    if(!first&&Object.keys(orders).length>prev){ RKB.beep(); toast('🆕 Order baru!') } first=false; render();
+    const prev=Object.keys(orders).length, had=orders; orders=s.val()||{};
+    if(!first&&Object.keys(orders).length>prev){ RKB.beep(); toast('🆕 Order baru!') }
+    /* Pop up skrin penuh bagi setiap pesanan baharu yang tiba semasa konsol dibuka */
+    if(!first&&window.MRKAlert) Object.entries(orders).forEach(([k,o])=>{ if(had[k]||!o||o.status!=='baru') return;
+      MRKAlert.show({id:'a-'+k,tone:'new',icon:'🆕',kicker:'Pesanan baharu',title:'#'+(o.ref||k),sub:(o.service||(o.marketplace?'Pesanan kedai':'Penghantaran'))+(o.km?' · '+o.km+' km':''),
+        chips:[o.pay==='cash'?'💵 Tunai':'💳 Online',o.vehicle||''],amount:o.price!=null?RKB.rm(o.price):'',
+        rows:[['Ambil',String((o.pick&&o.pick.addr)||'-').slice(0,60)],['Hantar',String((o.drop&&o.drop.addr)||'-').slice(0,60)]],
+        note:'MYRIDERKU sedang mencari Rider terdekat secara automatik. Pantau jika tiada Rider menerima dalam beberapa minit.',close:'OK'}); });
+    first=false; render();
   },e=>toast('Ralat baca order: '+e.code));
-  let rpFirst=true; db.ref('reports').limitToLast(50).on('value',s=>{ const nw=s.val()||{}; const n=Object.keys(nw).filter(k=>!reps[k]).length; reps=nw; if(!rpFirst&&n){ RKB.beep(); const sos=Object.values(nw).some(x=>x.type==='sos'); toast((sos?'🆘 SOS rider! ':'⚠️ Laporan baru. ')+'Semak panel Laporan') } rpFirst=false; drawReps() },e=>toast('Ralat baca laporan: '+e.code));
+  let rpFirst=true; db.ref('reports').limitToLast(50).on('value',s=>{ const nw=s.val()||{}; const n=Object.keys(nw).filter(k=>!reps[k]).length, reps0=reps; reps=nw; if(!rpFirst&&n&&window.MRKAlert) Object.entries(nw).forEach(([k,x])=>{ if(reps0[k]||!x||x.type!=='sos') return; MRKAlert.show({id:'sos-'+k,tone:'bad',icon:'🆘',kicker:'SOS Rider',title:'Rider memerlukan bantuan segera',sub:[x.from,x.name,x.ref?'#'+x.ref:''].filter(Boolean).join(' · ')+(x.msg?' — '+String(x.msg).slice(0,140):''),primary:{label:'Buka panel Laporan',fn:()=>{ const e=document.getElementById('repCard'); if(e) e.scrollIntoView({behavior:'smooth'}); }},close:'Tutup'}); }); if(!rpFirst&&n){ RKB.beep(); const sos=Object.values(nw).some(x=>x.type==='sos'); toast((sos?'🆘 SOS rider! ':'⚠️ Laporan baru. ')+'Semak panel Laporan') } rpFirst=false; drawReps() },e=>toast('Ralat baca laporan: '+e.code));
   let pc=null; db.ref('riders').on('value',s=>{ riders=s.val()||{}; const n=Object.values(riders).filter(r=>r.approved!==true).length; if(pc!==null&&n>pc){RKB.beep();toast('🆕 Rider baru menunggu kelulusan')} pc=n; render() });
   // dipanggil selepas Admin log masuk (sebelum ini dijalankan semasa muat halaman → PERMISSION_DENIED kerana belum log masuk)
   db.ref('vorders').on('value',s=>{ vendorLiveOrders=s.val()||{}; renderVendorLive(); },e=>{ const el=$('#vLiveList');if(el)el.textContent='Tidak dapat memuatkan pesanan vendor: '+e.code; });

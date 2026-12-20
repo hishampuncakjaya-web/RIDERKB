@@ -71,7 +71,7 @@ const cVMarkup = eval('(' + /const vMarkup=(b=>\{[^\n]*?\});/.exec(commonSrc)[1]
     const v = fs.readFileSync(path.join(ROOT, 'vendor.html'), 'utf8');
     const fnSrc = /const updatePricePreview=[\s\S]*?\n  d\.querySelector\('#mp'\)/.exec(v)[0];
     expect(!/\*\s*10\s*\)\s*\/\s*100|Markup MYRIDERKU|Harga pelanggan/.test(fnSrc), 'pratonton Vendor masih mengira/memaparkan markup');
-    expect(/Anda terima setiap unit/.test(fnSrc) && /0% komisen Vendor/.test(fnSrc), 'pratonton Vendor tiada jumlah diterima');
+    expect(/Anda terima setiap unit/.test(fnSrc) && /harga penuh yang anda tetapkan/.test(fnSrc) && !/komisen/i.test(fnSrc.match(/pricePreview[^]*?pv-note">([^<]*)/)[1]), 'pratonton Vendor tiada jumlah diterima');
   });
 
   let o1;

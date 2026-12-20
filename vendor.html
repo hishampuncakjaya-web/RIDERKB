@@ -178,11 +178,12 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=106-mg"></script>
+<script src="common.js?v=107-mg"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=111"></script>
 <script src="mrk-hebahan.js?v=1"></script>
 <script src="mrk-sokongan.js?v=1"></script>
+<script src="mrk-alert.js?v=2"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="myriderku-pro.js?v=11-mg"></script>
 <script src="qrcode.js?v=1"></script>
@@ -196,7 +197,7 @@ const dayStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const doneAt=o=>(o.t&&+o.t.selesai)||+o.createdAt||0;
 const itemsSum=o=>Math.round(Object.values(o.items||{}).reduce((a,i)=>a+(+i.p||0)*(+i.q||0),0)*100)/100;
 const subOf=o=>o.sub!=null?+o.sub:itemsSum(o);
-/* Escrow wallet (pesanan tunai baharu): kedai tidak terima tunai daripada Rider; Ambil Sendiri: bahagian MYRIDERKU dikunci dari wallet kedai. */
+/* Escrow wallet (pesanan tunai baharu): kedai tidak terima tunai daripada Rider; Ambil Sendiri: wallet kedai dilaraskan automatik. */
 function escBox(o){
   if(o.escrow!==1||o.pay!=='cash'||['ditolak','batal'].includes(o.status)) return '';
   const r2=n=>Math.round(n*100)/100, f=n=>'RM '+r2(+n||0).toFixed(2);
@@ -205,7 +206,7 @@ function escBox(o){
     return `<div class="v-esc ${paid?'ok':''}">${paid?'✓ '+f(subOf(o))+' dikreditkan ke wallet kedai (dibayar MYRIDERKU)':'🔒 Pembayaran dijamin MYRIDERKU: '+f(subOf(o))+' masuk ke wallet kedai sebaik Rider ambil barang. Jangan terima tunai daripada Rider.'}</div>`;
   }
   const share=r2((+o.markup||0)+(+o.small||0)), total=r2(subOf(o)+share);
-  return `<div class="v-esc">💵 Kutip tunai <b>${f(total)}</b> daripada pelanggan semasa ambil barang. Caj platform MYRIDERKU ${f(share)} ${o.status==='selesai'?'telah ditolak dari wallet kedai':(+o.vLock>0?'dikunci dari wallet kedai, ditolak bila Selesai':'akan dikunci dari wallet kedai bila anda terima pesanan')}.</div>`;
+  return `<div class="v-esc">💵 Kutip tunai <b>${f(total)}</b> daripada pelanggan semasa ambil barang. ${o.status==='selesai'?'Wallet kedai telah dilaraskan secara automatik.':'Wallet kedai dilaraskan secara automatik.'}</div>`;   /* maklumat dalaman syarikat tidak dipaparkan (keputusan Pengasas) */
 }                 // apa yang vendor terima (harga asal vendor, tanpa markup platform)
 function calc(list,from,to){let g=0,n=0;list.forEach(o=>{if(o.status!=='selesai')return;const t=doneAt(o);if(t>=from&&t<to){g+=subOf(o);n++}});return{net:Math.round(g*100)/100,n}}
 function mismatch(o,menu){ // amaran jika bahagian vendor / harga item tak sepadan menu vendor
@@ -290,7 +291,28 @@ function startData(){
   let first=true;const seen=new Set();
   on(q,s=>{orders=Object.fromEntries(Object.entries(s.val()||{}).filter(([,o])=>!(o&&o.payHold)));   /* Transfer/QR: muncul selepas Admin sahkan bayaran */
     const nw=Object.keys(orders).filter(k=>orders[k].status==='baru'&&!seen.has(k));Object.keys(orders).forEach(k=>seen.add(k));
-    if(!first&&nw.length){playVendorAisyahAlert();toast('🆕 Order baru!');notify()}first=false;paint();alarm()});
+    if(!first&&nw.length){playVendorAisyahAlert();toast('🆕 Order baru!');notify()}first=false;paint();alarm();popNew()});
+}
+/* Pop up SKRIN PENUH bagi setiap pesanan baharu yang belum dijawab — termasuk yang sudah menunggu semasa app dibuka.
+   Butang memanggil butang kad sebenar (data-a="acc"/"rej"); tiada logik pesanan baharu di sini. */
+function goOrder(id){
+  const pn=$('#olist')&&$('#olist').closest('[data-p]'); if(pn&&tab!==pn.dataset.p){ tab=pn.dataset.p; paint(); }
+  const d=[...document.querySelectorAll('#olist details.oc')].find(x=>x.dataset.oid===id); if(d){ d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'}); }
+  return d;
+}
+function popNew(){
+  if(!window.MRKAlert||!ORDERS) return;
+  ORDERS.forEach(o=>{
+    if(o.status!=='baru'){ MRKAlert.drop('v-'+o.id); return; }
+    const del=o.delivery===true||(o.delivery==null&&/^\s*\[HANTAR\]/.test(String(o.notes||'')));
+    const L=Object.values(o.items||{});
+    MRKAlert.show({ id:'v-'+o.id, tone:'new', icon:'🛎️', kicker:'Pesanan baharu', title:'#'+(o.ref||''), sub:(RKB.up(o.name)||'PELANGGAN')+' · '+R.ago(o.createdAt),
+      chips:[del?'🛵 Hantar':'🏃 Ambil sendiri', o.pay==='cash'?'💵 Tunai':(o.paymentStatus==='paid'?'✅ Dibayar':'💳 Online')],
+      amount:rm(subOf(o)), rows:L.slice(0,6).map(i=>[(+i.q||1)+'× '+i.n, rm((+i.p||0)*(+i.q||0))]).concat(L.length>6?[['+'+(L.length-6)+' item lagi','']]:[]),
+      note:shop&&!shop.open?'Kedai anda sedang ditutup. Pesanan ini masih menunggu jawapan anda.':'',
+      primary:{label:'✅ Terima pesanan', fn:()=>{ goOrder(o.id); const b=[...document.querySelectorAll('#olist [data-a="acc"]')].find(x=>x.dataset.id===o.id); if(b) b.click(); }},
+      secondary:{label:'Lihat butiran pesanan', fn:()=>goOrder(o.id)}, close:'Tutup (jawab kemudian)' });
+  });
 }
 function notify(){try{if('Notification' in window&&Notification.permission==='granted')new Notification('🆕 Order baru!',{body:'Buka app untuk terima atau tolak.',tag:'vorder'})}catch(e){}}
 function alarm(){ // ulang bunyi setiap 12s selagi ada order baru belum dijawab
@@ -659,7 +681,7 @@ function itemModal(id){
     if(k){keep.splice(+k.dataset.rmkeep,1)} else if(p){const x=picks.splice(+p.dataset.rmpick,1)[0];if(x)URL.revokeObjectURL(x.url)} else return; renderImages()});
   d.querySelector('#imgClear').onclick=()=>{keep=[];picks.forEach(p=>URL.revokeObjectURL(p.url));picks=[];stat.textContent='';renderImages()};
   const updatePricePreview=()=>{const pv=parseFloat(d.querySelector('#mp').value),ppv=parseFloat(d.querySelector('#mpp').value),reg=Number.isFinite(pv)&&pv>0?Math.round(pv*100)/100:0,promo=Number.isFinite(ppv)&&ppv>0&&ppv<reg?Math.round(ppv*100)/100:null,get=promo!=null?promo:reg;
-    d.querySelector('#pricePreview').innerHTML=`Harga anda: <b>${rm(reg)}</b>${promo!=null?`<br>Harga promosi anda: <b>${rm(promo)}</b>`:''}<br>Anda terima setiap unit: <b>${rm(get)}</b><span class="pv-note">100% harga anda · 0% komisen Vendor · tiada caj tambahan. Harga jualan kepada pelanggan ditetapkan oleh MYRIDERKU.</span>`};
+    d.querySelector('#pricePreview').innerHTML=`Harga anda: <b>${rm(reg)}</b>${promo!=null?`<br>Harga promosi anda: <b>${rm(promo)}</b>`:''}<br>Anda terima setiap unit: <b>${rm(get)}</b><span class="pv-note">Anda terima harga penuh yang anda tetapkan.</span>`};
   d.querySelector('#mp').addEventListener('input',updatePricePreview);d.querySelector('#mpp').addEventListener('input',updatePricePreview);updatePricePreview();
   d.querySelector('#mcn').onclick=()=>{picks.forEach(p=>URL.revokeObjectURL(p.url));d.remove()};
   let saved=false;

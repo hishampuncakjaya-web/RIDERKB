@@ -101,11 +101,11 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
   await T('PELANGGAN: selepas selesai papar "Tunai RM 7.00 diterima Rider ✓"', async () => {
     await cp.waitForFunction(() => /Tunai RM 7\.00 diterima Rider/.test((document.getElementById('sum') || {}).textContent || ''), null, { timeout: 30000 });
   });
-  await T('SEJARAH TRANSAKSI: baris "Caj platform order tunai #RKB-TN01" −RM1.05, baki selepas RM98.95 (nilai pelayan)', async () => {
+  await T('SEJARAH TRANSAKSI: baris "Pelarasan order tunai #RKB-TN01" −RM1.05, baki selepas RM98.95 (nilai pelayan)', async () => {
     await rp.reload(); await rp.waitForSelector('#walHist', { timeout: 30000 });
     await rp.waitForFunction(() => /98\.95/.test(document.getElementById('wal').textContent), null, { timeout: 20000 });
     await rp.evaluate(() => document.getElementById('walHist').click());
-    await rp.waitForFunction(() => /Caj platform order tunai #RKB-TN01/.test((document.getElementById('whBody') || {}).textContent || ''), null, { timeout: 15000 });
+    await rp.waitForFunction(() => /Pelarasan order tunai #RKB-TN01/.test((document.getElementById('whBody') || {}).textContent || ''), null, { timeout: 15000 });
     const t = await rp.textContent('#whBody');
     ok(/−RM1\.05/.test(t) && /Baki selepas: RM98\.95/.test(t), t.slice(0, 400));
     if (SHOTS) await wait(700), await rp.screenshot({ path: SHOTS + '/tunai-sejarah.png' });

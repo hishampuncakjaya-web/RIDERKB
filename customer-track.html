@@ -68,12 +68,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=106-mg"></script>
+<script src="common.js?v=107-mg"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=111"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script src="kongsi-jejak.js?v=1"></script>
+<script src="mrk-alert.js?v=2"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('jejak')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,ST}=RKB;
@@ -82,7 +83,7 @@ if(!RKB.ok||!id){ $('#msg').textContent=!id?'Pautan jejak tidak sah.':'Jejak lan
 else{
   let map=null, pm=null, dm=null, riderMk=null, o=null, nav=null, prevSt=null, prevArr=null, rateKey='', proofDone=false, stars=0;
   RKB.ensureGuestAuth().then(()=>{
-    RKB.db.ref('orders/'+id).on('value',s=>{ o=s.val();
+    RKB.listen(RKB.db.ref('orders/'+id),s=>{ o=s.val();
       if(!o){ $('#main').classList.add('hide'); $('#msg').classList.remove('hide'); $('#msg').textContent='Order tidak dijumpai.'; return }
       $('#msg').classList.add('hide'); $('#main').classList.remove('hide'); render();
     },()=>{ $('#msg').textContent='Tak dapat membaca order. Cuba lagi.'});
@@ -129,6 +130,13 @@ else{
     if(chg){ const msg={diterima:RKB.say('Rider dah terima order anda 🛵','Rider doh terima order demo 🛵'),diambil:RKB.say('Barang dah diambil, rider menuju ke lokasi anda 📦','Barang doh ambik, rider tengah mari 📦'),selesai:RKB.say('Order anda dah sampai! 🎉','Doh sampai! 🎉'),batal:'Order dibatalkan'}[o.status]; if(msg) notify('MYRIDERKU · #'+o.ref,msg) }
     if(o.arrivedAt&&!prevArr&&wasSt!==null&&o.status==='diterima') notify('MYRIDERKU · #'+o.ref,'Rider dah sampai di lokasi ambil 📍');
     prevArr=o.arrivedAt||null;
+    /* Pop up skrin penuh bila status berubah semasa halaman dibuka (Selesai ada skrin sendiri #done). */
+    if(window.MRKAlert){ const rn2=RKB.up(o.riderName)||'Rider', A={
+        diterima:{tone:'ok',icon:'🛵',kicker:'Rider ditemui',title:rn2+' terima pesanan anda',sub:'Rider sedang menuju ke lokasi ambil.'+(o.riderPlate?' No. plat: '+o.riderPlate:'')},
+        diambil:{tone:'ok',icon:'📦',kicker:'Dalam perjalanan',title:'Barang telah diambil',sub:rn2+' sedang menuju ke lokasi anda.'},
+        batal:{tone:'bad',icon:'🚫',kicker:'Pesanan dibatalkan',title:'Pesanan #'+o.ref+' dibatalkan',sub:'Hubungi Admin MYRIDERKU melalui Chat jika perlukan bantuan.'} }[o.status];
+      if(chg&&A) MRKAlert.show(Object.assign({id:'t-'+id+'-'+o.status,primary:{label:'Lihat jejak pesanan',fn:()=>scrollTo({top:0,behavior:'smooth'})},close:'Tutup'},A));
+      if(o.arrivedAt&&o.status==='diterima'&&wasSt!==null&&!window.__arrShown){ window.__arrShown=1; MRKAlert.show({id:'t-'+id+'-tiba',tone:'info',icon:'📍',kicker:'Rider telah tiba',title:rn2+' sampai di lokasi ambil',sub:'Barang akan diambil sebentar lagi.',close:'OK'}); } }
     $('#again2').classList.toggle('hide',!over); $('#shr').classList.toggle('hide',over); drawConf(); drawRate(); loadProof(); drawPayC();
     const rows=[['Servis',o.service],['Kenderaan',o.vehicle],['Ambil',o.pick.addr],['Hantar',o.drop.addr],['Jarak',(+o.km||0).toFixed(1)+' KM'],['Bayaran',o.pay==='online'?'Transfer / QR':(()=>{ const mk=!!(o.marketplace&&o.marketplace.vendorUid), due=Math.round(((+o.price||0)+(+o.tip||0)+(mk?(+o.itemEst||0):0))*100)/100, it=(+o.itemEst&&!mk)?' + harga barang ikut resit (≈ '+rm(o.itemEst)+')':'';
       return o.cashCollectedAt?'Tunai '+rm(o.cashCollected||due)+' diterima Rider ✓':['batal'].includes(o.status)?'Tunai':'💵 Tunai · sediakan '+rm(due)+it+' untuk Rider'; })()],['Nota',o.notes||'-'],[o.status==='selesai'?'Harga akhir':'Jumlah tambang',rm(o.price)+(+o.rainFee?' (termasuk caj hujan '+rm(o.rainFee)+')':'')]];

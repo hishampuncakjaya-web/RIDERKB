@@ -20,10 +20,10 @@
   var hm = function (t) { return new Date(t).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }); };
   var KIND = {
     rider_earning: ['Pendapatan order', 'Bayaran online dikreditkan ke wallet'],
-    rider_commission_due: ['Caj platform order tunai', 'Tunai dikutip Rider; caj platform ditolak dari wallet'],
+    rider_commission_due: ['Pelarasan order tunai', 'Tunai dikutip daripada pelanggan; wallet dilaraskan automatik'],
     rider_tip: ['Tip pelanggan order', 'Tip 100% untuk Rider'],
     rider_vendor_pay: ['Bayaran kedai order', 'Harga kedai dibayar dari wallet semasa ambil barang (tunai dikutip daripada pelanggan)'],
-    rider_markup_due: ['Bahagian MYRIDERKU produk order', 'Dikutip tunai daripada pelanggan; ditolak dari wallet'],
+    rider_markup_due: ['Pelarasan produk order', 'Tunai produk dikutip daripada pelanggan; wallet dilaraskan automatik'],
     topup: ['Tambah nilai wallet', 'Bayaran online (FPX/Kad)'],
     wallet_topup: ['Tambah nilai wallet', 'Bayaran FPX (Billplz)'],
     withdraw_hold: ['Pengeluaran ke bank', 'Permohonan pengeluaran'],

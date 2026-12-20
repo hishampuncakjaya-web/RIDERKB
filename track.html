@@ -61,7 +61,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=106-mg"></script>
+<script src="common.js?v=107-mg"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('jejak')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,ST}=RKB;
@@ -70,7 +70,7 @@ if(!RKB.ok||!id){ $('#msg').textContent=!id?'Pautan jejak tidak sah.':'Jejak lan
 else{
   let map=null, pm=null, dm=null, riderMk=null, o=null, nav=null, prevSt=null, prevArr=null, rateKey='', proofDone=false, stars=0;
   RKB.ensureGuestAuth().then(()=>{
-    RKB.db.ref('orders/'+id).on('value',s=>{ o=s.val();
+    RKB.listen(RKB.db.ref('orders/'+id),s=>{ o=s.val();
       if(!o){ $('#main').classList.add('hide'); $('#msg').classList.remove('hide'); $('#msg').textContent='Order tidak dijumpai.'; return }
       $('#msg').classList.add('hide'); $('#main').classList.remove('hide'); render();
     },()=>{ $('#msg').textContent='Tak dapat membaca order. Cuba lagi.'});

@@ -210,7 +210,20 @@
   }
   /* Nama dipaparkan dalam HURUF BESAR (paparan sahaja — data asal tidak diubah). */
   const up=x=>String(x==null?'':x).trim().toLocaleUpperCase('ms-MY');
-  window.RKB={ensureGuestAuth,adminGuard,r2,loadShares,readPublicConfig,readPublicPayment,riderPay,platCut,vMarkup,vPrice,shares:()=>_sh,confState,phoneOf,kb,say,toggleLoghat,confetti,phoneKey,report,compressImg,cfg,ok:!!db,db,auth,ST,esc,rm,ago,hm,tel,f6,gmNav,gmFull,newId,getRoute,mkIcon,riderIcon,baseMap,flowLine,glide,beep,hav,makeNav,osmCams,hazIcon,msgRider,msgCust,CATS,up};
+  /* Dengar nod RTDB dengan cubaan semula. Selepas app dibuka semula, permintaan kadang-kadang dihantar sebelum sesi log masuk
+     dipulihkan sepenuhnya → ditolak (permission-denied) dan pendengar terhenti selamanya. Cuba semula 4 kali (token disegarkan). */
+  function listen(ref,cb,onFail){
+    let n=0, live=true, cur=null;
+    const go=()=>{ if(!live) return; cur=ref; ref.on('value',cb,async err=>{
+      if(!live) return;
+      if(n<4){ const wait=[700,1500,3000,5000][n++]; try{ if(auth&&auth.currentUser) await auth.currentUser.getIdToken(true) }catch(_){}
+        setTimeout(go,wait); return; }
+      if(onFail) onFail(err);
+    }); };
+    go();
+    return ()=>{ live=false; try{ if(cur) cur.off('value',cb) }catch(_){} };
+  }
+  window.RKB={listen,ensureGuestAuth,adminGuard,r2,loadShares,readPublicConfig,readPublicPayment,riderPay,platCut,vMarkup,vPrice,shares:()=>_sh,confState,phoneOf,kb,say,toggleLoghat,confetti,phoneKey,report,compressImg,cfg,ok:!!db,db,auth,ST,esc,rm,ago,hm,tel,f6,gmNav,gmFull,newId,getRoute,mkIcon,riderIcon,baseMap,flowLine,glide,beep,hav,makeNav,osmCams,hazIcon,msgRider,msgCust,CATS,up};
 })();
 
 /* ===== Pasang app (banner) =====

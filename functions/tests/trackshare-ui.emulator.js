@@ -47,7 +47,8 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   // ---------- Pelanggan: butang sedia ada → pautan bertoken ----------
   const cc = await ctx(false), pc = await cc.newPage(); pc.on('pageerror', (e) => errs.push('track :: ' + e.message)); pc.on('dialog', (d) => d.accept());
   await pc.goto('http://127.0.0.1:8088/customer-track.html?id=' + ORD); await pc.waitForFunction(() => window.RKB && RKB.auth, null, { timeout: 30000 });
-  await pc.evaluate(() => RKB.auth.signInWithEmailAndPassword('pelanggan.jejak@example.test', 'Rahsia123!'));
+  // tunggu sesi tetamu halaman siap dahulu — elak sesi tetamu menindih log masuk e-mel
+  await pc.waitForFunction(() => RKB.auth.currentUser, null, { timeout: 30000 }); await pc.evaluate(() => RKB.auth.signInWithEmailAndPassword('pelanggan.jejak@example.test', 'Rahsia123!'));
   await pc.reload(); await pc.waitForFunction(() => !document.getElementById('main').classList.contains('hide'), null, { timeout: 30000 });
   let url = '';
   await T('Pelanggan: "Kongsi jejak kepada penerima" mencipta pautan bertoken jejak.html?t=… (bukan ID pesanan)', async () => {
