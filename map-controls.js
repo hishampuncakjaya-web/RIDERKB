@@ -4,7 +4,8 @@
   const attached=new WeakSet();
   function enhanceMap(map){
     if(!map||attached.has(map)) return; attached.add(map);
-    try{map.doubleClickZoom.enable();map.touchZoom.enable();map.scrollWheelZoom.enable();map.boxZoom.enable();}catch(_){}
+    const pin=!!map.options.pinMap;   // peta letak pin (Customer Tempah): ketukan = letak pin, jadi tiada zoom ketuk dua kali
+    try{if(!pin)map.doubleClickZoom.enable();map.touchZoom.enable();map.scrollWheelZoom.enable();map.boxZoom.enable();}catch(_){}
     const C=L.Control.extend({options:{position:'topright'},onAdd:function(){
       const wrap=L.DomUtil.create('div','leaflet-bar myr-map-tools');
       const b=L.DomUtil.create('button','myr-map-fullscreen',wrap); b.type='button'; b.title='Buka peta skrin penuh'; b.setAttribute('aria-label','Buka peta skrin penuh'); b.textContent='⛶';
@@ -21,7 +22,7 @@
     const hasOwn=()=>{const c=map.getContainer(),p=c.parentNode;return !!(c.querySelector('.fsb,.myr-map-fs-exit')||(p&&p.querySelector&&p.querySelector(':scope > .fsBtn')));};
     setTimeout(()=>{ if(!hasOwn()) map.addControl(new C()); },600);
     const el=map.getContainer();
-    let last=0; el.addEventListener('touchend',e=>{if(e.touches&&e.touches.length) return;const now=Date.now();if(now-last<320){const t=e.changedTouches&&e.changedTouches[0];if(t){const p=map.mouseEventToContainerPoint({clientX:t.clientX,clientY:t.clientY});map.setZoomAround(p,Math.min(map.getZoom()+1,map.getMaxZoom()),{animate:true});e.preventDefault()}}last=now},{passive:false});
+    let last=0; if(!pin) el.addEventListener('touchend',e=>{if(e.touches&&e.touches.length) return;const now=Date.now();if(now-last<320){const t=e.changedTouches&&e.changedTouches[0];if(t){const p=map.mouseEventToContainerPoint({clientX:t.clientX,clientY:t.clientY});map.setZoomAround(p,Math.min(map.getZoom()+1,map.getMaxZoom()),{animate:true});e.preventDefault()}}last=now},{passive:false});
   }
   L.Map.addInitHook(function(){const map=this;map.whenReady(()=>enhanceMap(map));});
   function scan(){document.querySelectorAll('.leaflet-container').forEach(el=>{const id=el._leaflet_id; if(!id)return; /* Maps created before this helper are handled by their page-specific controls. */})}
