@@ -100,12 +100,13 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=107-mg"></script>
+<script src="common.js?v=108-mg"></script>
+<script src="mrk-sound.js?v=1"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="v81-callables.js?v=111"></script>
 <script src="mrk-hebahan.js?v=1"></script>
 <script src="mrk-sokongan.js?v=1"></script>
-<script src="mrk-alert.js?v=3"></script>
+<script src="mrk-alert.js?v=4"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="mrk-grow.js?v=2"></script>
@@ -410,7 +411,7 @@ function track(u,id){
         selesai:{tone:'ok',icon:'🎉',kicker:'Selesai',title:'Terima kasih!',sub:'Pesanan anda telah selesai. Jangan lupa nilai kedai.'},
         ditolak:{tone:'bad',icon:'❌',kicker:'Pesanan ditolak',title:sn+' tidak dapat terima pesanan',sub:o.reason?'Sebab: '+o.reason:'Maaf, sila cuba kedai lain.'},
         batal:{tone:'bad',icon:'🚫',kicker:'Dibatalkan',title:'Pesanan #'+o.ref+' dibatalkan',sub:o.reason?'Sebab: '+o.reason:''} }[o.status];
-      if(A) MRKAlert.show(Object.assign({id:'s-'+id+'-'+o.status,close:'OK'},A)); }
+      if(A) MRKAlert.show(Object.assign({beep:true,id:'s-'+id+'-'+o.status,close:'OK'},A)); }
     pSt=o.status; if(window.MRChat&&!['ditolak','batal'].includes(o.status)) MRChat.attach(id,{title:(sh&&sh.name)||'Kedai'});
     // Customer hanya nampak harga jualan akhir. cp = harga seunit Customer (pelayan). Pesanan lama tanpa cp: guna polisi semasa jika jumlahnya sepadan, jika tidak paparkan kuantiti sahaja.
     const IL=Object.values(o.items||{}), cpOf=i=>i.cp!=null?+i.cp:RKB.vPrice(+i.p||0), fits=IL.every(i=>i.cp!=null)||Math.abs(IL.reduce((a,i)=>a+cpOf(i)*(+i.q||0),0)-(+o.total||0))<0.011;

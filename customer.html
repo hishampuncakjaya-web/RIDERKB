@@ -304,11 +304,12 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=107-mg"></script>
+<script src="common.js?v=108-mg"></script>
+<script src="mrk-sound.js?v=1"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=111"></script>
-<script src="myriderku-pro.js?v=11-mg"></script>
+<script src="myriderku-pro.js?v=12-mg"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=1-mg"></script>
 <script>
@@ -332,6 +333,7 @@ if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
   {label:'Jemput & Promosi',ic:'users',href:'pembimbing.html'},
   {label:'Wallet',ic:'wallet',tone:'gold',act:function(){MRPro.wallet({role:'customer'})}},
   {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:function(){MRPro.ai('customer')}},
+  {label:'Bunyi Notifikasi',ic:'bell',act:function(){MRKSound.open()}},
   {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
 ]);
 if(window.MRPro&&MRPro.community) MRPro.community(document.getElementById('proKom'),'customer');</script>

@@ -157,6 +157,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
    <button class="btn gry full" id="editP" type="button">Edit profil &amp; promosi kedai</button>
    <a class="btn grn full" id="waAdm" target="_blank" rel="noopener" style="margin-top:8px">Sokongan / aduan (WhatsApp)</a>
    <button class="btn gry full" id="thB" type="button" style="margin-top:8px"></button>
+   <button class="btn gry full" id="sndB" type="button" style="margin-top:8px" onclick="MRKSound.open()">🔔 Bunyi notifikasi</button>
    <button class="btn gry full out" type="button" style="margin-top:8px">Log keluar</button></div>
    </div>
  <nav class="nav"><button data-n="order" class="on"><b>🧾</b>Order<span class="dot hide" id="nDot"></span></button><button data-n="menu"><b>🍔</b>Menu</button><button data-n="sales"><b>📊</b>Jualan</button><button data-href="komuniti.html?as=vendor" type="button"><b>💬</b>Komuniti</button><button data-n="more"><b>⚙️</b>Lagi</button></nav>
@@ -178,14 +179,15 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=107-mg"></script>
+<script src="common.js?v=108-mg"></script>
+<script src="mrk-sound.js?v=1"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=111"></script>
 <script src="mrk-hebahan.js?v=1"></script>
 <script src="mrk-sokongan.js?v=1"></script>
-<script src="mrk-alert.js?v=3"></script>
+<script src="mrk-alert.js?v=4"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
-<script src="myriderku-pro.js?v=11-mg"></script>
+<script src="myriderku-pro.js?v=12-mg"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=1"></script>
 <script src="kongsi-jejak.js?v=1"></script>
@@ -268,20 +270,8 @@ function gate(){
 }
 let started=false;
 function stopData(){dataOffs.forEach(f=>f());dataOffs=[];started=false}
-// MYRIDERKU custom Aisyah voice alert (Vendor)
-const vendorAisyahAlert = new Audio('vendor-order-aisyah.wav');
-vendorAisyahAlert.preload='auto';
-let vendorAisyahLastPlay=0;
-function playVendorAisyahAlert(){
-  try{
-    const now=Date.now();
-    if(now-vendorAisyahLastPlay<1200)return;
-    vendorAisyahLastPlay=now;
-    vendorAisyahAlert.pause(); vendorAisyahAlert.currentTime=0;
-    const p=vendorAisyahAlert.play();
-    if(p&&p.catch)p.catch(()=>R.beep());
-  }catch(e){R.beep()}
-}
+/* Bunyi pesanan baharu: bunyi pilihan Vendor (mrk-sound.js). Suara rakaman dibuang (keputusan Pengasas). */
+function playVendorAlert(){ const n=ORDERS?ORDERS.filter(o=>o.status==='baru').length:0; R.beep({title:'🛎️ Pesanan baharu',body:n>1?n+' pesanan menunggu jawapan anda':'Buka app untuk terima pesanan',tag:'v-baru'}) }
 function startData(){
   if(started)return;started=true;R.pushInit('vendor',user);
   const on=(ref,cb)=>{ref.on('value',cb,e=>toast('Ralat: '+e.code));dataOffs.push(()=>ref.off('value',cb))};
@@ -291,7 +281,7 @@ function startData(){
   let first=true;const seen=new Set();
   on(q,s=>{orders=Object.fromEntries(Object.entries(s.val()||{}).filter(([,o])=>!(o&&o.payHold)));   /* Transfer/QR: muncul selepas Admin sahkan bayaran */
     const nw=Object.keys(orders).filter(k=>orders[k].status==='baru'&&!seen.has(k));Object.keys(orders).forEach(k=>seen.add(k));
-    if(!first&&nw.length){playVendorAisyahAlert();toast('🆕 Order baru!');notify()}first=false;paint();alarm();popNew()});
+    if(!first&&nw.length){playVendorAlert();toast('🆕 Order baru!');notify()}first=false;paint();alarm();popNew()});
 }
 /* Pop up SKRIN PENUH bagi setiap pesanan baharu yang belum dijawab — termasuk yang sudah menunggu semasa app dibuka.
    Butang memanggil butang kad sebenar (data-a="acc"/"rej"); tiada logik pesanan baharu di sini. */
@@ -322,7 +312,7 @@ function popNew(){
 function notify(){try{if('Notification' in window&&Notification.permission==='granted')new Notification('🆕 Order baru!',{body:'Buka app untuk terima atau tolak.',tag:'vorder'})}catch(e){}}
 function alarm(){ // ulang bunyi setiap 12s selagi ada order baru belum dijawab
   clearInterval(alarmT);if(!ORDERS.some(o=>o.status==='baru'))return;
-  alarmT=setInterval(()=>{if(ORDERS.some(o=>o.status==='baru')&&shop&&shop.open)playVendorAisyahAlert();else clearInterval(alarmT)},4000);
+  alarmT=setInterval(()=>{if(ORDERS.some(o=>o.status==='baru')&&shop&&shop.open)playVendorAlert();else clearInterval(alarmT)},4000);
 }
 
 /* ---------- Profil kedai ---------- */
@@ -454,6 +444,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
     {label:'Prestasi',ic:'trophy',tone:'gold',act:()=>MRPro.perf('vendor')},
     {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('vendor')},
     {label:'Ulasan',ic:'star',act:()=>go('more')},
+    {label:'Bunyi Notifikasi',ic:'bell',act:()=>MRKSound.open()},
     {label:'Bantuan',ic:'help',act:()=>{const a=$('#waAdm');a&&a.href&&open(a.href,'_blank','noopener')}}
   ]);
   /* Jemput Peniaga (P0): dipaparkan hanya bila suis Admin jemputPeniaga AKTIF — tiada butang hiasan. */

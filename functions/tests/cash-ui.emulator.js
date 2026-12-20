@@ -57,7 +57,7 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
   const popBtn = (a) => rp.evaluate((a) => { const b = document.querySelector('#ocPop:not([hidden]) button[data-a="' + a + '"]'); if (!b) return false; b.click(); return true; }, a);
 
   await T('PELANGGAN: halaman jejak papar "sediakan RM 7.00" untuk order tunai', async () => {
-    await cp.goto('http://127.0.0.1:8088/customer-track.html?id=' + O); await cp.waitForFunction(() => window.RKB && RKB.auth, null, { timeout: 30000 });
+    await cp.goto('http://127.0.0.1:8088/customer-track.html?id=' + O); await cp.waitForFunction(() => window.RKB && RKB.auth && RKB.auth.currentUser, null, { timeout: 30000 });   // tunggu sesi tetamu halaman dahulu (elak perlumbaan log masuk)
     await cp.evaluate(() => RKB.auth.signInWithEmailAndPassword('pelanggan.tunai@example.test', 'Rahsia123!'));
     await cp.reload(); await cp.waitForFunction(() => /sediakan RM 7\.00/.test((document.getElementById('sum') || {}).textContent || ''), null, { timeout: 30000 })
       .catch(async (e) => { throw new Error(e.message + ' SUM=' + await cp.evaluate(() => (document.getElementById('sum') || {}).textContent + ' | MAIN=' + (document.getElementById('main') || {}).className + ' | ' + document.body.innerText.slice(0, 300))); });

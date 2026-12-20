@@ -14,38 +14,22 @@
   var B = function () { return window.RKB_RIDER || {}; };   // jambatan baca-sahaja daripada rider.html
   var G = function (name) { try { return B()[name]; } catch (e) { return undefined; } };
   var S = { on: false, available: false, view: 'cmd', perf: null, seen: {}, alertK: null, alertT: null, sirenN: 0, expired: false, offerAt: null, busy: false };
-  var A = (function () { try { return Object.assign({ siren: true, voice: true, mech: false, vol: 0.9, rep: 3 }, JSON.parse(localStorage.getItem('rosAudio') || '{}')); } catch (e) { return { siren: true, voice: true, mech: false, vol: 0.9, rep: 3 }; } })();
+  var A = (function () { try { return Object.assign({ siren: true, mech: false, vol: 0.9, rep: 3 }, JSON.parse(localStorage.getItem('rosAudio') || '{}')); } catch (e) { return { siren: true, mech: false, vol: 0.9, rep: 3 }; } })();
   var saveA = function () { try { localStorage.setItem('rosAudio', JSON.stringify(A)); } catch (e) {} };
   var toast = function (t) { try { window.toast(t); } catch (e) {} };
 
   /* ================= AUDIO ================= */
-  var ctx = null, sirenNodes = null, sirenTimer = null;
+  var ctx = null;
   function ac() { try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { ctx = null; } return ctx; }
   document.addEventListener('pointerdown', function () { if (S.on) ac(); }, { passive: true });
   function mech() { if (!A.mech) return; var c = ac(); if (!c) return; var o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = 180; g.gain.setValueAtTime(0.25 * A.vol, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.08); o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.09); }
-  /** Siren WEE-OO: n kitaran (maks 3), setiap kitaran 1.2 s naik-turun. done() dipanggil selepas tamat. */
-  function siren(n, done) {
-    stopSiren(); var c = ac(); if (!c || !A.siren) { if (done) done(); return; }
-    n = Math.max(1, Math.min(3, n)); var t0 = c.currentTime + 0.05, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
-    o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 2600;
-    for (var i = 0; i < n; i++) { var t = t0 + i * 1.2; o.frequency.setValueAtTime(620, t); o.frequency.linearRampToValueAtTime(1350, t + 0.6); o.frequency.linearRampToValueAtTime(620, t + 1.2); }
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.55 * A.vol, t0 + 0.05); g.gain.setValueAtTime(0.55 * A.vol, t0 + n * 1.2 - 0.08); g.gain.linearRampToValueAtTime(0, t0 + n * 1.2);
-    o.connect(f).connect(g).connect(c.destination); o.start(t0); o.stop(t0 + n * 1.2 + 0.05);
-    sirenNodes = { o: o, g: g }; sirenTimer = setTimeout(function () { sirenNodes = null; if (done) done(); }, n * 1200 + 120);
-  }
-  function stopSiren() { clearTimeout(sirenTimer); if (sirenNodes) { try { sirenNodes.g.gain.cancelScheduledValues(0); sirenNodes.g.gain.value = 0; sirenNodes.o.stop(); } catch (e) {} sirenNodes = null; } }
-  var VOICE = null;
-  function pickVoice() { try { var vs = speechSynthesis.getVoices() || []; VOICE = vs.find(function (v) { return /^ms/i.test(v.lang); }) || vs.find(function (v) { return /^id/i.test(v.lang); }) || null; } catch (e) { VOICE = null; } return VOICE; }
-  try { speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); } catch (e) {}
-  function voiceName() { var v = VOICE || pickVoice(); return !('speechSynthesis' in window) ? 'Tiada sokongan suara pada pelayar ini' : !v ? 'Tiada suara Melayu/Indonesia pada telefon ini — suara dilangkau' : (/^ms/i.test(v.lang) ? 'Bahasa Melayu' : 'Bahasa Indonesia (paling hampir)') + ' · ' + v.name; }
-  function say(t) { if (!A.voice || !('speechSynthesis' in window)) return; var v = VOICE || pickVoice(); if (!v) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = 0.95; u.pitch = 0.55; u.volume = A.vol; speechSynthesis.speak(u); } catch (e) {} }
-  function hush() { stopSiren(); try { speechSynthesis.cancel(); } catch (e) {} }
-  var L = { amaran: 'AMARAN! AMARAN! PESANAN BAHARU! RIDER, SILA SEMAK DAN TERIMA PESANAN!', sasaran: 'SASARAN DIKESAN. PESANAN BERHAMPIRAN ANDA.',
-    terima: 'PESANAN BERJAYA DITERIMA. SILA MENUJU KE LOKASI PENGAMBILAN.', lain: 'MAKLUMAN. PESANAN TELAH DITERIMA OLEH RIDER LAIN.', tamat: 'TEMPOH KEUTAMAAN TAMAT. PESANAN KINI DIBUKA KEPADA RIDER LAIN.' };
-  /** Urutan amaran: siren (3 kitaran) → suara AMARAN; diulang A.rep kali (maks 3) selang 8 s selagi pesanan masih tersedia. */
+  /* Bunyi amaran: bunyi pilihan Rider (mrk-sound.js). Suara robot & siren terbina dibuang (keputusan Pengasas). */
+  function snd() { if (!A.siren) return; try { if (window.MRKSound) MRKSound.play({ title: '🆕 Pesanan baharu', body: 'Sila semak dan terima pesanan', tag: 'r-job' }, true); else RKB.beep(); } catch (e) {} }
+  function hush() { try { if (window.MRKSound && MRKSound.stop) MRKSound.stop(); } catch (e) {} }
+  /** Amaran: bunyi pilihan Rider; diulang A.rep kali (maks 3) selang 8 s selagi pesanan masih tersedia. */
   function alarm(k) {
     S.sirenN++; if (S.sirenN > Math.min(3, A.rep)) return;
-    siren(3, function () { if (S.alertK !== k) return; say(L.amaran); S.alertT = setTimeout(function () { if (S.alertK === k && avail(k)) alarm(k); }, 8000); });
+    snd(); S.alertT = setTimeout(function () { if (S.alertK === k && avail(k)) alarm(k); }, 8000);
   }
 
   /* ================= DATA RIDER CLASSIC ================= */
@@ -117,7 +101,7 @@
           : '<div class="ros-radar" id="rosRadar"><div class="sw"></div><div class="x"></div><div class="me"></div></div>')
         + '<div class="ros-plate ros-bar"><span><span class="ros-led on"></span><b>ONLINE · MENGIMBAS</b></span><span style="color:#aab4cc">' + (age == null ? 'GPS…' : 'GPS ' + age + ' s lalu') + '</span></div>'
         + (a ? '<div class="ros-plate ros-job"><b>TUGAS AKTIF #' + esc(a.ref || '') + '</b><div style="font-size:12.5px;margin-top:4px">' + (a.status === 'diterima' ? 'Menuju lokasi pengambilan' : 'Menuju lokasi penghantaran') + '</div><button class="ros-sbtn" type="button" data-act="aktif">BUKA TUGAS</button></div>' : '')
-        + '<div class="ros-aud"><button type="button" data-a="siren" class="' + (A.siren ? '' : 'x') + '">🚨 Siren ' + (A.siren ? 'ON' : 'OFF') + '</button><button type="button" data-a="voice" class="' + (A.voice ? '' : 'x') + '">🤖 Suara ' + (A.voice ? 'ON' : 'OFF') + '</button><button type="button" data-a="mech" class="' + (A.mech ? '' : 'x') + '">⚙ Mekanikal ' + (A.mech ? 'ON' : 'OFF') + '</button><button type="button" data-act="prf">🔊 ' + Math.round(A.vol * 100) + '%</button></div>'
+        + '<div class="ros-aud"><button type="button" data-a="siren" class="' + (A.siren ? '' : 'x') + '">🔔 Bunyi ' + (A.siren ? 'ON' : 'OFF') + '</button><button type="button" data-act="snd">🎵 Pilih bunyi</button><button type="button" data-a="mech" class="' + (A.mech ? '' : 'x') + '">⚙ Mekanikal ' + (A.mech ? 'ON' : 'OFF') + '</button></div>'
         + '<button class="ros-go off" id="rosClose" type="button">TUTUP PINTU · OFFLINE</button>'
         + '<div class="ros-note">Peta memaparkan lokasi GPS anda dan lokasi pengambilan pesanan SEBENAR yang tersedia untuk anda sahaja. Tiada Rider pesaing palsu dan tiada lokasi rekaan. Peta © OpenStreetMap.</div>';
     }
@@ -171,7 +155,7 @@
       var m = S.mk[x.k];
       if (!m) { m = S.mk[x.k] = LF.marker([x.o.pick.lat, x.o.pick.lng], { icon: LF.divIcon({ className: 'ros-mko', html: html, iconSize: [16, 16] }), title: 'Pesanan ' + x.d.toFixed(1) + ' km', zIndexOffset: 500 }).addTo(S.map); m.on('click', function () { mech(); pickOrder(x.k); }); m._h = html; }
       else { m.setLatLng([x.o.pick.lat, x.o.pick.lng]); if (m._h !== html) { m.setIcon(LF.divIcon({ className: 'ros-mko', html: html, iconSize: [16, 16] })); m._h = html; } }
-      if (!S.seen[x.k]) { S.seen[x.k] = 1; if (ok && !S.alertK) say(L.sasaran); }
+      if (!S.seen[x.k]) { S.seen[x.k] = 1; }
     });
     Object.keys(S.mk).forEach(function (k) { if (!keep[k]) { S.map.removeLayer(S.mk[k]); delete S.mk[k]; } });
     if (st) st.textContent = list.length ? '📡 ' + list.length + ' pesanan dalam ' + range + ' km' : '📡 Mengimbas ' + range + ' km · tiada pesanan';
@@ -200,7 +184,7 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'ros-blip' + (ok ? '' : ' lock'); b.style.left = L0 + '%'; b.style.top = T0 + '%'; b.dataset.k = x.k; b.setAttribute('aria-label', 'Pesanan ' + x.d.toFixed(1) + ' km');
       var l = document.createElement('span'); l.className = 'ros-blab'; l.style.left = L0 + '%'; l.style.top = T0 + '%'; l.textContent = (ok ? 'PESANAN · ' : '🔒 ') + x.d.toFixed(1) + ' km';
       R.appendChild(b); R.appendChild(l);
-      if (!S.seen[x.k]) { S.seen[x.k] = 1; if (ok && !S.alertK) say(L.sasaran); }
+      if (!S.seen[x.k]) { S.seen[x.k] = 1; }
     });
   }
 
@@ -221,12 +205,11 @@
     return head('PROFIL · TETAPAN')
       + '<div class="ros-plate"><div class="ros-h3">PAPARAN</div><div class="ros-seg"><button type="button" class="on">RIDER OS</button><button type="button" data-act="classic">RIDER CLASSIC</button></div><div class="ros-note" style="margin-top:6px">Tukar bila-bila masa. Pesanan, status dan wallet tidak terjejas.</div></div>'
       + '<div class="ros-plate ros-sec"><div class="ros-h3">BUNYI AMARAN</div>'
-      + '<div class="ros-tg"><span>Siren Kecemasan<small>WEE-OO bila pesanan baharu (maks 3 kitaran)</small></span>' + sw('siren') + '</div>'
-      + '<div class="ros-tg"><span>Suara Robot<small>' + esc(voiceName()) + '</small></span>' + sw('voice') + '</div>'
+      + '<div class="ros-tg"><span>Bunyi Amaran<small>Bunyi pilihan anda bila ada pesanan baharu</small></span>' + sw('siren') + '</div>'
+      + '<button class="ros-link" type="button" data-act="snd">🎵 Pilih bunyi notifikasi (telefon, Zedge, fail sendiri) <span>›</span></button>'
       + '<div class="ros-tg"><span>Bunyi Mekanikal<small>Butang & tab</small></span>' + sw('mech') + '</div>'
       + '<div class="ros-tg"><span>Ulang Amaran<small>Selagi pesanan masih tersedia</small></span><span class="ros-seg" style="width:140px">' + [1, 2, 3].map(function (n) { return '<button type="button" data-rep="' + n + '" class="' + (A.rep === n ? 'on' : '') + '">' + n + '×</button>'; }).join('') + '</span></div>'
-      + '<div style="font-size:13px;margin-top:8px">Kelantangan amaran app <b style="float:right;color:#D3122A" id="rosVolT">' + Math.round(A.vol * 100) + '%</b></div><input class="ros-rng" id="rosVol" type="range" min="10" max="100" step="5" value="' + Math.round(A.vol * 100) + '" aria-label="Kelantangan amaran">'
-      + '<div class="ros-note">Kelantangan sistem telefon tidak diubah. Jika telefon dalam mod senyap/getar, naikkan kelantangan media.</div>'
+      + '<div class="ros-note">Jika telefon dalam mod senyap/getar, naikkan kelantangan media.</div>'
       + '<button class="ros-sbtn" type="button" data-act="test">▶ UJI BUNYI</button></div>'
       + '<div class="ros-plate ros-sec"><div class="ros-h3">AKAUN</div><button class="ros-link" type="button" data-act="plate">Profil & no. plat <span>›</span></button><a class="ros-link" href="pengeluaran.html?as=rider">Wallet & pengeluaran <span>›</span></a><a class="ros-link" href="pembimbing.html?as=rider">Jemput &amp; Promosi <span>›</span></a></div>';
   }
@@ -313,7 +296,8 @@
     else if (a === 'prf') go('prf');
     else if (a === 'board') { try { MRPro.perf('rider'); } catch (x) {} }
     else if (a === 'plate') { try { Q('#prof').click(); } catch (x) {} }
-    else if (a === 'test') { ac(); S.sirenN = 0; siren(1, function () { say(L.amaran); }); }
+    else if (a === 'test') { try { MRKSound.test(); } catch (x) { RKB.beep(); } }
+    else if (a === 'snd') { try { MRKSound.open(); } catch (x) {} }
     else if (a === 'classic') setUi('classic');
     else if (a === 'me') { S.follow = true; S.keys = null; radar(); }
   });
@@ -341,7 +325,7 @@
     var el = Q('#rosTm'); if (!el || !S.alertK) return;
     var left = S.offerAt ? Math.max(0, Math.ceil((S.offerAt + 60000 - Date.now()) / 1000)) : null;
     if (left === null) { el.innerHTML = '<div class="ros-ring" style="background:#2a3150"><span>∞</span></div><div><b style="color:#D3122A">TERBUKA</b><br>Pesanan ini dibuka kepada Rider yang layak. Siapa terima dahulu.</div>'; return; }
-    if (left === 0 && !S.expired) { S.expired = true; hush(); say(L.tamat); }
+    if (left === 0 && !S.expired) { S.expired = true; hush(); }
     var pct = Math.round((left / 60) * 100);
     el.innerHTML = '<div class="ros-ring" style="background:conic-gradient(#D3122A 0 ' + pct + '%,#2a3150 ' + pct + '% 100%)"><span>' + left + '</span></div><div><b style="color:#D3122A">' + (left ? 'KEUTAMAAN ANDA' : 'KEUTAMAAN TAMAT') + '</b><br>' + (left ? 'Anda antara Rider terdekat. Selepas 60 saat pesanan dibuka kepada Rider lain.' : 'Pesanan kini dibuka kepada Rider lain. Anda masih boleh menerima jika belum diambil.') + '</div>';
   }
@@ -362,7 +346,7 @@
     var ok = false; try { ok = await G('acceptOrder')(k); } catch (e) { ok = false; }
     S.busy = false; closeAlert();
     try { G('nextJob')(); } catch (e) {}
-    if (ok) { say(L.terima); try { B().showTab('aktif'); } catch (e) {} go('psn'); }
+    if (ok) { try { B().showTab('aktif'); } catch (e) {} go('psn'); }
   }
   /* Sambung ke aliran tawaran Rider Classic: nextJob() mengisi modal #job lalu memanggil RKB_RIDER.onJob(k).
      Bila Rider OS aktif, modal Classic disorok dan Sasaran Dikesan dipaparkan; bunyi Classic disenyapkan (siren OS digunakan). */
@@ -377,7 +361,7 @@
   }
   setInterval(function () {   // pesanan sudah diambil Rider lain → hentikan amaran serta-merta
     if (!S.on || !S.alertK || S.busy) return;
-    if (!avail(S.alertK)) { var k = S.alertK; closeAlert(); say(L.lain); try { if (G('jobCur') === k) G('nextJob')(); } catch (e) {} }
+    if (!avail(S.alertK)) { var k = S.alertK; closeAlert(); try { if (G('jobCur') === k) G('nextJob')(); } catch (e) {} }
     else tick();
   }, 1000);
 

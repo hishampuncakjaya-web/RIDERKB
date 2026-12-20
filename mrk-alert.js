@@ -77,7 +77,7 @@
       var k = b.dataset.k; done(k === 'p' ? a.primary && a.primary.fn : k === 's' ? a.secondary && a.secondary.fn : a.onClose);
     };
     try { if (a.vibrate !== false && navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 500]); } catch (_) {}
-    try { if (a.beep && window.RKB && RKB.beep) RKB.beep(); } catch (_) {}
+    try { if (a.beep && window.RKB && RKB.beep) RKB.beep({ title: (a.icon ? a.icon + ' ' : '') + (a.kicker || a.title || 'MYRIDERKU'), body: [a.title, a.sub].filter(Boolean).join(' · '), tag: a.id || 'alert' }); } catch (_) {}
     try { var p = e.querySelector('[data-k="p"]') || e.querySelector('[data-k="c"]'); if (p) p.focus({ preventScroll: true }); } catch (_) {}
   }
   window.MRKAlert = {
