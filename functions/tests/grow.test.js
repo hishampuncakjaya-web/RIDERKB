@@ -110,7 +110,7 @@ const OLD = Date.now() - 30 * 864e5;
     await G('C5', 'support', { c: cidA });
   });
 
-  await T('4b. Cadang kedai baharu: terus masuk semakan (tidak dipaparkan), nama alamat/telefon/kesat ditolak, sokongan pencadang direkod', async () => {
+  await T('4b. Cadang kedai baharu: terus masuk semakan (tidak dipaparkan), nama alamat/telefon/kesat ditolak, tetamu tanpa nama ditolak, sokongan pencadang direkod', async () => {
     const r = await G('C6', 'suggest', { name: 'Laksa Kuala Terengganu Mok Nah', area: 'Terengganu', cat: 'makan' });
     expect(r.ok && r.review === true, 'bukan semakan');
     expect(!(await G(null, 'list')).items.some((x) => x.name.startsWith('Laksa')), 'cadangan dipaparkan sebelum lulus');
@@ -119,6 +119,10 @@ const OLD = Date.now() - 30 * 864e5;
     await fails(G('C6', 'suggest', { name: 'Kedai 0123456789', area: 'Johor' }), 'invalid-argument');
     await fails(G('C6', 'suggest', { name: 'Kedai bodoh', area: 'Johor' }), 'invalid-argument');
     await fails(G(null, 'suggest', { name: 'Kedai Ada', area: 'Johor' }), 'unauthenticated');
+    const ANON = { firebase: { sign_in_provider: 'anonymous' } };
+    await fails(call('grow', 'GUEST1', { op: 'suggest', name: 'Kedai Tetamu', area: 'Johor' }, ANON), 'unauthenticated');
+    await fails(call('grow', 'GUEST1', { op: 'support', c: r.id }, ANON), 'unauthenticated');
+    expect((await call('grow', 'GUEST1', { op: 'logMiss', q: 'Kedai Tetamu', area: 'Johor' }, ANON)).skipped, 'tetamu logMiss');
   });
 
   let tok; const money0 = JSON.stringify([await val('riders'), await val('vendors/V1'), await val('ledger'), await val('pembimbing/R1/rewards'), await val('pembimbing/R1/wallet'), await val('wallets')]);

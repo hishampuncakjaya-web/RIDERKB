@@ -1,0 +1,139 @@
+/* MYRIDERKU — Enjin Pertumbuhan P0 (paparan pelanggan): Kedai Dicari, Sokong Kedai, Cadang Kedai, carian tanpa hasil.
+   Semua data datang daripada callable `grow` (pelayan). Tiada nombor rekaan: kiraan penyokong hanya ada bila pelayan
+   memulangkannya (≥ ambang). Bila suis Admin TUTUP, modul ini tidak memaparkan apa-apa.
+   API: MRKGrow.shop(hostEl, {query, empty})  — dipanggil oleh customer-shop selepas setiap lukisan.
+        MRKGrow.claimHook()                   — vendor.html: tuntut calon (?cand=) selepas pendaftaran kedai. */
+(function (g) {
+  if (g.MRKGrow) return;
+  var d = g.document, data = null, loading = null, missSent = {}, missT = 0, area = null;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var V = function () { return g.MYRIDERKU_V81; };
+  var call = function (op, x) { var v = V(); if (!v || !v.grow) return Promise.reject(new Error('API belum dimuat')); return v.grow(op, x || {}).then(function (r) { return r.data || {}; }); };
+  var Q = new URLSearchParams(g.location.search);
+  var focus = /^-?[A-Za-z0-9_-]{6,40}$/.test(Q.get('dicari') || '') ? Q.get('dicari') : null;
+  var toast = function (t) { if (typeof g.toast === 'function') g.toast(t); else alert(t); };
+  var errMsg = function (e) { return String((e && e.message) || 'Ralat. Cuba lagi.').replace(/^(FirebaseError:\s*)/, ''); };
+  function myState() {
+    try { var l = g.MRKLoc && g.MRKLoc.get(); var s = l && l.state ? String(l.state) : ''; if (/kuala lumpur/i.test(s)) return 'W.P. Kuala Lumpur'; if (/putrajaya/i.test(s)) return 'W.P. Putrajaya'; if (/labuan/i.test(s)) return 'W.P. Labuan'; if (/penang|pinang/i.test(s)) return 'Pulau Pinang'; if (/malacca|melaka/i.test(s)) return 'Melaka'; return s || null; } catch (_) { return null; }
+  }
+  function css() {
+    if (d.getElementById('mrkGrowCss')) return;
+    var s = d.createElement('style'); s.id = 'mrkGrowCss';
+    s.textContent = '.mg-box{margin:16px 0;border-radius:18px;background:linear-gradient(135deg,#4A0B13,#22050A);color:#fff;padding:14px;box-shadow:0 10px 26px rgba(74,11,19,.18)}'
+      + '.mg-box h3{margin:0;font-size:16.5px;font-weight:800;color:#fff!important;display:flex;gap:8px;align-items:center}.mg-box p{margin:4px 0 10px;font-size:12.5px;opacity:.85}'
+      + '.mg-ar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.mg-ar button{flex:none;border:1px solid rgba(233,185,73,.45);background:transparent;color:#F4D58A;border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.mg-ar button.on{background:#E9B949;color:#22050A;border-color:#E9B949}'
+      + '.mg-l{display:grid;gap:8px}.mg-i{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px}.mg-i.fx{border-color:#E9B949;box-shadow:0 0 0 2px rgba(233,185,73,.35)}'
+      + '.mg-i .t{flex:1;min-width:0}.mg-i b{display:block;font-size:14.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mg-i small{display:block;font-size:11.5px;color:#F4D58A}'
+      + '.mg-b{border:0;border-radius:12px;min-height:38px;padding:0 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:#E9B949;color:#22050A;display:inline-flex;align-items:center;gap:5px}.mg-b.on{background:#fff;color:#9B0D1B}.mg-b.gh{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}'
+      + '.mg-f{display:flex;gap:6px;margin-top:10px}.mg-f input{flex:1;min-width:0;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;padding:0 12px;min-height:40px;font:inherit;font-size:14px}.mg-f input::placeholder{color:rgba(255,255,255,.6)}'
+      + '.mg-miss{margin:12px 0;border:1.5px dashed #D3122A;background:#FDECEE;border-radius:16px;padding:14px;color:#4A0B13}.mg-miss b{display:block;font-size:15px}.mg-miss p{margin:4px 0 10px;font-size:13px;color:#5b6678}'
+      + '.mg-miss .mg-b{background:#D3122A;color:#fff}.mg-e{font-size:12.5px;opacity:.8;padding:8px 2px}';
+    d.head.appendChild(s);
+  }
+  function load(force) {
+    if (data && !force) return Promise.resolve(data);
+    if (loading && !force) return loading;
+    var x = {}; if (area) x.area = area; if (focus) x.c = focus;
+    loading = call('list', x).then(function (r) { data = r; if (!area && r.area) area = r.area; return r; }, function () { data = { on: false, items: [] }; return data; });
+    return loading;
+  }
+  function member() {
+    var a; try { a = (g.firebase && g.firebase.app().auth()); } catch (_) { a = null; }
+    var u = a && a.currentUser;
+    if (g.MRAuth && (!u || !g.MRAuth.isMember(u))) return g.MRAuth.open({});
+    return Promise.resolve(u);
+  }
+  function shareUrl(c, src) { return g.location.origin + '/customer-shop.html?dicari=' + encodeURIComponent(c) + '&src=' + src; }
+  function share(it) {
+    var text = 'Jom sokong ' + it.name + ' supaya boleh dipesan di MYRIDERKU!' + (it.supporters ? ' Sudah ' + it.supporters + ' orang menyokong.' : '');
+    var url = shareUrl(it.id, 'wa');
+    if (g.navigator.share) return g.navigator.share({ title: 'Kedai Dicari — MYRIDERKU', text: text, url: shareUrl(it.id, 'kongsi') }).catch(function () {});
+    g.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
+  }
+  function item(it) {
+    return '<div class="mg-i' + (it.id === focus ? ' fx' : '') + '" data-gid="' + esc(it.id) + '"><div class="t"><b>' + esc(it.name) + '</b><small>' + esc(it.catN) + ' · ' + esc(it.area)
+      + (it.supporters ? ' · ' + it.supporters + ' penyokong' : '') + (it.status === 'mendaftar' ? ' · sedang mendaftar' : it.status === 'dijemput' ? ' · telah dijemput' : '') + '</small></div>'
+      + (data.sokong ? '<button type="button" class="mg-b' + (it.mine ? ' on' : '') + '" data-gs="' + esc(it.id) + '">' + (it.mine ? '✓ Disokong' : '♥ Sokong') + '</button>' : '')
+      + '<button type="button" class="mg-b gh" data-gk="' + esc(it.id) + '" aria-label="Kongsi">↗</button></div>';
+  }
+  function render(el) {
+    var r = data; if (!r || !r.on) { el.innerHTML = ''; el.hidden = true; return; }
+    el.hidden = false;
+    var items = r.items || []; if (r.one && !items.some(function (x) { return x.id === r.one.id; })) items = [r.one].concat(items);
+    var states = ['Semua'].concat(r.states || []);
+    el.innerHTML = '<div class="mg-box"><h3>🔎 Kedai Dicari</h3><p>Kedai yang dicari pelanggan tetapi belum ada di MYRIDERKU. Sokong dan kongsi supaya kami jemput mereka.</p>'
+      + '<div class="mg-ar">' + states.map(function (s) { var on = (s === 'Semua' && !area) || s === area; return '<button type="button" data-ga="' + esc(s) + '" class="' + (on ? 'on' : '') + '">' + esc(s.replace('W.P. ', '')) + '</button>'; }).join('') + '</div>'
+      + (items.length ? '<div class="mg-l">' + items.slice(0, 12).map(item).join('') + '</div>' : '<div class="mg-e">Belum ada kedai dicari yang diluluskan untuk kawasan ini.</div>')
+      + (r.sokong ? '<form class="mg-f" data-gf="1"><input name="n" maxlength="60" placeholder="Cadangkan kedai kegemaran anda…" aria-label="Nama kedai"><button class="mg-b" type="submit">Cadang</button></form>' : '')
+      + '</div>';
+    el.onclick = function (e) {
+      var a = e.target.closest('[data-ga]'); if (a) { area = a.dataset.ga === 'Semua' ? null : a.dataset.ga; load(true).then(function () { render(el); }); return; }
+      var s = e.target.closest('[data-gs]'); if (s) { var it = items.find(function (x) { return x.id === s.dataset.gs; }); support(it, el, s); return; }
+      var k = e.target.closest('[data-gk]'); if (k) { var it2 = items.find(function (x) { return x.id === k.dataset.gk; }); if (it2) share(it2); }
+    };
+    var f = el.querySelector('[data-gf]'); if (f) f.onsubmit = function (e) { e.preventDefault(); suggest(f.n.value, f.querySelector('button')); };
+    if (focus && !render.scrolled) { render.scrolled = 1; var fx = el.querySelector('.mg-i.fx'); if (fx) setTimeout(function () { fx.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 300); }
+  }
+  function support(it, el, btn) {
+    if (!it) return; btn.disabled = true;
+    member().then(function (u) {
+      if (!u) throw new Error('Sila log masuk dahulu.');
+      return call('support', { c: it.id, on: !it.mine });
+    }).then(function (r) { it.mine = !!r.on; it.supporters = r.supporters || null; toast(r.on ? 'Terima kasih! Kongsi supaya lebih ramai menyokong.' : 'Sokongan ditarik balik.'); render(el); if (r.on) share(it); })
+      .catch(function (e) { btn.disabled = false; if (e && /batal|cancel/i.test(e.message || '')) return; toast(errMsg(e)); });
+  }
+  function suggest(name, btn) {
+    name = String(name || '').trim(); if (name.length < 3) return toast('Tulis nama kedai (sekurang-kurangnya 3 huruf).');
+    if (btn) btn.disabled = true;
+    member().then(function (u) {
+      if (!u) throw new Error('Sila log masuk dahulu.');
+      var st = area || myState(); return call('suggest', { name: name, area: st || 'Lain-lain', cat: 'lain' });
+    }).then(function (r) { toast(r.review ? 'Terima kasih! Cadangan dihantar untuk semakan Admin MYRIDERKU.' : 'Kedai ini sudah dalam senarai — sokongan anda direkodkan.'); load(true).then(function () { var el = d.getElementById('mrkGrow'); if (el) render(el); }); })
+      .catch(function (e) { if (e && /batal|cancel/i.test(e.message || '')) return; toast(errMsg(e)); })
+      .then(function () { if (btn) btn.disabled = false; });
+  }
+  function missBox(host, q) {
+    var box = d.createElement('div'); box.className = 'mg-miss';
+    box.innerHTML = '<b>“' + esc(q) + '” belum ada di MYRIDERKU</b><p>Carian ini direkodkan (tanpa maklumat peribadi) supaya kami boleh menjemput kedai yang paling dicari di kawasan anda.</p>'
+      + (data && data.sokong ? '<button type="button" class="mg-b">+ Cadangkan "' + esc(q.slice(0, 30)) + '"</button>' : '');
+    var b = box.querySelector('button'); if (b) b.onclick = function () { suggest(q, b); };
+    host.appendChild(box);
+    clearTimeout(missT);
+    missT = setTimeout(function () {   // hanya selepas pengguna berhenti menaip; sekali bagi setiap carian
+      var k = q.toLowerCase(); if (missSent[k]) return; missSent[k] = 1;
+      call('logMiss', { q: q, area: area || myState() || 'Lain-lain' }).catch(function () {});
+    }, 1500);
+  }
+  /** customer-shop: tambah bahagian Kedai Dicari (laman utama) atau kotak "belum ada" (carian tanpa hasil). */
+  function shop(host, o) {
+    if (!host) return; o = o || {}; css();
+    var q = String(o.query || '').trim();
+    load().then(function (r) {
+      if (!r || !r.on || !host.isConnected) return;
+      if (q) { if (o.empty && q.length >= 3 && !host.querySelector('.mg-miss')) missBox(host, q); return; }
+      var el = d.getElementById('mrkGrow');
+      if (!el || !host.contains(el)) { el = d.createElement('div'); el.id = 'mrkGrow'; host.appendChild(el); }
+      render(el);
+    });
+  }
+  /** vendor.html: simpan ?cand= dan tuntut selepas akaun Vendor wujud (pelayan menyemak semua syarat). */
+  function claimHook() {
+    try {
+      var c = Q.get('cand'); if (c && /^-?[A-Za-z0-9_-]{6,40}$/.test(c)) g.localStorage.setItem('mrk_cand', c);
+      var go = function () {
+        var app; try { app = g.MYRIDERKU_ROLE ? g.firebase.app(g.MYRIDERKU_ROLE) : (function () { try { return g.firebase.app('vendor'); } catch (_) { return g.firebase.app(); } })(); } catch (_) { return; }
+        if (!app.auth) return;
+        var tries = 0, timer = null;
+        var attempt = function () {
+          var u = app.auth().currentUser, cid = g.localStorage.getItem('mrk_cand');
+          if (!cid) { clearInterval(timer); return; } if (!u || ++tries > 30) return;
+          call('claim', { c: cid }).then(function (r) { if (r.ok && !r.skipped) { g.localStorage.removeItem('mrk_cand'); toast('Terima kasih kerana menyertai MYRIDERKU! Pelanggan yang menyokong kedai anda akan dimaklumkan selepas kedai diluluskan.'); } })
+            .catch(function (e) { var k = String(e && e.code || ''); if (/already-exists|invalid-argument|permission-denied/.test(k) || /tidak lagi sah/.test(e.message || '')) g.localStorage.removeItem('mrk_cand'); });
+        };
+        app.auth().onAuthStateChanged(function (u) { if (u && g.localStorage.getItem('mrk_cand')) { attempt(); if (!timer) timer = setInterval(attempt, 45000); } });   // cuba semula selepas borang pendaftaran kedai dihantar
+      };
+      if (d.readyState === 'complete') setTimeout(go, 0); else g.addEventListener('load', go);   // tunggu app Firebase peranan dimulakan
+    } catch (_) {}
+  }
+  g.MRKGrow = { shop: shop, claimHook: claimHook, call: call, myState: myState, esc: esc };
+})(window);

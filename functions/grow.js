@@ -285,8 +285,12 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
   api.grow = async (req) => {
     const d = req.data || {}, op = String(d.op || '');
     if (!Object.prototype.hasOwnProperty.call(ops, op)) throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.');
-    const uid = req.auth ? req.auth.uid : null;
+    let uid = req.auth ? req.auth.uid : null;
     if (!['list', 'invitePublic'].includes(op)) requireAuth(req);
+    const anon = !!(req.auth && req.auth.token && req.auth.token.firebase && req.auth.token.firebase.sign_in_provider === 'anonymous');
+    if (anon && op === 'logMiss') return { ok: true, skipped: true };
+    if (anon && ['support', 'suggest', 'invite', 'claim'].includes(op)) throw new HttpsError('unauthenticated', 'Daftar atau log masuk akaun MYRIDERKU dahulu.');
+    if (anon) uid = null;
     return ops[op](uid, d);
   };
 

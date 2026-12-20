@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Kedai Dicari</title>
+<style>
+:root{--red:#D3122A;--gold:#E9B949;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#ebe3df;--bg:#F6F2EE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.mut{color:var(--mut);font-size:12px}.hide{display:none!important}
+.btn{border:0;border-radius:9px;padding:8px 12px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px}.btn.r{background:var(--red)}.btn.g{background:var(--gold);color:#22050A}.btn.ok{background:#12B76A}.btn:disabled{opacity:.4}
+.warn{background:#FBF3EC;border:1px solid #efd27f;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:700 12.5px system-ui;color:var(--navy);cursor:pointer}.tabs button.on{background:var(--navy);color:#fff}
+.it{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.it b{font-size:14.5px}.src{font-size:12px;color:var(--mut)}.pill{display:inline-block;font:800 11px system-ui;border-radius:20px;padding:2px 8px;margin-left:6px;background:#FDECEE;color:#9B0D1B}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.kv label{font-size:12px;font-weight:700;color:var(--mut)}.kv input{width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.fl span{display:inline-block;margin-right:12px;font-weight:700}.on{color:#11683a}.off{color:var(--red)}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="myriderku-console-2027.css?v=1">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>🔎 Kedai Dicari</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="card"><div class="warn"><b>Cara kerja:</b> calon baharu (daripada pesanan Tempah yang selesai, carian tanpa hasil oleh ≥3 pengguna, atau cadangan pelanggan) masuk sebagai <b>Semakan</b> dan <b>tidak dipaparkan</b> kepada umum sehingga anda luluskan. Periksa nama, pastikan bukan rumah persendirian dan belum berdaftar. Bila kedai mendaftar dan Vendor diluluskan, tekan <b>Aktifkan</b> supaya semua penyokong menerima notifikasi. Tiada wang atau komisen disentuh.
+      <div class="fl" id="fl" style="margin-top:6px"></div> Suis di <a href="admin-ciri.html">🔐 Kunci Ciri</a>.</div></div>
+    <div class="card"><h2>Calon kedai</h2>
+      <div class="tabs" id="tabs"></div>
+      <div id="list" class="mut">Memuatkan…</div></div>
+    <div class="card"><h2>Imbas pesanan lepas</h2><div class="mut">Kumpul calon daripada pesanan Tempah yang sudah selesai (idempoten — pesanan yang sama tidak dikira dua kali).</div>
+      <button class="btn" id="scan" type="button" style="margin-top:8px">Imbas 30 hari</button> <span id="scanMsg" class="mut"></span></div>
+    <div class="card"><h2>Ambang</h2><div class="kv" id="cfg"></div><button class="btn" id="cfgSave" type="button" style="margin-top:8px">Simpan ambang</button> <span id="cfgMsg" class="mut"></span>
+      <div class="mut" style="margin-top:6px">invPerDayRider = 0 bermaksud tiada had (keputusan Pengasas).</div></div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=109"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin');
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var ST=[['semakan','Semakan'],['dicari','Dicari'],['dijemput','Dijemput'],['mendaftar','Mendaftar'],['aktif','Aktif'],['ditolak','Ditolak'],['dikeluarkan','Dikeluarkan']], cur='semakan', rows=[], states=[];
+  var G=function(op,d){ return V.adminGrow(op,d||{}).then(function(r){return r.data}); };
+  var CAT={makan:'Makanan',barang:'Barang/Pasar',lain:'Lain-lain'};
+  function load(){
+    $('list').textContent='Memuatkan…';
+    return G('list').then(function(d){
+      rows=d.rows||[]; states=d.states||[];
+      $('fl').innerHTML=Object.keys(d.flags||{}).map(function(k){ return '<span class="'+(d.flags[k]?'on':'off')+'">'+k+': '+(d.flags[k]?'AKTIF':'TUTUP')+'</span>'; }).join('');
+      $('cfg').innerHTML=Object.keys(d.cfg||{}).map(function(k){ return '<div><label>'+esc(k)+'</label><input type="number" min="0" max="1000" data-k="'+esc(k)+'" value="'+esc(d.cfg[k])+'"></div>'; }).join('');
+      draw();
+    }).catch(function(e){ $('list').textContent=e.message; });
+  }
+  function draw(){
+    $('tabs').innerHTML=ST.map(function(s){ var n=rows.filter(function(r){return r.status===s[0]}).length; return '<button type="button" data-t="'+s[0]+'" class="'+(s[0]===cur?'on':'')+'">'+s[1]+' ('+n+')</button>'; }).join('');
+    var L=rows.filter(function(r){return r.status===cur});
+    $('list').innerHTML=L.length?L.map(function(r){
+      var s=r.src||{}, a=[];
+      if(cur==='semakan'||cur==='ditolak') a.push('<button class="btn ok" data-a="approve" data-id="'+r.id+'">Lulus</button>','<button class="btn" data-a="edit" data-id="'+r.id+'">Ubah nama & lulus</button>');
+      if(cur==='semakan') a.push('<button class="btn r" data-a="reject" data-id="'+r.id+'">Tolak</button>');
+      if(['semakan','dicari','dijemput'].indexOf(cur)>=0) a.push('<button class="btn" data-a="merge" data-id="'+r.id+'">Gabung ke…</button>');
+      if(['dicari','dijemput','mendaftar'].indexOf(cur)>=0) a.push('<button class="btn g" data-a="activate" data-id="'+r.id+'">Aktifkan</button>','<button class="btn r" data-a="remove" data-id="'+r.id+'">Keluarkan</button>');
+      return '<div class="it"><div><b>'+esc(r.name)+'</b><span class="pill">'+esc(r.area)+'</span><span class="pill">'+esc(CAT[r.cat]||r.cat)+'</span>'
+        +'<div class="src">Pesanan: '+(s.orders||0)+' · Carian (pengguna unik): '+(s.misses||0)+' · Penyokong dikira: '+(s.supporters||0)+(s.suggest?' · dicadang pelanggan':'')
+        +(r.geo?' · <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+r.geo.lat+'&mlon='+r.geo.lng+'#map=17/'+r.geo.lat+'/'+r.geo.lng+'">peta (anggaran)</a>':'')
+        +(r.vendorUid?' · Vendor: '+esc(r.vendorUid.slice(0,8))+'… '+(r.vendorApproved?'<b class="on">diluluskan</b>':'<b class="off">belum lulus</b>'):'')
+        +(r.mergedInto?' · digabung':'')+'</div></div><div>'+a.join('')+'</div></div>';
+    }).join(''):'<div class="mut">Tiada calon dalam kategori ini.</div>';
+  }
+  $('tabs').onclick=function(e){ var b=e.target.closest('[data-t]'); if(b){ cur=b.dataset.t; draw(); } };
+  $('list').onclick=function(e){
+    var b=e.target.closest('[data-a]'); if(!b) return; var id=b.dataset.id, a=b.dataset.a, r=rows.find(function(x){return x.id===id})||{}, p;
+    if(a==='approve') p=G('approve',{id:id});
+    else if(a==='edit'){ var n=prompt('Nama kedai yang betul:',r.name); if(!n) return; var ar=prompt('Negeri ('+states.join(', ')+'):',r.area); p=G('approve',{id:id,name:n,area:ar||r.area}); }
+    else if(a==='reject'){ if(!confirm('Tolak calon "'+r.name+'"?')) return; p=G('reject',{id:id}); }
+    else if(a==='remove'){ var note=prompt('Sebab dikeluarkan (cth. permintaan pemilik):',''); if(note===null) return; p=G('remove',{id:id,note:note}); }
+    else if(a==='merge'){ var others=rows.filter(function(x){return x.id!==id&&x.area===r.area&&['semakan','dicari','dijemput','mendaftar'].indexOf(x.status)>=0});
+      if(!others.length) return alert('Tiada calon lain di '+r.area+' untuk digabung.');
+      var pick=prompt('Gabungkan "'+r.name+'" ke calon mana? Taip nombor:\n'+others.map(function(x,i){return (i+1)+'. '+x.name+' ('+x.status+')'}).join('\n')); var t=others[(+pick||0)-1]; if(!t) return;
+      p=G('merge',{from:id,into:t.id}); }
+    else if(a==='activate'){ var vu=r.vendorUid||prompt('UID Vendor yang telah diluluskan untuk kedai ini:',''); if(!vu) return; if(!confirm('Aktifkan "'+r.name+'" dan maklumkan semua penyokong?')) return; p=G('activate',{id:id,vendorUid:vu}); }
+    if(!p) return; b.disabled=true;
+    p.then(function(d){ if(d&&d.notified!=null) alert(d.notified+' penyokong dimaklumkan.'); return load(); }).catch(function(e){ b.disabled=false; alert(e.message); });
+  };
+  $('scan').onclick=function(){ var b=this; b.disabled=true; $('scanMsg').textContent='Mengimbas…'; G('scan',{days:30}).then(function(d){ $('scanMsg').textContent=d.seen+' pesanan disemak, '+d.added+' rekod baharu.'; load(); }).catch(function(e){ $('scanMsg').textContent=e.message; }).then(function(){ b.disabled=false; }); };
+  $('cfgSave').onclick=function(){ var set={}; Array.prototype.forEach.call(document.querySelectorAll('#cfg [data-k]'),function(i){ set[i.dataset.k]=+i.value; }); $('cfgMsg').textContent='…'; G('settings',{set:set}).then(function(){ $('cfgMsg').textContent='Disimpan ✓'; }).catch(function(e){ $('cfgMsg').textContent=e.message; }); };
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+  });
+})();
+</script>
+</body></html>

@@ -101,9 +101,10 @@ body{padding-bottom:90px}
 <script src="firebase-config.js"></script>
 <script src="common.js?v=104-mg"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=108"></script>
+<script src="v81-callables.js?v=109"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="mrk-loc.js?v=1"></script>
+<script src="mrk-grow.js?v=1"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=1"></script>
 <script src="myriderku-chat.js?v=93"></script>
@@ -253,6 +254,7 @@ async function home(){
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>';
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
     view(h);
+    if(window.MRKGrow) MRKGrow.shop($('#v'),{query,empty:!filtered.length});   // Kedai Dicari (P0) — kosong bila suis Admin TUTUP
     const inp=$('#bizSearch'); if(inp){inp.oninput=()=>{query=inp.value.trim().toLowerCase();const y=scrollY,pos=inp.selectionStart;draw();scrollTo(0,y);const n=$('#bizSearch');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}
     const lb=$('#mkLoc'); if(lb) lb.onclick=()=>{ if(!navigator.geolocation) return toast('Peranti tidak menyokong lokasi.'); lb.textContent='Mengesan lokasi…'; navigator.geolocation.getCurrentPosition(p=>{ me=[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)]; try{localStorage.setItem('rkb-geo',JSON.stringify(me))}catch(_){} sort='near'; draw() },()=>{ toast('Lokasi tidak dibenarkan.'); draw() },{enableHighAccuracy:false,timeout:10000,maximumAge:600000}) };
     $('#v').onclick=e=>{const c=e.target.closest('[data-cat]');if(c){activeCat=c.dataset.cat;draw();return}const so=e.target.closest('[data-sort]');if(so){sort=so.dataset.sort;draw();return}const ro=e.target.closest('[data-ro]');if(ro){const x=roNow[+ro.dataset.ro];if(x)reorder(x.v,x.c);return}const b=e.target.closest('.shop');if(b)openShop(b.dataset.u)};

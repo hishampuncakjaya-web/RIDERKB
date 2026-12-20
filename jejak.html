@@ -47,6 +47,7 @@
     <div class="card"><div class="lbl" style="margin-bottom:4px">Perjalanan</div><ul class="steps" id="steps"></ul></div>
   </div>
   <div class="card cta" id="cta"><div><b>Hantar barang dengan MYRIDERKU</b><div class="mut">Rider tempatan, jejak secara langsung.</div></div><a class="btn" id="ctaA" href="customer.html">Tempah</a></div>
+  <div class="card hide" id="iklan" style="background:linear-gradient(135deg,#4A0B13,#22050A);color:#fff;border:0"><b style="font-size:15.5px">🔎 Kedai kegemaran anda belum ada di MYRIDERKU?</b><div style="font-size:13px;opacity:.85;margin:4px 0 10px">Sokong di Kedai Dicari — kami jemput kedai yang paling dicari di kawasan anda.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="customer-shop.html?src=jejak" style="background:#E9B949;color:#22050A">Sokong kedai</a><a class="btn" href="index.html?src=jejak" style="background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff">Kenali MYRIDERKU</a></div></div>
   <div class="mut" style="text-align:center">Maklumat dipaparkan secara ringkas untuk privasi. Pautan tamat selepas penghantaran selesai.</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -59,6 +60,9 @@
   function ep(){ if(ab) return ab+'/api/req/trackPublic'; var b=window.MYRIDERKU_FN_BASE; if(!b){ var p=(cfg.firebase&&cfg.firebase.projectId)||'riderkb-fe7e1'; b='https://asia-southeast1-'+p+'.cloudfunctions.net/'; } return b+'trackPublic'; }
   var hm=function(t){return t?new Date(t).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'}):''};
   var ago=function(t){var s=Math.max(0,Math.round((Date.now()-t)/1000));return s<60?s+' saat lalu':Math.round(s/60)+' min lalu'};
+  /* Iklan MYRIDERKU (suis iklanJejak; lalai TUTUP). Statik — data trackPublic tidak berubah. */
+  (function(){ var u=ab?ab+'/api/call?fn=featureFlags':(window.MYRIDERKU_FN_BASE||'https://asia-southeast1-'+((cfg.firebase&&cfg.firebase.projectId)||'riderkb-fe7e1')+'.cloudfunctions.net/')+'featureFlags';
+    try{ fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"data":{}}'}).then(function(r){return r.json()}).then(function(j){ var f=j&&j.result&&j.result.flags; if(f&&f.iklanJejak===true) $('iklan').classList.remove('hide'); }).catch(function(){}); }catch(e){} })();
   function msg(h){ $('main').classList.add('hide'); var m=$('msg'); m.classList.remove('hide'); m.innerHTML=h; }
   if(!/^[A-Za-z0-9_-]{20,64}$/.test(tok)){ msg('<div class="big">🔗</div><b>Pautan jejak tidak sah.</b><div class="mut">Minta pengirim berkongsi semula pautan jejak.</div>'); return; }
   var map=null, nav=null, rMk=null, pMk=null, dMk=null, timer=null, last=null, fails=0, eta={k:'',t:0,min:null}, stopped=false;
