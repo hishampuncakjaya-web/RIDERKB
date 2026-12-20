@@ -7,7 +7,9 @@
      Mesej "data sahaja" — sw.js memaparkan notifikasi (tajuk, teks, pautan).
    - FAIL-CLOSED: suis Kunci Ciri `pushTelefon` (lalai MATI) dan kunci awam Web Push (VAPID) mesti ditetapkan oleh Admin.
    - Kawalan: had 80 push / pengguna / hari; token tidak sah dibuang automatik; ralat push TIDAK menjejaskan operasi asal.
-   - Pencetus pesanan dipanggil oleh fungsi pencetus RTDB berasingan (index.js) — kod tempahan/pembayaran tidak diubah. */
+   - Pencetus pesanan dipanggil oleh fungsi pencetus RTDB berasingan (index.js) — kod tempahan/pembayaran tidak diubah.
+     Di backend Vercel (tiada pencetus RTDB), lib/inline-triggers.js memanggil pengendali yang sama selepas setiap fungsi.
+   - Admin: pesanan baharu, pesanan kedai baharu, mesej Chat Sokongan, resit bayaran, permohonan pengeluaran (toAdmins). */
 'use strict';
 const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
@@ -66,15 +68,23 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     }
   }
   const toUser = (uid, roles, msg) => (uid && /^[A-Za-z0-9_-]{1,128}$/.test(uid)) ? toPaths((roles || ROLES).filter((r) => ROLES.includes(r)).map((r) => 'push/u/' + r + '/' + uid), msg, uid) : Promise.resolve({ sent: 0 });
+  /** Semua Admin yang telah membenarkan notifikasi (push/u/admin/*). capKey berasingan setiap jenis supaya satu jenis tidak menghabiskan had jenis lain. */
+  async function toAdmins(msg, kind) {
+    try { const ids = Object.keys((await db.ref('push/u/admin').once('value')).val() || {}).filter((u) => /^[A-Za-z0-9_-]{1,128}$/.test(u)).slice(0, 20);
+      return ids.length ? toPaths(ids.map((u) => 'push/u/admin/' + u), msg, 'adm_' + String(kind || 'x').replace(/[^a-z0-9_]/gi, '').slice(0, 20)) : { sent: 0, skipped: 'no-token' };
+    } catch (e) { return { sent: 0, error: String(e && e.message || e) }; }
+  }
   const toOrder = (orderId, customerUid, msg) => toPaths(['push/o/' + orderId].concat(customerUid ? ['push/u/customer/' + customerUid] : []), msg, customerUid || ('o_' + orderId));
 
   /* ---------- Pencetus (dipanggil oleh fungsi RTDB; fungsi tulen + hantar) ---------- */
   const FINAL = ['selesai', 'batal', 'ditolak'];
   async function onOrder(id, b, a) {
     if (!a) return null;
+    const isNew = !b || !b.status;
     b = b || {};
     const url = 'customer-track.html?id=' + encodeURIComponent(id), tag = 'ord-' + id;
     const out = [];
+    if (isNew && a.status && !a.marketplace) out.push(toAdmins({ title: '🆕 Pesanan baharu', body: 'Pesanan ' + String(a.ref || id).slice(0, 30) + (a.price ? ' · RM' + (Number(a.price) || 0).toFixed(2) : '') + '. Pantau di Admin.', url: 'admin.html', tag: 'adm-ord-' + id }, 'order'));
     if (a.status !== b.status) {
       const M = { diterima: ['🛵 Rider dalam perjalanan', 'Pesanan anda telah diterima oleh Rider.'], diambil: ['📦 Barang telah diambil', 'Rider sedang menghantar pesanan anda.'], selesai: ['✅ Pesanan selesai', 'Terima kasih kerana menggunakan MYRIDERKU. Nilaikan Rider anda!'], batal: ['🚫 Pesanan dibatalkan', 'Pesanan anda telah dibatalkan.'] };
       if (M[a.status]) out.push(toOrder(id, a.customerUid, { title: M[a.status][0], body: M[a.status][1], url, tag }));
@@ -93,7 +103,10 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     if (!a) return null;
     b = b || {};
     const out = [], tag = 'vord-' + id;
-    if (!b.status && a.status === 'baru') out.push(toUser(vendorUid, ['vendor'], { title: '🧾 Pesanan baharu', body: 'Kedai anda menerima pesanan baharu. Sila sahkan segera.', url: 'vendor.html', tag }));
+    if (!b.status && a.status === 'baru') {
+      out.push(toUser(vendorUid, ['vendor'], { title: '🧾 Pesanan baharu', body: 'Kedai anda menerima pesanan baharu. Sila sahkan segera.', url: 'vendor.html', tag }));
+      out.push(toAdmins({ title: '🛍️ Pesanan kedai baharu', body: 'Satu pesanan kedai baharu diterima. Pantau di Admin.', url: 'admin.html', tag: 'adm-' + tag }, 'vorder'));
+    }
     if (a.status !== b.status && b.status) {
       const M = { diterima: ['👨‍🍳 Kedai sedang menyediakan', 'Pesanan anda diterima oleh kedai.'], siap: ['✅ Pesanan siap', 'Pesanan anda sudah siap.'], ditolak: ['❌ Pesanan ditolak', 'Maaf, kedai tidak dapat menerima pesanan anda.'], selesai: ['🎉 Pesanan selesai', 'Terima kasih! Nilaikan kedai anda.'], batal: ['🚫 Pesanan dibatalkan', 'Pesanan kedai anda telah dibatalkan.'] };
       if (M[a.status] && a.customerUid) out.push(toUser(a.customerUid, ['customer'], { title: M[a.status][0], body: M[a.status][1], url: 'customer-shop.html?v=' + encodeURIComponent(vendorUid) + '&o=' + encodeURIComponent(id), tag }));
@@ -158,6 +171,6 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     return { ok: true, active: await active(), keySet: VAPID.test(String(k || '')), flag: await feat.isOn('pushTelefon'), accounts: counts, today: st || { sent: 0, removed: 0, calls: 0 },
       mine: Object.keys(((u || {}).admin || {})[req.auth.uid] || {}).length };
   };
-  return { api, toUser, toOrder, onOrder, onDispatch, onVorder, active, ready: async () => VAPID.test(String((await val('settings/push/vapidKey')) || '')) };
+  return { api, toUser, toOrder, toAdmins, onOrder, onDispatch, onVorder, active, ready: async () => VAPID.test(String((await val('settings/push/vapidKey')) || '')) };
 };
 module.exports._setSender = (fn) => { if (process.env.FUNCTIONS_EMULATOR !== 'true') throw new Error('Ujian sahaja'); sender = fn; };

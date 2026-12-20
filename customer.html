@@ -301,6 +301,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=106-mg"></script>
@@ -716,6 +717,7 @@ document.querySelector("#saveCustomerProfile")?.addEventListener("click", async(
 });
 firebase.auth().onAuthStateChanged(async user=>{
   if(!user) return;
+  try{ if(!user.isAnonymous&&RKB.pushInit) RKB.pushInit('customer',user); }catch(_){}   /* notifikasi telefon status pesanan */
   try{
     const res=await MYRIDERKU_V81.getCustomerSession(), p=res.data;
     if(p.profileComplete){

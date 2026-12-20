@@ -699,7 +699,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
     await k1.enqueue(orderId,"tempah",null,order.payment.payBy);
     return{ok:true,orderId,ref,price,status:"baru",payment:{status:order.payment.status,amountDue:order.payment.amountDue,payBy:order.payment.payBy}};
   }
-  dispatchApi.offer(orderId,order).catch(e=>console.error("dispatch offer",orderId,e));
+  await dispatchApi.offer(orderId,order).catch(e=>console.error("dispatch offer",orderId,e));   // ditunggu: di Vercel kerja selepas jawapan boleh terhenti
   return{ok:true,orderId,ref,price,status:"baru"};
 });
 
@@ -1071,7 +1071,9 @@ exports.adminPaymentRefunds = onCall({ region: REGION }, payments.adminPaymentRe
 exports.adminPaymentRefund = onCall({ region: REGION }, payments.adminPaymentRefund);
 exports.withdrawRequest = onCall({ region: REGION }, async (req) => {
   await feat.require("pengeluaran", "Pengeluaran wallet dihentikan sementara oleh Admin MYRIDERKU. Baki anda selamat.");
-  return payments.withdrawRequest(req);
+  const r = await payments.withdrawRequest(req);   // logik pengeluaran tidak diubah; notifikasi Admin hanya selepas berjaya
+  await push.toAdmins({ title: '💸 Permohonan pengeluaran', body: 'Ada permohonan pengeluaran wallet baharu untuk disemak.', url: 'admin-kewangan.html', tag: 'adm-wd' }, 'withdraw');
+  return r;
 });
 /* Tanpa rahsia: aliran manual boleh di-deploy sebelum Billplz wujud. Untuk Payment Order API, tambah `secrets: PAY_SECRETS`
    di sini selepas rahsia dicipta (tanpanya panggilan API gagal secara selamat → payoutStatus 'gagal-api'). */
@@ -1097,7 +1099,11 @@ const k1 = K1(db, requireAuth, isAdmin, {
   onExpired: (id) => payments.closeOrderBills(id, "expired")      // bil Billplz pesanan tamat ditutup → tidak boleh dibayar lewat
 });
 exports.customerGetPayment = onCall({ region: REGION, secrets: [...IMG_SECRETS, ...PAY_SECRETS] }, k1.customerGetPayment);
-exports.submitPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, k1.submitPaymentProof);
+exports.submitPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, async (req) => {
+  const r = await k1.submitPaymentProof(req);   // logik bayaran tidak diubah; notifikasi Admin hanya selepas berjaya
+  await push.toAdmins({ title: '🧾 Resit bayaran baharu', body: 'Pelanggan menghantar resit pemindahan. Sila sahkan segera.', url: 'admin-kewangan.html', tag: 'adm-k1' }, 'k1');
+  return r;
+});
 exports.adminListPendingPayments = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.adminListPendingPayments);
 exports.adminGetPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.adminGetPaymentProof);
 exports.adminVerifyManualPayment = onCall({ region: REGION }, k1.adminVerifyManualPayment);
@@ -1119,3 +1125,7 @@ exports.productImagesSet = onCall({ region: REGION, secrets: IMG_SECRETS, timeou
 exports.adminImageStatus = onCall({ region: REGION, secrets: IMG_SECRETS }, images.adminImageStatus);
 exports.productImagesOnMenu = onValueWritten({ ref: "/vmenu/{v}/{id}", instance: RTDB_INSTANCE, region: REGION, secrets: IMG_SECRETS },
   (e) => images.onMenuItemWritten(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()).catch((err) => console.error("productImagesOnMenu", err)));
+
+/* Backend Vercel: tiada pencetus RTDB → jalankan pengendali push yang sama selepas setiap fungsi (lib/inline-triggers.js).
+   Tidak aktif di Firebase Functions (pencetus sebenar pushOnOrder/pushOnDispatch/pushOnVorder digunakan di sana). */
+require("./lib/inline-triggers").wrapExports(exports, db, { onOrder: push.onOrder, onDispatch: push.onDispatch, onVorder: push.onVorder });
