@@ -186,10 +186,11 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=104-mg"></script>
+<script src="common.js?v=105-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=110"></script>
+<script src="v81-callables.js?v=111"></script>
 <script src="mrk-hebahan.js?v=1"></script>
+<script src="mrk-sokongan.js?v=1"></script>
 <script src="myriderku-pro.js?v=11-mg"></script>
 <script src="wallet-history.js?v=3"></script>
 <script src="myriderku-chat.js?v=93"></script>
@@ -259,7 +260,7 @@ auth.onAuthStateChanged(u=>{
   if(RKB.adminGuard(u,'rider')) return;
   profRef=db.ref('riders/'+u.uid);
   profRef.on('value',async s=>{
-    me=s.val()||{}; $('#who').textContent=me.name||u.email;
+    me=s.val()||{}; $('#who').textContent=me.name?RKB.up(me.name):u.email;
     if(u.email&&me.email!==u.email) db.ref('riders/'+u.uid+'/email').set(u.email).catch(()=>{});
     if((!me.name||!me.phone)&&!registering&&!prompted){
       prompted=true;
@@ -347,6 +348,7 @@ function openHist(mode){
   ]);
   /* Jemput Peniaga (P0): dipaparkan hanya bila suis Admin jemputPeniaga AKTIF — tiada butang hiasan. */
   try{ if(window.MRKHebahan) MRKHebahan.start('rider',$('#proGrid')); }catch(_){}   /* Hebahan Admin */
+  try{ if(window.MRKSokongan) MRKSokongan.start('rider',$('#proGrid')); }catch(_){}   /* Chat Sokongan Admin */
   try{ MYRIDERKU_V81.featureFlags().then(r=>{const f=r&&r.data&&r.data.flags; const g=$('#proGrid'); if(!f||!f.jemputPeniaga||!g||document.getElementById('mgInv')) return;
     g.insertAdjacentHTML('afterend','<a id="mgInv" href="kedai-dicari.html?as=rider" style="display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#4A0B13,#22050A);box-shadow:0 8px 20px rgba(74,11,19,.18)"><span style="font-size:26px">🔎</span><span style="flex:1"><b style="display:block;font-size:15px">Jemput Peniaga</b><small style="color:#F4D58A;font-size:12.5px">Kedai yang dicari pelanggan — kenal pemiliknya? Kongsi jemputan.</small></span><span style="color:#E9B949;font-weight:800">›</span></a>'); }).catch(()=>{}); }catch(_){}
   if(MRPro.community) MRPro.community($('#proKom'),'rider');
@@ -411,7 +413,7 @@ function card(o){
   <div class="row"><span>Ambil</span><span>${esc(o.pick.addr)}</span></div>
   <div class="row"><span>Hantar</span><span>${esc(o.drop.addr)}</span></div>
   <div class="row"><span>Nota</span><span>${esc(o.notes||'-')}</span></div>
-  <div class="row"><span>Pelanggan</span><span>${o.name?esc(o.name)+'<br>':''}${o.status==='selesai'?'nombor disembunyikan':(ph?`<a href="tel:+${esc(RKB.tel(ph))}">${esc(String(ph).replace(/^\+?60/,'0'))}</a>`:'nombor dipaparkan selepas anda terima')}${rv&&o.status!=='selesai'?'<br>Penerima: '+esc(rv):''}</span></div>
+  <div class="row"><span>Pelanggan</span><span>${o.name?esc(RKB.up(o.name))+'<br>':''}${o.status==='selesai'?'nombor disembunyikan':(ph?`<a href="tel:+${esc(RKB.tel(ph))}">${esc(String(ph).replace(/^\+?60/,'0'))}</a>`:'nombor dipaparkan selepas anda terima')}${rv&&o.status!=='selesai'?'<br>Penerima: '+esc(rv):''}</span></div>
   <div class="row"><span>Bayaran</span><span>${payTxt(o)}</span></div>
   <div class="row"><span>Pendapatan penghantaran</span><b>${rm(RKB.riderPay(o))}${o.rain?' (hujan)':''}</b></div>
   ${riderEarningsRows(o)}
@@ -715,7 +717,7 @@ function updSelf(){
   if(!map||!selfPos) return;
   if(!selfMk){ selfMk=L.marker(selfPos,{icon:RKB.riderIcon(),zIndexOffset:900}).addTo(map) } else RKB.glide(selfMk,selfPos,1200);
   const meNow=me||{};
-  selfMk.bindPopup(`<b>🛵 ${esc(meNow.name||user.displayName||'Rider')}</b><hr><b>Status:</b> ${online?'Online':'Offline'}<br><b>Telefon:</b> ${esc(meNow.phone||'—')}<br><b>Kenderaan:</b> ${esc(meNow.vehicle||'Motor')}<br><b>No. pendaftaran:</b> ${esc(meNow.plate||'—')}<br><b>Kelajuan:</b> ${meNow.spd!=null?esc(String(meNow.spd))+' km/j':'—'}<br><b>Lokasi:</b> Kedudukan GPS anda`);
+  selfMk.bindPopup(`<b>🛵 ${esc(RKB.up(meNow.name||user.displayName||'Rider'))}</b><hr><b>Status:</b> ${online?'Online':'Offline'}<br><b>Telefon:</b> ${esc(meNow.phone||'—')}<br><b>Kenderaan:</b> ${esc(meNow.vehicle||'Motor')}<br><b>No. pendaftaran:</b> ${esc(meNow.plate||'—')}<br><b>Kelajuan:</b> ${meNow.spd!=null?esc(String(meNow.spd))+' km/j':'—'}<br><b>Lokasi:</b> Kedudukan GPS anda`);
   if(!selfFit&&routeFor==='ov'){ selfFit=true; map.setView(selfPos,14) }
 }
 /* Jambatan baca-sahaja untuk Rider OS (rider-os.js). Rider OS memanggil fungsi Classic yang SAMA; tiada logik pesanan diduplikasi. */

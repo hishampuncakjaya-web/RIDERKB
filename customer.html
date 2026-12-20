@@ -303,10 +303,10 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=104-mg"></script>
+<script src="common.js?v=105-mg"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=110"></script>
+<script src="v81-callables.js?v=111"></script>
 <script src="myriderku-pro.js?v=11-mg"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=1-mg"></script>
@@ -378,7 +378,7 @@ try{ if(window.MYRIDERKU_V81&&MYRIDERKU_V81.featureFlags) setTimeout(()=>MYRIDER
 const FPX_NOTE=()=>FPX_ON?'<div style="background:#F5EFE8;border:1.5px solid #8A1F2D;border-radius:12px;padding:10px 12px;margin:8px 0;color:#3B0D13"><b>🏦 Boleh bayar FPX / Kad (Billplz)</b><br>Selepas tempahan dihantar, tekan butang <b>Bayar FPX / Kad</b> di halaman jejak. Bayaran disahkan automatik oleh bank — tiada resit perlu dimuat naik. Atau bayar manual di bawah:</div>':'';
 function drawPay(){ const b=$('#payInfo'); if(S.pay!=='online'){ b.style.display='none'; return }
   b.style.display='block';
-  if(PAY&&(PAY.acc||PAY.qr)){ b.innerHTML='<b>💳 Bayar dahulu</b><br>Selepas tempahan dihantar, anda ada <b>15 minit</b> untuk bayar jumlah tepat'+(FPX_ON?'':' dan muat naik resit')+' di halaman jejak. Rider dicari selepas bayaran disahkan.<br>'+FPX_NOTE()+(PAY.bank?esc(PAY.bank)+'<br>':'')+(PAY.acc?'No. akaun: <b>'+esc(PAY.acc)+'</b> <button type="button" class="chip" id="cpAcc" style="min-height:34px;padding:4px 10px">Salin</button><br>':'')+(PAY.name?'Nama: '+esc(PAY.name)+'<br>':'')+(PAY.qr?'<img alt="QR bayaran" src="'+PAY.qr+'">':'')+'<span style="color:var(--mut)">Butiran ini juga ada di halaman jejak order.</span>';
+  if(PAY&&(PAY.acc||PAY.qr)){ b.innerHTML='<b>💳 Bayar dahulu</b><br>Selepas tempahan dihantar, anda ada <b>15 minit</b> untuk bayar jumlah tepat'+(FPX_ON?'':' dan muat naik resit')+' di halaman jejak. Rider dicari selepas bayaran disahkan.<br>'+FPX_NOTE()+(PAY.bank?esc(PAY.bank)+'<br>':'')+(PAY.acc?'No. akaun: <b>'+esc(PAY.acc)+'</b> <button type="button" class="chip" id="cpAcc" style="min-height:34px;padding:4px 10px">Salin</button><br>':'')+(PAY.name?'Nama: '+esc(RKB.up(PAY.name))+'<br>':'')+(PAY.qr?'<img alt="QR bayaran" src="'+PAY.qr+'">':'')+'<span style="color:var(--mut)">Butiran ini juga ada di halaman jejak order.</span>';
     const c=$('#cpAcc'); if(c) c.onclick=()=>{ try{ navigator.clipboard.writeText(PAY.acc); c.textContent='Disalin ✓' }catch(_){} } }
   else b.innerHTML=FPX_NOTE()+'<b>💳 Transfer / QR — bayar dahulu</b><br>Selepas tempahan dihantar, butiran akaun MYRIDERKU dipaparkan di halaman jejak. Bayar dalam 15 minit dan muat naik resit; Rider dicari selepas Admin sahkan bayaran.' }
 syncItem();
@@ -900,7 +900,7 @@ function nbRender(items,foot,emptyMsg){
   if(nbLayer) map.removeLayer(nbLayer); nbLayer=L.layerGroup().addTo(map);
   if(!items.length){ box.innerHTML='<div style="color:var(--mut);font-size:13px;margin:6px 2px">'+emptyMsg+'</div>'; return }
   items.forEach((x,k)=>L.circleMarker([x.lat,x.lng],{radius:x.curated?9:7,color:'#fff',weight:2,fillColor:x.curated?'#fbbf24':'#f59e0b',fillOpacity:1}).addTo(nbLayer).on('click',()=>nbPick(k)));
-  box.innerHTML=items.map((x,k)=>`<div class="nb" style="${x.open===false?'opacity:.55':''}"><div class="i"><b>${x.curated?'⭐ ':x.fav?'🔁 ':''}${esc(x.name)}</b><small>${x.d.toFixed(1)} KM${x.addr?' · '+esc(x.addr):''}${x.hours?' · '+esc(String(x.hours).slice(0,40)):''}${x.open===false?' · ❌ tak buka hari ini':''}${x.note?'<br>📝 '+esc(x.note):''}</small></div><button type="button" data-k="${k}">Ambil di sini</button></div>`).join('')+(foot?'<div style="font-size:11.5px;color:var(--mut);margin:2px 2px 8px">'+foot+'</div>':'');
+  box.innerHTML=items.map((x,k)=>`<div class="nb" style="${x.open===false?'opacity:.55':''}"><div class="i"><b>${x.curated?'⭐ ':x.fav?'🔁 ':''}${esc(RKB.up(x.name))}</b><small>${x.d.toFixed(1)} KM${x.addr?' · '+esc(x.addr):''}${x.hours?' · '+esc(String(x.hours).slice(0,40)):''}${x.open===false?' · ❌ tak buka hari ini':''}${x.note?'<br>📝 '+esc(x.note):''}</small></div><button type="button" data-k="${k}">Ambil di sini</button></div>`).join('')+(foot?'<div style="font-size:11.5px;color:var(--mut);margin:2px 2px 8px">'+foot+'</div>':'');
 }
 const FOOT='⭐ = kedai pilihan kami. Lain-lain: data OpenStreetMap, mungkin tak lengkap atau tak terkini.';
 async function nbRun(opt){

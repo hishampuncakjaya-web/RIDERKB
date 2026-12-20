@@ -318,6 +318,7 @@
       ".write": false
     },
     "bankAccounts": {".read": false, ".write": false, ".indexOn": ["status"]},
+    "support": {".read": false, ".write": false, "t": {".indexOn": ["meta/at"]}},
     "payQueue": {".read": false, ".write": false},
     "paymentProofs": {".read": false, ".write": false},
     "paymentRefs": {".read": false, ".write": false},

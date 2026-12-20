@@ -80,6 +80,8 @@
     adminGrow:['adminGrow',function(op,d){var o=d||{};o.op=op;return o}],
     hebahan:['hebahan',function(op,d){var o=d||{};o.op=op;return o}],
     adminHebahan:['adminHebahan',function(op,d){var o=d||{};o.op=op;return o}],
+    support:['support',function(op,d){var o=d||{};o.op=op;return o}],
+    adminSupport:['adminSupport',function(op,d){var o=d||{};o.op=op;return o}],
     pushConfig:['pushConfig',function(){return {}}],
     pushRegister:['pushRegister',function(role,token){return {role:role||'customer',token:token}}],
     pushOrder:['pushRegister',function(orderId,token){return {orderId:orderId,token:token}}],

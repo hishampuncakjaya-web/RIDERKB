@@ -207,7 +207,9 @@
     if(!result || !result.user) throw new Error('Sesi pelanggan tidak dapat disahkan.');
     return result.user;
   }
-  window.RKB={ensureGuestAuth,adminGuard,r2,loadShares,readPublicConfig,readPublicPayment,riderPay,platCut,vMarkup,vPrice,shares:()=>_sh,confState,phoneOf,kb,say,toggleLoghat,confetti,phoneKey,report,compressImg,cfg,ok:!!db,db,auth,ST,esc,rm,ago,hm,tel,f6,gmNav,gmFull,newId,getRoute,mkIcon,riderIcon,baseMap,flowLine,glide,beep,hav,makeNav,osmCams,hazIcon,msgRider,msgCust,CATS};
+  /* Nama dipaparkan dalam HURUF BESAR (paparan sahaja — data asal tidak diubah). */
+  const up=x=>String(x==null?'':x).trim().toLocaleUpperCase('ms-MY');
+  window.RKB={ensureGuestAuth,adminGuard,r2,loadShares,readPublicConfig,readPublicPayment,riderPay,platCut,vMarkup,vPrice,shares:()=>_sh,confState,phoneOf,kb,say,toggleLoghat,confetti,phoneKey,report,compressImg,cfg,ok:!!db,db,auth,ST,esc,rm,ago,hm,tel,f6,gmNav,gmFull,newId,getRoute,mkIcon,riderIcon,baseMap,flowLine,glide,beep,hav,makeNav,osmCams,hazIcon,msgRider,msgCust,CATS,up};
 })();
 
 /* ===== Pasang app (banner) =====

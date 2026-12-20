@@ -152,7 +152,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SHOTS) await ps.screenshot({path:SHOTS+'/marketplace.png',fullPage:true});
     await ps.click('[data-cat="Runcit & Mini Mart"]'); ok(await ps.locator('.mk-card').count()===1,'tapis kategori');
     await ps.click('[data-cat="Semua"]'); await ps.fill('#bizSearch','kerabu'); ok(await ps.locator('.mk-card').count()===1,'carian');
-    await ps.fill('#bizSearch',''); await ps.click('[data-sort="az"]'); ok((await ps.locator('.mk-card .mk-nm').first().textContent())==='Mini Mart Pak Mat','susunan A–Z');
+    await ps.fill('#bizSearch',''); await ps.click('[data-sort="az"]'); ok((await ps.locator('.mk-card .mk-nm').first().textContent())==='MINI MART PAK MAT','susunan A–Z');
     await ps.click('[data-sort="rec"]');
     ok(/4\.7/.test(await ps.textContent('.mk-card[data-u="venA"] .mk-rt'))&&/\(10\)/.test(await ps.textContent('.mk-card[data-u="venA"] .mk-rt')),'bintang venA');
     ok(/Baharu/.test(await ps.textContent('.mk-card[data-u="venB"] .mk-rt')),'venB baharu');

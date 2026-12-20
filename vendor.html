@@ -178,10 +178,11 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=104-mg"></script>
+<script src="common.js?v=105-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=110"></script>
+<script src="v81-callables.js?v=111"></script>
 <script src="mrk-hebahan.js?v=1"></script>
+<script src="mrk-sokongan.js?v=1"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="myriderku-pro.js?v=11-mg"></script>
 <script src="qrcode.js?v=1"></script>
@@ -430,6 +431,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
   ]);
   /* Jemput Peniaga (P0): dipaparkan hanya bila suis Admin jemputPeniaga AKTIF — tiada butang hiasan. */
   try{ if(window.MRKHebahan) MRKHebahan.start('vendor',$('#proGrid')); }catch(_){}   /* Hebahan Admin */
+  try{ if(window.MRKSokongan) MRKSokongan.start('vendor',$('#proGrid')); }catch(_){}   /* Chat Sokongan Admin */
   try{ MYRIDERKU_V81.featureFlags().then(r=>{const f=r&&r.data&&r.data.flags; const g=$('#proGrid'); if(!f||!f.jemputPeniaga||!g||document.getElementById('mgInv')) return;
     g.insertAdjacentHTML('afterend','<a id="mgInv" href="kedai-dicari.html?as=vendor" style="display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#4A0B13,#22050A);box-shadow:0 8px 20px rgba(74,11,19,.18)"><span style="font-size:26px">🔎</span><span style="flex:1"><b style="display:block;font-size:15px">Jemput Peniaga</b><small style="color:#F4D58A;font-size:12.5px">Kedai yang dicari pelanggan — kenal pemiliknya? Kongsi jemputan.</small></span><span style="color:#E9B949;font-weight:800">›</span></a>'); }).catch(()=>{}); }catch(_){}
   if(MRPro.community) MRPro.community($('#proKom'),'vendor');
@@ -442,7 +444,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
 function paint(){
   if(!user||!me||!shop||$('#app').classList.contains('hide'))return;
   ORDERS=Object.entries(orders).map(([id,o])=>Object.assign({id},o)).sort((a,b)=>b.createdAt-a.createdAt);
-  $('#shopT').textContent=shop.name;
+  $('#shopT').textContent=RKB.up(shop.name);
   $('#who').textContent=[shop.cat||'Kedai',String(shop.addr||'').split(',').slice(-1)[0].trim()].filter(Boolean).join(' · ');
   $$('[data-p]').forEach(p=>p.classList.toggle('hide',p.dataset.p!==tab));
   $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===tab));
@@ -486,15 +488,15 @@ function card(o){
   /* Paparan sahaja: pesanan lama mungkin tiada medan delivery tetapi ada tag [HANTAR] dalam nota. Tindakan tetap guna isDel. */
   const delTag=o.delivery===true||(o.delivery==null&&/^\s*\[HANTAR\]/.test(String(o.notes||'')));
   const noteTxt=String(o.notes||'').replace(/\[#U=[\d.]+;K=[\d.]+;S=[\d.]+\]\s?/,'').replace(/^\s*\[(HANTAR|AMBIL SENDIRI)\]\s*/,'').trim();
-  return `<details class="card oc s-${esc(o.status)} order-compact" data-oid="${esc(o.id)}"${o.status==='diterima'||(o.status==='siap'&&isDel&&picked)?' open':''}><summary class="order-summary v26-sum"><span class="v26-sum-l"><span class="v26-row1"><span class="v26-st st-${esc(o.status)}">${esc(ST_L[o.status]||o.status)}</span><b>#${esc(o.ref)}</b></span><span class="v26-row2">${esc(o.name||'Pelanggan')} · ${esc(R.ago(o.createdAt))}</span><span class="v26-row3">${esc(sumItems(o))}</span></span><span class="v26-sum-r"><b>${rm(subOf(o))}</b><span class="v26-tags"><span class="v26-tag">${delTag?'Hantar':'Ambil sendiri'}</span><span class="v26-tag ${o.pay==='cash'?'':'paid'}">${o.pay==='cash'?'Tunai':(o.paymentStatus==='paid'?'Dibayar':'Online')}</span></span><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge">${esc(ST_L[o.status]||o.status)}</span></div>
+  return `<details class="card oc s-${esc(o.status)} order-compact" data-oid="${esc(o.id)}"${o.status==='diterima'||(o.status==='siap'&&isDel&&picked)?' open':''}><summary class="order-summary v26-sum"><span class="v26-sum-l"><span class="v26-row1"><span class="v26-st st-${esc(o.status)}">${esc(ST_L[o.status]||o.status)}</span><b>#${esc(o.ref)}</b></span><span class="v26-row2">${esc(RKB.up(o.name)||'PELANGGAN')} · ${esc(R.ago(o.createdAt))}</span><span class="v26-row3">${esc(sumItems(o))}</span></span><span class="v26-sum-r"><b>${rm(subOf(o))}</b><span class="v26-tags"><span class="v26-tag">${delTag?'Hantar':'Ambil sendiri'}</span><span class="v26-tag ${o.pay==='cash'?'':'paid'}">${o.pay==='cash'?'Tunai':(o.paymentStatus==='paid'?'Dibayar':'Online')}</span></span><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge">${esc(ST_L[o.status]||o.status)}</span></div>
   <div class="mut">${esc(R.ago(o.createdAt))} · ${esc(o.pay==='cash'?'Tunai':'Online')}</div>
   ${escBox(o)}
   <div style="margin:8px 0">${items}<div class="it" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><b>Anda terima</b><b>${rm(subOf(o))}</b></div></div>
   ${noteTxt?`<div class="mut">Nota: ${esc(noteTxt)}</div>`:''}
   ${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}
   ${o.addr&&!closed?`<div class="mut">Alamat: ${esc(o.addr)}</div>`:''}
-  ${closed?`<div class="mut" style="margin-top:6px">${esc(o.name||'Pelanggan')} · Maklumat hubungan & alamat disembunyikan selepas pesanan ditutup.</div>`:`<div class="mut" style="margin-top:6px">${esc(o.name)} · <a href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">${esc(o.phone)}</a></div>`}
-  ${(o.riderUid||o.riderName)&&!['selesai','ditolak','batal'].includes(o.status)?`<details class="rider-assigned-card" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft,rgba(0,0,0,.03))"><summary style="cursor:pointer;font-weight:800">🛵 ${esc(o.riderName||'Rider ditugaskan')} · Lihat butiran</summary><div style="margin-top:7px"><b>${esc(o.riderName||'Rider')}</b></div><div class="mut">${esc(o.riderPlate||'No. pendaftaran belum direkod')} · ${esc(o.riderStatus||'Dalam proses penghantaran')}</div>${o.riderPhone?`<div class="acts"><a class="btn blu sm" href="tel:${esc(String(o.riderPhone))}">📞 Telefon Rider</a><a class="btn grn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(R.tel(o.riderPhone))}">💬 WhatsApp</a></div>`:''}${o.riderLoc&&o.riderLoc.t?`<div class="mut" style="margin-top:5px">📍 Lokasi ${Date.now()-(+o.riderLoc.t)>90000?'tidak terkini':'dikemas kini '+esc(R.ago(o.riderLoc.t))}</div>`:'<div class="mut">Lokasi langsung belum dikongsi kepada Vendor.</div>'}</details>`:''}
+  ${closed?`<div class="mut" style="margin-top:6px">${esc(RKB.up(o.name)||'PELANGGAN')} · Maklumat hubungan & alamat disembunyikan selepas pesanan ditutup.</div>`:`<div class="mut" style="margin-top:6px">${esc(RKB.up(o.name))} · <a href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">${esc(o.phone)}</a></div>`}
+  ${(o.riderUid||o.riderName)&&!['selesai','ditolak','batal'].includes(o.status)?`<details class="rider-assigned-card" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft,rgba(0,0,0,.03))"><summary style="cursor:pointer;font-weight:800">🛵 ${esc(RKB.up(o.riderName)||'Rider ditugaskan')} · Lihat butiran</summary><div style="margin-top:7px"><b>${esc(RKB.up(o.riderName)||'Rider')}</b></div><div class="mut">${esc(o.riderPlate||'No. pendaftaran belum direkod')} · ${esc(o.riderStatus||'Dalam proses penghantaran')}</div>${o.riderPhone?`<div class="acts"><a class="btn blu sm" href="tel:${esc(String(o.riderPhone))}">📞 Telefon Rider</a><a class="btn grn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(R.tel(o.riderPhone))}">💬 WhatsApp</a></div>`:''}${o.riderLoc&&o.riderLoc.t?`<div class="mut" style="margin-top:5px">📍 Lokasi ${Date.now()-(+o.riderLoc.t)>90000?'tidak terkini':'dikemas kini '+esc(R.ago(o.riderLoc.t))}</div>`:'<div class="mut">Lokasi langsung belum dikongsi kepada Vendor.</div>'}</details>`:''}
   ${w.length?'<div class="warn">⚠️ Semak sebelum terima:<br>'+w.map(esc).join('<br>')+'</div>':''}
   ${acts?`<div class="acts">${acts}</div>`:''}</div></details>`;
 }

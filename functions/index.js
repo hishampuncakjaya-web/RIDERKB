@@ -1013,6 +1013,9 @@ exports.adminGrow = onCall({ region: REGION, timeoutSeconds: 300 }, grow.api.adm
 const hebahan = require("./hebahan")(db, isAdmin, { push });
 exports.hebahan = onCall({ region: REGION, timeoutSeconds: 60 }, hebahan.api.hebahan);
 exports.adminHebahan = onCall({ region: REGION, timeoutSeconds: 300 }, hebahan.api.adminHebahan);
+const support = require("./support")(db, isAdmin, { push });
+exports.support = onCall({ region: REGION, timeoutSeconds: 60 }, support.api.support);
+exports.adminSupport = onCall({ region: REGION, timeoutSeconds: 60 }, support.api.adminSupport);
 
 const settleApi = require("./settle")(db, isAdmin, pb);
 exports.adminApplyLedger = onCall({ region: REGION }, settleApi.adminApplyLedger);

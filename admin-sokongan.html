@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Chat Sokongan</title>
+<style>
+:root{--red:#D3122A;--gold:#E9B949;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#ebe3df;--bg:#F6F2EE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.mut{color:var(--mut);font-size:12px}.hide{display:none!important}
+.btn{border:0;border-radius:9px;padding:8px 12px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px}.btn.r{background:var(--red)}.btn.w{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.4}
+.warn{background:#FBF3EC;border:1px solid #efd27f;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6;margin-bottom:10px}
+.lay{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start}
+@media(max-width:820px){.lay{grid-template-columns:1fr}.lay.th .lst{display:none}.lay:not(.th) .thr{display:none}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:700 12.5px system-ui;color:var(--navy);cursor:pointer}.tabs button.on{background:var(--navy);color:#fff}
+.lst input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:14px system-ui;margin-bottom:8px}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.row.on{border-color:var(--navy);box-shadow:0 0 0 2px #4A0B1322}.row b{font-size:14px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .l{grid-column:1/-1;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .t{font-size:11px;color:var(--mut)}
+.pill{display:inline-block;font:800 10.5px system-ui;border-radius:20px;padding:2px 8px;margin-left:4px;background:#EEF1F6;color:var(--navy);vertical-align:middle}
+.un{display:inline-block;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font:800 11px/20px system-ui;text-align:center;padding:0 5px}
+.thr{display:flex;flex-direction:column;height:min(78vh,760px);padding:0;overflow:hidden}
+.thr .hd{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.thr .hd b{flex:1;font-size:15px;text-transform:uppercase}
+.ls{flex:1;overflow:auto;padding:14px;background:#eef1f6;display:flex;flex-direction:column;gap:6px}
+.m{max-width:78%;padding:9px 12px;border-radius:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px #0001}
+.m.me{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:4px}.m.ot{align-self:flex-start;background:#fff;border-bottom-left-radius:4px}.m em{display:block;font-style:normal;font-size:10.5px;opacity:.7;margin-top:3px;text-align:right}
+.in{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.in textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:15px system-ui;min-height:46px;max-height:140px}
+.qk{display:flex;gap:6px;overflow:auto;padding:8px 10px 0}.qk button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 11px;font:600 12px system-ui;cursor:pointer;color:var(--ink)}
+.er{color:var(--red);font-size:12px;padding:0 12px}.em{margin:auto;color:var(--mut);text-align:center}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="myriderku-console-2027.css?v=1">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>💬 Chat Sokongan</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="warn">Rider, Vendor dan Customer boleh menghubungi Admin melalui kad <b>Hubungi Admin MYRIDERKU</b> dalam app mereka. Semua perbualan direkod di sini — nombor telefon peribadi Admin tidak perlu digunakan. Untuk memulakan chat dengan pengguna, tekan <b>💬 Chat app</b> pada kad mereka di halaman Admin.</div>
+    <div class="lay" id="lay">
+      <div class="card lst">
+        <h2>Peti masuk <span id="uTot"></span></h2>
+        <div class="tabs" id="tabs"><button type="button" data-f="all" class="on">Semua</button><button type="button" data-f="un">Belum dibaca</button><button type="button" data-f="rider">Rider</button><button type="button" data-f="vendor">Vendor</button><button type="button" data-f="customer">Customer</button></div>
+        <input id="q" type="search" placeholder="Cari nama…" aria-label="Cari nama">
+        <div id="rows" class="mut">Memuatkan…</div>
+      </div>
+      <div class="card thr" id="thr">
+        <div class="hd"><button class="btn w" id="back" type="button">‹</button><b id="tName">Pilih perbualan</b><span id="tRole"></span><a id="tCall" class="btn w hide" href="#">📞 Panggil</a><button class="btn w hide" id="tClose" type="button">✔ Selesai</button></div>
+        <div class="ls" id="ls"><div class="em">Pilih perbualan di sebelah kiri.</div></div>
+        <div class="qk" id="qk"></div>
+        <div class="er" id="er"></div>
+        <div class="in"><textarea id="ta" maxlength="500" placeholder="Balas sebagai Admin MYRIDERKU…" aria-label="Balasan" disabled></textarea><button class="btn r" id="sd" type="button" disabled style="min-width:76px">Hantar</button></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=111"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin');
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var A=function(op,d){ return V.adminSupport(op,d||{}).then(function(r){return r.data}); };
+  var RL={rider:'Rider',vendor:'Vendor',customer:'Customer'}, rows=[], f='all', cur=null, msgs={}, since=0, drawn=false, tT=null, tL=null;
+  var QK=['Terima kasih, kami sedang semak.','Boleh berikan nombor pesanan?','Isu telah diselesaikan. Terima kasih!','Sila cuba semula dan maklumkan kami.'];
+  function dt(t){ if(!t) return ''; var x=new Date(t), n=new Date(); return x.toDateString()===n.toDateString()?x.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'}):x.toLocaleDateString('ms-MY',{day:'numeric',month:'short'})+' '+x.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'}); }
+  var UP=function(s){ return String(s||'').toLocaleUpperCase('ms-MY'); };
+  function drawRows(){
+    var q=$('q').value.trim().toLowerCase();
+    var R=rows.filter(function(r){ return (f==='all'||(f==='un'?r.unA>0:r.role===f)) && (!q||String(r.name).toLowerCase().indexOf(q)>=0); });
+    var un=rows.filter(function(r){return r.unA>0}).length; $('uTot').innerHTML=un?'<span class="un">'+un+'</span>':'';
+    $('rows').innerHTML=R.length?R.map(function(r){ var on=cur&&cur.key===r.key;
+      return '<div class="row'+(on?' on':'')+'" data-k="'+esc(r.key)+'"><b>'+esc(UP(r.name)||RL[r.role])+'<span class="pill">'+esc(RL[r.role]||r.role)+'</span>'+(r.st==='closed'?'<span class="pill">Selesai</span>':'')+'</b><span>'+(r.unA?'<span class="un">'+r.unA+'</span>':'<span class="t">'+esc(dt(r.at))+'</span>')+'</span><div class="l">'+(r.lastFrom==='admin'?'Anda: ':'')+esc(r.last)+'</div></div>'; }).join('')
+      :'<div class="mut">'+(rows.length?'Tiada perbualan sepadan.':'Belum ada perbualan. Mesej daripada pengguna akan muncul di sini.')+'</div>';
+  }
+  function loadList(){ return A('list').then(function(d){ rows=d.rows||[]; drawRows(); }).catch(function(e){ $('rows').textContent=e.message; }); }
+  function drawThread(){
+    var L=Object.keys(msgs).map(function(k){return msgs[k]}).sort(function(a,b){return a.at-b.at});
+    $('ls').innerHTML=L.length?L.map(function(m){ var me=m.from==='admin'; return '<div class="m '+(me?'me':'ot')+'">'+esc(m.text)+'<em>'+(me?'Admin · ':'')+esc(dt(m.at))+'</em></div>'; }).join(''):'<div class="em">Belum ada mesej. Tulis mesej pertama kepada pengguna ini.</div>';
+    $('ls').scrollTop=$('ls').scrollHeight;
+  }
+  function fetchThread(){
+    if(!cur) return Promise.resolve(); var k=cur.key;
+    return A('fetch',{uid:cur.uid,role:cur.role,since:since}).then(function(d){
+      if(!cur||cur.key!==k) return; var add=0;
+      (d.messages||[]).forEach(function(m){ if(!msgs[m.id]){ msgs[m.id]=m; add++; } if(m.at>since) since=m.at; });
+      var w=d.who||{}; $('tName').textContent=UP(w.name)||RL[cur.role]; $('tRole').innerHTML='<span class="pill">'+esc(RL[cur.role])+'</span>'+(w.exists?'':' <span class="pill">akaun tiada</span>');
+      var ph=String(w.phone||'').replace(/[^0-9+]/g,''); if(ph){ $('tCall').href='tel:'+ph; $('tCall').classList.remove('hide'); } else $('tCall').classList.add('hide');
+      $('tClose').classList.toggle('hide',!Object.keys(msgs).length||!!d.closed);
+      $('ta').disabled=$('sd').disabled=!w.exists;
+      if(add||!drawn){ drawThread(); drawn=true; } if($('er').dataset.e){ $('er').textContent=''; delete $('er').dataset.e; }
+      var r=rows.find(function(x){return x.key===k}); if(r&&r.unA){ r.unA=0; drawRows(); }
+    }).catch(function(e){ $('er').textContent=e.message; $('er').dataset.e='1'; });
+  }
+  function openT(uid,role,name){
+    cur={uid:uid,role:role,key:role+'_'+uid}; msgs={}; since=0; drawn=false; $('er').textContent=''; $('ls').innerHTML='<div class="em">Memuatkan…</div>'; $('tName').textContent=UP(name)||'…';
+    $('lay').classList.add('th'); $('qk').innerHTML=QK.map(function(q){return '<button type="button">'+esc(q)+'</button>'}).join('');
+    drawRows(); fetchThread(); clearInterval(tT); tT=setInterval(function(){ if(!document.hidden) fetchThread(); },5000);
+  }
+  $('rows').onclick=function(e){ var r=e.target.closest('[data-k]'); if(!r) return; var x=rows.find(function(y){return y.key===r.dataset.k}); if(x) openT(x.uid,x.role,x.name); };
+  $('tabs').onclick=function(e){ var b=e.target.closest('[data-f]'); if(!b) return; f=b.dataset.f; [].forEach.call($('tabs').children,function(c){c.classList.toggle('on',c===b)}); drawRows(); };
+  $('q').oninput=drawRows;
+  $('back').onclick=function(){ $('lay').classList.remove('th'); };
+  $('qk').onclick=function(e){ var b=e.target.closest('button'); if(b){ $('ta').value=b.textContent; $('ta').focus(); } };
+  function send(){
+    var t=$('ta').value.trim(); if(!t||!cur) return; $('sd').disabled=true;
+    A('send',{uid:cur.uid,role:cur.role,text:t}).then(function(r){ $('ta').value=''; return fetchThread().then(function(){ $('er').innerHTML=r.pushed?'<span style="color:#11683a">✅ Dihantar · notifikasi push dihantar ke telefon</span>':'<span style="color:#11683a">✅ Dihantar · pengguna akan nampak dalam app</span>'; return loadList(); }); })
+      .catch(function(e){ $('er').textContent=e.message; $('er').dataset.e='1'; }).then(function(){ $('sd').disabled=false; $('ta').focus(); });
+  }
+  $('sd').onclick=send; $('ta').onkeydown=function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } };
+  $('tClose').onclick=function(){ if(!cur||!confirm('Tandakan perbualan ini sebagai selesai? Pengguna masih boleh menghantar mesej baharu.')) return;
+    A('close',{uid:cur.uid,role:cur.role}).then(function(){ $('tClose').classList.add('hide'); $('er').innerHTML='<span style="color:#11683a">✔ Ditanda selesai</span>'; loadList(); }).catch(function(e){ $('er').textContent=e.message; }); };
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide');
+    loadList().then(function(){
+      var p=new URLSearchParams(location.search), uid=p.get('uid'), role=p.get('role');
+      if(uid&&RL[role]&&/^[A-Za-z0-9_-]{1,128}$/.test(uid)) openT(uid,role,p.get('n')||'');
+    });
+    clearInterval(tL); tL=setInterval(function(){ if(!document.hidden) loadList(); },20000);
+  });
+})();
+</script>
+</body></html>

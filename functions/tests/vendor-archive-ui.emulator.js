@@ -52,6 +52,14 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
   await p.waitForSelector(btn(vA, 'ark'), { timeout: 20000 });
 
   if (SHOTS) await p.locator('[data-tab="vendor"]').screenshot({ path: SHOTS + '/admin-vendor.png' });
+  await T('Carian & tapis Vendor: cari nama, tapis Menunggu kelulusan, kosongkan → semua kembali', async () => {
+    await p.fill('#vQ', 'palsu b'); await p.waitForFunction(() => /1 daripada 2 vendor/.test(document.getElementById('vN').textContent), null, { timeout: 8000 });
+    ok(/KEDAI PALSU B/.test(await p.textContent('#vendors')) && !/KEDAI ARKIB A/.test(await p.textContent('#vendors')), 'carian');
+    await p.fill('#vQ', 'tiada kedai begini'); await p.waitForFunction(() => /Tiada vendor sepadan/.test(document.getElementById('vendors').textContent), null, { timeout: 8000 });
+    await p.fill('#vQ', ''); await p.selectOption('#vF', 'wait'); await p.waitForFunction(() => /1 daripada 2 vendor/.test(document.getElementById('vN').textContent), null, { timeout: 8000 });
+    ok(/KEDAI PALSU B/.test(await p.textContent('#vendors')), 'tapis menunggu');
+    await p.selectOption('#vF', ''); await p.waitForFunction(() => /^2 vendor$/.test(document.getElementById('vN').textContent), null, { timeout: 8000 });
+  });
   await T('Arkib disekat jika ada pesanan sedang berjalan — tiada perubahan data', async () => {
     dialogs.length = 0; await p.click(btn(vA, 'ark')); await p.waitForTimeout(1200);
     ok(dialogs.some((m) => /pesanan sedang berjalan/.test(m)), 'mesej: ' + dialogs.join(' / '));
@@ -93,7 +101,7 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
     await dbPut('vendors/' + vB2, { approved: true, shop: 'Kedai Aktif C' }); await dbPut('vshops/' + vB2, { name: 'Kedai Aktif C', cat: 'Makanan & Minuman', open: true, lat: 6.12, lng: 102.23 });
     const pc = await cv.newPage(); await pc.goto('http://127.0.0.1:8088/customer-shop.html');
     await pc.waitForSelector('.mk-card', { timeout: 30000 }); const t = await pc.textContent('body');
-    ok(/Kedai Aktif C/.test(t) && !/Kedai Arkib A/.test(t), 'senarai: ' + t.slice(0, 300)); await cv.close();
+    ok(/Kedai Aktif C/i.test(t) && !/Kedai Arkib A/i.test(t), 'senarai: ' + t.slice(0, 300)); await cv.close();
   });
   await T('Vendor diarkib log masuk portal → paparan digantung (tiada akses data)', async () => {
     const cv = await ctx(), pv = await cv.newPage(); await pv.goto('http://127.0.0.1:8088/vendor.html');

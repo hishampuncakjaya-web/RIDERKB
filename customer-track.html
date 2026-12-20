@@ -68,9 +68,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=104-mg"></script>
+<script src="common.js?v=105-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=110"></script>
+<script src="v81-callables.js?v=111"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script src="kongsi-jejak.js?v=1"></script>
@@ -99,7 +99,7 @@ else{
     $('#ref').textContent='#'+o.ref; $('#when').textContent='Dibuat '+RKB.hm(o.createdAt);
     const batal=o.status==='batal', idx=ST.findIndex(x=>x[0]===o.status);
     $('#stp').innerHTML=batal?'<div class="now" style="width:100%"><i>✖</i>Dibatalkan</div>':ST.map((x,i)=>`<div class="${i<idx?'done':i===idx?'now':''}"><i>${i<idx?'✓':x[1]}</i>${x[2]}</div>`).join('');
-    const rn=esc(o.riderName||'Rider');
+    const rn=esc(RKB.up(o.riderName)||'Rider');
     const S_=RKB.say; $('#headline').textContent=({baru:S_('Kami tengah carikan rider terdekat untuk anda…','Kito tengah cari rider paling dekak untuk demo…'),diterima:S_(`${o.riderName||'Rider'} dah terima order anda & tengah menuju lokasi ambil 🛵`,`${o.riderName||'Rider'} doh terima, tengah gi ambik barang 🛵`),diambil:S_(`${o.riderName||'Rider'} dah ambil barang anda & dalam perjalanan ke anda 🛵`,`${o.riderName||'Rider'} doh ambik, tengah mari ko demo 🛵`),selesai:S_('Sampai! Terima kasih sebab percayakan kami 🎉','Doh sampai! Terima kaseh ye 🎉'),batal:'Order ini telah dibatalkan.'})[o.status]||o.status;
     const live=o.riderLoc&&(o.status==='diterima'||o.status==='diambil');
     $('#sub').textContent=live?'Lokasi rider dikemas kini '+RKB.ago(o.riderLoc.t)+(o.riderLoc.spd!=null?' · '+o.riderLoc.spd+' km/j':''):(o.status==='baru'?'Biasanya rider terima dalam beberapa minit.':o.status==='selesai'?'Lokasi rider tidak lagi dikongsi.':'');
@@ -123,9 +123,9 @@ else{
       if(!riderMk){ riderMk=L.marker(ll,{icon:RKB.riderIcon(o.riderName),zIndexOffset:900}).addTo(map); map.fitBounds(L.latLngBounds([pm.getLatLng(),dm.getLatLng(),ll]),{padding:[40,40]}); }
       else RKB.glide(riderMk,ll,1500);
       const gpsAge=Date.now()-(+o.riderLoc.t||0), gpsFresh=gpsAge>=0&&gpsAge<=90000;
-      riderMk.bindPopup(`<div class="rider-detail-popup"><b>🛵 ${esc(o.riderName||'Rider')}</b><hr><b>Status:</b> ${o.status==='diambil'?'Dalam perjalanan ke anda':'Menuju lokasi ambil'}<br><b>Telefon:</b> ${o.riderPhone?`<a href="tel:${esc(String(o.riderPhone))}">${esc(o.riderPhone)}</a>`:'Tidak tersedia'}<br><b>Kenderaan:</b> ${esc(o.vehicle||'Motor')}<br><b>No. pendaftaran:</b> ${esc(o.riderPlate||'Tidak direkod')}<br><b>Kelajuan:</b> ${gpsFresh&&o.riderLoc.spd!=null?esc(String(o.riderLoc.spd))+' km/j':'—'}<br><b>Lokasi GPS:</b> ${gpsFresh?'Terkini':'Lokasi tidak terkini'}<br><b>Kemas kini:</b> ${esc(RKB.ago(o.riderLoc.t))}</div>`);
+      riderMk.bindPopup(`<div class="rider-detail-popup"><b>🛵 ${esc(RKB.up(o.riderName)||'Rider')}</b><hr><b>Status:</b> ${o.status==='diambil'?'Dalam perjalanan ke anda':'Menuju lokasi ambil'}<br><b>Telefon:</b> ${o.riderPhone?`<a href="tel:${esc(String(o.riderPhone))}">${esc(o.riderPhone)}</a>`:'Tidak tersedia'}<br><b>Kenderaan:</b> ${esc(o.vehicle||'Motor')}<br><b>No. pendaftaran:</b> ${esc(o.riderPlate||'Tidak direkod')}<br><b>Kelajuan:</b> ${gpsFresh&&o.riderLoc.spd!=null?esc(String(o.riderLoc.spd))+' km/j':'—'}<br><b>Lokasi GPS:</b> ${gpsFresh?'Terkini':'Lokasi tidak terkini'}<br><b>Kemas kini:</b> ${esc(RKB.ago(o.riderLoc.t))}</div>`);
     } else if(riderMk){ map.removeLayer(riderMk); riderMk=null; }
-    $('#rinfo').innerHTML=(!over&&o.riderName)?'✅ <b>Rider disahkan</b> · '+esc(o.riderName)+(o.riderPlate?' · 🛵 '+esc(o.riderPlate):'')+(o.arrivedAt&&o.status==='diterima'?'<br>📍 <b>Rider dah sampai di lokasi ambil</b>':'')+(o.arrivedDropAt&&o.status==='diambil'?'<br>📍 <b>Rider dah sampai di lokasi anda</b>':''):'';
+    $('#rinfo').innerHTML=(!over&&o.riderName)?'✅ <b>Rider disahkan</b> · '+esc(RKB.up(o.riderName))+(o.riderPlate?' · 🛵 '+esc(o.riderPlate):'')+(o.arrivedAt&&o.status==='diterima'?'<br>📍 <b>Rider dah sampai di lokasi ambil</b>':'')+(o.arrivedDropAt&&o.status==='diambil'?'<br>📍 <b>Rider dah sampai di lokasi anda</b>':''):'';
     if(chg){ const msg={diterima:RKB.say('Rider dah terima order anda 🛵','Rider doh terima order demo 🛵'),diambil:RKB.say('Barang dah diambil, rider menuju ke lokasi anda 📦','Barang doh ambik, rider tengah mari 📦'),selesai:RKB.say('Order anda dah sampai! 🎉','Doh sampai! 🎉'),batal:'Order dibatalkan'}[o.status]; if(msg) notify('MYRIDERKU · #'+o.ref,msg) }
     if(o.arrivedAt&&!prevArr&&wasSt!==null&&o.status==='diterima') notify('MYRIDERKU · #'+o.ref,'Rider dah sampai di lokasi ambil 📍');
     prevArr=o.arrivedAt||null;
@@ -156,7 +156,7 @@ else{
     if(!payLoaded){ payLoaded=true; RKB.readPublicPayment().then(v=>{ if(v){ payData=v; drawPayC() } }).catch(()=>{}) }
     b.classList.remove('hide');
     const d=payData||{};
-    b.innerHTML='<div class="big">📲 Bayar upah: '+rm(o.price)+'</div>'+((d.acc||d.qr)?'<div style="margin-top:8px;line-height:1.7">'+(d.bank?esc(d.bank)+'<br>':'')+(d.acc?'No. akaun: <b>'+esc(d.acc)+'</b><br>':'')+(d.name?'Nama: '+esc(d.name)+'<br>':'')+'</div>'+(d.acc?'<button class="btn gry sm" id="cpA" type="button" style="margin-top:6px">📋 Salin no. akaun</button>':'')+(d.qr?'<img alt="QR bayaran" src="'+d.qr+'" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">':''):'<div class="mut" style="margin-top:6px">Rider akan beri butiran bayaran. Sila bayar selepas barang sampai.</div>');
+    b.innerHTML='<div class="big">📲 Bayar upah: '+rm(o.price)+'</div>'+((d.acc||d.qr)?'<div style="margin-top:8px;line-height:1.7">'+(d.bank?esc(d.bank)+'<br>':'')+(d.acc?'No. akaun: <b>'+esc(d.acc)+'</b><br>':'')+(d.name?'Nama: '+esc(RKB.up(d.name))+'<br>':'')+'</div>'+(d.acc?'<button class="btn gry sm" id="cpA" type="button" style="margin-top:6px">📋 Salin no. akaun</button>':'')+(d.qr?'<img alt="QR bayaran" src="'+d.qr+'" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">':''):'<div class="mut" style="margin-top:6px">Rider akan beri butiran bayaran. Sila bayar selepas barang sampai.</div>');
     const c=$('#cpA'); if(c) c.onclick=()=>{ try{ navigator.clipboard.writeText(d.acc); c.textContent='✓ Disalin' }catch(_){} };
   }
   /* Kongsi Jejak: pautan bertoken untuk penerima (boleh dibuka tanpa log masuk; data ringkas; tamat bila pesanan tamat) */
