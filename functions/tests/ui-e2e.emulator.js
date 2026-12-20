@@ -116,6 +116,13 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SH) await pb.screenshot({path:SH+'/bank-admin-sahkan.png',fullPage:true});
     say(null); await pb.click('#bk button[data-b="verify"]');
     await pb.waitForFunction(()=>/Tiada rekod/.test(document.getElementById('bk').textContent),null,{timeout:20000});
+    // Suis wallet: butang tunjuk keadaan semasa + mesej selepas ditukar (tukar & pulihkan semula)
+    await pb.waitForFunction(()=>/Wallet Rider auto: HIDUP — tekan untuk MATIKAN/.test(document.getElementById('togR').textContent),null,{timeout:15000});
+    ok(/autoApplyWallet\): (MATI|HIDUP) — tekan untuk/.test(await pb.textContent('#togA')),'label togA');
+    await pb.click('#togR'); await pb.waitForFunction(()=>/Wallet Rider auto: MATI/.test(document.getElementById('togR').textContent)&&/Disimpan: Wallet Rider auto kini MATI/.test(document.getElementById('finMsg').textContent),null,{timeout:15000});
+    ok((await dbGet('settings/finance/riderAutoApply'))===false,'riderAutoApply tidak disimpan');
+    await pb.click('#togR'); await pb.waitForFunction(()=>/Wallet Rider auto: HIDUP/.test(document.getElementById('togR').textContent)&&/kini HIDUP/.test(document.getElementById('finMsg').textContent),null,{timeout:15000});
+    ok((await dbGet('settings/finance/riderAutoApply'))===true,'riderAutoApply tidak dipulihkan');
     await cb.close();
     ok((await dbGet('bankAccounts/'+rUid+'/status'))==='verified','backend verified');
     await pr.reload(); await pr.waitForFunction(()=>/Disahkan/.test((document.getElementById('cur')||{}).textContent||''),null,{timeout:20000});
