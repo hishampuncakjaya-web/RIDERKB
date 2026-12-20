@@ -183,7 +183,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="v81-callables.js?v=111"></script>
 <script src="mrk-hebahan.js?v=1"></script>
 <script src="mrk-sokongan.js?v=1"></script>
-<script src="mrk-alert.js?v=2"></script>
+<script src="mrk-alert.js?v=3"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="myriderku-pro.js?v=11-mg"></script>
 <script src="qrcode.js?v=1"></script>
@@ -307,8 +307,13 @@ function popNew(){
     const del=o.delivery===true||(o.delivery==null&&/^\s*\[HANTAR\]/.test(String(o.notes||'')));
     const L=Object.values(o.items||{});
     MRKAlert.show({ id:'v-'+o.id, tone:'new', icon:'🛎️', kicker:'Pesanan baharu', title:'#'+(o.ref||''), sub:(RKB.up(o.name)||'PELANGGAN')+' · '+R.ago(o.createdAt),
-      chips:[del?'🛵 Hantar':'🏃 Ambil sendiri', o.pay==='cash'?'💵 Tunai':(o.paymentStatus==='paid'?'✅ Dibayar':'💳 Online')],
-      amount:rm(subOf(o)), rows:L.slice(0,6).map(i=>[(+i.q||1)+'× '+i.n, rm((+i.p||0)*(+i.q||0))]).concat(L.length>6?[['+'+(L.length-6)+' item lagi','']]:[]),
+      /* Dua situasi: Rider hantar → Rider yang kutip bayaran, kedai TIDAK terima tunai (wallet kedai dikreditkan).
+         Ambil sendiri + tunai → kedai kutip jumlah yang pelanggan bayar. */
+      chips:del?['🛵 Rider ambil & hantar', o.pay==='cash'?'🔒 Jangan terima tunai daripada Rider':(o.paymentStatus==='paid'?'✅ Dibayar':'💳 Online')]
+               :['🏃 Pelanggan ambil sendiri', o.pay==='cash'?'💵 Kutip tunai di kedai':(o.paymentStatus==='paid'?'✅ Dibayar':'💳 Online')],
+      ...(()=>{ const walkCash=!del&&o.pay==='cash'; const r2=n=>Math.round(n*100)/100;
+        const coll=walkCash&&o.escrow===1?r2(subOf(o)+(+o.markup||0)+(+o.small||0)):subOf(o);
+        return walkCash?{amountLabel:'Kutip daripada pelanggan',amount:rm(coll)}:{amountLabel:'Masuk ke wallet kedai',amount:rm(subOf(o))}; })(), rows:L.slice(0,6).map(i=>[(+i.q||1)+'× '+i.n, rm((+i.p||0)*(+i.q||0))]).concat(L.length>6?[['+'+(L.length-6)+' item lagi','']]:[]),
       note:shop&&!shop.open?'Kedai anda sedang ditutup. Pesanan ini masih menunggu jawapan anda.':'',
       primary:{label:'✅ Terima pesanan', fn:()=>{ goOrder(o.id); const b=[...document.querySelectorAll('#olist [data-a="acc"]')].find(x=>x.dataset.id===o.id); if(b) b.click(); }},
       secondary:{label:'Lihat butiran pesanan', fn:()=>goOrder(o.id)}, close:'Tutup (jawab kemudian)' });

@@ -51,15 +51,15 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   await dbPut('vshops/' + vUid, { name: 'Kedai Pop', cat: 'Makanan & Minuman', open: true, lat: 6.12, lng: 102.23 });
   await dbPut('vmenu/' + vUid, { m1: { n: 'Burger Ayam', p: 5.5, on: true, st: 10 } });
   const vo = (ref, at) => ({ ref, createdAt: at, status: 'baru', customerUid: cUid, name: 'pelanggan pop', pay: 'cash', delivery: false, total: 5.5, sub: 5.5, items: { i0: { id: 'm1', n: 'Burger Ayam', q: 1, p: 5.5 } }, notes: '[AMBIL SENDIRI]' });
-  await dbPut('vorders/' + vUid + '/mkPOP0001', vo('KDI-P001', now - 60000));   // sudah menunggu sebelum app dibuka
+  await dbPut('vorders/' + vUid + '/mkPOP0001', Object.assign(vo('KDI-P001', now - 60000), { escrow: 1, markup: 0.5 }));   // sudah menunggu sebelum app dibuka
 
   const cv = await ctx(false), pv = await cv.newPage(); const dialogs = [];
   pv.on('pageerror', (e) => errs.push('vendor :: ' + e.message)); pv.on('dialog', (d) => { dialogs.push(d.message()); d.dismiss(); });
-  await T('VENDOR: pesanan yang SUDAH menunggu semasa app dibuka → pop up skrin penuh (paling atas) dengan #ref, item, jumlah, Tunai, Ambil sendiri', async () => {
+  await T('VENDOR: pesanan yang SUDAH menunggu semasa app dibuka → pop up skrin penuh (paling atas) dengan #ref, item, AMBIL SENDIRI + tunai → Vendor kutip jumlah pelanggan bayar', async () => {
     await pv.goto('http://127.0.0.1:8088/vendor.html'); await pv.evaluate(() => firebase.app('vendor').auth().signInWithEmailAndPassword('vendor.pop@example.test', 'Rahsia123!'));
     await pv.waitForFunction(() => { const e = document.getElementById('mrkAlert'); return e && !e.classList.contains('hide'); }, null, { timeout: 40000 });
     const t = await pv.textContent('#mrkAlert');
-    ok(/Pesanan baharu/i.test(t) && /#KDI-P001/.test(t) && /Burger Ayam/.test(t) && /RM 5\.50/.test(t) && /Tunai/.test(t) && /Ambil sendiri/.test(t) && /PELANGGAN POP/.test(t), t);
+    ok(/Pesanan baharu/i.test(t) && /#KDI-P001/.test(t) && /Burger Ayam/.test(t) && /Kutip daripada pelanggan\s*RM 6\.00/i.test(t) && /Kutip tunai di kedai/.test(t) && /Pelanggan ambil sendiri/.test(t) && !/Rider/.test(t) && /PELANGGAN POP/.test(t), t);
     const f = await fullTop(pv); ok(f === 'ok', f);
     await pv.waitForTimeout(1200);
     const st = await pv.evaluate(() => { const e = document.getElementById('mrkAlert'), c = getComputedStyle(e); return c.opacity + '|' + c.backgroundColor + '|' + getComputedStyle(e.querySelector('.mka-b')).backgroundColor; });
@@ -71,9 +71,10 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     await pv.waitForFunction(() => document.getElementById('mrkAlert').classList.contains('hide'), null, { timeout: 5000 });
     await pv.waitForTimeout(800); ok(dialogs.some((m) => /Anggaran masa sedia/.test(m)), 'dialog: ' + JSON.stringify(dialogs));
   });
-  await T('VENDOR: pesanan BAHARU tiba semasa app dibuka → pop up muncul semula; dijawab di peranti lain → pop up hilang sendiri', async () => {
-    await dbPut('vorders/' + vUid + '/mkPOP0002', vo('KDI-P002', Date.now()));
+  await T('VENDOR: pesanan BAHARU (Rider hantar: kedai TIDAK kutip tunai) tiba semasa app dibuka → pop up muncul semula; dijawab di peranti lain → pop up hilang sendiri', async () => {
+    await dbPut('vorders/' + vUid + '/mkPOP0002', Object.assign(vo('KDI-P002', Date.now()), { delivery: true, escrow: 1, markup: 0.5, notes: '[HANTAR]' }));
     await pv.waitForFunction(() => { const e = document.getElementById('mrkAlert'); return e && !e.classList.contains('hide') && /KDI-P002/.test(e.textContent); }, null, { timeout: 20000 });
+    { const t = await pv.textContent('#mrkAlert'); ok(/Rider ambil & hantar/.test(t) && /Jangan terima tunai daripada Rider/.test(t) && /Masuk ke wallet kedai\s*RM 5\.50/i.test(t) && !/Kutip/.test(t), 'Rider hantar: ' + t); }
     ok((await fullTop(pv)) === 'ok', 'skrin penuh');
     await dbPut('vorders/' + vUid + '/mkPOP0002/status', 'ditolak');
     await pv.waitForFunction(() => document.getElementById('mrkAlert').classList.contains('hide'), null, { timeout: 15000 });

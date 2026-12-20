@@ -4,7 +4,7 @@
    - Beberapa amaran dibariskan (satu demi satu); id sama tidak dipaparkan dua kali.
    - Butang utama memanggil fungsi sebenar app (tiada logik baharu di sini); "Tutup" hanya menutup pop up.
    MRKAlert.show({ id, tone:'new'|'ok'|'warn'|'bad'|'info', icon, kicker, title, sub, rows:[[kiri,kanan]], chips:[..],
-                   amount, note, primary:{label,fn}, secondary:{label,fn}, close:'Tutup', vibrate:true, beep:true }) */
+                   amount, amountLabel, note, primary:{label,fn}, secondary:{label,fn}, close:'Tutup', vibrate:true, beep:true }) */
 (function () {
   'use strict';
   if (window.MRKAlert) return;
@@ -28,6 +28,8 @@
       '#mrkAlert .mka-ch span{background:#F2F4F8;border:1px solid #E1E5EE;border-radius:99px;padding:6px 12px;font-size:14px;font-weight:700}' +
       '#mrkAlert .mka-r{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #EEF0F4;font-size:17px}' +
       '#mrkAlert .mka-r span:last-child{font-weight:700;white-space:nowrap}' +
+      '#mrkAlert .mka-al{text-align:center;font-size:13px;font-weight:800;opacity:.7;margin-top:14px;text-transform:uppercase;letter-spacing:.04em}' +
+      '#mrkAlert .mka-al+.mka-a{margin-top:2px}' +
       '#mrkAlert .mka-a{text-align:center;font-size:40px;font-weight:900;margin:16px 0 4px}' +
       '#mrkAlert .mka-no{background:#FFF7E0;border:2px solid #F0C64A;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:600;margin-top:12px;line-height:1.45}' +
       '#mrkAlert .mka-f{padding:12px 18px calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;gap:10px;background:#fff;box-shadow:0 -6px 20px rgba(19,35,63,.08)}' +
@@ -61,7 +63,7 @@
       '<div class="mka-t">' + esc(a.title || '') + '</div>' +
       (a.sub ? '<div class="mka-s">' + esc(a.sub) + '</div>' : '') + '</div><div class="mka-b">';
     if (a.chips && a.chips.length) h += '<div class="mka-ch">' + a.chips.filter(Boolean).map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>';
-    if (a.amount) h += '<div class="mka-a">' + esc(a.amount) + '</div>';
+    if (a.amount) h += (a.amountLabel ? '<div class="mka-al">' + esc(a.amountLabel) + '</div>' : '') + '<div class="mka-a">' + esc(a.amount) + '</div>';
     (a.rows || []).forEach(function (r) { h += '<div class="mka-r"><span>' + esc(r[0]) + '</span><span>' + esc(r[1] == null ? '' : r[1]) + '</span></div>'; });
     if (a.note) h += '<div class="mka-no">' + esc(a.note) + '</div>';
     h += '</div><div class="mka-f">';

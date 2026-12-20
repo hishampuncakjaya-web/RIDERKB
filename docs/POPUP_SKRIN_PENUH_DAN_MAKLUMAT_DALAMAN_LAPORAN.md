@@ -30,6 +30,14 @@ Keputusan Pengasas: pengguna hanya perlu tahu barang dan harga yang perlu dibaya
 - Formula, wallet, settlement dan aliran bayaran tidak diubah. Hanya teks paparan yang berubah.
 - Admin masih nampak semua angka.
 
+## 2b. Vendor: dua situasi bayaran tunai
+| Situasi | Siapa kutip duit | Pop up Vendor |
+|---|---|---|
+| Pelanggan ambil sendiri, bayar tunai di kedai | Vendor | "Kutip tunai di kedai", **Kutip daripada pelanggan RM…** (jumlah yang pelanggan bayar) |
+| Rider ambil barang untuk dihantar | Rider | "Rider ambil & hantar", "Jangan terima tunai daripada Rider", **Masuk ke wallet kedai RM…** |
+
+Kad pesanan Vendor sudah mengikut dua situasi ini sebelum ini; pop up kini sama.
+
 ## 3. Langkah keselamatan: cuba semula bila bacaan pesanan ditolak
 - Dahulu, jika bacaan pesanan ditolak sekali (contohnya sesi log masuk belum siap dipulihkan), pendengar terhenti terus dan halaman kekal "Tak dapat membaca order. Cuba lagi."
 - Siasatan lanjut menunjukkan kegagalan yang dilihat semasa ujian sebenarnya berpunca daripada perlumbaan dalam skrip ujian (sesi tetamu halaman menindih log masuk e-mel ujian), bukan daripada app. Skrip ujian telah dibaiki supaya menunggu sesi halaman dahulu. Tiada bukti masalah ini berlaku kepada pengguna sebenar.
