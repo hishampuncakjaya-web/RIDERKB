@@ -4,6 +4,6 @@ html[data-theme="light"] .card,html[data-theme="light"] .stat,html[data-theme="l
 html[data-theme="light"] .mut,html[data-theme="light"] .sm,html[data-theme="light"] small{color:var(--mr-v52-muted)}
 input,select,textarea{color:var(--mr-v52-ink)}
 input::placeholder,textarea::placeholder{color:#64748b;opacity:1}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #168447!important;outline-offset:3px!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #841625!important;outline-offset:3px!important}
 button,a{touch-action:manipulation}
 @media(max-width:420px){.card{overflow-wrap:anywhere}.row{gap:8px}.row span:last-child{min-width:0}}

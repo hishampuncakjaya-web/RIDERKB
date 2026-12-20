@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MYRIDERKU | Tempahan & Marketplace</title>
 <meta name="theme-color" content="#4A0B13">
-<script src="theme.js"></script>
+<script src="theme.js?v=mg"></script>
 <link rel="manifest" href="/c/manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-customer-v5-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-customer-v5.png">
@@ -17,9 +17,9 @@
 <style>
 .nb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
 .nb .i{flex:1;min-width:0}.nb b{display:block;font-size:14px}.nb small{color:var(--mut);font-size:12px;display:block;margin-top:2px}
-.nb button{flex:0 0 auto;border:0;border-radius:11px;padding:9px 12px;font:inherit;font-weight:800;font-size:12.5px;color:#fff;background:#0d6b4d}
+.nb button{flex:0 0 auto;border:0;border-radius:11px;padding:9px 12px;font:inherit;font-weight:800;font-size:12.5px;color:#fff;background:#6B0D1A}
 .popt{flex:1;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-weight:600}
-.popt.on{border-color:var(--grn);color:var(--grn);background:#0d2a22}
+.popt.on{border-color:var(--grn);color:var(--grn);background:#2A0D11}
 :root{--bg:#0c1220;--card:#151d30;--card2:#1b2540;--line:#26324f;--txt:#eef1f8;--mut:#8a96b3;--red:#D3122A;--org:#f59e0b;--grn:#10b981}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:150px}
@@ -46,7 +46,7 @@ h2{font-size:12.5px;letter-spacing:1px;text-transform:uppercase;color:var(--mut)
 #map{height:290px;border-radius:18px;border:1px solid var(--line);margin-bottom:10px;z-index:0}
 .pins{display:flex;gap:8px;margin-bottom:10px}
 .pin{flex:1;padding:11px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-weight:700;font-size:13px}
-.pin.on.p{background:#0d6b4d;border-color:var(--grn)}.pin.on.d{background:#7a1730;border-color:var(--red)}
+.pin.on.p{background:#6B0D1A;border-color:var(--grn)}.pin.on.d{background:#7a1730;border-color:var(--red)}
 .pin.loc{flex:0 0 46px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chip{background:var(--card);border:1px solid var(--line);color:var(--txt);padding:8px 13px;border-radius:10px;font:inherit;font-size:13px}
@@ -116,18 +116,18 @@ body.typing{padding-bottom:24px}
 .steps:before{left:56px!important;right:56px!important;top:31px!important;height:3px!important;border-radius:3px;background:#e6ebf1!important}
 .st{background:transparent!important;box-shadow:none!important;border:0!important;color:#64748b!important;font-weight:700!important;padding:0!important}
 .st i{width:32px!important;height:32px!important;background:#fff!important;border:2.5px solid #d5dde7!important;color:#64748b!important;font-weight:900!important;box-shadow:none!important}
-.st.on{color:#0b7a43!important}.st.on i{background:#0f9d58!important;border-color:#0f9d58!important;color:#fff!important;box-shadow:0 0 0 5px rgba(15,157,88,.16)!important}
-.st.done{color:#0b7a43!important}.st.done i{background:#e7f7ee!important;border-color:#0f9d58!important;color:#0b7a43!important}
+.st.on{color:#7A0B1A!important}.st.on i{background:#0f9d58!important;border-color:#0f9d58!important;color:#fff!important;box-shadow:0 0 0 5px rgba(157,15,34,.16)!important}
+.st.done{color:#7A0B1A!important}.st.done i{background:#F7F0E7!important;border-color:#0f9d58!important;color:#7A0B1A!important}
 .rc{background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(13,27,46,.08);border:1px solid #edf1f5;padding:6px 6px 8px;margin:6px 0 12px;position:relative}
 .rc-row{display:flex;align-items:center;gap:12px;width:100%;background:transparent!important;border:0!important;box-shadow:none!important;padding:10px 8px!important;border-radius:14px;text-align:left;font:inherit;color:#0d1b2e!important;cursor:pointer;min-height:0!important}
-.rc-row.on{background:#f3faf6!important}
+.rc-row.on{background:#FAF7F3!important}
 .rc-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto}
-.rc-ic.p{background:#e7f7ee;color:#0f9d58}.rc-ic.d{background:#fdecee;color:#D3122A}
+.rc-ic.p{background:#F7F0E7;color:#0f9d58}.rc-ic.d{background:#fdecee;color:#D3122A}
 .rc-tx{flex:1;min-width:0;display:block}
 .rc-tx small{display:block;font-size:12.5px;font-weight:700;color:#64748b!important;margin-bottom:1px}
 .rc-tx b{display:block;font-size:16px;font-weight:800;color:#0d1b2e!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-tx b.ph{color:#94a3b8!important;font-weight:700}
-.rc-tx i{display:inline-block;font-style:normal;font-size:12.5px;font-weight:700;margin-top:4px;color:#0b7a43!important;background:#e9f7ef;border-radius:99px;padding:3px 10px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-tx i{display:inline-block;font-style:normal;font-size:12.5px;font-weight:700;margin-top:4px;color:#7A0B1A!important;background:#F7F0E9;border-radius:99px;padding:3px 10px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-ch{font-size:22px;color:#94a3b8;flex:0 0 auto;padding-right:4px}
 .rc-mid{position:relative;height:18px;margin:0 8px 0 64px}
 .rc-line{position:absolute;left:0;right:48px;top:9px;height:1px;background:#e6ebf1}
@@ -137,8 +137,8 @@ body.typing{padding-bottom:24px}
 .rc-ft:empty{display:none}
 .rc-ft span{background:#f1f5f9;color:#334155;border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:800}
 html body .steps .st,html body .steps .st.on,html body .steps .st.done{background:transparent!important;box-shadow:none!important}
-html body .steps .st.on{color:#0b7a43!important}
-html body .pins .pin.p.on{background:#e7f7ee!important;color:#0b7a43!important;border-color:#0f9d58!important}
+html body .steps .st.on{color:#7A0B1A!important}
+html body .pins .pin.p.on{background:#F7F0E7!important;color:#7A0B1A!important;border-color:#0f9d58!important}
 html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;border-color:#D3122A!important}
 #sum .row{padding:9px 0!important;border-bottom:1px dashed #e2e8f0!important}
 #sum .row span:first-child{color:#64748b!important;font-weight:700}
@@ -146,25 +146,25 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 #sum .sumtot{border-bottom:0!important;padding-top:12px!important}
 #sum .sumtot span{font-size:18px!important;font-weight:900!important}
 </style>
-<link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="myriderku-brand.css">
-<link rel="stylesheet" href="myriderku-ui.css">
-<link rel="stylesheet" href="myriderku-ceria.css">
-<link rel="stylesheet" href="myriderku-v37.css?v=38">
-<link rel="stylesheet" href="myriderku-v38-design.css?v=39">
-<link rel="stylesheet" href="myriderku-v41-fixes.css?v=41">
-<link rel="stylesheet" href="myriderku-v43-complete.css?v=44">
-<link rel="stylesheet" href="myriderku-v52-fixes.css?v=52">
-<link rel="stylesheet" href="myriderku-mascot-v2.css?v=2">
-<link rel="stylesheet" href="myriderku-v66-premium-ui.css?v=66">
-<link rel="stylesheet" href="myriderku-v72-premium-polish.css?v=72">
-<link rel="stylesheet" href="myriderku-v73-ceria-multipage.css?v=73">
-<link rel="stylesheet" href="myriderku-v75-role-redesign.css?v=75">
-<link rel="stylesheet" href="health-check.css?v=78">
-<link rel="stylesheet" href="myriderku-standard.css?v=1">
-<link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
+<link rel="stylesheet" href="theme.css?v=mg">
+<link rel="stylesheet" href="myriderku-brand.css?v=mg">
+<link rel="stylesheet" href="myriderku-ui.css?v=mg">
+<link rel="stylesheet" href="myriderku-ceria.css?v=mg">
+<link rel="stylesheet" href="myriderku-v37.css?v=38-mg">
+<link rel="stylesheet" href="myriderku-v38-design.css?v=39-mg">
+<link rel="stylesheet" href="myriderku-v41-fixes.css?v=41-mg">
+<link rel="stylesheet" href="myriderku-v43-complete.css?v=44-mg">
+<link rel="stylesheet" href="myriderku-v52-fixes.css?v=52-mg">
+<link rel="stylesheet" href="myriderku-mascot-v2.css?v=2-mg">
+<link rel="stylesheet" href="myriderku-v66-premium-ui.css?v=66-mg">
+<link rel="stylesheet" href="myriderku-v72-premium-polish.css?v=72-mg">
+<link rel="stylesheet" href="myriderku-v73-ceria-multipage.css?v=73-mg">
+<link rel="stylesheet" href="myriderku-v75-role-redesign.css?v=75-mg">
+<link rel="stylesheet" href="health-check.css?v=78-mg">
+<link rel="stylesheet" href="myriderku-standard.css?v=1-mg">
+<link rel="stylesheet" href="myriderku-v87-fixes.css?v=87-mg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="myriderku-royal-yellow.css?v=1">
+<link rel="stylesheet" href="myriderku-royal-yellow.css?v=1-mg">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=3" defer></script>
@@ -303,13 +303,13 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=104"></script>
-<script src="akaun-auth.js?v=3"></script>
+<script src="common.js?v=104-mg"></script>
+<script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=108"></script>
-<script src="myriderku-pro.js?v=11"></script>
+<script src="myriderku-pro.js?v=11-mg"></script>
 <script src="mrk-loc.js?v=1"></script>
-<script src="customer-home.js?v=1"></script>
+<script src="customer-home.js?v=1-mg"></script>
 <script>
 /* Kepala halaman: lokasi dinamik (GPS atau pilihan manual). Tiada lokasi tetap. */
 (function(){ if(!window.MRKLoc) return;
@@ -375,7 +375,7 @@ $$('.popt').forEach(b=>b.onclick=()=>{S.pay=b.dataset.p;$$('.popt').forEach(x=>x
 let PAY=null, FPX_ON=false;
 /* Suis Bayaran Online (Billplz) dari Admin: jika hidup, beritahu awal bahawa FPX/Kad ada di halaman jejak (sama seperti Kedai). */
 try{ if(window.MYRIDERKU_V81&&MYRIDERKU_V81.featureFlags) setTimeout(()=>MYRIDERKU_V81.featureFlags().then(r=>{ FPX_ON=!!(r&&r.data&&r.data.flags&&r.data.flags.bayaranOnline); const ob=document.querySelector('.popt[data-p="online"]'); if(ob&&FPX_ON) ob.textContent='🏦 FPX / Kad / QR'; drawPay() }).catch(()=>{}),1200) }catch(_){}
-const FPX_NOTE=()=>FPX_ON?'<div style="background:#e8f5ec;border:1.5px solid #1f8a3b;border-radius:12px;padding:10px 12px;margin:8px 0;color:#0d3b1c"><b>🏦 Boleh bayar FPX / Kad (Billplz)</b><br>Selepas tempahan dihantar, tekan butang <b>Bayar FPX / Kad</b> di halaman jejak. Bayaran disahkan automatik oleh bank — tiada resit perlu dimuat naik. Atau bayar manual di bawah:</div>':'';
+const FPX_NOTE=()=>FPX_ON?'<div style="background:#F5EFE8;border:1.5px solid #8A1F2D;border-radius:12px;padding:10px 12px;margin:8px 0;color:#3B0D13"><b>🏦 Boleh bayar FPX / Kad (Billplz)</b><br>Selepas tempahan dihantar, tekan butang <b>Bayar FPX / Kad</b> di halaman jejak. Bayaran disahkan automatik oleh bank — tiada resit perlu dimuat naik. Atau bayar manual di bawah:</div>':'';
 function drawPay(){ const b=$('#payInfo'); if(S.pay!=='online'){ b.style.display='none'; return }
   b.style.display='block';
   if(PAY&&(PAY.acc||PAY.qr)){ b.innerHTML='<b>💳 Bayar dahulu</b><br>Selepas tempahan dihantar, anda ada <b>15 minit</b> untuk bayar jumlah tepat'+(FPX_ON?'':' dan muat naik resit')+' di halaman jejak. Rider dicari selepas bayaran disahkan.<br>'+FPX_NOTE()+(PAY.bank?esc(PAY.bank)+'<br>':'')+(PAY.acc?'No. akaun: <b>'+esc(PAY.acc)+'</b> <button type="button" class="chip" id="cpAcc" style="min-height:34px;padding:4px 10px">Salin</button><br>':'')+(PAY.name?'Nama: '+esc(PAY.name)+'<br>':'')+(PAY.qr?'<img alt="QR bayaran" src="'+PAY.qr+'">':'')+'<span style="color:var(--mut)">Butiran ini juga ada di halaman jejak order.</span>';
@@ -685,7 +685,7 @@ function sendWA(msg){   // pulang true jika berjaya dibuka
   if(waWin&&!waWin.closed){ try{ waWin.location.href=u; waWin=null; return true }catch(_){} }
   const w=window.open(u,'_blank'); return !!w;
 }
-function openWaTab(){ try{ waWin=window.open('','_blank'); if(waWin&&waWin.document) waWin.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:system-ui;background:#0b140f;color:#f2faf3;display:grid;place-items:center;height:100vh;margin:0;text-align:center"><div>⏳ Menghantar order anda…</div>') }catch(_){ waWin=null } }
+function openWaTab(){ try{ waWin=window.open('','_blank'); if(waWin&&waWin.document) waWin.document.write('<meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:system-ui;background:#140B0C;color:#FAF6F2;display:grid;place-items:center;height:100vh;margin:0;text-align:center"><div>⏳ Menghantar order anda…</div>') }catch(_){ waWin=null } }
 function closeWaTab(){ try{ if(waWin&&!waWin.closed) waWin.close() }catch(_){} waWin=null }
 /* Keadaan selepas hantar: satu tindakan jelas ke hadapan, bukan butang mati */
 function afterSend(track){

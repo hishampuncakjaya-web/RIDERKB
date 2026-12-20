@@ -158,7 +158,7 @@
     var row = function (ic, t, s, href, soon) { return soon ? '<button type="button" class="mrp-row soon" data-soon="' + esc(t) + '"><span class="mrp-i">' + I('lock', 18) + '</span><span>' + esc(t) + '<small>' + esc(s) + '</small></span><span class="mrp-pill">AKAN DATANG</span></button>' : '<a class="mrp-row" href="' + href + '"><span class="mrp-i">' + I(ic, 18) + '</span><span>' + esc(t) + '<small>' + esc(s) + '</small></span>›</a>'; };
     var html = '<div class="mrp-bal"><small>' + esc(opts.label || 'Baki Wallet') + '</small>' + (typeof bal === 'number' && isFinite(bal) ? '<b>RM ' + bal.toFixed(2) + '</b>' : '<b class="ld" data-wbal>Memuatkan baki…</b>') + '<small class="mrp-bs" data-wsub>' + esc(opts.sub || (typeof bal === 'number' ? 'Dikira oleh sistem (ledger pelayan)' : 'Ganjaran Pembimbing yang telah diluluskan')) + '</small></div>'
       + '<div class="mrp-c">'
-      + (opts.onHistory ? '<button type="button" class="mrp-row" data-hist="1"><span class="mrp-i">' + I('clock', 18) + '</span><span>Sejarah Transaksi<small>Semua pergerakan wallet &amp; pendapatan order, ikut tarikh</small></span><span class="mrp-pill" style="background:#ecfdf3;color:#0b7a43">BAHARU</span></button>' : '')
+      + (opts.onHistory ? '<button type="button" class="mrp-row" data-hist="1"><span class="mrp-i">' + I('clock', 18) + '</span><span>Sejarah Transaksi<small>Semua pergerakan wallet &amp; pendapatan order, ikut tarikh</small></span><span class="mrp-pill" style="background:#ecfdf3;color:#7A0B1A">BAHARU</span></button>' : '')
       + (role === 'customer' ? '' : row('bank', 'Keluarkan', 'Ke akaun bank anda — caj pengeluaran ditanggung pemohon', wd))
       + row('clock', 'Status Pengeluaran', 'Rekod permohonan pengeluaran & status', wd)
       + row('bank', 'Maklumat Bank', 'Akaun untuk menerima pendapatan — disahkan Admin', 'bank.html?as=' + (role === 'rider' || role === 'vendor' ? role : 'customer'))
@@ -262,7 +262,7 @@
       var logo = function (lx, ly, s) {
         x.save(); x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 6 * s;
         x.strokeStyle = '#ff5a3c'; x.beginPath(); x.moveTo(lx + 3 * s, ly + 23 * s); x.lineTo(lx + 11 * s, ly + 4 * s); x.lineTo(lx + 18 * s, ly + 15 * s); x.stroke();
-        x.strokeStyle = '#34c759'; x.beginPath(); x.moveTo(lx + 18 * s, ly + 15 * s); x.lineTo(lx + 23 * s, ly + 4 * s); x.lineTo(lx + 31 * s, ly + 23 * s); x.stroke(); x.restore();
+        x.strokeStyle = '#C73448'; x.beginPath(); x.moveTo(lx + 18 * s, ly + 15 * s); x.lineTo(lx + 23 * s, ly + 4 * s); x.lineTo(lx + 31 * s, ly + 23 * s); x.stroke(); x.restore();
       };
       /* Pingat dengan daun palma (lencana) */
       var medal = function (my, r) {

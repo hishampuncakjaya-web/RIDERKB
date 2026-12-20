@@ -5,15 +5,15 @@
 <meta name="robots" content="noindex">
 <title>MYRIDERKU · Semak & Baiki</title>
 <style>
-:root{--bg:#f4faf5;--card:#fff;--txt:#12261a;--mut:#55695c;--line:#cfe3d3;--ok:#0f8a5f;--bad:#c0262d;--warn:#b7791f;--pri:#15945b}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1a13;--card:#16261d;--txt:#e8f3ea;--mut:#9db3a4;--line:#2a4034}}
+:root{--bg:#FAF7F4;--card:#fff;--txt:#261215;--mut:#55695c;--line:#E3CFD2;--ok:#8A0F1F;--bad:#c0262d;--warn:#b7791f;--pri:#941526}
+@media(prefers-color-scheme:dark){:root{--bg:#1A0E10;--card:#261618;--txt:#F3EEE8;--mut:#B39DA0;--line:#402A2D}}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);padding:14px;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(30px,env(safe-area-inset-bottom))}
 .w{max-width:640px;margin:0 auto}h1{font-size:20px;margin:4px 0}p{margin:4px 0;color:var(--mut)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:12px 0}
 .row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.row:first-child{border-top:0}
 .ic{font-size:18px;width:24px;text-align:center}.t b{display:block}.t small{color:var(--mut);display:block;word-break:break-word}
 .fix{color:var(--warn)!important}
-.sum{font-weight:700;padding:10px 12px;border-radius:12px;margin:10px 0}.sum.ok{background:#dff5ea;color:#0b6b48}.sum.bad{background:#fde4ea;color:#a31d3a}.sum.warn{background:#fff1d6;color:#8a5a00}
+.sum{font-weight:700;padding:10px 12px;border-radius:12px;margin:10px 0}.sum.ok{background:#F5EBDF;color:#6B0B18}.sum.bad{background:#fde4ea;color:#a31d3a}.sum.warn{background:#fff1d6;color:#8a5a00}
 button,a.b{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;margin:8px 0;cursor:pointer;text-decoration:none;background:var(--pri);color:#fff}
 button.g,a.b.g{background:transparent;color:var(--txt);border:2px solid var(--line)}button.r{background:#c0262d}
 button:disabled{opacity:.6}pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#0001;padding:8px;border-radius:10px;max-height:200px;overflow:auto}
@@ -60,7 +60,7 @@ async function run(){
   try{localStorage.setItem('_t','1');localStorage.removeItem('_t');add('ok','Storan pelayar','localStorage berfungsi')}catch(e){add('bad','Storan pelayar','localStorage disekat (mod peribadi?)','Guna pelayar biasa.')}
   add('info','Mod app',(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'Dipasang (PWA)':'Dalam pelayar');
   // 2. Fail projek
-  var files=['index.html','customer.html','customer-track.html','customer-shop.html','rider.html','vendor.html','admin.html','common.js','v81-callables.js','firebase-config.js','theme.js','sw.js','health-check.js','myriderku-standard.js','app.css','theme.css','myriderku-v87-fixes.css','myriderku-admin-radar-v65.css'],missing=[],txt={};
+  var files=['index.html','customer.html','customer-track.html','customer-shop.html','rider.html','vendor.html','admin.html','common.js?v=mg','v81-callables.js','firebase-config.js','theme.js?v=mg','sw.js','health-check.js','myriderku-standard.js','app.css?v=mg','theme.css?v=mg','myriderku-v87-fixes.css?v=mg','myriderku-admin-radar-v65.css?v=mg'],missing=[],txt={};
   await Promise.all(files.map(async function(f){try{var r=await get(f);if(!r.ok)missing.push(f+' ('+r.status+')');else if(/\.(js|css)$/.test(f))txt[f]=await r.text()}catch(e){missing.push(f+' ('+e.message+')')}}));
   add(missing.length?'bad':'ok','Fail projek ('+files.length+')',missing.length?'Hilang: '+missing.join(', '):'Semua fail wujud di server',missing.length?'Deploy semula frontend melalui Cloud Shell (skrip golive).':'');
   // 3. Versi
@@ -68,7 +68,7 @@ async function run(){
   var swv=(sw.match(/CACHE\s*=\s*'([^']+)'/)||[])[1]||'';
   if(swv)EXPECT=swv.replace(/^myriderku-/,'');
   add(swv?'ok':'warn','Versi app di server',swv||'Tidak dapat dibaca','Deploy semula frontend melalui Cloud Shell.');
-  var br=txt['v81-callables.js']||'',cm=txt['common.js']||'';
+  var br=txt['v81-callables.js']||'',cm=txt['common.js?v=mg']||'';
   add(br.indexOf('MYRIDERKU_V81')>=0&&cm.indexOf('MYRIDERKU_V81')>=0?'ok':'bad','Jambatan fungsi (V81)',br&&cm.indexOf('MYRIDERKU_V81')>=0?'Ada dalam common.js dan v81-callables.js':'Tiada dalam fail server','Punca ralat "MYRIDERKU_V81 is not defined". Deploy semula frontend melalui Cloud Shell.');
   // 4. Config Firebase
   var cfg=null;try{await loadScript('firebase-config.js?_r='+Date.now());cfg=window.RKB_CFG&&window.RKB_CFG.firebase}catch(e){}

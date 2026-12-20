@@ -4,7 +4,7 @@
    Pustaka pihak ketiga dihoskan sendiri di ./vendor (tiada CDN).
    Push/FCM belum diaktifkan (menunggu D11 — kunci VAPID). */
 const CACHE = 'myr-customer-v4';
-const SHELL = ['./', './index.html', './app.js?v=5', './i18n.js?v=5', './app.css?v=4', './manifest.webmanifest', '../firebase-config.js', '../icon-customer-192.png', '../icon-customer-512.png',
+const SHELL = ['./', './index.html', './app.js?v=5', './i18n.js?v=5', './app.css?v=4-mg', './manifest.webmanifest', '../firebase-config.js', '../icon-customer-192.png', '../icon-customer-512.png',
   './vendor/leaflet/1.9.4/leaflet.js', './vendor/leaflet/1.9.4/leaflet.css', './vendor/firebase/10.12.2/firebase-app-compat.js', './vendor/firebase/10.12.2/firebase-auth-compat.js',
   './vendor/firebase/10.12.2/firebase-database-compat.js', './vendor/firebase/10.12.2/firebase-functions-compat.js'];
 

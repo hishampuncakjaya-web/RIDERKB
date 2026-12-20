@@ -21,7 +21,7 @@ body.role-admin .admin-rider-main{min-width:0}
 body.role-admin .admin-rider-name{font-size:16px;font-weight:850;line-height:1.4;color:#193653;overflow-wrap:anywhere}
 body.role-admin .admin-rider-meta{font-size:13px;line-height:1.55;color:#627286;margin-top:6px;overflow-wrap:anywhere;word-break:normal}
 body.role-admin .admin-rider-wallet{font-size:14px;color:#52677b;margin-top:9px}
-body.role-admin .admin-rider-wallet strong{color:#176b49;font-size:17px}
+body.role-admin .admin-rider-wallet strong{color:#6B1722;font-size:17px}
 body.role-admin .admin-rider-orders{font-size:13px;font-weight:750;color:#294760;margin-top:7px}
 body.role-admin .admin-rider-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
 body.role-admin .admin-rider-actions .btn{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:10px 8px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-size:13px}

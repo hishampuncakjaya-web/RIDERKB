@@ -2,7 +2,7 @@
 <html lang="ms"><head>
 <meta charset="utf-8"><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MYRIDERKU Rider</title><meta name="theme-color" content="#4A0B13">
-<script src="theme.js"></script>
+<script src="theme.js?v=mg"></script>
 <link rel="manifest" href="/r/manifest-rider.webmanifest">
 <link rel="icon" type="image/png" href="icon-rider-v5-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-rider-v5.png">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="MYRIDERKU Rider">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=mg">
 <style>@keyframes pop{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}@keyframes ring{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 .modal{position:fixed;inset:0;z-index:6000;background:#000c;display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .mbox{width:100%;max-width:520px;background:var(--card);border-radius:24px;padding:18px 16px calc(16px + env(safe-area-inset-bottom));animation:pop .35s ease-out}
@@ -21,7 +21,7 @@
 /* Resit "Penghantaran selesai" */
 html body #done .mbox.dn{padding:0!important;overflow:hidden;background:#fff!important;color:#0d1b2e!important;border:0!important;border-radius:24px 24px 0 0!important;max-width:520px;width:100%;opacity:1;animation:dnUp .32s cubic-bezier(.2,.9,.3,1.2)}
 #done.modal{align-items:flex-end!important}
-html body #done .dn-top{background:linear-gradient(135deg,#0f9d58,#0b7a43);padding:22px 20px 18px;text-align:center}
+html body #done .dn-top{background:linear-gradient(135deg,#0f9d58,#7A0B1A);padding:22px 20px 18px;text-align:center}
 html body #done .dn-top *{color:#fff!important}
 #done .dn-ok{width:58px;height:58px;margin:0 auto 8px}
 #done .dn-ok svg{width:58px;height:58px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
@@ -38,11 +38,11 @@ html body #done .dn-r{display:flex;justify-content:space-between;padding:5px 0;f
 html body #done .dn-r b{color:#0d1b2e!important;font-variant-numeric:tabular-nums}
 html body #done .dn-r span{color:#334155!important}
 html body #done .dn-today span,html body #done .dn-body div{opacity:1}
-html body #done .dn-r.tot b,html body #done .dn-r.tot span{color:#0b7a43!important;font-weight:900}
+html body #done .dn-r.tot b,html body #done .dn-r.tot span{color:#7A0B1A!important;font-weight:900}
 html body #done .dn-trip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}
 html body #done .dn-trip span{background:#f1f5f9;color:#334155!important;border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:700}
-html body #done .dn-today{background:#ecfdf3;border:1px solid #bbf7d0;border-radius:14px;padding:10px 12px;font-size:14px;color:#14532d!important;text-align:center;margin-bottom:10px}
-html body #done .dn-today b{color:#14532d!important}
+html body #done .dn-today{background:#ecfdf3;border:1px solid #bbf7d0;border-radius:14px;padding:10px 12px;font-size:14px;color:#53141C!important;text-align:center;margin-bottom:10px}
+html body #done .dn-today b{color:#53141C!important}
 #done .dn-today:empty{display:none}
 html body #done .dn-msg{text-align:center;margin-bottom:14px}
 html body #done .dn-msg b{display:block;color:#0d1b2e!important;font-size:15px;font-weight:900}
@@ -50,7 +50,7 @@ html body #done .dn-msg span{display:block;color:#5b6b7f!important;font-size:13.
 #done .dn-acts{display:flex;gap:10px}
 #done .dn-acts .btn{flex:1;margin:0}
 #done .dn-acts .btn.grn{flex:1.6}
-html body #done .dn-acts .btn.grn{background:linear-gradient(135deg,#0f9d58,#0b7a43)!important;border:0!important;color:#fff!important;box-shadow:0 8px 20px rgba(11,122,67,.3)!important}
+html body #done .dn-acts .btn.grn{background:linear-gradient(135deg,#0f9d58,#7A0B1A)!important;border:0!important;color:#fff!important;box-shadow:0 8px 20px rgba(122,11,26,.3)!important}
 html body #done .dn-acts .btn.gry{background:#f1f5f9!important;border:1px solid #dbe3ec!important;color:#0d1b2e!important;box-shadow:none!important}
 @keyframes dnUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes dnDraw{to{stroke-dashoffset:0}}
@@ -65,25 +65,25 @@ html body #ocPop .ocp-bd{overflow:auto;-webkit-overflow-scrolling:touch;padding:
 body.ocp-lock{overflow:hidden}
 @keyframes ocpU{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 </style>
-<link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="myriderku-brand.css">
-<link rel="stylesheet" href="myriderku-ui.css">
-<link rel="stylesheet" href="myriderku-ceria.css">
-<link rel="stylesheet" href="myriderku-v37.css?v=38">
-<link rel="stylesheet" href="myriderku-v38-design.css?v=39">
-<link rel="stylesheet" href="myriderku-v41-fixes.css?v=41">
-<link rel="stylesheet" href="myriderku-v43-complete.css?v=44">
-<link rel="stylesheet" href="myriderku-v52-fixes.css?v=52">
-<link rel="stylesheet" href="myriderku-mascot-v2.css?v=2">
-<link rel="stylesheet" href="myriderku-v66-premium-ui.css?v=66">
-<link rel="stylesheet" href="myriderku-v72-premium-polish.css?v=72">
-<link rel="stylesheet" href="myriderku-v73-ceria-multipage.css?v=73">
-<link rel="stylesheet" href="myriderku-v75-role-redesign.css?v=75">
-<link rel="stylesheet" href="health-check.css?v=78">
-<link rel="stylesheet" href="myriderku-standard.css?v=1">
-<link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
+<link rel="stylesheet" href="theme.css?v=mg">
+<link rel="stylesheet" href="myriderku-brand.css?v=mg">
+<link rel="stylesheet" href="myriderku-ui.css?v=mg">
+<link rel="stylesheet" href="myriderku-ceria.css?v=mg">
+<link rel="stylesheet" href="myriderku-v37.css?v=38-mg">
+<link rel="stylesheet" href="myriderku-v38-design.css?v=39-mg">
+<link rel="stylesheet" href="myriderku-v41-fixes.css?v=41-mg">
+<link rel="stylesheet" href="myriderku-v43-complete.css?v=44-mg">
+<link rel="stylesheet" href="myriderku-v52-fixes.css?v=52-mg">
+<link rel="stylesheet" href="myriderku-mascot-v2.css?v=2-mg">
+<link rel="stylesheet" href="myriderku-v66-premium-ui.css?v=66-mg">
+<link rel="stylesheet" href="myriderku-v72-premium-polish.css?v=72-mg">
+<link rel="stylesheet" href="myriderku-v73-ceria-multipage.css?v=73-mg">
+<link rel="stylesheet" href="myriderku-v75-role-redesign.css?v=75-mg">
+<link rel="stylesheet" href="health-check.css?v=78-mg">
+<link rel="stylesheet" href="myriderku-standard.css?v=1-mg">
+<link rel="stylesheet" href="myriderku-v87-fixes.css?v=87-mg">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
-<link rel="stylesheet" href="rider-2026.css?v=1">
+<link rel="stylesheet" href="rider-2026.css?v=1-mg">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 /* Kutipan tunai (COD) — kotak jumlah wajib dikutip & dialog pengesahan */
@@ -92,13 +92,13 @@ html body .mrk-cash small{display:block;font-size:12px;font-weight:900;letter-sp
 html body .mrk-cash b{display:block;font-size:30px;line-height:1.15;font-weight:900;color:#1d1400!important;margin:2px 0}
 html body .mrk-cash span{display:block;font-size:13px;color:#5c4400!important}
 html body .mrk-cash.bad{background:#fff1f0;border-color:#e5484d}
-html body .mrk-cash .mrk-esc{margin-top:8px;padding-top:8px;border-top:1px dashed #e0b400;font-weight:800;color:#0b5e36!important}
+html body .mrk-cash .mrk-esc{margin-top:8px;padding-top:8px;border-top:1px dashed #e0b400;font-weight:800;color:#5E0B16!important}
 html body .mrk-cash.bad small{color:#b42318!important}
 .mrk-ask{position:fixed;inset:0;z-index:9800;background:rgba(8,15,30,.55);display:flex;align-items:flex-end;justify-content:center}
 .mrk-box{width:100%;max-width:520px;background:#fff;color:#0d1b2e;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;text-align:center}
 .mrk-box small{color:#64748b;font-weight:700}
 .mrk-box h3{margin:0;font-size:20px;color:#0d1b2e}
-.mrk-box .mrk-amt{font-size:40px;font-weight:900;color:#0b7a43;line-height:1.1}
+.mrk-box .mrk-amt{font-size:40px;font-weight:900;color:#7A0B1A;line-height:1.1}
 .mrk-box p{margin:0 0 4px;color:#475569;font-size:14px}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=3" defer></script>
@@ -186,10 +186,10 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=104"></script>
+<script src="common.js?v=104-mg"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=108"></script>
-<script src="myriderku-pro.js?v=11"></script>
+<script src="myriderku-pro.js?v=11-mg"></script>
 <script src="wallet-history.js?v=3"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>
@@ -390,7 +390,7 @@ function riderExtras(o){
 }
 function riderEarningsRows(o){
   const x=riderExtras(o);
-  return `${x.bonus>0?`<div class="row"><span>Bonus</span><b>${rm(x.bonus)}</b></div>`:''}${x.tip>0?`<div class="row"><span>Tip pelanggan</span><b>${rm(x.tip)}</b></div>`:''}${x.bonus>0||x.tip>0?`<div class="row" style="font-weight:800;color:#15803d"><span>Jumlah pendapatan</span><b>${rm(x.total)}</b></div>`:''}`;
+  return `${x.bonus>0?`<div class="row"><span>Bonus</span><b>${rm(x.bonus)}</b></div>`:''}${x.tip>0?`<div class="row"><span>Tip pelanggan</span><b>${rm(x.tip)}</b></div>`:''}${x.bonus>0||x.tip>0?`<div class="row" style="font-weight:800;color:#801523"><span>Jumlah pendapatan</span><b>${rm(x.total)}</b></div>`:''}`;
 }
 const RST={baru:'Baru',diterima:'Ke kedai',diambil:'Dalam penghantaran',selesai:'Selesai',batal:'Dibatalkan'};
 function card(o){

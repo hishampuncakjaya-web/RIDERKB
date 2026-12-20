@@ -2,11 +2,11 @@
 <html lang="ms"><head>
 <meta charset="utf-8"><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MYRIDERKU | Kedai</title><meta name="theme-color" content="#4A0B13">
-<script src="theme.js"></script>
+<script src="theme.js?v=mg"></script>
 <link rel="manifest" href="/c/manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-customer-v5-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-customer-v5.png">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=mg">
 <style>
 .shop{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .shop.off{opacity:.55}
@@ -20,7 +20,7 @@
 label.l{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
 input.f,textarea.f{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:13px;font:inherit}
 .opts{display:flex;gap:10px}.opts button{flex:1;padding:13px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-weight:600}
-.opts button.on{border-color:var(--gold,#a3e635);color:var(--gold,#a3e635)}
+.opts button.on{border-color:var(--gold,#E6B135);color:var(--gold,#E6B135)}
 .star{background:none;border:0;font-size:28px;opacity:.35;padding:4px}.star.on{opacity:1}
 .mk-search{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;background:var(--card,#fff);border:2px solid #D3122A;border-radius:16px;padding:4px 14px;margin-bottom:12px;box-shadow:0 6px 18px #0b1b3d14}
 .mk-search input{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-size:15px;padding:10px 0;outline:none}
@@ -70,19 +70,19 @@ input.f,textarea.f{width:100%;background:var(--card);border:1px solid var(--line
 #stars .star{background:none;border:0;padding:3px;opacity:1;color:#cbd5e1;cursor:pointer}#stars .star svg path{fill:currentColor}#stars .star.on{color:#D3122A}
 body{padding-bottom:90px}
 </style>
-<link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="myriderku-brand.css">
-<link rel="stylesheet" href="myriderku-ui.css">
-<link rel="stylesheet" href="myriderku-ceria.css">
-<link rel="stylesheet" href="myriderku-v37.css?v=38">
-<link rel="stylesheet" href="myriderku-v38-design.css?v=39">
-<link rel="stylesheet" href="myriderku-v41-fixes.css?v=41">
-<link rel="stylesheet" href="myriderku-v43-complete.css?v=44">
-<link rel="stylesheet" href="myriderku-v52-fixes.css?v=52">
-<link rel="stylesheet" href="myriderku-mascot-v2.css?v=2">
-<link rel="stylesheet" href="myriderku-v64-polish.css?v=64">
-<link rel="stylesheet" href="myriderku-v73-ceria-multipage.css?v=73">
-<link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
+<link rel="stylesheet" href="theme.css?v=mg">
+<link rel="stylesheet" href="myriderku-brand.css?v=mg">
+<link rel="stylesheet" href="myriderku-ui.css?v=mg">
+<link rel="stylesheet" href="myriderku-ceria.css?v=mg">
+<link rel="stylesheet" href="myriderku-v37.css?v=38-mg">
+<link rel="stylesheet" href="myriderku-v38-design.css?v=39-mg">
+<link rel="stylesheet" href="myriderku-v41-fixes.css?v=41-mg">
+<link rel="stylesheet" href="myriderku-v43-complete.css?v=44-mg">
+<link rel="stylesheet" href="myriderku-v52-fixes.css?v=52-mg">
+<link rel="stylesheet" href="myriderku-mascot-v2.css?v=2-mg">
+<link rel="stylesheet" href="myriderku-v64-polish.css?v=64-mg">
+<link rel="stylesheet" href="myriderku-v73-ceria-multipage.css?v=73-mg">
+<link rel="stylesheet" href="myriderku-v87-fixes.css?v=87-mg">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=3" defer></script>
@@ -99,8 +99,8 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=104"></script>
-<script src="akaun-auth.js?v=3"></script>
+<script src="common.js?v=104-mg"></script>
+<script src="akaun-auth.js?v=3-mg"></script>
 <script src="v81-callables.js?v=108"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="mrk-loc.js?v=1"></script>
