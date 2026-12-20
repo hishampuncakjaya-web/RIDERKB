@@ -28,15 +28,15 @@
     if (d.getElementById('mrkInS')) return;
     var s = d.createElement('style'); s.id = 'mrkInS';
     s.textContent =
-      '#mrkIn{position:fixed;right:12px;left:auto;bottom:calc(var(--mib,16px) + env(safe-area-inset-bottom));z-index:2450;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 8px 8px 8px;border-radius:20px;background:linear-gradient(135deg,#1B3A5C,#12283F);color:#fff;box-shadow:0 10px 28px rgba(18,40,63,.38),0 0 0 1px rgba(255,255,255,.06) inset;font:600 13.5px/1.25 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:bottom .2s,transform .25s,opacity .25s;animation:mrkInUp .45s cubic-bezier(.2,.9,.3,1.2)}'
+      '#mrkIn{position:fixed;right:12px;left:auto;bottom:calc(var(--mib,16px) + env(safe-area-inset-bottom));z-index:2450;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 8px 8px 8px;border-radius:20px;background:linear-gradient(135deg,#4A0B13,#22050A);color:#fff;box-shadow:0 10px 28px rgba(18,40,63,.38),0 0 0 1px rgba(255,255,255,.06) inset;font:600 13.5px/1.25 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:bottom .2s,transform .25s,opacity .25s;animation:mrkInUp .45s cubic-bezier(.2,.9,.3,1.2)}'
       + '#mrkIn img{width:40px;height:40px;border-radius:11px;flex:none;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}'
       + '#mrkIn .tx{min-width:0;flex:1}#mrkIn .t1{font-weight:800;font-size:14px;white-space:nowrap}#mrkIn .t2{font-weight:500;font-size:12px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}'
-      + '#mrkIn .go{flex:none;border:0;border-radius:14px;min-height:42px;padding:0 16px;background:linear-gradient(135deg,#F2843F,#EA6529 55%,#C64A16);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;position:relative;box-shadow:0 4px 14px rgba(234,101,41,.45)}'
+      + '#mrkIn .go{flex:none;border:0;border-radius:14px;min-height:42px;padding:0 16px;background:linear-gradient(135deg,#E8333F,#D3122A 55%,#9B0D1B);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;position:relative;box-shadow:0 4px 14px rgba(211,18,42,.45)}'
       + '#mrkIn .go:after{content:"";position:absolute;inset:-3px;border-radius:17px;border:2px solid rgba(242,132,63,.75);animation:mrkInP 2.2s ease-out infinite}'
       + '#mrkIn .x{flex:none;width:30px;height:42px;border:0;background:none;color:#fff;opacity:.6;font-size:16px;cursor:pointer}'
       + '#mrkIn.mini{padding:0;gap:0;border-radius:50%;width:58px;height:58px;justify-content:center;cursor:pointer}#mrkIn.mini .tx,#mrkIn.mini .go,#mrkIn.mini .x{display:none}#mrkIn.mini img{width:42px;height:42px}'
       + '#mrkIn.mini:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(242,132,63,.8);animation:mrkInP 2.2s ease-out infinite}'
-      + '#mrkIn.mini .dl{display:flex}#mrkIn .dl{display:none;position:absolute;right:-2px;top:-2px;width:22px;height:22px;border-radius:50%;background:#EA6529;align-items:center;justify-content:center;border:2px solid #fff}#mrkIn .dl svg{width:12px;height:12px}'
+      + '#mrkIn.mini .dl{display:flex}#mrkIn .dl{display:none;position:absolute;right:-2px;top:-2px;width:22px;height:22px;border-radius:50%;background:#D3122A;align-items:center;justify-content:center;border:2px solid #fff}#mrkIn .dl svg{width:12px;height:12px}'
       + '@keyframes mrkInP{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.18);opacity:0}}@keyframes mrkInUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}'
       + '@media (prefers-reduced-motion:reduce){#mrkIn,#mrkIn .go:after,#mrkIn.mini:after{animation:none}}'
       + '#mrkInH{position:fixed;inset:0;z-index:9500;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center}'
@@ -44,12 +44,12 @@
       + '#mrkInH .mh{display:flex;gap:12px;align-items:center;margin-bottom:8px}#mrkInH .mh img{width:48px;height:48px;border-radius:12px}#mrkInH b.t{font-size:17px}'
       + '#mrkInH ol{margin:10px 0 14px;padding-left:20px;color:#344054}#mrkInH li{margin:5px 0}'
       + '#mrkInH .ios{margin:12px 0 14px;display:grid;gap:8px}#mrkInH .st{display:flex;gap:10px;align-items:flex-start;background:#F7F9FC;border:1px solid #E6EBF2;border-radius:12px;padding:10px 12px}'
-      + '#mrkInH .st .n{flex:none;width:22px;height:22px;border-radius:50%;background:#EA6529;color:#fff;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}'
-      + '#mrkInH .st .ic{flex:none;min-width:34px;height:30px;border-radius:8px;background:#fff;border:1px solid #E6EBF2;color:#1B3A5C;display:flex;align-items:center;justify-content:center;padding:0 4px}'
+      + '#mrkInH .st .n{flex:none;width:22px;height:22px;border-radius:50%;background:#D3122A;color:#fff;font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}'
+      + '#mrkInH .st .ic{flex:none;min-width:34px;height:30px;border-radius:8px;background:#fff;border:1px solid #E6EBF2;color:#4A0B13;display:flex;align-items:center;justify-content:center;padding:0 4px}'
       + '#mrkInH .st .sx{font-size:14px;line-height:1.45;color:#344054}#mrkInH .st small{display:block;color:#667085;font-size:12.5px;margin-top:3px}'
       + '#mrkInH .arw{display:block;width:30px;height:30px;margin:10px auto -6px;animation:mrkInB 1s ease-in-out infinite;pointer-events:none}#mrkInH .arw svg{width:30px;height:30px}'
       + '@keyframes mrkInB{0%,100%{transform:none}50%{transform:translateY(6px)}}'
-      + '#mrkInH .ok{width:100%;min-height:48px;border:0;border-radius:12px;background:#1B3A5C;color:#fff;font:inherit;font-weight:700}';
+      + '#mrkInH .ok{width:100%;min-height:48px;border:0;border-radius:12px;background:#4A0B13;color:#fff;font:inherit;font-weight:700}';
     d.head.appendChild(s);
   }
   var DL = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/></svg>';
@@ -75,7 +75,7 @@
     h.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-label="Cara pasang app"><div class="mh"><img src="' + ICON + '" alt=""><div><b class="t">Pasang MYRIDERKU ' + M[0] + '</b><br><span style="color:#667085;font-size:13.5px">' + M[2] + '</span></div></div>'
       + (ios ? iosSteps() : inapp ? '<ol><li>Pautan ini dibuka dalam app lain. Tekan <b>⋮</b> dan pilih <b>Buka dalam Chrome</b>.</li><li>Di Chrome, tekan <b>⋮</b> → <b>Pasang app</b>.</li></ol>'
             : '<ol><li>Tekan menu <b>⋮</b> di penjuru atas Chrome.</li><li>Pilih <b>Pasang app</b> (atau <b>Tambah ke skrin utama</b> → <b>Pasang</b>).</li><li>Kalau tertulis <b>Buka dalam app</b>, app ini sudah dipasang: tekan untuk membukanya.</li></ol>')
-      + '<button class="ok" type="button">Faham</button>' + (ios && !crios && !inapp ? '<div class="arw" aria-hidden="true">' + DL.replace('#fff', '#EA6529') + '</div>' : '') + '</div>';
+      + '<button class="ok" type="button">Faham</button>' + (ios && !crios && !inapp ? '<div class="arw" aria-hidden="true">' + DL.replace('#fff', '#D3122A') + '</div>' : '') + '</div>';
     h.onclick = function (e) { if (e.target === h || e.target.classList.contains('ok')) h.remove(); };
     d.body.appendChild(h);
   }

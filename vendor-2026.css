@@ -3,9 +3,9 @@
    warna hanya untuk makna (status), tipografi sistem, tiada gradien/emoji hiasan pada kawalan.
    Tiada perubahan logik; semua ID/kelas sedia ada dikekalkan. */
 html body.role-vendor{
-  --p:#1B3A5C; --p2:#1E3A8A; --bg:#F4F5F7; --sf:#FFFFFF; --bd:#E4E7EC; --tx:#101828; --mt:#667085; --sb:#F2F4F7;
+  --p:#4A0B13; --p2:#1E3A8A; --bg:#F4F5F7; --sf:#FFFFFF; --bd:#E4E7EC; --tx:#101828; --mt:#667085; --sb:#F2F4F7;
   --ok:#12B76A; --okt:#027A48; --okb:#ECFDF3; --wr:#F79009; --wrt:#B54708; --wrb:#FFFAEB; --er:#F04438; --ert:#B42318; --erb:#FEF3F2;
-  --in:#2E90FA; --int:#175CD3; --inb:#EFF8FF; --r:14px; --hd:#1B3A5C; --sf2:#FCFCFD; --bd2:#D0D5DD; --sb2:#EAECF0; --tx2:#475467; --mt2:#98A2B3; --navbg:rgba(255,255,255,.96);
+  --in:#2E90FA; --int:#175CD3; --inb:#EFF8FF; --r:14px; --hd:#4A0B13; --sf2:#FCFCFD; --bd2:#D0D5DD; --sb2:#EAECF0; --tx2:#475467; --mt2:#98A2B3; --navbg:rgba(255,255,255,.96);
   background:var(--bg)!important; color:var(--tx)!important;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;
   -webkit-font-smoothing:antialiased; letter-spacing:0;
@@ -189,7 +189,7 @@ html body.role-vendor #proKom .mrp-kc a{background:var(--sf);border:1px solid va
 /* ---------- Tema gelap (butang "Tema" berfungsi) ---------- */
 html[data-theme="dark"] body.role-vendor{
   --p:#3D6BE0; --p2:#5B8DEF; --bg:#0B111C; --sf:#121A29; --sf2:#162034; --bd:#253149; --bd2:#34425E; --tx:#E8ECF4; --tx2:#C2CADA; --mt:#98A2B3; --mt2:#6B778C;
-  --sb:#1A2438; --sb2:#1F2A40; --hd:#1B3A5C; --navbg:rgba(18,26,41,.96);
+  --sb:#1A2438; --sb2:#1F2A40; --hd:#4A0B13; --navbg:rgba(18,26,41,.96);
   --okb:#0E2A1F; --okt:#6CE9A6; --wrb:#2E2310; --wrt:#FDB022; --erb:#2D1515; --ert:#FDA29B; --inb:#0F2240; --int:#84CAFF;
   color-scheme:dark;
 }

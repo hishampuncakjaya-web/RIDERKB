@@ -4,24 +4,24 @@
    cuma menghantar resit untuk disemak, tidak pernah menanda pesanan sebagai dibayar. */
 (function (g) {
   if (g.K1Pay) return;
-  var CSS = '.k1p{background:#1B3A5C;color:#fff;border:2px solid #EA6529;border-radius:18px;padding:16px;margin:12px 0;line-height:1.55;font-size:16px}' +
+  var CSS = '.k1p{background:#4A0B13;color:#fff;border:2px solid #D3122A;border-radius:18px;padding:16px;margin:12px 0;line-height:1.55;font-size:16px}' +
     '.k1p *{color:inherit}.k1p h3{margin:0 0 6px;font-size:20px;color:#F5D77A}.k1p .amt{font-size:30px;font-weight:900;letter-spacing:.5px}' +
-    '.k1p .cd{display:inline-block;background:#EA6529;color:#fff;border-radius:10px;padding:2px 10px;font-weight:800}' +
+    '.k1p .cd{display:inline-block;background:#D3122A;color:#fff;border-radius:10px;padding:2px 10px;font-weight:800}' +
     '.k1p .qr{display:block;width:100%;max-width:280px;margin:10px auto;background:#fff;border-radius:12px;padding:8px}' +
-    '.k1p ol{margin:8px 0 8px 20px;padding:0}.k1p li{margin:4px 0}.k1p b.ref{background:#F5D77A;color:#1B3A5C;padding:1px 8px;border-radius:6px}' +
-    '.k1p .bt{display:block;width:100%;min-height:54px;border-radius:14px;border:2px solid #EA6529;background:#13284f;color:#fff;font:800 17px system-ui;margin:8px 0;cursor:pointer}' +
-    '.k1p .bt.go{background:#EA6529;border-color:#EA6529}.k1p .bt:disabled{opacity:.55;cursor:not-allowed}' +
-    '.k1p input[type=text]{width:100%;box-sizing:border-box;min-height:50px;border-radius:12px;border:2px solid #EA6529;background:#fff;color:#111;font-size:17px;padding:8px 12px}' +
+    '.k1p ol{margin:8px 0 8px 20px;padding:0}.k1p li{margin:4px 0}.k1p b.ref{background:#F5D77A;color:#4A0B13;padding:1px 8px;border-radius:6px}' +
+    '.k1p .bt{display:block;width:100%;min-height:54px;border-radius:14px;border:2px solid #D3122A;background:#13284f;color:#fff;font:800 17px system-ui;margin:8px 0;cursor:pointer}' +
+    '.k1p .bt.go{background:#D3122A;border-color:#D3122A}.k1p .bt:disabled{opacity:.55;cursor:not-allowed}' +
+    '.k1p input[type=text]{width:100%;box-sizing:border-box;min-height:50px;border-radius:12px;border:2px solid #D3122A;background:#fff;color:#111;font-size:17px;padding:8px 12px}' +
     '.k1p .pv{max-width:100%;max-height:240px;display:block;margin:8px auto;border-radius:10px}' +
     '.k1p .st{border-radius:12px;padding:10px;font-weight:700;margin:8px 0}.k1p .bad{background:#fee2e2;color:#7f1d1d}.k1p .good{background:#dcfce7;color:#14532d}.k1p .wait{background:#fef3c7;color:#713f12}' +
     '.k1p .msg{min-height:22px;font-weight:700}.k1p .msg.er{color:#fecaca}.k1p .msg.ok{color:#bbf7d0}.k1p small{color:#e8dcb5}.k1p [hidden]{display:none!important}' +
     /* Tema Pelanggan memaksa teks gelap dalam .card (!important) → teks kad bayaran tidak kelihatan atas latar biru gelap. Kunci warna kad di sini. */
-    'html body .k1p.k1p{background:#1B3A5C!important;color:#fff!important}html body .k1p.k1p *{color:inherit!important}html body .k1p.k1p h3{color:#F5D77A!important}' +
-    'html body .k1p.k1p .cd{color:#fff!important}html body .k1p.k1p b.ref{color:#1B3A5C!important}html body .k1p.k1p small{color:#e8dcb5!important}' +
+    'html body .k1p.k1p{background:#4A0B13!important;color:#fff!important}html body .k1p.k1p *{color:inherit!important}html body .k1p.k1p h3{color:#F5D77A!important}' +
+    'html body .k1p.k1p .cd{color:#fff!important}html body .k1p.k1p b.ref{color:#4A0B13!important}html body .k1p.k1p small{color:#e8dcb5!important}' +
     'html body .k1p.k1p .bad{color:#7f1d1d!important}html body .k1p.k1p .good{color:#14532d!important}html body .k1p.k1p .wait{color:#713f12!important}' +
     'html body .k1p.k1p .msg.er{color:#fecaca!important}html body .k1p.k1p .msg.ok{color:#bbf7d0!important}html body .k1p.k1p input[type=text]{color:#111!important}html body .k1p.k1p .bt{color:#fff!important}';
-  CSS += '.k1p .fpxf{border:1px solid #EA6529;border-radius:12px;padding:8px 12px;margin:10px 0 2px;font-size:15px}.k1p .fpxf div{display:flex;justify-content:space-between;gap:10px}' +
-    '.k1p .fpxf .t{border-top:1px dashed #EA6529;margin-top:4px;padding-top:4px;font-size:17px;color:#F5D77A}html body .k1p.k1p .fpxf .t{color:#F5D77A!important}';
+  CSS += '.k1p .fpxf{border:1px solid #D3122A;border-radius:12px;padding:8px 12px;margin:10px 0 2px;font-size:15px}.k1p .fpxf div{display:flex;justify-content:space-between;gap:10px}' +
+    '.k1p .fpxf .t{border-top:1px dashed #D3122A;margin-top:4px;padding-top:4px;font-size:17px;color:#F5D77A}html body .k1p.k1p .fpxf .t{color:#F5D77A!important}';
   function css() { if (document.getElementById('k1p-css')) return; var s = document.createElement('style'); s.id = 'k1p-css'; s.textContent = CSS; document.head.appendChild(s); }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var rm = function (n) { return 'RM' + (Number(n) || 0).toFixed(2); };

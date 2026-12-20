@@ -43,10 +43,10 @@
       if (img) {
         var s = Math.max(W / img.width, hh / img.height), iw = img.width * s, ih = img.height * s;
         ctx.drawImage(img, (W - iw) / 2, (hh - ih) / 2, iw, ih);
-        var g = ctx.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, 'rgba(27,58,92,.15)'); g.addColorStop(1, 'rgba(27,58,92,.88)');
+        var g = ctx.createLinearGradient(0, 0, 0, hh); g.addColorStop(0, 'rgba(74,11,19,.15)'); g.addColorStop(1, 'rgba(74,11,19,.88)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, hh);
       } else {
-        var g2 = ctx.createLinearGradient(0, 0, W, hh); g2.addColorStop(0, '#1B3A5C'); g2.addColorStop(1, '#1E3A8A');
+        var g2 = ctx.createLinearGradient(0, 0, W, hh); g2.addColorStop(0, '#4A0B13'); g2.addColorStop(1, '#1E3A8A');
         ctx.fillStyle = g2; ctx.fillRect(0, 0, W, hh);
       }
       ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
@@ -68,14 +68,14 @@
       rr(ctx, 64, y, cw, ch, 32); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#E4E7EC'; ctx.lineWidth = 2; ctx.stroke();
       var qr = window.qrcode(0, 'M'); qr.addData(o.link); qr.make();
       var n = qr.getModuleCount(), cell = Math.floor(qs / (n + 2)), qx = (W - cell * n) / 2, qy = y + 40 + (qs - cell * n) / 2;
-      ctx.fillStyle = '#1B3A5C';
+      ctx.fillStyle = '#4A0B13';
       for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(qx + c * cell, qy + r * cell, cell, cell);
       ctx.textAlign = 'center'; ctx.fillStyle = '#101828'; ctx.font = '800 44px ' + F; ctx.fillText('Imbas untuk pesan', W / 2, y + qs + 92);
       ctx.fillStyle = '#667085'; ctx.font = '500 28px ' + F; ctx.fillText('Buka kamera telefon & halakan ke kod ini', W / 2, y + qs + 140);
       // kaki
       ctx.fillStyle = '#475467'; ctx.font = '600 30px ' + F;
       ctx.fillText('Pesan terus · Penghantaran oleh Rider tempatan', W / 2, H - 92);
-      ctx.fillStyle = '#1B3A5C'; ctx.font = '800 34px ' + F; ctx.fillText('MYRIDERKU', W / 2, H - 44);
+      ctx.fillStyle = '#4A0B13'; ctx.font = '800 34px ' + F; ctx.fillText('MYRIDERKU', W / 2, H - 44);
       ctx.textAlign = 'left';
       return new Promise(function (ok, no) { try { cv.toBlob(function (b) { b ? ok(b) : no(new Error('blob')); }, 'image/png'); } catch (e) { no(e); } });
     }).catch(function (e) { if (withPhoto !== false && o.coverUrl) return poster(o, false); throw e; });   // gambar luar menghalang eksport → poster tanpa gambar
@@ -94,7 +94,7 @@
       + '#mrpk .mrpk-pv img{width:100%;display:block}'
       + '#mrpk .mrpk-ln{display:flex;gap:8px;margin:12px 0 4px}#mrpk .mrpk-ln input{flex:1;min-width:0;min-height:42px;border:1px solid #D0D5DD;border-radius:10px;padding:0 10px;font:inherit;font-size:13px;color:#344054;background:#F9FAFB}'
       + '#mrpk button.b,#mrpk a.b{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:11px;border:1px solid #D0D5DD;background:#fff;color:#101828;font:inherit;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;padding:0 12px}'
-      + '#mrpk .b.p{background:#1B3A5C;border-color:#1B3A5C;color:#fff}'
+      + '#mrpk .b.p{background:#4A0B13;border-color:#4A0B13;color:#fff}'
       + '#mrpk .mrpk-gr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}'
       + '#mrpk .mrpk-st{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#mrpk .mrpk-st div{background:#F9FAFB;border:1px solid #EAECF0;border-radius:12px;padding:10px}#mrpk .mrpk-st b{display:block;font-size:20px}#mrpk .mrpk-st span{font-size:12.5px;color:#667085}'
       + '#mrpk .mrpk-nt{font-size:12.5px;color:#667085;margin-top:12px}';

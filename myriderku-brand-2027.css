@@ -1,35 +1,40 @@
 /* MYRIDERKU 2027 — lapisan identiti terakhir (dimuat paling akhir dalam <head>).
-   Warna jenama mengikut logo rasmi: Oren-merah #EA6529 · Navy #1B3A5C · Putih.
+   Warna jenama mengikut ikon rasmi: Merah #D3122A · Maroon #4A0B13 · Emas #E9B949 · Putih.
    Visual sahaja: tiada logik, data atau aliran yang diubah. */
-:root{--mk-or:#EA6529;--mk-or-d:#C64A16;--mk-or-l:#F2843F;--mk-or-soft:#FDF1E8;--mk-navy:#1B3A5C;--mk-navy-d:#12283F;--mk-navy-2:#22476E;--mk-ink:#14233A;--mk-mut:#64748B;--mk-line:#E3E8EF;--mk-bg:#F5F7FA}
+:root{--mk-or:#D3122A;--mk-or-d:#9B0D1B;--mk-or-l:#E8333F;--mk-or-soft:#FDECEE;--mk-navy:#4A0B13;--mk-navy-d:#22050A;--mk-navy-2:#6B0F1B;--mk-ink:#14233A;--mk-mut:#64748B;--mk-line:#E3E8EF;--mk-bg:#F5F7FA}
 
 /* Tulisan: Inter (percuma) untuk rupa moden yang seragam */
 html body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
 html body button,html body input,html body select,html body textarea{font-family:inherit!important}
 
 /* Warna peranan diseragamkan kepada warna jenama */
-html body.role-customer,html body.role-rider,html body.role-vendor,html body.role-admin{--role:#EA6529;--role2:#C64A16;--role-soft:#FDF1E8;--role-ink:#9A3A12;--role-grad:linear-gradient(135deg,#F2843F,#C64A16)}
+html body.role-customer,html body.role-rider,html body.role-vendor,html body.role-admin{--role:#D3122A;--role2:#9B0D1B;--role-soft:#FDECEE;--role-ink:#8A0C18;--role-grad:linear-gradient(135deg,#E8333F,#9B0D1B)}
 
 /* Kepala setiap app: navy jenama yang bersih */
 html body.role-customer .hd,html body.role-customer .wrap>header,
-html body.role-rider .hd,html body.role-vendor .hd,html body.role-vendor header.hd,html body.role-admin .hd{background:radial-gradient(120% 140% at 100% 0%,rgba(234,101,41,.22),transparent 55%),linear-gradient(135deg,#1B3A5C 0%,#12283F 100%)!important;color:#fff!important}
-html body .hd .tag{border-color:rgba(234,101,41,.75)!important;background:rgba(234,101,41,.18)!important;color:#fff!important}
+html body.role-rider .hd,html body.role-vendor .hd,html body.role-vendor header.hd,html body.role-admin .hd{background:radial-gradient(120% 140% at 100% 0%,rgba(211,18,42,.22),transparent 55%),linear-gradient(135deg,#4A0B13 0%,#22050A 100%)!important;color:#fff!important}
+html body .hd .tag{border-color:rgba(211,18,42,.75)!important;background:rgba(211,18,42,.18)!important;color:#fff!important}
 
 /* Logo di kepala: tanda skuter rasmi dalam jubin putih */
 html body.role-customer .hd h1:before,html body.role-rider .hd h1:before,html body.role-vendor .hd h1:before,html body.role-admin .hd h1:before{background-image:url('myriderku-mark-tile.png')!important;background-color:#fff!important;background-size:cover!important;border-radius:14px!important;box-shadow:0 6px 16px rgba(0,0,0,.18)!important}
 
 /* Butang utama: oren jenama */
-html body:not(.role-admin) .btn:not(.gry):not(.blu):not(.back):not(.wa),html body .btn.grn,html body button.primary,html body .next,html body .cta{background:linear-gradient(135deg,#F2843F,#D9551D)!important;color:#fff!important;box-shadow:0 8px 18px rgba(234,101,41,.24)!important}
-html body:not(.role-admin) .btn.back,html body:not(.role-admin) .btn.gry{background:#fff!important;color:#1B3A5C!important;border:1.5px solid #D5DEE8!important;box-shadow:none!important}
+html body:not(.role-admin) .btn:not(.gry):not(.blu):not(.back):not(.wa),html body .btn.grn,html body button.primary,html body .next,html body .cta{background:linear-gradient(135deg,#E8333F,#B10F22)!important;color:#fff!important;box-shadow:0 8px 18px rgba(211,18,42,.24)!important}
+html body:not(.role-admin) .btn.back,html body:not(.role-admin) .btn.gry{background:#fff!important;color:#4A0B13!important;border:1.5px solid #D5DEE8!important;box-shadow:none!important}
 
 /* Pilihan aktif, tab dan navigasi bawah */
-html body .tab.on{background:#EA6529!important;color:#fff!important;border-color:#EA6529!important}
-html body .nav button.on,html body.role-vendor .nav button.on,html body.role-rider .nav button.on,html body.role-customer .nav button.on{background:#FDF1E8!important;color:#C64A16!important;box-shadow:inset 0 0 0 1px #F6C3A7!important}
-html body .rkt a.on{background:#FDF1E8!important;color:#C64A16!important;border-color:#F6C3A7!important}
+html body .tab.on{background:#D3122A!important;color:#fff!important;border-color:#D3122A!important}
+html body .nav button.on,html body.role-vendor .nav button.on,html body.role-rider .nav button.on,html body.role-customer .nav button.on{background:#FDECEE!important;color:#9B0D1B!important;box-shadow:inset 0 0 0 1px #F3C2C6!important}
+html body .rkt a.on{background:#FDECEE!important;color:#9B0D1B!important;border-color:#F3C2C6!important}
 
 /* Fokus boleh-akses */
-html body input:focus,html body textarea:focus,html body select:focus{outline:3px solid rgba(234,101,41,.22)!important;border-color:#EA6529!important}
-html body button:focus-visible,html body a:focus-visible{outline:3px solid #EA6529!important;outline-offset:3px!important}
+html body input:focus,html body textarea:focus,html body select:focus{outline:3px solid rgba(211,18,42,.22)!important;border-color:#D3122A!important}
+html body button:focus-visible,html body a:focus-visible{outline:3px solid #D3122A!important;outline-offset:3px!important}
 
 /* Tag lokasi dan lencana di kepala */
-html body header .tag,html body .tag#locTag{background:rgba(234,101,41,.18)!important;border:1px solid rgba(234,101,41,.75)!important;color:#fff!important}
+html body header .tag,html body .tag#locTag{background:rgba(211,18,42,.18)!important;border:1px solid rgba(211,18,42,.75)!important;color:#fff!important}
+
+/* Aksen emas (ikut ikon merah-emas) */
+:root{--mk-gold:#E9B949;--mk-gold-d:#C9922E}
+html body.role-customer .hd,html body.role-rider .hd,html body.role-vendor .hd,html body.role-admin .hd{border-bottom:3px solid #E9B949!important}
+html body .hd .tag{border-color:#E9B949!important;background:rgba(233,185,73,.16)!important;color:#FBE3A1!important}

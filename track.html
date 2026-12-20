@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ms"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MYRIDERKU | Jejak Pesanan</title><meta name="theme-color" content="#1B3A5C">
+<title>MYRIDERKU | Jejak Pesanan</title><meta name="theme-color" content="#4A0B13">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-customer-v4-192.png">
@@ -78,7 +78,7 @@ else{
   function initMap(){
     if(map) return; map=RKB.baseMap('map');
     pm=L.marker([o.pick.lat,o.pick.lng],{icon:RKB.mkIcon('#10b981')}).addTo(map).bindPopup('Lokasi ambil');
-    dm=L.marker([o.drop.lat,o.drop.lng],{icon:RKB.mkIcon('#EA6529')}).addTo(map).bindPopup('Lokasi hantar');
+    dm=L.marker([o.drop.lat,o.drop.lng],{icon:RKB.mkIcon('#D3122A')}).addTo(map).bindPopup('Lokasi hantar');
     map.fitBounds(L.latLngBounds([pm.getLatLng(),dm.getLatLng()]),{padding:[40,40]});
     nav=RKB.makeNav(map);
   }

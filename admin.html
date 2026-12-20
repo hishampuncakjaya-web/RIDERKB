@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ms"><head>
 <meta charset="utf-8"><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MYRIDERKU Admin</title><meta name="theme-color" content="#1B3A5C">
+<title>MYRIDERKU Admin</title><meta name="theme-color" content="#4A0B13">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="icon" type="image/png" href="icon-admin-v4-192.png">
@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=1" defer></script>
 </head><body class="role-admin">
 <div class="wrap wide">
-<header class="hd"><div><span class="tag">ADMIN</span><h1>MYRIDERKU Admin 🧑‍💼</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:8px"><a class="hbtn" href="admin-pro.html" style="text-decoration:none;background:#EA6529;color:#1B3A5C">✨ Admin Pro</a><a class="hbtn" href="admin-kewangan.html" style="text-decoration:none">💰 Kewangan</a><a class="hbtn" href="admin-ai.html" style="text-decoration:none">🤖 AI &amp; Prestasi</a><a class="hbtn" href="admin-ciri.html" style="text-decoration:none">🔐 Kunci Ciri</a><a class="hbtn" href="admin-komuniti.html" style="text-decoration:none">💬 Komuniti</a><button class="hbtn" id="thB" type="button"></button><button class="hbtn hide" id="out">Log keluar</button></div></header>
+<header class="hd"><div><span class="tag">ADMIN</span><h1>MYRIDERKU Admin 🧑‍💼</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:8px"><a class="hbtn" href="admin-pro.html" style="text-decoration:none;background:#D3122A;color:#4A0B13">✨ Admin Pro</a><a class="hbtn" href="admin-kewangan.html" style="text-decoration:none">💰 Kewangan</a><a class="hbtn" href="admin-ai.html" style="text-decoration:none">🤖 AI &amp; Prestasi</a><a class="hbtn" href="admin-ciri.html" style="text-decoration:none">🔐 Kunci Ciri</a><a class="hbtn" href="admin-komuniti.html" style="text-decoration:none">💬 Komuniti</a><button class="hbtn" id="thB" type="button"></button><button class="hbtn hide" id="out">Log keluar</button></div></header>
 
 <div id="login" class="pad hide" style="max-width:520px;margin:0 auto">
   <div class="card"><form id="lf" onsubmit="return false"><h3>Log masuk admin</h3>
@@ -538,7 +538,7 @@ function updMap(LST){
   if(!map) return; const keep=new Set();
   LST.filter(o=>o.status==='baru'||isAct(o)).forEach(o=>{
     ['p','d'].forEach(w=>{ if(w==='p'&&o.status==='diambil') return; const key=o.k+w, pt=w==='p'?o.pick:o.drop; keep.add(key);
-      if(!om[key]) om[key]=L.marker([pt.lat,pt.lng],{icon:RKB.mkIcon(w==='p'?'#10b981':'#EA6529')}).addTo(map).bindPopup(`#${esc(o.ref)} ${w==='p'?'Ambil':'Hantar'}`); });
+      if(!om[key]) om[key]=L.marker([pt.lat,pt.lng],{icon:RKB.mkIcon(w==='p'?'#10b981':'#D3122A')}).addTo(map).bindPopup(`#${esc(o.ref)} ${w==='p'?'Ambil':'Hantar'}`); });
   });
   Object.keys(om).forEach(k=>{ if(!keep.has(k)){ map.removeLayer(om[k]); delete om[k] } });
   const rk=new Set(), actU=new Set(LST.filter(isAct).map(o=>o.riderUid).filter(Boolean));
@@ -611,7 +611,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 
 /* V97: butang skrin penuh peta Radar — teks dipaksa putih oleh '.card button{color:#fff!important}' lalu nampak kosong */
 html body.role-admin .leaflet-container .fsb{background:#fff!important;color:#0d1b2e!important;border:1px solid #d5dbe4!important}
-html body.role-admin .leaflet-container.fs .fsb{background:#EA6529!important;color:#fff!important;border-color:#EA6529!important}
+html body.role-admin .leaflet-container.fs .fsb{background:#D3122A!important;color:#fff!important;border-color:#D3122A!important}
 /* V98: kawalan peta Radar tidak lagi bertindih di penjuru kanan atas (sebelum ini nampak sebagai kotak putih kosong).
    Kiri atas: zum (+/−) dan LIVE GPS. Kanan atas: Skrin penuh, kemudian Lokasi saya di bawahnya. Legenda di atas kredit peta. */
 html body.role-admin #radarCard .radar-live-pill{top:12px!important;right:auto!important;left:58px!important}

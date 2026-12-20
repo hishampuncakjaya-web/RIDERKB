@@ -97,7 +97,7 @@
     smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5h.01M15 9.5h.01"/>',
     dot: null
   };
-  var C = { ok: '#12B76A', warn: '#F79009', bad: '#F04438', or: '#EA6529', y: '#EAB308', g: '#94A3B8' };
+  var C = { ok: '#12B76A', warn: '#F79009', bad: '#F04438', or: '#D3122A', y: '#EAB308', g: '#94A3B8' };
   /* emoji -> [ikon, warna pilihan] */
   var E = {
     '✅': ['check', C.ok], '⚠': ['alert', C.warn], '📍': ['pin'], '🛵': ['scooter'], '🏍': ['scooter'], '⏳': ['clock'], '⌛': ['clock'], '🕒': ['clock'], '🕘': ['clock'], '⏰': ['clock'],

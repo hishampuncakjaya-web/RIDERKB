@@ -287,19 +287,19 @@
     try{ if(sessionStorage.getItem('rkb_skip_install')==='1') return }catch(e){}
     var hard=(mode===true||mode==='hard');
     var g=document.createElement('div'); g.id='rkGate';
-    g.style.cssText='position:fixed;inset:0;z-index:9000;background:linear-gradient(160deg,#1B3A5C,#22476E 62%,#C64A16);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
+    g.style.cssText='position:fixed;inset:0;z-index:9000;background:linear-gradient(160deg,#4A0B13,#6B0F1B 62%,#9B0D1B);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
     var help=ios?'Tekan ikon <b>Kongsi ⬆️</b> di Safari, pilih <b>Tambah ke Skrin Utama</b>, kemudian buka app dari skrin utama.':'Tekan butang <b>Pasang app</b> di bawah. Kalau tak keluar: tekan <b>⋮</b> di Chrome, pilih <b>Pasang app</b> / <b>Tambah ke skrin utama</b>.';
     g.innerHTML='<div style="background:#fff;color:#173126;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:system-ui,-apple-system,Segoe UI,sans-serif">'
       +'<div style="font-size:48px">📲</div>'
       +'<div style="font-size:21px;font-weight:800;margin:6px 0">Pasang app '+appName+'</div>'
       +'<div style="color:#52665a;line-height:1.6;font-size:14.5px;margin-bottom:14px">Lebih laju, jejak order masa nyata dan terima notifikasi terus dari skrin utama. Percuma, tak guna ruang telefon banyak.</div>'
-      +'<div id="rkgHelp" style="background:#FDF1E8;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.55;color:#1B3A5C;margin-bottom:14px">'+help+'</div>'
-      +'<button id="rkgGo" type="button" style="display:'+(ios?'none':'block')+';width:100%;min-height:50px;border:0;border-radius:16px;background:linear-gradient(135deg,#F2843F,#C64A16);color:#fff;font:inherit;font-weight:800;font-size:17px">Pasang app</button>'
-      +(hard?'':'<button id="rkgSkip" type="button" style="margin-top:12px;width:100%;background:#fff;border:2px solid #EA6529;border-radius:16px;color:#1B3A5C;font:inherit;font-weight:800;font-size:15px;min-height:48px">Teruskan di pelayar ›</button>')
+      +'<div id="rkgHelp" style="background:#FDECEE;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.55;color:#4A0B13;margin-bottom:14px">'+help+'</div>'
+      +'<button id="rkgGo" type="button" style="display:'+(ios?'none':'block')+';width:100%;min-height:50px;border:0;border-radius:16px;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;font:inherit;font-weight:800;font-size:17px">Pasang app</button>'
+      +(hard?'':'<button id="rkgSkip" type="button" style="margin-top:12px;width:100%;background:#fff;border:2px solid #D3122A;border-radius:16px;color:#4A0B13;font:inherit;font-weight:800;font-size:15px;min-height:48px">Teruskan di pelayar ›</button>')
       +'</div>';
     document.body.appendChild(g);
     var go=g.querySelector('#rkgGo'); if(!ios) go.style.display='block';
-    go.onclick=function(){ if(!dip){ g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #EA6529'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
+    go.onclick=function(){ if(!dip){ g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #D3122A'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
     var sk=g.querySelector('#rkgSkip'); if(sk) sk.onclick=function(){ try{ sessionStorage.setItem('rkb_skip_install','1') }catch(e){} g.remove() };
     window.addEventListener('appinstalled',function(){ g.querySelector('#rkgHelp').innerHTML='✅ Dah dipasang! Tutup halaman ini dan buka app dari skrin utama.'; go.style.display='none'; if(sk) sk.style.display='none' });
   };
@@ -337,14 +337,14 @@
     function build(){
       if(document.getElementById('rkFab')) return;
       var st=document.createElement('style'); st.id='rkFabS';
-      st.textContent='#rkFab{position:fixed;right:14px;bottom:calc(var(--fabb,16px) + env(safe-area-inset-bottom));z-index:2400;display:flex;align-items:center;gap:2px;background:#1B3A5C;color:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(27,58,92,.28);font:600 13.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:bottom .2s,opacity .2s}'
+      st.textContent='#rkFab{position:fixed;right:14px;bottom:calc(var(--fabb,16px) + env(safe-area-inset-bottom));z-index:2400;display:flex;align-items:center;gap:2px;background:#4A0B13;color:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(74,11,19,.28);font:600 13.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:bottom .2s,opacity .2s}'
         +'#rkFab button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:44px}'
         +'#rkFab .go{display:flex;align-items:center;gap:7px;padding:0 6px 0 14px}#rkFab .go svg{width:18px;height:18px}'
         +'#rkFab .x{width:34px;padding:0 10px 0 4px;opacity:.7;font-size:15px}'
         +'#rkFabH{position:fixed;inset:0;z-index:9500;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center}'
         +'#rkFabH .sh{background:#fff;color:#101828;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
         +'#rkFabH b.t{display:block;font-size:17px;margin-bottom:6px}#rkFabH ol{margin:10px 0 14px;padding-left:20px;color:#344054}#rkFabH li{margin:4px 0}'
-        +'#rkFabH .ok{width:100%;min-height:46px;border:0;border-radius:10px;background:#1B3A5C;color:#fff;font:inherit;font-weight:600}';
+        +'#rkFabH .ok{width:100%;min-height:46px;border:0;border-radius:10px;background:#4A0B13;color:#fff;font:inherit;font-weight:600}';
       document.head.appendChild(st);
       var f=document.createElement('div'); f.id='rkFab'; f.setAttribute('role','group'); f.setAttribute('aria-label','Pasang app');
       f.innerHTML='<button class="go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Pasang app</button><button class="x" type="button" aria-label="Sembunyikan butang pasang app">✕</button>';
