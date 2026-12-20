@@ -27,7 +27,7 @@
   function css() {
     if (d.getElementById('mrkInS')) return;
     var s = d.createElement('style'); s.id = 'mrkInS';
-    s.textContent =
+    s.textContent = '#mrkInH .tip{margin:10px 0 4px;background:#FDF6E3;border:1px solid #E9B949;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;color:#4A0B13}' +
       '#mrkIn{position:fixed;right:12px;left:auto;bottom:calc(var(--mib,16px) + env(safe-area-inset-bottom));z-index:2450;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 8px 8px 8px;border-radius:20px;background:linear-gradient(135deg,#4A0B13,#22050A);color:#fff;box-shadow:0 10px 28px rgba(18,40,63,.38),0 0 0 1px rgba(255,255,255,.06) inset;font:600 13.5px/1.25 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:bottom .2s,transform .25s,opacity .25s;animation:mrkInUp .45s cubic-bezier(.2,.9,.3,1.2)}'
       + '#mrkIn img{width:40px;height:40px;border-radius:11px;flex:none;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}'
       + '#mrkIn .tx{min-width:0;flex:1}#mrkIn .t1{font-weight:800;font-size:14px;white-space:nowrap}#mrkIn .t2{font-weight:500;font-size:12px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s}'
@@ -54,7 +54,7 @@
   }
   var DL = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/></svg>';
   var SHR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
-  var ICON = 'icon-' + M[1] + '-v3-192.png';
+  var ICON = 'icon-' + M[1] + '-v4-192.png';
 
   /* iPhone/iPad: Safari tidak benarkan butang pasang terus — tunjuk langkah bergambar. */
   var PLUS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
@@ -71,10 +71,12 @@
       + '</div>';
   }
   function help() {
+    css();
     var h = d.createElement('div'); h.id = 'mrkInH';
     h.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-label="Cara pasang app"><div class="mh"><img src="' + ICON + '" alt=""><div><b class="t">Pasang MYRIDERKU ' + M[0] + '</b><br><span style="color:#667085;font-size:13.5px">' + M[2] + '</span></div></div>'
       + (ios ? iosSteps() : inapp ? '<ol><li>Pautan ini dibuka dalam app lain. Tekan <b>⋮</b> dan pilih <b>Buka dalam Chrome</b>.</li><li>Di Chrome, tekan <b>⋮</b> → <b>Pasang app</b>.</li></ol>'
-            : '<ol><li>Tekan menu <b>⋮</b> di penjuru atas Chrome.</li><li>Pilih <b>Pasang app</b> (atau <b>Tambah ke skrin utama</b> → <b>Pasang</b>).</li><li>Kalau tertulis <b>Buka dalam app</b>, app ini sudah dipasang: tekan untuk membukanya.</li></ol>')
+            : '<ol><li>Tekan menu <b>⋮</b> di penjuru atas Chrome.</li><li>Pilih <b>Pasang app</b> (atau <b>Tambah ke skrin utama</b> → <b>Pasang</b>).</li><li>Kalau tertulis <b>Buka dalam app</b>, app ini sudah dipasang: tekan untuk membukanya.</li></ol>'
+            + '<div class="tip"><b>Sudah pasang tetapi ikon tiada di skrin utama?</b><br>Tetapan telefon → <b>Apl</b> → <b>Chrome</b> → <b>Kebenaran</b> → hidupkan <b>Pintasan skrin utama</b>. Kalau masih ada app MYRIDERKU lama, nyahpasang dahulu kemudian pasang semula.</div>')
       + '<button class="ok" type="button">Faham</button>' + (ios && !crios && !inapp ? '<div class="arw" aria-hidden="true">' + DL.replace('#fff', '#D3122A') + '</div>' : '') + '</div>';
     h.onclick = function (e) { if (e.target === h || e.target.classList.contains('ok')) h.remove(); };
     d.body.appendChild(h);
@@ -107,6 +109,9 @@
   function show() { if (el || standalone()) return; if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', build); else build(); }
 
   /* App pernah dibuka sebagai app di telefon ini: tunggu sebentar — kalau Chrome tawarkan pemasangan, app sudah dibuang → papar semula. */
-  if (get(KEY) === '1') { setTimeout(function () { if (dip) show(); }, 3500); return; }
+  /* Tanda 'pernah dipasang' mungkin tinggal daripada app lama yang sudah dibuang (Chrome tidak memaklumkan nyahpasang).
+     Jadi butang tetap dipaparkan di pelayar; kalau app memang ada, panduan menunjukkan cara membukanya. */
+  window.MRKInstall = { open: install };
+  if (get(KEY) === '1') { setTimeout(show, 2500); return; }
   show();
 })();

@@ -299,7 +299,7 @@
       +'</div>';
     document.body.appendChild(g);
     var go=g.querySelector('#rkgGo'); if(!ios) go.style.display='block';
-    go.onclick=function(){ if(!dip){ g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #D3122A'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
+    go.onclick=function(){ dip=dip||window.__dip; if(!dip){ if(window.MRKInstall) MRKInstall.open(); else g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #D3122A'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
     var sk=g.querySelector('#rkgSkip'); if(sk) sk.onclick=function(){ try{ sessionStorage.setItem('rkb_skip_install','1') }catch(e){} g.remove() };
     window.addEventListener('appinstalled',function(){ g.querySelector('#rkgHelp').innerHTML='✅ Dah dipasang! Tutup halaman ini dan buka app dari skrin utama.'; go.style.display='none'; if(sk) sk.style.display='none' });
   };

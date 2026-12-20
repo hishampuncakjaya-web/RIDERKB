@@ -101,7 +101,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
 .mrk-box .mrk-amt{font-size:40px;font-weight:900;color:#0b7a43;line-height:1.1}
 .mrk-box p{margin:0 0 4px;color:#475569;font-size:14px}
 </style>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=1" defer></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=2" defer></script>
 </head><body class="role-rider">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP RIDER</span><h1>MYRIDERKU Rider</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=rider" style="text-decoration:none" title="Pengeluaran wallet"><i>🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=rider" style="text-decoration:none" title="Maklumat Bank" aria-label="Maklumat Bank"><i>💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=rider" style="text-decoration:none" title="Pembimbing"><i>🤝</i><span>Pembimbing</span></a><button class="hbtn vq hide" id="out"><span>Log keluar</span></button></div></header>
@@ -186,7 +186,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=103"></script>
+<script src="common.js?v=104"></script>
 <script src="map-controls.js?v=89"></script>
 <script src="v81-callables.js?v=108"></script>
 <script src="myriderku-pro.js?v=11"></script>
@@ -199,8 +199,8 @@ function showGate(){
   $('#gate').classList.remove('hide');
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent), b=$('#gInstall');
   $('#gHelp').innerHTML=ios?'Tekan ikon <b>Kongsi ⬆️</b> di Safari, pilih <b>Tambah ke Skrin Utama</b>, kemudian buka app <b>MYRIDERKU</b> dari skrin utama.':'Kalau butang tak keluar: tekan <b>⋮</b> di Chrome, pilih <b>Pasang app</b> (atau <b>Tambah ke skrin utama</b>), kemudian buka app <b>MYRIDERKU</b> dari skrin utama.';
-  if(window.__dip) b.classList.remove('hide');
-  b.onclick=async()=>{ if(!window.__dip) return; window.__dip.prompt(); try{await window.__dip.userChoice}catch(e){} window.__dip=null; b.classList.add('hide') };
+  if(!ios) b.classList.remove('hide');   /* butang sentiasa ada; tanpa isyarat Chrome → panduan langkah demi langkah */
+  b.onclick=async()=>{ if(!window.__dip){ if(window.MRKInstall) MRKInstall.open(); else $('#gHelp').style.outline='2px solid #D3122A'; return } const p=window.__dip; p.prompt(); try{await p.userChoice}catch(e){} window.__dip=null };
   addEventListener('appinstalled',()=>{ $('#gHelp').innerHTML='✅ Dah dipasang! Tutup halaman ni dan buka app <b>MYRIDERKU</b> dari skrin utama.'; b.classList.add('hide') });
 }
 const mustInstall=(RKB.cfg.riderMustInstall!==false)&&!window.__standalone;
