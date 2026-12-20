@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#4A0B13">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-customer-v4-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-customer-v4.png">
+<link rel="icon" type="image/png" href="icon-customer-v5-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-customer-v5.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MYRIDERKU">
@@ -157,7 +157,9 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 <link rel="stylesheet" href="myriderku-royal-yellow.css?v=1">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=2" defer></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=3" defer></script>
+<script>/* Daftar service worker awal: ralat skrip lain (cth. peta gagal dimuat) tidak boleh menghalang app dipasang. */
+if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}) },{once:true}); setTimeout(function(){ navigator.serviceWorker.register('sw.js').catch(function(){}) },3000); }</script>
 </head>
 <body class="role-customer">
 <div class="wrap">
@@ -953,7 +955,7 @@ $('#saved').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const
 })();
 
 /* ---- PWA: pasang app — kini butang terapung RKB.installFab (common.js), tidak memaksa ---- */
-if('serviceWorker' in navigator){ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+if('serviceWorker' in navigator){ const regSW=()=>navigator.serviceWorker.register('sw.js').catch(()=>{}); if(document.readyState==='complete') regSW(); else { addEventListener('load',regSW,{once:true}); setTimeout(regSW,3000); } }
 
 function drawGreet(){ $('#greet').textContent=RKB.say('Nak tapau atau hantar apa hari ni?','Hari ni nok tapau gapo?'); $('#lg').textContent='🗣️ Loghat Kelantan: '+(RKB.kb()?'Hidup':'Mati') }
 $('#lg').onclick=()=>{ RKB.toggleLoghat(); drawGreet() }; drawGreet();

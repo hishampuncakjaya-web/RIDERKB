@@ -4,8 +4,8 @@
 <title>MYRIDERKU Rider</title><meta name="theme-color" content="#4A0B13">
 <script src="theme.js"></script>
 <link rel="manifest" href="manifest-rider.webmanifest">
-<link rel="icon" type="image/png" href="icon-rider-v4-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-rider-v4.png">
+<link rel="icon" type="image/png" href="icon-rider-v5-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-rider-v5.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MYRIDERKU Rider">
@@ -101,7 +101,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
 .mrk-box .mrk-amt{font-size:40px;font-weight:900;color:#0b7a43;line-height:1.1}
 .mrk-box p{margin:0 0 4px;color:#475569;font-size:14px}
 </style>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=2" defer></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=3" defer></script>
 </head><body class="role-rider">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP RIDER</span><h1>MYRIDERKU Rider</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=rider" style="text-decoration:none" title="Pengeluaran wallet"><i>🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=rider" style="text-decoration:none" title="Maklumat Bank" aria-label="Maklumat Bank"><i>💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=rider" style="text-decoration:none" title="Pembimbing"><i>🤝</i><span>Pembimbing</span></a><button class="hbtn vq hide" id="out"><span>Log keluar</span></button></div></header>
@@ -550,7 +550,7 @@ $('#jAcc').onclick=async()=>{ const k=jobCur; $('#jAcc').disabled=true; const ok
 async function sysNotify(o){
   try{ if(!o||!('Notification' in window)||Notification.permission!=='granted'||!document.hidden) return;
     const reg=await navigator.serviceWorker.ready;
-    await reg.showNotification('🆕 Order baru #'+o.ref,{body:o.pick.addr+' ➜ '+o.drop.addr+'\n'+rm(RKB.riderPay(o)),tag:'job-'+o.ref,requireInteraction:true,vibrate:[300,120,300],icon:'icon-rider-v4-192.png',badge:'icon-rider-v4-192.png',data:{url:'rider.html'}});
+    await reg.showNotification('🆕 Order baru #'+o.ref,{body:o.pick.addr+' ➜ '+o.drop.addr+'\n'+rm(RKB.riderPay(o)),tag:'job-'+o.ref,requireInteraction:true,vibrate:[300,120,300],icon:'icon-rider-v5-192.png',badge:'icon-rider-v5-192.png',data:{url:'rider.html'}});
   }catch(e){}
 }
 /* Notifikasi tetap macam Grab Driver: "App is running" bila rider online */
@@ -558,7 +558,7 @@ let lastDuty='';
 async function dutyNotify(body){
   try{ if(!('Notification' in window)||Notification.permission!=='granted') return;
     const reg=await navigator.serviceWorker.ready;
-    await reg.showNotification('MYRIDERKU',{body,tag:'rkb-duty',renotify:false,requireInteraction:true,silent:true,icon:'icon-rider-v4-192.png',badge:'icon-rider-v4-192.png',data:{url:'rider.html'}});
+    await reg.showNotification('MYRIDERKU',{body,tag:'rkb-duty',renotify:false,requireInteraction:true,silent:true,icon:'icon-rider-v5-192.png',badge:'icon-rider-v5-192.png',data:{url:'rider.html'}});
   }catch(e){}
 }
 async function dutyClear(){ lastDuty=''; try{ const reg=await navigator.serviceWorker.ready; (await reg.getNotifications({tag:'rkb-duty'})).forEach(n=>n.close()) }catch(e){} }
