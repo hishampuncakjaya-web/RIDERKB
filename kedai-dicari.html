@@ -25,6 +25,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .note{font-size:12px;color:var(--mut);margin-top:10px}
 .sf{display:grid;gap:8px;margin-top:10px}.sf input,.sf select{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+.sf .mp{height:250px;border-radius:14px;border:1.5px solid #e5e7eb;overflow:hidden;z-index:0}.sf .mpb{display:grid;grid-template-columns:1fr auto;gap:8px}.sf .mpin{font-size:34px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .sf .two{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.sf label{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4}.sf input[type=checkbox]{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--or)}
 .gps{font-size:12.5px;color:var(--mut)}.ok{color:#0F7A3D!important}.bad{color:#B10F22!important}
 #bd{background:linear-gradient(135deg,var(--mr),var(--mr2));color:#fff;border:0}
@@ -34,6 +35,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
 </head><body>
@@ -49,7 +51,9 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
         <input id="sN" maxlength="60" placeholder="Nama kedai (cth: Nasi Kukus Pak Mat)" required>
         <select id="sC"><option value="makan">Makanan / minuman</option><option value="barang">Barang / runcit / pasar</option><option value="lain">Lain-lain</option></select>
         <div class="two"><input id="sP" inputmode="numeric" maxlength="5" pattern="\d{5}" placeholder="Poskod" required><input id="sT" maxlength="30" placeholder="Bandar (pilihan)"></div>
-        <button class="btn gh" type="button" id="sG">📍 Guna lokasi saya sekarang (pilihan)</button><div class="gps" id="sGi">Lokasi dibundarkan ~500m, untuk memadankan pesanan berdekatan sahaja.</div>
+        <div class="mp" id="sM" role="application" aria-label="Peta lokasi kedai"></div>
+        <div class="gps" id="sGi">Lokasi kedai (pilihan): tekan peta atau seret pin 📍 ke lokasi kedai. Dibundarkan ~500m, untuk memadankan pesanan berdekatan sahaja.</div>
+        <div class="mpb"><button class="btn gh" type="button" id="sG">📍 Guna lokasi saya sekarang</button><button class="btn gh hide" type="button" id="sX">Buang pin</button></div>
         <label><input type="checkbox" id="sK"> Ini kedai sebenar yang masih beroperasi. Saya tidak menulis alamat rumah atau nombor telefon sesiapa.</label>
         <button class="btn full" type="submit" id="sS" disabled>Hantar cadangan</button><div class="note" id="sO"></div>
       </form></div>
@@ -63,6 +67,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
 })();
 </script>
 <script src="v81-callables.js?v=111"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="mrk-grow.js?v=2"></script>
 <script>
@@ -88,14 +93,36 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
   }
   $('ar').onclick=function(e){ var b=e.target.closest('[data-a]'); if(!b) return; area=b.dataset.a==='Semua'?null:b.dataset.a; load(); };
   $('list').onclick=function(e){ var b=e.target.closest('[data-i]'); if(!b) return; var it=items.find(function(x){return x.id===b.dataset.i}); if(it) sheet(it); };
-  $('scOpen').onclick=function(){ this.classList.add('hide'); $('sf').classList.remove('hide'); $('sN').focus(); };
+  $('scOpen').onclick=function(){ this.classList.add('hide'); $('sf').classList.remove('hide'); mapInit(); $('sN').focus(); };
+  /* Peta lokasi kedai (OpenStreetMap, percuma): tekan peta / seret pin untuk ubah lokasi. Backend membundarkan ~500m & hanya terima Malaysia. */
+  var MSG0='Lokasi kedai (pilihan): tekan peta atau seret pin 📍 ke lokasi kedai. Dibundarkan ~500m, untuk memadankan pesanan berdekatan sahaja.';
+  var map=null, pin=null;
+  var inMY=function(p){ return p.lat>0.5&&p.lat<7.6&&p.lng>99.5&&p.lng<119.5; };
+  function mapInit(){
+    if(map||!window.L){ if(!window.L) $('sM').classList.add('hide'); else setTimeout(function(){ map.invalidateSize(); },50); return; }
+    map=L.map('sM',{zoomControl:true,attributionControl:true}).setView([4.2,109.0],5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    map.on('click',function(e){ setPin(e.latlng,false); });
+    setTimeout(function(){ map.invalidateSize(); },60);
+  }
+  function setPin(ll,fly){
+    if(!map) return; var p={lat:+ll.lat,lng:+ll.lng};
+    if(!pin){ pin=L.marker([p.lat,p.lng],{draggable:true,autoPan:true,icon:L.divIcon({className:'',html:'<div class="mpin">📍</div>',iconSize:[34,34],iconAnchor:[17,32]})}).addTo(map);
+      pin.on('dragend',function(){ setPin(pin.getLatLng(),false); }); }
+    else pin.setLatLng([p.lat,p.lng]);
+    if(fly) map.setView([p.lat,p.lng],Math.max(map.getZoom(),16));
+    if(!inMY(p)){ geo=null; $('sGi').className='gps bad'; $('sGi').textContent='Pin berada di luar Malaysia — seret pin ke lokasi kedai, atau buang pin (poskod sudah memadai).'; $('sX').classList.remove('hide'); return; }
+    geo=p; $('sGi').className='gps ok'; $('sGi').textContent='Lokasi kedai dipilih ✓ ('+p.lat.toFixed(4)+', '+p.lng.toFixed(4)+') — seret pin untuk ubah. Dibundarkan ~500m.'; $('sX').classList.remove('hide');
+  }
+  function clearPin(){ geo=null; if(pin&&map){ map.removeLayer(pin); } pin=null; $('sX').classList.add('hide'); $('sGi').className='gps'; $('sGi').textContent=MSG0; }
+  $('sX').onclick=clearPin;
   $('sK').onchange=function(){ $('sS').disabled=!this.checked; };
   $('sP').oninput=function(){ this.value=this.value.replace(/\D/g,'').slice(0,5); };
   $('sG').onclick=function(){
     if(!navigator.geolocation){ $('sGi').textContent='Lokasi tidak disokong pada peranti ini.'; return; }
     $('sGi').textContent='Mendapatkan lokasi…';
-    navigator.geolocation.getCurrentPosition(function(p){ geo={lat:p.coords.latitude,lng:p.coords.longitude}; $('sGi').className='gps ok'; $('sGi').textContent='Lokasi ditambah ✓ (dibundarkan ~500m)'; },
-      function(){ geo=null; $('sGi').className='gps bad'; $('sGi').textContent='Lokasi tidak dapat diambil — tidak mengapa, poskod sudah memadai.'; },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
+    navigator.geolocation.getCurrentPosition(function(p){ var ll={lat:p.coords.latitude,lng:p.coords.longitude}; if(map) setPin(ll,true); else { geo=ll; $('sGi').className='gps ok'; $('sGi').textContent='Lokasi ditambah ✓ (dibundarkan ~500m)'; } },
+      function(){ if(!pin) geo=null; $('sGi').className='gps bad'; $('sGi').textContent='Lokasi tidak dapat diambil — tekan peta untuk letak pin, atau teruskan dengan poskod sahaja.'; },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
   };
   $('sf').onsubmit=function(e){
     e.preventDefault(); var b=$('sS'), pc=$('sP').value;
@@ -104,7 +131,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
     b.disabled=true; b.textContent='Menghantar…';
     G.call('scout',x).then(function(r){
       $('sO').className='note ok'; $('sO').textContent=r.review?'Terima kasih! Cadangan dihantar untuk semakan Admin. Nama anda dicatat sebagai penemu kedai ini.':(r.mine?'Kedai ini sudah ada dalam senarai dan anda dicatat sebagai penemunya.':'Kedai ini sudah ada dalam senarai Kedai Dicari — terima kasih!');
-      $('sN').value=''; $('sT').value=''; $('sK').checked=false; geo=null; $('sGi').className='gps'; $('sGi').textContent='Lokasi dibundarkan ~500m, untuk memadankan pesanan berdekatan sahaja.'; b.textContent='Hantar cadangan';
+      $('sN').value=''; $('sT').value=''; $('sK').checked=false; clearPin(); b.textContent='Hantar cadangan';
       load();
     }).catch(function(e){ b.disabled=false; b.textContent='Hantar cadangan'; $('sO').className='note bad'; $('sO').textContent=err(e); });
   };

@@ -159,9 +159,19 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   });
 
   // ---------- P1: Scout (Rider jumpa kedai baharu) ----------
-  await T('P1 Rider: "+ Saya jumpa kedai baharu" → poskod wajib + persetujuan → calon semakan dengan nama penemu', async () => {
+  await T('P1 Rider: "+ Saya jumpa kedai baharu" → peta (GPS + tekan/seret pin ubah lokasi) + poskod wajib + persetujuan → calon semakan dengan nama penemu & lokasi pin', async () => {
     await pr.goto('http://127.0.0.1:8088/kedai-dicari.html?as=rider'); await pr.waitForSelector('#sc:not(.hide)', { timeout: 30000 });
-    await pr.click('#scOpen'); await pr.fill('#sN', 'Laksa Kuala Pak Su'); await pr.selectOption('#sC', 'makan'); await pr.fill('#sP', '16xx0'); await pr.fill('#sT', 'Kota Bharu');
+    await pr.click('#scOpen');
+    // Peta lokasi kedai: pin boleh diletak dengan GPS, kemudian diubah dengan menekan peta (seret pin juga disokong)
+    await pr.waitForSelector('#sM.leaflet-container', { timeout: 15000 });   // jubin OSM disekat dalam ujian; bekas peta Leaflet mencukupi
+    await pr.context().grantPermissions(['geolocation'], { origin: 'http://127.0.0.1:8088' }); await pr.context().setGeolocation({ latitude: 6.1254, longitude: 102.2381 });
+    await pr.click('#sG'); await pr.waitForSelector('#sM .mpin', { timeout: 10000 });
+    ok(/6\.1254, 102\.2381/.test(await pr.textContent('#sGi')) && await pr.isVisible('#sX'), 'pin GPS: ' + await pr.textContent('#sGi'));
+    const bx = await pr.$eval('#sM', (e) => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
+    await pr.click('#sM', { position: { x: bx[0] / 2 + 60, y: bx[1] / 2 - 40 } }); await pr.waitForTimeout(300);
+    const moved = await pr.textContent('#sGi'); ok(/dipilih/.test(moved) && !/6\.1254, 102\.2381/.test(moved), 'pin diubah dengan tekan peta: ' + moved);
+    const want = moved.match(/\((-?[\d.]+), (-?[\d.]+)\)/).slice(1).map(Number);
+    await pr.fill('#sN', 'Laksa Kuala Pak Su'); await pr.selectOption('#sC', 'makan'); await pr.fill('#sP', '16xx0'); await pr.fill('#sT', 'Kota Bharu');
     ok(await pr.$eval('#sS', (b) => b.disabled), 'hantar tanpa persetujuan');
     await pr.check('#sK'); ok((await pr.inputValue('#sP')) === '160', 'poskod terima huruf'); await pr.click('#sS');
     await pr.waitForFunction(() => /Admin|poskod/i.test(document.getElementById('sO').textContent), null, { timeout: 15000 });
@@ -170,6 +180,8 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     await pr.waitForFunction(() => /semakan Admin/.test(document.getElementById('sO').textContent), null, { timeout: 20000 });
     const all = (await dbGet('grow/cand')) || {}, c = Object.values(all).find((x) => /Laksa Kuala Pak Su/i.test(x.name));
     ok(c && c.status === 'semakan' && c.pc === '16100' && c.area === 'Kelantan' && c.scoutBy === rUid && c.scoutN === 'Hakim R.', JSON.stringify(c));
+    ok(c.geo && Math.abs(c.geo.lat - want[0]) <= 0.003 && Math.abs(c.geo.lng - want[1]) <= 0.003 && Math.abs(c.geo.lat * 200 - Math.round(c.geo.lat * 200)) < 1e-6, 'lokasi pin disimpan (dibundarkan ~500m): ' + JSON.stringify(c.geo) + ' vs ' + want);
+    ok(!(await pr.$('#sM .mpin')) && !(await pr.isVisible('#sX')), 'pin dikosongkan selepas hantar');
     ok(!(await pr.textContent('#list')).includes('Laksa Kuala'), 'dipaparkan sebelum lulus');
     if (SHOTS) { await pr.$eval('#sc', (e) => e.scrollIntoView()); await pr.screenshot({ path: SHOTS + '/grow-scout.png' }); }
   });
