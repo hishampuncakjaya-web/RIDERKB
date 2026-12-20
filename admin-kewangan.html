@@ -61,7 +61,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
   var fin={};
   function loadFin(){ return db.ref('settings/finance').once('value').then(function(s){ fin=s.val()||{};
     $('fin').innerHTML='<div>Formula<b class="'+(fin.formulaStart?'on':'off')+'">'+(fin.formulaStart?'AKTIF sejak '+esc(dt(fin.formulaStart)):'BELUM AKTIF (LIVE 80%)')+'</b></div><div>autoApplyWallet<b class="'+(fin.autoApplyWallet?'on':'off')+'">'+(fin.autoApplyWallet?'HIDUP':'MATI')+'</b></div><div>Wallet Rider auto (pendapatan online / caj platform tunai)<b class="'+(fin.riderAutoApply!==false?'on':'off')+'">'+(fin.riderAutoApply!==false?'HIDUP':'MATI')+'</b></div><div>Versi formula<b>'+esc(fin.formulaVersion||'founder-2026-12-v1')+'</b></div>';
-    $('actF').disabled=!!fin.formulaStart; }); }
+    $('actF').disabled=!!fin.formulaStart; $('actF').textContent=fin.formulaStart?'✓ Formula Pengasas sudah AKTIF (sejak '+dt(fin.formulaStart)+')':'Aktifkan formula Pengasas (mulai sekarang)'; }); }
   $('actF').onclick=function(){ var t=prompt('Tindakan ini mengaktifkan formula Pengasas bagi semua pesanan BAHARU mulai sekarang.\nTaip AKTIF untuk sahkan:'); if(t!=='AKTIF') return;
     db.ref('settings/finance').update({formulaStart:firebase.database.ServerValue.TIMESTAMP,formulaVersion:'founder-2026-12-v1',activatedBy:app.auth().currentUser.uid}).then(loadFin,err); };
   $('togA').onclick=function(){ var nv=!fin.autoApplyWallet; if(!confirm('Tukar autoApplyWallet kepada '+(nv?'HIDUP':'MATI')+'?')) return; db.ref('settings/finance/autoApplyWallet').set(nv).then(loadFin,err); };
