@@ -57,7 +57,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
 
   const links = (code) => {
     const url = landing + '?ref=' + encodeURIComponent(code);
-    const msg = encodeURIComponent('Jom guna MYRIDERKU — penghantaran & makanan Kota Bharu. Daftar guna kod saya: ' + code + ' ' + url);
+    const msg = encodeURIComponent('Jom guna MYRIDERKU — hantar barang, makanan & beli dari kedai tempatan di kawasan anda. Daftar guna kod saya: ' + code + ' ' + url);
     return {
       url, code,
       share: {

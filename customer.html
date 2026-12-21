@@ -352,7 +352,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const S = {step:0, pick:null, drop:null, mode:'pick', service:'Tapau Makanan', vehicle:'Motor', km:null, pay:'cash'};
 const BUY=['Tapau Makanan','Beli Barang / Pasar'];
 const SERVICES = [
-  ['🍴','Tapau Makanan','Nasi kerabu, colek, dll'],
+  ['🍴','Tapau Makanan','Nasi, mi, kuih, minuman'],
   ['📦','Bungkusan / Pos','J&T, Shopee, Dokumen'],
   ['🧺','Beli Barang / Pasar','Barang dapur & runcit'],
   ['🛵','Ambil & Hantar','Kunci, barang tertinggal']
@@ -361,16 +361,16 @@ const HOT = [['Pasar Siti Khadijah','Pasar Siti Khadijah, Kota Bharu'],['HUSM','
 
 /* ---- UI asas ---- */
 $('#svcs').innerHTML = SERVICES.map((s,i)=>`<button class="svc ${i?'':'on'}" data-s="${s[1]}"><span class="e">${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></button>`).join('');
-/* Kawasan panas hanya untuk pengguna di sekitar Kota Bharu (lokasi sebenar), bukan lalai untuk semua. */
+/* Kawasan panas tempatan hanya dipaparkan bila lokasi sebenar pengguna berada dalam kawasan itu; pengguna lain tidak nampak senarai ini. */
 function drawHot(){ const L0=window.MRKLoc&&MRKLoc.get(), near=!!(L0&&L0.lat>=5.8&&L0.lat<=6.5&&L0.lng>=101.9&&L0.lng<=102.6);
   $('#chips').innerHTML = near?HOT.map((h,i)=>`<button class="chip" data-i="${i}">${h[0]}</button>`).join(''):''; $('#chips').style.display=near?'':'none'; }
 drawHot();
 const syncItem=()=>{ $('#itemBox').style.display=(BUY.includes(S.service)&&S.pay==='cash')?'':'none' };
-const QN={'Tapau Makanan':['Nasi kerabu','Nasi dagang','Colek / keropok lekor','Kurang pedas','Tanpa sambal','Air: '],
+const QN={'Tapau Makanan':['Nasi bungkus','Mi / kuey teow','Kuih / snek','Kurang pedas','Tanpa sambal','Air: '],
  'Bungkusan / Pos':['Ambil parcel J&T','Hantar dokumen','Ambil di kaunter pos','No. tracking: '],
  'Beli Barang / Pasar':['Barang dapur','Ayam / ikan','Sayur','Ubat / farmasi','Ikut gambar / resit'],
  'Ambil & Hantar':['Ambil kunci','Barang tertinggal','Hantar ke pejabat','Jumpa di pagar']};
-const PH={'Tapau Makanan':'Cth: Nasi kerabu ayam 2 bungkus, teh ais 1. Kurang pedas.','Bungkusan / Pos':'Cth: Ambil parcel J&T, no. tracking JT123456789 atas nama Ali.','Beli Barang / Pasar':'Cth: Telur 1 papan, ayam 1 kg, bawang besar 1 kg.','Ambil & Hantar':'Cth: Ambil kunci motor di kedai, hantar ke pejabat.'};
+const PH={'Tapau Makanan':'Cth: Nasi ayam 2 bungkus, teh ais 1. Kurang pedas.','Bungkusan / Pos':'Cth: Ambil parcel J&T, no. tracking JT123456789 atas nama Ali.','Beli Barang / Pasar':'Cth: Telur 1 papan, ayam 1 kg, bawang besar 1 kg.','Ambil & Hantar':'Cth: Ambil kunci motor di kedai, hantar ke pejabat.'};
 function drawQN(){ $('#qn').innerHTML=(QN[S.service]||[]).map((t,i)=>`<button type="button" class="chip" data-i="${i}">+ ${esc(t.trim().replace(/:$/,''))}</button>`).join(''); $('#notes').placeholder=PH[S.service]||'' }
 $('#qn').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const t=QN[S.service][+b.dataset.i], n=$('#notes'); n.value=(n.value.trim()?n.value.replace(/\s+$/,'')+'\n':'')+'• '+t; n.classList.remove('bad'); $('#notesM').textContent=''; n.focus(); n.setSelectionRange(n.value.length,n.value.length) };
 $$('.svc').forEach(b=>b.onclick=()=>{S.service=b.dataset.s;$$('.svc').forEach(x=>x.classList.toggle('on',x===b));syncItem();drawQN()});

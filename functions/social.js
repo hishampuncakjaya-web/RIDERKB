@@ -31,7 +31,9 @@ const UID = /^[A-Za-z0-9_-]{1,128}$/;
 const KEY = /^-?[A-Za-z0-9_-]{6,40}$/;
 const MYT = 8 * 3600 * 1000;
 const ymd = (t) => new Date(t + MYT).toISOString().slice(0, 10).replace(/-/g, '');
-const DEFAULT_AREAS = ['Kota Bharu', 'Pasir Mas', 'Tumpat', 'Bachok', 'Pasir Puteh', 'Tanah Merah', 'Machang', 'Kuala Krai', 'Jeli', 'Gua Musang', 'Lain-lain'];
+// Lalai neutral (bukan satu bandar sahaja). Admin boleh tetapkan senarai sendiri di settings/social/areas.
+const DEFAULT_AREAS = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang',
+  'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'W.P. Kuala Lumpur', 'W.P. Labuan', 'W.P. Putrajaya', 'Lain-lain'];
 const slug = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const KINDS = { umum: 'Umum', tips: 'Tips', promo: 'Promosi', ulasan: 'Pengalaman', kegiatan: 'Kegiatan', pengumuman: 'Pengumuman' };
 const REASONS = ['kesat', 'spam', 'palsu', 'tidak-sesuai', 'privasi', 'lain'];

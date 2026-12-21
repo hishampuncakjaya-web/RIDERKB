@@ -77,7 +77,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   const cm=await ctx(), pm=await cm.newPage(); watch(pm); let code='';
   await T('Pembimbing (Customer A): halaman memaparkan kod & pautan kongsi sebenar dari backend', async()=>{
     await pm.goto('http://127.0.0.1:8088/pembimbing.html'); await pm.waitForFunction(()=>/^MR/.test(document.getElementById('code').textContent),null,{timeout:30000});
-    code=await pm.textContent('#code'); const wa=await pm.getAttribute('#wa','href'); ok(/wa\.me\/\?text=/.test(wa)&&wa.includes(code),'pautan WA'); ok((await pm.textContent('#url')).includes('?ref='+code),'url'); });
+    code=await pm.textContent('#code'); const wa=await pm.getAttribute('#wa','href'); ok(/wa\.me\/\?text=/.test(wa)&&wa.includes(code),'pautan WA'); ok(!/kota bharu|kelantan/i.test(decodeURIComponent(wa)),'teks kongsi tanpa nama bandar: '+decodeURIComponent(wa)); ok((await pm.textContent('#url')).includes('?ref='+code),'url'); });
   await T('Pembimbing: 3 pautan jemputan ikut peranan (Pelanggan/Rider/Vendor) + WhatsApp; rider.html & vendor.html menyimpan ?ref=', async()=>{
     const links=await pm.$$eval('#roleLinks [data-cp]',bs=>bs.map(b=>b.getAttribute('data-cp')));
     const origin=new URL(await pm.textContent('#url')).origin;   // asal pautan rasmi dari backend (landing)

@@ -174,7 +174,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   function load(){
     V.pembimbingDashboard().then(function(r){
       var d=D=r.data; $('msg').classList.add('hide');
-      MYCODE=d.code; URL0=d.url; $('code').textContent=d.code; $('url').textContent=d.url; $('wa').href=d.share.whatsapp;
+      MYCODE=d.code; URL0=d.url; $('code').textContent=d.code; $('url').textContent=d.url; $('wa').href='https://wa.me/?text='+encodeURIComponent('Jom guna MYRIDERKU — hantar barang, makanan & beli dari kedai tempatan di kawasan anda. Daftar guna kod saya: '+d.code+' '+d.url);
       drawRoles(d.code, d.url);
       $('sClicks').textContent=d.stats.clicks; $('sSign').textContent=d.stats.signups; $('sAct').textContent=d.stats.active;
       $('ePend').textContent=rm(d.earnings.pending+d.earnings.approved); $('ePaid').textContent=rm(d.earnings.paid); $('eWal').textContent=rm(d.earnings.wallet);

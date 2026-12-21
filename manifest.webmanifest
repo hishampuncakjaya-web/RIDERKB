@@ -2,7 +2,7 @@
   "id": "/customer.html",
   "name": "MYRIDERKU Customer",
   "short_name": "MYRIDERKU Customer",
-  "description": "Tempah runner Kota Bharu: tapau, pos, beli barang, ambil & hantar",
+  "description": "Tempah runner di kawasan anda: tapau, pos, beli barang, ambil & hantar",
   "lang": "ms",
   "start_url": "./c/customer.html",
   "scope": "./c/",

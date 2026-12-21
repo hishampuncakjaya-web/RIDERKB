@@ -97,7 +97,7 @@ async function webhook(fields, key) {
     const a = await call('pembimbingMe', 'M1'); const b = await call('pembimbingMe', 'M2'); const again = await call('pembimbingMe', 'M1');
     codeM1 = a.code; codeM2 = b.code;
     expect(/^MR[A-Z0-9]{6}$/.test(a.code) && a.code !== b.code && again.code === a.code, 'kod: ' + a.code + ' ' + b.code);
-    expect(a.share.whatsapp.startsWith('https://wa.me/?text=') && a.share.telegram.includes('t.me') && a.share.facebook.includes('facebook.com') && a.url.includes('?ref=' + a.code), 'pautan');
+    expect(!/kota bharu/i.test(decodeURIComponent(a.share.whatsapp)), 'teks kongsi global'); expect(a.share.whatsapp.startsWith('https://wa.me/?text=') && a.share.telegram.includes('t.me') && a.share.facebook.includes('facebook.com') && a.url.includes('?ref=' + a.code), 'pautan');
     expect(await val('refCodes/' + a.code) === 'M1', 'indeks kod');
   });
   await T('PEMBIMBING: atribusi semasa pendaftaran (C1 → M1, V1 → M2) & kekal', async () => {

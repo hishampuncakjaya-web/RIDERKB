@@ -46,7 +46,7 @@ const IMG = 'data:image/jpeg;base64,' + Buffer.from('gambar-sebenar-ujian').toSt
     const s = await S('R1', 'status', { as: 'vendor' });
     expect(s.me.role === 'rider' && s.me.n === 'Ahmad H.', 'peranan palsu diabaikan: ' + JSON.stringify(s.me));
     expect(s.flags.komuniti && s.flags.ikutiKedai && s.flags.pasukan && s.flags.lencana && !s.flags.komunitiKawasan && !s.flags.kegiatanSosial, JSON.stringify(s.flags));
-    expect(s.areas.includes('Kota Bharu'), 'kawasan lalai');
+    expect(s.areas.includes('Kelantan') && !s.areas.includes('Kota Bharu'), 'kawasan lalai');
   });
   await T('Siar: akaun belum lulus/disekat/tiada profil ditolak; perlu log masuk', async () => {
     await fails(S('R9', 'post', { text: 'Hai semua' }), 'failed-precondition', /Lengkapkan profil|diluluskan/);
@@ -145,15 +145,15 @@ const IMG = 'data:image/jpeg;base64,' + Buffer.from('gambar-sebenar-ujian').toSt
     expect((await S('R1', 'notifs')).items.some((x) => x.t === 'tahniah'), 'tahniah diterima');
   });
   await T('Komuniti Kawasan: MATI → ditolak; AKTIF → ahli kawasan, pengumuman Admin + notifikasi, tab Kawasan', async () => {
-    await fails(S('C2', 'feed', { tab: 'kawasan', area: 'Kota Bharu' }), 'failed-precondition', /Kawasan/);
+    await fails(S('C2', 'feed', { tab: 'kawasan', area: 'Kelantan' }), 'failed-precondition', /Kawasan/);
     await flag('komunitiKawasan', true);
-    await S('C2', 'profileSave', { bio: '', area: 'Kota Bharu' });
+    await S('C2', 'profileSave', { bio: '', area: 'Kelantan' });
     await fails(S('C2', 'profileSave', { area: 'Kawasan Rekaan' }), 'invalid-argument');
-    const a = await A('announce', { text: 'Gotong-royong Rider Kota Bharu Sabtu ini. Jom!', area: 'Kota Bharu' }); expect(a.notified === 1, 'notified ' + a.notified);
+    const a = await A('announce', { text: 'Gotong-royong Rider Kota Bharu Sabtu ini. Jom!', area: 'Kelantan' }); expect(a.notified === 1, 'notified ' + a.notified);
     const f = await S('C2', 'feed', { tab: 'kawasan' }); expect(f.posts[0].kind === 'pengumuman' && f.posts[0].n === 'MYRIDERKU', JSON.stringify(f.posts[0]));
     expect((await S('C2', 'notifs')).items.some((x) => x.t === 'umum'), 'notif kawasan');
-    await rl(); await S('R1', 'post', { text: 'Rider Pasir Mas, ada port makan best?', area: 'Pasir Mas' });
-    expect(!(await S('C2', 'feed', { tab: 'kawasan' })).posts.some((p) => p.area === 'Pasir Mas'), 'kawasan lain tidak bercampur');
+    await rl(); await S('R1', 'post', { text: 'Rider Pasir Mas, ada port makan best?', area: 'Terengganu' });
+    expect(!(await S('C2', 'feed', { tab: 'kawasan' })).posts.some((p) => p.area === 'Terengganu'), 'kawasan lain tidak bercampur');
     const ar = await A('areas', { areas: ['Kota Bharu', 'Pasir Mas', 'Tumpat'] }); expect(ar.areas.length === 3, 'kawasan dikemas kini');
   });
   await T('Kegiatan Sosial: MATI → ditolak; AKTIF → cipta (kutipan wang ditolak), sertai, penganjur dimaklumkan, siaran suapan', async () => {
