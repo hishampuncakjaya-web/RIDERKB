@@ -174,7 +174,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   function load(){
     V.pembimbingDashboard().then(function(r){
       var d=D=r.data; $('msg').classList.add('hide');
-      MYCODE=d.code; URL0=d.url; $('code').textContent=d.code; $('url').textContent=d.url; $('wa').href='https://wa.me/?text='+encodeURIComponent('Jom guna MYRIDERKU — hantar barang, makanan & beli dari kedai tempatan di kawasan anda. Daftar guna kod saya: '+d.code+' '+d.url);
+      MYCODE=d.code; URL0=d.url; $('code').textContent=d.code; $('url').textContent=d.url; $('wa').href='https://wa.me/?text='+encodeURIComponent('Hai 😊 Saya nak kongsi MYRIDERKU — mudah untuk hantar barang, tapau makanan & beli dari kedai berdekatan, sambil sokong peniaga dan rider tempatan. Kalau perlu bantuan untuk mula, beritahu saya ya, saya sedia bantu. Daftar guna kod saya: '+d.code+' '+d.url);
       drawRoles(d.code, d.url);
       $('sClicks').textContent=d.stats.clicks; $('sSign').textContent=d.stats.signups; $('sAct').textContent=d.stats.active;
       $('ePend').textContent=rm(d.earnings.pending+d.earnings.approved); $('ePaid').textContent=rm(d.earnings.paid); $('eWal').textContent=rm(d.earnings.wallet);
@@ -190,9 +190,9 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   var IC={customer:['#D3122A','<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>'],
           rider:['#4A0B13','<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-7h5l3 7M10 10l-1-3H6M15 10l1-3h2"/>'],
           vendor:['#9B0D1B','<path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/>']};
-  var ROLES=[['customer','Pelanggan','Untuk kawan yang mahu hantar barang atau beli dari kedai berdekatan.','Jom guna MYRIDERKU untuk hantar barang & beli dari kedai tempatan. Daftar guna kod saya '],
-             ['rider','Rider','Untuk kawan yang mahu menjana pendapatan sebagai penghantar.','Jom daftar sebagai Rider MYRIDERKU di kawasan anda. Guna kod saya '],
-             ['vendor','Vendor / Kedai','Untuk pemilik kedai yang mahu jual secara dalam talian.','Jom buka kedai anda di MYRIDERKU Marketplace. Daftar guna kod saya ']];
+  var ROLES=[['customer','Pelanggan','Untuk kawan yang mahu hantar barang atau beli dari kedai berdekatan.','Hai 😊 Saya guna MYRIDERKU untuk hantar barang & beli dari kedai berdekatan — mudah, dan dalam masa sama bantu peniaga tempatan. Jom cuba, saya boleh tunjukkan caranya. Daftar guna kod saya '],
+             ['rider','Rider','Untuk kawan yang mahu menjana pendapatan sebagai penghantar.','Hai 😊 Kalau anda mencari peluang menjana pendapatan dengan masa yang anda pilih sendiri, jom jadi Rider MYRIDERKU di kawasan anda. Saya sedia bantu dan bimbing anda bermula. Guna kod saya '],
+             ['vendor','Vendor / Kedai','Untuk pemilik kedai yang mahu jual secara dalam talian.','Hai 😊 Jom bawa kedai anda ke MYRIDERKU supaya lebih ramai pelanggan berdekatan boleh pesan secara dalam talian. Saya sedia bantu anda bermula. Daftar guna kod saya ']];
   function roleUrl(base,r,code){ return base+r+'.html?ref='+encodeURIComponent(code); }
   function drawRoles(code, url){
     var base; try{ base=new URL(url).origin+'/'; }catch(e){ base=location.origin+'/'; }
