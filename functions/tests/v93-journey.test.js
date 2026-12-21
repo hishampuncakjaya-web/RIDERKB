@@ -115,6 +115,12 @@ async function webhook(fields, key) {
     const flags = Object.values((await val('fraudFlags')) || {}).map((f) => f.type);
     expect(flags.includes('self-referral') && flags.includes('cycle'), 'flags: ' + flags);
   });
+  await T('ADMIN: bendera anti-penipuan disertakan identiti pengguna (nama, peranan, telefon); bukan Admin ditolak', async () => {
+    await fails(call('adminListRewards', 'M1', {}), 'permission-denied');
+    const r = await call('adminListRewards', 'ADM', {}, ADMIN);
+    const f = r.fraudFlags.find((x) => x.type === 'self-referral'); const p = r.people && r.people[f.uid];
+    expect(p && p.name === 'Pembimbing Satu' && p.roles.includes('customer') && p.phone === '60120000001' && p.code === codeM1, JSON.stringify(p));
+  });
   await T('PEMBIMBING fraud: peranti sama dengan Pembimbing → ganjaran ditahan (hold) untuk semakan Admin', async () => {
     await set('customers/C3', { phone: '60123333333', phoneVerified: true, profileComplete: true, name: 'C Tiga', address: 'Alamat 3 Kota Bharu', createdAt: now });
     await call('pembimbingDevice', 'M2', { deviceId: 'devSAMA12345' });

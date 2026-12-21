@@ -994,7 +994,8 @@ exports.riderPublishLocation = onCall({ region: REGION }, mk.riderPublishLocatio
 
 const pb = require("./pembimbing")(db, requireAuth, isAdmin, {
   landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/",
-  accountCreated: async (uid) => Date.parse((await getAuth().getUser(uid)).metadata.creationTime)
+  accountCreated: async (uid) => Date.parse((await getAuth().getUser(uid)).metadata.creationTime),
+  authUser: async (uid) => { const u = await getAuth().getUser(uid); return { email: u.email || null, phone: u.phoneNumber || null, created: Date.parse(u.metadata.creationTime) || 0, lastIn: Date.parse(u.metadata.lastSignInTime) || 0, providers: (u.providerData || []).map((x) => x.providerId) }; }
 });
 exports.pembimbingMe = onCall({ region: REGION }, pb.pembimbingMe);
 exports.pembimbingClaim = onCall({ region: REGION }, pb.pembimbingClaim);

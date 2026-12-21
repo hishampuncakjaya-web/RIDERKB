@@ -204,13 +204,33 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     return id;
   };
 
+  /** Identiti ringkas untuk semakan Admin sahaja (data sedia ada; tiada data baharu dikumpul). */
+  async function person(u) {
+    const [r, v, c, p] = await Promise.all(['riders/', 'vendors/', 'customers/', 'pembimbing/'].map((x) => db.ref(x + u).once('value').then((s) => s.val())));
+    const s = (x, n) => (x == null || x === '' ? null : String(x).slice(0, n || 80));
+    const roles = [r && 'rider', v && 'vendor', c && 'customer'].filter(Boolean);
+    const out = {
+      uid: u, roles, name: s((r && r.name) || (v && v.name) || (c && c.name)), shop: s(v && v.shop),
+      phone: s((r && r.phone) || (v && v.phone) || (c && c.phone), 20), email: s((r && r.email) || (v && v.email) || (c && c.email), 120),
+      plate: s(r && r.plate, 12), approved: r ? r.approved === true : (v ? v.approved === true : null),
+      blocked: !!((r && (r.suspended || r.banned)) || (v && (v.suspended || v.status === 'blocked')) || (c && c.status === 'blocked')),
+      code: s(p && p.code, 12), signups: Number(p && p.stats && p.stats.signups) || 0, created: Number(p && p.createdAt) || 0
+    };
+    if (opts.authUser) { try { const a = await opts.authUser(u); out.email = out.email || a.email; out.phone = out.phone || a.phone; out.created = a.created || out.created; out.lastIn = a.lastIn || 0; out.providers = a.providers; } catch (_) { out.noAuth = true; } }
+    return out;
+  }
+
   api.adminListRewards = async (req) => {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
     const status = String((req.data || {}).status || 'pending');
     const snap = await db.ref('ledger').orderByChild('status').equalTo(status).limitToLast(300).once('value');
     const rows = Object.entries(snap.val() || {}).filter(([, e]) => String(e.account || '').startsWith('mentor:')).map(([id, e]) => ({ id, ...e }));
     const flags = (await db.ref('fraudFlags').orderByChild('status').equalTo('baru').limitToLast(200).once('value')).val() || {};
-    return { rewards: rows, fraudFlags: Object.entries(flags).map(([id, f]) => ({ id, ...f })) };
+    const list = Object.entries(flags).map(([id, f]) => ({ id, ...f }));
+    const uids = [...new Set(list.flatMap((f) => [f.uid, f.mentorUid]).filter((u) => typeof u === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(u)))].slice(0, 100);
+    const people = {};
+    await Promise.all(uids.map(async (u) => { people[u] = await person(u); }));
+    return { rewards: rows, fraudFlags: list, people };
   };
 
   /** Admin lulus/tolak ganjaran; jika lulus, kreditkan wallet Pembimbing tepat sekali. */
