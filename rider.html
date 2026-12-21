@@ -121,7 +121,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
   </div>
 </div>
 
-<div id="pend" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:42px">⏳</div><div class="big">Menunggu kelulusan admin</div><div class="mut" style="margin-top:8px">Akaun anda sudah didaftarkan. Skrin ni akan bertukar sendiri sebaik admin meluluskan.</div></div></div>
+<div id="pend" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:42px" id="pendI">🪪</div><div class="big" id="pendT">Lengkapkan Pengesahan Identiti</div><div class="mut" style="margin-top:8px" id="pendM">Setiap Rider MYRIDERKU wajib mengesahkan identiti dengan maklumat asli (MyKad, lesen, kenderaan) sebelum menerima pesanan. Skrin ni akan bertukar sendiri sebaik admin meluluskan.</div><a class="btn" id="pendB" href="pengesahan.html" style="display:block;margin-top:14px;text-decoration:none">Mula pengesahan identiti</a></div></div>
 
 <div id="app" class="hide">
   <div id="dutybar" class="hide" style="position:sticky;top:0;z-index:2600;margin:10px 16px 0;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.5;background:#7f1d1d;border:2px solid #ef4444"></div>
@@ -190,7 +190,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="mrk-sound.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=111"></script>
+<script src="v81-callables.js?v=112"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="myriderku-pro.js?v=12-mg"></script>
@@ -275,13 +275,33 @@ auth.onAuthStateChanged(u=>{
       $('#pend').classList.add('hide'); $('#app').classList.remove('hide');
       if(!ordersRef){ listen(); listenHaz(); }
       if(!gpsAuto){ gpsAuto=true; manual=true; startGps(); }   // lokasi dikongsi automatik supaya dapat order terdekat
-      render();
+      render(); kycNudge();
     } else {
       $('#app').classList.add('hide'); $('#pend').classList.remove('hide');
       if(ordersRef){ordersRef.off();ordersRef=null} stopGps(); gpsAuto=false;
+      kycPend();
     }
   },e=>toast('Ralat profil: '+e.code));
 });
+
+/* ---------- Pengesahan Identiti (kyc) ---------- */
+let kycSt=null;
+function kycPend(){ MYRIDERKU_V81.kyc('me').then(r=>{ const k=r.data||{}; kycSt=k.status;
+  const M={none:['🪪','Lengkapkan Pengesahan Identiti','Setiap Rider MYRIDERKU wajib mengesahkan identiti dengan maklumat asli (MyKad, lesen, kenderaan) sebelum menerima pesanan.','Mula pengesahan identiti'],
+    draft:['🪪','Teruskan Pengesahan Identiti','Anda belum menghantar pengesahan identiti. Lengkapkan semua langkah dan tekan Hantar.','Teruskan pengesahan'],
+    submitted:['⏳','Menunggu semakan Admin','Dokumen anda sedang disemak. Skrin ni akan bertukar sendiri sebaik admin meluluskan.','Lihat permohonan saya'],
+    rejected:['⚠️','Pengesahan perlu dibetulkan',(k.rejectReason||'Sila betulkan dan hantar semula.'),'Betulkan & hantar semula'],
+    approved:['⏳','Menunggu pengaktifan','Identiti anda telah disahkan. Akaun akan diaktifkan sebentar lagi.','Lihat status']}[k.status]||null;
+  if(!M) return; $('#pendI').textContent=M[0]; $('#pendT').textContent=M[1]; $('#pendM').textContent=M[2]; $('#pendB').textContent=M[3];
+ }).catch(()=>{}); }
+/* Rider lama (diluluskan sebelum pengesahan diwajibkan): peringatan lembut, akaun TIDAK dikunci. */
+function kycNudge(){ if(kycSt!==null||document.getElementById('kycNudge')) return; kycSt='?';
+  MYRIDERKU_V81.kyc('me').then(r=>{ const k=r.data||{}; kycSt=k.status; if(k.status==='approved'||k.status==='submitted') return;
+    const d=document.createElement('a'); d.id='kycNudge'; d.href='pengesahan.html';
+    d.style.cssText='display:block;margin:10px 12px 0;padding:12px 14px;border-radius:14px;background:#fff4e5;color:#7a4a00;font-weight:800;text-decoration:none;border:1px solid #f3d3a1';
+    d.textContent=k.status==='rejected'?'⚠️ Pengesahan identiti perlu dibetulkan. Tekan di sini.':'🪪 Lengkapkan Pengesahan Identiti (MyKad, lesen, kenderaan) untuk kekal aktif. Tekan di sini.';
+    const a=$('#app'); a.insertBefore(d,a.firstChild);
+  }).catch(()=>{ kycSt=null; }); }
 
 /* ---------- Order ---------- */
 let riderFeedTimer=null, riderFeedBusy=false;

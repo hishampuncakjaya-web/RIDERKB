@@ -155,7 +155,7 @@
 <script src="common.js?v=108-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=111"></script>
+<script src="v81-callables.js?v=112"></script>
 <script src="myriderku-pro.js?v=12-mg"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>RKB.gateInstall('MYRIDERKU Admin')</script>
@@ -197,7 +197,7 @@ auth.onAuthStateChanged(u=>{
     $('#verDone').onclick=async()=>{ try{ await u.reload(); await auth.currentUser.getIdToken(true) }catch(e){} location.reload() };
   }
   RKB.pushInit('admin',u);
-  if(!started){ started=true; listenSettings(); listen(); initMap(); goTab(curTab); }
+  if(!started){ started=true; listenSettings(); listen(); initMap(); goTab(curTab); loadKyc(); setInterval(()=>{ if(!document.hidden) loadKyc(); },60000); }
 });
 /* ---- Vendor ---- */
 const VDONE=o=>(o.t&&+o.t.selesai)||+o.createdAt||0;
@@ -316,6 +316,17 @@ function drawReps(){
   $('#reps').innerHTML=R.length?R.map(([k,r])=>{ const wa=RKB.tel(r.phone); return `<div class="row" style="align-items:flex-start"><span>${r.type==='sos'?'🆘':'⚠️'} <b>${esc(r.from||'')}</b> ${esc(r.name||'')}<br><small class="mut">${RKB.hm(r.t)} · ${r.ref?'#'+esc(r.ref):''}</small><br>${esc(r.msg||'')}</span><span>${wa?`<a class="btn grn sm" target="_blank" href="https://wa.me/${wa}">💬</a> `:''}${r.loc?`<a class="btn gry sm" target="_blank" href="https://www.google.com/maps?q=${r.loc.lat},${r.loc.lng}">🗺️</a> `:''}<button class="btn gry sm" data-rp="${k}">✅ Selesai</button></span></div>` }).join(''):'<div class="mut">Tiada laporan.</div>';
 }
 $('#reps').onclick=async e=>{ const b=e.target.closest('[data-rp]'); if(!b) return; try{ await db.ref('reports/'+b.dataset.rp).remove() }catch(err){ toast('Gagal: '+err.code) } };
+/* Pengesahan Identiti Rider: Rider BAHARU hanya diluluskan melalui semakan identiti (admin-pengesahan.html).
+   Rider lama yang digantung boleh diaktifkan semula. Status dibaca dari backend (kyc/* pelayan sahaja). */
+let KYC={};
+const KYC_L={submitted:'🪪 Identiti: menunggu semakan',approved:'🪪 Identiti disahkan',rejected:'🪪 Identiti ditolak',draft:'🪪 Identiti: belum dihantar'};
+function kycChip(u){ return esc(KYC_L[KYC[u]]||'🪪 Identiti: belum mula'); }
+function kycBtn(u,r){ const uid=esc(u), st=KYC[u];
+  if(st==='submitted') return `<a class="btn grn sm" href="admin-pengesahan.html?uid=${uid}">🪪 Semak identiti & lulus</a>`;
+  if(st==='approved') return `<button class="btn grn sm" data-r="ok" data-u="${uid}">✅ Aktifkan rider</button>`;
+  if(r.approved===false) return `<button class="btn grn sm" data-r="ok" data-u="${uid}">▶ Aktifkan semula</button><a class="btn gry sm" href="admin-pengesahan.html">🪪 Pengesahan</a>`;
+  return `<span class="mut" style="align-self:center">Menunggu Rider hantar pengesahan identiti</span>`; }
+function loadKyc(){ try{ MYRIDERKU_V81.kyc('adminList',{status:'submitted'}).then(r=>{ KYC=(r.data&&r.data.statusMap)||{}; const n=(r.data&&r.data.list||[]).length; window.__kycN=n; try{ render() }catch(e){} }).catch(()=>{}); }catch(e){} }
 function render(){
   if(!started) return;
   const L=list(), per=stats(L);
@@ -343,7 +354,7 @@ function render(){
     &&(!rf||(rf==='online'?r.approved===true&&isOn(r):rf==='wait'?r.approved===undefined||r.approved===null:rf==='ok'?r.approved===true:r.approved===false)))
     .sort((a,b)=>(a[1].approved===true)-(b[1].approved===true)||(a[1].name||'').localeCompare(b[1].name||''));
   if($('#rN')) $('#rN').textContent=(rq||rf)?R.length+' daripada '+RA.length+' rider':RA.length+' rider';
-  $('#riders').innerHTML=R.length?R.map(([u,r])=>{const ok=r.approved===true;const uid=esc(u);return `<article class="admin-rider-card"><div class="admin-rider-main"><div class="admin-rider-name">${ok&&isOn(r)?'<span class="on-dot"></span>':'<span class="off-dot"></span>'}${esc(UPN(r.name||u))}</div><div class="admin-rider-meta">${esc(r.phone||'')}${r.plate?' · 🛵 '+esc(r.plate):''} · ${ok?'✅ Lulus':'⏳ Menunggu'}${r.email?' · '+esc(LOW(r.email)):''}${ok&&isOn(r)&&r.spd!=null?' · '+r.spd+' km/j':''}</div>${ok?`<div class="admin-rider-wallet">💰 Wallet Rider <strong>${rm(r.wallet||0)}</strong>${(+r.walletReserved||0)>0?`<div class="mut">Tempahan COD: ${rm(r.walletReserved)} · Tersedia: ${rm(Math.max(0,(+r.wallet||0)-(+r.walletReserved||0)))}</div>`:''}</div>`:''}${ok&&per[r.name]?`<div class="admin-rider-orders">📦 ${per[r.name].n} order · ${rm(per[r.name].s)}</div>`:''}${contactBar(r.phone,r.email,r.name,u,'rider')}</div><div class="admin-rider-actions">${ok?`<button class="btn grn sm" data-r="top" data-u="${uid}">＋ Wallet</button><button class="btn gry sm" data-r="ded" data-u="${uid}">－ Tolak</button><button class="btn gry sm" data-r="rev" data-u="${uid}">⏸ Gantung</button>`:`<button class="btn grn sm" data-r="ok" data-u="${uid}">✅ Lulus rider</button>`}<button class="btn gry sm" data-r="pw" data-u="${uid}">🔑 Reset kata laluan</button><button class="btn danger sm" data-r="del" data-u="${uid}">🗑️ Padam</button></div></article>`}).join(''):((rq||rf)?'<div class="mut">Tiada rider sepadan dengan carian.</div>':'<div class="mut">Belum ada rider mendaftar.</div>');
+  $('#riders').innerHTML=R.length?R.map(([u,r])=>{const ok=r.approved===true;const uid=esc(u);return `<article class="admin-rider-card"><div class="admin-rider-main"><div class="admin-rider-name">${ok&&isOn(r)?'<span class="on-dot"></span>':'<span class="off-dot"></span>'}${esc(UPN(r.name||u))}</div><div class="admin-rider-meta">${esc(r.phone||'')}${r.plate?' · 🛵 '+esc(r.plate):''} · ${ok?'✅ Lulus':(r.approved===false?'⏸ Digantung':'⏳ Menunggu')} · ${kycChip(u)}${r.email?' · '+esc(LOW(r.email)):''}${ok&&isOn(r)&&r.spd!=null?' · '+r.spd+' km/j':''}</div>${ok?`<div class="admin-rider-wallet">💰 Wallet Rider <strong>${rm(r.wallet||0)}</strong>${(+r.walletReserved||0)>0?`<div class="mut">Tempahan COD: ${rm(r.walletReserved)} · Tersedia: ${rm(Math.max(0,(+r.wallet||0)-(+r.walletReserved||0)))}</div>`:''}</div>`:''}${ok&&per[r.name]?`<div class="admin-rider-orders">📦 ${per[r.name].n} order · ${rm(per[r.name].s)}</div>`:''}${contactBar(r.phone,r.email,r.name,u,'rider')}</div><div class="admin-rider-actions">${ok?`<button class="btn grn sm" data-r="top" data-u="${uid}">＋ Wallet</button><button class="btn gry sm" data-r="ded" data-u="${uid}">－ Tolak</button><button class="btn gry sm" data-r="rev" data-u="${uid}">⏸ Gantung</button>`:kycBtn(u,r)}<button class="btn gry sm" data-r="pw" data-u="${uid}">🔑 Reset kata laluan</button><button class="btn danger sm" data-r="del" data-u="${uid}">🗑️ Padam</button></div></article>`}).join(''):((rq||rf)?'<div class="mut">Tiada rider sepadan dengan carian.</div>':'<div class="mut">Belum ada rider mendaftar.</div>');
   try{ updMap(L) }catch(err){ console.error('updMap',err) }
   const late=lateCheck(L), wait=Object.values(riders).filter(r=>r.approved!==true).length;
   lastBadges={order:L.filter(o=>o.status==='baru').length,rider:wait,vendor:Object.values(vendors).filter(v=>v.approved===undefined).length,peta:Object.keys(reps).length};

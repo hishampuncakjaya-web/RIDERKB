@@ -22,13 +22,13 @@ module.exports = (db, isAdmin) => {
   api.adminOverview = async (req) => {
     need(req);
     const now = Date.now(), d0 = dayStart(now), from = Math.min(d0 - 29 * DAY, monthStart(now)), m0 = monthStart(now);
-    const [orders, vordersAll, riders, vendors, customers, reports, wdReq, wdApp, refundQ, bankPend, ledger, ledgerPend, flags] = await Promise.all([
+    const [orders, vordersAll, riders, vendors, customers, reports, wdReq, wdApp, refundQ, bankPend, ledger, ledgerPend, flags, kycQ] = await Promise.all([
       val(db.ref('orders')), val(db.ref('vorders')), val(db.ref('riders')), val(db.ref('vendors')), val(db.ref('customers')),
       val(db.ref('reports').limitToLast(200)),
       val(db.ref('withdrawals').orderByChild('status').equalTo('requested')), val(db.ref('withdrawals').orderByChild('status').equalTo('approved')),
       val(db.ref('refundQueue').orderByChild('state').equalTo('needed')), val(db.ref('bankAccounts').orderByChild('status').equalTo('pending')),
       val(db.ref('ledger').orderByChild('at').startAt(from)), val(db.ref('ledger').orderByChild('status').equalTo('pending')),
-      val(db.ref('fraudFlags').orderByChild('status').equalTo('baru')),
+      val(db.ref('fraudFlags').orderByChild('status').equalTo('baru')), val(db.ref('kycQueue')),
     ]);
 
     /* Siri 30 hari */
@@ -120,6 +120,7 @@ module.exports = (db, isAdmin) => {
       { k: 'wd', label: 'Permohonan pengeluaran', sev: 'warn', n: wds.length, items: top(wds), href: 'admin-kewangan.html#wdCard' },
       { k: 'bank', label: 'Maklumat bank menunggu pengesahan', sev: 'info', n: Object.keys(bankPend).length, items: [], href: 'admin-kewangan.html#bkCard' },
       { k: 'vendor', label: 'Vendor baharu menunggu kelulusan', sev: 'info', n: vendorsPending.length, items: top(vendorsPending), href: 'admin.html?tab=vendor' },
+      { k: 'kyc', label: 'Pengesahan identiti Rider menunggu semakan', sev: 'warn', n: Object.keys(kycQ || {}).length, items: [], href: 'admin-pengesahan.html' },
       { k: 'rider', label: 'Rider baharu menunggu kelulusan', sev: 'info', n: ridersPending.length, items: top(ridersPending), href: 'admin.html?tab=rider' },
       { k: 'reward', label: 'Ganjaran Pembimbing menunggu kelulusan', sev: 'info', n: rewards.length, items: top(rewards), href: 'admin-kewangan.html#rwCard' },
       { k: 'fraud', label: 'Bendera anti-penipuan', sev: 'warn', n: Object.keys(flags).length, items: [], href: 'admin-kewangan.html#ffCard' },
