@@ -173,3 +173,22 @@ html body.role-vendor nav.nav button.on>b,html body.role-vendor nav.nav button.o
 html body.role-vendor nav.nav button.on:before,html body.role-vendor nav.nav button.on:after{display:none!important}
 html body.role-vendor:not(#_x) nav.nav:not(#_y) button.on,html body.role-vendor:not(#_x) nav.nav:not(#_y) button.on *{color:#fff!important}html body.role-vendor:not(#_x) nav.nav:not(#_y) button:not(.on){color:#8B93A7!important}
 html body.role-vendor:not(#_x) nav.nav:not(#_y) button:not(.on) *{color:#8B93A7!important}
+
+/* ================= Rider: amaran tugas, pautan & butang header ================= */
+html body.role-rider #dutybar{background:#FFF1F2!important;border:1px solid #FECDD3!important;border-left:5px solid var(--u-red)!important;color:#7F1D1D!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(211,18,42,.12)!important}
+html body.role-rider #dutybar b{color:#9B0D1B}html body.role-rider #dutybar small{color:#9F4A55}
+html body.role-rider #dutybar #dutyRetry{background:var(--u-red)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:8px 16px!important;font-weight:800}
+html body.role-rider .r26-links a,html body.role-rider #walHist{color:var(--u-red)!important;font-weight:700;text-decoration:none!important}
+html body.role-rider .r26-links .btn.gry{border-radius:999px!important}
+html body:not(#_x) header.hd:not(#_y)>div:last-child:not(:first-child){flex-wrap:nowrap!important}
+
+/* ================= Admin: tab tapisan pesanan seragam (pil merah, tatal mendatar) ================= */
+html body.role-admin #flt{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;scrollbar-width:none;padding-bottom:2px}
+html body.role-admin #flt::-webkit-scrollbar{display:none}
+html body.role-admin #flt .tab{flex:none!important;width:auto!important;min-height:38px;padding:0 16px!important;border-radius:999px!important;background:#fff!important;border:1px solid var(--u-line)!important;color:#374151!important;font-weight:700!important;box-shadow:none!important}
+html body.role-admin #flt .tab.on{background:var(--u-red)!important;border-color:var(--u-red)!important;color:#fff!important}
+html body:not(#_x) header.hd:not(#_y)>div:has(>.hbtn){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html body:not(#_x) header.hd:not(#_y)>div:has(>.hbtn)::-webkit-scrollbar{display:none}
+html body.role-rider:not(#_x) .r26-links a:not(#_r),html body.role-rider:not(#_x) #walHist:not(#_r){color:var(--u-red)!important;font-weight:700!important}
+html body.role-rider:not(#_x) #kycNudge{font-size:14px!important;line-height:1.45!important;font-weight:700!important;border-radius:16px!important;border:1px solid #FDE2B3!important;border-left:5px solid #F59E0B!important;background:#FFFBEB!important;color:#7A4A00!important;box-shadow:0 8px 24px rgba(245,158,11,.10);padding:12px 14px!important}
+html body:not(#_x) header.hd:not(#_y)>div:has(>.hc-admin-entry){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
