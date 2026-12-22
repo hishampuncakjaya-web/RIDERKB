@@ -325,7 +325,10 @@ function kycBtn(u,r){ const uid=esc(u), st=KYC[u];
   if(st==='submitted') return `<a class="btn grn sm" href="admin-pengesahan.html?uid=${uid}">🪪 Semak identiti & lulus</a>`;
   if(st==='approved') return `<button class="btn grn sm" data-r="ok" data-u="${uid}">✅ Aktifkan rider</button>`;
   if(r.approved===false) return `<button class="btn grn sm" data-r="ok" data-u="${uid}">▶ Aktifkan semula</button><a class="btn gry sm" href="admin-pengesahan.html">🪪 Pengesahan</a>`;
-  return `<span class="mut" style="align-self:center">Menunggu Rider hantar pengesahan identiti</span>`; }
+  return `<span class="mut" style="align-self:center">Menunggu Rider hantar pengesahan identiti</span><button class="btn sm" data-kr="${uid}" type="button">📩 Ingatkan Rider</button>`; }
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-kr]'); if(!b) return; b.disabled=true;
+  try{ const r=await MYRIDERKU_V81.kyc('adminRemind',{uid:b.dataset.kr}); const d=r.data||{}; toast(d.sent?'Notifikasi panduan dihantar ke telefon Rider'+(d.todo&&d.todo.length?' (tinggal '+d.todo.length+' langkah)':''):'Tidak dihantar: '+(d.reason||'-')); }
+  catch(err){ toast('Gagal: '+(err.message||err.code)); } b.disabled=false; });
 function loadKyc(){ try{ MYRIDERKU_V81.kyc('adminList',{status:'submitted'}).then(r=>{ KYC=(r.data&&r.data.statusMap)||{}; const n=(r.data&&r.data.list||[]).length; window.__kycN=n; try{ render() }catch(e){} }).catch(()=>{}); }catch(e){} }
 function render(){
   if(!started) return;

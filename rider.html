@@ -121,7 +121,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
   </div>
 </div>
 
-<div id="pend" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:42px" id="pendI">🪪</div><div class="big" id="pendT">Lengkapkan Pengesahan Identiti</div><div class="mut" style="margin-top:8px" id="pendM">Setiap Rider MYRIDERKU wajib mengesahkan identiti dengan maklumat asli (MyKad, lesen, kenderaan) sebelum menerima pesanan. Skrin ni akan bertukar sendiri sebaik admin meluluskan.</div><a class="btn" id="pendB" href="pengesahan.html" style="display:block;margin-top:14px;text-decoration:none">Mula pengesahan identiti</a></div></div>
+<div id="pend" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:42px" id="pendI">🪪</div><div class="big" id="pendT">Lengkapkan Pengesahan Identiti</div><div class="mut" style="margin-top:8px" id="pendM">Setiap Rider MYRIDERKU wajib mengesahkan identiti dengan maklumat asli (MyKad, lesen, kenderaan) sebelum menerima pesanan. Skrin ni akan bertukar sendiri sebaik admin meluluskan.</div><div id="pendL" style="text-align:left;margin-top:12px"></div><a class="btn" id="pendB" href="pengesahan.html" style="display:block;margin-top:14px;text-decoration:none">Mula pengesahan identiti</a></div></div>
 
 <div id="app" class="hide">
   <div id="dutybar" class="hide" style="position:sticky;top:0;z-index:2600;margin:10px 16px 0;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.5;background:#7f1d1d;border:2px solid #ef4444"></div>
@@ -293,6 +293,12 @@ function kycPend(){ MYRIDERKU_V81.kyc('me').then(r=>{ const k=r.data||{}; kycSt=
     rejected:['⚠️','Pengesahan perlu dibetulkan',(k.rejectReason||'Sila betulkan dan hantar semula.'),'Betulkan & hantar semula'],
     approved:['⏳','Menunggu pengaktifan','Identiti anda telah disahkan. Akaun akan diaktifkan sebentar lagi.','Lihat status']}[k.status]||null;
   if(!M) return; $('#pendI').textContent=M[0]; $('#pendT').textContent=M[1]; $('#pendM').textContent=M[2]; $('#pendB').textContent=M[3];
+  const T=Array.isArray(k.todo)?k.todo:[], ALL=['Maklumat MyKad','Lesen memandu','Kenderaan & no. plat','Kontak kecemasan','Gambar MyKad (depan)','Gambar Selfie sambil pegang MyKad','Gambar Lesen memandu','Gambar Kenderaan dengan no. plat','Sahkan telefon WhatsApp'];
+  if(['none','draft','rejected'].includes(k.status||'none')){ const done=ALL.filter(x=>T.indexOf(x)<0).length;
+    $('#pendL').innerHTML='<div style="font-weight:800;margin-bottom:6px">Langkah anda: '+done+'/'+ALL.length+' siap</div><div style="height:8px;background:#eee;border-radius:8px;overflow:hidden;margin-bottom:8px"><i style="display:block;height:100%;width:'+Math.round(100*done/ALL.length)+'%;background:#16a34a"></i></div>'
+      +ALL.map(x=>'<div style="padding:4px 0;font-size:14px">'+(T.indexOf(x)<0?'✅ ':'⬜ <b>')+x+(T.indexOf(x)<0?'':'</b>')+'</div>').join('')
+      +'<div class="mut" style="margin-top:8px;font-size:12.5px">Sediakan MyKad, lesen dan kenderaan anda. Ambil gambar di tempat terang. Selepas semua ✅, tekan <b>Hantar</b> di akhir halaman pengesahan. Admin akan semak dan aktifkan akaun anda.</div>'; }
+  else $('#pendL').innerHTML='';
  }).catch(()=>{}); }
 /* Rider lama (diluluskan sebelum pengesahan diwajibkan): peringatan lembut, akaun TIDAK dikunci. */
 function kycNudge(){ if(kycSt!==null||document.getElementById('kycNudge')) return; kycSt='?';

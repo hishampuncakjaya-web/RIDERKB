@@ -82,6 +82,15 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   }
   const editable = (k) => !k || !k.status || k.status === 'draft' || k.status === 'rejected';
 
+  /** Langkah yang belum lengkap (dipaparkan kepada Rider & dalam peringatan). */
+  function todo(k) {
+    k = k || {}; const t = [];
+    if (!k.fullName || !k.icLast4) t.push('Maklumat MyKad'); if (!k.licenseClass || !k.licenseClass.length || !k.licenseExpiry) t.push('Lesen memandu');
+    if (!k.plate || !k.vehicle) t.push('Kenderaan & no. plat'); if (!k.emergency || !k.emergency.phone) t.push('Kontak kecemasan');
+    Object.keys(KINDS).forEach((x) => { if (!(k.docs && k.docs[x] && k.docs[x].pid)) t.push('Gambar ' + KINDS[x]); });
+    if (!k.phone || !k.phone.code) t.push('Sahkan telefon WhatsApp');
+    return t;
+  }
   /** Paparan untuk pemilik (tanpa no. MyKad penuh / hash / public_id). */
   function mine(k, r) {
     k = k || {};
@@ -92,7 +101,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       plate: k.plate || (r && r.plate) || '', vehicle: k.vehicle || '', emergency: k.emergency || { name: '', phone: '', rel: '' },
       social: k.social || {}, docs, phone: k.phone ? { code: k.phone.code, at: k.phone.at } : null, consentAt: k.consentAt || null,
       submittedAt: k.submittedAt || null, reviewedAt: k.reviewedAt || null, rejectReason: k.status === 'rejected' ? (k.rejectReason || '') : '',
-      kinds: KINDS, licClasses: LIC, uploadReady: cfg().ok
+      kinds: KINDS, licClasses: LIC, uploadReady: cfg().ok, todo: ['none', 'draft', 'rejected'].includes(k.status || 'none') ? todo(k) : []
     };
   }
 
@@ -314,8 +323,32 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     return { removed };
   };
 
+  /* ---------- Peringatan bimbingan (Rider belum hantar pengesahan) ---------- */
+  async function remindOne(uid, by) {
+    const [r, k] = await Promise.all([riderOf(uid), val('kyc/' + uid)]);
+    const st = (k && k.status) || 'none';
+    if (!r || r.approved === true || !['none', 'draft', 'rejected'].includes(st)) return { sent: false, reason: 'tidak perlu' };
+    let ok = false; await db.ref('kycRemind/' + uid).transaction((x) => { x = x || { n: 0, at: 0 }; ok = false; if (Date.now() - (x.at || 0) < 20 * 3600e3) return; ok = true; return { n: (x.n || 0) + 1, at: Date.now(), by: by || 'auto' }; });
+    if (!ok) return { sent: false, reason: 'sudah diingatkan dalam 20 jam lepas' };
+    const t = todo(k), left = t.length ? 'Tinggal ' + t.length + ' langkah: ' + t.slice(0, 3).join(', ') + (t.length > 3 ? '…' : '') + '.' : 'Semua langkah lengkap — tekan Hantar.';
+    if (deps.push) await deps.push.toUser(uid, ['rider'], { title: st === 'rejected' ? '⚠️ Betulkan pengesahan identiti anda' : '🪪 Akaun Rider anda hampir siap!', body: left + ' Tekan untuk teruskan.', url: 'pengesahan.html', tag: 'kyc-remind' }).catch(() => {});
+    await audit('reminded', uid, by || 'system', left);
+    return { sent: true, todo: t };
+  }
+  async function adminRemind(req) { requireAdmin(req); const uid = String((req.data || {}).uid || ''); if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) throw new HttpsError("invalid-argument", "Rider tidak sah."); return remindOne(uid, req.auth.uid); }
+  /** Jadual harian: ingatkan Rider belum lulus (maks 3 kali seorang, akaun ≤ 30 hari). */
+  api.remindDaily = async () => {
+    const R = (await val('riders')) || {}, cut = Date.now() - 30 * 864e5; let sent = 0;
+    for (const u of Object.keys(R)) {
+      const r = R[u]; if (!r || r.approved === true || (r.createdAt && r.createdAt < cut)) continue;
+      const x = (await val('kycRemind/' + u)) || {}; if ((x.n || 0) >= 3) continue;
+      if ((await remindOne(u, 'auto')).sent) sent++; if (sent >= 200) break;
+    }
+    return { sent };
+  };
+
   const OPS = { me, save, upload, phoneCode, submit };
-  const ADMIN_OPS = { adminList, adminGet, adminDecide };
+  const ADMIN_OPS = { adminList, adminGet, adminDecide, adminRemind };
   /** Satu callable 'kyc' dengan { op }. */
   api.kyc = async (req) => {
     requireAuth(req);

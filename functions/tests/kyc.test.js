@@ -165,6 +165,19 @@ async function fillAll(uid, extra) {
     await fails(k2.kyc({ auth: { uid: 'R9' }, data: { op: 'upload', kind: 'ic', image: IMG } }), 'failed-precondition', /belum diaktifkan/);
   });
 
+  await T('Bimbingan: Rider belum hantar nampak senarai langkah tinggal; Admin "Ingatkan Rider" (had 20 jam); jadual harian maks 3 kali', async () => {
+    await db.ref('riders/R7').set({ name: 'Rider Tujuh', phone: '0107777777', createdAt: Date.now() });
+    const me = await K('R7', { op: 'me' }); expect(Array.isArray(me.todo) && me.todo.length === 9 && me.todo[0] === 'Maklumat MyKad', JSON.stringify(me.todo));
+    await fails(K('R7', { op: 'adminRemind', uid: 'R7' }), 'permission-denied');
+    const r1 = await K('ADM', { op: 'adminRemind', uid: 'R7' }, ADMIN); expect(r1.sent === true && r1.todo.length === 9, JSON.stringify(r1));
+    const r2 = await K('ADM', { op: 'adminRemind', uid: 'R7' }, ADMIN); expect(r2.sent === false, 'had 20 jam');
+    const r3 = await K('ADM', { op: 'adminRemind', uid: 'R1' }, ADMIN); expect(r3.sent === false, 'Rider diluluskan tidak diingatkan');
+    await db.ref('kycRemind/R7').set({ n: 1, at: 0 });
+    const k3 = require('../kyc')(db, () => {}, () => false, { cld: { cloudName: () => CLOUD, apiKey: () => KEY, apiSecret: () => SECRET } });
+    const d = await k3.remindDaily(); expect(d.sent >= 1 && (await val('kycRemind/R7/n')) === 2, JSON.stringify(d));
+    await db.ref('kycRemind/R7').set({ n: 3, at: 0 }); const d2 = await k3.remindDaily(); expect((await val('kycRemind/R7/n')) === 3, 'maks 3 kali');
+  });
+
   const pass = results.filter((r) => r[0] === 'PASS').length;
   results.forEach((r) => console.log(r[0] + ' | ' + r[1] + (r[2] ? '\n      → ' + r[2] : '')));
   console.log('JUMLAH PENGESAHAN IDENTITI: ' + pass + '/' + results.length + ' PASS');

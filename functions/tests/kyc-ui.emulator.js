@@ -78,6 +78,8 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     await pr.goto('http://127.0.0.1:8088/rider.html'); await signRider(pr);
     await pr.waitForFunction(() => /Lengkapkan Pengesahan Identiti/.test(document.getElementById('pendT').textContent) && !document.getElementById('pend').classList.contains('hide'), null, { timeout: 30000 });
     ok(await pr.getAttribute('#pendB', 'href') === 'pengesahan.html', 'pautan pengesahan');
+    await pr.waitForFunction(() => /Langkah anda: 0\/9 siap/.test(document.getElementById('pendL').textContent), null, { timeout: 15000 }); ok(/⬜ Maklumat MyKad/.test(await pr.textContent('#pendL')), 'senarai langkah dipaparkan');
+    if (SHOTS) await pr.screenshot({ path: SHOTS + '/kyc-rider-langkah.png' });
     ok(await pr.isHidden('#app'), 'app pesanan tersembunyi');
   });
 
