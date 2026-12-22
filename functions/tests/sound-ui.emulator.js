@@ -160,7 +160,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     await fetch(dbUrl('orders/' + O), { method: 'PATCH', body: JSON.stringify({ status: 'selesai' }) }); await waitKind(pc, 'done');
   });
   await T('CUSTOMER: menu utama ada "Bunyi Notifikasi" — 7 jenis bunyi Pelanggan', async () => {
-    await pc.goto('http://127.0.0.1:8088/customer.html'); await pc.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length === 9, null, { timeout: 30000 });
+    await pc.goto('http://127.0.0.1:8088/customer.html'); await pc.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length === 10, null, { timeout: 30000 });
     await pc.locator('#proGrid .mrp-t', { hasText: 'Bunyi Notifikasi' }).click(); await pc.waitForSelector('#mrkSnd .mo', { timeout: 5000 });
     await pc.click('#mrkSnd [data-x="split"]'); await pc.waitForSelector('#mrkSnd .ct');
     const L = await pc.$$eval('#mrkSnd .cr b', (e) => e.map((x) => x.textContent));
@@ -171,7 +171,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   const pr = await cr.newPage(); pr.on('pageerror', (e) => errs.push('rider :: ' + e.message));
   await T('RIDER: "Bunyi notifikasi" (menu & butang) membuka tetapan; Rider OS tiada lagi pilihan "Suara Robot"', async () => {
     await pr.goto('http://127.0.0.1:8088/rider.html'); await pr.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.bunyi@example.test', 'Rahsia123!'));
-    await pr.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length === 9 && !document.getElementById('app').classList.contains('hide'), null, { timeout: 40000 }).catch(async (e) => { throw new Error('tidak dimuat: ' + await pr.evaluate(() => document.body.innerText.slice(0, 200).replace(/\n/g, ' / ') + ' | app=' + (document.getElementById('app') || {}).className + ' | grid=' + document.querySelectorAll('#proGrid .mrp-t').length + ' | snd=' + !!window.MRKSound)); });
+    await pr.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length === 10 && !document.getElementById('app').classList.contains('hide'), null, { timeout: 40000 }).catch(async (e) => { throw new Error('tidak dimuat: ' + await pr.evaluate(() => document.body.innerText.slice(0, 200).replace(/\n/g, ' / ') + ' | app=' + (document.getElementById('app') || {}).className + ' | grid=' + document.querySelectorAll('#proGrid .mrp-t').length + ' | snd=' + !!window.MRKSound)); });
     await pr.locator('#proGrid .mrp-t', { hasText: 'Bunyi Notifikasi' }).click(); await pr.waitForSelector('#mrkSnd .mo', { timeout: 5000 });
     await pr.click('#mrkSnd [data-x="close"]'); await pr.evaluate(() => document.getElementById('tstSnd').click()); await pr.waitForSelector('#mrkSnd .mo', { timeout: 5000 });
     const os = fs.readFileSync(ROOT + '/rider-os.js', 'utf8'); ok(!/Suara Robot|speechSynthesis/.test(os) && /MRKSound\.open\(\)/.test(os), 'rider-os');

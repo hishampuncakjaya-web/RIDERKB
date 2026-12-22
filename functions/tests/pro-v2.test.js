@@ -102,6 +102,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const logs = Object.values(await val('ai/log'));
     expect(logs.length === 1 && logs[0].qLen > 0 && !JSON.stringify(logs).includes('promosi'), JSON.stringify(logs));
   });
+  await T('AI STUDIO PROMOSI: mod promo guna arahan penulis iklan, TANPA konteks peribadi/sejarah; kuota harian sama; log tanda mode', async () => {
+    const r = await call('aiAsk', 'C1', { role: 'customer', mode: 'promo', message: 'Platform: TikTok. Bahasa: Bahasa Melayu. Subjek: MYRIDERKU. Pautan: https://x.test/?ref=MRA1', history: [{ r: 'u', t: 'rahsia lama' }] });
+    const q = REQS[REQS.length - 1], sys = q.body.messages[0].content;
+    expect(/STUDIO PROMOSI/.test(sys) && /komisen/.test(sys) && !/Konteks:/.test(sys) && q.body.messages.length === 2 && !JSON.stringify(q.body).includes('rahsia lama'), JSON.stringify(q.body.messages).slice(0, 300));
+    expect(/Pautan: https:\/\/x\.test\/\?ref=MRA1/.test(q.body.messages[1].content) && r.remaining === 2, JSON.stringify(r));
+    const logs = Object.values(await val('ai/log')); expect(logs.some((l) => l.mode === 'promo' && l.uid === 'C1'), 'log mode');
+  });
   await T('AI: peranan disahkan pelayan (Customer menyamar Vendor ditolak; Admin perlu sesi Admin)', async () => {
     await fails(call('aiAsk', 'C1', { role: 'vendor', message: 'Hai' }), 'permission-denied');
     await fails(call('aiAsk', 'C1', { role: 'admin', message: 'Hai' }), 'permission-denied');

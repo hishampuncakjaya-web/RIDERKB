@@ -93,6 +93,11 @@
     + '.mrp-chat{display:flex;flex-direction:column;gap:8px;min-height:200px}'
     + '.mrp-m{max-width:86%;padding:10px 12px;border-radius:16px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}'
     + '.mrp-m.u{align-self:flex-end;background:#D3122A;color:#fff;border-bottom-right-radius:4px}.mrp-m.a{align-self:flex-start;background:#fff;border:1px solid #eceff4;border-bottom-left-radius:4px}'
+    + '.mrp-fab{position:fixed;right:14px;z-index:9990;width:58px;height:58px;border-radius:50%;border:3px solid #fff;padding:0;background:linear-gradient(135deg,#E8333F,#7A0A16);box-shadow:0 8px 22px rgba(122,10,22,.38);display:grid;place-items:center;touch-action:none;cursor:pointer;color:#fff}'
+    + '.mrp-fab img{width:40px;height:40px;border-radius:50%;background:#fff;pointer-events:none}.mrp-fab span{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#0F1B3D;color:#fff;font:800 9px/1 system-ui;padding:3px 6px;border-radius:8px;white-space:nowrap;pointer-events:none}'
+    + '.mrp-st label{display:block;font-weight:800;font-size:13px;margin:10px 0 4px;color:#4A0B13}.mrp-st input,.mrp-st select,.mrp-st textarea{width:100%;box-sizing:border-box;border:1px solid #dfe3ea;border-radius:12px;padding:10px 12px;font:inherit;font-size:14.5px;background:#fff}'
+    + '.mrp-st textarea{min-height:150px;resize:vertical}.mrp-st .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mrp-btn{width:100%;margin-top:10px;border:0;border-radius:14px;padding:12px;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(135deg,#E8333F,#9B0D1B);cursor:pointer}'
+    + '.mrp-btn.alt{background:#fff;color:#7A0A16;border:1.5px solid #F5CBAE}.mrp-btn:disabled{opacity:.55}.mrp-st .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.mrp-st .acts .mrp-btn{font-size:13.5px;padding:11px 6px}'
     + '.mrp-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mrp-chips button{border:1px solid #F5CBAE;background:#FDECEE;color:#3b2a00;border-radius:999px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}'
     + '.mrp-in{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #eceff4}.mrp-in input{flex:1;border:1px solid #dfe3ea;border-radius:14px;padding:12px;font:inherit;font-size:15px;min-width:0}'
     + '.mrp-in button{background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;border:0;border-radius:14px;width:48px;display:grid;place-items:center;cursor:pointer}.mrp-in button:disabled{opacity:.5}'
@@ -354,7 +359,14 @@
         }
         // Cop disahkan
         x.fillStyle = 'rgba(255,244,210,.75)'; x.font = '700 24px' + F; x.textAlign = 'center';
-        x.fillText(type === 'post' ? 'Dikongsi dari Komuniti MYRIDERKU' : '✔  Disahkan daripada rekod sebenar MYRIDERKU', cx, 1185); x.textAlign = 'left';
+        x.fillText(o.stamp || (type === 'post' ? 'Dikongsi dari Komuniti MYRIDERKU' : '✔  Disahkan daripada rekod sebenar MYRIDERKU'), cx, 1185); x.textAlign = 'left';
+        // QR pautan (Studio Promosi) — perlukan qrcode.js; jika tiada, poster kekal dengan pautan teks
+        if (o.qr && o.url && g.qrcode) { try {
+          var qr = g.qrcode(0, 'M'); qr.addData(String(o.url)); qr.make();
+          var n = qr.getModuleCount(), qs = 230, cell = qs / n, qx = cx - qs / 2, qy = 1212 - qs - 75;
+          rr(qx - 14, qy - 14, qs + 28, qs + 28, 22); x.fillStyle = '#fff'; x.fill(); x.fillStyle = '#111';
+          for (var r = 0; r < n; r++) for (var cc = 0; cc < n; cc++) if (qr.isDark(r, cc)) x.fillRect(qx + cc * cell, qy + r * cell, Math.ceil(cell), Math.ceil(cell));
+        } catch (e) {} }
         // Kaki: ajakan + pautan
         var fy = 1212; rr(70, fy, W - 140, 86, 43); x.fillStyle = goldGrad(fy, fy + 86); x.fill();
         x.fillStyle = '#2A0A0E'; x.font = '800 27px' + F; x.textAlign = 'center';
@@ -439,7 +451,7 @@
     var box = s.bd.querySelector('#mrpAi'), q = s.el.querySelector('#mrpQ'), go = s.el.querySelector('#mrpGo'), remain = null;
     var draw = function () {
       box.innerHTML = '<div class="mrp-hero"><img src="' + MASCOT + '" alt="Maskot MYRIDERKU" style="width:84px;height:84px"><div style="font-weight:900;margin-top:4px">Hai! Saya MYRIDERKU AI.</div><div class="mrp-note">Pembantu pintar anda. Jawapan AI mungkin tidak tepat — untuk hal bayaran dan polisi, rujuk Admin MYRIDERKU.</div></div>'
-        + '<div class="mrp-chips">' + QUICK[role].map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>'
+        + '<div class="mrp-chips"><button type="button" data-st="1" style="background:#0F1B3D;color:#fff;border-color:#0F1B3D">✨ Studio Promosi</button>' + QUICK[role].map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>'
         + '<div class="mrp-chat">' + hist.map(function (m) { return '<div class="mrp-m ' + (m.r === 'u' ? 'u' : 'a') + '">' + esc(m.t) + '</div>'; }).join('') + '</div>'
         + (remain != null ? '<div class="mrp-note" style="text-align:center;margin-top:8px">Baki soalan hari ini: ' + remain + '</div>' : '');
       s.bd.scrollTop = s.bd.scrollHeight;
@@ -457,7 +469,7 @@
         go.disabled = false; draw(); q.focus();
       });
     };
-    box.addEventListener('click', function (e) { var b = e.target.closest('.mrp-chips button'); if (b) ask(b.textContent); });
+    box.addEventListener('click', function (e) { var b = e.target.closest('.mrp-chips button'); if (!b) return; if (b.dataset.st) { s.close(); studio({ role: role }); return; } ask(b.textContent); });
     go.onclick = function () { ask(q.value); };
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') ask(q.value); });
     api().aiStatus(role).then(function (r) {
@@ -502,5 +514,87 @@
     }).catch(function () { el.innerHTML = ''; }); }
   }
 
-  g.MRPro = { community: community, grid: grid, shareReferral: shareReferral, wallet: wallet, share: share, shareCard: shareCard, makeCard: makeCard, perf: perf, ai: ai, sheet: sheet, toast: toast, icon: I, esc: esc };
+
+  /* ---------- Studio Promosi: kapsyen AI (aiAsk mode promo, kuota harian sama) + poster QR dalam telefon (percuma) ---------- */
+  var PLAT = ['TikTok', 'Facebook', 'Instagram', 'WhatsApp'], LANG = ['Bahasa Melayu', 'Bahasa Melayu loghat santai', 'English', 'Mandarin (中文)', 'Tamil'];
+  function studio(o) {
+    o = o || {};
+    var role = ['customer', 'rider', 'vendor', 'admin'].indexOf(o.role) >= 0 ? o.role : 'customer';
+    var subj0 = o.subject || (role === 'rider' ? 'Jom jadi Rider MYRIDERKU — jana pendapatan ikut masa sendiri' : role === 'vendor' ? 'Kedai saya kini di MYRIDERKU — tempah & dihantar terus' : 'MYRIDERKU — penghantaran & kedai tempatan seluruh Malaysia');
+    var opt = function (a) { return a.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); };
+    var s = sheet('Studio Promosi', '<div class="mrp-st">'
+      + '<div class="mrp-note">Jana kapsyen media sosial dengan MYRIDERKU AI dan poster ber-QR. Pautan anda disertakan supaya setiap pendaftaran & pesanan dikira kepada anda.</div>'
+      + '<label for="stS">Apa yang hendak dipromosi?</label><input id="stS" maxlength="160">'
+      + '<div class="r2"><div><label for="stP">Platform</label><select id="stP">' + opt(PLAT) + '</select></div><div><label for="stL">Bahasa</label><select id="stL">' + opt(LANG) + '</select></div></div>'
+      + '<button type="button" class="mrp-btn" id="stGo">✨ Jana kapsyen AI</button>'
+      + '<label for="stO">Kapsyen (boleh diubah)</label><textarea id="stO" maxlength="2200" placeholder="Tekan Jana kapsyen AI, atau tulis sendiri."></textarea>'
+      + '<div class="acts"><button type="button" class="mrp-btn alt" id="stC">Salin</button><button type="button" class="mrp-btn alt" id="stSh">Kongsi</button><button type="button" class="mrp-btn" id="stPo">Poster</button></div>'
+      + '<div class="mrp-note" id="stM" style="margin-top:8px"></div><div id="stImg"></div>'
+      + '<p class="mrp-note">Kapsyen AI mungkin tidak tepat — semak sebelum dikongsi. Perkongsian dibuat secara manual melalui akaun anda sendiri, ikut polisi setiap platform.</p></div>');
+    var $ = function (id) { return s.bd.querySelector('#' + id); }, msg = function (t) { $('stM').textContent = t || ''; };
+    $('stS').value = subj0;
+    var dash = function () { return api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data || {}; }).catch(function () { return {}; }) : Promise.resolve({}); };
+    // o.refShop: pautan kedai + kod rujukan Vendor sendiri (klik & pelanggan baharu dikira dalam statistik promosi)
+    var urlP = o.url && o.refShop ? dash().then(function (x) { return x.code ? o.url + (o.url.indexOf('?') < 0 ? '?' : '&') + 'ref=' + encodeURIComponent(x.code) : o.url; })
+      : o.url ? Promise.resolve(o.url) : (api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data && r.data.url; }).catch(function () { return null; }) : Promise.resolve(null));
+    var link = function () { return urlP.then(function (u) { return u || location.origin + '/index.html'; }); };
+    var cap = function () { return $('stO').value.trim(); };
+    $('stGo').onclick = function () {
+      var b = this; b.disabled = true; msg('MYRIDERKU AI sedang menulis…');
+      link().then(function (u) {
+        var q = 'Platform: ' + $('stP').value + '. Bahasa: ' + $('stL').value + '. Subjek: ' + $('stS').value.trim().slice(0, 160) + '. Pautan: ' + u + (o.hint ? '. Maklumat: ' + String(o.hint).slice(0, 160) : '');
+        return api().aiAsk(role, q.slice(0, 600), [], 'promo').then(function (r) { $('stO').value = r.data.answer; msg('Siap. Baki soalan AI hari ini: ' + r.data.remaining); });
+      }).catch(function (e) {
+        // AI tidak tersedia → templat asas supaya Studio tetap berguna (tiada dakwaan rekaan)
+        link().then(function (u) { if (!cap()) $('stO').value = $('stS').value.trim() + ' 🚀\n\nTempah & ikuti di sini 👉 ' + u + '\n\n#MYRIDERKU #Malaysia #PenghantaranTempatan'; });
+        msg('⚠️ ' + errMsg(e) + ' Templat asas disediakan — boleh diubah.');
+      }).then(function () { b.disabled = false; });
+    };
+    $('stC').onclick = function () { if (!cap()) return msg('Tiada kapsyen.'); (navigator.clipboard ? navigator.clipboard.writeText(cap()) : Promise.reject()).then(function () { msg('Kapsyen disalin ✔'); }).catch(function () { $('stO').select(); msg('Tekan lama untuk salin.'); }); };
+    $('stSh').onclick = function () { if (!cap()) return msg('Tiada kapsyen.'); if (navigator.share) navigator.share({ text: cap() }).catch(function () {}); else link().then(function (u) { share({ title: $('stS').value.trim(), text: cap(), url: u }); }); };
+    $('stPo').onclick = function () {
+      var b = this; b.disabled = true; msg('Menyediakan poster…');
+      link().then(function (u) {
+        var body = cap().replace(/https?:\/\/\S+/g, '').replace(/#\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 220);
+        return makeCard({ qr: true, stamp: 'Imbas QR atau tekan pautan untuk mula', kicker: o.kicker || 'MYRIDERKU', title: $('stS').value.trim().slice(0, 90), body: body || 'Imbas QR untuk mula.', url: u, img: o.img || null }).then(function (k) {
+          var file = k.blob && typeof File === 'function' ? new File([k.blob], 'myriderku-promosi.png', { type: 'image/png' }) : null;
+          var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+          $('stImg').innerHTML = '<img src="' + k.dataUrl + '" alt="Poster promosi" style="width:100%;border-radius:14px;margin-top:8px;display:block">'
+            + '<div class="acts" style="grid-template-columns:1fr 1fr">' + (canFile ? '<button type="button" class="mrp-btn" data-pf="1">Kongsi poster</button>' : '') + '<a class="mrp-btn alt" style="text-align:center;text-decoration:none" download="myriderku-promosi.png" href="' + k.dataUrl + '">Muat turun</a></div>';
+          var pf = $('stImg').querySelector('[data-pf]'); if (pf) pf.onclick = function () { navigator.share({ files: [file], text: cap() || u }).catch(function () {}); };
+          msg('Poster siap. QR membawa ke pautan anda.');
+        });
+      }).catch(function () { msg('Poster tidak dapat dijana pada peranti ini.'); }).then(function () { b.disabled = false; });
+    };
+    return s;
+  }
+
+  /* ---------- Butang terapung MYRIDERKU AI (muncul hanya jika AI aktif untuk peranan ini; boleh diseret ke atas/bawah) ---------- */
+  function fab(role, opt) {
+    opt = opt || {};
+    if (d.querySelector('.mrp-fab')) return;
+    var KEY = 'mrp_fab_ok_' + role, tries = 0;
+    var show = function () {
+      var b = d.createElement('button'); b.type = 'button'; b.className = 'mrp-fab'; b.setAttribute('aria-label', 'Buka MYRIDERKU AI');
+      b.innerHTML = '<img src="' + MASCOT + '" alt=""><span>AI</span>';
+      var H = function () { return g.innerHeight || 700; }, y0 = Number(localStorage.getItem('mrp_fab_b_' + role)) || opt.bottom || 96;
+      var setB = function (v) { v = Math.max(70, Math.min(H() - 140, v)); b.style.bottom = v + 'px'; return v; };
+      var cur = setB(y0), start = null, moved = false;
+      b.addEventListener('pointerdown', function (e) { start = { y: e.clientY, b: cur }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+      b.addEventListener('pointermove', function (e) { if (!start) return; var dy = start.y - e.clientY; if (Math.abs(dy) > 6) moved = true; if (moved) cur = setB(start.b + dy); });
+      b.addEventListener('pointerup', function () { if (moved) try { localStorage.setItem('mrp_fab_b_' + role, String(cur)); } catch (x) {} start = null; });
+      b.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; return; } ai(role); });
+      d.body.appendChild(b);
+    };
+    var check = function () {
+      var c = null; try { c = sessionStorage.getItem(KEY); } catch (e) {}
+      if (c === '1') return show(); if (c === '0') return;
+      if (!g.MYRIDERKU_V81) { if (++tries < 6) setTimeout(check, 2500); return; }
+      api().aiStatus(role).then(function (r) { var ok = !!(r.data && r.data.active); try { sessionStorage.setItem(KEY, ok ? '1' : '0'); } catch (e) {} if (ok) show(); })
+        .catch(function () { if (++tries < 6) setTimeout(check, 2500); });   // belum log masuk → cuba semula
+    };
+    setTimeout(check, 1500);
+  }
+
+  g.MRPro = { studio: studio, fab: fab, community: community, grid: grid, shareReferral: shareReferral, wallet: wallet, share: share, shareCard: shareCard, makeCard: makeCard, perf: perf, ai: ai, sheet: sheet, toast: toast, icon: I, esc: esc };
 })(window);

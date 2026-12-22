@@ -73,7 +73,7 @@
     perfBoard:['perfBoard',function(role,period){return {role:role,period:period}}],
     adminPerfConfig:['adminPerfConfig',function(p){return p||{}}],
     aiStatus:['aiStatus',function(role){return {role:role||'customer'}}],
-    aiAsk:['aiAsk',function(role,message,history){return {role:role||'customer',message:message,history:history||[]}}],
+    aiAsk:['aiAsk',function(role,message,history,mode){return {role:role||'customer',message:message,history:history||[],mode:mode||null}}],
     adminAiConfig:['adminAiConfig',function(set){return set?{set:set}:{}}],
     adminAiUsage:['adminAiUsage',function(){return {}}],
     featureFlags:['featureFlags',function(){return {}}],

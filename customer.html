@@ -308,8 +308,8 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=115"></script>
-<script src="myriderku-pro.js?v=12-mg"></script>
+<script src="v81-callables.js?v=116"></script>
+<script src="myriderku-pro.js?v=13-st"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=1-mg"></script>
 <script>
@@ -333,10 +333,12 @@ if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
   {label:'Affiliate',ic:'users',href:'pembimbing.html'},
   {label:'Wallet',ic:'wallet',tone:'gold',act:function(){MRPro.wallet({role:'customer'})}},
   {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:function(){MRPro.ai('customer')}},
+  {label:'Studio Promosi',ic:'promo',tone:'navy',act:function(){MRPro.studio({role:'customer'})}},
   {label:'Bunyi Notifikasi',ic:'bell',act:function(){MRKSound.open()}},
   {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
 ]);
 if(window.MRPro&&MRPro.community) MRPro.community(document.getElementById('proKom'),'customer');
+if(window.MRPro&&MRPro.fab) MRPro.fab('customer',{bottom:210});   /* MYRIDERKU AI terapung */
 /* Jemput Peniaga untuk Pelanggan: dipaparkan hanya bila suis Admin jemputPeniaga AKTIF (tiada butang hiasan). */
 (function tryInv(n){ const V=window.MYRIDERKU_V81; if(!V||!V.featureFlags){ if(n<20) setTimeout(()=>tryInv(n+1),500); return; }
   V.featureFlags().then(r=>{const f=r&&r.data&&r.data.flags, g=document.getElementById('proGrid'); if(!f||!f.jemputPeniaga||!g||document.getElementById('mgInv')) return;

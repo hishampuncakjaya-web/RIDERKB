@@ -183,12 +183,12 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=108-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=115"></script>
+<script src="v81-callables.js?v=116"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
-<script src="myriderku-pro.js?v=12-mg"></script>
+<script src="myriderku-pro.js?v=13-st"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=1"></script>
 <script src="kongsi-jejak.js?v=1"></script>
@@ -456,11 +456,13 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
     {label:'Affiliate',ic:'users',href:'pembimbing.html?as=vendor'},
     {label:'Prestasi',ic:'trophy',tone:'gold',act:()=>MRPro.perf('vendor')},
     {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('vendor')},
+    {label:'Studio Promosi',ic:'promo',tone:'navy',act:()=>MRPro.studio({role:'vendor',url:shopUrl(),refShop:true,subject:((shop&&shop.name)||'Kedai kami')+' kini di MYRIDERKU — tempah & dihantar terus',kicker:'KEDAI DI MYRIDERKU'})},
     {label:'Ulasan',ic:'star',act:()=>go('more')},
     {label:'Bunyi Notifikasi',ic:'bell',act:()=>MRKSound.open()},
     {label:'Bantuan',ic:'help',act:()=>{const a=$('#waAdm');a&&a.href&&open(a.href,'_blank','noopener')}}
   ]);
   /* Jemput Peniaga (P0): dipaparkan hanya bila suis Admin jemputPeniaga AKTIF — tiada butang hiasan. */
+  try{ if(MRPro.fab) MRPro.fab('vendor',{bottom:100}); }catch(_){}   /* MYRIDERKU AI terapung */
   try{ if(window.MRKHebahan) MRKHebahan.start('vendor',$('#proGrid')); }catch(_){}   /* Hebahan Admin */
   try{ if(window.MRKSokongan) MRKSokongan.start('vendor',$('#proGrid')); }catch(_){}   /* Chat Sokongan Admin */
   try{ MYRIDERKU_V81.featureFlags().then(r=>{const f=r&&r.data&&r.data.flags; const g=$('#proGrid'); if(!f||!f.jemputPeniaga||!g||document.getElementById('mgInv')) return;
