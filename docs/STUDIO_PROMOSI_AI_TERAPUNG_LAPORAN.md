@@ -23,6 +23,15 @@ Status: **dibina dan diuji dalam emulator/pelayar tempatan sahaja.** Ia hanya LI
   - Affiliate: butang "✨ AI" pada setiap produk, menggunakan pautan komisen produk itu.
 - Perkongsian dibuat secara manual melalui akaun pengguna sendiri. Tiada penerbitan automatik.
 
+## Video Promosi (9:16)
+- Butang "🎬 Jana Video Promosi" menghasilkan video **720×1280, kira-kira 12–16 saat**, terus dalam telefon (canvas + MediaRecorder). Tiada pelayan dan tiada kos.
+- Kandungan video:
+  1. Babak pembuka dengan logo dan tajuk beranimasi.
+  2. 1–4 ayat daripada kapsyen, dipaparkan satu demi satu.
+  3. Babak penutup dengan **QR dan pautan pengguna sendiri**.
+- Format video MP4 (H.264) jika pelayar menyokong. Jika tidak, WebM. Video boleh dikongsi terus atau dimuat turun.
+- Versi ini **tanpa suara**. Suara AI (Gemini TTS) belum dibina.
+
 ## Kos
 Kapsyen menggunakan model teks Gemini peringkat percuma yang sedia ada. Poster dijana dalam telefon. Tiada API baharu dan tiada penjanaan gambar AI (yang memerlukan bayaran).
 
@@ -31,7 +40,7 @@ Kapsyen menggunakan model teks Gemini peringkat percuma yang sedia ada. Poster d
 | Suite | Keputusan |
 |---|---|
 | pro-v2 | 19/19, termasuk ujian STUDIO PROMOSI baharu |
-| studio-ui.static | 11/11 |
+| studio-ui.static | 13/13 (termasuk video 720×1280, H.264, disemak dengan ffprobe) |
 | ui-e2e | 44/44 (grid kini 10 menu) |
 | sound-ui | 14/14 |
 | grow-ui | 19/19 |

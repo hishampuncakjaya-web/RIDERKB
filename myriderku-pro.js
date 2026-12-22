@@ -529,6 +529,7 @@
       + '<button type="button" class="mrp-btn" id="stGo">✨ Jana kapsyen AI</button>'
       + '<label for="stO">Kapsyen (boleh diubah)</label><textarea id="stO" maxlength="2200" placeholder="Tekan Jana kapsyen AI, atau tulis sendiri."></textarea>'
       + '<div class="acts"><button type="button" class="mrp-btn alt" id="stC">Salin</button><button type="button" class="mrp-btn alt" id="stSh">Kongsi</button><button type="button" class="mrp-btn" id="stPo">Poster</button></div>'
+      + '<button type="button" class="mrp-btn" id="stVd" style="background:linear-gradient(135deg,#0F1B3D,#2B3C7A)">🎬 Jana Video Promosi (9:16)</button>'
       + '<div class="mrp-note" id="stM" style="margin-top:8px"></div><div id="stImg"></div>'
       + '<p class="mrp-note">Kapsyen AI mungkin tidak tepat — semak sebelum dikongsi. Perkongsian dibuat secara manual melalui akaun anda sendiri, ikut polisi setiap platform.</p></div>');
     var $ = function (id) { return s.bd.querySelector('#' + id); }, msg = function (t) { $('stM').textContent = t || ''; };
@@ -566,8 +567,80 @@
         });
       }).catch(function () { msg('Poster tidak dapat dijana pada peranti ini.'); }).then(function () { b.disabled = false; });
     };
+    $('stVd').onclick = function () {
+      var b = this; if (!makeVideo.ok()) return msg('Telefon/pelayar ini tidak menyokong rakaman video. Guna Poster.');
+      b.disabled = true; msg('Menjana video… (±12 saat, jangan tutup skrin)');
+      link().then(function (u) {
+        return makeVideo({ kicker: o.kicker || 'MYRIDERKU', title: $('stS').value.trim().slice(0, 90), text: cap(), url: u }).then(function (v) {
+          var file = typeof File === 'function' ? new File([v.blob], 'myriderku-promosi.' + v.ext, { type: v.type }) : null;
+          var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] })), src = URL.createObjectURL(v.blob);
+          $('stImg').innerHTML = '<video src="' + src + '" controls playsinline loop style="width:100%;max-height:70vh;border-radius:14px;margin-top:8px;background:#000;display:block"></video>'
+            + '<div class="acts" style="grid-template-columns:1fr 1fr">' + (canFile ? '<button type="button" class="mrp-btn" data-vf="1">Kongsi video</button>' : '') + '<a class="mrp-btn alt" style="text-align:center;text-decoration:none" download="myriderku-promosi.' + v.ext + '" href="' + src + '">Muat turun</a></div>';
+          var vf = $('stImg').querySelector('[data-vf]'); if (vf) vf.onclick = function () { navigator.share({ files: [file], text: cap() || u }).catch(function () {}); };
+          msg('Video siap (' + v.ext.toUpperCase() + ', ' + Math.round(v.blob.size / 1024) + ' KB). Tampal kapsyen semasa memuat naik.');
+        });
+      }).catch(function (e) { msg('Video tidak dapat dijana: ' + errMsg(e)); }).then(function () { b.disabled = false; });
+    };
     return s;
   }
+
+  /* ---------- Video Promosi 9:16 dijana dalam telefon (canvas + MediaRecorder; tiada pelayan, tiada kos) ---------- */
+  function pickType() {
+    if (!g.MediaRecorder || !MediaRecorder.isTypeSupported) return null;
+    var L = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    for (var i = 0; i < L.length; i++) if (MediaRecorder.isTypeSupported(L[i])) return L[i];
+    return null;
+  }
+  function makeVideo(o) {
+    return new Promise(function (ok, bad) {
+      var type = pickType(); if (!type) return bad(new Error('Rakaman video tidak disokong.'));
+      var W = 720, H = 1280, c = d.createElement('canvas'); c.width = W; c.height = H;
+      var x = c.getContext('2d'), F = ' system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', cx = W / 2;
+      var lines = String(o.text || '').replace(/https?:\/\/\S+/g, '').replace(/#\S+/g, '').split(/(?<=[.!?])\s+|\n+/)
+        .map(function (t) { return t.trim(); }).filter(function (t) { return t.length > 2; }).slice(0, 4);
+      if (!lines.length) lines = ['Tempah mudah dari telefon', 'Rider tempatan hantar terus', 'Sokong kedai tempatan'];
+      var INTRO = 2.6, PER = 2.3, END = 3.4, T = INTRO + lines.length * PER + END;
+      var qr = null; try { if (g.qrcode && o.url) { qr = g.qrcode(0, 'M'); qr.addData(String(o.url)); qr.make(); } } catch (e) { qr = null; }
+      var wrap = function (t, maxW) { var w = t.split(/\s+/), out = [], l = ''; w.forEach(function (k) { var q = l ? l + ' ' + k : k; if (l && x.measureText(q).width > maxW) { out.push(l); l = k; } else l = q; }); if (l) out.push(l); return out.slice(0, 5); };
+      var ease = function (p) { p = Math.max(0, Math.min(1, p)); return 1 - Math.pow(1 - p, 3); };
+      var logo = function (lx, ly, sc) { x.save(); x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 6 * sc; x.strokeStyle = '#ff5a3c'; x.beginPath(); x.moveTo(lx + 3 * sc, ly + 23 * sc); x.lineTo(lx + 11 * sc, ly + 4 * sc); x.lineTo(lx + 18 * sc, ly + 15 * sc); x.stroke(); x.strokeStyle = '#C73448'; x.beginPath(); x.moveTo(lx + 18 * sc, ly + 15 * sc); x.lineTo(lx + 23 * sc, ly + 4 * sc); x.lineTo(lx + 31 * sc, ly + 23 * sc); x.stroke(); x.restore(); };
+      var frame = function (t) {
+        var gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#7A0A16'); gr.addColorStop(.55, '#2A0A0E'); gr.addColorStop(1, '#0F1B3D'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+        x.save(); x.translate(cx, H * .42); x.rotate(t * .15); x.fillStyle = 'rgba(255,233,163,.06)'; for (var i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.beginPath(); x.moveTo(0, 0); x.lineTo(-60, -1100); x.lineTo(60, -1100); x.fill(); } x.restore();
+        logo(48, 60, 1.6); x.fillStyle = '#fff'; x.font = '900 40px' + F; x.textAlign = 'left'; x.fillText('MYRIDERKU', 112, 96);
+        x.textAlign = 'center';
+        if (t < INTRO) {
+          var p = ease(t / .9);
+          x.globalAlpha = p; x.fillStyle = '#F2C94C'; x.font = '800 30px' + F; x.fillText(String(o.kicker || '').toUpperCase().slice(0, 34), cx, 560 + (1 - p) * 40);
+          x.fillStyle = '#fff'; x.font = '900 60px' + F; wrap(o.title || 'MYRIDERKU', W - 110).forEach(function (l, i) { var q = ease((t - .25 - i * .18) / .7); x.globalAlpha = q; x.fillText(l, cx, 660 + i * 74 + (1 - q) * 60); });
+          x.globalAlpha = 1;
+        } else if (t < INTRO + lines.length * PER) {
+          var k = Math.floor((t - INTRO) / PER), lt = (t - INTRO) - k * PER, a = Math.min(ease(lt / .5), 1 - ease((lt - PER + .35) / .35));
+          x.fillStyle = 'rgba(242,201,76,.9)'; x.font = '800 26px' + F; x.fillText((k + 1) + ' / ' + lines.length, cx, 520);
+          x.globalAlpha = Math.max(0, a); x.fillStyle = '#fff'; x.font = '900 52px' + F;
+          var ls = wrap(lines[k], W - 120); ls.forEach(function (l, i) { x.fillText(l, cx, 660 + i * 68 - (ls.length - 1) * 34 + (1 - ease(lt / .5)) * 50); });
+          x.globalAlpha = 1;
+        } else {
+          var e = ease((t - INTRO - lines.length * PER) / .7), qs = 360, qx = cx - qs / 2, qy = 470;
+          x.globalAlpha = e; x.fillStyle = '#fff'; x.font = '900 50px' + F; x.fillText('Imbas & mula sekarang', cx, 400);
+          x.beginPath(); if (x.roundRect) x.roundRect(qx - 22, qy - 22, qs + 44, qs + 44, 28); else x.rect(qx - 22, qy - 22, qs + 44, qs + 44); x.fill();
+          if (qr) { var n = qr.getModuleCount(), cl = qs / n; x.fillStyle = '#111'; for (var r = 0; r < n; r++) for (var cc = 0; cc < n; cc++) if (qr.isDark(r, cc)) x.fillRect(qx + cc * cl, qy + r * cl, Math.ceil(cl), Math.ceil(cl)); }
+          x.fillStyle = '#F2C94C'; x.font = '800 28px' + F; x.fillText(String(o.url || '').replace(/^https?:\/\//, '').slice(0, 40), cx, qy + qs + 80);
+          x.globalAlpha = 1;
+        }
+        // bar kemajuan
+        x.fillStyle = 'rgba(255,255,255,.15)'; x.fillRect(48, H - 70, W - 96, 6); x.fillStyle = '#F2C94C'; x.fillRect(48, H - 70, (W - 96) * Math.min(1, t / T), 6);
+        x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '700 24px' + F; x.fillText('Penghantaran & kedai tempatan · seluruh Malaysia', cx, H - 100);
+      };
+      var stream, rec, chunks = [], t0 = 0, iv = null;
+      try { frame(0); stream = c.captureStream(30); rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2500000 }); } catch (e) { return bad(e); }
+      rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.onstop = function () { clearInterval(iv); var bt = type.split(';')[0], blob = new Blob(chunks, { type: bt }); if (!blob.size) return bad(new Error('Video kosong.')); ok({ blob: blob, type: bt, ext: /mp4/.test(bt) ? 'mp4' : 'webm' }); };
+      rec.start(500); t0 = performance.now();
+      iv = setInterval(function () { var t = (performance.now() - t0) / 1000; frame(Math.min(t, T)); if (t >= T + .2 && rec.state === 'recording') rec.stop(); }, 33);
+    });
+  }
+  makeVideo.ok = function () { return !!(pickType() && d.createElement('canvas').captureStream); };
 
   /* ---------- Butang terapung MYRIDERKU AI (muncul hanya jika AI aktif untuk peranan ini; boleh diseret ke atas/bawah) ---------- */
   function fab(role, opt) {
@@ -596,5 +669,5 @@
     setTimeout(check, 1500);
   }
 
-  g.MRPro = { studio: studio, fab: fab, community: community, grid: grid, shareReferral: shareReferral, wallet: wallet, share: share, shareCard: shareCard, makeCard: makeCard, perf: perf, ai: ai, sheet: sheet, toast: toast, icon: I, esc: esc };
+  g.MRPro = { studio: studio, makeVideo: makeVideo, fab: fab, community: community, grid: grid, shareReferral: shareReferral, wallet: wallet, share: share, shareCard: shareCard, makeCard: makeCard, perf: perf, ai: ai, sheet: sheet, toast: toast, icon: I, esc: esc };
 })(window);
