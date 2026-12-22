@@ -544,7 +544,10 @@
       + '<button type="button" class="mrp-btn" id="stGo">✨ Jana kapsyen AI</button><div class="msg" id="stM"></div></div>'
       + '<div class="cd"><h4><i>2</i>Kapsyen anda</h4><textarea id="stO" maxlength="2200" aria-label="Kapsyen" placeholder="Tekan ✨ Jana kapsyen AI, atau tulis sendiri di sini."></textarea>'
       + '<div class="acts"><button type="button" class="mrp-btn alt" id="stC">📋 Salin</button><button type="button" class="mrp-btn alt" id="stSh">↗ Kongsi</button></div></div>'
-      + '<div class="cd"><h4><i>3</i>Poster & video</h4><div class="acts"><button type="button" class="mrp-btn" id="stPo">🖼️ Poster QR</button><button type="button" class="mrp-btn navy" id="stVd">🎬 Video 9:16</button></div><div class="msg" id="stM2"></div><div id="stImg"></div></div>'
+      + '<div class="cd"><h4><i>3</i>Poster & video</h4><button type="button" class="mrp-btn" id="stPo">🖼️ Poster QR</button>'
+      + '<label>Muzik video</label><div class="pl" id="stMu" style="grid-template-columns:repeat(3,1fr)">' + [['rawak', '🎲 Rawak'], ['ceria', '😄 Ceria'], ['santai', '🌙 Santai'], ['bertenaga', '⚡ Bertenaga'], ['tradisional', '🥁 Tradisional'], ['tiada', '🔇 Tiada']].map(function (m, i) { return '<button type="button" data-mu="' + m[0] + '"' + (i ? '' : ' class="on"') + '>' + m[1] + '</button>'; }).join('') + '</div>'
+      + '<label for="stVs">Skrip video (Hook → Masalah → Penyelesaian → CTA)</label><textarea id="stVs" style="min-height:118px;font-size:13.5px" placeholder="Tekan 🎬 Video baharu — MYRIDERKU AI tulis skrip baharu setiap kali. Anda boleh ubah sebelum jana semula."></textarea>'
+      + '<div class="acts"><button type="button" class="mrp-btn navy" id="stVd">🎬 Video baharu</button><button type="button" class="mrp-btn alt" id="stVr">🎲 Gaya lain</button></div><div class="msg" id="stM2"></div><div id="stImg"></div></div>'
       + '<p class="mrp-note" style="margin-top:12px">Kapsyen AI mungkin tidak tepat — semak sebelum dikongsi. Perkongsian dibuat secara manual melalui akaun anda sendiri, ikut polisi setiap platform.</p></div>');
     var $ = function (id) { return s.bd.querySelector('#' + id); }, curM = 'stM', msg = function (t) { $(curM).textContent = t || ''; };
     $('stS').value = subj0;
@@ -584,80 +587,210 @@
         });
       }).catch(function () { msg('Poster tidak dapat dijana pada peranti ini.'); }).then(function () { b.disabled = false; });
     };
-    $('stVd').onclick = function () { curM = 'stM2';
-      var b = this; if (!makeVideo.ok()) return msg('Telefon/pelayar ini tidak menyokong rakaman video. Guna Poster.');
-      b.disabled = true; msg('Menjana video… (±12 saat, jangan tutup skrin)');
-      link().then(function (u) {
-        return makeVideo({ kicker: o.kicker || 'MYRIDERKU', title: $('stS').value.trim().slice(0, 90), text: cap(), url: u }).then(function (v) {
+    $('stMu').onclick = function (e) { var t = e.target.closest('[data-mu]'); if (!t) return; [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === t); }); };
+    var lib = makeVideo.lib({ role: role, kicker: o.kicker, url: o.url }), vName = String(o.subject || $('stS').value || '').split(/ kini | dari | — | \(/)[0].trim().slice(0, 40);
+    var getScript = function (fresh) {
+      var cur = makeVideo.parse($('stVs').value);
+      if (cur && !fresh) return Promise.resolve(cur);
+      var q = 'Jenis: ' + ({ pelanggan: 'ajak orang guna MYRIDERKU', rider: 'ajak orang jadi Rider MYRIDERKU', kedai: 'promosi kedai di MYRIDERKU', produk: 'promosi produk pilihan di MYRIDERKU' }[lib]) + '. Subjek: ' + $('stS').value.trim().slice(0, 160) + '. Bahasa: ' + $('stL').value + '. Pilih situasi harian yang berbeza daripada biasa.';
+      return (api().aiAsk ? api().aiAsk(role, q.slice(0, 600), [], 'video').then(function (r) { var p = makeVideo.parse(r.data && r.data.answer); if (!p) throw new Error('format'); return p; }) : Promise.reject(new Error('x')))
+        .catch(function () { return makeVideo.script(lib, vName); });
+    };
+    var render = function (b, fresh) { curM = 'stM2';
+      if (!makeVideo.ok()) return msg('Telefon/pelayar ini tidak menyokong rakaman video. Guna Poster.');
+      var bs = [$('stVd'), $('stVr')]; bs.forEach(function (x) { x.disabled = true; }); msg(fresh ? 'MYRIDERKU AI sedang menulis skrip baharu…' : 'Menjana gaya baharu…');
+      var mu = (s.bd.querySelector('#stMu .on') || {}).getAttribute ? s.bd.querySelector('#stMu .on').getAttribute('data-mu') : 'rawak';
+      Promise.all([link(), getScript(fresh)]).then(function (r) {
+        var u = r[0], sc = r[1]; $('stVs').value = makeVideo.text(sc); msg('Menjana video… (±15 saat, jangan tutup skrin)');
+        return makeVideo({ script: sc, url: u, img: o.img || null, music: mu === 'rawak' ? null : mu }).then(function (v) {
           var file = typeof File === 'function' ? new File([v.blob], 'myriderku-promosi.' + v.ext, { type: v.type }) : null;
           var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] })), src = URL.createObjectURL(v.blob);
           $('stImg').innerHTML = '<video src="' + src + '" controls playsinline loop style="width:100%;max-height:70vh;border-radius:14px;margin-top:8px;background:#000;display:block"></video>'
             + '<div class="acts" style="grid-template-columns:1fr 1fr">' + (canFile ? '<button type="button" class="mrp-btn" data-vf="1">Kongsi video</button>' : '') + '<a class="mrp-btn alt" style="text-align:center;text-decoration:none" download="myriderku-promosi.' + v.ext + '" href="' + src + '">Muat turun</a></div>';
           var vf = $('stImg').querySelector('[data-vf]'); if (vf) vf.onclick = function () { navigator.share({ files: [file], text: cap() || u }).catch(function () {}); };
-          msg('Video siap (' + v.ext.toUpperCase() + ', ' + Math.round(v.blob.size / 1024) + ' KB). Tampal kapsyen semasa memuat naik.');
+          msg('Siap: gaya ' + v.theme + (v.music ? ' · muzik ' + v.music : ' · tanpa muzik') + ' (' + v.ext.toUpperCase() + ', ' + Math.round(v.blob.size / 1024) + ' KB). Tekan 🎲 untuk gaya lain.');
         });
-      }).catch(function (e) { msg('Video tidak dapat dijana: ' + errMsg(e)); }).then(function () { b.disabled = false; });
+      }).catch(function (e) { msg('Video tidak dapat dijana: ' + errMsg(e)); }).then(function () { bs.forEach(function (x) { x.disabled = false; }); });
     };
+    $('stVd').onclick = function () { render(this, true); };
+    $('stVr').onclick = function () { render(this, false); };
     return s;
   }
 
-  /* ---------- Video Promosi 9:16 dijana dalam telefon (canvas + MediaRecorder; tiada pelayan, tiada kos) ---------- */
-  function pickType() {
+  /* ---------- Video Promosi 9:16 dijana dalam telefon (canvas + MediaRecorder + Web Audio; tiada pelayan, tiada kos) ----------
+     Struktur: HOOK → MASALAH → PENYELESAIAN → CTA (QR pautan pengguna). Setiap video: tema, latar, animasi teks & muzik dipilih
+     secara rawak, jadi tiada dua video yang sama. Muzik dicipta oleh kod (bukan lagu orang) — tiada isu hak cipta. */
+  function pickType(audio) {
     if (!g.MediaRecorder || !MediaRecorder.isTypeSupported) return null;
-    var L = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    var L = (audio ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus'] : [])
+      .concat(['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']);
     for (var i = 0; i < L.length; i++) if (MediaRecorder.isTypeSupported(L[i])) return L[i];
     return null;
   }
+  var rnd = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  /* Perpustakaan skrip (digunakan bila AI tidak aktif/gagal). Situasi harian sebenar; tiada harga/angka/janji rekaan. */
+  var VLIB = {
+    pelanggan: { s: [
+      ['Hujan lebat, perut lapar?', 'Nak keluar beli makanan pun susah, jalan pula licin.', 'Tempah di MYRIDERKU — rider tempatan hantar terus ke pintu.'],
+      ['Sibuk kerja sampai lupa makan?', 'Tiada masa nak keluar, kedai pula jauh.', 'Pilih kedai berdekatan dalam MYRIDERKU, tunggu sahaja sampai.'],
+      ['Barang tertinggal di rumah kawan?', 'Nak ambil sendiri makan masa dan minyak.', 'MYRIDERKU hantarkan — boleh jejak rider secara langsung.'],
+      ['Anak demam, ubat dah habis?', 'Tak boleh tinggalkan anak seorang diri di rumah.', 'Minta rider MYRIDERKU belikan dan hantar ke rumah.'],
+      ['Teringin makanan kedai kampung?', 'Kedai kegemaran tiada dalam app besar.', 'Kedai tempatan kini di MYRIDERKU — sokong peniaga sekitar anda.'],
+      ['Nak kirim barang dalam bandar hari ini?', 'Servis pos biasa ambil masa berhari-hari.', 'Rider MYRIDERKU ambil dan hantar terus, hari yang sama.']],
+      c: ['Imbas QR & cuba sekarang', 'Daftar percuma hari ini', 'Tekan pautan, tempah sekarang'] },
+    rider: { s: [
+      ['Ada motor, ada masa terluang?', 'Masa lapang terbuang begitu sahaja.', 'Jadi Rider MYRIDERKU — ambil job ikut masa sendiri.'],
+      ['Nak kerja ikut jadual sendiri?', 'Kerja tetap susah nak seimbang dengan keluarga.', 'Rider MYRIDERKU pilih sendiri bila nak online.'],
+      ['Kenal jalan kampung sendiri?', 'Kepakaran tempatan tak pernah dihargai.', 'MYRIDERKU perlukan rider yang kenal kawasan sendiri.'],
+      ['Habis kerja, terus balik rumah?', 'Petang dan malam berlalu tanpa pendapatan tambahan.', 'Online sebagai Rider MYRIDERKU bila-bila anda sedia.'],
+      ['Pelajar perlukan duit belanja?', 'Kerja sambilan biasa ikat jadual kelas.', 'Rider MYRIDERKU fleksibel — anda tentukan masa.']],
+      c: ['Imbas QR & daftar Rider', 'Jom sertai hari ini', 'Tekan pautan & mula'] },
+    kedai: { s: [
+      ['Masakan sedap, tapi kedai sunyi?', 'Ramai orang tak tahu kedai ini wujud.', '{S} kini di MYRIDERKU — tempah terus dari telefon.'],
+      ['Tak sempat singgah kedai kegemaran?', 'Hujan, sibuk, jauh — selalu terlepas.', '{S} hantar ke rumah melalui rider MYRIDERKU.'],
+      ['Lapar? Tak payah beratur.', 'Waktu puncak, kedai penuh dan lama menunggu.', 'Tempah {S} di MYRIDERKU, rider ambilkan untuk anda.'],
+      ['Cari kedai tempatan yang betul-betul sedap?', 'Susah jumpa dalam app besar yang penuh iklan.', '{S} ada di MYRIDERKU — sokong peniaga tempatan.']],
+      c: ['Imbas QR & tempah sekarang', 'Cuba hari ini, tekan pautan', 'Tempah sekarang di MYRIDERKU'] },
+    produk: { s: [
+      ['Yang ini memang saya suka!', 'Selalu ragu nak beli barang tempatan secara online?', '{S} — tempah di MYRIDERKU, dihantar rider tempatan.'],
+      ['Tengah cari buah tangan?', 'Nak keluar cari pun tiada masa.', '{S} boleh ditempah di MYRIDERKU dan dihantar terus.'],
+      ['Ini pilihan saya minggu ini 👇', 'Barang bagus selalunya tersorok di kedai kecil.', '{S} kini di MYRIDERKU — senang tempah, terus sampai.']],
+      c: ['Imbas QR & dapatkan sekarang', 'Tekan pautan untuk tempah', 'Tempah melalui pautan saya'] }
+  };
+  function vScript(lib, name) {
+    var L = VLIB[lib] || VLIB.pelanggan, s = rnd(L.s), f = function (t) { return t.replace(/\{S\}/g, name || 'Kedai ini'); };
+    return { hook: f(s[0]), masalah: f(s[1]), penyelesaian: f(s[2]), cta: rnd(L.c) };
+  }
+  function parseScript(t) {
+    var g2 = function (k) { var m = new RegExp('^\\s*\\**' + k + '\\**\\s*[:：-]\\s*(.+)$', 'im').exec(String(t || '')); return m ? m[1].replace(/\*+/g, '').trim().slice(0, 110) : ''; };
+    var r = { hook: g2('HOOK'), masalah: g2('MASALAH'), penyelesaian: g2('PENYELESAIAN'), cta: g2('CTA') };
+    return r.hook && r.masalah && r.penyelesaian && r.cta ? r : null;
+  }
+  function scriptText(s) { return 'HOOK: ' + s.hook + '\nMASALAH: ' + s.masalah + '\nPENYELESAIAN: ' + s.penyelesaian + '\nCTA: ' + s.cta; }
+  var THEMES = [
+    { n: 'Merah Klasik', bg: ['#7A0A16', '#2A0A0E', '#0F1B3D'], ac: '#F2C94C', tag: '#E8333F' },
+    { n: 'Neon Malam', bg: ['#0B0F2A', '#1A0B3D', '#04121F'], ac: '#22E3FF', tag: '#FF2E9A' },
+    { n: 'Minimal Putih', bg: ['#FFFFFF', '#FFF4EE', '#FFE7DC'], ac: '#C8102E', tag: '#0F1B3D', dark: 1 },
+    { n: 'Pasar Malam', bg: ['#FF6B2C', '#E8333F', '#7A0A16'], ac: '#FFF35C', tag: '#0F1B3D' },
+    { n: 'Hijau Kampung', bg: ['#0E5E3A', '#0B3B2A', '#062019'], ac: '#F6D365', tag: '#FF8A3D' },
+    { n: 'Biru Laut', bg: ['#0F4C81', '#0A2E55', '#06182E'], ac: '#FFD166', tag: '#EF476F' }
+  ];
+  /* Muzik asli dijana kod: 4 mood, progresi & melodi rawak setiap video. */
+  function music(ac, out, mood, T) {
+    var t0 = ac.currentTime + 0.05, M = {
+      ceria: { bpm: 118 + Math.random() * 10, sc: [0, 2, 4, 5, 7, 9, 11], lead: 'square', kick: [0, 2], snare: [1, 3], hat: 2 },
+      santai: { bpm: 80 + Math.random() * 8, sc: [0, 2, 3, 5, 7, 8, 10], lead: 'sine', kick: [0, 2.5], snare: [1, 3], hat: 1 },
+      bertenaga: { bpm: 132 + Math.random() * 12, sc: [0, 2, 3, 5, 7, 8, 10], lead: 'sawtooth', kick: [0, 1, 2, 3], snare: [1, 3], hat: 4 },
+      tradisional: { bpm: 96 + Math.random() * 10, sc: [0, 2, 4, 7, 9], lead: 'triangle', kick: [0, 1.5, 2.5], snare: [1, 3], hat: 2 }
+    }[mood] || null;
+    if (!M) return;
+    var root = 48 + Math.floor(Math.random() * 7), beat = 60 / M.bpm, bars = Math.ceil(T / (beat * 4)) + 1;
+    var prog = rnd([[0, 5, 3, 4], [0, 3, 4, 3], [5, 3, 0, 4], [0, 4, 5, 3]]), hz = function (n) { return 440 * Math.pow(2, (n - 69) / 12); };
+    var deg = function (i) { var o = Math.floor(i / M.sc.length); return M.sc[((i % M.sc.length) + M.sc.length) % M.sc.length] + 12 * o; };
+    var master = ac.createGain(); master.gain.setValueAtTime(0, t0); master.gain.linearRampToValueAtTime(0.55, t0 + 0.4); master.gain.setValueAtTime(0.55, t0 + T - 1.2); master.gain.linearRampToValueAtTime(0, t0 + T); master.connect(out);
+    var nb = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate), nd = nb.getChannelData(0); for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    var tone = function (type, f, t, dur, vol) { var o = ac.createOscillator(), gn = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + 0.015); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(gn); gn.connect(master); o.start(t); o.stop(t + dur + 0.05); };
+    var noise = function (t, dur, vol, fType, fq) { var s = ac.createBufferSource(), f = ac.createBiquadFilter(), gn = ac.createGain(); s.buffer = nb; f.type = fType; f.frequency.value = fq; gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(gn); gn.connect(master); s.start(t); s.stop(t + dur + 0.02); };
+    var kick = function (t) { var o = ac.createOscillator(), gn = ac.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.18); gn.gain.setValueAtTime(0.9, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.25); o.connect(gn); gn.connect(master); o.start(t); o.stop(t + 0.3); };
+    var mel = Math.floor(Math.random() * 4) + 7;
+    for (var b = 0; b < bars; b++) {
+      var bt = t0 + b * beat * 4, ch = prog[b % 4];
+      if (bt > t0 + T) break;
+      [0, 2, 4].forEach(function (k) { tone(mood === 'santai' ? 'sine' : 'triangle', hz(root + 12 + deg(ch + k)), bt, beat * 3.8, mood === 'santai' ? 0.06 : 0.04); });   // kord
+      for (var q = 0; q < 4; q++) {
+        var qt = bt + q * beat;
+        tone('triangle', hz(root - 12 + deg(ch)), qt, beat * 0.9, 0.22);   // bass
+        if (M.kick.indexOf(q) >= 0 || M.kick.indexOf(q + 0.5) >= 0) kick(qt + (M.kick.indexOf(q + 0.5) >= 0 ? beat / 2 : 0));
+        if (M.snare.indexOf(q) >= 0) noise(qt, mood === 'tradisional' ? 0.12 : 0.18, mood === 'tradisional' ? 0.5 : 0.35, mood === 'tradisional' ? 'lowpass' : 'bandpass', mood === 'tradisional' ? 900 : 1800);
+        for (var h = 0; h < M.hat; h++) noise(qt + h * beat / M.hat, 0.04, 0.12, 'highpass', 7000);
+        for (var e = 0; e < 2; e++) { if (Math.random() < 0.65) { mel = Math.max(5, Math.min(14, mel + rnd([-2, -1, 1, 1, 2, 0]))); tone(M.lead, hz(root + 12 + deg(mel)), qt + e * beat / 2, beat * 0.45, M.lead === 'sine' ? 0.12 : 0.05); } }
+      }
+    }
+  }
+  function loadImgV(src) { return new Promise(function (ok) { if (!src || !/^https:\/\//.test(src)) return ok(null); var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; setTimeout(function () { ok(null); }, 6000); }); }
   function makeVideo(o) {
     if (o && o.url && !g.qrcode && !o._q) return loadQR().then(function () { return makeVideo(Object.assign({}, o, { _q: 1 })); });
+    if (o && o.img && !o._i) return loadImgV(o.img).then(function (im) { return makeVideo(Object.assign({}, o, { _i: 1, imgEl: im })); });
     return new Promise(function (ok, bad) {
-      var type = pickType(); if (!type) return bad(new Error('Rakaman video tidak disokong.'));
-      var W = 720, H = 1280, c = d.createElement('canvas'); c.width = W; c.height = H;
-      var x = c.getContext('2d'), F = ' system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', cx = W / 2;
-      var lines = String(o.text || '').replace(/https?:\/\/\S+/g, '').replace(/#\S+/g, '').split(/(?<=[.!?])\s+|\n+/)
-        .map(function (t) { return t.trim(); }).filter(function (t) { return t.length > 2; }).slice(0, 4);
-      if (!lines.length) lines = ['Tempah mudah dari telefon', 'Rider tempatan hantar terus', 'Sokong kedai tempatan'];
-      var INTRO = 2.6, PER = 2.3, END = 3.4, T = INTRO + lines.length * PER + END;
+      var AC = g.AudioContext || g.webkitAudioContext, moods = ['ceria', 'santai', 'bertenaga', 'tradisional'];
+      var mood = o.music === 'tiada' ? null : (moods.indexOf(o.music) >= 0 ? o.music : rnd(moods)), withA = !!(mood && AC);
+      var type = pickType(withA); if (!type) return bad(new Error('Rakaman video tidak disokong.'));
+      var th = o.theme != null && THEMES[o.theme] ? THEMES[o.theme] : rnd(THEMES), bgFx = rnd(['rays', 'bubbles', 'grid', 'confetti', 'waves']), txFx = rnd(['pop', 'slide', 'zoom', 'type']);
+      var sc = o.script || vScript('pelanggan'), W = 720, H = 1280, c = d.createElement('canvas'); c.width = W; c.height = H;
+      var x = c.getContext('2d'), F = ' system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', cx = W / 2, fg = th.dark ? '#0F1B3D' : '#fff';
+      var S = [{ k: 'hook', d: 3, tag: '', emo: rnd(['🤔', '😮', '👀', '⚡']) }, { k: 'masalah', d: 3, tag: 'MASALAH', emo: rnd(['😩', '😓', '🥲', '😤']) },
+        { k: 'penyelesaian', d: 3.6, tag: 'PENYELESAIAN', emo: rnd(['✅', '🛵', '🎉', '💡']) }, { k: 'cta', d: 4.2, tag: '', emo: '👇' }];
+      var T = 0; S.forEach(function (s) { s.t0 = T; T += s.d; });
       var qr = null; try { if (g.qrcode && o.url) { qr = g.qrcode(0, 'M'); qr.addData(String(o.url)); qr.make(); } } catch (e) { qr = null; }
-      var wrap = function (t, maxW) { var w = t.split(/\s+/), out = [], l = ''; w.forEach(function (k) { var q = l ? l + ' ' + k : k; if (l && x.measureText(q).width > maxW) { out.push(l); l = k; } else l = q; }); if (l) out.push(l); return out.slice(0, 5); };
+      var dots = []; for (var i = 0; i < 26; i++) dots.push({ x: Math.random() * W, y: Math.random() * H, r: 6 + Math.random() * 26, v: 20 + Math.random() * 60, c: rnd([th.ac, th.tag, fg]) });
+      var wrap = function (t, maxW) { var w = String(t).split(/\s+/), out = [], l = ''; w.forEach(function (k) { var q = l ? l + ' ' + k : k; if (l && x.measureText(q).width > maxW) { out.push(l); l = k; } else l = q; }); if (l) out.push(l); return out.slice(0, 6); };
       var ease = function (p) { p = Math.max(0, Math.min(1, p)); return 1 - Math.pow(1 - p, 3); };
-      var logo = function (lx, ly, sc) { x.save(); x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 6 * sc; x.strokeStyle = '#ff5a3c'; x.beginPath(); x.moveTo(lx + 3 * sc, ly + 23 * sc); x.lineTo(lx + 11 * sc, ly + 4 * sc); x.lineTo(lx + 18 * sc, ly + 15 * sc); x.stroke(); x.strokeStyle = '#C73448'; x.beginPath(); x.moveTo(lx + 18 * sc, ly + 15 * sc); x.lineTo(lx + 23 * sc, ly + 4 * sc); x.lineTo(lx + 31 * sc, ly + 23 * sc); x.stroke(); x.restore(); };
-      var frame = function (t) {
-        var gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#7A0A16'); gr.addColorStop(.55, '#2A0A0E'); gr.addColorStop(1, '#0F1B3D'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-        x.save(); x.translate(cx, H * .42); x.rotate(t * .15); x.fillStyle = 'rgba(255,233,163,.06)'; for (var i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.beginPath(); x.moveTo(0, 0); x.lineTo(-60, -1100); x.lineTo(60, -1100); x.fill(); } x.restore();
-        logo(48, 60, 1.6); x.fillStyle = '#fff'; x.font = '900 40px' + F; x.textAlign = 'left'; x.fillText('MYRIDERKU', 112, 96);
-        x.textAlign = 'center';
-        if (t < INTRO) {
-          var p = ease(t / .9);
-          x.globalAlpha = p; x.fillStyle = '#F2C94C'; x.font = '800 30px' + F; x.fillText(String(o.kicker || '').toUpperCase().slice(0, 34), cx, 560 + (1 - p) * 40);
-          x.fillStyle = '#fff'; x.font = '900 60px' + F; wrap(o.title || 'MYRIDERKU', W - 110).forEach(function (l, i) { var q = ease((t - .25 - i * .18) / .7); x.globalAlpha = q; x.fillText(l, cx, 660 + i * 74 + (1 - q) * 60); });
-          x.globalAlpha = 1;
-        } else if (t < INTRO + lines.length * PER) {
-          var k = Math.floor((t - INTRO) / PER), lt = (t - INTRO) - k * PER, a = Math.min(ease(lt / .5), 1 - ease((lt - PER + .35) / .35));
-          x.fillStyle = 'rgba(242,201,76,.9)'; x.font = '800 26px' + F; x.fillText((k + 1) + ' / ' + lines.length, cx, 520);
-          x.globalAlpha = Math.max(0, a); x.fillStyle = '#fff'; x.font = '900 52px' + F;
-          var ls = wrap(lines[k], W - 120); ls.forEach(function (l, i) { x.fillText(l, cx, 660 + i * 68 - (ls.length - 1) * 34 + (1 - ease(lt / .5)) * 50); });
-          x.globalAlpha = 1;
-        } else {
-          var e = ease((t - INTRO - lines.length * PER) / .7), qs = 360, qx = cx - qs / 2, qy = 470;
-          x.globalAlpha = e; x.fillStyle = '#fff'; x.font = '900 50px' + F; x.fillText('Imbas & mula sekarang', cx, 400);
-          x.beginPath(); if (x.roundRect) x.roundRect(qx - 22, qy - 22, qs + 44, qs + 44, 28); else x.rect(qx - 22, qy - 22, qs + 44, qs + 44); x.fill();
-          if (qr) { var n = qr.getModuleCount(), cl = qs / n; x.fillStyle = '#111'; for (var r = 0; r < n; r++) for (var cc = 0; cc < n; cc++) if (qr.isDark(r, cc)) x.fillRect(qx + cc * cl, qy + r * cl, Math.ceil(cl), Math.ceil(cl)); }
-          x.fillStyle = '#F2C94C'; x.font = '800 28px' + F; x.fillText(String(o.url || '').replace(/^https?:\/\//, '').slice(0, 40), cx, qy + qs + 80);
-          x.globalAlpha = 1;
-        }
-        // bar kemajuan
-        x.fillStyle = 'rgba(255,255,255,.15)'; x.fillRect(48, H - 70, W - 96, 6); x.fillStyle = '#F2C94C'; x.fillRect(48, H - 70, (W - 96) * Math.min(1, t / T), 6);
-        x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '700 24px' + F; x.fillText('Penghantaran & kedai tempatan · seluruh Malaysia', cx, H - 100);
+      var back = function (p) { p = Math.max(0, Math.min(1, p)); var s2 = 1.70158; return 1 + (s2 + 1) * Math.pow(p - 1, 3) + s2 * Math.pow(p - 1, 2); };
+      var logo = function (lx, ly, sc2) { x.save(); x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 6 * sc2; x.strokeStyle = '#ff5a3c'; x.beginPath(); x.moveTo(lx + 3 * sc2, ly + 23 * sc2); x.lineTo(lx + 11 * sc2, ly + 4 * sc2); x.lineTo(lx + 18 * sc2, ly + 15 * sc2); x.stroke(); x.strokeStyle = '#C73448'; x.beginPath(); x.moveTo(lx + 18 * sc2, ly + 15 * sc2); x.lineTo(lx + 23 * sc2, ly + 4 * sc2); x.lineTo(lx + 31 * sc2, ly + 23 * sc2); x.stroke(); x.restore(); };
+      var bg = function (t) {
+        var gr = x.createLinearGradient(0, 0, W * .3, H); gr.addColorStop(0, th.bg[0]); gr.addColorStop(.55, th.bg[1]); gr.addColorStop(1, th.bg[2]); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+        x.save(); x.globalAlpha = th.dark ? .08 : .1;
+        if (bgFx === 'rays') { x.translate(cx, H * .45); x.rotate(t * .2); x.fillStyle = th.ac; for (var i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.beginPath(); x.moveTo(0, 0); x.lineTo(-60, -1100); x.lineTo(60, -1100); x.fill(); } }
+        else if (bgFx === 'grid') { x.strokeStyle = th.ac; x.lineWidth = 2; var off = (t * 40) % 80; for (var gx = -80; gx < W + 80; gx += 80) { x.beginPath(); x.moveTo(gx + off, 0); x.lineTo(gx + off, H); x.stroke(); } for (var gy = -80; gy < H + 80; gy += 80) { x.beginPath(); x.moveTo(0, gy + off); x.lineTo(W, gy + off); x.stroke(); } }
+        else if (bgFx === 'waves') { x.fillStyle = th.ac; for (var k = 0; k < 4; k++) { x.beginPath(); x.moveTo(0, H); for (var wx = 0; wx <= W; wx += 20) x.lineTo(wx, H * (.62 + k * .09) + Math.sin(wx / 90 + t * (1.4 + k * .3) + k) * 26); x.lineTo(W, H); x.fill(); } }
+        else { x.globalAlpha = th.dark ? .14 : .18; dots.forEach(function (p) { var yy = (p.y - t * p.v) % H; if (yy < 0) yy += H; x.fillStyle = p.c; x.beginPath(); if (bgFx === 'confetti') { x.save(); x.translate(p.x, yy); x.rotate(t * 2 + p.r); x.fillRect(-p.r / 2, -p.r / 5, p.r, p.r / 2.5); x.restore(); } else { x.arc(p.x, yy, p.r, 0, 7); x.fill(); } }); }
+        x.restore();
+        logo(48, 60, 1.6); x.fillStyle = fg; x.font = '900 40px' + F; x.textAlign = 'left'; x.fillText('MYRIDERKU', 112, 96);
       };
-      var stream, rec, chunks = [], t0 = 0, iv = null;
-      try { frame(0); stream = c.captureStream(30); rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2500000 }); } catch (e) { return bad(e); }
+      var bigText = function (txt, y0, lt, size, color) {
+        x.font = '900 ' + size + 'px' + F; x.fillStyle = color; x.textAlign = 'center';
+        var ls = wrap(txt, W - 110), lh = size * 1.22, top = y0 - (ls.length - 1) * lh / 2, words = 0, total = String(txt).split(/\s+/).length;
+        ls.forEach(function (l, i) {
+          var p = ease((lt - .1 - i * .14) / .5), y = top + i * lh;
+          x.save();
+          if (txFx === 'slide') { x.globalAlpha = p; x.translate((1 - p) * (i % 2 ? -260 : 260), 0); x.fillText(l, cx, y); }
+          else if (txFx === 'zoom') { var z = back((lt - i * .12) / .55); x.globalAlpha = Math.min(1, p * 1.5); x.translate(cx, y); x.scale(Math.max(.01, z), Math.max(.01, z)); x.fillText(l, 0, 0); }
+          else if (txFx === 'type') { var n = Math.floor(Math.max(0, lt - .1) * 26) - words; var vis = Math.max(0, Math.min(l.length, n)); x.fillText(l.slice(0, vis), cx, y); words += l.length; }
+          else { var wl = l.split(' '), ww = x.measureText(l).width, sx = cx - ww / 2; x.textAlign = 'left'; wl.forEach(function (w, j) { var q = back((lt - .05 - (words + j) * (Math.min(1.2, 1.6 / total))) / .35); x.globalAlpha = Math.max(0, Math.min(1, q)); var wx = sx + x.measureText(wl.slice(0, j).join(' ') + (j ? ' ' : '')).width, mw = x.measureText(w).width; x.save(); x.translate(wx + mw / 2, y); x.scale(Math.max(.01, q), Math.max(.01, q)); x.fillText(w, -mw / 2, 0); x.restore(); }); words += wl.length; }
+          x.restore();
+        });
+        return top + ls.length * lh;
+      };
+      var pill = function (txt, y, col) { x.font = '900 28px' + F; var w = x.measureText(txt).width + 44; x.fillStyle = col; x.beginPath(); if (x.roundRect) x.roundRect(cx - w / 2, y - 36, w, 52, 26); else x.rect(cx - w / 2, y - 36, w, 52); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(txt, cx, y); };
+      var frame = function (t) {
+        bg(t); var s = S[S.length - 1]; for (var i = 0; i < S.length; i++) if (t < S[i].t0 + S[i].d) { s = S[i]; break; }
+        var lt = t - s.t0, out = s.k === 'cta' ? 1 : 1 - ease((lt - s.d + .3) / .3);
+        x.save(); x.globalAlpha = Math.max(0, out);
+        if (lt < .12 && s.k !== 'hook') { x.fillStyle = th.ac; x.globalAlpha = .35 * (1 - lt / .12); x.fillRect(0, 0, W, H); x.globalAlpha = out; }   // kilat peralihan
+        x.textAlign = 'center';
+        if (s.k !== 'cta') {
+          var em = back(lt / .45); x.font = Math.round(120 * Math.max(.01, em)) + 'px' + F; x.fillText(s.emo, cx, 400);
+          if (s.tag) pill(s.tag, 500, s.k === 'masalah' ? th.tag : '#16A34A');
+          var endY = bigText(sc[s.k], s.k === 'hook' ? 690 : 680, lt, s.k === 'hook' ? 64 : 54, fg);
+          if (s.k === 'penyelesaian' && o.imgEl) { var ip = ease((lt - .5) / .5), iw = 380, ih = 260; x.globalAlpha = ip * out; x.save(); x.beginPath(); if (x.roundRect) x.roundRect(cx - iw / 2, endY + 10 + (1 - ip) * 40, iw, ih, 24); else x.rect(cx - iw / 2, endY + 10, iw, ih); x.clip(); var r = Math.max(iw / o.imgEl.width, ih / o.imgEl.height); x.drawImage(o.imgEl, cx - o.imgEl.width * r / 2, endY + 10 + (1 - ip) * 40 + ih / 2 - o.imgEl.height * r / 2, o.imgEl.width * r, o.imgEl.height * r); x.restore(); }
+        } else {
+          var e2 = ease(lt / .6), qs = 340, qx = cx - qs / 2, qy = 520;
+          x.globalAlpha = e2; bigText(sc.cta, 400, lt, 52, fg);
+          x.fillStyle = '#fff'; x.beginPath(); if (x.roundRect) x.roundRect(qx - 22, qy - 22, qs + 44, qs + 44, 28); else x.rect(qx - 22, qy - 22, qs + 44, qs + 44); x.fill();
+          if (qr) { var n = qr.getModuleCount(), cl = qs / n; x.fillStyle = '#111'; for (var rr = 0; rr < n; rr++) for (var cc = 0; cc < n; cc++) if (qr.isDark(rr, cc)) x.fillRect(qx + cc * cl, qy + rr * cl, Math.ceil(cl), Math.ceil(cl)); }
+          var pu = 1 + Math.sin(lt * 6) * .04, py = qy + qs + 100; x.save(); x.translate(cx, py); x.scale(pu, pu); x.translate(-cx, -py); pill('👆 Tekan pautan / imbas QR', py, th.tag); x.restore();
+          x.globalAlpha = e2; x.fillStyle = th.ac; x.font = '800 26px' + F; x.textAlign = 'center'; x.fillText(String(o.url || '').replace(/^https?:\/\//, '').slice(0, 44), cx, qy + qs + 170);
+        }
+        x.restore();
+        x.fillStyle = th.dark ? 'rgba(15,27,61,.12)' : 'rgba(255,255,255,.15)'; x.fillRect(48, H - 70, W - 96, 6); x.fillStyle = th.ac; x.fillRect(48, H - 70, (W - 96) * Math.min(1, t / T), 6);
+        x.fillStyle = th.dark ? 'rgba(15,27,61,.7)' : 'rgba(255,255,255,.75)'; x.font = '700 24px' + F; x.textAlign = 'center'; x.fillText('Penghantaran & kedai tempatan · seluruh Malaysia', cx, H - 100);
+      };
+      var stream, rec, chunks = [], t0 = 0, iv = null, ac = null;
+      try {
+        frame(0); stream = c.captureStream(30);
+        if (withA) { try { ac = new AC(); var dest = ac.createMediaStreamDestination(); music(ac, dest, mood, T); var at = dest.stream.getAudioTracks()[0]; if (at) stream.addTrack(at); } catch (e) { ac = null; } }
+        rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2500000 });
+      } catch (e) { return bad(e); }
       rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
-      rec.onstop = function () { clearInterval(iv); var bt = type.split(';')[0], blob = new Blob(chunks, { type: bt }); if (!blob.size) return bad(new Error('Video kosong.')); ok({ blob: blob, type: bt, ext: /mp4/.test(bt) ? 'mp4' : 'webm' }); };
-      rec.start(500); t0 = performance.now();
-      iv = setInterval(function () { var t = (performance.now() - t0) / 1000; frame(Math.min(t, T)); if (t >= T + .2 && rec.state === 'recording') rec.stop(); }, 33);
+      rec.onstop = function () { clearInterval(iv); if (ac) ac.close().catch(function () {}); var bt = type.split(';')[0], blob = new Blob(chunks, { type: bt }); if (!blob.size) return bad(new Error('Video kosong.')); ok({ blob: blob, type: bt, ext: /mp4/.test(bt) ? 'mp4' : 'webm', theme: th.n, music: ac ? mood : null, script: sc }); };
+      (ac && ac.resume ? ac.resume() : Promise.resolve()).catch(function () {}).then(function () {
+        rec.start(500); t0 = performance.now();
+        iv = setInterval(function () { var t = (performance.now() - t0) / 1000; frame(Math.min(t, T)); if (t >= T + .2 && rec.state === 'recording') rec.stop(); }, 33);
+      });
     });
   }
+  makeVideo.lib = function (o) { var k = String(o.kicker || ''); return /PILIHAN/.test(k) || /produk=/.test(String(o.url || '')) ? 'produk' : o.role === 'vendor' ? 'kedai' : o.role === 'rider' ? 'rider' : 'pelanggan'; };
+  makeVideo.script = vScript; makeVideo.parse = parseScript; makeVideo.text = scriptText;
   makeVideo.ok = function () { return !!(pickType() && d.createElement('canvas').captureStream); };
 
   /* ---------- Butang terapung MYRIDERKU AI (muncul hanya jika AI aktif untuk peranan ini; boleh diseret ke atas/bawah) ---------- */

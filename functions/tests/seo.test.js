@@ -29,7 +29,7 @@ const now = Date.now();
   await db.ref().update({
     'vendors/VEND01': { approved: true, shop: 'Nasi Kerabu Kak Wok', createdAt: now },
     'vshops/VEND01': { name: 'Nasi Kerabu Kak Wok', open: true, cat: 'Makanan & Minuman', addr: 'Wakaf Bharu, Kelantan', coverV: 123, rating: { avg: 4.8, count: 12, sum: 58 } },
-    'vmenu/VEND01': { m1: { n: 'Nasi Kerabu <Special>', p: 8, on: true }, m2: { n: 'Air Kelapa', p: 4, pp: 3, on: true }, m3: { n: 'Item Disorok', p: 5, on: false } },
+    'vmenu/VEND01': { m1: { n: 'Nasi Kerabu <Special>', p: 8, on: true }, m2: { n: 'Air Kelapa', p: 4, pp: 3, on: true, img: ['https://res.cloudinary.com/demo/image/upload/a.jpg'] }, m3: { n: 'Item Disorok', p: 5, on: false } },
     'vshops/VEND02': { name: 'Kedai Gantung', open: true, suspended: true }, 'vmenu/VEND02': { x: { n: 'X', p: 1 } },
     'vshops/VEND03': { name: 'Kedai Arkib', open: true }, 'settings/vendorArchive/VEND03': { at: now },
     'customers/PBM001': { name: 'Pembimbing', createdAt: now },
@@ -46,6 +46,7 @@ const now = Date.now();
     expect(b.includes('RM' + vPrice(8).toFixed(2)) && b.includes('RM' + vPrice(3).toFixed(2)), 'harga pelanggan (promo diguna)');
     expect(!b.includes('Item Disorok') && b.includes('Nasi Kerabu &lt;Special&gt;') && !b.includes('<Special>'), 'disorok/escape');
     expect(!/komisen|caj platform|markup/i.test(b), 'tiada maklumat dalaman');
+    expect(b.includes('src="https://res.cloudinary.com/demo/image/upload/a.jpg"'), 'gambar produk (tatasusunan img)');
     expect(b.includes('href="https://riderkb-fe7e1.web.app/customer-shop.html?kedai=VEND01"'), 'CTA terus ke kedai');
   });
   await T('Halaman kedai dengan ?ref=KOD → butang Tempah melalui /r/KOD?k= (klik dikira bila ditekan)', async () => {

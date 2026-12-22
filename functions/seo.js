@@ -58,7 +58,7 @@ module.exports = (db, opts) => {
       ...(s.lat && s.lng && isFinite(+s.lat) && isFinite(+s.lng) ? { geo: { '@type': 'GeoCoordinates', latitude: +s.lat, longitude: +s.lng } } : {}),
       ...(rating ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: rating.avg, reviewCount: rating.count } } : {}),
       ...(top.length ? { hasMenu: { '@type': 'Menu', hasMenuItem: top.slice(0, 20).map(([, m]) => ({ '@type': 'MenuItem', name: clean(m.n, 80), offers: { '@type': 'Offer', price: vPrice(base(m)).toFixed(2), priceCurrency: 'MYR' } })) } } : {}) };
-    const row = ([, m]) => { const im = httpsImg(m.img); const out = m.st === 0;
+    const row = ([, m]) => { const im = httpsImg(Array.isArray(m.img) ? m.img[0] : (m.img && typeof m.img === 'object' ? Object.values(m.img)[0] : m.img)); const out = m.st === 0;
       return '<li' + (out ? ' class="out"' : '') + '>' + (im ? '<img src="' + esc(im) + '" alt="' + esc(clean(m.n, 60)) + '" loading="lazy" width="64" height="64">' : '<span class="ph">🛍️</span>')
         + '<div><b>' + esc(clean(m.n, 80)) + '</b>' + (m.d ? '<small>' + esc(clean(m.d, 120)) + '</small>' : '') + '</div><em>' + (out ? 'Habis' : esc(rm(vPrice(base(m))))) + '</em></li>'; };
     const html = '<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'

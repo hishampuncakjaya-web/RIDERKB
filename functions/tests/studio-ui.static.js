@@ -26,10 +26,15 @@ const { chromium } = require('playwright');
   ok(/MRV1/.test(v), 'Kapsyen dipaparkan & boleh diubah');
   await p.locator('#stPo').click(); await p.waitForSelector('#stImg img', { timeout: 8000 }).then(() => ok(true, 'Poster ber-QR dijana')).catch(() => ok(false, 'poster'));
   ok(await p.evaluate(() => typeof window.qrcode === 'function'), 'qrcode.js dimuat automatik (halaman tanpa qrcode.js)');
-  // Video Promosi 9:16 (dijana dalam pelayar)
-  await p.locator('#stVd').click(); await p.waitForSelector('#stImg video', { timeout: 30000 }).then(() => ok(true, 'Video promosi dijana')).catch(async () => ok(false, 'video: ' + await p.textContent('#stM2')));
-  const vi = await p.evaluate(async () => { const v = document.querySelector('#stImg video'); if (!v) return null; await new Promise(r => { if (v.readyState >= 1) r(); else v.onloadedmetadata = r; setTimeout(r, 4000); }); return { w: v.videoWidth, h: v.videoHeight, m: document.querySelector('#stM2').textContent }; });
-  ok(vi && vi.w === 720 && vi.h === 1280 && /KB/.test(vi.m), 'Video 720x1280 (9:16) ' + JSON.stringify(vi));
+  // Video Promosi 9:16: Hook→Masalah→Penyelesaian→CTA, muzik asli, gaya rawak
+  await p.locator('#stVd').click(); await p.waitForSelector('#stImg video', { timeout: 40000 }).then(() => ok(true, 'Video promosi dijana')).catch(async () => ok(false, 'video: ' + await p.textContent('#stM2')));
+  const vi = await p.evaluate(async () => { const v = document.querySelector('#stImg video'); if (!v) return null; await new Promise(r => { if (v.readyState >= 1) r(); else v.onloadedmetadata = r; setTimeout(r, 4000); }); return { w: v.videoWidth, h: v.videoHeight, m: document.querySelector('#stM2').textContent, s: document.querySelector('#stVs').value }; });
+  ok(vi && vi.w === 720 && vi.h === 1280 && /KB/.test(vi.m), 'Video 720x1280 (9:16) ' + JSON.stringify(vi && vi.m));
+  ok(vi && /HOOK: .+\nMASALAH: .+\nPENYELESAIAN: .+\nCTA: .+/.test(vi.s) && /muzik (ceria|santai|bertenaga|tradisional)/.test(vi.m), 'Skrip 4 babak + muzik asli ' + JSON.stringify(vi && vi.s));
+  ok(await p.evaluate(() => CALLS.some(c => c[0] === 'aiAsk' && c[3] === 'video')), 'AI dipanggil dalam mod video');
+  const n0 = await p.evaluate(() => CALLS.length); await p.evaluate(() => { document.querySelector('#stVs').value = 'HOOK: Ujian hook\nMASALAH: Ujian masalah\nPENYELESAIAN: Ujian penyelesaian\nCTA: Ujian CTA'; });
+  await p.locator('#stMu [data-mu="tiada"]').click(); await p.locator('#stVr').click(); await p.waitForFunction(() => /tanpa muzik/.test(document.querySelector('#stM2').textContent), null, { timeout: 40000 });
+  ok(await p.evaluate((n) => !CALLS.slice(n).some(c => c[0] === 'aiAsk') && /Ujian hook/.test(document.querySelector('#stVs').value), n0), '🎲 Gaya lain guna skrip sedia ada tanpa kuota AI; pilihan Tiada muzik');
   // vendor refShop
   await p.evaluate(() => { document.querySelectorAll('.mrp-ov').forEach(e => e.remove()); CALLS.length = 0; MRPro.studio({ role: 'vendor', url: 'https://x.test/customer-shop.html?kedai=V1', refShop: true }); });
   await p.locator('#stGo').click(); await p.waitForFunction(() => CALLS.some(c => c[0] === 'aiAsk'));

@@ -48,3 +48,25 @@ Kapsyen menggunakan model teks Gemini peringkat percuma yang sedia ada. Poster d
 | alert-ui | 8/8 |
 | promo-ui | 13/13 |
 | smoke | LULUS |
+
+## Video Promosi v2 — sentiasa berubah (Dis 2026)
+- **Struktur:** HOOK → MASALAH → PENYELESAIAN → CTA (QR dan pautan pengguna). Video kira-kira 14 saat, 720×1280.
+- **Skrip:**
+  - `🎬 Video baharu` meminta MYRIDERKU AI (`aiAsk` `mode:'video'`) menulis skrip baharu dengan situasi harian Malaysia yang berbeza setiap kali.
+  - Tiada konteks peribadi dihantar kepada AI. AI dilarang mereka harga, angka pendapatan atau janji, dan dilarang menyebut komisen.
+  - Jika AI tidak aktif, skrip diambil dari perpustakaan situasi sebenar (Pelanggan, Rider, Kedai, Produk).
+  - Skrip boleh diubah oleh pengguna.
+- **Gaya:**
+  - 6 tema warna, 5 latar bergerak dan 4 animasi teks dipilih secara rawak. Emoji babak juga rawak.
+  - `🎲 Gaya lain` menjana semula dengan skrip yang sama **tanpa menggunakan kuota AI**.
+  - Gambar produk (Affiliate) dimasukkan dalam babak Penyelesaian.
+- **Muzik asli dijana kod (Web Audio):**
+  - 4 mood: Ceria, Santai, Bertenaga dan Tradisional. Tempo, kunci, progresi dan melodi berubah setiap video.
+  - Ia bukan lagu orang, jadi tiada isu hak cipta.
+  - Ada pilihan Tiada muzik, supaya pengguna boleh tambah lagu trending dalam TikTok atau Reels.
+- **Format fail:**
+  - MP4 jika pelayar menyokong rakaman H.264 dan AAC.
+  - Jika tidak, WebM (VP9 dan Opus), yang diterima oleh TikTok, Facebook dan YouTube.
+- **Ujian (pelayar tempatan):**
+  - studio-ui.static 17/17.
+  - Video bermuzik disemak dengan ffprobe: ada aliran video dan aliran audio, dan audio tidak senyap (puncak -5.4 dB).

@@ -108,6 +108,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     expect(/STUDIO PROMOSI/.test(sys) && /komisen/.test(sys) && !/Konteks:/.test(sys) && q.body.messages.length === 2 && !JSON.stringify(q.body).includes('rahsia lama'), JSON.stringify(q.body.messages).slice(0, 300));
     expect(/Pautan: https:\/\/x\.test\/\?ref=MRA1/.test(q.body.messages[1].content) && r.remaining === 2, JSON.stringify(r));
     const logs = Object.values(await val('ai/log')); expect(logs.some((l) => l.mode === 'promo' && l.uid === 'C1'), 'log mode');
+    await call('aiAsk', 'CVID1', { role: 'customer', mode: 'video', message: 'Subjek: MYRIDERKU', history: [{ r: 'u', t: 'rahsia lama' }] });
+    const v = REQS[REQS.length - 1], vs = v.body.messages[0].content;
+    expect(/SKRIP VIDEO/.test(vs) && /HOOK:/.test(vs) && /CTA:/.test(vs) && /komisen/.test(vs) && !/Konteks:/.test(vs) && v.body.messages.length === 2, 'mod video');
+    expect(Object.values(await val('ai/log')).some((l) => l.mode === 'video' && l.uid === 'CVID1'), 'log video');
   });
   await T('AI: peranan disahkan pelayan (Customer menyamar Vendor ditolak; Admin perlu sesi Admin)', async () => {
     await fails(call('aiAsk', 'C1', { role: 'vendor', message: 'Hai' }), 'permission-denied');

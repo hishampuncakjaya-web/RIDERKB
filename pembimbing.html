@@ -177,7 +177,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 <script src="v81-callables.js?v=116"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=1"></script>
-<script src="myriderku-pro.js?v=17-seo"></script>
+<script src="myriderku-pro.js?v=18-vid"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
@@ -214,7 +214,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   function loadProds(){ if(PRODS){ drawProds(); return; } if(typeof V.affiliateProducts!=='function'){ $('ppList').innerHTML='<div class="mut">Muat semula halaman.</div>'; return; }
     V.affiliateProducts().then(function(r){ PRODS=(r.data&&r.data.products)||[]; drawProds(); },function(e){ $('ppList').innerHTML='<div class="mut">Tidak dapat memuatkan: '+esc(e&&e.message||'cuba lagi')+'</div>'; }); }
   $('ppQ').oninput=drawProds;
-  $('ppList').onclick=function(e){ var t=e.target.closest('[data-pst]'); if(t&&MYCODE&&P&&P.studio){ var y=PRODS[+t.getAttribute('data-pst')]; P.studio({role:ROLE,url:prodUrl(y),subject:y.n+' dari '+y.shop+' ('+rm(y.price)+')',kicker:'PILIHAN SAYA DI MYRIDERKU'}); return; }
+  $('ppList').onclick=function(e){ var t=e.target.closest('[data-pst]'); if(t&&MYCODE&&P&&P.studio){ var y=PRODS[+t.getAttribute('data-pst')]; P.studio({role:ROLE,url:prodUrl(y),subject:y.n+' dari '+y.shop+' ('+rm(y.price)+')',kicker:'PILIHAN SAYA DI MYRIDERKU',img:y.img||null}); return; }
     var b=e.target.closest('[data-ps]'); if(!b||!MYCODE) return; var x=PRODS[+b.getAttribute('data-ps')];
     share({title:x.n,sheetTitle:'Kongsi produk',url:prodUrl(x),text:'Hai 😊 Cuba '+x.n+' dari '+x.shop+' di MYRIDERKU ('+rm(x.price)+'). Pesan di sini:'}); };
 

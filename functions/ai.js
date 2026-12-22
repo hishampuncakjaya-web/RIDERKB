@@ -36,6 +36,11 @@ const PROMPT = {
     + '(3) Jangan meminta atau menyimpan kata laluan, OTP atau maklumat kad. (4) Fungsi Top Up, Pindah Wang, Modal Pusingan dan Beli Guna Baki Wallet BELUM tersedia (Akan Datang). '
     + '(5) Kaedah bayaran ialah yang dipaparkan dalam app (tunai/COD, dan bayaran online jika ditawarkan). (6) Jangan reka fakta; gunakan konteks yang diberi.',
   // Studio Promosi: penulis iklan untuk menyebarkan MYRIDERKU (tiada konteks peribadi dihantar).
+  video: 'MOD SKRIP VIDEO: anda penulis skrip video pendek (15 saat) untuk MYRIDERKU, gaya TikTok/Reels. Struktur WAJIB: Hook → Masalah → Penyelesaian → CTA. '
+    + 'Gunakan situasi harian yang REALISTIK di Malaysia (contoh: hujan lebat tak boleh keluar, sibuk kerja, anak sakit, kedai sunyi pelanggan, nak duit tambahan). Setiap kali, pilih sudut/situasi yang BERBEZA dan kreatif. '
+    + 'Hook mesti menarik perhatian dalam 2 saat (soalan atau kenyataan mengejutkan, maks 8 patah perkataan). Masalah & Penyelesaian maks 12 patah perkataan setiap satu. CTA maks 8 patah perkataan. '
+    + 'Jangan reka harga, diskaun, hadiah, angka pendapatan atau janji yang tidak dinyatakan. Jangan sebut kadar komisen atau peratus. Jangan sebut jenama pesaing. '
+    + 'Balas TEPAT 4 baris sahaja tanpa teks lain:\nHOOK: ...\nMASALAH: ...\nPENYELESAIAN: ...\nCTA: ...',
   promo: 'MOD STUDIO PROMOSI: anda penulis iklan media sosial untuk MYRIDERKU. Tulis SATU kapsyen sedia-kongsi mengikut platform, bahasa dan subjek yang diminta. '
     + 'Gaya: menarik, jujur, mesra tempatan, ayat pendek, 2-5 emoji, ajakan bertindak yang jelas, 3-6 hashtag relevan (termasuk #MYRIDERKU). '
     + 'WAJIB: sertakan pautan yang diberi TEPAT seperti asal (jangan ubah atau pendekkan). DILARANG: reka harga, diskaun, hadiah, masa penghantaran atau dakwaan yang tidak diberi; '
@@ -160,14 +165,14 @@ module.exports = (db, requireAuth, isAdmin, keyParam) => {
     const hist = (Array.isArray(d.history) ? d.history : []).slice(-6)
       .filter((m) => m && (m.r === 'u' || m.r === 'a') && typeof m.t === 'string')
       .map((m) => ({ role: m.r === 'u' ? 'user' : 'assistant', content: m.t.replace(/\s+/g, ' ').slice(0, 600) }));
-    const promo = d.mode === 'promo';
+    const mode = d.mode === 'promo' || d.mode === 'video' ? d.mode : null, promo = !!mode;   // mod Studio: tiada konteks peribadi/sejarah dihantar
     const messages = promo
-      ? [{ role: 'system', content: PROMPT._ + '\n' + PROMPT.promo }, { role: 'user', content: text }]
+      ? [{ role: 'system', content: PROMPT._ + '\n' + PROMPT[mode] }, { role: 'user', content: text }]
       : [{ role: 'system', content: PROMPT._ + '\n' + PROMPT[role] + '\nKonteks: ' + (await context(role, uid)) }, ...hist, { role: 'user', content: text }];
     const r = await callProvider(c, messages);
     const cost = r.ok ? Math.round(((r.inTok * (Number(c.priceInPer1M) || 0) + r.outTok * (Number(c.priceOutPer1M) || 0)) / 1e6) * 1e6) / 1e6 : 0;
     await tx(db.ref('ai/usage/' + ym(now)), (m) => { m = m || {}; m.req = (m.req || 0) + 1; m.ok = (m.ok || 0) + (r.ok ? 1 : 0); m.tokens = (m.tokens || 0) + (r.ok ? r.inTok + r.outTok : 0); m.cost = Math.round(((m.cost || 0) + cost) * 1e6) / 1e6; m[role] = (m[role] || 0) + 1; return m; });
-    await db.ref('ai/log').push({ uid, role, at: now, ok: r.ok, err: r.err || null, mode: promo ? 'promo' : null, inTok: r.inTok || 0, outTok: r.outTok || 0, cost, qLen: text.length, provider: c.provider, model: c.model.slice(0, 60) });
+    await db.ref('ai/log').push({ uid, role, at: now, ok: r.ok, err: r.err || null, mode: mode, inTok: r.inTok || 0, outTok: r.outTok || 0, cost, qLen: text.length, provider: c.provider, model: c.model.slice(0, 60) });
     if (!r.ok) {
       // kembalikan kuota pengguna jika penyedia gagal
       await tx(db.ref('ai/day/' + ymd(now) + '/' + uid + '/n'), (n) => Math.max(0, Number(n || 0) - 1));
