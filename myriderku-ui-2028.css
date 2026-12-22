@@ -9,18 +9,18 @@ html body.role-rider,html body.role-vendor,html body.role-customer,html body.rol
 html body #styBtn{display:none!important}
 
 /* ---------- Header (Rider/Vendor/Admin) ---------- */
-html body:not(#_x) .hd:not(#_y){padding:16px 16px 14px!important;border-radius:0 0 22px 22px!important;border-bottom:0!important;box-shadow:0 10px 30px rgba(74,11,19,.18)!important;
+html body:not(#_x) header.hd:not(#_y){padding:16px 16px 14px!important;border-radius:0 0 22px 22px!important;border-bottom:0!important;box-shadow:0 10px 30px rgba(74,11,19,.18)!important;
   background:radial-gradient(120% 120% at 100% 0,rgba(211,18,42,.45),rgba(211,18,42,0) 55%),linear-gradient(140deg,#5A0C17,#2A060C)!important}
-html body:not(#_x) .hd:not(#_y):before,html body:not(#_x) .hd:not(#_y):after{display:none!important}
-html body:not(#_x) .hd:not(#_y) h1{font-size:21px!important;line-height:1.15!important;letter-spacing:-.2px!important;margin:4px 0 2px!important}
-html body:not(#_x) .hd:not(#_y) .tag{font-size:10px!important;letter-spacing:1.2px!important;padding:3px 9px!important;border-radius:999px!important;background:rgba(255,255,255,.12)!important;border:0!important;color:#fff!important;opacity:.9}
-html body:not(#_x) .hd:not(#_y) .sm{font-size:12.5px!important;opacity:.78}
-html body:not(#_x) .hd:not(#_y) .hdNav,html body:not(#_x) .hd:not(#_y)>div:last-child:not(:first-child){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:6px!important;padding:2px 0;margin-top:10px}
-html body:not(#_x) .hd:not(#_y) .hdNav::-webkit-scrollbar{display:none}
-html body:not(#_x) .hd:not(#_y) .hbtn,html body:not(#_x) .hd:not(#_y) .hc-admin-entry{flex:none;height:34px!important;min-height:34px!important;padding:0 12px!important;border-radius:999px!important;font-size:12.5px!important;font-weight:700!important;
+html body:not(#_x) header.hd:not(#_y):before,html body:not(#_x) header.hd:not(#_y):after{display:none!important}
+html body:not(#_x) header.hd:not(#_y) h1{font-size:21px!important;line-height:1.15!important;letter-spacing:-.2px!important;margin:4px 0 2px!important}
+html body:not(#_x) header.hd:not(#_y) .tag{font-size:10px!important;letter-spacing:1.2px!important;padding:3px 9px!important;border-radius:999px!important;background:rgba(255,255,255,.12)!important;border:0!important;color:#fff!important;opacity:.9}
+html body:not(#_x) header.hd:not(#_y) .sm{font-size:12.5px!important;opacity:.78}
+html body:not(#_x) header.hd:not(#_y) .hdNav,html body:not(#_x) header.hd:not(#_y)>div:last-child:not(:first-child){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:6px!important;padding:2px 0;margin-top:10px}
+html body:not(#_x) header.hd:not(#_y) .hdNav::-webkit-scrollbar{display:none}
+html body:not(#_x) header.hd:not(#_y) .hbtn,html body:not(#_x) header.hd:not(#_y) .hc-admin-entry{flex:none;height:34px!important;min-height:34px!important;padding:0 12px!important;border-radius:999px!important;font-size:12.5px!important;font-weight:700!important;
   background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:none!important;display:inline-flex!important;align-items:center;gap:6px;white-space:nowrap;position:static!important;width:auto!important}
-html body:not(#_x) .hd:not(#_y) .hc-admin-entry span{display:inline!important;font-size:12px;letter-spacing:.3px}
-html body:not(#_x) .hd:not(#_y) .hbtn svg{width:15px!important;height:15px!important}
+html body:not(#_x) header.hd:not(#_y) .hc-admin-entry span{display:inline!important;font-size:12px;letter-spacing:.3px}
+html body:not(#_x) header.hd:not(#_y) .hbtn svg{width:15px!important;height:15px!important}
 
 /* ---------- Kad ---------- */
 html body.role-rider .card,html body.role-vendor .card,html body.role-customer .card,html body.role-admin .card{border-radius:var(--u-r)!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important;background:var(--u-card)!important}
@@ -71,7 +71,7 @@ html body.role-admin .stat.s27 small{line-height:1.2!important;font-size:11.5px!
 
 /* ---------- Tab pil (Admin & lain-lain) ---------- */
 html body.role-admin .tabs button,html body.role-admin .seg button{border-radius:999px!important}
-html body:not(#_x) .hd:not(#_y) .hc-admin-entry{margin-top:8px}
+html body:not(#_x) header.hd:not(#_y) .hc-admin-entry{margin-top:8px}
 /* Elak kad statistik terlalu sempit */
 html body.role-admin .stat.s27 small{white-space:normal!important}
 
@@ -114,11 +114,34 @@ html body.mrk-console>header a{background:rgba(255,255,255,.12)!important;border
 html body.mrk-console .card{border-radius:var(--u-r)!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important}
 
 /* ================= Akademi Rider ================= */
-html body.pg-akademi{background:var(--u-bg)!important}
-html body.pg-akademi .hero{border-bottom:0!important;border-radius:0 0 24px 24px!important;box-shadow:0 10px 30px rgba(74,11,19,.18)!important;
+html body.pg-akademi,html body.pg-sub{background:var(--u-bg)!important}
+html body.pg-akademi .hero,html body.pg-sub .hero{border-bottom:0!important;border-radius:0 0 24px 24px!important;box-shadow:0 10px 30px rgba(74,11,19,.18)!important;
   background:radial-gradient(120% 140% at 100% 0,rgba(211,18,42,.45),rgba(211,18,42,0) 55%),linear-gradient(140deg,#5A0C17,#2A060C)!important}
-html body.pg-akademi .hero p{opacity:.85}
-html body.pg-akademi .card{border-radius:var(--u-r)!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important}
+html body.pg-akademi .hero p,html body.pg-sub .hero p{opacity:.85}
+html body.pg-akademi .card,html body.pg-sub .card{border-radius:var(--u-r)!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important}
 html body.pg-akademi .opt{border-color:var(--u-line)!important;background:#fff}
 html body.pg-akademi .opt.on{border-color:var(--u-red)!important;background:#FFF5F6!important}
-html body:not(#_x) .hd:not(#_y) .hbtn.hide,html body:not(#_x) .hd:not(#_y) [hidden],html body:not(#_x) .hd:not(#_y) .hide{display:none!important}
+html body:not(#_x) header.hd:not(#_y) .hbtn.hide,html body:not(#_x) header.hd:not(#_y) [hidden],html body:not(#_x) header.hd:not(#_y) .hide{display:none!important}
+html body.pg-sub .hero a#back{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-size:12.5px;color:#fff;text-decoration:none}
+html body.pg-sub main a:not(.btn),html body.pg-sub .card a:not(.btn){color:var(--u-red);font-weight:700;text-decoration:none}
+
+/* ================= Komuniti: kad siaran gaya media sosial moden ================= */
+html body.pg-komuniti .card.post{padding:16px!important;border-radius:22px!important;border:1px solid #EEF0F4!important;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px rgba(16,24,40,.07)!important;background:#fff!important}
+html body.pg-komuniti .post>.hd{display:flex!important;gap:12px!important;align-items:center!important;background:none!important;padding:0!important;margin:0 0 4px!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:inherit!important}
+html body.pg-komuniti .post>.hd:before,html body.pg-komuniti .post>.hd:after{display:none!important}
+html body.pg-komuniti .post .av{width:46px!important;height:46px!important;font-size:17px!important;box-shadow:0 0 0 3px #fff,0 0 0 5px #F2C9CF;background:linear-gradient(140deg,#E8333F,#9B0D1B)!important;color:#fff!important}
+html body.pg-komuniti .post .av.vendor{background:linear-gradient(140deg,#7A1A26,#3A0810)!important;box-shadow:0 0 0 3px #fff,0 0 0 5px #E6D3D6}
+html body.pg-komuniti .post .av.customer{background:linear-gradient(140deg,#F08A4B,#C4471C)!important;box-shadow:0 0 0 3px #fff,0 0 0 5px #F9D9C6}
+html body.pg-komuniti .post .av.admin{background:linear-gradient(140deg,#F2C94C,#C99A12)!important;color:#2b1d00!important;box-shadow:0 0 0 3px #fff,0 0 0 5px #F6E3A6}
+html body.pg-komuniti .post .hd .nm{font-size:15px!important;font-weight:800!important;color:#111827!important;margin-right:4px}
+html body.pg-komuniti .post .hd .tag{font:700 10.5px/1.5 inherit!important;letter-spacing:0!important;text-transform:none!important;padding:2px 8px!important;margin:0 4px 0 0!important;border-radius:999px!important;border:0!important}
+html body.pg-komuniti .post .hd .mut{font-size:12px!important;color:#9CA3AF!important;margin-top:2px}
+html body.pg-komuniti .post .hd button[data-more]{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#6B7280!important;background:transparent!important}
+html body.pg-komuniti .post .hd button[data-more]:active{background:#F3F4F6!important}
+html body.pg-komuniti .post .txt{font-size:15px!important;line-height:1.55!important;color:#1F2937!important;margin:12px 0 8px!important}
+html body.pg-komuniti .post .rev{background:linear-gradient(135deg,#FFFBEB,#FFF4D6)!important;border:0!important;border-radius:14px!important;padding:10px 12px!important}
+html body.pg-komuniti .post .pimg{border-radius:16px!important}
+html body.pg-komuniti .post .acts{gap:8px!important;border-top:0!important;padding-top:10px!important;margin-top:6px!important}
+html body.pg-komuniti .post .acts button{background:#F5F6F8!important;border-radius:999px!important;padding:9px 6px!important;color:#374151!important;font-weight:700!important;font-size:13.5px!important}
+html body.pg-komuniti .post .acts button.on{background:#FDECEE!important;color:var(--u-red)!important}
+html body.pg-komuniti .post .acts button.on svg{fill:currentColor}

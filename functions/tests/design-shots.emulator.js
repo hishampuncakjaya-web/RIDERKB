@@ -62,6 +62,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     const c = await ctx(false), p = await c.newPage(); p.on('pageerror', (e) => errs.push('p3 :: ' + e.message)); p.on('dialog', (d) => d.accept()); await p.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} });
     await p.goto('http://127.0.0.1:8088/rider.html'); await p.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.heb@example.test', 'Rahsia123!'));
     await p.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 8, null, { timeout: 40000 });
+    for (const n of ['pengeluaran', 'bank']) { await p.goto('http://127.0.0.1:8088/' + n + '.html?as=rider'); await p.waitForTimeout(4000); await p.screenshot({ path: SHOTS + '/' + PFX + '-' + n + '.png', fullPage: true }); }
     await p.goto('http://127.0.0.1:8088/akademi.html'); await p.waitForSelector('#sopQ input', { timeout: 40000 }).catch(() => errs.push('akademi :: tunggu')); await p.waitForTimeout(1500);
     await p.screenshot({ path: SHOTS + '/' + PFX + '-akademi.png', fullPage: true }); await c.close();
     const lg = new Function('return firebase.app("admin").auth().signInWithEmailAndPassword(' + JSON.stringify(ADMIN_EMAIL) + ',"AdminRahsia1!")');
@@ -75,6 +76,8 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     await p.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 8, null, { timeout: 40000 });
     for (const [n, u, w] of [['pembimbing', 'pembimbing.html?as=rider', () => /^MR/.test((document.getElementById('code') || {}).textContent || '')], ['liga', 'pembimbing.html?as=rider&tab=liga', () => /Kedudukan anda/.test(document.body.innerText)], ['komuniti', 'komuniti.html?as=rider', () => !document.getElementById('v-feed').classList.contains('hide')]]) {
       await p.goto('http://127.0.0.1:8088/' + u); await p.waitForFunction(w, null, { timeout: 40000 }).catch(() => errs.push(n + ' :: tunggu tamat')); await p.waitForTimeout(2000);
+      if (n === 'komuniti') { await p.evaluate(async () => { const V = window.MYRIDERKU_V81; for (const [t, k] of [['Tip hari ini: semak alamat dengan pelanggan sebelum bertolak, jimat masa & minyak 👍', 'tips'], ['Terima kasih semua pelanggan Kota Bharu hari ini! Hujan pun tetap sampai 🙏', 'pengalaman']]) { try { await V.social('post', { as: 'rider', text: t, kind: k }); } catch (e) { (window.__e = window.__e || []).push(String(e && e.message)); } } });
+        await p.reload(); await p.waitForFunction(() => document.querySelectorAll('.post').length > 0, null, { timeout: 30000 }).catch(() => errs.push('komuniti :: tiada siaran')); await p.waitForTimeout(1500); }
       await p.screenshot({ path: SHOTS + '/' + PFX + '-' + n + '.png', fullPage: true }); }
     await c.close();
     await shot('adminpro', 'admin-pro.html', new Function('return firebase.app("admin").auth().signInWithEmailAndPassword(' + JSON.stringify(ADMIN_EMAIL) + ',"AdminRahsia1!")'), () => /Dashboard/.test(document.body.innerText) && document.querySelectorAll('.kpi,[class*=kpi]').length > 0);
