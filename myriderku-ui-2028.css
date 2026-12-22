@@ -1,0 +1,76 @@
+/* MYRIDERKU UI 2028 — lapisan reka bentuk seragam (dimuat PALING AKHIR).
+   Tujuan: satu rupa moden & konsisten untuk Customer, Rider, Vendor, Admin tanpa mengubah fungsi.
+   Hanya gaya visual: tiada perubahan data, aliran, komisen atau pembayaran. */
+:root{--u-bg:#F5F6F8;--u-card:#fff;--u-ink:#111827;--u-mut:#6B7280;--u-line:#ECEEF2;--u-red:#D3122A;--u-red2:#A50E22;--u-navy:#4A0B13;
+  --u-r:18px;--u-sh:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.06)}
+
+/* ---------- Asas ---------- */
+html body.role-rider,html body.role-vendor,html body.role-customer,html body.role-admin{background:var(--u-bg)!important;-webkit-font-smoothing:antialiased}
+html body #styBtn{display:none!important}
+
+/* ---------- Header (Rider/Vendor/Admin) ---------- */
+html body:not(#_x) .hd:not(#_y){padding:16px 16px 14px!important;border-radius:0 0 22px 22px!important;border-bottom:0!important;box-shadow:0 10px 30px rgba(74,11,19,.18)!important;
+  background:radial-gradient(120% 120% at 100% 0,rgba(211,18,42,.45),rgba(211,18,42,0) 55%),linear-gradient(140deg,#5A0C17,#2A060C)!important}
+html body:not(#_x) .hd:not(#_y):before,html body:not(#_x) .hd:not(#_y):after{display:none!important}
+html body:not(#_x) .hd:not(#_y) h1{font-size:21px!important;line-height:1.15!important;letter-spacing:-.2px!important;margin:4px 0 2px!important}
+html body:not(#_x) .hd:not(#_y) .tag{font-size:10px!important;letter-spacing:1.2px!important;padding:3px 9px!important;border-radius:999px!important;background:rgba(255,255,255,.12)!important;border:0!important;color:#fff!important;opacity:.9}
+html body:not(#_x) .hd:not(#_y) .sm{font-size:12.5px!important;opacity:.78}
+html body:not(#_x) .hd:not(#_y) .hdNav,html body:not(#_x) .hd:not(#_y)>div:last-child:not(:first-child){flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:6px!important;padding:2px 0;margin-top:10px}
+html body:not(#_x) .hd:not(#_y) .hdNav::-webkit-scrollbar{display:none}
+html body:not(#_x) .hd:not(#_y) .hbtn,html body:not(#_x) .hd:not(#_y) .hc-admin-entry{flex:none;height:34px!important;min-height:34px!important;padding:0 12px!important;border-radius:999px!important;font-size:12.5px!important;font-weight:700!important;
+  background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important;box-shadow:none!important;display:inline-flex!important;align-items:center;gap:6px;white-space:nowrap;position:static!important;width:auto!important}
+html body:not(#_x) .hd:not(#_y) .hc-admin-entry span{display:inline!important;font-size:12px;letter-spacing:.3px}
+html body:not(#_x) .hd:not(#_y) .hbtn svg{width:15px!important;height:15px!important}
+
+/* ---------- Kad ---------- */
+html body.role-rider .card,html body.role-vendor .card,html body.role-customer .card,html body.role-admin .card{border-radius:var(--u-r)!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important;background:var(--u-card)!important}
+html body:not(#_x) .card.r26-card{margin-bottom:0!important}
+html body:not(#_x) #mrkSokongan{margin-top:0!important}
+
+/* ---------- Grid menu (semua app) ---------- */
+html body:not(#_x) .mrp-grid{background:#fff;border:1px solid var(--u-line);border-radius:20px;padding:14px 8px 8px;box-shadow:var(--u-sh);gap:4px 2px!important}
+html body:not(#_x) .mrp-grid .mrp-t:not(#_r){background:transparent!important;border:0!important;box-shadow:none!important;min-height:0!important;padding:4px 2px 10px!important;gap:7px!important;
+  font-size:12px!important;font-weight:650!important;color:#1F2937!important;line-height:1.25!important;letter-spacing:0!important;border-radius:14px!important}
+html body:not(#_x) .mrp-grid .mrp-t:not(#_r):active{background:#F3F4F6!important}
+html body .mrp-grid .mrp-i:not(#_r):not(#_s){width:50px!important;height:50px!important;border-radius:16px!important;background-image:none!important;box-shadow:none!important;--t:#D3122A;background:#FDECEE!important;color:var(--t)!important}
+html body .mrp-grid .mrp-i:not(#_r):not(#_s) svg{width:24px!important;height:24px!important}
+html body .mrp-grid .mrp-i:not(#_r):not(#_s) *{stroke:var(--t)!important}
+html body:not(#_x) .mrp-grid .mrp-t:nth-child(8n+2) .mrp-i:not(#_r):not(#_s){--t:#C2620A;background:#FFF3E2!important}
+html body:not(#_x) .mrp-grid .mrp-t:nth-child(8n+3) .mrp-i:not(#_r):not(#_s){--t:#15803D;background:#E8F7EE!important}
+html body:not(#_x) .mrp-grid .mrp-t:nth-child(8n+4) .mrp-i:not(#_r):not(#_s){--t:#1D63C9;background:#E8F1FD!important}
+html body:not(#_x) .mrp-grid .mrp-t:nth-child(8n+5) .mrp-i:not(#_r):not(#_s){--t:#6D3FD1;background:#F1EBFD!important}
+html body:not(#_x) .mrp-grid .mrp-t:nth-child(8n+6) .mrp-i:not(#_r):not(#_s){--t:#0F8C84;background:#E2F6F4!important}
+html body:not(#_x) .mrp-grid .mrp-t:nth-child(8n+7) .mrp-i:not(#_r):not(#_s){--t:#C2337A;background:#FDEBF4!important}
+html body:not(#_x) .mrp-grid .mrp-t:nth-child(8n+8) .mrp-i:not(#_r):not(#_s){--t:#3F4BC2;background:#ECEEFD!important}
+html body:not(#_x) .mrp-grid .mrp-t.soon:not(#_r){color:#9CA3AF!important;opacity:1!important}
+html body:not(#_x) .mrp-grid .mrp-t.soon .mrp-i:not(#_r):not(#_s){--t:#9CA3AF;background:#F3F4F6!important}
+html body .mrp-grid .mrp-b{top:0!important;right:50%!important;transform:translateX(50%);background:#374151!important;color:#fff!important;font-size:8px!important;font-weight:800!important;letter-spacing:.4px!important;padding:2px 6px!important}
+html body .mrp-grid .mrp-n{top:0!important;right:calc(50% - 34px)!important;box-shadow:0 0 0 2px #fff}
+
+/* ---------- Banner gelap (Jemput Peniaga dll.) ---------- */
+html body #mgInv{border-radius:18px!important;padding:14px 16px!important;line-height:1.35}
+html body #mgInv small{color:rgba(255,255,255,.78)!important;font-size:12.5px!important;line-height:1.4;display:block;margin-top:2px}
+
+/* ---------- Butang terapung AI ---------- */
+html body .mrp-fab{width:54px!important;height:54px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important}
+
+/* ---------- Navigasi bawah Rider OS ---------- */
+html body #rosTabs{height:66px!important;background:rgba(10,14,26,.96)!important;backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.08)!important}
+html body #rosTabs button{font:650 10.5px/1.1 inherit!important;letter-spacing:.1px!important;color:#8B93A7!important;padding-top:9px!important}
+html body #rosTabs button svg{width:22px!important;height:22px!important;padding:4px 14px;box-sizing:content-box;border-radius:999px;margin-bottom:3px!important}
+html body #rosTabs button.on{color:#fff!important}
+html body #rosTabs button.on svg{background:var(--u-red)!important;color:#fff}
+
+/* ---------- Admin: kad statistik ringkas ---------- */
+html body.role-admin #stats{gap:10px!important}
+html body.role-admin .stat.s27{display:grid!important;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:12px 14px!important;min-height:0!important;border-radius:16px!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important;overflow:hidden}
+html body.role-admin .stat.s27:before,html body.role-admin .stat.s27:after{display:none!important}
+html body.role-admin .stat.s27 .si{grid-row:1/3;width:40px!important;height:40px!important;border-radius:12px!important;margin:0!important}
+html body.role-admin .stat.s27 b{font-size:17px!important;line-height:1.15!important;margin:0!important;letter-spacing:-.2px;white-space:nowrap;overflow:visible!important;text-overflow:clip!important;min-width:0}
+html body.role-admin .stat.s27 small{line-height:1.2!important;font-size:11.5px!important;margin:0!important;color:var(--u-mut)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Tab pil (Admin & lain-lain) ---------- */
+html body.role-admin .tabs button,html body.role-admin .seg button{border-radius:999px!important}
+html body:not(#_x) .hd:not(#_y) .hc-admin-entry{margin-top:8px}
+/* Elak kad statistik terlalu sempit */
+html body.role-admin .stat.s27 small{white-space:normal!important}

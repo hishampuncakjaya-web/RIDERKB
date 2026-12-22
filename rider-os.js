@@ -58,7 +58,7 @@
     if (Q('#ros')) return;
     var w = document.createElement('div'); w.id = 'ros';
     w.innerHTML = '<div id="rosMain"></div><nav id="rosTabs" aria-label="Rider OS">'
-      + [['cmd', 'COMMAND'], ['psn', 'PESANAN'], ['kom', 'KOMUNITI'], ['arn', 'ARENA'], ['prf', 'PROFIL']].map(function (t) { return '<button type="button" data-v="' + t[0] + '">' + ICON[t[0]] + t[1] + '</button>'; }).join('') + '</nav>'
+      + [['cmd', 'Utama'], ['psn', 'Pesanan'], ['kom', 'Komuniti'], ['arn', 'Arena'], ['prf', 'Profil']].map(function (t) { return '<button type="button" data-v="' + t[0] + '">' + ICON[t[0]] + t[1] + '</button>'; }).join('') + '</nav>'
       + '<div id="rosAlert" class="hide" role="alertdialog" aria-modal="true" aria-labelledby="rosAlT"></div>';
     document.body.appendChild(w);
     Q('#rosTabs').onclick = function (e) { var b = e.target.closest('button[data-v]'); if (b) { mech(); go(b.dataset.v); } };
