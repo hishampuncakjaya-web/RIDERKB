@@ -104,3 +104,21 @@ html body.pg-adminpro .ttl{min-width:88px}
   html body.pg-adminpro .top .stat{flex:none}
   html body.pg-adminpro .ttl{font-size:16px!important}
 }
+
+/* ================= Konsol Admin (Kewangan, Akademi, dll.) ================= */
+html body.mrk-console{background:var(--u-bg)!important}
+html body.mrk-console>header{border-bottom:0!important;border-radius:0 0 20px 20px;box-shadow:0 10px 30px rgba(74,11,19,.16)!important;
+  background:radial-gradient(120% 140% at 100% 0,rgba(211,18,42,.45),rgba(211,18,42,0) 55%),linear-gradient(140deg,#5A0C17,#2A060C)!important;padding:14px 18px!important}
+html body.mrk-console>header:after,html body.mrk-console>header:before{display:none!important}
+html body.mrk-console>header a{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;padding:6px 12px!important;font-size:12.5px!important;color:#fff!important}
+html body.mrk-console .card{border-radius:var(--u-r)!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important}
+
+/* ================= Akademi Rider ================= */
+html body.pg-akademi{background:var(--u-bg)!important}
+html body.pg-akademi .hero{border-bottom:0!important;border-radius:0 0 24px 24px!important;box-shadow:0 10px 30px rgba(74,11,19,.18)!important;
+  background:radial-gradient(120% 140% at 100% 0,rgba(211,18,42,.45),rgba(211,18,42,0) 55%),linear-gradient(140deg,#5A0C17,#2A060C)!important}
+html body.pg-akademi .hero p{opacity:.85}
+html body.pg-akademi .card{border-radius:var(--u-r)!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important}
+html body.pg-akademi .opt{border-color:var(--u-line)!important;background:#fff}
+html body.pg-akademi .opt.on{border-color:var(--u-red)!important;background:#FFF5F6!important}
+html body:not(#_x) .hd:not(#_y) .hbtn.hide,html body:not(#_x) .hd:not(#_y) [hidden],html body:not(#_x) .hd:not(#_y) .hide{display:none!important}
