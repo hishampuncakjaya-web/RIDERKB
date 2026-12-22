@@ -109,7 +109,11 @@ module.exports = (db, requireAuth, isAdmin, keyParam) => {
         body: JSON.stringify({ model: c.model, messages, max_tokens: Math.min(1500, Math.max(64, Number(c.maxTokens) || 450)), temperature: Math.min(1.5, Math.max(0, Number(c.temperature) || 0.4)), stream: false }) });
       const txt = await res.text();
       let j = null; try { j = JSON.parse(txt); } catch (_) { /* bukan JSON */ }
-      if (!res.ok || !j) return { ok: false, err: 'http_' + res.status };
+      if (!res.ok || !j) {
+        // Mesej ralat ringkas daripada penyedia (tiada kunci/data pengguna) untuk diagnosis Admin.
+        const e0 = Array.isArray(j) ? j[0] : j; const m = e0 && e0.error && (e0.error.message || e0.error.status);
+        return { ok: false, err: ('http_' + res.status + (m ? ' ' + String(m) : '')).replace(/AIza[0-9A-Za-z_-]+|sk-[0-9A-Za-z_-]+|gsk_[0-9A-Za-z_-]+/g, '[kunci]').slice(0, 160) };
+      }
       const out = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
       if (typeof out !== 'string' || !out.trim()) return { ok: false, err: 'empty' };
       const u = j.usage || {};
