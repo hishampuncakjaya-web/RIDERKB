@@ -209,6 +209,14 @@ module.exports = (db, requireAuth, isAdmin, keyParam) => {
     return { ok: true, config: out, effective: { url: c.url, model: c.model }, keyConfigured: !!key(), state: st, presets: PRESETS };
   };
 
+  /** Penilaian dalaman pelayan (cth. Akademi Rider): hanya jika AI diaktifkan Admin & kunci ada; dikira dalam jumlah harian. */
+  api.evalText = async (system, user) => {
+    const c = await conf(); if (c.enabled !== true || !key()) return { ok: false, err: 'off' };
+    const r = await callProvider(Object.assign({}, c, { maxTokens: 700, temperature: 0.2 }), [{ role: 'system', content: system }, { role: 'user', content: String(user).slice(0, 6000) }]);
+    try { await db.ref('ai/dayTotal/' + ymd(Date.now())).transaction((n) => (n || 0) + 1); await db.ref('ai/log').push({ at: Date.now(), role: 'akademi', ok: r.ok, err: r.err || null, inTok: r.inTok || 0, outTok: r.outTok || 0, mode: 'akademi' }); } catch (_) {}
+    return r;
+  };
+
   api.adminAiUsage = async (req) => {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
     const now = Date.now();

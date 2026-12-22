@@ -1,0 +1,108 @@
+/* Ujian AKADEMI RIDER (akademi.js) — Firebase Emulator (projek demo-*, TIADA produksi; push & AI distub).
+   Jalankan: FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:9000 node functions/tests/akademi.test.js */
+'use strict';
+const PROJECT = 'demo-myriderku';
+const DBHOST = process.env.FIREBASE_DATABASE_EMULATOR_HOST || '127.0.0.1:9000';
+process.env.GCLOUD_PROJECT = PROJECT;
+process.env.FUNCTIONS_EMULATOR = 'true';
+process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT, databaseURL: `http://${DBHOST}?ns=${PROJECT}` });
+Object.assign(process.env, { WA_ACCESS_TOKEN: 'x', WA_PHONE_NUMBER_ID: '0', WA_VERIFY_TOKEN: 'x', WA_OTP_PEPPER: 'p', BILLPLZ_SANDBOX: 'true',
+  AI_API_KEY: 'BELUM_DITETAPKAN', BILLPLZ_API_KEY: 'BELUM_DITETAPKAN', BILLPLZ_XSIGN_KEY: 'BELUM_DITETAPKAN',
+  CLOUDINARY_API_SECRET: 'BELUM_DITETAPKAN', CLOUDINARY_CLOUD_NAME: 'BELUM_DITETAPKAN', CLOUDINARY_API_KEY: 'BELUM_DITETAPKAN' });
+
+const fn = require('../index.js');
+const { getDatabase } = require('firebase-admin/database');
+const db = getDatabase();
+const results = [];
+const T = async (name, f) => { try { await f(); results.push(['PASS', name]); } catch (e) { results.push(['FAIL', name, String(e && (e.stack || e.message) || e).split('\n').slice(0, 3).join(' | ')]); } };
+const expect = (c, m) => { if (!c) throw new Error(m); };
+const call = (name, uid, data) => fn[name].run({ auth: { uid, token: { firebase: { sign_in_provider: 'password' } } }, data: data || {}, rawRequest: { headers: {} } });
+const val = async (p) => (await db.ref(p).once('value')).val();
+const hit = async (q, ip) => { let st = 0, loc = ''; await fn.refClick({ query: q, headers: { 'x-forwarded-for': ip || '9.9.9.9' }, path: '/' }, { set() { return this; }, redirect(s, l) { st = s; loc = l; } }); return [st, loc]; };
+const mkRes = () => { const r = { st: 0, h: {}, body: '', loc: '' }; r.set = (k, v) => { r.h[k] = v; return r; }; r.status = (s) => { r.st = s; return r; }; r.send = (b) => { r.body = String(b); return r; }; r.redirect = (s, l) => { r.st = s; r.loc = l; return r; }; return r; };
+const fails = async (p, code) => { try { await p; } catch (e) { if (!code || String(e.code || e.message).includes(code)) return; throw e; } throw new Error('sepatutnya gagal'); };
+const PUSH = []; const fakePush = { toUser: async (u, r, m) => { PUSH.push([u, m.title]); }, toAdmins: async (m) => { PUSH.push(['ADMIN', m.title]); } };
+let AIOK = true; const fakeAi = async () => (AIOK ? { ok: true, text: '{"ringkasan":"Calon mengutamakan keselamatan.","kekuatan":["Komunikasi"],"perhatian":[],"bukti":["saya maklumkan pelanggan"],"bercanggah":false}' } : { ok: false, err: 'off' });
+let T0 = Date.now();
+const A = require('../akademi.js')(db, (req) => { if (!req.auth) throw new Error('unauth'); return req.auth.uid; }, (req) => !!(req.auth && req.auth.admin), { push: fakePush, aiEval: fakeAi, now: () => T0 });
+const K = (uid, op, d, admin) => A.akademi({ auth: { uid, admin: !!admin }, data: Object.assign({ op }, d || {}) });
+const WHY = 'saya akan utamakan keselamatan dan maklumkan pelanggan dengan jujur';
+/* Jawab semua dengan pilihan "terbaik" (ikut kunci pelayan) atau "terburuk". */
+async function answerAll(uid, best) {
+  let m = await K(uid, 'me');
+  const sess = (await val('akademi/' + uid + '/sess/items'));
+  for (let i = 0; i < 4; i++) {
+    const it = sess[i], b = A._.BANK.find((x) => x.id === it.id), sum = (o) => Object.values(o[1]).reduce((s, v) => s + v, 0);
+    let pick;
+    if (b.t === 'rank') { const want = best ? b.rank : b.rank.slice().reverse(); pick = want.map((k) => it.ord.indexOf(k)); }
+    else { const sc = b.o.map(sum), k = sc.indexOf(best ? Math.max(...sc) : Math.min(...sc)); pick = it.ord.indexOf(k); }
+    m = await K(uid, 'answer', { i, pick, why: WHY });
+    const fs2 = b.fu.o.map(sum), fk = fs2.indexOf(best ? Math.max(...fs2) : Math.min(...fs2));
+    m = await K(uid, 'answer', { i, fu: true, pick: it.ford.indexOf(fk), why: WHY });
+  }
+  return m;
+}
+
+(async () => {
+  await db.ref().set(null);
+  await db.ref().update({ 'riders/AK1': { name: 'Calon Satu', approved: false }, 'riders/AK2': { name: 'Calon Dua', approved: false } });
+
+  await T('Bukan Rider ditolak; me memulangkan taklimat & soalan semak TANPA kunci jawapan', async () => {
+    await fails(K('ORANG', 'me'), 'failed-precondition');
+    const m = await K('AK1', 'me'); expect(m.status === 'none' && m.sop.length === 5 && m.sopQ.length === 5 && !JSON.stringify(m).includes('"a":1'), JSON.stringify(m).slice(0, 200));
+  });
+  await T('Taklimat SOP: <4/5 gagal; 4/5 lulus; tidak boleh mula KBAT sebelum lulus SOP', async () => {
+    await fails(K('AK1', 'start'), 'failed-precondition');
+    expect((await K('AK1', 'sop', { answers: [0, 0, 1, 1, 1] })).passed === false, 'gagal');
+    expect((await K('AK1', 'sop', { answers: [1, 1, 1, 1, 0] })).passed === true, 'lulus');
+  });
+  await T('Mula: 4 soalan (satu setiap aras KBAT), pilihan dikocok, susulan tersembunyi sehingga soalan utama dijawab; tiada kunci skor dihantar', async () => {
+    const m = await K('AK1', 'start');
+    expect(m.items.length === 4 && new Set(m.items.map((x) => x.lv)).size === 4 && m.items.every((x) => x.fu === null), JSON.stringify(m.items.map((x) => x.lv)));
+    expect(!/"saf"|"int"|"rank":\[/.test(JSON.stringify(m.items)), 'kunci skor bocor');
+  });
+  await T('Alasan wajib ≥ 6 patah perkataan; susulan tidak boleh dijawab dahulu; susunan (rank) mesti lengkap', async () => {
+    await fails(K('AK1', 'answer', { i: 0, pick: 0, why: 'sebab saya rasa' }), 'invalid-argument');
+    await fails(K('AK1', 'answer', { i: 0, fu: true, pick: 0, why: WHY }), 'failed-precondition');
+    const it = (await val('akademi/AK1/sess/items'));
+    const ri = it.findIndex((x) => A._.BANK.find((b) => b.id === x.id).t === 'rank');
+    await fails(K('AK1', 'answer', { i: ri, pick: [0, 0, 1, 2], why: WHY }), 'invalid-argument');
+    await fails(K('AK1', 'submit'), 'failed-precondition');
+  });
+  await T('Calon jawapan berasaskan keselamatan/integriti → skor tinggi, "Disyorkan", rumusan AI disimpan, Admin dimaklumkan', async () => {
+    await answerAll('AK1', true);
+    const m = await K('AK1', 'submit'); expect(m.status === 'submitted' && m.items.length === 0, m.status);
+    const sc = await val('akademi/AK1/score'); expect(sc.avg >= 4 && sc.rec === 'Disyorkan' && !(sc.flags || []).length && sc.dims.saf >= 4, JSON.stringify(sc));
+    expect((await val('akademi/AK1/ai/ringkasan')) && PUSH.some((x) => x[0] === 'ADMIN'), 'ai/notif');
+  });
+  await T('Calon jawapan tidak selamat → skor rendah, bendera keselamatan/integriti/konsistensi; AI tidak aktif → tetap boleh dihantar (semakan manusia)', async () => {
+    AIOK = false; await K('AK2', 'sop', { answers: [1, 1, 1, 1, 1] }); await K('AK2', 'start'); await answerAll('AK2', false);
+    await K('AK2', 'submit'); const sc = await val('akademi/AK2/score');
+    expect(sc.rec === 'Tidak disyorkan' && sc.flags.some((f) => /keselamatan/.test(f)) && sc.flags.some((f) => /Pendirian berubah/.test(f)) && !(await val('akademi/AK2/ai')), JSON.stringify(sc));
+  });
+  await T('Admin: bukan Admin ditolak; senarai & butiran (pilihan, alasan, skor, bukti); tolak WAJIB sebab', async () => {
+    await fails(K('AK1', 'adminList'), 'permission-denied');
+    const l = await K('ADM', 'adminList', {}, true); expect(l.list.length === 2 && l.statusMap.AK1 === 'submitted', JSON.stringify(l));
+    const g = await K('ADM', 'adminGet', { uid: 'AK1' }, true); expect(g.items.length === 4 && g.items.every((x) => x.pick && x.why && x.fuPick) && g.ai && g.score.dims, JSON.stringify(g).slice(0, 300));
+    await fails(K('ADM', 'adminDecide', { uid: 'AK2', pass: false }, true), 'invalid-argument');
+  });
+  await T('Keputusan: lulus → notifikasi calon; tolak → cuba semula selepas 24 jam sahaja, soalan baharu (tidak ulang), maks 3 cubaan', async () => {
+    PUSH.length = 0;
+    expect((await K('ADM', 'adminDecide', { uid: 'AK1', pass: true }, true)).status === 'passed' && PUSH.some((x) => x[0] === 'AK1' && /lulus/.test(x[1])), 'lulus');
+    await fails(K('AK1', 'start'), 'failed-precondition');
+    const used1 = Object.keys(await val('akademi/AK2/used'));
+    await K('ADM', 'adminDecide', { uid: 'AK2', pass: false, note: 'Utamakan keselamatan dalam jawapan anda.' }, true);
+    await fails(K('AK2', 'start'), 'failed-precondition');
+    T0 += 25 * 3600e3; const m = await K('AK2', 'start');
+    expect(m.status === 'draft' && m.items.length === 4, 'cuba semula');
+    const ids = (await val('akademi/AK2/sess/items')).map((x) => x.id); expect(ids.every((id) => used1.indexOf(id) < 0), 'soalan berulang: ' + ids);
+    await db.ref('akademi/AK2').update({ status: 'rejected', tries: 3, decidedAt: 0 }); await fails(K('AK2', 'start'), 'failed-precondition');
+  });
+  await T('Callable akademi berdaftar di index (perlu log masuk)', async () => {
+    await db.ref('riders/AK9').set({ name: 'X' }); const r = await call('akademi', 'AK9', { op: 'me' }); expect(r && r.status === 'none', JSON.stringify(r).slice(0, 120));
+  });
+
+  results.forEach((x) => console.log(x.join(' | ')));
+  console.log('JUMLAH AKADEMI RIDER: ' + results.filter((x) => x[0] === 'PASS').length + '/' + results.length + (results.every((x) => x[0] === 'PASS') ? ' PASS' : ' FAIL'));
+  process.exit(results.every((x) => x[0] === 'PASS') ? 0 : 1);
+})().catch((e) => { console.error(e); process.exit(1); });

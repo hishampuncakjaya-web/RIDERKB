@@ -155,7 +155,7 @@
 <script src="common.js?v=108-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=117"></script>
+<script src="v81-callables.js?v=118"></script>
 <script src="myriderku-pro.js?v=19-liga"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>RKB.gateInstall('MYRIDERKU Admin')</script>
@@ -320,16 +320,17 @@ $('#reps').onclick=async e=>{ const b=e.target.closest('[data-rp]'); if(!b) retu
    Rider lama yang digantung boleh diaktifkan semula. Status dibaca dari backend (kyc/* pelayan sahaja). */
 let KYC={};
 const KYC_L={submitted:'🪪 Identiti: menunggu semakan',approved:'🪪 Identiti disahkan',rejected:'🪪 Identiti ditolak',draft:'🪪 Identiti: belum dihantar'};
-function kycChip(u){ return esc(KYC_L[KYC[u]]||'🪪 Identiti: belum mula'); }
+let AKD={}; const AKD_L={draft:'🎓 Akademi: sedang menjawab',submitted:'🎓 Akademi: menunggu semakan',passed:'🎓 Akademi: lulus',rejected:'🎓 Akademi: cuba semula'};
+function kycChip(u){ return esc(KYC_L[KYC[u]]||'🪪 Identiti: belum mula')+' · '+esc(AKD_L[AKD[u]]||'🎓 Akademi: belum mula'); }
 function kycBtn(u,r){ const uid=esc(u), st=KYC[u];
-  if(st==='submitted') return `<a class="btn grn sm" href="admin-pengesahan.html?uid=${uid}">🪪 Semak identiti & lulus</a>`;
+  if(st==='submitted') return `<a class="btn grn sm" href="admin-pengesahan.html?uid=${uid}">🪪 Semak identiti & lulus</a>`+(AKD[u]==='submitted'?`<a class="btn sm" href="admin-akademi.html?uid=${uid}">🎓 Semak Akademi</a>`:'');
   if(st==='approved') return `<button class="btn grn sm" data-r="ok" data-u="${uid}">✅ Aktifkan rider</button>`;
   if(r.approved===false) return `<button class="btn grn sm" data-r="ok" data-u="${uid}">▶ Aktifkan semula</button><a class="btn gry sm" href="admin-pengesahan.html">🪪 Pengesahan</a>`;
   return `<span class="mut" style="align-self:center">Menunggu Rider hantar pengesahan identiti</span><button class="btn sm" data-kr="${uid}" type="button">📩 Ingatkan Rider</button>`; }
 document.addEventListener('click',async e=>{ const b=e.target.closest('[data-kr]'); if(!b) return; b.disabled=true;
   try{ const r=await MYRIDERKU_V81.kyc('adminRemind',{uid:b.dataset.kr}); const d=r.data||{}; toast(d.sent?'Notifikasi panduan dihantar ke telefon Rider'+(d.todo&&d.todo.length?' (tinggal '+d.todo.length+' langkah)':''):'Tidak dihantar: '+(d.reason||'-')); }
   catch(err){ toast('Gagal: '+(err.message||err.code)); } b.disabled=false; });
-function loadKyc(){ try{ MYRIDERKU_V81.kyc('adminList',{status:'submitted'}).then(r=>{ KYC=(r.data&&r.data.statusMap)||{}; const n=(r.data&&r.data.list||[]).length; window.__kycN=n; try{ render() }catch(e){} }).catch(()=>{}); }catch(e){} }
+function loadKyc(){ try{ MYRIDERKU_V81.akademi('adminList',{status:'all'}).then(r=>{ AKD=(r.data&&r.data.statusMap)||{}; try{ render() }catch(e){} }).catch(()=>{}); }catch(e){} try{ MYRIDERKU_V81.kyc('adminList',{status:'submitted'}).then(r=>{ KYC=(r.data&&r.data.statusMap)||{}; const n=(r.data&&r.data.list||[]).length; window.__kycN=n; try{ render() }catch(e){} }).catch(()=>{}); }catch(e){} }
 function render(){
   if(!started) return;
   const L=list(), per=stats(L);

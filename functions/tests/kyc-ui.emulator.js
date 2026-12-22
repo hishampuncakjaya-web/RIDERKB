@@ -119,6 +119,28 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     await pr.waitForFunction(() => /Menunggu semakan Admin/.test(document.getElementById('pendT').textContent), null, { timeout: 30000 });
   });
 
+  await T('Akademi Rider: taklimat SOP → 4 situasi KBAT (pilih + alasan + susulan) → hantar', async () => {
+    await pr.goto('http://127.0.0.1:8088/rider.html'); ok(await pr.getAttribute('#pendA', 'href') === 'akademi.html', 'pautan Akademi');
+    await pr.goto('http://127.0.0.1:8088/akademi.html'); await pr.waitForSelector('#sopQ input', { timeout: 30000 });
+    for (let i = 0; i < 5; i++) await pr.check('input[name=sq' + i + '][value="0"]');
+    await pr.click('#sopGo'); await pr.waitForFunction(() => /4\/5/.test(document.getElementById('m1').textContent) || /Betul/.test(document.getElementById('m1').textContent), null, { timeout: 15000 });
+    for (let i = 0; i < 5; i++) await pr.check('input[name=sq' + i + '][value="1"]');
+    await pr.click('#sopGo'); await pr.waitForSelector('#qs .card', { timeout: 20000 });
+    ok((await pr.$$('#qs .card')).length === 4, '4 situasi');
+    const why = 'saya utamakan keselamatan dan maklumkan pelanggan dengan jujur';
+    for (let i = 0; i < 4; i++) {
+      if (await pr.$('input[name=p' + i + ']')) await pr.check('input[name=p' + i + '][value="0"]');
+      await pr.fill('#w' + i, why); await pr.click('[data-sv="' + i + '"]');
+      await pr.waitForSelector('input[name=f' + i + ']', { timeout: 15000 });
+      await pr.check('input[name=f' + i + '][value="0"]'); await pr.fill('#fw' + i, why); await pr.click('[data-sf="' + i + '"]');
+      await pr.waitForFunction((k) => /Disimpan/.test(document.querySelector('[data-sf="' + k + '"]').textContent), i, { timeout: 15000 });
+    }
+    if (SHOTS) await pr.screenshot({ path: SHOTS + '/akademi-rider.png', fullPage: true });
+    await pr.click('#sub');
+    await pr.waitForFunction(() => /sedang disemak Admin/.test(document.getElementById('ban').textContent), null, { timeout: 20000 });
+    ok((await dbGet('akademi/' + rUid + '/status')) === 'submitted', 'status submitted');
+  });
+
   const ca = await ctx(), pa = await ca.newPage(); watch(pa);
   await T('Admin: senarai → butiran (gambar peribadi dipapar melalui pautan bertandatangan) → lulus perlu semua semakan → Rider aktif', async () => {
     DBG = async () => JSON.stringify(await pa.evaluate(() => ({ list: (document.getElementById('list') || {}).textContent, det: (document.getElementById('det') || {}).textContent.slice(0, 300) })));
@@ -144,6 +166,15 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     await pa.click('#ok');
     await pa.waitForFunction(() => /Tiada permohonan/.test(document.getElementById('list').textContent), null, { timeout: 20000 });
     ok((await dbGet('riders/' + rUid + '/approved')) === true && (await dbGet('kyc/' + rUid + '/status')) === 'approved', 'Rider diluluskan');
+  });
+
+  await T('Admin Akademi: senarai → butiran (skor 6 dimensi, jawapan & alasan) → lulus', async () => {
+    await pa.goto('http://127.0.0.1:8088/admin-akademi.html'); await pa.waitForSelector('#list [data-u]', { timeout: 30000 });
+    await pa.click('#list [data-u]'); await pa.waitForSelector('#det .qa', { timeout: 20000 });
+    const t = await pa.textContent('#det'); ok(/Kesedaran keselamatan/.test(t) && /utamakan keselamatan/.test(t) && /Bagaimana jika/.test(t), 'butiran Akademi');
+    if (SHOTS) await pa.screenshot({ path: SHOTS + '/akademi-admin.png', fullPage: true });
+    await pa.click('#ok'); await pa.waitForFunction(() => /Tiada calon/.test(document.getElementById('list').textContent), null, { timeout: 20000 });
+    ok((await dbGet('akademi/' + rUid + '/status')) === 'passed', 'lulus');
   });
 
   await T('Rider: selepas lulus, app Rider terbuka (menerima pesanan); halaman pengesahan papar "telah disahkan"', async () => {

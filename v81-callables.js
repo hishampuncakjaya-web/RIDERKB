@@ -93,6 +93,7 @@
     adminSocial:['adminSocial',function(op,d){var o=d||{};o.op=op;return o}],
     adminImgRetention:['adminImgRetention',function(op,d){var o=d||{};o.op=op||'get';return o}],
     kyc:['kyc',function(op,d){var o=d||{};o.op=op;return o}],
+    akademi:['akademi',function(op,d){var o=d||{};o.op=op;return o}],
     riderOsStatus:['riderOsStatus',function(){return {}}],
     riderSetUi:['riderSetUi',function(ui){return {ui:ui}}],
     adminRiderOs:['adminRiderOs',function(op,d){var o=d||{};o.op=op||'get';return o}],
