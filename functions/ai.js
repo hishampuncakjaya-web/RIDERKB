@@ -13,7 +13,7 @@ const { tx } = require('./lib/tx');
 
 const PRESETS = {
   // Percuma (had harian penyedia): Google Gemini (aistudio.google.com) & Groq (console.groq.com) — kedua-duanya OpenAI-compatible.
-  gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-2.5-flash-lite', free: true },
+  gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-3.1-flash-lite', free: true },
   groq: { baseUrl: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile', free: true },
   deepseek: { baseUrl: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat' },
   openai: { baseUrl: 'https://api.openai.com/v1/chat/completions', model: '' },
