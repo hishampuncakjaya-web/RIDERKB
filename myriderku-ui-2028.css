@@ -145,3 +145,14 @@ html body.pg-komuniti .post .acts{gap:8px!important;border-top:0!important;paddi
 html body.pg-komuniti .post .acts button{background:#F5F6F8!important;border-radius:999px!important;padding:9px 6px!important;color:#374151!important;font-weight:700!important;font-size:13.5px!important}
 html body.pg-komuniti .post .acts button.on{background:#FDECEE!important;color:var(--u-red)!important}
 html body.pg-komuniti .post .acts button.on svg{fill:currentColor}
+
+/* ================= Jejak awam (pautan kongsi) ================= */
+html body.pg-jejak{background:var(--u-bg)}
+html body.pg-jejak .top{border-radius:0 0 22px 22px;box-shadow:0 10px 30px rgba(74,11,19,.18);
+  background:radial-gradient(120% 140% at 100% 0,rgba(211,18,42,.45),rgba(211,18,42,0) 55%),linear-gradient(140deg,#5A0C17,#2A060C)!important;padding-bottom:16px!important}
+html body.pg-jejak .card{border-radius:var(--u-r)!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important}
+html body.pg-jejak .lbl{text-transform:none;letter-spacing:0}
+html body.pg-jejak .bar i{border-radius:999px}
+
+/* ================= Customer Shop & Jejak Order ================= */
+html body.role-customer .shop-card,html body.role-customer .mk-card,html body.role-customer .order-card{border-radius:var(--u-r)!important;box-shadow:var(--u-sh)!important}
