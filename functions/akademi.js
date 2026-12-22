@@ -211,8 +211,11 @@ module.exports = (db, requireAuth, isAdmin, opts) => {
     let ok = false; await tx(db.ref('akademi/' + uid), (x) => { ok = false; if (x === null) return null; if (x.status !== 'submitted') return; ok = true; x.status = pass ? 'passed' : 'rejected'; x.note = note || null; x.decidedAt = Date.now(); x.decidedBy = by; if (!pass) x.sess = null; return x; });
     if (!ok) throw new HttpsError('failed-precondition', 'Rekod tidak dalam status menunggu semakan.');
     await db.ref('akademiQueue/' + uid).remove();
-    if (push && push.toUser) push.toUser(uid, ['rider'], pass ? { title: '🎓 Tahniah! Anda lulus Akademi Rider', body: 'Admin akan mengaktifkan akaun anda selepas semua semakan lengkap.', url: 'rider.html', tag: 'akademi' } : { title: '🎓 Akademi Rider: perlu cuba semula', body: note.slice(0, 120) + ' — anda boleh cuba semula selepas 24 jam.', url: 'akademi.html', tag: 'akademi' }).catch(() => {});
-    return { ok: true, status: pass ? 'passed' : 'rejected' };
+    // Akademi lulus + identiti sudah disahkan → aktifkan akaun (syarat lengkap). Rider yang sudah aktif tidak disentuh.
+    let activated = false;
+    if (pass && (await val('kyc/' + uid + '/status')) === 'approved' && (await val('riders/' + uid + '/approved')) !== true) { await db.ref('riders/' + uid).update({ approved: true, akademiAt: Date.now() }); activated = true; }
+    if (push && push.toUser) push.toUser(uid, ['rider'], pass ? { title: '🎓 Tahniah! Anda lulus Akademi Rider', body: activated ? 'Akaun Rider anda kini aktif. Selamat datang ke MYRIDERKU!' : 'Lengkapkan Pengesahan Identiti untuk mengaktifkan akaun anda.', url: 'rider.html', tag: 'akademi' } : { title: '🎓 Akademi Rider: perlu cuba semula', body: note.slice(0, 120) + ' — anda boleh cuba semula selepas 24 jam.', url: 'akademi.html', tag: 'akademi' }).catch(() => {});
+    return { ok: true, status: pass ? 'passed' : 'rejected', activated };
   }
 
   const OPS = { me, sop, start, answer, submit }, ADMIN_OPS = { adminList, adminGet, adminDecide };

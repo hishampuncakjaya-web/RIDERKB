@@ -156,7 +156,7 @@
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=118"></script>
-<script src="myriderku-pro.js?v=19-liga"></script>
+<script src="myriderku-pro.js?v=20-ui"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>RKB.gateInstall('MYRIDERKU Admin')</script>
 <script>
@@ -324,7 +324,7 @@ let AKD={}; const AKD_L={draft:'🎓 Akademi: sedang menjawab',submitted:'🎓 A
 function kycChip(u){ return esc(KYC_L[KYC[u]]||'🪪 Identiti: belum mula')+' · '+esc(AKD_L[AKD[u]]||'🎓 Akademi: belum mula'); }
 function kycBtn(u,r){ const uid=esc(u), st=KYC[u];
   if(st==='submitted') return `<a class="btn grn sm" href="admin-pengesahan.html?uid=${uid}">🪪 Semak identiti & lulus</a>`+(AKD[u]==='submitted'?`<a class="btn sm" href="admin-akademi.html?uid=${uid}">🎓 Semak Akademi</a>`:'');
-  if(st==='approved') return `<button class="btn grn sm" data-r="ok" data-u="${uid}">✅ Aktifkan rider</button>`;
+  if(st==='approved') return AKD[u]==='passed'?`<button class="btn grn sm" data-r="ok" data-u="${uid}">✅ Aktifkan rider</button>`:`<span class="mut" style="align-self:center">⏳ Identiti disahkan · wajib lulus Akademi Rider sebelum aktif</span>`+(AKD[u]==='submitted'?`<a class="btn sm" href="admin-akademi.html?uid=${uid}">🎓 Semak Akademi</a>`:`<button class="btn sm" data-kr="${uid}" type="button">📩 Ingatkan Rider</button>`);
   if(r.approved===false) return `<button class="btn grn sm" data-r="ok" data-u="${uid}">▶ Aktifkan semula</button><a class="btn gry sm" href="admin-pengesahan.html">🪪 Pengesahan</a>`;
   return `<span class="mut" style="align-self:center">Menunggu Rider hantar pengesahan identiti</span><button class="btn sm" data-kr="${uid}" type="button">📩 Ingatkan Rider</button>`; }
 document.addEventListener('click',async e=>{ const b=e.target.closest('[data-kr]'); if(!b) return; b.disabled=true;

@@ -280,15 +280,20 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       const miss = Object.keys(CHECKS).filter((x) => !checks[x]);
       if (miss.length) throw new HttpsError('failed-precondition', 'Tandakan semua semakan sebelum meluluskan: ' + miss.map((x) => CHECKS[x]).join('; ') + '.');
       if (k.dupOf && k.dupOf.length && d.dupOk !== true) throw new HttpsError('failed-precondition', 'MyKad ini sudah digunakan akaun lain. Sahkan anda sudah menyemak (contoh: pemilik sama tukar akaun) sebelum meluluskan.');
+      // Keputusan Pengasas: Akademi Rider WAJIB lulus sebelum akaun diaktifkan. Jika belum, identiti disahkan dahulu;
+      // akaun diaktifkan automatik sebaik Admin meluluskan Akademi (akademi.js).
+      const akd = await val('akademi/' + uid + '/status'), act = akd === 'passed';
       const w = {
         ['kyc/' + uid + '/status']: 'approved', ['kyc/' + uid + '/checks']: checks, ['kyc/' + uid + '/reviewedAt']: now, ['kyc/' + uid + '/reviewedBy']: by, ['kyc/' + uid + '/rejectReason']: null,
-        ['kycQueue/' + uid]: null, ['riders/' + uid + '/approved']: true, ['riders/' + uid + '/kycAt']: now
+        ['kycQueue/' + uid]: null, ['riders/' + uid + '/kycAt']: now
       };
+      if (act) w['riders/' + uid + '/approved'] = true;
       if (k.icHash) w['kycIc/' + k.icHash] = uid;
       await db.ref().update(w);
       await audit('approved', uid, by, d.dupOk ? 'MyKad pendua disemak Admin' : null);
-      if (deps.push) notify(() => deps.push.toUser(uid, ['rider'], { title: '✅ Akaun Rider diluluskan', body: 'Identiti anda telah disahkan. Selamat datang ke MYRIDERKU!', url: 'rider.html', tag: 'kyc' }));
-      return { ok: true, status: 'approved' };
+      if (deps.push) notify(() => deps.push.toUser(uid, ['rider'], act ? { title: '✅ Akaun Rider diluluskan', body: 'Identiti anda telah disahkan. Selamat datang ke MYRIDERKU!', url: 'rider.html', tag: 'kyc' }
+        : { title: '✅ Identiti disahkan — satu langkah lagi', body: 'Lengkapkan Akademi Rider (10 minit) untuk mengaktifkan akaun anda.', url: 'akademi.html', tag: 'kyc' }));
+      return { ok: true, status: 'approved', activated: act, needAkademi: !act };
     }
     const reason = text(d.reason, 300);
     if (reason.length < 5) throw new HttpsError('invalid-argument', 'Nyatakan sebab penolakan supaya Rider tahu apa yang perlu dibetulkan.');

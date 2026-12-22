@@ -165,7 +165,7 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     for (const c of await pa.$$('#det [data-c]')) await c.check();
     await pa.click('#ok');
     await pa.waitForFunction(() => /Tiada permohonan/.test(document.getElementById('list').textContent), null, { timeout: 20000 });
-    ok((await dbGet('riders/' + rUid + '/approved')) === true && (await dbGet('kyc/' + rUid + '/status')) === 'approved', 'Rider diluluskan');
+    ok((await dbGet('kyc/' + rUid + '/status')) === 'approved' && (await dbGet('riders/' + rUid + '/approved')) !== true, 'identiti disahkan; akaun menunggu Akademi');
   });
 
   await T('Admin Akademi: senarai → butiran (skor 6 dimensi, jawapan & alasan) → lulus', async () => {
@@ -175,6 +175,7 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     if (SHOTS) await pa.screenshot({ path: SHOTS + '/akademi-admin.png', fullPage: true });
     await pa.click('#ok'); await pa.waitForFunction(() => /Tiada calon/.test(document.getElementById('list').textContent), null, { timeout: 20000 });
     ok((await dbGet('akademi/' + rUid + '/status')) === 'passed', 'lulus');
+    ok((await dbGet('riders/' + rUid + '/approved')) === true, 'akaun aktif selepas Akademi lulus');
   });
 
   await T('Rider: selepas lulus, app Rider terbuka (menerima pesanan); halaman pengesahan papar "telah disahkan"', async () => {

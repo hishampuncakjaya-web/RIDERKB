@@ -130,8 +130,14 @@ async function fillAll(uid, extra) {
     await K('R1', { op: 'upload', kind: 'selfie', image: IMG });
     await K('R1', { op: 'submit' });
     const all = { name: true, selfie: true, license: true, plate: true, phone: true };
-    await K('ADM', { op: 'adminDecide', uid: 'R1', approve: true, checks: all }, ADMIN);
-    expect((await val('riders/R1/approved')) === true && (await val('kyc/R1/status')) === 'approved' && !(await val('kycQueue/R1')), 'diluluskan');
+    await db.ref('akademi/R1/status').set('draft');   // Akademi belum lulus → identiti disahkan TETAPI akaun belum aktif
+    const ap = await K('ADM', { op: 'adminDecide', uid: 'R1', approve: true, checks: all }, ADMIN);
+    expect(ap.needAkademi === true && (await val('riders/R1/approved')) !== true && (await val('kyc/R1/status')) === 'approved' && !(await val('kycQueue/R1')), 'wajib Akademi: ' + JSON.stringify(ap));
+    // Akademi lulus (Admin) → akaun aktif automatik
+    await db.ref('akademi/R1').update({ status: 'submitted' });
+    const AK = require('../akademi')(db, (r) => r.auth.uid, () => true, {});
+    const ar = await AK.akademi({ auth: { uid: 'ADM' }, data: { op: 'adminDecide', uid: 'R1', pass: true } });
+    expect(ar.activated === true && (await val('riders/R1/approved')) === true, 'diluluskan selepas Akademi');
     expect((await K('R1', { op: 'me' })).status === 'approved', 'status rider');
     await fails(K('R1', { op: 'save', vehicle: 'Yamaha' }), 'failed-precondition', /sudah disahkan/);
     await fails(K('ADM', { op: 'adminDecide', uid: 'R1', approve: true, checks: all }, ADMIN), 'failed-precondition');
