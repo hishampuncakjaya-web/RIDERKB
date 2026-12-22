@@ -352,7 +352,7 @@ var KIND={rider_earning:['Pendapatan Rider','ok'],rider_tip:['Tip Rider','ok'],r
   vendor_sale:['Jualan Vendor','ok'],vendor_cod_sale:['Jualan Vendor (escrow)','ok'],rider_vendor_pay:['Bayar kedai dari wallet Rider','warn'],rider_markup_due:['Markup MYRIDERKU (tunai)','warn'],vendor_markup_due:['Markup MYRIDERKU (Ambil Sendiri)','warn'],
   payment_in:['Bayaran masuk','ok'],payment_fee_in:['Caj pemprosesan FPX',''],refund_due:['Perlu dipulangkan','crit'],payment_refund:['Dipulangkan','crit'],withdraw_hold:['Pengeluaran (ditahan)','warn'],withdraw_release:['Pengeluaran dibatalkan',''],
   withdraw_paid:['Pengeluaran dibayar','warn'],withdraw_fee:['Caj pengeluaran',''],wallet_topup:['Top Up wallet','ok'],topup:['Top Up wallet','ok']};
-var kindL=function(k){ return KIND[k]?KIND[k][0]:/^mentor/.test(k)?'Ganjaran Pembimbing':k };
+var kindL=function(k){ return KIND[k]?KIND[k][0]:/^mentor/.test(k)?'Ganjaran Affiliate':k };
 var kindC=function(k){ return KIND[k]?KIND[k][1]:/^mentor/.test(k)?'info':'' };
 var TXQ='', TX={rows:null,from:0,to:0,src:''};
 function table(box,cfg){
@@ -389,7 +389,7 @@ function drawTx(){
   var kinds={}; TX.rows.forEach(function(x){kinds[x.kind]=1});
   table($('tbx'),{rows:TX.rows,q:TXQ,ph:'Cari no. pesanan, ID transaksi, nama…',file:'transaksi-myriderku',sort:'at',
     text:function(x){return [x.id,x.orderId,x.name,kindL(x.kind),x.note,x.role].join(' ')},
-    filters:[{k:'kind',t:'Jenis',get:function(x){return x.kind},opts:Object.keys(kinds).sort().map(function(k){return [k,kindL(k)]})},{k:'role',t:'Akaun',get:function(x){return x.role},opts:[['platform','MYRIDERKU'],['rider','Rider'],['vendor','Vendor'],['mentor','Pembimbing'],['customer','Pelanggan']]},{k:'status',t:'Status',get:function(x){return x.status},opts:[['recorded','Direkod'],['applied','Dikenakan ke wallet'],['pending','Menunggu kelulusan'],['approved','Diluluskan'],['rejected','Ditolak']]}],
+    filters:[{k:'kind',t:'Jenis',get:function(x){return x.kind},opts:Object.keys(kinds).sort().map(function(k){return [k,kindL(k)]})},{k:'role',t:'Akaun',get:function(x){return x.role},opts:[['platform','MYRIDERKU'],['rider','Rider'],['vendor','Vendor'],['mentor','Affiliate'],['customer','Pelanggan']]},{k:'status',t:'Status',get:function(x){return x.status},opts:[['recorded','Direkod'],['applied','Dikenakan ke wallet'],['pending','Menunggu kelulusan'],['approved','Diluluskan'],['rejected','Ditolak']]}],
     extra:dateBar(),
     summary:function(r){ var inn=0,out=0,rev=0; r.forEach(function(x){ if(x.amountSen>0) inn+=x.amountSen; else out+=x.amountSen; if(x.kind==='platform_fare'||x.kind==='platform_markup') rev+=x.amountSen });
       return '<div>Rekod<b>'+NUM(r.length)+'</b></div><div>Jumlah kredit<b>'+RM(inn)+'</b></div><div>Jumlah debit<b>'+RM(out)+'</b></div><div>Pendapatan MYRIDERKU<b>'+RM(rev)+'</b></div>' },

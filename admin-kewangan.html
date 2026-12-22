@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Kewangan & Pembimbing</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Kewangan & Affiliate</title>
 <style>
 .ffc{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px;background:#fff}.ffc h3{margin:0 0 2px;font-size:15px}.ffc .why{font-size:13px;margin:4px 0 10px;color:#334}.ffp{border-top:1px dashed var(--line);padding:8px 0 4px;font-size:13px;line-height:1.55}.ffp b.nm{font-size:15px}.chip{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;background:#eef1f6;color:#334;margin:0 4px 2px 0}.chip.bad{background:#fde3e6;color:#9b0d1b}.chip.ok{background:#e3f6ea;color:#11643a}.ffa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ffa a,.ffa button{font-size:12px;text-decoration:none}html body .ffa .ct{background:#fff!important;color:#4A0B13!important;border:1.5px solid #d5dce6!important;box-shadow:none!important}html body .ffa .ok1{background:#11643a!important;box-shadow:none!important}.ffn{font-size:12px;font-weight:800;background:#9b0d1b;color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px}
 
@@ -17,7 +17,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-console-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
 </head><body class="mrk-console">
-<header><a href="admin-pro.html">‹ Admin Pro</a><b>Kewangan · Ledger · Pembimbing · Pengeluaran</b></header>
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>Kewangan · Ledger · Affiliate · Pengeluaran</b></header>
 <main>
   <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
   <div id="app" class="hide">
@@ -35,10 +35,10 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
       <div style="margin-top:8px"><img id="pQrP" alt="QR semasa" style="max-width:160px;display:none;border:1px solid var(--line);border-radius:10px"> <label class="mut">Gambar DuitNow QR baharu (pilihan) <input type="file" id="pQr" accept="image/*"></label> <label class="mut"><input type="checkbox" id="pQrX"> Buang QR</label></div>
       <div style="margin-top:8px"><button class="btn g" id="pSave" type="button">Simpan akaun bayaran</button> <span class="mut" id="pMsg"></span></div></div>
     <div class="card" id="finCard"><h2>Status formula kewangan</h2><div id="fin" class="kv"></div>
-      <div class="warn" style="margin-top:10px">Formula Pengasas (Rider 79% · MYRIDERKU 19% · Pembimbing 2% jika layak, atau 79/21/0; marketplace 10% + 5% daripada bahagian MYRIDERKU) <b>hanya berkuat kuasa bagi pesanan yang dicipta selepas tarikh aktif</b>. Sebelum diaktifkan, pesanan kekal menggunakan kiraan LIVE semasa (rider 80%) tanpa potongan ledger. <b>autoApplyWallet</b> = wallet rider/vendor berubah serta-merta; jika mati, entri ledger direkod dan Admin menggunakannya secara manual.</div>
+      <div class="warn" style="margin-top:10px">Formula Pengasas (Rider 79% · MYRIDERKU 19% · Affiliate 2% jika layak, atau 79/21/0; marketplace 10% + 5% daripada bahagian MYRIDERKU) <b>hanya berkuat kuasa bagi pesanan yang dicipta selepas tarikh aktif</b>. Sebelum diaktifkan, pesanan kekal menggunakan kiraan LIVE semasa (rider 80%) tanpa potongan ledger. <b>autoApplyWallet</b> = wallet rider/vendor berubah serta-merta; jika mati, entri ledger direkod dan Admin menggunakannya secara manual.</div>
       <div style="margin-top:8px"><button class="btn r" id="actF" type="button">Aktifkan formula Pengasas (mulai sekarang)</button><button class="btn" id="togA" type="button">Tukar autoApplyWallet</button><button class="btn" id="togR" type="button">Tukar wallet Rider auto</button></div><div id="finMsg" class="mut" style="margin-top:8px;font-size:13.5px;font-weight:700"></div></div>
     <div class="card"><h2>Ringkasan ledger (30 hari)</h2><div id="led" class="kv"></div><div style="margin-top:8px"><button class="btn g" id="rec" type="button">Rekonsiliasi bayaran Billplz tertunggak</button> <span class="mut" id="recMsg"></span></div></div>
-    <div class="card" id="rwCard"><h2>Ganjaran Pembimbing menunggu kelulusan</h2><table><thead><tr><th>Masa</th><th>Pembimbing</th><th>Jenis</th><th>Pesanan</th><th>Jumlah</th><th></th></tr></thead><tbody id="rw"></tbody></table></div>
+    <div class="card" id="rwCard"><h2>Ganjaran Affiliate menunggu kelulusan</h2><table><thead><tr><th>Masa</th><th>Affiliate</th><th>Jenis</th><th>Pesanan</th><th>Jumlah</th><th></th></tr></thead><tbody id="rw"></tbody></table></div>
     <div class="card" id="ffCard"><h2>Bendera anti-penipuan</h2><div class="mut" style="margin:-4px 0 10px">Siapa pengguna terlibat, apa yang berlaku, dan tindakan. Rekod berulang daripada orang yang sama dikumpulkan.</div><div id="ff"></div></div>
     <div class="card" id="bkCard"><h2>Pengesahan Maklumat Bank</h2><div class="mut">Semak nama pemegang akaun sama dengan nama berdaftar. Pengeluaran hanya dibenarkan ke akaun yang disahkan. Setiap perubahan oleh pengguna perlu disahkan semula.</div>
       <div style="margin:8px 0"><select id="bkSt"><option value="pending">Menunggu pengesahan</option><option value="verified">Disahkan</option><option value="rejected">Ditolak</option></select></div>
@@ -89,8 +89,9 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     drawFlags(d.fraudFlags||[], d.people||{}); }); }
   var FK={'self-referral':['Cuba guna kod jemputan sendiri','Sistem SUDAH menyekat. Tiada ganjaran diberi. Biasanya pengguna tidak faham cara kod berfungsi, atau sedang menguji.'],
     'cycle':['Jemputan berpusing (A jemput B, B jemput A)','Disekat automatik. Corak biasa untuk cuba dapatkan ganjaran dua hala.'],
-    'same-device':['Peranti sama dengan Pembimbing','Akaun baharu didaftar dari telefon yang sama dengan pemilik kod. Kemungkinan seorang buka akaun kedua untuk dapat ganjaran. Ganjaran ditahan sehingga disemak.'],
-    'multi-account':['Banyak akaun di telefon yang sama','Telefon ini sudah digunakan oleh akaun lain sebelum ini. Mungkin seorang buka akaun kedua (cth. untuk ganjaran, promosi atau elak sekatan), atau ahli keluarga berkongsi telefon. Ganjaran Pembimbing daripada akaun ini ditahan sehingga disemak.'],
+    'same-device':['Peranti sama dengan Affiliate','Akaun baharu didaftar dari telefon yang sama dengan pemilik kod. Kemungkinan seorang buka akaun kedua untuk dapat ganjaran. Ganjaran ditahan sehingga disemak.'],
+    'reward-after-refund':['Ganjaran sudah dibayar, kemudian pesanan direfund','Ganjaran Affiliate untuk pesanan ini sudah masuk wallet sebelum pesanan direfund. Sistem TIDAK menolak wallet secara automatik. Semak sama ada refund itu sah atau cubaan penipuan, dan hubungi Affiliate jika perlu.'],
+    'multi-account':['Banyak akaun di telefon yang sama','Telefon ini sudah digunakan oleh akaun lain sebelum ini. Mungkin seorang buka akaun kedua (cth. untuk ganjaran, promosi atau elak sekatan), atau ahli keluarga berkongsi telefon. Ganjaran Affiliate daripada akaun ini ditahan sehingga disemak.'],
     'velocity':['Terlalu banyak pendaftaran dalam 1 jam','Pemilik kod dapat pendaftaran luar biasa banyak dalam masa singkat. Semak sama ada akaun-akaun itu orang sebenar.']};
   var RL={rider:'Rider',vendor:'Vendor',customer:'Pelanggan'}, PV={'google.com':'Google','password':'E-mel','phone':'Telefon'};
   function waNo(p){ p=String(p||'').replace(/\D/g,''); if(!p) return ''; if(p.charAt(0)==='0') p='6'+p; return p; }
@@ -112,15 +113,15 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     list.forEach(function(f){ var t=f.kind||f.type||'lain', k=t+'|'+(f.uid||'')+'|'+(f.mentorUid||'')+'|'+(f.code||'')+'|'+(f.deviceId||''); if(!G[k]){ G[k]={t:t,f:f,ids:[],ats:[]}; order.push(k); } G[k].ids.push(f.id); G[k].ats.push(f.at||0); });
     order.sort(function(a,b){ return Math.max.apply(null,G[b].ats)-Math.max.apply(null,G[a].ats); });
     $('ff').innerHTML=order.map(function(k){ var g=G[k], f=g.f, e=FK[g.t]||[g.t,'Rekod untuk semakan Admin.'], ats=g.ats.slice().sort(function(a,b){return b-a});
-      return '<div class="ffc"><h3>'+esc(e[0])+(g.ids.length>1?'<span class="ffn">×'+g.ids.length+'</span>':'')+'</h3><div class="mut">'+ats.map(function(t){return esc(dt(t))}).join(' · ')+(f.code?' · kod '+esc(f.code):'')+(f.recent?' · '+(+f.recent)+' pendaftaran/jam':'')+'</div><div class="why">'+esc(e[1])+'</div>'+
+      return '<div class="ffc"><h3>'+esc(e[0])+(g.ids.length>1?'<span class="ffn">×'+g.ids.length+'</span>':'')+'</h3><div class="mut">'+ats.map(function(t){return esc(dt(t))}).join(' · ')+(f.code?' · kod '+esc(f.code):'')+(f.recent?' · '+(+f.recent)+' pendaftaran/jam':'')+(f.orderId?' · pesanan '+esc(f.orderId):'')+(f.amountSen?' · '+rm(f.amountSen):'')+'</div><div class="why">'+esc(e[1])+'</div>'+
         personHtml(f.uid,P,g.t==='self-referral'?'Pengguna (juga pemilik kod)':'Pengguna yang mendaftar / menuntut kod')+
-        (f.mentorUid&&f.mentorUid!==f.uid?personHtml(f.mentorUid,P,'Pemilik kod (Pembimbing)'):'')+
+        (f.mentorUid&&f.mentorUid!==f.uid?personHtml(f.mentorUid,P,'Pemilik kod (Affiliate)'):'')+
         (Array.isArray(f.others)?f.others.slice(0,3).map(function(o){return personHtml(o,P,'Akaun lain di telefon yang sama')}).join(''):'')+
         '<div class="ffa" style="margin-top:10px"><button class="btn ok1" data-f="1" data-id="'+esc(g.ids.join(','))+'">Lepaskan (tiada masalah)</button><button class="btn r" data-f="0" data-id="'+esc(g.ids.join(','))+'">Sahkan penipuan</button></div></div>'; }).join('')||'<div class="mut">Tiada bendera baharu.</div>'; }
   $('rw').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; var ok=b.dataset.a==='1', note=ok?'':(prompt('Sebab penolakan:')||''); if(!ok&&!note) return; b.disabled=true; V.adminReviewReward(b.dataset.id,ok,note).then(loadRw,err); };
   $('ff').onclick=function(e){ var c=e.target.closest('[data-cp]'); if(c){ (navigator.clipboard?navigator.clipboard.writeText(c.dataset.cp):Promise.reject()).then(function(){ c.textContent='Disalin ✓'; },function(){ prompt('Salin ID:',c.dataset.cp); }); return; }
     var b=e.target.closest('button[data-f]'); if(!b) return; var rel=b.dataset.f==='1';
-    if(!rel&&!confirm('Sahkan ini sebagai penipuan? Ganjaran Pembimbing untuk pengguna ini akan terus ditahan.')) return;
+    if(!rel&&!confirm('Sahkan ini sebagai penipuan? Ganjaran Affiliate untuk pengguna ini akan terus ditahan.')) return;
     b.disabled=true; b.dataset.id.split(',').reduce(function(p,id){ return p.then(function(){ return V.adminResolveFlag(id,rel); }); },Promise.resolve()).then(loadRw,function(x){ b.disabled=false; err(x); }); };
   function loadWd(){ return db.ref('withdrawals').orderByChild('createdAt').limitToLast(200).once('value').then(function(s){ var v=s.val()||{};
     $('wd').innerHTML=Object.keys(v).reverse().map(function(id){ var w=v[id], act='';

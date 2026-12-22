@@ -45,7 +45,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
   var as=window.__as, ap=window.__ap, app=ap?firebase.app(ap):firebase.app(), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
   var rm=function(n){return 'RM'+(+n||0).toFixed(2)}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var NODE={rider:'riders/',vendor:'vendors/',mentor:'pembimbing/'}[as], ST={requested:'Menunggu',approved:'Diluluskan',paid:'Dibayar',rejected:'Ditolak'};
-  $('back').href=as==='mentor'?(ap?'pembimbing.html?as='+ap:'pembimbing.html'):as+'.html'; $('sub').textContent={rider:'Akaun Rider',vendor:'Akaun Vendor',mentor:'Wallet Pembimbing'}[as];
+  $('back').href=as==='mentor'?(ap?'pembimbing.html?as='+ap:'pembimbing.html'):as+'.html'; $('sub').textContent={rider:'Akaun Rider',vendor:'Akaun Vendor',mentor:'Wallet Affiliate'}[as];
   var BANK=null, BST={pending:'⏳ Sedang disemak Admin',verified:'✅ Disahkan',rejected:'❌ Ditolak'};
   function loadBank(){ var href='bank.html?as='+as+(as==='mentor'&&ap?'&app='+ap:'')+'&from=pengeluaran';
     V.bankGet().then(function(r){ BANK=r.data||{}; var b=BANK;

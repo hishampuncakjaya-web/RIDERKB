@@ -4,7 +4,7 @@
      stori         : Stori 24 jam (teks berwarna / gambar), kiraan tontonan untuk pemilik, lapor, luput automatik
      ulasanPesanan : Ulasan bergambar daripada pesanan SELESAI milik pelanggan sendiri → siaran 'Pengalaman' dalam suapan.
                      Sekali bagi setiap pesanan, dalam 14 hari. TIDAK mengubah penilaian/rating pesanan sedia ada.
-     cabaran       : Cabaran mingguan (data sebenar): Rider Paling Rajin, Kedai Paling Laris, Bintang Komuniti, Pembimbing
+     cabaran       : Cabaran mingguan (data sebenar): Rider Paling Rajin, Kedai Paling Laris, Bintang Komuniti, Affiliate
                      Minggu Ini. Juara diberi LENCANA sahaja (rekod social/badges) — tiada wang/bonus/komisen.
      undian        : Undian 2–4 pilihan dalam siaran; satu undi seorang (transaksi).
    Data: social/stories/{sid}, social/storyMedia/{sid}, social/storyByUser/{uid}/{sid}, social/storyViews/{sid}/{uid},
@@ -165,7 +165,7 @@ module.exports = (h) => {
     { k: 'rider', n: 'Rider Paling Rajin', u: 'penghantaran', ic: 'bike' },
     { k: 'kedai', n: 'Kedai Paling Laris', u: 'pesanan', ic: 'store' },
     { k: 'komuniti', n: 'Bintang Komuniti', u: 'suka diterima', ic: 'heart' },
-    { k: 'pembimbing', n: 'Pembimbing Minggu Ini', u: 'ahli baharu', ic: 'users' }
+    { k: 'pembimbing', n: 'Affiliate Minggu Ini', u: 'ahli baharu', ic: 'users' }
   ];
   async function compute(now) {
     const ws = weekStart(now), wk = wkKey(now);

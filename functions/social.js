@@ -4,7 +4,7 @@
    Ciri & suis Kunci Ciri:
      komuniti        : Suapan Komuniti (siar, suka, komen, lapor), Profil, Notifikasi aktiviti      (lalai AKTIF)
      ikutiKedai      : Ikuti Kedai + notifikasi siaran kedai yang diikuti                          (lalai AKTIF)
-     pasukan         : Pasukan Pembimbing (ahli, pencapaian, ucap tahniah, chat pasukan)          (lalai AKTIF)
+     pasukan         : Pasukan Affiliate (ahli, pencapaian, ucap tahniah, chat pasukan)          (lalai AKTIF)
      lencana         : Lencana pencapaian dari data sebenar (tiada wang)                           (lalai AKTIF)
      komunitiKawasan : Komuniti ikut kawasan + pengumuman Admin                                    (lalai MATI)
      kegiatanSosial  : Kegiatan sosial (gotong-royong, bantuan) — TIADA kutipan wang              (lalai MATI)
@@ -138,9 +138,9 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     if (C >= 10) add('c10', 'Pelanggan Aktif', C + ' pesanan selesai');
     if (C >= 50) add('c50', 'Pelanggan Setia', C + ' pesanan selesai');
     const team = Object.values(refs || {}), act = team.filter((x) => x && x.status === 'active').length;
-    if (team.length >= 1) add('m1', 'Pembimbing', 'Membimbing ' + team.length + ' ahli (rujukan langsung)');
-    if (team.length >= 10) add('m10', 'Pembimbing 10 Jemputan', team.length + ' ahli dibimbing (rujukan langsung)');
-    if (act >= 5) add('mteam', 'Pembimbing Aktif', act + ' ahli pasukan aktif');
+    if (team.length >= 1) add('m1', 'Affiliate', 'Membimbing ' + team.length + ' ahli (rujukan langsung)');
+    if (team.length >= 10) add('m10', 'Affiliate 10 Jemputan', team.length + ' ahli dibimbing (rujukan langsung)');
+    if (act >= 5) add('mteam', 'Affiliate Aktif', act + ' ahli pasukan aktif');
     const p = Number((st || {}).posts) || 0, lk = Number((st || {}).likes) || 0, ev = Number((st || {}).events) || 0;
     if (p >= 1) add('s1', 'Penyumbang Komuniti', p + ' siaran');
     if (p >= 20) add('s20', 'Aktif Komuniti', p + ' siaran');
@@ -442,7 +442,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     return { ok: true, marked: Object.keys(up).length };
   };
 
-  /* ---------- Pasukan Pembimbing ---------- */
+  /* ---------- Pasukan Affiliate ---------- */
   async function teamAccess(uid, room) {
     if (!UID.test(room)) throw new HttpsError('invalid-argument', 'Pasukan tidak sah.');
     if (room === uid) return true;
@@ -450,7 +450,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     throw new HttpsError('permission-denied', 'Anda bukan ahli pasukan ini.');
   }
   ops.team = async (uid) => {
-    await need('pasukan', 'Pasukan Pembimbing');
+    await need('pasukan', 'Pasukan Affiliate');
     const [pb, refs] = await Promise.all([val('pembimbing/' + uid), val('referrals/' + uid)]);
     const s = await perfStats().catch(() => null);
     const member = async (m, x) => {
@@ -466,13 +466,13 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     return { ok: true, code: (pb && pb.code) || null, members, mentor, active: members.filter((m) => m.status === 'active').length, newWeek: members.filter((m) => m.at && Date.now() - m.at < 7 * 864e5).length };
   };
   ops.teamChat = async (uid, d) => {
-    await need('pasukan', 'Pasukan Pembimbing');
+    await need('pasukan', 'Pasukan Affiliate');
     const room = String(d.room || uid); await teamAccess(uid, room);
     const m = (await db.ref('social/team/' + room).orderByKey().limitToLast(60).once('value')).val() || {};
     return { ok: true, room, msgs: Object.entries(m).filter(([, x]) => x && !x.hidden).map(([id, x]) => ({ id, uid: x.uid, n: x.n, text: x.text, at: x.at, mine: x.uid === uid, lead: x.uid === room })) };
   };
   ops.teamSend = async (uid, d) => {
-    await need('pasukan', 'Pasukan Pembimbing');
+    await need('pasukan', 'Pasukan Affiliate');
     const me = await author(uid, d.as);
     const room = String(d.room || uid); await teamAccess(uid, room);
     const text = clean(d.text, 400); if (!text) throw new HttpsError('invalid-argument', 'Mesej kosong.');
@@ -482,7 +482,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     return { ok: true, id: ref.key };
   };
   ops.teamReport = async (uid, d) => {
-    await need('pasukan', 'Pasukan Pembimbing');
+    await need('pasukan', 'Pasukan Affiliate');
     const room = String(d.room || ''); await teamAccess(uid, room);
     const mid = String(d.mid || ''); if (!KEY.test(mid)) throw new HttpsError('invalid-argument', 'Mesej tidak sah.');
     const m = await val('social/team/' + room + '/' + mid); if (!m) throw new HttpsError('not-found', 'Mesej tiada.');
@@ -498,7 +498,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     return { ok: true, hidden: n >= lim };
   };
   ops.congrats = async (uid, d) => {
-    await need('pasukan', 'Pasukan Pembimbing');
+    await need('pasukan', 'Pasukan Affiliate');
     const me = await author(uid, d.as);
     const m = String(d.member || ''); if (!UID.test(m) || m === uid) throw new HttpsError('invalid-argument', 'Ahli tidak sah.');
     const pb = await val('pembimbing/' + uid);

@@ -122,7 +122,7 @@ module.exports = (db, isAdmin) => {
       { k: 'vendor', label: 'Vendor baharu menunggu kelulusan', sev: 'info', n: vendorsPending.length, items: top(vendorsPending), href: 'admin.html?tab=vendor' },
       { k: 'kyc', label: 'Pengesahan identiti Rider menunggu semakan', sev: 'warn', n: Object.keys(kycQ || {}).length, items: [], href: 'admin-pengesahan.html' },
       { k: 'rider', label: 'Rider baharu menunggu kelulusan', sev: 'info', n: ridersPending.length, items: top(ridersPending), href: 'admin.html?tab=rider' },
-      { k: 'reward', label: 'Ganjaran Pembimbing menunggu kelulusan', sev: 'info', n: rewards.length, items: top(rewards), href: 'admin-kewangan.html#rwCard' },
+      { k: 'reward', label: 'Ganjaran Affiliate menunggu kelulusan', sev: 'info', n: rewards.length, items: top(rewards), href: 'admin-kewangan.html#rwCard' },
       { k: 'fraud', label: 'Bendera anti-penipuan', sev: 'warn', n: Object.keys(flags).length, items: [], href: 'admin-kewangan.html#ffCard' },
     ];
 

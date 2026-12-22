@@ -1,4 +1,4 @@
-/* MYRIDERKU V93 — Universal Program Pembimbing (backend).
+/* MYRIDERKU V93 — Universal MYRIDERKU Affiliate (backend).
    Data (semua ditulis oleh pelayan sahaja; lihat Rules V93):
      refCodes/{CODE}                 = uid                    (indeks keunikan kod)
      pembimbing/{uid}                = { code, role, createdAt, status, mentorUid?, mentorCode?, attributedAt?,
@@ -104,7 +104,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     if (!mentorUid) throw new HttpsError('not-found', 'Kod jemputan tidak ditemui.');
     if (mentorUid === uid) { await flag('self-referral', { uid, code }); throw new HttpsError('failed-precondition', 'Anda tidak boleh menggunakan kod sendiri.'); }
     const [me, mentor] = await Promise.all([ensure(uid), db.ref('pembimbing/' + mentorUid).once('value').then((s) => s.val() || {})]);
-    if (me.mentorUid) throw new HttpsError('already-exists', 'Pembimbing anda telah ditetapkan dan tidak boleh ditukar.');
+    if (me.mentorUid) throw new HttpsError('already-exists', 'Affiliate anda telah ditetapkan dan tidak boleh ditukar.');
     if (mentor.status !== 'active') throw new HttpsError('failed-precondition', 'Kod jemputan ini tidak aktif.');
     if (mentor.mentorUid === uid) { await flag('cycle', { uid, mentorUid, code }); throw new HttpsError('failed-precondition', 'Kod jemputan tidak sah untuk akaun ini.'); }
     const created = Number(me.createdAt || 0);
@@ -126,7 +126,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       if (deviceId) p.devices = Object.assign({}, p.devices || {}, { [deviceId]: true });
       ok = true; return p;
     });
-    if (!ok) throw new HttpsError('already-exists', 'Pembimbing anda telah ditetapkan dan tidak boleh ditukar.');
+    if (!ok) throw new HttpsError('already-exists', 'Affiliate anda telah ditetapkan dan tidak boleh ditukar.');
     await Promise.all([
       db.ref('referrals/' + mentorUid + '/' + uid).set({ at: Date.now(), role: me.role, status: 'registered', flags: flags.length ? flags : null }),
       tx(db.ref('pembimbing/' + mentorUid + '/stats/signups'), (n) => (Number(n) || 0) + 1),
@@ -155,7 +155,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       if (g.committed) {
         multi = true;
         await flag('multi-account', { uid, others: others.slice(0, 20), deviceId, n: others.length + 1 });
-        // Tahan ganjaran Pembimbing daripada akaun ini sehingga Admin menyemak (Lepaskan = buang tahanan).
+        // Tahan ganjaran Affiliate daripada akaun ini sehingga Admin menyemak (Lepaskan = buang tahanan).
         await db.ref('pembimbing/' + uid + '/hold').transaction((h) => h || { flags: ['multi-account'], at: now });
       }
     }
@@ -191,13 +191,22 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     const rewards = Object.entries(p.rewards || {}).map(([id, r]) => ({ id, ...r })).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 100);
     const sum = (st) => rewards.filter((r) => st.includes(r.status)).reduce((s, r) => s + (r.amountSen || 0), 0) / 100;
     const list = Object.entries(refs).map(([mid, r]) => ({ id: mid.slice(0, 4) + '…', role: r.role, status: r.status, at: r.at, flagged: !!r.flags }));
-    let shopPromo = null;   // Vendor: klik pautan kedai (oleh Vendor sendiri & Pembimbing) 30 hari terakhir
+    // MYRIDERKU Affiliate: pecahan ikut kategori (jumlah RM sahaja; tiada kadar / bahagian syarikat dipaparkan).
+    const CAT = { mentor_mk_customer_5pct: 'customerShop', mentor_fare_2pct: 'customerDelivery', mentor_mk_vendor_10pct: 'vendor' };
+    const byCat = {}; ['customerShop', 'customerDelivery', 'vendor', 'rider', 'product'].forEach((k) => { byCat[k] = { pending: 0, paid: 0, reversed: 0, n: 0 }; });
+    Object.values(p.rewards || {}).forEach((r) => {
+      const c = byCat[CAT[r.kind]]; if (!c) return; const a = Number(r.amountSen) || 0; c.n++;
+      if (['pending', 'approved'].includes(r.status)) c.pending += a; else if (['applied', 'paid'].includes(r.status)) c.paid += a; else if (r.status === 'reversed') c.reversed += a;
+    });
+    Object.values(byCat).forEach((c) => { c.pending /= 100; c.paid /= 100; c.reversed /= 100; });
+    const byRole = { customer: 0, rider: 0, vendor: 0 }; Object.values(refs).forEach((r) => { if (byRole[r.role] != null) byRole[r.role]++; });
+    let shopPromo = null;   // Vendor: klik pautan kedai (oleh Vendor sendiri & Affiliate) 30 hari terakhir
     if ((await db.ref('vshops/' + uid + '/name').once('value')).exists()) {
       const since = day(Date.now() - 29 * 86400000), per = (await db.ref('vpromo/' + uid).orderByKey().startAt(since).once('value')).val() || {};
       shopPromo = { clicks30: Object.values(per).reduce((a, n) => a + (Number(n) || 0), 0) };
     }
     return {
-      shopPromo,
+      shopPromo, byCat, byRole,
       ...links(p.code), status: p.status,
       stats: { clicks: (p.stats && p.stats.clicks) || 0, signups: list.length, active: list.filter((r) => r.status === 'active').length },
       earnings: { pending: sum(['pending']), approved: sum(['approved']), paid: sum(['applied']), rejected: sum(['rejected']), wallet: Number(p.wallet || 0) },
@@ -232,7 +241,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     res.set('Cache-Control', 'no-store'); res.redirect(302, dest);
   };
 
-  /** Cari Pembimbing yang LAYAK bagi seorang pengguna (untuk ganjaran). */
+  /** Cari Affiliate yang LAYAK bagi seorang pengguna (untuk ganjaran). */
   api.eligibleMentorOf = async (uid) => {
     if (!uid) return null;
     const me = (await db.ref('pembimbing/' + uid).once('value')).val();
@@ -287,7 +296,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     return { rewards: rows, fraudFlags: list, people };
   };
 
-  /** Admin lulus/tolak ganjaran; jika lulus, kreditkan wallet Pembimbing tepat sekali. */
+  /** Admin lulus/tolak ganjaran; jika lulus, kreditkan wallet Affiliate tepat sekali. */
   api.adminReviewReward = async (req) => {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
     const d = req.data || {}, id = String(d.entryId || ''), approve = d.approve === true;
@@ -311,6 +320,28 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     if (f.uid && release) await db.ref('pembimbing/' + f.uid + '/hold').remove();
     if (f.uid && !release) await db.ref('pembimbing/' + f.uid + '/hold').update({ confirmedFraud: true });
     return { ok: true };
+  };
+
+  /** Pesanan direfund/dibatalkan: ganjaran Affiliate yang BELUM dibayar ditanda 'reversed' (tidak boleh diluluskan lagi).
+      Ganjaran yang SUDAH dikreditkan tidak ditolak automatik (tiada potongan senyap) — ditanda untuk keputusan Admin. */
+  api.reverseOrderRewards = async (orderId, reason) => {
+    if (!orderId) return { reversed: 0, review: 0 };
+    let reversed = 0, review = 0;
+    for (const kind of ['mentor_fare_2pct', 'mentor_mk_vendor_10pct', 'mentor_mk_customer_5pct']) {
+      const id = L.entryId(orderId, kind), ref = db.ref('ledger/' + id);
+      if (!(await ref.once('value')).exists()) continue;
+      let out = null;
+      await tx(ref, (e) => {
+        out = null; if (e === null) return e;
+        if (['pending', 'approved'].includes(e.status)) { e.status = 'reversed'; e.reversedAt = Date.now(); e.reversedReason = String(reason || 'refund').slice(0, 120); out = 'reversed'; return e; }
+        if (['applied', 'applying'].includes(e.status) && !e.refundReview) { e.refundReview = { at: Date.now(), reason: String(reason || 'refund').slice(0, 120) }; out = 'review'; return e; }
+        return;
+      });
+      const e = (await ref.once('value')).val() || {}, m = String(e.account || '').slice(7);
+      if (out === 'reversed') { reversed++; if (m) await db.ref('pembimbing/' + m + '/rewards/' + id + '/status').set('reversed'); }
+      if (out === 'review') { review++; await flag('reward-after-refund', { uid: e.menteeUid || null, mentorUid: m || null, orderId, entryId: id, amountSen: e.amountSen || 0 }); }
+    }
+    return { reversed, review };
   };
 
   api.ensure = ensure;

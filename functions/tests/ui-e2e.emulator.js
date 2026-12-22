@@ -388,7 +388,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await prp.waitForFunction(()=>{const i=document.querySelector('#mrpAi img');return i&&i.complete&&i.naturalWidth>0},null,{timeout:10000});
     if(SHOTS) await prp.screenshot({path:SHOTS+'/ai.png'}); await prp.click('.mrp-x'); });
   await T('Rider PRO V2: Jemput Rakan → pautan rujukan SEBENAR ke WhatsApp/Facebook/Telegram/X/TikTok/IG/YouTube', async()=>{
-    await prp.click('#proGrid .mrp-t:has-text("Jemput & Promosi")'); await prp.waitForURL(/pembimbing\.html\?as=rider/,{timeout:15000});
+    await prp.click('#proGrid .mrp-t:has-text("Affiliate")'); await prp.waitForURL(/pembimbing\.html\?as=rider/,{timeout:15000});
     await prp.waitForFunction(()=>/^MR/.test(document.getElementById('code').textContent),null,{timeout:30000});
     ok(!/\d+\s*%/.test(await prp.evaluate(()=>document.body.innerText)),'kadar komisen tidak dipaparkan kepada Rider');
     if(SHOTS) await prp.screenshot({path:SHOTS+'/jemput-promosi-rider.png'});
@@ -430,7 +430,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await prp.fill('#pBio','Rider sepenuh masa'); await prp.click('#pSave'); await prp.waitForTimeout(800);
     ok((await dbGet('social/profiles/'+rUid+'/bio'))==='Rider sepenuh masa','bio disimpan');
     if(SHOTS) await prp.screenshot({path:SHOTS+'/komuniti-profil.png'});
-    await prp.click('#nav [data-v="team"]'); await prp.waitForFunction(()=>/Pasukan Pembimbing saya/.test(document.getElementById('team').textContent),null,{timeout:30000});
+    await prp.click('#nav [data-v="team"]'); await prp.waitForFunction(()=>/Pasukan Affiliate saya/.test(document.getElementById('team').textContent),null,{timeout:30000});
     if(SHOTS) await prp.screenshot({path:SHOTS+'/komuniti-pasukan.png'});
     await prp.click('#nav [data-v="notif"]'); await prp.waitForFunction(()=>!/Memuatkan/.test(document.getElementById('notifs').textContent),null,{timeout:20000}); });
   await T('Ikuti Kedai (Pelanggan): butang Ikuti di halaman kedai → disimpan pelayan; tab Komuniti dalam navigasi utama', async()=>{

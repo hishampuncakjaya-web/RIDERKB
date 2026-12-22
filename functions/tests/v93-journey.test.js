@@ -590,6 +590,25 @@ async function webhook(fields, key) {
     expect((await val('orders/ordUJIANLT02/lateRefund/state')) === 'done', 'pesanan');
     const st = await call('paymentStatus', 'C1', { payId: latePid }); expect(st.status === 'refunded' && st.refund.state === 'done', JSON.stringify(st));
   });
+  await T('AFFILIATE: refund → ganjaran belum dibayar "Dibalikkan" (tidak boleh diluluskan); ganjaran sudah dibayar TIDAK ditolak, ditanda untuk Admin; dashboard ikut kategori', async () => {
+    const E = require('../lib/ledger').entryId, O = 'ordUJIANREV1', a = E(O, 'mentor_mk_customer_5pct'), b = E(O, 'mentor_fare_2pct');
+    await db.ref().update({
+      ['ledger/' + a]: { orderId: O, kind: 'mentor_mk_customer_5pct', account: 'mentor:M1', amountSen: 50, status: 'pending', menteeUid: 'C1', at: now },
+      ['ledger/' + b]: { orderId: O, kind: 'mentor_fare_2pct', account: 'mentor:M1', amountSen: 20, status: 'applied', menteeUid: 'C1', at: now },
+      ['pembimbing/M1/rewards/' + a]: { amountSen: 50, kind: 'mentor_mk_customer_5pct', orderId: O, status: 'pending', at: now },
+      ['pembimbing/M1/rewards/' + b]: { amountSen: 20, kind: 'mentor_fare_2pct', orderId: O, status: 'applied', at: now },
+      'payments/pay_UJIANREV001': { uid: 'C1', orderId: O, purpose: 'order', amountSen: 1000, status: 'paid', refund: { state: 'needed', amountSen: 1000, reason: 'ujian' } },
+    });
+    const w0 = await val('pembimbing/M1/wallet');
+    const r = await call('adminPaymentRefund', 'ADM', { payId: 'pay_UJIANREV001', amount: 10, reference: 'RUJ REV 1234' }, ADMIN);
+    expect(r.affiliate && r.affiliate.reversed === 1 && r.affiliate.review === 1, JSON.stringify(r));
+    expect((await val('ledger/' + a + '/status')) === 'reversed' && (await val('pembimbing/M1/rewards/' + a + '/status')) === 'reversed', 'tidak dibalikkan');
+    expect((await val('ledger/' + b + '/status')) === 'applied' && (await val('ledger/' + b + '/refundReview')) && (await val('pembimbing/M1/wallet')) === w0, 'wallet berubah / tiada tanda');
+    expect(Object.values((await val('fraudFlags')) || {}).some((f) => f.type === 'reward-after-refund' && f.orderId === O && f.mentorUid === 'M1'), 'tiada bendera Admin');
+    await fails(call('adminReviewReward', 'ADM', { entryId: a, approve: true }, ADMIN), 'failed-precondition');
+    const d = await call('pembimbingDashboard', 'M1');
+    expect(d.byCat && d.byCat.customerShop.reversed === 0.5 && d.byCat.customerDelivery.paid >= 0.2 && d.byRole && d.byRole.customer >= 1, JSON.stringify([d.byCat, d.byRole]));
+  });
   await T('BAYARAN SAH TIDAK TERJEJAS: bil dibayar dalam masa → pesanan diteruskan, tiada tanda refund', async () => {
     await db.ref('ratelimit').remove();
     const O = 'ordUJIANLT06'; await call('createCustomerOrder', 'C1', orderData(O, { pay: 'online' }));

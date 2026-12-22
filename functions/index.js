@@ -1069,7 +1069,14 @@ exports.adminOverview = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.
 exports.adminTransactions = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminTransactions);
 exports.adminAuditLog = onCall({ region: REGION }, adminPro.adminAuditLog);
 exports.adminPaymentRefunds = onCall({ region: REGION }, payments.adminPaymentRefunds);
-exports.adminPaymentRefund = onCall({ region: REGION }, payments.adminPaymentRefund);
+exports.adminPaymentRefund = onCall({ region: REGION }, async (req) => {
+  const r = await payments.adminPaymentRefund(req);   // logik pemulangan tidak diubah
+  try {   // MYRIDERKU Affiliate: balikkan ganjaran yang belum dibayar bagi pesanan yang direfund
+    const p = (await db.ref("payments/" + String((req.data || {}).payId || "")).once("value")).val();
+    if (p && p.orderId) r.affiliate = await pb.reverseOrderRewards(p.orderId, "refund");
+  } catch (e) { console.error("reverseOrderRewards", e); }
+  return r;
+});
 exports.withdrawRequest = onCall({ region: REGION }, async (req) => {
   await feat.require("pengeluaran", "Pengeluaran wallet dihentikan sementara oleh Admin MYRIDERKU. Baki anda selamat.");
   const r = await payments.withdrawRequest(req);   // logik pengeluaran tidak diubah; notifikasi Admin hanya selepas berjaya

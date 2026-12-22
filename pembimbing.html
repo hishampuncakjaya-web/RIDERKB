@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Jemput &amp; Promosi</title>
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Affiliate</title>
 <link rel="stylesheet" href="myriderku-brand-2027.css?v=1">
 <style>
 :root{--or:#D3122A;--or2:#9B0D1B;--navy:#4A0B13;--navy2:#22050A;--ink:#101828;--mut:#5b6678;--line:#e6ebf2;--bg:#f5f7fb;--soft:#FDECEE}
@@ -62,7 +62,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 <script src="mrk-icons.js?v=1" defer></script>
 </head><body>
 <div class="wrap">
-<header class="hero"><a class="bk" id="back" href="customer.html">‹ Kembali</a><h1>Jemput &amp; Promosi</h1><p id="intro">Kongsi MYRIDERKU dengan kawan dan kedai kegemaran anda.</p><span class="tag">Program Pembimbing MYRIDERKU</span></header>
+<header class="hero"><a class="bk" id="back" href="customer.html">‹ Kembali</a><h1>MYRIDERKU Affiliate</h1><p id="intro">Kongsi MYRIDERKU dengan kawan dan kedai kegemaran anda.</p><span class="tag">Bina rangkaian. Jana pendapatan. Berkembang bersama.</span></header>
 <div class="how" aria-label="Cara ia berfungsi">
   <div><span class="n">1</span><b>Kongsi</b><small>Hantar pautan atau tunjuk kod QR anda</small></div>
   <div><span class="n">2</span><b>Rakan daftar</b><small>Kod anda direkod bila mereka log masuk</small></div>
@@ -122,6 +122,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       <div class="row" style="background:var(--soft);border-radius:12px;padding:10px 12px"><span><span class="mut">Baki wallet</span><b id="eWal" style="display:block;font-size:18px;color:var(--navy)">RM0.00</b></span><span style="display:flex;gap:6px"><a class="btn sm blu" id="wdBtn" href="pengeluaran.html?as=mentor">Keluarkan</a><a class="btn sm gry" id="bankBtn" href="bank.html?as=mentor">Bank</a></span></div>
       <div style="margin-top:12px" id="rw"></div>
     </div>
+    <div class="card" id="catCard"><div class="h2">Pendapatan ikut kategori</div><div id="cat" style="margin-top:6px"></div></div>
     <div class="card"><div class="h2">Rakan yang anda jemput</div><div id="rf" style="margin-top:6px"></div></div>
     <div class="note hide" id="rates"></div>
     <div class="note hide" id="ratesR">Semua ganjaran dikira oleh sistem dan berstatus <i>menunggu</i> sehingga disemak Admin. Sistem anti-penipuan aktif (rujukan sendiri, peranti sama dan kitaran disekat).</div>
@@ -150,7 +151,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   var ROLE=window.MYRIDERKU_ROLE||'customer', RIDER=ROLE==='rider';
   /* Keputusan Pengasas: kadar & pecahan syarikat TIDAK dipaparkan kepada mana-mana pengguna (Rider, Vendor, Customer). */
   var KIND={mentor_fare_2pct:'Ganjaran penghantaran',mentor_mk_vendor_10pct:'Ganjaran kedai',mentor_mk_customer_5pct:'Ganjaran beli-belah'};
-  var STS={pending:'Menunggu semakan',approved:'Diluluskan',applied:'Dibayar ke wallet',paid:'Dibayar',rejected:'Ditolak',void:'Dibatalkan',active:'Aktif'};
+  var STS={pending:'Menunggu semakan',approved:'Diluluskan',applied:'Dibayar ke wallet',paid:'Dibayar',rejected:'Ditolak',void:'Dibatalkan',reversed:'Dibalikkan (pesanan direfund)',active:'Aktif'};
   var ROLEN={customer:'Pelanggan',rider:'Rider',vendor:'Vendor'};
   var app=window.MYRIDERKU_ROLE?firebase.app(window.MYRIDERKU_ROLE):firebase.app(), V=window.MYRIDERKU_V81, P=window.MRPro;
   var D=null, MYCODE=null, URL0='';
@@ -179,10 +180,13 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       $('sClicks').textContent=d.stats.clicks; $('sSign').textContent=d.stats.signups; $('sAct').textContent=d.stats.active;
       $('ePend').textContent=rm(d.earnings.pending+d.earnings.approved); $('ePaid').textContent=rm(d.earnings.paid); $('eWal').textContent=rm(d.earnings.wallet);
       $('rw').innerHTML=(d.rewards||[]).map(function(x){return '<div class="li"><div class="l"><b>'+esc(KIND[x.kind]||'Ganjaran')+'</b><span class="mut">'+d8(x.at)+'</span></div><div class="r"><b>'+rm((x.amountSen||0)/100)+'</b><br><span class="st '+esc(x.status)+'">'+esc(STS[x.status]||x.status)+'</span></div></div>'}).join('')||'<div class="mut">Belum ada ganjaran. Mula kongsi pautan anda di tab <b>Jemput</b>.</div>';
+      var bc=d.byCat||{}, br=d.byRole||{}, CATS=[['customerShop','Pelanggan · beli-belah di kedai','customer'],['customerDelivery','Pelanggan · penghantaran','customer'],['vendor','Kedai (Vendor)','vendor']];
+      $('cat').innerHTML='<div class="mut" style="margin-bottom:8px">Rakan dijemput: '+(+br.customer||0)+' pelanggan · '+(+br.rider||0)+' rider · '+(+br.vendor||0)+' kedai</div>'+CATS.map(function(c){ var x=bc[c[0]]||{};
+        return '<div class="li" data-cat="'+c[0]+'"><div class="l"><b>'+c[1]+'</b><span class="mut">'+(+x.n||0)+' ganjaran'+(x.reversed?' · '+rm(x.reversed)+' dibalikkan':'')+'</span></div><div class="r"><b>'+rm(x.paid)+'</b><br><span class="mut">'+rm(x.pending)+' menunggu</span></div></div>'; }).join('');
       $('rf').innerHTML=(d.referrals||[]).map(function(x){return '<div class="li"><div class="l"><b>'+esc(ROLEN[x.role]||x.role||'Rakan')+'</b><span class="mut">'+d8(x.at)+' · ID '+esc(String(x.id||'').slice(0,8))+'</span></div><div class="r"><span class="st '+esc(x.status||'')+'">'+esc(STS[x.status]||x.status||'')+'</span>'+(x.flagged?' <span class="st rejected">Disemak</span>':'')+'</div></div>'}).join('')||'<div class="mut">Belum ada rakan berdaftar.</div>';
       tab(cur||(location.hash||'').slice(1));
       drawMine();
-      return V.pembimbingMe().then(function(m){ if(m.data.mentorCode){ $('claimBox').innerHTML='<div class="h2">Pembimbing anda</div><div class="code" style="font-size:20px">'+esc(m.data.mentorCode)+'</div><div class="mut">Terima kasih kerana menyertai melalui jemputan rakan.</div>'; } });
+      return V.pembimbingMe().then(function(m){ if(m.data.mentorCode){ $('claimBox').innerHTML='<div class="h2">Affiliate anda</div><div class="code" style="font-size:20px">'+esc(m.data.mentorCode)+'</div><div class="mut">Terima kasih kerana menyertai melalui jemputan rakan.</div>'; } });
     }).catch(function(e){ $('msg').textContent='Tidak dapat memuatkan: '+(e&&e.message||'cuba lagi'); });
   }
 
