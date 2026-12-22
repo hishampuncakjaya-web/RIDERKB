@@ -192,7 +192,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     const sum = (st) => rewards.filter((r) => st.includes(r.status)).reduce((s, r) => s + (r.amountSen || 0), 0) / 100;
     const list = Object.entries(refs).map(([mid, r]) => ({ id: mid.slice(0, 4) + '…', role: r.role, status: r.status, at: r.at, flagged: !!r.flags }));
     // MYRIDERKU Affiliate: pecahan ikut kategori (jumlah RM sahaja; tiada kadar / bahagian syarikat dipaparkan).
-    const CAT = { mentor_mk_customer_5pct: 'customerShop', mentor_fare_2pct: 'customerDelivery', mentor_mk_vendor_10pct: 'vendor', product_aff: 'product' };
+    const CAT = { mentor_mk_customer_5pct: 'customerShop', mentor_fare_2pct: 'customerDelivery', mentor_rider_fare_2pct: 'rider', mentor_mk_vendor_10pct: 'vendor', product_aff: 'product' };
     const byCat = {}; ['customerShop', 'customerDelivery', 'vendor', 'rider', 'product'].forEach((k) => { byCat[k] = { pending: 0, paid: 0, reversed: 0, n: 0 }; });
     Object.values(p.rewards || {}).forEach((r) => {
       const c = byCat[CAT[r.kind]]; if (!c) return; const a = Number(r.amountSen) || 0; c.n++;
@@ -334,7 +334,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
   api.reverseOrderRewards = async (orderId, reason) => {
     if (!orderId) return { reversed: 0, review: 0 };
     let reversed = 0, review = 0;
-    for (const kind of ['mentor_fare_2pct', 'mentor_mk_vendor_10pct', 'mentor_mk_customer_5pct', 'product_aff']) {
+    for (const kind of ['mentor_fare_2pct', 'mentor_rider_fare_2pct', 'mentor_mk_vendor_10pct', 'mentor_mk_customer_5pct', 'product_aff']) {
       const id = L.entryId(orderId, kind), ref = db.ref('ledger/' + id);
       if (!(await ref.once('value')).exists()) continue;
       let out = null;

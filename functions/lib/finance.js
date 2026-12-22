@@ -4,6 +4,8 @@
    Tambang penghantaran (fare):
      Rider 79% · MYRIDERKU 19% · Pembimbing Customer 2% jika layak.
      Tiada Pembimbing layak → Rider 79% · MYRIDERKU 21% · Pembimbing 0%.
+     (Dis 2026, 'ganti bila kosong'): jika pelanggan tiada Affiliate layak, 2% itu diberi kepada Affiliate yang menjemput Rider
+     (settle.js, kind mentor_rider_fare_2pct). Pecahan 79/19/2 tidak berubah; hanya penerima 2% yang diganti.
    Caj hujan: diasingkan daripada tambang, 100% Rider.
    Tip: 100% Rider.
    Marketplace: bahagian MYRIDERKU = markup platform (+ caj pesanan kecil).

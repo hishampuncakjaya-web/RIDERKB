@@ -862,6 +862,29 @@ async function webhook(fields, key) {
     expect((await call('affVideo', 'M1', { op: 'mine' })).videos.length === 0, 'buang');
     await db.ref('vmenu/V1/m1/aff').remove();
   });
+  await T('RIDER AFFILIATE 2% ("ganti bila kosong"): pelanggan tiada Affiliate → 2% ke Affiliate penjemput Rider; pelanggan ada Affiliate → kekal kepada Affiliate pelanggan; Rider 79%, MYRIDERKU 19%', async () => {
+    const E = require('../lib/ledger').entryId, fin0 = await val('settings/finance');
+    await db.ref('settings/finance').set({ formulaStart: now - 1000, autoApplyWallet: false, riderAutoApply: false });
+    await db.ref('pembimbing/R2').update({ code: 'MRRIDER2X', status: 'active', mentorUid: 'M2', attributedAt: now, role: 'rider' });
+    const mk = (id, cust) => db.ref('orders/' + id).set({ status: 'selesai', riderUid: 'R2', customerUid: cust, fare: 10, price: 10, pay: 'cash', createdAt: now + 1 });
+    const OA = 'ordRAFF0001', OB = 'ordRAFF0002';
+    await mk(OA, 'C2'); await mk(OB, 'C1');   // C2 tiada Affiliate; C1 → M1
+    await call('adminSettleOrder', 'ADM', { orderId: OA }, ADMIN); await call('adminSettleOrder', 'ADM', { orderId: OA }, ADMIN);
+    await call('adminSettleOrder', 'ADM', { orderId: OB }, ADMIN);
+    const ra = await val('ledger/' + E(OA, 'mentor_rider_fare_2pct')), pa = await val('ledger/' + E(OA, 'platform_fare'));
+    expect(ra && ra.amountSen === 20 && ra.account === 'mentor:M2' && ra.status === 'pending' && ra.menteeUid === 'R2' && pa.amountSen === 190 && !(await val('ledger/' + E(OA, 'mentor_fare_2pct'))), JSON.stringify([ra, pa]));
+    expect((await val('orders/' + OA + '/settlement/mentorKind')) === 'mentor_rider_fare_2pct', 'settlement');
+    const cb = await val('ledger/' + E(OB, 'mentor_fare_2pct'));
+    expect(cb && cb.account === 'mentor:M1' && cb.amountSen === 20 && !(await val('ledger/' + E(OB, 'mentor_rider_fare_2pct'))) && (await val('ledger/' + E(OB, 'platform_fare'))).amountSen === 190, JSON.stringify(cb));
+    const due = await val('ledger/' + E(OA, 'rider_commission_due'));
+    expect(due.amountSen === -210, 'Rider kekal 79%: tunai RM10, potongan RM2.10 = ' + due.amountSen);
+    const d = await call('pembimbingDashboard', 'M2');
+    expect(d.byCat.rider.n === 1 && d.byCat.rider.pending === 0.2, JSON.stringify(d.byCat.rider));
+    await db.ref('payments/pay_UJIANRAFF01').set({ uid: 'C2', orderId: OA, purpose: 'order', amountSen: 1000, status: 'paid', refund: { state: 'needed', amountSen: 1000, reason: 'ujian' } });
+    const rv = await call('adminPaymentRefund', 'ADM', { payId: 'pay_UJIANRAFF01', amount: 10, reference: 'RUJ RAFF 1234' }, ADMIN);
+    expect((await val('ledger/' + E(OA, 'mentor_rider_fare_2pct') + '/status')) === 'reversed', JSON.stringify(rv));
+    await db.ref('settings/finance').set(fin0);
+  });
   await T('GAMBAR KEDAI: Vendor diluluskan muat naik gambar sebenar; bukan-vendor ditolak; HTTP hidang imej', async () => {
     const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
     await fails(call('vendorSetCover', 'C1', { image: png }), 'permission-denied');
