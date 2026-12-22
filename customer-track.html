@@ -58,6 +58,8 @@
   <div style="font-size:54px">🎉</div>
   <div class="big" id="dT" style="margin:6px 0"></div>
   <div style="line-height:1.6;color:#d1d5db;margin-bottom:14px" id="dM"></div>
+  <button class="btn full" id="dShare" type="button" style="margin-bottom:8px;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff">🎁 Kongsi MYRIDERKU &amp; dapat ganjaran</button>
+  <div id="dShM" style="font-size:12.5px;color:#d1d5db;margin:-2px 0 10px;line-height:1.5">Rakan yang mendaftar melalui pautan anda dikira dalam MYRIDERKU Affiliate anda.</div>
   <button class="btn grn full" id="dX">Terima kasih 💖</button>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -278,5 +280,14 @@ else{
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scan());else scan();
  new MutationObserver(()=>scan()).observe(document.documentElement,{childList:true,subtree:true});
 })();
+</script>
+<script>/* Kongsi selepas pesanan selesai: pautan Affiliate pengguna sendiri (pembimbingDashboard). Perkongsian manual oleh pengguna. */
+(function(){var b=document.getElementById('dShare');if(!b)return;b.onclick=function(){b.disabled=true;
+  var api=window.MYRIDERKU_V81,base=location.origin+location.pathname.replace(/[^/]*$/,'').replace(/\/(?:c|r|v|a)\/$/,'/');
+  (api&&api.pembimbingDashboard?api.pembimbingDashboard().then(function(r){return (r&&r.data&&r.data.url)||base+'index.html'}).catch(function(){return base+'index.html'}):Promise.resolve(base+'index.html')).then(function(u){
+    var t='Baru guna MYRIDERKU — pesanan sampai terus ke rumah 🛵 Sokong kedai & rider tempatan. Cuba di sini 👉 '+u;
+    if(navigator.share) return navigator.share({title:'MYRIDERKU',text:t}).catch(function(){});
+    location.href='https://wa.me/?text='+encodeURIComponent(t);
+  }).then(function(){b.disabled=false});};})();
 </script>
 </body></html>

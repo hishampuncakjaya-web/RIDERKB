@@ -932,6 +932,11 @@ exports.chatFetch = onCall({ region: REGION }, chat.chatFetch);
 const shops = require("./shops")(db, requireAuth, isAdmin);
 exports.vendorSetCover = onCall({ region: REGION }, shops.vendorSetCover);
 exports.shopCover = onRequest({ region: REGION }, shops.shopCover);
+/* Enjin Pertumbuhan Auto (seo.js): halaman kedai SEO + pratonton pautan, sitemap auto, siaran Telegram harian (fail-closed). */
+const seo = require("./seo")(db, { landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/" });
+exports.shopPage = onRequest({ region: REGION }, seo.shopPage);
+exports.sitemap = onRequest({ region: REGION }, seo.sitemap);
+exports.robotsTxt = onRequest({ region: REGION }, seo.robotsTxt);
 /* Kongsi Jejak: pautan jejak awam bertoken untuk penerima (data ringkas sahaja) */
 const trackShare = require("./trackshare")(db, requireAuth, isAdmin);
 exports.trackShareCreate = onCall({ region: REGION }, trackShare.trackShareCreate);
@@ -997,6 +1002,7 @@ exports.riderPublishLocation = onCall({ region: REGION }, mk.riderPublishLocatio
 
 const pb = require("./pembimbing")(db, requireAuth, isAdmin, {
   landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/",
+  preview: (req, res) => seo.shopPage(req, res),   // bot pratonton pautan (WhatsApp/FB/Telegram) → kad kedai bergambar, klik tidak dikira
   accountCreated: async (uid) => Date.parse((await getAuth().getUser(uid)).metadata.creationTime),
   authUser: async (uid) => { const u = await getAuth().getUser(uid); return { email: u.email || null, phone: u.phoneNumber || null, created: Date.parse(u.metadata.creationTime) || 0, lastIn: Date.parse(u.metadata.lastSignInTime) || 0, providers: (u.providerData || []).map((x) => x.providerId) }; }
 });
@@ -1134,6 +1140,7 @@ exports.imgRetention = onSchedule({ schedule: "17 3 * * *", timeZone: "Asia/Kual
 /* Pengesahan Identiti Rider (kyc.js): dokumen → Cloudinary peribadi (authenticated), MyKad disimpan sebagai 4 digit + HMAC. */
 const kyc = require("./kyc")(db, requireAuth, isAdmin, { cld: cldCreds, push, linked: (u) => pb.linked(u) });
 exports.kyc = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, kyc.kyc);
+exports.tgAutoPost = onSchedule({ schedule: "7 10 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 120 }, async () => { await seo.tgAutoPost(); });
 exports.k1ExpireUnpaid = onSchedule({ schedule: "every 1 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION, secrets: PAY_SECRETS }, async () => { const now = Date.now(); await k1.expireDue(now); await payments.sweepOpenBills(now); });
 exports.productImageSign = onCall({ region: REGION, secrets: IMG_SECRETS }, images.productImageSign);
 exports.productImagesSet = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, images.productImagesSet);

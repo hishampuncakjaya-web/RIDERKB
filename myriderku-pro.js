@@ -551,7 +551,9 @@
     $('stPl').onclick = function (e) { var t = e.target.closest('[data-p]'); if (!t) return; [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === t); }); $('stP').value = t.getAttribute('data-p'); };
     var dash = function () { return api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data || {}; }).catch(function () { return {}; }) : Promise.resolve({}); };
     // o.refShop: pautan kedai + kod rujukan Vendor sendiri (klik & pelanggan baharu dikira dalam statistik promosi)
-    var urlP = o.url && o.refShop ? dash().then(function (x) { return x.code ? o.url + (o.url.indexOf('?') < 0 ? '?' : '&') + 'ref=' + encodeURIComponent(x.code) : o.url; })
+    var apiB = String((g.RKB_CFG && g.RKB_CFG.apiUrl) || '').replace(/\/$/, ''), kd = (String(o.url || '').match(/[?&]kedai=([^&#]+)/) || [])[1];
+    // Pautan pendek API (/r/KOD?k=kedai): klik dikira + pratonton kedai bergambar di WhatsApp/FB/Telegram
+    var urlP = o.url && o.refShop ? dash().then(function (x) { return x.code ? (apiB && kd ? apiB + '/r/' + encodeURIComponent(x.code) + '?k=' + kd : o.url + (o.url.indexOf('?') < 0 ? '?' : '&') + 'ref=' + encodeURIComponent(x.code)) : o.url; })
       : o.url ? Promise.resolve(o.url) : (api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data && r.data.url; }).catch(function () { return null; }) : Promise.resolve(null));
     var link = function () { return urlP.then(function (u) { return u || location.origin + '/index.html'; }); };
     var cap = function () { return $('stO').value.trim(); };

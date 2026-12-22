@@ -15,6 +15,7 @@ const L = require('./lib/ledger');
 
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // tanpa 0/O/1/I untuk elak keliru
 const CODE_RE = /^[A-Z0-9]{4,20}$/;
+const PREVIEW_BOT = /facebookexternalhit|Facebot|WhatsApp|TelegramBot|Twitterbot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|vkShare|redditbot|Applebot|Googlebot|bingbot|ZaloBot|Line\//i;
 const ATTRIBUTION_WINDOW_MS = 7 * 24 * 3600 * 1000;     // atribusi mesti dalam 7 hari selepas akaun dicipta
 const VELOCITY_LIMIT = 20;                              // >20 pendaftaran/jam pada satu kod → tanda fraud & tahan ganjaran
 const day = (t) => new Date(t + 8 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
@@ -222,6 +223,11 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     let shop = null;
     if (/^[A-Za-z0-9_-]{6,128}$/.test(k)) { try { const s = (await db.ref('vshops/' + k).once('value')).val(); if (s && s.suspended !== true) shop = k; } catch (_) {} }
     const q = CODE_RE.test(code) ? 'ref=' + encodeURIComponent(code) : '';
+    // Bot pratonton pautan → halaman kedai dengan og:title/og:image (pautan dikongsi nampak cantik). Bot tidak dikira sebagai klik.
+    if (shop && opts.preview && PREVIEW_BOT.test(String(req.headers['user-agent'] || ''))) {
+      req.query = Object.assign({}, req.query, { k: shop, ref: CODE_RE.test(code) ? code : '' });
+      return opts.preview(req, res);
+    }
     const dest = shop ? landing + 'customer-shop.html?kedai=' + encodeURIComponent(shop) + (q ? '&' + q : '') : landing + (q ? '?' + q : '');
     try {
       if (CODE_RE.test(code) && (await db.ref('refCodes/' + code).once('value')).exists()) {
