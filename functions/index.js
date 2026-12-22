@@ -1000,6 +1000,7 @@ const pb = require("./pembimbing")(db, requireAuth, isAdmin, {
 exports.pembimbingMe = onCall({ region: REGION }, pb.pembimbingMe);
 exports.pembimbingClaim = onCall({ region: REGION }, pb.pembimbingClaim);
 exports.pembimbingDevice = onCall({ region: REGION }, pb.pembimbingDevice);
+exports.affiliateProducts = onCall({ region: REGION }, pb.affiliateProducts);
 exports.pembimbingDashboard = onCall({ region: REGION }, pb.pembimbingDashboard);
 exports.refClick = onRequest({ region: REGION }, pb.refClick);
 exports.adminListRewards = onCall({ region: REGION }, pb.adminListRewards);

@@ -96,6 +96,7 @@ module.exports = (db, isAdmin, pb) => {
     const ref = db.ref('vorders/' + vendorUid + '/' + orderId);
     const o = (await ref.once('value')).val();
     if (!o || o.status !== 'selesai') return { settled: false, reason: 'not-complete' };
+    try { await pb.recordProductAff(vendorUid, orderId); } catch (e) { console.error('recordProductAff', orderId, e); }   // Product Affiliate: tidak bergantung pada formulaStart
     if (o.settlement && o.settlement.version) return { settled: false, reason: 'already' };
     const c = await cfg();
     if (!c.formulaStart) return { settled: false, reason: 'formula-not-active' };          // Pengasas belum mengaktifkan formula baharu

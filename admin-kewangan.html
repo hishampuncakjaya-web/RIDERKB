@@ -53,7 +53,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=113"></script>
+<script src="v81-callables.js?v=114"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -84,8 +84,9 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     var ref=prompt('No. rujukan pindahan bank pemulangan:'); if(!ref) return;
     b.disabled=true; V.adminPaymentRefund(b.dataset.rf,Number(amt),ref).then(function(){ loadRf(); loadLed().catch(function(){}); },function(x){ b.disabled=false; err(x); }); };
   $('rec').onclick=function(){ $('rec').disabled=true; V.adminReconcilePayments().then(function(r){ $('recMsg').textContent=JSON.stringify(r.data); },function(e){ $('recMsg').textContent=e.message; }).then(function(){ $('rec').disabled=false; loadLed(); }); };
+  var RWK={mentor_fare_2pct:'Penghantaran (pelanggan)',mentor_mk_customer_5pct:'Beli-belah (pelanggan)',mentor_mk_vendor_10pct:'Kedai (vendor)',product_aff:'Komisen produk'};
   function loadRw(){ return V.adminListRewards({status:'pending'}).then(function(r){ var d=r.data;
-    $('rw').innerHTML=(d.rewards||[]).map(function(x){return '<tr><td>'+esc(dt(x.at))+'</td><td>'+esc(String(x.account).slice(7,15))+'…</td><td>'+esc(x.kind)+'</td><td>'+esc(x.orderId)+'</td><td>'+rm(x.amountSen)+'</td><td><button class="btn" data-a="1" data-id="'+esc(x.id)+'">Lulus</button><button class="btn r" data-a="0" data-id="'+esc(x.id)+'">Tolak</button></td></tr>'}).join('')||'<tr><td colspan="6" class="mut">Tiada ganjaran menunggu.</td></tr>';
+    $('rw').innerHTML=(d.rewards||[]).map(function(x){return '<tr><td>'+esc(dt(x.at))+'</td><td>'+esc(String(x.account).slice(7,15))+'…</td><td>'+esc(RWK[x.kind]||x.kind)+(x.kind==='product_aff'?'<br><span class="mut">dibiayai kedai'+(x.self?' · <b>beli sendiri</b>':'')+'</span>':'')+'</td><td>'+esc(x.orderId)+'</td><td>'+rm(x.amountSen)+'</td><td><button class="btn" data-a="1" data-id="'+esc(x.id)+'">Lulus</button><button class="btn r" data-a="0" data-id="'+esc(x.id)+'">Tolak</button></td></tr>'}).join('')||'<tr><td colspan="6" class="mut">Tiada ganjaran menunggu.</td></tr>';
     drawFlags(d.fraudFlags||[], d.people||{}); }); }
   var FK={'self-referral':['Cuba guna kod jemputan sendiri','Sistem SUDAH menyekat. Tiada ganjaran diberi. Biasanya pengguna tidak faham cara kod berfungsi, atau sedang menguji.'],
     'cycle':['Jemputan berpusing (A jemput B, B jemput A)','Disekat automatik. Corak biasa untuk cuba dapatkan ganjaran dua hala.'],

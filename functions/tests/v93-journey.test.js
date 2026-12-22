@@ -791,6 +791,35 @@ async function webhook(fields, key) {
     expect(b.ratings.V1.avg === 4 && b.ratings.V1.count === 1, JSON.stringify(b));
     await fails(call('adminRebuildShopRatings', 'C1', {}), 'permission-denied');
   });
+  await T('PRODUCT AFFILIATE: kadar Vendor disnapshot; harga pelanggan sama; komisen pending; Vendor dicaj HANYA bila Admin lulus; ditolak → tiada caj; kod sendiri/palsu diabaikan', async () => {
+    const OA = 'mkAFFUJI0001', OB = 'mkAFFUJI0002', OC = 'mkAFFUJI0003', E = require('../lib/ledger').entryId;
+    await db.ref('vmenu/V1/m1/aff').set(10);
+    const pr = await call('affiliateProducts', 'C1', {});
+    const it = pr.products.find((x) => x.v === 'V1' && x.pid === 'm1');
+    expect(it && it.earn === 0.8 && it.price === 9 && it.aff === undefined && !pr.products.some((x) => x.pid === 'm2'), JSON.stringify(pr.products));
+    const ord = (id, aff) => ({ vendorUid: 'V1', orderId: id, delivery: false, aff, order: { name: 'Beli Affiliate', phone: '0123456780', pay: 'cash', total: 18, notes: '', items: { i0: { id: 'm1', q: 2 } } } });
+    await db.ref('ratelimit').remove(); await call('createMarketplaceOrder', 'C2', ord(OA, codeM1));
+    await db.ref('vmenu/V1/m1/aff').set(30);   // tukar kadar selepas pesanan → pesanan lama tidak terjejas
+    const o = await val('vorders/V1/' + OA), pa = await val('paffOrders/' + OA);
+    expect(o.total === 18 && o.paff && o.paff.sen === 160 && o.paff.items.i0.pct === 10 && !o.paff.uid && pa.uid === 'M1' && pa.sen === 160, JSON.stringify([o.paff, pa]));
+    const vCode = (await call('pembimbingMe', 'V1')).code;
+    await db.ref('ratelimit').remove(); await call('createMarketplaceOrder', 'C2', ord(OB, vCode));
+    expect(!(await val('vorders/V1/' + OB + '/paff')) && !(await val('paffOrders/' + OB)), 'kod Vendor sendiri diterima');
+    await db.ref('ratelimit').remove(); await call('createMarketplaceOrder', 'C2', ord(OC, codeM1));
+    const vw0 = Number(await val('vendors/V1/wallet') || 0), mw0 = Number(await val('pembimbing/M1/wallet') || 0);
+    for (const id of [OA, OC]) { await db.ref('vorders/V1/' + id + '/status').set('selesai'); await call('adminSettleOrder', 'ADM', { orderId: id, vendorUid: 'V1' }, ADMIN); await call('adminSettleOrder', 'ADM', { orderId: id, vendorUid: 'V1' }, ADMIN); }
+    const a = E(OA, 'product_aff'), c = E(OC, 'product_aff'), la = await val('ledger/' + a);
+    expect(la && la.status === 'pending' && la.amountSen === 160 && la.account === 'mentor:M1' && la.vendorUid === 'V1' && (await val('pembimbing/M1/rewards/' + a + '/status')) === 'pending', JSON.stringify(la));
+    expect(Number(await val('vendors/V1/wallet') || 0) === vw0, 'Vendor dicaj sebelum kelulusan');
+    await call('adminReviewReward', 'ADM', { entryId: a, approve: true }, ADMIN);
+    await fails(call('adminReviewReward', 'ADM', { entryId: a, approve: true }, ADMIN), 'failed-precondition');
+    await call('adminReviewReward', 'ADM', { entryId: c, approve: false, note: 'ujian tolak' }, ADMIN);
+    const vw1 = Number(await val('vendors/V1/wallet') || 0), mw1 = Number(await val('pembimbing/M1/wallet') || 0);
+    expect(Math.round((vw0 - vw1) * 100) === 160 && Math.round((mw1 - mw0) * 100) === 160 && (await val('ledger/' + E(OA, 'vendor_aff_fee') + '/status')) === 'applied' && !(await val('ledger/' + E(OC, 'vendor_aff_fee'))), JSON.stringify({ vw0, vw1, mw0, mw1 }));
+    const d = await call('pembimbingDashboard', 'M1');
+    expect(d.byCat.product.paid === 1.6 && d.byCat.product.n === 2, JSON.stringify(d.byCat.product));
+    await db.ref('vmenu/V1/m1/aff').remove();
+  });
   await T('GAMBAR KEDAI: Vendor diluluskan muat naik gambar sebenar; bukan-vendor ditolak; HTTP hidang imej', async () => {
     const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
     await fails(call('vendorSetCover', 'C1', { image: png }), 'permission-denied');

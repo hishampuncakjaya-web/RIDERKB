@@ -103,7 +103,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=108-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=113"></script>
+<script src="v81-callables.js?v=114"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -117,6 +117,11 @@ body{padding-bottom:90px}
 <script>
 const $=s=>document.querySelector(s), {esc,rm,r2}=RKB;
 const Q=new URLSearchParams(location.search);
+/* MYRIDERKU Affiliate (Product Affiliate): pautan produk ?kedai=..&p=..&aff=KOD → diingati 7 hari untuk kedai itu sahaja.
+   Komisen dikira & disahkan di pelayan (kadar ditetapkan Vendor); harga pelanggan TIDAK berubah. */
+const PAFFK='mrk_paff';
+{ const a=String(Q.get('aff')||'').toUpperCase(), k=Q.get('kedai'); if(/^[A-Z0-9]{4,20}$/.test(a)&&/^[A-Za-z0-9_-]{6,128}$/.test(k||'')) try{ localStorage.setItem(PAFFK,JSON.stringify({c:a,v:k,t:Date.now()})) }catch(_){} }
+const affFor=v=>{ try{ const x=JSON.parse(localStorage.getItem(PAFFK)||'null'); return x&&x.v===v&&Date.now()-x.t<7*864e5?x.c:null }catch(_){ return null } };
 const ST_L={baru:'🆕 Menunggu kedai terima',diterima:'👨‍🍳 Kedai sedang sediakan',siap:'✅ Siap! Boleh diambil',selesai:'🎉 Selesai',ditolak:'❌ Ditolak kedai',batal:'🚫 Dibatalkan'};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.add('hide'),3500)}
 const view=h=>{ $('#v').innerHTML=h; scrollTo({top:0}) };
@@ -284,9 +289,10 @@ function drawMenu(){
   const rv=Array.isArray(shop.reviews)?shop.reviews:Object.values(shop.reviews||{});
   const I=items(); let cat=null, h=`<button class="btn gry sm" id="bk" type="button">‹ Semua kedai</button><div class="sp-hero"><div class="sp-tools"><button type="button" id="shB" aria-label="Kongsi kedai ini">${SV(IC.share,20)}</button><button type="button" id="favB" class="${isFav(uid)?'on':''}" aria-label="Kedai kegemaran" aria-pressed="${isFav(uid)}">${SV(IC.heart,22)}</button></div>${coverHtml(uid,shop,'sp-cov')}<div class="sp-in"><h2>${esc(RKB.up(shop.name))}</h2><div class="sp-mt">${rateTag(shop)}<span>${esc(shop.cat||'')}</span></div>${shop.addr?`<div class="sp-ad">${SV(IC.pin,13)} ${esc(shop.addr)}</div>`:''}${shop.promo?`<div class="sp-pr">${SV(IC.tag,13)} ${esc(shop.promo)}</div>`:''}</div></div>${rv.length?`<div class="sp-rv">${rv.slice(0,5).map(r=>`<div class="sp-r"><div>${STAR.repeat(Math.max(1,Math.min(5,+r.s||0)))}</div><p>${esc(r.c)}</p><span>${esc(r.n)}</span></div>`).join('')}</div>`:''}`;
   h+=I.length?'<div class="card">'+I.map(([k,m])=>{ const out=m.st===0, q=cart[k]||0, max=m.st>0?Math.min(99,m.st):99, pr=RKB.vPrice(base(m)), was=(m.pp!=null&&+m.pp<+m.p)?RKB.vPrice(+m.p):0;
-    return `<div class="it">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${was?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
+    return `<div class="it" data-pid="${esc(k)}">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${was?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
   view(h); cartBar();
+  { const pid=Q.get('p'); if(pid&&!drawMenu._p){ drawMenu._p=1; const el=[...document.querySelectorAll('.it[data-pid]')].find(e=>e.dataset.pid===pid); if(el){ el.style.outline='3px solid #f59e0b'; el.style.borderRadius='12px'; setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),200) } } }
   $('#bk').onclick=home;
   { const u=uid, s=shop; $('#favB').onclick=()=>{ const on=togFav(u), b=$('#favB'); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on) }; $('#shB').onclick=()=>shareShop(u,s) }
   folBtn();
@@ -359,7 +365,7 @@ async function place(st,s){
     // Customer menulis terus ke vorders/orders.
     await RKB.ensureGuestAuth();
     if(!window.MYRIDERKU_V81||typeof window.MYRIDERKU_V81.createMarketplaceOrder!=='function') throw new Error('Jambatan fungsi marketplace belum dimuat. Muat semula halaman.');
-    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar'}),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
+    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid)}),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
     try{ localStorage.removeItem(pendingKey) }catch(_){}
     try{ saveReorder(uid,{...cart},Object.values(its).map(i=>i.q+'× '+i.n).join(', ')) }catch(_){}
     try{ localStorage.setItem('rkb',JSON.stringify({n:nm,p:ph})); localStorage.setItem('rkb-lastsend',String(Date.now())); localStorage.setItem(SK,JSON.stringify({v:uid,o:id})) }catch(_){}

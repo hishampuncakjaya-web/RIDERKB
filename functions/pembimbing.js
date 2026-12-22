@@ -192,7 +192,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     const sum = (st) => rewards.filter((r) => st.includes(r.status)).reduce((s, r) => s + (r.amountSen || 0), 0) / 100;
     const list = Object.entries(refs).map(([mid, r]) => ({ id: mid.slice(0, 4) + '…', role: r.role, status: r.status, at: r.at, flagged: !!r.flags }));
     // MYRIDERKU Affiliate: pecahan ikut kategori (jumlah RM sahaja; tiada kadar / bahagian syarikat dipaparkan).
-    const CAT = { mentor_mk_customer_5pct: 'customerShop', mentor_fare_2pct: 'customerDelivery', mentor_mk_vendor_10pct: 'vendor' };
+    const CAT = { mentor_mk_customer_5pct: 'customerShop', mentor_fare_2pct: 'customerDelivery', mentor_mk_vendor_10pct: 'vendor', product_aff: 'product' };
     const byCat = {}; ['customerShop', 'customerDelivery', 'vendor', 'rider', 'product'].forEach((k) => { byCat[k] = { pending: 0, paid: 0, reversed: 0, n: 0 }; });
     Object.values(p.rewards || {}).forEach((r) => {
       const c = byCat[CAT[r.kind]]; if (!c) return; const a = Number(r.amountSen) || 0; c.n++;
@@ -306,6 +306,13 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     if (!['approved', 'rejected'].includes(st)) throw new HttpsError('failed-precondition', 'Ganjaran sudah disemak (' + st + ').');
     const mentorUid = e.account.slice(7);
     let res = { applied: false };
+    if (approve && e.kind === 'product_aff' && e.vendorUid) {
+      // Product Affiliate dibiayai Vendor: wallet Vendor ditolak HANYA bila komisen diluluskan (ditolak/dibalikkan → tiada caj).
+      const fid = L.entryId(e.orderId, 'vendor_aff_fee');
+      await L.postEntry(db, fid, { orderId: e.orderId, kind: 'vendor_aff_fee', account: 'vendor:' + e.vendorUid, vendorUid: e.vendorUid, amountSen: -e.amountSen, status: 'recorded', formula: 'product-aff-v1',
+        note: 'Komisen Affiliate produk (kadar ditetapkan kedai)', applyTo: { path: 'vendors/' + e.vendorUid, field: 'wallet' } });
+      await L.applyEntry(db, fid, req.auth.uid);
+    }
     if (approve) res = await L.applyEntry(db, id, req.auth.uid);
     await db.ref('pembimbing/' + mentorUid + '/rewards/' + id + '/status').set(approve ? (res.applied || res.duplicate ? 'applied' : 'approved') : 'rejected');
     return { ok: true, status: approve ? 'applied' : 'rejected', balanceAfter: res.balanceAfter == null ? null : res.balanceAfter };
@@ -327,7 +334,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
   api.reverseOrderRewards = async (orderId, reason) => {
     if (!orderId) return { reversed: 0, review: 0 };
     let reversed = 0, review = 0;
-    for (const kind of ['mentor_fare_2pct', 'mentor_mk_vendor_10pct', 'mentor_mk_customer_5pct']) {
+    for (const kind of ['mentor_fare_2pct', 'mentor_mk_vendor_10pct', 'mentor_mk_customer_5pct', 'product_aff']) {
       const id = L.entryId(orderId, kind), ref = db.ref('ledger/' + id);
       if (!(await ref.once('value')).exists()) continue;
       let out = null;
@@ -342,6 +349,49 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       if (out === 'review') { review++; await flag('reward-after-refund', { uid: e.menteeUid || null, mentorUid: m || null, orderId, entryId: id, amountSen: e.amountSen || 0 }); }
     }
     return { reversed, review };
+  };
+
+  /** Product Affiliate: pesanan kedai selesai → komisen 'pending' untuk Affiliate (Admin semak). Idempotent.
+      Pemilik komisen dibaca daripada paffOrders (pelayan sahaja), bukan daripada vorders (boleh ditulis Vendor). */
+  api.recordProductAff = async (vendorUid, orderId) => {
+    const pa = (await db.ref('paffOrders/' + orderId).once('value')).val();
+    if (!pa || pa.vendorUid !== vendorUid || !(pa.sen > 0)) return null;
+    const o = (await db.ref('vorders/' + vendorUid + '/' + orderId).once('value')).val();
+    if (!o || o.status !== 'selesai') return null;
+    const id = L.entryId(orderId, 'product_aff');
+    const { created } = await L.postEntry(db, id, {
+      orderId, kind: 'product_aff', account: 'mentor:' + pa.uid, amountSen: pa.sen, status: 'pending', formula: 'product-aff-v1', vendorUid,
+      menteeUid: o.customerUid || null, self: pa.self || null, note: 'Komisen produk (dibiayai kedai)', applyTo: { path: 'pembimbing/' + pa.uid, field: 'wallet' },
+    });
+    if (created) {
+      await ensure(pa.uid);
+      await db.ref('pembimbing/' + pa.uid + '/rewards/' + id).set({ amountSen: pa.sen, kind: 'product_aff', orderId, status: 'pending', at: Date.now() });
+    }
+    return id;
+  };
+
+  /** Senarai produk yang menawarkan komisen Affiliate (kadar ditetapkan Vendor). Dipaparkan sebagai RM seunit, bukan peratus. */
+  let prodCache = { at: 0, list: [] };
+  api.affiliateProducts = async (req) => {
+    requireAuth(req);
+    if (Date.now() - prodCache.at > 5 * 60 * 1000) {
+      const [shops, vendors, menus] = await Promise.all(['vshops', 'vendors', 'vmenu'].map((x) => db.ref(x).once('value').then((s) => s.val() || {})));
+      const r2 = (n) => Math.round((+n || 0) * 100) / 100, list = [];
+      Object.entries(menus).forEach(([v, menu]) => {
+        const sh = shops[v], vd = vendors[v] || {};
+        if (!sh || sh.suspended === true || vd.suspended === true || vd.approved === false) return;
+        Object.entries(menu || {}).forEach(([pid, m]) => {
+          const pct = Math.round(Number(m && m.aff));
+          if (!m || !m.n || m.on === false || m.st === 0 || !(pct >= 1 && pct <= 30)) return;
+          const unit = r2((m.pp != null && +m.pp < +m.p) ? +m.pp : +m.p); if (!(unit > 0)) return;
+          list.push({ v, shop: String(sh.name || '').slice(0, 60), open: sh.open !== false, pid, n: String(m.n).slice(0, 60), img: (m.img && m.img[0]) || null,
+            price: r2(unit + Math.max(1, r2(unit * 0.10))), earn: Math.round(unit * pct) / 100 });
+        });
+      });
+      list.sort((a, b) => b.earn - a.earn);
+      prodCache = { at: Date.now(), list: list.slice(0, 300) };
+    }
+    return { products: prodCache.list };
   };
 
   api.ensure = ensure;

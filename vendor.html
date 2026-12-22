@@ -182,7 +182,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=108-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=113"></script>
+<script src="v81-callables.js?v=114"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -523,6 +523,7 @@ function card(o){
   ${escBox(o)}
   <div style="margin:8px 0">${items}<div class="it" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><b>Anda terima</b><b>${rm(subOf(o))}</b></div></div>
   ${noteTxt?`<div class="mut">Nota: ${esc(noteTxt)}</div>`:''}
+  ${o.paff&&+o.paff.sen>0?`<div class="mut" style="margin-top:4px">🤝 Jualan melalui MYRIDERKU Affiliate (kod ${esc(o.paff.code)}). Komisen ${rm(o.paff.sen/100)} ikut kadar yang anda tetapkan, ditolak daripada wallet hanya selepas pesanan selesai dan diluluskan Admin.</div>`:''}
   ${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}
   ${o.addr&&!closed?`<div class="mut">Alamat: ${esc(o.addr)}</div>`:''}
   ${closed?`<div class="mut" style="margin-top:6px">${esc(RKB.up(o.name)||'PELANGGAN')} · Maklumat hubungan & alamat disembunyikan selepas pesanan ditutup.</div>`:`<div class="mut" style="margin-top:6px">${esc(RKB.up(o.name))} · <a href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">${esc(o.phone)}</a></div>`}
@@ -587,7 +588,7 @@ function paintMenu(){
   $('#mCount').textContent=E.length?'('+E.length+')':'';
   $('#mlist').innerHTML=E.length?E.map(([id,m])=>{
     const out=m.st===0,pr=m.pp!=null&&m.pp<m.p?`<s class="mut">${rm(m.p)}</s> <b>${rm(m.pp)}</b> <span class="v26-chip c-promo">Promo</span>`:`<b>${rm(m.p)}</b>`;
-    return `<div class="mi v26-mi ${m.on&&!out?'':'off'}">${m.img&&m.img[0]?`<img class="v26-th" src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy">`:`<span class="v26-th v26-th0" aria-hidden="true">${esc(String(m.n||'?').trim().charAt(0).toUpperCase())}</span>`}<div class="v26-mb" style="min-width:0"><div class="nm">${esc(m.n)}</div><div class="v26-pr">${pr}</div><div class="v26-chips"><span class="v26-chip ${out?'c-bad':m.st>0&&m.st<=3?'c-warn':''}">${m.st===-1?'Stok tiada had':out?'HABIS':'Stok: '+esc(m.st)}</span>${m.c?`<span class="v26-chip">${esc(m.c)}</span>`:''}${m.on?'':'<span class="v26-chip">Disembunyi</span>'}</div>
+    return `<div class="mi v26-mi ${m.on&&!out?'':'off'}">${m.img&&m.img[0]?`<img class="v26-th" src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy">`:`<span class="v26-th v26-th0" aria-hidden="true">${esc(String(m.n||'?').trim().charAt(0).toUpperCase())}</span>`}<div class="v26-mb" style="min-width:0"><div class="nm">${esc(m.n)}</div><div class="v26-pr">${pr}</div><div class="v26-chips">${+m.aff>0?`<span class="v26-chip c-promo">🤝 Affiliate ${+m.aff}%</span>`:''}<span class="v26-chip ${out?'c-bad':m.st>0&&m.st<=3?'c-warn':''}">${m.st===-1?'Stok tiada had':out?'HABIS':'Stok: '+esc(m.st)}</span>${m.c?`<span class="v26-chip">${esc(m.c)}</span>`:''}${m.on?'':'<span class="v26-chip">Disembunyi</span>'}</div>
     <div class="acts" style="margin-top:6px">${m.st===-1?'':`<button class="btn gry qb" data-m="dec" data-id="${esc(id)}" aria-label="Kurang stok">−</button><button class="btn gry qb" data-m="inc" data-id="${esc(id)}" aria-label="Tambah stok">+</button>`}<button class="btn gry sm" data-m="edit" data-id="${esc(id)}">Edit</button><button class="btn gry sm" data-m="del" data-id="${esc(id)}" aria-label="Padam produk">Padam</button></div></div>
     <button class="tg ${m.on?'on':''}" data-m="tog" data-id="${esc(id)}" aria-label="Sedia / tidak sedia"></button></div>`}).join(''):'<div class="mut">Belum ada produk. Tekan + Tambah produk.</div>';
 }
@@ -658,6 +659,8 @@ function itemModal(id){
   <label for="mp">Harga anda (RM): jumlah yang anda terima</label><input id="mp" type="number" inputmode="decimal" enterkeyhint="next" min="0.10" max="1000" step="0.01" value="${esc(m.p)}">
   <div class="price-preview" id="pricePreview" aria-live="polite"></div>
   <label for="mpp">Harga promosi anda (RM, pilihan)</label><input id="mpp" type="number" inputmode="decimal" enterkeyhint="next" min="0.10" max="1000" step="0.01" value="${m.pp!=null?esc(m.pp):''}">
+  <label for="maf">Komisen MYRIDERKU Affiliate (pilihan)</label><select id="maf">${[0,5,10,15,20,25,30].map(x=>`<option value="${x}" ${(+m.aff||0)===x?'selected':''}>${x?x+'% daripada harga anda':'Tidak menyertai'}</option>`).join('')}</select>
+  <div class="mut" id="afHelp">Affiliate akan promosi produk ini. Komisen dibayar daripada harga anda <b>hanya</b> bila jualan melalui pautan Affiliate selesai dan diluluskan Admin. Harga pelanggan tidak berubah. Pesanan lama tidak terjejas jika kadar ditukar.</div>
   <label for="ms">Stok (kosong = tiada had)</label><input id="ms" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="9999" step="1" value="${m.st===-1?'':esc(m.st)}">
   <label for="mi">Gambar produk (maksimum 3)</label>
   <input id="mi" type="file" accept="image/jpeg,image/png,image/webp" multiple>
@@ -700,7 +703,7 @@ function itemModal(id){
     if(!(p>=0.1&&p<=1000)){er.textContent='Harga mesti antara RM0.10 dan RM1000.';d.querySelector('#mp').focus();return}
     const pp=ppv===''?null:parseFloat(ppv);if(pp!==null&&!(pp>=0.1&&pp<p)){er.textContent='Harga promosi mesti sekurang-kurangnya RM0.10 dan kurang daripada harga biasa.';d.querySelector('#mpp').focus();return}
     const st=sv===''?-1:parseInt(sv,10);if(!(st>=-1&&st<=9999)||!Number.isFinite(st)){er.textContent='Stok tak sah (0 hingga 9999).';return}
-    const v={n:n.slice(0,60),p:Math.round(p*100)/100,st,on:m.on!==false,pp:pp===null?null:Math.round(pp*100)/100,c:d.querySelector('#mc').value.trim().slice(0,30)||null,d:d.querySelector('#md').value.trim().slice(0,120)||null};
+    const v={n:n.slice(0,60),p:Math.round(p*100)/100,st,on:m.on!==false,pp:pp===null?null:Math.round(pp*100)/100,c:d.querySelector('#mc').value.trim().slice(0,30)||null,d:d.querySelector('#md').value.trim().slice(0,120)||null,aff:(function(x){x=parseInt(x,10);return x>=1&&x<=30?x:null})(d.querySelector('#maf').value)};
     const btn=d.querySelector('#msv');btn.disabled=true;btn.textContent='Menyimpan…';
     try{
       // 1) Butiran produk (tanpa medan gambar — gambar hanya ditulis oleh pelayan selepas disahkan).

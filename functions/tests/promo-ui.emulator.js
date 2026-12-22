@@ -100,6 +100,40 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
     await cc.close();
   });
   if (SHOTS) { await pp.click('#mrpk .mrpk-x'); await pp.locator('#pkBox').screenshot({ path: SHOTS + '/promo-pembimbing-list.png' }).catch(() => {}); }
+  else await pp.click('#mrpk .mrpk-x').catch(() => {});
+
+  // ---------- Product Affiliate ----------
+  await T('Vendor: tetapkan komisen Affiliate 10% pada produk → disimpan dalam menu + label dipaparkan', async () => {
+    await pv.click('.nav button[data-n="menu"]');
+    await pv.waitForFunction(() => document.querySelector('#mlist [data-m="edit"][data-id="m1"]'), null, { timeout: 20000 }).catch(async () => { throw new Error('mlist: ' + (await pv.evaluate(() => (document.getElementById('mlist') || {}).innerHTML || 'tiada').catch(() => '?')).slice(0, 300)); });
+    await pv.evaluate(() => document.querySelector('#mlist [data-m="edit"][data-id="m1"]').click());
+    await pv.waitForSelector('#maf', { timeout: 15000 });
+    ok(/hanya<\/b> bila jualan melalui pautan Affiliate/.test(await pv.innerHTML('#afHelp')), 'penerangan');
+    await pv.selectOption('#maf', '10'); await pv.click('#msv');
+    let a = null; for (let i = 0; i < 30 && a !== 10; i++) { a = await dbGet('vmenu/' + vUid + '/m1/aff'); if (a !== 10) await pv.waitForTimeout(300); }
+    ok(a === 10, 'aff=' + a);
+    await pv.evaluate(() => { const b = document.getElementById('mcn'); if (b) b.click(); });
+    await pv.waitForFunction(() => /Affiliate 10%/.test(document.getElementById('mlist').textContent), null, { timeout: 15000 });
+  });
+  let prodUrl = '';
+  await T('Affiliate: tab Produk menyenaraikan produk berkomisen (RM seunit, bukan peratus) → Kongsi membawa pautan produk + kod Affiliate', async () => {
+    await pp.click('#tabs [data-t="produk"]');
+    await pp.waitForSelector('#ppList [data-ps]', { timeout: 20000 });
+    const t = await pp.textContent('#ppList'); ok(/Nasi Kerabu/.test(t) && /Komisen anda RM0\.80 seunit/.test(t) && !/10%/.test(t), t);
+    await pp.click('#ppList [data-ps]');
+    const h = await pp.waitForSelector('a[href*="facebook.com/sharer"]', { timeout: 15000 }).then((e) => e.getAttribute('href'));
+    prodUrl = decodeURIComponent(/[?&]u=([^&]+)/.exec(h)[1]);
+    ok(prodUrl.includes('customer-shop.html?kedai=' + vUid + '&p=m1&aff=' + pCode + '&ref=' + pCode), prodUrl);
+    if (SHOTS) await pp.screenshot({ path: SHOTS + '/affiliate-produk.png' });
+  });
+  await T('Pelanggan buka pautan produk → produk ditonjolkan; kod Affiliate diingati untuk kedai itu sahaja', async () => {
+    const cc = await ctx(), pc = await cc.newPage(); pc.on('pageerror', (e) => errs.push('customer-aff :: ' + e.message));
+    await pc.goto(prodUrl.replace(/^https?:\/\/[^/]+/, 'http://127.0.0.1:8088')); await pc.waitForSelector('.it[data-pid="m1"]', { timeout: 30000 });
+    await pc.waitForFunction(() => /solid/.test(document.querySelector('.it[data-pid="m1"]').style.outline), null, { timeout: 10000 });
+    const [a, b] = await pc.evaluate((v) => [affFor(v), affFor('LAINKEDAI01')], vUid);
+    ok(a === pCode && b === null, a + ' / ' + b);
+    await cc.close();
+  });
   await T('Tiada ralat JavaScript', async () => ok(errs.length === 0, errs.join(' | ')));
   await br.close();
   for (const r of R) console.log(r[0] + ' | ' + r[1] + (r[2] ? ' || ' + r[2] : ''));

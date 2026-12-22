@@ -53,6 +53,24 @@ module.exports = (db, requireAuth, isAdmin) => {
     if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Admin.');
     const priced = priceCart(menuS.val() || {}, src.items);
     if (src.total != null && Math.abs(Number(src.total) - priced.total) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
+    // MYRIDERKU Affiliate — Product Affiliate: kadar ditetapkan Vendor bagi setiap produk (vmenu.aff, 1–30%),
+    // disnapshot pada masa pesanan (perubahan kadar kemudian tidak menjejaskan pesanan ini). Harga pelanggan TIDAK berubah.
+    let paff = null;
+    const affCode = String(d.aff || '').trim().toUpperCase();
+    if (/^[A-Z0-9]{4,20}$/.test(affCode)) {
+      try {
+        const affUid = (await db.ref('refCodes/' + affCode).once('value')).val();
+        const ap = affUid ? (await db.ref('pembimbing/' + affUid).once('value')).val() : null;
+        if (affUid && affUid !== vendorUid && ap && ap.status === 'active' && !(ap.hold && ap.hold.confirmedFraud)) {
+          const menu = menuS.val() || {}, it = {}; let sen = 0;
+          Object.entries(priced.items).forEach(([k, x]) => {
+            const pct = Math.round(Number(menu[x.id] && menu[x.id].aff));
+            if (pct >= 1 && pct <= 30) { const a = Math.round(x.p * 100 * x.q * pct / 100); if (a > 0) { it[k] = { id: x.id, pct, sen: a }; sen += a; } }
+          });
+          if (sen > 0) paff = { uid: affUid, code: affCode, sen, items: it, self: affUid === uid };
+        }
+      } catch (e) { console.error('paff', e.message); }
+    }
     const pay = ['cash', 'online'].includes(src.pay) ? src.pay : null;
     if (!pay) throw new HttpsError('invalid-argument', 'Kaedah bayaran tidak sah.');
     await custGuard.beforeOrder(db, req, uid, pay);   // anti-akaun palsu: akaun sebenar + had tunai akaun baharu
@@ -79,6 +97,7 @@ module.exports = (db, requireAuth, isAdmin) => {
       escrow: 1,                                              // Escrow wallet (Pengasas, Dis 2026): penyelesaian tunai melalui wallet
     };
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
+    if (paff) od.paff = { code: paff.code, sen: paff.sen, items: paff.items };   // paparan Vendor; pemilik komisen disimpan di paffOrders (pelayan sahaja)
     if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
     const claim = await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (cur) => (cur !== null ? undefined : od));
     if (!claim.committed) {
@@ -87,6 +106,7 @@ module.exports = (db, requireAuth, isAdmin) => {
       throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
     }
     await db.ref('mkIndex/' + orderId).set({ vendorUid, customerUid: uid, at: now });
+    if (paff) await db.ref('paffOrders/' + orderId).set({ uid: paff.uid, code: paff.code, sen: paff.sen, vendorUid, self: paff.self || null, at: now });
     await custGuard.record(db, uid, orderId, 'm', pay, vendorUid);
     if (od.payHold) {
       await db.ref('payQueue/' + orderId).set({ kind: 'kedai', vendorUid, at: now, payBy: od.payment.payBy });

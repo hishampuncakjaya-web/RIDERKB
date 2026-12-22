@@ -37,6 +37,7 @@
     riderDecline:['riderDeclineOrder',function(orderId){return {orderId:orderId}}],
     pembimbingMe:['pembimbingMe',function(){return undefined}],
     pembimbingClaim:['pembimbingClaim',function(code,deviceId){return {code:code,deviceId:deviceId||''}}],
+    affiliateProducts:['affiliateProducts',function(){return {}}],
     pembimbingDevice:['pembimbingDevice',function(deviceId,ua){return {deviceId:deviceId,ua:ua||null}}],
     pembimbingDashboard:['pembimbingDashboard',function(){return undefined}],
     trackShare:['trackShareCreate',function(orderId){return {orderId:orderId}}],

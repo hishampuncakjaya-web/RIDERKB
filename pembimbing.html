@@ -71,6 +71,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 <nav class="tabs" id="tabs" role="tablist">
   <button type="button" data-t="jemput" role="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M19 8v6M16 11h6"/></svg>Jemput</button>
   <button type="button" data-t="kedai" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>Promosi Kedai</button>
+  <button type="button" data-t="produk" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Produk</button>
   <button type="button" data-t="ganjaran" role="tab"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg>Ganjaran</button>
 </nav>
 <main class="c">
@@ -109,6 +110,14 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
     </div>
   </section>
 
+  <!-- TAB: PRODUK (Product Affiliate) -->
+  <section id="p-produk" class="hide">
+    <div class="card"><div class="h2">Promosi produk, dapat komisen</div>
+      <div class="mut">Kedai memilih produk dan menetapkan komisen sendiri. Kongsi pautan produk; bila pembeli membeli melalui pautan anda dan pesanan selesai, komisen direkod untuk anda (disemak Admin). Harga pembeli tidak berubah.</div>
+      <input class="srch" id="ppQ" type="search" placeholder="Cari produk atau kedai" autocomplete="off" aria-label="Cari produk">
+      <div id="ppList" style="margin-top:8px"><div class="mut">Memuatkan produk…</div></div></div>
+  </section>
+
   <!-- TAB 3: GANJARAN -->
   <section id="p-ganjaran" class="hide">
     <div class="stats">
@@ -139,7 +148,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   firebase.initializeApp(c); if(as){ firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as; document.getElementById('back').href=as+'.html'; }
 })();
 </script>
-<script src="v81-callables.js?v=113"></script>
+<script src="v81-callables.js?v=114"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=1"></script>
 <script src="myriderku-pro.js?v=12-mg"></script>
@@ -150,7 +159,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   var d8=function(t){return t?new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}):'—'};
   var ROLE=window.MYRIDERKU_ROLE||'customer', RIDER=ROLE==='rider';
   /* Keputusan Pengasas: kadar & pecahan syarikat TIDAK dipaparkan kepada mana-mana pengguna (Rider, Vendor, Customer). */
-  var KIND={mentor_fare_2pct:'Ganjaran penghantaran',mentor_mk_vendor_10pct:'Ganjaran kedai',mentor_mk_customer_5pct:'Ganjaran beli-belah'};
+  var KIND={mentor_fare_2pct:'Ganjaran penghantaran',mentor_mk_vendor_10pct:'Ganjaran kedai',mentor_mk_customer_5pct:'Ganjaran beli-belah',product_aff:'Komisen produk'};
   var STS={pending:'Menunggu semakan',approved:'Diluluskan',applied:'Dibayar ke wallet',paid:'Dibayar',rejected:'Ditolak',void:'Dibatalkan',reversed:'Dibalikkan (pesanan direfund)',active:'Aktif'};
   var ROLEN={customer:'Pelanggan',rider:'Rider',vendor:'Vendor'};
   var app=window.MYRIDERKU_ROLE?firebase.app(window.MYRIDERKU_ROLE):firebase.app(), V=window.MYRIDERKU_V81, P=window.MRPro;
@@ -160,16 +169,28 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   var q=window.MYRIDERKU_ROLE?'&app='+window.MYRIDERKU_ROLE:''; $('wdBtn').href='pengeluaran.html?as=mentor'+q; $('bankBtn').href='bank.html?as=mentor'+q;
 
   /* ---- Tab ---- */
-  var TABS=['jemput','kedai','ganjaran'], cur=null;
+  var TABS=['jemput','kedai','produk','ganjaran'], cur=null;
   function tab(t){ if(TABS.indexOf(t)<0) t=ROLE==='vendor'?'kedai':'jemput'; cur=t;
     TABS.forEach(function(x){ $('p-'+x).classList.toggle('hide',x!==t||!D); });
     Array.prototype.forEach.call($('tabs').children,function(b){ var on=b.getAttribute('data-t')===t; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
     try{ history.replaceState(null,'','#'+t); }catch(e){}
-    if(t==='kedai') loadShops(); }
+    if(t==='kedai') loadShops(); if(t==='produk') loadProds(); }
   $('tabs').onclick=function(e){ var b=e.target.closest('[data-t]'); if(b){ tab(b.getAttribute('data-t')); scrollTo({top:$('tabs').offsetTop-2,behavior:'smooth'}); } };
 
   function copy(t,msg){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ toast(msg||'Disalin ✓') },function(){ prompt('Salin:',t) }); }
   function toast(t){ if(P&&P.toast) return P.toast(t); alert(t); }
+  /* ---- Product Affiliate: senarai produk berkomisen (RM seunit, ditetapkan kedai) ---- */
+  var PRODS=null;
+  function prodUrl(x){ var b; try{ b=new URL(URL0).origin+'/'; }catch(e){ b=location.origin+'/'; } return b+'customer-shop.html?kedai='+encodeURIComponent(x.v)+'&p='+encodeURIComponent(x.pid)+'&aff='+encodeURIComponent(MYCODE)+'&ref='+encodeURIComponent(MYCODE); }
+  function drawProds(){ if(!PRODS) return; var q=String($('ppQ').value||'').trim().toLowerCase();
+    var L=PRODS.filter(function(x){ return !q||(x.n+' '+x.shop).toLowerCase().indexOf(q)>=0; }).slice(0,100);
+    $('ppList').innerHTML=L.map(function(x,i){ return '<div class="li" data-pi="'+PRODS.indexOf(x)+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" style="width:52px;height:52px;object-fit:cover;border-radius:10px;flex:0 0 52px;margin-right:10px">':'')+'<div class="l" style="flex:1;min-width:0"><b>'+esc(x.n)+'</b><span class="mut">'+esc(x.shop)+(x.open?'':' · tutup sekarang')+' · '+rm(x.price)+'</span><span style="color:#15803d;font-weight:800">Komisen anda '+rm(x.earn)+' seunit</span></div><div class="r"><button class="btn sm" type="button" data-ps="'+PRODS.indexOf(x)+'">Kongsi</button></div></div>'; }).join('')||'<div class="mut">'+(PRODS.length?'Tiada produk sepadan.':'Belum ada kedai yang menawarkan komisen produk. Jemput kedai kegemaran anda menyertai MYRIDERKU Affiliate.')+'</div>'; }
+  function loadProds(){ if(PRODS){ drawProds(); return; } if(typeof V.affiliateProducts!=='function'){ $('ppList').innerHTML='<div class="mut">Muat semula halaman.</div>'; return; }
+    V.affiliateProducts().then(function(r){ PRODS=(r.data&&r.data.products)||[]; drawProds(); },function(e){ $('ppList').innerHTML='<div class="mut">Tidak dapat memuatkan: '+esc(e&&e.message||'cuba lagi')+'</div>'; }); }
+  $('ppQ').oninput=drawProds;
+  $('ppList').onclick=function(e){ var b=e.target.closest('[data-ps]'); if(!b||!MYCODE) return; var x=PRODS[+b.getAttribute('data-ps')];
+    share({title:x.n,sheetTitle:'Kongsi produk',url:prodUrl(x),text:'Hai 😊 Cuba '+x.n+' dari '+x.shop+' di MYRIDERKU ('+rm(x.price)+'). Pesan di sini:'}); };
+
   function share(o){ if(P&&P.share) return P.share(o); location.href='https://wa.me/?text='+encodeURIComponent(o.text+' '+o.url); }
 
   function load(){
@@ -180,7 +201,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       $('sClicks').textContent=d.stats.clicks; $('sSign').textContent=d.stats.signups; $('sAct').textContent=d.stats.active;
       $('ePend').textContent=rm(d.earnings.pending+d.earnings.approved); $('ePaid').textContent=rm(d.earnings.paid); $('eWal').textContent=rm(d.earnings.wallet);
       $('rw').innerHTML=(d.rewards||[]).map(function(x){return '<div class="li"><div class="l"><b>'+esc(KIND[x.kind]||'Ganjaran')+'</b><span class="mut">'+d8(x.at)+'</span></div><div class="r"><b>'+rm((x.amountSen||0)/100)+'</b><br><span class="st '+esc(x.status)+'">'+esc(STS[x.status]||x.status)+'</span></div></div>'}).join('')||'<div class="mut">Belum ada ganjaran. Mula kongsi pautan anda di tab <b>Jemput</b>.</div>';
-      var bc=d.byCat||{}, br=d.byRole||{}, CATS=[['customerShop','Pelanggan · beli-belah di kedai','customer'],['customerDelivery','Pelanggan · penghantaran','customer'],['vendor','Kedai (Vendor)','vendor']];
+      var bc=d.byCat||{}, br=d.byRole||{}, CATS=[['customerShop','Pelanggan · beli-belah di kedai','customer'],['customerDelivery','Pelanggan · penghantaran','customer'],['vendor','Kedai (Vendor)','vendor'],['product','Produk (Product Affiliate)','']];
       $('cat').innerHTML='<div class="mut" style="margin-bottom:8px">Rakan dijemput: '+(+br.customer||0)+' pelanggan · '+(+br.rider||0)+' rider · '+(+br.vendor||0)+' kedai</div>'+CATS.map(function(c){ var x=bc[c[0]]||{};
         return '<div class="li" data-cat="'+c[0]+'"><div class="l"><b>'+c[1]+'</b><span class="mut">'+(+x.n||0)+' ganjaran'+(x.reversed?' · '+rm(x.reversed)+' dibalikkan':'')+'</span></div><div class="r"><b>'+rm(x.paid)+'</b><br><span class="mut">'+rm(x.pending)+' menunggu</span></div></div>'; }).join('');
       $('rf').innerHTML=(d.referrals||[]).map(function(x){return '<div class="li"><div class="l"><b>'+esc(ROLEN[x.role]||x.role||'Rakan')+'</b><span class="mut">'+d8(x.at)+' · ID '+esc(String(x.id||'').slice(0,8))+'</span></div><div class="r"><span class="st '+esc(x.status||'')+'">'+esc(STS[x.status]||x.status||'')+'</span>'+(x.flagged?' <span class="st rejected">Disemak</span>':'')+'</div></div>'}).join('')||'<div class="mut">Belum ada rakan berdaftar.</div>';

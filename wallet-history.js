@@ -23,6 +23,7 @@
     rider_commission_due: ['Pelarasan order tunai', 'Tunai dikutip daripada pelanggan; wallet dilaraskan automatik'],
     rider_tip: ['Tip pelanggan order', 'Tip 100% untuk Rider'],
     rider_vendor_pay: ['Bayaran kedai order', 'Harga kedai dibayar dari wallet semasa ambil barang (tunai dikutip daripada pelanggan)'],
+    vendor_aff_fee: ['Komisen Affiliate order', 'Komisen produk ikut kadar yang anda tetapkan'],
     rider_markup_due: ['Pelarasan produk order', 'Tunai produk dikutip daripada pelanggan; wallet dilaraskan automatik'],
     topup: ['Tambah nilai wallet', 'Bayaran online (FPX/Kad)'],
     wallet_topup: ['Tambah nilai wallet', 'Bayaran FPX (Billplz)'],
