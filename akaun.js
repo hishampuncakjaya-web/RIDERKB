@@ -116,7 +116,7 @@
       ['Kewangan', [
         { k: 'wallet', ic: '👛', t: 'Wallet', s: 'Baki & status wallet pelanggan' },
         { k: 'bank', ic: '🏦', t: 'Maklumat bank', s: 'Untuk bayaran balik & pengeluaran', href: 'bank.html?as=customer' },
-        { k: 'rewards', ic: '🎁', t: 'Ganjaran & VIP', s: 'Pratonton — belum disambung kepada transaksi', href: 'customer-rewards.html' }
+        { k: 'rewards', ic: '🎁', t: 'Ganjaran & VIP', s: 'Akan datang', href: '' }
       ]],
       ['Pesanan & komuniti', [
         { k: 'track', ic: '📦', t: 'Jejak pesanan terakhir', s: last ? 'ID ' + last : 'Belum ada pesanan di telefon ini', href: last ? 'customer-track.html?id=' + encodeURIComponent(last) : '' },
@@ -149,6 +149,7 @@
   }
   ACT.wallet = function () { if (window.MRPro && MRPro.wallet) MRPro.wallet({ role: 'customer' }); };
   ACT.track = function () { toast('Belum ada pesanan untuk dijejak di telefon ini.'); };
+  ACT.rewards = function () { toast('Ganjaran & VIP akan datang. Coins dan VIP akan dikira daripada pesanan sebenar apabila dilancarkan.'); };
   ACT.edit = edit;
   ACT.acct = function () { if (window.MRAuth) acctSheet(); };
   ACT.loc = function () { if (window.MRKLoc) MRKLoc.pick(); };

@@ -330,7 +330,7 @@ if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
   {label:'Hantar Barang',ic:'truck',act:function(){var e=document.getElementById('steps');if(e)e.scrollIntoView({behavior:'smooth'})}},
   {label:'Beli di Kedai',ic:'store',href:'customer-shop.html'},
   {label:'Jejak Pesanan',ic:'map',act:function(){var l='';try{l=localStorage.getItem('rkb-last')||''}catch(e){} if(l) location.href='customer-track.html?id='+encodeURIComponent(l); else MRPro.toast('Belum ada pesanan untuk dijejak.')}},
-  {label:'Ganjaran & VIP',ic:'gift',tone:'gold',href:'customer-rewards.html'},
+  {label:'Ganjaran & VIP',ic:'gift',tone:'gold',soon:true,soonMsg:'Ganjaran & VIP akan datang. Coins dan tahap VIP akan dikira daripada pesanan sebenar apabila dilancarkan.'},
   {label:'Affiliate',ic:'users',href:'pembimbing.html'},
   {label:'Liga Duta',ic:'star',tone:'gold',badge:'🔥',href:'pembimbing.html?tab=liga'},
   {label:'Wallet',ic:'wallet',tone:'gold',act:function(){MRPro.wallet({role:'customer'})}},

@@ -401,10 +401,10 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok(!/\d+\s*%/.test(await prp.evaluate(()=>document.getElementById('p-liga').innerText)),'Liga: tiada kadar komisen');
     if(SHOTS) await prp.screenshot({path:SHOTS+'/liga-duta.png'});
     await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===11&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); });
-  await T('Pelanggan PRO V2: grid 8 menu; Ride penumpang dikunci (D5)', async()=>{
+  await T('Pelanggan PRO V2: grid 8 menu; Ride penumpang (D5) & Ganjaran (belum disambung) dikunci', async()=>{
     const pcu=await cc.newPage(); proWatch(pcu); await pcu.setViewportSize({width:390,height:844});
     await pcu.goto('http://127.0.0.1:8088/customer.html'); await pcu.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===11,null,{timeout:30000});
-    ok(await pcu.$$eval('#proGrid .mrp-t.soon',e=>e.length===1&&/Ride/.test(e[0].textContent)),'Ride dikunci');
+    ok(await pcu.$$eval('#proGrid .mrp-t.soon',e=>e.length===2&&e.some(x=>/Ride/.test(x.textContent))&&e.some(x=>/Ganjaran/.test(x.textContent))),'Ride & Ganjaran (prototaip) dikunci');
     if(SHOTS) await pcu.screenshot({path:SHOTS+'/customer-pro.png'}); });
   let kPid=null;
   await T('Komuniti (Rider): kad aktiviti di laman utama; siar teks + gambar sebenar; suka; komen; profil & lencana; pasukan; notifikasi', async()=>{
