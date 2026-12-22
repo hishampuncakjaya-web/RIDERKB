@@ -156,3 +156,20 @@ html body.pg-jejak .bar i{border-radius:999px}
 
 /* ================= Customer Shop & Jejak Order ================= */
 html body.role-customer .shop-card,html body.role-customer .mk-card,html body.role-customer .order-card{border-radius:var(--u-r)!important;box-shadow:var(--u-sh)!important}
+
+/* ================= Vendor: statistik & navigasi bawah seragam dengan Rider ================= */
+html body.role-vendor #stats{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
+html body.role-vendor #stats .stat{border-radius:16px!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important;padding:12px 10px!important;min-width:0;background:#fff!important}
+html body.role-vendor #stats .stat b{display:block;font-size:20px!important;font-weight:800!important;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111827}
+html body.role-vendor #stats .stat.k-money b{font-size:15px!important;padding-top:4px}
+html body.role-vendor #stats .stat small{display:block;font-size:11px!important;color:#6B7280!important;line-height:1.25;margin-top:2px}
+html body.role-vendor #stats .stat.hot{background:linear-gradient(140deg,#E8333F,#9B0D1B)!important;border-color:transparent!important}
+html body.role-vendor #stats .stat.hot b,html body.role-vendor #stats .stat.hot small{color:#fff!important}
+html body.role-vendor nav.nav{background:rgba(10,14,26,.96)!important;backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important}
+html body.role-vendor nav.nav button{color:#8B93A7!important;font-weight:650!important;background:none!important}
+html body.role-vendor nav.nav button>b,html body.role-vendor nav.nav button>svg{border-radius:999px;padding:3px 14px;transition:background .2s}
+html body.role-vendor nav.nav button.on{color:#fff!important}
+html body.role-vendor nav.nav button.on>b,html body.role-vendor nav.nav button.on>svg{background:var(--u-red)!important;color:#fff!important}
+html body.role-vendor nav.nav button.on:before,html body.role-vendor nav.nav button.on:after{display:none!important}
+html body.role-vendor:not(#_x) nav.nav:not(#_y) button.on,html body.role-vendor:not(#_x) nav.nav:not(#_y) button.on *{color:#fff!important}html body.role-vendor:not(#_x) nav.nav:not(#_y) button:not(.on){color:#8B93A7!important}
+html body.role-vendor:not(#_x) nav.nav:not(#_y) button:not(.on) *{color:#8B93A7!important}

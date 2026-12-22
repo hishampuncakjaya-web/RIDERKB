@@ -260,7 +260,7 @@
    firebase-config.js (vapidKey) atau ditetapkan Admin (pushConfig). Tiada kunci / suis MATI = push tidak diaktifkan. */
 (function(){
   var R=window.RKB; if(!R||!R.ok) return;
-  var cur=null, wait=false, keyP=null;
+  var cur=null, wait=false, keyP=null, last=null;
   function ok(){ return 'serviceWorker' in navigator&&'Notification' in window&&'PushManager' in window&&window.firebase&&firebase.messaging&&(!firebase.messaging.isSupported||firebase.messaging.isSupported()) }
   function V(){ return window.MYRIDERKU_V81 }
   function key(){
@@ -272,14 +272,16 @@
   async function token(){ var k=await key(); if(!k||!ok()) return null; var sw=await navigator.serviceWorker.ready; return firebase.messaging().getToken({vapidKey:k,serviceWorkerRegistration:sw}) }
   function ask(fn){
     if(Notification.permission==='granted') return fn();
-    if(Notification.permission==='default'&&!wait){ wait=true; var h=function(){ removeEventListener('click',h,true); Notification.requestPermission().then(function(p){ wait=false; if(p==='granted') fn() }) }; addEventListener('click',h,true) }
+    if(Notification.permission==='default'&&!wait){ wait=true; var h=function(){ removeEventListener('click',h,true); var pr=window.__mrkAskP=Notification.requestPermission(); pr.then(function(p){ wait=false; window.__mrkAskP=null; if(p==='granted') fn() }) }; addEventListener('click',h,true) }
   }
   // pelanggan menjejak pesanan: token dikaitkan dengan id pesanan; dibuang oleh backend bila pesanan tamat
   R.pushCustomer=function(id){
     if(!id||!('Notification' in window)||!ok()) return;
     key().then(function(k){ if(k) ask(async function(){ try{ var t=await token(); if(t) await V().pushOrder(id,t) }catch(e){ console.warn('push',e) } }) });
   };
+  R.pushRetry=function(){ if(last) { var l=last; cur=null; R.pushInit(l[0],l[1]) } };
   R.pushInit=function(role,user){
+    last=[role,user];
     if(!user||!('Notification' in window)) return;
     if(cur&&cur.uid===user.uid&&cur.role===role) return;
     key().then(function(k){ if(k) ask(async function(){ try{ var t=await token(); if(!t) return; await V().pushRegister(role,t); cur={role:role,uid:user.uid,token:t} }catch(e){ console.warn('push',e) } }) });
@@ -311,11 +313,11 @@
       +'<div style="font-size:21px;font-weight:800;margin:6px 0">Pasang app '+appName+'</div>'
       +'<div style="color:#52665a;line-height:1.6;font-size:14.5px;margin-bottom:14px">Lebih laju, jejak order masa nyata dan terima notifikasi terus dari skrin utama. Percuma, tak guna ruang telefon banyak.</div>'
       +'<div id="rkgHelp" style="background:#FDECEE;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.55;color:#4A0B13;margin-bottom:14px">'+help+'</div>'
-      +'<button id="rkgGo" type="button" style="display:'+(ios?'none':'block')+';width:100%;min-height:50px;border:0;border-radius:16px;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;font:inherit;font-weight:800;font-size:17px">Pasang app</button>'
+      +'<button id="rkgGo" type="button" style="display:block;width:100%;min-height:50px;border:0;border-radius:16px;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;font:inherit;font-weight:800;font-size:17px">'+(ios?'Lihat cara pasang':'Pasang app')+'</button>'
       +(hard?'':'<button id="rkgSkip" type="button" style="margin-top:12px;width:100%;background:#fff;border:2px solid #D3122A;border-radius:16px;color:#4A0B13;font:inherit;font-weight:800;font-size:15px;min-height:48px">Teruskan di pelayar ›</button>')
       +'</div>';
     document.body.appendChild(g);
-    var go=g.querySelector('#rkgGo'); if(!ios) go.style.display='block';
+    var go=g.querySelector('#rkgGo');
     go.onclick=function(){ dip=dip||window.__dip; if(!dip){ if(window.MRKInstall) MRKInstall.open(); else g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #D3122A'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
     var sk=g.querySelector('#rkgSkip'); if(sk) sk.onclick=function(){ try{ sessionStorage.setItem('rkb_skip_install','1') }catch(e){} g.remove() };
     window.addEventListener('appinstalled',function(){ g.querySelector('#rkgHelp').innerHTML='✅ Dah dipasang! Tutup halaman ini dan buka app dari skrin utama.'; go.style.display='none'; if(sk) sk.style.display='none' });

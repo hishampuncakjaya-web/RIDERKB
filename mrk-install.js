@@ -15,9 +15,12 @@
   function get(k) { try { return ls.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { v == null ? ls.removeItem(k) : ls.setItem(k, v); } catch (e) { } }
   function standalone() { try { return ['standalone', 'fullscreen', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; }) || navigator.standalone === true; } catch (e) { return false; } }
-  if (standalone()) { set(KEY, '1'); return; }
-  if (navigator.webdriver && !/[?&]mrkfab\b/.test(location.search)) return; /* ujian automatik: jangan tutup butang lain */
-  var ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) && !window.MSStream, crios = /CriOS/i.test(ua), inapp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//i.test(ua);
+  var ua = navigator.userAgent, ios = (/iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) && !window.MSStream, crios = /CriOS|FxiOS|EdgiOS/i.test(ua),
+      mob = ios || /android|mobile/i.test(ua), iosV = (function () { var m = ua.match(/OS (\d+)_(\d+)/) || ua.match(/Version\/(\d+)\.(\d+)/); return m ? +m[1] + +m[2] / 100 : 0; })(), oldIOS = ios && iosV > 0 && iosV < 16.04,
+      auto = navigator.webdriver && !/[?&]mrkfab\b/.test(location.search);
+  if (standalone()) { set(KEY, '1'); if (!auto) { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', notif); else setTimeout(notif, 1500); } return; }
+  if (auto) return; /* ujian automatik: jangan tutup butang lain */
+  var inapp = /FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//i.test(ua);
   var MSG = ['Buka terus dari skrin utama', 'Skrin penuh, tanpa bar alamat', 'Notifikasi pesanan terus ke telefon', M[2], 'Percuma · saiz kecil · tiada Play Store'];
   var el, tm, rot, built = false;
 
@@ -49,7 +52,11 @@
       + '#mrkInH .st .sx{font-size:14px;line-height:1.45;color:#344054}#mrkInH .st small{display:block;color:#667085;font-size:12.5px;margin-top:3px}'
       + '#mrkInH .arw{display:block;width:30px;height:30px;margin:10px auto -6px;animation:mrkInB 1s ease-in-out infinite;pointer-events:none}#mrkInH .arw svg{width:30px;height:30px}'
       + '@keyframes mrkInB{0%,100%{transform:none}50%{transform:translateY(6px)}}'
-      + '#mrkInH .ok{width:100%;min-height:48px;border:0;border-radius:12px;background:#4A0B13;color:#fff;font:inherit;font-weight:700}';
+      + '#mrkInH .ok{width:100%;min-height:48px;border:0;border-radius:12px;background:#4A0B13;color:#fff;font:inherit;font-weight:700}'
+      + '#mrkInH .dn{width:100%;min-height:48px;margin-top:8px;border:1.5px solid #E6EBF2;border-radius:12px;background:#fff;color:#4A0B13;font:inherit;font-weight:700}'
+      + '#mrkNf{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:2460;max-width:520px;margin:0 auto;background:#fff;color:#101828;border-radius:18px;padding:14px;box-shadow:0 12px 32px rgba(16,24,40,.22);display:flex;gap:12px;align-items:flex-start;font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;animation:mrkInUp .35s ease}'
+      + '#mrkNf .bl{flex:none;width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,#E8333F,#9B0D1B);display:grid;place-items:center;font-size:20px}#mrkNf .bd{flex:1;min-width:0}#mrkNf b{display:block;font-size:15px;margin-bottom:2px}'
+      + '#mrkNf .row{display:flex;gap:8px;margin-top:10px}#mrkNf button{min-height:44px;border-radius:12px;font:inherit;font-weight:800;padding:0 16px;cursor:pointer}#mrkNf .y{flex:1;border:0;background:linear-gradient(135deg,#E8333F,#D3122A 55%,#9B0D1B);color:#fff}#mrkNf .n{border:1.5px solid #E6EBF2;background:#fff;color:#344054}';
     d.head.appendChild(s);
   }
   var DL = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/></svg>';
@@ -75,10 +82,15 @@
     var h = d.createElement('div'); h.id = 'mrkInH';
     h.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-label="Cara pasang app"><div class="mh"><img src="' + ICON + '" alt=""><div><b class="t">Pasang MYRIDERKU ' + M[0] + '</b><br><span style="color:#667085;font-size:13.5px">' + M[2] + '</span></div></div>'
       + (ios ? iosSteps() : inapp ? '<ol><li>Pautan ini dibuka dalam app lain. Tekan <b>⋮</b> dan pilih <b>Buka dalam Chrome</b>.</li><li>Di Chrome, tekan <b>⋮</b> → <b>Pasang app</b>.</li></ol>'
+            : !mob ? (/Safari/.test(ua) && !/Chrome|Edg/.test(ua) ? '<ol><li>Di Safari Mac, pilih menu <b>Fail</b> → <b>Tambah ke Dock</b>.</li><li>Tekan <b>Tambah</b>.</li></ol>'
+              : '<ol><li>Tekan ikon <b>Pasang</b> (⊕) di hujung kanan bar alamat Chrome/Edge.</li><li>Atau menu <b>⋮</b> → <b>Pasang MYRIDERKU</b> → <b>Pasang</b>.</li></ol>')
             : '<ol><li>Tekan menu <b>⋮</b> di penjuru atas Chrome.</li><li>Pilih <b>Pasang app</b> (atau <b>Tambah ke skrin utama</b> → <b>Pasang</b>).</li><li>Kalau tertulis <b>Buka dalam app</b>, app ini sudah dipasang: tekan untuk membukanya.</li></ol>'
             + '<div class="tip"><b>Sudah pasang tetapi ikon tiada di skrin utama?</b><br>Tetapan telefon → <b>Apl</b> → <b>Chrome</b> → <b>Kebenaran</b> → hidupkan <b>Pintasan skrin utama</b>. Kalau masih ada app MYRIDERKU lama, nyahpasang dahulu kemudian pasang semula.</div>')
-      + '<button class="ok" type="button">Faham</button>' + (ios && !crios && !inapp ? '<div class="arw" aria-hidden="true">' + DL.replace('#fff', '#D3122A') + '</div>' : '') + '</div>';
-    h.onclick = function (e) { if (e.target === h || e.target.classList.contains('ok')) h.remove(); };
+      + (oldIOS ? '<div class="tip">iPhone anda iOS ' + String(iosV.toFixed(2)).replace(/\.0?/, '.') + '. Notifikasi telefon memerlukan <b>iOS 16.4 atau lebih baharu</b> (Tetapan → Umum → Kemas Kini Perisian). App tetap boleh dipasang.</div>' : '')
+      + '<button class="ok" type="button">Faham</button><button class="dn" type="button">✓ Saya Sudah Pasang</button>' + (ios && !crios && !inapp ? '<div class="arw" aria-hidden="true">' + DL.replace('#fff', '#D3122A') + '</div>' : '') + '</div>';
+    h.onclick = function (e) {
+      if (e.target.classList.contains('dn')) { set(KEY, '1'); set('mrk_inst_dn_' + APP, String(Date.now())); done(); h.querySelector('.sh').innerHTML = '<div class="mh"><img src="' + ICON + '" alt=""><b class="t">Bagus! 🎉</b></div><p style="margin:6px 0 14px;color:#344054">Tutup ' + (ios ? 'Safari' : 'pelayar') + ' dan buka <b>MYRIDERKU ' + M[0] + '</b> dari skrin utama. Di sana anda boleh mengaktifkan notifikasi supaya ' + (APP === 'r' ? 'tawaran kerja' : 'kemas kini pesanan') + ' sampai walaupun app ditutup.</p><button class="ok" type="button">Faham</button>'; return; }
+      if (e.target === h || e.target.classList.contains('ok')) h.remove(); };
     d.body.appendChild(h);
   }
   function install() {
@@ -104,6 +116,8 @@
     var i = 0, t2 = el.querySelector('.t2');
     rot = setInterval(function () { i = (i + 1) % MSG.length; t2.style.opacity = 0; setTimeout(function () { t2.textContent = MSG[i]; t2.style.opacity = ''; }, 300); }, 4000);
     place(); tm = setInterval(place, 1200); addEventListener('resize', place);
+    d.addEventListener('focusin', function (e) { if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) el.style.display = 'none'; });
+    d.addEventListener('focusout', function () { if (el) el.style.display = ''; });
   }
   function done() { clearInterval(tm); clearInterval(rot); if (el) el.remove(); el = null; }
   function show() { if (el || standalone()) return; if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', build); else build(); }
@@ -111,7 +125,33 @@
   /* App pernah dibuka sebagai app di telefon ini: tunggu sebentar — kalau Chrome tawarkan pemasangan, app sudah dibuang → papar semula. */
   /* Tanda 'pernah dipasang' mungkin tinggal daripada app lama yang sudah dibuang (Chrome tidak memaklumkan nyahpasang).
      Jadi butang tetap dipaparkan di pelayar; kalau app memang ada, panduan menunjukkan cara membukanya. */
-  window.MRKInstall = { open: install };
+  /* Selepas dipasang (dibuka dari skrin utama): panduan aktifkan notifikasi. Kebenaran diminta HANYA bila pengguna tekan butang. */
+  function nfCard(title, body, yes) {
+    if (d.getElementById('mrkNf') || d.getElementById('mrkInH')) return; css();
+    var c = d.createElement('div'); c.id = 'mrkNf'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', title);
+    c.innerHTML = '<div class="bl">🔔</div><div class="bd"><b>' + title + '</b>' + body + '<div class="row">' + (yes ? '<button class="y" type="button">Aktifkan</button><button class="n" type="button">Nanti</button>' : '<button class="y" type="button">Faham</button>') + '</div></div>';
+    d.body.appendChild(c);
+    c.querySelector('.y').onclick = function () { c.remove(); if (yes) yes(); };
+    var n = c.querySelector('.n'); if (n) n.onclick = function () { set('mrk_nf_later', String(Date.now())); c.remove(); };
+  }
+  function notif() {
+    var why = APP === 'r' ? 'tawaran kerja baharu' : APP === 'v' ? 'pesanan baharu kedai anda' : APP === 'a' ? 'amaran operasi' : 'status pesanan & rider anda';
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+      if (ios && oldIOS && !get('mrk_nf_old')) { set('mrk_nf_old', '1'); nfCard('Kemas kini iPhone untuk notifikasi', 'Notifikasi memerlukan iOS 16.4 atau lebih baharu. Buka Tetapan → Umum → Kemas Kini Perisian.'); }
+      return;
+    }
+    var p = Notification.permission;
+    if (p === 'granted') { set('mrk_nf_den', null); return; }
+    if (p === 'denied') { if (get('mrk_nf_den')) return; set('mrk_nf_den', '1');
+      nfCard('Notifikasi disekat', ios ? 'Buka <b>Tetapan</b> iPhone → <b>Notifikasi</b> → <b>MYRIDERKU ' + M[0] + '</b> → hidupkan <b>Benarkan Notifikasi</b>.' : 'Tekan lama ikon app → <b>Maklumat apl</b> → <b>Notifikasi</b> → hidupkan.'); return; }
+    var t = +get('mrk_nf_later') || 0; if (t && Date.now() - t < 864e5) return;
+    nfCard('Aktifkan notifikasi', 'Terima ' + why + ' walaupun app ditutup atau telefon dikunci.', function () {
+      var pr = window.__mrkAskP || Notification.requestPermission(); /* klik yang sama mungkin sudah memulakan permintaan (common.js) */
+      Promise.resolve(pr).then(function (r) { if (r === 'granted' && window.RKB && RKB.pushRetry) RKB.pushRetry(); if (r === 'denied') { set('mrk_nf_den', null); notif(); } });
+    });
+  }
+  window.MRKInstall = { open: install, notif: notif };
+  var dn = +get('mrk_inst_dn_' + APP) || 0; if (dn && Date.now() - dn < 14 * 864e5) return; /* pengguna sahkan sudah pasang: jangan ulang panduan (Chrome tetap papar jika app sebenarnya tiada) */
   if (get(KEY) === '1') { setTimeout(show, 2500); return; }
   show();
 })();
