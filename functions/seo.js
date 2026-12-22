@@ -102,7 +102,7 @@ module.exports = (db, opts) => {
   /** Siaran auto ke saluran Telegram rasmi: kedai & menu baharu sejak siaran lepas (maks 10 mesej/larian). */
   api.tgAutoPost = async () => {
     const token = String(env.TELEGRAM_BOT_TOKEN || ''), chat = String(env.TELEGRAM_CHAT_ID || '');
-    const pub = String(env.PUBLIC_API_URL || '').replace(/\/$/, '');
+    const pub = String(env.PUBLIC_API_URL || (env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + env.VERCEL_PROJECT_PRODUCTION_URL : '')).replace(/\/$/, '');   // Vercel menetapkan VERCEL_PROJECT_PRODUCTION_URL secara automatik
     if (!/^\d{5,}:[A-Za-z0-9_-]{20,}$/.test(token) || !/^(@[A-Za-z0-9_]{5,}|-?\d{5,})$/.test(chat)) return { ok: true, skipped: 'tidak dikonfigurasi' };
     const curRef = db.ref('growth/telegram');
     const cur = (await curRef.once('value')).val() || {};
