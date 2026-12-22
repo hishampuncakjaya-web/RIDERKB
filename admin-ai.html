@@ -83,6 +83,9 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
   function usage(){ return V.adminAiUsage().then(function(r){ var u=r.data.usage||{};
     $('use').innerHTML='<div>Bulan<b>'+esc(r.data.month)+'</b></div><div>Permintaan<b>'+(u.req||0)+'</b></div><div>Berjaya<b>'+(u.ok||0)+'</b></div><div>Token<b>'+(u.tokens||0).toLocaleString()+'</b></div><div>Anggaran kos<b>USD '+(u.cost||0).toFixed(4)+'</b></div><div>Hari ini<b>'+r.data.today+' soalan</b></div>';
     $('log').innerHTML=(r.data.recent||[]).map(function(x){return '<tr><td>'+esc(dt(x.at))+'</td><td>'+esc(x.role)+'</td><td>'+(x.ok?'<span class="on">OK</span>':'<span class="off">'+esc(x.err||'gagal')+'</span>')+'</td><td>'+x.tok+'</td><td>'+(+x.cost||0).toFixed(5)+'</td></tr>'}).join('')||'<tr><td colspan="5" class="mut">Belum ada penggunaan.</td></tr>'; }); }
+  /* Tukar penyedia → kosongkan Model & URL lama (guna lalai penyedia baharu); elak model penyedia lain dihantar ke penyedia baharu. */
+  var PH={gemini:'gemini-2.5-flash-lite',groq:'llama-3.3-70b-versatile',deepseek:'deepseek-chat',openai:'cth. gpt-4o-mini',custom:'wajib diisi'};
+  $('provider').onchange=function(){ $('model').value=''; $('baseUrl').value=''; $('model').placeholder=PH[this.value]||'ikut penyedia'; };
   $('save').onclick=function(){ var s={provider:$('provider').value,model:$('model').value.trim(),baseUrl:$('baseUrl').value.trim(),roles:{}};
     NUM.forEach(function(k){ if($(k).value!=='') s[k]=Number($(k).value); });
     document.querySelectorAll('[data-r]').forEach(function(x){ s.roles[x.dataset.r]=x.checked; }); load(s); };
