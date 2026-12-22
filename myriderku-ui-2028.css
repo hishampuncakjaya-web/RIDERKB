@@ -74,3 +74,33 @@ html body.role-admin .tabs button,html body.role-admin .seg button{border-radius
 html body:not(#_x) .hd:not(#_y) .hc-admin-entry{margin-top:8px}
 /* Elak kad statistik terlalu sempit */
 html body.role-admin .stat.s27 small{white-space:normal!important}
+
+/* ================= Pembimbing / Affiliate ================= */
+html body.pg-pembimbing{background:var(--u-bg)}
+html body.pg-pembimbing .hero{border-radius:0 0 24px 24px}
+html body.pg-pembimbing .hero .tag{text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important;border-radius:999px!important;padding:5px 12px!important}
+html body.pg-pembimbing #tabs{overflow-x:auto;scrollbar-width:none;gap:6px!important;padding:10px 12px!important}
+html body.pg-pembimbing #tabs::-webkit-scrollbar{display:none}
+html body.pg-pembimbing #tabs button{flex:none!important;min-height:38px!important;height:38px;padding:0 14px!important;border-radius:999px!important;flex-direction:row!important;gap:6px!important;font-size:13px!important;font-weight:700!important;white-space:nowrap;box-shadow:none!important}
+html body.pg-pembimbing #tabs button svg{width:17px!important;height:17px!important;margin:0!important}
+html body.pg-pembimbing #tabs button br{display:none}
+html body.pg-pembimbing .card{border-radius:var(--u-r)!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important}
+html body.pg-pembimbing button,html body.pg-pembimbing .btn{white-space:nowrap}
+
+/* ================= Komuniti ================= */
+html body.pg-komuniti{background:var(--u-bg)}
+html body.pg-komuniti header.top{border-bottom:0!important;border-radius:0 0 22px 22px;box-shadow:0 10px 30px rgba(74,11,19,.18);
+  background:radial-gradient(120% 120% at 100% 0,rgba(211,18,42,.45),rgba(211,18,42,0) 55%),linear-gradient(140deg,#5A0C17,#2A060C)!important;padding-bottom:14px!important}
+html body.pg-komuniti .chip{padding:6px 12px!important;font-size:12.5px!important}
+html body.pg-komuniti .card{border-radius:var(--u-r)!important;border:1px solid var(--u-line)!important;box-shadow:var(--u-sh)!important}
+
+/* ================= Admin Pro ================= */
+html body.pg-adminpro .ttl{min-width:88px}
+@media (max-width:860px){
+  html body.pg-adminpro .top{gap:6px!important;padding:0 10px!important}
+  html body.pg-adminpro .top .ib{width:36px!important;height:36px!important;flex:none}
+  html body.pg-adminpro .prof>svg.i{display:none!important}
+  html body.pg-adminpro .prof{padding:2px!important;border:0!important;background:none!important}
+  html body.pg-adminpro .top .stat{flex:none}
+  html body.pg-adminpro .ttl{font-size:16px!important}
+}
