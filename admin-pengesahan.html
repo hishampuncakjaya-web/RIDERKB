@@ -39,7 +39,7 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=112"></script>
+<script src="v81-callables.js?v=113"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, cur='submitted', D=null;
@@ -65,8 +65,11 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
     var soc=[so.fb&&['Facebook',so.fb],so.tiktok&&['TikTok',so.tiktok],so.ig&&['Instagram',so.ig]].filter(Boolean).map(function(x){ var u=/^https:/.test(x[1])?x[1]:(x[0]==='TikTok'?'https://www.tiktok.com/'+x[1]:'https://www.instagram.com/'+x[1].replace(/^@/,'')); return '<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+esc(x[0])+': '+esc(x[1])+'</a>'; }).join('<br>');
     var h='<h2>'+esc(d.fullName||a.name)+' <span class="chip '+s[1]+'">'+esc(s[0])+'</span></h2>';
     if(d.dups&&d.dups.length) h+='<div class="warn">⚠️ MyKad ini sudah digunakan oleh akaun lain: '+d.dups.map(function(x){return esc(x.name||x.uid)+' ('+esc(x.phone)+', '+(x.status?esc((ST[x.status]||[x.status])[0]):'—')+(x.suspended?', digantung':'')+')'}).join('; ')+'. Semak sama ada orang yang sama menukar akaun, atau cubaan menyamar.</div>';
+    var n=d.net||{}, RLs={rider:'Rider',vendor:'Vendor',customer:'Pelanggan'};
+    if(n.sameDeviceCount) h+='<div class="warn" id="netWarn">⚠️ Telefon Rider ini pernah digunakan oleh '+(+n.sameDeviceCount)+' akaun lain: '+(n.sameDevice||[]).map(function(x){return esc(x.name||('ID '+x.uid.slice(0,6)+'…'))+(x.roles&&x.roles.length?' ('+esc(x.roles.map(function(r){return RLs[r]||r}).join('/'))+')':'')}).join(', ')+'. Tanya Rider: akaun siapa? Ahli keluarga berkongsi telefon adalah biasa, tetapi akaun kedua untuk orang yang sudah disekat tidak dibenarkan.</div>';
+    if(d.kycAt&&Date.now()-d.kycAt<14*864e5) h+='<div class="mut" style="margin:6px 0">🆕 Dalam tempoh percubaan: hari '+(Math.floor((Date.now()-d.kycAt)/864e5)+1)+' daripada 14 selepas diluluskan.</div>';
     if(d.rejectReason) h+='<div class="warn" style="background:#fff4e5;border-color:#f3d3a1;color:#7a4a00">Sebab ditolak sebelum ini: '+esc(d.rejectReason)+'</div>';
-    h+='<h3>Akaun</h3><div class="grid">'+kv('Nama akaun',esc(a.name))+kv('Telefon akaun',esc(a.phone))+kv('E-mel',esc(a.email))+kv('Didaftar',esc(dt(a.reg)))+'</div>';
+    h+='<h3>Akaun</h3><div class="grid">'+kv('Nama akaun',esc(a.name))+kv('Telefon akaun',esc(a.phone))+kv('E-mel',esc(a.email))+kv('Didaftar',esc(dt(a.reg)))+kv('Telefon (model)',esc((n.devices||[]).map(function(x){return x.ua}).filter(Boolean).slice(0,3).join(' · '))||'<span class="mut">belum direkod</span>')+kv('Rangkaian internet sama',n.sameIpCount?(+n.sameIpCount)+' akaun lain <span class="mut">(rangkaian telco/WiFi dikongsi adalah biasa — bukan bukti)</span>':'Tiada')+'</div>';
     h+='<div style="margin-top:8px">'+(w?'<a class="btn w" target="_blank" rel="noopener" href="https://wa.me/'+w+'">💬 WhatsApp</a><a class="btn w" href="tel:'+esc(a.phone)+'">📞 Telefon / video call</a>':'')+'</div>';
     h+='<h3>Maklumat identiti</h3><div class="grid">'+kv('Nama penuh (MyKad)',esc(d.fullName))+kv('MyKad (4 digit akhir)',d.icLast4?'••••••••'+esc(d.icLast4):'')+kv('Tahun lahir',d.dobYear?esc(d.dobYear)+' (umur ~'+(new Date().getFullYear()-d.dobYear)+')':'')+
       kv('Nama pemegang akaun bank',d.bankName?esc(d.bankName)+' <span class="chip">'+esc(d.bankStatus)+'</span>':'')+kv('Lesen',esc(lic)+(expSoon?' <span class="chip bad">hampir tamat</span>':''))+kv('No. plat',esc(d.plate))+kv('Kenderaan',esc(d.vehicle))+

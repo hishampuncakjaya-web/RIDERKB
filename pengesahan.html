@@ -76,7 +76,8 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
           <li>Gambar dokumen disimpan secara peribadi dan hanya boleh dilihat oleh Admin MYRIDERKU melalui pautan sementara.</li>
           <li>No. MyKad penuh tidak disimpan. Maklumat tidak dijual atau dikongsi kepada pihak lain, kecuali jika diwajibkan oleh undang-undang.</li>
           <li>Jika permohonan ditolak dan tidak dihantar semula dalam 30 hari, gambar dokumen dipadam secara automatik.</li>
-          <li>Anda boleh meminta untuk melihat, membetulkan atau memadam maklumat anda dengan menghubungi Admin MYRIDERKU.</li>
+          <li>Untuk mengelakkan penipuan dan akaun berganda, kami merekod ID peranti aplikasi, model telefon dan kod rangkaian yang disulitkan (alamat IP tidak disimpan).</li>
+        <li>Anda boleh meminta untuk melihat, membetulkan atau memadam maklumat anda dengan menghubungi Admin MYRIDERKU.</li>
         </ul></div>
       <label class="chk"><input type="checkbox" id="cs"> Saya mengesahkan semua maklumat dan dokumen adalah asli dan milik saya, dan saya bersetuju dengan notis privasi di atas.</label>
       <button class="btn" id="go" type="button">Hantar untuk semakan Admin</button><div class="msg" id="m5"></div>
@@ -89,7 +90,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>(function(){ var c=window.RKB_CFG.firebase; firebase.initializeApp(c); firebase.initializeApp(c,'rider'); window.MYRIDERKU_ROLE='rider'; })();</script>
-<script src="v81-callables.js?v=112"></script>
+<script src="v81-callables.js?v=113"></script>
 <script>
 (function(){
   var app=firebase.app('rider'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, S=null, busy=false;

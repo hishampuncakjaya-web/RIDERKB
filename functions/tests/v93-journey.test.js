@@ -127,6 +127,22 @@ async function webhook(fields, key) {
     const r = await call('pembimbingClaim', 'C3', { code: codeM2, deviceId: 'devSAMA12345' });
     expect(r.held === true && (await val('pembimbing/C3')).hold, 'tidak ditahan');
   });
+  await T('BANYAK AKAUN: telefon sama → bendera multi-account sekali, ganjaran ditahan, model telefon direkod, IP hanya di-hash; Admin nampak akaun berkaitan', async () => {
+    await set('customers/C4', { phone: '60124444444', phoneVerified: true, profileComplete: true, name: 'C Empat', address: 'Alamat 4', createdAt: now });
+    const dev = (uid, ip) => fn.pembimbingDevice.run({ auth: { uid, token: {} }, data: { deviceId: 'devMULTI0001', ua: 'Mozilla/5.0 (Linux; Android 14; SM-A155F) AppleWebKit/537.36' }, rawRequest: { headers: { 'x-forwarded-for': ip + ', 10.0.0.1' } } });
+    const a = await dev('M1', '9.9.9.9');
+    const b = await dev('C4', '9.9.9.9');
+    await dev('C4', '9.9.9.9');   // ulang: tiada bendera kedua
+    const fl = Object.values((await val('fraudFlags')) || {}).filter((f) => f.type === 'multi-account' && f.uid === 'C4');
+    expect(a.multi === false && b.multi === true && fl.length === 1 && fl[0].others.includes('M1'), JSON.stringify({ a, b, fl }));
+    expect((await val('pembimbing/C4/hold')) && (await val('devInfo/devMULTI0001/ua')) === 'Linux; Android 14; SM-A155F', 'hold/ua');
+    const raw = JSON.stringify([await val('ipUsers'), await val('acctIp'), await val('devInfo')]);
+    expect(!raw.includes('9.9.9.9') && Object.keys((await val('acctIp/C4')) || {}).length === 1, 'IP mentah disimpan / tiada hash');
+    const r = await call('adminListRewards', 'ADM', {}, ADMIN);
+    const n = r.people.C4 && r.people.C4.net;
+    expect(n && n.sameDeviceCount >= 1 && n.sameDevice.some((x) => x.uid === 'M1' && x.name === 'Pembimbing Satu') && n.sameIpCount >= 1 && n.devices[0].ua === 'Linux; Android 14; SM-A155F' && r.people.M1, JSON.stringify(n));
+    await fails(fn.pembimbingDevice.run({ auth: { uid: 'C4', token: {} }, data: { deviceId: 'x' }, rawRequest: { headers: {} } }), 'invalid-argument');
+  });
   await T('PEMBIMBING: tempoh atribusi 7 hari dikuatkuasa', async () => {
     await set('customers/OLD1', { phone: '60129999999', phoneVerified: true, name: 'Lama', createdAt: now - 9 * 86400000 });
     await fails(call('pembimbingClaim', 'OLD1', { code: codeM1 }), 'failed-precondition', /7 hari/);

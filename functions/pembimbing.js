@@ -20,6 +20,19 @@ const VELOCITY_LIMIT = 20;                              // >20 pendaftaran/jam p
 const day = (t) => new Date(t + 8 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
 const newCode = () => 'MR' + Array.from(crypto.randomBytes(6), (b) => ALPH[b % ALPH.length]).join('');
 
+/** Kunci HMAC untuk IP (pelayan sahaja). IP mentah tidak pernah disimpan. */
+const ipPepper = () => String(process.env.KYC_PEPPER || process.env.CLOUDINARY_API_SECRET || '').trim() || 'mrk-ip-v1';
+const ipHash = (ip) => (ip ? crypto.createHmac('sha256', ipPepper()).update('IP:' + ip).digest('hex').slice(0, 24) : '');
+function clientIp(req) {
+  const r = req && req.rawRequest; if (!r || !r.headers) return '';
+  return String(r.headers['x-forwarded-for'] || r.ip || '').split(',')[0].trim().slice(0, 64);
+}
+/** Model telefon ringkas daripada pelayar (cth. "Android 14; SM-A155F"). */
+function cleanUa(x) {
+  let s = String(x || ''); const m = /\(([^)]+)\)/.exec(s); if (m) s = m[1];
+  return s.replace(/[^\w .,;:\/+-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
+
 async function roleOf(db, uid) {
   const [r, v, c] = await Promise.all(['riders/', 'vendors/', 'customers/'].map((p) => db.ref(p + uid).once('value')));
   if (v.exists()) return { role: 'vendor', node: v.val() };
@@ -121,15 +134,55 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     return { ok: true, mentorCode: code, held: flags.length > 0 };
   };
 
-  /** Rekod peranti pengguna (untuk pengesanan fraud peranti sama). */
+  /** Rekod peranti pengguna (untuk pengesanan fraud peranti sama + banyak akaun satu telefon).
+      Peranti = ID rawak dalam pelayar (bukan IMEI). IP TIDAK disimpan mentah: hanya HMAC (tidak boleh dibaca semula).
+      Nod (pelayan sahaja): devUsers/{dev}/{uid}=masa, devInfo/{dev}={ua,last}, ipUsers/{ipHash}/{uid}, acctIp/{uid}/{ipHash},
+      multiAcctSeen/{dev}/{uid} (elak bendera berulang). */
   api.pembimbingDevice = async (req) => {
-    const uid = requireAuth(req);
-    const deviceId = String((req.data || {}).deviceId || '').slice(0, 64).replace(/[^A-Za-z0-9_-]/g, '');
+    const uid = requireAuth(req), d = req.data || {};
+    const deviceId = String(d.deviceId || '').slice(0, 64).replace(/[^A-Za-z0-9_-]/g, '');
     if (deviceId.length < 8) throw new HttpsError('invalid-argument', 'ID peranti tidak sah.');
     await ensure(uid);
-    await db.ref('pembimbing/' + uid + '/devices/' + deviceId).set(true);
-    return { ok: true };
+    const now = Date.now(), ua = cleanUa(d.ua), ih = ipHash(clientIp(req));
+    const up = { ['pembimbing/' + uid + '/devices/' + deviceId]: true, ['devUsers/' + deviceId + '/' + uid]: now, ['devInfo/' + deviceId + '/last']: now };
+    if (ua) up['devInfo/' + deviceId + '/ua'] = ua;
+    if (ih) { up['ipUsers/' + ih + '/' + uid] = now; up['acctIp/' + uid + '/' + ih] = now; }
+    await db.ref().update(up);
+    const others = Object.keys((await db.ref('devUsers/' + deviceId).once('value')).val() || {}).filter((x) => x !== uid);
+    let multi = false;
+    if (others.length) {
+      const g = await tx(db.ref('multiAcctSeen/' + deviceId + '/' + uid), (v) => (v ? undefined : now));
+      if (g.committed) {
+        multi = true;
+        await flag('multi-account', { uid, others: others.slice(0, 20), deviceId, n: others.length + 1 });
+        // Tahan ganjaran Pembimbing daripada akaun ini sehingga Admin menyemak (Lepaskan = buang tahanan).
+        await db.ref('pembimbing/' + uid + '/hold').transaction((h) => h || { flags: ['multi-account'], at: now });
+      }
+    }
+    return { ok: true, multi };
   };
+
+  /** Akaun yang berkongsi peranti / rangkaian dengan pengguna ini (Admin sahaja). */
+  async function linked(u) {
+    const devs = Object.keys((await db.ref('pembimbing/' + u + '/devices').once('value')).val() || {}).slice(0, 10);
+    const same = new Set(), devices = [];
+    await Promise.all(devs.map(async (dv) => {
+      const [users, info] = await Promise.all([db.ref('devUsers/' + dv).once('value'), db.ref('devInfo/' + dv).once('value')]);
+      const us = Object.keys(users.val() || {}).filter((x) => x !== u); us.forEach((x) => same.add(x));
+      const i = info.val() || {};
+      devices.push({ ua: i.ua ? String(i.ua).slice(0, 80) : null, last: Number(i.last) || 0, others: us.length });
+    }));
+    const ips = Object.keys((await db.ref('acctIp/' + u).once('value')).val() || {}).slice(0, 10);
+    const ipSame = new Set();
+    await Promise.all(ips.map(async (h) => Object.keys((await db.ref('ipUsers/' + h).once('value')).val() || {}).forEach((x) => { if (x !== u) ipSame.add(x); })));
+    const sameDevice = await Promise.all([...same].slice(0, 10).map(async (x) => {
+      const [r, v, c] = await Promise.all(['riders/', 'vendors/', 'customers/'].map((p) => db.ref(p + x).once('value').then((s) => s.val())));
+      const n = (r && r.name) || (v && (v.shop || v.name)) || (c && c.name) || null;
+      return { uid: x, name: n ? String(n).slice(0, 60) : null, roles: [r && 'rider', v && 'vendor', c && 'customer'].filter(Boolean) };
+    }));
+    return { devices, sameDevice, sameDeviceCount: same.size, sameIpCount: ipSame.size };
+  }
+  api.linked = linked;
 
   api.pembimbingDashboard = async (req) => {
     const uid = requireAuth(req);
@@ -216,6 +269,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       blocked: !!((r && (r.suspended || r.banned)) || (v && (v.suspended || v.status === 'blocked')) || (c && c.status === 'blocked')),
       code: s(p && p.code, 12), signups: Number(p && p.stats && p.stats.signups) || 0, created: Number(p && p.createdAt) || 0
     };
+    try { out.net = await linked(u); } catch (_) {}
     if (opts.authUser) { try { const a = await opts.authUser(u); out.email = out.email || a.email; out.phone = out.phone || a.phone; out.created = a.created || out.created; out.lastIn = a.lastIn || 0; out.providers = a.providers; } catch (_) { out.noAuth = true; } }
     return out;
   }
@@ -227,7 +281,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     const rows = Object.entries(snap.val() || {}).filter(([, e]) => String(e.account || '').startsWith('mentor:')).map(([id, e]) => ({ id, ...e }));
     const flags = (await db.ref('fraudFlags').orderByChild('status').equalTo('baru').limitToLast(200).once('value')).val() || {};
     const list = Object.entries(flags).map(([id, f]) => ({ id, ...f }));
-    const uids = [...new Set(list.flatMap((f) => [f.uid, f.mentorUid]).filter((u) => typeof u === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(u)))].slice(0, 100);
+    const uids = [...new Set(list.flatMap((f) => [f.uid, f.mentorUid].concat(Array.isArray(f.others) ? f.others.slice(0, 3) : [])).filter((u) => typeof u === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(u)))].slice(0, 100);
     const people = {};
     await Promise.all(uids.map(async (u) => { people[u] = await person(u); }));
     return { rewards: rows, fraudFlags: list, people };

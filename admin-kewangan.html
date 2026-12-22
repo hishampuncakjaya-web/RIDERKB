@@ -53,7 +53,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=112"></script>
+<script src="v81-callables.js?v=113"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -90,9 +90,15 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
   var FK={'self-referral':['Cuba guna kod jemputan sendiri','Sistem SUDAH menyekat. Tiada ganjaran diberi. Biasanya pengguna tidak faham cara kod berfungsi, atau sedang menguji.'],
     'cycle':['Jemputan berpusing (A jemput B, B jemput A)','Disekat automatik. Corak biasa untuk cuba dapatkan ganjaran dua hala.'],
     'same-device':['Peranti sama dengan Pembimbing','Akaun baharu didaftar dari telefon yang sama dengan pemilik kod. Kemungkinan seorang buka akaun kedua untuk dapat ganjaran. Ganjaran ditahan sehingga disemak.'],
+    'multi-account':['Banyak akaun di telefon yang sama','Telefon ini sudah digunakan oleh akaun lain sebelum ini. Mungkin seorang buka akaun kedua (cth. untuk ganjaran, promosi atau elak sekatan), atau ahli keluarga berkongsi telefon. Ganjaran Pembimbing daripada akaun ini ditahan sehingga disemak.'],
     'velocity':['Terlalu banyak pendaftaran dalam 1 jam','Pemilik kod dapat pendaftaran luar biasa banyak dalam masa singkat. Semak sama ada akaun-akaun itu orang sebenar.']};
   var RL={rider:'Rider',vendor:'Vendor',customer:'Pelanggan'}, PV={'google.com':'Google','password':'E-mel','phone':'Telefon'};
   function waNo(p){ p=String(p||'').replace(/\D/g,''); if(!p) return ''; if(p.charAt(0)==='0') p='6'+p; return p; }
+  function netHtml(n){ if(!n) return ''; var o='';
+    var m=(n.devices||[]).map(function(d){return d.ua}).filter(Boolean); if(m.length) o+='<br>📱 '+esc(m.slice(0,3).join(' · '));
+    if(n.sameDeviceCount) o+='<br><b style="color:#b45309">⚠️ Telefon sama dengan '+(+n.sameDeviceCount)+' akaun lain</b>: '+(n.sameDevice||[]).map(function(a){return esc(a.name||('ID '+a.uid.slice(0,6)+'…'))+(a.roles&&a.roles.length?' ('+esc(a.roles.map(function(r){return RL[r]||r}).join('/'))+')':'')}).join(', ');
+    if(n.sameIpCount) o+='<br><span class="mut">🌐 Rangkaian internet sama dengan '+(+n.sameIpCount)+' akaun (rangkaian telco/WiFi dikongsi adalah biasa — bukan bukti)</span>';
+    return o; }
   function personHtml(u,P,label){ var x=P[u]; if(!u) return '';
     if(!x) return '<div class="ffp"><span class="mut">'+label+'</span><br>ID '+esc(u)+'</div>';
     var ch=(x.roles||[]).map(function(r){return '<span class="chip">'+esc(RL[r]||r)+'</span>'}).join('')+(x.blocked?'<span class="chip bad">Disekat</span>':'')+(x.approved===true?'<span class="chip ok">Diluluskan</span>':(x.approved===false?'<span class="chip">Belum lulus</span>':''));
@@ -100,15 +106,16 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     return '<div class="ffp"><span class="mut">'+label+'</span><br><b class="nm">'+esc(x.name||'(tiada nama)')+'</b> '+ch+
       (x.shop?'<br>🏪 '+esc(x.shop):'')+(x.plate?'<br>🏍️ Plat '+esc(x.plate):'')+
       '<br>📞 '+(x.phone?esc(x.phone):'<span class="mut">tiada</span>')+' · ✉️ '+(x.email?esc(x.email):'<span class="mut">tiada</span>')+
-      '<br><span class="mut">Akaun dibuka '+esc(dt(x.created))+(x.lastIn?' · log masuk terakhir '+esc(dt(x.lastIn)):'')+(x.providers&&x.providers.length?' · log masuk guna '+esc(x.providers.map(function(p){return PV[p]||p}).join(', ')):'')+(x.code?' · kod '+esc(x.code)+' ('+(+x.signups||0)+' daftar)':'')+'<br>ID '+esc(u)+'</span>'+
+      netHtml(x.net)+'<br><span class="mut">Akaun dibuka '+esc(dt(x.created))+(x.lastIn?' · log masuk terakhir '+esc(dt(x.lastIn)):'')+(x.providers&&x.providers.length?' · log masuk guna '+esc(x.providers.map(function(p){return PV[p]||p}).join(', ')):'')+(x.code?' · kod '+esc(x.code)+' ('+(+x.signups||0)+' daftar)':'')+'<br>ID '+esc(u)+'</span>'+
       '<div class="ffa">'+(w?'<a class="btn ct" target="_blank" rel="noopener" href="https://wa.me/'+w+'">WhatsApp</a><a class="btn ct" href="tel:'+esc(x.phone)+'">Telefon</a>':'')+(x.email?'<a class="btn ct" href="mailto:'+esc(x.email)+'">E-mel</a>':'')+'<button class="btn ct" type="button" data-cp="'+esc(u)+'">Salin ID</button></div></div>'; }
   function drawFlags(list,P){ var G={}, order=[];
-    list.forEach(function(f){ var t=f.kind||f.type||'lain', k=t+'|'+(f.uid||'')+'|'+(f.mentorUid||'')+'|'+(f.code||''); if(!G[k]){ G[k]={t:t,f:f,ids:[],ats:[]}; order.push(k); } G[k].ids.push(f.id); G[k].ats.push(f.at||0); });
+    list.forEach(function(f){ var t=f.kind||f.type||'lain', k=t+'|'+(f.uid||'')+'|'+(f.mentorUid||'')+'|'+(f.code||'')+'|'+(f.deviceId||''); if(!G[k]){ G[k]={t:t,f:f,ids:[],ats:[]}; order.push(k); } G[k].ids.push(f.id); G[k].ats.push(f.at||0); });
     order.sort(function(a,b){ return Math.max.apply(null,G[b].ats)-Math.max.apply(null,G[a].ats); });
     $('ff').innerHTML=order.map(function(k){ var g=G[k], f=g.f, e=FK[g.t]||[g.t,'Rekod untuk semakan Admin.'], ats=g.ats.slice().sort(function(a,b){return b-a});
       return '<div class="ffc"><h3>'+esc(e[0])+(g.ids.length>1?'<span class="ffn">×'+g.ids.length+'</span>':'')+'</h3><div class="mut">'+ats.map(function(t){return esc(dt(t))}).join(' · ')+(f.code?' · kod '+esc(f.code):'')+(f.recent?' · '+(+f.recent)+' pendaftaran/jam':'')+'</div><div class="why">'+esc(e[1])+'</div>'+
         personHtml(f.uid,P,g.t==='self-referral'?'Pengguna (juga pemilik kod)':'Pengguna yang mendaftar / menuntut kod')+
         (f.mentorUid&&f.mentorUid!==f.uid?personHtml(f.mentorUid,P,'Pemilik kod (Pembimbing)'):'')+
+        (Array.isArray(f.others)?f.others.slice(0,3).map(function(o){return personHtml(o,P,'Akaun lain di telefon yang sama')}).join(''):'')+
         '<div class="ffa" style="margin-top:10px"><button class="btn ok1" data-f="1" data-id="'+esc(g.ids.join(','))+'">Lepaskan (tiada masalah)</button><button class="btn r" data-f="0" data-id="'+esc(g.ids.join(','))+'">Sahkan penipuan</button></div></div>'; }).join('')||'<div class="mut">Tiada bendera baharu.</div>'; }
   $('rw').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; var ok=b.dataset.a==='1', note=ok?'':(prompt('Sebab penolakan:')||''); if(!ok&&!note) return; b.disabled=true; V.adminReviewReward(b.dataset.id,ok,note).then(loadRw,err); };
   $('ff').onclick=function(e){ var c=e.target.closest('[data-cp]'); if(c){ (navigator.clipboard?navigator.clipboard.writeText(c.dataset.cp):Promise.reject()).then(function(){ c.textContent='Disalin ✓'; },function(){ prompt('Salin ID:',c.dataset.cp); }); return; }

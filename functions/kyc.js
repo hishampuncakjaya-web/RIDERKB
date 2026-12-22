@@ -247,6 +247,8 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     });
     let dups = [];
     if (k.dupOf && k.dupOf.length) dups = await Promise.all(k.dupOf.slice(0, 5).map(async (u) => { const x = (await val('riders/' + u)) || {}; const kk = (await val('kyc/' + u)) || {}; return { uid: u, name: x.name || '', phone: x.phone || '', status: kk.status || '', approved: x.approved === true, suspended: !!x.suspended }; }));
+    let net = null;
+    if (deps.linked) { try { net = await deps.linked(uid); } catch (_) {} }
     await audit('viewed', uid, req.auth.uid);
     const au = Object.values((await db.ref('kycAudit').orderByChild('uid').equalTo(uid).limitToLast(20).once('value')).val() || {}).sort((a, b) => b.at - a.at);
     return {
@@ -255,7 +257,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       plate: k.plate || '', vehicle: k.vehicle || '', emergency: k.emergency || null, social: k.social || {}, phone: k.phone || null,
       consentAt: k.consentAt || null, submittedAt: k.submittedAt || null, submits: k.submits || 0, reviewedAt: k.reviewedAt || null, rejectReason: k.rejectReason || '', checks: k.checks || {},
       bankName: bank && bank.accountName ? String(bank.accountName) : '', bankStatus: bank && bank.status || '',
-      dups, imgs, expiresAt: (ts + URL_TTL_S) * 1000, checkList: CHECKS, kinds: KINDS, audit: au
+      net, kycAt: (r && r.kycAt) || null, dups, imgs, expiresAt: (ts + URL_TTL_S) * 1000, checkList: CHECKS, kinds: KINDS, audit: au
     };
   }
 

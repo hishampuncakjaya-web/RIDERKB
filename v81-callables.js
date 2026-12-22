@@ -37,7 +37,7 @@
     riderDecline:['riderDeclineOrder',function(orderId){return {orderId:orderId}}],
     pembimbingMe:['pembimbingMe',function(){return undefined}],
     pembimbingClaim:['pembimbingClaim',function(code,deviceId){return {code:code,deviceId:deviceId||''}}],
-    pembimbingDevice:['pembimbingDevice',function(deviceId){return {deviceId:deviceId}}],
+    pembimbingDevice:['pembimbingDevice',function(deviceId,ua){return {deviceId:deviceId,ua:ua||null}}],
     pembimbingDashboard:['pembimbingDashboard',function(){return undefined}],
     trackShare:['trackShareCreate',function(orderId){return {orderId:orderId}}],
     paymentCreate:['paymentCreate',function(p){return p}],
@@ -152,8 +152,9 @@
       if(!fb.auth) return;
       fb.auth().onAuthStateChanged(function(u){
         if(!u) return;
-        var dk='mrk_dev_'+u.uid;
-        if(!localStorage.getItem(dk)) api.pembimbingDevice(dev).then(function(){ localStorage.setItem(dk,'1') }).catch(function(){});
+        var dk='mrk_dev2_'+u.uid;   /* v2: turut hantar model telefon (sekali bagi setiap akaun di setiap peranti) */
+        if(!localStorage.getItem(dk)){ var go=function(ua){ api.pembimbingDevice(dev,ua).then(function(){ localStorage.setItem(dk,'1') }).catch(function(){}); }, nav=g.navigator||{}, uad=nav.userAgentData;
+          if(uad&&uad.getHighEntropyValues) uad.getHighEntropyValues(['model','platformVersion']).then(function(h){ go(((h.platform||'')+' '+(h.platformVersion||'')+'; '+(h.model||'')).trim()); },function(){ go(nav.userAgent); }); else go(nav.userAgent); }
         var code=localStorage.getItem('mrk_ref'); if(!code) return;
         api.pembimbingClaim(code,dev).then(function(){ localStorage.removeItem('mrk_ref'); try{ g.dispatchEvent(new CustomEvent('mrk-ref-claimed',{detail:{code:code}})) }catch(e){} }).catch(function(e){
           var c=String(e&&e.code||''); if(/already-exists|failed-precondition|invalid-argument|not-found|permission-denied/.test(c)) localStorage.removeItem('mrk_ref');

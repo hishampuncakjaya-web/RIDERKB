@@ -120,6 +120,11 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
   const ca = await ctx(), pa = await ca.newPage(); watch(pa);
   await T('Admin: senarai → butiran (gambar peribadi dipapar melalui pautan bertandatangan) → lulus perlu semua semakan → Rider aktif', async () => {
     DBG = async () => JSON.stringify(await pa.evaluate(() => ({ list: (document.getElementById('list') || {}).textContent, det: (document.getElementById('det') || {}).textContent.slice(0, 300) })));
+    // Peranti Rider direkod automatik oleh app; simulasikan akaun lain pernah guna telefon yang sama.
+    let devs = null; for (let i = 0; i < 40 && !devs; i++) { devs = await dbGet('pembimbing/' + rUid + '/devices'); if (!devs) await new Promise((r) => setTimeout(r, 500)); }
+    ok(devs, 'peranti Rider tidak direkod'); const dv = Object.keys(devs)[0];
+    ok(await dbGet('devInfo/' + dv + '/ua'), 'model telefon tidak direkod');
+    await dbPut('customers/OTHERX1', { name: 'Akaun Kedua Ujian', phone: '60111111111', createdAt: Date.now() }); await dbPut('devUsers/' + dv + '/OTHERX1', Date.now());
     await pa.goto('http://127.0.0.1:8088/admin-pengesahan.html'); await pa.evaluate((e) => firebase.app('admin').auth().signInWithEmailAndPassword(e, 'AdminRahsia1!'), ADMIN_EMAIL);
     await pa.waitForFunction(() => /AHMAD BIN ALI/.test(document.getElementById('list').textContent), null, { timeout: 30000 });
     ok(/\(1\)/.test(await pa.textContent('#nq')), 'kiraan menunggu');
@@ -128,6 +133,7 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     const t = await pa.textContent('#det');
     ok(/••••••••5678/.test(t) && /Siti Aminah/.test(t) && /@ahmadrider/.test(t) && /DAB 1234/.test(t) && /Honda Wave hitam/.test(t), 'butiran dipapar');
     ok(!/900101/.test(t), 'MyKad penuh tidak dipapar');
+    ok(/Telefon Rider ini pernah digunakan oleh 1 akaun lain/.test(t) && /Akaun Kedua Ujian/.test(t), 'amaran banyak akaun');
     const srcs = await pa.$$eval('#det img', (a) => a.map((i) => i.src)); ok(srcs.every((s) => /\/image\/download\?/.test(s) && /type=authenticated/.test(s) && /signature=/.test(s)), 'pautan bertandatangan');
     if (SHOTS) await pa.screenshot({ path: SHOTS + '/kyc-admin-semak.png', fullPage: true });
     await pa.click('#ok'); ok(alerts.some((a) => /Tandakan semua semakan/.test(a)), 'lulus tanpa semakan ditolak');
