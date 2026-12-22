@@ -87,7 +87,7 @@ html body .v-esc{margin:8px 0;padding:10px 12px;border-radius:12px;background:#f
 html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!important}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=10">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=11">
 </head><body class="role-vendor">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="MYRIDERKU Affiliate"><i aria-hidden="true">🤝</i><span>Affiliate</span></a></div></header>
@@ -185,7 +185,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=118"></script>
+<script src="v81-callables.js?v=119"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -289,6 +289,7 @@ function startData(){
   if(started)return;started=true;R.pushInit('vendor',user);
   const on=(ref,cb)=>{ref.on('value',cb,e=>toast('Ralat: '+e.code));dataOffs.push(()=>ref.off('value',cb))};
   on(db.ref('vmenu/'+user.uid),s=>{menu=s.val()||{};paint();imgNudge()});
+  loadVFlash();
   on(db.ref('vpayouts/'+user.uid),s=>{payouts=s.val()||{};paint()});
   const q=db.ref('vorders/'+user.uid).orderByChild('createdAt').limitToLast(300);
   let first=true;const seen=new Set();
@@ -456,6 +457,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
     {label:'Kongsi Kedai',ic:'share',act:shareShop},
     {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'vendor',topup:true,label:'Wallet Kedai',balance:Math.round((+(me&&me.wallet)||0)*100)/100,sub:'Baki tersedia RM '+(Math.round(((+(me&&me.wallet)||0)-(+(me&&me.walletReserved)||0))*100)/100).toFixed(2)+((+(me&&me.walletReserved)||0)>0?' · dikunci RM '+(+me.walletReserved).toFixed(2):'')})},
     {label:'Affiliate',ic:'users',href:'pembimbing.html?as=vendor'},
+    {label:'Pasar',ic:'store',tone:'gold',badge:'Baru',href:'pasar.html'},
     {label:'Liga Duta',ic:'star',tone:'gold',badge:'🔥',href:'pembimbing.html?as=vendor&tab=liga'},
     {label:'Prestasi',ic:'trophy',tone:'gold',act:()=>MRPro.perf('vendor')},
     {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('vendor')},
@@ -597,14 +599,35 @@ async function takeStock(o){
 async function returnStock(o){if(!o.stk)return;for(const i of Object.values(o.items||{}))if(tracked(i))await adj(i.id,+(+i.q||0))}
 async function restoreTakenStock(o){for(const i of Object.values(o.items||{}))if(tracked(i))await adj(i.id,+(+i.q||0))}
 
+/* ---------- ⚡ Flash Sale (suis Admin; harga & kuota disahkan pelayan) ---------- */
+let VFL={on:false,items:{}};
+async function loadVFlash(){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.flash) return; const r=await V.flash('mine',{}); VFL={on:!!r.data.enabled,items:r.data.items||{}}; paintMenu(); }catch(_){} }
+function flashSheet(id){
+  const m=menu[id]; if(!m) return; const base=+m.p, sug=Math.max(0.5,Math.round(base*0.8*10)/10);
+  const w=document.createElement('div'); w.id='fsSheet'; w.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center';
+  w.innerHTML=`<div style="background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))"><b style="font-size:18px">⚡ Flash Sale: ${esc(m.n)}</b><div class="mut" style="margin:4px 0 12px">Harga biasa ${rm(base)}. Diskaun ditanggung kedai; pengikut kedai akan dimaklumkan.</div>
+  <label class="mut">Harga Flash (RM)</label><input id="fsP" type="number" inputmode="decimal" step="0.1" min="0.1" value="${sug.toFixed(2)}" style="width:100%;margin:4px 0 10px">
+  <label class="mut">Tempoh</label><select id="fsH" style="width:100%;margin:4px 0 10px">${[1,2,3,6,12,24,48].map(h=>`<option value="${h}" ${h===3?'selected':''}>${h} jam</option>`).join('')}</select>
+  <label class="mut">Kuantiti Flash</label><input id="fsQ" type="number" inputmode="numeric" min="1" max="500" value="${m.st>0?Math.min(m.st,20):20}" style="width:100%;margin:4px 0 12px">
+  <div id="fsMsg" class="mut" style="min-height:18px;margin-bottom:8px"></div>
+  <button class="btn" id="fsGo" type="button" style="width:100%">Mulakan Flash Sale</button><button class="btn gry" id="fsX" type="button" style="width:100%;margin-top:8px">Batal</button></div>`;
+  document.body.appendChild(w);
+  const upd=()=>{ const p=+w.querySelector('#fsP').value; w.querySelector('#fsMsg').textContent=p>0&&p<base?'Diskaun '+Math.round((1-p/base)*100)+'% · anda terima '+rm(p)+' seunit':'Harga mesti lebih rendah daripada '+rm(base); };
+  w.querySelector('#fsP').oninput=upd; upd();
+  w.onclick=e=>{ if(e.target===w||e.target.id==='fsX') w.remove(); };
+  w.querySelector('#fsGo').onclick=async e=>{ const b=e.target; b.disabled=true;
+    try{ const r=await MYRIDERKU_V81.flash('set',{item:id,price:+w.querySelector('#fsP').value,hours:+w.querySelector('#fsH').value,qty:+w.querySelector('#fsQ').value});
+      w.remove(); toast('⚡ Flash Sale dimulakan'+(r.data.notified?' · '+r.data.notified+' pengikut dimaklumkan':'')); loadVFlash();
+    }catch(err){ b.disabled=false; w.querySelector('#fsMsg').textContent=String(err.message||err).replace(/^.*?:\s*/,''); } };
+}
 /* ---------- Menu & stok ---------- */
 function paintMenu(){
   const E=Object.entries(menu).sort((a,b)=>String(a[1].n).localeCompare(String(b[1].n)));
   $('#mCount').textContent=E.length?'('+E.length+')':'';
   $('#mlist').innerHTML=E.length?E.map(([id,m])=>{
     const out=m.st===0,pr=m.pp!=null&&m.pp<m.p?`<s class="mut">${rm(m.p)}</s> <b>${rm(m.pp)}</b> <span class="v26-chip c-promo">Promo</span>`:`<b>${rm(m.p)}</b>`;
-    return `<div class="mi v26-mi ${m.on&&!out?'':'off'}">${m.img&&m.img[0]?`<img class="v26-th" src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy">`:`<span class="v26-th v26-th0" aria-hidden="true">${esc(String(m.n||'?').trim().charAt(0).toUpperCase())}</span>`}<div class="v26-mb" style="min-width:0"><div class="nm">${esc(m.n)}</div><div class="v26-pr">${pr}</div><div class="v26-chips">${+m.aff>0?`<span class="v26-chip c-promo">🤝 Affiliate ${+m.aff}%</span>`:''}<span class="v26-chip ${out?'c-bad':m.st>0&&m.st<=3?'c-warn':''}">${m.st===-1?'Stok tiada had':out?'HABIS':'Stok: '+esc(m.st)}</span>${m.c?`<span class="v26-chip">${esc(m.c)}</span>`:''}${m.on?'':'<span class="v26-chip">Disembunyi</span>'}</div>
-    <div class="acts" style="margin-top:6px">${m.st===-1?'':`<button class="btn gry qb" data-m="dec" data-id="${esc(id)}" aria-label="Kurang stok">−</button><button class="btn gry qb" data-m="inc" data-id="${esc(id)}" aria-label="Tambah stok">+</button>`}<button class="btn gry sm" data-m="edit" data-id="${esc(id)}">Edit</button><button class="btn gry sm" data-m="del" data-id="${esc(id)}" aria-label="Padam produk">Padam</button></div></div>
+    return `<div class="mi v26-mi ${m.on&&!out?'':'off'}">${m.img&&m.img[0]?`<img class="v26-th" src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy">`:`<span class="v26-th v26-th0" aria-hidden="true">${esc(String(m.n||'?').trim().charAt(0).toUpperCase())}</span>`}<div class="v26-mb" style="min-width:0"><div class="nm">${esc(m.n)}</div><div class="v26-pr">${pr}</div>${VFL.items[id]?`<div class="fs-tag">⚡ Flash ${rm(VFL.items[id].p)} · terjual ${VFL.items[id].sold}/${VFL.items[id].qty}</div>`:''}<div class="v26-chips">${+m.aff>0?`<span class="v26-chip c-promo">🤝 Affiliate ${+m.aff}%</span>`:''}<span class="v26-chip ${out?'c-bad':m.st>0&&m.st<=3?'c-warn':''}">${m.st===-1?'Stok tiada had':out?'HABIS':'Stok: '+esc(m.st)}</span>${m.c?`<span class="v26-chip">${esc(m.c)}</span>`:''}${m.on?'':'<span class="v26-chip">Disembunyi</span>'}</div>
+    <div class="acts" style="margin-top:6px">${m.st===-1?'':`<button class="btn gry qb" data-m="dec" data-id="${esc(id)}" aria-label="Kurang stok">−</button><button class="btn gry qb" data-m="inc" data-id="${esc(id)}" aria-label="Tambah stok">+</button>`}<button class="btn gry sm" data-m="edit" data-id="${esc(id)}">Edit</button>${VFL.on?(VFL.items[id]?`<button class="btn gry sm" data-m="fsstop" data-id="${esc(id)}">⏹ Henti Flash</button>`:`<button class="btn sm" data-m="flash" data-id="${esc(id)}">⚡ Flash</button>`):''}<button class="btn gry sm" data-m="del" data-id="${esc(id)}" aria-label="Padam produk">Padam</button></div></div>
     <button class="tg ${m.on?'on':''}" data-m="tog" data-id="${esc(id)}" aria-label="Sedia / tidak sedia"></button></div>`}).join(''):'<div class="mut">Belum ada produk. Tekan + Tambah produk.</div>';
 }
 $('#mlist').onclick=async e=>{
@@ -614,6 +637,8 @@ $('#mlist').onclick=async e=>{
     if(b.dataset.m==='inc')await adj(id,1);
     if(b.dataset.m==='dec')await adj(id,-1);
     if(b.dataset.m==='edit')itemModal(id);
+    if(b.dataset.m==='flash')flashSheet(id);
+    if(b.dataset.m==='fsstop'&&confirm('Hentikan Flash Sale "'+m.n+'"?')){ await MYRIDERKU_V81.flash('stop',{item:id}); toast('Flash Sale dihentikan'); loadVFlash(); }
     if(b.dataset.m==='del'&&confirm('Padam "'+m.n+'"?'))await ref.remove();
   }catch(err){toast('Gagal: '+(err.code||err.message))}
 };

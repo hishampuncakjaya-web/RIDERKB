@@ -94,6 +94,8 @@
     adminImgRetention:['adminImgRetention',function(op,d){var o=d||{};o.op=op||'get';return o}],
     kyc:['kyc',function(op,d){var o=d||{};o.op=op;return o}],
     akademi:['akademi',function(op,d){var o=d||{};o.op=op;return o}],
+    flash:['flash',function(op,d){var o=d||{};o.op=op;return o}],
+    pasar:['pasar',function(op,d){var o=d||{};o.op=op;return o}],
     riderOsStatus:['riderOsStatus',function(){return {}}],
     riderSetUi:['riderSetUi',function(ui){return {ui:ui}}],
     adminRiderOs:['adminRiderOs',function(op,d){var o=d||{};o.op=op||'get';return o}],

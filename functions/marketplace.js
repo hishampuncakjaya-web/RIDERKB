@@ -9,6 +9,7 @@ const { HttpsError } = require('firebase-functions/v2/https');
 const K1 = require('./k1pay');
 const fin = require('./lib/finance');
 const custGuard = require('./lib/custguard');
+const { activeFs } = require('./flash');
 
 const r2 = (n) => Math.round((+n || 0) * 100) / 100;
 const text = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
@@ -21,7 +22,8 @@ const TAGRE = /\[#U=([\d.]+);K=([\d.]+);S=([\d.]+)\]\s?/;
 const UID = (v, what) => { const s = String(v || ''); if (!/^[A-Za-z0-9_-]{1,128}$/.test(s)) throw new HttpsError('invalid-argument', (what || 'ID') + ' tidak sah.'); return s; };
 const ID = (v, what) => { const s = String(v || ''); if (!/^[A-Za-z0-9_-]{6,128}$/.test(s)) throw new HttpsError('invalid-argument', (what || 'ID') + ' tidak sah.'); return s; };
 
-function priceCart(menu, items) {
+function priceCart(menu, items, opts) {
+  opts = opts || {}; const now = opts.now || Date.now();
   const list = Object.values(items || {});
   if (!list.length || list.length > 40) throw new HttpsError('invalid-argument', 'Troli kosong atau terlalu besar.');
   let sub = 0, markup = 0; const out = {};
@@ -30,11 +32,13 @@ function priceCart(menu, items) {
     const m = menu[id];
     if (!m || m.on === false || m.st === 0) throw new HttpsError('failed-precondition', 'Item tidak lagi tersedia. Sila semak semula troli.');
     if (!Number.isInteger(q) || q < 1 || q > 50 || (m.st > 0 && q > m.st)) throw new HttpsError('failed-precondition', 'Stok berubah, sila semak semula pesanan.');
-    const unit = r2(baseOf(m));
+    const fs = opts.flash ? activeFs(m, now) : null;   // ⚡ Flash Sale: hanya bila ciri AKTIF & dalam tempoh (kuota ditempah selepas ini)
+    if (fs && q > fs.qty) throw new HttpsError('failed-precondition', 'Kuantiti melebihi had Flash Sale (' + fs.qty + ').');
+    const unit = r2(fs ? fs.p : baseOf(m));
     if (!(unit > 0 && unit <= 5000)) throw new HttpsError('failed-precondition', 'Harga item tidak sah.');
     const mk = vMarkup(unit);
     sub += unit * q; markup += mk * q;
-    out['i' + i] = { n: text(m.n, 60), q, p: unit, cp: r2(unit + mk), id };   // p = harga Vendor (diterima 100%), cp = harga jualan seunit kepada Customer
+    out['i' + i] = Object.assign({ n: text(m.n, 60), q, p: unit, cp: r2(unit + mk), id }, fs ? { fs: fs.id, fq: fs.qty } : {});   // p = harga Vendor (diterima 100%), cp = harga jualan seunit kepada Customer
   });
   sub = r2(sub); markup = r2(markup);
   return { items: out, sub, markup, total: r2(sub + markup) };
@@ -52,7 +56,8 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (!shop) throw new HttpsError('not-found', 'Kedai tidak ditemui.');
     if (shop.open === false || vendor.suspended === true || vendor.approved === false) throw new HttpsError('failed-precondition', 'Kedai tidak menerima pesanan sekarang.');
     if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Admin.');
-    const priced = priceCart(menuS.val() || {}, src.items);
+    const flashOn = !!(deps.flash && await deps.flash.on());
+    const priced = priceCart(menuS.val() || {}, src.items, { flash: flashOn });
     if (src.total != null && Math.abs(Number(src.total) - priced.total) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
     // MYRIDERKU Affiliate — Product Affiliate: kadar ditetapkan Vendor bagi setiap produk (vmenu.aff, 1–30%),
     // disnapshot pada masa pesanan (perubahan kadar kemudian tidak menjejaskan pesanan ini). Harga pelanggan TIDAK berubah.
@@ -101,9 +106,12 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
     if (paff) od.paff = Object.assign({ code: paff.code, sen: paff.sen, items: paff.items }, paff.vd ? { vd: paff.vd } : {});   // paparan Vendor; pemilik komisen disimpan di paffOrders (pelayan sahaja)
     if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
+    const fsItems = flashOn ? Object.values(priced.items).filter((x) => x.fs).map((x) => ({ id: x.id, n: x.n, q: x.q, fs: x.fs, fsQty: x.fq })) : [];
+    if (fsItems.length) await deps.flash.reserveOrder(vendorUid, orderId, fsItems);   // stok Flash habis → ditolak di sini
     const claim = await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (cur) => (cur !== null ? undefined : od));
     if (!claim.committed) {
       const ex = claim.snapshot.val();
+      if (fsItems.length && !(ex && ex.customerUid === uid)) await deps.flash.releaseOrder(vendorUid, orderId, fsItems);
       if (ex && ex.customerUid === uid) return { ok: true, orderId, ref: ex.ref, total: ex.total, fee: ex.fee || 0, duplicate: true }; // cuba semula yang selamat
       throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
     }
@@ -120,15 +128,16 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   api.cancelMarketplaceOrder = async (req) => {
     const uid = requireAuth(req), d = req.data || {};
     const vendorUid = UID(d.vendorUid, 'Kedai'), orderId = ID(d.orderId, 'ID pesanan');
-    let out = 'not-found';
+    let out = 'not-found', items = null;
     await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (o) => {
       if (o === null) return o;
       if (o.customerUid !== uid && !isAdmin(req)) { out = 'forbidden'; return; }
       if (o.status !== 'baru') { out = 'too-late'; return; }
-      o.status = 'batal'; o.reason = 'Dibatalkan pelanggan'; o.t = Object.assign({}, o.t || {}, { batal: Date.now() }); out = 'ok'; return o;
+      items = o.items; o.status = 'batal'; o.reason = 'Dibatalkan pelanggan'; o.t = Object.assign({}, o.t || {}, { batal: Date.now() }); out = 'ok'; return o;
     });
     const msg = { 'not-found': 'Pesanan tidak ditemui.', forbidden: 'Pesanan ini bukan milik anda.', 'too-late': 'Kedai sudah memproses pesanan ini. Hubungi kedai.' };
     if (out !== 'ok') throw new HttpsError('failed-precondition', msg[out]);
+    if (deps.flash && items) await deps.flash.releaseOrder(vendorUid, orderId, Object.values(items).filter((x) => x && x.fs).map((x) => ({ id: x.id, fs: x.fs })));
     return { ok: true, orderId, status: 'batal' };
   };
 

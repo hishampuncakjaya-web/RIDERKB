@@ -1,0 +1,208 @@
+/* MYRIDERKU — 🛍️ Pasar MYRIDERKU (jual-beli orang awam).
+   Prinsip:
+   - Sesiapa yang log masuk (akaun sebenar, bukan tanpa nama) boleh mengiklankan barang; suis Admin 'pasar' lalai MATI.
+   - Semua tulisan melalui PELAYAN (tiada akses klien terus ke pasar/* — Rules lalai menolak).
+   - Keselamatan: senarai barang dilarang, tapisan kata kesat / nombor telefon / pautan luar (sama seperti Komuniti),
+     had iklan aktif (akaun baharu lebih rendah), had kadar, butang Lapor (3 laporan → disembunyikan untuk semakan Admin),
+     lokasi dibundarkan (~1 km) untuk privasi, nama penjual disingkatkan. Gambar → Cloudinary (tiada Base64 dalam RTDB).
+   - Wang barang TIDAK melalui MYRIDERKU (bukan escrow). MYRIDERKU menjana hasil melalui penghantaran Rider
+     (pembeli/penjual tempah melalui aliran tempahan sedia ada) — aliran pembayaran sedia ada tidak diubah.
+   Simpanan: pasar/items/{id}, pasar/byUser/{uid}/{id}, pasar/threads/{tid} (tid = id_pembeli), pasar/msgs/{tid}/{mid},
+             pasar/inbox/{uid}/{tid}, pasar/reports/{id}/{uid}. */
+'use strict';
+const { HttpsError } = require('firebase-functions/v2/https');
+const { tx } = require('./lib/tx');
+
+const UIDRE = /^[A-Za-z0-9_-]{1,128}$/, IDRE = /^[A-Za-z0-9_-]{6,40}$/;
+const CATS = ['Elektronik & Telefon', 'Kenderaan & Alat Ganti', 'Perabot & Rumah', 'Fesyen & Pakaian', 'Bayi & Kanak-kanak', 'Hobi & Sukan', 'Buku & Alat Tulis', 'Makanan Buatan Sendiri', 'Pertanian & Kampung', 'Perkakas & Hardware', 'Lain-lain'];
+const CONDS = ['baru', 'terpakai'];
+const BANNED = ['dadah', 'ganja', 'syabu', 'pil kuda', 'senjata', 'pistol', 'senapang', 'peluru', 'bom', 'mercun', 'arak', 'alkohol', 'beer', 'wiski', 'rokok', 'vape', 'cecair vape', 'tembakau', 'ubat tidur', 'antibiotik', 'ubat kuat',
+  'kripto', 'bitcoin', 'pelaburan', 'pinjaman', 'ah long', 'akaun bank', 'kad atm', 'ic palsu', 'lesen palsu', 'dokumen', 'pasport', 'akaun facebook', 'akaun shopee', 'akaun game', 'judi', 'loteri', 'nombor ekor',
+  'haiwan liar', 'sisik tenggiling', 'gading', 'penyu', 'telur penyu', 'burung liar', 'replika', 'tiruan', 'barang curi', 'susu ibu'];
+const MAX_ACTIVE = 10, MAX_NEW = 3, NEW_MS = 7 * 864e5, TTL = 30 * 864e5;
+const r2 = (n) => Math.round((+n || 0) * 100) / 100;
+
+module.exports = (db, requireAuth, isAdmin, deps) => {
+  deps = deps || {};
+  const feat = deps.feat, push = deps.push, media = deps.media, screen = deps.screen || (() => {});
+  const val = async (p) => (await db.ref(p).once('value')).val();
+  const on = async () => !!(feat && await feat.isOn('pasar'));
+  const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B-\u001F\u007F<>]/g, ' ').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
+  const short = (n) => { const p = String(n || 'Pengguna').trim().split(/\s+/); return (p[0] || 'Pengguna').slice(0, 14) + (p[1] ? ' ' + p[1][0] + '.' : ''); };
+  const banned = (t) => { const s = ' ' + String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ') + ' '; return BANNED.find((b) => s.includes(' ' + b + ' ')); };
+  const pub = (id, x) => ({ id, t: x.t, d: x.d, p: x.p, cat: x.cat, cond: x.cond, area: x.area, lat: x.lat, lng: x.lng, img: x.img || [], at: x.at, st: x.st, n: x.n, uid: x.uid, since: x.since || null, views: x.views || 0 });
+
+  async function who(uid) {
+    const [c, r, v, u] = await Promise.all([val('customers/' + uid), val('riders/' + uid), val('vendors/' + uid), val('users/' + uid)]);
+    const p = c || r || v || u || {};
+    return { name: p.name || p.shopName || p.nama || '', blocked: (c && c.status === 'blocked') || (r && r.suspended === true) || (v && v.suspended === true), role: r ? 'rider' : v ? 'vendor' : 'customer' };
+  }
+  function realUser(req) {
+    const uid = requireAuth(req), t = req.auth && req.auth.token || {};
+    if (t.firebase && t.firebase.sign_in_provider === 'anonymous') throw new HttpsError('permission-denied', 'Sila log masuk dengan akaun sebenar (E-mel atau Google) untuk menggunakan Pasar.');
+    return uid;
+  }
+  async function need() { if (!(await on())) throw new HttpsError('failed-precondition', 'Pasar MYRIDERKU belum dibuka oleh Admin.'); }
+
+  const ops = {};
+  ops.status = async () => ({ ok: true, enabled: await on(), cats: CATS, conds: CONDS, rules: BANNED.length });
+
+  ops.list = async (_uid, d) => {
+    if (!(await on())) return { ok: true, enabled: false, items: [] };
+    const cat = CATS.includes(d.cat) ? d.cat : null, q = clean(d.q, 60).toLowerCase();
+    const snap = await db.ref('pasar/items').orderByChild('at').limitToLast(300).once('value');
+    const out = [], now = Date.now();
+    snap.forEach((c) => { const x = c.val(); if (x && x.st === 'aktif' && now - (+x.at || 0) < TTL && (!cat || x.cat === cat) && (!q || (x.t + ' ' + x.d + ' ' + x.area).toLowerCase().includes(q))) out.push(pub(c.key, x)); });
+    const lat = +d.lat, lng = +d.lng;
+    if (Number.isFinite(lat) && Number.isFinite(lng) && d.near) {
+      const km = (x) => x.lat == null ? 9999 : Math.hypot((x.lat - lat) * 111, (x.lng - lng) * 111 * Math.cos(lat * Math.PI / 180));
+      out.forEach((x) => { x.km = Math.round(km(x) * 10) / 10; }); out.sort((a, b) => a.km - b.km);
+    } else out.sort((a, b) => b.at - a.at);
+    return { ok: true, enabled: true, items: out.slice(0, 60), cats: CATS };
+  };
+
+  ops.get = async (uid, d) => {
+    await need();
+    const id = String(d.id || ''); if (!IDRE.test(id)) throw new HttpsError('invalid-argument', 'Iklan tidak sah.');
+    const x = await val('pasar/items/' + id);
+    if (!x || (x.st !== 'aktif' && x.st !== 'terjual' && x.uid !== uid)) throw new HttpsError('not-found', 'Iklan tidak ditemui atau sudah ditarik.');
+    db.ref('pasar/items/' + id + '/views').transaction((n) => (+n || 0) + 1).catch(() => {});
+    return { ok: true, item: pub(id, x), mine: x.uid === uid };
+  };
+
+  ops.create = async (uid, d) => {
+    await need();
+    const me = await who(uid);
+    if (me.blocked) throw new HttpsError('permission-denied', 'Akaun anda disekat.');
+    const t = clean(d.t, 70), desc = clean(d.d, 800), p = r2(d.p), cat = String(d.cat || ''), cond = String(d.cond || ''), area = clean(d.area, 40);
+    if (t.length < 4) throw new HttpsError('invalid-argument', 'Tajuk terlalu pendek.');
+    if (!(p >= 1 && p <= 20000)) throw new HttpsError('invalid-argument', 'Harga mesti RM1 hingga RM20,000.');
+    if (!CATS.includes(cat) || !CONDS.includes(cond)) throw new HttpsError('invalid-argument', 'Kategori atau keadaan tidak sah.');
+    if (area.length < 2) throw new HttpsError('invalid-argument', 'Nyatakan kawasan (cth. Kota Bharu).');
+    screen(t, 'Tajuk'); screen(desc, 'Penerangan'); screen(area, 'Kawasan');
+    const bad = banned(t + ' ' + desc);
+    if (bad) throw new HttpsError('invalid-argument', 'Barang ini tidak dibenarkan di Pasar MYRIDERKU ("' + bad + '"). Semak Peraturan Pasar.');
+    const imgs = Array.isArray(d.img) ? d.img.slice(0, 3) : [];
+    if (!imgs.length) throw new HttpsError('invalid-argument', 'Sertakan sekurang-kurangnya 1 gambar sebenar barang.');
+    const now = Date.now();
+    const lock = await tx(db.ref('ratelimit/pasar_' + uid), (last) => (last && now - Number(last) < 60000) ? undefined : now);
+    if (!lock.committed) throw new HttpsError('resource-exhausted', 'Tunggu sebentar sebelum mengiklankan barang lain.');
+    const mine = (await val('pasar/byUser/' + uid)) || {};
+    const ids = Object.keys(mine);
+    const xs = await Promise.all(ids.map((i) => val('pasar/items/' + i + '/st')));
+    const active = xs.filter((s) => s === 'aktif' || s === 'semak').length;
+    const created = Number(await val('pasar/since/' + uid)) || now;
+    const cap = now - created < NEW_MS ? MAX_NEW : MAX_ACTIVE;
+    if (active >= cap) throw new HttpsError('resource-exhausted', 'Had ' + cap + ' iklan aktif' + (cap === MAX_NEW ? ' untuk akaun baharu (7 hari pertama)' : '') + '. Tandakan iklan lama sebagai Terjual atau tarik dahulu.');
+    const id = 'ps' + now.toString(36) + Math.random().toString(36).slice(2, 6);
+    const up = [];
+    for (let i = 0; i < imgs.length; i++) up.push(await media.upTo(String(imgs[i]), 'myriderku/pasar', id + '_' + i));
+    const lat = Number(d.lat), lng = Number(d.lng), hasLoc = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+    const item = { uid, n: short(me.name), t, d: desc, p, cat, cond, area, img: up.map((u) => u.url), pid: up.map((u) => u.publicId), at: now, st: 'aktif', since: created,
+      ...(hasLoc ? { lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100 } : {}) };
+    await db.ref().update({ ['pasar/items/' + id]: item, ['pasar/byUser/' + uid + '/' + id]: now, ['pasar/since/' + uid]: created });
+    return { ok: true, id };
+  };
+
+  ops.mine = async (uid) => {
+    const ids = Object.keys((await val('pasar/byUser/' + uid)) || {});
+    const xs = await Promise.all(ids.map((i) => val('pasar/items/' + i)));
+    return { ok: true, enabled: await on(), items: xs.map((x, i) => x && pub(ids[i], x)).filter(Boolean).sort((a, b) => b.at - a.at) };
+  };
+
+  ops.update = async (uid, d) => {
+    const id = String(d.id || ''); if (!IDRE.test(id)) throw new HttpsError('invalid-argument', 'Iklan tidak sah.');
+    const x = await val('pasar/items/' + id);
+    if (!x || x.uid !== uid) throw new HttpsError('permission-denied', 'Iklan ini bukan milik anda.');
+    if (x.st === 'sekat') throw new HttpsError('failed-precondition', 'Iklan ini disekat oleh Admin.');
+    const set = {};
+    if (d.st != null) { if (!['aktif', 'terjual', 'tarik'].includes(d.st)) throw new HttpsError('invalid-argument', 'Status tidak sah.'); if (d.st === 'aktif' && x.st === 'semak') throw new HttpsError('failed-precondition', 'Iklan sedang disemak Admin.'); set.st = d.st; if (d.st === 'aktif') set.at = Date.now(); }
+    if (d.p != null) { const p = r2(d.p); if (!(p >= 1 && p <= 20000)) throw new HttpsError('invalid-argument', 'Harga mesti RM1 hingga RM20,000.'); set.p = p; }
+    await db.ref('pasar/items/' + id).update(set);
+    return { ok: true };
+  };
+
+  ops.report = async (uid, d) => {
+    const id = String(d.id || ''), why = clean(d.why, 120);
+    if (!IDRE.test(id)) throw new HttpsError('invalid-argument', 'Iklan tidak sah.');
+    const x = await val('pasar/items/' + id); if (!x) throw new HttpsError('not-found', 'Iklan tidak ditemui.');
+    if (x.uid === uid) throw new HttpsError('failed-precondition', 'Tidak boleh melaporkan iklan sendiri.');
+    const fresh = await tx(db.ref('pasar/reports/' + id + '/' + uid), (c) => (c ? undefined : { at: Date.now(), why: why || 'tidak dinyatakan' }));
+    if (!fresh.committed) return { ok: true, already: true };
+    const r = await tx(db.ref('pasar/items/' + id + '/reports'), (n) => (+n || 0) + 1);
+    if ((+r.snapshot.val() || 0) >= 3 && x.st === 'aktif') await db.ref('pasar/items/' + id + '/st').set('semak');
+    if (push && push.toAdmins) push.toAdmins({ title: '🚩 Laporan Pasar', body: 'Iklan "' + String(x.t).slice(0, 40) + '" dilaporkan.', url: 'admin-pasar.html', tag: 'pasar-rpt' }, 'pasar').catch(() => {});
+    return { ok: true };
+  };
+
+  /* ---------- Chat pembeli ↔ penjual (dalam app; tiada nombor telefon) ---------- */
+  ops.msg = async (uid, d) => {
+    await need();
+    const id = String(d.id || ''); if (!IDRE.test(id)) throw new HttpsError('invalid-argument', 'Iklan tidak sah.');
+    const x = await val('pasar/items/' + id);
+    if (!x || x.st === 'sekat' || x.st === 'tarik') throw new HttpsError('failed-precondition', 'Iklan tidak lagi aktif.');
+    const buyer = x.uid === uid ? String(d.buyer || '') : uid;
+    if (!UIDRE.test(buyer) || buyer === x.uid) throw new HttpsError('invalid-argument', 'Perbualan tidak sah.');
+    const text = clean(d.text, 400); if (text.length < 1) throw new HttpsError('invalid-argument', 'Tulis mesej.');
+    screen(text, 'Mesej');
+    const tid = id + '_' + buyer, now = Date.now();
+    const lock = await tx(db.ref('ratelimit/pasarmsg_' + uid), (last) => (last && now - Number(last) < 1200) ? undefined : now);
+    if (!lock.committed) throw new HttpsError('resource-exhausted', 'Perlahan sedikit.');
+    if (x.uid !== uid) { const th = await val('pasar/threads/' + tid); if (!th) { const me = await who(uid); if (me.blocked) throw new HttpsError('permission-denied', 'Akaun anda disekat.'); } }
+    const meName = short((await who(uid)).name);
+    const other = uid === x.uid ? buyer : x.uid;
+    await db.ref('pasar/msgs/' + tid).push({ from: uid, text, at: now });
+    const sum = { item: id, t: String(x.t).slice(0, 60), img: (x.img || [])[0] || '', last: text.slice(0, 80), at: now, buyer, seller: x.uid };
+    await db.ref().update({ ['pasar/threads/' + tid]: sum, ['pasar/inbox/' + uid + '/' + tid]: Object.assign({ unread: 0, with: other === x.uid ? x.n : null }, sum),
+      ['pasar/inbox/' + other + '/' + tid + '/at']: now, ['pasar/inbox/' + other + '/' + tid + '/last']: text.slice(0, 80), ['pasar/inbox/' + other + '/' + tid + '/item']: id,
+      ['pasar/inbox/' + other + '/' + tid + '/t']: sum.t, ['pasar/inbox/' + other + '/' + tid + '/img']: sum.img, ['pasar/inbox/' + other + '/' + tid + '/buyer']: buyer, ['pasar/inbox/' + other + '/' + tid + '/seller']: x.uid,
+      ['pasar/inbox/' + other + '/' + tid + '/with']: meName });
+    await db.ref('pasar/inbox/' + other + '/' + tid + '/unread').transaction((n) => (+n || 0) + 1);
+    if (push && push.toUser) push.toUser(other, null, { title: '🛍️ ' + meName + ' · ' + String(x.t).slice(0, 30), body: text.slice(0, 90), url: 'pasar.html?t=' + encodeURIComponent(tid), tag: 'pasar-' + tid }).catch(() => {});
+    return { ok: true, tid };
+  };
+  ops.thread = async (uid, d) => {
+    const tid = String(d.tid || ''); const m = /^([A-Za-z0-9_-]{6,40})_([A-Za-z0-9_-]{1,128})$/.exec(tid);
+    if (!m) throw new HttpsError('invalid-argument', 'Perbualan tidak sah.');
+    const x = await val('pasar/items/' + m[1]);
+    if (!x || (uid !== m[2] && uid !== x.uid)) throw new HttpsError('permission-denied', 'Perbualan ini bukan milik anda.');
+    const snap = await db.ref('pasar/msgs/' + tid).orderByKey().limitToLast(100).once('value');
+    const msgs = []; snap.forEach((c) => { const v = c.val(); msgs.push({ me: v.from === uid, text: v.text, at: v.at }); });
+    await db.ref('pasar/inbox/' + uid + '/' + tid + '/unread').set(0);
+    return { ok: true, tid, item: pub(m[1], x), seller: uid === x.uid, msgs };
+  };
+  ops.inbox = async (uid) => {
+    const all = (await val('pasar/inbox/' + uid)) || {};
+    const list = Object.entries(all).map(([tid, x]) => Object.assign({ tid }, x)).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 50);
+    return { ok: true, items: list, unread: list.reduce((a, x) => a + (+x.unread || 0), 0) };
+  };
+
+  /* ---------- Admin ---------- */
+  ops.admin = async (uid, d, req) => {
+    if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+    if (d.act === 'decide') {
+      const id = String(d.id || ''); if (!IDRE.test(id)) throw new HttpsError('invalid-argument', 'Iklan tidak sah.');
+      if (!['sekat', 'aktif'].includes(d.st)) throw new HttpsError('invalid-argument', 'Keputusan tidak sah.');
+      await db.ref('pasar/items/' + id).update({ st: d.st, rev: { by: uid, at: Date.now(), note: clean(d.note, 160) } });
+      await db.ref('adminLogs').push({ type: 'pasar_' + d.st, id, by: uid, at: Date.now() });
+      const x = await val('pasar/items/' + id);
+      if (x && push && push.toUser) push.toUser(x.uid, null, { title: d.st === 'sekat' ? '⛔ Iklan Pasar disekat' : '✅ Iklan Pasar dipulihkan', body: String(x.t).slice(0, 50) + (d.note ? ' — ' + clean(d.note, 80) : ''), url: 'pasar.html?mine=1', tag: 'pasar-adm' }).catch(() => {});
+      return { ok: true };
+    }
+    const snap = await db.ref('pasar/items').orderByChild('at').limitToLast(300).once('value');
+    const out = []; snap.forEach((c) => { const x = c.val(); if (x && (d.filter === 'semua' || x.st === 'semak' || (+x.reports || 0) > 0)) out.push(Object.assign(pub(c.key, x), { reports: +x.reports || 0, rev: x.rev || null })); });
+    out.sort((a, b) => (b.st === 'semak') - (a.st === 'semak') || b.reports - a.reports || b.at - a.at);
+    return { ok: true, enabled: await on(), items: out.slice(0, 100) };
+  };
+
+  const api = {};
+  api.pasar = async (req) => {
+    const d = req.data || {}, op = String(d.op || '');
+    if (op === 'status' || op === 'list') return ops[op](null, d);
+    if (op === 'admin') return ops.admin(requireAuth(req), d, req);
+    if (!ops[op]) throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
+    const uid = (op === 'create' || op === 'msg') ? realUser(req) : requireAuth(req);
+    return ops[op](uid, d);
+  };
+  return { api, CATS, BANNED };
+};

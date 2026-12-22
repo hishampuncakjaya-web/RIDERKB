@@ -86,7 +86,7 @@ body{padding-bottom:90px}
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=10">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=11">
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Pesan terus dari kedai rakan kami</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
@@ -104,7 +104,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=118"></script>
+<script src="v81-callables.js?v=119"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -135,7 +135,13 @@ const affFor=v=>{ try{ const x=JSON.parse(localStorage.getItem(PAFFK)||'null'); 
 const ST_L={baru:'🆕 Menunggu kedai terima',diterima:'👨‍🍳 Kedai sedang sediakan',siap:'✅ Siap! Boleh diambil',selesai:'🎉 Selesai',ditolak:'❌ Ditolak kedai',batal:'🚫 Dibatalkan'};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.add('hide'),3500)}
 const view=h=>{ $('#v').innerHTML=h; scrollTo({top:0}) };
-const base=m=>(m.pp!=null&&+m.pp<+m.p)?+m.pp:+m.p;          // harga vendor (apa yang vendor terima)
+/* ⚡ Flash Sale: sama dengan pelayan (flash.activeFs) — hanya bila suis Admin AKTIF; kuota & harga disahkan pelayan. */
+let FL={on:false,items:[]};
+const fsOk=m=>FL.on&&m&&m.fs&&+m.fs.p>0&&+m.fs.p<+m.p&&+m.fs.end>Date.now()&&+m.fs.qty>=1;
+async function loadFlash(v){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.flash) return; const r=await Promise.race([V.flash('list',v?{v}:{}),new Promise(z=>setTimeout(()=>z(null),3500))]); if(r&&r.data){ FL.on=!!r.data.enabled; if(!v) FL.items=r.data.items||[]; } }catch(_){} }
+const left=t=>{ const s=Math.max(0,Math.floor((t-Date.now())/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?h+'j '+m+'m':m+'m '+(s%60)+'s' };
+setInterval(()=>document.querySelectorAll('[data-fsend]').forEach(e=>{ e.textContent=left(+e.dataset.fsend) }),1000);
+const base=m=>fsOk(m)?+m.fs.p:(m.pp!=null&&+m.pp<+m.p)?+m.pp:+m.p;          // harga vendor (apa yang vendor terima)
 let shops={}, uid=null, shop=null, menu={}, cart={}, off=null, geo=null;
 const SK='rkb-vlast';
 /* Pesan semula & Kedai kegemaran: disimpan dalam peranti ini sahaja (localStorage). Tiada tulisan baharu ke pangkalan data;
@@ -242,7 +248,9 @@ async function home(){
   cart={}; $('#cartbar').classList.add('hide'); $('#ttl').textContent='Kedai MYRIDERKU';
   view('<div class="card mut">Memuatkan kedai…</div>');
   let last=null; try{ last=JSON.parse(localStorage.getItem(SK)||'null') }catch(_){}
+  loadFlash();
   try{ shops=(await RKB.db.ref('vshops').once('value')).val()||{} }catch(e){ view('<div class="card">Tak dapat memuatkan kedai. Semak internet dan cuba lagi.<div class="acts"><button class="btn" onclick="home()">🔄 Cuba lagi</button></div></div>'); return }
+  await loadFlash();
   const E=Object.entries(shops).filter(([,s])=>s&&s.suspended!==true).sort((a,b)=>(!!b[1].open-!!a[1].open)||String(a[1].name).localeCompare(String(b[1].name)));
   let activeCat='Semua', query='';
   const cats=['Semua','Makanan & Minuman','Runcit & Mini Mart','Fesyen & Pakaian','Kecantikan & Penjagaan Diri','Kesihatan & Farmasi','Elektronik & Telefon','Hardware & Perkakasan','Automotif & Alat Ganti','Pertanian & Hasil Kampung','Hadiah & Bunga','Dobi & Cucian','Servis & Pembaikan','Lain-lain'];
@@ -268,6 +276,7 @@ async function home(){
       const FV=favs().map(u=>[u,shops[u]]).filter(x=>x[1]&&x[1].suspended!==true);
       if(FV.length) h+=`<div class="mk-h">${SV(IC.heart,18)} Kedai kegemaran</div><div class="mk-promos">${FV.map(([u,s])=>`<button class="mk-promo mk-fav shop" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-pcov')}<b>${esc(RKB.up(s.name))}</b><span>${s.open?'Buka':'Tutup sekarang'}</span></button>`).join('')}</div>`;
     }
+    if(FL.on&&FL.items.length&&!query&&activeCat==='Semua') h+=`<div class="mk-h fs-h">⚡ Flash Sale <span class="mut" style="font-weight:600;font-size:12px">stok & masa terhad</span></div><div class="mk-promos fs-row">${FL.items.filter(x=>shops[x.v]).map(x=>`<button class="mk-promo fs-card shop" data-u="${esc(x.v)}" data-fsp="${esc(x.item)}" type="button"><span class="fs-off">-${Math.round((1-x.p/x.base)*100)}%</span><b>${esc(x.n)}</b><span class="mut">${esc(x.shop)}</span><span><s class="mut">${rm(RKB.vPrice(x.base))}</s> <b class="fs-p">${rm(RKB.vPrice(x.p))}</b></span><span class="fs-bar"><i style="width:${Math.round(100*(x.qty-x.left)/x.qty)}%"></i></span><span class="fs-t">${x.left>0?'Baki '+x.left+' · ⏱ <span data-fsend="'+x.end+'">'+left(x.end)+'</span>':'HABIS'}</span></button>`).join('')}</div>`;
     if(promos.length&&!query&&activeCat==='Semua') h+=`<div class="mk-h">Promosi hari ini</div><div class="mk-promos">${promos.map(([u,s])=>`<button class="mk-promo shop" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-pcov')}<b>${esc(String(s.promo).slice(0,40))}</b><span>${esc(RKB.up(s.name))}</span></button>`).join('')}</div>`;
     h+=`<div class="mk-sort"><span class="mk-h" style="margin:0">${open.length} kedai dibuka</span><div>${[['rec','Disyorkan'],['near','Terdekat'],['az','A–Z']].map(([k,l])=>`<button type="button" class="mk-chip ${sort===k?'on':''}" data-sort="${k}">${l}</button>`).join('')}</div></div>`;
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
@@ -291,6 +300,7 @@ async function openShop(u){
   uid=u; shop=s; cart={}; $('#ttl').textContent=s.name;
   view('<div class="card mut">Memuatkan menu…</div>');
   try{ menu=(await RKB.db.ref('vmenu/'+u).once('value')).val()||{} }catch(e){ toast('Tak dapat memuatkan menu.'); home(); return }
+  if(Object.values(menu).some(m=>m&&m.fs)) await loadFlash(u);
   drawMenu();
 }
 const items=()=>Object.entries(menu).filter(([k,m])=>m&&m.on!==false&&m.n).sort((a,b)=>String(a[1].c||'~').localeCompare(String(b[1].c||'~'))||String(a[1].n).localeCompare(String(b[1].n)));
@@ -298,8 +308,8 @@ function sums(){ let sub=0, total=0, markup=0,n=0; Object.entries(cart).forEach(
 function drawMenu(){
   const rv=Array.isArray(shop.reviews)?shop.reviews:Object.values(shop.reviews||{});
   const I=items(); let cat=null, h=`<button class="btn gry sm" id="bk" type="button">‹ Semua kedai</button><div class="sp-hero"><div class="sp-tools"><button type="button" id="shB" aria-label="Kongsi kedai ini">${SV(IC.share,20)}</button><button type="button" id="favB" class="${isFav(uid)?'on':''}" aria-label="Kedai kegemaran" aria-pressed="${isFav(uid)}">${SV(IC.heart,22)}</button></div>${coverHtml(uid,shop,'sp-cov')}<div class="sp-in"><h2>${esc(RKB.up(shop.name))}</h2><div class="sp-mt">${rateTag(shop)}<span>${esc(shop.cat||'')}</span></div>${shop.addr?`<div class="sp-ad">${SV(IC.pin,13)} ${esc(shop.addr)}</div>`:''}${shop.promo?`<div class="sp-pr">${SV(IC.tag,13)} ${esc(shop.promo)}</div>`:''}</div></div>${rv.length?`<div class="sp-rv">${rv.slice(0,5).map(r=>`<div class="sp-r"><div>${STAR.repeat(Math.max(1,Math.min(5,+r.s||0)))}</div><p>${esc(r.c)}</p><span>${esc(r.n)}</span></div>`).join('')}</div>`:''}`;
-  h+=I.length?'<div class="card">'+I.map(([k,m])=>{ const out=m.st===0, q=cart[k]||0, max=m.st>0?Math.min(99,m.st):99, pr=RKB.vPrice(base(m)), was=(m.pp!=null&&+m.pp<+m.p)?RKB.vPrice(+m.p):0;
-    return `<div class="it" data-pid="${esc(k)}">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${was?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
+  h+=I.length?'<div class="card">'+I.map(([k,m])=>{ const out=m.st===0, q=cart[k]||0, fz=fsOk(m), max=Math.min(m.st>0?Math.min(99,m.st):99, fz?+m.fs.qty:99), pr=RKB.vPrice(base(m)), was=fz||(m.pp!=null&&+m.pp<+m.p)?RKB.vPrice(+m.p):0;
+    return `<div class="it" data-pid="${esc(k)}">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${fz?`<div class="fs-tag">⚡ Flash Sale · tamat <span data-fsend="${+m.fs.end}">${left(+m.fs.end)}</span></div>`:''}${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${was?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
   h+='<div id="vidBox"></div>';
   view(h); cartBar(); shopVideos(uid);

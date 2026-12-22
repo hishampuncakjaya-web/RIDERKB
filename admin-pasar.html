@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Kunci Ciri</title>
+<style>
+:root{--red:#D3122A;--gold:#D3122A;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#e3e7ef;--bg:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:900px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy);display:flex;align-items:center;gap:8px}h2 img{width:34px;height:34px}
+.mut{color:var(--mut);font-size:12px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}
+.btn{border:0;border-radius:9px;padding:9px 13px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px}.btn.r{background:var(--red)}.btn.g{background:var(--gold);color:#1b1300}.btn:disabled{opacity:.4}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}.kv div{border:1px solid var(--line);border-radius:10px;padding:9px}.kv b{display:block;font-size:16px;color:var(--navy);word-break:break-all}
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.fm label{font-size:12px;font-weight:700;color:var(--mut)}.fm input,.fm select{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit;margin-top:3px}
+.warn{background:#fff7e0;border:1px solid #efd27f;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6}.on{color:#11683a;font-weight:800}.off{color:var(--red);font-weight:800}.hide{display:none}
+.roles label{margin-right:14px;font-weight:700}
+code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
+.sw{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px}
+.sw h3{margin:0 0 3px;font-size:14.5px;color:var(--navy)}.pill{display:inline-block;font:800 11px system-ui;border-radius:20px;padding:3px 9px;margin-left:6px;vertical-align:middle}
+.p-on{background:#e3f6ea;color:#11683a}.p-off{background:#fde8e8;color:var(--red)}.p-soon{background:#fff3cf;color:#7a5b00}.p-lock{background:#eceff5;color:#5f6b7f}
+</style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-console-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=11">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>🛍️ Pasar MYRIDERKU — Moderasi</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="card"><div class="warn"><b>Cara guna:</b> iklan yang menerima 3 laporan disembunyikan secara automatik (<b>Disemak</b>). Pulihkan jika selamat, atau <b>Sekat</b> jika melanggar peraturan. Penjual dimaklumkan.
+      Suis Pasar dihidupkan di <a href="admin-ciri.html">Kunci Ciri</a> (perlu Cloudinary aktif). Wang barang tidak melalui MYRIDERKU.</div></div>
+    <div class="card"><h2>Iklan <span id="st" class="mut"></span></h2>
+      <div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn r" data-f="laporan" type="button">Dilaporkan / disemak</button><button class="btn g" data-f="semua" type="button">Semua terbaru</button></div>
+      <div id="list">Memuatkan…</div><div class="mut" id="msg"></div></div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=119"></script>
+<script>
+(function(){
+  var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, F='laporan';
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var L={aktif:'AKTIF',terjual:'TERJUAL',tarik:'DITARIK',semak:'DISEMAK',sekat:'DISEKAT'};
+  function load(){ $('list').textContent='Memuatkan…'; return V.pasar('admin',{filter:F}).then(function(r){ var x=r.data;
+      $('st').textContent='· Suis: '+(x.enabled?'AKTIF':'MATI');
+      $('list').innerHTML=x.items.length?x.items.map(function(i){ return '<div class="sw"><div style="display:flex;gap:10px;min-width:0">'+(i.img[0]?'<img src="'+esc(i.img[0])+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">':'')+
+        '<div style="min-width:0"><h3>'+esc(i.t)+' <span class="pill '+(i.st==='aktif'?'p-on':'p-off')+'">'+esc(L[i.st]||i.st)+'</span></h3><div class="mut">RM'+(+i.p).toFixed(2)+' · '+esc(i.cat)+' · '+esc(i.area)+' · '+esc(i.n)+' · 🚩 '+i.reports+' laporan · '+new Date(i.at).toLocaleString('ms-MY')+'</div><div class="mut">'+esc(String(i.d||'').slice(0,200))+'</div>'+(i.rev?'<div class="mut">Keputusan terakhir: '+esc(i.rev.note||'-')+'</div>':'')+'</div></div>'+
+        '<div style="display:flex;flex-direction:column;gap:6px">'+(i.st!=='sekat'?'<button class="btn r" data-id="'+esc(i.id)+'" data-st="sekat" type="button">Sekat</button>':'')+(i.st==='semak'||i.st==='sekat'?'<button class="btn g" data-id="'+esc(i.id)+'" data-st="aktif" type="button">Pulihkan</button>':'')+'</div></div>'; }).join(''):'<div class="mut">Tiada iklan untuk disemak.</div>';
+    },function(e){ $('list').textContent=e.message; }); }
+  document.addEventListener('click',function(e){ var f=e.target.closest('[data-f]'); if(f){ F=f.dataset.f; return load(); }
+    var b=e.target.closest('button[data-st]'); if(!b) return; var note=prompt(b.dataset.st==='sekat'?'Sebab disekat (dimaklumkan kepada penjual):':'Catatan pemulihan (pilihan):'); if(note===null) return;
+    b.disabled=true; V.pasar('admin',{act:'decide',id:b.dataset.id,st:b.dataset.st,note:note}).then(function(){ $('msg').textContent='Disimpan ✓'; load(); },function(er){ b.disabled=false; $('msg').textContent=er.message; }); });
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+  });
+})();
+</script>
+</body></html>

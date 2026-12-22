@@ -973,6 +973,9 @@ exports.pushOnVorder = onValueWritten({ ref: "/vorders/{v}/{id}", instance: RTDB
 const cldCreds = require("./lib/cldcred").wrap({ cloudName: () => CLOUDINARY_CLOUD_NAME.value(), apiKey: () => CLOUDINARY_API_KEY.value(), apiSecret: () => CLOUDINARY_API_SECRET.value() });
 const socialCld = cldCreds;
 const social = require("./social")(db, requireAuth, isAdmin, feat, () => perf.stats(false), push, socialCld);
+/* 🛍️ Pasar MYRIDERKU (pasar.js): jual-beli orang awam + chat; gambar Cloudinary; wang barang tidak melalui MYRIDERKU; suis pasar lalai MATI. */
+const pasarM = require("./pasar")(db, requireAuth, isAdmin, { feat, push, media: social.media, screen: require("./social").screen });
+exports.pasar = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, pasarM.api.pasar);
 exports.social = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, social.api.social);
 exports.adminSocial = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, social.api.adminSocial);
 /* Ikuti Kedai: menu / promosi baharu → notifikasi pengikut. BACA SAHAJA vmenu & vshops; ralat tidak menjejaskan Marketplace. */
@@ -994,7 +997,10 @@ exports.adminAiUsage = onCall({ region: REGION }, ai.adminAiUsage);
 /* Video Affiliate (affvideo.js): pautan video TikTok/YouTube/Facebook/Instagram → semakan Admin → dipaparkan di kedai (kos sifar). */
 const affVid = require("./affvideo")(db, requireAuth, isAdmin, { notify: (uid, title, body) => push.toUser(uid, null, { title, body, url: "pembimbing.html#video", tag: "affvideo" }) });
 exports.affVideo = onCall({ region: REGION }, affVid.affVideo);
-const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid });
+/* ⚡ Flash Sale Vendor (flash.js): harga Flash disahkan di pelayan (priceCart); kuota pelayan sahaja; suis flashSale lalai MATI. */
+const flash = require("./flash")(db, requireAuth, isAdmin, { feat, push });
+exports.flash = onCall({ region: REGION, timeoutSeconds: 60 }, flash.api.flash);
+const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid, flash });
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);
 exports.riderSaveProof = onCall({ region: REGION }, mk.riderSaveProof);
@@ -1064,6 +1070,7 @@ const payments = require("./payments")(db, requireAuth, isAdmin, {
 /* Bayaran Online: perlu kunci Billplz sebenar DAN suis Admin "bayaranOnline" (lalai MATI). Webhook TIDAK disekat
    supaya bil sedia ada tetap disahkan. */
 featChecks.gambarKomuniti = () => { try { const v = (f) => { const x = String(f() || "").trim(); return x && x !== "BELUM_DITETAPKAN"; }; return v(socialCld.cloudName) && v(socialCld.apiKey) && v(socialCld.apiSecret); } catch (_) { return false; } };
+featChecks.pasar = () => featChecks.gambarKomuniti();   // Pasar perlukan Cloudinary untuk gambar barang
 featChecks.bayaranOnline = () => !!(safe(() => BILLPLZ_API_KEY.value()) && safe(() => BILLPLZ_XSIGN_KEY.value()) && safe(() => BILLPLZ_COLLECTION_ID.value()));
 featChecks.topup = featChecks.bayaranOnline;
 exports.adminFeatureFlags = onCall({ region: REGION, secrets: [...PAY_SECRETS, "CLOUDINARY_API_SECRET"] }, feat.api.adminFeatureFlags);

@@ -92,6 +92,13 @@ module.exports = function (db, feat, cfgFns) {
   /** Paparan: URL Cloudinary disahkan dahulu, kemudian Base64 lama (tidak dipadam). */
   api.postImg = async (pid) => { const c = await val('social/mediaCld/' + pid); return (c && c.url) || (await val('social/media/' + pid)) || null; };
   api.storyImg = async (sid) => { const c = await val('social/storyCld/' + sid); return (c && c.url) || (await val('social/storyMedia/' + sid)) || null; };
+  /** Pasar MYRIDERKU: muat naik ke folder sendiri (pemanggil semak suis 'pasar'). Tiada Base64 dalam RTDB. */
+  api.upTo = async (img, folder, id) => {
+    if (!cfg().ok) throw new HttpsError('failed-precondition', 'Gambar belum dikonfigurasi (Cloudinary). Hubungi Admin MYRIDERKU.');
+    if (String(img).length > 360000 || !IMG.test(img)) throw new HttpsError('invalid-argument', 'Gambar tidak sah atau terlalu besar (maks ~260KB selepas mampatan).');
+    return upload(img, folder, id);
+  };
+  api.destroyId = (publicId) => destroy(publicId);
   api.drop = async (path) => { const c = await val(path); if (c && c.publicId) await destroy(c.publicId); };
 
   /* ---------- Admin: status & pindah Base64 → Cloudinary ---------- */

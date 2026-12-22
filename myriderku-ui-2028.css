@@ -196,3 +196,12 @@ html body:not(#_x) header.hd:not(#_y) h1{color:#fff!important}
 html body.pg-sub:not(#_x) .card.balance{background:radial-gradient(120% 140% at 100% 0,rgba(211,18,42,.5),rgba(211,18,42,0) 55%),linear-gradient(140deg,#5A0C17,#2A060C)!important;color:#fff!important;border:0!important}
 html body.pg-sub:not(#_x) .card.balance .muted{color:rgba(255,255,255,.75)!important}
 html body:not(#_x) header.hd:not(#_y) .sm{color:rgba(255,255,255,.8)!important}
+
+/* ================= ⚡ Flash Sale ================= */
+.fs-tag{display:inline-block;margin:4px 0 2px;padding:3px 9px;border-radius:999px;background:linear-gradient(135deg,#FFE8A3,#FFC94D);color:#5C3B00;font-weight:800;font-size:11.5px}
+.fs-row .fs-card{position:relative;min-width:168px;max-width:180px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:12px!important;border-radius:16px!important;background:#fff!important;border:1px solid #FDE2B3!important;box-shadow:0 8px 22px rgba(245,158,11,.14)!important}
+.fs-card .fs-off{position:absolute;top:8px;right:8px;background:var(--u-red,#D3122A);color:#fff;font-weight:800;font-size:11px;border-radius:999px;padding:2px 7px}
+.fs-card b{font-size:14px;padding-right:38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fs-card .fs-p{color:var(--u-red,#D3122A);font-size:16px}
+.fs-card .fs-bar{display:block;height:6px;border-radius:999px;background:#FDECEE;overflow:hidden;margin-top:4px}.fs-card .fs-bar i{display:block;height:100%;background:linear-gradient(90deg,#F59E0B,#D3122A)}
+.fs-card .fs-t{font-size:11.5px;font-weight:700;color:#9A3412}
+.fs-h{color:#9A3412}
