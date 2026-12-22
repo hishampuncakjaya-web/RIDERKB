@@ -95,9 +95,15 @@
     + '.mrp-m.u{align-self:flex-end;background:#D3122A;color:#fff;border-bottom-right-radius:4px}.mrp-m.a{align-self:flex-start;background:#fff;border:1px solid #eceff4;border-bottom-left-radius:4px}'
     + '.mrp-fab{position:fixed;right:14px;z-index:9990;width:58px;height:58px;border-radius:50%;border:3px solid #fff;padding:0;background:linear-gradient(135deg,#E8333F,#7A0A16);box-shadow:0 8px 22px rgba(122,10,22,.38);display:grid;place-items:center;touch-action:none;cursor:pointer;color:#fff}'
     + '.mrp-fab img{width:40px;height:40px;border-radius:50%;background:#fff;pointer-events:none}.mrp-fab span{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#0F1B3D;color:#fff;font:800 9px/1 system-ui;padding:3px 6px;border-radius:8px;white-space:nowrap;pointer-events:none}'
-    + '.mrp-st label{display:block;font-weight:800;font-size:13px;margin:10px 0 4px;color:#4A0B13}.mrp-st input,.mrp-st select,.mrp-st textarea{width:100%;box-sizing:border-box;border:1px solid #dfe3ea;border-radius:12px;padding:10px 12px;font:inherit;font-size:14.5px;background:#fff}'
-    + '.mrp-st textarea{min-height:150px;resize:vertical}.mrp-st .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mrp-btn{width:100%;margin-top:10px;border:0;border-radius:14px;padding:12px;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(135deg,#E8333F,#9B0D1B);cursor:pointer}'
-    + '.mrp-btn.alt{background:#fff;color:#7A0A16;border:1.5px solid #F5CBAE}.mrp-btn:disabled{opacity:.55}.mrp-st .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.mrp-st .acts .mrp-btn{font-size:13.5px;padding:11px 6px}'
+    + '.mrp-sd{display:block}.mrp-sd .hero{position:relative;overflow:hidden;border-radius:20px;padding:16px 16px 14px;color:#fff;background:linear-gradient(135deg,#C8102E,#7A0A16 60%,#0F1B3D);box-shadow:0 10px 24px rgba(122,10,22,.25)}'
+    + '.mrp-sd .hero b{display:block;font-size:19px;font-weight:900;line-height:1.25}.mrp-sd .hero p{margin:6px 0 10px;font-size:13px;opacity:.9;line-height:1.45}.mrp-sd .hero .st{display:flex;gap:6px;flex-wrap:wrap}.mrp-sd .hero .st span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:800}'
+    + '.mrp-sd .hero:after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(242,201,76,.18)}'
+    + '.mrp-sd .cd{background:#fff;border-radius:18px;padding:14px;margin-top:12px;box-shadow:0 4px 14px rgba(15,27,61,.06);border:1px solid #f1e6e0}.mrp-sd .cd h4{margin:0 0 8px;font-size:14px;font-weight:900;color:#0F1B3D;display:flex;align-items:center;gap:8px}.mrp-sd .cd h4 i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#C8102E;color:#fff;font-size:12px;display:inline-grid;place-items:center}'
+    + '.mrp-sd label{display:block;font-weight:800;font-size:12.5px;margin:10px 0 6px;color:#5b6479}.mrp-sd input,.mrp-sd select,.mrp-sd textarea{width:100%;box-sizing:border-box;border:1.5px solid #e6e8ee;border-radius:14px;padding:11px 12px;font:inherit;font-size:15px;background:#fafbfc;color:#0F1B3D}.mrp-sd input:focus,.mrp-sd select:focus,.mrp-sd textarea:focus{outline:0;border-color:#E8333F;background:#fff}'
+    + '.mrp-sd textarea{min-height:170px;resize:vertical;line-height:1.5}.mrp-sd .pl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mrp-sd .pl button{border:1.5px solid #e6e8ee;background:#fff;border-radius:12px;padding:9px 2px;font-weight:800;font-size:12px;color:#0F1B3D;cursor:pointer}.mrp-sd .pl button.on{border-color:#C8102E;background:#FFF1EE;color:#C8102E}'
+    + '.mrp-btn{width:100%;margin-top:10px;border:0;border-radius:14px;padding:13px;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(135deg,#E8333F,#9B0D1B);cursor:pointer;box-shadow:0 6px 14px rgba(200,16,46,.22)}.mrp-btn.navy{background:linear-gradient(135deg,#0F1B3D,#2B3C7A);box-shadow:0 6px 14px rgba(15,27,61,.25)}'
+    + 'body:has(.mrp-ov) .mrp-fab{display:none}'
+    + '.mrp-btn.alt{background:#fff;color:#7A0A16;border:1.5px solid #F5CBAE;box-shadow:none}.mrp-btn:disabled{opacity:.55}.mrp-sd .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mrp-sd .acts .mrp-btn{font-size:14px;padding:11px 6px}.mrp-sd .msg{font-size:13px;color:#5b6479;margin-top:8px;min-height:0}.mrp-sd .msg:empty{display:none}'
     + '.mrp-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mrp-chips button{border:1px solid #F5CBAE;background:#FDECEE;color:#3b2a00;border-radius:999px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}'
     + '.mrp-in{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #eceff4}.mrp-in input{flex:1;border:1px solid #dfe3ea;border-radius:14px;padding:12px;font:inherit;font-size:15px;min-width:0}'
     + '.mrp-in button{background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;border:0;border-radius:14px;width:48px;display:grid;place-items:center;cursor:pointer}.mrp-in button:disabled{opacity:.5}'
@@ -522,25 +528,26 @@
     var role = ['customer', 'rider', 'vendor', 'admin'].indexOf(o.role) >= 0 ? o.role : 'customer';
     var subj0 = o.subject || (role === 'rider' ? 'Jom jadi Rider MYRIDERKU — jana pendapatan ikut masa sendiri' : role === 'vendor' ? 'Kedai saya kini di MYRIDERKU — tempah & dihantar terus' : 'MYRIDERKU — penghantaran & kedai tempatan seluruh Malaysia');
     var opt = function (a) { return a.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); };
-    var s = sheet('Studio Promosi', '<div class="mrp-st">'
-      + '<div class="mrp-note">Jana kapsyen media sosial dengan MYRIDERKU AI dan poster ber-QR. Pautan anda disertakan supaya setiap pendaftaran & pesanan dikira kepada anda.</div>'
-      + '<label for="stS">Apa yang hendak dipromosi?</label><input id="stS" maxlength="160">'
-      + '<div class="r2"><div><label for="stP">Platform</label><select id="stP">' + opt(PLAT) + '</select></div><div><label for="stL">Bahasa</label><select id="stL">' + opt(LANG) + '</select></div></div>'
-      + '<button type="button" class="mrp-btn" id="stGo">✨ Jana kapsyen AI</button>'
-      + '<label for="stO">Kapsyen (boleh diubah)</label><textarea id="stO" maxlength="2200" placeholder="Tekan Jana kapsyen AI, atau tulis sendiri."></textarea>'
-      + '<div class="acts"><button type="button" class="mrp-btn alt" id="stC">Salin</button><button type="button" class="mrp-btn alt" id="stSh">Kongsi</button><button type="button" class="mrp-btn" id="stPo">Poster</button></div>'
-      + '<button type="button" class="mrp-btn" id="stVd" style="background:linear-gradient(135deg,#0F1B3D,#2B3C7A)">🎬 Jana Video Promosi (9:16)</button>'
-      + '<div class="mrp-note" id="stM" style="margin-top:8px"></div><div id="stImg"></div>'
-      + '<p class="mrp-note">Kapsyen AI mungkin tidak tepat — semak sebelum dikongsi. Perkongsian dibuat secara manual melalui akaun anda sendiri, ikut polisi setiap platform.</p></div>');
-    var $ = function (id) { return s.bd.querySelector('#' + id); }, msg = function (t) { $('stM').textContent = t || ''; };
+    var s = sheet('Studio Promosi', '<div class="mrp-sd">'
+      + '<div class="hero"><b>Promosi dalam 1 minit ✨</b><p>MYRIDERKU AI tulis kapsyen, anda dapat poster & video siap dengan QR pautan anda sendiri.</p><div class="st"><span>📝 Kapsyen</span><span>🖼️ Poster QR</span><span>🎬 Video 9:16</span></div></div>'
+      + '<div class="cd"><h4><i>1</i>Apa yang hendak dipromosi?</h4><input id="stS" maxlength="160" aria-label="Subjek promosi">'
+      + '<label>Platform</label><div class="pl" id="stPl">' + PLAT.map(function (x, i) { return '<button type="button" data-p="' + esc(x) + '"' + (i ? '' : ' class="on"') + '>' + esc(x) + '</button>'; }).join('') + '</div><input type="hidden" id="stP" value="' + esc(PLAT[0]) + '">'
+      + '<label for="stL">Bahasa</label><select id="stL">' + opt(LANG) + '</select>'
+      + '<button type="button" class="mrp-btn" id="stGo">✨ Jana kapsyen AI</button><div class="msg" id="stM"></div></div>'
+      + '<div class="cd"><h4><i>2</i>Kapsyen anda</h4><textarea id="stO" maxlength="2200" aria-label="Kapsyen" placeholder="Tekan ✨ Jana kapsyen AI, atau tulis sendiri di sini."></textarea>'
+      + '<div class="acts"><button type="button" class="mrp-btn alt" id="stC">📋 Salin</button><button type="button" class="mrp-btn alt" id="stSh">↗ Kongsi</button></div></div>'
+      + '<div class="cd"><h4><i>3</i>Poster & video</h4><div class="acts"><button type="button" class="mrp-btn" id="stPo">🖼️ Poster QR</button><button type="button" class="mrp-btn navy" id="stVd">🎬 Video 9:16</button></div><div class="msg" id="stM2"></div><div id="stImg"></div></div>'
+      + '<p class="mrp-note" style="margin-top:12px">Kapsyen AI mungkin tidak tepat — semak sebelum dikongsi. Perkongsian dibuat secara manual melalui akaun anda sendiri, ikut polisi setiap platform.</p></div>');
+    var $ = function (id) { return s.bd.querySelector('#' + id); }, curM = 'stM', msg = function (t) { $(curM).textContent = t || ''; };
     $('stS').value = subj0;
+    $('stPl').onclick = function (e) { var t = e.target.closest('[data-p]'); if (!t) return; [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === t); }); $('stP').value = t.getAttribute('data-p'); };
     var dash = function () { return api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data || {}; }).catch(function () { return {}; }) : Promise.resolve({}); };
     // o.refShop: pautan kedai + kod rujukan Vendor sendiri (klik & pelanggan baharu dikira dalam statistik promosi)
     var urlP = o.url && o.refShop ? dash().then(function (x) { return x.code ? o.url + (o.url.indexOf('?') < 0 ? '?' : '&') + 'ref=' + encodeURIComponent(x.code) : o.url; })
       : o.url ? Promise.resolve(o.url) : (api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data && r.data.url; }).catch(function () { return null; }) : Promise.resolve(null));
     var link = function () { return urlP.then(function (u) { return u || location.origin + '/index.html'; }); };
     var cap = function () { return $('stO').value.trim(); };
-    $('stGo').onclick = function () {
+    $('stGo').onclick = function () { curM = 'stM';
       var b = this; b.disabled = true; msg('MYRIDERKU AI sedang menulis…');
       link().then(function (u) {
         var q = 'Platform: ' + $('stP').value + '. Bahasa: ' + $('stL').value + '. Subjek: ' + $('stS').value.trim().slice(0, 160) + '. Pautan: ' + u + (o.hint ? '. Maklumat: ' + String(o.hint).slice(0, 160) : '');
@@ -553,7 +560,7 @@
     };
     $('stC').onclick = function () { if (!cap()) return msg('Tiada kapsyen.'); (navigator.clipboard ? navigator.clipboard.writeText(cap()) : Promise.reject()).then(function () { msg('Kapsyen disalin ✔'); }).catch(function () { $('stO').select(); msg('Tekan lama untuk salin.'); }); };
     $('stSh').onclick = function () { if (!cap()) return msg('Tiada kapsyen.'); if (navigator.share) navigator.share({ text: cap() }).catch(function () {}); else link().then(function (u) { share({ title: $('stS').value.trim(), text: cap(), url: u }); }); };
-    $('stPo').onclick = function () {
+    $('stPo').onclick = function () { curM = 'stM2';
       var b = this; b.disabled = true; msg('Menyediakan poster…');
       link().then(function (u) {
         var body = cap().replace(/https?:\/\/\S+/g, '').replace(/#\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 220);
@@ -567,7 +574,7 @@
         });
       }).catch(function () { msg('Poster tidak dapat dijana pada peranti ini.'); }).then(function () { b.disabled = false; });
     };
-    $('stVd').onclick = function () {
+    $('stVd').onclick = function () { curM = 'stM2';
       var b = this; if (!makeVideo.ok()) return msg('Telefon/pelayar ini tidak menyokong rakaman video. Guna Poster.');
       b.disabled = true; msg('Menjana video… (±12 saat, jangan tutup skrin)');
       link().then(function (u) {

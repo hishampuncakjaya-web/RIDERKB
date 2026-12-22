@@ -19,15 +19,15 @@ const { chromium } = require('playwright');
   await p.locator('.mrp-fab').click(); await p.waitForSelector('.mrp-chips [data-st]', { timeout: 5000 }).then(() => ok(true, 'Klik FAB buka MYRIDERKU AI + cip Studio')).catch(() => ok(false, 'AI sheet'));
   await p.locator('.mrp-chips [data-st]').click();
   await p.waitForSelector('#stGo'); ok(true, 'Studio Promosi dibuka dari AI');
-  await p.selectOption('#stP', 'Facebook'); await p.locator('#stGo').click();
-  await p.waitForFunction(() => document.querySelector('#stO').value.length > 5);
+  await p.locator('#stPl [data-p="Facebook"]').click(); await p.locator('#stGo').click();
+  await p.waitForFunction(() => document.querySelector('#stO').value.length > 5); if (process.env.SHOT) { await p.screenshot({ path: process.env.SHOT }); await p.evaluate(() => document.querySelector('.mrp-bd').scrollTop = 520); await p.screenshot({ path: process.env.SHOT.replace('.png', '2.png') }); await p.evaluate(() => document.querySelector('.mrp-bd').scrollTop = 0); }
   const v = await p.inputValue('#stO'); const call = await p.evaluate(() => CALLS.find(c => c[0] === 'aiAsk'));
   ok(call && call[3] === 'promo' && /Platform: Facebook/.test(call[2]) && /https:\/\/riderkb\.test\/r\/MRV1/.test(call[2]), 'aiAsk mode promo dengan pautan rujukan pengguna');
   ok(/MRV1/.test(v), 'Kapsyen dipaparkan & boleh diubah');
   await p.locator('#stPo').click(); await p.waitForSelector('#stImg img', { timeout: 8000 }).then(() => ok(true, 'Poster ber-QR dijana')).catch(() => ok(false, 'poster'));
   // Video Promosi 9:16 (dijana dalam pelayar)
-  await p.locator('#stVd').click(); await p.waitForSelector('#stImg video', { timeout: 30000 }).then(() => ok(true, 'Video promosi dijana')).catch(async () => ok(false, 'video: ' + await p.textContent('#stM')));
-  const vi = await p.evaluate(async () => { const v = document.querySelector('#stImg video'); if (!v) return null; await new Promise(r => { if (v.readyState >= 1) r(); else v.onloadedmetadata = r; setTimeout(r, 4000); }); return { w: v.videoWidth, h: v.videoHeight, m: document.querySelector('#stM').textContent }; });
+  await p.locator('#stVd').click(); await p.waitForSelector('#stImg video', { timeout: 30000 }).then(() => ok(true, 'Video promosi dijana')).catch(async () => ok(false, 'video: ' + await p.textContent('#stM2')));
+  const vi = await p.evaluate(async () => { const v = document.querySelector('#stImg video'); if (!v) return null; await new Promise(r => { if (v.readyState >= 1) r(); else v.onloadedmetadata = r; setTimeout(r, 4000); }); return { w: v.videoWidth, h: v.videoHeight, m: document.querySelector('#stM2').textContent }; });
   ok(vi && vi.w === 720 && vi.h === 1280 && /KB/.test(vi.m), 'Video 720x1280 (9:16) ' + JSON.stringify(vi));
   // vendor refShop
   await p.evaluate(() => { document.querySelectorAll('.mrp-ov').forEach(e => e.remove()); CALLS.length = 0; MRPro.studio({ role: 'vendor', url: 'https://x.test/customer-shop.html?kedai=V1', refShop: true }); });
