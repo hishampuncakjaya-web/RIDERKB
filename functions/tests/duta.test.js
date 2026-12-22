@@ -81,6 +81,7 @@ const now = Date.now();
     expect(r.me.rank === 2 && r.me.gap === 19 && r.me.signups === 1 && r.me.orders === 1 && r.me.tier.name === 'Gangsa' && r.me.tier.next.need === 8 && r.me.streak === 1, JSON.stringify(r.me));
     expect(r.missions[1].cur === 1 && r.missions[2].cur === 1 && r.missions[0].cur === 2, JSON.stringify(r.missions));
     expect(!JSON.stringify(r).match(/DUTA0|@|uid/), 'tiada pengecam');
+    expect(r.coach && r.coach.avg.p === 44 && r.coach.gap === 19 && /30 mata/.test(r.coach.route) && r.coach.daily.length === 3 && r.coach.weekly.length === 3 && !/menang dijamin/i.test(JSON.stringify(r.coach)), JSON.stringify(r.coach).slice(0, 400));
     const n = await D.dutaBoard({ auth: { uid: 'BARU02' }, data: {} }); expect(n.me.rank === null && n.me.gap === 1, JSON.stringify(n.me));
   });
   await T('Streak: aktif hari berturut → streak 2; terlepas sehari → kembali 1', async () => {
@@ -94,6 +95,10 @@ const now = Date.now();
     expect((await val('duta/u/DUTA03/b/juara1_' + wk)) && PUSH.some((x) => /Juara #1/.test(x[1])), 'lencana/notif');
     expect((await D.weekly()).already, 'idempoten');
     const b = await D.dutaBoard({ auth: { uid: 'DUTA01' }, data: {} }); expect(b.board.length === 0 && b.champions.length === 3 && b.me.p === 0 && b.me.total > 0, JSON.stringify(b.me));
+  });
+  await T('Kandungan Hari Ini: hanya Duta aktif 14 hari menerima notifikasi', async () => {
+    PUSH.length = 0; await db.ref('duta/nt').remove(); await db.ref('duta/u/LAMA01').set({ total: 5, last: '20200101' });
+    const r = await D.daily(); expect(r.sent >= 1 && PUSH.some((x) => /Kandungan Hari Ini/.test(x[1])) && !PUSH.some((x) => x[0] === 'LAMA01'), JSON.stringify(r));
   });
   await T('Callable dutaBoard berdaftar di index (perlu log masuk)', async () => {
     const r = await call('dutaBoard', 'DUTA01'); expect(r && r.me && Array.isArray(r.board), JSON.stringify(r).slice(0, 200));

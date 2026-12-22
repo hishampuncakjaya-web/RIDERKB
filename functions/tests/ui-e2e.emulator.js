@@ -349,7 +349,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   const prp=await cr.newPage(); proWatch(prp); await prp.setViewportSize({width:390,height:844});
   await prp.addInitScript(()=>{ try{ Object.defineProperty(navigator,'standalone',{get:()=>true}) }catch(e){} });   // emulasi app Rider yang dipasang (PWA)
   await T('Rider PRO V2: grid 8 menu; Wallet papar baki sebenar & 4 fungsi DIKUNCI (AKAN DATANG) tanpa transaksi', async()=>{
-    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===10&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===11&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
     if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-pro.png'});
     const wBefore=JSON.stringify(await dbGet('withdrawals'));
     await prp.click('#proGrid .mrp-t:has-text("Wallet")'); await prp.waitForSelector('.mrp-bal');
@@ -361,12 +361,12 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     // Top Up: kekal DIKUNCI selagi suis Admin MATI; aktif hanya bila 'topup' & 'bayaranOnline' dihidupkan
     ok(!(await prp.$('[data-topup]')),'Top Up terkunci bila suis MATI');
     await dbPut('settings/features/topup',{on:true,at:1}); await dbPut('settings/features/bayaranOnline',{on:true,at:1});
-    await prp.keyboard.press('Escape').catch(()=>{}); await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===10&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
+    await prp.keyboard.press('Escape').catch(()=>{}); await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===11&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
     await prp.click('#proGrid .mrp-t:has-text("Wallet")'); await prp.waitForSelector('[data-topup]',{timeout:15000});
     ok((await prp.$$('.mrp-row.soon')).length===3,'3 fungsi lain kekal AKAN DATANG');
     if(SHOTS) await prp.screenshot({path:SHOTS+'/wallet-topup-on.png'});
     await dbPut('settings/features/topup',null); await dbPut('settings/features/bayaranOnline',null);
-    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===10&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===11&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
     await prp.click('#proGrid .mrp-t:has-text("Wallet")'); await prp.waitForSelector('.mrp-bal');
     await prp.waitForTimeout(3400); if(SHOTS) await prp.screenshot({path:SHOTS+'/wallet.png'});
     // Sejarah Transaksi: skrin penuh, baki sebenar, tab Wallet & Pendapatan order, tiada tulisan ke DB
@@ -396,10 +396,14 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     const hrefs=await prp.$$eval('.mrp-soc a',e=>e.map(a=>a.href)); ok(hrefs.length===7,'7 platform');
     ok(/^https:\/\/wa\.me\/\?text=.*ref%3D[A-Z0-9]+/.test(hrefs[0]),'WhatsApp: '+hrefs[0]); ok(/facebook\.com\/sharer/.test(hrefs[1])&&/t\.me\/share/.test(hrefs[2])&&/twitter\.com\/intent/.test(hrefs[3]),'platform');
     await prp.waitForTimeout(600); if(SHOTS) await prp.screenshot({path:SHOTS+'/kongsi.png'}); await prp.click('.mrp-x');
-    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===10&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); });
+    await prp.click('#tabs [data-t="liga"]'); await prp.waitForFunction(()=>/Kedudukan anda/.test(document.getElementById('lgMe').textContent),null,{timeout:30000});
+    ok(/Misi|klik unik/i.test(await prp.textContent('#lgMs'))&&/Klik unik pada pautan/.test(await prp.textContent('#lgPts')),'Liga Duta dipaparkan');
+    ok(!/\d+\s*%/.test(await prp.evaluate(()=>document.getElementById('p-liga').innerText)),'Liga: tiada kadar komisen');
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/liga-duta.png'});
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===11&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); });
   await T('Pelanggan PRO V2: grid 8 menu; Ride penumpang dikunci (D5)', async()=>{
     const pcu=await cc.newPage(); proWatch(pcu); await pcu.setViewportSize({width:390,height:844});
-    await pcu.goto('http://127.0.0.1:8088/customer.html'); await pcu.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===10,null,{timeout:30000});
+    await pcu.goto('http://127.0.0.1:8088/customer.html'); await pcu.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===11,null,{timeout:30000});
     ok(await pcu.$$eval('#proGrid .mrp-t.soon',e=>e.length===1&&/Ride/.test(e[0].textContent)),'Ride dikunci');
     if(SHOTS) await pcu.screenshot({path:SHOTS+'/customer-pro.png'}); });
   let kPid=null;

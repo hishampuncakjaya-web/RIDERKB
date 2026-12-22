@@ -94,7 +94,36 @@ module.exports = (db, requireAuth, opts) => {
       missions: [{ t: 'Dapat 5 klik unik', cur: Math.min(5, mw.c || 0), goal: 5 }, { t: '1 pendaftaran baharu', cur: Math.min(1, mw.s || 0), goal: 1 }, { t: '1 pesanan daripada jemputan', cur: Math.min(1, mw.o || 0), goal: 1 }],
       board, players: rows.length, champions: hof || [], prize: prize ? String(prize).slice(0, 140) : null,
       points: PTS,
+      coach: coach(rows, idx, mw, me, total, t),
     };
+  }
+
+  /** JURULATIH DUTA (tanpa AI, kos sifar): analisis jurang, kelebihan/kelemahan berbanding purata liga (agregat sahaja),
+      pelan harian/mingguan/bulanan dan misi pintar. Tiada janji kemenangan; tiada data peribadi pesaing. */
+  function coach(rows, idx, mw, me, total, t) {
+    const n = rows.length, sum = (k) => rows.reduce((a, [, x]) => a + (Number(x[k]) || 0), 0);
+    const avg = n ? { p: Math.round(sum('p') / n), c: +(sum('c') / n).toFixed(1), s: +(sum('s') / n).toFixed(1), o: +(sum('o') / n).toFixed(1) } : { p: 0, c: 0, s: 0, o: 0 };
+    const c = mw.c || 0, s = mw.s || 0, o = mw.o || 0, p = Number(mw.p) || 0;
+    const conv = c ? s / c : 0, strengths = [], weak = [];
+    if (c > avg.c && c >= 3) strengths.push('Pautan anda banyak diklik (lebih daripada purata liga).'); else weak.push({ k: 'klik', t: 'Klik pautan masih rendah', why: 'Lebih ramai yang melihat pautan anda = lebih banyak peluang pendaftaran.', how: 'Kongsi di WhatsApp Status, kumpulan komuniti dan Reels/TikTok dengan video dari Studio Promosi.' });
+    if (s > avg.s && s >= 1) strengths.push('Rakan anda mendaftar melebihi purata liga.'); else if (c >= 5 && conv < 0.1) weak.push({ k: 'daftar', t: 'Ramai klik tetapi kurang mendaftar', why: 'Orang berminat, tetapi belum nampak sebab untuk mendaftar.', how: 'Terangkan manfaat dengan jelas (kedai tempatan, rider kawasan sendiri) dan bantu rakan mendaftar secara bersemuka.' });
+    else weak.push({ k: 'daftar', t: 'Belum ada pendaftaran minggu ini', why: 'Pendaftaran memberi 10 mata — sama dengan 10 klik.', how: 'Jemput 3 orang terdekat secara peribadi; mesej peribadi lebih berkesan daripada siaran umum.' });
+    if (o > avg.o && o >= 1) strengths.push('Jemputan anda aktif membuat pesanan — mata paling tinggi datang dari sini.'); else weak.push({ k: 'pesanan', t: 'Jemputan belum membuat pesanan', why: 'Pesanan pertama memberi 30 mata, nilai paling tinggi.', how: 'Kongsi kedai kegemaran (butang Promosi Kedai) kepada rakan yang sudah mendaftar supaya mereka mula memesan.' });
+    const streak = me && me.last && (me.last === day(t) || me.last === day(t - 86400000)) ? Number(me.streak) || 0 : 0;
+    if (streak >= 3) strengths.push('Konsisten ' + streak + ' hari berturut-turut.');
+    const gap = idx > 0 ? rows[idx - 1][1].p - p + 1 : null;
+    // cara paling cekap menutup jurang (tanpa janji)
+    const route = gap == null ? null : gap <= 10 ? 'Satu pendaftaran rakan (10 mata) sudah cukup untuk berpeluang memintas.' : gap <= 30 ? 'Satu pesanan pertama daripada jemputan (30 mata) boleh menutup jurang ini.' : 'Gabungkan 1–2 pendaftaran dan 1 pesanan pertama; klik sahaja tidak mencukupi (maks 30 mata sehari).';
+    const focus = (weak[0] || {}).k || 'pesanan';
+    const daily = [
+      { t: 'Kongsi 1 kandungan baharu', why: 'Kandungan segar menarik klik unik baharu.', how: 'Studio Promosi → 🎬 Video baharu atau 🖼️ Poster QR, kemudian kongsi.' },
+      focus === 'klik' ? { t: 'Sertai 1 kumpulan komuniti tempatan & kongsi secara sopan', why: 'Audiens tempatan paling relevan untuk kedai & rider kawasan anda.', how: 'Ikut peraturan kumpulan; jangan spam.' }
+        : focus === 'daftar' ? { t: 'Mesej peribadi 3 orang', why: 'Jemputan peribadi lebih dipercayai.', how: 'Butang Kongsi pautan saya → WhatsApp → pilih kenalan.' }
+        : { t: 'Cadangkan 1 kedai kepada rakan yang sudah mendaftar', why: 'Pesanan pertama memberi mata tertinggi.', how: 'Tab Promosi Kedai → pilih kedai → Kongsi.' },
+      { t: 'Semak keputusan petang ini', why: 'Ketahui kandungan mana yang berkesan.', how: 'Lihat klik/daftar/pesanan di atas; ulang gaya yang berjaya.' }];
+    const weekly = [{ t: 'Klik unik', goal: Math.max(5, Math.ceil(c * 1.3)) }, { t: 'Pendaftaran', goal: Math.max(1, s + 1) }, { t: 'Pesanan daripada jemputan', goal: Math.max(1, o + 1) }];
+    const monthly = total < 50 ? 'Bulan ini: capai peringkat Perak (50 mata) dengan membina rutin kongsi harian.' : total < 200 ? 'Bulan ini: sasarkan Emas (200 mata) — fokus pada pesanan daripada jemputan.' : 'Bulan ini: kekalkan dalam 10 teratas dan bina rangkaian rakan yang aktif memesan.';
+    return { avg, strengths, weak: weak.slice(0, 2), gap, route, daily, weekly, monthly, note: 'Cadangan berdasarkan data anda & purata liga. Keputusan tidak dijamin.' };
   }
 
   /** Tutup minggu lepas: Juara (3 teratas) + lencana, lencana misi lengkap, notifikasi kepada 10 teratas. Idempoten. */
@@ -112,5 +141,15 @@ module.exports = (db, requireAuth, opts) => {
     return { ok: true, week: wk, champions: hof.length, missions: Object.keys(up).length };
   }
 
-  return { award, revoke, dutaBoard, weekly, week, day, tier };
+  /** "Kandungan Hari Ini": peringatan harian (percuma) kepada Duta aktif 14 hari lepas, dengan idea berbeza setiap hari. */
+  const IDEAS = ['🎬 Buat video 15 saat hari ini — Studio Promosi tulis skrip untuk anda.', '🏪 Pilih satu kedai kegemaran & kongsi poster QR-nya di WhatsApp Status.', '📸 Kongsi menu yang paling anda suka — pautan anda dah siap dalam Studio.',
+    '⚡ Pesaing anda dalam Liga sedang aktif. Satu kongsian boleh ubah kedudukan!', '🛵 Kenal sesiapa yang cari kerja sambilan? Kongsi pautan Rider anda.', '🎯 Semak misi minggu ini — lengkapkan untuk lencana Misi.', '🌧️ Hari hujan = ramai pesan dari rumah. Masa terbaik untuk berkongsi!'];
+  async function daily() {
+    const t = now(), all = (await val('duta/u')) || {}, cut = day(t - 14 * 86400000), idea = IDEAS[Math.floor(t / 86400000) % IDEAS.length];
+    const L = Object.keys(all).filter((u) => UID.test(u) && all[u] && all[u].last && all[u].last >= cut).slice(0, 500);
+    for (const u of L) await notify(u, 'daily', { title: '✨ Kandungan Hari Ini', body: idea });
+    return { ok: true, sent: L.length };
+  }
+
+  return { award, revoke, dutaBoard, weekly, daily, week, day, tier };
 };

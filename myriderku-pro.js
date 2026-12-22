@@ -253,6 +253,8 @@
     if (!qrP) qrP = new Promise(function (r) { var sc = d.createElement('script'); sc.src = '/qrcode.js'; sc.onload = function () { r(!!g.qrcode); }; sc.onerror = function () { qrP = null; r(false); }; d.head.appendChild(sc); });
     return qrP;
   }
+  var PTH = [['#5E0710', '#2A0A22', '#0A1838', '255,200,90', 'Merah Klasik'], ['#0B0F2A', '#1A0B3D', '#04121F', '34,227,255', 'Neon Malam'], ['#0E3B2E', '#0A2A2A', '#061A24', '120,255,190', 'Hijau Segar'],
+    ['#4A1D6E', '#2A0F45', '#0F0A2E', '255,140,220', 'Ungu Pesta'], ['#7A3A06', '#4A1A06', '#1E0A06', '255,190,80', 'Senja Oren'], ['#0A3D62', '#0A2440', '#06121F', '120,200,255', 'Biru Laut']];
   function makeCard(o) {
     if (o && o.qr && o.url && !g.qrcode && !o._q) return loadQR().then(function () { return makeCard(Object.assign({}, o, { _q: 1 })); });
     return new Promise(function (ok) {
@@ -260,6 +262,8 @@
       c.width = W; c.height = H;
       var x = c.getContext('2d'), cx = W / 2, F = ' system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
       var GOLD = '#F2C94C', GOLD2 = '#C8962B', CREAM = '#FFF4D2';
+      /* Tema latar poster: tetap (0) secara lalai; o.theme='rawak' atau nombor → poster berbeza setiap kali */
+      var th = o.theme === 'rawak' ? Math.floor(Math.random() * PTH.length) : (+o.theme >= 0 && +o.theme < PTH.length ? +o.theme : 0);
       var kick = String(o.kicker || '').replace(/^[^A-Za-z0-9]+\s*/, '');
       var type = /lencana/i.test(kick) ? 'badge' : /cabaran/i.test(kick) ? 'cup' : 'post';
       var rr = function (px, py, w, h, r) {
@@ -320,9 +324,9 @@
       };
       var draw = function (pic) {
         // Latar: merah gelap ke biru tua + cahaya di belakang lambang
-        var bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#5E0710'); bg.addColorStop(.55, '#2A0A22'); bg.addColorStop(1, '#0A1838');
+        var T = PTH[th], bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, T[0]); bg.addColorStop(.55, T[1]); bg.addColorStop(1, T[2]);
         x.fillStyle = bg; x.fillRect(0, 0, W, H);
-        var ey = pic ? 0 : 400, glow = x.createRadialGradient(cx, ey || 400, 20, cx, ey || 400, 560); glow.addColorStop(0, 'rgba(255,200,90,.42)'); glow.addColorStop(1, 'rgba(255,200,90,0)');
+        var ey = pic ? 0 : 400, glow = x.createRadialGradient(cx, ey || 400, 20, cx, ey || 400, 560); glow.addColorStop(0, 'rgba(' + T[3] + ',.42)'); glow.addColorStop(1, 'rgba(' + T[3] + ',0)');
         x.fillStyle = glow; x.fillRect(0, 0, W, H);
         if (!pic) { x.save(); x.translate(cx, ey); x.globalAlpha = .1; x.fillStyle = '#FFE08A'; for (var i = 0; i < 24; i++) { x.rotate(Math.PI / 12); x.beginPath(); x.moveTo(0, 0); x.lineTo(-38, -900); x.lineTo(38, -900); x.closePath(); x.fill(); } x.restore(); }
         x.save(); x.globalAlpha = .08; x.fillStyle = '#fff'; for (var d = 0; d < 70; d++) { var px = (d * 397) % W, py = (d * 613) % H; x.beginPath(); x.arc(px, py, (d % 3) + 1.5, 0, Math.PI * 2); x.fill(); } x.restore();
@@ -386,8 +390,8 @@
         x.fillStyle = '#2A0A0E'; x.font = '800 27px' + F; x.textAlign = 'center';
         x.fillText('Sertai saya di MYRIDERKU  ›  ' + String(o.url || location.origin).replace(/^https?:\/\//, '').replace(/\/index\.html$/, '').slice(0, 44), cx, fy + 54, W - 190); x.textAlign = 'left';
         var dU = c.toDataURL('image/png');
-        if (c.toBlob) c.toBlob(function (b) { ok({ dataUrl: dU, blob: b }); }, 'image/png');
-        else ok({ dataUrl: dU, blob: null });
+        if (c.toBlob) c.toBlob(function (b) { ok({ dataUrl: dU, blob: b, theme: PTH[th][4] }); }, 'image/png');
+        else ok({ dataUrl: dU, blob: null, theme: PTH[th][4] });
       };
       if (o.img) {
         var im = new Image();
@@ -577,13 +581,13 @@
       var b = this; b.disabled = true; msg('Menyediakan poster…');
       link().then(function (u) {
         var body = cap().replace(/https?:\/\/\S+/g, '').replace(/#\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, 220);
-        return makeCard({ qr: true, stamp: 'Imbas QR atau tekan pautan untuk mula', kicker: o.kicker || 'MYRIDERKU', title: $('stS').value.trim().slice(0, 90), body: body || 'Imbas QR untuk mula.', url: u, img: o.img || null }).then(function (k) {
+        return makeCard({ qr: true, stamp: 'Imbas QR atau tekan pautan untuk mula', kicker: o.kicker || 'MYRIDERKU', title: $('stS').value.trim().slice(0, 90), body: body || 'Imbas QR untuk mula.', url: u, img: o.img || null, theme: 'rawak' }).then(function (k) {
           var file = k.blob && typeof File === 'function' ? new File([k.blob], 'myriderku-promosi.png', { type: 'image/png' }) : null;
           var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
           $('stImg').innerHTML = '<img src="' + k.dataUrl + '" alt="Poster promosi" style="width:100%;border-radius:14px;margin-top:8px;display:block">'
             + '<div class="acts" style="grid-template-columns:1fr 1fr">' + (canFile ? '<button type="button" class="mrp-btn" data-pf="1">Kongsi poster</button>' : '') + '<a class="mrp-btn alt" style="text-align:center;text-decoration:none" download="myriderku-promosi.png" href="' + k.dataUrl + '">Muat turun</a></div>';
           var pf = $('stImg').querySelector('[data-pf]'); if (pf) pf.onclick = function () { navigator.share({ files: [file], text: cap() || u }).catch(function () {}); };
-          msg('Poster siap. QR membawa ke pautan anda.');
+          msg('Poster siap (gaya ' + (k.theme || 'klasik') + '). Tekan Poster QR lagi untuk gaya lain 🎲');
         });
       }).catch(function () { msg('Poster tidak dapat dijana pada peranti ini.'); }).then(function () { b.disabled = false; });
     };
@@ -636,29 +640,78 @@
       ['Barang tertinggal di rumah kawan?', 'Nak ambil sendiri makan masa dan minyak.', 'MYRIDERKU hantarkan — boleh jejak rider secara langsung.'],
       ['Anak demam, ubat dah habis?', 'Tak boleh tinggalkan anak seorang diri di rumah.', 'Minta rider MYRIDERKU belikan dan hantar ke rumah.'],
       ['Teringin makanan kedai kampung?', 'Kedai kegemaran tiada dalam app besar.', 'Kedai tempatan kini di MYRIDERKU — sokong peniaga sekitar anda.'],
-      ['Nak kirim barang dalam bandar hari ini?', 'Servis pos biasa ambil masa berhari-hari.', 'Rider MYRIDERKU ambil dan hantar terus, hari yang sama.']],
+      ['Nak kirim barang dalam bandar hari ini?', 'Servis pos biasa ambil masa berhari-hari.', 'Rider MYRIDERKU ambil dan hantar terus, hari yang sama.'],
+      ['Balik kerja lewat malam, dapur kosong?', 'Kedai dekat rumah dah nak tutup.', 'Buka MYRIDERKU, pilih kedai yang masih buka, rider hantarkan.'],
+      ['Tetamu datang mengejut?', 'Tak sempat masak untuk semua orang.', 'Tempah dari kedai tempatan di MYRIDERKU — sampai sebelum tetamu bosan.'],
+      ['Kereta rosak, nak beli barang dapur?', 'Kedai runcit jauh, tiada kenderaan.', 'Rider MYRIDERKU belikan dan hantar ke rumah anda.'],
+      ['Hari gaji dah dekat, nak belanja keluarga?', 'Bawa semua orang keluar makan memang penat.', 'Tempah makanan kegemaran keluarga di MYRIDERKU, makan di rumah.'],
+      ['Dokumen penting perlu sampai hari ini?', 'Tak sempat hantar sendiri, mesyuarat bertindih.', 'Rider MYRIDERKU ambil dan hantar — boleh pantau di peta.'],
+      ['Ibu bapa tinggal jauh?', 'Risau mereka susah nak keluar beli keperluan.', 'Tempah melalui MYRIDERKU, rider tempatan hantar ke rumah mereka.'],
+      ['Bersalin, berpantang di rumah?', 'Tak boleh keluar, tapi keperluan tetap ada.', 'MYRIDERKU bantu hantar makanan dan barang terus ke pintu.'],
+      ['Nak sarapan tapi malas keluar?', 'Pagi-pagi jalan sesak, parkir pun susah.', 'Pilih kedai sarapan berdekatan di MYRIDERKU, tunggu di rumah.'],
+      ['Kerja dari rumah sepanjang hari?', 'Mesyuarat tak henti, tiada masa keluar makan tengah hari.', 'Tempah di MYRIDERKU antara mesyuarat — rider hantar terus.'],
+      ['Hadiah hari jadi terlupa?', 'Kedai jauh, majlis malam ini.', 'Pilih dari kedai tempatan di MYRIDERKU, rider hantar hari ini juga.']],
       c: ['Imbas QR & cuba sekarang', 'Daftar percuma hari ini', 'Tekan pautan, tempah sekarang'] },
     rider: { s: [
       ['Ada motor, ada masa terluang?', 'Masa lapang terbuang begitu sahaja.', 'Jadi Rider MYRIDERKU — ambil job ikut masa sendiri.'],
       ['Nak kerja ikut jadual sendiri?', 'Kerja tetap susah nak seimbang dengan keluarga.', 'Rider MYRIDERKU pilih sendiri bila nak online.'],
       ['Kenal jalan kampung sendiri?', 'Kepakaran tempatan tak pernah dihargai.', 'MYRIDERKU perlukan rider yang kenal kawasan sendiri.'],
       ['Habis kerja, terus balik rumah?', 'Petang dan malam berlalu tanpa pendapatan tambahan.', 'Online sebagai Rider MYRIDERKU bila-bila anda sedia.'],
-      ['Pelajar perlukan duit belanja?', 'Kerja sambilan biasa ikat jadual kelas.', 'Rider MYRIDERKU fleksibel — anda tentukan masa.']],
+      ['Pelajar perlukan duit belanja?', 'Kerja sambilan biasa ikat jadual kelas.', 'Rider MYRIDERKU fleksibel — anda tentukan masa.'],
+      ['Motor ada, minyak naik?', 'Belanja harian makin tinggi.', 'Jadikan perjalanan anda pendapatan tambahan bersama MYRIDERKU.'],
+      ['Hujung minggu terluang?', 'Duduk rumah tanpa buat apa-apa.', 'Online sebagai Rider MYRIDERKU hujung minggu, ikut masa anda.'],
+      ['Baru berhenti kerja?', 'Cari kerja baharu ambil masa.', 'Sementara itu, daftar Rider MYRIDERKU dan mula ambil job tempatan.'],
+      ['Suka meronda kawasan sendiri?', 'Tak sangka boleh jadi sumber pendapatan.', 'Rider MYRIDERKU hantar dalam kawasan yang anda kenal.'],
+      ['Nak bantu peniaga tempatan?', 'Kedai kecil susah nak hantar ke pelanggan.', 'Jadi Rider MYRIDERKU — jambatan kedai tempatan dan pelanggan.'],
+      ['Pesara yang masih aktif?', 'Masa banyak, tenaga masih ada.', 'Rider MYRIDERKU: pilih sendiri job dan jarak yang selesa.'],
+      ['Tunggu anak habis sekolah?', 'Masa menunggu terbuang setiap hari.', 'Ambil job MYRIDERKU berdekatan sementara menunggu.'],
+      ['Pendapatan sekarang tak cukup?', 'Kos hidup naik setiap bulan.', 'Rider MYRIDERKU boleh jadi sumber tambahan ikut masa anda.'],
+      ['Nak kerja tanpa bos memantau?', 'Kerja pejabat rasa terkongkong.', 'Sebagai Rider MYRIDERKU, anda yang tentukan bila online.'],
+      ['Kenal semua jalan pintas kawasan?', 'Kemahiran itu belum pernah jadi duit.', 'MYRIDERKU hargai rider yang kenal kawasan sendiri.'],
+      ['Selalu tolong jiran belikan barang?', 'Buat secara percuma, penat pun tak terbalas.', 'Daftar Rider MYRIDERKU — bantu orang dan dapat pendapatan.']],
       c: ['Imbas QR & daftar Rider', 'Jom sertai hari ini', 'Tekan pautan & mula'] },
     kedai: { s: [
       ['Masakan sedap, tapi kedai sunyi?', 'Ramai orang tak tahu kedai ini wujud.', '{S} kini di MYRIDERKU — tempah terus dari telefon.'],
       ['Tak sempat singgah kedai kegemaran?', 'Hujan, sibuk, jauh — selalu terlepas.', '{S} hantar ke rumah melalui rider MYRIDERKU.'],
       ['Lapar? Tak payah beratur.', 'Waktu puncak, kedai penuh dan lama menunggu.', 'Tempah {S} di MYRIDERKU, rider ambilkan untuk anda.'],
-      ['Cari kedai tempatan yang betul-betul sedap?', 'Susah jumpa dalam app besar yang penuh iklan.', '{S} ada di MYRIDERKU — sokong peniaga tempatan.']],
+      ['Cari kedai tempatan yang betul-betul sedap?', 'Susah jumpa dalam app besar yang penuh iklan.', '{S} ada di MYRIDERKU — sokong peniaga tempatan.'],
+      ['Menu baharu baru keluar!', 'Pelanggan tetap belum tahu pun.', '{S} — lihat menu penuh & tempah di MYRIDERKU.'],
+      ['Hujan turun, malas keluar?', 'Kedai kegemaran tetap teringat-ingat.', '{S} boleh dihantar ke rumah melalui MYRIDERKU.'],
+      ['Tengah hari, perut berbunyi?', 'Waktu rehat singkat, kedai penuh.', 'Tempah {S} di MYRIDERKU sebelum lapar makin teruk.'],
+      ['Kenduri kecil di rumah?', 'Nak masak banyak memang tak menang tangan.', 'Tempah dari {S} melalui MYRIDERKU, dihantar terus.'],
+      ['Rasa air tangan tempatan?', 'Makanan francais rasa sama sahaja di mana-mana.', '{S} — cita rasa tempatan, tempah di MYRIDERKU.'],
+      ['Supper malam ni?', 'Dah pakai baju tidur, malas nak keluar.', '{S} ada di MYRIDERKU — rider hantar ke pintu.'],
+      ['Kawan sekerja ajak pesan makan?', 'Seorang kena turun ambil, semua menunggu.', 'Tempah {S} bersama di MYRIDERKU, rider hantar ke pejabat.'],
+      ['Peniaga tempatan perlukan sokongan anda!', 'Kedai kecil sukar bersaing dengan rangkaian besar.', 'Tempah dari {S} di MYRIDERKU — setiap pesanan menyokong mereka.'],
+      ['Hari ini masak apa?', 'Soalan sama setiap hari, idea dah habis.', 'Lihat menu {S} di MYRIDERKU — biar kedai yang masak.'],
+      ['Baru pindah ke kawasan ini?', 'Belum tahu kedai mana yang sedap.', 'Cuba {S} — terus tempah di MYRIDERKU.'],
+      ['Bajet terhad tapi nak makan sedap?', 'Susah cari pilihan berpatutan.', 'Semak menu & harga {S} di MYRIDERKU sebelum tempah.'],
+      ['Hujung minggu bersama keluarga?', 'Semua orang nak makanan berbeza.', 'Pilih dari menu {S} di MYRIDERKU, satu pesanan untuk semua.']],
       c: ['Imbas QR & tempah sekarang', 'Cuba hari ini, tekan pautan', 'Tempah sekarang di MYRIDERKU'] },
     produk: { s: [
       ['Yang ini memang saya suka!', 'Selalu ragu nak beli barang tempatan secara online?', '{S} — tempah di MYRIDERKU, dihantar rider tempatan.'],
       ['Tengah cari buah tangan?', 'Nak keluar cari pun tiada masa.', '{S} boleh ditempah di MYRIDERKU dan dihantar terus.'],
-      ['Ini pilihan saya minggu ini 👇', 'Barang bagus selalunya tersorok di kedai kecil.', '{S} kini di MYRIDERKU — senang tempah, terus sampai.']],
+      ['Ini pilihan saya minggu ini 👇', 'Barang bagus selalunya tersorok di kedai kecil.', '{S} kini di MYRIDERKU — senang tempah, terus sampai.'],
+      ['Jumpa barang ni, terus jatuh hati!', 'Susah nak jumpa di kedai biasa.', '{S} — tempah di MYRIDERKU, sampai ke rumah.'],
+      ['Stok terhad — jangan terlepas!', 'Barang tempatan yang bagus cepat habis.', 'Dapatkan {S} di MYRIDERKU sementara ada.'],
+      ['Hadiah untuk orang tersayang?', 'Tak tahu nak beli apa, masa pula suntuk.', '{S} — tempah di MYRIDERKU, rider hantar terus.'],
+      ['Saya dah cuba, memang berbaloi!', 'Ramai ragu nak cuba produk kedai kecil.', '{S} ada di MYRIDERKU — cuba sendiri.'],
+      ['Keperluan rumah dah habis?', 'Nak keluar beli satu barang pun leceh.', 'Tempah {S} di MYRIDERKU, tak perlu keluar rumah.'],
+      ['Sokong produk tempatan hari ini!', 'Produk tempatan selalu tenggelam dengan jenama besar.', '{S} — beli di MYRIDERKU, sokong peniaga sekitar.'],
+      ['Tengah cari idea snek petang?', 'Snek sama sahaja setiap hari, dah bosan.', 'Cuba {S} dari MYRIDERKU — dihantar terus.'],
+      ['Kawan-kawan tanya saya beli di mana?', 'Penat nak terangkan satu-satu.', 'Ini dia — {S} di MYRIDERKU, tekan pautan saya.'],
+      ['Barang wajib minggu ini 👇', 'Senarai beli-belah makin panjang.', 'Tambah {S} — tempah mudah di MYRIDERKU.'],
+      ['Kualiti kedai tempatan, harga berpatutan?', 'Susah percaya sebelum cuba.', 'Lihat sendiri {S} di MYRIDERKU.'],
+      ['Rezeki peniaga kecil, rezeki kita bersama.', 'Peniaga kecil perlukan pelanggan baharu.', 'Tempah {S} di MYRIDERKU dan kongsikan.'],
+      ['Nak cuba sesuatu yang baharu?', 'Asyik beli benda yang sama.', 'Terokai {S} di MYRIDERKU hari ini.']],
       c: ['Imbas QR & dapatkan sekarang', 'Tekan pautan untuk tempah', 'Tempah melalui pautan saya'] }
   };
   function vScript(lib, name) {
-    var L = VLIB[lib] || VLIB.pelanggan, s = rnd(L.s), f = function (t) { return t.replace(/\{S\}/g, name || 'Kedai ini'); };
+    var L = VLIB[lib] || VLIB.pelanggan, f = function (t) { return t.replace(/\{S\}/g, name || 'Kedai ini'); };
+    // Elak ulangan: ingat 8 skrip terakhir (localStorage) dan pilih yang belum digunakan
+    var K = 'mrpVs_' + (VLIB[lib] ? lib : 'pelanggan'), used = []; try { used = JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) { }
+    var free = L.s.map(function (x, i) { return i; }).filter(function (i) { return used.indexOf(i) < 0; }), ix = rnd(free.length ? free : L.s.map(function (x, i) { return i; })), s = L.s[ix];
+    try { used.push(ix); localStorage.setItem(K, JSON.stringify(used.slice(-Math.min(8, L.s.length - 1)))); } catch (e) { }
     return { hook: f(s[0]), masalah: f(s[1]), penyelesaian: f(s[2]), cta: rnd(L.c) };
   }
   function parseScript(t) {

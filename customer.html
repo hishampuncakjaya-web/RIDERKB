@@ -308,8 +308,8 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=116"></script>
-<script src="myriderku-pro.js?v=18-vid"></script>
+<script src="v81-callables.js?v=117"></script>
+<script src="myriderku-pro.js?v=19-liga"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=1-mg"></script>
 <script>
@@ -331,6 +331,7 @@ if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
   {label:'Jejak Pesanan',ic:'map',act:function(){var l='';try{l=localStorage.getItem('rkb-last')||''}catch(e){} if(l) location.href='customer-track.html?id='+encodeURIComponent(l); else MRPro.toast('Belum ada pesanan untuk dijejak.')}},
   {label:'Ganjaran & VIP',ic:'gift',tone:'gold',href:'customer-rewards.html'},
   {label:'Affiliate',ic:'users',href:'pembimbing.html'},
+  {label:'Liga Duta',ic:'star',tone:'gold',badge:'🔥',href:'pembimbing.html?tab=liga'},
   {label:'Wallet',ic:'wallet',tone:'gold',act:function(){MRPro.wallet({role:'customer'})}},
   {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:function(){MRPro.ai('customer')}},
   {label:'Studio Promosi',ic:'promo',tone:'navy',act:function(){MRPro.studio({role:'customer'})}},

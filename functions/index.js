@@ -1003,6 +1003,7 @@ exports.riderPublishLocation = onCall({ region: REGION }, mk.riderPublishLocatio
 /* Liga Duta: persaingan menyebarkan MYRIDERKU (mata daripada hasil sebenar sahaja). */
 const duta = require("./duta")(db, requireAuth, { push });
 exports.dutaBoard = onCall({ region: REGION }, duta.dutaBoard);
+exports.dutaDaily = onSchedule({ schedule: "17 11 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await duta.daily(); });
 exports.dutaWeekly = onSchedule({ schedule: "5 0 * * 1", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 120 }, async () => { await duta.weekly(); });
 const pb = require("./pembimbing")(db, requireAuth, isAdmin, {
   duta,

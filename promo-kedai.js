@@ -117,6 +117,7 @@
       + '<button class="b p" type="button" id="mrpkS2">Kongsi poster</button>'
       + '<a class="b" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '">Facebook</a>'
       + '<a class="b" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text) + '">Telegram</a>'
+      + (window.MRPro && window.MRPro.studio ? '<button class="b p" type="button" id="mrpkV" style="grid-column:1/-1">🎬 Video & kapsyen AI untuk kedai ini</button>' : '')
       + '<button class="b" type="button" id="mrpkD" style="grid-column:1/-1">Muat turun poster (PNG)</button></div>'
       + (o.stats ? '<div class="mrpk-st">' + o.stats.map(function (s2) { return '<div><b>' + esc(s2[1]) + '</b><span>' + esc(s2[0]) + '</span></div>'; }).join('') + '</div>' : '')
       + '<div class="mrpk-nt">Tip: cetak poster dan tampal di kaunter kedai, atau kongsi di WhatsApp Status, Facebook dan TikTok.</div></div>';
@@ -132,7 +133,11 @@
     var gen = poster({ name: sh.name, cat: sh.cat, promo: sh.promo, link: url, coverUrl: o.coverUrl }).then(function (b) {
       blob = b; var u = URL.createObjectURL(b); Q('#mrpkPv').innerHTML = '<img alt="Poster kedai dengan kod QR" src="' + u + '">'; return b;
     }, function () { Q('#mrpkPv').textContent = 'Poster tidak dapat dijana pada peranti ini. Pautan masih boleh dikongsi.'; return null; });
-    Q('#mrpkD').onclick = function () {
+    if (Q('#mrpkV')) Q('#mrpkV').onclick = function () {   // kandungan siap: nama kedai, gambar & pautan berkod terus ke Studio
+      done(); var im = o.img || (sh.thumb && /^https:\/\//.test(sh.thumb) ? sh.thumb : null) || o.coverUrl || null;
+      window.MRPro.studio({ role: o.role || window.MYRIDERKU_ROLE || 'customer', url: url, img: im, subject: (sh.name || 'Kedai ini') + (sh.cat ? ' (' + sh.cat + ')' : '') + ' — pesan & dihantar terus melalui MYRIDERKU' + (sh.promo ? '. ' + sh.promo : '') });
+    };
+        Q('#mrpkD').onclick = function () {
       gen.then(function (b) { if (!b) return; var a = d.createElement('a'); a.href = URL.createObjectURL(b); a.download = fname; d.body.appendChild(a); a.click(); a.remove(); });
     };
     Q('#mrpkS2').onclick = function () {

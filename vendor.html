@@ -139,6 +139,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
   <div id="olist"></div>
   <div id="ohist"></div>
   <div class="v26-h">Alat kedai</div>
+  <div id="imgNudge" style="display:none;margin:10px 0;padding:12px 14px;border-radius:14px;background:#FFF7E6;border:1px solid #F5C26B;font-size:13.5px;color:#5a3d00"></div>
   <div id="proGrid"></div><div id="proKom"></div>
  </div>
  <div data-p="menu" class="pad hide">
@@ -183,14 +184,14 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=108-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=116"></script>
+<script src="v81-callables.js?v=117"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
-<script src="myriderku-pro.js?v=18-vid"></script>
+<script src="myriderku-pro.js?v=19-liga"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="promo-kedai.js?v=1"></script>
+<script src="promo-kedai.js?v=2"></script>
 <script src="kongsi-jejak.js?v=1"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('MYRIDERKU Vendor')</script>
@@ -286,7 +287,7 @@ function playVendorAlert(){ const n=ORDERS?ORDERS.filter(o=>o.status==='baru').l
 function startData(){
   if(started)return;started=true;R.pushInit('vendor',user);
   const on=(ref,cb)=>{ref.on('value',cb,e=>toast('Ralat: '+e.code));dataOffs.push(()=>ref.off('value',cb))};
-  on(db.ref('vmenu/'+user.uid),s=>{menu=s.val()||{};paint()});
+  on(db.ref('vmenu/'+user.uid),s=>{menu=s.val()||{};paint();imgNudge()});
   on(db.ref('vpayouts/'+user.uid),s=>{payouts=s.val()||{};paint()});
   const q=db.ref('vorders/'+user.uid).orderByChild('createdAt').limitToLast(300);
   let first=true;const seen=new Set();
@@ -454,6 +455,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
     {label:'Kongsi Kedai',ic:'share',act:shareShop},
     {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'vendor',topup:true,label:'Wallet Kedai',balance:Math.round((+(me&&me.wallet)||0)*100)/100,sub:'Baki tersedia RM '+(Math.round(((+(me&&me.wallet)||0)-(+(me&&me.walletReserved)||0))*100)/100).toFixed(2)+((+(me&&me.walletReserved)||0)>0?' · dikunci RM '+(+me.walletReserved).toFixed(2):'')})},
     {label:'Affiliate',ic:'users',href:'pembimbing.html?as=vendor'},
+    {label:'Liga Duta',ic:'star',tone:'gold',badge:'🔥',href:'pembimbing.html?as=vendor&tab=liga'},
     {label:'Prestasi',ic:'trophy',tone:'gold',act:()=>MRPro.perf('vendor')},
     {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('vendor')},
     {label:'Studio Promosi',ic:'promo',tone:'navy',act:()=>MRPro.studio({role:'vendor',url:shopUrl(),refShop:true,subject:((shop&&shop.name)||'Kedai kami')+' kini di MYRIDERKU — tempah & dihantar terus',kicker:'KEDAI DI MYRIDERKU'})},
@@ -812,5 +814,12 @@ function paintMore(){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scan());else scan();
  new MutationObserver(()=>scan()).observe(document.documentElement,{childList:true,subtree:true});
 })();
+
+/* Peringatan gambar: menu bergambar lebih menarik dalam app & video/poster promosi yang dikongsi Duta */
+function imgNudge(){ const el=document.getElementById('imgNudge'); if(!el) return; const L=Object.values(menu||{}).filter(m=>m&&m.on!==false);
+  const no=L.filter(m=>!(Array.isArray(m.img)?m.img.length:m.img)).length;
+  if(!L.length||!no){ el.style.display="none"; return; }
+  el.innerHTML='📸 <b>'+no+' daripada '+L.length+' menu belum ada gambar.</b> Menu bergambar lebih menarik pelanggan, dan gambar itu digunakan dalam poster & video promosi yang dikongsi Duta MYRIDERKU. Tambah gambar melalui butang Edit pada setiap menu.';
+  el.style.display=""; }
 </script>
 </body></html>

@@ -20,6 +20,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .tabs button{min-width:0}@media(max-width:440px){.tabs{gap:4px;padding:8px 8px}.tabs button{flex-direction:column;gap:2px;font-size:11.5px;min-height:54px;padding:0 2px}}
 .vst{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}.vst.pending{background:#fef3c7;color:#92400e}.vst.approved{background:#dcfce7;color:#166534}.vst.rejected{background:#fee2e2;color:#991b1b}
 .fsel{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;background:#fff;margin:6px 0}
+.card.lg-hero{background:linear-gradient(135deg,var(--navy),var(--or));color:#fff;border:0}.card.lg-hero .big{font-size:34px;font-weight:900;line-height:1}.card.lg-hero .sm{opacity:.85;font-size:13px}
+.lg-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}.lg-row:last-child{border:0}.lg-row .rk{width:30px;text-align:center;font-weight:900;color:var(--navy)}.lg-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.lg-row .pt{font-weight:900;color:var(--or)}.lg-row.me{background:var(--soft);border-radius:10px}
+.lg-bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}.lg-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--or),#f59e0b)}
+.lg-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.lg-k div{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 4px;text-align:center}.lg-k b{display:block;font-size:19px}.lg-k span{font-size:11px;opacity:.85}
 .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .c{padding:4px 14px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
 .h2{font-size:17px;font-weight:800;margin:0 0 2px;color:var(--ink)}.mut{color:var(--mut);font-size:13px}.hide{display:none!important}
@@ -72,6 +76,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   <div><span class="n">3</span><b>Ganjaran</b><small>Dikira sistem, dibayar selepas semakan Admin</small></div>
 </div>
 <nav class="tabs" id="tabs" role="tablist">
+  <button type="button" data-t="liga" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Liga</button>
   <button type="button" data-t="jemput" role="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M19 8v6M16 11h6"/></svg>Jemput</button>
   <button type="button" data-t="kedai" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>Promosi Kedai</button>
   <button type="button" data-t="produk" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Produk</button>
@@ -80,6 +85,28 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 </nav>
 <main class="c">
   <div id="msg" class="card mut">Memuatkan…</div>
+
+  <!-- TAB 0: LIGA DUTA -->
+  <section id="p-liga" class="hide">
+    <div class="card lg-hero" id="lgMe">Memuatkan Liga…</div>
+    <div class="card" id="lgGo"><div class="h2">🚀 Naik ranking sekarang</div><div class="mut" style="margin-bottom:10px">Mata hanya dikira daripada hasil sebenar: klik unik pada pautan anda, rakan yang mendaftar, dan pesanan mereka.</div>
+      <div class="btns"><button class="btn sm" id="lgShare" type="button">Kongsi pautan saya</button><button class="btn sm blu" id="lgStudio" type="button">🎬 Buat video / poster</button></div></div>
+    <div class="card"><div class="h2">🧠 Jurulatih Duta anda</div><div id="lgCo" class="mut">Memuatkan…</div></div>
+    <div class="card"><div class="h2">🎯 Misi minggu ini</div><div id="lgMs"></div></div>
+    <div class="card"><div class="h2">🏆 Ranking Liga Duta minggu ini</div><div class="mut" id="lgEnd" style="margin-bottom:6px"></div><div id="lgB"></div></div>
+    <div class="card"><div class="h2">👑 Juara minggu lalu</div><div id="lgH" class="mut"></div></div>
+    <div class="card"><details><summary class="h2" style="cursor:pointer">📣 Panduan iklan berbayar (pilihan sahaja)</summary><div class="mut" style="margin-top:8px;line-height:1.55">
+      <b>Iklan berbayar adalah sukarela.</b> Anda tidak perlu berbelanja untuk bersaing — kebanyakan Duta berjaya dengan kongsian percuma. Wang iklan tidak memberi mata; hanya hasil sebenar (pendaftaran & pesanan sah) dikira, dan klik dihadkan 30 sehari.<br><br>
+      <b>1. Pilih platform:</b> Facebook/Instagram untuk komuniti setempat; TikTok untuk video pendek; WhatsApp Status kekal percuma.<br>
+      <b>2. Tentukan audiens:</b> sasarkan kawasan anda sahaja (radius beberapa km) — kedai & rider MYRIDERKU berkhidmat secara tempatan.<br>
+      <b>3. Sediakan iklan:</b> guna video/poster dari Studio Promosi; nyatakan dengan jelas ia promosi anda sebagai Duta (ikut peraturan iklan platform).<br>
+      <b>4. Bajet:</b> mula kecil (contoh RM5–RM10 sehari selama 3 hari). Jangan guna wang keperluan harian. Hentikan jika tiada hasil.<br>
+      <b>5. Ukur kos setiap pendaftaran:</b> jumlah belanja ÷ pendaftaran baharu (lihat kiraan di atas).<br>
+      <b>6. Nilai pulangan:</b> bandingkan belanja dengan ganjaran Affiliate yang benar-benar diterima. Jika kos melebihi ganjaran, hentikan atau ubah iklan.<br><br>
+      ⚠️ Tiada jaminan hasil. MYRIDERKU tidak membayar balik kos iklan anda.</div></details></div>
+    <div class="card"><div class="h2">Cara mendapat mata</div><div id="lgPts" class="mut"></div>
+      <div class="mut" style="margin-top:8px;font-size:12.5px">Klik berulang, akaun palsu atau pendaftaran yang ditahan semakan tidak dikira. Pesanan yang dibatalkan/direfund ditarik balik mata.</div></div>
+  </section>
 
   <!-- TAB 1: JEMPUT -->
   <section id="p-jemput" class="hide">
@@ -174,10 +201,10 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   firebase.initializeApp(c); if(as){ firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as; document.getElementById('back').href=as+'.html'; }
 })();
 </script>
-<script src="v81-callables.js?v=116"></script>
+<script src="v81-callables.js?v=117"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="promo-kedai.js?v=1"></script>
-<script src="myriderku-pro.js?v=18-vid"></script>
+<script src="promo-kedai.js?v=2"></script>
+<script src="myriderku-pro.js?v=19-liga"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
@@ -195,12 +222,12 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   var q=window.MYRIDERKU_ROLE?'&app='+window.MYRIDERKU_ROLE:''; $('wdBtn').href='pengeluaran.html?as=mentor'+q; $('bankBtn').href='bank.html?as=mentor'+q;
 
   /* ---- Tab ---- */
-  var TABS=['jemput','kedai','produk','video','ganjaran'], cur=null;
+  var TABS=['liga','jemput','kedai','produk','video','ganjaran'], cur=null;
   function tab(t){ if(TABS.indexOf(t)<0) t=ROLE==='vendor'?'kedai':'jemput'; cur=t;
     TABS.forEach(function(x){ $('p-'+x).classList.toggle('hide',x!==t||!D); });
     Array.prototype.forEach.call($('tabs').children,function(b){ var on=b.getAttribute('data-t')===t; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
     try{ history.replaceState(null,'','#'+t); }catch(e){}
-    if(t==='kedai') loadShops(); if(t==='produk') loadProds(); if(t==='video') loadVideos(); }
+    if(t==='liga') loadLiga(); if(t==='kedai') loadShops(); if(t==='produk') loadProds(); if(t==='video') loadVideos(); }
   $('tabs').onclick=function(e){ var b=e.target.closest('[data-t]'); if(b){ tab(b.getAttribute('data-t')); scrollTo({top:$('tabs').offsetTop-2,behavior:'smooth'}); } };
 
   function copy(t,msg){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ toast(msg||'Disalin ✓') },function(){ prompt('Salin:',t) }); }
@@ -241,6 +268,34 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
     if(x){ var v=VIDS[+x.getAttribute('data-vx')]; if(!confirm('Buang video ini daripada MYRIDERKU? Video di media sosial anda tidak terjejas.')) return;
       V.affVideo('remove',{id:v.id}).then(function(){ VIDS=VIDS.filter(function(y){ return y.id!==v.id; }); drawVideos(); },function(er){ toast((er&&er.message)||'Gagal'); }); } };
 
+  /* ---- Liga Duta ---- */
+  var ROLEI={customer:'🛍️',rider:'🛵',vendor:'🏪'};
+  function loadLiga(){ if(typeof V.dutaBoard!=='function'){ $('lgMe').textContent='Muat semula halaman.'; return; }
+    V.dutaBoard().then(function(r){ var d=r.data||{}, m=d.me||{}, t=m.tier||{};
+      var left=Math.max(0,(d.endsAt||0)-Date.now()), dd=Math.floor(left/86400000), hh=Math.floor(left%86400000/3600000);
+      $('lgMe').innerHTML='<div class="sm">Kedudukan anda minggu ini</div><div class="big">'+(m.rank?'#'+m.rank:'—')+' <span style="font-size:16px">· '+(m.p||0)+' mata</span></div>'
+        +'<div class="sm" style="margin-top:6px">'+(m.rank===1?'👑 Anda mendahului Liga! Pertahankan.':(m.gap?'⚡ Perlu <b>'+m.gap+' mata</b> lagi untuk '+(m.rank?'memintas #'+(m.rank-1):'masuk ranking'):'Kongsi pautan untuk masuk ranking'))+'</div>'
+        +'<div class="lg-k"><div><b>'+(m.clicks||0)+'</b><span>Klik</span></div><div><b>'+(m.signups||0)+'</b><span>Daftar</span></div><div><b>'+(m.orders||0)+'</b><span>Pesanan</span></div><div><b>🔥'+(m.streak||0)+'</b><span>Hari</span></div></div>'
+        +'<div class="sm" style="margin-top:10px">'+esc(t.icon||'')+' Peringkat <b>'+esc(t.name||'Gangsa')+'</b> · '+(m.total||0)+' mata keseluruhan'+(t.next?' · '+t.next.need+' lagi ke '+esc(t.next.name):'')+'</div>'
+        +(d.prize?'<div class="sm" style="margin-top:6px">🎁 '+esc(d.prize)+'</div>':'');
+      var co=d.coach; if(co){ var li=function(x){ return '<div style="margin:6px 0"><b>'+esc(x.t)+'</b><br><span style="font-size:12.5px">Kenapa: '+esc(x.why)+'<br>Cara: '+esc(x.how)+'</span></div>'; };
+        $('lgCo').innerHTML='<div style="font-size:13px">Purata liga minggu ini: '+co.avg.p+' mata · '+co.avg.c+' klik · '+co.avg.s+' daftar · '+co.avg.o+' pesanan</div>'
+          +(co.route?'<div style="margin-top:8px">⚡ <b>Jurang '+co.gap+' mata.</b> '+esc(co.route)+'</div>':'')
+          +(co.strengths.length?'<div style="margin-top:8px">💪 <b>Kelebihan anda</b><br>'+co.strengths.map(esc).join('<br>')+'</div>':'')
+          +(co.weak.length?'<div style="margin-top:8px">🔧 <b>Perlu diperbaiki</b>'+co.weak.map(li).join('')+'</div>':'')
+          +'<div style="margin-top:8px">📅 <b>Pelan hari ini</b>'+co.daily.map(li).join('')+'</div>'
+          +'<div style="margin-top:8px">🎯 <b>Sasaran peribadi minggu ini:</b> '+co.weekly.map(function(w){ return esc(w.t)+' '+w.goal; }).join(' · ')+'</div>'
+          +'<div style="margin-top:6px">🗓️ '+esc(co.monthly)+'</div><div style="margin-top:8px;font-size:12px">'+esc(co.note)+'</div>'; }
+      $('lgEnd').textContent='Liga tamat dalam '+dd+' hari '+hh+' jam · '+(d.players||0)+' Duta bersaing';
+      $('lgMs').innerHTML=(d.missions||[]).map(function(x){ var p=Math.round(100*x.cur/x.goal); return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><b>'+(x.cur>=x.goal?'✅ ':'')+esc(x.t)+'</b><span class="mut">'+x.cur+'/'+x.goal+'</span></div><div class="lg-bar"><i style="width:'+p+'%"></i></div></div>'; }).join('')+'<div class="mut" style="font-size:12.5px">Lengkapkan ketiga-tiga misi untuk lencana Misi minggu ini.</div>';
+      $('lgB').innerHTML=(d.board||[]).length?d.board.map(function(x){ return '<div class="lg-row'+(x.me?' me':'')+'"><div class="rk">'+(x.rank<=3?['🥇','🥈','🥉'][x.rank-1]:x.rank)+'</div><div class="nm">'+(ROLEI[x.role]||'')+' '+esc(x.name)+(x.me?' (anda)':'')+' <span title="peringkat">'+esc(x.tier||'')+'</span></div><div class="pt">'+x.p+'</div></div>'; }).join(''):'<div class="mut">Belum ada mata minggu ini. Jadilah yang pertama!</div>';
+      var h=(d.champions||[]).filter(function(x){ return x.rank>0; });
+      $('lgH').innerHTML=h.length?h.map(function(x){ return ['🥇','🥈','🥉'][x.rank-1]+' <b>'+esc(x.name)+'</b> · '+x.p+' mata'; }).join('<br>'):'Belum ada juara lagi.';
+      var P0=d.points||{}; $('lgPts').innerHTML='👀 Klik unik pada pautan anda: <b>+'+(P0.click||1)+'</b> (maks 30 sehari)<br>🎉 Rakan mendaftar: <b>+'+(P0.signup||10)+'</b><br>🛵 Pesanan pertama rakan: <b>+'+(P0.first||30)+'</b><br>📦 Pesanan seterusnya: <b>+'+(P0.order||5)+'</b>';
+    },function(e){ $('lgMe').textContent='Tidak dapat memuatkan Liga: '+(e&&e.message||'cuba lagi'); }); }
+  $('lgShare').onclick=function(){ if(D) share({title:'MYRIDERKU',text:'Hai 😊 Saya guna MYRIDERKU — penghantaran & kedai tempatan. Cuba di sini:',url:URL0}); };
+  $('lgStudio').onclick=function(){ if(P&&P.studio) P.studio({role:ROLE,subject:'MYRIDERKU',url:URL0}); else toast('Muat semula halaman.'); };
+
   function share(o){ if(P&&P.share) return P.share(o); location.href='https://wa.me/?text='+encodeURIComponent(o.text+' '+o.url); }
 
   function load(){
@@ -255,7 +310,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       $('cat').innerHTML='<div class="mut" style="margin-bottom:8px">Rakan dijemput: '+(+br.customer||0)+' pelanggan · '+(+br.rider||0)+' rider · '+(+br.vendor||0)+' kedai</div>'+CATS.map(function(c){ var x=bc[c[0]]||{};
         return '<div class="li" data-cat="'+c[0]+'"><div class="l"><b>'+c[1]+'</b><span class="mut">'+(+x.n||0)+' ganjaran'+(x.reversed?' · '+rm(x.reversed)+' dibalikkan':'')+'</span></div><div class="r"><b>'+rm(x.paid)+'</b><br><span class="mut">'+rm(x.pending)+' menunggu</span></div></div>'; }).join('');
       $('rf').innerHTML=(d.referrals||[]).map(function(x){return '<div class="li"><div class="l"><b>'+esc(ROLEN[x.role]||x.role||'Rakan')+'</b><span class="mut">'+d8(x.at)+' · ID '+esc(String(x.id||'').slice(0,8))+'</span></div><div class="r"><span class="st '+esc(x.status||'')+'">'+esc(STS[x.status]||x.status||'')+'</span>'+(x.flagged?' <span class="st rejected">Disemak</span>':'')+'</div></div>'}).join('')||'<div class="mut">Belum ada rakan berdaftar.</div>';
-      tab(cur||(location.hash||'').slice(1));
+      tab(cur||(/[?&]tab=(\w+)/.exec(location.search)||[])[1]||(location.hash||'').slice(1));
       drawMine();
       return V.pembimbingMe().then(function(m){ if(m.data.mentorCode){ $('claimBox').innerHTML='<div class="h2">Affiliate anda</div><div class="code" style="font-size:20px">'+esc(m.data.mentorCode)+'</div><div class="mut">Terima kasih kerana menyertai melalui jemputan rakan.</div>'; } });
     }).catch(function(e){ $('msg').textContent='Tidak dapat memuatkan: '+(e&&e.message||'cuba lagi'); });
@@ -309,7 +364,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       +'<button class="btn full" type="button" id="mineGo">Kongsi kedai saya · poster QR</button><div class="mut" style="margin-top:8px;font-size:12px">Pautan kedai membawa kod anda. Kongsi di WhatsApp, Facebook, TikTok atau cetak poster QR untuk ditampal di kedai.</div>';
     $('mineGo').onclick=function(){ if(!window.MRPromo) return; MRPromo.open({vuid:u.uid,code:MYCODE,coverUrl:cv,
       stats:[['Klik pautan kedai (30 hari)',String((D.shopPromo&&D.shopPromo.clicks30)||0)],['Pelanggan baharu melalui kod anda',String((D.stats&&D.stats.signups)||0)]],
-      shop:{name:s.name,cat:s.cat,promo:s.promo}}); };
+      shop:{name:s.name,cat:s.cat,promo:s.promo,thumb:s.thumb}}); };
   }
   var STORE='<svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>';
   function drawShops(){
@@ -320,7 +375,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   }
   $('pkQ').oninput=drawShops;
   $('pkList').onclick=function(ev){ var b=ev.target.closest('[data-pk]'); if(!b||!window.MRPromo) return; var k=b.getAttribute('data-pk'), s=SHOPS[k]||{};
-    MRPromo.open({vuid:k,code:MYCODE,coverUrl:cover(k,s),shop:{name:s.name,cat:s.cat,promo:s.promo}}); };
+    MRPromo.open({vuid:k,code:MYCODE,coverUrl:cover(k,s),shop:{name:s.name,cat:s.cat,promo:s.promo,thumb:s.thumb}}); };
   function loadShops(){ if(SHOPS) return; try{ app.database().ref('vshops').once('value').then(function(sn){ SHOPS=sn.val()||{}; drawShops(); drawMine(); },function(){ $('pkList').innerHTML='<div class="mut">Senarai kedai tidak dapat dimuatkan.</div>'; }); }catch(e){ $('pkBox').classList.add('hide'); } }
 
   window.addEventListener('mrk-ref-claimed',function(){ load(); });
