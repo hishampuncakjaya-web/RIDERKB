@@ -65,6 +65,16 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
       await p.goto('http://127.0.0.1:8088/' + u); await p.waitForTimeout(5000); await p.screenshot({ path: SHOTS + '/' + PFX + '-' + n + '.png', fullPage: false }); }
     console.log('RALAT:', JSON.stringify(errs.slice(0, 8))); console.log('SIAP'); await br.close(); process.exit(0);
   }
+  if (process.env.SET === '5') {
+    const c = await ctx(false), p = await c.newPage(); p.on('pageerror', (e) => errs.push('p5 :: ' + e.message)); p.on('dialog', (d) => d.accept()); await p.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} });
+    await p.goto('http://127.0.0.1:8088/rider.html'); await p.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.heb@example.test', 'Rahsia123!'));
+    await p.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 8, null, { timeout: 40000 });
+    for (const [n, u] of [['pengesahan', 'pengesahan.html'], ['rewards', 'rewards.html?as=rider'], ['jemput', 'jemput.html'], ['dicari', 'kedai-dicari.html'], ['akaun', 'akaun.html'], ['shop', 'shop.html']]) { await p.goto('http://127.0.0.1:8088/' + u); await p.waitForTimeout(4000); await p.screenshot({ path: SHOTS + '/' + PFX + '-' + n + '.png', fullPage: false }); }
+    await c.close();
+    const lg = new Function('return firebase.app("admin").auth().signInWithEmailAndPassword(' + JSON.stringify(ADMIN_EMAIL) + ',"AdminRahsia1!")');
+    await shot('hebahan', 'admin-hebahan.html', lg, () => true);
+    console.log('RALAT:', JSON.stringify(errs.slice(0, 8))); console.log('SIAP'); await br.close(); process.exit(0);
+  }
   if (process.env.SET === '3') {
     const c = await ctx(false), p = await c.newPage(); p.on('pageerror', (e) => errs.push('p3 :: ' + e.message)); p.on('dialog', (d) => d.accept()); await p.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} });
     await p.goto('http://127.0.0.1:8088/rider.html'); await p.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.heb@example.test', 'Rahsia123!'));
