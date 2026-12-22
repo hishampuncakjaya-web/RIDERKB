@@ -144,6 +144,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
  <div data-p="menu" class="pad hide">
   <button class="btn full" id="addI">+ Tambah produk</button>
   <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
+  <div class="card hide" id="vvCard"><h3>🎬 Video Affiliate tentang kedai anda</h3><div class="mut">Video ini dibuat oleh MYRIDERKU Affiliate dan diluluskan Admin, kemudian dipaparkan di halaman kedai anda. Jika video mengelirukan, tekan Lapor.</div><div id="vvList"></div></div>
  </div>
  <div data-p="sales" class="pad hide">
   <div class="stats" id="sstats"></div>
@@ -182,7 +183,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=108-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=114"></script>
+<script src="v81-callables.js?v=115"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -480,8 +481,17 @@ function paint(){
   $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===tab));
   const nb=ORDERS.filter(o=>o.status==='baru').length,d=$('#nDot');d.textContent=nb;d.classList.toggle('hide',!nb);
   const op=!!shop.open;$('#openB').classList.toggle('on',op);$('#openT').textContent=op?'Kedai dibuka':'Kedai ditutup';$('#openS').textContent=op?'Menerima tempahan':'Pelanggan tak boleh tempah';
-  if(tab==='order')paintOrders();else if(tab==='menu')paintMenu();else if(tab==='sales')paintSales();else paintMore();
+  if(tab==='order')paintOrders();else if(tab==='menu'){paintMenu();loadVv();}else if(tab==='sales')paintSales();else paintMore();
 }
+/* Video Affiliate tentang kedai ini (data sebenar; dimuat sekali setiap 5 minit) */
+let VV=null,VVt=0;const VVPL={tiktok:'TikTok',youtube:'YouTube',facebook:'Facebook',instagram:'Instagram'};
+function drawVv(){ if(!VV||!VV.length){$('#vvCard').classList.add('hide');return}
+  $('#vvCard').classList.remove('hide');
+  $('#vvList').innerHTML=VV.map(x=>{const s=x.stats||{};return `<div class="it" style="align-items:center"><div style="min-width:0;flex:1"><b>${esc(x.title)}</b><div class="mut">${esc(VVPL[x.plat]||x.plat)} · ${s.orders||0} pesanan · ${s.sales||0} selesai</div></div><a class="btn gry sm" href="${esc(x.url)}" target="_blank" rel="noopener">Lihat</a><button class="btn gry sm" type="button" data-vr="${esc(x.id)}">Lapor</button></div>`}).join('');}
+function loadVv(){ const V=window.MYRIDERKU_V81; if(!V||typeof V.affVideo!=='function')return; if(VV&&Date.now()-VVt<3e5)return drawVv();
+  VVt=Date.now(); V.affVideo('vendor',{}).then(r=>{VV=(r&&r.data&&r.data.videos)||[];drawVv()},()=>{}); }
+$('#vvList').onclick=async e=>{const b=e.target.closest('[data-vr]');if(!b)return;const why=prompt('Kenapa video ini mengelirukan? (Admin akan menyemak)');if(!why)return;
+  b.disabled=true;try{await MYRIDERKU_V81.affVideo('report',{id:b.dataset.vr,reason:why});toast('Laporan dihantar kepada Admin.');b.textContent='Dilaporkan'}catch(er){toast(er.message||'Gagal');b.disabled=false}};
 function paintOrders(){
   const t0=dayStart(Date.now()),T=calc(ORDERS,t0,t0+864e5);
   const nNew=ORDERS.filter(o=>o.status==='baru').length;

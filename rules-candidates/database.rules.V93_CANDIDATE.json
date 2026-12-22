@@ -309,6 +309,9 @@
         ".write": false
       }
     },
+    "affVideos": {
+      ".indexOn": ["status"]
+    },
     "mkIndex": {
       ".read": false,
       ".write": false

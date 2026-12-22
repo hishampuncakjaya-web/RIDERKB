@@ -39,6 +39,8 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
       <div style="margin-top:8px"><button class="btn r" id="actF" type="button">Aktifkan formula Pengasas (mulai sekarang)</button><button class="btn" id="togA" type="button">Tukar autoApplyWallet</button><button class="btn" id="togR" type="button">Tukar wallet Rider auto</button></div><div id="finMsg" class="mut" style="margin-top:8px;font-size:13.5px;font-weight:700"></div></div>
     <div class="card"><h2>Ringkasan ledger (30 hari)</h2><div id="led" class="kv"></div><div style="margin-top:8px"><button class="btn g" id="rec" type="button">Rekonsiliasi bayaran Billplz tertunggak</button> <span class="mut" id="recMsg"></span></div></div>
     <div class="card" id="rwCard"><h2>Ganjaran Affiliate menunggu kelulusan</h2><table><thead><tr><th>Masa</th><th>Affiliate</th><th>Jenis</th><th>Pesanan</th><th>Jumlah</th><th></th></tr></thead><tbody id="rw"></tbody></table></div>
+    <div class="card" id="avCard"><h2>🎬 Video Affiliate menunggu semakan <span class="mut" id="avN"></span></h2><div class="mut" style="margin:-4px 0 10px">Buka video dan semak sebelum lulus. Pastikan ia tentang kedai/produk yang dinyatakan, tidak mengelirukan, tiada kandungan tidak sopan, dan tidak menyalin logo atau nama syarikat lain. Video yang diluluskan dipaparkan di halaman kedai sebagai pautan.</div><div id="av"></div>
+      <div style="margin-top:8px"><button class="btn g" id="avOk" type="button">Lihat yang diluluskan</button></div></div>
     <div class="card" id="ffCard"><h2>Bendera anti-penipuan</h2><div class="mut" style="margin:-4px 0 10px">Siapa pengguna terlibat, apa yang berlaku, dan tindakan. Rekod berulang daripada orang yang sama dikumpulkan.</div><div id="ff"></div></div>
     <div class="card" id="bkCard"><h2>Pengesahan Maklumat Bank</h2><div class="mut">Semak nama pemegang akaun sama dengan nama berdaftar. Pengeluaran hanya dibenarkan ke akaun yang disahkan. Setiap perubahan oleh pengguna perlu disahkan semula.</div>
       <div style="margin:8px 0"><select id="bkSt"><option value="pending">Menunggu pengesahan</option><option value="verified">Disahkan</option><option value="rejected">Ditolak</option></select></div>
@@ -53,7 +55,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=114"></script>
+<script src="v81-callables.js?v=115"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -85,12 +87,20 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     b.disabled=true; V.adminPaymentRefund(b.dataset.rf,Number(amt),ref).then(function(){ loadRf(); loadLed().catch(function(){}); },function(x){ b.disabled=false; err(x); }); };
   $('rec').onclick=function(){ $('rec').disabled=true; V.adminReconcilePayments().then(function(r){ $('recMsg').textContent=JSON.stringify(r.data); },function(e){ $('recMsg').textContent=e.message; }).then(function(){ $('rec').disabled=false; loadLed(); }); };
   var RWK={mentor_fare_2pct:'Penghantaran (pelanggan)',mentor_mk_customer_5pct:'Beli-belah (pelanggan)',mentor_mk_vendor_10pct:'Kedai (vendor)',product_aff:'Komisen produk'};
+  var AVPL={tiktok:'TikTok',youtube:'YouTube',facebook:'Facebook',instagram:'Instagram'}, avSt='pending';
+  function loadAv(){ return V.affVideo('adminList',{status:avSt}).then(function(r){ var L=(r.data&&r.data.videos)||[]; $('avN').textContent=avSt==='pending'?'('+L.length+')':'(diluluskan: '+L.length+')';
+    $('av').innerHTML=L.length?L.map(function(x){ var s=x.stats||{}; return '<div class="kv" style="border-top:1px solid #e5e7eb;padding-top:8px;margin-top:8px"><div><b>'+esc(x.title)+'</b> · '+esc(x.shop)+'<br><span class="mut">'+esc(AVPL[x.plat]||x.plat)+' · kod '+esc(x.code)+' · '+esc(dt(x.at))+(x.hold?' · <b style="color:#b91c1c">Affiliate ditahan</b>':'')+(x.reports?' · <b style="color:#b91c1c">'+x.reports+' laporan Vendor</b>':'')+'</span>'+(x.cap?'<br><span class="mut">"'+esc(x.cap)+'"</span>':'')+(avSt==='approved'?'<br><span class="mut">'+(s.orders||0)+' pesanan · '+(s.sales||0)+' selesai · komisen '+rm(s.sen||0)+'</span>':'')+'</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><a class="btn g" href="'+esc(x.url)+'" target="_blank" rel="noopener">Buka video</a>'+(avSt==='pending'?'<button class="btn" type="button" data-av="'+esc(x.id)+'" data-a="1">Lulus</button>':'')+'<button class="btn r" type="button" data-av="'+esc(x.id)+'" data-a="0">'+(avSt==='pending'?'Tolak':'Tarik balik')+'</button></div></div>'; }).join(''):'<div class="mut">'+(avSt==='pending'?'Tiada video menunggu semakan.':'Tiada video diluluskan.')+'</div>'; }); }
+  $('avOk').onclick=function(){ avSt=avSt==='pending'?'approved':'pending'; this.textContent=avSt==='pending'?'Lihat yang diluluskan':'Lihat yang menunggu semakan'; loadAv().catch(err); };
+  $('av').onclick=function(e){ var b=e.target.closest('[data-av]'); if(!b) return; var ok=b.dataset.a==='1', note=ok?'':(prompt('Sebab (akan dilihat oleh Affiliate):')||''); if(!ok&&!note) return;
+    b.disabled=true; V.affVideo('adminReview',{id:b.dataset.av,approve:ok,note:note}).then(function(){ return loadAv(); }).catch(err); };
   function loadRw(){ return V.adminListRewards({status:'pending'}).then(function(r){ var d=r.data;
     $('rw').innerHTML=(d.rewards||[]).map(function(x){return '<tr><td>'+esc(dt(x.at))+'</td><td>'+esc(String(x.account).slice(7,15))+'…</td><td>'+esc(RWK[x.kind]||x.kind)+(x.kind==='product_aff'?'<br><span class="mut">dibiayai kedai'+(x.self?' · <b>beli sendiri</b>':'')+'</span>':'')+'</td><td>'+esc(x.orderId)+'</td><td>'+rm(x.amountSen)+'</td><td><button class="btn" data-a="1" data-id="'+esc(x.id)+'">Lulus</button><button class="btn r" data-a="0" data-id="'+esc(x.id)+'">Tolak</button></td></tr>'}).join('')||'<tr><td colspan="6" class="mut">Tiada ganjaran menunggu.</td></tr>';
     drawFlags(d.fraudFlags||[], d.people||{}); }); }
   var FK={'self-referral':['Cuba guna kod jemputan sendiri','Sistem SUDAH menyekat. Tiada ganjaran diberi. Biasanya pengguna tidak faham cara kod berfungsi, atau sedang menguji.'],
     'cycle':['Jemputan berpusing (A jemput B, B jemput A)','Disekat automatik. Corak biasa untuk cuba dapatkan ganjaran dua hala.'],
     'same-device':['Peranti sama dengan Affiliate','Akaun baharu didaftar dari telefon yang sama dengan pemilik kod. Kemungkinan seorang buka akaun kedua untuk dapat ganjaran. Ganjaran ditahan sehingga disemak.'],
+    'video-report':['Vendor melaporkan video Affiliate','Vendor mendakwa video tentang kedainya mengelirukan. Buka video. Jika benar, tarik balik video di bahagian Video Affiliate (Lihat yang diluluskan → Tarik balik).'],
     'reward-after-refund':['Ganjaran sudah dibayar, kemudian pesanan direfund','Ganjaran Affiliate untuk pesanan ini sudah masuk wallet sebelum pesanan direfund. Sistem TIDAK menolak wallet secara automatik. Semak sama ada refund itu sah atau cubaan penipuan, dan hubungi Affiliate jika perlu.'],
     'multi-account':['Banyak akaun di telefon yang sama','Telefon ini sudah digunakan oleh akaun lain sebelum ini. Mungkin seorang buka akaun kedua (cth. untuk ganjaran, promosi atau elak sekatan), atau ahli keluarga berkongsi telefon. Ganjaran Affiliate daripada akaun ini ditahan sehingga disemak.'],
     'velocity':['Terlalu banyak pendaftaran dalam 1 jam','Pemilik kod dapat pendaftaran luar biasa banyak dalam masa singkat. Semak sama ada akaun-akaun itu orang sebenar.']};
@@ -180,7 +190,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
     $('gate').classList.add('hide'); $('app').classList.remove('hide');
-    Promise.all([loadK1(),loadPay(),loadFin(),loadLed(),loadRw(),loadWd(),loadBk(),loadRf()]).catch(err);
+    Promise.all([loadK1(),loadPay(),loadFin(),loadLed(),loadRw(),loadAv(),loadWd(),loadBk(),loadRf()]).catch(err);
   });
 })();
 </script>

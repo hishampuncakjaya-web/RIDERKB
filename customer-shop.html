@@ -103,7 +103,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=108-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=114"></script>
+<script src="v81-callables.js?v=115"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -121,6 +121,15 @@ const Q=new URLSearchParams(location.search);
    Komisen dikira & disahkan di pelayan (kadar ditetapkan Vendor); harga pelanggan TIDAK berubah. */
 const PAFFK='mrk_paff';
 { const a=String(Q.get('aff')||'').toUpperCase(), k=Q.get('kedai'); if(/^[A-Z0-9]{4,20}$/.test(a)&&/^[A-Za-z0-9_-]{6,128}$/.test(k||'')) try{ localStorage.setItem(PAFFK,JSON.stringify({c:a,v:k,t:Date.now()})) }catch(_){} }
+{ const vd=Q.get('vd'); if(/^[A-Za-z0-9_-]{6,40}$/.test(vd||'')) try{ const x=JSON.parse(localStorage.getItem(PAFFK)||'null'); if(x&&x.v===Q.get('kedai')){ x.vd=vd; localStorage.setItem(PAFFK,JSON.stringify(x)) } }catch(_){} }
+const affVdFor=v=>{ try{ const x=JSON.parse(localStorage.getItem(PAFFK)||'null'); return x&&x.v===v&&x.vd&&Date.now()-x.t<7*864e5?x.vd:null }catch(_){ return null } };
+/* Video Affiliate yang diluluskan Admin: dipaparkan sebagai pautan (dibuka di app TikTok/YouTube/Facebook/Instagram; tiada pemain pihak ketiga dimuatkan). */
+const VIDC={}, VPL={tiktok:['TikTok','#000'],youtube:['YouTube','#FF0000'],facebook:['Facebook','#1877F2'],instagram:['Instagram','#C13584']};
+function shopVideos(v){ const V=window.MYRIDERKU_V81; if(!V||typeof V.affVideo!=='function') return;
+  const draw=L=>{ const b=document.getElementById('vidBox'); if(!b||!L||!L.length) return;
+    b.innerHTML='<div class="card"><h3 style="margin:0 0 6px">🎬 Video tentang kedai ini</h3><div class="mut" style="margin-bottom:6px">Dikongsi oleh komuniti MYRIDERKU Affiliate.</div>'+L.map(x=>{ const pl=VPL[x.plat]||['Video','#334']; return `<a class="it" href="${esc(x.url)}" target="_blank" rel="noopener nofollow" style="text-decoration:none;color:inherit"><span style="background:${pl[1]};color:#fff;border-radius:8px;padding:4px 8px;font-weight:800;font-size:12px;flex:0 0 auto">${pl[0]}</span><div style="min-width:0;flex:1"><div class="nm">${esc(x.title)}</div>${x.cap?`<div class="mut">${esc(x.cap)}</div>`:''}</div><span aria-hidden="true">›</span></a>` }).join('')+'</div>'; };
+  if(VIDC[v]) return draw(VIDC[v]);
+  V.affVideo('shop',{v}).then(r=>{ VIDC[v]=(r&&r.data&&r.data.videos)||[]; draw(VIDC[v]) },()=>{}); }
 const affFor=v=>{ try{ const x=JSON.parse(localStorage.getItem(PAFFK)||'null'); return x&&x.v===v&&Date.now()-x.t<7*864e5?x.c:null }catch(_){ return null } };
 const ST_L={baru:'🆕 Menunggu kedai terima',diterima:'👨‍🍳 Kedai sedang sediakan',siap:'✅ Siap! Boleh diambil',selesai:'🎉 Selesai',ditolak:'❌ Ditolak kedai',batal:'🚫 Dibatalkan'};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.add('hide'),3500)}
@@ -291,7 +300,8 @@ function drawMenu(){
   h+=I.length?'<div class="card">'+I.map(([k,m])=>{ const out=m.st===0, q=cart[k]||0, max=m.st>0?Math.min(99,m.st):99, pr=RKB.vPrice(base(m)), was=(m.pp!=null&&+m.pp<+m.p)?RKB.vPrice(+m.p):0;
     return `<div class="it" data-pid="${esc(k)}">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${was?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
-  view(h); cartBar();
+  h+='<div id="vidBox"></div>';
+  view(h); cartBar(); shopVideos(uid);
   { const pid=Q.get('p'); if(pid&&!drawMenu._p){ drawMenu._p=1; const el=[...document.querySelectorAll('.it[data-pid]')].find(e=>e.dataset.pid===pid); if(el){ el.style.outline='3px solid #f59e0b'; el.style.borderRadius='12px'; setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),200) } } }
   $('#bk').onclick=home;
   { const u=uid, s=shop; $('#favB').onclick=()=>{ const on=togFav(u), b=$('#favB'); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on) }; $('#shB').onclick=()=>shareShop(u,s) }
@@ -365,7 +375,7 @@ async function place(st,s){
     // Customer menulis terus ke vorders/orders.
     await RKB.ensureGuestAuth();
     if(!window.MYRIDERKU_V81||typeof window.MYRIDERKU_V81.createMarketplaceOrder!=='function') throw new Error('Jambatan fungsi marketplace belum dimuat. Muat semula halaman.');
-    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid)}),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
+    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)}),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
     try{ localStorage.removeItem(pendingKey) }catch(_){}
     try{ saveReorder(uid,{...cart},Object.values(its).map(i=>i.q+'× '+i.n).join(', ')) }catch(_){}
     try{ localStorage.setItem('rkb',JSON.stringify({n:nm,p:ph})); localStorage.setItem('rkb-lastsend',String(Date.now())); localStorage.setItem(SK,JSON.stringify({v:uid,o:id})) }catch(_){}

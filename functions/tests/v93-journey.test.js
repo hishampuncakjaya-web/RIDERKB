@@ -820,6 +820,48 @@ async function webhook(fields, key) {
     expect(d.byCat.product.paid === 1.6 && d.byCat.product.n === 2, JSON.stringify(d.byCat.product));
     await db.ref('vmenu/V1/m1/aff').remove();
   });
+  await T('VIDEO AFFILIATE: pautan disahkan; semakan Admin; paparan kedai tanpa identiti; jualan melalui video dikira; Vendor boleh lapor', async () => {
+    const pv = require('../affvideo').parseVideo, E = require('../lib/ledger').entryId;
+    expect(pv('https://www.tiktok.com/@kedai.ujian/video/7301234567890123456?is_from_webapp=1').url === 'https://www.tiktok.com/@kedai.ujian/video/7301234567890123456'
+      && pv('https://youtu.be/dQw4w9WgXcQ').url === 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' && pv('https://www.instagram.com/reels/Cabc123XYZ/').plat === 'instagram'
+      && !pv('https://evil.example/tiktok.com/@a/video/123456789') && !pv('javascript:alert(1)') && !pv('https://tiktok.com.evil.example/@a/video/12345678901'), 'parseVideo');
+    await fails(call('affVideo', 'M1', { op: 'submit', url: 'https://contoh.test/video', v: 'V1' }), 'invalid-argument');
+    await fails(call('affVideo', 'C2', { op: 'submit', url: 'https://youtu.be/aaaaaaaaaaa', v: 'V1' }), 'failed-precondition');   // bukan Affiliate
+    const s = await call('affVideo', 'M1', { op: 'submit', url: 'https://www.tiktok.com/@m1/video/7301234567890123456', v: 'V1', pid: 'm1', cap: 'Sedap <b>gila</b>' });
+    const id = s.video.id;
+    expect(s.video.status === 'pending' && /^Nasi Kerabu · /.test(s.video.title) && !/[<>]/.test(s.video.cap), JSON.stringify(s.video));
+    await fails(call('affVideo', 'M1', { op: 'submit', url: 'https://www.tiktok.com/@m1/video/7301234567890123456?x=1', v: 'V1' }), 'already-exists');
+    expect((await call('affVideo', null, { op: 'shop', v: 'V1' })).videos.length === 0, 'video pending dipaparkan');
+    await fails(call('affVideo', 'M1', { op: 'adminReview', id, approve: true }), 'permission-denied');
+    await call('affVideo', 'ADM', { op: 'adminReview', id, approve: true }, ADMIN);
+    const sh = (await call('affVideo', null, { op: 'shop', v: 'V1' })).videos;
+    expect(sh.length === 1 && sh[0].id === id && !sh[0].uid && !sh[0].code && sh[0].plat === 'tiktok', JSON.stringify(sh));
+    // jualan melalui video
+    await db.ref('vmenu/V1/m1/aff').set(10);
+    const OV = 'mkVIDUJI0001', OW = 'mkVIDUJI0002';
+    const ord = (oid, aff, affVd) => ({ vendorUid: 'V1', orderId: oid, delivery: false, aff, affVd, order: { name: 'Beli Video', phone: '0123456781', pay: 'cash', total: 9, notes: '', items: { i0: { id: 'm1', q: 1 } } } });
+    await db.ref('ratelimit').remove(); await call('createMarketplaceOrder', 'C2', ord(OV, codeM1, id));
+    await db.ref('ratelimit').remove(); await call('createMarketplaceOrder', 'C2', ord(OW, codeM2, id));   // kod lain → video tidak dikira
+    expect((await val('paffOrders/' + OV)).vd === id && (await val('vorders/V1/' + OV + '/paff/vd')) === id && !(await val('paffOrders/' + OW + '/vd')), 'atribusi video');
+    await db.ref('vorders/V1/' + OV + '/status').set('selesai'); await call('adminSettleOrder', 'ADM', { orderId: OV, vendorUid: 'V1' }, ADMIN); await call('adminSettleOrder', 'ADM', { orderId: OV, vendorUid: 'V1' }, ADMIN);
+    const st = await val('affVideos/' + id + '/stats');
+    expect(st.orders === 1 && st.sales === 1 && st.sen === 80 && (await val('ledger/' + E(OV, 'product_aff') + '/status')) === 'pending', JSON.stringify(st));
+    const vv = await call('affVideo', 'V1', { op: 'vendor' });
+    expect(vv.videos.length === 1 && vv.videos[0].stats.sales === 1 && !vv.videos[0].code, JSON.stringify(vv));
+    await fails(call('affVideo', 'V2', { op: 'report', id, reason: 'x' }), 'not-found');
+    await call('affVideo', 'V1', { op: 'report', id, reason: 'Harga dalam video salah' });
+    const ff = Object.values((await val('fraudFlags')) || {}).filter((f) => f.type === 'video-report' && f.videoId === id);
+    expect(ff.length === 1 && ff[0].uid === 'M1', JSON.stringify(ff));
+    const al = await call('affVideo', 'ADM', { op: 'adminList', status: 'approved' }, ADMIN);
+    expect(al.videos.some((x) => x.id === id && x.reports === 1 && x.uid === 'M1'), JSON.stringify(al.videos));
+    await call('affVideo', 'ADM', { op: 'adminReview', id, approve: false, note: 'Harga salah' }, ADMIN);   // tarik balik
+    expect((await call('affVideo', null, { op: 'shop', v: 'V1' })).videos.length === 0 && !(await val('affVideoShop/V1/' + id)), 'tarik balik');
+    const mine = await call('affVideo', 'M1', { op: 'mine' });
+    expect(mine.videos[0].status === 'rejected' && mine.videos[0].note === 'Harga salah', JSON.stringify(mine.videos[0]));
+    await call('affVideo', 'M1', { op: 'remove', id });
+    expect((await call('affVideo', 'M1', { op: 'mine' })).videos.length === 0, 'buang');
+    await db.ref('vmenu/V1/m1/aff').remove();
+  });
   await T('GAMBAR KEDAI: Vendor diluluskan muat naik gambar sebenar; bukan-vendor ditolak; HTTP hidang imej', async () => {
     const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
     await fails(call('vendorSetCover', 'C1', { image: png }), 'permission-denied');

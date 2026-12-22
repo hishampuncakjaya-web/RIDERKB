@@ -69,6 +69,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     expect(r.config.enabled === true && r.keyConfigured === false, JSON.stringify(r));
     expect(!JSON.stringify(r).includes('BELUM_DITETAPKAN'), 'nilai rahsia tidak didedahkan');
   });
+  await T('AI: penyedia PERCUMA Gemini & Groq tersedia (URL/model lalai rasmi, OpenAI-compatible)', async () => {
+    const g = await call('adminAiConfig', 'A1', { set: { provider: 'gemini', baseUrl: '', model: '' } }, ADMIN);
+    expect(g.effective.url === 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' && /^gemini-/.test(g.effective.model), JSON.stringify(g.effective));
+    const q = await call('adminAiConfig', 'A1', { set: { provider: 'groq' } }, ADMIN);
+    expect(q.effective.url === 'https://api.groq.com/openai/v1/chat/completions' && q.effective.model === 'llama-3.3-70b-versatile', JSON.stringify(q.effective));
+    await call('adminAiConfig', 'A1', { set: { provider: 'custom', baseUrl: URL, model: 'model-ujian' } }, ADMIN);
+  });
   await T('AI: kunci placeholder → FAIL-CLOSED (no-key), tiada panggilan keluar', async () => {
     const s = await call('aiStatus', 'C1', {});
     expect(s.active === false && s.reason === 'no-key', JSON.stringify(s));

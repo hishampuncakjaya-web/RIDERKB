@@ -109,6 +109,15 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     await pr.goto('http://127.0.0.1:8088/rider.html'); await pr.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.grow@example.test', 'Rahsia123!'));
     await pr.waitForSelector('#mgInv', { timeout: 40000 }); ok((await pr.getAttribute('#mgInv', 'href')) === 'kedai-dicari.html?as=rider', 'href');
   });
+  await T('Customer: kad Jemput Peniaga di app Pelanggan → kedai-dicari.html?as=customer guna sesi Pelanggan; akaun < 24 jam diberi mesej jelas', async () => {
+    await pc.goto('http://127.0.0.1:8088/customer.html'); await pc.waitForSelector('#mgInv', { timeout: 40000 });
+    ok((await pc.getAttribute('#mgInv', 'href')) === 'kedai-dicari.html?as=customer', 'href');
+    await pc.click('#mgInv'); await pc.waitForSelector('[data-i="-NGrowAAA01"]', { timeout: 30000 });
+    ok(!(await pc.textContent('#list')).includes('Rahsia Semakan'), 'calon semakan kelihatan');
+    await pc.click('[data-i="-NGrowAAA01"]'); await pc.check('#ck'); await pc.click('#go');
+    await pc.waitForFunction(() => /24 jam/.test((document.querySelector('#out') || {}).textContent || ''), null, { timeout: 20000 });
+    ok((await dbGet('grow/cand/-NGrowAAA01/status')) !== 'dijemput', 'jemputan pelanggan baharu diterima');
+  });
   await T('Rider: "Saya kenal peniaga ini" → persetujuan wajib → pautan jemputan jemput.html?i=… + WhatsApp', async () => {
     await pr.goto('http://127.0.0.1:8088/kedai-dicari.html?as=rider'); await pr.waitForSelector('[data-i="-NGrowAAA01"]', { timeout: 30000 });
     ok(!(await pr.textContent('#list')).includes('Rahsia Semakan'), 'calon semakan kelihatan kepada Rider');

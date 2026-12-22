@@ -126,9 +126,11 @@ const OLD = Date.now() - 30 * 864e5;
   });
 
   let tok; const money0 = JSON.stringify([await val('riders'), await val('vendors/V1'), await val('ledger'), await val('pembimbing/R1/rewards'), await val('pembimbing/R1/wallet'), await val('wallets')]);
-  await T('5. Jemputan: tanpa persetujuan ditolak; pelanggan ditolak; Vendor jemputan ke-6 sehari ditolak; Rider tanpa had; token luput dimaklumkan', async () => {
+  await T('5. Jemputan: tanpa persetujuan ditolak; pelanggan baharu/tanpa akaun ditolak, pelanggan berdaftar ≥ 24 jam dibenarkan (had 3 sehari); Vendor jemputan ke-6 sehari ditolak; Rider tanpa had; token luput dimaklumkan', async () => {
     await fails(G('R1', 'invite', { c: cidA }), 'failed-precondition', /Sahkan/);
-    await fails(G('C1', 'invite', { c: cidA, consent: true }), 'permission-denied');
+    await fails(G('CX9', 'invite', { c: cidA, consent: true, as: 'customer' }), 'permission-denied');   // tiada akaun Pelanggan berdaftar
+    await db.ref('customers/CNEW').set({ name: 'Baru Daftar', createdAt: Date.now() });
+    await fails(G('CNEW', 'invite', { c: cidA, consent: true, as: 'customer' }), 'permission-denied', /24 jam/);   // akaun baharu < 24 jam
     const r = await G('R1', 'invite', { c: cidA, consent: true }); tok = r.tok;
     expect(/^[a-z0-9]{16,32}$/.test(tok) && r.url === 'jemput.html?i=' + tok, 'token');
     expect((await val('grow/cand/' + cidA)).status === 'dijemput', 'status dijemput');
@@ -138,6 +140,11 @@ const OLD = Date.now() - 30 * 864e5;
     for (let i = 0; i < 7; i++) { const s = await G('C' + (1 + (i % 5)), 'suggest', { name: 'Gerai Uji ' + String.fromCharCode(65 + i) + ' Sedap', area: 'Johor', cat: 'makan' }); await A('approve', { id: s.id }); ids.push(s.id); }
     for (let i = 0; i < 5; i++) await G('V1', 'invite', { c: ids[i], consent: true, as: 'vendor' });
     await fails(G('V1', 'invite', { c: ids[5], consent: true, as: 'vendor' }), 'resource-exhausted');
+    const ci = await G('C1', 'invite', { c: ids[5], consent: true, as: 'customer' });   // Pelanggan berdaftar ≥ 24 jam dibenarkan
+    const civ = await val('grow/inv/' + ci.tok);
+    expect(civ && civ.role === 'customer' && civ.n === 'Aiman Z.' && civ.by === 'C1', JSON.stringify(civ));
+    await db.ref('grow/rl/' + new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '') + '/C1/invite').set(3);
+    await fails(G('C1', 'invite', { c: ids[6], consent: true, as: 'customer' }), 'resource-exhausted');   // had 3 sehari
     for (let i = 0; i < 7; i++) await G('R2', 'invite', { c: ids[i], consent: true });   // Rider: tiada had (keputusan Pengasas)
     const p = await G(null, 'invitePublic', { i: tok }); expect(p.expired === false, 'belum luput');
     await db.ref('grow/inv/' + tok + '/exp').set(Date.now() - 1000);

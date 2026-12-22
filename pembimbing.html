@@ -17,6 +17,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-u
 .how b{display:block;font-size:13px;margin-top:4px}.how small{display:block;color:var(--mut);font-size:11.5px;line-height:1.35}
 .tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:10px 14px;background:rgba(245,247,251,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .tabs button{flex:1;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:12px;font:inherit;font-weight:700;font-size:13.5px;color:var(--navy);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.tabs button{min-width:0}@media(max-width:440px){.tabs{gap:4px;padding:8px 8px}.tabs button{flex-direction:column;gap:2px;font-size:11.5px;min-height:54px;padding:0 2px}}
+.vst{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}.vst.pending{background:#fef3c7;color:#92400e}.vst.approved{background:#dcfce7;color:#166534}.vst.rejected{background:#fee2e2;color:#991b1b}
+.fsel{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;background:#fff;margin:6px 0}
 .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .c{padding:4px 14px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
 .h2{font-size:17px;font-weight:800;margin:0 0 2px;color:var(--ink)}.mut{color:var(--mut);font-size:13px}.hide{display:none!important}
@@ -72,6 +75,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   <button type="button" data-t="jemput" role="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5.5 5.5-5.5s4.9 2.1 5.5 5.5M19 8v6M16 11h6"/></svg>Jemput</button>
   <button type="button" data-t="kedai" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>Promosi Kedai</button>
   <button type="button" data-t="produk" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Produk</button>
+  <button type="button" data-t="video" role="tab"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>Video</button>
   <button type="button" data-t="ganjaran" role="tab"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg>Ganjaran</button>
 </nav>
 <main class="c">
@@ -118,6 +122,28 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       <div id="ppList" style="margin-top:8px"><div class="mut">Memuatkan produk…</div></div></div>
   </section>
 
+  <!-- TAB: VIDEO AFFILIATE -->
+  <section id="p-video" class="hide">
+    <div class="card"><div class="h2">🎬 Video Affiliate</div>
+      <div class="mut">Rakam video ringkas tentang produk atau kedai di akaun TikTok, YouTube Shorts, Facebook atau Instagram Reels anda sendiri. MYRIDERKU tidak menyimpan video anda.</div>
+      <ol class="mut" style="padding-left:18px;margin:8px 0">
+        <li>Pilih produk atau kedai di bawah.</li>
+        <li>Muat naik video di media sosial anda.</li>
+        <li>Tampal pautan video di sini dan tekan <b>Hantar</b>.</li>
+        <li>Selepas Admin meluluskan, salin <b>pautan tempahan</b> video itu ke kapsyen atau bio anda. Video juga dipaparkan di halaman kedai.</li>
+      </ol>
+      <label class="mut" for="vdSel">Produk / kedai</label>
+      <select class="fsel" id="vdSel"><option value="">Memuatkan…</option></select>
+      <label class="mut" for="vdUrl">Pautan video</label>
+      <input class="srch" id="vdUrl" type="url" inputmode="url" placeholder="https://www.tiktok.com/@anda/video/…" autocomplete="off" style="margin-top:4px">
+      <label class="mut" for="vdCap">Ayat ringkas (pilihan)</label>
+      <input class="srch" id="vdCap" maxlength="120" placeholder="cth. Nasi kerabu paling sedap dekat rumah saya!" autocomplete="off" style="margin-top:4px">
+      <button class="btn" id="vdGo" type="button" style="width:100%;margin-top:6px">Hantar untuk semakan</button>
+      <div class="mut" id="vdMsg" role="status" aria-live="polite" style="margin-top:6px"></div>
+    </div>
+    <div class="card"><div class="h2">Video saya</div><div id="vdList"><div class="mut">Memuatkan…</div></div></div>
+  </section>
+
   <!-- TAB 3: GANJARAN -->
   <section id="p-ganjaran" class="hide">
     <div class="stats">
@@ -148,7 +174,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   firebase.initializeApp(c); if(as){ firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as; document.getElementById('back').href=as+'.html'; }
 })();
 </script>
-<script src="v81-callables.js?v=114"></script>
+<script src="v81-callables.js?v=115"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=1"></script>
 <script src="myriderku-pro.js?v=12-mg"></script>
@@ -169,12 +195,12 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   var q=window.MYRIDERKU_ROLE?'&app='+window.MYRIDERKU_ROLE:''; $('wdBtn').href='pengeluaran.html?as=mentor'+q; $('bankBtn').href='bank.html?as=mentor'+q;
 
   /* ---- Tab ---- */
-  var TABS=['jemput','kedai','produk','ganjaran'], cur=null;
+  var TABS=['jemput','kedai','produk','video','ganjaran'], cur=null;
   function tab(t){ if(TABS.indexOf(t)<0) t=ROLE==='vendor'?'kedai':'jemput'; cur=t;
     TABS.forEach(function(x){ $('p-'+x).classList.toggle('hide',x!==t||!D); });
     Array.prototype.forEach.call($('tabs').children,function(b){ var on=b.getAttribute('data-t')===t; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
     try{ history.replaceState(null,'','#'+t); }catch(e){}
-    if(t==='kedai') loadShops(); if(t==='produk') loadProds(); }
+    if(t==='kedai') loadShops(); if(t==='produk') loadProds(); if(t==='video') loadVideos(); }
   $('tabs').onclick=function(e){ var b=e.target.closest('[data-t]'); if(b){ tab(b.getAttribute('data-t')); scrollTo({top:$('tabs').offsetTop-2,behavior:'smooth'}); } };
 
   function copy(t,msg){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ toast(msg||'Disalin ✓') },function(){ prompt('Salin:',t) }); }
@@ -190,6 +216,29 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   $('ppQ').oninput=drawProds;
   $('ppList').onclick=function(e){ var b=e.target.closest('[data-ps]'); if(!b||!MYCODE) return; var x=PRODS[+b.getAttribute('data-ps')];
     share({title:x.n,sheetTitle:'Kongsi produk',url:prodUrl(x),text:'Hai 😊 Cuba '+x.n+' dari '+x.shop+' di MYRIDERKU ('+rm(x.price)+'). Pesan di sini:'}); };
+
+  /* ---- Video Affiliate ---- */
+  var VST={pending:'Menunggu semakan',approved:'Diluluskan',rejected:'Tidak diluluskan'}, VPL={tiktok:'TikTok',youtube:'YouTube',facebook:'Facebook',instagram:'Instagram'}, VIDS=[];
+  function vidLink(x){ return prodUrl({v:x.v,pid:x.pid||''}).replace('&p=&','&')+'&vd='+encodeURIComponent(x.id); }
+  function fillVdSel(){ var o='<option value="">— Pilih —</option>', seen={};
+    (PRODS||[]).forEach(function(x,i){ if(!seen[x.v]){ seen[x.v]=1; o+='<option value="s:'+esc(x.v)+'">🏪 '+esc(x.shop)+' (kedai)</option>'; } o+='<option value="p:'+i+'">• '+esc(x.n)+' · '+esc(x.shop)+'</option>'; });
+    $('vdSel').innerHTML=(PRODS&&PRODS.length)?o:'<option value="">Belum ada produk berkomisen</option>'; }
+  function drawVideos(){ $('vdList').innerHTML=VIDS.length?VIDS.map(function(x,i){ var s=x.stats||{};
+      return '<div class="li" style="flex-wrap:wrap"><div class="l" style="flex:1;min-width:0"><b>'+esc(x.title)+'</b><span class="mut">'+esc(VPL[x.plat]||x.plat)+' · <span class="vst '+esc(x.status)+'">'+esc(VST[x.status]||x.status)+'</span></span>'+(x.note&&x.status==='rejected'?'<span class="mut">Sebab: '+esc(x.note)+'</span>':'')+(x.status==='approved'?'<span class="mut">'+(s.orders||0)+' pesanan · '+(s.sales||0)+' selesai · komisen '+rm((s.sen||0)/100)+'</span>':'')+'</div>'+
+        '<div class="r" style="display:flex;gap:6px">'+(x.status==='approved'?'<button class="btn sm" type="button" data-vc="'+i+'">Salin pautan tempahan</button>':'')+'<a class="btn sm" style="background:#64748b" href="'+esc(x.url)+'" target="_blank" rel="noopener">Lihat</a><button class="btn sm" style="background:#94a3b8" type="button" data-vx="'+i+'" aria-label="Buang video">Buang</button></div></div>'; }).join(''):'<div class="mut">Belum ada video. Hantar video pertama anda di atas.</div>'; }
+  function loadVideos(){ if(typeof V.affVideo!=='function'){ $('vdList').innerHTML='<div class="mut">Muat semula halaman.</div>'; return; }
+    if(!PRODS) V.affiliateProducts().then(function(r){ PRODS=(r.data&&r.data.products)||[]; fillVdSel(); },function(){}); else fillVdSel();
+    V.affVideo('mine',{}).then(function(r){ VIDS=(r.data&&r.data.videos)||[]; drawVideos(); },function(e){ $('vdList').innerHTML='<div class="mut">Tidak dapat memuatkan: '+esc(e&&e.message||'cuba lagi')+'</div>'; }); }
+  $('vdGo').onclick=function(){ var sv=$('vdSel').value, b=this, d={url:$('vdUrl').value.trim(),cap:$('vdCap').value.trim()};
+    if(!sv){ $('vdMsg').textContent='Pilih produk atau kedai dahulu.'; return; }
+    if(sv.indexOf('s:')===0) d.v=sv.slice(2); else { var x=PRODS[+sv.slice(2)]; d.v=x.v; d.pid=x.pid; }
+    if(!d.url){ $('vdMsg').textContent='Tampal pautan video.'; $('vdUrl').focus(); return; }
+    b.disabled=true; $('vdMsg').textContent='Menghantar…';
+    V.affVideo('submit',d).then(function(r){ $('vdUrl').value=''; $('vdCap').value=''; $('vdMsg').textContent='✅ Dihantar. Admin akan menyemak video anda.'; VIDS.unshift(r.data.video); drawVideos(); },function(e){ $('vdMsg').textContent=(e&&e.message)||'Gagal. Cuba lagi.'; }).then(function(){ b.disabled=false; }); };
+  $('vdList').onclick=function(e){ var c=e.target.closest('[data-vc]'), x=e.target.closest('[data-vx]');
+    if(c){ var u=vidLink(VIDS[+c.getAttribute('data-vc')]); (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){ toast('Pautan disalin. Tampal di kapsyen atau bio video anda.'); },function(){ prompt('Salin pautan ini:',u); }); }
+    if(x){ var v=VIDS[+x.getAttribute('data-vx')]; if(!confirm('Buang video ini daripada MYRIDERKU? Video di media sosial anda tidak terjejas.')) return;
+      V.affVideo('remove',{id:v.id}).then(function(){ VIDS=VIDS.filter(function(y){ return y.id!==v.id; }); drawVideos(); },function(er){ toast((er&&er.message)||'Gagal'); }); } };
 
   function share(o){ if(P&&P.share) return P.share(o); location.href='https://wa.me/?text='+encodeURIComponent(o.text+' '+o.url); }
 

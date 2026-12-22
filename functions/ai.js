@@ -1,7 +1,7 @@
 /* MYRIDERKU AI — pembantu pintar untuk Customer, Rider, Vendor dan Admin.
    SENI BINA BEBAS PENYEDIA: penyesuai "OpenAI-compatible Chat Completions" (POST {baseUrl} → choices[0].message.content),
    digunakan oleh DeepSeek, OpenAI dan banyak penyedia lain. Penyedia/model/URL ditetapkan Admin di settings/ai.
-   KUNCI API: hanya dalam Secret Manager (AI_API_KEY). Tidak pernah dihantar ke pelayar, tidak disimpan dalam RTDB.
+   KUNCI API: hanya dalam pembolehubah persekitaran pelayan AI_API_KEY (Vercel → Environment Variables; atau Secret Manager di Firebase). Tidak pernah dihantar ke pelayar, tidak disimpan dalam RTDB.
    FAIL-CLOSED: jika AI dimatikan, kunci tiada/placeholder, model tiada, bajet/had dicapai → tiada panggilan keluar;
    pengguna melihat status "belum aktif". Tiada jawapan simulasi.
    KAWALAN KOS: had soalan per pengguna sehari, had global sehari, had token & bajet USD sebulan, maxTokens setiap jawapan.
@@ -12,6 +12,9 @@ const { HttpsError } = require('firebase-functions/v2/https');
 const { tx } = require('./lib/tx');
 
 const PRESETS = {
+  // Percuma (had harian penyedia): Google Gemini (aistudio.google.com) & Groq (console.groq.com) — kedua-duanya OpenAI-compatible.
+  gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-2.5-flash-lite', free: true },
+  groq: { baseUrl: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile', free: true },
   deepseek: { baseUrl: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat' },
   openai: { baseUrl: 'https://api.openai.com/v1/chat/completions', model: '' },
   custom: { baseUrl: '', model: '' }
@@ -88,11 +91,11 @@ module.exports = (db, requireAuth, isAdmin, keyParam) => {
       }
       if (role === 'rider') {
         const r = (await db.ref('riders/' + uid).once('value')).val() || {};
-        return `Tarikh: ${today}. Rider: ${String(r.name || '-').slice(0, 40)}; status: ${r.online ? 'online' : 'offline'}; kenderaan: ${String(r.vehicle || '-').slice(0, 20)}; diluluskan: ${r.approved === true ? 'ya' : 'belum'}.`;
+        return `Tarikh: ${today}. Peranan: Rider; status: ${r.online ? 'online' : 'offline'}; kenderaan: ${String(r.vehicle || '-').slice(0, 20)}; diluluskan: ${r.approved === true ? 'ya' : 'belum'}.`;
       }
       if (role === 'customer') {
         const c = (await db.ref('customers/' + uid).once('value')).val() || {};
-        return `Tarikh: ${today}. Pelanggan: ${String(c.name || '-').slice(0, 40)}. Perkhidmatan aktif: penghantaran barang/makanan & marketplace kedai, bayaran tunai (COD).`;
+        return `Tarikh: ${today}. Peranan: Pelanggan. Perkhidmatan aktif: penghantaran barang/makanan & marketplace kedai, bayaran tunai (COD).`;
       }
       return `Tarikh: ${today}.`;
     } catch (e) { return `Tarikh: ${today}.`; }

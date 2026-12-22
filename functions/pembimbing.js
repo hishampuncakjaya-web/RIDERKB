@@ -366,6 +366,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     if (created) {
       await ensure(pa.uid);
       await db.ref('pembimbing/' + pa.uid + '/rewards/' + id).set({ amountSen: pa.sen, kind: 'product_aff', orderId, status: 'pending', at: Date.now() });
+      if (pa.vd && /^[A-Za-z0-9_-]{6,40}$/.test(pa.vd)) await tx(db.ref('affVideos/' + pa.vd + '/stats'), (s) => { s = s || {}; return { orders: s.orders || 0, sales: (s.sales || 0) + 1, sen: (s.sen || 0) + pa.sen }; });
     }
     return id;
   };

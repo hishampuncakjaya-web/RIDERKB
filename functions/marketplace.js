@@ -40,7 +40,8 @@ function priceCart(menu, items) {
   return { items: out, sub, markup, total: r2(sub + markup) };
 }
 
-module.exports = (db, requireAuth, isAdmin) => {
+module.exports = (db, requireAuth, isAdmin, deps) => {
+  deps = deps || {};
   const api = {};
 
   api.createMarketplaceOrder = async (req) => {
@@ -68,6 +69,7 @@ module.exports = (db, requireAuth, isAdmin) => {
             if (pct >= 1 && pct <= 30) { const a = Math.round(x.p * 100 * x.q * pct / 100); if (a > 0) { it[k] = { id: x.id, pct, sen: a }; sen += a; } }
           });
           if (sen > 0) paff = { uid: affUid, code: affCode, sen, items: it, self: affUid === uid };
+          if (paff && d.affVd && deps.affVid) { try { paff.vd = await deps.affVid.attachOrder(String(d.affVd), affCode, vendorUid); } catch (_) {} }
         }
       } catch (e) { console.error('paff', e.message); }
     }
@@ -97,7 +99,7 @@ module.exports = (db, requireAuth, isAdmin) => {
       escrow: 1,                                              // Escrow wallet (Pengasas, Dis 2026): penyelesaian tunai melalui wallet
     };
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
-    if (paff) od.paff = { code: paff.code, sen: paff.sen, items: paff.items };   // paparan Vendor; pemilik komisen disimpan di paffOrders (pelayan sahaja)
+    if (paff) od.paff = Object.assign({ code: paff.code, sen: paff.sen, items: paff.items }, paff.vd ? { vd: paff.vd } : {});   // paparan Vendor; pemilik komisen disimpan di paffOrders (pelayan sahaja)
     if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
     const claim = await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (cur) => (cur !== null ? undefined : od));
     if (!claim.committed) {
@@ -106,7 +108,7 @@ module.exports = (db, requireAuth, isAdmin) => {
       throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
     }
     await db.ref('mkIndex/' + orderId).set({ vendorUid, customerUid: uid, at: now });
-    if (paff) await db.ref('paffOrders/' + orderId).set({ uid: paff.uid, code: paff.code, sen: paff.sen, vendorUid, self: paff.self || null, at: now });
+    if (paff) await db.ref('paffOrders/' + orderId).set({ uid: paff.uid, code: paff.code, sen: paff.sen, vendorUid, self: paff.self || null, vd: paff.vd || null, at: now });
     await custGuard.record(db, uid, orderId, 'm', pay, vendorUid);
     if (od.payHold) {
       await db.ref('payQueue/' + orderId).set({ kind: 'kedai', vendorUid, at: now, payBy: od.payment.payBy });

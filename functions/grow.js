@@ -24,7 +24,7 @@ const { screen } = require('./social');
 
 const STATES = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'W.P. Kuala Lumpur', 'W.P. Labuan', 'W.P. Putrajaya'];
 const OTHER = 'Lain-lain';
-const DEF = { missMin: 3, missDays: 30, supportShow: 5, invOrdersMin: 3, invDays: 90, invPerDayVendor: 5, invPerDayRider: 0, invExpDays: 14, suggestPerDay: 5, missPerDay: 20, scoutPerDay: 20, missionMin: 2, battleActivate: 10, battleOrderCap: 30 };
+const DEF = { missMin: 3, missDays: 30, supportShow: 5, invOrdersMin: 3, invDays: 90, invPerDayVendor: 5, invPerDayRider: 0, invPerDayCustomer: 3, invExpDays: 14, suggestPerDay: 5, missPerDay: 20, scoutPerDay: 20, missionMin: 2, battleActivate: 10, battleOrderCap: 30 };
 const SHOW = ['dicari', 'dijemput', 'mendaftar', 'aktif'];
 const OPEN = ['dicari', 'dijemput'];
 const BUY = { 'Tapau Makanan': 'makan', 'Beli Barang / Pasar': 'barang' };
@@ -231,7 +231,7 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     stat('miss');
     return { ok: true };
   };
-  /** Jemput Peniaga — Rider / Vendor yang diluluskan sahaja; persetujuan wajib. */
+  /** Jemput Peniaga — Rider / Vendor yang diluluskan, atau Pelanggan berdaftar (≥ 24 jam); persetujuan wajib. */
   ops.invite = async (uid, d) => {
     await need('jemputPeniaga', 'Jemput Peniaga');
     if (!uid) throw new HttpsError('unauthenticated', 'Sila log masuk.');
@@ -239,17 +239,20 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     const cid = String(d.c || ''); if (!KEY.test(cid)) throw new HttpsError('invalid-argument', 'Kedai tidak sah.');
     const [r, v] = await Promise.all([val('riders/' + uid), val('vendors/' + uid)]);
     const okR = r && r.approved === true && r.suspended !== true, okV = v && v.approved === true && v.suspended !== true;
-    const role = d.as === 'vendor' && okV ? 'vendor' : okR ? 'rider' : okV ? 'vendor' : null;
-    if (!role) throw new HttpsError('permission-denied', 'Hanya Rider atau Vendor yang diluluskan boleh menjemput peniaga.');
+    let role = d.as === 'vendor' && okV ? 'vendor' : d.as === 'customer' ? null : okR ? 'rider' : okV ? 'vendor' : null, cu = null;
+    // Pelanggan berdaftar juga boleh menjemput (strategi MYRIDERKU merebak): akaun ≥ 24 jam, tidak disekat, had harian.
+    if (!role) { cu = await val('customers/' + uid); if (cu && cu.status !== 'blocked' && await counted(uid)) role = 'customer'; }
+    if (!role && d.as === 'customer') throw new HttpsError('permission-denied', 'Jemput Peniaga dibuka untuk akaun Pelanggan berdaftar yang berumur sekurang-kurangnya 24 jam. Cuba lagi esok.');
+    if (!role) throw new HttpsError('permission-denied', 'Hanya Rider, Vendor atau Pelanggan berdaftar boleh menjemput peniaga.');
     const c = await val('grow/cand/' + cid);
     if (!c || !OPEN.includes(c.status)) throw new HttpsError('failed-precondition', 'Kedai ini tidak lagi menerima jemputan.');
     const C = await cfg(), now = Date.now();
     const prev = await val('grow/invBy/' + uid + '/' + cid);
     if (prev) { const iv = await val('grow/inv/' + prev); if (iv && iv.exp > now) return { ok: true, tok: prev, url: 'jemput.html?i=' + prev, again: true }; }
-    await limit(uid, 'invite', role === 'rider' ? C.invPerDayRider : C.invPerDayVendor);
+    await limit(uid, 'invite', role === 'rider' ? C.invPerDayRider : role === 'customer' ? (C.invPerDayCustomer || 3) : C.invPerDayVendor);
     const code = await ensureCode(uid);
     const tok = crypto.randomBytes(12).toString('hex').slice(0, 20);
-    const name = role === 'vendor' ? clean(((await val('vshops/' + uid)) || {}).name || v.shop || 'Kedai MYRIDERKU', 30) : short(r.name, 'Rider');
+    const name = role === 'vendor' ? clean(((await val('vshops/' + uid)) || {}).name || v.shop || 'Kedai MYRIDERKU', 30) : role === 'customer' ? short(cu && cu.name, 'Pelanggan MYRIDERKU') : short(r.name, 'Rider');
     await db.ref('grow/inv/' + tok).set({ cid, by: uid, role, n: name, code: code || null, at: now, exp: now + C.invExpDays * DAY });
     await db.ref('grow/invBy/' + uid + '/' + cid).set(tok);
     if (c.status === 'dicari') await db.ref('grow/cand/' + cid).update({ status: 'dijemput', updatedAt: now });

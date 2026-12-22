@@ -134,6 +134,30 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
     ok(a === pCode && b === null, a + ' / ' + b);
     await cc.close();
   });
+  await T('Video Affiliate: tab Video → pilih produk + tampal pautan TikTok → "Menunggu semakan"; pautan palsu ditolak', async () => {
+    await pp.goto('http://127.0.0.1:8088/pembimbing.html'); await pp.waitForFunction(() => /^MR/.test(document.getElementById('code').textContent), null, { timeout: 30000 });
+    await pp.click('#tabs [data-t="video"]');
+    await pp.waitForFunction(() => document.querySelectorAll('#vdSel option').length > 2, null, { timeout: 20000 });
+    await pp.selectOption('#vdSel', 'p:0');
+    await pp.fill('#vdUrl', 'https://contoh-palsu.test/video'); await pp.click('#vdGo');
+    await pp.waitForFunction(() => /tidak sah/.test(document.getElementById('vdMsg').textContent), null, { timeout: 15000 });
+    await pp.fill('#vdUrl', 'https://www.tiktok.com/@affiliate.ujian/video/7301234567890123499'); await pp.fill('#vdCap', 'Wajib cuba!'); await pp.click('#vdGo');
+    await pp.waitForFunction(() => /Menunggu semakan/.test(document.getElementById('vdList').textContent), null, { timeout: 15000 });
+    if (SHOTS) await pp.screenshot({ path: SHOTS + '/affiliate-video.png' });
+  });
+  await T('Video diluluskan → dipaparkan di halaman kedai sebagai pautan (tanpa kod/identiti Affiliate)', async () => {
+    const all = (await dbGet('affVideos')) || {}; const id = Object.keys(all)[0];
+    ok(id && all[id].status === 'pending' && all[id].v === vUid, JSON.stringify(all));
+    await dbPut('affVideos/' + id + '/status', 'approved'); await dbPut('affVideoShop/' + vUid + '/' + id, Date.now());
+    const cc = await ctx(), pc = await cc.newPage(); pc.on('pageerror', (e) => errs.push('customer-vid :: ' + e.message));
+    await pc.goto('http://127.0.0.1:8088/customer-shop.html?kedai=' + vUid);
+    await pc.waitForSelector('#vidBox a[href*="tiktok.com"]', { timeout: 30000 }).catch(async (e) => {
+      const dbg = await pc.evaluate(async (v) => { try { const r = await MYRIDERKU_V81.affVideo('shop', { v }); return 'r=' + JSON.stringify(r.data) + ' box=' + !!document.getElementById('vidBox'); } catch (er) { return 'err=' + er.code + ' ' + er.message + ' box=' + !!document.getElementById('vidBox'); } }, vUid);
+      throw new Error(dbg);
+    });
+    const t = await pc.textContent('#vidBox'); ok(/Video tentang kedai ini/.test(t) && /Nasi Kerabu/.test(t) && !t.includes(pCode), t);
+    await cc.close();
+  });
   await T('Tiada ralat JavaScript', async () => ok(errs.length === 0, errs.join(' | ')));
   await br.close();
   for (const r of R) console.log(r[0] + ' | ' + r[1] + (r[2] ? ' || ' + r[2] : ''));

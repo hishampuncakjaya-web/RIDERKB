@@ -62,17 +62,17 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
 </div>
 <script>
 (function(){ /* ?as=rider|vendor guna sesi log masuk app berkenaan */
-  var as=(/[?&]as=(rider|vendor)\b/.exec(location.search)||[])[1]||'rider', c=window.RKB_CFG.firebase;
-  firebase.initializeApp(c); firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as; document.getElementById('back').href=as+'.html';
+  var as=(/[?&]as=(rider|vendor|customer)\b/.exec(location.search)||[])[1]||'rider', c=window.RKB_CFG.firebase;
+  firebase.initializeApp(c); if(as!=='customer') firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as==='customer'?'':as; window.MRK_AS=as; document.getElementById('back').href=as+'.html';
 })();
 </script>
-<script src="v81-callables.js?v=114"></script>
+<script src="v81-callables.js?v=115"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="mrk-grow.js?v=2"></script>
 <script>
 (function(){
-  var $=function(i){return document.getElementById(i)}, ROLE=window.MYRIDERKU_ROLE, G=window.MRKGrow, esc=G.esc, app=firebase.app(ROLE);
+  var $=function(i){return document.getElementById(i)}, ROLE=window.MRK_AS, G=window.MRKGrow, esc=G.esc, app=ROLE==='customer'?firebase.app():firebase.app(ROLE);
   var area=G.myState(), items=[], states=[], geo=null;
   function toast(t){ $('msg').classList.remove('hide'); $('msg').textContent=t; setTimeout(function(){ if(items.length) $('msg').classList.add('hide'); },4000); }
   window.toast=toast;
@@ -160,7 +160,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
   }
   app.auth().onAuthStateChanged(function(u){
     if(u) return load();
-    $('msg').innerHTML='Sila log masuk di <a href="'+ROLE+'.html">app '+(ROLE==='vendor'?'Vendor':'Rider')+'</a> dahulu.';
+    $('msg').innerHTML='Sila log masuk di <a href="'+(ROLE==='customer'?'akaun.html':ROLE+'.html')+'">'+(ROLE==='vendor'?'app Vendor':ROLE==='customer'?'akaun MYRIDERKU anda':'app Rider')+'</a> dahulu.';
   });
 })();
 </script>

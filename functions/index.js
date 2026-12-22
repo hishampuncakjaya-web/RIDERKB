@@ -986,7 +986,10 @@ exports.aiAsk = onCall({ region: REGION, secrets: [AI_API_KEY], timeoutSeconds: 
 exports.adminAiConfig = onCall({ region: REGION, secrets: [AI_API_KEY] }, ai.adminAiConfig);
 exports.adminAiUsage = onCall({ region: REGION }, ai.adminAiUsage);
 
-const mk = require("./marketplace")(db, requireAuth, isAdmin);
+/* Video Affiliate (affvideo.js): pautan video TikTok/YouTube/Facebook/Instagram → semakan Admin → dipaparkan di kedai (kos sifar). */
+const affVid = require("./affvideo")(db, requireAuth, isAdmin, { notify: (uid, title, body) => push.toUser(uid, null, { title, body, url: "pembimbing.html#video", tag: "affvideo" }) });
+exports.affVideo = onCall({ region: REGION }, affVid.affVideo);
+const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid });
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);
 exports.riderSaveProof = onCall({ region: REGION }, mk.riderSaveProof);
