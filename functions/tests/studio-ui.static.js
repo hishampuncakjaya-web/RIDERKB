@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
     aiStatus: (role) => { CALLS.push(['aiStatus', role]); return Promise.resolve({ data: { active: true, remaining: 5 } }); },
     aiAsk: (role, m, h, mode) => { CALLS.push(['aiAsk', role, m, mode]); return Promise.resolve({ data: { answer: 'Kapsyen AI 🚀 ' + (m.match(/https?:\S+/) || [''])[0].replace(/\.$/, '') + ' #MYRIDERKU', remaining: 4 } }); },
     pembimbingDashboard: () => Promise.resolve({ data: { code: 'MRV1', url: 'https://riderkb.test/r/MRV1' } }) }; });
-  await p.addScriptTag({ url: '/qrcode.js' }); await p.addScriptTag({ url: '/myriderku-pro.js' });
+  await p.addScriptTag({ url: '/myriderku-pro.js' });
   const res = [];
   const ok = (c, m) => { res.push((c ? 'PASS ' : 'FAIL ') + m); };
   await p.evaluate(() => MRPro.fab('customer', { bottom: 210 }));
@@ -25,6 +25,7 @@ const { chromium } = require('playwright');
   ok(call && call[3] === 'promo' && /Platform: Facebook/.test(call[2]) && /https:\/\/riderkb\.test\/r\/MRV1/.test(call[2]), 'aiAsk mode promo dengan pautan rujukan pengguna');
   ok(/MRV1/.test(v), 'Kapsyen dipaparkan & boleh diubah');
   await p.locator('#stPo').click(); await p.waitForSelector('#stImg img', { timeout: 8000 }).then(() => ok(true, 'Poster ber-QR dijana')).catch(() => ok(false, 'poster'));
+  ok(await p.evaluate(() => typeof window.qrcode === 'function'), 'qrcode.js dimuat automatik (halaman tanpa qrcode.js)');
   // Video Promosi 9:16 (dijana dalam pelayar)
   await p.locator('#stVd').click(); await p.waitForSelector('#stImg video', { timeout: 30000 }).then(() => ok(true, 'Video promosi dijana')).catch(async () => ok(false, 'video: ' + await p.textContent('#stM2')));
   const vi = await p.evaluate(async () => { const v = document.querySelector('#stImg video'); if (!v) return null; await new Promise(r => { if (v.readyState >= 1) r(); else v.onloadedmetadata = r; setTimeout(r, 4000); }); return { w: v.videoWidth, h: v.videoHeight, m: document.querySelector('#stM2').textContent }; });

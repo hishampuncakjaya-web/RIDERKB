@@ -246,7 +246,15 @@
     return n;
   }
   /** o: {kicker, title, body, foot, stars, url, img(dataURL)} → Promise<{dataUrl, blob}> */
+  /* qrcode.js dimuat bila perlu (tidak semua halaman memuatkannya) — tanpa ini QR poster/video kosong */
+  var qrP = null;
+  function loadQR() {
+    if (g.qrcode) return Promise.resolve(true);
+    if (!qrP) qrP = new Promise(function (r) { var sc = d.createElement('script'); sc.src = '/qrcode.js'; sc.onload = function () { r(!!g.qrcode); }; sc.onerror = function () { qrP = null; r(false); }; d.head.appendChild(sc); });
+    return qrP;
+  }
   function makeCard(o) {
+    if (o && o.qr && o.url && !g.qrcode && !o._q) return loadQR().then(function () { return makeCard(Object.assign({}, o, { _q: 1 })); });
     return new Promise(function (ok) {
       var W = 1080, H = 1350, c = document.createElement('canvas');
       c.width = W; c.height = H;
@@ -599,6 +607,7 @@
     return null;
   }
   function makeVideo(o) {
+    if (o && o.url && !g.qrcode && !o._q) return loadQR().then(function () { return makeVideo(Object.assign({}, o, { _q: 1 })); });
     return new Promise(function (ok, bad) {
       var type = pickType(); if (!type) return bad(new Error('Rakaman video tidak disokong.'));
       var W = 720, H = 1280, c = d.createElement('canvas'); c.width = W; c.height = H;
