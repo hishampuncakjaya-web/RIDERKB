@@ -32,6 +32,7 @@
       },
       ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
     },
+    "duta": { "w": { "$wk": { ".indexOn": ["p"] } } },
     "vshops": {
       "$uid": {
         ".read": true,

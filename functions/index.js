@@ -1000,7 +1000,12 @@ exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplace
 exports.riderSaveProof = onCall({ region: REGION }, mk.riderSaveProof);
 exports.riderPublishLocation = onCall({ region: REGION }, mk.riderPublishLocation);
 
+/* Liga Duta: persaingan menyebarkan MYRIDERKU (mata daripada hasil sebenar sahaja). */
+const duta = require("./duta")(db, requireAuth, { push });
+exports.dutaBoard = onCall({ region: REGION }, duta.dutaBoard);
+exports.dutaWeekly = onSchedule({ schedule: "5 0 * * 1", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 120 }, async () => { await duta.weekly(); });
 const pb = require("./pembimbing")(db, requireAuth, isAdmin, {
+  duta,
   landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/",
   preview: (req, res) => seo.shopPage(req, res),   // bot pratonton pautan (WhatsApp/FB/Telegram) → kad kedai bergambar, klik tidak dikira
   accountCreated: async (uid) => Date.parse((await getAuth().getUser(uid)).metadata.creationTime),

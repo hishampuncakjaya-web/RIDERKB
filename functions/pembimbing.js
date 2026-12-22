@@ -43,6 +43,13 @@ async function roleOf(db, uid) {
 
 module.exports = (db, requireAuth, isAdmin, opts = {}) => {
   const landing = opts.landing || 'https://riderkb-fe7e1.web.app/';
+  /* Liga Duta (duta.js): mata daripada hasil sebenar. Tidak sekali-kali menggagalkan aliran wang/rujukan. */
+  // Ditunggu (await) supaya tiada tulisan serentak dengan transaksi root aliran pesanan; ralat ditelan.
+  const duta = async (fn) => { try { if (opts.duta) await fn(opts.duta); } catch (e) { console.error('duta', e); } };
+  const dutaOrder = async (D, mentorUid, menteeUid, orderId) => {
+    const f = await tx(db.ref('duta/first/' + mentorUid + '_' + menteeUid), (v) => (v ? undefined : Date.now()));
+    return D.award(mentorUid, f.committed ? 'first' : 'order', 'o_' + orderId, { mentee: menteeUid });
+  };
   const api = {};
 
   async function ensure(uid) {
@@ -128,6 +135,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       ok = true; return p;
     });
     if (!ok) throw new HttpsError('already-exists', 'Affiliate anda telah ditetapkan dan tidak boleh ditukar.');
+    if (!flags.length) await duta((D) => D.award(mentorUid, 'signup', 's_' + uid));   // pendaftaran berbendera fraud: tiada mata
     await Promise.all([
       db.ref('referrals/' + mentorUid + '/' + uid).set({ at: Date.now(), role: me.role, status: 'registered', flags: flags.length ? flags : null }),
       tx(db.ref('pembimbing/' + mentorUid + '/stats/signups'), (n) => (Number(n) || 0) + 1),
@@ -236,6 +244,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
         const first = await tx(db.ref('refClickGuard/' + day(Date.now()) + '/' + h), (v) => (v ? undefined : 1));
         if (first.committed) {
           const uid = (await db.ref('refCodes/' + code).once('value')).val();
+          await duta((D) => D.award(String(uid || ''), 'click', 'c' + day(Date.now()) + h));
           await Promise.all([
             tx(db.ref('refClicks/' + code + '/' + day(Date.now())), (n) => (Number(n) || 0) + 1),
             tx(db.ref('pembimbing/' + uid + '/stats/clicks'), (n) => (Number(n) || 0) + 1),
@@ -268,6 +277,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     if (created) {
       await db.ref('pembimbing/' + mentorUid + '/rewards/' + id).set({ amountSen, kind, orderId, status: 'pending', at: Date.now() });
       if (menteeUid) await db.ref('referrals/' + mentorUid + '/' + menteeUid).update({ status: 'active', lastOrderAt: Date.now() });
+      if (menteeUid && menteeUid !== mentorUid) await duta((D) => dutaOrder(D, mentorUid, menteeUid, orderId));
     }
     return id;
   };
@@ -352,6 +362,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       });
       const e = (await ref.once('value')).val() || {}, m = String(e.account || '').slice(7);
       if (out === 'reversed') { reversed++; if (m) await db.ref('pembimbing/' + m + '/rewards/' + id + '/status').set('reversed'); }
+      if ((out === 'reversed' || out === 'review') && m) await duta((D) => D.revoke(m, 'o_' + orderId));
       if (out === 'review') { review++; await flag('reward-after-refund', { uid: e.menteeUid || null, mentorUid: m || null, orderId, entryId: id, amountSen: e.amountSen || 0 }); }
     }
     return { reversed, review };
@@ -372,6 +383,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     if (created) {
       await ensure(pa.uid);
       await db.ref('pembimbing/' + pa.uid + '/rewards/' + id).set({ amountSen: pa.sen, kind: 'product_aff', orderId, status: 'pending', at: Date.now() });
+      if (!pa.self && o.customerUid && o.customerUid !== pa.uid) await duta((D) => dutaOrder(D, pa.uid, o.customerUid, orderId));
       if (pa.vd && /^[A-Za-z0-9_-]{6,40}$/.test(pa.vd)) await tx(db.ref('affVideos/' + pa.vd + '/stats'), (s) => { s = s || {}; return { orders: s.orders || 0, sales: (s.sales || 0) + 1, sen: (s.sen || 0) + pa.sen }; });
     }
     return id;
