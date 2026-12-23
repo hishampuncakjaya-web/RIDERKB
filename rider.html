@@ -130,6 +130,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
   <div class="pad" style="padding-bottom:0">
     <div class="card ridercard r26-card" style="margin:0">
       <div class="r26-status"><div><b id="onTxt">Offline</b><div class="mut" id="onSub"></div></div><button class="btn sm" id="onBtn">Mula kongsi lokasi</button></div>
+      <div id="sbBox"></div>
       <div id="earn" class="r26-earn"></div>
       <div id="wal" class="r26-wal"></div>
       <div id="jnSlot"></div><script>(function(){var go=function(){var V=window.MYRIDERKU_V81,g=document.getElementById('jnSlot');if(!V||!V.jana||!g||document.getElementById('jnLink'))return;V.jana('on',{}).then(function(r){if(!r||!r.data||!r.data.on||document.getElementById('jnLink'))return;var a=document.createElement('a');a.id='jnLink';a.href='jana.html?as=rider';a.style.cssText='display:flex;gap:12px;align-items:center;margin:10px 0;padding:14px;border-radius:16px;text-decoration:none;color:#13213C;background:#FFF8E6;border:1.5px solid #F5C451';a.innerHTML='<span style="font-size:30px">📈</span><span><b style="font-size:16px;display:block">Jana Pendapatan</b><small style="color:#5B4A2A">Langkah demi langkah untuk dapat lebih banyak pesanan &amp; pendapatan ›</small></span>';g.appendChild(a)}).catch(function(){})};if(document.readyState==='complete')go();else addEventListener('load',go)})();</script>
@@ -192,7 +193,8 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="mrk-sound.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=151"></script>
+<script src="v81-callables.js?v=151"></script><script src="mrk-standby.js?v=1"></script>
+<script>(function sb(n){ if(window.MRKStandby&&window.MYRIDERKU_V81&&document.getElementById('sbBox')){ MRKStandby.card(document.getElementById('sbBox')); return; } if(n<40) setTimeout(function(){sb(n+1)},500); })(0);</script>
 <script src="mrk-wrapped.js?v=1" data-role="rider" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>

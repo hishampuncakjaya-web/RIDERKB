@@ -116,7 +116,7 @@ body{padding-bottom:90px}
 <script src="mrk-grow.js?v=5"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=5"></script>
-<script src="mrk-waktu.js?v=1"></script><script src="mrk-hidup.js?v=7"></script>
+<script src="mrk-waktu.js?v=1"></script><script src="mrk-standby.js?v=1"></script><script src="mrk-hidup.js?v=8"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -649,6 +649,7 @@ function drawMenu(){
   const rv=Array.isArray(shop.reviews)?shop.reviews:Object.values(shop.reviews||{});
   const I=items(); let cat=null, h=`<button class="btn gry sm" id="bk" type="button">‹ Semua kedai</button><div class="sp-hero"><div class="sp-tools"><button type="button" id="shB" aria-label="Kongsi kedai ini">${SV(IC.share,20)}</button><button type="button" id="favB" class="${isFav(uid)?'on':''}" aria-label="Kedai kegemaran" aria-pressed="${isFav(uid)}">${SV(IC.heart,22)}</button></div>${coverHtml(uid,shop,'sp-cov')}<div class="sp-in"><h2>${esc(RKB.up(shop.name))}</h2><div class="sp-mt">${SG[uid]?'<span class="sg" title="Dikira dari pesanan sebenar 30 hari: penilaian tinggi & jarang tolak pesanan">🏅 SUPER GERAI</span>':''}${rateTag(shop)}<span>${esc(shop.cat||'')}</span></div>${shop.addr?`<div class="sp-ad">${SV(IC.pin,13)} ${esc(shop.addr)}</div>`:''}${shop.promo?`<div class="sp-pr">${SV(IC.tag,13)} ${esc(shop.promo)}</div>`:''}</div></div>${rv.length?`<div class="sp-rv">${rv.slice(0,5).map(r=>`<div class="sp-r"><div>${STAR.repeat(Math.max(1,Math.min(5,+r.s||0)))}</div><p>${esc(r.c)}</p><span>${esc(r.n)}</span></div>`).join('')}</div>`:''}`;
   if(VL.length) h+=`<div class="vc-row">${VL.map(x=>`<button type="button" class="vc-chip ${VC.code===x.code?'on':''}" data-vc="${esc(x.code)}"><b>${x.cop?'🎫':x.tier?({perak:'🥈',emas:'🥇',platinum:'💎'}[x.tier]||'🎟️'):'🎟️'} ${x.pct}%</b><span>${x.cop?'Ganjaran Kad Cop · ':''}${esc(x.code)}${x.tierN?' · VIP '+esc(x.tierN)+'+':''}${+x.min?' · min '+rm(x.min):''}</span><i>${VC.code===x.code?'✓ Dipilih':'Guna'}</i></button>`).join('')}</div>`;
+  h+='<div id="sbC"></div>';   /* 🛵 Rider Standby */
   if(SI.length) h+=SI.map(x=>`<div class="card" style="background:#FFF7ED;border:1px solid #FED7AA;margin:8px 0">📣 <b>Daripada kedai</b> <span class="mut">· ${new Date(x.at).toLocaleDateString('ms-MY')}</span><div style="margin-top:4px">${esc(x.text)}</div></div>`).join('');
   if(CP&&CP.cfg){ const n=+CP.n||0, t=CP.cfg.n; h+=`<div class="card" style="margin:8px 0"><b>🎫 Kad Cop Setia</b><div class="mut">Kumpul ${t} cop → diskaun ${CP.cfg.pct}% untuk pesanan seterusnya${+CP.cfg.min?' (belanja min '+rm(CP.cfg.min)+')':''}. 1 cop setiap pesanan selesai, maksimum 1 sehari.</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${Array.from({length:t},(_,i)=>`<span style="width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:2px dashed #E11D48;${i<n?'background:#E11D48;color:#fff;border-style:solid':''}">${i<n?'✓':i+1}</span>`).join('')}</div><div class="mut" style="margin-top:6px">${CP.n==null?'Log masuk untuk mula kumpul cop.':(t-n)+' cop lagi untuk ganjaran.'}${(CP.ganjaran||[]).length?' <b>Anda ada '+CP.ganjaran.length+' ganjaran — pilih 🎫 di atas.</b>':''}</div></div>` }
   if(GR.gid&&GR.data&&GR.data.v===uid) h+=grHtml(); else if(FF.pesanBersama) h+=`<button class="btn gry sm" id="grBtn" type="button" style="margin:8px 0">👥 Pesan Bersama rakan · satu penghantaran</button>`;
@@ -659,6 +660,7 @@ function drawMenu(){
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
   h+='<div id="vidBox"></div>';
   view(h); cartBar(); shopVideos(uid); cxFill();
+  try{ if(window.MRKStandby&&shop.lat!=null) MRKStandby.badge(document.getElementById('sbC'),{lat:shop.lat,lng:shop.lng}); }catch(_){}
   { const pid=Q.get('p'); if(pid&&!drawMenu._p){ const el=[...document.querySelectorAll('.it[data-pid]')].find(e=>e.dataset.pid===pid); if(el){ drawMenu._p=1; el.style.outline='3px solid #f59e0b'; el.style.borderRadius='12px'; setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),200);
     if(Q.get('add')==='1') setTimeout(()=>{ const pb=document.querySelector('.it[data-pid="'+CSS.escape(pid)+'"] [data-d="1"]'); if(pb&&!pb.disabled){ pb.click(); toast('✅ '+((menu[pid]&&menu[pid].n)||'Item')+' ditambah ke troli') } },300); } } }
   $('#bk').onclick=home;

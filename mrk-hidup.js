@@ -218,7 +218,8 @@
   }
 
   /* 🏆 Raja Jemput — papan sebenar daripada pelayan (raja.js). Tiada hadiah wang; kedudukan, mahkota & lencana Pembuka Kawasan. */
-  function raja(anchor) {
+  function raja(anchor, o) {
+    o = o || {}; var R = o.kind === 'rider', U = R ? 'rider' : 'kedai', BID = R ? 'mhRjR' : 'mhRj', TID = BID + 'T';
     css(); var V = W.MYRIDERKU_V81; if (!anchor || !V || !V.rajaJemput) return;
     if (!d.getElementById('mhRjS')) { var st = d.createElement('style'); st.id = 'mhRjS'; st.textContent = ''
       + '@keyframes mhCrown{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-3px)}}'
@@ -236,23 +237,24 @@
       + '.mh-rj .em{padding:6px 16px 2px;font-size:13.5px;opacity:.92;line-height:1.5}'
       + '@media (prefers-reduced-motion:reduce){.mh-rj li .cr{animation:none!important}}';
       d.head.appendChild(st); }
-    var box = d.getElementById('mhRj'); if (!box) { box = d.createElement('div'); box.id = 'mhRj'; box.className = 'mh-rj'; box.style.display = 'none'; anchor.insertAdjacentElement('afterend', box); }
+    var box = d.getElementById(BID); if (!box) { box = d.createElement('div'); box.id = BID; box.className = 'mh-rj'; box.style.display = 'none'; anchor.insertAdjacentElement('afterend', box); }
     var wkEnd = 0;
     function left() { var s = Math.max(0, Math.floor((wkEnd - Date.now()) / 1000)), h = Math.floor(s / 3600); return h >= 24 ? Math.floor(h / 24) + ' hari ' + (h % 24) + ' jam' : h + ' jam ' + Math.floor(s % 3600 / 60) + ' min'; }
-    V.rajaJemput('board', {}).then(function (r) {
+    V.rajaJemput(R ? 'boardRider' : 'board', {}).then(function (r) {
       var x = r && r.data; if (!x || !x.enabled) return;
       wkEnd = x.wk + 7 * 864e5; box.style.display = '';
       var me = x.me, rows = x.week || [];
       var meTxt = !me ? 'Log masuk untuk masuk perlumbaan.'
-        : me.rank ? 'Anda <b>#' + me.rank + '</b> minggu ini · ' + me.week + ' kedai' + (me.rank > 1 && me.perlu ? ' · bawa <b>' + me.perlu + ' kedai lagi</b> untuk memintas #' + (me.rank - 1) : me.rank === 1 ? ' · 👑 <b>Anda Raja Jemput!</b> Pertahankan takhta' : '')
-        : 'Anda belum di papan. ' + (me.perlu ? 'Bawa <b>' + me.perlu + ' kedai</b> untuk masuk 10 teratas!' : 'Bawa <b>1 kedai</b> untuk menjadi Raja Jemput pertama!');
+        : me.rank ? 'Anda <b>#' + me.rank + '</b> minggu ini · ' + me.week + ' ' + U + (me.rank > 1 && me.perlu ? ' · bawa <b>' + me.perlu + ' ' + U + ' lagi</b> untuk memintas #' + (me.rank - 1) : me.rank === 1 ? ' · 👑 <b>Anda Raja Jemput' + (R ? ' Rider' : '') + '!</b> Pertahankan takhta' : '')
+        : 'Anda belum di papan. ' + (me.perlu ? 'Bawa <b>' + me.perlu + ' ' + U + '</b> untuk masuk 10 teratas!' : 'Bawa <b>1 ' + U + '</b> untuk menjadi Raja Jemput' + (R ? ' Rider' : '') + ' pertama!');
+      if (R) meTxt += '<br><small>Rider dikira selepas KYC lulus &amp; ' + (x.syarat || 5) + ' penghantaran sebenar.</small>';
       if (me && me.pembuka && me.pembuka.length) meTxt += '<br>🚩 <b>Pembuka Kawasan</b>: ' + me.pembuka.map(esc).join(', ');
-      box.innerHTML = '<div class="h"><div><b>🏆 Raja Jemput minggu ini</b><small>Siapa paling banyak membawa kedai aktif ke MYRIDERKU</small></div><div class="tm">⏳ Tamat<br><span id="mhRjT">' + left() + '</span></div></div>'
-        + (rows.length ? '<ol>' + rows.slice(0, 5).map(function (y) { return '<li class="g' + y.rank + (y.me ? ' me' : '') + '"><span class="r">' + (y.rank === 1 ? '<span class="cr">👑</span>' : y.rank) + '</span><span class="n">' + esc(y.n) + (y.me ? ' (anda)' : '') + (y.pembuka ? '<i>🚩×' + y.pembuka + '</i>' : '') + '</span><span class="p">' + y.week + ' kedai</span></li>'; }).join('') + '</ol>'
-          : '<div class="em">👑 Takhta masih kosong minggu ini! Orang pertama yang membawa kedai aktif terus menjadi <b>Raja Jemput</b>.</div>')
+      box.innerHTML = '<div class="h"><div><b>' + (R ? '🛵 Raja Jemput Rider' : '🏆 Raja Jemput') + ' minggu ini</b><small>Siapa paling banyak membawa ' + (R ? 'rider aktif' : 'kedai aktif') + ' ke MYRIDERKU</small></div><div class="tm">⏳ Tamat<br><span id="' + TID + '">' + left() + '</span></div></div>'
+        + (rows.length ? '<ol>' + rows.slice(0, 5).map(function (y) { return '<li class="g' + y.rank + (y.me ? ' me' : '') + '"><span class="r">' + (y.rank === 1 ? '<span class="cr">👑</span>' : y.rank) + '</span><span class="n">' + esc(y.n) + (y.me ? ' (anda)' : '') + (y.pembuka ? '<i>🚩×' + y.pembuka + '</i>' : '') + '</span><span class="p">' + y.week + ' ' + U + '</span></li>'; }).join('') + '</ol>'
+          : '<div class="em">👑 Takhta masih kosong minggu ini! Orang pertama yang membawa ' + (R ? 'rider aktif' : 'kedai aktif') + ' terus menjadi <b>Raja Jemput' + (R ? ' Rider' : '') + '</b>.</div>')
         + '<div class="me2">' + meTxt + '</div>'
-        + '<div class="ct"><a class="a" href="kedai-dicari.html">🔎 Cadang kedai</a><a class="b" href="pembimbing.html">🤝 Jemput pemilik kedai</a></div>';
-      setInterval(function () { var t = d.getElementById('mhRjT'); if (t) t.textContent = left(); }, 60000);
+        + (R ? '<div class="ct"><a class="a" href="pembimbing.html">🛵 Jemput kawan jadi Rider</a></div>' : '<div class="ct"><a class="a" href="kedai-dicari.html">🔎 Cadang kedai</a><a class="b" href="pembimbing.html">🤝 Jemput pemilik kedai</a></div>');
+      setInterval(function () { var t = d.getElementById(TID); if (t) t.textContent = left(); }, 60000);
     }, function () {});
   }
 

@@ -1080,6 +1080,7 @@ exports.rinduHarian = onSchedule({ schedule: "47 11 * * *", timeZone: "Asia/Kual
 const laporanM = require("./laporan")(db, requireAuth, isAdmin, { feat, push });
 exports.laporanVendor = onCall({ region: REGION }, laporanM.api.laporanVendor);
 exports.laporanMingguan = onSchedule({ schedule: "13 8 * * 1", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300 }, async () => { await laporanM.run(Date.now()); });
+exports.riderStandby = onCall({ region: REGION }, require("./standby")(db, requireAuth, isAdmin, { feat }).api.riderStandby);   /* 🛵 Rider Standby Kawasan */
 exports.waktuNiaga = onCall({ region: REGION }, require("./waktu")(db, requireAuth, isAdmin, { feat }).api.waktuNiaga);   /* ⏰ Waktu Berniaga & Cuti */
 exports.bandar = onCall({ region: REGION, memory: "512MiB" }, require("./bandar")(db, requireAuth, isAdmin, { kawasan }).api.bandar);
 const troli = require("./troli")(db, requireAuth, isAdmin, { feat, push });
