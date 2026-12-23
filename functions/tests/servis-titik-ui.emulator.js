@@ -257,6 +257,26 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     if (SHOTS) { await wait(300); await p.screenshot({ path: SHOTS + '/cb-kongsi.png' }); }
     await dbPut('settings/features/cabutanBertuah', null); await c.close();
   });
+  await T('📈 JANA PENDAPATAN: kad di app Vendor → panduan langkah demi langkah (status dari data sebenar) → langkah seterusnya → tab Affiliate', async () => {
+    await dbPut('settings/features/janaPendapatan', { on: true, by: 'ujian', at: now });
+    const c = await ctx(), v = await c.newPage(); v.on('pageerror', (e) => errs.push('jana-vendor ' + e.message));
+    await v.goto('http://127.0.0.1:8088/vendor.html');
+    await v.waitForFunction(() => window.firebase && firebase.apps.some((x) => x.name === 'vendor'), null, { timeout: 30000 });
+    await v.evaluate(() => firebase.app('vendor').auth().signInWithEmailAndPassword('kedai.tk@example.test', 'Rahsia123!')); await v.reload();
+    await v.waitForSelector('#jnLink', { timeout: 40000 });
+    ok((await v.getAttribute('#jnLink', 'href')) === 'jana.html?as=vendor', 'pautan kad');
+    await v.click('#jnLink');
+    await v.waitForSelector('.jn-s', { timeout: 40000 }).catch(async () => { throw new Error('jana: ' + (await v.textContent('#jn')).slice(0, 300)); });
+    const t = await v.textContent('#jn');
+    ok(/Jana pendapatan sebagai Vendor/.test(t) && /LANGKAH SETERUSNYA/.test(t) && /Kedai diluluskan/.test(t), 'kandungan: ' + t.slice(0, 300));
+    ok((await v.$$('.jn-s.ok')).length >= 1, 'sekurang-kurangnya satu langkah selesai');
+    ok(!/komisen|caj platform/i.test(t), 'tiada maklumat dalaman');
+    if (SHOTS) { await wait(300); await v.screenshot({ path: SHOTS + '/jn-vendor.png', fullPage: true }); }
+    await v.click('[data-t="affiliate"]'); await v.waitForFunction(() => /sebagai Affiliate/.test(document.getElementById('jn').textContent));
+    if (SHOTS) { await wait(300); await v.screenshot({ path: SHOTS + '/jn-affiliate.png', fullPage: true }); }
+    await c.close();
+  });
+
   await T('Tiada ralat JavaScript', async () => ok(!errs.length, errs.join(' ; ')));
   for (const k of ['servisRumah', 'titikAmbil', 'hantarBarang']) await dbPut('settings/features/' + k, null);
   await br.close();

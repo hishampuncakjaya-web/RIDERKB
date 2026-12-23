@@ -1089,6 +1089,8 @@ exports.tolong = onCall({ region: REGION, timeoutSeconds: 60 }, tolong.api.tolon
 /* 📍 Titik Ambil + 🛠️ Servis Rumah — di atas aliran Hantar Barang & pesanan kedai sedia ada (harga/komisen/wallet tidak berubah). */
 const titik = require("./titik")(db, requireAuth, isAdmin, { feat, push });
 exports.titik = onCall({ region: REGION, timeoutSeconds: 60 }, titik.api.titik);
+const jana = require("./jana")(db, requireAuth, isAdmin, { feat, perfStats: () => perf.stats(false) });   // cache Prestasi sedia ada (10 minit): tiada imbasan pesanan baharu
+exports.jana = onCall({ region: REGION, timeoutSeconds: 30 }, jana.api.jana);   // 📈 Jana Pendapatan: panduan langkah demi langkah (baca sahaja)
 const aktif = require("./aktif")(db, requireAuth, isAdmin, { feat });
 exports.riderAktif = onCall({ region: REGION, timeoutSeconds: 30 }, aktif.api.riderAktif);
 const hadiah = require("./hadiah")(db, requireAuth, isAdmin, { feat });
