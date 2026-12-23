@@ -1,0 +1,113 @@
+/* MYRIDERKU — 🌐 Laman utama dwibahasa (Bahasa Melayu / English).
+   BM ialah bahasa asal dalam HTML; English digunakan bila: ?lang=en, pilihan tersimpan, atau pelawat luar Malaysia
+   (zon waktu bukan Malaysia DAN bahasa pelayar bukan Melayu). Tukar bahasa = muat semula dengan ?lang=.
+   PERATURAN: teks baharu di index.html MESTI ditambah ke EN di bawah (diperiksa oleh functions/tests/lang-landing.test.js). */
+(function (g) {
+  'use strict';
+  var EN = {
+    'Utama': 'Home', 'Tentang Kami': 'About Us', 'Perkhidmatan': 'Services', 'Perniagaan': 'Business', 'Rider': 'Rider', 'Bantuan': 'Help',
+    'Masuk / Daftar': 'Sign in / Join', 'Platform tempatan untuk seluruh Malaysia': 'The local platform for all of Malaysia',
+    'Lihat Kedai Berdekatan': 'See Nearby Shops', 'Kongsi': 'Share',
+    'Lihat kedai tanpa perlu daftar. Akaun hanya diperlukan semasa membuat pesanan.': 'Browse shops without signing up. An account is only needed when you order.',
+    'Pilih pintu anda': 'Choose your door', 'Saya nak pesan': 'I want to order', 'Beli dari kedai berdekatan & jejak rider': 'Buy from nearby shops & track your rider',
+    'Saya ada kedai': 'I have a shop', 'Kedai online anda sendiri': 'Your own online shop', 'Saya nak jadi rider': 'I want to be a rider', 'Pendapatan ikut masa anda': 'Earn on your own schedule',
+    'Kenapa orang pilih MYRIDERKU?': 'Why people choose MYRIDERKU',
+    'Satu platform yang memberi manfaat kepada semua yang terlibat: pelanggan, peniaga dan rider tempatan.': 'One platform that benefits everyone involved: customers, local businesses and local riders.',
+    'Untuk Pelanggan': 'For Customers', 'Kedai tempatan berdekatan dalam satu app': 'Nearby local shops in one app', 'Jejak rider anda secara langsung di peta': 'Track your rider live on the map',
+    'Bayar online atau tunai': 'Pay online or cash', 'Lihat kedai →': 'See shops →', 'Untuk Peniaga': 'For Businesses', 'Kedai online anda sendiri, siap dengan menu': 'Your own online shop, complete with a menu',
+    'Pautan & kod QR promosi untuk dikongsi': 'Promo links & QR codes to share', 'Rider tempatan menghantar pesanan anda': 'Local riders deliver your orders', 'Buka kedai →': 'Open a shop →',
+    'Untuk Rider': 'For Riders', 'Pilih masa kerja anda sendiri': 'Choose your own working hours', 'Semua tip pelanggan milik anda': 'All customer tips are yours',
+    'Pendapatan terus ke Wallet dalam app': 'Earnings go straight to your in-app Wallet', 'Jadi rider →': 'Become a rider →',
+    'Pelbagai Kategori Perniagaan': 'Many Business Categories', 'Bukan sekadar makanan. Pelbagai jenis perniagaan boleh menyertai MYRIDERKU.': 'Not just food. All kinds of businesses can join MYRIDERKU.',
+    'Lihat Semua Kedai →': 'See All Shops →', 'Makanan & Minuman': 'Food & Drinks', 'Runcit & Mini Mart': 'Grocery & Mini Mart', 'Kecantikan & Penjagaan Diri': 'Beauty & Personal Care',
+    'Fesyen & Pakaian': 'Fashion & Clothing', 'Elektronik & Telefon': 'Electronics & Phones', 'Pertanian & Hasil Kampung': 'Farm & Village Produce', 'Servis & Pembaikan': 'Services & Repairs',
+    'Kesihatan & Farmasi': 'Health & Pharmacy', 'Automotif & Alat Ganti': 'Automotive & Parts', 'Hadiah & Bunga': 'Gifts & Flowers', 'Hardware & Perkakasan': 'Hardware & Tools',
+    'Dobi & Cucian': 'Laundry & Cleaning', 'Lain-lain': 'Others',
+    'Bagaimana MYRIDERKU Berfungsi?': 'How MYRIDERKU Works', 'Tiga langkah mudah.': 'Three simple steps.', 'Pilih': 'Choose',
+    'Cari produk atau perkhidmatan yang anda perlukan, atau tempah rider untuk hantar barang.': 'Find the products or services you need, or book a rider to deliver items.',
+    'Pesan': 'Order', 'Buat pesanan dengan mudah dalam aplikasi.': 'Place your order easily in the app.', 'Dapatkan': 'Receive',
+    'Pesanan dihantar oleh rider berdekatan ke lokasi anda. Jejak rider secara langsung.': 'A nearby rider delivers to your location. Track the rider live.',
+    'Kelebihan Menggunakan MYRIDERKU': 'Why Use MYRIDERKU', 'Menyokong pelbagai jenis perniagaan tempatan.': 'Supports all kinds of local businesses.',
+    'Mudah digunakan oleh semua.': 'Easy for everyone to use.', 'Peluang pendapatan untuk rider.': 'Earning opportunities for riders.',
+    'Urusan pesanan, pembayaran dan penghantaran dalam satu platform.': 'Orders, payments and delivery in one platform.',
+    'Masuk atau Daftar': 'Sign in or Join', 'Pilih peranan anda. Akaun Vendor dan Rider baharu perlu diluluskan oleh Pasukan MYRIDERKU.': 'Choose your role. New Vendor and Rider accounts are approved by the MYRIDERKU Team.',
+    'Pelanggan': 'Customer', 'Buat tempahan & beli produk': 'Order & buy products', 'Vendor': 'Vendor', 'Jual produk & urus pesanan': 'Sell products & manage orders', 'Terima tugasan & hantar': 'Accept jobs & deliver',
+    'Kenal seseorang yang perlukan MYRIDERKU?': 'Know someone who needs MYRIDERKU?',
+    'Kongsikan dengan keluarga, rakan, kumpulan WhatsApp dan komuniti anda. Setiap kongsian membantu peniaga dan rider tempatan berkembang.': 'Share it with your family, friends, WhatsApp groups and community. Every share helps local businesses and riders grow.',
+    'Salin pautan': 'Copy link', 'Sudah ada akaun? Kongsi dengan': 'Already have an account? Share with', 'kod jemputan anda sendiri': 'your own invite code', 'untuk menerima ganjaran.': 'to earn rewards.',
+    'Soalan Lazim (FAQ)': 'Frequently Asked Questions', 'Beberapa soalan yang sering ditanya.': 'Some common questions.',
+    'Siapa yang boleh menyertai MYRIDERKU?': 'Who can join MYRIDERKU?',
+    'Pelanggan, peniaga (Vendor) dan rider di kawasan liputan kami. Pelanggan boleh terus menggunakan aplikasi. Vendor dan Rider perlu mendaftar dan menunggu kelulusan Pasukan MYRIDERKU.': 'Customers, businesses (Vendors) and riders in our coverage areas. Customers can use the app right away. Vendors and Riders register and wait for approval from the MYRIDERKU Team.',
+    'Adakah hanya perniagaan makanan boleh daftar?': 'Can only food businesses join?',
+    'Tidak. Runcit, fesyen, kecantikan, kesihatan, elektronik, pertanian, servis, automotif, hadiah, dobi dan banyak lagi boleh menyertai.': 'No. Grocery, fashion, beauty, health, electronics, farming, services, automotive, gifts, laundry and many more can join.',
+    'Bagaimana cara untuk menjadi rider?': 'How do I become a rider?', 'Buka': 'Open the', 'app Rider': 'Rider app',
+    ', daftar dan lengkapkan maklumat anda. Selepas Pasukan Pengesahan meluluskan akaun, anda boleh ONLINE dan menerima tugasan berdekatan.': ', register and complete your details. Once the Verification Team approves your account, you can go ONLINE and accept nearby jobs.',
+    'Di mana kawasan liputan MYRIDERKU?': 'Where does MYRIDERKU operate?',
+    'MYRIDERKU dibina untuk seluruh Malaysia. Aplikasi mengesan lokasi anda (atau anda pilih sendiri) dan memaparkan rider serta kedai berdekatan yang telah menyertai di kawasan anda. Liputan bertambah apabila lebih ramai rider dan peniaga tempatan mendaftar.': 'MYRIDERKU is built for all of Malaysia. The app detects your location (or you choose it) and shows nearby riders and shops that have joined in your area. Coverage grows as more local riders and businesses sign up.',
+    'Bagaimana memasang aplikasi MYRIDERKU?': 'How do I install the MYRIDERKU app?', 'MYRIDERKU dipasang terus dari Chrome, tanpa Play Store:': 'MYRIDERKU installs straight from Chrome, no Play Store needed:',
+    'Pilih peranan anda di bahagian': 'Choose your role in the section', 'Dalam app itu, tekan ⋮ di Chrome →': 'In that app, tap ⋮ in Chrome →', 'Pasang app': 'Install app',
+    '(atau butang Pasang dalam app).': '(or the Install button in the app).', 'Ikon MYRIDERKU akan muncul di skrin utama telefon.': 'The MYRIDERKU icon will appear on your home screen.',
+    'Sertai MYRIDERKU Hari Ini': 'Join MYRIDERKU Today', 'Sama ada anda pelanggan, peniaga atau rider, MYRIDERKU memudahkan urusan anda.': 'Whether you are a customer, business or rider, MYRIDERKU makes it easy.',
+    'Daftar Sekarang': 'Join Now', 'Lihat Kedai': 'See Shops', '© MYRIDERKU · Platform komuniti & penghantaran tempatan Malaysia.': '© MYRIDERKU · Malaysia’s local community & delivery platform.',
+    'Komuniti': 'Community', 'Jejak pesanan': 'Track order', 'Admin': 'Admin',
+    'Pesan dari kedai tempatan.': 'Order from local shops.', 'Dihantar rider tempatan.': 'Delivered by local riders.',
+    'Makanan, barang runcit, servis dan pelbagai keperluan daripada peniaga di kawasan anda. Mudah, cepat, dan wang kekal dalam komuniti kita.': 'Food, groceries, services and everyday needs from businesses in your area. Simple, fast, and the money stays in our community.',
+    /* atribut */
+    'MYRIDERKU — Utama': 'MYRIDERKU — Home', 'Menu utama': 'Main menu', 'Pelanggan menggunakan telefon': 'Customer using a phone', 'Peniaga di hadapan kedai': 'Business owner in front of a shop',
+    'Rider MYRIDERKU': 'MYRIDERKU rider', 'Kongsi MYRIDERKU': 'Share MYRIDERKU'
+  };
+  var META = {
+    title: 'MYRIDERKU — Order from local shops, delivered by local riders',
+    desc: 'MYRIDERKU connects customers, businesses and local riders. Food, groceries, services and more from shops near you. Browse without signing up.',
+    share: 'MYRIDERKU — order from local shops, delivered by local riders. See shops near you:'
+  };
+  /* Hero English: Hook → Masalah → Penyelesaian → CTA, ikut situasi MYT (tag daripada MRKCopy.sit). */
+  var HERO = [
+    ['Lunchtime hunger?', 'Local shops deliver to your door.', 'tghari'], ['Afternoon tea, without leaving home.', 'Snacks & coffee from nearby shops.', 'petang'],
+    ['Late-night cravings?', 'Some nearby shops are still open.', 'malam'], ['No time for breakfast?', 'Order from a morning shop nearby.', 'pagi'],
+    ['Blessed Friday.', 'Treat your family from local shops.', 'jumaat'], ['Weekend? Just relax.', 'Let a local rider do the delivery.', 'hujung'],
+    ['Iftar treats, without the crowds.', 'Pre-order from the bazaar & nearby shops.', 'berbuka'], ['Order from local shops.', 'Delivered by local riders.']];
+  var LEAD = ['Busy day, no time to queue? Pick a nearby shop, pay, and track your rider live on MYRIDERKU.',
+    'Want to support small local businesses? Every order on MYRIDERKU goes to shops and riders in your own area.',
+    'Tired of searching everywhere? Food, groceries and services from nearby shops — all in one app.',
+    'Prices you can see before you pay, a rider you can track live, and shops right in your neighbourhood.'];
+
+  function q() { var m = /[?&]lang=(en|ms)\b/.exec(location.search); return m && m[1]; }
+  function lang() {
+    var p = q(); if (p) { try { localStorage.setItem('mrk_lang', p); } catch (e) {} return p; }
+    try { var s = localStorage.getItem('mrk_lang'); if (s === 'en' || s === 'ms') return s; } catch (e) {}
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var langs = (navigator.languages || [navigator.language || '']).join(',').toLowerCase();
+    var my = /^Asia\/(Kuala_Lumpur|Kuching)$/.test(tz) || /(^|,)ms|-my\b/.test(langs);
+    return my ? 'ms' : 'en';
+  }
+  var L = lang();
+  var t = function (s) { return L === 'en' && EN[s] != null ? EN[s] : s; };
+
+  function apply(root) {
+    if (L !== 'en') return;
+    document.documentElement.lang = 'en';
+    var w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return n.parentElement.closest('script,style,#ciri,[data-noi18n]') ? 2 : 1; } }), n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (n) { var raw = n.nodeValue, k = raw.replace(/\s+/g, ' ').trim(); if (k && EN[k] != null) n.nodeValue = raw.replace(/\S[\s\S]*\S|\S/, EN[k]); });
+    (root || document).querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(function (e) {
+      ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (a) { var v = e.getAttribute(a); if (v && EN[v] != null) e.setAttribute(a, EN[v]); });
+    });
+    document.title = META.title;
+    var d = document.querySelector('meta[name="description"]'); if (d) d.setAttribute('content', META.desc);
+  }
+  function hero(tags) {
+    var tg = tags || [], ok = HERO.filter(function (x) { return !x[2] || tg.indexOf(x[2]) >= 0; }), sp = ok.filter(function (x) { return x[2]; }), src = sp.length ? sp : ok;
+    var x = src[Math.floor(Math.random() * src.length)];
+    return { hl: x[0], em: x[1], lead: LEAD[Math.floor(Math.random() * LEAD.length)] };
+  }
+  /* Butang tukar bahasa (dimasukkan ke dalam bekas yang diberi). */
+  function toggle(box) {
+    if (!box) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'lang-sw'; b.setAttribute('data-noi18n', '');
+    b.textContent = L === 'en' ? '🌐 Bahasa Melayu' : '🌐 English'; b.setAttribute('aria-label', L === 'en' ? 'Tukar ke Bahasa Melayu' : 'Switch to English');
+    b.onclick = function () { var nl = L === 'en' ? 'ms' : 'en'; try { localStorage.setItem('mrk_lang', nl); } catch (e) {} var u = new URL(location.href); u.searchParams.set('lang', nl); location.href = u.href; };
+    box.insertBefore(b, box.firstChild);
+  }
+  g.MRKLang = { lang: function () { return L; }, t: t, apply: apply, hero: hero, toggle: toggle, META: META, EN: EN };
+})(window);

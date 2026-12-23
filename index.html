@@ -136,6 +136,12 @@ a{color:inherit}img{max-width:100%;display:block}
   .cta .b,.hcta .b{flex:1}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* ✨ Jalur Baharu (putar hook ciri AKTIF) + 🌐 tukar bahasa */
+.ct-tick{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin:2px 0 10px;border:1px solid #F3D3A1;background:#FFF8EC;color:#7a4a00;border-radius:999px;padding:7px 12px;font:600 13px Inter,system-ui;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-tick b{color:var(--g);font-weight:900}.ct-in{animation:ctIn .45s ease}@keyframes ctIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ct-in{animation:none}}
+.eyerow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eyerow .eye{margin-bottom:0}#langBox:empty{display:none}
+.lang-sw{border:1px solid #cbd3dc;background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font:800 12px Inter,system-ui;cursor:pointer}
 /* ✨ Ciri Terkini (mrk-ciri.js — hanya ciri AKTIF) */
 #ciri .ct-h h3{margin:0 0 4px}#ciri .ct-h p{margin:0 0 12px;color:var(--mut)}
 .ct-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}.ct-tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:700 13px Inter,system-ui;cursor:pointer;color:var(--ink)}
@@ -149,7 +155,7 @@ a{color:inherit}img{max-width:100%;display:block}
 .ct-more{margin-top:12px;border:0;background:var(--gl);color:var(--gd);border-radius:12px;padding:11px 16px;font:800 14px Inter,system-ui;cursor:pointer}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
-<script src="mrk-copy.js?v=1"></script><script src="firebase-config.js"></script><script src="mrk-ciri.js?v=1"></script>
+<script src="mrk-copy.js?v=1"></script><script src="mrk-lang.js?v=1"></script><script src="firebase-config.js"></script><script src="mrk-ciri.js?v=2"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -176,8 +182,9 @@ a{color:inherit}img{max-width:100%;display:block}
 <main>
 <section class="hero" id="utama"><div class="wrap">
  <div>
-  <span class="eye"><i></i>Platform tempatan untuk seluruh Malaysia</span>
+  <div class="eyerow"><span class="eye"><i></i>Platform tempatan untuk seluruh Malaysia</span><span id="langBox"></span></div>
   <h1 class="hl" id="heroH">Pesan dari kedai tempatan.<br><em>Dihantar rider tempatan.</em></h1>
+  <button type="button" class="ct-tick" id="ctTick" hidden></button>
   <p class="lead" id="heroL">Makanan, barang runcit, servis dan pelbagai keperluan daripada peniaga di kawasan anda. Mudah, cepat, dan wang kekal dalam komuniti kita.</p>
   <div class="hcta"><a class="b g" href="customer-shop.html"><svg><use href="#i-shop"/></svg>Lihat Kedai Berdekatan</a><button type="button" class="b o" data-share><svg><use href="#i-share"/></svg>Kongsi</button></div>
   <p class="note"><svg><use href="#i-ok"/></svg>Lihat kedai tanpa perlu daftar. Akaun hanya diperlukan semasa membuat pesanan.</p>
@@ -271,9 +278,11 @@ a{color:inherit}img{max-width:100%;display:block}
 <script>
 (function(){
  /* ✍️ Hero & ayat kongsi ikut situasi (mrk-copy.js): Hook → Masalah → Penyelesaian → CTA; berubah setiap lawatan */
+ var EN_=window.MRKLang&&MRKLang.lang()==='en';   /* 🌐 dwibahasa */
+ try{ if(window.MRKLang){ MRKLang.apply(); MRKLang.toggle(document.getElementById('langBox')); } }catch(_){}
  try{ if(window.MRKCiri) MRKCiri.mount(document.getElementById('ciriBox')); }catch(_){}   /* ✨ Ciri Terkini — hanya ciri AKTIF */
- if(window.MRKCopy){ try{ var hx=MRKCopy.hero(),hh=document.getElementById('heroH'),hl=document.getElementById('heroL'); if(hh){ hh.textContent=hx.hl; hh.appendChild(document.createElement('br')); var em=document.createElement('em'); em.textContent=hx.em; hh.appendChild(em); } if(hl) hl.textContent=hx.lead; }catch(_){} }
- var U=location.origin+'/',T=window.MRKCopy?MRKCopy.make('app',{}).text:'MYRIDERKU — pesan dari kedai tempatan, dihantar rider tempatan. Lihat kedai berdekatan anda di sini:',M=T+' '+U,e=encodeURIComponent;
+ if(window.MRKCopy){ try{ var hx=EN_?MRKLang.hero(MRKCopy.sit().tags):MRKCopy.hero(),hh=document.getElementById('heroH'),hl=document.getElementById('heroL'); if(hh){ hh.textContent=hx.hl; hh.appendChild(document.createElement('br')); var em=document.createElement('em'); em.textContent=hx.em; hh.appendChild(em); } if(hl) hl.textContent=hx.lead; }catch(_){} }
+ var U=location.origin+'/'+(window.MRKLang&&MRKLang.lang()==='en'?'?lang=en':''),T=(window.MRKLang&&MRKLang.lang()==='en')?MRKLang.META.share:window.MRKCopy?MRKCopy.make('app',{}).text:'MYRIDERKU — pesan dari kedai tempatan, dihantar rider tempatan. Lihat kedai berdekatan anda di sini:',M=T+' '+U,e=encodeURIComponent;
  var H={wa:'https://wa.me/?text='+e(M),fb:'https://www.facebook.com/sharer/sharer.php?u='+e(U),tg:'https://t.me/share/url?url='+e(U)+'&text='+e(T)};
  document.querySelectorAll('[data-sh]').forEach(function(a){var k=a.getAttribute('data-sh');if(H[k])a.href=H[k];else a.addEventListener('click',function(){var sp=a.querySelector('span'),done=function(){sp.textContent='Pautan disalin';setTimeout(function(){sp.textContent='Salin pautan'},2000)};if(navigator.clipboard)navigator.clipboard.writeText(U).then(done,function(){prompt('Salin pautan ini:',U)});else prompt('Salin pautan ini:',U)})});
  document.querySelectorAll('[data-share]').forEach(function(b){b.addEventListener('click',function(){if(navigator.share)navigator.share({title:'MYRIDERKU',text:T,url:U}).catch(function(){});else{var k=document.getElementById('kongsi');k.scrollIntoView({behavior:'smooth'})}})});
