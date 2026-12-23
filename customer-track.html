@@ -74,7 +74,7 @@
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=133"></script>
+<script src="v81-callables.js?v=134"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script src="kongsi-jejak.js?v=2"></script>
@@ -116,6 +116,12 @@ else{
     const over=o.status==='selesai'||o.status==='batal';
     { let kb=$('#kodBx'); if(!kb){ kb=document.createElement('div'); kb.id='kodBx'; kb.className='card hide'; kb.style.cssText='margin-top:8px;border:2px dashed #E4572E'; $('#headline').closest('.card').after(kb) }
       if(o.status==='diterima'||o.status==='diambil') mrkKod(id,kb,!!o.parcel); else kb.classList.add('hide') }
+    /* 🛍️ Tolong Belikan: senarai belian, had & resit bergambar daripada Rider */
+    if(o.tb){ let tb=$('#tbBx'); if(!tb){ tb=document.createElement('div'); tb.id='tbBx'; tb.className='card'; tb.style.cssText='margin-top:8px'; ($('#kodBx')||$('#headline').closest('.card')).after(tb) }
+      const rs=o.tb.resit, f=n=>'RM'+(+n||0).toFixed(2), up=o.pay==='cash'?(+o.price||0)+(+o.tip||0):0;
+      tb.innerHTML='<b>🛍️ Tolong Belikan · '+esc(o.tb.kedai)+'</b><div style="font-size:13.5px;margin:6px 0">'+(o.tb.list||[]).map(x=>'• '+esc(x.n)+(x.q?' ('+esc(x.q)+')':'')).join('<br>')+'</div><div class="mut" style="font-size:12.5px">Had belanja '+f(o.tb.had)+' · Jika tiada: '+esc(o.tb.gantiN||'')+'</div>'
+        +(rs?'<div style="margin-top:10px;display:flex;gap:10px;align-items:flex-start"><a href="'+esc(rs.img)+'" target="_blank" rel="noopener"><img src="'+esc(rs.img)+'" alt="Resit" style="width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid #e5e7eb"></a><div><b>🧾 Resit: '+f(rs.rm)+'</b>'+(rs.n?'<div class="mut" style="font-size:12.5px">'+esc(rs.n)+'</div>':'')+(o.status!=='selesai'?'<div style="margin-top:6px;font-size:14px">Bayar Rider: <b>'+f(rs.rm+up)+'</b><br><small class="mut">barang '+f(rs.rm)+(up?' + upah '+f(up):' (upah sudah dibayar)')+'</small></div>':'')+'</div></div>'
+          :(o.status==='diterima'||o.status==='diambil'?'<div class="mut" style="margin-top:8px">⏳ Menunggu Rider membeli & menghantar resit…</div>':'')) }
     if(o.riderUid&&window.MRChat) MRChat.attach(id,{title:o.riderName||'Rider'});
     const wa=RKB.tel(o.riderPhone||RKB.cfg.waNumber), c=[];
     if(!over&&o.riderPhone) c.push(`<a class="btn blu sm" href="tel:+${wa}">📞 Call ${rn}</a>`);

@@ -89,8 +89,10 @@ module.exports = (db, isAdmin, opts = {}) => {
       let over = false;
       await db.ref('support/day/' + ymd(now) + '/' + uid).transaction((n) => { n = Number(n) || 0; if (n >= PER_DAY) { over = true; return; } over = false; return n + 1; });
       if (over) throw new HttpsError('resource-exhausted', 'Had ' + PER_DAY + ' mesej sehari dicapai. Admin akan membalas mesej anda.');
-      const id = await write(key, { uid, role, name: clean(p.name, 60) || LABEL[role] }, { from: 'user', by: uid, text, at: now }, 'unA');
-      if (opts.push && opts.push.toAdmins) await opts.push.toAdmins({ title: '💬 ' + (clean(p.name, 40) || LABEL[role]) + ' (' + LABEL[role] + ')', body: text.slice(0, 140), url: 'admin-sokongan.html?uid=' + encodeURIComponent(uid) + '&role=' + role, tag: 'sup-' + key }, 'support');
+      let vt = null; if (role === 'customer' && opts.vip) { try { vt = await opts.vip.tierOf(uid); } catch (_) {} }
+      const prio = vt === 'emas' || vt === 'platinum';   // 🎁 sokongan keutamaan VIP
+      const id = await write(key, Object.assign({ uid, role, name: clean(p.name, 60) || LABEL[role] }, prio ? { vip: vt } : {}), { from: 'user', by: uid, text, at: now }, 'unA');
+      if (opts.push && opts.push.toAdmins) await opts.push.toAdmins({ title: (prio ? '⭐ VIP ' + (vt === 'platinum' ? 'Platinum' : 'Emas') + ' · ' : '') + '💬 ' + (clean(p.name, 40) || LABEL[role]) + ' (' + LABEL[role] + ')', body: text.slice(0, 140), url: 'admin-sokongan.html?uid=' + encodeURIComponent(uid) + '&role=' + role, tag: 'sup-' + key }, 'support');
       return { ok: true, id, at: now };
     }
     throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.');

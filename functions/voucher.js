@@ -13,6 +13,7 @@ const CODE = /^[A-Z0-9]{4,12}$/, UIDRE = /^[A-Za-z0-9_-]{1,128}$/;
 const DEAD = ['batal', 'ditolak'];
 const r2 = (n) => Math.round((+n || 0) * 100) / 100;
 const MAX_ACTIVE = 5;
+const TN = { perak: 'Perak', emas: 'Emas', platinum: 'Platinum' };
 
 function valid(v, now) {
   return !!v && v.on !== false && +v.end > now && +v.pct >= 5 && +v.pct <= 50 && +v.qty >= 1;
@@ -36,6 +37,11 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (u && u.by && u.by[uid]) {
       const st = await val('vorders/' + v + '/' + u.by[uid] + '/status');
       if (st !== null && !DEAD.includes(st)) throw new HttpsError('failed-precondition', 'Anda sudah menggunakan baucar "' + c + '".');
+    }
+    if (x.tier && deps.vip) {   // 🎁 Baucar VIP: hanya untuk tahap tertentu (diskaun tetap dibiayai Vendor)
+      const t = await deps.vip.tierOf(uid);
+      if (!t) throw new HttpsError('failed-precondition', 'Baucar "' + c + '" khas ahli VIP. Ganjaran & VIP belum dibuka.');
+      if (!deps.vip.meets(t, x.tier)) throw new HttpsError('failed-precondition', 'Baucar "' + c + '" khas ahli VIP ' + TN[x.tier] + ' ke atas. Kumpul mata dengan pesanan selesai untuk naik tahap.');
     }
     return { code: c, pct: +x.pct, min: r2(x.min), qty: +x.qty };
   }
@@ -82,6 +88,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (all[c]) throw new HttpsError('already-exists', 'Kod ini sudah pernah digunakan oleh kedai anda. Pilih kod lain.');
     if (Object.values(all).filter((x) => valid(x, now)).length >= MAX_ACTIVE) throw new HttpsError('resource-exhausted', 'Maksimum ' + MAX_ACTIVE + ' baucar aktif serentak.');
     const x = { pct, min, qty, end: now + days * 864e5, on: true, at: now };
+    if (d.tier) { if (!TN[d.tier]) throw new HttpsError('invalid-argument', 'Tahap VIP tidak sah.'); x.tier = d.tier; }
     await db.ref('vvouch/' + uid + '/' + c).set(x);
     return { ok: true, code: c, voucher: x };
   };
@@ -93,7 +100,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   };
   ops.mine = async (uid) => {
     const all = (await val('vvouch/' + uid)) || {}, now = Date.now(), out = [];
-    for (const [c, x] of Object.entries(all)) out.push({ code: c, pct: x.pct, min: x.min, qty: x.qty, end: x.end, used: await used(uid, c), active: valid(x, now) });
+    for (const [c, x] of Object.entries(all)) out.push({ code: c, pct: x.pct, min: x.min, qty: x.qty, end: x.end, tier: x.tier || null, used: await used(uid, c), active: valid(x, now) });
     out.sort((a, b) => b.active - a.active || b.end - a.end);
     return { ok: true, enabled: await on(), items: out.slice(0, 30) };
   };
@@ -102,7 +109,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (!(await on())) return { ok: true, enabled: false, items: [] };
     const v = String(d.v || ''); if (!UIDRE.test(v)) throw new HttpsError('invalid-argument', 'Kedai tidak sah.');
     const all = (await val('vvouch/' + v)) || {}, now = Date.now(), out = [];
-    for (const [c, x] of Object.entries(all)) { if (!valid(x, now)) continue; const left = Math.max(0, x.qty - await used(v, c)); if (left > 0) out.push({ code: c, pct: x.pct, min: x.min, end: x.end, left }); }
+    for (const [c, x] of Object.entries(all)) { if (!valid(x, now)) continue; const left = Math.max(0, x.qty - await used(v, c)); if (left > 0) out.push({ code: c, pct: x.pct, min: x.min, end: x.end, left, tier: x.tier || null, tierN: x.tier ? TN[x.tier] : null }); }
     out.sort((a, b) => b.pct - a.pct);
     return { ok: true, enabled: true, items: out };
   };

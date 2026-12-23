@@ -682,7 +682,8 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   }
   const pick=point(src.pick),drop=point(src.drop);if(!pick.addr||!drop.addr)throw new HttpsError("invalid-argument","Alamat ambil dan hantar diperlukan.");
   const pc=await hantar.api.forOrder(src,vehicle,service);   // 📦 Hantar Barang & Dokumen (null bila suis MATI / servis lain)
-  const itemEst=pay==="cash"?money(src.itemEst||0):0,rain=src.rain===true;
+  const tb=await tolong.forOrder(src,service,pay);   // 🛍️ Tolong Belikan (null bila suis MATI / servis lain): had belanja = itemEst
+  const itemEst=tb?tb.itemEst:(pay==="cash"?money(src.itemEst||0):0),rain=src.rain===true;
   const fare=fin.deliveryFare(km,vehicle),rainFee=rain?2:0;
   const price=Math.round((fare+rainFee)*100)/100;                        // jumlah dibayar Customer (tanpa tip) — sama seperti LIVE
   const fcfg=(await db.ref("settings/finance").once("value")).val()||{};
@@ -691,7 +692,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const now=Date.now(),ref=text(src.ref,30)||("RKB-"+orderId.slice(0,4).toUpperCase());
   const order={ref,createdAt:now,status:"baru",customerUid:uid,service,vehicle,pick,drop,notes:text(src.notes,600),name:customer.name,km:Math.round(km*10)/10,rain,rainFee,fare,tip:0,price,pay,itemEst,need,...(pay==="cash"?{escrow:1}:{}),
     riderPay:newFormula?fin.splitDelivery({fare,rainFee}).rm.rider:Math.round(price*80)/100,     // formula baharu hanya selepas formulaStart
-    formula:newFormula?fin.FORMULA_VERSION:"legacy-80",...(pc?{parcel:pc.parcel}:{})};
+    formula:newFormula?fin.FORMULA_VERSION:"legacy-80",...(pc?{parcel:pc.parcel}:{}),...(tb?{tb:tb.tb}:{})};
   if(pay==="online")Object.assign(order,K1.holdFields("tempah",order,now));   // bayar dahulu: tiada tawaran Rider sehingga Admin sahkan
   const phoneKey=customer.phone.replace(/[^0-9]/g,"");
   const contact={customerUid:uid,phone:customer.phone,phoneKey,phoneVerified:customer.phoneVerified===true,recv:pc?pc.recv:text(ci.recv,100),...(pc?{recvPhone:pc.recvPhone}:{})};
@@ -716,6 +717,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
     orderClaimed=true;
     await db.ref("orderContacts/"+orderId).set(contact);
     await custGuard.record(db, uid, orderId, "o", pay);
+    if(tb) tolong.noteShop(tb.tb,pick.lat,pick.lng);
   }catch(e){
     if(orderClaimed){
       try{
@@ -793,6 +795,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       t: o.t && typeof o.t === "object" ? o.t : {},
       offered: !!(disp[id] && disp[id].candidates && disp[id].candidates[uid]),
       pickPhoto: o.pickPhoto || null, dropPhoto: o.dropPhoto || null, dropCode: o.dropCode || null, parcel: o.parcel && typeof o.parcel === "object" ? { jenisN: String(o.parcel.jenisN || "").slice(0, 40), nilai: Number(o.parcel.nilai) || 0 } : null, arrivedAt: o.arrivedAt || null, arrivedDropAt: o.arrivedDropAt || null,
+      tb: o.tb && typeof o.tb === "object" ? { kedai: String(o.tb.kedai || "").slice(0, 80), list: (o.tb.list || []).slice(0, 20), had: Number(o.tb.had || 0), gantiN: String(o.tb.gantiN || ""), resit: assigned && o.tb.resit ? o.tb.resit : null } : null,
       // Status kedai (Marketplace) supaya Rider nampak bila barang boleh diambil — tiada data peribadi kedai.
       marketplace: !!(o.marketplace && o.marketplace.vendorUid),
       vendorStatus: o.marketplace ? String(o.vendorStatus || "") : null,
@@ -1040,7 +1043,10 @@ exports.affVideo = onCall({ region: REGION }, affVid.affVideo);
 const flash = require("./flash")(db, requireAuth, isAdmin, { feat, push });
 exports.flash = onCall({ region: REGION, timeoutSeconds: 60 }, flash.api.flash);
 /* 🎟️ Baucar Kedai (voucher.js), 🛒 Troli Tertinggal (troli.js), 👥 Pesan Bersama (grup.js) — suis lalai MATI. */
-const voucher = require("./voucher")(db, requireAuth, isAdmin, { feat });
+/* 🎁 Ganjaran & VIP (Fasa 1) — mata & tahap daripada pesanan selesai sebenar; tiada perubahan harga/komisen/wallet. */
+const vip = require("./vip")(db, requireAuth, isAdmin, { feat });
+exports.vip = onCall({ region: REGION, timeoutSeconds: 60 }, vip.api.vip);
+const voucher = require("./voucher")(db, requireAuth, isAdmin, { feat, vip });
 exports.voucher = onCall({ region: REGION }, voucher.api.voucher);
 const troli = require("./troli")(db, requireAuth, isAdmin, { feat, push });
 exports.troli = onCall({ region: REGION }, troli.api.troli);
@@ -1074,6 +1080,8 @@ exports.tuntutan = onCall({ region: REGION, timeoutSeconds: 60 }, tuntutan.api.t
 const penjaga = require("./penjaga")(db, requireAuth, isAdmin, { feat, push, claims: (t) => tuntutan.api.openSummary(t) });
 const borong = require("./borong")(db, requireAuth, isAdmin, { feat, kawasan, media: social.media, push });
 exports.borong = onCall({ region: REGION, timeoutSeconds: 60 }, borong.api.borong);
+const tolong = require("./tolong")(db, requireAuth, isAdmin, { feat, media: social.media, push });
+exports.tolong = onCall({ region: REGION, timeoutSeconds: 60 }, tolong.api.tolong);
 const hantar = require("./hantar")(db, requireAuth, { feat });
 exports.hantar = onCall({ region: REGION }, hantar.api.hantar);
 const kedaipro = require("./kedaipro")(db, requireAuth, isAdmin, { feat, kawasan, media: social.media, push });
@@ -1085,7 +1093,7 @@ exports.penjagaScan = onSchedule({ schedule: "13 9,14,20 * * *", timeZone: "Asia
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
-const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid, flash, voucher, troli, borong: { forOrder: (a) => borong.forOrder(a) }, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) }, katering: { forOrder: (a) => katering.forOrder(a), reserve: (...a) => katering.reserve(...a), release: (...a) => katering.release(...a), orderCancelled: (id) => katering.orderCancelled(id) } });   // jadual: ditakrif selepas grup (suis ciri)
+const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid, flash, voucher, troli, vip, borong: { forOrder: (a) => borong.forOrder(a) }, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) }, katering: { forOrder: (a) => katering.forOrder(a), reserve: (...a) => katering.reserve(...a), release: (...a) => katering.release(...a), orderCancelled: (id) => katering.orderCancelled(id) } });   // jadual: ditakrif selepas grup (suis ciri)
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);
 exports.riderSaveProof = onCall({ region: REGION, timeoutSeconds: 60 }, async (req) => ((await bukti.api.on()) && bukti.api.ready()) ? bukti.api.riderProof(req) : mk.riderSaveProof(req));   // 📸 Cloudinary bila Fasa A HIDUP
@@ -1121,7 +1129,7 @@ exports.adminGrow = onCall({ region: REGION, timeoutSeconds: 300 }, grow.api.adm
 const hebahan = require("./hebahan")(db, isAdmin, { push });
 exports.hebahan = onCall({ region: REGION, timeoutSeconds: 60 }, hebahan.api.hebahan);
 exports.adminHebahan = onCall({ region: REGION, timeoutSeconds: 300 }, hebahan.api.adminHebahan);
-const support = require("./support")(db, isAdmin, { push });
+const support = require("./support")(db, isAdmin, { push, vip });
 exports.support = onCall({ region: REGION, timeoutSeconds: 60 }, support.api.support);
 exports.adminSupport = onCall({ region: REGION, timeoutSeconds: 60 }, support.api.adminSupport);
 

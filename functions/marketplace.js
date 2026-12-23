@@ -132,7 +132,8 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (sched) od.sched = { at: sched.at, kind: sched.kind };
     if (pk) Object.assign(od, { pukal: pk.pk, preOk: true, preOkAt: now });   // kedai sudah terima permintaan
     if (bo) Object.assign(od, { borong: { n: bo.n }, vehicle: bo.vehicle, notes: text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1🏭 BORONG · '), 600) });
-    if (priced.vc) od.vc = priced.vc;   // paparan: kod, %, jumlah jimat (ditanggung Vendor)
+    if (priced.vc) od.vc = priced.vc;
+    if (deps.vip) { try { const vt = await deps.vip.tierOf(uid); if (vt && vt !== 'gangsa') od.vipT = vt; } catch (_) {} }   // 🎁 lencana VIP untuk kedai (paparan sahaja)   // paparan: kod, %, jumlah jimat (ditanggung Vendor)
     if (paff) od.paff = Object.assign({ code: paff.code, sen: paff.sen, items: paff.items }, paff.vd ? { vd: paff.vd } : {});   // paparan Vendor; pemilik komisen disimpan di paffOrders (pelayan sahaja)
     if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
     const fsItems = flashOn ? Object.values(priced.items).filter((x) => x.fs).map((x) => ({ id: x.id, n: x.n, q: x.q, fs: x.fs, fsQty: x.fq })) : [];

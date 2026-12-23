@@ -36,6 +36,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     <div class="card"><div class="mut">Permintaan sebut harga sedang dibuka</div><div class="kpi" id="rfq">—</div></div>
     <div class="tabs" id="tabs"><button data-s="menunggu" class="on">Menunggu</button><button data-s="lulus">Diluluskan</button><button data-s="gantung">Digantung</button><button data-s="tolak">Ditolak</button></div>
     <div id="lst"></div>
+    <div class="card" style="margin-top:14px"><b>🛍️ Kedai paling kerap dibeli melalui Tolong Belikan</b><div class="mut">Calon untuk dijemput menjadi Vendor (Jemput Peniaga). Dikira daripada pesanan sebenar.</div><div id="tbk" class="mut" style="margin-top:8px">—</div></div>
   </div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -43,7 +44,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=133"></script>
+<script src="v81-callables.js?v=134"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin');
@@ -73,6 +74,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
     $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+    if(V.tolong) V.tolong('a_kedai',{}).then(function(r){ var L=(r.data&&r.data.list)||[]; $('tbk').innerHTML=L.length?L.map(function(x){ return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>'+esc(x.name)+'</span><b>'+(+x.n||0)+'×</b></div>'; }).join(''):'Belum ada data (suis Tolong Belikan mungkin MATI).'; }).catch(function(e){ $('tbk').textContent=e.message; });
   });
 })();
 </script>
