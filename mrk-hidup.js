@@ -217,6 +217,45 @@
     load(); setInterval(load, 90000);
   }
 
+  /* 🏆 Raja Jemput — papan sebenar daripada pelayan (raja.js). Tiada hadiah wang; kedudukan, mahkota & lencana Pembuka Kawasan. */
+  function raja(anchor) {
+    css(); var V = W.MYRIDERKU_V81; if (!anchor || !V || !V.rajaJemput) return;
+    if (!d.getElementById('mhRjS')) { var st = d.createElement('style'); st.id = 'mhRjS'; st.textContent = ''
+      + '@keyframes mhCrown{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-3px)}}'
+      + '.mh-rj{margin:14px 16px 4px;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#2B0A10,#5B0F1B 60%,#7A1F0C);color:#fff;box-shadow:0 10px 26px rgba(91,15,27,.28)}'
+      + '.mh-rj .h{padding:14px 15px 4px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.mh-rj .h b{font-size:17px;font-weight:900}.mh-rj .h small{display:block;font-size:12px;color:#FBD5D5!important;margin-top:2px}'
+      + '.mh-rj .tm{flex:none;background:rgba(0,0,0,.3);border-radius:10px;padding:5px 8px;font-size:11.5px;font-weight:800;color:#FDE047;text-align:center}'
+      + '.mh-rj ol{list-style:none;margin:6px 0 0;padding:0 10px}.mh-rj li{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08)}'
+      + '.mh-rj li .r{width:28px;height:28px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;background:rgba(255,255,255,.12)}'
+      + '.mh-rj li.g1 .r{background:#EAB308;color:#422006}.mh-rj li.g2 .r{background:#CBD5E1;color:#1E293B}.mh-rj li.g3 .r{background:#D97706;color:#fff}'
+      + '.mh-rj li .cr{display:inline-block;animation:mhCrown 1.6s ease-in-out infinite}.mh-rj li .n{flex:1;min-width:0;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mh-rj li .n i{font-style:normal;font-size:11px;font-weight:700;color:#FDE047;margin-left:5px}'
+      + '.mh-rj li .p{font-weight:900;color:#FDE047;font-size:14px;white-space:nowrap}.mh-rj li.me{background:rgba(253,224,71,.12);border-radius:12px}'
+      + '.mh-rj .me2{margin:10px 14px 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);font-size:13px;line-height:1.45}.mh-rj .me2 b{color:#FDE047}'
+      + '.mh-rj .ct{display:flex;gap:8px;padding:12px 14px 15px}.mh-rj .ct a{flex:1;text-align:center;text-decoration:none;border-radius:99px;padding:11px 6px;font-weight:900;font-size:13px}'
+      + '.mh-rj .ct a.a{background:#FDE047;color:#5B0F1B;box-shadow:0 4px 0 #CA8A04}.mh-rj .ct a.b{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}'
+      + '.mh-rj .em{padding:6px 16px 2px;font-size:13.5px;opacity:.92;line-height:1.5}'
+      + '@media (prefers-reduced-motion:reduce){.mh-rj li .cr{animation:none!important}}';
+      d.head.appendChild(st); }
+    var box = d.getElementById('mhRj'); if (!box) { box = d.createElement('div'); box.id = 'mhRj'; box.className = 'mh-rj'; box.style.display = 'none'; anchor.insertAdjacentElement('afterend', box); }
+    var wkEnd = 0;
+    function left() { var s = Math.max(0, Math.floor((wkEnd - Date.now()) / 1000)), h = Math.floor(s / 3600); return h >= 24 ? Math.floor(h / 24) + ' hari ' + (h % 24) + ' jam' : h + ' jam ' + Math.floor(s % 3600 / 60) + ' min'; }
+    V.rajaJemput('board', {}).then(function (r) {
+      var x = r && r.data; if (!x || !x.enabled) return;
+      wkEnd = x.wk + 7 * 864e5; box.style.display = '';
+      var me = x.me, rows = x.week || [];
+      var meTxt = !me ? 'Log masuk untuk masuk perlumbaan.'
+        : me.rank ? 'Anda <b>#' + me.rank + '</b> minggu ini · ' + me.week + ' kedai' + (me.rank > 1 && me.perlu ? ' · bawa <b>' + me.perlu + ' kedai lagi</b> untuk memintas #' + (me.rank - 1) : me.rank === 1 ? ' · 👑 <b>Anda Raja Jemput!</b> Pertahankan takhta' : '')
+        : 'Anda belum di papan. ' + (me.perlu ? 'Bawa <b>' + me.perlu + ' kedai</b> untuk masuk 10 teratas!' : 'Bawa <b>1 kedai</b> untuk menjadi Raja Jemput pertama!');
+      if (me && me.pembuka && me.pembuka.length) meTxt += '<br>🚩 <b>Pembuka Kawasan</b>: ' + me.pembuka.map(esc).join(', ');
+      box.innerHTML = '<div class="h"><div><b>🏆 Raja Jemput minggu ini</b><small>Siapa paling banyak membawa kedai aktif ke MYRIDERKU</small></div><div class="tm">⏳ Tamat<br><span id="mhRjT">' + left() + '</span></div></div>'
+        + (rows.length ? '<ol>' + rows.slice(0, 5).map(function (y) { return '<li class="g' + y.rank + (y.me ? ' me' : '') + '"><span class="r">' + (y.rank === 1 ? '<span class="cr">👑</span>' : y.rank) + '</span><span class="n">' + esc(y.n) + (y.me ? ' (anda)' : '') + (y.pembuka ? '<i>🚩×' + y.pembuka + '</i>' : '') + '</span><span class="p">' + y.week + ' kedai</span></li>'; }).join('') + '</ol>'
+          : '<div class="em">👑 Takhta masih kosong minggu ini! Orang pertama yang membawa kedai aktif terus menjadi <b>Raja Jemput</b>.</div>')
+        + '<div class="me2">' + meTxt + '</div>'
+        + '<div class="ct"><a class="a" href="kedai-dicari.html">🔎 Cadang kedai</a><a class="b" href="pembimbing.html">🤝 Jemput pemilik kedai</a></div>';
+      setInterval(function () { var t = d.getElementById('mhRjT'); if (t) t.textContent = left(); }, 60000);
+    }, function () {});
+  }
+
   css(); press(d);
-  W.MRKHidup = { grid: grid, search: search, promo: promo, live: live, berita: berita, css: css };
+  W.MRKHidup = { grid: grid, search: search, promo: promo, live: live, berita: berita, raja: raja, css: css };
 })();

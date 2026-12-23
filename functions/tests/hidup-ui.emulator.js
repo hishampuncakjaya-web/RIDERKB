@@ -123,6 +123,17 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     await q.evaluate(() => document.getElementById('mhBr').scrollIntoView({ block: 'center' }));
     if (SHOTS) await (await q.$('#mhBr')).screenshot({ path: SHOTS + '/berita.png' });
   });
+  await T('Raja Jemput: papan sebenar dengan mahkota + kedudukan saya + CTA', async () => {
+    await flag('rajaJemput', true);
+    const t0 = Date.now();
+    await dbPut('referrals/rjU1/rjV1', { role: 'vendor', at: t0 }); await dbPut('vendors/rjV1', { approved: true });
+    await dbPut('vorders/rjV1/o1', { status: 'selesai', customerUid: 'rjC1', createdAt: t0, t: { selesai: t0 } }); await dbPut('customers/rjU1/name', 'Hakim Rahman');
+    const q = await page(); await goto(q, 'customer.html'); await login(q, 'pelanggan.cop@example.test');
+    await q.goto('http://127.0.0.1:8088/customer.html');
+    await q.waitForSelector('#mhRj li', { timeout: 60000 });
+    const t = await q.textContent('#mhRj'); ok(/Raja Jemput minggu ini/.test(t) && /Hakim R\./.test(t) && /1 kedai/.test(t) && /belum di papan/.test(t) && /Cadang kedai/.test(t), t);
+    if (SHOTS) await (await q.$('#mhRj')).screenshot({ path: SHOTS + '/raja.png' });
+  });
   await T('Tiada Flash Sale → TIADA pop-up rekaan', async () => {
     await dbPut('flashIdx', null);
     const q = await page(); await goto(q, 'customer-shop.html'); await login(q, 'pelanggan.cop@example.test');

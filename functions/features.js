@@ -92,6 +92,8 @@ const FEATURES = [
     needs: 'Kerja berjadual skorKedai harian 04:17 MYT (Vercel Cron).' },
   { k: 'kadCop', label: '🎫 Kad Cop Setia Digital (beli N kali → baucar peribadi; diskaun ditanggung Vendor, markup MYRIDERKU kekal)', built: true, def: false,
     needs: 'Tiada. Vendor tetapkan kad cop sendiri di app Vendor. Maksimum 1 cop sehari setiap kedai.' },
+  { k: 'rajaJemput', label: '🏆 Raja Jemput (papan siapa paling banyak bawa kedai aktif, notifikasi dipintas, lencana Pembuka Kawasan)', built: true, def: false,
+    needs: 'Sudah dibina. Kedai dikira hanya selepas diluluskan Admin DAN ada pesanan selesai pertama oleh pelanggan lain. Tiada wang/hadiah — kedudukan & lencana sahaja.' },
   { k: 'beritaKawasan', label: '📰 Berita Kawasan (kedai baharu, kedai dibuka, menu baharu, promosi, Flash Sale & hebahan rasmi — data sebenar sahaja)', built: true, def: false,
     needs: 'Sudah dibina. Imbasan pertama hanya mengingati keadaan semasa; berita muncul untuk perubahan selepas itu. Tiada berita rekaan.' },
   { k: 'bilaBuka', label: '🔔 Beritahu Bila Kedai Buka (pelanggan tunggu kedai tutup → 1 notifikasi bila dibuka)', built: true, def: false,

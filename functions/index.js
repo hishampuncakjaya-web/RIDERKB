@@ -1070,6 +1070,8 @@ exports.siaranKedai = onCall({ region: REGION }, siaran.api.siaranKedai);
 exports.bilaBuka = onCall({ region: REGION }, require("./bilabuka")(db, requireAuth, isAdmin, { feat, push }).api.bilaBuka);
 /* 📰 Berita Kawasan (berita.js) — suis beritaKawasan, lalai MATI. Data sebenar sahaja. */
 exports.berita = onCall({ region: REGION }, require("./berita")(db, requireAuth, isAdmin, { feat }).api.berita);
+/* 🏆 Raja Jemput (raja.js) — suis rajaJemput, lalai MATI. Tiada wang disentuh. */
+exports.rajaJemput = onCall({ region: REGION }, require("./raja")(db, requireAuth, isAdmin, { feat, push }).api.rajaJemput);
 const troli = require("./troli")(db, requireAuth, isAdmin, { feat, push });
 exports.troli = onCall({ region: REGION }, troli.api.troli);
 const grup = require("./grup")(db, requireAuth, isAdmin, { feat, push });

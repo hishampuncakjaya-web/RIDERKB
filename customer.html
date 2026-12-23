@@ -327,9 +327,9 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=148"></script>
+<script src="v81-callables.js?v=149"></script>
 <script src="mrk-wrapped.js?v=1" data-role="customer" defer></script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script><script src="mrk-hidup.js?v=4"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script><script src="mrk-hidup.js?v=5"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=1-mg"></script>
 <script>
@@ -363,6 +363,7 @@ if(window.MRPro&&MRPro.community) MRPro.community(document.getElementById('proKo
 /* ✨ Suasana hidup: ikon menu melambai + pop-up/gelembung Flash Sale SEBENAR (tiada data rekaan) */
 if(window.MRKHidup){ MRKHidup.grid(document.getElementById('proGrid'));
   (function br(n){ var V=window.MYRIDERKU_V81; if(!V||!V.berita){ if(n<20) setTimeout(function(){br(n+1)},500); return; } MRKHidup.berita(document.getElementById('proGrid')); })(0);
+  (function rj(n){ var V=window.MYRIDERKU_V81; if(!V||!V.rajaJemput){ if(n<20) setTimeout(function(){rj(n+1)},500); return; } MRKHidup.raja(document.getElementById('proGrid')); })(0);
   (function fl(n){ var V=window.MYRIDERKU_V81; if(!V||!V.flash||!window.RKB||!RKB.vPrice){ if(n<20) setTimeout(function(){fl(n+1)},500); return; }
     V.flash('list',{}).then(function(r){ var x=r&&r.data; if(!x||!x.enabled) return;
       var its=(x.items||[]).map(function(i){return Object.assign({},i,{pv:RKB.vPrice(i.p),pv0:RKB.vPrice(i.base)})});
