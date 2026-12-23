@@ -29,6 +29,8 @@
       + '.mg-b{border:0;border-radius:12px;min-height:38px;padding:0 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:#E9B949;color:#22050A;display:inline-flex;align-items:center;gap:5px}.mg-b.on{background:#fff;color:#9B0D1B}.mg-b.gh{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}'
       + '.mg-f{display:flex;gap:6px;margin-top:10px}.mg-f input{flex:1;min-width:0;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;padding:0 12px;min-height:40px;font:inherit;font-size:14px}.mg-f input::placeholder{color:rgba(255,255,255,.6)}'
       + '.mg-miss{margin:12px 0;border:1.5px dashed #D3122A;background:#FDECEE;border-radius:16px;padding:14px;color:#4A0B13}.mg-miss b{display:block;font-size:15px}.mg-miss p{margin:4px 0 10px;font-size:13px;color:#5b6678}'
+      + '.mg-st{display:flex;flex-direction:column;gap:5px;margin:0 0 10px;font-size:12.5px}.mg-st span{background:rgba(255,255,255,.08);border-radius:10px;padding:6px 9px}'
+      + '.mg-jp{display:block;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(234,179,8,.16);border:1px dashed rgba(234,179,8,.6);color:#fff!important;font-size:12.5px;line-height:1.45;text-decoration:none}.mg-jp u{color:#FDE047}'
       + '.mg-miss .mg-b{background:#D3122A;color:#fff}.mg-e{font-size:12.5px;opacity:.8;padding:8px 2px}'
       + '.mg-bd{margin-top:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:12px}.mg-bd h4{margin:0 0 6px;font-size:14px;color:#E9B949!important;display:flex;gap:6px;align-items:center}.mg-bd .r{font-size:11.5px;opacity:.75;margin:-2px 0 8px}'
       + '.mg-ms{display:grid;gap:8px;margin-bottom:12px}.mg-m{background:rgba(255,255,255,.07);border-radius:12px;padding:9px 11px}.mg-m b{font-size:13.5px;color:#fff}.mg-m small{float:right;color:#F4D58A!important;font-size:12px;font-weight:700}'
@@ -65,7 +67,7 @@
       + b.battle.slice(0, 5).map(function (x, i) { return '<div><span class="n">' + (i + 1) + '</span>' + lbl(x) + '<span class="p">' + x.n + '</span></div>'; }).join('') + '</div>';
     if (b.scouts && b.scouts.length) h += '<h4>🧭 Penggerak terbaik</h4><div class="mg-rk">'
       + b.scouts.slice(0, 3).map(function (x, i) { return '<div><span class="n">' + (i + 1) + '</span>' + esc(x.n) + ' <small style="opacity:.7">(' + (x.role === 'vendor' ? 'Vendor' : 'Rider') + ')</small><span class="p">' + x.all + ' kedai aktif</span></div>'; }).join('') + '</div>';
-    if (!h) h = '<div class="mg-e">Misi Kawasan bermula bila sekurang-kurangnya 2 kedai dicari diluluskan dalam poskod yang sama. Sokong & kongsi untuk memulakannya!</div>';
+    if (!h) h = '<div class="mg-e">🎯 <b>Misi Kawasan</b> bermula bila 2 kedai dalam poskod anda diluluskan. Ajak jiran sokong — taman yang paling cepat bersatu, paling cepat dapat kedai baharu!</div>';
     bx.innerHTML = h;
   }
   /* ---------- P1: Kad Kongsi episod (gambar dijana dalam telefon; angka sebenar sahaja) ---------- */
@@ -121,11 +123,14 @@
     el.hidden = false;
     var items = r.items || []; if (r.one && !items.some(function (x) { return x.id === r.one.id; })) items = [r.one].concat(items);
     var states = ['Semua'].concat(r.states || []);
-    el.innerHTML = '<div class="mg-box"><h3>🔎 Kedai Dicari</h3><p>Kedai yang dicari pelanggan tetapi belum ada di MYRIDERKU. Sokong dan kongsi supaya kami jemput mereka.</p>'
+    el.innerHTML = '<div class="mg-box"><h3>😋 Kedai kegemaran anda belum ada di sini?</h3>'
+      + '<p>Penat keluar beratur, atau tak pasti kedai itu buka hari ini? <b>Bawa kedai itu masuk ke MYRIDERKU</b> — pesan dari rumah, rider hantar terus ke pintu.</p>'
+      + '<div class="mg-st"><span>1️⃣ <b>Cadang</b> nama kedai</span><span>2️⃣ <b>Sokong</b> & kongsi kepada kawan</span><span>3️⃣ Paling banyak sokongan <b>dijemput dahulu</b></span></div>'
       + '<div class="mg-ar">' + states.map(function (s) { var on = (s === 'Semua' && !area) || s === area; return '<button type="button" data-ga="' + esc(s) + '" class="' + (on ? 'on' : '') + '">' + esc(s.replace('W.P. ', '')) + '</button>'; }).join('') + '</div>'
-      + (items.length ? '<div class="mg-l">' + items.slice(0, 12).map(item).join('') + '</div>' : '<div class="mg-e">Belum ada kedai dicari yang diluluskan untuk kawasan ini.</div>')
+      + (items.length ? '<div class="mg-l">' + items.slice(0, 12).map(item).join('') + '</div>' : '<div class="mg-e">🏁 Belum ada sesiapa mencadangkan kedai untuk ' + esc(area ? area.replace('W.P. ', '') : 'kawasan ini') + '. <b>Jadilah yang pertama</b> — kedai yang anda cadangkan boleh menjadi kedai pertama di sini!</div>')
       + (r.kawasan ? '<div class="mg-bd" id="mgBoard"></div>' : '')
-      + (r.sokong ? '<form class="mg-f" data-gf="1"><input name="n" maxlength="60" placeholder="Cadangkan kedai kegemaran anda…" aria-label="Nama kedai"><button class="mg-b" type="submit">Cadang</button></form>' : '')
+      + (r.sokong ? '<form class="mg-f" data-gf="1"><input name="n" maxlength="60" placeholder="Nama kedai, cth. Nasi Kerabu Kak Yah" aria-label="Nama kedai"><button class="mg-b" type="submit">Cadang ›</button></form>'
+      + '<a class="mg-jp" href="pembimbing.html">🤝 <b>Kenal pemilik kedai?</b> Jemput terus dengan pautan Affiliate anda — bila kedai itu mendaftar dan menerima pesanan, anda dapat ganjaran Affiliate (selepas disahkan). <u>Dapatkan pautan saya ›</u></a>' : '')
       + '</div>';
     el.onclick = function (e) {
       var a = e.target.closest('[data-ga]'); if (a) { area = a.dataset.ga === 'Semua' ? null : a.dataset.ga; load(true).then(function () { render(el); }); return; }
