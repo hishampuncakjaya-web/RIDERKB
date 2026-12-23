@@ -69,6 +69,7 @@ input.f,textarea.f{width:100%;background:var(--card);border:1px solid var(--line
 .sp-rv{display:flex;gap:10px;overflow-x:auto;padding:2px 0 10px}.sp-r{flex:0 0 72%;max-width:280px;background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px}.sp-r p{margin:6px 0;font-size:13px;line-height:1.45}.sp-r span{font-size:11px;color:var(--mut,#6b7280)}
 #stars .star{background:none;border:0;padding:3px;opacity:1;color:#cbd5e1;cursor:pointer}#stars .star svg path{fill:currentColor}#stars .star.on{color:#D3122A}
 body{padding-bottom:90px}
+.ad-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#fff3cd;color:#7a5a00;font-size:11px;font-weight:800;letter-spacing:.3px;vertical-align:middle}
 </style>
 <link rel="stylesheet" href="theme.css?v=mg-mg2">
 <link rel="stylesheet" href="myriderku-brand.css?v=mg-mg2">
@@ -104,7 +105,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=131"></script>
+<script src="v81-callables.js?v=132"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -282,7 +283,7 @@ async function home(){
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>';
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
-    view(h); ulHome(); mhLink(); jdHome(); pkHome(); hotHome(!query&&activeCat==='Semua');
+    view(h); ulHome(); mhLink(); jdHome(); pkHome(); hotHome(!query&&activeCat==='Semua'); adHome(!query&&activeCat==='Semua');
     if(window.MRKGrow) MRKGrow.shop($('#v'),{query,empty:!filtered.length});
     try{ if(window.MRKHebahan&&RKB.auth&&RKB.auth.currentUser) MRKHebahan.start('customer',document.querySelector('.pad')); }catch(_){}   /* Hebahan Admin */
     try{ if(window.MRKSokongan&&RKB.auth&&RKB.auth.currentUser) MRKSokongan.start('customer',document.querySelector('.pad')); }catch(_){}
@@ -395,6 +396,21 @@ async function pkSheet(){
     try{ await MYRIDERKU_V81.katering('minta',{v:uid,at,pax,ev,items:its,delivery:dlv,note:$('#pkN').value.trim(),name:nm2,phone:ph2}); w.remove(); toast('Permintaan dihantar ✓ Kami maklumkan bila kedai menjawab.'); try{ localStorage.setItem('rkb',JSON.stringify({n:nm2,p:ph2})) }catch(_){} }
     catch(err){ e.target.disabled=false; er(err.message||'Gagal menghantar.') } };
   paint(); document.body.appendChild(w);
+}
+/* 📣 Kedai Ditaja (Iklan Kedai): dibayar oleh Vendor, label "Ditaja" jelas, had slot setiap kawasan ditetapkan pelayan. */
+async function adHome(show){
+  try{ const old=$('#adBox'); if(show===false){ if(old) old.remove(); return }
+    await loadFF(); if(!FF.iklanKedai) return;
+    const a=localStorage.getItem('rkb-hot-area')||'';
+    let r=adHome._c&&adHome._c.a===a&&Date.now()-adHome._c.at<300000?adHome._c.r:null;   // cache 5 minit: kiraan paparan tidak berganda bila tapis/cari
+    if(!r){ await RKB.ensureGuestAuth(); r=(await MYRIDERKU_V81.kedaiPro('tajaan',a?{area:a}:{})).data; adHome._c={a,at:Date.now(),r} }
+    const L=(r.list||[]).filter(x=>shops[x.k]&&shops[x.k].suspended!==true); const root=$('#v'); if(!root) return;
+    if(!L.length){ if(old) old.remove(); return }
+    const box=old||document.createElement('div'); box.id='adBox';
+    if(!old){ const at=root.querySelector('#hotBox')||root.querySelector('.mk-sort'); if(at) at.parentNode.insertBefore(box,at); else root.appendChild(box) }
+    box.innerHTML=`<div class="mk-h">📣 Kedai pilihan <span class="ad-tag">Ditaja</span></div><div class="mk-promos">${L.map(x=>{ const s=shops[x.k]; return `<button class="mk-promo shop" data-u="${esc(x.k)}" data-ad="${esc(x.id)}" type="button">${coverHtml(x.k,s,'mk-pcov')}<b>${esc(RKB.up(s.name))}</b><span>${s.open?'Buka':'Tutup'} · Ditaja</span></button>` }).join('')}</div>`;
+    box.onclick=e=>{ const b=e.target.closest('[data-ad]'); if(b) MYRIDERKU_V81.kedaiPro('klik',{id:b.dataset.ad}).catch(()=>{}) };
+  }catch(_){}
 }
 /* 🔥 HOT 24 tempatan: kedai, menu & siaran komuniti paling hangat 24 jam lalu (data sebenar, tiada angka jualan). */
 async function hotHome(show){

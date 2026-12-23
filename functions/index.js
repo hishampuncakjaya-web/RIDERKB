@@ -1071,6 +1071,8 @@ exports.hot = onCall({ region: REGION }, hot.api.hot);
 const tuntutan = require("./tuntutan")(db, requireAuth, isAdmin, { feat, push, media: social.media });
 exports.tuntutan = onCall({ region: REGION, timeoutSeconds: 60 }, tuntutan.api.tuntutan);
 const penjaga = require("./penjaga")(db, requireAuth, isAdmin, { feat, push, claims: (t) => tuntutan.api.openSummary(t) });
+const kedaipro = require("./kedaipro")(db, requireAuth, isAdmin, { feat, kawasan, media: social.media, push });
+exports.kedaiPro = onCall({ region: REGION, timeoutSeconds: 60 }, kedaipro.api.kedaiPro);
 const bukti = require("./bukti")(db, requireAuth, { feat, media: social.media });
 exports.bukti = onCall({ region: REGION, timeoutSeconds: 60 }, bukti.api.bukti);
 exports.penjaga = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB" }, penjaga.api.penjaga);

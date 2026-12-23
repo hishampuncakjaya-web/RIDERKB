@@ -157,6 +157,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
   <div class="card"><h3>7 hari terakhir (jualan anda)</h3><div class="bars" id="bars"></div></div>
   <div class="card"><h3>Produk terlaris (30 hari)</h3><div id="top"></div></div>
   <div class="card"><h3>Bayaran (Payout)</h3><div id="pay"></div></div>
+  <div id="kpBox"></div>
  </div>
  <div data-p="more" class="pad hide">
   <div class="card"><h3>Ulasan pelanggan</h3><div id="rev"></div></div>
@@ -189,10 +190,10 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=131"></script>
+<script src="v81-callables.js?v=132"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=2"></script>
-<script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script>
+<script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script><script src="mrk-kedaipro.js?v=1"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="myriderku-pro.js?v=20-ui"></script>
@@ -851,6 +852,7 @@ function itemModal(id){
 
 /* ---------- Jualan & payout ---------- */
 function paintSales(){
+  try{ if(window.MRKKedaiPro) MRKKedaiPro.paint($('#kpBox')); }catch(_){}   /* 📊 Vendor Pro & 📣 Iklan Kedai */
   const now=Date.now(),t0=dayStart(now),
     td=calc(ORDERS,t0,t0+864e5),wk=calc(ORDERS,t0-6*864e5,t0+864e5),mo=calc(ORDERS,t0-29*864e5,t0+864e5);
   $('#sstats').innerHTML=[['Hari ini',td],['7 hari',wk],['30 hari',mo]].map(([k,x])=>`<div class="stat"><small>${k}</small><b>${rm(x.net)}</b><small>${x.n} order</small></div>`).join('');
