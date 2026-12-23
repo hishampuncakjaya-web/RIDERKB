@@ -54,10 +54,14 @@
       + '.mh-strip .row{display:flex;gap:10px;overflow-x:auto;padding:12px;scrollbar-width:none}.mh-strip .row::-webkit-scrollbar{display:none}'
       + '.mh-strip .pc{flex:none;width:118px;border:1px solid #F2F4F7;border-radius:14px;padding:9px;text-align:left;background:#FFFBF5;position:relative;cursor:pointer;color:#101828;font:inherit}'
       + '.mh-strip .pc .off{position:absolute;top:6px;right:6px;background:#DC2626;color:#fff;font-size:10.5px;font-weight:900;border-radius:6px;padding:1px 5px}'
-      + '.mh-strip .pc b{display:block;font-size:12.5px;line-height:1.25;height:2.5em;overflow:hidden;margin-top:14px}.mh-strip .pc small{display:block;font-size:10.5px;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.mh-strip .pc b{display:block;font-size:12.5px;line-height:1.25;height:2.5em;overflow:hidden;margin-top:4px}.mh-strip .pc .off{z-index:2}.mh-strip .pc small{display:block;font-size:10.5px;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
       + '.mh-strip .pc .p{color:#DC2626;font-weight:900;font-size:16px;margin-top:4px}.mh-strip .pc s{font-size:10.5px;color:#98A2B3}'
       + '.mh-strip .bar{height:6px;border-radius:99px;background:#FDE2E2;margin-top:6px;overflow:hidden}.mh-strip .bar i{display:block;height:100%;background:linear-gradient(90deg,#F97316,#DC2626)}'
       + '.mh-strip .lf{font-size:10.5px;color:#B42318;font-weight:700;margin-top:3px}'
+      + '@keyframes mhKb{0%{transform:scale(1)}50%{transform:scale(1.12) translate(-2%,-2%)}100%{transform:scale(1)}}@keyframes mhCta{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}'
+      + '.fs-card .fs-img,.mh-strip .pc .im,#mhPop .it .im{display:block;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#FFF1E6;margin-bottom:6px}.fs-card .fs-img img,.mh-strip .pc .im img,#mhPop .it .im img{width:100%;height:100%;object-fit:cover;animation:mhKb 7s ease-in-out infinite}'
+      + '.fs-card .fs-off{z-index:2}.fs-card .fs-cta{display:block;margin-top:6px;text-align:center;background:linear-gradient(135deg,#DC2626,#F97316);color:#fff;font-weight:900;font-size:12.5px;border-radius:99px;padding:7px 8px;animation:mhCta 1.6s ease-in-out infinite}'
+      + '@media (prefers-reduced-motion:reduce){.fs-card .fs-img img,.mh-strip .pc .im img,#mhPop .it .im img,.fs-card .fs-cta{animation:none!important}}'
       + '@media (prefers-reduced-motion:reduce){.mh-tag,.mh-dot{animation:none!important}}'
       + '@media (prefers-reduced-motion:reduce){.mh-wave,.mrp-n,.mh-badge,.mh-shine::after,.fs-h,#mhPop .bx,#mhPop .sp,#mhBub,#mhPop .it .off{animation:none!important}}';
     d.head.appendChild(s);
@@ -128,7 +132,7 @@
       var sp = ''; if (!RM) for (var i = 0; i < 14; i++) sp += '<i class="sp" style="left:' + (5 + i * 7) + '%;background:' + ['#FDE047', '#fff', '#22C55E', '#60A5FA'][i % 4] + ';animation-delay:' + (i * 0.19).toFixed(2) + 's"></i>';
       var body = fl.length
         ? '<div class="tp"><span class="tg">MYRIDERKU ⚡ FLASH SALE</span><h2>Harga <em>Jatuh</em><br>Hari Ini!</h2><div class="sb">Stok terhad — berakhir dalam</div><div class="ct">' + cd(end).map(function (x) { return '<b>' + x + '</b>'; }).join('') + '</div></div>'
-          + '<div class="its' + (fl.length === 1 ? ' one' : '') + '">' + fl.slice(0, 2).map(function (x) { return '<div class="it"><span class="off">-' + Math.round((1 - x.p / x.base) * 100) + '%</span><b>' + esc(x.n) + '</b><small>' + esc(x.shop) + '</small><s>' + rm(x.pv0) + '</s><div class="p">' + rm(x.pv) + '</div></div>'; }).join('') + '</div>'
+          + '<div class="its' + (fl.length === 1 ? ' one' : '') + '">' + fl.slice(0, 2).map(function (x) { return '<div class="it"><span class="off">-' + Math.round((1 - x.p / x.base) * 100) + '%</span>' + (x.img ? '<span class="im"><img alt="" src="' + esc(x.img) + '"></span>' : '') + '<b>' + esc(x.n) + '</b><small>' + esc(x.shop) + '</small><s>' + rm(x.pv0) + '</s><div class="p">' + rm(x.pv) + '</div></div>'; }).join('') + '</div>'
           + '<button class="go" type="button">REBUT SEKARANG ›</button>'
         : '<div class="tp"><span class="tg">MYRIDERKU 🎁 PROMOSI HARI INI</span><h2>Kedai Sekitar <em>Ada Tawaran!</em></h2><div class="sb">Tawaran sebenar daripada kedai yang sedang dibuka</div></div>'
           + '<div class="its' + (pr.length === 1 ? ' one' : '') + '">' + pr.slice(0, 2).map(function (x) { return '<div class="it"><b>' + esc(x.shop) + '</b><small>' + esc(x.cat || 'Kedai tempatan') + '</small><div class="p" style="font-size:13.5px">🎁 ' + esc(String(x.promo).slice(0, 40)) + '</div></div>'; }).join('') + '</div>'
@@ -154,13 +158,65 @@
       var w = d.createElement('div'); w.id = 'mhStrip'; w.className = 'mh-strip';
       w.innerHTML = '<div class="hd"><div style="display:flex;align-items:center"><b>⚡ FLASH SALE</b><span class="ct">' + cd(end).map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span></div><a href="' + esc(o.href || 'customer-shop.html') + '">Lihat semua ›</a></div>'
         + '<div class="row">' + fl.slice(0, 12).map(function (x) { var sold = x.qty ? Math.round(100 * (x.qty - x.left) / x.qty) : 0;
-          return '<button type="button" class="pc mh-shine" data-v="' + esc(x.v) + '"><span class="off">-' + Math.round((1 - x.p / x.base) * 100) + '%</span><b>' + esc(x.n) + '</b><small>' + esc(x.shop) + '</small><div class="p">' + rm(x.pv) + '</div><s>' + rm(x.pv0) + '</s><div class="bar"><i style="width:' + Math.max(6, sold) + '%"></i></div><div class="lf">' + (x.left <= 5 ? '🔥 Tinggal ' + x.left + '!' : 'Baki ' + x.left) + '</div></button>'; }).join('') + '</div>';
+          return '<button type="button" class="pc mh-shine" data-v="' + esc(x.v) + '">' + (x.img ? '<span class="im"><img loading="lazy" alt="" src="' + esc(x.img) + '"></span>' : '') + '<span class="off">-' + Math.round((1 - x.p / x.base) * 100) + '%</span><b>' + esc(x.n) + '</b><small>' + esc(x.shop) + '</small><div class="p">' + rm(x.pv) + '</div><s>' + rm(x.pv0) + '</s><div class="bar"><i style="width:' + Math.max(6, sold) + '%"></i></div><div class="lf">' + (x.left <= 5 ? '🔥 Tinggal ' + x.left + '!' : 'Baki ' + x.left) + '</div></button>'; }).join('') + '</div>';
       o.strip.insertAdjacentElement('afterend', w);
       w.onclick = function (e) { var b = e.target.closest('.pc'); if (b) location.href = (o.href || 'customer-shop.html') + '?kedai=' + encodeURIComponent(b.dataset.v); };
       var t = setInterval(function () { if (!d.body.contains(w)) return clearInterval(t); if (end <= Date.now()) { w.remove(); return clearInterval(t); } var c = cd(end), ii = w.querySelectorAll('.ct i'); for (var j = 0; j < ii.length; j++) ii[j].textContent = c[j]; }, 1000);
     }
   }
 
+  /* 📰 Berita Kawasan — data sebenar daripada pelayan (berita.js). Kad + LANGSUNG + suka, kongsi, ikuti kedai. */
+  function ago(t) { var s = Math.max(1, Math.floor((Date.now() - t) / 1000)); return s < 60 ? 'baru sahaja' : s < 3600 ? Math.floor(s / 60) + ' min lalu' : s < 86400 ? Math.floor(s / 3600) + ' jam lalu' : Math.floor(s / 86400) + ' hari lalu'; }
+  function berita(anchor, o) {
+    css(); o = o || {}; var V = W.MYRIDERKU_V81; if (!anchor || !V || !V.berita) return;
+    if (!d.getElementById('mhBrS')) { var st = d.createElement('style'); st.id = 'mhBrS'; st.textContent = ''
+      + '@keyframes mhNew{0%{background:#FEF3C7}100%{background:#fff}}@keyframes mhLv{0%,100%{opacity:1}50%{opacity:.25}}'
+      + '.mh-br{margin:14px 16px 4px;border-radius:18px;background:#fff;border:1px solid #E4E7EC;box-shadow:0 6px 18px rgba(16,24,40,.06);overflow:hidden}'
+      + '.mh-br .h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px}.mh-br .h b{font-size:16px;font-weight:900;color:#101828}'
+      + '.mh-br .lv{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:#DC2626;letter-spacing:.06em;margin-left:8px}.mh-br .lv i{width:8px;height:8px;border-radius:50%;background:#DC2626;animation:mhLv 1.2s infinite}'
+      + '.mh-br .h a{font-size:13px;font-weight:800;color:#B42318;text-decoration:none;cursor:pointer}'
+      + '.mh-br .it{display:flex;gap:10px;padding:11px 14px;border-top:1px solid #F2F4F7;animation:mhNew 2.4s ease}.mh-br .ic{flex:none;width:42px;height:42px;border-radius:12px;background:#FFF1F0;display:flex;align-items:center;justify-content:center;font-size:21px;overflow:hidden}.mh-br .ic img{width:100%;height:100%;object-fit:cover}'
+      + '.mh-br .tx{flex:1;min-width:0}.mh-br .tx p{margin:0;font-size:13.5px;line-height:1.35;color:#101828;cursor:pointer}.mh-br .tx small{display:block;color:#667085;font-size:11.5px;margin-top:2px}'
+      + '.mh-br .ac{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}.mh-br .ac button{border:1px solid #E4E7EC;background:#fff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:700;color:#344054;cursor:pointer;font-family:inherit}'
+      + '.mh-br .ac button.on{background:#FEE4E2;border-color:#FDA29B;color:#B42318}.mh-br .ac button:active{transform:scale(.92)}'
+      + '.mh-br .rs{background:#FFF7ED}.mh-br .more{display:block;width:100%;border:0;border-top:1px solid #F2F4F7;background:#fff;padding:11px;font-weight:800;color:#B42318;font-size:13px;cursor:pointer;font-family:inherit}'
+      + '@media (prefers-reduced-motion:reduce){.mh-br .it,.mh-br .lv i{animation:none!important}}';
+      d.head.appendChild(st); }
+    var box = d.getElementById('mhBr'); if (!box) { box = d.createElement('div'); box.id = 'mhBr'; box.className = 'mh-br'; box.style.display = 'none'; anchor.insertAdjacentElement('afterend', box); }
+    var IC = { kedai: '🆕', buka: '🟢', menu: '🍽️', promo: '🏷️', promoKedai: '🎁', flash: '⚡', rasmi: '📣' };
+    var all = [], seen = {}, open = false, first = true, fol = {};
+    function toast(m) { var t = d.createElement('div'); t.textContent = m; t.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#101828;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;z-index:9900;max-width:90%'; d.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
+    function link(x) { return x.url || (x.v ? (o.shopUrl || 'customer-shop.html') + '?kedai=' + encodeURIComponent(x.v) : (o.shopUrl || 'customer-shop.html')); }
+    function draw() {
+      if (!all.length) { box.style.display = 'none'; return; }
+      box.style.display = '';
+      var list = open ? all : all.slice(0, 4);
+      box.innerHTML = '<div class="h"><div><b>📰 Berita Kawasan</b><span class="lv"><i></i>LANGSUNG</span></div>' + (all.length > 4 ? '<a data-a="tog">' + (open ? 'Tutup' : 'Lihat semua (' + all.length + ')') + '</a>' : '') + '</div>'
+        + list.map(function (x) { var nw = !first && !seen[x.id]; return '<div class="it' + (x.t === 'rasmi' ? ' rs' : '') + '" data-id="' + esc(x.id) + '"' + (nw ? '' : ' style="animation:none"') + '><div class="ic">' + (x.img ? '<img loading="lazy" alt="" src="' + esc(x.img) + '">' : (IC[x.t] || '📰')) + '</div><div class="tx"><p data-a="go">' + esc(x.text) + '</p><small>' + esc(x.shop || '') + ' · ' + ago(x.at) + '</small>'
+          + '<div class="ac"><button type="button" data-a="suka" class="' + (x.liked ? 'on' : '') + '">' + (x.liked ? '❤️' : '🤍') + ' ' + (x.likes || 'Suka') + '</button><button type="button" data-a="kongsi">↗ Kongsi</button>' + (x.v ? '<button type="button" data-a="ikut" class="' + (fol[x.v] ? 'on' : '') + '">' + (fol[x.v] ? '✓ Mengikuti' : '＋ Ikuti kedai') + '</button>' : '') + '</div></div></div>'; }).join('')
+        + (all.length > 4 && !open ? '<button type="button" class="more" data-a="tog">Lihat ' + (all.length - 4) + ' berita lagi ›</button>' : '');
+      all.forEach(function (x) { seen[x.id] = 1; }); first = false;
+    }
+    box.onclick = function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a;
+      if (a === 'tog') { open = !open; draw(); return; }
+      var row = b.closest('.it'), x = row && all.filter(function (y) { return y.id === row.dataset.id; })[0]; if (!x) return;
+      if (a === 'go') { location.href = link(x); return; }
+      if (a === 'kongsi') { var u = new URL(link(x), location.href).href, t = x.text + ' — MYRIDERKU'; if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: t, url: u }).catch(function () {}); else W.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank'); return; }
+      b.disabled = true;
+      if (a === 'suka') V.berita('suka', { id: x.id, on: !x.liked }).then(function (r) { x.liked = r.data.liked; x.likes = r.data.likes; draw(); }, function (er) { b.disabled = false; toast((er && er.message) || 'Tidak berjaya.'); });
+      if (a === 'ikut') (V.social ? V.social('follow', { shop: x.v, on: !fol[x.v] }) : Promise.reject(new Error('Tidak tersedia'))).then(function (r) { fol[x.v] = r.data.following; toast(r.data.following ? '✓ Anda akan dimaklumkan bila kedai ini ada menu atau promosi baharu' : 'Berhenti mengikuti'); draw(); }, function (er) { b.disabled = false; toast((er && er.message) || 'Log masuk dahulu untuk mengikuti kedai.'); });
+    };
+    function load() {
+      if (d.hidden) return; var g = null; try { g = JSON.parse(localStorage.getItem('rkb-geo') || 'null'); } catch (_) {}
+      V.berita('list', g && g.length === 2 ? { lat: g[0], lng: g[1] } : {}).then(function (r) { var x = r && r.data; if (!x || !x.enabled) { box.style.display = 'none'; return; }
+        var old = {}; all.forEach(function (y) { old[y.id] = 1; }); all = x.items || [];
+        if (!first && all.some(function (y) { return !old[y.id]; })) toast('📰 Ada berita baharu di kawasan anda');
+        draw(); }, function () {});
+    }
+    load(); setInterval(load, 90000);
+  }
+
   css(); press(d);
-  W.MRKHidup = { grid: grid, search: search, promo: promo, live: live, css: css };
+  W.MRKHidup = { grid: grid, search: search, promo: promo, live: live, berita: berita, css: css };
 })();

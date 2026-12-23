@@ -151,7 +151,8 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       const f = activeFs(m, now);
       if (!f || f.id !== x.id || m.on === false || m.st === 0 || shop === false || vend === true) continue;
       const left = Math.max(0, f.qty - await soldOf(x.v, x.item, f.id));
-      out.push({ v: x.v, item: x.item, n: String(m.n || x.n || '').slice(0, 60), shop: x.shop, p: f.p, base: r2(m.p), end: f.end, qty: f.qty, left });
+      const im = Array.isArray(m.img) ? m.img[0] : (m.img && typeof m.img === 'object' ? Object.values(m.img)[0] : m.img);
+      out.push({ v: x.v, item: x.item, n: String(m.n || x.n || '').slice(0, 60), shop: x.shop, p: f.p, base: r2(m.p), end: f.end, qty: f.qty, left, img: /^https:\/\//.test(String(im || '')) ? String(im).slice(0, 400) : null });
       if (out.length >= 60) break;
     }
     out.sort((a, b) => (b.left > 0) - (a.left > 0) || a.end - b.end);

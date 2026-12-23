@@ -65,7 +65,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   const br=await chromium.launch({channel:'chromium'}); // headless baharu: kebenaran notifikasi bermula 'default' seperti telefon sebenar
   async function ctx(){const c=await br.newContext({serviceWorkers:'block'}); // SW memintas route ujian (skrip SDK tempatan)
     await c.route('https://www.gstatic.com/firebasejs/**',r=>{const n=r.request().url().split('/').pop();const f=FB+n;fs.existsSync(f)?r.fulfill({path:f,contentType:'text/javascript'}):r.fulfill({status:404,body:''})});
-    await c.addInitScript(()=>{ try{ sessionStorage.setItem('rkb_skip_install','1') }catch(e){} });
+    await c.addInitScript(()=>{ try{ sessionStorage.setItem('rkb_skip_install','1'); localStorage.setItem('mh-pop-'+new Date().toDateString(),'1')  /* pop-up promosi harian diuji dalam hidup-ui */ }catch(e){} });
     await c.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js',r=>r.fulfill({path:ROOT+'/customer-app/vendor/leaflet/1.9.4/leaflet.js',contentType:'text/javascript'}));
     await c.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',r=>r.fulfill({path:ROOT+'/customer-app/vendor/leaflet/1.9.4/leaflet.css',contentType:'text/css'}));
     await c.route('**/firebase-config.js*',r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(ROOT+'/firebase-config.js','utf8')+cfgPatch}));

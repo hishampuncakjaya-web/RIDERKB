@@ -107,7 +107,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=147"></script>
+<script src="v81-callables.js?v=148"></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -116,7 +116,7 @@ body{padding-bottom:90px}
 <script src="mrk-grow.js?v=4"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=5"></script>
-<script src="mrk-hidup.js?v=2"></script>
+<script src="mrk-hidup.js?v=4"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -282,7 +282,7 @@ async function home(){
       const FV=favs().map(u=>[u,shops[u]]).filter(x=>x[1]&&x[1].suspended!==true);
       if(FV.length) h+=`<div class="mk-h">${SV(IC.heart,18)} Kedai kegemaran</div><div class="mk-promos">${FV.map(([u,s])=>`<button class="mk-promo mk-fav shop" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-pcov')}<b>${esc(RKB.up(s.name))}</b><span>${s.open?'Buka':'Tutup sekarang'}</span></button>`).join('')}</div>`;
     }
-    if(FL.on&&FL.items.length&&!query&&activeCat==='Semua') h+=`<div class="mk-h fs-h">⚡ Flash Sale <span class="mut" style="font-weight:600;font-size:12px">stok & masa terhad</span></div><div class="mk-promos fs-row">${FL.items.filter(x=>shops[x.v]).map(x=>`<button class="mk-promo fs-card shop" data-u="${esc(x.v)}" data-fsp="${esc(x.item)}" type="button"><span class="fs-off">-${Math.round((1-x.p/x.base)*100)}%</span><b>${esc(x.n)}</b><span class="mut">${esc(x.shop)}</span><span><s class="mut">${rm(RKB.vPrice(x.base))}</s> <b class="fs-p">${rm(RKB.vPrice(x.p))}</b></span><span class="fs-bar"><i style="width:${Math.round(100*(x.qty-x.left)/x.qty)}%"></i></span><span class="fs-t">${x.left>0?'Baki '+x.left+' · ⏱ <span data-fsend="'+x.end+'">'+left(x.end)+'</span>':'HABIS'}</span></button>`).join('')}</div>`;
+    if(FL.on&&FL.items.length&&!query&&activeCat==='Semua') h+=`<div class="mk-h fs-h">⚡ Flash Sale <span class="mut" style="font-weight:600;font-size:12px">stok & masa terhad</span></div><div class="mk-promos fs-row">${FL.items.filter(x=>shops[x.v]).map(x=>`<button class="mk-promo fs-card shop" data-u="${esc(x.v)}" data-fsp="${esc(x.item)}" type="button">${x.img?`<span class="fs-img"><img src="${esc(x.img)}" alt="${esc(x.n)}" loading="lazy"></span>`:''}<span class="fs-off">-${Math.round((1-x.p/x.base)*100)}%</span><b>${esc(x.n)}</b><span class="mut">${esc(x.shop)}</span><span><s class="mut">${rm(RKB.vPrice(x.base))}</s> <b class="fs-p">${rm(RKB.vPrice(x.p))}</b></span><span class="fs-bar"><i style="width:${Math.round(100*(x.qty-x.left)/x.qty)}%"></i></span><span class="fs-t">${x.left>0?(x.left<=5?'🔥 Tinggal '+x.left+'!':(x.qty-x.left>0?'🔥 '+(x.qty-x.left)+' terjual · baki '+x.left:'Baki '+x.left))+' · ⏱ <span data-fsend="'+x.end+'">'+left(x.end)+'</span>':'HABIS'}</span>${x.left>0?'<span class="fs-cta">🛒 Rebut sekarang</span>':''}</button>`).join('')}</div>`;
     if(promos.length&&!query&&activeCat==='Semua') h+=`<div class="mk-h">Promosi hari ini</div><div class="mk-promos">${promos.map(([u,s])=>`<button class="mk-promo shop" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-pcov')}<b>${esc(String(s.promo).slice(0,40))}</b><span>${esc(RKB.up(s.name))}</span></button>`).join('')}</div>`;
     h+=`<div class="mk-sort"><span class="mk-h" style="margin:0">${open.length} kedai dibuka</span><div>${[['rec','Disyorkan'],['near','Terdekat'],['az','A–Z']].map(([k,l])=>`<button type="button" class="mk-chip ${sort===k?'on':''}" data-sort="${k}">${l}</button>`).join('')}</div></div>`;
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;

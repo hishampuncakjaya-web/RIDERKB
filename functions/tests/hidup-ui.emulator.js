@@ -110,6 +110,19 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     await q.evaluate(() => document.getElementById('mhStrip').scrollIntoView({ block: 'center' }));
     if (SHOTS) await q.screenshot({ path: SHOTS + '/hidup-utama.png' });
   });
+  await T('Berita Kawasan: kad LANGSUNG dengan berita sebenar + suka', async () => {
+    await flag('beritaKawasan', true);
+    const q0 = await page(); await goto(q0, 'customer.html'); await q0.evaluate(() => window.MYRIDERKU_V81.berita('list', {}));   // imbasan pertama: ingat sahaja
+    await dbPut('vmenu/' + vUid + '/m9', { n: 'Roti John Istimewa', p: 8, on: true }); await dbPut('berita/lock', null);
+    const q = await page(); await goto(q, 'customer.html'); await login(q, 'pelanggan.cop@example.test');
+    await q.goto('http://127.0.0.1:8088/customer.html');
+    await q.waitForSelector('#mhBr .it', { timeout: 60000 });
+    const t = await q.textContent('#mhBr'); ok(/Roti John Istimewa · RM9\.00/.test(t) && /LANGSUNG/.test(t), t);
+    await q.evaluate(() => [...document.querySelectorAll('#mhBr .it')].find((e) => /Roti John/.test(e.textContent)).querySelector('[data-a=suka]').click());
+    await q.waitForFunction(() => /❤️ 1/.test(document.getElementById('mhBr').textContent), null, { timeout: 20000 });
+    await q.evaluate(() => document.getElementById('mhBr').scrollIntoView({ block: 'center' }));
+    if (SHOTS) await (await q.$('#mhBr')).screenshot({ path: SHOTS + '/berita.png' });
+  });
   await T('Tiada Flash Sale → TIADA pop-up rekaan', async () => {
     await dbPut('flashIdx', null);
     const q = await page(); await goto(q, 'customer-shop.html'); await login(q, 'pelanggan.cop@example.test');

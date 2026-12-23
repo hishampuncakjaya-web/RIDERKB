@@ -1068,6 +1068,8 @@ const siaran = require("./siaran")(db, requireAuth, isAdmin, { feat, push, scree
 exports.siaranKedai = onCall({ region: REGION }, siaran.api.siaranKedai);
 /* 🔔 Beritahu Bila Kedai Buka & 🧾 Pesan di Kaunter (bilabuka.js) — suis bilaBuka / pesanKaunter, lalai MATI. */
 exports.bilaBuka = onCall({ region: REGION }, require("./bilabuka")(db, requireAuth, isAdmin, { feat, push }).api.bilaBuka);
+/* 📰 Berita Kawasan (berita.js) — suis beritaKawasan, lalai MATI. Data sebenar sahaja. */
+exports.berita = onCall({ region: REGION }, require("./berita")(db, requireAuth, isAdmin, { feat }).api.berita);
 const troli = require("./troli")(db, requireAuth, isAdmin, { feat, push });
 exports.troli = onCall({ region: REGION }, troli.api.troli);
 const grup = require("./grup")(db, requireAuth, isAdmin, { feat, push });
