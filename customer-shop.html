@@ -86,7 +86,7 @@ body{padding-bottom:90px}
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=16">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=17">
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Pesan terus dari kedai rakan kami</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
@@ -104,7 +104,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=126"></script>
+<script src="v81-callables.js?v=127"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -141,7 +141,7 @@ const fsOk=m=>FL.on&&m&&m.fs&&+m.fs.p>0&&+m.fs.p<+m.p&&+m.fs.end>Date.now()&&+m.
 async function loadFlash(v){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.flash) return; const r=await Promise.race([V.flash('list',v?{v}:{}),new Promise(z=>setTimeout(()=>z(null),3500))]); if(r&&r.data){ FL.on=!!r.data.enabled; if(!v) FL.items=r.data.items||[]; } }catch(_){} }
 const left=t=>{ const s=Math.max(0,Math.floor((t-Date.now())/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?h+'j '+m+'m':m+'m '+(s%60)+'s' };
 setInterval(()=>document.querySelectorAll('[data-fsend]').forEach(e=>{ e.textContent=left(+e.dataset.fsend) }),1000);
-const base=m=>fsOk(m)?+m.fs.p:(m.pp!=null&&+m.pp<+m.p)?+m.pp:+m.p;          // harga vendor (apa yang vendor terima)
+const base=m=>(fsOk(m)&&!PK)?+m.fs.p:(m.pp!=null&&+m.pp<+m.p)?+m.pp:+m.p;          // harga vendor (apa yang vendor terima)
 let shops={}, uid=null, shop=null, menu={}, cart={}, off=null, geo=null;
 const SK='rkb-vlast';
 /* Pesan semula & Kedai kegemaran: disimpan dalam peranti ini sahaja (localStorage). Tiada tulisan baharu ke pangkalan data;
@@ -210,7 +210,7 @@ function refreshFee(){
   let h=''; if(sm) h+=`<div class="row"><span>Caj pesanan kecil <small class="mut">(bawah ${rm(SMALL_MIN)})</small></span><span>${rm(sm)}</span></div>`;
   if(hq) h+=`<div class="row"><span>🛵 Upah rider <small class="mut">(${quote.km} km${quote.est?', anggaran':''})</small></span><span>${rm(quote.fee)}</span></div>`;
   if(sm||hq) h+=`<div class="row"><span><b>Jumlah bayar</b></span><span><b>${rm(tot)}</b></span></div>`;
-  r.innerHTML=h; g.textContent=(SCH!=null?'🗓️ Hantar pra-pesanan · ':'🛒 Hantar pesanan · ')+rm(tot);
+  r.innerHTML=h; g.textContent=(PK?'🍱 Bayar tempahan pukal · ':SCH!=null?'🗓️ Hantar pra-pesanan · ':'🛒 Hantar pesanan · ')+rm(tot);
 }
 /* Upah/KM/caj kecil disimpan dalam teks nota (medan order sedia ada) supaya tak ditolak oleh rules Firebase */
 const TAGRE=/\[#U=([\d.]+);K=([\d.]+);S=([\d.]+)\]\s?/;
@@ -282,7 +282,7 @@ async function home(){
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>';
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
-    view(h); ulHome(); mhLink(); jdHome();
+    view(h); ulHome(); mhLink(); jdHome(); pkHome();
     if(window.MRKGrow) MRKGrow.shop($('#v'),{query,empty:!filtered.length});
     try{ if(window.MRKHebahan&&RKB.auth&&RKB.auth.currentUser) MRKHebahan.start('customer',document.querySelector('.pad')); }catch(_){}   /* Hebahan Admin */
     try{ if(window.MRKSokongan&&RKB.auth&&RKB.auth.currentUser) MRKSokongan.start('customer',document.querySelector('.pad')); }catch(_){}
@@ -304,8 +304,8 @@ async function troliRestore(v){ try{ const r=await MYRIDERKU_V81.troli('get',{})
 
 /* ---------- Menu ---------- */
 async function openShop(u){
-  const s=shops[u]; if(!s) return; if(!s.open){ if(s.pre===true) await jdLoad(); if(!(s.pre===true&&JDok())){ toast('Kedai ini sedang tutup.'); return } }
-  uid=u; shop=s; cart={}; SCH=null; $('#ttl').textContent=s.name;
+  const s=shops[u]; if(!s) return; if(!s.open&&!(PK&&PK.v===u)){ if(s.pre===true) await jdLoad(); if(!(s.pre===true&&JDok())){ toast('Kedai ini sedang tutup.'); return } }
+  uid=u; shop=s; cart={}; SCH=null; if(PK&&PK.v!==u) PK=null; $('#ttl').textContent=s.name;
   view('<div class="card mut">Memuatkan menu…</div>');
   await loadSG();
   try{ menu=(await RKB.db.ref('vmenu/'+u).once('value')).val()||{} }catch(e){ toast('Tak dapat memuatkan menu.'); home(); return }
@@ -357,6 +357,64 @@ async function ulHome(){
 async function ulangFill(rid){ try{ const x=(await MYRIDERKU_V81.ulang('get',{id:rid})).data; if(x.v!==uid) return; cart={}; let n=0; Object.entries(x.items||{}).forEach(([k,q])=>{ const m=menu[k]; if(m&&m.on!==false&&m.st!==0){ cart[k]=m.st>0?Math.min(q,m.st):q; n++ } }); drawMenu(); toast(n?'Pesanan berulang dimasukkan ke troli. Harga semasa dipaparkan — semak & pesan.':'Item pesanan berulang tiada stok sekarang.') }catch(e){ toast(e.message) } }
 /* ➕ Tambah Sekali: item murah dari kedai sama yang belum dalam troli (harga & formula biasa; dikira semula oleh pelayan) */
 let AO=[];
+/* 🍱 Tempahan Pukal & Katering Majlis (katering.js): permintaan → kedai terima → bayar dahulu. Harga = harga biasa (pelayan sahkan). */
+var PK=null; const PKEV=[['kenduri','Kenduri / Walimah'],['mesyuarat','Mesyuarat / Pejabat'],['tahlil','Tahlil / Doa Selamat'],['berbuka','Berbuka Puasa'],['harijadi','Hari Jadi / Parti'],['sekolah','Sekolah / Program'],['lain','Lain-lain']];
+const pkCfg=s=>{ const p=(s&&s.pukal)||{}; return {min:Math.min(500,Math.max(5,Math.round(+p.min)||20)),notice:[12,24,48,72].includes(+p.notice)?+p.notice:24} };
+const PKST={minta:['⏳ Menunggu jawapan kedai','w'],terima:['✅ Diterima kedai — sila bayar','ok'],tolak:['❌ Ditolak','no'],batal:['Dibatalkan','x'],dipesan:['💳 Dipesan','ok'],tamat:['Luput','x']};
+function pkTimes(){ const o=[]; for(let m=7*60;m<=22*60+30;m+=15) o.push(m); return o }
+async function pkSheet(){
+  if(window.MRAuth){ try{ await MRAuth.require({reason:'Log masuk untuk membuat tempahan pukal.'}) }catch(e){ return } }
+  const c=pkCfg(shop), I=items(); let nm='',ph=''; try{ const d=JSON.parse(localStorage.getItem('rkb')||'null')||{}; nm=d.n||''; ph=d.p||'' }catch(_){}
+  const minD=new Date(Date.now()+c.notice*3600e3+8*3600e3).toISOString().slice(0,10), maxD=new Date(Date.now()+30*864e5+8*3600e3).toISOString().slice(0,10);
+  const q={}; let ev='kenduri', dlv=true;
+  const w=document.createElement('div'); w.id='pkSheet'; w.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center';
+  const est=()=>r2(Object.entries(q).reduce((a,[k,n])=>a+(menu[k]?RKB.vPrice(base(menu[k]))*n:0),0));
+  w.innerHTML=`<div class="pk-sh"><b style="font-size:18px">🍱 Tempahan Pukal · ${esc(RKB.up(shop.name))}</b>
+    <div class="mut" style="margin:4px 0 10px">Hantar permintaan dahulu — <b>tiada bayaran</b> sehingga kedai menerima. Minimum ${c.min} pax · notis ${c.notice} jam.</div>
+    <div class="mut" style="font-weight:700">Jenis majlis</div><div class="ul-days" id="pkEv">${PKEV.map(([k,n])=>`<button type="button" data-ev="${k}" class="${k===ev?'on':''}">${n}</button>`).join('')}</div>
+    <div class="pk-g"><label>Bilangan pax<input class="f" id="pkPax" type="number" inputmode="numeric" min="${c.min}" max="1000" value="${c.min}"></label><label>Tarikh<input class="f" id="pkD" type="date" min="${minD}" max="${maxD}" value="${minD}"></label><label>Masa<select class="f" id="pkT">${pkTimes().map(m=>`<option value="${m}" ${m===12*60?'selected':''}>${((Math.floor(m/60)+11)%12)+1}:${String(m%60).padStart(2,'0')} ${m<12*60?'pagi':m<19*60?'petang':'malam'}</option>`).join('')}</select></label></div>
+    <div class="mut" style="font-weight:700;margin-top:10px">Item & kuantiti</div>
+    <div class="pk-its">${I.map(([k,m])=>`<div class="pk-it"><span>${esc(m.n)}<small>${rm(RKB.vPrice(base(m)))} seunit</small></span><input class="f" type="number" inputmode="numeric" min="0" max="1000" placeholder="0" data-q="${esc(k)}"></div>`).join('')}</div>
+    <div class="opts" id="pkM" style="margin-top:10px"><button type="button" data-m="1" class="on">🛵 Hantar ke lokasi majlis</button><button type="button" data-m="0">🚶 Ambil sendiri</button></div>
+    <label class="l">Nota untuk kedai (pilihan)</label><textarea class="f" id="pkN" maxlength="300" rows="2" placeholder="Cth: bungkus berasingan, kurang pedas, lauk tambahan"></textarea>
+    <div class="pk-g"><label>Nama<input class="f" id="pkNm" maxlength="60" value="${esc(nm)}"></label><label>Telefon<input class="f" id="pkPh" type="tel" maxlength="20" value="${esc(ph)}"></label></div>
+    <div class="pk-est" id="pkEst"></div>
+    <div id="pkErr" style="color:#B91C1C;min-height:18px;margin:6px 0;font-size:13px"></div>
+    <button class="btn full" id="pkGo" type="button">Hantar permintaan</button><button class="btn gry full" id="pkX" type="button" style="margin-top:8px">Batal</button></div>`;
+  const paint=()=>{ w.querySelector('#pkEst').innerHTML=`Anggaran produk: <b>${rm(est())}</b> <small>(harga biasa; upah penghantaran dikira semasa bayar)</small>` };
+  w.addEventListener('input',e=>{ const k=e.target.dataset&&e.target.dataset.q; if(k!=null){ const n=Math.max(0,Math.min(1000,Math.round(+e.target.value||0))); if(n) q[k]=n; else delete q[k]; paint() } });
+  w.querySelector('#pkEv').onclick=e=>{ const b=e.target.closest('[data-ev]'); if(!b) return; ev=b.dataset.ev; w.querySelectorAll('#pkEv button').forEach(x=>x.classList.toggle('on',x===b)) };
+  w.querySelector('#pkM').onclick=e=>{ const b=e.target.closest('[data-m]'); if(!b) return; dlv=b.dataset.m==='1'; w.querySelectorAll('#pkM button').forEach(x=>x.classList.toggle('on',x===b)) };
+  w.querySelector('#pkX').onclick=()=>w.remove(); w.onclick=e=>{ if(e.target===w) w.remove() };
+  w.querySelector('#pkGo').onclick=async e=>{ const er=t=>{ w.querySelector('#pkErr').textContent=t };
+    const pax=Math.round(+$('#pkPax').value), d=$('#pkD').value, t=+$('#pkT').value, its=Object.entries(q).map(([id,n])=>({id,q:n}));
+    if(!(pax>=c.min)) return er('Minimum '+c.min+' pax.'); if(!d) return er('Pilih tarikh.'); if(!its.length) return er('Masukkan kuantiti sekurang-kurangnya satu item.');
+    const nm2=$('#pkNm').value.trim(), ph2=$('#pkPh').value.trim(); if(nm2.length<2||!phoneOk(ph2)) return er('Isi nama dan nombor telefon yang betul.');
+    const at=Date.parse(d+'T00:00:00Z')-8*3600e3+t*60e3;
+    e.target.disabled=true; er('');
+    try{ await MYRIDERKU_V81.katering('minta',{v:uid,at,pax,ev,items:its,delivery:dlv,note:$('#pkN').value.trim(),name:nm2,phone:ph2}); w.remove(); toast('Permintaan dihantar ✓ Kami maklumkan bila kedai menjawab.'); try{ localStorage.setItem('rkb',JSON.stringify({n:nm2,p:ph2})) }catch(_){} }
+    catch(err){ e.target.disabled=false; er(err.message||'Gagal menghantar.') } };
+  paint(); document.body.appendChild(w);
+}
+async function pkHome(){
+  try{ await loadFF(); const u=RKB.auth&&RKB.auth.currentUser; if(!FF.tempahanPukal||!u||u.isAnonymous) return;
+    const r=(await MYRIDERKU_V81.katering('saya',{})).data; const L=(r.list||[]).filter(x=>['minta','terima','dipesan'].includes(x.status)||Date.now()-x.createdAt<3*864e5);
+    let box=$('#pkHomeBox'); if(!L.length){ if(box) box.remove(); return }
+    if(!box){ box=document.createElement('div'); box.id='pkHomeBox'; const root=$('#v'); if(!root) return; root.insertBefore(box,root.querySelector(':scope > .mk-h')||root.firstChild) }
+    box.innerHTML=`<div class="mk-h">🍱 Tempahan pukal saya</div><div class="card" style="padding:6px 12px">${L.map(x=>{ const s=PKST[x.status]||[x.status,'x'];
+      return `<div class="pk-row"><div><b>${esc(x.shop)} · ${x.pax} pax</b><span>${esc(x.label)} · ${esc(x.evN)}</span><span class="pk-st ${s[1]}">${s[0]}</span>${x.reply?`<span class="mut">Kedai: “${esc(x.reply)}”</span>`:''}</div><div class="pk-acts">${x.status==='terima'?`<button type="button" class="btn sm" data-pkgo="${esc(x.id)}">Teruskan & bayar</button>`:''}${x.status==='minta'||x.status==='terima'?`<button type="button" class="btn gry sm" data-pkx="${esc(x.id)}">Batal</button>`:''}</div></div>` }).join('')}</div>`;
+    box.onclick=async e=>{ const g=e.target.closest('[data-pkgo]'), x=e.target.closest('[data-pkx]');
+      try{ if(g){ const q=L.find(y=>y.id===g.dataset.pkgo); if(q) await pkGo(q) }
+        else if(x){ if(!confirm('Batalkan permintaan tempahan pukal ini?')) return; await MYRIDERKU_V81.katering('batal',{id:x.dataset.pkx}); toast('Dibatalkan.'); pkHome() } }catch(err){ toast(err.message) } };
+  }catch(_){}
+}
+async function pkGo(q){
+  if(!shops[q.v]) return toast('Kedai tidak ditemui.');
+  PK=q; VC={v:null,code:null,pct:0,min:0}; await openShop(q.v); if(uid!==q.v){ PK=null; return }
+  cart={}; const miss=[]; Object.values(q.items||{}).forEach(i=>{ if(menu[i.id]&&menu[i.id].on!==false) cart[i.id]=(cart[i.id]||0)+i.q; else miss.push(i.n) });
+  if(miss.length){ PK=null; cart={}; drawMenu(); return toast('Item tidak lagi dijual: '+miss.join(', ')+'. Hubungi kedai.') }
+  SCH=q.at; checkout();
+}
 /* 🗓️ Pesanan Dijadualkan & 🌙 Mod Ramadan (jadual.js). Pelayan mengesahkan semua slot; harga & bayaran tidak berubah. */
 let JD=null, SCH=null; const JMYT=8*3600e3, JDAY=864e5;
 async function jdLoad(){ if(JD) return JD; try{ JD=(await MYRIDERKU_V81.jadual('info',{})).data }catch(_){ JD={pre:false,ram:false,days:[]} } return JD }
@@ -374,7 +432,7 @@ function jdSlots(i){
   return out.map(x=>{ if(rd&&x.at>=rd.iftarAt-72e5&&x.at<=rd.iftarAt) x.k='berbuka'; return x })
     .filter(x=>x.at>=now+JD.ahead*6e4&&x.at<=now+3*JDAY&&(x.k!=='sahur'||(x.at>=rd.imsakAt-9e6&&x.at<=rd.imsakAt-9e5))&&!seen.has(x.at)&&seen.add(x.at)).sort((a,b)=>a.at-b.at);
 }
-async function jdFill(){ try{ const box=$('#jdBox'); if(!box||!shop) return; await jdLoad(); if(!JDok()||shop.pre!==true||!$('#jdBox')) return;
+async function jdFill(){ try{ const box=$('#jdBox'); if(!box||!shop) return; if(PK){ box.innerHTML=`<div class="card pk-on">🍱 <b>Tempahan pukal · ${esc(PK.label)}</b><div class="mut" style="margin-top:4px">${PK.pax} pax · ${esc(PK.evN)}. Wajib bayar dahulu (Transfer / QR). Tidak boleh dibatalkan dalam tempoh 24 jam sebelum majlis.</div></div>`; return } await jdLoad(); if(!JDok()||shop.pre!==true||!$('#jdBox')) return;
   const days=[0,1,2].filter(i=>jdSlots(i).length); if(!days.length) return;
   const closed=shop.open!==true;
   const all=days.flatMap(i=>jdSlots(i));
@@ -457,7 +515,7 @@ async function mhLink(){ try{ await loadFF(); if(!FF.menuHarian||$('#mhLink')) r
 const aoImg=m=>{ const u=Array.isArray(m.img)?m.img[0]:(m.img&&typeof m.img==='object'?Object.values(m.img)[0]:m.img); return /^https:\/\//.test(String(u||''))?`<img src="${esc(u)}" alt="" loading="lazy">`:'<i>🛍️</i>' };
 /* harga seunit item baharu (selepas baucar jika layak, sama seperti cpOf) */
 function cpOfNew(k){ cart[k]=1; const c=cpOf(k); delete cart[k]; return c }
-function addonItems(){ if(!FF.tambahSekali) return []; return Object.entries(menu).filter(([k,m])=>m&&!cart[k]&&m.on!==false&&m.st!==0&&m.n&&+m.p>0&&RKB.vPrice(base(m))<=8).sort((a,b)=>base(a[1])-base(b[1])).slice(0,4) }
+function addonItems(){ if(!FF.tambahSekali||PK) return []; return Object.entries(menu).filter(([k,m])=>m&&!cart[k]&&m.on!==false&&m.st!==0&&m.n&&+m.p>0&&RKB.vPrice(base(m))<=8).sort((a,b)=>base(a[1])-base(b[1])).slice(0,4) }
 /* ⭐ Ulasan Google: dipapar kepada SEMUA pelanggan selepas menilai (tidak ditapis ikut bintang — dasar Google). */
 function gReview(){ const u=(window.RKB&&RKB.cfg&&RKB.cfg.reviewUrl)||''; if(!/^https:\/\/(g\.page|maps\.app\.goo\.gl|www\.google\.com|search\.google\.com)\//.test(u)) return ''; return `<div class="mut" style="margin-top:10px;line-height:1.55">Ulasan jujur anda di Google (boleh sertakan gambar) membantu jiran lain menemui peniaga tempatan.</div><a class="btn gry" target="_blank" rel="noopener" href="${esc(u)}" style="display:block;text-align:center;text-decoration:none;margin-top:8px">⭐ Tulis ulasan di Google</a>` }
 async function loadVouch(v){ VL=[]; try{ const V=window.MYRIDERKU_V81; if(!V||!V.voucher) return; const r=await V.voucher('list',{v}); if(r.data.enabled) VL=r.data.items||[] }catch(_){} }
@@ -490,6 +548,8 @@ function drawMenu(){
   const I=items(); let cat=null, h=`<button class="btn gry sm" id="bk" type="button">‹ Semua kedai</button><div class="sp-hero"><div class="sp-tools"><button type="button" id="shB" aria-label="Kongsi kedai ini">${SV(IC.share,20)}</button><button type="button" id="favB" class="${isFav(uid)?'on':''}" aria-label="Kedai kegemaran" aria-pressed="${isFav(uid)}">${SV(IC.heart,22)}</button></div>${coverHtml(uid,shop,'sp-cov')}<div class="sp-in"><h2>${esc(RKB.up(shop.name))}</h2><div class="sp-mt">${SG[uid]?'<span class="sg" title="Dikira dari pesanan sebenar 30 hari: penilaian tinggi & jarang tolak pesanan">🏅 SUPER GERAI</span>':''}${rateTag(shop)}<span>${esc(shop.cat||'')}</span></div>${shop.addr?`<div class="sp-ad">${SV(IC.pin,13)} ${esc(shop.addr)}</div>`:''}${shop.promo?`<div class="sp-pr">${SV(IC.tag,13)} ${esc(shop.promo)}</div>`:''}</div></div>${rv.length?`<div class="sp-rv">${rv.slice(0,5).map(r=>`<div class="sp-r"><div>${STAR.repeat(Math.max(1,Math.min(5,+r.s||0)))}</div><p>${esc(r.c)}</p><span>${esc(r.n)}</span></div>`).join('')}</div>`:''}`;
   if(VL.length) h+=`<div class="vc-row">${VL.map(x=>`<button type="button" class="vc-chip ${VC.code===x.code?'on':''}" data-vc="${esc(x.code)}"><b>🎟️ ${x.pct}%</b><span>${esc(x.code)}${+x.min?' · min '+rm(x.min):''}</span><i>${VC.code===x.code?'✓ Dipilih':'Guna'}</i></button>`).join('')}</div>`;
   if(GR.gid&&GR.data&&GR.data.v===uid) h+=grHtml(); else if(FF.pesanBersama) h+=`<button class="btn gry sm" id="grBtn" type="button" style="margin:8px 0">👥 Pesan Bersama rakan · satu penghantaran</button>`;
+  if(FF.tempahanPukal&&shop.pukal&&shop.pukal.on===true&&!PK){ const c=pkCfg(shop); h+=`<button type="button" class="pk-card" id="pkBtn"><span class="pk-i">🍱</span><span><b>Tempahan Pukal & Katering Majlis</b><small>Kenduri, mesyuarat, tahlil · min ${c.min} pax · notis ${c.notice} jam</small></span><i>›</i></button>` }
+  if(PK&&PK.v===uid) h+=`<div class="card pk-on">🍱 <b>Tempahan pukal</b> · ${esc(PK.label)} · ${PK.pax} pax — item mengikut tempahan yang diterima kedai.</div>`;
   h+=I.length?'<div class="card">'+I.map(([k,m])=>{ const out=m.st===0, q=cart[k]||0, fz=fsOk(m), max=Math.min(m.st>0?Math.min(99,m.st):99, fz?+m.fs.qty:99), pr=RKB.vPrice(base(m)), was=fz||(m.pp!=null&&+m.pp<+m.p)?RKB.vPrice(+m.p):0;
     return `<div class="it" data-pid="${esc(k)}">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${fz?`<div class="fs-tag">⚡ Flash Sale · tamat <span data-fsend="${+m.fs.end}">${left(+m.fs.end)}</span></div>`:''}${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${was?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
@@ -501,7 +561,7 @@ function drawMenu(){
   folBtn();
   $('#v').onclick=e=>{ const b=e.target.closest('button[data-k]'); if(!b||b.disabled) return; const k=b.dataset.k, q=Math.max(0,(cart[k]||0)+(+b.dataset.d)); if(q) cart[k]=q; else delete cart[k]; const y=scrollY; drawMenu(); scrollTo({top:y}); saveTroli() };
   { const vb=document.querySelector('.vc-row'); if(vb) vb.onclick=e=>{ const c=e.target.closest('[data-vc]'); if(!c) return; const x=VL.find(z=>z.code===c.dataset.vc); if(!x) return; VC=VC.code===x.code?{v:null,code:null,pct:0,min:0}:{v:uid,code:x.code,pct:x.pct,min:x.min}; toast(VC.code?'Baucar '+x.code+' dipilih'+(sums().save?'':' — belanja minimum RM'+(+x.min).toFixed(2)):'Baucar dibuang'); const y=scrollY; drawMenu(); scrollTo({top:y}) } }
-  { const gb=$('#grBtn'); if(gb) gb.onclick=grStart; grBind(); }
+  { const gb=$('#grBtn'); if(gb) gb.onclick=grStart; grBind(); const pb=$('#pkBtn'); if(pb) pb.onclick=()=>pkSheet(); }
 }
 /* Komuniti: butang Ikuti Kedai (backend social; disembunyi jika suis dimatikan / belum log masuk). Tidak menyentuh pesanan. */
 const folSt={};
@@ -531,6 +591,7 @@ function checkout(){
   <div class="big" style="margin-top:12px">Bayaran</div><div class="opts" id="pay" style="margin-top:8px"><button class="on" data-p="cash" type="button">💵 Tunai</button><button data-p="online" type="button">📲 Transfer / QR</button></div></div>
   <div class="err" id="err" style="color:#fda4af;min-height:20px"></div><button class="btn full" id="go" type="button">🛒 Hantar pesanan · ${rm(s.total)}</button>`);
   $('#bk').onclick=drawMenu; rmFill(); jdFill();
+  if(PK){ pay='online'; const cb=$('#pay [data-p="cash"]'); if(cb) cb.remove(); const ob=$('#pay [data-p="online"]'); if(ob) ob.classList.add('on'); }
   { const ab=document.querySelector('.ao-box'); if(ab) ab.onclick=e=>{ const b=e.target.closest('[data-ao]'); if(!b) return; const keep={nm:$('#nm').value,ph:$('#ph').value,nt:$('#nt')?$('#nt').value:'',addr:$('#addr')?$('#addr').value:'',mode,pay}; cart[b.dataset.ao]=1; saveTroli(); checkout(); $('#nm').value=keep.nm; $('#ph').value=keep.ph; if($('#nt')) $('#nt').value=keep.nt; if($('#addr')) $('#addr').value=keep.addr; if(keep.mode==='hantar') document.querySelector('#mode [data-m="hantar"]').click(); if(keep.pay!=='cash'){ const pb=document.querySelector('#pay [data-p="'+keep.pay+'"]'); if(pb&&!pb.disabled) pb.click() } toast('Ditambah ✓'); }; }
   $('#mode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; QM=mode; [...$('#mode').children].forEach(x=>x.classList.toggle('on',x===b)); $('#addrBox').classList.toggle('hide',mode!=='hantar'); if(mode==='hantar'&&pinMap) setTimeout(()=>pinMap.invalidateSize(),60); if(mode==='hantar'&&(geo||$('#addr').value.trim())&&!quote) getQuote(); else refreshFee() };
   $('#pay').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pay=b.dataset.p; [...$('#pay').children].forEach(x=>x.classList.toggle('on',x===b)) };
@@ -553,7 +614,7 @@ async function place(st,s){
   try{
     const [o,m]=await Promise.all([RKB.db.ref('vshops/'+uid+'/open').once('value'),RKB.db.ref('vmenu/'+uid).once('value')]);
     if(o.val()!==true&&SCH==null){ b.disabled=false; refreshFee(); return err('Maaf, kedai baru sahaja tutup.') }
-    menu=m.val()||{}; const bad=Object.entries(cart).find(([k,q])=>{ const x=menu[k]; return !x||x.on===false||x.st===0||(x.st>0&&q>x.st) });
+    menu=m.val()||{}; const bad=Object.entries(cart).find(([k,q])=>{ const x=menu[k]; return !x||x.on===false||(!PK&&(x.st===0||(x.st>0&&q>x.st))) });
     if(bad){ b.disabled=false; refreshFee(); toast('Stok berubah, sila semak semula pesanan.'); drawMenu(); return }
   }catch(e){}
   const S2=sums(), TS=firebase.database.ServerValue.TIMESTAMP, its={};
@@ -572,9 +633,9 @@ async function place(st,s){
     // Customer menulis terus ke vorders/orders.
     await RKB.ensureGuestAuth();
     if(!window.MYRIDERKU_V81||typeof window.MYRIDERKU_V81.createMarketplaceOrder!=='function') throw new Error('Jambatan fungsi marketplace belum dimuat. Muat semula halaman.');
-    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},S2.save?{voucher:S2.code}:{},SCH!=null?{sched:{at:SCH}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
+    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},S2.save?{voucher:S2.code}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
     try{ localStorage.removeItem(pendingKey) }catch(_){}
-    VC={v:null,code:null,pct:0,min:0}; SCH=null; if(GR.host) GR={gid:null,host:false,data:null};
+    VC={v:null,code:null,pct:0,min:0}; SCH=null; PK=null; if(GR.host) GR={gid:null,host:false,data:null};
     try{ saveReorder(uid,{...cart},Object.values(its).map(i=>i.q+'× '+i.n).join(', ')) }catch(_){}
     try{ localStorage.setItem('rkb',JSON.stringify({n:nm,p:ph})); localStorage.setItem('rkb-lastsend',String(Date.now())); localStorage.setItem(SK,JSON.stringify({v:uid,o:id})) }catch(_){}
     track(uid,id);

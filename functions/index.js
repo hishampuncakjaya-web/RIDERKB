@@ -1030,10 +1030,13 @@ exports.jadual = onCall({ region: REGION }, jadual.api.jadual);
 /* 🗺️ Peta Permintaan Rider (peta.js): data agregat ikut kawasan, tiada harga surge. Suis: petaPermintaan. */
 const peta = require("./peta")(db, requireAuth, isAdmin, { feat, kawasan });
 exports.petaRider = onCall({ region: REGION }, peta.api.petaRider);
+/* 🍱 Tempahan Pukal & Katering Majlis (katering.js): permintaan → kedai terima → bayar dahulu. Suis: tempahanPukal. */
+const katering = require("./katering")(db, requireAuth, isAdmin, { feat, push });
+exports.katering = onCall({ region: REGION }, katering.api.katering);
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
-const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid, flash, voucher, troli, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) } });   // jadual: ditakrif selepas grup (suis ciri)
+const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid, flash, voucher, troli, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) }, katering: { forOrder: (a) => katering.forOrder(a), reserve: (...a) => katering.reserve(...a), release: (...a) => katering.release(...a), orderCancelled: (id) => katering.orderCancelled(id) } });   // jadual: ditakrif selepas grup (suis ciri)
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);
 exports.riderSaveProof = onCall({ region: REGION }, mk.riderSaveProof);

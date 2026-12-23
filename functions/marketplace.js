@@ -31,7 +31,7 @@ function priceCart(menu, items, opts) {
     const id = text(it && it.id, 40), q = Math.round(Number(it && it.q));
     const m = menu[id];
     if (!m || m.on === false || m.st === 0) throw new HttpsError('failed-precondition', 'Item tidak lagi tersedia. Sila semak semula troli.');
-    if (!Number.isInteger(q) || q < 1 || q > 50 || (m.st > 0 && q > m.st)) throw new HttpsError('failed-precondition', 'Stok berubah, sila semak semula pesanan.');
+    if (!Number.isInteger(q) || q < 1 || q > (opts.maxQ || 50) || (!opts.noStock && m.st > 0 && q > m.st)) throw new HttpsError('failed-precondition', 'Stok berubah, sila semak semula pesanan.');
     const fs = opts.flash ? activeFs(m, now) : null;   // ⚡ Flash Sale: hanya bila ciri AKTIF & dalam tempoh (kuota ditempah selepas ini)
     if (fs && q > fs.qty) throw new HttpsError('failed-precondition', 'Kuantiti melebihi had Flash Sale (' + fs.qty + ').');
     const unit = r2(fs ? fs.p : baseOf(m));
@@ -70,12 +70,14 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const shop = shopS.val(), vendor = vendS.val() || {}, cust = custS.val() || {};
     if (!shop) throw new HttpsError('not-found', 'Kedai tidak ditemui.');
     // 🗓️ Pra-pesanan (jadual.js): kedai yang menerima pra-pesanan boleh dipesan untuk slot kemudian walaupun sedang tutup.
-    const sched = (d.sched && deps.jadual) ? await deps.jadual.check({ shop, uid, at: d.sched.at, pay: src.pay }) : null;
+    // 🍱 Tempahan Pukal (katering.js): permintaan yang DITERIMA kedai → pra-pesanan bayar dahulu, item mesti sama.
+    const pk = (d.pukal && deps.katering) ? await deps.katering.forOrder({ uid, vendorUid, id: d.pukal.id, items: src.items, at: d.sched && d.sched.at, pay: src.pay, voucher: d.voucher }) : null;
+    const sched = pk || ((d.sched && deps.jadual) ? await deps.jadual.check({ shop, uid, at: d.sched.at, pay: src.pay }) : null);
     if ((shop.open === false && !sched) || vendor.suspended === true || vendor.approved === false) throw new HttpsError('failed-precondition', 'Kedai tidak menerima pesanan sekarang.');
     if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Admin.');
     const flashOn = !!(deps.flash && await deps.flash.on());
     const vcIn = d.voucher ? await deps.voucher.resolve(vendorUid, d.voucher, uid) : null;   // 🎟️ Baucar Kedai (ralat jelas jika tidak sah)
-    const priced = priceCart(menuS.val() || {}, src.items, { flash: flashOn, voucher: vcIn });
+    const priced = priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn });
     if (vcIn && !priced.vc) throw new HttpsError('failed-precondition', 'Belanja minimum untuk baucar "' + vcIn.code + '" ialah RM' + vcIn.min.toFixed(2) + '.');
     if (src.total != null && Math.abs(Number(src.total) - priced.total) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
     // MYRIDERKU Affiliate — Product Affiliate: kadar ditetapkan Vendor bagi setiap produk (vmenu.aff, 1–30%),
@@ -114,7 +116,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const now = Date.now();
     const lock = await tx(db.ref('ratelimit/mk_' + uid), (last) => (last && now - Number(last) < 15000) ? undefined : now);
     if (!lock.committed) throw new HttpsError('resource-exhausted', 'Sila tunggu sebentar sebelum menghantar pesanan baharu.');
-    const notes = (delivery ? '[HANTAR] ' : '[AMBIL SENDIRI] ') + `[#U=${delivery ? fee.toFixed(2) : '0.00'};K=${delivery ? km : 0};S=0.00] ` + text((sched ? '🗓️ PRA-PESANAN ' + sched.label + (sched.kind === 'berbuka' ? ' (berbuka)' : sched.kind === 'sahur' ? ' (sahur)' : '') + ' · ' : '') + String(src.notes || '').replace(TAGRE, '').replace(/^\[(HANTAR|AMBIL SENDIRI)\]\s*/, ''), 240);
+    const notes = (delivery ? '[HANTAR] ' : '[AMBIL SENDIRI] ') + `[#U=${delivery ? fee.toFixed(2) : '0.00'};K=${delivery ? km : 0};S=0.00] ` + text((pk ? '🍱 TEMPAHAN PUKAL ' + sched.label + ' · ' : '') + (sched && !pk ? '🗓️ PRA-PESANAN ' + sched.label + (sched.kind === 'berbuka' ? ' (berbuka)' : sched.kind === 'sahur' ? ' (sahur)' : '') + ' · ' : '') + String(src.notes || '').replace(TAGRE, '').replace(/^\[(HANTAR|AMBIL SENDIRI)\]\s*/, ''), 240);
     const od = {
       ref: 'KDI-' + orderId.slice(0, 4).toUpperCase(), createdAt: now, customerUid: uid, vendorUid,
       name, phone, phoneKey: phone.replace(/\D/g, '').replace(/^0/, '60'), items: priced.items,
@@ -124,6 +126,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     };
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
     if (sched) od.sched = { at: sched.at, kind: sched.kind };
+    if (pk) Object.assign(od, { pukal: pk.pk, preOk: true, preOkAt: now });   // kedai sudah terima permintaan
     if (priced.vc) od.vc = priced.vc;   // paparan: kod, %, jumlah jimat (ditanggung Vendor)
     if (paff) od.paff = Object.assign({ code: paff.code, sen: paff.sen, items: paff.items }, paff.vd ? { vd: paff.vd } : {});   // paparan Vendor; pemilik komisen disimpan di paffOrders (pelayan sahaja)
     if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
@@ -133,11 +136,16 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       try { await deps.voucher.reserve(vendorUid, vcIn, orderId, uid); }
       catch (e) { if (fsItems.length) await deps.flash.releaseOrder(vendorUid, orderId, fsItems); throw e; }
     }
+    if (pk) {
+      try { await deps.katering.reserve(pk.pk.id, orderId); }
+      catch (e) { if (priced.vc) await deps.voucher.release(vendorUid, priced.vc.code, orderId); throw e; }
+    }
     const claim = await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (cur) => (cur !== null ? undefined : od));
     if (!claim.committed) {
       const ex = claim.snapshot.val();
       if (priced.vc && !(ex && ex.customerUid === uid)) await deps.voucher.release(vendorUid, priced.vc.code, orderId);
       if (fsItems.length && !(ex && ex.customerUid === uid)) await deps.flash.releaseOrder(vendorUid, orderId, fsItems);
+      if (pk && !(ex && ex.customerUid === uid)) await deps.katering.release(pk.pk.id, orderId);
       if (ex && ex.customerUid === uid) return { ok: true, orderId, ref: ex.ref, total: ex.total, fee: ex.fee || 0, duplicate: true }; // cuba semula yang selamat
       throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
     }
@@ -156,17 +164,18 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   api.cancelMarketplaceOrder = async (req) => {
     const uid = requireAuth(req), d = req.data || {};
     const vendorUid = UID(d.vendorUid, 'Kedai'), orderId = ID(d.orderId, 'ID pesanan');
-    let out = 'not-found', items = null, vcCode = null;
+    let out = 'not-found', items = null, vcCode = null, pkId = null;
     await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (o) => {
       if (o === null) return o;
       if (o.customerUid !== uid && !isAdmin(req)) { out = 'forbidden'; return; }
       if (o.status !== 'baru') { out = 'too-late'; return; }
-      if (o.sched && o.preOk && !isAdmin(req) && Date.now() > Number(o.sched.at) - require('./jadual').PRE_LOCK_MS) { out = 'pre-lock'; return; }   // kedai sudah sahkan & mula sedia
-      items = o.items; vcCode = o.vc && o.vc.code; o.status = 'batal'; o.reason = 'Dibatalkan pelanggan'; o.t = Object.assign({}, o.t || {}, { batal: Date.now() }); out = 'ok'; return o;
+      if (o.sched && o.preOk && !isAdmin(req) && Date.now() > Number(o.sched.at) - (o.pukal ? require('./katering').LOCK_MS : require('./jadual').PRE_LOCK_MS)) { out = o.pukal ? 'pk-lock' : 'pre-lock'; return; }   // kedai sudah sahkan & mula sedia
+      items = o.items; vcCode = o.vc && o.vc.code; pkId = o.pukal && o.pukal.id; o.status = 'batal'; o.reason = 'Dibatalkan pelanggan'; o.t = Object.assign({}, o.t || {}, { batal: Date.now() }); out = 'ok'; return o;
     });
-    const msg = { 'not-found': 'Pesanan tidak ditemui.', forbidden: 'Pesanan ini bukan milik anda.', 'too-late': 'Kedai sudah memproses pesanan ini. Hubungi kedai.', 'pre-lock': 'Kedai sudah mengesahkan pra-pesanan ini dan mula menyediakan. Pembatalan kurang 2 jam sebelum slot perlu melalui kedai (Chat kedai).' };
+    const msg = { 'not-found': 'Pesanan tidak ditemui.', forbidden: 'Pesanan ini bukan milik anda.', 'too-late': 'Kedai sudah memproses pesanan ini. Hubungi kedai.', 'pk-lock': 'Tempahan pukal tidak boleh dibatalkan dalam tempoh 24 jam sebelum majlis. Sila hubungi kedai melalui Chat.', 'pre-lock': 'Kedai sudah mengesahkan pra-pesanan ini dan mula menyediakan. Pembatalan kurang 2 jam sebelum slot perlu melalui kedai (Chat kedai).' };
     if (out !== 'ok') throw new HttpsError('failed-precondition', msg[out]);
     if (deps.voucher && vcCode) await deps.voucher.release(vendorUid, vcCode, orderId);
+    if (pkId && deps.katering) await deps.katering.orderCancelled(pkId);
     if (deps.flash && items) await deps.flash.releaseOrder(vendorUid, orderId, Object.values(items).filter((x) => x && x.fs).map((x) => ({ id: x.id, fs: x.fs })));
     return { ok: true, orderId, status: 'batal' };
   };
