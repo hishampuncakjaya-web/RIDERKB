@@ -58,6 +58,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Perlu notifikasi telefon (push) aktif. Dijalankan 12:41 & 19:41 setiap hari.' },
   { k: 'pesanBersama', label: '👥 Pesan Bersama (troli berkumpulan, satu penghantaran)', built: true, def: false,
     needs: 'Sudah dibina. Ketua kongsi pautan; satu pesanan biasa, caj penghantaran dikongsi sesama ahli.' },
+  { k: 'wrapped', label: '🎁 MYRIDERKU Wrapped (ringkasan tahunan untuk dikongsi)', built: true, def: false,
+    needs: 'Sudah dibina. Dikira dari pesanan selesai sebenar; kad boleh dikongsi ke WhatsApp. Tiada wang atau kadar komisen dipaparkan.' },
   { k: 'pindahWang', label: 'Pindah Wang', built: false, needs: 'Belum dibina — perlu polisi, keselamatan & kelulusan Pengasas.' },
   { k: 'modalPusingan', label: 'Modal Pusingan', built: false, needs: 'Belum dibina — perlu polisi kewangan & keperluan undang-undang.' },
   { k: 'beliGunaBaki', label: 'Beli Guna Baki Wallet', built: false, needs: 'Belum dibina — perlu rekonsiliasi ledger & kelulusan Pengasas.' },

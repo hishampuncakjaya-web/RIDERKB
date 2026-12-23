@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MYRIDERKU | Pelekat QR Ulasan Google</title>
+<meta name="theme-color" content="#C8102E">
+<style>
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F6F4F1;color:#162033}
+.w{max-width:760px;margin:0 auto;padding:14px}
+.panel{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(15,27,61,.06)}
+h1{font-size:20px;margin:0 0 6px}.mut{color:#6A5A58;font-size:13.5px;line-height:1.55}
+label{display:block;font-size:12.5px;font-weight:700;color:#6A5A58;margin:12px 0 4px}
+input,select{width:100%;box-sizing:border-box;border:1px solid #E5DAD6;border-radius:12px;padding:10px 12px;font:inherit}
+.btn{border:0;border-radius:14px;padding:12px 14px;font:inherit;font-weight:800;background:#D3122A;color:#fff;cursor:pointer;width:100%;margin-top:12px}
+.err{color:#B91C1C;font-size:13px;min-height:18px;margin-top:6px}
+.sheet{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.st{background:#fff;border:2px dashed #E8C9C1;border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center;break-inside:avoid}
+.st .q{width:118px;height:118px;flex:none}.st .q svg{width:100%;height:100%}
+.st b{display:block;font-size:15px;line-height:1.25;color:#C8102E}.st span{display:block;font-size:12px;line-height:1.4;margin-top:4px}.st i{display:block;font-style:normal;font-size:11px;color:#8A7A78;margin-top:6px}
+@media print{body{background:#fff}.no{display:none!important}.w{max-width:none;padding:0}.sheet{gap:6mm}.st{border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="panel no">
+    <h1>⭐ Pelekat QR Ulasan Google</h1>
+    <div class="mut">Cetak & lekat pada bungkusan atau kaunter. Pelanggan imbas selepas makan dan tulis ulasan <b>jujur</b>. Jangan tawarkan ganjaran untuk ulasan dan jangan minta 5 bintang sahaja — kedua-duanya melanggar dasar Google.</div>
+    <label for="who">Ulasan untuk</label>
+    <select id="who"><option value="myr">MYRIDERKU (profil Google MYRIDERKU)</option><option value="own">Kedai saya sendiri (pautan Google Business Profile kedai)</option></select>
+    <div id="ownBox" hidden><label for="url">Pautan ulasan Google kedai anda</label><input id="url" inputmode="url" placeholder="https://g.page/r/…/review"><div class="mut" style="margin-top:4px">Di Google Business Profile: Dapatkan lebih banyak ulasan → salin pautan.</div></div>
+    <label for="nm">Nama pada pelekat (pilihan)</label><input id="nm" maxlength="40" placeholder="cth. Nasi Kerabu Kak Yah">
+    <label for="n">Bilangan pelekat</label><select id="n"><option>4</option><option selected>8</option><option>12</option></select>
+    <div class="err" id="err"></div>
+    <button class="btn" id="go" type="button">Jana pelekat</button>
+    <button class="btn" id="pr" type="button" style="background:#0F1B3D" hidden>🖨️ Cetak / Simpan PDF</button>
+  </div>
+  <div class="sheet" id="sheet"></div>
+</div>
+<script src="firebase-config.js"></script>
+<script src="qrcode.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)};
+  var OK=/^https:\/\/(g\.page|maps\.app\.goo\.gl|www\.google\.com|search\.google\.com|goo\.gl)\/[^\s"'<>]{2,300}$/;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var cfgUrl=(window.RKB_CFG&&window.RKB_CFG.reviewUrl)||'';
+  $('#who').onchange=function(){ $('#ownBox').hidden=this.value!=='own' };
+  $('#go').onclick=function(){
+    var own=$('#who').value==='own', u=own?$('#url').value.trim():cfgUrl; $('#err').textContent='';
+    if(!OK.test(u)){ $('#err').textContent=own?'Masukkan pautan ulasan Google yang sah (g.page, maps.app.goo.gl atau google.com).':'Pautan ulasan MYRIDERKU belum ditetapkan.'; return }
+    var qr=qrcode(0,'M'); qr.addData(u); qr.make(); var svg=qr.createSvgTag({cellSize:4,margin:2,scalable:true});
+    var nm=$('#nm').value.trim().slice(0,40), n=+$('#n').value||8, h='';
+    for(var i=0;i<n;i++) h+='<div class="st"><div class="q">'+svg+'</div><div><b>Puas hati? Kongsi pendapat anda ⭐</b><span>Imbas & tulis ulasan jujur di Google'+(nm?' untuk <b>'+esc(nm)+'</b>':own?'':' untuk <b>MYRIDERKU</b>')+'. Gambar pun boleh!</span><i>Terima kasih orang baik 💛 · MYRIDERKU</i></div></div>';
+    $('#sheet').innerHTML=h; $('#pr').hidden=false;
+  };
+  $('#pr').onclick=function(){ print() };
+})();
+</script>
+</body>
+</html>

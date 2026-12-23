@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',pasar:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MYRIDERKU | Wrapped 2026</title>
+<meta name="theme-color" content="#2A0A12">
+<script src="theme.js?v=mg"></script>
+<link rel="icon" type="image/png" href="icon-customer-v5-192.png">
+<link rel="stylesheet" href="theme.css?v=mg-mg2">
+<link rel="stylesheet" href="myriderku-brand.css?v=mg-mg2">
+<style>
+html body.pg-wr{margin:0;min-height:100vh;background:#14060B!important;color:#fff!important;font:15px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#wr{max-width:520px;margin:0 auto;padding:14px 14px 40px}#wr *{box-sizing:border-box}
+.wr-top{display:flex;align-items:center;justify-content:space-between;font-weight:900;letter-spacing:.6px}.wr-top a{color:#FFD6C9!important;text-decoration:none;font-size:13px;font-weight:700}
+.wr-bar{display:flex;gap:4px;margin:12px 0}.wr-bar i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.22)}.wr-bar i.on{background:#fff}
+.wr-s{min-height:62vh;border-radius:28px;padding:26px 22px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:wrIn .45s ease}
+@keyframes wrIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.wr-s:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-80px;top:-80px;background:rgba(255,255,255,.10)}
+.wr-s:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;left:-60px;bottom:-60px;background:rgba(255,255,255,.07)}
+.g1{background:linear-gradient(150deg,#D3122A,#7A0A16 55%,#2A0A12)}.g2{background:linear-gradient(150deg,#F0532B,#C8102E 60%,#4A0B13)}.g3{background:linear-gradient(150deg,#0F1B3D,#2B3F8C 60%,#C8102E)}.g4{background:linear-gradient(150deg,#7A2E9B,#C8102E 65%,#F0532B)}.g5{background:linear-gradient(150deg,#0E6B4E,#0F1B3D 70%)}
+.wr-k{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#FFE1D8!important;position:relative;z-index:1}
+.wr-big{font-size:64px;line-height:1;font-weight:900;margin:10px 0 6px;position:relative;z-index:1;color:#fff!important}
+.wr-h{font-size:26px;line-height:1.2;font-weight:900;margin:8px 0;position:relative;z-index:1;color:#fff!important}
+.wr-p{font-size:15.5px;line-height:1.55;color:#FFEDE8!important;position:relative;z-index:1}
+.wr-l{list-style:none;padding:0;margin:12px 0 0;position:relative;z-index:1}.wr-l li{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.12);border-radius:16px;padding:11px 13px;margin:7px 0;font-weight:800}.wr-l li b{font-size:22px;width:28px;color:#FFD166!important}.wr-l li span{flex:1}.wr-l li em{font-style:normal;font-size:13px;color:#FFE1D8!important}
+.wr-m{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:16px;position:relative;z-index:1}.wr-m i{flex:1;background:rgba(255,255,255,.28);border-radius:5px 5px 2px 2px;min-height:3px}.wr-m i.on{background:#FFD166}
+.wr-nav{display:flex;gap:10px;margin-top:14px}.wr-nav button,.wr-btn{flex:1;border:0;border-radius:16px;padding:14px;font:inherit;font-weight:900;cursor:pointer;background:rgba(255,255,255,.14)!important;color:#fff!important}
+.wr-btn.p,.wr-nav button.p{background:linear-gradient(135deg,#FFD166,#F0532B)!important;color:#2A0A12!important}
+.wr-card{background:#1F0C12!important;border-radius:22px;padding:16px;margin-top:12px;text-align:center}.wr-card img{width:100%;border-radius:16px;display:block}
+.wr-mut{color:#E9BFB6!important;font-size:13px;line-height:1.5}
+#wrToast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#fff;color:#2A0A12;padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:9999;max-width:90vw}
+</style>
+</head>
+<body class="pg-wr">
+<main id="wr" aria-live="polite"><div class="wr-mut" style="padding:40px 0;text-align:center">Menyediakan Wrapped anda…</div></main>
+<div id="wrToast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js?v=109-mg"></script>
+<script src="akaun-auth.js?v=3-mg"></script>
+<script src="v81-callables.js?v=121"></script>
+<script src="wrapped-app.js?v=1"></script>
+</body>
+</html>

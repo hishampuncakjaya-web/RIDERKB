@@ -90,13 +90,14 @@ module.exports = (db, opts) => {
     const urls = ['<url><loc>' + esc(landing) + '</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>'];
     Object.keys(all).filter((k) => UID.test(k) && visible(all[k], k, arch)).sort().slice(0, 45000)
       .forEach((k) => urls.push('<url><loc>' + esc(O + '/s/' + encodeURIComponent(k)) + '</loc><changefreq>daily</changefreq><priority>0.8</priority></url>'));
+    if (opts.kawasan) { try { (await opts.kawasan.sitemapUrls(O)).forEach((u) => urls.push('<url><loc>' + esc(u) + '</loc><changefreq>daily</changefreq><priority>0.9</priority></url>')); } catch (e) { console.error('sitemap kawasan', e); } }
     res.set('Content-Type', 'application/xml; charset=utf-8'); res.set('Cache-Control', 'public, max-age=3600, s-maxage=21600');
     return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.join('') + '</urlset>');
   };
 
   api.robotsTxt = async (req, res) => {
     res.set('Content-Type', 'text/plain; charset=utf-8'); res.set('Cache-Control', 'public, max-age=86400');
-    return res.status(200).send('User-agent: *\nAllow: /s/\nDisallow: /api/\nDisallow: /r/\nSitemap: ' + origin(req) + '/sitemap.xml\n');
+    return res.status(200).send('User-agent: *\nAllow: /s/\nAllow: /k\nDisallow: /api/\nDisallow: /r/\nSitemap: ' + origin(req) + '/sitemap.xml\n');
   };
 
   /** Siaran auto ke saluran Telegram rasmi: kedai & menu baharu sejak siaran lepas (maks 10 mesej/larian). */

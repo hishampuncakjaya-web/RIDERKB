@@ -933,7 +933,10 @@ const shops = require("./shops")(db, requireAuth, isAdmin);
 exports.vendorSetCover = onCall({ region: REGION }, shops.vendorSetCover);
 exports.shopCover = onRequest({ region: REGION }, shops.shopCover);
 /* Enjin Pertumbuhan Auto (seo.js): halaman kedai SEO + pratonton pautan, sitemap auto, siaran Telegram harian (fail-closed). */
-const seo = require("./seo")(db, { landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/" });
+/* Halaman Kawasan & Kategori (kawasan.js): /k, /k/<kawasan>, /k/<kawasan>/<kategori> — data kedai sebenar, masuk sitemap. */
+const kawasan = require("./kawasan")(db, { landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/" });
+exports.areaPage = onRequest({ region: REGION }, kawasan.areaPage);
+const seo = require("./seo")(db, { landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/", kawasan });
 exports.shopPage = onRequest({ region: REGION }, seo.shopPage);
 exports.sitemap = onRequest({ region: REGION }, seo.sitemap);
 exports.robotsTxt = onRequest({ region: REGION }, seo.robotsTxt);
@@ -1007,6 +1010,9 @@ const troli = require("./troli")(db, requireAuth, isAdmin, { feat, push });
 exports.troli = onCall({ region: REGION }, troli.api.troli);
 const grup = require("./grup")(db, requireAuth, isAdmin, { feat, push });
 exports.grup = onCall({ region: REGION }, grup.api.grup);
+/* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
+const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
+exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
 const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid, flash, voucher, troli });
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);

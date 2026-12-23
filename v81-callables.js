@@ -99,6 +99,7 @@
     voucher:['voucher',function(op,d){var o=d||{};o.op=op;return o}],
     troli:['troli',function(op,d){var o=d||{};o.op=op;return o}],
     grup:['grup',function(op,d){var o=d||{};o.op=op;return o}],
+    wrapped:['wrapped',function(d){return d||{}}],
     riderOsStatus:['riderOsStatus',function(){return {}}],
     riderSetUi:['riderSetUi',function(ui){return {ui:ui}}],
     adminRiderOs:['adminRiderOs',function(op,d){var o=d||{};o.op=op||'get';return o}],
