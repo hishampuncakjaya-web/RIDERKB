@@ -58,7 +58,8 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
       if (o.paymentStatus === 'paid') throw new HttpsError('already-exists', 'Pesanan ini telah dibayar.');
       if (['batal', 'ditolak'].includes(o.status)) throw new HttpsError('failed-precondition', 'Pesanan telah dibatalkan.');
       const fare = o.fare != null ? +o.fare : Math.max(0, +o.price - (+o.rainFee || 0));
-      return { sen: fin.splitDelivery({ fare, rainFee: o.rainFee || 0, tip: o.tip || 0 }).sen.customerTotal, ref: { orderId: id }, label: 'Pesanan ' + (o.ref || id) };
+      const tbSen = o.tb && o.tb.prepaid ? fin.toSen(r2((+o.tb.had || 0) - (+o.tb.kredit || 0))) : 0;   // 🛍️ Tolong Belikan bayar dahulu
+      return { sen: fin.splitDelivery({ fare, rainFee: o.rainFee || 0, tip: o.tip || 0 }).sen.customerTotal + tbSen, ref: { orderId: id }, label: 'Pesanan ' + (o.ref || id) };
     }
     if (d.purpose === 'marketplace') {
       const v = String(d.vendorUid || ''), id = String(d.orderId || '');

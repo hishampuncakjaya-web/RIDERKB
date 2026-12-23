@@ -36,6 +36,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     <div class="card"><div class="mut">Permintaan sebut harga sedang dibuka</div><div class="kpi" id="rfq">—</div></div>
     <div class="tabs" id="tabs"><button data-s="menunggu" class="on">Menunggu</button><button data-s="lulus">Diluluskan</button><button data-s="gantung">Digantung</button><button data-s="tolak">Ditolak</button></div>
     <div id="lst"></div>
+    <div class="card" style="margin-top:14px" id="tbAduCard"><b>🛡️ Tolong Belikan bayar dahulu — aduan & pulang kredit</b><div class="mut">Aduan pelanggan (wang dibekukan) dan permintaan kredit dipulangkan ke bank. Tuntutan tanpa aduan dibayar automatik selepas 2 jam.</div><div id="tbAdu" class="mut" style="margin-top:8px">—</div></div>
     <div class="card" style="margin-top:14px"><b>🛍️ Kedai paling kerap dibeli melalui Tolong Belikan</b><div class="mut">Calon untuk dijemput menjadi Vendor (Jemput Peniaga). Dikira daripada pesanan sebenar.</div><div id="tbk" class="mut" style="margin-top:8px">—</div></div>
   </div>
 </main>
@@ -74,6 +75,14 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
     $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+    function tbAdu(){ V.tolong('a_senarai',{}).then(function(r){ var d=r.data||{}, f=function(n){ return 'RM'+(+n||0).toFixed(2) }, h='';
+      h+=(d.adu||[]).map(function(x){ return '<div style="padding:8px 0;border-bottom:1px solid #eee"><b>'+esc(x.ref||x.orderId)+'</b> · '+esc(x.name||'')+' · '+esc(x.kedai)+'<br>Had '+f(x.had)+' · Resit <b>'+f(x.tuntut.rm)+'</b>'+(x.resit&&x.resit.img?' · <a href="'+esc(x.resit.img)+'" target="_blank" rel="noopener">lihat resit</a>':'')+'<br>Senarai: '+(x.list||[]).map(function(z){ return esc(z.n)+(z.q?' ('+esc(z.q)+')':'') }).join(', ')+'<br>Rider: '+esc(x.riderName||'')+' · Jumlah aduan: pelanggan <b>'+x.aduPelanggan+'×</b>, Rider <b>'+x.aduRider+'×</b>'+(x.aduPelanggan>=3||x.aduRider>=3?' <b style="color:#B91C1C">⚠️ corak berulang — semak teliti</b>':'')+(x.dropPhoto&&/^https:/.test(String(x.dropPhoto))?' · <a href="'+esc(x.dropPhoto)+'" target="_blank" rel="noopener">bukti serahan</a>':'')+'<br>⚠️ Aduan: <i>'+esc(x.tuntut.sebab||'')+'</i><br><button class="btn" type="button" data-tbp="'+esc(x.orderId)+'" data-max="'+x.tuntut.rm+'">Putuskan</button></div>' }).join('');
+      h+=(d.pulang||[]).map(function(x){ return '<div style="padding:8px 0;border-bottom:1px solid #eee">💸 Pulang kredit <b>'+f(x.rm)+'</b> · '+esc(x.name||'')+' '+esc(x.phone||'')+'<br><button class="btn" type="button" data-tbu="'+esc(x.uid)+'" data-key="'+esc(x.key)+'">Rekod pindahan bank</button></div>' }).join('');
+      $('tbAdu').innerHTML=h||'Tiada aduan atau permintaan. ✓'; },function(e){ $('tbAdu').textContent=e.message; }); }
+    if(V.tolong){ tbAdu(); $('tbAdu').addEventListener('click',function(e){ var b=e.target.closest('[data-tbp],[data-tbu]'); if(!b) return;
+      if(b.dataset.tbp){ var v=prompt('Jumlah dibayar kepada Rider (RM0 – RM'+(+b.dataset.max).toFixed(2)+'). Selebihnya menjadi kredit pelanggan.',b.dataset.max); if(v==null) return; var n=prompt('Nota keputusan (dimaklumkan dalam rekod):','')||'';
+        V.tolong('a_putus',{orderId:b.dataset.tbp,rm:+String(v).replace(',','.'),nota:n}).then(tbAdu,function(x){ alert(x.message) }); }
+      else { var ref=prompt('No. rujukan pindahan bank kepada pelanggan:',''); if(!ref) return; V.tolong('a_pulang',{uid:b.dataset.tbu,key:b.dataset.key,ref:ref}).then(tbAdu,function(x){ alert(x.message) }); } }); }
     if(V.tolong) V.tolong('a_kedai',{}).then(function(r){ var L=(r.data&&r.data.list)||[]; $('tbk').innerHTML=L.length?L.map(function(x){ return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>'+esc(x.name)+'</span><b>'+(+x.n||0)+'×</b></div>'; }).join(''):'Belum ada data (suis Tolong Belikan mungkin MATI).'; }).catch(function(e){ $('tbk').textContent=e.message; });
   });
 })();

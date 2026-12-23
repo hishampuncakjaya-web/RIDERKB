@@ -39,7 +39,8 @@ const mytDay = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10
 function amountDue(kind, o) {
   if (kind === 'kedai') return r2((+o.total || 0) + (+o.small || 0) + (o.delivery ? (+o.fee || 0) : 0));
   const fare = o.fare != null ? +o.fare : Math.max(0, (+o.price || 0) - (+o.rainFee || 0));
-  return fin.toRm(fin.splitDelivery({ fare, rainFee: o.rainFee || 0, tip: o.tip || 0 }).sen.customerTotal);
+  const tb = o.tb && o.tb.prepaid ? r2((+o.tb.had || 0) - (+o.tb.kredit || 0)) : 0;   // 🛍️ Tolong Belikan bayar dahulu: had belanja (tolak kredit)
+  return r2(fin.toRm(fin.splitDelivery({ fare, rainFee: o.rainFee || 0, tip: o.tip || 0 }).sen.customerTotal) + tb);
 }
 /** Medan yang ditambah pada pesanan Transfer/QR baharu. */
 function holdFields(kind, o, now) {

@@ -429,7 +429,8 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
     if (order.status !== expected) { outcome='bad-transition'; return; }
     if (strict && action === 'pickup' && !order.pickPhoto) { outcome = 'no-pick-proof'; return; }
     if (strict && action === 'complete' && !order.dropPhoto && !order.dropCode) { outcome = 'no-drop-proof'; return; }
-    if (action === 'complete' && order.pay === 'cash' && !(req.data && req.data.cashConfirmed === true)) { outcome = 'cash-unconfirmed'; return; }   // Rider wajib sahkan tunai diterima
+    if (action === 'complete' && order.pay === 'cash' && !(req.data && req.data.cashConfirmed === true)) { outcome = 'cash-unconfirmed'; return; }
+    if (action === 'complete' && order.tb && order.tb.prepaid && !order.tb.resit) { outcome = 'no-tb-resit'; return; }   // 🛍️ bayar dahulu: resit wajib sebelum Selesai   // Rider wajib sahkan tunai diterima
     if (action === 'pickup' && order.marketplace && order.marketplace.vendorUid) {   // Rider ambil hanya selepas kedai sahkan semua item & tanda Siap
       const vo = root.vorders && root.vorders[order.marketplace.vendorUid] && root.vorders[order.marketplace.vendorUid][order.marketplace.oid || orderId];   // pukal: bahagian 2..n merujuk pesanan kedai asal
       if (!vo || !['siap', 'selesai'].includes(vo.status)) { outcome = vo && ['batal', 'ditolak'].includes(vo.status) ? 'vendor-cancelled' : 'vendor-not-ready'; return; }
@@ -471,7 +472,7 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
   if (!tx.committed || outcome !== 'updated') {
     const msg = { 'not-found':'Pesanan tidak ditemui.', forbidden:'Pesanan ini bukan milik anda.', 'bad-transition':'Status pesanan telah berubah.', 'rider-not-found':'Rekod Rider tidak ditemui.',
       'vendor-not-ready':'Kedai belum mengesahkan semua item dan menanda pesanan Siap. Tunggu kedai sebelum mengambil barang.', 'vendor-cancelled':'Pesanan ini telah dibatalkan oleh kedai.',
-      'cash-unconfirmed':'Sahkan dahulu bahawa anda sudah menerima tunai daripada pelanggan.',
+      'cash-unconfirmed':'Sahkan dahulu bahawa anda sudah menerima tunai daripada pelanggan.', 'no-tb-resit':'Hantar gambar resit belian dahulu sebelum menanda Selesai.',
       'no-pick-proof':'Ambil gambar barang dahulu sebelum menanda barang diambil.', 'no-drop-proof':'Ambil gambar bukti hantar atau masukkan kod serahan pelanggan dahulu.' };
     throw new HttpsError('failed-precondition', msg[outcome] || 'Status gagal dikemas kini.');
   }
@@ -490,7 +491,8 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
   if (action === 'pickup' || action === 'complete') { try { await settleApi.escrowVendorPay(orderId); } catch (e) { console.error('escrowVendorPay', orderId, e); } }
   if (action === 'complete') {
     try { await settleApi.escrowRiderMarkup(orderId); } catch (e) { console.error('escrowRiderMarkup', orderId, e); }
-    try { await settleApi.settleDelivery(orderId); } catch (e) { console.error('settleDelivery', orderId, e); }    /* Kedai Dicari (P0): rekod permintaan sebenar SELEPAS wang selesai; ralat tidak menjejaskan pesanan. Trigger RTDB tidak berjalan di Vercel. */
+    try { await settleApi.settleDelivery(orderId); } catch (e) { console.error('settleDelivery', orderId, e); }
+    try { await tolong.onSelesai(orderId); } catch (e) { console.error('tbSelesai', orderId, e); }    /* Kedai Dicari (P0): rekod permintaan sebenar SELEPAS wang selesai; ralat tidak menjejaskan pesanan. Trigger RTDB tidak berjalan di Vercel. */
     try { await grow.onOrderDone(orderId); } catch (e) { console.error('growOnOrderDone', orderId, e); }
   }
   return { ok:true, orderId, status: action === 'pickup' ? 'diambil' : 'selesai' };
@@ -683,7 +685,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   }
   const pick=point(src.pick),drop=point(src.drop);if(!pick.addr||!drop.addr)throw new HttpsError("invalid-argument","Alamat ambil dan hantar diperlukan.");
   const pc=await hantar.api.forOrder(src,vehicle,service);   // 📦 Hantar Barang & Dokumen (null bila suis MATI / servis lain)
-  const tb=await tolong.forOrder(src,service,pay);   // 🛍️ Tolong Belikan (null bila suis MATI / servis lain): had belanja = itemEst
+  const tb=await tolong.forOrder(src,service,pay,uid);   // 🛍️ Tolong Belikan (null bila suis MATI / servis lain): had belanja = itemEst
   const itemEst=tb?tb.itemEst:(pay==="cash"?money(src.itemEst||0):0),rain=src.rain===true;
   const fare=fin.deliveryFare(km,vehicle),rainFee=rain?2:0;
   const price=Math.round((fare+rainFee)*100)/100;                        // jumlah dibayar Customer (tanpa tip) — sama seperti LIVE
@@ -718,6 +720,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
     orderClaimed=true;
     await db.ref("orderContacts/"+orderId).set(contact);
     await custGuard.record(db, uid, orderId, "o", pay);
+    if(tb&&tb.tb.kredit) await tolong.guna(uid,orderId,tb.tb.kredit);   // 💳 kredit baki ditolak (dipulangkan automatik jika pesanan batal)
     if(tb) tolong.noteShop(tb.tb,pick.lat,pick.lng);
     if(pc&&pc.titik) await titik.noteOrder(orderId,order);
   }catch(e){
@@ -798,7 +801,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       offered: !!(disp[id] && disp[id].candidates && disp[id].candidates[uid]),
       pickPhoto: o.pickPhoto || null, dropPhoto: o.dropPhoto || null, dropCode: o.dropCode || null, parcel: o.parcel && typeof o.parcel === "object" ? { jenisN: String(o.parcel.jenisN || "").slice(0, 40), nilai: Number(o.parcel.nilai) || 0 } : null, arrivedAt: o.arrivedAt || null, arrivedDropAt: o.arrivedDropAt || null,
       titik: o.titik && typeof o.titik === "object" ? { nama: String(o.titik.nama || "").slice(0, 60), jam: String(o.titik.jam || "").slice(0, 60) } : null,
-      tb: o.tb && typeof o.tb === "object" ? { kedai: String(o.tb.kedai || "").slice(0, 80), list: (o.tb.list || []).slice(0, 20), had: Number(o.tb.had || 0), gantiN: String(o.tb.gantiN || ""), resit: assigned && o.tb.resit ? o.tb.resit : null } : null,
+      tb: o.tb && typeof o.tb === "object" ? { kedai: String(o.tb.kedai || "").slice(0, 80), list: (o.tb.list || []).slice(0, 20), had: Number(o.tb.had || 0), gantiN: String(o.tb.gantiN || ""), resit: assigned && o.tb.resit ? o.tb.resit : null, prepaid: o.tb.prepaid === true, tuntut: assigned && o.tb.tuntut ? { state: o.tb.tuntut.state, rider: o.tb.tuntut.rider == null ? null : o.tb.tuntut.rider, autoAt: o.tb.tuntut.autoAt } : null } : null,
       // Status kedai (Marketplace) supaya Rider nampak bila barang boleh diambil — tiada data peribadi kedai.
       marketplace: !!(o.marketplace && o.marketplace.vendorUid),
       vendorStatus: o.marketplace ? String(o.vendorStatus || "") : null,
@@ -1087,6 +1090,7 @@ const cadangan = require("./cadangan")(db, requireAuth, isAdmin, { feat, media: 
 exports.cadangan = onCall({ region: REGION, timeoutSeconds: 60 }, cadangan.api.cadangan);
 const tolong = require("./tolong")(db, requireAuth, isAdmin, { feat, media: social.media, push });
 exports.tolong = onCall({ region: REGION, timeoutSeconds: 60 }, tolong.api.tolong);
+exports.tbAuto = onSchedule({ schedule: "every 30 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await tolong.proses(Date.now()); });   // 🛍️ sahkan automatik tuntutan Tolong Belikan selepas 2 jam
 /* 📍 Titik Ambil + 🛠️ Servis Rumah — di atas aliran Hantar Barang & pesanan kedai sedia ada (harga/komisen/wallet tidak berubah). */
 const titik = require("./titik")(db, requireAuth, isAdmin, { feat, push });
 exports.titik = onCall({ region: REGION, timeoutSeconds: 60 }, titik.api.titik);

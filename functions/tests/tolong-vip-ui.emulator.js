@@ -97,6 +97,26 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await wait(500); if (SHOTS) await cp.screenshot({ path: SHOTS + '/tb-jejak.png', fullPage: true });
     await c.close();
   });
+  await T('BAYAR DAHULU (jejak): "Sudah dibayar"; Sahkan barang → Rider dibayar balik, kredit baki dipaparkan', async () => {
+    await dbPut('settings/features/tolongBayarDahulu', { on: true, by: 'ujian', at: Date.now() });
+    const o = await dbGet('orders/' + O), O2 = 'ORDTOLONG2';
+    await dbPut('orderContacts/' + O2, { customerUid: cUid, phone: '60123456789' });
+    await dbPut('orders/' + O2, Object.assign(o, { ref: 'RKB-TB02', status: 'selesai', pay: 'online', paymentStatus: 'paid', escrow: null, need: 0, riderUid: rUid,
+      tb: Object.assign(o.tb, { prepaid: true, tuntut: { state: 'tunggu', rm: 42.3, at: Date.now(), autoAt: Date.now() + 7200e3 } }) }));
+    await dbPut('tbTuntut/' + O2, { rid: rUid, cust: cUid, autoAt: Date.now() + 7200e3, state: 'tunggu' });
+    const c = await ctx(), cp = await c.newPage(); cp.on('pageerror', (e) => errs.push('track2 ' + e.message));
+    await cp.goto('http://127.0.0.1:8088/customer-track.html?id=' + O2); await cp.waitForFunction(() => window.RKB && RKB.auth, null, { timeout: 30000 });
+    await cp.evaluate(() => RKB.auth.signInWithEmailAndPassword('pembeli.tb@example.test', 'Rahsia123!')); await cp.reload();
+    await cp.waitForSelector('#tbBx [data-tb="sahkan"]', { timeout: 40000 }).catch(async () => { throw new Error('tiada butang: ' + (await cp.evaluate(() => ((document.getElementById('tbBx') || {}).textContent || 'tiada #tbBx') + ' || ' + document.body.innerText.slice(0, 300)))); });
+    const t = await cp.textContent('#tbBx'); ok(/Sudah dibayar melalui MYRIDERKU/.test(t) && /baki RM17\.70/.test(t) && !/Bayar Rider:/.test(t), t);
+    if (SHOTS) await cp.locator('#tbBx').screenshot({ path: SHOTS + '/tb-sahkan.png' });
+    const w0 = await dbGet('riders/' + rUid + '/wallet');
+    cp.once('dialog', (d) => d.accept()); await cp.evaluate(() => document.querySelector('#tbBx [data-tb="sahkan"]').click());   // halaman selesai beranimasi (bukan "stabil" untuk Playwright); ketikan sebenar tidak terjejas
+    await cp.waitForFunction(() => /Kredit RM17\.70/.test(document.getElementById('tbBx').textContent), null, { timeout: 30000 });
+    await until(async () => Math.abs((await dbGet('riders/' + rUid + '/wallet')) - w0 - 42.3) < 0.001 || null, 15000, 'wallet').catch(() => {});
+    ok(Math.abs((await dbGet('riders/' + rUid + '/wallet')) - w0 - 42.3) < 0.001, 'wallet Rider +42.30: ' + w0 + ' → ' + (await dbGet('riders/' + rUid + '/wallet')) + ' ' + JSON.stringify(await dbGet('ledger/' + O2 + '__tb_item_rider')));
+    await c.close();
+  });
   await T('VIP: halaman papar tahap & mata daripada pesanan selesai sebenar (245 mata → Perak), baki ke Emas', async () => {
     const c = await ctx(), p = await c.newPage(); p.on('pageerror', (e) => errs.push('vip ' + e.message));
     await p.goto('http://127.0.0.1:8088/vip.html'); await p.waitForFunction(() => window.RKB && RKB.auth, null, { timeout: 30000 });

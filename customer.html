@@ -253,7 +253,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
    <label>Senarai belian <span style="color:var(--mut);font-weight:400">· satu barang setiap baris</span></label><textarea id="tbL" rows="4" placeholder="Panadol Actifast - 1 kotak&#10;Susu Dutch Lady 1L - 2&#10;Roti Gardenia"></textarea><div class="fmsg" id="tbLM"></div>
    <label>Had belanja barang (RM) <span style="color:var(--mut);font-weight:400">· Rider tidak akan belanja lebih daripada ini</span></label><input id="tbH" type="number" inputmode="decimal" min="10" max="300" placeholder="Cth: 60"><div class="fmsg" id="tbHM"></div>
    <label>Jika barang tiada</label><select id="tbG"></select>
-   <div style="font-size:12.5px;color:var(--mut);margin-top:8px">💵 Harga barang dibayar <b>tunai kepada Rider ikut resit</b> semasa terima (tidak melebihi had). Upah penghantaran dikira seperti biasa.</div>
+   <div id="tbNote" style="font-size:12.5px;color:var(--mut);margin-top:8px">💵 Harga barang dibayar <b>tunai kepada Rider ikut resit</b> semasa terima (tidak melebihi had). Upah penghantaran dikira seperti biasa.</div>
   </div>
   <div class="rain" id="rainBox"><input type="checkbox" id="rain" disabled><div>🌧️ <b>Caj hujan +RM<span id="rainAmt">2</span></b><br><span id="rainTxt" style="color:var(--mut)">Semakan cuaca automatik selepas lokasi ambil dan hantar dipilih</span></div></div>
   </div>
@@ -420,7 +420,12 @@ try{ setTimeout(function hb(n){ const V=window.MYRIDERKU_V81; if(!V||!V.hantar){
   bx.addEventListener('input',clr); bx.addEventListener('change',clr) })();
 /* 🛍️ Tolong Belikan: dipaparkan hanya bila suis tolongBelikan AKTIF dan servis "Beli Barang / Pasar" dipilih. Tambang tidak berubah. */
 const TBX={on:false,info:null}, tbOn=()=>TBX.on&&S.service==='Beli Barang / Pasar';
-function syncTB(){ const on=tbOn(); $('#tbBox').classList.toggle('hide',!on); const ib=$('#itemBox'); if(ib) ib.style.display=on?'none':'' }
+function syncTB(){ const on=tbOn(); $('#tbBox').classList.toggle('hide',!on); const ib=$('#itemBox'); if(ib) ib.style.display=on?'none':'';
+  if(on&&TBX.info.dahulu&&S.pay!=='online'){ const b=document.querySelector('.popt[data-p="online"]'); if(b) b.click() } }
+/* 💳 Bayar dahulu: pelanggan bayar upah + had belanja kepada MYRIDERKU; Rider dibayar balik ikut resit; baki jadi kredit. */
+function tbDahulu(){ const k=TBX.kredit||0;
+  $('#tbNote').innerHTML='🛡️ <b>Bayar dahulu kepada MYRIDERKU</b>: upah penghantaran + had belanja. Rider beli ikut resit; <b>baki yang tidak dibelanjakan menjadi kredit anda</b> (ditolak automatik pada Tolong Belikan seterusnya atau minta pulang ke bank). Selepas barang sampai, tekan <b>Sahkan</b> atau <b>Lapor masalah</b> dalam '+TBX.info.tungguJam+' jam.'
+    +(k>0?'<div style="margin-top:6px;color:#15803D;font-weight:700">💳 Kredit anda RM'+k.toFixed(2)+' akan ditolak daripada had belanja.</div>':'') }
 function tbList(){ return $('#tbL').value.split('\n').map(l=>l.trim()).filter(l=>l.length>=2).slice(0,25).map(l=>{ const m=l.match(/^(.*?)\s*[-–x×]\s*([\w\s.]{1,20})$/i); return m&&m[1].length>=2?{n:m[1].slice(0,60),q:m[2].trim().slice(0,20)}:{n:l.slice(0,60),q:''} }) }
 function tbErr(){ if(!tbOn()) return '';
   if($('#tbK').value.trim().length<3) return bad('tbK','Nyatakan nama kedai / tempat membeli.');
@@ -432,6 +437,7 @@ try{ setTimeout(function tbi(n){ const V=window.MYRIDERKU_V81; if(!V||!V.tolong)
     $('#tbG').innerHTML=Object.entries(d.ganti).map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join(''); $('#tbH').min=d.hadMin; $('#tbH').max=d.hadMax;
     const sb=document.querySelector('.svc[data-s="Beli Barang / Pasar"]'); if(sb){ sb.querySelector('b').textContent='Tolong Belikan'; sb.querySelector('small').textContent='Farmasi, runcit, mana-mana kedai' }
     ['tbK','tbL','tbH'].forEach(id=>$('#'+id).addEventListener('input',()=>{ $('#'+id).classList.remove('bad'); $('#'+id+'M').textContent='' }));
+    if(d.dahulu){ tbDahulu(); V.tolong('kredit').then(k=>{ TBX.kredit=+(k.data&&k.data.rm)||0; tbDahulu() }).catch(()=>{}) }
     syncTB() }).catch(()=>{}) },1200) }catch(_){}
 /* 📍 Titik Ambil (suis titikAmbil): lokasi hantar ditetapkan ke kedai dipilih — tambang dikira seperti biasa. */
 const TKX={on:false,v:null,list:[]};
@@ -726,7 +732,8 @@ function valid(){
   }
   if(S.step===1){
     if(!$('#notes').value.trim()) return bad('notes','Tulis sikit apa yang rider perlu buat, supaya order anda tak tersilap.');
-    if(tbOn()&&S.pay!=='cash') return 'Tolong Belikan: harga barang dibayar tunai kepada Rider ikut resit. Pilih 💵 Tunai.';
+    if(tbOn()&&TBX.info.dahulu&&S.pay!=='online') return 'Tolong Belikan: bayar dahulu kepada MYRIDERKU (Transfer / QR / FPX). Baki yang tidak dibelanjakan menjadi kredit anda.';
+    if(tbOn()&&!TBX.info.dahulu&&S.pay!=='cash') return 'Tolong Belikan: harga barang dibayar tunai kepada Rider ikut resit. Pilih 💵 Tunai.';
     if(S.pay==='cash'&&BUY.includes(S.service)&&$('#itemEst').value!==''&&!(+$('#itemEst').value>=0)) return 'Anggaran harga barang tak sah.';
     if(!$('#name').value.trim()) return bad('name','Nama anda, supaya rider tahu siapa nak dihubungi.');
     if(!phoneOk($('#phone').value)) return bad('phone','Nombor telefon nampak tak betul. Contoh: 0123456789');

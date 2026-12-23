@@ -120,6 +120,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Pesanan melalui aliran pesanan kedai sedia ada (bayar online sahaja, markup sedia ada). Lori/van menunggu kadar Pengasas; produk besar guna tambang Kereta.' },
   { k: 'ganjaranVip', label: '🎁 Ganjaran & VIP (mata daripada pesanan selesai, tahap Gangsa–Platinum, Baucar VIP kedai, sokongan keutamaan)', built: true, def: false,
     needs: 'Sudah dibina (Fasa 1). Tiada perubahan harga/komisen/wallet. Diskaun dibiayai MYRIDERKU (Fasa 2) perlu kelulusan Pengasas.' },
+  { k: 'tolongBayarDahulu', label: '💳 Tolong Belikan BAYAR DAHULU (pelanggan bayar upah + had belanja kepada MYRIDERKU; Rider dibayar balik ikut resit selepas pelanggan sahkan / 2 jam; baki jadi kredit pelanggan)', built: true, def: false,
+    needs: 'Perlu Tolong Belikan AKTIF dan bayaran Transfer/QR atau FPX. Aduan & permintaan pulang kredit diurus di Admin › Tolong Belikan. Bila MATI: aliran tunai lama.' },
   { k: 'tolongBelikan', label: '🛍️ Tolong Belikan (senarai belian, had belanja, resit bergambar oleh Rider)', built: true, def: false,
     needs: 'Sudah dibina di atas servis Beli Barang. Barang dibayar tunai kepada Rider ikut resit (≤ had). Tambang & escrow sedia ada.' },
   { k: 'servisRumah', label: '🛠️ Servis Rumah (tukang, elektrik, aircond, cuci rumah — penyedia disahkan, tempah slot, bayar online)', built: true, def: false,
