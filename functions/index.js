@@ -288,7 +288,8 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
   const tx = await txn(vref, (vendorOrder) => {
     if (vendorOrder === null) { outcome = "not-owned"; return vendorOrder; }
     if (!allowed.includes(String(vendorOrder.status))) { outcome = "bad-transition"; return; }
-    if (action === "accept" && vendorOrder.payHold) { outcome = "unpaid"; return; }   // Transfer/QR: tunggu Admin sahkan bayaran
+    if (action === "accept" && vendorOrder.payHold) { outcome = "unpaid"; return; }
+    if (action === "accept" && vendorOrder.sched && Date.now() < Number(vendorOrder.sched.at) - require("./jadual").LEAD_MS) { outcome = "early"; return; }   // 🗓️ pra-pesanan: Rider dipanggil hampir masa slot sahaja   // Transfer/QR: tunggu Admin sahkan bayaran
     if (action === "ready") {
       const keys = Object.keys(vendorOrder.items || {}), chk = vendorOrder.chk || {};
       if (keys.some((k) => !chk[k])) { outcome = "unchecked"; return; }
@@ -310,6 +311,7 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
       "not-owned": "Pesanan ini bukan milik kedai anda.",
       "bad-transition": "Status pesanan telah berubah atau tindakan tidak dibenarkan.",
       "unchecked": "Sahkan setiap item satu persatu sebelum menanda pesanan siap.",
+      early: "Pra-pesanan ini boleh diterima mulai 60 minit sebelum slot (Rider dipanggil selepas diterima). Tekan \"Sahkan pra-pesanan\" untuk memaklumkan pelanggan.",
       unpaid: "Pelanggan belum membayar (Transfer/QR). Pesanan boleh diterima selepas Admin MYRIDERKU mengesahkan bayaran.",
       paid: PAID_MSG
     };
@@ -1022,10 +1024,13 @@ exports.adminKpi = onCall({ region: REGION }, kpi.api.adminKpi);
 /* 🏠 Profil Rumah (rumah.js): pedas/alahan/nota tetap → diisi ke catatan checkout. Suis: profilRumah. */
 const rumah = require("./rumah")(db, requireAuth, { feat });
 exports.rumah = onCall({ region: REGION }, rumah.api.rumah);
+/* 🗓️ Pesanan Dijadualkan & 🌙 Mod Ramadan (jadual.js). Suis: jadualPesanan, modRamadan. */
+const jadual = require("./jadual")(db, requireAuth, isAdmin, { feat, push, custguard: require("./lib/custguard") });
+exports.jadual = onCall({ region: REGION }, jadual.api.jadual);
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
-const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid, flash, voucher, troli });
+const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid, flash, voucher, troli, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) } });   // jadual: ditakrif selepas grup (suis ciri)
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);
 exports.riderSaveProof = onCall({ region: REGION }, mk.riderSaveProof);
@@ -1183,6 +1188,7 @@ const kyc = require("./kyc")(db, requireAuth, isAdmin, { cld: cldCreds, push, li
 exports.kycRemind = onSchedule({ schedule: "37 10 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await kyc.remindDaily(); });
 exports.cartRemind = onSchedule({ schedule: "41 12,19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await troli.remind(); });
 exports.repeatRemind = onSchedule({ schedule: "41 7,10,16 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await ulang.remind(); });
+exports.jadualRemind = onSchedule({ schedule: "5 7,14 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await jadual.remind(); });
 exports.superGeraiDaily = onSchedule({ schedule: "21 3 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 540 }, async () => { await gerai.recompute(); });
 exports.kyc = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, kyc.kyc);
 exports.tgAutoPost = onSchedule({ schedule: "7 10 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 120 }, async () => { await seo.tgAutoPost(); });

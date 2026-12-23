@@ -69,7 +69,9 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const [shopS, vendS, menuS, custS] = await Promise.all(['vshops/' + vendorUid, 'vendors/' + vendorUid, 'vmenu/' + vendorUid, 'customers/' + uid].map((p) => db.ref(p).once('value')));
     const shop = shopS.val(), vendor = vendS.val() || {}, cust = custS.val() || {};
     if (!shop) throw new HttpsError('not-found', 'Kedai tidak ditemui.');
-    if (shop.open === false || vendor.suspended === true || vendor.approved === false) throw new HttpsError('failed-precondition', 'Kedai tidak menerima pesanan sekarang.');
+    // 🗓️ Pra-pesanan (jadual.js): kedai yang menerima pra-pesanan boleh dipesan untuk slot kemudian walaupun sedang tutup.
+    const sched = (d.sched && deps.jadual) ? await deps.jadual.check({ shop, uid, at: d.sched.at, pay: src.pay }) : null;
+    if ((shop.open === false && !sched) || vendor.suspended === true || vendor.approved === false) throw new HttpsError('failed-precondition', 'Kedai tidak menerima pesanan sekarang.');
     if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Admin.');
     const flashOn = !!(deps.flash && await deps.flash.on());
     const vcIn = d.voucher ? await deps.voucher.resolve(vendorUid, d.voucher, uid) : null;   // 🎟️ Baucar Kedai (ralat jelas jika tidak sah)
@@ -112,7 +114,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const now = Date.now();
     const lock = await tx(db.ref('ratelimit/mk_' + uid), (last) => (last && now - Number(last) < 15000) ? undefined : now);
     if (!lock.committed) throw new HttpsError('resource-exhausted', 'Sila tunggu sebentar sebelum menghantar pesanan baharu.');
-    const notes = (delivery ? '[HANTAR] ' : '[AMBIL SENDIRI] ') + `[#U=${delivery ? fee.toFixed(2) : '0.00'};K=${delivery ? km : 0};S=0.00] ` + text(String(src.notes || '').replace(TAGRE, '').replace(/^\[(HANTAR|AMBIL SENDIRI)\]\s*/, ''), 240);
+    const notes = (delivery ? '[HANTAR] ' : '[AMBIL SENDIRI] ') + `[#U=${delivery ? fee.toFixed(2) : '0.00'};K=${delivery ? km : 0};S=0.00] ` + text((sched ? '🗓️ PRA-PESANAN ' + sched.label + (sched.kind === 'berbuka' ? ' (berbuka)' : sched.kind === 'sahur' ? ' (sahur)' : '') + ' · ' : '') + String(src.notes || '').replace(TAGRE, '').replace(/^\[(HANTAR|AMBIL SENDIRI)\]\s*/, ''), 240);
     const od = {
       ref: 'KDI-' + orderId.slice(0, 4).toUpperCase(), createdAt: now, customerUid: uid, vendorUid,
       name, phone, phoneKey: phone.replace(/\D/g, '').replace(/^0/, '60'), items: priced.items,
@@ -121,6 +123,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       escrow: 1,                                              // Escrow wallet (Pengasas, Dis 2026): penyelesaian tunai melalui wallet
     };
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
+    if (sched) od.sched = { at: sched.at, kind: sched.kind };
     if (priced.vc) od.vc = priced.vc;   // paparan: kod, %, jumlah jimat (ditanggung Vendor)
     if (paff) od.paff = Object.assign({ code: paff.code, sen: paff.sen, items: paff.items }, paff.vd ? { vd: paff.vd } : {});   // paparan Vendor; pemilik komisen disimpan di paffOrders (pelayan sahaja)
     if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
@@ -139,6 +142,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
     }
     await db.ref('mkIndex/' + orderId).set({ vendorUid, customerUid: uid, at: now });
+    if (sched) await deps.jadual.indexOrder(orderId, vendorUid, sched.at);
     if (deps.troli) deps.troli.clear(uid, vendorUid).catch(() => {});   // troli tertinggal: pesanan dibuat → tiada peringatan
     if (paff) await db.ref('paffOrders/' + orderId).set({ uid: paff.uid, code: paff.code, sen: paff.sen, vendorUid, self: paff.self || null, vd: paff.vd || null, at: now });
     await custGuard.record(db, uid, orderId, 'm', pay, vendorUid);
@@ -157,9 +161,10 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       if (o === null) return o;
       if (o.customerUid !== uid && !isAdmin(req)) { out = 'forbidden'; return; }
       if (o.status !== 'baru') { out = 'too-late'; return; }
+      if (o.sched && o.preOk && !isAdmin(req) && Date.now() > Number(o.sched.at) - require('./jadual').PRE_LOCK_MS) { out = 'pre-lock'; return; }   // kedai sudah sahkan & mula sedia
       items = o.items; vcCode = o.vc && o.vc.code; o.status = 'batal'; o.reason = 'Dibatalkan pelanggan'; o.t = Object.assign({}, o.t || {}, { batal: Date.now() }); out = 'ok'; return o;
     });
-    const msg = { 'not-found': 'Pesanan tidak ditemui.', forbidden: 'Pesanan ini bukan milik anda.', 'too-late': 'Kedai sudah memproses pesanan ini. Hubungi kedai.' };
+    const msg = { 'not-found': 'Pesanan tidak ditemui.', forbidden: 'Pesanan ini bukan milik anda.', 'too-late': 'Kedai sudah memproses pesanan ini. Hubungi kedai.', 'pre-lock': 'Kedai sudah mengesahkan pra-pesanan ini dan mula menyediakan. Pembatalan kurang 2 jam sebelum slot perlu melalui kedai (Chat kedai).' };
     if (out !== 'ok') throw new HttpsError('failed-precondition', msg[out]);
     if (deps.voucher && vcCode) await deps.voucher.release(vendorUid, vcCode, orderId);
     if (deps.flash && items) await deps.flash.releaseOrder(vendorUid, orderId, Object.values(items).filter((x) => x && x.fs).map((x) => ({ id: x.id, fs: x.fs })));

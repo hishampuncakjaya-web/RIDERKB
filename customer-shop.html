@@ -86,7 +86,7 @@ body{padding-bottom:90px}
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=15">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=16">
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Pesan terus dari kedai rakan kami</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
@@ -104,7 +104,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=125"></script>
+<script src="v81-callables.js?v=126"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -155,7 +155,7 @@ const roList=()=>{ const h=lsGet(ROK,[]); return Array.isArray(h)?h.filter(x=>x&
 function saveReorder(v,c,t){ const h=roList().filter(x=>x.v!==v); h.unshift({v,c,t:String(t||'').slice(0,120),at:Date.now()}); try{ localStorage.setItem(ROK,JSON.stringify(h.slice(0,5))) }catch(_){} }
 async function reorder(v,c){
   if(!shops[v]){ try{ const x=(await RKB.db.ref('vshops/'+v).once('value')).val(); if(x) shops[v]=x }catch(_){} }
-  const s=shops[v]; if(!s||s.suspended===true) return toast('Kedai ini tidak lagi tersedia.'); if(!s.open) return toast('Kedai ini sedang tutup. Cuba lagi bila kedai dibuka.');
+  const s=shops[v]; if(!s||s.suspended===true) return toast('Kedai ini tidak lagi tersedia.'); if(!s.open){ if(s.pre===true) await jdLoad(); if(!(s.pre===true&&JDok())) return toast('Kedai ini sedang tutup. Cuba lagi bila kedai dibuka.') }
   await openShop(v); if(uid!==v) return; let miss=0, add=0;
   Object.entries(c||{}).forEach(([k,q])=>{ q=Math.max(0,Math.min(99,Math.floor(+q||0))); if(!q) return; const m=menu[k]; if(!m||m.on===false||!m.n||m.st===0){ miss++; return } const n=m.st>0?Math.min(q,m.st):q; if(n<q) miss++; cart[k]=n; add++ });
   drawMenu(); toast(add?(miss?'Sebahagian item sudah tiada atau stok terhad. Semak troli sebelum pesan.':'Item pesanan lepas dimasukkan ke troli. Harga semasa dipaparkan. Semak & pesan.'):'Item pesanan lepas sudah tiada dalam menu kedai ini.') }
@@ -210,7 +210,7 @@ function refreshFee(){
   let h=''; if(sm) h+=`<div class="row"><span>Caj pesanan kecil <small class="mut">(bawah ${rm(SMALL_MIN)})</small></span><span>${rm(sm)}</span></div>`;
   if(hq) h+=`<div class="row"><span>🛵 Upah rider <small class="mut">(${quote.km} km${quote.est?', anggaran':''})</small></span><span>${rm(quote.fee)}</span></div>`;
   if(sm||hq) h+=`<div class="row"><span><b>Jumlah bayar</b></span><span><b>${rm(tot)}</b></span></div>`;
-  r.innerHTML=h; g.textContent='🛒 Hantar pesanan · '+rm(tot);
+  r.innerHTML=h; g.textContent=(SCH!=null?'🗓️ Hantar pra-pesanan · ':'🛒 Hantar pesanan · ')+rm(tot);
 }
 /* Upah/KM/caj kecil disimpan dalam teks nota (medan order sedia ada) supaya tak ditolak oleh rules Firebase */
 const TAGRE=/\[#U=([\d.]+);K=([\d.]+);S=([\d.]+)\]\s?/;
@@ -282,7 +282,7 @@ async function home(){
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>';
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
-    view(h); ulHome(); mhLink();
+    view(h); ulHome(); mhLink(); jdHome();
     if(window.MRKGrow) MRKGrow.shop($('#v'),{query,empty:!filtered.length});
     try{ if(window.MRKHebahan&&RKB.auth&&RKB.auth.currentUser) MRKHebahan.start('customer',document.querySelector('.pad')); }catch(_){}   /* Hebahan Admin */
     try{ if(window.MRKSokongan&&RKB.auth&&RKB.auth.currentUser) MRKSokongan.start('customer',document.querySelector('.pad')); }catch(_){}
@@ -304,8 +304,8 @@ async function troliRestore(v){ try{ const r=await MYRIDERKU_V81.troli('get',{})
 
 /* ---------- Menu ---------- */
 async function openShop(u){
-  const s=shops[u]; if(!s) return; if(!s.open){ toast('Kedai ini sedang tutup.'); return }
-  uid=u; shop=s; cart={}; $('#ttl').textContent=s.name;
+  const s=shops[u]; if(!s) return; if(!s.open){ if(s.pre===true) await jdLoad(); if(!(s.pre===true&&JDok())){ toast('Kedai ini sedang tutup.'); return } }
+  uid=u; shop=s; cart={}; SCH=null; $('#ttl').textContent=s.name;
   view('<div class="card mut">Memuatkan menu…</div>');
   await loadSG();
   try{ menu=(await RKB.db.ref('vmenu/'+u).once('value')).val()||{} }catch(e){ toast('Tak dapat memuatkan menu.'); home(); return }
@@ -357,6 +357,52 @@ async function ulHome(){
 async function ulangFill(rid){ try{ const x=(await MYRIDERKU_V81.ulang('get',{id:rid})).data; if(x.v!==uid) return; cart={}; let n=0; Object.entries(x.items||{}).forEach(([k,q])=>{ const m=menu[k]; if(m&&m.on!==false&&m.st!==0){ cart[k]=m.st>0?Math.min(q,m.st):q; n++ } }); drawMenu(); toast(n?'Pesanan berulang dimasukkan ke troli. Harga semasa dipaparkan — semak & pesan.':'Item pesanan berulang tiada stok sekarang.') }catch(e){ toast(e.message) } }
 /* ➕ Tambah Sekali: item murah dari kedai sama yang belum dalam troli (harga & formula biasa; dikira semula oleh pelayan) */
 let AO=[];
+/* 🗓️ Pesanan Dijadualkan & 🌙 Mod Ramadan (jadual.js). Pelayan mengesahkan semua slot; harga & bayaran tidak berubah. */
+let JD=null, SCH=null; const JMYT=8*3600e3, JDAY=864e5;
+async function jdLoad(){ if(JD) return JD; try{ JD=(await MYRIDERKU_V81.jadual('info',{})).data }catch(_){ JD={pre:false,ram:false,days:[]} } return JD }
+const JDok=()=>!!(JD&&(JD.pre||(JD.ram&&JD.days&&JD.days.length)));
+const jdD0=ms=>Math.floor((ms+JMYT)/JDAY)*JDAY-JMYT, jdMin=ms=>Math.floor(((ms+JMYT)%JDAY)/6e4);
+function jdTime(at){ const m=jdMin(at), h=Math.floor(m/60); return (((h+11)%12)+1)+':'+String(m%60).padStart(2,'0')+' '+(h<12?'pagi':h<14?'tgh hari':h<19?'petang':'malam') }
+function jdDay(at){ const d=new Date(at+JMYT); return ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'][d.getUTCDay()]+' '+d.getUTCDate()+'/'+(d.getUTCMonth()+1) }
+const jdLbl=at=>jdDay(at)+', '+jdTime(at);
+function jdSlots(i){
+  const now=Date.now(), d0=jdD0(now)+i*JDAY, rd=(JD.days||[]).find(x=>jdD0(x.iftarAt)===d0), out=[], F=ms=>Math.floor(ms/9e5)*9e5;
+  if(rd&&shop&&shop.sahur===true) [150,120,90,60,30].forEach(o=>out.push({at:F(rd.imsakAt-o*6e4),k:'sahur'}));
+  if(JD.pre) for(let m=JD.open;m<=JD.close;m+=30) out.push({at:d0+m*6e4,k:'biasa'});
+  if(rd) [90,60,45,30,15].forEach(o=>out.push({at:F(rd.iftarAt-o*6e4),k:'berbuka'}));
+  const seen=new Set();
+  return out.map(x=>{ if(rd&&x.at>=rd.iftarAt-72e5&&x.at<=rd.iftarAt) x.k='berbuka'; return x })
+    .filter(x=>x.at>=now+JD.ahead*6e4&&x.at<=now+3*JDAY&&(x.k!=='sahur'||(x.at>=rd.imsakAt-9e6&&x.at<=rd.imsakAt-9e5))&&!seen.has(x.at)&&seen.add(x.at)).sort((a,b)=>a.at-b.at);
+}
+async function jdFill(){ try{ const box=$('#jdBox'); if(!box||!shop) return; await jdLoad(); if(!JDok()||shop.pre!==true||!$('#jdBox')) return;
+  const days=[0,1,2].filter(i=>jdSlots(i).length); if(!days.length) return;
+  const closed=shop.open!==true;
+  const all=days.flatMap(i=>jdSlots(i));
+  if(SCH!=null&&!all.some(x=>x.at===SCH)) SCH=null; if(closed&&SCH==null) SCH=all[0].at;
+  let di=SCH!=null?days.find(i=>jdSlots(i).some(x=>x.at===SCH)):days[0];
+  const draw=()=>{ const sl=jdSlots(di);
+    box.innerHTML=`<div class="card jd-box"><div class="big">Bila?</div><div class="opts" id="jdWhen" style="margin-top:8px">${closed?'':`<button type="button" data-w="now" class="${SCH==null?'on':''}">⚡ Secepat mungkin</button>`}<button type="button" data-w="jd" class="${SCH!=null?'on':''}">🗓️ Jadualkan</button></div>
+    ${closed?'<div class="mut" style="margin-top:6px">Kedai sedang tutup — pilih masa untuk pra-pesanan.</div>':''}
+    ${SCH!=null?`<div class="ul-days" style="margin-top:10px">${days.map(i=>`<button type="button" data-di="${i}" class="${i===di?'on':''}">${i===0?'Hari ini':i===1?'Esok':jdDay(jdD0(Date.now())+i*JDAY)}</button>`).join('')}</div>
+    <div class="jd-slots">${sl.map(x=>`<button type="button" data-at="${x.at}" class="${x.at===SCH?'on ':''}${x.k}">${x.k!=='biasa'?'🌙 ':''}${jdTime(x.at)}</button>`).join('')}</div>
+    <div class="mut jd-note">Dijadualkan: <b>${jdLbl(SCH)}</b>${(sl.find(x=>x.at===SCH)||{}).k==='berbuka'?' · sebelum berbuka':(sl.find(x=>x.at===SCH)||{}).k==='sahur'?' · sahur':''}. Kedai akan mengesahkan pra-pesanan anda.${sl.some(x=>x.k!=='biasa')?' 🌙 = waktu anggaran berbuka/sahur.':''}</div>`:''}</div>`;
+    refreshFee(); };
+  box.onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.w==='now') SCH=null; else if(b.dataset.w==='jd'){ if(SCH==null) SCH=jdSlots(di)[0].at }
+    else if(b.dataset.di!=null){ di=+b.dataset.di; SCH=jdSlots(di)[0].at } else if(b.dataset.at) SCH=+b.dataset.at; draw() };
+  draw() }catch(_){} }
+async function jdHome(){ try{ await jdLoad(); if(!JDok()) return;
+  document.querySelectorAll('.mk-card.off[data-u]').forEach(c=>{ const x=shops[c.dataset.u]; const t=x&&x.pre===true&&c.querySelector('.mk-st'); if(t){ t.textContent='🗓️ Pra-pesan'; t.classList.add('pre') } });
+  if(!JD.ram||$('#ramBox')) return; const root=$('#v'); if(!root||!root.querySelector('.mk-h')) return;
+  const t=JD.today, b=document.createElement('div'); b.id='ramBox'; b.className='ram-box';
+  const dur=ms=>{ const m=Math.max(0,Math.round(ms/6e4)); return (m>=60?Math.floor(m/60)+'j ':'')+(m%60)+'m' };
+  const head=t?`🌙 Ramadan hari ke-${t.day} · Berbuka ≈ ${esc(t.iftar)} <span id="ramLeft">${t.iftarAt>Date.now()?'· lagi '+dur(t.iftarAt-Date.now()):'· Selamat berbuka!'}</span>`:`🌙 Ramadan bermula dalam ${Math.max(1,Math.ceil((JD.startsAt-Date.now())/JDAY))} hari — pra-pesan juadah berbuka di sini`;
+  b.innerHTML=`<div class="ram-h">${head}</div><div id="bzRow"></div><div class="mut" style="font-size:11.5px;margin-top:6px">${esc(JD.note||'')}</div>`;
+  const first=root.querySelector('.mk-sort')||root.querySelector(':scope > .mk-h'); if(first) first.parentNode.insertBefore(b,first); else root.appendChild(b);
+  if(t&&t.iftarAt>Date.now()){ clearInterval(jdHome._t); jdHome._t=setInterval(()=>{ const el=$('#ramLeft'); if(!el) return clearInterval(jdHome._t); el.textContent=t.iftarAt>Date.now()?'· lagi '+dur(t.iftarAt-Date.now()):'· Selamat berbuka!' },30000) }
+  const it=(await MYRIDERKU_V81.jadual('bazar',{})).data.items||[]; const row=$('#bzRow'); if(!row||!it.length) return;
+  row.innerHTML=`<div class="cx-t" style="margin-top:10px">🏮 Bazar Ramadan</div><div class="ao-row">${it.map(x=>`<a class="ao-it" href="customer-shop.html?kedai=${encodeURIComponent(x.v)}&p=${encodeURIComponent(x.k)}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<i class="ao-ph">🍢</i>'}<b>${esc(x.n)}</b><span>${rm(x.cp)}</span><small>${esc(x.shop)}${x.open?'':' · pra-pesan'}</small></a>`).join('')}</div>`;
+}catch(_){} }
 /* 🏠 Profil Rumah: pedas/alahan/nota tetap → diisi ke Catatan checkout (pelanggan boleh ubah). Suis profilRumah. */
 let RM=null;
 async function rmGet(force){ if(RM&&!force) return RM; try{ RM=(await MYRIDERKU_V81.rumah('get',{})).data }catch(_){ RM={enabled:false} } return RM }
@@ -481,10 +527,10 @@ function checkout(){
   ${(AO=addonItems()).length?`<div class="card ao-box"><div class="big">➕ Tambah sekali?</div><div class="mut" style="margin:2px 0 8px">Dari kedai yang sama — dihantar bersama, tiada caj penghantaran tambahan.</div><div class="ao-row">${AO.map(([k,m])=>`<button type="button" class="ao-it" data-ao="${esc(k)}">${aoImg(m)}<b>${esc(m.n)}</b><span>+ ${rm(cpOfNew(k))}</span></button>`).join('')}</div></div>`:''}
   <div class="card"><div class="big">Cara terima</div><div class="opts" id="mode" style="margin-top:8px"><button class="on" data-m="ambil" type="button">🚶 Ambil sendiri</button><button data-m="hantar" type="button">🛵 Hantar (rider)</button></div>
   <div id="addrBox" class="hide"><label class="l">Alamat hantar</label><input class="f" id="addr" maxlength="200" placeholder="No rumah, taman, kawasan"><div class="acts"><button class="btn gry sm" id="gps" type="button">📍 Guna lokasi saya</button></div><div class="mut" id="gpsT"></div><div id="pinWrap" class="hide" style="margin-top:10px"><div id="pinMap" style="height:230px;border-radius:14px;overflow:hidden;border:1px solid #E6EBF2"></div><div class="mut" id="pinT" style="margin-top:6px">Seret pin (atau tekan peta) ke pintu rumah anda supaya Rider sampai tepat. Upah dikira semula.</div></div><div class="mut" id="feeT" style="margin-top:6px">Upah rider dikira ikut jarak dari kedai ke lokasi anda. Satu order, satu bayaran. Rider dipanggil automatik bila kedai terima.</div></div></div>
-  <div class="card"><label class="l" style="margin-top:0">Nama</label><input class="f" id="nm" maxlength="60" value="${esc(nm)}" autocomplete="name"><label class="l">No. telefon</label><input class="f" id="ph" type="tel" inputmode="tel" maxlength="20" value="${esc(ph)}" placeholder="0123456789" autocomplete="tel"><label class="l">Catatan (pilihan)</label><textarea class="f" id="nt" maxlength="200" rows="2" placeholder="Cth: kurang pedas"></textarea><div id="rmBox"></div>
+  <div id="jdBox"></div><div class="card"><label class="l" style="margin-top:0">Nama</label><input class="f" id="nm" maxlength="60" value="${esc(nm)}" autocomplete="name"><label class="l">No. telefon</label><input class="f" id="ph" type="tel" inputmode="tel" maxlength="20" value="${esc(ph)}" placeholder="0123456789" autocomplete="tel"><label class="l">Catatan (pilihan)</label><textarea class="f" id="nt" maxlength="200" rows="2" placeholder="Cth: kurang pedas"></textarea><div id="rmBox"></div>
   <div class="big" style="margin-top:12px">Bayaran</div><div class="opts" id="pay" style="margin-top:8px"><button class="on" data-p="cash" type="button">💵 Tunai</button><button data-p="online" type="button">📲 Transfer / QR</button></div></div>
   <div class="err" id="err" style="color:#fda4af;min-height:20px"></div><button class="btn full" id="go" type="button">🛒 Hantar pesanan · ${rm(s.total)}</button>`);
-  $('#bk').onclick=drawMenu; rmFill();
+  $('#bk').onclick=drawMenu; rmFill(); jdFill();
   { const ab=document.querySelector('.ao-box'); if(ab) ab.onclick=e=>{ const b=e.target.closest('[data-ao]'); if(!b) return; const keep={nm:$('#nm').value,ph:$('#ph').value,nt:$('#nt')?$('#nt').value:'',addr:$('#addr')?$('#addr').value:'',mode,pay}; cart[b.dataset.ao]=1; saveTroli(); checkout(); $('#nm').value=keep.nm; $('#ph').value=keep.ph; if($('#nt')) $('#nt').value=keep.nt; if($('#addr')) $('#addr').value=keep.addr; if(keep.mode==='hantar') document.querySelector('#mode [data-m="hantar"]').click(); if(keep.pay!=='cash'){ const pb=document.querySelector('#pay [data-p="'+keep.pay+'"]'); if(pb&&!pb.disabled) pb.click() } toast('Ditambah ✓'); }; }
   $('#mode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; QM=mode; [...$('#mode').children].forEach(x=>x.classList.toggle('on',x===b)); $('#addrBox').classList.toggle('hide',mode!=='hantar'); if(mode==='hantar'&&pinMap) setTimeout(()=>pinMap.invalidateSize(),60); if(mode==='hantar'&&(geo||$('#addr').value.trim())&&!quote) getQuote(); else refreshFee() };
   $('#pay').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pay=b.dataset.p; [...$('#pay').children].forEach(x=>x.classList.toggle('on',x===b)) };
@@ -506,7 +552,7 @@ async function place(st,s){
   // semak semula: kedai masih buka & stok mencukupi
   try{
     const [o,m]=await Promise.all([RKB.db.ref('vshops/'+uid+'/open').once('value'),RKB.db.ref('vmenu/'+uid).once('value')]);
-    if(o.val()!==true){ b.disabled=false; refreshFee(); return err('Maaf, kedai baru sahaja tutup.') }
+    if(o.val()!==true&&SCH==null){ b.disabled=false; refreshFee(); return err('Maaf, kedai baru sahaja tutup.') }
     menu=m.val()||{}; const bad=Object.entries(cart).find(([k,q])=>{ const x=menu[k]; return !x||x.on===false||x.st===0||(x.st>0&&q>x.st) });
     if(bad){ b.disabled=false; refreshFee(); toast('Stok berubah, sila semak semula pesanan.'); drawMenu(); return }
   }catch(e){}
@@ -526,9 +572,9 @@ async function place(st,s){
     // Customer menulis terus ke vorders/orders.
     await RKB.ensureGuestAuth();
     if(!window.MYRIDERKU_V81||typeof window.MYRIDERKU_V81.createMarketplaceOrder!=='function') throw new Error('Jambatan fungsi marketplace belum dimuat. Muat semula halaman.');
-    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},S2.save?{voucher:S2.code}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
+    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},S2.save?{voucher:S2.code}:{},SCH!=null?{sched:{at:SCH}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
     try{ localStorage.removeItem(pendingKey) }catch(_){}
-    VC={v:null,code:null,pct:0,min:0}; if(GR.host) GR={gid:null,host:false,data:null};
+    VC={v:null,code:null,pct:0,min:0}; SCH=null; if(GR.host) GR={gid:null,host:false,data:null};
     try{ saveReorder(uid,{...cart},Object.values(its).map(i=>i.q+'× '+i.n).join(', ')) }catch(_){}
     try{ localStorage.setItem('rkb',JSON.stringify({n:nm,p:ph})); localStorage.setItem('rkb-lastsend',String(Date.now())); localStorage.setItem(SK,JSON.stringify({v:uid,o:id})) }catch(_){}
     track(uid,id);
@@ -586,6 +632,7 @@ function track(u,id){
     const its=IL.map(i=>`<div class="row"><span>${esc(i.q)}× ${esc(i.n)}</span><span>${fits?rm(r2(cpOf(i)*(+i.q||0))):''}</span></div>`).join('');
     const fin=['selesai','ditolak','batal'].includes(o.status); if(fin){ try{ const l=JSON.parse(localStorage.getItem(SK)||'null'); if(l&&l.o===id) localStorage.removeItem(SK) }catch(_){} }
     let h=`<div class="card"><div class="mut">#${esc(o.ref)} · ${esc(sh?sh.name:'')}</div><div class="big">${esc(o.payHold&&o.status==='baru'?'💳 Menunggu bayaran disahkan':(ST_L[o.status]||o.status))}</div>${o.status==='diterima'&&o.prep?`<div class="mut">Anggaran siap ≈ ${esc(o.prep)} minit</div>`:''}${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}</div>`;
+    if(o.sched&&!fin) h+=`<div class="card jd-trk">🗓️ <b>Pra-pesanan untuk ${esc(jdLbl(+o.sched.at))}</b>${o.sched.kind==='berbuka'?' · 🌙 sebelum berbuka':o.sched.kind==='sahur'?' · 🌙 sahur':''}<div class="mut" style="margin-top:4px">${o.status!=='baru'?'Kedai sedang memproses pesanan anda.':o.preOk?'✅ Disahkan oleh kedai — akan disediakan mengikut masa.':o.payHold?'Bayaran perlu disahkan dahulu.':'Menunggu kedai mengesahkan pra-pesanan.'}</div></div>`;
     h+=`<div class="card">${its}<div class="row"><span><b>${(o.fee!=null||o.small>0)?'Jumlah produk':'Jumlah'}</b></span><span><b>${rm(o.total)}</b></span></div>${o.small>0?`<div class="row"><span>Caj pesanan kecil</span><span>${rm(o.small)}</span></div>`:''}${o.fee!=null?`<div class="row"><span>🛵 Upah rider</span><span>${rm(o.fee)}</span></div>`:''}${(o.fee!=null||o.small>0)?`<div class="row"><span><b>Jumlah bayar</b></span><span><b>${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</b></span></div>`:''}<div class="row"><span>Bayaran</span><span>${o.pay==='cash'?'Tunai':'Transfer / QR'}</span></div>${o.notes?`<div class="row"><span>Catatan</span><span>${esc(o.notes)}</span></div>`:''}${o.addr?`<div class="row"><span>Hantar ke</span><span>${esc(o.addr)}</span></div>`:''}</div>`;
     if(o.payment) h+='<div id="k1slot"></div>';   /* Bayar Dahulu: komponen K1Pay (status daripada pelayan) */
     else if(o.pay==='online'&&!fin&&payD&&(payD.acc||payD.qr)) h+=`<div class="card"><div class="big">📲 Bayar ${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</div><div style="margin-top:6px;line-height:1.7">${payD.bank?esc(payD.bank)+'<br>':''}${payD.acc?'No. akaun: <b>'+esc(payD.acc)+'</b><br>':''}${payD.name?'Nama: '+esc(RKB.up(payD.name)):''}</div>${payD.qr&&/^data:image\//.test(payD.qr)?`<img alt="QR bayaran" src="${esc(payD.qr)}" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">`:''}</div>`;

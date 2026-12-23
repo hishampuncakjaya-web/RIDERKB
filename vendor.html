@@ -87,7 +87,7 @@ html body .v-esc{margin:8px 0;padding:10px 12px;border-radius:12px;background:#f
 html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!important}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=15">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=16">
 </head><body class="role-vendor">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="MYRIDERKU Affiliate"><i aria-hidden="true">🤝</i><span>Affiliate</span></a></div></header>
@@ -146,6 +146,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
  <div data-p="menu" class="pad hide">
   <button class="btn full" id="addI">+ Tambah produk</button>
   <div class="card hide sg-card" id="sgCard"></div>
+  <div class="card hide jd-card" id="jdCard"></div>
   <div class="card hide" id="vcCard"><h3>🎟️ Baucar Kedai</h3><div class="mut">Diskaun daripada harga anda (ditanggung kedai). Pelanggan tekan "Guna" di halaman kedai anda. Satu kegunaan seorang.</div><div id="vcList" style="margin-top:8px"></div><button class="btn sm" id="vcAdd" type="button" style="margin-top:8px">+ Cipta baucar</button></div>
   <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
   <div class="card hide" id="vvCard"><h3>🎬 Video Affiliate tentang kedai anda</h3><div class="mut">Video ini dibuat oleh MYRIDERKU Affiliate dan diluluskan Admin, kemudian dipaparkan di halaman kedai anda. Jika video mengelirukan, tekan Lapor.</div><div id="vvList"></div></div>
@@ -187,7 +188,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=125"></script>
+<script src="v81-callables.js?v=126"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
@@ -287,12 +288,26 @@ function vendorEvents(){
     if(o.delivery===true&&!p.r&&o.riderUid&&!['batal','ditolak','selesai'].includes(o.status)){ R.beep({kind:'rider',title:'🛵 Rider dalam perjalanan ke kedai',body:'Pesanan '+ref+(o.riderName?' · '+R.up(o.riderName):''),tag:'v-rider-'+k}); toast('🛵 Rider menuju ke kedai untuk '+ref); }
   });
 }
-function playVendorAlert(){ const n=ORDERS?ORDERS.filter(o=>o.status==='baru').length:0; R.beep({kind:'order',title:'🛎️ Pesanan baharu',body:n>1?n+' pesanan menunggu jawapan anda':'Buka app untuk terima pesanan',tag:'v-baru'}) }
+/* 🗓️ Pra-pesanan: menunggu (belum boleh Terima) sehingga 60 minit sebelum slot — tiada bunyi berulang sepanjang menunggu. */
+const JDW=o=>o.status==='baru'&&o.sched&&Date.now()<+o.sched.at-36e5, DUE=o=>o.status==='baru'&&!JDW(o), JMYT=8*3600e3;
+function jdTime(at){ const m=Math.floor(((at+JMYT)%864e5)/6e4), h=Math.floor(m/60); return (((h+11)%12)+1)+':'+String(m%60).padStart(2,'0')+' '+(h<12?'pagi':h<14?'tgh hari':h<19?'petang':'malam') }
+function jdLbl(at){ const d=new Date(at+JMYT); return ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'][d.getUTCDay()]+' '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+', '+jdTime(at) }
+let JDI=null;
+async function loadJD(){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.jadual) return; JDI=(await V.jadual('info',{})).data; const c=$('#jdCard'); if(!c) return;
+  if(!JDI||!(JDI.pre||JDI.ram)){ c.classList.add('hide'); return }
+  const draw=()=>{ c.innerHTML=`<h3>🗓️ Pra-pesanan${JDI.ram?' & 🌙 Ramadan':''}</h3><div class="mut">Pelanggan boleh pesan untuk masa kemudian (sehingga 3 hari${JDI.ram?', termasuk slot sebelum berbuka':''}). Butang Terima dibuka 60 minit sebelum slot — Rider dipanggil selepas anda terima. Pra-pesanan Tunai hanya daripada pelanggan yang pernah selesai pesanan.</div>
+    <label class="jd-sw"><input type="checkbox" id="jdPre" ${shop&&shop.pre===true?'checked':''}> <span>Terima pra-pesanan${JDI.ram?' (juga semasa kedai tutup)':' (juga semasa kedai tutup)'}</span></label>
+    ${JDI.ram?`<label class="jd-sw"><input type="checkbox" id="jdSahur" ${shop&&shop.sahur===true?'checked':''}> <span>Terima pesanan sahur (sebelum imsak)</span></label><div class="mut" style="margin-top:6px">🏮 Tandakan produk sebagai <b>🌙 Juadah Berbuka</b> (Edit produk) supaya muncul di Bazar Ramadan.</div>`:''}`;
+    const bind=(id,k)=>{ const el=c.querySelector(id); if(el) el.onchange=async()=>{ el.disabled=true; try{ await db.ref('vshops/'+user.uid+'/'+k).set(el.checked?true:null); if(shop) shop[k]=el.checked?true:undefined; toast(el.checked?'Dihidupkan ✅':'Dimatikan') }catch(e){ el.checked=!el.checked; toast('Gagal: '+(e.message||e.code)) } el.disabled=false } };
+    bind('#jdPre','pre'); bind('#jdSahur','sahur') };
+  draw(); c.classList.remove('hide') }catch(_){} }
+function playVendorAlert(){ const n=ORDERS?ORDERS.filter(DUE).length:0; R.beep({kind:'order',title:'🛎️ Pesanan baharu',body:n>1?n+' pesanan menunggu jawapan anda':'Buka app untuk terima pesanan',tag:'v-baru'}) }
 function startData(){
   if(started)return;started=true;R.pushInit('vendor',user);
   const on=(ref,cb)=>{ref.on('value',cb,e=>toast('Ralat: '+e.code));dataOffs.push(()=>ref.off('value',cb))};
   on(db.ref('vmenu/'+user.uid),s=>{menu=s.val()||{};paint();imgNudge()});
-  loadVFlash(); loadVc(); loadSG();
+  loadVFlash(); loadVc(); loadSG(); loadJD();
+  setInterval(()=>{ if(ORDERS&&ORDERS.some(o=>o.status==='baru'&&o.sched)){ paint(); alarm(); popNew() } },60000);   /* pra-pesanan menjadi 'boleh terima' */
   on(db.ref('vpayouts/'+user.uid),s=>{payouts=s.val()||{};paint()});
   const q=db.ref('vorders/'+user.uid).orderByChild('createdAt').limitToLast(300);
   let first=true;const seen=new Set();
@@ -312,10 +327,11 @@ function goOrder(id){
 function popNew(){
   if(!window.MRKAlert||!ORDERS) return;
   ORDERS.forEach(o=>{
-    if(o.status!=='baru'){ MRKAlert.drop('v-'+o.id); return; }
+    const pre=JDW(o); if(!pre) MRKAlert.drop('v-'+o.id+'-p');
+    if(o.status!=='baru'||(pre&&o.preOk)){ MRKAlert.drop('v-'+o.id); MRKAlert.drop('v-'+o.id+'-p'); return; }
     const del=o.delivery===true||(o.delivery==null&&/^\s*\[HANTAR\]/.test(String(o.notes||'')));
     const L=Object.values(o.items||{});
-    MRKAlert.show({ id:'v-'+o.id, tone:'new', icon:'🛎️', kicker:'Pesanan baharu', title:'#'+(o.ref||''), sub:(RKB.up(o.name)||'PELANGGAN')+' · '+R.ago(o.createdAt),
+    MRKAlert.show({ id:'v-'+o.id+(pre?'-p':''), tone:'new', icon:pre?'🗓️':'🛎️', kicker:pre?'Pra-pesanan · '+jdLbl(+o.sched.at):(o.sched?'Pra-pesanan · boleh diterima sekarang':'Pesanan baharu'), title:'#'+(o.ref||''), sub:(RKB.up(o.name)||'PELANGGAN')+' · '+R.ago(o.createdAt),
       /* Dua situasi: Rider hantar → Rider yang kutip bayaran, kedai TIDAK terima tunai (wallet kedai dikreditkan).
          Ambil sendiri + tunai → kedai kutip jumlah yang pelanggan bayar. */
       chips:del?['🛵 Rider ambil & hantar', o.pay==='cash'?'🔒 Jangan terima tunai daripada Rider':(o.paymentStatus==='paid'?'✅ Dibayar':'💳 Online')]
@@ -323,15 +339,15 @@ function popNew(){
       ...(()=>{ const walkCash=!del&&o.pay==='cash'; const r2=n=>Math.round(n*100)/100;
         const coll=walkCash&&o.escrow===1?r2(subOf(o)+(+o.markup||0)+(+o.small||0)):subOf(o);
         return walkCash?{amountLabel:'Kutip daripada pelanggan',amount:rm(coll)}:{amountLabel:'Masuk ke wallet kedai',amount:rm(subOf(o))}; })(), rows:L.slice(0,6).map(i=>[(+i.q||1)+'× '+i.n, rm((+i.p||0)*(+i.q||0))]).concat(L.length>6?[['+'+(L.length-6)+' item lagi','']]:[]),
-      note:shop&&!shop.open?'Kedai anda sedang ditutup. Pesanan ini masih menunggu jawapan anda.':'',
-      primary:{label:'✅ Terima pesanan', fn:()=>{ goOrder(o.id); const b=[...document.querySelectorAll('#olist [data-a="acc"]')].find(x=>x.dataset.id===o.id); if(b) b.click(); }},
+      note:pre?'Butang Terima dibuka pada '+jdTime(+o.sched.at-36e5)+' (60 minit sebelum slot). Sahkan sekarang supaya pelanggan tahu pesanan diterima.':shop&&!shop.open?'Kedai anda sedang ditutup. Pesanan ini masih menunggu jawapan anda.':'',
+      primary:pre?{label:'✅ Sahkan pra-pesanan', fn:()=>{ goOrder(o.id); const b=[...document.querySelectorAll('#olist [data-a="pok"]')].find(x=>x.dataset.id===o.id); if(b) b.click(); }}:{label:'✅ Terima pesanan', fn:()=>{ goOrder(o.id); const b=[...document.querySelectorAll('#olist [data-a="acc"]')].find(x=>x.dataset.id===o.id); if(b) b.click(); }},
       secondary:{label:'Lihat butiran pesanan', fn:()=>goOrder(o.id)}, close:'Tutup (jawab kemudian)' });
   });
 }
 function notify(){try{if('Notification' in window&&Notification.permission==='granted')new Notification('🆕 Order baru!',{body:'Buka app untuk terima atau tolak.',tag:'vorder'})}catch(e){}}
 function alarm(){ // ulang bunyi setiap 12s selagi ada order baru belum dijawab
-  clearInterval(alarmT);if(!ORDERS.some(o=>o.status==='baru'))return;
-  alarmT=setInterval(()=>{if(ORDERS.some(o=>o.status==='baru')&&shop&&shop.open)playVendorAlert();else clearInterval(alarmT)},4000);
+  clearInterval(alarmT);if(!ORDERS.some(DUE))return;
+  alarmT=setInterval(()=>{if(ORDERS.some(DUE)&&shop&&shop.open)playVendorAlert();else clearInterval(alarmT)},4000);
 }
 
 /* ---------- Profil kedai ---------- */
@@ -526,7 +542,9 @@ function card(o){
     : ik.map(k=>{const i=o.items[k];return `<div class="it"><span>${chk[k]?'✅ ':''}${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`}).join('');
   const w=['baru','diterima'].includes(o.status)?mismatch(o,menu):[];
   let acts='';
-  if(o.status==='baru')acts=`<button class="btn grn" data-a="acc" data-id="${esc(o.id)}">Terima pesanan</button><button class="btn gry" data-a="rej" data-id="${esc(o.id)}">Tolak</button>`;
+  if(o.status==='baru')acts=JDW(o)
+    ?`${o.preOk?'<div class="mut" style="flex-basis:100%">✅ Disahkan — pelanggan dimaklumkan.</div>':`<button class="btn grn" data-a="pok" data-id="${esc(o.id)}">✅ Sahkan pra-pesanan</button>`}<button class="btn" type="button" disabled>Terima (mulai ${esc(jdTime(+o.sched.at-36e5))})</button><button class="btn gry" data-a="rej" data-id="${esc(o.id)}">Tolak</button>`
+    :`<button class="btn grn" data-a="acc" data-id="${esc(o.id)}">Terima pesanan</button><button class="btn gry" data-a="rej" data-id="${esc(o.id)}">Tolak</button>`;
   if(o.status==='diterima')acts=`<button class="btn grn" data-a="rdy" data-id="${esc(o.id)}" ${allChk?'':'disabled title="Sahkan semua item dahulu"'}>Tandakan siap${allChk?'':' ('+nChk+'/'+ik.length+')'}</button>${canBtn}`;
   if(o.status==='siap'){
     if(isDel&&!picked) acts=`<div class="mut" style="flex-basis:100%">🛵 ${o.riderUid?'Rider dalam perjalanan ke kedai. Serahkan barang bila Rider tiba — Rider akan tekan "Ambil barang".':'Menunggu Rider menerima tugasan.'}</div>${canBtn}`;
@@ -542,6 +560,7 @@ function card(o){
   const noteTxt=String(o.notes||'').replace(/\[#U=[\d.]+;K=[\d.]+;S=[\d.]+\]\s?/,'').replace(/^\s*\[(HANTAR|AMBIL SENDIRI)\]\s*/,'').trim();
   return `<details class="card oc s-${esc(o.status)} order-compact" data-oid="${esc(o.id)}"${o.status==='diterima'||(o.status==='siap'&&isDel&&picked)?' open':''}><summary class="order-summary v26-sum"><span class="v26-sum-l"><span class="v26-row1"><span class="v26-st st-${esc(o.status)}">${esc(ST_L[o.status]||o.status)}</span><b>#${esc(o.ref)}</b></span><span class="v26-row2">${esc(RKB.up(o.name)||'PELANGGAN')} · ${esc(R.ago(o.createdAt))}</span><span class="v26-row3">${esc(sumItems(o))}</span></span><span class="v26-sum-r"><b>${rm(subOf(o))}</b><span class="v26-tags"><span class="v26-tag">${delTag?'Hantar':'Ambil sendiri'}</span><span class="v26-tag ${o.pay==='cash'?'':'paid'}">${o.pay==='cash'?'Tunai':(o.paymentStatus==='paid'?'Dibayar':'Online')}</span></span><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end"><span class="badge">${esc(ST_L[o.status]||o.status)}</span></div>
   <div class="mut">${esc(R.ago(o.createdAt))} · ${esc(o.pay==='cash'?'Tunai':'Online')}</div>
+  ${o.sched&&!closed?`<div class="jd-tag">🗓️ Pra-pesanan: <b>${esc(jdLbl(+o.sched.at))}</b>${o.sched.kind==='berbuka'?' · 🌙 sebelum berbuka':o.sched.kind==='sahur'?' · 🌙 sahur':''}</div>`:''}
   ${escBox(o)}
   <div style="margin:8px 0">${items}<div class="it" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><b>Anda terima</b><b>${rm(subOf(o))}</b></div></div>
   ${noteTxt?`<div class="mut">Nota: ${esc(noteTxt)}</div>`:''}
@@ -573,6 +592,7 @@ $('#olist').onclick=async e=>{
     }else if(b.dataset.a==='rej'){
       const why=prompt('Sebab tolak (cth: stok habis):','');if(why===null)return;
       await MYRIDERKU_V81.vendorStatus(id,'reject',0,(why||'Ditolak kedai').trim().slice(0,120));toast('Order ditolak');
+    }else if(b.dataset.a==='pok'){await MYRIDERKU_V81.jadual('preOk',{orderId:id});toast('Pra-pesanan disahkan ✅ Pelanggan dimaklumkan.')
     }else if(b.dataset.a==='rdy'){await MYRIDERKU_V81.vendorStatus(id,'ready');toast('Ditanda siap 🍽️')}
     else if(b.dataset.a==='fin'){await MYRIDERKU_V81.vendorStatus(id,'complete');toast('Selesai 🎉')}
     else if(b.dataset.a==='can'){
@@ -722,6 +742,7 @@ function itemModal(id){
   <label for="mp">Harga anda (RM): jumlah yang anda terima</label><input id="mp" type="number" inputmode="decimal" enterkeyhint="next" min="0.10" max="1000" step="0.01" value="${esc(m.p)}">
   <div class="price-preview" id="pricePreview" aria-live="polite"></div>
   <label for="mpp">Harga promosi anda (RM, pilihan)</label><input id="mpp" type="number" inputmode="decimal" enterkeyhint="next" min="0.10" max="1000" step="0.01" value="${m.pp!=null?esc(m.pp):''}">
+  ${JDI&&JDI.ram?`<label class="jd-sw" style="margin:10px 0"><input type="checkbox" id="mrb" ${m.rb===true?'checked':''}> <span>🌙 Juadah Berbuka (papar di Bazar Ramadan)</span></label>`:''}
   <label for="maf">Komisen MYRIDERKU Affiliate (pilihan)</label><select id="maf">${[0,5,10,15,20,25,30].map(x=>`<option value="${x}" ${(+m.aff||0)===x?'selected':''}>${x?x+'% daripada harga anda':'Tidak menyertai'}</option>`).join('')}</select>
   <div class="mut" id="afHelp">Affiliate akan promosi produk ini. Komisen dibayar daripada harga anda <b>hanya</b> bila jualan melalui pautan Affiliate selesai dan diluluskan Admin. Harga pelanggan tidak berubah. Pesanan lama tidak terjejas jika kadar ditukar.</div>
   <label for="ms">Stok (kosong = tiada had)</label><input id="ms" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="9999" step="1" value="${m.st===-1?'':esc(m.st)}">
@@ -767,6 +788,7 @@ function itemModal(id){
     const pp=ppv===''?null:parseFloat(ppv);if(pp!==null&&!(pp>=0.1&&pp<p)){er.textContent='Harga promosi mesti sekurang-kurangnya RM0.10 dan kurang daripada harga biasa.';d.querySelector('#mpp').focus();return}
     const st=sv===''?-1:parseInt(sv,10);if(!(st>=-1&&st<=9999)||!Number.isFinite(st)){er.textContent='Stok tak sah (0 hingga 9999).';return}
     const v={n:n.slice(0,60),p:Math.round(p*100)/100,st,on:m.on!==false,pp:pp===null?null:Math.round(pp*100)/100,c:d.querySelector('#mc').value.trim().slice(0,30)||null,d:d.querySelector('#md').value.trim().slice(0,120)||null,aff:(function(x){x=parseInt(x,10);return x>=1&&x<=30?x:null})(d.querySelector('#maf').value)};
+    if(d.querySelector('#mrb')) v.rb=d.querySelector('#mrb').checked?true:null;
     const btn=d.querySelector('#msv');btn.disabled=true;btn.textContent='Menyimpan…';
     try{
       // 1) Butiran produk (tanpa medan gambar — gambar hanya ditulis oleh pelayan selepas disahkan).

@@ -57,4 +57,7 @@ async function record(db, uid, orderId, kind, pay, vendorUid) {
   catch (e) { console.error('custOrders record', uid, orderId, e); }
 }
 
-module.exports = { beforeOrder, record, requireAccount, cashLimit, providerOf };
+/** Ada sekurang-kurangnya satu pesanan selesai (dalam rekod terkini) — guna untuk pra-pesanan Tunai. */
+async function hasDone(db, uid) { return (await history(db, uid)).some((r) => r.status === 'selesai'); }
+
+module.exports = { beforeOrder, record, requireAccount, cashLimit, providerOf, hasDone };

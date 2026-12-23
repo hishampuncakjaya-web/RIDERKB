@@ -20,7 +20,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
 </style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-console-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=15">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=16">
 </head><body class="mrk-console">
 <header><a href="admin-pro.html">‹ Admin Pro</a><b>🔐 Kunci Ciri MYRIDERKU</b></header>
 <main>
@@ -45,7 +45,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=125"></script>
+<script src="v81-callables.js?v=126"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -56,7 +56,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     var btn = !f.built ? '<button class="btn" disabled type="button">🔒 Terkunci</button>'
       : f.on ? '<button class="btn g" data-k="'+esc(f.k)+'" data-on="0" type="button">Hentikan</button>'
       : '<button class="btn r" data-k="'+esc(f.k)+'" data-on="1" type="button"'+(f.ready?'':' disabled')+'>Aktifkan</button>';
-    return '<div class="sw" data-row="'+esc(f.k)+'"><div><h3>'+esc(f.label)+pill+'</h3><div class="mut">'+esc(f.needs)+(f.at?' · Diubah '+esc(dt(f.at)):'')+'</div></div><div'+(f.k==='superGerai'&&f.on?' style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"':'')+'>'+btn+(f.k==='superGerai'&&f.on?'<button class="btn" data-sgnow="1" type="button" style="margin-top:6px">🔄 Kira sekarang</button>':'')+'</div></div>';
+    return '<div class="sw" data-row="'+esc(f.k)+'"><div><h3>'+esc(f.label)+pill+'</h3><div class="mut">'+esc(f.needs)+(f.at?' · Diubah '+esc(dt(f.at)):'')+'</div></div><div'+(f.k==='superGerai'&&f.on?' style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"':'')+'>'+btn+(f.k==='superGerai'&&f.on?'<button class="btn" data-sgnow="1" type="button" style="margin-top:6px">🔄 Kira sekarang</button>':'')+(f.k==='modRamadan'?'<button class="btn" data-ramset="1" type="button" style="margin-top:6px;display:block">⚙️ Tetapan Ramadan</button>':'')+'</div></div>';
   }
   function show(r){ $('list').innerHTML=(r.data.features||[]).map(row).join(''); }
   function load(k,on,conf){ $('msg').textContent='…'; return V.adminFeatureFlags(k,on,conf).then(function(r){ show(r); $('msg').textContent=k?'Disimpan ✓':''; },function(e){ $('msg').textContent=e.message; }); }
@@ -65,6 +65,19 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     b.disabled=true; b.textContent='⏳ Mengira…'; $('msg').textContent='Mengira Super Gerai…';
     var L=b.closest('.sw').firstElementChild, out=L.querySelector('[data-sgres]')||L.appendChild(Object.assign(document.createElement('div'),{className:'mut'})); out.style.cssText='margin-top:6px;font-weight:700;color:#15803D'; out.setAttribute('data-sgres','1'); var say=function(t){ $('msg').textContent=t; out.textContent=t; };
     V.gerai('recompute',{}).then(function(r){ var d=r.data||{}; say(d.off?'Suis Super Gerai MATI — tiada kiraan.':'Dikira ✓ '+d.on+' kedai layak · baharu '+d.gained+' · hilang '+d.lost); },function(e){ say(e.message); }).then(function(){ b.disabled=false; b.textContent='🔄 Kira sekarang'; }); });
+  /* 🌙 Tetapan Ramadan: tarikh & waktu berbuka/imsak (awal & akhir bulan; dianggar linear di antaranya). */
+  $('list').addEventListener('click',function(ev){ var b=ev.target.closest('button[data-ramset]'); if(!b) return;
+    var L=b.closest('.sw').firstElementChild, f=L.querySelector('.ram-f'); if(f){ f.remove(); return; }
+    f=document.createElement('div'); f.className='ram-f'; f.style.cssText='margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:440px';
+    var inp=function(id,lb,ty,ph){ return '<label style="font-size:12.5px;font-weight:700">'+lb+'<input id="'+id+'" type="'+ty+'" placeholder="'+ph+'" style="display:block;width:100%;margin-top:3px;padding:8px;border:1px solid #ddd;border-radius:8px;font:inherit"></label>'; };
+    f.innerHTML=inp('rmS','1 Ramadan','date','')+inp('rmE','Hari terakhir','date','')+inp('rmI0','Berbuka (hari pertama)','time','19:20')+inp('rmI1','Berbuka (hari terakhir)','time','19:24')+inp('rmM0','Imsak (hari pertama)','time','05:55')+inp('rmM1','Imsak (hari terakhir)','time','05:47')
+      +'<div style="grid-column:1/-1;font-size:12px;color:#6b7280">Isi ikut jadual waktu solat rasmi kawasan utama (cth. Kota Bharu). Hari di antaranya dianggar secara linear; aplikasi memaparkan "anggaran".</div><div style="grid-column:1/-1"><button class="btn r" type="button" data-ramsave="1">Simpan tetapan</button> <span class="ram-out" style="font-weight:700"></span></div>';
+    L.appendChild(f);
+    V.jadual('ramadanGet',{}).then(function(r){ var c=r.data&&r.data.cfg; if(!c) return; $('rmS').value=c.start||''; $('rmE').value=c.end||''; $('rmI0').value=(c.iftar||[])[0]||''; $('rmI1').value=(c.iftar||[])[1]||''; $('rmM0').value=(c.imsak||[])[0]||''; $('rmM1').value=(c.imsak||[])[1]||''; },function(){});
+    f.querySelector('[data-ramsave]').onclick=function(){ var o=f.querySelector('.ram-out'); o.style.color='#374151'; o.textContent='Menyimpan…';
+      V.jadual('ramadanSet',{start:$('rmS').value,end:$('rmE').value,iftar0:$('rmI0').value,iftar1:$('rmI1').value,imsak0:$('rmM0').value,imsak1:$('rmM1').value})
+        .then(function(r){ o.style.color='#15803D'; o.textContent='Disimpan ✓ '+r.data.len+' hari'; },function(e){ o.style.color='#B91C1C'; o.textContent=e.message; }); };
+  });
   $('list').onclick=function(ev){ var b=ev.target.closest('button[data-k]'); if(!b) return; var k=b.dataset.k, on=b.dataset.on==='1';
     var name=b.closest('.sw').querySelector('h3').firstChild.textContent;
     var word=on?'AKTIF':'HENTI', t=prompt((on?'Aktifkan':'Hentikan')+' "'+name+'" untuk semua pengguna?\nTaip '+word+' untuk sahkan:'); if(t!==word) return; load(k,on,word); };

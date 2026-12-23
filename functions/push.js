@@ -104,7 +104,9 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     b = b || {};
     const out = [], tag = 'vord-' + id;
     if (!b.status && a.status === 'baru') {
-      out.push(toUser(vendorUid, ['vendor'], { title: '🧾 Pesanan baharu', body: 'Kedai anda menerima pesanan baharu. Sila sahkan segera.', url: 'vendor.html', tag }));
+      out.push(toUser(vendorUid, ['vendor'], a.sched && +a.sched.at > 0
+        ? { title: '🗓️ Pra-pesanan baharu', body: 'Untuk ' + require('./jadual').label(+a.sched.at) + '. Sahkan pra-pesanan; butang Terima dibuka 60 minit sebelum slot.', url: 'vendor.html', tag }
+        : { title: '🧾 Pesanan baharu', body: 'Kedai anda menerima pesanan baharu. Sila sahkan segera.', url: 'vendor.html', tag }));
       out.push(toAdmins({ title: '🛍️ Pesanan kedai baharu', body: 'Satu pesanan kedai baharu diterima. Pantau di Admin.', url: 'admin.html', tag: 'adm-' + tag }, 'vorder'));
     }
     if (a.status !== b.status && b.status) {
