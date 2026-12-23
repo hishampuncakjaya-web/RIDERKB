@@ -686,6 +686,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   await T('Rider OS (FASA 1): pilihan Rider → pintu besi → ONLINE dengan GPS sebenar → radar → Sasaran Dikesan → leret terima → tugas aktif; pesanan diambil Rider lain → amaran ditutup; kembali Classic', async()=>{
     await cr.grantPermissions(['geolocation'],{origin:'http://127.0.0.1:8088'}); await cr.setGeolocation({latitude:6.1200,longitude:102.2400,accuracy:8});
     await dbPut('settings/features/riderOS',{on:true,by:'ujian',at:Date.now()});
+    await dbPut('settings/features/riderAktif',{on:true,by:'ujian',at:Date.now()});
     // kosongkan tugas aktif Rider daripada ujian terdahulu supaya Rider boleh menerima pesanan baharu (data ujian sahaja)
     const all=(await dbGet('orders'))||{}; for(const [k,o] of Object.entries(all)) if(o&&o.riderUid===rUid&&['diterima','diambil'].includes(o.status)) await dbPut('orders/'+k+'/status','selesai');
     await dbPut('riders/'+rUid+'/walletReserved',0);
@@ -715,6 +716,11 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok(mid&&mid.hole>0&&mid.deg!==0&&mid.scale>1,'tekan ON → pusaran: berpusing, membesar, lubang terbuka dari tengah: '+JSON.stringify(mid));
     await prp.waitForSelector('#rosGate',{state:'detached',timeout:5000}); await prp.waitForSelector('#rosRadar',{timeout:30000});
     ok((await dbGet('riders/'+rUid+'/online'))===true,'ONLINE selepas GPS sebenar (melalui fungsi Classic) → COMMAND CENTRE');
+    ok(await prp.evaluate(()=>{const s=document.querySelector('#rosSwT');return !!s&&s.classList.contains('on')&&/ONLINE/.test(s.textContent)}),'suis ONLINE/OFFLINE di kepala Command Centre (hijau, ONLINE)');
+    await prp.evaluate(()=>{ if(window.MRK_AKTIF){ MRK_AKTIF.lastPing=0; } });
+    await prp.waitForFunction(()=>{const e=document.querySelector('.ros-akt');return e&&!e.hidden&&/ONLINE hari ini/.test(e.textContent)&&/Streak/.test(e.textContent)},null,{timeout:45000});
+    const ak=await dbGet('riderOn/'+rUid); ok(ak&&ak.last>0&&ak.d,'Rider Aktif: ping sebenar direkod di pelayan '+JSON.stringify(ak&&{last:!!ak.last}));
+    if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-aktif.png'});
     const now=Date.now(), O=(id,lat,ref)=>({status:'baru',ref,service:'Penghantaran',vehicle:'Motosikal',km:2.1,price:6,pay:'online',need:0,customerUid:'custROS',createdAt:now,pick:{lat,lng:102.245,addr:'Kedai Radar '+ref},drop:{lat:6.13,lng:102.25,addr:'Rumah Pelanggan'}});
     await dbPut('orders/ordROS00001',O('ordROS00001',6.1215,'ROS1'));
     await prp.waitForSelector('#rosRadar .ros-blip',{timeout:30000});

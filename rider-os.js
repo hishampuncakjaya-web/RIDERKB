@@ -71,6 +71,15 @@
     if (S.view === 'psn') { gate(); window.scrollTo({ top: 0 }); return; }
     Q('#rosMain').scrollTop = 0; draw(true);
   }
+  /* ⏱️ Rider Aktif (mrk-aktif.js → window.MRK_AKTIF): masa ONLINE hari ini, streak, kawasan sibuk — data pelayan sebenar */
+  function akt() {
+    var K = window.MRK_AKTIF, d = K && K.on && K.d; if (!d) return '<div class="ros-akt" hidden></div>';
+    var pct = Math.min(100, Math.round(d.hari / d.sasaran * 100));
+    return '<div class="ros-plate ros-akt"><div class="r1"><span>⏱ ONLINE hari ini <b>' + K.fmt(d.hari) + '</b></span><span>🔥 Streak <b>' + d.streak + '</b> hari</span></div>'
+      + '<div class="pb"><i style="width:' + pct + '%"></i></div><small>' + (d.cukup ? '✅ Hari ini dikira untuk streak' : 'Lagi ' + K.fmt(d.sasaran - d.hari) + ' ONLINE untuk kekalkan streak') + ' · minggu ini ' + K.fmt(d.minggu) + '</small>'
+      + (d.sibuk > 0 ? '<div class="sb">📍 ' + d.sibuk + ' pesanan sebenar sedang menunggu dalam 5 km' + (online() ? '' : ' — buka pintu untuk menerima') + '</div>' : '') + '</div>';
+  }
+  document.addEventListener('mrk-aktif', function () { try { if (S.on && S.view === 'cmd') draw(); } catch (_) {} });
   function head(t) {
     var m = me(), tier = S.perf && S.perf.me && S.perf.me.tier;
     return '<div class="ros-hd"><div class="id"><b>' + t + '</b><small>' + esc(m.name || 'Rider') + (m.plate ? ' · ' + esc(m.plate) : '') + '</small></div>'
@@ -86,7 +95,7 @@
     var on = online(), a = activeJob(), h = head('COMMAND CENTRE');
     if (!on) {
       var m = me(), gpsErr = G('gpsErr') || '', net = navigator.onLine, starting = opening || G('gpsStarting');
-      h += '<div class="ros-plate ros-st"><span class="ros-led"></span><b>OFFLINE</b> — Pintu terkunci. Pesanan tidak diterima.</div>'
+      h += '<div class="ros-plate ros-st"><span class="ros-led"></span><b>OFFLINE</b> — Pintu terkunci. Pesanan tidak diterima.</div>' + akt()
         + '<div class="ros-vault' + (opening ? ' spin' : '') + '" id="rosVault">' + [[50, -2], [50, 102], [-2, 50], [102, 50], [16, 16], [84, 16], [16, 84], [84, 84]].map(function (p) { return '<i class="bo" style="left:calc(' + p[0] + '% - 3.5%);top:calc(' + p[1] + '% - 3.5%)"></i>'; }).join('')
         + '<div class="ros-wheel"></div><div class="ros-hub">M</div></div>'
         + '<button class="ros-go" id="rosOpen" type="button"' + (starting ? ' disabled' : '') + '>' + (starting ? 'MEMBUKA PINTU…' : '⏻  BUKA PINTU · ONLINE') + '</button>'
@@ -99,6 +108,7 @@
       var t = today(), p = S.perf && S.perf.me, lf = G('lastFix') || 0, age = lf ? Math.round((Date.now() - lf) / 1000) : null;
       h += '<div class="ros-stats"><div class="ros-plate"><b>' + t.n + '</b><small>Pesanan hari ini</small></div><div class="ros-plate"><b>' + esc(rm(t.sum)) + '</b><small>Pendapatan hari ini</small></div>'
         + '<div class="ros-plate"><b>' + (p ? (p.all.points || 0).toLocaleString('ms-MY') : '—') + '</b><small>Mata Prestasi</small></div></div>'
+        + akt()
         + (window.L && window.L.map
           ? '<div class="ros-radar ros-map" id="rosRadar"><div class="mp" id="rosMapEl"></div><div class="sw2" id="rosSw"></div><div class="ros-rl" id="rosRl">Memuatkan peta…</div><button type="button" class="ros-me" data-act="me" aria-label="Pusatkan pada lokasi saya">◎</button></div>'
           : '<div class="ros-radar" id="rosRadar"><div class="sw"></div><div class="x"></div><div class="me"></div></div>')
@@ -280,7 +290,7 @@
     if (full || M.dataset.sig !== S.view + online() + !!activeJob()) { M.innerHTML = html; M.dataset.sig = S.view + online() + !!activeJob(); }
     else if (S.view === 'cmd') {   // kemas kini ringan tanpa menyentuh radar yang sedang beranimasi
       var tmp = document.createElement('div'); tmp.innerHTML = html;
-      ['.ros-stats', '.ros-bar', '.ros-aud', '.ros-chk', '#rosOpen'].forEach(function (s) { var a = Q(s, M), b = Q(s, tmp); if (a && b && a.outerHTML !== b.outerHTML) a.outerHTML = b.outerHTML; });
+      ['.ros-stats', '.ros-akt', '.ros-bar', '.ros-aud', '.ros-chk', '#rosOpen'].forEach(function (s) { var a = Q(s, M), b = Q(s, tmp); if (a && b && a.outerHTML !== b.outerHTML) a.outerHTML = b.outerHTML; });
     }
     if (S.view === 'cmd' && online()) radar();
     gate();

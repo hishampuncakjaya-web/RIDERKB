@@ -90,11 +90,13 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       for (const [k, m] of Object.entries(menus[v] || {})) {
         if (!m || m.rb !== true || !m.n || !(+m.p > 0) || m.on === false || m.st === 0 || !/^[A-Za-z0-9_-]{1,64}$/.test(k)) continue;
         const fs = activeFs(m, now);
-        out.push({ v, shop: String(s.name || '').slice(0, 40), k, n: String(m.n).slice(0, 40), cp: r2(vPrice(fs ? fs.p : base(m))), img: img(m), open: !!s.open, pre: s.pre === true });
+        const bz0 = s.bz && s.bz.on !== false && s.bz.tapak ? { tapak: String(s.bz.tapak).slice(0, 60), lot: String(s.bz.lot || '').slice(0, 12) } : null;
+        out.push(Object.assign({ v, shop: String(s.name || '').slice(0, 40), k, n: String(m.n).slice(0, 40), cp: r2(vPrice(fs ? fs.p : base(m))), img: img(m), open: !!s.open, pre: s.pre === true,
+          lat: s.lat != null ? Math.round(+s.lat * 1e3) / 1e3 : null, lng: s.lng != null ? Math.round(+s.lng * 1e3) / 1e3 : null }, bz0 || {}));
       }
     }
     out.sort((a, b) => (b.open - a.open) || (b.pre - a.pre) || a.cp - b.cp);
-    bz = { at: now, list: out.slice(0, 30) };
+    bz = { at: now, list: out.slice(0, 400) };   // 🏮 halaman Bazar penuh; laman utama papar 30 pertama
     return bz.list;
   }
 
@@ -106,10 +108,24 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       return { pre: f.pre, ram: f.ram && (days.length > 0 || !!next), today, days, startsAt: next, lead: LEAD_MS / MIN, ahead: AHEAD_MS / MIN, maxDays: 3, open: OPEN_MIN, close: CLOSE_MIN,
         note: 'Waktu berbuka & imsak ialah anggaran. Rujuk jadual waktu solat rasmi kawasan anda.' };
     },
-    async bazar() {
+    async bazar(req, d) {
       const f = await flags(), now = nowFn();
       if (!f.ram || !(await cfg()) || !ramadanDay(await cfg(), now) && !ramadanDay(await cfg(), now + DAY)) return { items: [] };
-      return { items: await bazar(now) };
+      const all = await bazar(now);
+      return { items: d && d.penuh === true ? all : all.slice(0, 30) };
+    },
+    /** 🏮 Vendor: daftar gerai di tapak bazar (peniaga bazar Ramadan). Hanya untuk kedai sendiri yang diluluskan. */
+    async gerai(req, d) {
+      const v = requireAuth(req), f = await flags();
+      if (!f.ram) throw new HttpsError('failed-precondition', 'Mod Ramadan belum diaktifkan oleh Admin.');
+      const vd = (await db.ref('vendors/' + v).once('value')).val();
+      if (!vd || vd.approved !== true) throw new HttpsError('permission-denied', 'Akaun Vendor belum diluluskan.');
+      if (d.on === false) { await db.ref('vshops/' + v + '/bz').remove(); bz.at = 0; return { ok: true, bz: null }; }
+      const tapak = String(d.tapak || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60), lot = String(d.lot || '').replace(/[^A-Za-z0-9 -]/g, '').trim().slice(0, 12);
+      if (tapak.length < 4) throw new HttpsError('invalid-argument', 'Isi nama tapak bazar (cth: Bazar Ramadan Stadium Sultan Muhammad IV).');
+      const rec = { tapak, lot, on: true, at: nowFn() };
+      await db.ref('vshops/' + v + '/bz').set(rec); bz.at = 0;
+      return { ok: true, bz: rec };
     },
     /** Vendor: maklumkan pelanggan pra-pesanan disahkan (tiada perubahan status/bayaran). */
     async preOk(req, d) {

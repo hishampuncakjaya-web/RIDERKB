@@ -98,6 +98,14 @@ const mk = async (uid, o) => { await unlock(); return call('createMarketplaceOrd
     await db.ref('vshops/V1/sahur').set(true);
     await mk('C2', ord('jdSahr0002', T04)); expect((await val('vorders/V1/jdSahr0002/sched/kind')) === 'sahur', 'sahur');
     const b = await call('jadual', null, { op: 'bazar' }); expect(b.items.length === 1 && b.items[0].n === 'Air Sirap' && b.items[0].cp === 3, JSON.stringify(b.items));
+    // 🏮 Gerai Bazar: vendor daftar tapak → item bazar membawa tapak/lot; bukan vendor ditolak; nama tapak pendek ditolak
+    await fails(call('jadual', 'C2', { op: 'gerai', tapak: 'Bazar Stadium' }), 'permission-denied');
+    await fails(call('jadual', 'V1', { op: 'gerai', tapak: 'ab' }), 'invalid-argument', /tapak/);
+    await call('jadual', 'V1', { op: 'gerai', tapak: 'Bazar Ramadan Stadium <b>KB</b>', lot: 'A-12' });
+    const b2 = await call('jadual', null, { op: 'bazar', penuh: true });
+    expect(b2.items[0].tapak === 'Bazar Ramadan Stadium bKB/b' && b2.items[0].lot === 'A-12' && b2.items[0].lat != null, JSON.stringify(b2.items[0]));
+    await call('jadual', 'V1', { op: 'gerai', on: false });
+    expect(!(await call('jadual', null, { op: 'bazar' })).items[0].tapak && (await val('vshops/V1/bz')) === null, 'gerai dibuang');
   });
   await T('Ramadan sahaja (jadualPesanan MATI): slot berbuka dibenarkan, slot biasa ditolak', async () => {
     await flag('jadualPesanan', false);

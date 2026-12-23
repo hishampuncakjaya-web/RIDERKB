@@ -281,6 +281,27 @@ const BOOK = async (cust, v, items, o) => {
     await fails(PS('LAIN01', { op: 'create', t: 'Kipas KDK baru', d: 'elok', p: 450000, cat: 'Perabot & Rumah', cond: 'baru', area: 'KB', img: [IMG] }), 'invalid-argument', /RM20,000/);
     await flag('pasar', false);
   });
+  await T('⏱️ Rider Aktif: suis MATI ditolak; ping kira masa (≤6 minit, terlalu kerap diabaikan, jurang besar = sesi baharu); streak ≥30 minit; kawasan sibuk dari pesanan BARU sebenar', async () => {
+    let T0 = Date.UTC(2027, 1, 10, 2, 0, 0); const clock = () => T0;
+    const ak = require('../aktif')(db, (req) => { if (!req.auth) throw new Error('auth'); return req.auth.uid; }, () => false, { feat: { isOn: async (k) => !!(await val('settings/features/' + k + '/on')) }, now: clock });
+    const P = (uid, d) => ak.api.riderAktif({ auth: { uid }, data: d });
+    await db.ref().update({ 'riders/RDAK1': { approved: true, name: 'Rider Aktif' }, 'riders/RDAK2': { approved: false } });
+    await fails(P('RDAK1', { op: 'ping', lat: 6.13, lng: 102.25 }), 'failed-precondition', /belum diaktifkan/);
+    await flag('riderAktif', true);
+    await fails(P('RDAK2', { op: 'ping', lat: 6.13, lng: 102.25 }), 'permission-denied');
+    await fails(P('RDAK1', { op: 'ping', lat: 0, lng: 0 }), 'invalid-argument');
+    const base = Object.values((await val('orders')) || {}).filter((o) => o && o.status === 'baru' && !o.riderUid && !o.payHold && o.pick && Math.abs(o.pick.lat - 6.13) < 0.04 && Math.abs(o.pick.lng - 102.25) < 0.04).length;
+    await db.ref().update({ 'orders/akO1': { status: 'baru', pick: { lat: 6.14, lng: 102.26 } }, 'orders/akO2': { status: 'baru', payHold: true, pick: { lat: 6.14, lng: 102.26 } }, 'orders/akO3': { status: 'baru', pick: { lat: 5.4, lng: 100.3 } }, 'orders/akO4': { status: 'diterima', pick: { lat: 6.14, lng: 102.26 } } });
+    let r = await P('RDAK1', { op: 'ping', lat: 6.13, lng: 102.25 });
+    expect(r.hari === 0 && r.streak === 0 && r.sibuk === base + 1, 'mula sesi ' + JSON.stringify(r));
+    T0 += 2 * 60e3; r = await P('RDAK1', { op: 'ping', lat: 6.13, lng: 102.25 }); expect(r.dikira === false && r.hari === 0, 'terlalu kerap diabaikan');
+    for (let i = 0; i < 7; i++) { T0 += 5 * 60e3; r = await P('RDAK1', { op: 'ping', lat: 6.13, lng: 102.25 }); }
+    expect(Math.abs(r.hari - 37) <= 1 && r.cukup && r.streak === 1, '37 minit, streak 1 ' + JSON.stringify(r));
+    T0 += 60 * 60e3; r = await P('RDAK1', { op: 'ping', lat: 6.13, lng: 102.25 }); expect(Math.abs(r.hari - 37) <= 1, 'jurang 1 jam tidak dikira ' + r.hari);
+    await db.ref('riderOn/RDAK1/d').update({ [ak.ymd(T0 - 864e5)]: 45, [ak.ymd(T0 - 2 * 864e5)]: 31, [ak.ymd(T0 - 3 * 864e5)]: 10 });
+    r = await P('RDAK1', { op: 'saya' }); expect(r.streak === 3 && r.minggu >= 113 && r.sibuk === base + 1, 'streak 3 hari ' + JSON.stringify(r));
+    await flag('riderAktif', false);
+  });
   for (const k of ['titikAmbil', 'hantarBarang']) await flag(k, false);
   const pass = results.filter((r) => r[0] === 'PASS').length;
   results.forEach((r) => console.log(r[0] + '  ' + r[1] + (r[2] ? '\n      ' + r[2] : '')));

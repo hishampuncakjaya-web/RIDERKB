@@ -105,7 +105,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=137"></script>
+<script src="v81-callables.js?v=138"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -501,7 +501,7 @@ async function jdHome(){ try{ await jdLoad(); if(!JDok()) return;
   const first=root.querySelector('.mk-sort')||root.querySelector(':scope > .mk-h'); if(first) first.parentNode.insertBefore(b,first); else root.appendChild(b);
   if(t&&t.iftarAt>Date.now()){ clearInterval(jdHome._t); jdHome._t=setInterval(()=>{ const el=$('#ramLeft'); if(!el) return clearInterval(jdHome._t); el.textContent=t.iftarAt>Date.now()?'· lagi '+dur(t.iftarAt-Date.now()):'· Selamat berbuka!' },30000) }
   const it=(await MYRIDERKU_V81.jadual('bazar',{})).data.items||[]; const row=$('#bzRow'); if(!row||!it.length) return;
-  row.innerHTML=`<div class="cx-t" style="margin-top:10px">🏮 Bazar Ramadan</div><div class="ao-row">${it.map(x=>`<a class="ao-it" href="customer-shop.html?kedai=${encodeURIComponent(x.v)}&p=${encodeURIComponent(x.k)}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<i class="ao-ph">🍢</i>'}<b>${esc(x.n)}</b><span>${rm(x.cp)}</span><small>${esc(x.shop)}${x.open?'':' · pra-pesan'}</small></a>`).join('')}</div>`;
+  row.innerHTML=`<div class="cx-t" style="margin-top:10px;display:flex;justify-content:space-between">🏮 Bazar Ramadan <a href="bazar.html" style="font-size:13px;color:#D3122A;font-weight:800;text-decoration:none">Lihat semua ›</a></div><div class="ao-row">${it.map(x=>`<a class="ao-it" href="customer-shop.html?kedai=${encodeURIComponent(x.v)}&p=${encodeURIComponent(x.k)}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:'<i class="ao-ph">🍢</i>'}<b>${esc(x.n)}</b><span>${rm(x.cp)}</span><small>${esc(x.shop)}${x.open?'':' · pra-pesan'}</small></a>`).join('')}</div>`;
 }catch(_){} }
 /* 🏠 Profil Rumah: pedas/alahan/nota tetap → diisi ke Catatan checkout (pelanggan boleh ubah). Suis profilRumah. */
 let RM=null;

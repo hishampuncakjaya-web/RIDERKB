@@ -190,7 +190,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=137"></script>
+<script src="v81-callables.js?v=138"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script><script src="mrk-kedaipro.js?v=2"></script>
@@ -299,9 +299,15 @@ async function loadJD(){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.jadual) re
   if(!JDI||!(JDI.pre||JDI.ram)){ c.classList.add('hide'); return }
   const draw=()=>{ c.innerHTML=`<h3>🗓️ Pra-pesanan${JDI.ram?' & 🌙 Ramadan':''}</h3><div class="mut">Pelanggan boleh pesan untuk masa kemudian (sehingga 3 hari${JDI.ram?', termasuk slot sebelum berbuka':''}). Butang Terima dibuka 60 minit sebelum slot — Rider dipanggil selepas anda terima. Pra-pesanan Tunai hanya daripada pelanggan yang pernah selesai pesanan.</div>
     <label class="jd-sw"><input type="checkbox" id="jdPre" ${shop&&shop.pre===true?'checked':''}> <span>Terima pra-pesanan${JDI.ram?' (juga semasa kedai tutup)':' (juga semasa kedai tutup)'}</span></label>
-    ${JDI.ram?`<label class="jd-sw"><input type="checkbox" id="jdSahur" ${shop&&shop.sahur===true?'checked':''}> <span>Terima pesanan sahur (sebelum imsak)</span></label><div class="mut" style="margin-top:6px">🏮 Tandakan produk sebagai <b>🌙 Juadah Berbuka</b> (Edit produk) supaya muncul di Bazar Ramadan.</div>`:''}`;
+    ${JDI.ram?`<label class="jd-sw"><input type="checkbox" id="jdSahur" ${shop&&shop.sahur===true?'checked':''}> <span>Terima pesanan sahur (sebelum imsak)</span></label><div class="mut" style="margin-top:6px">🏮 Tandakan produk sebagai <b>🌙 Juadah Berbuka</b> (Edit produk) supaya muncul di Bazar Ramadan.</div>
+    <div style="margin-top:10px;padding:10px;border-radius:14px;background:#F5EEFF;border:1px solid #DCC8F5"><b>🏮 Gerai Bazar Ramadan</b><div class="mut">Berniaga di tapak bazar? Isi nama tapak & no. lot — pelanggan boleh cari juadah mengikut tapak bazar dan tahu lokasi gerai anda untuk ambil sendiri.</div>
+      <input class="f" id="bzTp" maxlength="60" placeholder="Nama tapak (cth: Bazar Ramadan Stadium Sultan Muhammad IV)" value="${esc((shop&&shop.bz&&shop.bz.tapak)||'')}" style="margin-top:6px"><input class="f" id="bzLot" maxlength="12" placeholder="No. lot / gerai (pilihan)" value="${esc((shop&&shop.bz&&shop.bz.lot)||'')}" style="margin-top:6px">
+      <div class="acts" style="margin-top:6px"><button class="btn sm" id="bzSv" type="button">Simpan gerai</button>${shop&&shop.bz?'<button class="btn gry sm" id="bzOff" type="button">Buang dari tapak bazar</button>':''}</div></div>`:''}`;
     const bind=(id,k)=>{ const el=c.querySelector(id); if(el) el.onchange=async()=>{ el.disabled=true; try{ await db.ref('vshops/'+user.uid+'/'+k).set(el.checked?true:null); if(shop) shop[k]=el.checked?true:undefined; toast(el.checked?'Dihidupkan ✅':'Dimatikan') }catch(e){ el.checked=!el.checked; toast('Gagal: '+(e.message||e.code)) } el.disabled=false } };
-    bind('#jdPre','pre'); bind('#jdSahur','sahur') };
+    bind('#jdPre','pre'); bind('#jdSahur','sahur');
+    const gz=async(d,b)=>{ b.disabled=true; try{ const r=(await window.MYRIDERKU_V81.jadual('gerai',d)).data; if(shop) shop.bz=r.bz||undefined; toast(r.bz?'🏮 Gerai disimpan':'Dibuang dari tapak bazar'); draw() }catch(e){ b.disabled=false; toast('Gagal: '+(e.message||e)) } };
+    const bs=c.querySelector('#bzSv'); if(bs) bs.onclick=()=>gz({tapak:c.querySelector('#bzTp').value,lot:c.querySelector('#bzLot').value},bs);
+    const bo=c.querySelector('#bzOff'); if(bo) bo.onclick=()=>gz({on:false},bo) };
   draw(); c.classList.remove('hide') }catch(_){} }
 /* 🍱 Tempahan Pukal & Katering (katering.js): tetapan kedai + permintaan pelanggan (Terima/Tolak). Harga = harga biasa anda. */
 const PKS={minta:'⏳ Menunggu jawapan anda',terima:'✅ Diterima — menunggu bayaran pelanggan',tolak:'❌ Ditolak',batal:'Dibatalkan pelanggan',dipesan:'💳 Dibayar/dipesan — lihat senarai pesanan',tamat:'Luput'};

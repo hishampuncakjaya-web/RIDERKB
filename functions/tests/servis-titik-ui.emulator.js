@@ -158,8 +158,9 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await p.goto('http://127.0.0.1:8088/customer-shop.html?sumbang=1'); await login(p, 'pelanggan.sv@example.test');
     await p.waitForFunction((v) => typeof shops !== 'undefined' && shops[v], kUid, { timeout: 30000 }); await p.evaluate((v) => openShop(v), kUid);
     await p.waitForFunction(() => typeof menu !== 'undefined' && menu.m1, null, { timeout: 30000 }).catch(async () => { throw new Error('shop: ' + (await p.textContent('body')).slice(0, 300)); });
-    await p.evaluate(() => { cart = { m1: 2 }; cartBar(); checkout(); });
-    await p.click('#mode [data-m="hantar"]'); await p.waitForSelector('#giftBox:not(.hide)', { timeout: 20000 });
+    await wait(2500);
+    for (let i = 0; i < 3 && !(await p.$('#addrBox')); i++) { await p.evaluate(() => { cart = { m1: 2 }; cartBar(); checkout(); }); await wait(1200); }
+    await p.click('#mode [data-m="hantar"]'); await p.waitForSelector('#giftBox:not(.hide)', { timeout: 20000 }).catch(async (e) => { throw new Error('giftBox: ' + await p.evaluate(async () => { try { const r = await MYRIDERKU_V81.sumbang('info'); const g = document.getElementById('giftBox'), ab = document.getElementById('addrBox'); return 'box=' + (g && g.className + '|ok=' + g.dataset.ok) + ' addr=' + (ab && ab.className) + ' mode=' + (typeof mode !== 'undefined' ? mode : '?') + ' gopt=' + typeof window.__giftOpt; } catch (x) { return 'ERR ' + (x.code || '') + ' ' + x.message; } })); });
     await p.waitForSelector('input[name="sbR"]', { timeout: 20000 });
     ok(await p.isChecked('#sbOn'), 'mod sumbang dari pautan ?sumbang=1');
     await p.check('input[name="sbR"]');
@@ -172,6 +173,33 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     ok(await p.evaluate(() => { const o = window.__giftOpt().hadiah; return o && o.nama === 'Siti' && o.kejut === true && window.__giftErr('online') === ''; }), 'opt hadiah');
     if (SHOTS) { await wait(300); await p.locator('#giftBox').screenshot({ path: SHOTS + '/hd-checkout.png' }); }
     for (const k of ['sumbangHidangan', 'hantarHadiah']) await dbPut('settings/features/' + k, null); await c.close();
+  });
+  await T('🏮 BAZAR RAMADAN: vendor daftar Gerai (tapak & lot) di app Vendor → bazar.html papar juadah, tapis tapak & kategori → pautan ke kedai', async () => {
+    const ymd = (ms) => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10);
+    await dbPut('settings/ramadan', { start: ymd(now - 864e5), end: ymd(now + 28 * 864e5), iftar: ['19:20', '19:22'], imsak: ['05:50', '05:45'] });
+    await dbPut('settings/features/modRamadan', { on: true, by: 'ujian', at: now });
+    await dbPut('vmenu/' + kUid + '/rb1', { n: 'Kuih Seri Muka', p: 1.5, on: true, rb: true });
+    await dbPut('vmenu/' + kUid + '/rb2', { n: 'Air Bandung Soda', p: 3, on: true, rb: true });
+    const c = await ctx(), v = await c.newPage(); v.on('pageerror', (e) => errs.push('vendor-bz ' + e.message));
+    await v.goto('http://127.0.0.1:8088/vendor.html'); await login(v, 'kedai.tk@example.test');
+    await v.waitForSelector('.nav button[data-n="menu"]', { timeout: 40000 }); await v.click('.nav button[data-n="menu"]');
+    await v.waitForSelector('#bzTp', { state: 'attached', timeout: 40000 }); await v.evaluate(() => document.getElementById('bzTp').scrollIntoView());
+    if (!(await v.isVisible('#bzTp'))) throw new Error('bzTp tersembunyi: ' + await v.evaluate(() => { let e = document.getElementById('bzTp'), o = []; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.display === 'none' || e.hidden) o.push((e.id || e.className || e.tagName)); e = e.parentElement; } return o.join(' < '); }));
+    await v.fill('#bzTp', 'Bazar Ramadan Stadium Sultan Muhammad IV'); await v.fill('#bzLot', 'A12'); await v.click('#bzSv');
+    await v.waitForFunction(() => !!document.querySelector('#bzOff'), null, { timeout: 20000 });
+    ok((await (await fetch(dbUrl('vshops/' + kUid + '/bz'))).json()).tapak === 'Bazar Ramadan Stadium Sultan Muhammad IV', 'gerai disimpan');
+    if (SHOTS) { await wait(300); await v.locator('#jdCard').screenshot({ path: SHOTS + '/bz-vendor.png' }); }
+    const p = await c.newPage(); p.on('pageerror', (e) => errs.push('bazar ' + e.message));
+    await p.goto('http://127.0.0.1:8088/bazar.html');
+    await p.waitForSelector('#bz .ps-it', { timeout: 40000 });
+    const tx = await p.textContent('#bz');
+    ok(/Bazar Ramadan Online/.test(tx) && /Berbuka ≈/.test(tx) && /Kuih Seri Muka/.test(tx) && /Air Bandung Soda/.test(tx) && /Lot A12/.test(tx), 'juadah + kiraan berbuka + lot');
+    await p.click('[data-k="air"]'); ok(!/Kuih Seri Muka/.test(await p.textContent('#bz .ps-grid')) && /Air Bandung/.test(await p.textContent('#bz .ps-grid')), 'tapis Minuman');
+    await p.click('[data-k="semua"]'); await p.click('[data-t="Bazar Ramadan Stadium Sultan Muhammad IV"]');
+    ok((await p.$$('#bz .ps-it')).length === 2, 'tapis tapak');
+    ok(/customer-shop\.html\?kedai=/.test(await p.getAttribute('#bz .ps-it', 'href')), 'pautan ke kedai');
+    if (SHOTS) { await wait(300); await p.screenshot({ path: SHOTS + '/bz-page.png', fullPage: true }); }
+    await dbPut('settings/features/modRamadan', null); await c.close();
   });
   await T('Tiada ralat JavaScript', async () => ok(!errs.length, errs.join(' ; ')));
   for (const k of ['servisRumah', 'titikAmbil', 'hantarBarang']) await dbPut('settings/features/' + k, null);
