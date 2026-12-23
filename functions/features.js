@@ -82,6 +82,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Data sebenar 24 jam sahaja (pesanan, lawatan pautan dikongsi, kongsian, siaran komuniti). Tiada angka jualan kedai dipaparkan, tiada gosip/berita.' },
   { k: 'pusatTuntutan', label: '📋 Pusat Tuntutan (tiket rasmi Customer/Rider/Vendor, bukti gambar, keputusan bertulis, SLA 24/72 jam)', built: true, def: false,
     needs: 'Sudah dibina. Tiada wang bergerak automatik — refund/pelarasan tetap dibuat Admin melalui aliran sedia ada. Bukti gambar perlukan Cloudinary.' },
+  { k: 'penjagaTersekat', label: '🛡️ Penjaga Tersekat (amaran perkara menunggu terlalu lama, status permohonan untuk pengguna, kunci wallet tanpa pesanan aktif)', built: true, def: false,
+    needs: 'Sudah dibina. Baca sahaja — tiada wang digerakkan, tiada kunci dilepaskan automatik. Imbasan 3 kali sehari (Vercel Cron) + push Admin.' },
   { k: 'wrapped', label: '🎁 MYRIDERKU Wrapped (ringkasan tahunan untuk dikongsi)', built: true, def: false,
     needs: 'Sudah dibina. Dikira dari pesanan selesai sebenar; kad boleh dikongsi ke WhatsApp. Tiada wang atau kadar komisen dipaparkan.' },
   { k: 'pindahWang', label: 'Pindah Wang', built: false, needs: 'Belum dibina — perlu polisi, keselamatan & kelulusan Pengasas.' },

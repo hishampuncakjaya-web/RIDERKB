@@ -1063,6 +1063,9 @@ const hot = require("./hot")(db, requireAuth, isAdmin, { feat, kawasan });
 exports.hot = onCall({ region: REGION }, hot.api.hot);
 const tuntutan = require("./tuntutan")(db, requireAuth, isAdmin, { feat, push, media: social.media });
 exports.tuntutan = onCall({ region: REGION, timeoutSeconds: 60 }, tuntutan.api.tuntutan);
+const penjaga = require("./penjaga")(db, requireAuth, isAdmin, { feat, push, claims: (t) => tuntutan.api.openSummary(t) });
+exports.penjaga = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB" }, penjaga.api.penjaga);
+exports.penjagaScan = onSchedule({ schedule: "13 9,14,20 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300 }, async () => { await penjaga.api.scheduled(); });
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
@@ -1153,7 +1156,7 @@ exports.paymentStatus = onCall({ region: REGION }, payments.paymentStatus);
 exports.billplzWebhook = onRequest({ region: REGION, secrets: PAY_SECRETS }, payments.billplzWebhook);
 exports.adminReconcilePayments = onCall({ region: REGION, secrets: PAY_SECRETS }, payments.adminReconcilePayments);
 /* Admin Pro (Command Centre): papan pemuka, transaksi & audit — baca sahaja, Admin sahaja. */
-const adminPro = require("./adminpro")(db, isAdmin, { claims: (t) => tuntutan.api.openSummary(t) });
+const adminPro = require("./adminpro")(db, isAdmin, { claims: (t) => tuntutan.api.openSummary(t), stuck: (t) => penjaga.api.summary(t) });
 exports.adminOverview = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminOverview);
 exports.adminTransactions = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminTransactions);
 exports.adminAuditLog = onCall({ region: REGION }, adminPro.adminAuditLog);

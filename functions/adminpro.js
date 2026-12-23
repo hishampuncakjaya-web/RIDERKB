@@ -130,6 +130,9 @@ module.exports = (db, isAdmin, deps) => {
       try { const cs = await deps.claims(now); if (cs.n) actions.push({ k: 'claim', label: 'Tuntutan pengguna' + (cs.late ? ' (' + cs.late + ' lewat)' : ''), sev: cs.late ? 'crit' : 'warn', n: cs.n, items: top(cs.items), href: 'admin-tuntutan.html' }); } catch (e) { console.warn('claims summary', e.message); }
     }
 
+    if (deps.stuck) {   // Penjaga Tersekat: perkara menunggu melebihi had masa (baca sahaja)
+      try { const st = await deps.stuck(now); if (st && st.n) actions.unshift({ k: 'stuck', label: 'Penjaga Tersekat: menunggu terlalu lama' + (st.crit ? ' (' + st.crit + ' kritikal)' : ''), sev: st.crit ? 'crit' : 'warn', n: st.n, items: (st.items || []).slice(0, 5), href: 'admin-penjaga.html' }); } catch (e) { console.warn('stuck summary', e.message); }
+    }
     recent.sort((a, b) => b.at - a.at);
     return {
       ok: true, at: now, days,

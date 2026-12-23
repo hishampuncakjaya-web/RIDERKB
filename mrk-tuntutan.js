@@ -95,9 +95,15 @@
     }
     function mine() {
       B.innerHTML = '<div class="c mut">Memuatkan…</div>';
-      call('saya').then(function (r) {
-        if (!r.list.length) { B.innerHTML = '<div class="c mut">Tiada tuntutan lagi.</div>'; return; }
-        B.innerHTML = r.list.map(function (c) {
+      var V = g.MYRIDERKU_V81, P = '';
+      var pj = V && V.penjaga ? V.penjaga('saya', { role: o.role }).then(function (x) { return x.data || {}; }, function () { return null; }) : Promise.resolve(null);
+      Promise.all([call('saya'), pj]).then(function (rr) {
+        var r = rr[0], q = rr[1];
+        if (q && q.list && q.list.length) P = '<div class="c" id="tnPj"><b>⏳ Permohonan dalam proses</b>' + q.list.map(function (x) {
+          return '<div class="m"><b>' + esc(x.label) + '</b> · ' + esc(x.text) + '<small>Dihantar ' + esc(dt(x.since)) + ' · ' + (x.late ? '<span style="color:#B42318;font-weight:700">Melebihi tempoh biasa — Admin telah dimaklumkan dan sedang mengutamakannya.</span>' : 'Dijangka selesai sebelum ' + esc(dt(x.dueAt))) + '</small></div>';
+        }).join('') + '</div>';
+        if (!r.list.length) { B.innerHTML = P + '<div class="c mut">Tiada tuntutan lagi.</div>'; return; }
+        B.innerHTML = P + r.list.map(function (c) {
           var openSt = ['baru', 'semak', 'perlu_info'].indexOf(c.status) >= 0;
           return '<div class="c" data-id="' + esc(c.id) + '"><div class="row"><b>' + esc(c.no) + ' · ' + esc(c.catN) + '</b><span class="st ' + esc(c.status) + '">' + esc(c.statusN) + '</span></div>'
             + '<div class="mut">' + (c.ref ? 'Pesanan #' + esc(c.ref) + ' · ' : '') + 'Dihantar ' + esc(dt(c.createdAt)) + (openSt ? ' · disemak sejak ' + ago(c.createdAt) + (c.dueAt ? ' · dijangka ' + esc(dt(c.dueAt)) : '') : '') + '</div>'
