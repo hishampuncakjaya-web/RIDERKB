@@ -216,7 +216,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=2"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=2"></script><script src="mrk-akses.js?v=1"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
@@ -395,8 +395,10 @@ function popNew(){
       note:pre?'Butang Terima dibuka pada '+jdTime(+o.sched.at-36e5)+' (60 minit sebelum slot). Sahkan sekarang supaya pelanggan tahu pesanan diterima.':shop&&!shop.open?'Kedai anda sedang ditutup. Pesanan ini masih menunggu jawapan anda.':'',
       primary:pre?{label:'✅ Sahkan pra-pesanan', fn:()=>{ goOrder(o.id); const b=[...document.querySelectorAll('#olist [data-a="pok"]')].find(x=>x.dataset.id===o.id); if(b) b.click(); }}:{label:'✅ Terima pesanan', fn:()=>{ goOrder(o.id); const b=[...document.querySelectorAll('#olist [data-a="acc"]')].find(x=>x.dataset.id===o.id); if(b) b.click(); }},
       secondary:{label:'Lihat butiran pesanan', fn:()=>goOrder(o.id)}, close:'Tutup (jawab kemudian)' });
+    if(window.MRKBaca) MRKBaca.order(o);   /* 🔊 Pesanan Dibacakan (suis pesananDibaca + pilihan Vendor) */
   });
 }
+setTimeout(()=>{ try{ if(window.MRKBaca) MRKBaca.vendorBar(document.getElementById('olist')) }catch(_){} },0);
 function notify(){try{if('Notification' in window&&Notification.permission==='granted')new Notification('🆕 Order baru!',{body:'Buka app untuk terima atau tolak.',tag:'vorder'})}catch(e){}}
 function alarm(){ // ulang bunyi setiap 12s selagi ada order baru belum dijawab
   clearInterval(alarmT);if(!ORDERS.some(DUE))return;

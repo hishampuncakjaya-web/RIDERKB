@@ -117,7 +117,7 @@ body{padding-bottom:90px}
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=5"></script>
 <script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=2"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-suara.js?v=1"></script><script src="mrk-lang.js?v=1"></script><script src="mrk-lang-app.js?v=1"></script><script src="mrk-hidup.js?v=9"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=2"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-suara.js?v=1"></script><script src="mrk-lang.js?v=1"></script><script src="mrk-lang-app.js?v=1"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-peta.js?v=1"></script><script src="mrk-hidup.js?v=9"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -310,6 +310,10 @@ async function home(){
     try{ const cu=RKB.auth&&RKB.auth.currentUser; if(cu&&!cu.isAnonymous&&RKB.pushInit) RKB.pushInit('customer',cu); }catch(_){}   /* notifikasi telefon pesanan kedai */   /* Chat Pasukan Sokongan */   // Kedai Dicari (P0) — kosong bila suis Admin TUTUP
     const inp=$('#bizSearch'); if(inp){inp.oninput=()=>{query=inp.value.trim().toLowerCase();const y=scrollY,pos=inp.selectionStart;draw();scrollTo(0,y);const n=$('#bizSearch');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}
     /* 🎙️ Cari Guna Suara + 🔊 keputusan dibacakan (mesra pengguna kurang penglihatan) */
+    /* 🗺️ Peta Kedai Buka Sekarang (suis petaKedai) — kedai sebenar yang buka & berlokasi */
+    if(window.MRKPeta) loadFF().then(()=>{ const sb=document.querySelector('#v .mk-search'); if(!FF.petaKedai||!sb||!sb.isConnected||document.getElementById('pkBtn')) return; const n=MRKPeta.list(shops).length; if(!n) return;
+      const b=document.createElement('button'); b.type='button'; b.id='pkBtn'; b.className='btn gry sm'; b.style.cssText='margin:6px 0 2px;width:100%'; b.textContent='🗺️ Peta kedai buka sekarang ('+n+')';
+      b.onclick=()=>MRKPeta.open(shops,{loadLeaflet:leaflet,me:me||null,dist:(a,c)=>RKB.hav(a,c),pick:u=>openShop(u)}); sb.insertAdjacentElement('afterend',b) });
     if(window.MRKSuara) loadFF().then(()=>{ if(!FF.cariSuara||!inp||!inp.isConnected) return; const sumOf=()=>{ const op=filtered.filter(x=>x[1].open), EN=!!(window.MRKLangApp&&MRKLangApp.on()), nm=op.slice(0,3).map(x=>x[1].name).join(', ');
         return op.length?(EN?`Found ${op.length} open shop${op.length>1?'s':''}${query?' for '+query:''}: ${nm}.`:`Jumpa ${op.length} kedai dibuka${query?' untuk '+query:''}: ${nm}.`):(EN?`No open shop found${query?' for '+query:''}.`:`Tiada kedai dibuka dijumpai${query?' untuk '+query:''}.`) };
       if(inp) MRKSuara.mic(inp,()=>MRKSuara.say(window.__mkSum?window.__mkSum():'',true)); window.__mkSum=sumOf; if(query) MRKSuara.say(sumOf(),false); });
@@ -897,4 +901,5 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
     MYRIDERKU_V81.sumbang('info').then(function(r){ F=r.data; init(); setInterval(init,800); }).catch(function(){}); })(0);
 })();
 </script>
+<script>try{ if(window.MRKAkses) MRKAkses.mount(document.querySelector('header.hd')) }catch(_){}</script>
 </body></html>
