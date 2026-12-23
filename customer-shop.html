@@ -329,10 +329,10 @@ function saveTroli(){ clearTimeout(saveTroli._t); saveTroli._t=setTimeout(()=>{ 
 let GR={gid:null,host:false,data:null};
 function grLink(){ return location.origin+location.pathname.replace(/[^/]*$/,'')+'customer-shop.html?grup='+encodeURIComponent(GR.gid) }
 function grHtml(){ const g=GR.data; if(!g||g.v!==uid) return '';
-  const fee=5, n=Math.max(1,g.members.filter(m=>m.items.length).length);
+  const fee=PR.base, n=Math.max(1,g.members.filter(m=>m.items.length).length);
   return `<div class="card gr-box"><b>👥 Pesan Bersama ${g.host?'(anda ketua)':'bersama '+esc(g.hostName)}</b> <span class="mut">· ${g.st==='buka'?'tutup dalam <span data-fsend="'+g.end+'">'+left(g.end)+'</span>':'DITUTUP'}</span>
   <div class="gr-m">${g.members.map(m=>`<div><b>${esc(m.n)}${m.host?' 👑':''}${m.me?' (anda)':''}</b> <span class="mut">${m.items.length?m.items.map(i=>i.q+'× '+esc(i.n)).join(', ')+' · '+rm(m.total):'belum pilih'}</span></div>`).join('')}</div>
-  <div class="mut" style="margin-top:6px">Jumlah produk kumpulan: <b>${rm(g.total)}</b> · Satu penghantaran sahaja — caj Rider dikongsi ${n} orang (cth. RM${fee.toFixed(2)} ÷ ${n} ≈ RM${(fee/n).toFixed(2)} seorang untuk 5 km pertama).</div>
+  <div class="mut" style="margin-top:6px">Jumlah produk kumpulan: <b>${rm(g.total)}</b> · Satu penghantaran sahaja — caj Rider dikongsi ${n} orang (cth. RM${fee.toFixed(2)} ÷ ${n} ≈ RM${(fee/n).toFixed(2)} seorang untuk ${FREE_KM} km pertama).</div>
   ${g.st==='buka'?(g.host?`<div class="acts"><button class="btn sm" id="grShare" type="button">📤 Kongsi pautan</button><button class="btn gry sm" id="grRef" type="button">🔄 Muat semula</button><button class="btn sm" id="grClose" type="button">✅ Tutup & masukkan ke troli</button></div>`:`<div class="acts"><button class="btn sm" id="grSave" type="button">💾 Simpan pilihan saya</button><button class="btn gry sm" id="grRef" type="button">🔄 Muat semula</button></div><div class="mut">Pilih item di bawah, kemudian tekan Simpan. ${esc(g.hostName)} akan membuat satu pesanan untuk semua.</div>`):''}</div>` }
 function grBind(){
   const sh=$('#grShare'); if(sh) sh.onclick=()=>{ const t='Jom Pesan Bersama dari '+(shop&&shop.name||'kedai ini')+' di MYRIDERKU — satu penghantaran, kongsi caj Rider! Pilih item anda di sini: '+grLink(); if(navigator.share) navigator.share({text:t}).catch(()=>{}); else open('https://wa.me/?text='+encodeURIComponent(t),'_blank') };
