@@ -40,7 +40,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=132"></script>
+<script src="v81-callables.js?v=133"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin');
@@ -67,6 +67,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
       $('det').innerHTML='<h2>'+esc(c.no)+' · '+esc(c.catN)+' <span class="pill'+(c.late?' late':'')+'">'+esc(c.statusN)+(c.late?' · LEWAT':'')+'</span></h2>'
         +'<div class="kv"><span>Pengguna</span><b>'+esc(u.name||'—')+' ('+esc(RL[c.role])+') · '+u.claims+' tiket · '+u.ok+' diterima · '+u.no+' ditolak'+(u.frequent?' <span class="pill late">KERAP DITOLAK</span>':'')+'</b><span>Telefon</span><b>'+esc(u.phone||'—')+'</b>'
         +(c.orderId?'<span>Pesanan</span><b>#'+esc(x.ref||c.orderId)+' · '+esc(x.kind==='kedai'?'Pesanan kedai':'Penghantaran')+' · status '+esc(x.status)+' · '+esc(x.pay||'')+'</b>':'')
+        +(x.parcel?'<span>Hantar Barang</span><b>📦 '+esc(x.parcel.jenisN)+' · nilai diisytihar <b>RM'+(+x.parcel.nilai).toFixed(2)+'</b> (had tuntutan barang)'+(x.parcel.sah?' · pengirim sahkan bukan barang larangan':'')+'</b>':'')
         +'<span>Dihantar</span><b>'+esc(dt(c.createdAt))+'</b>'+(c.dueAt?'<span>Tarikh akhir SLA</span><b>'+esc(dt(c.dueAt))+'</b>':'')
         +(F.rider?'<span>Rekod Rider</span><b>'+F.rider.n+' kecuaian terbukti</b>':'')+(F.kedai?'<span>Rekod Kedai</span><b>'+F.kedai.n+' kecuaian terbukti</b>':'')
         +'</div>'+bk

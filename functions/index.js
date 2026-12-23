@@ -681,6 +681,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
     throw new HttpsError("failed-precondition", "Tekan “Simpan maklumat Customer” (nama penuh, telefon dan alamat) sebelum membuat tempahan.");
   }
   const pick=point(src.pick),drop=point(src.drop);if(!pick.addr||!drop.addr)throw new HttpsError("invalid-argument","Alamat ambil dan hantar diperlukan.");
+  const pc=await hantar.api.forOrder(src,vehicle,service);   // 📦 Hantar Barang & Dokumen (null bila suis MATI / servis lain)
   const itemEst=pay==="cash"?money(src.itemEst||0):0,rain=src.rain===true;
   const fare=fin.deliveryFare(km,vehicle),rainFee=rain?2:0;
   const price=Math.round((fare+rainFee)*100)/100;                        // jumlah dibayar Customer (tanpa tip) — sama seperti LIVE
@@ -690,10 +691,10 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const now=Date.now(),ref=text(src.ref,30)||("RKB-"+orderId.slice(0,4).toUpperCase());
   const order={ref,createdAt:now,status:"baru",customerUid:uid,service,vehicle,pick,drop,notes:text(src.notes,600),name:customer.name,km:Math.round(km*10)/10,rain,rainFee,fare,tip:0,price,pay,itemEst,need,...(pay==="cash"?{escrow:1}:{}),
     riderPay:newFormula?fin.splitDelivery({fare,rainFee}).rm.rider:Math.round(price*80)/100,     // formula baharu hanya selepas formulaStart
-    formula:newFormula?fin.FORMULA_VERSION:"legacy-80"};
+    formula:newFormula?fin.FORMULA_VERSION:"legacy-80",...(pc?{parcel:pc.parcel}:{})};
   if(pay==="online")Object.assign(order,K1.holdFields("tempah",order,now));   // bayar dahulu: tiada tawaran Rider sehingga Admin sahkan
   const phoneKey=customer.phone.replace(/[^0-9]/g,"");
-  const contact={customerUid:uid,phone:customer.phone,phoneKey,phoneVerified:customer.phoneVerified===true,recv:text(ci.recv,100)};
+  const contact={customerUid:uid,phone:customer.phone,phoneKey,phoneVerified:customer.phoneVerified===true,recv:pc?pc.recv:text(ci.recv,100),...(pc?{recvPhone:pc.recvPhone}:{})};
   const limitRef=db.ref("ratelimit/"+phoneKey);
   const lock=await tx(limitRef, last=>{
     if(last&&now-Number(last)<30000)return;
@@ -791,7 +792,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       name: assigned ? String(o.name || "").slice(0, 80) : "",   // nama pelanggan hanya selepas Rider terima (privasi tawaran)
       t: o.t && typeof o.t === "object" ? o.t : {},
       offered: !!(disp[id] && disp[id].candidates && disp[id].candidates[uid]),
-      pickPhoto: o.pickPhoto || null, dropPhoto: o.dropPhoto || null, dropCode: o.dropCode || null, arrivedAt: o.arrivedAt || null, arrivedDropAt: o.arrivedDropAt || null,
+      pickPhoto: o.pickPhoto || null, dropPhoto: o.dropPhoto || null, dropCode: o.dropCode || null, parcel: o.parcel && typeof o.parcel === "object" ? { jenisN: String(o.parcel.jenisN || "").slice(0, 40), nilai: Number(o.parcel.nilai) || 0 } : null, arrivedAt: o.arrivedAt || null, arrivedDropAt: o.arrivedDropAt || null,
       // Status kedai (Marketplace) supaya Rider nampak bila barang boleh diambil — tiada data peribadi kedai.
       marketplace: !!(o.marketplace && o.marketplace.vendorUid),
       vendorStatus: o.marketplace ? String(o.vendorStatus || "") : null,
@@ -1071,6 +1072,8 @@ exports.hot = onCall({ region: REGION }, hot.api.hot);
 const tuntutan = require("./tuntutan")(db, requireAuth, isAdmin, { feat, push, media: social.media });
 exports.tuntutan = onCall({ region: REGION, timeoutSeconds: 60 }, tuntutan.api.tuntutan);
 const penjaga = require("./penjaga")(db, requireAuth, isAdmin, { feat, push, claims: (t) => tuntutan.api.openSummary(t) });
+const hantar = require("./hantar")(db, requireAuth, { feat });
+exports.hantar = onCall({ region: REGION }, hantar.api.hantar);
 const kedaipro = require("./kedaipro")(db, requireAuth, isAdmin, { feat, kawasan, media: social.media, push });
 exports.kedaiPro = onCall({ region: REGION, timeoutSeconds: 60 }, kedaipro.api.kedaiPro);
 const bukti = require("./bukti")(db, requireAuth, { feat, media: social.media });

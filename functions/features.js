@@ -90,6 +90,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Pendapatan terus MYRIDERKU; formula komisen tidak disentuh. Vendor bayar ke akaun MYRIDERKU (maklumat bayaran awam) + resit — perlukan Cloudinary untuk resit. Tetapkan harga di Admin › Iklan & Vendor Pro.' },
   { k: 'vendorPro', label: '📊 Vendor Pro (laporan jualan lanjutan, waktu puncak, menu tak laku, pelanggan berulang, banding kawasan)', built: true, def: false,
     needs: 'Sudah dibina. Laporan asas 7 hari percuma untuk semua Vendor; Pro berbayar melalui resit yang disahkan Admin (perlukan Cloudinary).' },
+  { k: 'hantarBarang', label: '📦 Hantar Barang & Dokumen (jenis bungkusan, penerima wajib, nilai diisytihar, sahkan bukan barang larangan)', built: true, def: false,
+    needs: 'Sudah dibina di atas servis Bungkusan / Pos sedia ada. Harga, escrow, komisen & aliran bayaran tidak berubah.' },
   { k: 'wrapped', label: '🎁 MYRIDERKU Wrapped (ringkasan tahunan untuk dikongsi)', built: true, def: false,
     needs: 'Sudah dibina. Dikira dari pesanan selesai sebenar; kad boleh dikongsi ke WhatsApp. Tiada wang atau kadar komisen dipaparkan.' },
   { k: 'pindahWang', label: 'Pindah Wang', built: false, needs: 'Belum dibina — perlu polisi, keselamatan & kelulusan Pengasas.' },

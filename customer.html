@@ -145,6 +145,7 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 #sum .row span:last-child{color:#0d1b2e!important;font-weight:700;text-align:right}
 #sum .sumtot{border-bottom:0!important;padding-top:12px!important}
 #sum .sumtot span{font-size:18px!important;font-weight:900!important}
+#pcJ .chip.on{outline:2px solid #D3122A;outline-offset:1px}
 </style>
 <link rel="stylesheet" href="theme.css?v=mg-mg2">
 <link rel="stylesheet" href="myriderku-brand.css?v=mg-mg2">
@@ -237,6 +238,14 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
   <div class="mut" style="font-size:12.5px;margin:6px 0 0">✏️ Boleh ubah: taip alamat, tekan peta atau seret pin.</div>
   <label>🎁 Penerima <span style="color:var(--mut);font-weight:400">· jika bukan anda (rider akan hubungi)</span></label>
   <input id="recv" maxlength="100" placeholder="Nama &amp; no. telefon, cth: Mak 0123456789" autocomplete="off">
+  <div id="pcBox" class="hide" style="margin-top:10px;border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:10px">
+   <b>📦 Hantar Barang &amp; Dokumen</b>
+   <div id="pcJ" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div><div class="fmsg" id="pcJM"></div>
+   <label>Nama penerima</label><input id="pcN" maxlength="60" placeholder="Cth: Siti Aminah" autocomplete="off"><div class="fmsg" id="pcNM"></div>
+   <label>No. telefon penerima</label><input id="pcT" type="tel" inputmode="tel" maxlength="15" placeholder="Cth: 0123456789" autocomplete="off"><div class="fmsg" id="pcTM"></div>
+   <label>Nilai barang diisytihar (RM) <span style="color:var(--mut);font-weight:400">· had tuntutan jika rosak/hilang, maks RM<span id="pcMx">500</span></span></label><input id="pcV" type="number" inputmode="decimal" min="0" max="500" placeholder="Cth: 50 (0 untuk dokumen)"><div class="fmsg" id="pcVM"></div>
+   <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;margin-top:8px"><input type="checkbox" id="pcS" style="width:auto;margin-top:3px"><span>Saya sahkan barang ini <b>bukan barang larangan</b> dan dibungkus dengan baik.<br><small id="pcL" style="color:var(--mut);font-weight:400"></small></span></label><div class="fmsg" id="pcSM"></div>
+  </div>
   <div class="rain" id="rainBox"><input type="checkbox" id="rain" disabled><div>🌧️ <b>Caj hujan +RM<span id="rainAmt">2</span></b><br><span id="rainTxt" style="color:var(--mut)">Semakan cuaca automatik selepas lokasi ambil dan hantar dipilih</span></div></div>
   </div>
   <details class="fold"><summary>📌 Tempat pantas &amp; cari kedai berdekatan</summary><div class="fb">
@@ -309,7 +318,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=132"></script>
+<script src="v81-callables.js?v=133"></script>
 <script src="mrk-wrapped.js?v=1" data-role="customer" defer></script>
 <script src="myriderku-pro.js?v=20-ui"></script>
 <script src="mrk-loc.js?v=1"></script>
@@ -384,7 +393,31 @@ const QN={'Tapau Makanan':['Nasi bungkus','Mi / kuey teow','Kuih / snek','Kurang
 const PH={'Tapau Makanan':'Cth: Nasi ayam 2 bungkus, teh ais 1. Kurang pedas.','Bungkusan / Pos':'Cth: Ambil parcel J&T, no. tracking JT123456789 atas nama Ali.','Beli Barang / Pasar':'Cth: Telur 1 papan, ayam 1 kg, bawang besar 1 kg.','Ambil & Hantar':'Cth: Ambil kunci motor di kedai, hantar ke pejabat.'};
 function drawQN(){ $('#qn').innerHTML=(QN[S.service]||[]).map((t,i)=>`<button type="button" class="chip" data-i="${i}">+ ${esc(t.trim().replace(/:$/,''))}</button>`).join(''); $('#notes').placeholder=PH[S.service]||'' }
 $('#qn').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const t=QN[S.service][+b.dataset.i], n=$('#notes'); n.value=(n.value.trim()?n.value.replace(/\s+$/,'')+'\n':'')+'• '+t; n.classList.remove('bad'); $('#notesM').textContent=''; n.focus(); n.setSelectionRange(n.value.length,n.value.length) };
-$$('.svc').forEach(b=>b.onclick=()=>{S.service=b.dataset.s;$$('.svc').forEach(x=>x.classList.toggle('on',x===b));syncItem();drawQN()});
+$$('.svc').forEach(b=>b.onclick=()=>{S.service=b.dataset.s;$$('.svc').forEach(x=>x.classList.toggle('on',x===b));syncItem();drawQN();syncPC()});
+/* 📦 Hantar Barang & Dokumen: dipaparkan hanya bila suis hantarBarang AKTIF dan servis "Bungkusan / Pos" dipilih. Harga tidak berubah. */
+const HB={on:false,j:'',info:null};
+function syncPC(){ const show=HB.on&&S.service==='Bungkusan / Pos'; $('#pcBox').classList.toggle('hide',!show);
+  const rl=$('#recv'); if(rl){ rl.style.display=show?'none':''; const lb=rl.previousElementSibling; if(lb&&lb.tagName==='LABEL') lb.style.display=show?'none':'' } }
+function pickPC(j){ HB.j=j; $$('#pcJ .chip').forEach(x=>x.classList.toggle('on',x.dataset.j===j)); $('#pcJM').textContent='';
+  if(HB.info&&HB.info.jenis[j]&&HB.info.jenis[j].kereta&&S.vehicle!=='Kereta'){ const k=document.querySelector('.opt[data-v="Kereta"]'); if(k) k.click(); } }
+try{ setTimeout(function hb(n){ const V=window.MYRIDERKU_V81; if(!V||!V.hantar){ if((n||0)<20) setTimeout(()=>hb((n||0)+1),500); return }
+  V.hantar('info').then(r=>{ const d=r&&r.data; if(!d||!d.on) return; HB.on=true; HB.info=d;
+    $('#pcJ').innerHTML=Object.entries(d.jenis).map(([k,j])=>`<button type="button" class="chip" data-j="${k}" title="${esc(j.d)}">${k==='dokumen'?'📄':k==='besar'?'🚗':'📦'} ${esc(j.n)}</button>`).join('');
+    $('#pcL').textContent='Larangan: '+d.larangan.join(' · '); $('#pcMx').textContent=d.nilaiMax; $('#pcV').max=d.nilaiMax;
+    $('#pcJ').onclick=e=>{ const b=e.target.closest('[data-j]'); if(b) pickPC(b.dataset.j) };
+    const sb=document.querySelector('.svc[data-s="Bungkusan / Pos"]'); if(sb){ sb.querySelector('b').textContent='Hantar Barang & Dokumen'; sb.querySelector('small').textContent='Parcel, dokumen, barang jualan' }
+    syncPC() }).catch(()=>{}) },1200) }catch(_){}
+(function(){ const bx=document.getElementById('pcBox'); if(!bx) return; const clr=e=>{ const t=e.target; if(!t||!t.id) return; const id=t.id==='pcJ'?'pcJ':t.id; const el=document.getElementById(id); if(el) el.classList.remove('bad'); const m=document.getElementById(id+'M'); if(m) m.textContent='' };
+  bx.addEventListener('input',clr); bx.addEventListener('change',clr) })();
+function pcErr(){ if(!(HB.on&&S.service==='Bungkusan / Pos')) return '';
+  if(!HB.j) return bad('pcJ','Pilih jenis barang.');
+  if(HB.info.jenis[HB.j].kereta&&S.vehicle!=='Kereta') return 'Bungkusan besar mesti dihantar dengan Kereta.';
+  if($('#pcN').value.trim().length<2) return bad('pcN','Nama penerima diperlukan.');
+  if(!/^(\+?60|0)?1\d{8,9}$/.test($('#pcT').value.replace(/[\s-]/g,''))) return bad('pcT','No. telefon penerima tak betul. Contoh: 0123456789');
+  const v=$('#pcV').value===''?0:+$('#pcV').value; if(!(v>=0&&v<=HB.info.nilaiMax)) return bad('pcV','Nilai mesti antara RM0 dan RM'+HB.info.nilaiMax+'.');
+  if(!$('#pcS').checked) return bad('pcS','Sila sahkan barang bukan barang larangan.');
+  return '' }
+
 $$('.popt').forEach(b=>b.onclick=()=>{S.pay=b.dataset.p;$$('.popt').forEach(x=>x.classList.toggle('on',x===b));syncItem();drawPay()});
 let PAY=null, FPX_ON=false;
 /* Suis Bayaran Online (Billplz) dari Admin: jika hidup, beritahu awal bahawa FPX/Kad ada di halaman jejak (sama seperti Kedai). */
@@ -649,6 +682,7 @@ function bad(id,msg){ const el=$('#'+id); el.classList.add('bad'); const m=$('#'
 ['notes','name','phone'].forEach(id=>$('#'+id).addEventListener('input',()=>{ $('#'+id).classList.remove('bad'); $('#'+id+'M').textContent='' }));
 function valid(){
   if(S.step===0){
+    { const pe=pcErr(); if(pe) return pe; }
     if(!S.pick){ setMode('pick'); return 'Pilih lokasi ambil dahulu: taip alamat, tekan kawasan panas atau tekan peta.' }
     if(!S.drop){ setMode('drop'); return 'Pilih lokasi hantar pula: taip alamat atau tekan peta.' }
     if(S.km==null) return 'Jarak laluan masih dikira. Tunggu sehingga jarak dipaparkan sebelum meneruskan.';
@@ -825,6 +859,7 @@ async function send(){
   openWaTab();
   sending=true; setBtn('⏳ Menghantar…',true); $('#err').textContent='';
   trackUrl=new URL('customer-track.html?id='+id,location.href).href;
+  if(HB.on&&S.service==='Bungkusan / Pos'){ order.parcel={jenis:HB.j,nama:$('#pcN').value.trim().slice(0,60),tel:$('#pcT').value.trim().slice(0,15),nilai:$('#pcV').value===''?0:+$('#pcV').value,sah:$('#pcS').checked===true}; contact.recv=order.parcel.nama }
   const payload={orderId:id,order,contact};
   const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:'TIMEOUT'}),12000));
   const done=(result)=>{

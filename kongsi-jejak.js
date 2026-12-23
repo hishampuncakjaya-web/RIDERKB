@@ -30,7 +30,8 @@
     w.addEventListener('click', function (e) { if (e.target === w || e.target.closest('.mrtj-x')) close(); });
     return { w: w, close: close, set: function (h) { w.querySelector('.mrtj-bd').innerHTML = h; } };
   }
-  function share(orderId, ref) {
+  function share(orderId, ref, pc) {
+    pc = pc || {};
     var s = sheet('<div class="mrtj-sub">Menyediakan pautan…</div>');
     var V = window.MYRIDERKU_V81;
     if (!V || !V.trackShare) { s.set('<div class="mrtj-er">Fungsi kongsi belum tersedia. Muat semula halaman.</div>'); return Promise.resolve(null); }
@@ -38,9 +39,13 @@
       var tok = r && r.data && r.data.token; if (!tok) throw new Error('Pautan tidak dapat dicipta.');
       var url = base() + 'jejak.html?t=' + encodeURIComponent(tok);
       var text = 'Jejak penghantaran MYRIDERKU' + (ref ? ' #' + ref : '') + ' secara langsung: ';
+      if (pc.tel) text = 'Salam' + (pc.nama ? ' ' + pc.nama : '') + ', barang untuk anda sedang dihantar oleh MYRIDERKU' + (ref ? ' (#' + ref + ')' : '') + '.\n'
+        + (pc.kod ? '🔐 Kod serahan: *' + pc.kod + '* — beri kod ini kepada Rider HANYA selepas anda menerima dan menyemak barang.\n' : '🔐 Kod serahan akan dihantar sebaik Rider mengambil barang.\n')
+        + 'Jejak langsung: ';
+      var wa = 'https://wa.me/' + (pc.tel ? encodeURIComponent(String(pc.tel).replace(/\D/g, '')) : '') + '?text=';
       s.set('<div class="mrtj-sub">Sesiapa yang ada pautan ini boleh melihat kedudukan Rider dan anggaran masa sampai, tanpa log masuk. Telefon, harga dan alamat bertulis tidak dipaparkan. Pautan tamat selepas pesanan selesai.</div>'
         + '<div class="mrtj-ln"><input readonly value="' + esc(url) + '" aria-label="Pautan jejak"><button class="mrtj-b" type="button" data-c="1">Salin</button></div>'
-        + '<div class="mrtj-gr"><a class="mrtj-b mrtj-p" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text + url) + '">WhatsApp</a>'
+        + '<div class="mrtj-gr"><a class="mrtj-b mrtj-p" target="_blank" rel="noopener" href="' + wa + encodeURIComponent(text + url) + '">' + (pc.tel ? 'WhatsApp penerima' : 'WhatsApp') + '</a>'
         + '<button class="mrtj-b" type="button" data-n="1">' + (navigator.share ? 'Kongsi…' : 'Salin pautan') + '</button></div>'
         + '<div class="mrtj-nt">Hantar kepada penerima barang supaya mereka tahu bila Rider akan sampai.</div>');
       s.w.querySelector('[data-c]').onclick = function () {

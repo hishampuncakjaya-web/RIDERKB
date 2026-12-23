@@ -69,7 +69,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       const mp = o.marketplace || {};
       const ok = (role === 'customer' && o.customerUid === uid) || (role === 'rider' && o.riderUid === uid) || (role === 'vendor' && mp.vendorUid === uid);
       if (!ok) throw new HttpsError('permission-denied', 'Pesanan ini bukan milik anda.');
-      return { kind: 'hantar', ref: clean(o.ref, 30), status: clean(o.status, 20), pay: clean(o.pay, 12), at: +o.createdAt || 0, v: mp.vendorUid || null, riderUid: o.riderUid || null, customerUid: o.customerUid || null, doneAt: (o.t && +o.t.selesai) || 0 };
+      return { kind: 'hantar', ref: clean(o.ref, 30), status: clean(o.status, 20), pay: clean(o.pay, 12), at: +o.createdAt || 0, v: mp.vendorUid || null, riderUid: o.riderUid || null, customerUid: o.customerUid || null, doneAt: (o.t && +o.t.selesai) || 0, parcel: o.parcel ? { jenisN: clean(o.parcel.jenisN, 40), nilai: +o.parcel.nilai || 0, sah: o.parcel.sah === true } : null };
     }
     if (UID.test(String(v || ''))) {
       const x = await val('vorders/' + v + '/' + orderId);

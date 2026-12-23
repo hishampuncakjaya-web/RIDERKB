@@ -74,15 +74,15 @@
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=132"></script>
+<script src="v81-callables.js?v=133"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
-<script src="kongsi-jejak.js?v=1"></script>
+<script src="kongsi-jejak.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>
-function mrkKod(id,el){ try{ if(!el||el.dataset.done||!window.MYRIDERKU_V81||!MYRIDERKU_V81.bukti) return; el.dataset.done='1';
+function mrkKod(id,el,pc){ try{ if(!el||el.dataset.done||!window.MYRIDERKU_V81||!MYRIDERKU_V81.bukti) return; el.dataset.done='1';
   MYRIDERKU_V81.bukti('kod',{orderId:id}).then(r=>{ const k=r.data&&r.data.kod; if(!k) return; el.classList.remove('hide');
-    el.innerHTML='<div style="font-weight:800">🔐 Kod serahan: <span style="font-size:22px;letter-spacing:4px">'+k+'</span></div><div class="mut" style="font-size:12.5px;margin-top:2px">Beri kod ini kepada Rider <b>hanya selepas</b> anda menerima dan menyemak barang. Jangan kongsi lebih awal.</div>' }).catch(()=>{}) }catch(_){} }
+    el.innerHTML='<div style="font-weight:800">🔐 Kod serahan: <span style="font-size:22px;letter-spacing:4px">'+k+'</span></div><div class="mut" style="font-size:12.5px;margin-top:2px">'+(pc?'📦 Hantar kod ini kepada <b>penerima</b> (butang “Kongsi jejak kepada penerima” menghantarnya terus). Penerima memberi kod kepada Rider selepas menyemak barang.':'Beri kod ini kepada Rider <b>hanya selepas</b> anda menerima dan menyemak barang. Jangan kongsi lebih awal.')+'</div>' }).catch(()=>{}) }catch(_){} }
 RKB.installFab('MYRIDERKU');RKB.customerTabs('jejak')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,ST}=RKB;
@@ -115,7 +115,7 @@ else{
     if(o.payHold&&o.status==='baru'){ $('#headline').textContent=o.payment&&o.payment.status==='proof_submitted'?'Resit diterima — menunggu Admin sahkan bayaran ⏳':'Sila bayar dahulu untuk teruskan pesanan 💳'; $('#sub').textContent='Rider dicari sebaik sahaja Admin MYRIDERKU mengesahkan bayaran anda.' }
     const over=o.status==='selesai'||o.status==='batal';
     { let kb=$('#kodBx'); if(!kb){ kb=document.createElement('div'); kb.id='kodBx'; kb.className='card hide'; kb.style.cssText='margin-top:8px;border:2px dashed #E4572E'; $('#headline').closest('.card').after(kb) }
-      if(o.status==='diterima'||o.status==='diambil') mrkKod(id,kb); else kb.classList.add('hide') }
+      if(o.status==='diterima'||o.status==='diambil') mrkKod(id,kb,!!o.parcel); else kb.classList.add('hide') }
     if(o.riderUid&&window.MRChat) MRChat.attach(id,{title:o.riderName||'Rider'});
     const wa=RKB.tel(o.riderPhone||RKB.cfg.waNumber), c=[];
     if(!over&&o.riderPhone) c.push(`<a class="btn blu sm" href="tel:+${wa}">📞 Call ${rn}</a>`);
@@ -179,7 +179,12 @@ else{
     const c=$('#cpA'); if(c) c.onclick=()=>{ try{ navigator.clipboard.writeText(d.acc); c.textContent='✓ Disalin' }catch(_){} };
   }
   /* Kongsi Jejak: pautan bertoken untuk penerima (boleh dibuka tanpa log masuk; data ringkas; tamat bila pesanan tamat) */
-  $('#shr').onclick=()=>{ if(!o) return; if(o.status==='selesai'||o.status==='batal'){ notify('MYRIDERKU','Pesanan ini telah tamat — jejak tidak lagi dikongsi.'); return } if(window.MRTrack) MRTrack.share(id,o.ref); };
+  $('#shr').onclick=()=>{ if(!o) return; if(o.status==='selesai'||o.status==='batal'){ notify('MYRIDERKU','Pesanan ini telah tamat — jejak tidak lagi dikongsi.'); return } if(!window.MRTrack) return;
+    if(o.parcel&&MYRIDERKU_V81.hantar){ /* 📦 Hantar Barang: terus ke WhatsApp penerima, bersama kod serahan bila sudah tersedia */
+      const st=o.status; Promise.all([MYRIDERKU_V81.hantar('penerima',{orderId:id}).then(r=>r.data).catch(()=>({})),
+        (st==='diterima'||st==='diambil')&&MYRIDERKU_V81.bukti?MYRIDERKU_V81.bukti('kod',{orderId:id}).then(r=>r.data&&r.data.kod).catch(()=>null):Promise.resolve(null)])
+      .then(([p,kod])=>MRTrack.share(id,o.ref,{tel:p&&p.tel,nama:p&&p.nama,kod})); return }
+    MRTrack.share(id,o.ref); };
   /* notifikasi (berfungsi semasa halaman ini dibuka) */
   const canN='Notification' in window;
   function syncN(){ $('#notif').classList.toggle('hide',!(canN&&Notification.permission==='default')) } syncN();

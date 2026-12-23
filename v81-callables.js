@@ -106,7 +106,7 @@
     rumah:['rumah',function(op,d){var o=d||{};o.op=op;return o}],
     jadual:['jadual',function(op,d){var o=d||{};o.op=op;return o}],
     petaRider:['petaRider',function(d){return d||{}}],
-    katering:['katering',function(op,d){var o=d||{};o.op=op;return o}],hot:['hot',function(op,d){var o=d||{};o.op=op;return o}],tuntutan:['tuntutan',function(op,d){var o=d||{};o.op=op;return o}],penjaga:['penjaga',function(op,d){var o=d||{};o.op=op;return o}],bukti:['bukti',function(op,d){var o=d||{};o.op=op;return o}],kedaiPro:['kedaiPro',function(op,d){var o=d||{};o.op=op;return o}],
+    katering:['katering',function(op,d){var o=d||{};o.op=op;return o}],hot:['hot',function(op,d){var o=d||{};o.op=op;return o}],tuntutan:['tuntutan',function(op,d){var o=d||{};o.op=op;return o}],penjaga:['penjaga',function(op,d){var o=d||{};o.op=op;return o}],bukti:['bukti',function(op,d){var o=d||{};o.op=op;return o}],kedaiPro:['kedaiPro',function(op,d){var o=d||{};o.op=op;return o}],hantar:['hantar',function(op,d){var o=d||{};o.op=op;return o}],
     riderOsStatus:['riderOsStatus',function(){return {}}],
     riderSetUi:['riderSetUi',function(ui){return {ui:ui}}],
     adminRiderOs:['adminRiderOs',function(op,d){var o=d||{};o.op=op||'get';return o}],
