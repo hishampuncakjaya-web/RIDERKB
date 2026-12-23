@@ -67,7 +67,7 @@ const cust = (phone) => ({ phone, phoneVerified: false, profileComplete: true, n
     await unlock(); await fails(call('createMarketplaceOrder', 'NEW1', kedai('cgNew00003', 'cash')), 'failed-precondition', /satu pesanan bayar tunai/);
     expect(!(await val('orders/cgNew00002')) && !(await val('vorders/V1/cgNew00003')), 'pesanan tercipta');
   });
-  await T('Langkah 2: bayaran online (bayar dahulu, disahkan Admin) tidak dihadkan', async () => {
+  await T('Langkah 2: bayaran online (bayar dahulu, disahkan oleh Pasukan Pengesahan) tidak dihadkan', async () => {
     await unlock(); const r = await call('createMarketplaceOrder', 'NEW1', kedai('cgNew00004', 'online'));
     expect(r.ok && (await val('vorders/V1/cgNew00004')).payHold === true, JSON.stringify(r));
   });

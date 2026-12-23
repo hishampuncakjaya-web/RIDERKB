@@ -93,7 +93,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   const ops = {};
   /** Vendor: mula Flash Sale untuk satu produk. */
   ops.set = async (uid, d) => {
-    if (!(await on())) throw new HttpsError('failed-precondition', 'Flash Sale belum diaktifkan oleh Admin MYRIDERKU.');
+    if (!(await on())) throw new HttpsError('failed-precondition', 'Flash Sale belum diaktifkan oleh Pasukan MYRIDERKU.');
     const item = String(d.item || '');
     if (!ITEM.test(item)) throw new HttpsError('invalid-argument', 'Produk tidak sah.');
     const [vend, shop, menu] = await Promise.all([val('vendors/' + uid), val('vshops/' + uid), val('vmenu/' + uid)]);

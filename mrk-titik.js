@@ -23,7 +23,7 @@
         + '<div id="tkE" style="color:#B42318;font-size:13px"></div><button type="button" class="btn" id="tkGo" style="width:100%;margin-top:6px">Mohon jadi Titik Ambil</button>';
       return;
     }
-    if (r.status !== 'lulus') { box.innerHTML = '<b>📍 Titik Ambil</b><div style="color:#8A7A78">' + (r.status === 'menunggu' ? '⏳ Permohonan sedang disemak Admin.' : '⛔ Digantung: ' + esc(r.sebab || '')) + '</div>'; return; }
+    if (r.status !== 'lulus') { box.innerHTML = '<b>📍 Titik Ambil</b><div style="color:#8A7A78">' + (r.status === 'menunggu' ? '⏳ Permohonan sedang disemak oleh Pasukan Pengesahan.' : '⛔ Digantung: ' + esc(r.sebab || '')) + '</div>'; return; }
     var L = r.list;
     box.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1">📍 Titik Ambil · ' + L.filter(function (x) { return x.st === 'ada'; }).length + ' parcel disimpan</b><label style="font-size:12.5px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="tkB" style="width:auto"' + (r.buka ? ' checked' : '') + '>Terima parcel</label></div>'
       + (L.length ? L.map(function (x) {

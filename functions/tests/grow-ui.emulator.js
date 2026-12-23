@@ -1,5 +1,5 @@
 /* Ujian pelayar ENJIN PERTUMBUHAN P0 — emulator Auth+RTDB+Functions, projek demo-myriderku (TIADA produksi).
-   Kedai Dicari (Customer), Jemput Peniaga (Rider), laman jemputan awam, semakan Admin, iklan Jejak, semua suis MATI.
+   Kedai Dicari (Customer), Jemput Peniaga (Rider), laman jemputan awam, semakan Pasukan Pengesahan, iklan Jejak, semua suis MATI.
    Jalankan: firebase emulators:exec --only auth,database,functions --project demo-myriderku "node functions/tests/grow-ui.emulator.js" */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -186,7 +186,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     await pr.waitForFunction(() => /Admin|poskod/i.test(document.getElementById('sO').textContent), null, { timeout: 15000 });
     ok(/5 angka/.test(await pr.textContent('#sO')), 'poskod tidak sah diterima');
     await pr.fill('#sP', '16100'); await pr.click('#sS');
-    await pr.waitForFunction(() => /semakan Admin/.test(document.getElementById('sO').textContent), null, { timeout: 20000 });
+    await pr.waitForFunction(() => /semakan Pasukan Pengesahan/.test(document.getElementById('sO').textContent), null, { timeout: 20000 });
     const all = (await dbGet('grow/cand')) || {}, c = Object.values(all).find((x) => /Laksa Kuala Pak Su/i.test(x.name));
     ok(c && c.status === 'semakan' && c.pc === '16100' && c.area === 'Kelantan' && c.scoutBy === rUid && c.scoutN === 'Hakim R.', JSON.stringify(c));
     ok(c.geo && Math.abs(c.geo.lat - want[0]) <= 0.003 && Math.abs(c.geo.lng - want[1]) <= 0.003 && Math.abs(c.geo.lat * 200 - Math.round(c.geo.lat * 200)) < 1e-6, 'lokasi pin disimpan (dibundarkan ~500m): ' + JSON.stringify(c.geo) + ' vs ' + want);

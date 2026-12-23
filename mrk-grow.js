@@ -150,7 +150,7 @@
     member().then(function (u) {
       if (!u) throw new Error('Sila log masuk dahulu.');
       var st = area || myState(); return call('suggest', { name: name, area: st || 'Lain-lain', cat: 'lain' });
-    }).then(function (r) { toast(r.review ? 'Terima kasih! Cadangan dihantar untuk semakan Admin MYRIDERKU.' : 'Kedai ini sudah dalam senarai — sokongan anda direkodkan.'); load(true).then(function () { var el = d.getElementById('mrkGrow'); if (el) render(el); }); })
+    }).then(function (r) { toast(r.review ? 'Terima kasih! Cadangan dihantar untuk semakan Pasukan MYRIDERKU.' : 'Kedai ini sudah dalam senarai — sokongan anda direkodkan.'); load(true).then(function () { var el = d.getElementById('mrkGrow'); if (el) render(el); }); })
       .catch(function (e) { if (e && /batal|cancel/i.test(e.message || '')) return; toast(errMsg(e)); })
       .then(function () { if (btn) btn.disabled = false; });
   }

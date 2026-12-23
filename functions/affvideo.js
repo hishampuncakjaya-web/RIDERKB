@@ -1,6 +1,6 @@
 /* MYRIDERKU Affiliate — Video Affiliate (kos sifar).
    Affiliate memuat naik video di TikTok / YouTube / Facebook / Instagram (akaun mereka sendiri; MYRIDERKU tidak menyimpan video),
-   kemudian menghantar PAUTAN video ke sini. Admin menyemak; video yang diluluskan dipaparkan di halaman kedai sebagai pautan.
+   kemudian menghantar PAUTAN video ke sini. Pasukan Pengesahan menyemak; video yang diluluskan dipaparkan di halaman kedai sebagai pautan.
    Tiada bonus wang: Affiliate dibayar melalui komisen produk / ganjaran sedia ada bila jualan berlaku. Jualan melalui pautan
    bertanda video (vd=ID) dikira dalam statistik video.
 
@@ -47,7 +47,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     const p = await val('pembimbing/' + uid);
     if (!p || !p.code) throw new HttpsError('failed-precondition', 'Buka halaman MYRIDERKU Affiliate dahulu untuk mendapatkan kod anda.');
     if (p.status && p.status !== 'active') throw new HttpsError('failed-precondition', 'Akaun Affiliate anda tidak aktif.');
-    if (p.hold && p.hold.confirmedFraud) throw new HttpsError('permission-denied', 'Akaun Affiliate anda ditahan. Hubungi Admin.');
+    if (p.hold && p.hold.confirmedFraud) throw new HttpsError('permission-denied', 'Akaun Affiliate anda ditahan. Hubungi Pasukan Sokongan MYRIDERKU.');
     return p;
   }
 
@@ -70,7 +70,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       const mine = (await val('affVideoBy/' + uid)) || {}, now = Date.now();
       const rows = await Promise.all(Object.keys(mine).slice(-200).map((id) => val('affVideos/' + id)));
       if (rows.filter((x) => x && now - x.at < 864e5).length >= DAY_LIMIT) throw new HttpsError('resource-exhausted', 'Had ' + DAY_LIMIT + ' video sehari. Cuba lagi esok.');
-      if (rows.filter((x) => x && x.status === 'pending').length >= PENDING_LIMIT) throw new HttpsError('resource-exhausted', 'Terlalu banyak video menunggu semakan. Tunggu Admin menyemak dahulu.');
+      if (rows.filter((x) => x && x.status === 'pending').length >= PENDING_LIMIT) throw new HttpsError('resource-exhausted', 'Terlalu banyak video menunggu semakan. Tunggu Pasukan Pengesahan menyemak dahulu.');
       const h = crypto.createHash('sha1').update(vid.url).digest('hex').slice(0, 24);
       const id = 'v' + now.toString(36) + crypto.randomBytes(4).toString('hex');
       const claim = await tx(db.ref('affVideoUrl/' + h), (c) => (c ? undefined : id));
@@ -97,7 +97,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       const rows = await Promise.all(ids.map(async (id) => { const x = await val('affVideos/' + id); return x && x.status === 'approved' && x.v === v ? Object.assign(pub(id, x), { stats: x.stats || {} }) : null; }));
       return { videos: rows.filter(Boolean).sort((a, b) => b.at - a.at) };
     },
-    /** Vendor laporkan video yang mengelirukan → dibenderakan untuk Admin (video kekal sehingga Admin memutuskan). */
+    /** Vendor laporkan video yang mengelirukan → dibenderakan untuk Admin (video kekal sehingga Pasukan Pengesahan memutuskan). */
     async report(req) {
       const id = String((req.data || {}).id || ''), x = ID_RE.test(id) ? await val('affVideos/' + id) : null;
       if (!x || x.v !== req.auth.uid) throw new HttpsError('not-found', 'Video tidak dijumpai.');

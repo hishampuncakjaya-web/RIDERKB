@@ -1,6 +1,6 @@
 /* MYRIDERKU — Bayar Dahulu (Transfer / DuitNow QR): komponen Customer.
    K1Pay.mount(box, { orderId, vendorUid?, onChange? })
-   Data SENTIASA daripada pelayan (customerGetPayment). Status "dibayar" hanya selepas Admin mengesahkan — butang di sini
+   Data SENTIASA daripada pelayan (customerGetPayment). Status "dibayar" hanya selepas Pasukan Pengesahan mengesahkan — butang di sini
    cuma menghantar resit untuk disemak, tidak pernah menanda pesanan sebagai dibayar. */
 (function (g) {
   if (g.K1Pay) return;
@@ -57,16 +57,16 @@
       if (lr) {
         box.innerHTML = '<div class="k1p"><h3>' + (lr.state === 'done' ? '✅ Wang telah dipulangkan' : '💸 Bayaran akan dipulangkan') + '</h3>' +
           '<div>Pesanan <b class="ref">#' + esc(ref) + '</b> ' + (lr.reason === 'double_payment' ? 'sudah dibayar sebelum ini, jadi bayaran kedua anda' : 'telah dibatalkan sebelum bayaran anda diterima, jadi bayaran') + ' sebanyak <b>' + esc(rm(lr.state === 'done' && lr.refunded ? lr.refunded : lr.amount)) + '</b> ' +
-          (lr.state === 'done' ? 'telah dipulangkan oleh MYRIDERKU ke akaun anda.' : 'akan dipulangkan oleh Admin MYRIDERKU. Anda tidak perlu buat apa-apa — Admin akan menghubungi anda jika perlu.') + '</div></div>';
+          (lr.state === 'done' ? 'telah dipulangkan oleh MYRIDERKU ke akaun anda.' : 'akan dipulangkan oleh Pasukan MYRIDERKU. Anda tidak perlu buat apa-apa — Pasukan MYRIDERKU akan menghubungi anda jika perlu.') + '</div></div>';
         stop(); return;
       }
-      if (p.verified) { var auto = /^verified_(?!manual)/.test(s); box.innerHTML = '<div class="k1p"><div class="st good">✅ Bayaran ' + esc(amt) + (auto ? ' disahkan automatik oleh bank. ' + (d.kind === 'kedai' ? 'Kedai kini boleh menerima pesanan anda.' : 'Kami sedang mencari Rider untuk anda.') : ' telah disahkan oleh Admin MYRIDERKU. Terima kasih!') + '</div></div>'; stop(); return; }
+      if (p.verified) { var auto = /^verified_(?!manual)/.test(s); box.innerHTML = '<div class="k1p"><div class="st good">✅ Bayaran ' + esc(amt) + (auto ? ' disahkan automatik oleh bank. ' + (d.kind === 'kedai' ? 'Kedai kini boleh menerima pesanan anda.' : 'Kami sedang mencari Rider untuk anda.') : ' telah disahkan oleh Pasukan MYRIDERKU. Terima kasih!') + '</div></div>'; stop(); return; }
       if (s === 'expired_unpaid' || d.status === 'batal') {
-        box.innerHTML = '<div class="k1p"><h3>⌛ Tempoh bayaran tamat</h3><div>Pesanan <b class="ref">#' + esc(ref) + '</b> dibatalkan kerana tiada bayaran dalam tempoh.' + (p.billAt ? ' Bil FPX untuk pesanan ini telah ditutup — tiada caj dikenakan.' : '') + '</div><small>Jika anda SUDAH membayar melalui pindahan bank, hubungi Admin melalui WhatsApp dengan resit dan nombor pesanan ini. Bayaran FPX yang diterima selepas tamat tempoh akan dipulangkan secara automatik oleh Admin.</small></div>';
+        box.innerHTML = '<div class="k1p"><h3>⌛ Tempoh bayaran tamat</h3><div>Pesanan <b class="ref">#' + esc(ref) + '</b> dibatalkan kerana tiada bayaran dalam tempoh.' + (p.billAt ? ' Bil FPX untuk pesanan ini telah ditutup — tiada caj dikenakan.' : '') + '</div><small>Jika anda SUDAH membayar melalui pindahan bank, hubungi Pasukan Sokongan MYRIDERKU melalui WhatsApp dengan resit dan nombor pesanan ini. Bayaran FPX yang diterima selepas tamat tempoh akan dipulangkan secara automatik oleh Pasukan MYRIDERKU.</small></div>';
         stop(); return;
       }
       if (s === 'proof_submitted') {
-        box.innerHTML = '<div class="k1p"><h3>⏳ Menunggu pengesahan bayaran</h3><div class="st wait">Resit anda sudah diterima. Admin sedang menyemak penyata bank. Pesanan anda TIDAK akan dibatalkan semasa semakan.</div><small>Jumlah: ' + esc(amt) + ' · Rujukan: #' + esc(ref) + '</small></div>';
+        box.innerHTML = '<div class="k1p"><h3>⏳ Menunggu pengesahan bayaran</h3><div class="st wait">Resit anda sudah diterima. Pasukan Pengesahan sedang menyemak penyata bank. Pesanan anda TIDAK akan dibatalkan semasa semakan.</div><small>Jumlah: ' + esc(amt) + ' · Rujukan: #' + esc(ref) + '</small></div>';
         return;
       }
       var t = d.payTo || {}, rej = s === 'proof_rejected';
@@ -80,11 +80,11 @@
           '<small>Disahkan automatik oleh bank.' + (fee ? ' Caj pemprosesan ditanggung pembayar; Transfer/QR manual di bawah tiada caj ini.' : '') + ' Atau bayar manual di bawah:</small>' : '') +
         (t.qr ? '<img class="qr" src="' + esc(t.qr) + '" alt="DuitNow QR MYRIDERKU">' : '') +
         ((t.bank || t.acc) ? '<div style="text-align:center"><b>' + esc(t.bank) + '</b><br>No. akaun: <b>' + esc(t.acc) + '</b><br>' + esc(t.name) + '</div>' : '') +
-        (!t.qr && !t.acc ? '<div class="st bad">Maklumat akaun bayaran belum ditetapkan oleh Admin. Hubungi Admin melalui WhatsApp.</div>' : '') +
+        (!t.qr && !t.acc ? '<div class="st bad">Maklumat akaun bayaran belum ditetapkan oleh Pasukan MYRIDERKU. Hubungi Pasukan Sokongan MYRIDERKU melalui WhatsApp.</div>' : '') +
         (t.acc ? '<button class="bt" type="button" data-copy>📋 Salin no. akaun</button>' : '') +
         '<ol><li>Buka app bank anda (DuitNow QR atau pindahan ke akaun di atas).</li><li>Masukkan jumlah tepat <b>' + esc(amt) + '</b>.</li>' +
         '<li>Di ruang rujukan, tulis nombor pesanan <b class="ref">' + esc(ref) + '</b>.</li><li>Tangkap layar resit dan muat naik di bawah.</li></ol>' +
-        (d.uploadReady ? '' : '<div class="st wait">Muat naik resit belum diaktifkan. Selepas bayar, hantar resit kepada Admin melalui WhatsApp dengan nombor pesanan <b>#' + esc(ref) + '</b>.</div>') +
+        (d.uploadReady ? '' : '<div class="st wait">Muat naik resit belum diaktifkan. Selepas bayar, hantar resit kepada Pasukan MYRIDERKU melalui WhatsApp dengan nombor pesanan <b>#' + esc(ref) + '</b>.</div>') +
         '<div' + (d.uploadReady ? '' : ' hidden') + '><button class="bt" type="button" data-pick>📷 Pilih gambar resit</button><input type="file" accept="image/*" data-file hidden>' +
         '<img class="pv" data-pv alt="Pratonton resit" hidden>' +
         '<label><small>No. rujukan transaksi bank (jika ada)</small><input type="text" data-refin maxlength="60" placeholder="cth. MBB123456789" autocomplete="off"></label>' +
@@ -114,7 +114,7 @@
         var b = q('data-send'); if (!st.img) { msg('Pilih gambar resit dahulu.'); return; }
         b.disabled = true; b.textContent = '⏳ Menghantar…';
         api().submitPaymentProof(o.orderId, st.img, q('data-refin').value.trim(), o.vendorUid || '').then(function () {
-          msg('✅ Resit dihantar. Menunggu pengesahan Admin.', true); st.img = null; refresh();
+          msg('✅ Resit dihantar. Menunggu pengesahan Pasukan Pengesahan.', true); st.img = null; refresh();
         }, function (e) { b.disabled = false; b.textContent = 'Hantar resit untuk disemak'; msg('⚠️ ' + ((e && e.message) || 'Resit tidak dapat dihantar. Cuba lagi.')); });
       };
     }

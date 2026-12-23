@@ -70,7 +70,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const [shop, vendor, menu, cust] = await Promise.all([val('vshops/' + v), val('vendors/' + v), val('vmenu/' + v), val('customers/' + uid)]);
     if (!shop || !shop.name || shop.suspended === true || (vendor && (vendor.suspended === true || vendor.approved === false))) throw new HttpsError('failed-precondition', 'Kedai tidak menerima tempahan.');
     if (v === uid) throw new HttpsError('failed-precondition', 'Tidak boleh menempah dari kedai sendiri.');
-    if (cust && cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Admin.');
+    if (cust && cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Pasukan MYRIDERKU.');
     const c = cfgOf(shop); if (!c.on) throw new HttpsError('failed-precondition', 'Kedai ini tidak menerima tempahan pukal.');
     const pax = Math.round(+d.pax);
     if (!(pax >= c.min && pax <= MAX_PAX)) throw new HttpsError('invalid-argument', 'Bilangan pax minimum kedai ini ialah ' + c.min + '.');

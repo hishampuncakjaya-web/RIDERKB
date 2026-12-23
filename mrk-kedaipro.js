@@ -45,13 +45,13 @@
       var pend=M.filter(function(x){ return x.status==='menunggu'; })[0];
       if(P.onAd||P.onPro){
         h+='<div class="card"><h3>'+(P.onAd?'📣 Iklankan kedai anda':'')+(P.onAd&&P.onPro?' · ':'')+(P.onPro?'📊 Langgan Vendor Pro':'')+'</h3>';
-        if(pend) h+='<div class="kp-pay">⏳ Permohonan <b>'+esc(pend.type==='pro'?'Vendor Pro':'Iklan')+' '+esc(pend.pkgN)+'</b> ('+rm(pend.rm)+') sedang disemak Admin. <button type="button" class="btn sm gry" data-kb="'+esc(pend.id)+'">Batal</button></div>';
+        if(pend) h+='<div class="kp-pay">⏳ Permohonan <b>'+esc(pend.type==='pro'?'Vendor Pro':'Iklan')+' '+esc(pend.pkgN)+'</b> ('+rm(pend.rm)+') sedang disemak oleh Pasukan Pengesahan. <button type="button" class="btn sm gry" data-kb="'+esc(pend.id)+'">Batal</button></div>';
         else {
           if(P.onAd) h+='<div class="mut" style="font-size:12.5px">Kedai anda dipaparkan di bahagian <b>“Kedai pilihan · Ditaja”</b> di laman utama pelanggan. Slot terhad ('+P.slot+' kedai setiap kawasan).</div>'+buyForm(P,'iklan');
           if(P.onPro) h+='<div class="mut" style="font-size:12.5px;margin-top:10px">Vendor Pro'+(P.proUntil?' (aktif hingga '+dt(P.proUntil)+' — langganan baharu disambung selepas tarikh itu)':'')+'</div>'+buyForm(P,'pro');
           h+=P.pay?'<div class="kp-pay">Pindahkan jumlah pakej ke:<br><b>'+esc(P.pay.bank)+' · '+esc(P.pay.acc)+'</b><br>'+esc(P.pay.name)+(P.pay.qr?'<br><img src="'+esc(P.pay.qr)+'" alt="QR" style="width:150px;margin-top:6px;border-radius:10px">':'')+'</div>'
             +'<input id="kpRef" placeholder="No. rujukan pindahan (pilihan)" style="width:100%;margin:4px 0"><button type="button" class="btn full" id="kpGo" disabled>Pilih pakej dahulu</button><div class="kp-er" id="kpEr"></div>'
-            :'<div class="kp-er">Maklumat akaun bayaran MYRIDERKU belum ditetapkan. Hubungi Admin.</div>';
+            :'<div class="kp-er">Maklumat akaun bayaran MYRIDERKU belum ditetapkan. Hubungi Pasukan Sokongan MYRIDERKU.</div>';
         }
         h+=M.filter(function(x){ return x.status!=='menunggu'; }).slice(0,4).map(function(x){ return '<div class="kp-row">'+esc(x.type==='pro'?'Vendor Pro':'Iklan')+' '+esc(x.pkgN)+(x.type==='iklan'?' · '+esc(x.areaN||''):'')+' · '+rm(x.rm)+'<b style="float:right">'+esc(x.statusN)+'</b>'+(x.sebab?'<div class="mut" style="font-size:12px">'+esc(x.sebab)+'</div>':'')+'</div>'; }).join('');
         h+='</div>';

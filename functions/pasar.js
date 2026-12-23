@@ -3,7 +3,7 @@
    - Sesiapa yang log masuk (akaun sebenar, bukan tanpa nama) boleh mengiklankan barang; suis Admin 'pasar' lalai MATI.
    - Semua tulisan melalui PELAYAN (tiada akses klien terus ke pasar/* — Rules lalai menolak).
    - Keselamatan: senarai barang dilarang, tapisan kata kesat / nombor telefon / pautan luar (sama seperti Komuniti),
-     had iklan aktif (akaun baharu lebih rendah), had kadar, butang Lapor (3 laporan → disembunyikan untuk semakan Admin),
+     had iklan aktif (akaun baharu lebih rendah), had kadar, butang Lapor (3 laporan → disembunyikan untuk semakan Pasukan Pengesahan),
      lokasi dibundarkan (~1 km) untuk privasi, nama penjual disingkatkan. Gambar → Cloudinary (tiada Base64 dalam RTDB).
    - Wang barang TIDAK melalui MYRIDERKU (bukan escrow). MYRIDERKU menjana hasil melalui penghantaran Rider
      (pembeli/penjual tempah melalui aliran tempahan sedia ada) — aliran pembayaran sedia ada tidak diubah.
@@ -48,7 +48,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (t.firebase && t.firebase.sign_in_provider === 'anonymous') throw new HttpsError('permission-denied', 'Sila log masuk dengan akaun sebenar (E-mel atau Google) untuk menggunakan Pasar.');
     return uid;
   }
-  async function need() { if (!(await on())) throw new HttpsError('failed-precondition', 'Pasar MYRIDERKU belum dibuka oleh Admin.'); }
+  async function need() { if (!(await on())) throw new HttpsError('failed-precondition', 'Pasar MYRIDERKU belum dibuka.'); }
 
   const ops = {};
   ops.status = async () => ({ ok: true, enabled: await on(), cats: CATS, conds: CONDS, klas: KLAS, pt: Object.keys(PT), rules: BANNED.length });
@@ -64,7 +64,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       const km = (x) => x.lat == null ? 9999 : Math.hypot((x.lat - lat) * 111, (x.lng - lng) * 111 * Math.cos(lat * Math.PI / 180));
       out.forEach((x) => { x.km = Math.round(km(x) * 10) / 10; }); out.sort((a, b) => a.km - b.km);
     } else out.sort((a, b) => b.at - a.at);
-    /* ⭐ Iklan Tonjol (dibayar & disahkan Admin) dipaparkan dahulu — maksimum 6 supaya senarai biasa kekal kelihatan. */
+    /* ⭐ Iklan Tonjol (dibayar & disahkan oleh Pasukan Pengesahan) dipaparkan dahulu — maksimum 6 supaya senarai biasa kekal kelihatan. */
     const bo = out.filter((x) => x.boost).slice(0, 6), ids = new Set(bo.map((x) => x.id));
     out.splice(0, out.length, ...bo, ...out.filter((x) => !ids.has(x.id)));
     return { ok: true, enabled: true, items: out.slice(0, 60), cats: CATS };
@@ -128,9 +128,9 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const id = String(d.id || ''); if (!IDRE.test(id)) throw new HttpsError('invalid-argument', 'Iklan tidak sah.');
     const x = await val('pasar/items/' + id);
     if (!x || x.uid !== uid) throw new HttpsError('permission-denied', 'Iklan ini bukan milik anda.');
-    if (x.st === 'sekat') throw new HttpsError('failed-precondition', 'Iklan ini disekat oleh Admin.');
+    if (x.st === 'sekat') throw new HttpsError('failed-precondition', 'Iklan ini disekat oleh Pasukan MYRIDERKU.');
     const set = {};
-    if (d.st != null) { if (!['aktif', 'terjual', 'tarik'].includes(d.st)) throw new HttpsError('invalid-argument', 'Status tidak sah.'); if (d.st === 'aktif' && x.st === 'semak') throw new HttpsError('failed-precondition', 'Iklan sedang disemak Admin.'); set.st = d.st; if (d.st === 'aktif') set.at = Date.now(); }
+    if (d.st != null) { if (!['aktif', 'terjual', 'tarik'].includes(d.st)) throw new HttpsError('invalid-argument', 'Status tidak sah.'); if (d.st === 'aktif' && x.st === 'semak') throw new HttpsError('failed-precondition', 'Iklan sedang disemak oleh Pasukan Pengesahan.'); set.st = d.st; if (d.st === 'aktif') set.at = Date.now(); }
     if (d.p != null) { const p = r2(d.p); if (!(p >= 1 && p <= 20000)) throw new HttpsError('invalid-argument', 'Harga mesti RM1 hingga RM20,000.'); set.p = p; }
     await db.ref('pasar/items/' + id).update(set);
     return { ok: true };
@@ -192,7 +192,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   };
 
   /* ---------- Admin ---------- */
-  /* 🏡 Ejen Hartanah: mohon lencana "Ejen Berdaftar" (No. REN/REA/PEA disemak Admin dengan daftar rasmi LPPEH secara manual). */
+  /* 🏡 Ejen Hartanah: mohon lencana "Ejen Berdaftar" (No. REN/REA/PEA disemak oleh Pasukan Pengesahan dengan daftar rasmi LPPEH secara manual). */
   ops.ejen = async (uid, d) => {
     await need();
     const nama = clean(d.nama, 60), ren = clean(d.ren, 20).toUpperCase().replace(/\s+/g, ''), agensi = clean(d.agensi, 80);

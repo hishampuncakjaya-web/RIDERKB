@@ -68,7 +68,7 @@
           '<button class="ps-btn g" id="psRpt" type="button">🚩 Laporkan iklan</button>') +
         '<div class="ps-safe"><b>Tip selamat:</b> Jumpa di tempat awam atau guna Rider MYRIDERKU. Periksa barang sebelum bayar. Jangan bayar deposit kepada orang yang tidak dikenali. Bayaran barang dibuat terus antara pembeli dan penjual.</div></div>';
       var c = $('#psChat'); if (c) c.onclick = function () { member().then(function () { thread(x.id + '_' + firebase.auth().currentUser.uid, x); }).catch(function () {}); };
-      var rp = $('#psRpt'); if (rp) rp.onclick = function () { member().then(function () { var why = prompt('Kenapa iklan ini perlu disemak? (cth. penipuan, barang dilarang)'); if (why === null) return; return call('report', { id: x.id, why: why }).then(function (r2) { toast(r2.already ? 'Anda sudah melaporkan iklan ini.' : 'Terima kasih. Admin akan menyemak.'); }); }).catch(function (e) { if (e && e.code !== 'busy') toast(errMsg(e)); }); };
+      var rp = $('#psRpt'); if (rp) rp.onclick = function () { member().then(function () { var why = prompt('Kenapa iklan ini perlu disemak? (cth. penipuan, barang dilarang)'); if (why === null) return; return call('report', { id: x.id, why: why }).then(function (r2) { toast(r2.already ? 'Anda sudah melaporkan iklan ini.' : 'Terima kasih. Pasukan MYRIDERKU akan menyemak.'); }); }).catch(function (e) { if (e && e.code !== 'busy') toast(errMsg(e)); }); };
     }).catch(function (e) { box.innerHTML = '<div class="ps-card">' + esc(errMsg(e)) + '<button class="ps-btn g" type="button" data-tab="beli">‹ Kembali</button></div>'; });
   }
   /* ---------- Jual ---------- */
@@ -91,15 +91,15 @@
         '<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="fL" style="width:auto"> Tunjukkan anggaran jarak (lokasi dibundarkan ~1 km)</label>' +
         '<div class="ps-safe">Dilarang: dadah, senjata, arak, rokok/vape, ubat, haiwan dilindungi, barang tiruan/curi, akaun & dokumen, pelaburan/pinjaman, judi. Iklan yang melanggar akan disekat.</div>' +
         '<button class="ps-btn" id="fGo" type="button">Terbitkan iklan</button></div>' +
-        '<div class="ps-card ps-f" id="ejBox" hidden><b>🏡 Ejen hartanah berdaftar?</b><div class="ps-mut">Mohon lencana <b>✅ Ejen Berdaftar</b> — Admin menyemak No. pendaftaran anda dengan daftar rasmi.</div><div id="ejSt"></div>' +
+        '<div class="ps-card ps-f" id="ejBox" hidden><b>🏡 Ejen hartanah berdaftar?</b><div class="ps-mut">Mohon lencana <b>✅ Ejen Berdaftar</b> — Pasukan Pengesahan menyemak No. pendaftaran anda dengan daftar rasmi.</div><div id="ejSt"></div>' +
         '<label>Nama penuh</label><input id="ejN" maxlength="60"><label>No. REN / REA / PEA</label><input id="ejR" maxlength="20" placeholder="cth: REN 12345"><label>Agensi</label><input id="ejA" maxlength="80">' +
         '<label style="display:flex;gap:8px;font-weight:600"><input type="checkbox" id="ejS" style="width:auto">Saya sahkan maklumat ini benar.</label><button class="ps-btn g" id="ejGo" type="button">Mohon lencana</button></div>';
       $('#fC').onchange = function () { var k = KL.indexOf(this.value) >= 0, j = this.value === 'Jawatan Kosong'; $('#fKw').hidden = k; $('#fPw').hidden = !k;
         $('#fP').previousElementSibling.textContent = j ? 'Gaji (RM)' : this.value === 'Rumah & Bilik Sewa' ? 'Sewa (RM)' : this.value === 'Hartanah Dijual' ? 'Harga jual (RM)' : this.value === 'Kelas & Tuisyen' ? 'Yuran (RM)' : 'Harga (RM)';
         $('#fImg').previousElementSibling.textContent = j ? 'Gambar / poster (pilihan, maks 3)' : 'Gambar sebenar (1–3)'; };
       var fco = $('#fC').onchange; $('#fC').onchange = function () { fco.call(this); var h = this.value === 'Rumah & Bilik Sewa' || this.value === 'Hartanah Dijual'; $('#ejBox').hidden = !h;
-        if (h && !S.ejT) { S.ejT = 1; call('ejenSaya').then(function (r) { var e = r.ejen; if (e) $('#ejSt').innerHTML = '<div class="ps-safe">' + (e.status === 'lulus' ? '✅ Anda Ejen Berdaftar (' + esc(e.ren) + ').' : e.status === 'menunggu' ? '⏳ Permohonan sedang disemak Admin.' : 'Ditolak: ' + esc(e.sebab || '')) + '</div>'; }).catch(function () {}); } };
-      $('#ejGo').onclick = function () { var b = this; b.disabled = true; call('ejen', { nama: $('#ejN').value, ren: $('#ejR').value, agensi: $('#ejA').value, setuju: $('#ejS').checked }).then(function () { toast('✅ Permohonan dihantar kepada Admin.'); $('#ejSt').innerHTML = '<div class="ps-safe">⏳ Permohonan sedang disemak Admin.</div>'; }).catch(function (e) { b.disabled = false; toast(errMsg(e)); }); };
+        if (h && !S.ejT) { S.ejT = 1; call('ejenSaya').then(function (r) { var e = r.ejen; if (e) $('#ejSt').innerHTML = '<div class="ps-safe">' + (e.status === 'lulus' ? '✅ Anda Ejen Berdaftar (' + esc(e.ren) + ').' : e.status === 'menunggu' ? '⏳ Permohonan sedang disemak oleh Pasukan Pengesahan.' : 'Ditolak: ' + esc(e.sebab || '')) + '</div>'; }).catch(function () {}); } };
+      $('#ejGo').onclick = function () { var b = this; b.disabled = true; call('ejen', { nama: $('#ejN').value, ren: $('#ejR').value, agensi: $('#ejA').value, setuju: $('#ejS').checked }).then(function () { toast('✅ Permohonan dihantar kepada Pasukan MYRIDERKU.'); $('#ejSt').innerHTML = '<div class="ps-safe">⏳ Permohonan sedang disemak oleh Pasukan Pengesahan.</div>'; }).catch(function (e) { b.disabled = false; toast(errMsg(e)); }); };
       if (S.cat && S.cats.indexOf(S.cat) >= 0) { $('#fC').value = S.cat; $('#fC').onchange(); }
       $('#fImg').onchange = function () { var fs = [].slice.call(this.files || [], 0, 3); imgs = []; $('#fTh').innerHTML = '';
         Promise.all(fs.map(compress)).then(function (a) { imgs = a; $('#fTh').innerHTML = a.map(function (d) { return '<img src="' + d + '" alt="">'; }).join(''); }).catch(function () { toast('Gambar tidak dapat diproses. Cuba gambar lain.'); }); };
@@ -118,7 +118,7 @@
     var pend = (T.reqs || []).filter(function (r) { return r.status === 'menunggu'; })[0];
     var el = document.createElement('div'); el.className = 'ps-card ps-f'; el.id = 'tjBox';
     el.innerHTML = '<b>⭐ Tonjolkan iklan</b><div class="ps-mut">Iklan dipaparkan di bahagian atas Pasar dengan label “Ditonjolkan” — lebih ramai pembeli / pencari kerja / penyewa nampak.</div>' +
-      (pend ? '<div class="ps-safe">⏳ Permohonan ' + esc(pend.pkgN) + ' (' + rm(pend.rm) + ') sedang disemak Admin.</div>' : !T.pay ? '<div class="ps-safe">Maklumat bayaran MYRIDERKU belum ditetapkan. Hubungi Admin.</div>' :
+      (pend ? '<div class="ps-safe">⏳ Permohonan ' + esc(pend.pkgN) + ' (' + rm(pend.rm) + ') sedang disemak oleh Pasukan Pengesahan.</div>' : !T.pay ? '<div class="ps-safe">Maklumat bayaran MYRIDERKU belum ditetapkan. Hubungi Pasukan Sokongan MYRIDERKU.</div>' :
       '<label>Pakej</label><select id="tjP">' + Object.keys(T.harga).map(function (k) { return '<option value="' + k + '">' + esc(T.pkgN[k]) + ' — ' + rm(T.harga[k]) + '</option>'; }).join('') + '</select>' +
       '<div class="ps-safe">Pindahkan jumlah pakej ke:<br><b>' + esc(T.pay.bank) + ' · ' + esc(T.pay.acc) + '</b><br>' + esc(T.pay.name) + (T.pay.qr ? '<br><img src="' + esc(T.pay.qr) + '" alt="QR" style="width:150px;margin-top:6px;border-radius:10px">' : '') + '</div>' +
       '<label>Gambar resit pindahan</label><input id="tjR" type="file" accept="image/*"><label>No. rujukan (pilihan)</label><input id="tjF" maxlength="60">' +
@@ -128,7 +128,7 @@
       var f = $('#tjR').files[0]; if (!f) return toast('Sila pilih gambar resit.');
       go.disabled = true; go.textContent = 'Menghantar…';
       compress(f).then(function (img) { return V().kedaiPro('tonjol', { item: id, pkg: $('#tjP').value, resit: img, ref: $('#tjF').value }); })
-        .then(function () { toast('✅ Dihantar. Iklan ditonjolkan selepas Admin sahkan bayaran.'); tjLoad().then(mine); })
+        .then(function () { toast('✅ Dihantar. Iklan ditonjolkan selepas Pasukan Pengesahan sahkan bayaran.'); tjLoad().then(mine); })
         .catch(function (e) { go.disabled = false; go.textContent = 'Hantar untuk pengesahan'; toast(errMsg(e)); });
     };
   }
@@ -139,7 +139,7 @@
       return (S.tj === undefined ? tjLoad() : Promise.resolve()).then(function () { return call('mine'); }).then(function (r) {
         var el = $('#psMine');
         if (!r.items.length) { el.innerHTML = 'Anda belum ada iklan. <button class="ps-btn" type="button" data-tab="jual">➕ Jual barang</button>'; return; }
-        var L = { aktif: 'Aktif', terjual: 'Terjual', tarik: 'Ditarik', semak: 'Disemak Admin', sekat: 'Disekat' };
+        var L = { aktif: 'Aktif', terjual: 'Terjual', tarik: 'Ditarik', semak: 'Disemak Pasukan Pengesahan', sekat: 'Disekat' };
         el.className = 'ps-card';
         el.innerHTML = r.items.map(function (x) {
           return '<div class="ps-row" data-id="' + esc(x.id) + '"><img src="' + esc(x.img[0] || '') + '" alt=""><div><b>' + esc(x.t) + '</b><span>' + rm(x.p) + ' · ' + (x.views || 0) + ' tontonan · <i class="ps-st ' + (x.st === 'aktif' ? '' : 'x') + '">' + esc(L[x.st] || x.st) + '</i></span></div></div>' +

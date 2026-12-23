@@ -3,7 +3,7 @@
    Prinsip:
    - Data SEBENAR sahaja: pesanan Tempah yang benar-benar selesai, carian tanpa hasil (pengguna log masuk, dihash),
      sokongan pengguna sebenar. Tiada nombor rekaan; kiraan hanya dipaparkan bila mencapai ambang.
-   - Nama kedai TIDAK dipaparkan kepada umum sebelum Admin meluluskan (status 'semakan' → 'dicari').
+   - Nama kedai TIDAK dipaparkan kepada umum sebelum Pasukan Pengesahan meluluskan (status 'semakan' → 'dicari').
    - Tiada wang, komisen, wallet atau ledger disentuh. Ganjaran jemputan hanya melalui Program Pembimbing sedia ada
      (?ref=KOD) — tiada ganjaran berganda, tiada hak Pembimbing automatik.
    - grow/* hanya ditulis pelayan (rules: tiada akses klien — lalai ditolak).
@@ -92,7 +92,7 @@ function shopName(raw) {
 module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
   const val = async (p) => (await db.ref(p).once('value')).val();
   const on = (k) => feat.isOn(k);
-  const need = async (k, label) => { if (!(await on(k))) throw new HttpsError('failed-precondition', label + ' belum diaktifkan oleh Admin MYRIDERKU.'); };
+  const need = async (k, label) => { if (!(await on(k))) throw new HttpsError('failed-precondition', label + ' belum diaktifkan oleh Pasukan MYRIDERKU.'); };
   const cfg = async () => Object.assign({}, DEF, (await val('settings/grow')) || {});
   const push = opts.push || null;
   const ensureCode = opts.ensureCode || (async (uid) => ((await val('pembimbing/' + uid)) || {}).code || null);
@@ -286,7 +286,7 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
       if (!OPEN.includes(c.status) && c.vendorUid !== uid) { res = 'tutup'; return; }
       c.vendorUid = uid; c.status = 'mendaftar'; c.updatedAt = Date.now(); res = 'ok'; return c;
     });
-    if (res === 'diambil') throw new HttpsError('already-exists', 'Kedai ini telah dituntut oleh akaun lain. Hubungi Admin MYRIDERKU.');
+    if (res === 'diambil') throw new HttpsError('already-exists', 'Kedai ini telah dituntut oleh akaun lain. Hubungi Pasukan Sokongan MYRIDERKU.');
     if (res !== 'ok') throw new HttpsError('failed-precondition', 'Jemputan ini tidak lagi sah.');
     await log('claim', { cid, by: uid }); stat('claim');
     return { ok: true };

@@ -74,7 +74,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 <div class="how" aria-label="Cara ia berfungsi">
   <div><span class="n">1</span><b>Kongsi</b><small>Hantar pautan atau tunjuk kod QR anda</small></div>
   <div><span class="n">2</span><b>Rakan daftar</b><small>Kod anda direkod bila mereka log masuk</small></div>
-  <div><span class="n">3</span><b>Ganjaran</b><small>Dikira sistem, dibayar selepas semakan Admin</small></div>
+  <div><span class="n">3</span><b>Ganjaran</b><small>Dikira sistem, dibayar selepas semakan Pasukan Pengesahan</small></div>
 </div>
 <nav class="tabs" id="tabs" role="tablist">
   <button type="button" data-t="liga" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Liga</button>
@@ -145,7 +145,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   <!-- TAB: PRODUK (Product Affiliate) -->
   <section id="p-produk" class="hide">
     <div class="card"><div class="h2">Promosi produk, dapat komisen</div>
-      <div class="mut">Kedai memilih produk dan menetapkan komisen sendiri. Kongsi pautan produk; bila pembeli membeli melalui pautan anda dan pesanan selesai, komisen direkod untuk anda (disemak Admin). Harga pembeli tidak berubah.</div>
+      <div class="mut">Kedai memilih produk dan menetapkan komisen sendiri. Kongsi pautan produk; bila pembeli membeli melalui pautan anda dan pesanan selesai, komisen direkod untuk anda (disemak oleh Pasukan Pengesahan). Harga pembeli tidak berubah.</div>
       <input class="srch" id="ppQ" type="search" placeholder="Cari produk atau kedai" autocomplete="off" aria-label="Cari produk">
       <div id="ppList" style="margin-top:8px"><div class="mut">Memuatkan produk…</div></div></div>
   </section>
@@ -158,7 +158,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
         <li>Pilih produk atau kedai di bawah.</li>
         <li>Muat naik video di media sosial anda.</li>
         <li>Tampal pautan video di sini dan tekan <b>Hantar</b>.</li>
-        <li>Selepas Admin meluluskan, salin <b>pautan tempahan</b> video itu ke kapsyen atau bio anda. Video juga dipaparkan di halaman kedai.</li>
+        <li>Selepas Pasukan Pengesahan meluluskan, salin <b>pautan tempahan</b> video itu ke kapsyen atau bio anda. Video juga dipaparkan di halaman kedai.</li>
       </ol>
       <label class="mut" for="vdSel">Produk / kedai</label>
       <select class="fsel" id="vdSel"><option value="">Memuatkan…</option></select>
@@ -188,7 +188,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
     <div class="card" id="catCard"><div class="h2">Pendapatan ikut kategori</div><div id="cat" style="margin-top:6px"></div></div>
     <div class="card"><div class="h2">Rakan yang anda jemput</div><div id="rf" style="margin-top:6px"></div></div>
     <div class="note hide" id="rates"></div>
-    <div class="note hide" id="ratesR">Semua ganjaran dikira oleh sistem dan berstatus <i>menunggu</i> sehingga disemak Admin. Sistem anti-penipuan aktif (rujukan sendiri, peranti sama dan kitaran disekat).</div>
+    <div class="note hide" id="ratesR">Semua ganjaran dikira oleh sistem dan berstatus <i>menunggu</i> sehingga disemak oleh Pasukan Pengesahan. Sistem anti-penipuan aktif (rujukan sendiri, peranti sama dan kitaran disekat).</div>
   </section>
 </main></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -202,10 +202,10 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   firebase.initializeApp(c); if(as){ firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as; document.getElementById('back').href=as+'.html'; }
 })();
 </script>
-<script src="v81-callables.js?v=140"></script>
+<script src="v81-callables.js?v=141"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=4"></script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=22-ui"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
@@ -263,7 +263,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
     if(sv.indexOf('s:')===0) d.v=sv.slice(2); else { var x=PRODS[+sv.slice(2)]; d.v=x.v; d.pid=x.pid; }
     if(!d.url){ $('vdMsg').textContent='Tampal pautan video.'; $('vdUrl').focus(); return; }
     b.disabled=true; $('vdMsg').textContent='Menghantar…';
-    V.affVideo('submit',d).then(function(r){ $('vdUrl').value=''; $('vdCap').value=''; $('vdMsg').textContent='✅ Dihantar. Admin akan menyemak video anda.'; VIDS.unshift(r.data.video); drawVideos(); },function(e){ $('vdMsg').textContent=(e&&e.message)||'Gagal. Cuba lagi.'; }).then(function(){ b.disabled=false; }); };
+    V.affVideo('submit',d).then(function(r){ $('vdUrl').value=''; $('vdCap').value=''; $('vdMsg').textContent='✅ Dihantar. Pasukan MYRIDERKU akan menyemak video anda.'; VIDS.unshift(r.data.video); drawVideos(); },function(e){ $('vdMsg').textContent=(e&&e.message)||'Gagal. Cuba lagi.'; }).then(function(){ b.disabled=false; }); };
   $('vdList').onclick=function(e){ var c=e.target.closest('[data-vc]'), x=e.target.closest('[data-vx]');
     if(c){ var u=vidLink(VIDS[+c.getAttribute('data-vc')]); (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){ toast('Pautan disalin. Tampal di kapsyen atau bio video anda.'); },function(){ prompt('Salin pautan ini:',u); }); }
     if(x){ var v=VIDS[+x.getAttribute('data-vx')]; if(!confirm('Buang video ini daripada MYRIDERKU? Video di media sosial anda tidak terjejas.')) return;

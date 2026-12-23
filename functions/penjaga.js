@@ -162,7 +162,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       if (!USER_SLA[x.cat] || !x.uid || !/^[A-Za-z0-9_-]{1,128}$/.test(x.uid) || x.ageH < USER_SLA[x.cat] || userPush >= 30) continue;
       const k = 'u_' + sk(x.key); if (sent[k] || up['penjaga/sent/' + k]) continue;
       const roles = x.cat === 'refund' ? ['customer'] : x.role ? [x.role] : ['rider', 'vendor', 'customer'];   // bank: semua peranan pengguna
-      try { await push.toUser(x.uid, roles, { title: 'MYRIDERKU: ' + USER_LBL[x.cat], body: 'Permohonan anda mengambil masa lebih lama daripada biasa. Admin telah dimaklumkan dan sedang mengutamakannya. Maaf atas kelewatan.' }); } catch (_) {}
+      try { await push.toUser(x.uid, roles, { title: 'MYRIDERKU: ' + USER_LBL[x.cat], body: 'Permohonan anda mengambil masa lebih lama daripada biasa. Pasukan Sokongan telah dimaklumkan dan sedang mengutamakannya. Maaf atas kelewatan.' }); } catch (_) {}
       up['penjaga/sent/' + k] = now; userPush++;
     }
     if (Object.keys(up).length) await db.ref().update(up);

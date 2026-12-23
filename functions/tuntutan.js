@@ -6,7 +6,7 @@
        untuk Admin (Perlu Tindakan) dan pengguna nampak "sedang disemak sejak …".
    PRINSIP KEWANGAN (ketetapan Pengasas): modul ini TIDAK menggerakkan wang, wallet, settlement atau komisen. Keputusan Admin
    hanya direkod (remedy: tiada / refund_manual / pelarasan_manual / amaran). Refund sebenar tetap melalui aliran sedia ada
-   (Bayaran Dipulangkan) oleh Admin.
+   (Bayaran Dipulangkan) oleh Pasukan MYRIDERKU.
    Anti-salah guna: akaun sebenar (bukan tetamu) dengan rekod peranan; maksimum 3 tiket terbuka; satu tiket bagi setiap pesanan
    setiap pengguna; had kadar 30 saat; teks ditapis (nombor telefon/pautan luar dibuang dari paparan awam — tiket ini peribadi).
    Data: claims/{id} = { no, uid, role, cat, orderId, v, ctx, text, imgs[], status, createdAt, updatedAt, firstReplyAt, decision,
@@ -22,7 +22,7 @@ const ST = { baru: 'Diterima', semak: 'Sedang disemak', perlu_info: 'Perlu maklu
 /* Fasa A (suis cegahTuntutan): had masa aduan selepas pesanan selesai (jam) & pihak bertanggungjawab (rekod sahaja, tiada wang). */
 const LIMIT_H = { customer: { salah: 2, rosak: 2, belum: 24 } };
 const LIABLE = { kedai: 'Kedai (Vendor)', rider: 'Rider', pelanggan: 'Pelanggan', luar: 'Di luar kawalan', tiada_bukti: 'Bukti tidak mencukupi' };
-const REMEDY = { tiada: 'Tiada tindakan kewangan', refund_manual: 'Bayaran dipulangkan (oleh Admin)', pelarasan_manual: 'Pelarasan baki (oleh Admin)', amaran: 'Amaran kepada pihak terlibat' };
+const REMEDY = { tiada: 'Tiada tindakan kewangan', refund_manual: 'Bayaran dipulangkan (oleh Pasukan MYRIDERKU)', pelarasan_manual: 'Pelarasan baki (oleh Pasukan MYRIDERKU)', amaran: 'Amaran kepada pihak terlibat' };
 const CATS = {
   customer: { belum: 'Belum terima pesanan', salah: 'Barang salah / tidak lengkap', rosak: 'Barang rosak / tumpah', bayar: 'Masalah bayaran / perlu dipulangkan', rider: 'Aduan Rider', kedai: 'Aduan kedai', akaun: 'Akaun saya', lain: 'Lain-lain' },
   rider: { upah: 'Upah tidak masuk / salah', tunai: 'Kutipan tunai', wallet: 'Baki wallet', keluar: 'Pengeluaran wang', pelanggan: 'Aduan pelanggan', kedai: 'Aduan kedai', akaun: 'Akaun / KYC', lain: 'Lain-lain' },
@@ -45,7 +45,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   deps = deps || {};
   const feat = deps.feat, push = deps.push, media = deps.media, nowFn = deps.now || (() => Date.now());
   const val = async (p) => (await db.ref(p).once('value')).val();
-  const need = async () => { const f = (await feat.api.featureFlags()).flags; if (!f.pusatTuntutan) throw new HttpsError('failed-precondition', 'Pusat Tuntutan belum diaktifkan oleh Admin MYRIDERKU. Sila guna Chat Admin buat masa ini.'); };
+  const need = async () => { const f = (await feat.api.featureFlags()).flags; if (!f.pusatTuntutan) throw new HttpsError('failed-precondition', 'Pusat Tuntutan belum diaktifkan oleh Pasukan MYRIDERKU. Sila guna Chat Sokongan buat masa ini.'); };
   const realUser = (req) => {
     const uid = requireAuth(req), p = req.auth.token && req.auth.token.firebase && req.auth.token.firebase.sign_in_provider;
     if (p === 'anonymous') throw new HttpsError('failed-precondition', 'Sila log masuk dengan akaun anda untuk membuat tuntutan.');
@@ -148,7 +148,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (op === 'balas') {
       if (!OPEN.includes(c.status)) throw new HttpsError('failed-precondition', 'Tiket ini sudah ditutup.');
       const text = clean(d.text, 800); if (text.length < 2) throw new HttpsError('invalid-argument', 'Tulis maklumat tambahan.');
-      const n = Object.values(c.m || {}).filter((m) => m.from === 'user').length; if (n >= 20) throw new HttpsError('resource-exhausted', 'Had mesej tiket dicapai. Admin akan menjawab.');
+      const n = Object.values(c.m || {}).filter((m) => m.from === 'user').length; if (n >= 20) throw new HttpsError('resource-exhausted', 'Had mesej tiket dicapai. Pasukan MYRIDERKU akan menjawab.');
       const rl = await db.ref('ratelimit/tnm_' + uid).transaction((t) => (t && now - Number(t) < 5000) ? undefined : now);
       if (!rl.committed) throw new HttpsError('resource-exhausted', 'Sila tunggu sebentar.');
       const imgs = await imgsUp(d.imgs, id + '_m' + n);

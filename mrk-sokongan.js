@@ -1,13 +1,13 @@
 /* Chat Sokongan MYRIDERKU dalam app (Rider / Vendor / Customer ↔ Admin).
-   MRKSokongan.start(role, anchorEl) — kad "Hubungi Admin" di atas anchorEl + helaian chat.
+   MRKSokongan.start(role, anchorEl) — kad "Hubungi Pasukan Sokongan MYRIDERKU" di atas anchorEl + helaian chat.
    Semua perbualan direkod di pelayan (callable `support`); tiada nombor peribadi Admin digunakan.
    Kos rendah: semak mesej baharu setiap 2 minit hanya bila app kelihatan; setiap 4 saat hanya semasa chat dibuka.
    Pautan ?sokongan=1 (daripada notifikasi push) membuka chat terus. */
 (function (g) {
   'use strict';
   var d = g.document, S = { role: null, open: false, since: 0, msgs: {}, t: null, unread: 0, card: null, ui: null, openedAt: 0 };
-  /* Bunyi "Mesej & hebahan Admin" (mrk-sound.js) — hanya bila ada balasan BAHARU daripada Admin. */
-  function ding(n) { try { if (g.RKB && g.RKB.beep) g.RKB.beep({ kind: 'msg', title: '💬 Balasan daripada Admin MYRIDERKU', body: n > 1 ? n + ' mesej baharu' : 'Buka Chat untuk membaca', tag: 'sokongan' }); } catch (_) {} }
+  /* Bunyi "Mesej & hebahan MYRIDERKU" (mrk-sound.js) — hanya bila ada balasan BAHARU daripada Admin. */
+  function ding(n) { try { if (g.RKB && g.RKB.beep) g.RKB.beep({ kind: 'msg', title: '💬 Balasan daripada Pasukan MYRIDERKU', body: n > 1 ? n + ' mesej baharu' : 'Buka Chat untuk membaca', tag: 'sokongan' }); } catch (_) {} }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var call = function (op, x) { var v = g.MYRIDERKU_V81; if (!v || !v.support) return Promise.reject(new Error('API belum dimuat')); var o = x || {}; o.as = S.role; return v.support(op, o).then(function (r) { return r.data || {}; }); };
   var hm = function (t) { try { var x = new Date(t), n = new Date(); return (x.toDateString() === n.toDateString() ? '' : x.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' }) + ' ') + x.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } };
@@ -39,10 +39,10 @@
   }
   function build() {
     if (S.ui) return S.ui;
-    var box = d.createElement('div'); box.id = 'mrs'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Chat dengan Admin');
-    box.innerHTML = '<div class="sh"><div class="hd"><span style="font-size:22px">🛟</span><b>Sokongan MYRIDERKU<small>Admin akan membalas secepat mungkin · perbualan direkod</small></b><button class="x" type="button" aria-label="Tutup">×</button></div>'
+    var box = d.createElement('div'); box.id = 'mrs'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Chat dengan Pasukan Sokongan');
+    box.innerHTML = '<div class="sh"><div class="hd"><span style="font-size:22px">🛟</span><b>Sokongan MYRIDERKU<small>Pasukan MYRIDERKU akan membalas secepat mungkin · perbualan direkod</small></b><button class="x" type="button" aria-label="Tutup">×</button></div>'
       + '<div class="ls" aria-live="polite"></div><div class="qr"></div><div class="er"></div>'
-      + '<div class="in"><textarea rows="1" maxlength="500" placeholder="Tulis mesej kepada Admin…" aria-label="Mesej"></textarea><button class="sd" type="button" aria-label="Hantar">➤</button></div></div>';
+      + '<div class="in"><textarea rows="1" maxlength="500" placeholder="Tulis mesej kepada Pasukan MYRIDERKU…" aria-label="Mesej"></textarea><button class="sd" type="button" aria-label="Hantar">➤</button></div></div>';
     d.body.appendChild(box);
     var ui = { box: box, ls: box.querySelector('.ls'), qr: box.querySelector('.qr'), er: box.querySelector('.er'), ta: box.querySelector('textarea'), sd: box.querySelector('.sd') };
     box.querySelector('.x').onclick = close;
@@ -56,8 +56,8 @@
     var ui = S.ui, list = Object.keys(S.msgs).map(function (k) { return S.msgs[k]; }).sort(function (a, b) { return a.at - b.at; });
     ui.ls.innerHTML = list.length ? list.map(function (m) {
       var me = m.from === 'user';
-      return '<div class="m ' + (me ? 'me' : 'ot') + '">' + (me ? '' : '<u>Admin MYRIDERKU</u>') + esc(m.text) + '<em>' + esc(hm(m.at)) + '</em></div>';
-    }).join('') : '<div class="em">👋 Salam! Ada soalan atau masalah?<br>Tulis mesej di bawah — Admin MYRIDERKU akan membalas di sini.</div>';
+      return '<div class="m ' + (me ? 'me' : 'ot') + '">' + (me ? '' : '<u>Pasukan Sokongan MYRIDERKU</u>') + esc(m.text) + '<em>' + esc(hm(m.at)) + '</em></div>';
+    }).join('') : '<div class="em">👋 Salam! Ada soalan atau masalah?<br>Tulis mesej di bawah — Pasukan Sokongan MYRIDERKU akan membalas di sini.</div>';
     ui.qr.style.display = list.length ? 'none' : 'flex';
     ui.qr.innerHTML = (QUICK[S.role] || []).map(function (q) { return '<button type="button">' + esc(q) + '</button>'; }).join('');
     ui.ls.scrollTop = ui.ls.scrollHeight;
@@ -65,7 +65,7 @@
   function badge() {
     if (!S.card) return; var b = S.card.querySelector('i b');
     b.textContent = S.unread > 9 ? '9+' : String(S.unread); b.style.display = S.unread ? 'block' : 'none';
-    S.card.querySelector('small').textContent = S.unread ? 'Ada balasan baharu daripada Admin' : 'Tanya apa-apa — perbualan direkod & selamat';
+    S.card.querySelector('small').textContent = S.unread ? 'Ada balasan baharu daripada Pasukan Sokongan' : 'Tanya apa-apa — perbualan direkod & selamat';
   }
   function fetchNew() {
     return call('fetch', { since: S.since }).then(function (r) {
@@ -100,7 +100,7 @@
   function mount(anchor) {
     css();
     var c = d.createElement('div'); c.className = 'msp'; c.id = 'mrkSokongan'; c.setAttribute('role', 'button'); c.tabIndex = 0;
-    c.innerHTML = '<i>💬<b></b></i><div><strong>Hubungi Admin MYRIDERKU</strong><small></small></div><u>Chat ›</u>';
+    c.innerHTML = '<i>💬<b></b></i><div><strong>Hubungi Pasukan Sokongan MYRIDERKU</strong><small></small></div><u>Chat ›</u>';
     c.onclick = open; c.onkeydown = function (e) { if (e.key === 'Enter') open(); };
     anchor.parentNode.insertBefore(c, anchor); S.card = c; badge(); try { if (g.MRKTuntutan) g.MRKTuntutan.card(S.role, c); } catch (_) {}   // Pusat Tuntutan (suis pusatTuntutan)
     d.addEventListener('visibilitychange', function () { if (!d.hidden) peek(); });

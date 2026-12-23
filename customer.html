@@ -293,7 +293,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
   <label>Alamat penuh Customer</label><textarea id="customerAddress" class="fld" rows="2" placeholder="No. rumah, nama jalan, taman/kampung, poskod dan bandar"></textarea>
   <div id="customerProfileActions" style="margin-top:8px"><button type="button" class="btn" id="saveCustomerProfile">Simpan maklumat Customer</button></div>
   <div id="waVerifyBox" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px">
-    <div id="waVerifyStatus" style="font-size:13px">OTP tidak diwajibkan untuk semua pelanggan. Sistem akan menyemak corak pesanan; pesanan mencurigakan mungkin ditahan untuk semakan Admin.</div>
+    <div id="waVerifyStatus" style="font-size:13px">OTP tidak diwajibkan untuk semua pelanggan. Sistem akan menyemak corak pesanan; pesanan mencurigakan mungkin ditahan untuk semakan Pasukan Pengesahan.</div>
   </div>
   <div style="font-size:12px;color:var(--mut);margin-top:10px">Nama &amp; nombor disimpan dalam telefon anda untuk tempahan seterusnya.</div>
 </section>
@@ -324,12 +324,12 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=109-mg"></script>
-<script src="mrk-sound.js?v=2"></script>
+<script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=140"></script>
+<script src="v81-callables.js?v=141"></script>
 <script src="mrk-wrapped.js?v=1" data-role="customer" defer></script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=22-ui"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=1-mg"></script>
 <script>
@@ -463,7 +463,7 @@ function drawPay(){ const b=$('#payInfo'); if(S.pay!=='online'){ b.style.display
   b.style.display='block';
   if(PAY&&(PAY.acc||PAY.qr)){ b.innerHTML='<b>💳 Bayar dahulu</b><br>Selepas tempahan dihantar, anda ada <b>15 minit</b> untuk bayar jumlah tepat'+(FPX_ON?'':' dan muat naik resit')+' di halaman jejak. Rider dicari selepas bayaran disahkan.<br>'+FPX_NOTE()+(PAY.bank?esc(PAY.bank)+'<br>':'')+(PAY.acc?'No. akaun: <b>'+esc(PAY.acc)+'</b> <button type="button" class="chip" id="cpAcc" style="min-height:34px;padding:4px 10px">Salin</button><br>':'')+(PAY.name?'Nama: '+esc(RKB.up(PAY.name))+'<br>':'')+(PAY.qr?'<img alt="QR bayaran" src="'+PAY.qr+'">':'')+'<span style="color:var(--mut)">Butiran ini juga ada di halaman jejak order.</span>';
     const c=$('#cpAcc'); if(c) c.onclick=()=>{ try{ navigator.clipboard.writeText(PAY.acc); c.textContent='Disalin ✓' }catch(_){} } }
-  else b.innerHTML=FPX_NOTE()+'<b>💳 Transfer / QR — bayar dahulu</b><br>Selepas tempahan dihantar, butiran akaun MYRIDERKU dipaparkan di halaman jejak. Bayar dalam 15 minit dan muat naik resit; Rider dicari selepas Admin sahkan bayaran.' }
+  else b.innerHTML=FPX_NOTE()+'<b>💳 Transfer / QR — bayar dahulu</b><br>Selepas tempahan dihantar, butiran akaun MYRIDERKU dipaparkan di halaman jejak. Bayar dalam 15 minit dan muat naik resit; Rider dicari selepas Pasukan Pengesahan sahkan bayaran.' }
 syncItem();
 $$('.opt').forEach(b=>b.onclick=()=>{S.vehicle=b.dataset.v;$$('.opt').forEach(x=>x.classList.toggle('on',x===b));price()});
 $('#rain').onchange=price;
@@ -908,8 +908,8 @@ async function send(){
     const held=result&&result.data&&result.data.status==='semakan_admin';
     const opened=sendWA(buildMsg());   // WhatsApp dibuka hanya selepas order benar-benar masuk
     afterSend(trackUrl);
-    if(held) $('#reas').textContent='Pesanan diterima dan sedang disemak oleh Admin. Rider belum ditugaskan sehingga semakan selesai.';
-    if(result&&result.data&&result.data.payment) $('#reas').textContent='Order diterima ✅ Sila BAYAR dalam 15 minit dan muat naik resit di halaman jejak (tekan butang di atas). Rider dicari selepas Admin sahkan bayaran.';
+    if(held) $('#reas').textContent='Pesanan diterima dan sedang disemak oleh Pasukan Pengesahan. Rider belum ditugaskan sehingga semakan selesai.';
+    if(result&&result.data&&result.data.payment) $('#reas').textContent='Order diterima ✅ Sila BAYAR dalam 15 minit dan muat naik resit di halaman jejak (tekan butang di atas). Rider dicari selepas Pasukan Pengesahan sahkan bayaran.';
     if(!opened) note('Order dah masuk ✅. Tekan <a href="'+waUrl(buildMsg())+'" target="_blank" rel="noopener" style="color:#fbbf24;font-weight:800">di sini untuk hantar salinan ke WhatsApp</a> (pilihan).','#0b2a4a');
   };
   Promise.race([MYRIDERKU_V81.createOrder(payload),timeout]).then(done).catch(async e=>{
@@ -921,7 +921,7 @@ async function send(){
     if(/failed-precondition|permission-denied|resource-exhausted|invalid-argument/.test(String(code||''))&&e.message){   // ditolak pelayan dengan sebab jelas (cth. akaun baharu: satu pesanan tunai)
       setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='⚠️ '+e.message; note('⚠️ <b>Order belum masuk.</b> '+RKB.esc(e.message)); return;
     }
-    const why=code==='TIMEOUT'?'Talian lemah atau tiada internet.':code==='PERMISSION_DENIED'?'Sistem tidak membenarkan tempahan ini. Sila hubungi Admin dengan kod ralat untuk semakan.':'Sambungan bermasalah.';
+    const why=code==='TIMEOUT'?'Talian lemah atau tiada internet.':code==='PERMISSION_DENIED'?'Sistem tidak membenarkan tempahan ini. Sila hubungi Pasukan Sokongan MYRIDERKU dengan kod ralat untuk semakan.':'Sambungan bermasalah.';
     setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='⚠️ Order belum masuk. '+why+' Tekan sekali lagi atau lihat bawah ringkasan.';
     note('⚠️ <b>Order belum masuk ke sistem rider.</b> '+why+'<br>Anda boleh <b>tekan sekali lagi</b> untuk cuba semula, atau <a href="#" id="waonly" style="color:#fbbf24;font-weight:800">hantar terus melalui WhatsApp (tanpa jejak live)</a>.');
     const w=$('#waonly'); if(w) w.onclick=ev=>{ ev.preventDefault(); finish(); sendWA(buildMsg()); afterSend(''); };
@@ -1161,7 +1161,7 @@ try{ const last=localStorage.getItem('rkb-last');
   if(last&&RKB.ok) RKB.db.ref('orders/'+last+'/status').once('value').then(v=>{const st=v.val(); if(st&&st!=='selesai'&&st!=='batal') $('#install').insertAdjacentHTML('beforebegin',`<a href="customer-track.html?id=${last}" style="display:block;margin:14px 18px 0;background:#0b2a4a;border:1px solid #3b82f6;border-radius:16px;padding:12px 14px;color:#93c5fd;font-weight:800;text-decoration:none;text-align:center">📡 Order aktif anda: ${st} · tekan untuk jejak</a>`)}).catch(()=>{}) }catch(_){}
 </script>
 <script src="myriderku-standard.js?v=1"></script>
-<script src="health-check.js?v=79"></script>
+<script src="health-check.js?v=80"></script>
 <style>
 .leaflet-container.myr-map-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;border-radius:0!important;background:#fff}
 .myr-map-fs-exit{position:absolute;top:12px;right:12px;z-index:10000;border:0;border-radius:12px;padding:10px 13px;background:#111827;color:#fff;font-weight:700;box-shadow:0 2px 10px #0003}
@@ -1204,6 +1204,6 @@ try{ const last=localStorage.getItem('rkb-last');
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!f.servisRumah||document.getElementById('svLink'))return;var a=document.createElement('a');a.id='svLink';a.href='servis.html';a.style.cssText='display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none';a.innerHTML='<span style="font-size:24px">🛠️</span><span style="flex:1"><b>Servis Rumah</b><br><small style="color:#8A7A78">Tukang, elektrik, aircond, cuci rumah — penyedia disahkan</small></span><span>›</span>';(document.getElementById('boLink')||g).after(a);var b=document.createElement('a');b.id='swLink';b.href='servis.html?jenis=sewa';b.style.cssText=a.style.cssText;b.innerHTML='<span style="font-size:24px">🎪</span><span style="flex:1"><b>Sewa Barang Kenduri</b><br><small style="color:#8A7A78">Khemah, kerusi, meja, periuk besar, PA system — hantar &amp; pasang</small></span><span>›</span>';a.after(b)}).catch(function(){})})();
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!f.pasar||document.getElementById('klLink'))return;var a=document.createElement('div');a.id='klLink';a.style.cssText='display:flex;gap:8px;margin:10px 0';a.innerHTML=[['Jawatan Kosong','💼','Jawatan Kosong'],['Rumah & Bilik Sewa','🏠','Rumah Sewa'],['Kelas & Tuisyen','📚','Kelas']].map(function(x){return '<a href="pasar.html?cat='+encodeURIComponent(x[0])+'" style="flex:1;text-align:center;padding:10px 6px;border-radius:14px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none;font-weight:700;font-size:13px"><span style="font-size:22px;display:block">'+x[1]+'</span>'+x[2]+'</a>'}).join('');(document.getElementById('swLink')||document.getElementById('svLink')||g).after(a)}).catch(function(){})})();
 </script>
-<script src="mrk-cadangan.js?v=1"></script>
+<script src="mrk-cadangan.js?v=2"></script>
 </body>
 </html>

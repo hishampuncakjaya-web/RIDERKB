@@ -26,7 +26,7 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}input,selec
       <label for="acc">Nombor akaun</label><input id="acc" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="cth: 512345678901">
       <label for="nm">Nama pemegang akaun</label><input id="nm" maxlength="80" autocomplete="name" placeholder="Seperti tertera dalam buku / aplikasi bank">
       <label class="chk"><input type="checkbox" id="ok"><span>Saya sahkan akaun ini milik saya, dan nama pemegang akaun sama dengan nama yang saya daftar di MYRIDERKU.</span></label>
-      <div class="mut" style="margin-top:10px">Maklumat bank hanya boleh dilihat oleh anda dan Admin MYRIDERKU. Setiap kali maklumat ditukar, Admin akan menyemaknya semula sebelum sebarang pengeluaran dibuat. Langkah ini untuk melindungi pendapatan anda.</div>
+      <div class="mut" style="margin-top:10px">Maklumat bank hanya boleh dilihat oleh anda dan Pasukan MYRIDERKU. Setiap kali maklumat ditukar, Pasukan MYRIDERKU akan menyemaknya semula sebelum sebarang pengeluaran dibuat. Langkah ini untuk melindungi pendapatan anda.</div>
       <button class="btn" id="go" type="button">Simpan &amp; hantar untuk pengesahan</button><div class="mut" id="res" style="margin-top:8px" role="status"></div></div>
   </div>
 </main></div>
@@ -43,12 +43,12 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}input,selec
   window.__as=as; window.__ap=ap;
 })();
 </script>
-<script src="v81-callables.js?v=140"></script>
+<script src="v81-callables.js?v=141"></script>
 <script>
 (function(){
   var as=window.__as, ap=window.__ap, app=ap?firebase.app(ap):firebase.app(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-  var ST={pending:'Sedang disemak Admin',verified:'Disahkan',rejected:'Ditolak'};
+  var ST={pending:'Sedang disemak oleh Pasukan Pengesahan',verified:'Disahkan',rejected:'Ditolak'};
   $('back').href=as==='customer'?'customer.html':as==='mentor'?(ap?'pembimbing.html?as='+ap:'pembimbing.html'):as+'.html';
   if(/[?&]from=pengeluaran\b/.test(location.search)) $('back').href='pengeluaran.html?as='+as+(as==='mentor'&&ap?'&app='+ap:'');
   function show(d){
@@ -58,7 +58,7 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}input,selec
     $('cur').innerHTML='<div class="mut">AKAUN BANK ANDA</div><div class="big">'+esc(d.bankName)+' '+esc(d.account)+'</div><div>'+esc(d.accountName)+'</div>'+
       '<div style="margin-top:8px"><span class="st '+esc(d.status)+'">'+esc(ST[d.status]||d.status)+'</span></div>'+
       (d.status==='rejected'&&d.note?'<div style="margin-top:8px;color:#9b1111"><b>Sebab:</b> '+esc(d.note)+'</div>':'')+
-      (d.status==='pending'?'<div class="mut" style="margin-top:8px">Pengeluaran boleh dibuat selepas Admin mengesahkan akaun ini.</div>':'');
+      (d.status==='pending'?'<div class="mut" style="margin-top:8px">Pengeluaran boleh dibuat selepas Pasukan Pengesahan mengesahkan akaun ini.</div>':'');
     $('fT').textContent=d.status==='rejected'?'Betulkan maklumat bank':'Tukar maklumat bank';
     if(d.bankCode) $('bank').value=d.bankCode; if(d.accountName&&!$('nm').value) $('nm').value=d.accountName;
   }
@@ -71,7 +71,7 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}input,selec
     if(!p.confirm){ $('res').textContent='Sila tandakan pengesahan pemilikan akaun.'; return; }
     $('go').disabled=true; $('res').textContent='Menyimpan…';
     V.bankSave(p).then(function(r){ var d=r.data||{}; $('acc').value=''; $('ok').checked=false;
-      $('res').textContent=d.unchanged?'Tiada perubahan.':'Disimpan ✅ Admin akan menyemak sebelum pengeluaran dibenarkan.'; load(); })
+      $('res').textContent=d.unchanged?'Tiada perubahan.':'Disimpan ✅ Pasukan MYRIDERKU akan menyemak sebelum pengeluaran dibenarkan.'; load(); })
      .catch(function(e){ $('res').textContent=(e&&e.message)||'Tidak berjaya.'; }).then(function(){ $('go').disabled=false; });
   };
   app.auth().onAuthStateChanged(function(u){ if(u) return load(); $('msg').innerHTML='Sila log masuk dahulu di <a href="'+esc($('back').getAttribute('href'))+'">app</a>.'; });

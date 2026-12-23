@@ -130,7 +130,7 @@
     try {
       var r = await B('saya'), h = '';
       if (!r.status || r.status === 'tolak') {
-        h = '<div class="ps-card ps-f"><b>🏭 Daftar sebagai Pembekal Borong</b><div class="ps-mut">Untuk Vendor MYRIDERKU yang telah diluluskan. Admin menyemak pendaftaran SSM sebelum anda boleh menjual borong.</div>'
+        h = '<div class="ps-card ps-f"><b>🏭 Daftar sebagai Pembekal Borong</b><div class="ps-mut">Untuk Vendor MYRIDERKU yang telah diluluskan. Pasukan Pengesahan menyemak pendaftaran SSM sebelum anda boleh menjual borong.</div>'
           + (r.status === 'tolak' ? '<div class="ps-safe">Permohonan lepas ditolak: ' + esc(r.sebab) + '</div>' : '')
           + '<label>Nama perniagaan berdaftar</label><input id="dN" maxlength="60"><label>No. pendaftaran SSM</label><input id="dS" maxlength="20" placeholder="202301234567"><label>Jenis</label><select id="dJ"><option>Pemborong</option><option>Pengilang</option><option>Pengedar</option><option>Petani/Nelayan</option></select>'
           + '<label>Gambar sijil SSM (pilihan, membantu semakan)</label><input id="dD" type="file" accept="image/*"><button type="button" class="ps-btn" id="dGo">Hantar permohonan</button><div id="dE" style="color:#B42318;font-size:13px"></div></div>';

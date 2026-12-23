@@ -20,7 +20,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   const real = (req) => { const t = req.auth && req.auth.token || {}; if (t.firebase && t.firebase.sign_in_provider === 'anonymous') throw new HttpsError('permission-denied', 'Sila log masuk dengan akaun sebenar untuk Pesan Bersama.'); };
   const short = (n) => { const p = String(n || 'Rakan').trim().split(/\s+/); return (p[0] || 'Rakan').slice(0, 14) + (p[1] ? ' ' + p[1][0] + '.' : ''); };
   const nameOf = async (uid) => { const [c, r, v] = await Promise.all([val('customers/' + uid + '/name'), val('riders/' + uid + '/name'), val('vendors/' + uid + '/name')]); return short(c || r || v); };
-  const need = async () => { if (!(await on())) throw new HttpsError('failed-precondition', 'Pesan Bersama belum diaktifkan oleh Admin MYRIDERKU.'); };
+  const need = async () => { if (!(await on())) throw new HttpsError('failed-precondition', 'Pesan Bersama belum diaktifkan oleh Pasukan MYRIDERKU.'); };
   async function load(gid) {
     if (!GID.test(String(gid || ''))) throw new HttpsError('invalid-argument', 'Pautan kumpulan tidak sah.');
     const g = await val('grup/' + gid); if (!g) throw new HttpsError('not-found', 'Kumpulan tidak ditemui.');

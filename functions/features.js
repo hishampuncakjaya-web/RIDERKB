@@ -39,7 +39,7 @@ const FEATURES = [
   { k: 'topup', label: 'Top Up Wallet Rider & Vendor (Billplz FPX, RM10–RM1000)', built: true, def: false,
     needs: 'Sudah dibina (butang Top Up dalam Wallet Rider & Vendor; dikreditkan selepas webhook Billplz sah; caj pemprosesan ditanggung pembayar). Perlu kunci Billplz & Bayaran Online AKTIF. Top up manual melalui Admin kekal.' },
   { k: 'kedaiDicari', label: 'Kedai Dicari (permintaan sebenar: pesanan Tempah & carian tanpa hasil)', built: true, def: false,
-    needs: 'Sudah dibina. Nama hanya dipaparkan selepas Admin lulus di Admin › Kedai Dicari.' },
+    needs: 'Sudah dibina. Nama hanya dipaparkan selepas Pasukan Pengesahan lulus di Admin › Kedai Dicari.' },
   { k: 'sokongKedai', label: 'Sokong Kedai & Cadang Kedai Baharu (pelanggan)', built: true, def: false,
     needs: 'Sudah dibina. Aktifkan bersama Kedai Dicari.' },
   { k: 'jemputPeniaga', label: 'Jemput Peniaga (Rider & Vendor kongsi pautan jemputan)', built: true, def: false,
@@ -94,16 +94,16 @@ const FEATURES = [
     needs: 'Sudah dibina. Dikira dari ping GPS sebenar semasa ONLINE di Command Centre. Tiada komisen atau pendapatan dipaparkan.' },
   { k: 'hantarHadiah', label: '🎁 Hantar Hadiah (pesan dari kedai untuk orang lain: nama & telefon penerima, kad ucapan, mod kejutan)', built: true, def: false,
     needs: 'Sudah dibina di atas pesanan kedai + penghantaran sedia ada. Harga, komisen & wallet tidak berubah.' },
-  { k: 'sumbangHidangan', label: '🤲 Sumbang Hidangan (pelanggan belanja hidangan untuk penerima disahkan Admin: rumah anak yatim, tahfiz, asnaf)', built: true, def: false,
+  { k: 'sumbangHidangan', label: '🤲 Sumbang Hidangan (pelanggan belanja hidangan untuk penerima disahkan oleh Pasukan Pengesahan: rumah anak yatim, tahfiz, asnaf)', built: true, def: false,
     needs: 'Sudah dibina. Daftar penerima di Admin › Sumbang Hidangan dahulu (lokasi & had sehari). Bayar online sahaja. Harga, komisen & wallet tidak berubah.' },
-  { k: 'kotakCadangan', label: '💡 Kotak Cadangan (Pelanggan, Rider & Vendor hantar cadangan / masalah / pujian kepada Admin; Admin tetapkan status & balas)', built: true, def: false,
+  { k: 'kotakCadangan', label: '💡 Kotak Cadangan (Pelanggan, Rider & Vendor hantar cadangan / masalah / pujian kepada Pasukan MYRIDERKU; Admin tetapkan status & balas)', built: true, def: false,
     needs: 'Sudah dibina. Kos sifar. Gambar (pilihan) perlukan Cloudinary. Urus di Admin › Kotak Cadangan.' },
   { k: 'iklanPasar', label: '⭐ Iklan Tonjol Pasar (iklan jual-beli / kerja / rumah sewa dipaparkan di atas senarai; pengiklan bayar pakej, Admin sahkan resit)', built: true, def: false,
     needs: 'Sudah dibina. Pendapatan terus MYRIDERKU; tiada kaitan dengan komisen atau wallet. Perlukan suis Pasar AKTIF, maklumat bayaran awam & Cloudinary (resit). Harga di Admin › Iklan & Vendor Pro.' },
   { k: 'iklanKedai', label: '📣 Iklan Kedai (Kedai Ditaja di laman utama pelanggan; Vendor bayar pakej, Admin sahkan resit)', built: true, def: false,
     needs: 'Sudah dibina. Pendapatan terus MYRIDERKU; formula komisen tidak disentuh. Vendor bayar ke akaun MYRIDERKU (maklumat bayaran awam) + resit — perlukan Cloudinary untuk resit. Tetapkan harga di Admin › Iklan & Vendor Pro.' },
   { k: 'vendorPro', label: '📊 Vendor Pro (laporan jualan lanjutan, waktu puncak, menu tak laku, pelanggan berulang, banding kawasan)', built: true, def: false,
-    needs: 'Sudah dibina. Laporan asas 7 hari percuma untuk semua Vendor; Pro berbayar melalui resit yang disahkan Admin (perlukan Cloudinary).' },
+    needs: 'Sudah dibina. Laporan asas 7 hari percuma untuk semua Vendor; Pro berbayar melalui resit yang disahkan oleh Pasukan Pengesahan (perlukan Cloudinary).' },
   { k: 'hantarBarang', label: '📦 Hantar Barang & Dokumen (jenis bungkusan, penerima wajib, nilai diisytihar, sahkan bukan barang larangan)', built: true, def: false,
     needs: 'Sudah dibina di atas servis Bungkusan / Pos sedia ada. Harga, escrow, komisen & aliran bayaran tidak berubah.' },
   { k: 'pasarBorong', label: '🏭 Pasar Borong Tempatan (pembekal disahkan SSM, harga ikut kuantiti, MOQ, Minta Sebut Harga)', built: true, def: false,
@@ -113,7 +113,7 @@ const FEATURES = [
   { k: 'tolongBelikan', label: '🛍️ Tolong Belikan (senarai belian, had belanja, resit bergambar oleh Rider)', built: true, def: false,
     needs: 'Sudah dibina di atas servis Beli Barang. Barang dibayar tunai kepada Rider ikut resit (≤ had). Tambang & escrow sedia ada.' },
   { k: 'servisRumah', label: '🛠️ Servis Rumah (tukang, elektrik, aircond, cuci rumah — penyedia disahkan, tempah slot, bayar online)', built: true, def: false,
-    needs: 'Sudah dibina. Melalui pesanan kedai sedia ada tanpa penghantaran (markup sama, K1 bayar dahulu, escrow & settlement sama). Penyedia perlu kelulusan Admin.' },
+    needs: 'Sudah dibina. Melalui pesanan kedai sedia ada tanpa penghantaran (markup sama, K1 bayar dahulu, escrow & settlement sama). Penyedia perlu kelulusan Pasukan Pengesahan.' },
   { k: 'titikAmbil', label: '📍 Titik Ambil (kedai rakan simpan parcel Hantar Barang; penerima ambil dengan kod 6 digit)', built: true, def: false,
     needs: 'Sudah dibina di atas Hantar Barang (tambang biasa). Fasa 1 tiada bayaran kepada kedai — perlu kelulusan Pengasas untuk bayaran.' },
   { k: 'wrapped', label: '🎁 MYRIDERKU Wrapped (ringkasan tahunan untuk dikongsi)', built: true, def: false,
@@ -135,7 +135,7 @@ module.exports = (db, isAdmin, checks = {}) => {
   /** Untuk fungsi lain: true jika ciri aktif. */
   async function isOn(k) { const f = BY[k]; if (!f) return false; return onOf(f, await stored()); }
   async function require(k, msg) {
-    if (!(await isOn(k))) throw new HttpsError('failed-precondition', msg || ((BY[k] || {}).label || k) + ' belum diaktifkan oleh Admin MYRIDERKU.');
+    if (!(await isOn(k))) throw new HttpsError('failed-precondition', msg || ((BY[k] || {}).label || k) + ' belum diaktifkan oleh Pasukan MYRIDERKU.');
   }
 
   const api = {};

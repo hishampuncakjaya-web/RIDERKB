@@ -14,7 +14,7 @@ const { HttpsError } = require('firebase-functions/v2/https');
 
 const DAY = 864e5;
 const CATS = ['Makanan kering & runcit', 'Minuman', 'Sayur, buah & basah', 'Bungkusan & pakai buang', 'Kebersihan & dobi', 'Kosmetik & kesihatan', 'Pakaian & tekstil', 'Perkakasan & binaan', 'Lain-lain'];
-const ST = { menunggu: 'Menunggu semakan Admin', lulus: 'Pembekal disahkan', tolak: 'Ditolak', gantung: 'Digantung' };
+const ST = { menunggu: 'Menunggu semakan Pasukan Pengesahan', lulus: 'Pembekal disahkan', tolak: 'Ditolak', gantung: 'Digantung' };
 const RFQ_DAYS = 3, MAX_ITEMS = 200, MAX_RFQ_OPEN = 5;
 const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n || 80);
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;

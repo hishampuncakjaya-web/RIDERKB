@@ -5,7 +5,7 @@
        push/o/{orderId}/{hash}    = { t, at }      (pelanggan tanpa log masuk yang menjejak pesanan; dibuang bila pesanan tamat)
    - Penghantaran: FCM HTTP v1 melalui firebase-admin (kelayakan akaun perkhidmatan Cloud Functions; tiada kunci rahsia tambahan).
      Mesej "data sahaja" — sw.js memaparkan notifikasi (tajuk, teks, pautan).
-   - FAIL-CLOSED: suis Kunci Ciri `pushTelefon` (lalai MATI) dan kunci awam Web Push (VAPID) mesti ditetapkan oleh Admin.
+   - FAIL-CLOSED: suis Kunci Ciri `pushTelefon` (lalai MATI) dan kunci awam Web Push (VAPID) mesti ditetapkan oleh Pasukan MYRIDERKU.
    - Kawalan: had 80 push / pengguna / hari; token tidak sah dibuang automatik; ralat push TIDAK menjejaskan operasi asal.
    - Pencetus pesanan dipanggil oleh fungsi pencetus RTDB berasingan (index.js) — kod tempahan/pembayaran tidak diubah.
      Di backend Vercel (tiada pencetus RTDB), lib/inline-triggers.js memanggil pengendali yang sama selepas setiap fungsi.
@@ -140,7 +140,7 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
   api.pushRegister = async (req) => {
     const d = req.data || {}, t = String(d.token || '');
     if (!TOKEN.test(t)) throw new HttpsError('invalid-argument', 'Token peranti tidak sah.');
-    if (!(await active())) throw new HttpsError('failed-precondition', 'Notifikasi telefon belum diaktifkan oleh Admin MYRIDERKU.');
+    if (!(await active())) throw new HttpsError('failed-precondition', 'Notifikasi telefon belum diaktifkan oleh Pasukan MYRIDERKU.');
     const h = hash(t), at = Date.now();
     if (d.orderId) {
       const id = String(d.orderId); if (!OID.test(id)) throw new HttpsError('invalid-argument', 'Pesanan tidak sah.');

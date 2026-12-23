@@ -2,7 +2,7 @@
    Prinsip:
    - Satu bilik sembang bagi setiap akaun + peranan; semua mesej direkod (bukti), nombor peribadi Admin tidak digunakan.
    - Tiada wang, komisen, wallet atau data pesanan diubah. Hanya support/* ditulis (pelayan sahaja; rules lalai menolak klien).
-   - Pengguna yang belum diluluskan / digantung TETAP boleh menghubungi Admin (itulah saat mereka paling perlu bantuan),
+   - Pengguna yang belum diluluskan / digantung TETAP boleh menghubungi Pasukan Sokongan MYRIDERKU (itulah saat mereka paling perlu bantuan),
      tetapi mesti mempunyai rekod akaun bagi peranan itu.
    - Kawalan kos: 500 aksara, 1 mesej / 0.8 s, maksimum 60 mesej sehari bagi setiap pengguna; Admin tanpa had harian.
    - Push (pilihan) melalui modul push sedia ada apabila Admin membalas; jika push tidak aktif, lencana dalam app tetap muncul.
@@ -88,7 +88,7 @@ module.exports = (db, isAdmin, opts = {}) => {
       if (fast) throw new HttpsError('resource-exhausted', 'Terlalu pantas. Cuba sebentar lagi.');
       let over = false;
       await db.ref('support/day/' + ymd(now) + '/' + uid).transaction((n) => { n = Number(n) || 0; if (n >= PER_DAY) { over = true; return; } over = false; return n + 1; });
-      if (over) throw new HttpsError('resource-exhausted', 'Had ' + PER_DAY + ' mesej sehari dicapai. Admin akan membalas mesej anda.');
+      if (over) throw new HttpsError('resource-exhausted', 'Had ' + PER_DAY + ' mesej sehari dicapai. Pasukan Sokongan MYRIDERKU akan membalas mesej anda.');
       let vt = null; if (role === 'customer' && opts.vip) { try { vt = await opts.vip.tierOf(uid); } catch (_) {} }
       const prio = vt === 'emas' || vt === 'platinum';   // 🎁 sokongan keutamaan VIP
       const id = await write(key, Object.assign({ uid, role, name: clean(p.name, 60) || LABEL[role] }, prio ? { vip: vt } : {}), { from: 'user', by: uid, text, at: now }, 'unA');
@@ -132,7 +132,7 @@ module.exports = (db, isAdmin, opts = {}) => {
       let pushed = 0;
       if (push) {
         const url = role === 'customer' ? 'customer-shop.html?sokongan=1' : role + '.html?sokongan=1';
-        const r = await push.toUser(uid, [role], { title: '💬 Mesej daripada Admin MYRIDERKU', body: text.slice(0, 120), url, tag: 'sup-' + key }).catch(() => ({ sent: 0 }));
+        const r = await push.toUser(uid, [role], { title: '💬 Mesej daripada Pasukan Sokongan MYRIDERKU', body: text.slice(0, 120), url, tag: 'sup-' + key }).catch(() => ({ sent: 0 }));
         pushed = Number(r && r.sent) || 0;
       }
       return { ok: true, id, at: now, pushed };

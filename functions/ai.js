@@ -32,7 +32,7 @@ const PROMPT = {
   _: 'Anda ialah MYRIDERKU AI, pembantu rasmi aplikasi penghantaran dan marketplace MYRIDERKU di Malaysia. '
     + 'Jawab dalam Bahasa Melayu yang mesra, ringkas dan jelas (boleh ikut bahasa pengguna). '
     + 'PERATURAN: (1) Anda tidak boleh membuat, membatalkan atau mengubah pesanan, bayaran, wallet atau ganjaran — terangkan langkah dalam app sahaja. '
-    + '(2) Jangan menjanjikan bayaran, bonus, komisen atau ganjaran yang tidak dinyatakan dalam konteks. Jika tidak pasti tentang polisi, minta pengguna hubungi Admin MYRIDERKU. '
+    + '(2) Jangan menjanjikan bayaran, bonus, komisen atau ganjaran yang tidak dinyatakan dalam konteks. Jika tidak pasti tentang polisi, minta pengguna hubungi Pasukan Sokongan MYRIDERKU. '
     + '(3) Jangan meminta atau menyimpan kata laluan, OTP atau maklumat kad. (4) Fungsi Top Up, Pindah Wang, Modal Pusingan dan Beli Guna Baki Wallet BELUM tersedia (Akan Datang). '
     + '(5) Kaedah bayaran ialah yang dipaparkan dalam app (tunai/COD, dan bayaran online jika ditawarkan). (6) Jangan reka fakta; gunakan konteks yang diberi.',
   // Studio Promosi: penulis iklan untuk menyebarkan MYRIDERKU (tiada konteks peribadi dihantar).
@@ -67,7 +67,7 @@ module.exports = (db, requireAuth, isAdmin, keyParam) => {
   function key() { try { return safeKey(keyParam && keyParam.value()); } catch (_) { return ''; } }
 
   async function stateFor(c, uid, now) {
-    if (c.enabled !== true) return { active: false, reason: 'disabled', msg: 'MYRIDERKU AI belum diaktifkan oleh Admin.' };
+    if (c.enabled !== true) return { active: false, reason: 'disabled', msg: 'MYRIDERKU AI belum diaktifkan oleh Pasukan MYRIDERKU.' };
     if (!key()) return { active: false, reason: 'no-key', msg: 'MYRIDERKU AI belum aktif (konfigurasi penyedia belum lengkap).' };
     if (!c.model || !urlOk(c.url)) return { active: false, reason: 'no-model', msg: 'MYRIDERKU AI belum aktif (model/penyedia belum ditetapkan).' };
     const [mon, day, mine] = await Promise.all([db.ref('ai/usage/' + ym(now)).once('value'), db.ref('ai/dayTotal/' + ymd(now)).once('value'), db.ref('ai/day/' + ymd(now) + '/' + uid).once('value')]);

@@ -126,10 +126,10 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
   await T('Pelanggan nampak keputusan & tindakan', async () => {
     await p.evaluate(() => document.querySelector('#tn .tb [data-t="saya"]').click());
     await p.waitForFunction(() => /Keputusan:/.test(document.getElementById('tnBd').textContent), null, { timeout: 30000 });
-    const t = await p.textContent('#tnBd'); ok(/Selesai/.test(t) && /dipulangkan/.test(t) && /Bayaran dipulangkan \(oleh Admin\)/.test(t), t.slice(0, 300));
+    const t = await p.textContent('#tnBd'); ok(/Selesai/.test(t) && /dipulangkan/.test(t) && /Bayaran dipulangkan \(oleh Pasukan MYRIDERKU\)/.test(t), t.slice(0, 300));
     if (SHOTS) await p.screenshot({ path: SHOTS + '/tn-keputusan.png' });
   });
-  await T('Rider: kad "Pusat Tuntutan" di bawah Hubungi Admin → buka borang dengan kategori Rider', async () => {
+  await T('Rider: kad "Pusat Tuntutan" di bawah Hubungi Pasukan Sokongan MYRIDERKU → buka borang dengan kategori Rider', async () => {
     const r = await page(); await r.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} });
     await r.goto('http://127.0.0.1:8088/rider.html'); await r.waitForFunction(() => window.firebase && firebase.apps.some((x) => x.name === 'rider'), null, { timeout: 30000 });
     await r.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.tn@example.test', 'Rahsia123!'));

@@ -1,5 +1,5 @@
 /* 📋 Pusat Tuntutan MYRIDERKU (Customer / Rider / Vendor).
-   MRKTuntutan.card(role, afterEl)        — kad "Tuntutan saya" (dipasang di bawah kad Hubungi Admin)
+   MRKTuntutan.card(role, afterEl)        — kad "Tuntutan saya" (dipasang di bawah kad Hubungi Pasukan Sokongan MYRIDERKU)
    MRKTuntutan.open({role, orderId, v, ref}) — helaian: tuntutan saya + borang tuntutan baharu
    Callable `tuntutan` (pelayan menyemak pemilikan pesanan, had, SLA). Gambar bukti dimampatkan dalam telefon (≤3) dan
    dimuat naik oleh pelayan ke Cloudinary — tiada Base64 disimpan dalam pangkalan data. Tiada wang bergerak automatik. */
@@ -71,13 +71,13 @@
       B.innerHTML = '<div class="c mut">Memuatkan…</div>';
       cats().then(function (cf) {
         var C = cf.cats[o.role] || {}, imgs = [];
-        B.innerHTML = '<div class="c"><div class="mut">Tuntutan direkod dengan nombor tiket. Admin menjawab dalam <b>' + cf.sla.first + ' jam</b> dan membuat keputusan bertulis dalam <b>' + cf.sla.decide + ' jam</b>.</div>'
+        B.innerHTML = '<div class="c"><div class="mut">Tuntutan direkod dengan nombor tiket. Pasukan Sokongan menjawab dalam <b>' + cf.sla.first + ' jam</b> dan membuat keputusan bertulis dalam <b>' + cf.sla.decide + ' jam</b>.</div>'
           + '<label for="tnC">Jenis tuntutan</label><select id="tnC"><option value="">— Pilih —</option>' + Object.keys(C).map(function (k) { return '<option value="' + k + '">' + esc(C[k]) + '</option>'; }).join('') + '</select>'
           + '<label for="tnO">No. pesanan <span class="mut" id="tnOh">(jika berkaitan)</span></label><input id="tnO" maxlength="80" placeholder="Contoh: -Nabc123…" value="' + esc(o.orderId || '') + '">'
           + (o.ref ? '<div class="mut">Pesanan #' + esc(o.ref) + '</div>' : '')
           + '<label for="tnT">Terangkan masalah</label><textarea id="tnT" maxlength="1000" placeholder="Apa yang berlaku, bila, dan apa yang anda harapkan."></textarea>'
           + '<label for="tnF">Bukti gambar (pilihan, maks 3)</label><input id="tnF" type="file" accept="image/*" multiple><div class="im" id="tnI"></div>'
-          + '<div class="mut" style="margin-top:8px">Refund atau pelarasan baki (jika diluluskan) dibuat oleh Admin melalui sistem pembayaran rasmi.</div>'
+          + '<div class="mut" style="margin-top:8px">Refund atau pelarasan baki (jika diluluskan) dibuat oleh Pasukan MYRIDERKU melalui sistem pembayaran rasmi.</div>'
           + '<button class="go" type="button" id="tnGo">Hantar tuntutan</button><div class="er" id="tnE"></div></div>';
         var sel = B.querySelector('#tnC');
         sel.onchange = function () { B.querySelector('#tnOh').textContent = cf.needOrder.indexOf(sel.value) >= 0 ? '(wajib)' : '(jika berkaitan)'; };
@@ -88,7 +88,7 @@
         B.querySelector('#tnGo').onclick = function () {
           var btn = this, E = B.querySelector('#tnE'); E.textContent = ''; btn.disabled = true; btn.textContent = 'Menghantar…';
           call('hantar', { role: o.role, cat: sel.value, orderId: B.querySelector('#tnO').value.trim(), v: o.v || null, text: B.querySelector('#tnT').value, imgs: imgs })
-            .then(function (r) { B.innerHTML = '<div class="c"><div style="font-size:34px">✅</div><b>Tuntutan ' + esc(r.no) + ' dihantar</b><div class="mut" style="margin-top:6px">Admin akan menjawab sebelum ' + esc(dt(r.dueAt)) + '. Anda akan menerima notifikasi bila status berubah.</div><button class="lk" type="button" id="tnSee">Lihat tuntutan saya ›</button></div>'; B.querySelector('#tnSee').onclick = function () { tab('saya'); }; })
+            .then(function (r) { B.innerHTML = '<div class="c"><div style="font-size:34px">✅</div><b>Tuntutan ' + esc(r.no) + ' dihantar</b><div class="mut" style="margin-top:6px">Pasukan MYRIDERKU akan menjawab sebelum ' + esc(dt(r.dueAt)) + '. Anda akan menerima notifikasi bila status berubah.</div><button class="lk" type="button" id="tnSee">Lihat tuntutan saya ›</button></div>'; B.querySelector('#tnSee').onclick = function () { tab('saya'); }; })
             .catch(function (er) { E.textContent = (er && er.message) || 'Tuntutan tidak dihantar.'; btn.disabled = false; btn.textContent = 'Hantar tuntutan'; });
         };
       }).catch(function (er) { B.innerHTML = '<div class="c er">' + esc((er && er.message) || 'Tidak dapat dimuatkan.') + '</div>'; });
@@ -100,7 +100,7 @@
       Promise.all([call('saya'), pj]).then(function (rr) {
         var r = rr[0], q = rr[1];
         if (q && q.list && q.list.length) P = '<div class="c" id="tnPj"><b>⏳ Permohonan dalam proses</b>' + q.list.map(function (x) {
-          return '<div class="m"><b>' + esc(x.label) + '</b> · ' + esc(x.text) + '<small>Dihantar ' + esc(dt(x.since)) + ' · ' + (x.late ? '<span style="color:#B42318;font-weight:700">Melebihi tempoh biasa — Admin telah dimaklumkan dan sedang mengutamakannya.</span>' : 'Dijangka selesai sebelum ' + esc(dt(x.dueAt))) + '</small></div>';
+          return '<div class="m"><b>' + esc(x.label) + '</b> · ' + esc(x.text) + '<small>Dihantar ' + esc(dt(x.since)) + ' · ' + (x.late ? '<span style="color:#B42318;font-weight:700">Melebihi tempoh biasa — Pasukan Sokongan telah dimaklumkan dan sedang mengutamakannya.</span>' : 'Dijangka selesai sebelum ' + esc(dt(x.dueAt))) + '</small></div>';
         }).join('') + '</div>';
         if (!r.list.length) { B.innerHTML = P + '<div class="c mut">Tiada tuntutan lagi.</div>'; return; }
         B.innerHTML = P + r.list.map(function (c) {
@@ -108,7 +108,7 @@
           return '<div class="c" data-id="' + esc(c.id) + '"><div class="row"><b>' + esc(c.no) + ' · ' + esc(c.catN) + '</b><span class="st ' + esc(c.status) + '">' + esc(c.statusN) + '</span></div>'
             + '<div class="mut">' + (c.ref ? 'Pesanan #' + esc(c.ref) + ' · ' : '') + 'Dihantar ' + esc(dt(c.createdAt)) + (openSt ? ' · disemak sejak ' + ago(c.createdAt) + (c.dueAt ? ' · dijangka ' + esc(dt(c.dueAt)) : '') : '') + '</div>'
             + '<div class="m">' + esc(c.text) + (c.imgs.length ? '<div class="im">' + c.imgs.map(function (u) { return '<img alt="Bukti" src="' + esc(u) + '">'; }).join('') + '</div>' : '') + '</div>'
-            + c.m.map(function (m) { return '<div class="m ' + (m.from === 'admin' ? 'admin' : '') + '"><small>' + (m.from === 'admin' ? 'Admin MYRIDERKU' : 'Anda') + ' · ' + esc(dt(m.at)) + '</small>' + esc(m.text) + (m.imgs && m.imgs.length ? '<div class="im">' + m.imgs.map(function (u) { return '<img alt="Bukti" src="' + esc(u) + '">'; }).join('') + '</div>' : '') + '</div>'; }).join('')
+            + c.m.map(function (m) { return '<div class="m ' + (m.from === 'admin' ? 'admin' : '') + '"><small>' + (m.from === 'admin' ? 'Pasukan MYRIDERKU' : 'Anda') + ' · ' + esc(dt(m.at)) + '</small>' + esc(m.text) + (m.imgs && m.imgs.length ? '<div class="im">' + m.imgs.map(function (u) { return '<img alt="Bukti" src="' + esc(u) + '">'; }).join('') + '</div>' : '') + '</div>'; }).join('')
             + (c.decision ? '<div class="dec"><b>Keputusan:</b> ' + esc(c.decision) + (c.liableN ? '<br><span class="mut">Pihak bertanggungjawab: ' + esc(c.liableN) + '</span>' : '') + (c.remedyN ? '<br><span class="mut">Tindakan: ' + esc(c.remedyN) + '</span>' : '') + '</div>' : '')
             + (openSt ? '<label>Tambah maklumat</label><textarea maxlength="800" data-r="1" style="min-height:70px"></textarea><div class="row"><button class="lk" type="button" data-send="1">Hantar maklumat ›</button><button class="lk" type="button" data-x="1" style="color:#5f6b7f">Batalkan tuntutan</button></div><div class="er"></div>' : '')
             + '</div>';
@@ -127,7 +127,7 @@
     flagOn().then(function (on) {
       if (!on || d.getElementById('mrkTuntutan')) return;
       var c = d.createElement('div'); c.className = 'msp'; c.id = 'mrkTuntutan'; c.setAttribute('role', 'button'); c.tabIndex = 0;
-      c.innerHTML = '<i>📋</i><div><strong>Pusat Tuntutan</strong><small>Tuntutan rasmi bertiket · keputusan bertulis Admin</small></div><u>Buka ›</u>';
+      c.innerHTML = '<i>📋</i><div><strong>Pusat Tuntutan</strong><small>Tuntutan rasmi bertiket · keputusan bertulis Pasukan MYRIDERKU</small></div><u>Buka ›</u>';
       c.onclick = function () { open({ role: role }); }; c.onkeydown = function (e) { if (e.key === 'Enter') open({ role: role }); };
       after.parentNode.insertBefore(c, after.nextSibling);
     });

@@ -152,7 +152,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
   <div class="card hide jd-card" id="pkCard"></div>
   <div class="card hide" id="vcCard"><h3>🎟️ Baucar Kedai</h3><div class="mut">Diskaun daripada harga anda (ditanggung kedai). Pelanggan tekan "Guna" di halaman kedai anda. Satu kegunaan seorang.</div><div id="vcList" style="margin-top:8px"></div><button class="btn sm" id="vcAdd" type="button" style="margin-top:8px">+ Cipta baucar</button></div>
   <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
-  <div class="card hide" id="vvCard"><h3>🎬 Video Affiliate tentang kedai anda</h3><div class="mut">Video ini dibuat oleh MYRIDERKU Affiliate dan diluluskan Admin, kemudian dipaparkan di halaman kedai anda. Jika video mengelirukan, tekan Lapor.</div><div id="vvList"></div></div>
+  <div class="card hide" id="vvCard"><h3>🎬 Video Affiliate tentang kedai anda</h3><div class="mut">Video ini dibuat oleh MYRIDERKU Affiliate dan diluluskan oleh Pasukan Pengesahan, kemudian dipaparkan di halaman kedai anda. Jika video mengelirukan, tekan Lapor.</div><div id="vvList"></div></div>
  </div>
  <div data-p="sales" class="pad hide">
   <div class="stats" id="sstats"></div>
@@ -181,7 +181,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="mrk-loc.js?v=1"></script>
-<script src="mrk-grow.js?v=3"></script>
+<script src="mrk-grow.js?v=4"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -190,15 +190,15 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=109-mg"></script>
-<script src="mrk-sound.js?v=2"></script>
+<script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=140"></script>
+<script src="v81-callables.js?v=141"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
-<script src="mrk-hebahan.js?v=2"></script>
-<script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script><script src="mrk-kedaipro.js?v=2"></script>
+<script src="mrk-hebahan.js?v=3"></script>
+<script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=22-ui"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=4"></script>
 <script src="kongsi-jejak.js?v=3"></script>
@@ -341,7 +341,7 @@ function startData(){
   on(db.ref('vpayouts/'+user.uid),s=>{payouts=s.val()||{};paint()});
   const q=db.ref('vorders/'+user.uid).orderByChild('createdAt').limitToLast(300);
   let first=true;const seen=new Set();
-  on(q,s=>{orders=Object.fromEntries(Object.entries(s.val()||{}).filter(([,o])=>!(o&&o.payHold)));   /* Transfer/QR: muncul selepas Admin sahkan bayaran */
+  on(q,s=>{orders=Object.fromEntries(Object.entries(s.val()||{}).filter(([,o])=>!(o&&o.payHold)));   /* Transfer/QR: muncul selepas Pasukan Pengesahan sahkan bayaran */
     const nw=Object.keys(orders).filter(k=>orders[k].status==='baru'&&!seen.has(k));Object.keys(orders).forEach(k=>seen.add(k));
     if(!first&&nw.length){playVendorAlert();toast('🆕 Order baru!');notify()}
     if(!first) vendorEvents(); snapV();
@@ -520,7 +520,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
   /* Jemput Peniaga (P0): dipaparkan hanya bila suis Admin jemputPeniaga AKTIF — tiada butang hiasan. */
   try{ if(MRPro.fab) MRPro.fab('vendor',{bottom:100}); }catch(_){}   /* MYRIDERKU AI terapung */
   try{ if(window.MRKHebahan) MRKHebahan.start('vendor',$('#proGrid')); }catch(_){}   /* Hebahan Admin */
-  try{ if(window.MRKSokongan) MRKSokongan.start('vendor',$('#proGrid')); }catch(_){}   /* Chat Sokongan Admin */
+  try{ if(window.MRKSokongan) MRKSokongan.start('vendor',$('#proGrid')); }catch(_){}   /* Chat Pasukan Sokongan */
   try{ MYRIDERKU_V81.featureFlags().then(r=>{const f=r&&r.data&&r.data.flags; const g=$('#proGrid'); if(!f||!f.jemputPeniaga||!g||document.getElementById('mgInv')) return;
     g.insertAdjacentHTML('afterend','<a id="mgInv" href="kedai-dicari.html?as=vendor" style="display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#4A0B13,#22050A);box-shadow:0 8px 20px rgba(74,11,19,.18)"><span style="font-size:26px">🔎</span><span style="flex:1"><b style="display:block;font-size:15px">Jemput Peniaga</b><small style="color:#F4D58A;font-size:12.5px">Kedai yang dicari pelanggan — kenal pemiliknya? Kongsi jemputan.</small></span><span style="color:#E9B949;font-weight:800">›</span></a>'); }).catch(()=>{}); }catch(_){}
   if(MRPro.community) MRPro.community($('#proKom'),'vendor');
@@ -548,8 +548,8 @@ function drawVv(){ if(!VV||!VV.length){$('#vvCard').classList.add('hide');return
   $('#vvList').innerHTML=VV.map(x=>{const s=x.stats||{};return `<div class="it" style="align-items:center"><div style="min-width:0;flex:1"><b>${esc(x.title)}</b><div class="mut">${esc(VVPL[x.plat]||x.plat)} · ${s.orders||0} pesanan · ${s.sales||0} selesai</div></div><a class="btn gry sm" href="${esc(x.url)}" target="_blank" rel="noopener">Lihat</a><button class="btn gry sm" type="button" data-vr="${esc(x.id)}">Lapor</button></div>`}).join('');}
 function loadVv(){ const V=window.MYRIDERKU_V81; if(!V||typeof V.affVideo!=='function')return; if(VV&&Date.now()-VVt<3e5)return drawVv();
   VVt=Date.now(); V.affVideo('vendor',{}).then(r=>{VV=(r&&r.data&&r.data.videos)||[];drawVv()},()=>{}); }
-$('#vvList').onclick=async e=>{const b=e.target.closest('[data-vr]');if(!b)return;const why=prompt('Kenapa video ini mengelirukan? (Admin akan menyemak)');if(!why)return;
-  b.disabled=true;try{await MYRIDERKU_V81.affVideo('report',{id:b.dataset.vr,reason:why});toast('Laporan dihantar kepada Admin.');b.textContent='Dilaporkan'}catch(er){toast(er.message||'Gagal');b.disabled=false}};
+$('#vvList').onclick=async e=>{const b=e.target.closest('[data-vr]');if(!b)return;const why=prompt('Kenapa video ini mengelirukan? (Pasukan MYRIDERKU akan menyemak)');if(!why)return;
+  b.disabled=true;try{await MYRIDERKU_V81.affVideo('report',{id:b.dataset.vr,reason:why});toast('Laporan dihantar kepada Pasukan MYRIDERKU.');b.textContent='Dilaporkan'}catch(er){toast(er.message||'Gagal');b.disabled=false}};
 function paintOrders(){
   const t0=dayStart(Date.now()),T=calc(ORDERS,t0,t0+864e5);
   const nNew=ORDERS.filter(o=>o.status==='baru').length;
@@ -580,7 +580,7 @@ function card(o){
     if(isDel&&!picked) acts=`<div class="mut" style="flex-basis:100%">🛵 ${o.riderUid?'Rider dalam perjalanan ke kedai. Serahkan barang bila Rider tiba — Rider akan tekan "Ambil barang".':'Menunggu Rider menerima tugasan.'}</div>${canBtn}`;
     else acts=`<button class="btn grn" data-a="fin" data-id="${esc(o.id)}">${isDel?'Sahkan diserah kepada Rider':'Dah diserah kepada pelanggan'}</button>${isDel?'':canBtn}`;
   }
-  if(!picked&&paidLock&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">💳 Pelanggan sudah bayar dalam talian — pembatalan perlu melalui Admin MYRIDERKU.</div>`;
+  if(!picked&&paidLock&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">💳 Pelanggan sudah bayar dalam talian — pembatalan perlu melalui Pasukan MYRIDERKU.</div>`;
   if(picked&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">🔒 Rider sudah mengambil barang — pesanan tidak boleh dibatalkan.</div>`;
   if(!['selesai','ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="chat" data-id="${esc(o.id)}">Chat pelanggan</button>`;
   if(isDel&&(o.riderUid||o.riderName)&&o.riderStatus!=='selesai'&&!['ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="trk" data-id="${esc(o.id)}">Kongsi jejak</button>`;
@@ -594,7 +594,7 @@ function card(o){
   ${escBox(o)}
   <div style="margin:8px 0">${items}<div class="it" style="border-top:1px solid var(--line);margin-top:4px;padding-top:6px"><b>Anda terima</b><b>${rm(subOf(o))}</b></div></div>
   ${noteTxt?`<div class="mut">Nota: ${esc(noteTxt)}</div>`:''}
-  ${o.paff&&+o.paff.sen>0?`<div class="mut" style="margin-top:4px">🤝 Jualan melalui MYRIDERKU Affiliate (kod ${esc(o.paff.code)}). Komisen ${rm(o.paff.sen/100)} ikut kadar yang anda tetapkan, ditolak daripada wallet hanya selepas pesanan selesai dan diluluskan Admin.</div>`:''}
+  ${o.paff&&+o.paff.sen>0?`<div class="mut" style="margin-top:4px">🤝 Jualan melalui MYRIDERKU Affiliate (kod ${esc(o.paff.code)}). Komisen ${rm(o.paff.sen/100)} ikut kadar yang anda tetapkan, ditolak daripada wallet hanya selepas pesanan selesai dan diluluskan oleh Pasukan Pengesahan.</div>`:''}
   ${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}
   ${o.addr&&!closed?`<div class="mut">Alamat: ${esc(o.addr)}</div>`:''}
   ${o.hadiah?`<div style="margin-top:6px;padding:8px 10px;border-radius:12px;background:#FFF1F2;border:1px solid #FBC4CC">🎁 <b>HADIAH untuk ${esc(o.hadiah.nama)}</b>${o.hadiah.kejut?' · 🤫 kejutan':''}${o.hadiah.ucapan?`<br>💌 Kad: “${esc(o.hadiah.ucapan)}”${o.hadiah.dari?' — '+esc(o.hadiah.dari):''}`:''}</div>`:''}${o.sumbang?`<div style="margin-top:6px;padding:8px 10px;border-radius:12px;background:#ECFDF3;border:1px solid #A6F4C5">🤲 <b>SUMBANGAN untuk ${esc(o.sumbang.nama)}</b> — terima kasih kerana menyokong!</div>`:''}
@@ -761,7 +761,7 @@ function uploadToCloudinary(blob,sig,onPct){
       const em=(j.error&&j.error.message)||('HTTP '+x.status);
       // Mesej mentah Cloudinary (tandatangan / "String to sign") tidak dipaparkan kepada Vendor; hanya punca yang difahami.
       const why=/limit|quota|credit/i.test(em)||x.status===420?'Kuota percuma Cloudinary telah habis. Gambar sedia ada kekal. Cuba lagi kemudian.'
-        :/invalid signature/i.test(em)?'Tetapan muat naik gambar di pelayan MYRIDERKU belum betul (kunci Cloudinary tidak sepadan). Admin MYRIDERKU perlu menyemak tetapan Cloudinary. Cuba semula selepas itu.'
+        :/invalid signature/i.test(em)?'Tetapan muat naik gambar di pelayan MYRIDERKU belum betul (kunci Cloudinary tidak sepadan). Pasukan MYRIDERKU perlu menyemak tetapan Cloudinary. Cuba semula selepas itu.'
         :/api[_ ]?key/i.test(em)?'Tetapan muat naik gambar di pelayan MYRIDERKU belum betul (API Key Cloudinary). Cuba semula kemudian.'
         :/stale request/i.test(em)?'Tandatangan muat naik telah tamat tempoh. Tekan Cuba semula.'
         :/format|file type|invalid image/i.test(em)?'Format gambar ditolak. Gunakan JPG, PNG atau WebP.'
@@ -784,7 +784,7 @@ function itemModal(id){
   <label for="mpp">Harga promosi anda (RM, pilihan)</label><input id="mpp" type="number" inputmode="decimal" enterkeyhint="next" min="0.10" max="1000" step="0.01" value="${m.pp!=null?esc(m.pp):''}">
   ${JDI&&JDI.ram?`<label class="jd-sw" style="margin:10px 0"><input type="checkbox" id="mrb" ${m.rb===true?'checked':''}> <span>🌙 Juadah Berbuka (papar di Bazar Ramadan)</span></label>`:''}
   <label for="maf">Komisen MYRIDERKU Affiliate (pilihan)</label><select id="maf">${[0,5,10,15,20,25,30].map(x=>`<option value="${x}" ${(+m.aff||0)===x?'selected':''}>${x?x+'% daripada harga anda':'Tidak menyertai'}</option>`).join('')}</select>
-  <div class="mut" id="afHelp">Affiliate akan promosi produk ini. Komisen dibayar daripada harga anda <b>hanya</b> bila jualan melalui pautan Affiliate selesai dan diluluskan Admin. Harga pelanggan tidak berubah. Pesanan lama tidak terjejas jika kadar ditukar.</div>
+  <div class="mut" id="afHelp">Affiliate akan promosi produk ini. Komisen dibayar daripada harga anda <b>hanya</b> bila jualan melalui pautan Affiliate selesai dan diluluskan oleh Pasukan Pengesahan. Harga pelanggan tidak berubah. Pesanan lama tidak terjejas jika kadar ditukar.</div>
   <label for="ms">Stok (kosong = tiada had)</label><input id="ms" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="9999" step="1" value="${m.st===-1?'':esc(m.st)}">
   <label for="mi">Gambar produk (maksimum 3)</label>
   <input id="mi" type="file" accept="image/jpeg,image/png,image/webp" multiple>
@@ -874,7 +874,7 @@ function paintSales(){
   const tp=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
   $('#top').innerHTML=tp.length?tp.map(([n,q],i)=>`<div class="row"><span>${i+1}. ${esc(n)}</span><span>${esc(q)} unit</span></div>`).join(''):'<div class="mut">Belum ada data.</div>';
   const P=Object.values(payouts).sort((a,b)=>b.t-a.t),last=P.length?Math.max(...P.map(p=>+p.upto||0)):0,un=calc(ORDERS,last,Infinity);
-  $('#pay').innerHTML=`<div class="row"><span>Belum dibayar kepada anda</span><span>${rm(un.net)}</span></div><div class="mut" style="margin:4px 0 8px">${un.n} order selesai selepas bayaran terakhir. Admin akan merekod bayaran.</div>`+(P.length?P.slice(0,10).map(p=>`<div class="row"><span>${esc(new Date(p.t).toLocaleDateString('ms-MY'))}${p.note?' · '+esc(p.note):''}</span><span>${rm(p.amt)}</span></div>`).join(''):'<div class="mut">Belum ada rekod bayaran.</div>');
+  $('#pay').innerHTML=`<div class="row"><span>Belum dibayar kepada anda</span><span>${rm(un.net)}</span></div><div class="mut" style="margin:4px 0 8px">${un.n} order selesai selepas bayaran terakhir. Pasukan MYRIDERKU akan merekod bayaran.</div>`+(P.length?P.slice(0,10).map(p=>`<div class="row"><span>${esc(new Date(p.t).toLocaleDateString('ms-MY'))}${p.note?' · '+esc(p.note):''}</span><span>${rm(p.amt)}</span></div>`).join(''):'<div class="mut">Belum ada rekod bayaran.</div>');
 }
 function paintMore(){
   const r=ORDERS.filter(o=>o.rating).slice(0,20);
@@ -900,7 +900,7 @@ function paintMore(){
 })();
 </script>
 <script src="myriderku-standard.js?v=1"></script>
-<script src="health-check.js?v=79"></script>
+<script src="health-check.js?v=80"></script>
 <style>
 .leaflet-container.myr-map-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;border-radius:0!important;background:#fff}
 .myr-map-fs-exit{position:absolute;top:12px;right:12px;z-index:10000;border:0;border-radius:12px;padding:10px 13px;background:#111827;color:#fff;font-weight:700;box-shadow:0 2px 10px #0003}
@@ -937,6 +937,6 @@ function imgNudge(){ const el=document.getElementById('imgNudge'); if(!el) retur
 <script>/* 🏭 Pasar Borong: pautan hanya dipapar bila ciri AKTIF (tiada butang hiasan) */
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!f.pasarBorong||document.getElementById('boLink'))return;var a=document.createElement('a');a.id='boLink';a.href='borong.html#pembekal';a.className='bo-link';a.style.cssText='display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none;font-weight:700';a.innerHTML='<span style="font-size:24px">🏭</span><span style="flex:1">Pasar Borong<br><small style="font-weight:500;color:#8A7A78">Jual stok secara pukal kepada kedai lain sebagai pembekal disahkan</small></span><span>›</span>';g.parentNode.insertBefore(a,g.nextSibling)}).catch(function(){})})();
 </script>
-<script src="mrk-titik.js?v=3"></script>
-<script src="mrk-cadangan.js?v=1"></script>
+<script src="mrk-titik.js?v=4"></script>
+<script src="mrk-cadangan.js?v=2"></script>
 </body></html>

@@ -23,7 +23,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
     <div class="card"><b>Mohon pengeluaran</b>
       <label for="amt">Amaun (RM)</label><input id="amt" type="number" min="1" step="0.01" inputmode="decimal">
       <label>Dibayar ke akaun bank</label><div id="bankBox" class="mut">Memuatkan maklumat bank…</div>
-      <div class="mut" style="margin-top:8px">Caj pemindahan (jika ada) ditanggung pemohon dan ditolak daripada amaun. Amaun ditahan serta-merta dan dipulangkan jika permohonan ditolak. Bayaran diproses selepas kelulusan Admin.</div>
+      <div class="mut" style="margin-top:8px">Caj pemindahan (jika ada) ditanggung pemohon dan ditolak daripada amaun. Amaun ditahan serta-merta dan dipulangkan jika permohonan ditolak. Bayaran diproses selepas kelulusan Pasukan Pengesahan.</div>
       <button class="btn" id="go" type="button">Hantar permohonan</button><div class="mut" id="res" style="margin-top:8px"></div></div>
     <div class="card"><b>Sejarah pengeluaran</b><table><thead><tr><th>Tarikh</th><th>Amaun</th><th>Bersih</th><th>Status</th></tr></thead><tbody id="hist"></tbody></table></div>
   </div>
@@ -40,14 +40,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
   window.__as=as; window.__ap=ap;
 })();
 </script>
-<script src="v81-callables.js?v=140"></script>
+<script src="v81-callables.js?v=141"></script>
 <script>
 (function(){
   var as=window.__as, ap=window.__ap, app=ap?firebase.app(ap):firebase.app(), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
   var rm=function(n){return 'RM'+(+n||0).toFixed(2)}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var NODE={rider:'riders/',vendor:'vendors/',mentor:'pembimbing/'}[as], ST={requested:'Menunggu',approved:'Diluluskan',paid:'Dibayar',rejected:'Ditolak'};
   $('back').href=as==='mentor'?(ap?'pembimbing.html?as='+ap:'pembimbing.html'):as+'.html'; $('sub').textContent={rider:'Akaun Rider',vendor:'Akaun Vendor',mentor:'Wallet Affiliate'}[as];
-  var BANK=null, BST={pending:'⏳ Sedang disemak Admin',verified:'✅ Disahkan',rejected:'❌ Ditolak'};
+  var BANK=null, BST={pending:'⏳ Sedang disemak oleh Pasukan Pengesahan',verified:'✅ Disahkan',rejected:'❌ Ditolak'};
   function loadBank(){ var href='bank.html?as='+as+(as==='mentor'&&ap?'&app='+ap:'')+'&from=pengeluaran';
     V.bankGet().then(function(r){ BANK=r.data||{}; var b=BANK;
       $('bankBox').innerHTML=!b.has?'Belum ada maklumat bank. <a href="'+esc(href)+'"><b>Isi Maklumat Bank</b></a> sebelum membuat pengeluaran.'
@@ -64,7 +64,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
      .catch(function(){ $('hist').innerHTML='<tr><td colspan="4" class="mut">Sejarah tidak tersedia.</td></tr>'; });
   }
   $('go').onclick=function(){ var p={role:as,amount:+$('amt').value};
-    if(!BANK||BANK.status!=='verified'){ $('res').textContent='Maklumat Bank perlu disahkan Admin dahulu.'; return; }
+    if(!BANK||BANK.status!=='verified'){ $('res').textContent='Maklumat Bank perlu disahkan oleh Pasukan Pengesahan dahulu.'; return; }
     if(!confirm('Mohon pengeluaran '+rm(p.amount)+' ke '+BANK.bankName+' '+BANK.account+'?')) return; $('go').disabled=true; $('res').textContent='Menghantar…';
     V.withdrawRequest(p).then(function(r){ var d=r.data; $('res').textContent='Permohonan diterima. Bersih '+rm(d.net)+' (caj '+rm(d.fee)+').'; load(app.auth().currentUser); })
      .catch(function(e){ $('res').textContent=(e&&e.message)||'Tidak berjaya.'; }).then(function(){ $('go').disabled=!(BANK&&BANK.status==='verified'); }); };

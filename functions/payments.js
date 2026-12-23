@@ -311,7 +311,7 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     const role = Object.keys(WALLET).includes(d.role) ? d.role : null;
     if (!role) throw new HttpsError('invalid-argument', 'Jenis akaun tidak sah.');
     const amount = Number(d.amount);
-    /* Hanya akaun bank yang DISAHKAN Admin (bankAccounts/{uid}). Maklumat bank daripada klien diabaikan. */
+    /* Hanya akaun bank yang DISAHKAN Pasukan Pengesahan (bankAccounts/{uid}). Maklumat bank daripada klien diabaikan. */
     if (!secrets.bankOf) throw new HttpsError('failed-precondition', 'Modul Maklumat Bank tidak tersedia.');
     const { bankCode, accountNo, accountName } = await secrets.bankOf(uid);
     const ps = (await db.ref('settings/payments').once('value')).val() || {};

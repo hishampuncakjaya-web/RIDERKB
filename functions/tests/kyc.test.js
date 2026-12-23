@@ -153,7 +153,7 @@ async function fillAll(uid, extra) {
     const l = await K('ADM', { op: 'adminList' }, ADMIN); expect(l.list.find((x) => x.uid === 'R2').dup === true, 'tanda pendua dalam senarai');
     const all = { name: true, selfie: true, license: true, plate: true, phone: true };
     await fails(K('ADM', { op: 'adminDecide', uid: 'R2', approve: true, checks: all }, ADMIN), 'failed-precondition', /MyKad ini sudah digunakan/);
-    await K('ADM', { op: 'adminDecide', uid: 'R2', approve: false, reason: 'MyKad sama dengan akaun lain. Hubungi Admin.' }, ADMIN);
+    await K('ADM', { op: 'adminDecide', uid: 'R2', approve: false, reason: 'MyKad sama dengan akaun lain. Hubungi Pasukan Sokongan MYRIDERKU.' }, ADMIN);
     expect((await val('riders/R2/approved')) !== true, 'tidak diluluskan');
   });
 

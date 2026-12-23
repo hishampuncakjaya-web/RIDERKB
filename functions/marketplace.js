@@ -77,7 +77,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (sv && delivery) throw new HttpsError('invalid-argument', 'Tempahan servis tidak melibatkan penghantaran.');
     const bo = (d.borong === true && deps.borong && !pk) ? await deps.borong.forOrder({ uid, vendorUid, items: src.items, pay: src.pay, voucher: d.voucher }) : null;   // 🏭 Pasar Borong: harga tier & MOQ (pelayan)
     if ((shop.open === false && !sched && !bo && !sv) || vendor.suspended === true || vendor.approved === false) throw new HttpsError('failed-precondition', 'Kedai tidak menerima pesanan sekarang.');
-    if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Admin.');
+    if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Pasukan MYRIDERKU.');
     const flashOn = !!(deps.flash && await deps.flash.on());
     const vcIn = d.voucher ? await deps.voucher.resolve(vendorUid, d.voucher, uid) : null;   // 🎟️ Baucar Kedai (ralat jelas jika tidak sah)
     const priced = sv ? priceCart(sv.menu, src.items, { flash: false, maxQ: sv.maxQ || 10, noStock: true }) : bo ? priceCart(bo.menu, src.items, { flash: false, maxQ: 10000, noStock: true }) : priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn });
@@ -140,7 +140,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (priced.vc) od.vc = priced.vc;
     if (deps.vip) { try { const vt = await deps.vip.tierOf(uid); if (vt && vt !== 'gangsa') od.vipT = vt; } catch (_) {} }   // 🎁 lencana VIP untuk kedai (paparan sahaja)   // paparan: kod, %, jumlah jimat (ditanggung Vendor)
     if (paff) od.paff = Object.assign({ code: paff.code, sen: paff.sen, items: paff.items }, paff.vd ? { vd: paff.vd } : {});   // paparan Vendor; pemilik komisen disimpan di paffOrders (pelayan sahaja)
-    if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
+    if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Pasukan Pengesahan sahkan bayaran
     const fsItems = flashOn ? Object.values(priced.items).filter((x) => x.fs).map((x) => ({ id: x.id, n: x.n, q: x.q, fs: x.fs, fsQty: x.fq })) : [];
     if (fsItems.length) await deps.flash.reserveOrder(vendorUid, orderId, fsItems);   // stok Flash habis → ditolak di sini
     if (priced.vc) {

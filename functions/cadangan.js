@@ -1,6 +1,6 @@
 /* MYRIDERKU — 💡 Kotak Cadangan (suis kotakCadangan, lalai MATI). Kos sifar.
-   Pelanggan / Rider / Vendor (akaun sebenar) menghantar cadangan penambahbaikan, laporan masalah atau pujian kepada Admin.
-   Admin menyemak, menetapkan status (Baharu → Dikaji → Dirancang → Siap / Tidak dapat dilaksanakan) dan membalas — pengguna menerima notifikasi.
+   Pelanggan / Rider / Vendor (akaun sebenar) menghantar cadangan penambahbaikan, laporan masalah atau pujian kepada Pasukan MYRIDERKU.
+   Pasukan Pengesahan menyemak, menetapkan status (Baharu → Dikaji → Dirancang → Siap / Tidak dapat dilaksanakan) dan membalas — pengguna menerima notifikasi.
    Data: cadangan/{id} = {uid, role, nama, jenis, modul, teks, img?, status, balas?, at, upAt}, cadanganU/{uid}/{id} = at.
    Gambar (pilihan) → Cloudinary (tiada Base64 dalam RTDB). Had 5 cadangan sehari setiap akaun. */
 'use strict';

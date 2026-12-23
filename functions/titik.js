@@ -4,7 +4,7 @@
    - Hantar Barang (servis "Bungkusan / Pos") boleh dihantar ke Titik Ambil: lokasi hantar MESTI lokasi kedai itu (≤ 150 m) —
      tambang dikira seperti biasa daripada jarak sebenar. Rider siapkan penghantaran dengan gambar bukti seperti biasa.
    - Kedai sahkan terima parcel → kod ambil 6 digit dijana & pengirim dimaklumkan (kongsi kepada penerima).
-     Penerima datang ke kedai, beri kod → kedai serahkan. 5 cubaan salah → dikunci (hubungi Admin).
+     Penerima datang ke kedai, beri kod → kedai serahkan. 5 cubaan salah → dikunci (hubungi Pasukan Sokongan MYRIDERKU).
    - Fasa 1: TIADA bayaran kepada kedai (manfaat: pelanggan datang ke kedai). Bayaran kedai perlu kelulusan Pengasas.
    Nod: titikS/{v}, titikIn/{v}/{orderId}. Semua tulisan melalui pelayan. */
 'use strict';
@@ -118,7 +118,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
         return { ok: true, kod };
       }
       if (x.st !== 'ada') throw new HttpsError('failed-precondition', x.st === 'diserah' ? 'Parcel sudah diserahkan.' : 'Sahkan terima parcel daripada Rider dahulu.');
-      if ((+x.n || 0) >= 5) throw new HttpsError('resource-exhausted', 'Terlalu banyak cubaan salah. Hubungi Admin MYRIDERKU.');
+      if ((+x.n || 0) >= 5) throw new HttpsError('resource-exhausted', 'Terlalu banyak cubaan salah. Hubungi Pasukan Sokongan MYRIDERKU.');
       const kod = String(d.kod || '').replace(/\D/g, '');
       if (kod !== x.kod) { await ref.child('n').set((+x.n || 0) + 1); throw new HttpsError('invalid-argument', 'Kod salah. Minta penerima semak kod dalam mesej pengirim.'); }
       await ref.update({ st: 'diserah', serahAt: now, kod: null });

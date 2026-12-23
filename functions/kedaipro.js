@@ -137,7 +137,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       if (!it || it.uid !== uid) throw new HttpsError('not-found', 'Iklan tidak ditemui.');
       if (it.st !== 'aktif') throw new HttpsError('failed-precondition', 'Hanya iklan aktif boleh ditonjolkan.');
       const pkg = String(d.pkg || ''); if (!PKG.tonjol[pkg]) throw new HttpsError('invalid-argument', 'Sila pilih pakej.');
-      if (reqs.some((r) => r.status === 'menunggu')) throw new HttpsError('resource-exhausted', 'Anda masih ada permohonan yang menunggu pengesahan Admin.');
+      if (reqs.some((r) => r.status === 'menunggu')) throw new HttpsError('resource-exhausted', 'Anda masih ada permohonan yang menunggu pengesahan Pasukan Pengesahan.');
       const sen = Math.round(r2((await cfg()).tonjol[pkg]) * 100);
       const img = String(d.resit || ''); if (!/^data:image\/(jpeg|png|webp);base64,/.test(img)) throw new HttpsError('invalid-argument', 'Sila muat naik gambar resit bayaran.');
       const id = 'k' + now.toString(36) + Math.random().toString(36).slice(2, 6), up = await media.upTo(img, 'myriderku/resit-kedaipro', id);
@@ -184,7 +184,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       if (type === 'pro' && !onPro) throw new HttpsError('failed-precondition', 'Vendor Pro belum diaktifkan.');
       if (v.approved !== true || v.suspended || v.archived) throw new HttpsError('failed-precondition', 'Kedai mesti diluluskan dan aktif.');
       const pkg = String(d.pkg || ''); if (!PKG[type][pkg]) throw new HttpsError('invalid-argument', 'Sila pilih pakej.');
-      if (type === 'iklan') { const f = await val('faultStats/' + uid); if (f && +f.n >= 3) throw new HttpsError('failed-precondition', 'Kedai dengan rekod kecuaian berulang tidak boleh beriklan buat masa ini. Hubungi Admin.'); }
+      if (type === 'iklan') { const f = await val('faultStats/' + uid); if (f && +f.n >= 3) throw new HttpsError('failed-precondition', 'Kedai dengan rekod kecuaian berulang tidak boleh beriklan buat masa ini. Hubungi Pasukan Sokongan MYRIDERKU.'); }
       let area = '', areaN = 'Semua kawasan';
       if (type === 'iklan' && d.area) { const A = await kawasan.areas(); if (!A[d.area]) throw new HttpsError('invalid-argument', 'Kawasan tidak sah.'); area = String(d.area); areaN = A[area].n; }
       const open = Object.keys((await val('kpReqU/' + uid)) || {}).slice(-10);

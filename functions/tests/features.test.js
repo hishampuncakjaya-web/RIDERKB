@@ -47,13 +47,13 @@ const F = (r, k) => r.features.find((x) => x.k === k);
   });
   await T('Bayaran Online: tanpa kunci Billplz sebenar → tidak boleh diaktifkan; paymentCreate disekat (COD)', async () => {
     await fails(call('adminFeatureFlags', 'A1', { set: { bayaranOnline: true }, confirm: 'AKTIF' }, ADMIN), 'failed-precondition', /belum sedia/);
-    await fails(call('paymentCreate', 'C1', { purpose: 'order', orderId: 'ordX123' }), 'failed-precondition', /belum diaktifkan oleh Admin/);
+    await fails(call('paymentCreate', 'C1', { purpose: 'order', orderId: 'ordX123' }), 'failed-precondition', /belum diaktifkan oleh Pasukan MYRIDERKU/);
   });
   await T('Bayaran Online: kunci ada tetapi suis MATI → paymentCreate tetap disekat; tiada rekod bayaran dicipta', async () => {
     Object.assign(process.env, { BILLPLZ_API_KEY: 'sandbox-key', BILLPLZ_XSIGN_KEY: 'sandbox-x', BILLPLZ_COLLECTION_ID: 'colSandbox' });
     const r = await call('adminFeatureFlags', 'A1', {}, ADMIN);
     expect(F(r, 'bayaranOnline').ready === true && F(r, 'bayaranOnline').on === false, 'sedia tetapi mati');
-    await fails(call('paymentCreate', 'C1', { purpose: 'order', orderId: 'ordX123' }), 'failed-precondition', /belum diaktifkan oleh Admin/);
+    await fails(call('paymentCreate', 'C1', { purpose: 'order', orderId: 'ordX123' }), 'failed-precondition', /belum diaktifkan oleh Pasukan MYRIDERKU/);
     expect((await val('payments')) === null, 'tiada rekod bayaran');
   });
   await T('Aktifkan memerlukan taip AKTIF; berjaya dilog; satu ciri sahaja setiap kali', async () => {

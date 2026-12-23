@@ -121,7 +121,7 @@ async function webhook(fields, key) {
     const f = r.fraudFlags.find((x) => x.type === 'self-referral'); const p = r.people && r.people[f.uid];
     expect(p && p.name === 'Pembimbing Satu' && p.roles.includes('customer') && p.phone === '60120000001' && p.code === codeM1, JSON.stringify(p));
   });
-  await T('PEMBIMBING fraud: peranti sama dengan Pembimbing → ganjaran ditahan (hold) untuk semakan Admin', async () => {
+  await T('PEMBIMBING fraud: peranti sama dengan Pembimbing → ganjaran ditahan (hold) untuk semakan Pasukan Pengesahan', async () => {
     await set('customers/C3', { phone: '60123333333', phoneVerified: true, profileComplete: true, name: 'C Tiga', address: 'Alamat 3 Kota Bharu', createdAt: now });
     await call('pembimbingDevice', 'M2', { deviceId: 'devSAMA12345' });
     const r = await call('pembimbingClaim', 'C3', { code: codeM2, deviceId: 'devSAMA12345' });
@@ -393,7 +393,7 @@ async function webhook(fields, key) {
     await call('updateVendorOrderStatus', 'V1', { orderId: MK2, action: 'check', item: 'i0' });
     // Bayaran dalam talian selepas diterima: kedai tidak boleh batal sendiri (tiada polisi refund automatik).
     await db.ref('vorders/V1/' + MK2 + '/paymentStatus').set('paid');
-    await fails(call('updateVendorOrderStatus', 'V1', { orderId: MK2, action: 'cancel' }), 'failed-precondition', /Admin/);
+    await fails(call('updateVendorOrderStatus', 'V1', { orderId: MK2, action: 'cancel' }), 'failed-precondition', /Pasukan MYRIDERKU/);
     await db.ref('vorders/V1/' + MK2 + '/paymentStatus').remove();
     const r = await call('updateVendorOrderStatus', 'V1', { orderId: MK2, action: 'cancel', reason: 'bahan habis' });
     const d = await val('orders/' + MK2), v = await val('vorders/V1/' + MK2);
@@ -558,7 +558,7 @@ async function webhook(fields, key) {
     const o = await val('orders/' + O);
     expect(o.status === 'batal' && o.payHold === true && o.paymentStatus !== 'paid' && o.lateRefund.reason === 'paid_after_cancel', JSON.stringify(o));
   });
-  await T('BAYARAN BERGANDA: pesanan sudah dibayar (resit disahkan Admin) → bil kedua yang dibayar ditanda perlu dipulangkan, pesanan tidak diubah', async () => {
+  await T('BAYARAN BERGANDA: pesanan sudah dibayar (resit disahkan oleh Pasukan Pengesahan) → bil kedua yang dibayar ditanda perlu dipulangkan, pesanan tidak diubah', async () => {
     await db.ref('ratelimit').remove();
     const O = 'ordUJIANLT04'; await call('createCustomerOrder', 'C1', orderData(O, { pay: 'online' }));
     const r = await call('paymentCreate', 'C1', { purpose: 'order', orderId: O }), p0 = await val('payments/' + r.payId);
@@ -644,7 +644,7 @@ async function webhook(fields, key) {
     const w = await val('withdrawals/' + r.id);
     expect(w.accountNo === '5123456789' && w.bankCode === 'MBBEMYKL', 'bank disahkan digunakan, bukan input klien: ' + w.accountNo);
   });
-  await T('MAKLUMAT BANK diubah selepas disahkan → kembali menunggu; pengeluaran disekat sehingga Admin sahkan semula; tolak perlu sebab', async () => {
+  await T('MAKLUMAT BANK diubah selepas disahkan → kembali menunggu; pengeluaran disekat sehingga Pasukan Pengesahan sahkan semula; tolak perlu sebab', async () => {
     await call('bankSave', 'R2', { bankCode: 'CIBBMYKL', accountNo: '8001234567', accountName: 'Rider Dua', confirm: true });
     await fails(call('withdrawRequest', 'R2', { role: 'rider', amount: 20 }), 'failed-precondition', /disemak/);
     expect((await val('bankAccounts/R2/previous/last4')) === '6789', 'rekod sebelum');
@@ -820,7 +820,7 @@ async function webhook(fields, key) {
     expect(d.byCat.product.paid === 1.6 && d.byCat.product.n === 2, JSON.stringify(d.byCat.product));
     await db.ref('vmenu/V1/m1/aff').remove();
   });
-  await T('VIDEO AFFILIATE: pautan disahkan; semakan Admin; paparan kedai tanpa identiti; jualan melalui video dikira; Vendor boleh lapor', async () => {
+  await T('VIDEO AFFILIATE: pautan disahkan; semakan Pasukan Pengesahan; paparan kedai tanpa identiti; jualan melalui video dikira; Vendor boleh lapor', async () => {
     const pv = require('../affvideo').parseVideo, E = require('../lib/ledger').entryId;
     expect(pv('https://www.tiktok.com/@kedai.ujian/video/7301234567890123456?is_from_webapp=1').url === 'https://www.tiktok.com/@kedai.ujian/video/7301234567890123456'
       && pv('https://youtu.be/dQw4w9WgXcQ').url === 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' && pv('https://www.instagram.com/reels/Cabc123XYZ/').plat === 'instagram'

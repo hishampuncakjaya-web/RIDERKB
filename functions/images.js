@@ -51,7 +51,7 @@ module.exports = function (db, requireAuth, isAdmin, cfgFns) {
     return out;
   }
   const BAD_CRED = 'Muat naik gambar belum boleh digunakan: tetapan Cloudinary di pelayan MYRIDERKU tidak sah (API Key dan API Secret tidak sepadan). Admin perlu membetulkan tetapan. Produk anda tetap boleh disimpan tanpa gambar.';
-  const NOT_CONFIGURED = 'Muat naik gambar belum diaktifkan. Admin MYRIDERKU perlu tetapkan Cloudinary (Cloud Name, API Key dan API Secret). Produk masih boleh disimpan tanpa gambar.';
+  const NOT_CONFIGURED = 'Muat naik gambar belum diaktifkan. Pasukan MYRIDERKU perlu tetapkan Cloudinary (Cloud Name, API Key dan API Secret). Produk masih boleh disimpan tanpa gambar.';
   const sign = (params, secret) => {
     const s = Object.keys(params).filter((k) => params[k] !== '' && params[k] != null).sort().map((k) => k + '=' + params[k]).join('&');
     return crypto.createHash('sha1').update(s + secret).digest('hex');

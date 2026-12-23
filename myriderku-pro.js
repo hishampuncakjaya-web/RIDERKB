@@ -173,7 +173,7 @@
       + (opts.onHistory ? '<button type="button" class="mrp-row" data-hist="1"><span class="mrp-i">' + I('clock', 18) + '</span><span>Sejarah Transaksi<small>Semua pergerakan wallet &amp; pendapatan order, ikut tarikh</small></span><span class="mrp-pill" style="background:#ecfdf3;color:#7A0B1A">BAHARU</span></button>' : '')
       + (role === 'customer' ? '' : row('bank', 'Keluarkan', 'Ke akaun bank anda — caj pengeluaran ditanggung pemohon', wd))
       + row('clock', 'Status Pengeluaran', 'Rekod permohonan pengeluaran & status', wd)
-      + row('bank', 'Maklumat Bank', 'Akaun untuk menerima pendapatan — disahkan Admin', 'bank.html?as=' + (role === 'rider' || role === 'vendor' ? role : 'customer'))
+      + row('bank', 'Maklumat Bank', 'Akaun untuk menerima pendapatan — disahkan oleh Pasukan Pengesahan', 'bank.html?as=' + (role === 'rider' || role === 'vendor' ? role : 'customer'))
       + (role === 'customer' ? row('gift', 'Ganjaran Jemputan', 'Lihat ganjaran Jemput & Promosi anda', 'pembimbing.html#ganjaran') : '')
       + '</div><div class="mrp-c">'
       + '<div data-tuslot="1" style="display:contents">' + row('plus', 'Top Up', 'Tambah baki melalui FPX/kad', '', true) + '</div>'
@@ -476,7 +476,7 @@
     var s = sheet('MYRIDERKU AI', '<div id="mrpAi"><div class="mrp-hero"><img src="' + MASCOT + '" alt="Maskot MYRIDERKU"></div><div class="mrp-note" style="text-align:center">Menyemak status…</div></div>', { mascot: false, foot: foot });
     var box = s.bd.querySelector('#mrpAi'), q = s.el.querySelector('#mrpQ'), go = s.el.querySelector('#mrpGo'), remain = null;
     var draw = function () {
-      box.innerHTML = '<div class="mrp-hero"><img src="' + MASCOT + '" alt="Maskot MYRIDERKU" style="width:84px;height:84px"><div style="font-weight:900;margin-top:4px">Hai! Saya MYRIDERKU AI.</div><div class="mrp-note">Pembantu pintar anda. Jawapan AI mungkin tidak tepat — untuk hal bayaran dan polisi, rujuk Admin MYRIDERKU.</div></div>'
+      box.innerHTML = '<div class="mrp-hero"><img src="' + MASCOT + '" alt="Maskot MYRIDERKU" style="width:84px;height:84px"><div style="font-weight:900;margin-top:4px">Hai! Saya MYRIDERKU AI.</div><div class="mrp-note">Pembantu pintar anda. Jawapan AI mungkin tidak tepat — untuk hal bayaran dan polisi, rujuk Pasukan MYRIDERKU.</div></div>'
         + '<div class="mrp-chips"><button type="button" data-st="1" style="background:#0F1B3D;color:#fff;border-color:#0F1B3D">✨ Studio Promosi</button>' + QUICK[role].map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>'
         + '<div class="mrp-chat">' + hist.map(function (m) { return '<div class="mrp-m ' + (m.r === 'u' ? 'u' : 'a') + '">' + esc(m.t) + '</div>'; }).join('') + '</div>'
         + (remain != null ? '<div class="mrp-note" style="text-align:center;margin-top:8px">Baki soalan hari ini: ' + remain + '</div>' : '');

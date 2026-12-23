@@ -1,4 +1,4 @@
-/* MYRIDERKU — AKADEMI RIDER (kos rendah, adil, keputusan akhir oleh Admin).
+/* MYRIDERKU — AKADEMI RIDER (kos rendah, adil, keputusan akhir oleh Pasukan MYRIDERKU).
    Langkah: (1) Taklimat SOP + 5 soalan semak (lulus 4/5)  (2) 4 soalan KBAT rawak (Aplikasi, Analisis, Menilai, Mencipta),
    format PILIH + ALASAN, setiap satu disusuli "Bagaimana jika…" (ubah satu fakta → uji konsistensi)  (3) skor automatik
    6 dimensi (sama untuk semua calon) + rumusan AI pilihan (1 panggilan, jika AI diaktifkan)  (4) Admin lulus/tolak; calon boleh cuba semula.
@@ -40,7 +40,7 @@ const BANK = [
     fu: { q: 'Bagaimana jika pelanggan tidak menjawab panggilan selepas 3 kali cubaan?', o: [['Tinggalkan mesej dalam app, ikut arahan sistem & maklumkan kedai', { kom: 2, tgj: 2, ptb: 1 }], ['Ambil keputusan sendiri tanpa rekod', { ini: 1 }], ['Batalkan terus pesanan', {}]] } },
   { id: 'a3', lv: 'apl', q: 'Bateri telefon anda tinggal 10% dan anda sedang membawa pesanan tunai.',
     o: [['Teruskan dan harap cukup', {}], ['Aktifkan penjimat bateri, maklumkan pelanggan & pastikan sempat tekan KUTIP TUNAI', { tgj: 2, kom: 1, ptb: 2 }], ['Matikan app sehingga sampai', { tgj: 0 }], ['Singgah cas 30 minit tanpa maklumkan', { saf: 1 }]],
-    fu: { q: 'Bagaimana jika telefon mati sebaik anda menerima tunai?', o: [['Simpan tunai berasingan, cas segera & tekan KUTIP TUNAI/lapor kepada Admin', { int: 2, tgj: 2 }], ['Anggap selesai & lupakan', {}], ['Guna tunai dahulu, kira kemudian', {}]] } },
+    fu: { q: 'Bagaimana jika telefon mati sebaik anda menerima tunai?', o: [['Simpan tunai berasingan, cas segera & tekan KUTIP TUNAI/lapor kepada Pasukan MYRIDERKU', { int: 2, tgj: 2 }], ['Anggap selesai & lupakan', {}], ['Guna tunai dahulu, kira kemudian', {}]] } },
   { id: 'a4', lv: 'apl', q: 'Pelanggan minta anda singgah beli rokok/barang lain yang tiada dalam pesanan.',
     o: [['Belikan sahaja untuk jaga hati pelanggan', { kom: 1 }], ['Tolak dengan sopan & cadangkan dia buat pesanan baharu dalam app', { int: 2, kom: 2, tgj: 1 }], ['Setuju jika dia bayar lebih secara tunai di luar app', {}], ['Abaikan permintaan itu', {}]],
     fu: { q: 'Bagaimana jika pelanggan itu pelanggan tetap yang selalu memberi tip?', o: [['Tetap ikut cara yang sama — pesanan melalui app', { int: 2, tgj: 2 }], ['Kali ini sahaja, beli di luar app', { kom: 1 }], ['Minta tip lebih dahulu', {}]] } },
@@ -122,7 +122,7 @@ module.exports = (db, requireAuth, isAdmin, opts) => {
     if (!x.sopAt) throw new HttpsError('failed-precondition', 'Lengkapkan taklimat SOP dahulu.');
     if (x.status === 'submitted' || x.status === 'passed') throw new HttpsError('failed-precondition', x.status === 'passed' ? 'Anda sudah lulus Akademi.' : 'Jawapan anda sedang disemak.');
     if (x.status === 'draft' && x.sess) return me(req);
-    if (x.status === 'rejected') { if ((x.tries || 0) >= MAX_TRIES) throw new HttpsError('failed-precondition', 'Had cubaan dicapai. Hubungi Admin.'); if (now() < (x.decidedAt || 0) + RETRY_MS) throw new HttpsError('failed-precondition', 'Anda boleh cuba semula selepas 24 jam.'); }
+    if (x.status === 'rejected') { if ((x.tries || 0) >= MAX_TRIES) throw new HttpsError('failed-precondition', 'Had cubaan dicapai. Hubungi Pasukan Sokongan MYRIDERKU.'); if (now() < (x.decidedAt || 0) + RETRY_MS) throw new HttpsError('failed-precondition', 'Anda boleh cuba semula selepas 24 jam.'); }
     const used = Object.keys(x.used || {});
     const items = Object.keys(LV).map((lv) => { const L = BANK.filter((b) => b.lv === lv), fresh = L.filter((b) => used.indexOf(b.id) < 0), b = (fresh.length ? fresh : L)[rnd((fresh.length ? fresh : L).length)];
       return { id: b.id, ord: shuffle(b.o.map((_, k) => k)), ford: shuffle(b.fu.o.map((_, k) => k)) }; });

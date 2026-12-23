@@ -108,15 +108,15 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     if (SHOTS) await pr.screenshot({ path: SHOTS + '/kyc-rider-borang.png', fullPage: true });
     await pr.click('#go'); await pr.waitForFunction(() => /Sila tandakan persetujuan/.test(document.getElementById('m5').textContent), null, { timeout: 5000 });
     await pr.check('#cs'); await pr.click('#go');
-    await pr.waitForFunction(() => /sedang disemak Admin/.test(document.getElementById('ban').textContent), null, { timeout: 20000 });
+    await pr.waitForFunction(() => /sedang disemak oleh Pasukan Pengesahan/.test(document.getElementById('ban').textContent), null, { timeout: 20000 });
     ok(await pr.isDisabled('#fn') && await pr.isHidden('#s7'), 'borang dikunci semasa disemak');
     const raw = await dbGet('kyc/' + rUid); ok(raw.status === 'submitted' && !JSON.stringify(raw).includes('900101035678') && !JSON.stringify(raw).includes('base64'), 'RTDB: tiada MyKad penuh / Base64');
     if (SHOTS) await pr.screenshot({ path: SHOTS + '/kyc-rider-dihantar.png' });
   });
 
-  await T('App Rider: status "Menunggu semakan Admin"', async () => {
+  await T('App Rider: status "Menunggu semakan Pasukan Pengesahan"', async () => {
     await pr.goto('http://127.0.0.1:8088/rider.html');
-    await pr.waitForFunction(() => /Menunggu semakan Admin/.test(document.getElementById('pendT').textContent), null, { timeout: 30000 });
+    await pr.waitForFunction(() => /Menunggu semakan Pasukan Pengesahan/.test(document.getElementById('pendT').textContent), null, { timeout: 30000 });
   });
 
   await T('Akademi Rider: taklimat SOP → 4 situasi KBAT (pilih + alasan + susulan) → hantar', async () => {
@@ -137,7 +137,7 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     }
     if (SHOTS) await pr.screenshot({ path: SHOTS + '/akademi-rider.png', fullPage: true });
     await pr.click('#sub');
-    await pr.waitForFunction(() => /sedang disemak Admin/.test(document.getElementById('ban').textContent), null, { timeout: 20000 });
+    await pr.waitForFunction(() => /sedang disemak oleh Pasukan Pengesahan/.test(document.getElementById('ban').textContent), null, { timeout: 20000 });
     ok((await dbGet('akademi/' + rUid + '/status')) === 'submitted', 'status submitted');
   });
 

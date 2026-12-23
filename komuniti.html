@@ -137,8 +137,8 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
   window.__as=as||'customer';
 })();
 </script>
-<script src="v81-callables.js?v=140"></script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=22-ui"></script>
+<script src="v81-callables.js?v=141"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
 <script>
 (function(){
   var AS=window.__as, app=window.MYRIDERKU_ROLE?firebase.app(window.MYRIDERKU_ROLE):firebase.app(), V=window.MYRIDERKU_V81, P=window.MRPro;
@@ -234,7 +234,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
   },function(e){ box.innerHTML='<div class="mut">'+esc(e.message)+'</div>'; }); }
   function more(id,art){ var mine=art.querySelector('[data-prof]')&&art.querySelector('[data-prof]').dataset.prof===ST.me.uid;
     var s=P.sheet('Pilihan siaran',(mine?'<button class="btn" type="button" data-a="del" style="width:100%;margin-bottom:8px">Padam siaran saya</button>':'')
-      +'<b>Laporkan siaran ini</b><div class="chips">'+[['kesat','Kesat / menghina'],['spam','Spam'],['palsu','Palsu / menipu'],['tidak-sesuai','Tidak sesuai'],['privasi','Dedah maklumat peribadi'],['lain','Lain-lain']].map(function(x){return '<button class="chip" type="button" data-r="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="mut">Laporan dihantar kepada Admin MYRIDERKU secara sulit.</div>');
+      +'<b>Laporkan siaran ini</b><div class="chips">'+[['kesat','Kesat / menghina'],['spam','Spam'],['palsu','Palsu / menipu'],['tidak-sesuai','Tidak sesuai'],['privasi','Dedah maklumat peribadi'],['lain','Lain-lain']].map(function(x){return '<button class="chip" type="button" data-r="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="mut">Laporan dihantar kepada Pasukan MYRIDERKU secara sulit.</div>');
     s.bd.onclick=function(e){ var r=e.target.closest('[data-r]'), dl=e.target.closest('[data-a="del"]');
       if(dl){ if(!confirm('Padam siaran ini?')) return; S('del',{id:id}).then(function(){ art.remove(); s.close(); toast('Dipadam.'); },err); }
       if(r) S('report',{id:id,reason:r.dataset.r}).then(function(x){ s.close(); toast(x.already?'Anda sudah melaporkan siaran ini.':'Terima kasih. Laporan dihantar.'); if(x.hidden) art.remove(); },err); }; }
@@ -268,7 +268,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
       +'<label>Alamat penuh<textarea class="cpA" rows="3" maxlength="300" autocomplete="street-address" placeholder="No. rumah, jalan, taman/kampung, poskod dan bandar"></textarea></label>'
       +'<button type="button" class="btn" data-cps="1">Simpan &amp; mula berkongsi</button><div class="cpM mut" aria-live="polite"></div></div>';
     return '<div class="needp"><b>Akaun '+esc(ROLE[AS]||'')+' belum diluluskan</b>'
-      +'<div class="mut">Komuniti dibuka selepas Admin MYRIDERKU meluluskan akaun anda. Anda masih boleh membaca suapan.</div>'
+      +'<div class="mut">Komuniti dibuka selepas Pasukan MYRIDERKU meluluskan akaun anda. Anda masih boleh membaca suapan.</div>'
       +'<a class="btn" href="'+esc(AS)+'.html">Buka app '+esc(ROLE[AS]||'')+'</a></div>'; }
   /* Isi borang Pelanggan dengan maklumat sedia ada (server dahulu, kemudian yang disimpan di telefon oleh app Pelanggan). */
   function cpFill(root){ var f=root&&root.querySelector('.cpf'); if(!f) return;
@@ -317,7 +317,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     var m=$('pushMsg'), on=$('pushOn'), off=$('pushOff'); on.classList.add('hide'); off.classList.add('hide');
     if(!pushSupported()){ m.innerHTML='Peranti/pelayar ini belum menyokong notifikasi push. Pada iPhone: pasang MYRIDERKU ke <b>Skrin Utama</b> (iOS 16.4 ke atas), kemudian buka dari ikon app.'; return; }
     V.pushConfig().then(function(r){ var d=r.data||{};
-      if(!d.active){ m.textContent='Notifikasi telefon belum diaktifkan oleh Admin MYRIDERKU. Notifikasi dalam app tetap berfungsi.'; return; }
+      if(!d.active){ m.textContent='Notifikasi telefon belum diaktifkan oleh Pasukan MYRIDERKU. Notifikasi dalam app tetap berfungsi.'; return; }
       PK=(window.RKB_CFG&&RKB_CFG.vapidKey)||d.vapidKey;
       if(Notification.permission==='denied'){ m.textContent='Notifikasi disekat untuk laman ini. Benarkan semula dalam tetapan pelayar/telefon (Notifikasi › MYRIDERKU).'; return; }
       if(Notification.permission==='granted'&&localStorage.getItem('mrk_push_'+AS)==='1'){ m.textContent='✓ Notifikasi telefon aktif pada peranti ini. Anda akan dimaklumkan walaupun app ditutup.'; off.classList.remove('hide');
@@ -348,7 +348,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
   },function(e){ $('team').innerHTML='<div class="card mut">'+esc(e.message)+'</div>'; }); }
   function chat(){ S('teamChat',{room:room}).then(function(r){ var c=$('tChat'); if(!c) return; c.innerHTML=r.msgs.length?r.msgs.map(function(m){return '<div class="msg'+(m.mine?' me':'')+'"><small>'+esc(m.n)+(m.lead?' · Affiliate':'')+' · '+ago(m.at)+(m.mine?'':'<button type="button" class="rpt" data-tr="'+esc(m.id)+'" title="Laporkan mesej">Lapor</button>')+'</small>'+esc(m.text)+'</div>'}).join(''):'<div class="mut">Belum ada mesej. Mulakan perbualan!</div>'; c.scrollTop=c.scrollHeight; },err); }
   $('team').addEventListener('click',function(e){ var pr=e.target.closest('[data-prof]'); if(pr) openProfile(pr.dataset.prof);
-    var tr=e.target.closest('[data-tr]'); if(tr){ if(!confirm('Laporkan mesej ini kepada Admin MYRIDERKU?')) return; S('teamReport',{room:room,mid:tr.dataset.tr,reason:'tidak-sesuai'}).then(function(x){ toast(x.already?'Anda sudah melaporkan mesej ini.':'Terima kasih. Laporan dihantar secara sulit.'); if(x.hidden) chat(); },err); } });
+    var tr=e.target.closest('[data-tr]'); if(tr){ if(!confirm('Laporkan mesej ini kepada Pasukan MYRIDERKU?')) return; S('teamReport',{room:room,mid:tr.dataset.tr,reason:'tidak-sesuai'}).then(function(x){ toast(x.already?'Anda sudah melaporkan mesej ini.':'Terima kasih. Laporan dihantar secara sulit.'); if(x.hidden) chat(); },err); } });
 
   /* ---------- Kegiatan ---------- */
   function events(){ $('evs').innerHTML='<div class="card mut">Memuatkan…</div>'; S('events',{}).then(function(r){
@@ -401,7 +401,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
       if(e.target.closest('[data-sp]')) return ii>0?viewStories(gi,ii-1):viewStories(Math.max(0,gi-1),0);
       if(e.target.closest('[data-sn]')) return viewStories(gi,ii+1);
       if(e.target.closest('[data-sdel]')){ clearTimeout(stT); if(!confirm('Padam stori ini?')) return viewStories(gi,ii); S('storyDel',{id:it.id}).then(function(){ toast('Stori dipadam.'); closeSt(); },err); }
-      if(e.target.closest('[data-srep]')){ clearTimeout(stT); if(!confirm('Laporkan stori ini kepada Admin MYRIDERKU?')) return viewStories(gi,ii); S('storyReport',{id:it.id,reason:'tidak-sesuai'}).then(function(x){ toast(x.already?'Anda sudah melaporkan stori ini.':'Terima kasih. Laporan dihantar.'); closeSt(); },err); }
+      if(e.target.closest('[data-srep]')){ clearTimeout(stT); if(!confirm('Laporkan stori ini kepada Pasukan MYRIDERKU?')) return viewStories(gi,ii); S('storyReport',{id:it.id,reason:'tidak-sesuai'}).then(function(x){ toast(x.already?'Anda sudah melaporkan stori ini.':'Terima kasih. Laporan dihantar.'); closeSt(); },err); }
     }; }
   function closeSt(){ clearTimeout(stT); var el=$('stV'); if(el) el.remove(); stories(); }
 
@@ -447,11 +447,11 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
   app.auth().onAuthStateChanged(function(u){
     if(!u){ $('msg').innerHTML='Sila log masuk di <a href="'+(AS==='customer'?'customer.html':AS+'.html')+'">app '+esc(ROLE[AS]||'')+'</a> dahulu untuk menyertai komuniti.'; return; }
     S('status').then(function(st){ ST=st;
-      if(!st.flags.komuniti){ $('msg').innerHTML='Komuniti MYRIDERKU sedang dihentikan sementara oleh Admin.'; return; }
+      if(!st.flags.komuniti){ $('msg').innerHTML='Komuniti MYRIDERKU sedang dihentikan sementara oleh Pasukan MYRIDERKU.'; return; }
       { var qp=new URLSearchParams(location.search).get('p'); if(qp&&/^-?[A-Za-z0-9_-]{6,40}$/.test(qp)) S('one',{id:qp}).then(function(r){ var s=P.sheet('Siaran',postHtml(r.post)); loadImgs(s.bd); postActions(s.bd); },err); }   // pautan dari HOT 24 / kongsi
       $('msg').classList.add('hide'); $('who').textContent=st.me.role?(st.me.n+' · '+ROLE[st.me.role]):'Lengkapkan profil anda untuk mula berkongsi';
       try{
-      if(st.me.banned) $('cmp').innerHTML='<div class="mut">Akaun anda digantung daripada aktiviti komuniti. Hubungi Admin MYRIDERKU.</div>';
+      if(st.me.banned) $('cmp').innerHTML='<div class="mut">Akaun anda digantung daripada aktiviti komuniti. Hubungi Pasukan Sokongan MYRIDERKU.</div>';
       else if(!st.me.role){ $('cmp').innerHTML=needProf(); cpFill($('cmp')); }
       else kinds();
       setUnread(st.unread);

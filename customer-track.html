@@ -73,10 +73,10 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=109-mg"></script>
-<script src="mrk-sound.js?v=2"></script>
+<script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=140"></script>
-<script src="k1-pay.js?v=5"></script>
+<script src="v81-callables.js?v=141"></script>
+<script src="k1-pay.js?v=6"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script src="kongsi-jejak.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -113,7 +113,7 @@ else{
     const S_=RKB.say; $('#headline').textContent=({baru:S_('Kami tengah carikan rider terdekat untuk anda…','Kito tengah cari rider paling dekak untuk demo…'),diterima:S_(`${o.riderName||'Rider'} dah terima order anda & tengah menuju lokasi ambil 🛵`,`${o.riderName||'Rider'} doh terima, tengah gi ambik barang 🛵`),diambil:S_(`${o.riderName||'Rider'} dah ambil barang anda & dalam perjalanan ke anda 🛵`,`${o.riderName||'Rider'} doh ambik, tengah mari ko demo 🛵`),selesai:S_('Sampai! Terima kasih sebab percayakan kami 🎉','Doh sampai! Terima kaseh ye 🎉'),batal:'Order ini telah dibatalkan.'})[o.status]||o.status;
     const live=o.riderLoc&&(o.status==='diterima'||o.status==='diambil');
     $('#sub').textContent=live?'Lokasi rider dikemas kini '+RKB.ago(o.riderLoc.t)+(o.riderLoc.spd!=null?' · '+o.riderLoc.spd+' km/j':''):(o.status==='baru'?'Biasanya rider terima dalam beberapa minit.':o.status==='selesai'?'Lokasi rider tidak lagi dikongsi.':'');
-    if(o.payHold&&o.status==='baru'){ $('#headline').textContent=o.payment&&o.payment.status==='proof_submitted'?'Resit diterima — menunggu Admin sahkan bayaran ⏳':'Sila bayar dahulu untuk teruskan pesanan 💳'; $('#sub').textContent='Rider dicari sebaik sahaja Admin MYRIDERKU mengesahkan bayaran anda.' }
+    if(o.payHold&&o.status==='baru'){ $('#headline').textContent=o.payment&&o.payment.status==='proof_submitted'?'Resit diterima — menunggu Pasukan Pengesahan sahkan bayaran ⏳':'Sila bayar dahulu untuk teruskan pesanan 💳'; $('#sub').textContent='Rider dicari sebaik sahaja Pasukan MYRIDERKU mengesahkan bayaran anda.' }
     const over=o.status==='selesai'||o.status==='batal';
     { let kb=$('#kodBx'); if(!kb){ kb=document.createElement('div'); kb.id='kodBx'; kb.className='card hide'; kb.style.cssText='margin-top:8px;border:2px dashed #E4572E'; $('#headline').closest('.card').after(kb) }
       if(o.status==='diterima'||o.status==='diambil') mrkKod(id,kb,!!o.parcel); else kb.classList.add('hide') }
@@ -154,7 +154,7 @@ else{
     if(window.MRKAlert){ const rn2=RKB.up(o.riderName)||'Rider', A={
         diterima:{kind:'accept',tone:'ok',icon:'🛵',kicker:'Rider ditemui',title:rn2+' terima pesanan anda',sub:'Rider sedang menuju ke lokasi ambil.'+(o.riderPlate?' No. plat: '+o.riderPlate:'')},
         diambil:{kind:'pickup',tone:'ok',icon:'📦',kicker:'Dalam perjalanan',title:'Barang telah diambil',sub:rn2+' sedang menuju ke lokasi anda.'},
-        batal:{kind:'cancel',tone:'bad',icon:'🚫',kicker:'Pesanan dibatalkan',title:'Pesanan #'+o.ref+' dibatalkan',sub:'Hubungi Admin MYRIDERKU melalui Chat jika perlukan bantuan.'} }[o.status];
+        batal:{kind:'cancel',tone:'bad',icon:'🚫',kicker:'Pesanan dibatalkan',title:'Pesanan #'+o.ref+' dibatalkan',sub:'Hubungi Pasukan Sokongan MYRIDERKU melalui Chat jika perlukan bantuan.'} }[o.status];
       if(chg&&o.status==='selesai') RKB.beep({kind:'done',title:'✅ Pesanan selesai',body:'Pesanan #'+(o.ref||'')+' telah selesai',tag:'t-'+id+'-selesai'});   /* Selesai ada skrin sendiri (#done) */
       if(chg&&A) MRKAlert.show(Object.assign({beep:true,id:'t-'+id+'-'+o.status,primary:{label:'Lihat jejak pesanan',fn:()=>scrollTo({top:0,behavior:'smooth'})},close:'Tutup'},A));
       if(o.arrivedAt&&o.status==='diterima'&&wasSt!==null&&!window.__arrShown){ window.__arrShown=1; MRKAlert.show({ beep:true,kind:'arrive',id:'t-'+id+'-tiba',tone:'info',icon:'📍',kicker:'Rider telah tiba',title:rn2+' sampai di lokasi ambil',sub:'Barang akan diambil sebentar lagi.',close:'OK'}); } }
@@ -175,7 +175,7 @@ else{
   let payData=null, payLoaded=false;
   try{ payData=(JSON.parse(localStorage.getItem('rkb-settings')||'null')||{}).pay||null }catch(_){}
   function drawPayC(){
-    if(o.payment){   /* Bayar Dahulu: status & resit melalui pelayan; dibayar hanya selepas Admin sahkan */
+    if(o.payment){   /* Bayar Dahulu: status & resit melalui pelayan; dibayar hanya selepas Pasukan Pengesahan sahkan */
       const b=$('#payc'); b.classList.remove('hide'); b.style.padding='0'; b.style.background='none'; b.style.border='0';
       K1Pay.mount(b,{orderId:id}); return }
     const b=$('#payc'), show=o.pay==='online'&&(o.status==='diambil'||o.status==='selesai');

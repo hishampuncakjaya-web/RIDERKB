@@ -9,7 +9,7 @@
      komunitiKawasan : Komuniti ikut kawasan + pengumuman Admin                                    (lalai MATI)
      kegiatanSosial  : Kegiatan sosial (gotong-royong, bantuan) — TIADA kutipan wang              (lalai MATI)
    Moderasi (keputusan Pengasas): terus siar + tapisan automatik (kata kesat, nombor telefon, pautan luar) + lapor;
-   3 laporan berbeza → disembunyikan automatik sementara Admin menyemak. Admin boleh sembunyi/papar & gantung akaun.
+   3 laporan berbeza → disembunyikan automatik sementara Pasukan Pengesahan menyemak. Admin boleh sembunyi/papar & gantung akaun.
    Privasi: nama dipendekkan ("Ahmad H."), tiada telefon/emel/lokasi langsung didedahkan; UID hanya untuk pautan profil.
    Data: social/posts/{pid}, social/media/{pid}, social/byUser/{uid}/{pid}, social/byArea/{area}/{pid},
          social/likes/{pid}/{uid}, social/comments/{pid}/{cid}, social/follows/{uid}/{shop}, social/followers/{shop}/{uid},
@@ -60,7 +60,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
   const hooks = {};
   const val = async (p) => (await db.ref(p).once('value')).val();
   const on = (k) => feat.isOn(k);
-  const need = async (k, label) => { if (!(await on(k))) throw new HttpsError('failed-precondition', label + ' belum diaktifkan oleh Admin MYRIDERKU.'); };
+  const need = async (k, label) => { if (!(await on(k))) throw new HttpsError('failed-precondition', label + ' belum diaktifkan oleh Pasukan MYRIDERKU.'); };
   async function areas() { const a = await val('settings/social/areas'); return Array.isArray(a) && a.length ? a : DEFAULT_AREAS; }
 
   /** Identiti sebenar pengguna (disahkan pelayan). want = peranan yang diminta klien (hanya dipakai jika sah). */
@@ -76,7 +76,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
   async function author(uid, want) {
     const me = await who(uid, want);
     if (!me.role) throw new HttpsError('failed-precondition', 'Lengkapkan profil atau tunggu akaun diluluskan sebelum menyertai komuniti.');
-    if (me.banned) throw new HttpsError('permission-denied', 'Akaun anda digantung daripada aktiviti komuniti. Hubungi Admin MYRIDERKU.');
+    if (me.banned) throw new HttpsError('permission-denied', 'Akaun anda digantung daripada aktiviti komuniti. Hubungi Pasukan Sokongan MYRIDERKU.');
     return me;
   }
   /** Had kadar harian + jarak masa (transaksi). */
@@ -266,7 +266,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     const me = await author(uid, d.as);
     screen(clean(d.text, 1000), 'Siaran');            // tapis dahulu: kandungan ditolak tidak menggunakan kuota
     let poll = null;
-    if (d.poll) { if (!(await on('undian'))) throw new HttpsError('failed-precondition', 'Undian belum diaktifkan oleh Admin MYRIDERKU.'); poll = daily.pollIn(d); }
+    if (d.poll) { if (!(await on('undian'))) throw new HttpsError('failed-precondition', 'Undian belum diaktifkan oleh Pasukan MYRIDERKU.'); poll = daily.pollIn(d); }
     await noDup(uid, 'post', clean(d.text, 1000), 24 * 3600e3, 'Siaran');
     await limit(uid, 'post', LIMITS.postsPerDay, LIMITS.postGapMs);
     const { pid, post } = await createPost(me, d, poll ? { poll } : undefined);
@@ -358,7 +358,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     if (!first) return { ok: true, already: true };
     await db.ref('social/reports').push({ pid, cid, by: uid, reason, at: Date.now(), status: 'open' });
     let n = 0; await tx(db.ref(target + '/reports'), (c) => { n = (Number(c) || 0) + 1; return n; });
-    if (n >= 3) await db.ref(target + '/hidden').set(true);   // sembunyi automatik sementara Admin menyemak
+    if (n >= 3) await db.ref(target + '/hidden').set(true);   // sembunyi automatik sementara Pasukan Pengesahan menyemak
     return { ok: true, hidden: n >= 3 };
   };
 

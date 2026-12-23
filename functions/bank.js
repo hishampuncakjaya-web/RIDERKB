@@ -56,7 +56,7 @@ module.exports = (db, requireAuth, isAdmin) => {
     }
     let allowed = false;
     await tx(db.ref('bankRL/' + uid + '/' + dayKey(now)), (n) => { n = Number(n) || 0; if (n >= DAY_LIMIT) { allowed = false; return; } allowed = true; return n + 1; });
-    if (!allowed) throw new HttpsError('resource-exhausted', 'Terlalu banyak perubahan hari ini. Cuba lagi esok atau hubungi Admin.');
+    if (!allowed) throw new HttpsError('resource-exhausted', 'Terlalu banyak perubahan hari ini. Cuba lagi esok atau hubungi Pasukan Sokongan MYRIDERKU.');
     const rec = { bankCode, accountNo, accountName, status: 'pending', updatedAt: now, submittedBy: uid };
     if (cur && cur.status === 'verified') rec.previous = { bankCode: cur.bankCode, last4: String(cur.accountNo).slice(-4), accountName: cur.accountName, verifiedAt: cur.verifiedAt || null };
     await ref.set(rec);
@@ -113,11 +113,11 @@ module.exports = (db, requireAuth, isAdmin) => {
     return { ok: true, uid, status: action === 'verify' ? 'verified' : 'rejected' };
   };
 
-  /* Untuk pengeluaran: hanya akaun bank yang DISAHKAN Admin. */
+  /* Untuk pengeluaran: hanya akaun bank yang DISAHKAN Pasukan Pengesahan. */
   api.verifiedBank = async (uid) => {
     const b = (await db.ref('bankAccounts/' + uid).once('value')).val();
     if (!b) throw new HttpsError('failed-precondition', 'Sila isi Maklumat Bank dahulu sebelum membuat pengeluaran.');
-    if (b.status === 'pending') throw new HttpsError('failed-precondition', 'Maklumat Bank anda sedang disemak oleh Admin. Pengeluaran boleh dibuat selepas disahkan.');
+    if (b.status === 'pending') throw new HttpsError('failed-precondition', 'Maklumat Bank anda sedang disemak oleh Pasukan Pengesahan. Pengeluaran boleh dibuat selepas disahkan.');
     if (b.status !== 'verified') throw new HttpsError('failed-precondition', 'Maklumat Bank anda ditolak. Sila kemas kini di halaman Maklumat Bank.');
     return { bankCode: b.bankCode, accountNo: b.accountNo, accountName: b.accountName, verifiedAt: b.verifiedAt || null };
   };

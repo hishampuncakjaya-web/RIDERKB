@@ -115,7 +115,7 @@ const cVMarkup = eval('(' + /const vMarkup=(b=>\{[^\n]*?\});/.exec(commonSrc)[1]
   const settle = async (orderId) => { await db.ref('vorders/VEN1/' + orderId + '/status').set('selesai'); return call('adminSettleOrder', 'A1', { vendorUid: 'VEN1', orderId }, ADMIN); };
   const entries = async (orderId) => Object.fromEntries(Object.values((await val('ledger')) || {}).filter((e) => e.orderId === orderId).map((e) => [e.kind, e]));
 
-  await T('Lejar: Vendor 100% harga asal; markup → MYRIDERKU; Pembimbing Vendor 10% markup (pending, perlu kelulusan Admin)', async () => {
+  await T('Lejar: Vendor 100% harga asal; markup → MYRIDERKU; Pembimbing Vendor 10% markup (pending, perlu kelulusan Pasukan Pengesahan)', async () => {
     const s = await settle(o1);
     expect(s.settled === true, JSON.stringify(s));
     const e = await entries(o1);

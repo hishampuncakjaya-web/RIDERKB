@@ -23,9 +23,9 @@
   ];
   /* Jenis notifikasi bagi setiap app — setiap satu disambung kepada peristiwa sebenar (lihat docs/BUNYI_NOTIFIKASI_LAPORAN.md). */
   var CATS = {
-    rider: [['order', '🆕', 'Tawaran pesanan baharu'], ['cancel', '❌', 'Pesanan dibatalkan'], ['done', '✅', 'Pesanan selesai'], ['msg', '💬', 'Mesej & hebahan Admin']],
-    vendor: [['order', '🛎️', 'Pesanan baharu'], ['rider', '🛵', 'Rider datang & ambil barang'], ['cancel', '❌', 'Pesanan dibatalkan'], ['msg', '💬', 'Mesej & hebahan Admin']],
-    customer: [['accept', '👍', 'Pesanan diterima'], ['pickup', '📦', 'Barang diambil Rider'], ['arrive', '📍', 'Rider tiba'], ['ready', '🍽️', 'Pesanan kedai siap'], ['done', '✅', 'Pesanan selesai'], ['cancel', '❌', 'Pesanan dibatalkan / ditolak'], ['msg', '💬', 'Mesej & hebahan Admin']],
+    rider: [['order', '🆕', 'Tawaran pesanan baharu'], ['cancel', '❌', 'Pesanan dibatalkan'], ['done', '✅', 'Pesanan selesai'], ['msg', '💬', 'Mesej & hebahan MYRIDERKU']],
+    vendor: [['order', '🛎️', 'Pesanan baharu'], ['rider', '🛵', 'Rider datang & ambil barang'], ['cancel', '❌', 'Pesanan dibatalkan'], ['msg', '💬', 'Mesej & hebahan MYRIDERKU']],
+    customer: [['accept', '👍', 'Pesanan diterima'], ['pickup', '📦', 'Barang diambil Rider'], ['arrive', '📍', 'Rider tiba'], ['ready', '🍽️', 'Pesanan kedai siap'], ['done', '✅', 'Pesanan selesai'], ['cancel', '❌', 'Pesanan dibatalkan / ditolak'], ['msg', '💬', 'Mesej & hebahan MYRIDERKU']],
     admin: [['order', '🆕', 'Pesanan baharu'], ['late', '⏰', 'Pesanan belum ada Rider'], ['sos', '🆘', 'SOS & laporan Rider'], ['reg', '📝', 'Pendaftaran baharu']]
   };
   function role() { var p = (location.pathname.split('/').pop() || '').toLowerCase(); return /^vendor/.test(p) ? 'vendor' : /^rider/.test(p) ? 'rider' : /^admin/.test(p) ? 'admin' : 'customer'; }

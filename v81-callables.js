@@ -49,7 +49,7 @@
     bankSave:['bankSave',function(p){return p}],
     adminBankList:['adminBankList',function(status){return {status:status||'pending'}}],
     adminBankReview:['adminBankReview',function(uid,action,note,updatedAt){return {uid:uid,action:action,note:note||'',updatedAt:updatedAt||''}}],
-    // Bayar Dahulu (Transfer / DuitNow QR) + pengesahan Admin — nama & susunan argumen serasi dengan LIVE K1
+    // Bayar Dahulu (Transfer / DuitNow QR) + pengesahan Pasukan Pengesahan — nama & susunan argumen serasi dengan LIVE K1
     customerGetPayment:['customerGetPayment',function(orderId,vendorUid){var d={orderId:orderId};if(vendorUid)d.vendorUid=vendorUid;return d}],
     submitPaymentProof:['submitPaymentProof',function(orderId,image,reference,vendorUid){var d={orderId:orderId,image:image,reference:reference||''};if(vendorUid)d.vendorUid=vendorUid;return d}],
     adminListPendingPayments:['adminListPendingPayments',function(){return {}}],

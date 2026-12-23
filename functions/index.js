@@ -65,7 +65,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
     "rider-ineligible": "Akaun Rider belum diluluskan, digantung atau tidak online.",
     "already-claimed": "Pesanan telah diambil atau tidak lagi tersedia.",
     "wallet-insufficient": "Baki Wallet tersedia tidak mencukupi untuk COD.",
-    "unpaid": "Bayaran pesanan ini belum disahkan Admin.",
+    "unpaid": "Bayaran pesanan ini belum disahkan oleh Pasukan Pengesahan.",
     "not-offered": "Pesanan ini sedang ditawarkan kepada Rider terdekat. Cuba lagi dalam 1 minit."
   };
   const fail = (k) => { throw new HttpsError("failed-precondition", messages[k] || "Pesanan tidak dapat diterima."); };
@@ -192,7 +192,7 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
   };
   const PICKED = ["diambil", "selesai"];
   const ownsDel = (o) => !!o && ((o.marketplace && o.marketplace.vendorUid === uid) || o.vendorUid === uid);   // format V93 & format lama
-  const PAID_MSG = "Pelanggan sudah membayar dalam talian. Pembatalan selepas pesanan diterima perlu diuruskan oleh Admin MYRIDERKU (pemulangan wang).";
+  const PAID_MSG = "Pelanggan sudah membayar dalam talian. Pembatalan selepas pesanan diterima perlu diuruskan oleh Pasukan MYRIDERKU (pemulangan wang).";
   const vref = db.ref("vorders/" + uid + "/" + orderId);
 
   /* --- Sahkan item satu persatu (hanya semasa disediakan) --- */
@@ -255,7 +255,7 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
       snapshot = vo; outcome = "updated"; return root;
     });
     if (!t.committed || outcome !== "updated") {
-      throw new HttpsError("failed-precondition", { "not-owned": "Pesanan ini bukan milik kedai anda.", "bad-transition": "Status pesanan telah berubah atau tindakan tidak dibenarkan.", picked: "Rider sudah mengambil barang. Pesanan tidak boleh dibatalkan lagi — hubungi Admin MYRIDERKU jika ada masalah.", paid: PAID_MSG }[outcome] || "Status tidak dapat dikemas kini.");
+      throw new HttpsError("failed-precondition", { "not-owned": "Pesanan ini bukan milik kedai anda.", "bad-transition": "Status pesanan telah berubah atau tindakan tidak dibenarkan.", picked: "Rider sudah mengambil barang. Pesanan tidak boleh dibatalkan lagi — hubungi Pasukan Sokongan MYRIDERKU jika ada masalah.", paid: PAID_MSG }[outcome] || "Status tidak dapat dikemas kini.");
     }
     dispatchApi.clearOffers(orderId).catch((e) => console.error("clearOffers", orderId, e));
     return { ok: true, orderId, action, deliveryCancelled: true };
@@ -315,7 +315,7 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
       "unchecked": "Sahkan setiap item satu persatu sebelum menanda pesanan siap.",
       "no-pack": "Ambil gambar bungkusan dahulu (bukti keadaan barang sebelum diserahkan kepada Rider).",
       early: "Pra-pesanan ini boleh diterima mulai 60 minit sebelum slot (Rider dipanggil selepas diterima). Tekan \"Sahkan pra-pesanan\" untuk memaklumkan pelanggan.",
-      unpaid: "Pelanggan belum membayar (Transfer/QR). Pesanan boleh diterima selepas Admin MYRIDERKU mengesahkan bayaran.",
+      unpaid: "Pelanggan belum membayar (Transfer/QR). Pesanan boleh diterima selepas Pasukan MYRIDERKU mengesahkan bayaran.",
       paid: PAID_MSG
     };
     await vRelease(vLocked);   // terima gagal → lepaskan kunci yang baru dibuat
@@ -495,7 +495,7 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
   return { ok:true, orderId, status: action === 'pickup' ? 'diambil' : 'selesai' };
 });
 
-/** Rider: pelanggan tidak membayar tunai. Tanda pesanan bermasalah (tidak diselesaikan) dan maklumkan Admin. Tiada perubahan wang. */
+/** Rider: pelanggan tidak membayar tunai. Tanda pesanan bermasalah (tidak diselesaikan) dan maklumkan Pasukan Sokongan MYRIDERKU. Tiada perubahan wang. */
 exports.riderCashIssue = onCall({ region: REGION }, async (req) => {
   const uid = requireAuth(req);
   const orderId = cleanId(req.data && req.data.orderId);
@@ -605,7 +605,7 @@ exports.getCustomerSession = onCall({ region: REGION }, async (req) => {
   const uid = requireAuth(req);
   const snap = await db.ref("customers/" + uid).once("value");
   const p = snap.val() || {};
-  if (p.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Admin.");
+  if (p.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Pasukan MYRIDERKU.");
   return { uid, phone: p.phone || "", verified: p.phoneVerified === true,
     profileComplete: p.profileComplete === true, status: p.status || "active",
     name: p.name || "", address: p.address || "" };
@@ -652,7 +652,7 @@ exports.adminSetCustomerBlocked = onCall({ region: REGION }, async (req) => {
   if (!p || !(p.phoneVerified || p.profileComplete)) throw new HttpsError("not-found", "Akaun Customer tidak ditemui.");
   await ref.update(blocked ? {
     status:"blocked", blockedAt:Date.now(), blockedBy:req.auth.uid,
-    blockReason:reason || "Disekat oleh Admin"
+    blockReason:reason || "Disekat oleh Pasukan MYRIDERKU"
   } : {
     status:"active", unblockedAt:Date.now(), unblockedBy:req.auth.uid,
     blockReason:null, blockedAt:null, blockedBy:null
@@ -673,10 +673,10 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   if(!phone||!Number.isFinite(km)||km<=0||km>250||!["Motor","Kereta"].includes(vehicle)||!["cash","online"].includes(pay)||!service)throw new HttpsError("invalid-argument","Maklumat tempahan tidak lengkap atau tidak sah.");
   const verifiedSnap = await db.ref("customers/" + uid).once("value");
   const customer = verifiedSnap.val() || {};
-  if (customer.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Admin.");
+  if (customer.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Pasukan MYRIDERKU.");
   await custGuard.beforeOrder(db, req, uid, pay);   // anti-akaun palsu: akaun sebenar + had tunai akaun baharu
   // V91.1 (keputusan Pengasas): OTP bukan prasyarat. Wajib profil lengkap (nama, telefon, alamat) dan telefon sepadan dengan profil.
-  // Had 30 saat per telefon di bawah kekal; kontak menyimpan status pengesahan untuk semakan Admin.
+  // Had 30 saat per telefon di bawah kekal; kontak menyimpan status pengesahan untuk semakan Pasukan Pengesahan.
   if (customer.profileComplete !== true || !customer.phone || normalizeMsisdn(phone) !== customer.phone) {
     throw new HttpsError("failed-precondition", "Tekan “Simpan maklumat Customer” (nama penuh, telefon dan alamat) sebelum membuat tempahan.");
   }
@@ -693,7 +693,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const order={ref,createdAt:now,status:"baru",customerUid:uid,service,vehicle,pick,drop,notes:text(src.notes,600),name:customer.name,km:Math.round(km*10)/10,rain,rainFee,fare,tip:0,price,pay,itemEst,need,...(pay==="cash"?{escrow:1}:{}),
     riderPay:newFormula?fin.splitDelivery({fare,rainFee}).rm.rider:Math.round(price*80)/100,     // formula baharu hanya selepas formulaStart
     formula:newFormula?fin.FORMULA_VERSION:"legacy-80",...(pc?{parcel:pc.parcel}:{}),...(pc&&pc.titik?{titik:pc.titik}:{}),...(tb?{tb:tb.tb}:{})};
-  if(pay==="online")Object.assign(order,K1.holdFields("tempah",order,now));   // bayar dahulu: tiada tawaran Rider sehingga Admin sahkan
+  if(pay==="online")Object.assign(order,K1.holdFields("tempah",order,now));   // bayar dahulu: tiada tawaran Rider sehingga Pasukan Pengesahan sahkan
   const phoneKey=customer.phone.replace(/[^0-9]/g,"");
   const contact={customerUid:uid,phone:customer.phone,phoneKey,phoneVerified:customer.phoneVerified===true,recv:pc?pc.recv:text(ci.recv,100),...(pc?{recvPhone:pc.recvPhone}:{})};
   const limitRef=db.ref("ratelimit/"+phoneKey);
@@ -830,7 +830,7 @@ exports.startWhatsAppOtp = onCall({
   const existingUid = (await db.ref("customerPhoneIndex/" + phone).once("value")).val();
   if (existingUid) {
     const existingProfile = (await db.ref("customers/" + existingUid).once("value")).val() || {};
-    if (existingProfile.status === "blocked") throw new HttpsError("permission-denied", "Nombor ini disekat oleh Admin MYRIDERKU.");
+    if (existingProfile.status === "blocked") throw new HttpsError("permission-denied", "Nombor ini disekat oleh Pasukan MYRIDERKU.");
   }
   const phoneCooldownRef = db.ref("privatePhoneOtpPhoneIndex/" + phone);
   const phoneCooldown = await tx(phoneCooldownRef, v => {
@@ -936,7 +936,7 @@ exports.verifyWhatsAppOtp = onCall({
   const customerRef = db.ref("customers/" + customerUid);
   const existing = (await customerRef.once("value")).val() || {};
   if (existing.status === "blocked") {
-    throw new HttpsError("permission-denied", "Nombor ini disekat oleh Admin MYRIDERKU. Hubungi Admin untuk semakan.");
+    throw new HttpsError("permission-denied", "Nombor ini disekat oleh Pasukan MYRIDERKU. Hubungi Pasukan Sokongan MYRIDERKU untuk semakan.");
   }
   if (existing.phone && existing.phone !== phone) {
     throw new HttpsError("failed-precondition", "Akaun ini telah dipautkan kepada nombor telefon lain.");
@@ -993,7 +993,7 @@ const perf = require("./perf")(db, requireAuth, isAdmin);
 /* Kunci Ciri (suis Admin, dikuatkuasa backend). Semakan kesediaan Billplz dipasang selepas rahsia ditakrifkan di bawah. */
 const featChecks = {};
 const feat = require("./features")(db, isAdmin, featChecks);
-const PERF_OFF = "Prestasi & Ranking dihentikan sementara oleh Admin MYRIDERKU.";
+const PERF_OFF = "Prestasi & Ranking dihentikan sementara oleh Pasukan MYRIDERKU.";
 exports.perfMe = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfMe(req); });
 exports.perfBoard = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfBoard(req); });
 exports.featureFlags = onCall({ region: REGION }, feat.api.featureFlags);
@@ -1038,7 +1038,7 @@ exports.aiAsk = onCall({ region: REGION, secrets: [AI_API_KEY], timeoutSeconds: 
 exports.adminAiConfig = onCall({ region: REGION, secrets: [AI_API_KEY] }, ai.adminAiConfig);
 exports.adminAiUsage = onCall({ region: REGION }, ai.adminAiUsage);
 
-/* Video Affiliate (affvideo.js): pautan video TikTok/YouTube/Facebook/Instagram → semakan Admin → dipaparkan di kedai (kos sifar). */
+/* Video Affiliate (affvideo.js): pautan video TikTok/YouTube/Facebook/Instagram → semakan Pasukan Pengesahan → dipaparkan di kedai (kos sifar). */
 const affVid = require("./affvideo")(db, requireAuth, isAdmin, { notify: (uid, title, body) => push.toUser(uid, null, { title, body, url: "pembimbing.html#video", tag: "affvideo" }) });
 exports.affVideo = onCall({ region: REGION }, affVid.affVideo);
 /* ⚡ Flash Sale Vendor (flash.js): harga Flash disahkan di pelayan (priceCart); kuota pelayan sahaja; suis flashSale lalai MATI. */
@@ -1183,7 +1183,7 @@ featChecks.bayaranOnline = () => !!(safe(() => BILLPLZ_API_KEY.value()) && safe(
 featChecks.topup = featChecks.bayaranOnline;
 exports.adminFeatureFlags = onCall({ region: REGION, secrets: [...PAY_SECRETS, "CLOUDINARY_API_SECRET"] }, feat.api.adminFeatureFlags);
 exports.paymentCreate = onCall({ region: REGION, secrets: PAY_SECRETS }, async (req) => {
-  await feat.require("bayaranOnline", "Bayaran dalam talian belum diaktifkan oleh Admin MYRIDERKU. Sila guna Tunai/COD.");
+  await feat.require("bayaranOnline", "Bayaran dalam talian belum diaktifkan oleh Pasukan MYRIDERKU. Sila guna Tunai/COD.");
   if ((req.data || {}).purpose === "topup") await feat.require("topup", "Top Up Wallet AKAN DATANG — belum diaktifkan.");
   const d = req.data || {};
   if (["order", "marketplace"].includes(d.purpose)) await k1.billGuard(String(d.orderId || ""), d.vendorUid);
@@ -1209,7 +1209,7 @@ exports.adminPaymentRefund = onCall({ region: REGION }, async (req) => {
   return r;
 });
 exports.withdrawRequest = onCall({ region: REGION }, async (req) => {
-  await feat.require("pengeluaran", "Pengeluaran wallet dihentikan sementara oleh Admin MYRIDERKU. Baki anda selamat.");
+  await feat.require("pengeluaran", "Pengeluaran wallet dihentikan sementara oleh Pasukan MYRIDERKU. Baki anda selamat.");
   const r = await payments.withdrawRequest(req);   // logik pengeluaran tidak diubah; notifikasi Admin hanya selepas berjaya
   await push.toAdmins({ title: '💸 Permohonan pengeluaran', body: 'Ada permohonan pengeluaran wallet baharu untuk disemak.', url: 'admin-kewangan.html', tag: 'adm-wd' }, 'withdraw');
   return r;
@@ -1233,7 +1233,7 @@ const CLOUDINARY_CLOUD_NAME = defineString("CLOUDINARY_CLOUD_NAME", { default: "
 const CLOUDINARY_API_KEY = defineString("CLOUDINARY_API_KEY", { default: "BELUM_DITETAPKAN" });
 const IMG_SECRETS = [CLOUDINARY_API_SECRET];
 const images = require("./images")(db, requireAuth, isAdmin, cldCreds);
-/* Bayar Dahulu (Transfer / DuitNow QR) dengan pengesahan Admin — k1pay.js. Resit → Cloudinary peribadi (bukan RTDB). */
+/* Bayar Dahulu (Transfer / DuitNow QR) dengan pengesahan Pasukan Pengesahan — k1pay.js. Resit → Cloudinary peribadi (bukan RTDB). */
 const k1 = K1(db, requireAuth, isAdmin, {
   cld: cldCreds,
   offer: (id, o) => dispatchApi.offer(id, o),
@@ -1262,7 +1262,7 @@ social.hooks.feed = () => imgRet.maybe();
 exports.adminImgRetention = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, imgRet.admin);
 exports.imgRetention = onSchedule({ schedule: "17 3 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300, secrets: ["CLOUDINARY_API_SECRET"] }, async () => { await imgRet.scheduled(); try { await kyc.cleanup(); } catch (e) { console.error("kyc cleanup", e && e.message); } });
 /* Pengesahan Identiti Rider (kyc.js): dokumen → Cloudinary peribadi (authenticated), MyKad disimpan sebagai 4 digit + HMAC. */
-/* Akademi Rider: taklimat SOP + soalan KBAT pilih & alasan; keputusan akhir oleh Admin. */
+/* Akademi Rider: taklimat SOP + soalan KBAT pilih & alasan; keputusan akhir oleh Pasukan MYRIDERKU. */
 const akademi = require("./akademi")(db, requireAuth, isAdmin, { push, aiEval: (sys, u) => ai.evalText(sys, u) });
 exports.akademi = onCall({ region: REGION, timeoutSeconds: 60 }, akademi.akademi);
 const kyc = require("./kyc")(db, requireAuth, isAdmin, { cld: cldCreds, push, linked: (u) => pb.linked(u) });

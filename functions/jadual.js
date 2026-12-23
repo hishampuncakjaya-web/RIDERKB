@@ -117,7 +117,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     /** 🏮 Vendor: daftar gerai di tapak bazar (peniaga bazar Ramadan). Hanya untuk kedai sendiri yang diluluskan. */
     async gerai(req, d) {
       const v = requireAuth(req), f = await flags();
-      if (!f.ram) throw new HttpsError('failed-precondition', 'Mod Ramadan belum diaktifkan oleh Admin.');
+      if (!f.ram) throw new HttpsError('failed-precondition', 'Mod Ramadan belum diaktifkan oleh Pasukan MYRIDERKU.');
       const vd = (await db.ref('vendors/' + v).once('value')).val();
       if (!vd || vd.approved !== true) throw new HttpsError('permission-denied', 'Akaun Vendor belum diluluskan.');
       if (d.on === false) { await db.ref('vshops/' + v + '/bz').remove(); bz.at = 0; return { ok: true, bz: null }; }

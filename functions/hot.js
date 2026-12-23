@@ -34,7 +34,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   deps = deps || {};
   const feat = deps.feat, kawasan = deps.kawasan, nowFn = deps.now || (() => Date.now());
   const val = async (p) => (await db.ref(p).once('value')).val();
-  const need = async () => { const f = (await feat.api.featureFlags()).flags; if (!f.hot24) throw new HttpsError('failed-precondition', 'HOT 24 belum diaktifkan oleh Admin MYRIDERKU.'); };
+  const need = async () => { const f = (await feat.api.featureFlags()).flags; if (!f.hot24) throw new HttpsError('failed-precondition', 'HOT 24 belum diaktifkan oleh Pasukan MYRIDERKU.'); };
   const days2 = (now) => [ymd(now), ymd(now - DAY)];
   const sumDays = (o, k, now) => days2(now).reduce((a, d) => a + (Number(((o || {})[d] || {})[k]) || 0), 0);   // hari ini + semalam (≈24 jam)
   const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);

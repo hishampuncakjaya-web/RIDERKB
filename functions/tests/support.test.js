@@ -54,7 +54,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const l = await A('list'); const row = l.rows.find((x) => x.key === 'rider_R1');
     expect(row && row.unA === 1 && row.name === 'Rider Satu' && row.last === 'Wallet saya tak berubah' && row.lastFrom === 'user' && l.unread === 1, JSON.stringify(l));
   });
-  await T('Rider yang BELUM diluluskan tetap boleh menghubungi Admin', async () => {
+  await T('Rider yang BELUM diluluskan tetap boleh menghubungi Pasukan Sokongan MYRIDERKU', async () => {
     const r = await U('R3', 'send', { as: 'rider', text: 'Bila akaun saya diluluskan?' }); expect(r.ok, 'gagal');
   });
   await T('Had kadar: dua mesej terlalu pantas → kedua ditolak', async () => {
@@ -68,7 +68,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   });
   await T('Admin balas → Rider nampak lencana (peek), push dihantar ke Rider itu sahaja; buka chat → lencana dikosongkan', async () => {
     const r = await A('send', { uid: 'R1', role: 'rider', text: 'Kami sedang semak, terima kasih.' }); expect(r.ok && r.pushed === 1, JSON.stringify(r));
-    expect(SENT.length === 1 && SENT[0].tokens[0] === TOK('r1') && /Admin/.test(SENT[0].data.title) && /sokongan=1/.test(SENT[0].data.url || JSON.stringify(SENT[0])), JSON.stringify(SENT[0]));
+    expect(SENT.length === 1 && SENT[0].tokens[0] === TOK('r1') && /Pasukan Sokongan/.test(SENT[0].data.title) && /sokongan=1/.test(SENT[0].data.url || JSON.stringify(SENT[0])), JSON.stringify(SENT[0]));
     expect((await U('R1', 'peek', { as: 'rider' })).unread === 1, 'peek');
     const f = await U('R1', 'fetch', { as: 'rider' });
     expect(f.messages.length === 2 && f.messages[1].from === 'admin' && f.messages[1].text === 'Kami sedang semak, terima kasih.' && !('by' in f.messages[1]), JSON.stringify(f));

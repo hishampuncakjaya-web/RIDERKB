@@ -94,7 +94,7 @@ module.exports = function (db, feat, cfgFns) {
   api.storyImg = async (sid) => { const c = await val('social/storyCld/' + sid); return (c && c.url) || (await val('social/storyMedia/' + sid)) || null; };
   /** Pasar MYRIDERKU: muat naik ke folder sendiri (pemanggil semak suis 'pasar'). Tiada Base64 dalam RTDB. */
   api.upTo = async (img, folder, id) => {
-    if (!cfg().ok) throw new HttpsError('failed-precondition', 'Gambar belum dikonfigurasi (Cloudinary). Hubungi Admin MYRIDERKU.');
+    if (!cfg().ok) throw new HttpsError('failed-precondition', 'Gambar belum dikonfigurasi (Cloudinary). Hubungi Pasukan Sokongan MYRIDERKU.');
     if (String(img).length > 360000 || !IMG.test(img)) throw new HttpsError('invalid-argument', 'Gambar tidak sah atau terlalu besar (maks ~260KB selepas mampatan).');
     return upload(img, folder, id);
   };

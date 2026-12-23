@@ -6,7 +6,7 @@
                     → entri rider_commission_due (negatif) ke riders/{uid}.wallet.
    Delivery online: wang dipegang MYRIDERKU (selepas Billplz disahkan) → rider_earning (positif) ke riders/{uid}.wallet.
    Marketplace    : vendor_sale (harga penuh vendor); jika online → kredit vendors/{uid}.wallet; jika COD → Rider bayar kedai (rekod sahaja).
-                    Ganjaran Pembimbing Vendor 10% & Customer 5% daripada bahagian MYRIDERKU → 'pending' (kelulusan Admin). */
+                    Ganjaran Pembimbing Vendor 10% & Customer 5% daripada bahagian MYRIDERKU → 'pending' (kelulusan Pasukan Pengesahan). */
 'use strict';
 const { HttpsError } = require('firebase-functions/v2/https');
 const fin = require('./lib/finance');

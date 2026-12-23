@@ -15,7 +15,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase);</script>
-<script src="v81-callables.js?v=140"></script>
+<script src="v81-callables.js?v=141"></script>
 <script>
 (function(){
   /* PENTING: parameter billplz[paid] pada URL TIDAK dipercayai. Hanya status rekod payments/{id} yang ditetapkan backend. */
@@ -31,7 +31,7 @@
     window.MYRIDERKU_V81.paymentStatus(p).then(function(r){ var s=r.data, f=+s.fee>0?' (termasuk caj pemprosesan FPX '+RM(s.fee)+')':''; back(s);
       if(s.refund){ var done=s.refund.state==='done';
         show(done?'✅':'💸',done?'Wang telah dipulangkan':'Bayaran akan dipulangkan',
-          (s.refund.reason==='double_payment'?'Pesanan ini sudah dibayar sebelum ini. ':'Pesanan ini telah dibatalkan sebelum bayaran anda diterima. ')+RM(s.refund.amount)+(done?' telah dipulangkan ke akaun anda.':' akan dipulangkan oleh Admin MYRIDERKU. Anda tidak perlu buat apa-apa.'),'Lihat pesanan'); return; }
+          (s.refund.reason==='double_payment'?'Pesanan ini sudah dibayar sebelum ini. ':'Pesanan ini telah dibatalkan sebelum bayaran anda diterima. ')+RM(s.refund.amount)+(done?' telah dipulangkan ke akaun anda.':' akan dipulangkan oleh Pasukan MYRIDERKU. Anda tidak perlu buat apa-apa.'),'Lihat pesanan'); return; }
       if(s.status==='refunded'){ show('✅','Wang telah dipulangkan',RM(s.amount)+' telah dipulangkan.'); return; }
       if(s.status==='paid'){ show('✅','Bayaran diterima',RM(s.amount)+' disahkan oleh bank'+f+'. '+(s.purpose==='topup'?'Baki wallet anda telah dikreditkan.':s.purpose==='marketplace'?'Kedai kini boleh menerima pesanan anda.':'Kami sedang mencari Rider untuk anda.'),s.purpose==='topup'?'Kembali ke Wallet':'Lihat pesanan'); return; }
       if(s.status==='expired'){ show('⌛','Bil telah ditutup','Tempoh bayaran tamat atau pesanan dibatalkan. Tiada caj dikenakan untuk bil ini.','Kembali'); return; }

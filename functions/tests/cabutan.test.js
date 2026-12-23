@@ -112,7 +112,7 @@ const vo = (cust, total, at, st) => ({ customerUid: cust, total, createdAt: at, 
     await fails(CB(w0.uid, { op: 'tuntut', id, jawapan: 2 }), 'invalid-argument', /kemahiran/);
     const pending = { bankCode: 'MBBEMYKL', accountNo: '999888777', accountName: 'X', status: 'pending' }, keep = await val('bankAccounts/' + w0.uid);
     await db.ref('bankAccounts/' + w0.uid).set(pending);
-    await fails(CB(w0.uid, { op: 'tuntut', id, jawapan: 0 }), 'failed-precondition', /disemak oleh Admin/);
+    await fails(CB(w0.uid, { op: 'tuntut', id, jawapan: 0 }), 'failed-precondition', /disemak oleh Pasukan Pengesahan/);
     await db.ref('bankAccounts/' + w0.uid).set(keep);
     const r = await CB(w0.uid, { op: 'tuntut', id, jawapan: 0, qr: IMG, namaPenuh: true }); expect(r.status === 'menunggu_bayar', 'tuntut');
     await fails(CB(w0.uid, { op: 'tuntut', id, jawapan: 0 }), 'failed-precondition', /sudah dituntut/);
@@ -152,7 +152,7 @@ const vo = (cust, total, at, st) => ({ customerUid: cust, total, createdAt: at, 
     const sen = await CB('C1', { op: 'senarai', code: 'AFFKOD1' }); expect(sen.list.length === 1 && sen.list[0].id === aid, 'senarai ikut kod');
   });
 
-  await T('Batal oleh Admin: sebelum mula → deposit penuh dipulangkan; penganjur nampak status & dana dalam "saya"', async () => {
+  await T('Batal oleh Pasukan MYRIDERKU: sebelum mula → deposit penuh dipulangkan; penganjur nampak status & dana dalam "saya"', async () => {
     const r = await CB('KEDAI01', BASE({ hadiah: [45], tajuk: 'Cabutan Batal' }));
     await CB('KEDAI01', { op: 'resit', id: r.id, ruj: 'MBB777' }); await AD({ op: 'a_sahkan', id: r.id, jumlah: 50, ruj: 'MBB777' });
     await AD({ op: 'a_batal', id: r.id, sebab: 'Permintaan penganjur' });

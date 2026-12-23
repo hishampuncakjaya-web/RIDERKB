@@ -62,7 +62,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   });
 
   const cr = await ctx(false); let pr;
-  await T('Rider: kad Hebahan muncul di atas menu (dengan bunyi "Mesej & hebahan Admin") dengan butang Buka & Faham', async () => {
+  await T('Rider: kad Hebahan muncul di atas menu (dengan bunyi "Mesej & hebahan MYRIDERKU") dengan butang Buka & Faham', async () => {
     pr = await rider(cr); await pr.waitForSelector('#mrkHebahan .mhb-c', { timeout: 30000 });
     const t = await pr.textContent('#mrkHebahan'); ok(/Cuti Umum Isnin/.test(t) && /seperti biasa/.test(t) && !/pelanggan/.test(t), t);
     await pr.waitForFunction(() => (window.__snd || []).some((i) => i.kind === 'msg' && /Hebahan/.test(i.title || '')), null, { timeout: 10000 }).catch(() => { throw new Error('bunyi Hebahan tidak dimainkan'); });

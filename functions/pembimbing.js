@@ -5,8 +5,8 @@
                                          stats:{clicks,signups,active}, wallet, walletApplied, rewards/{entryId}, hold? }
      referrals/{mentorUid}/{menteeUid} = { at, role, status:'registered'|'active', firstOrderAt?, flags? }
      refClicks/{CODE}/{yyyymmdd}     = kiraan klik
-     fraudFlags/{id}                 = { type, uid, mentorUid, code, at, detail }   (semakan Admin)
-   Ganjaran direkod dalam ledger sebagai 'pending' dan HANYA dikreditkan selepas kelulusan Admin. */
+     fraudFlags/{id}                 = { type, uid, mentorUid, code, at, detail }   (semakan Pasukan Pengesahan)
+   Ganjaran direkod dalam ledger sebagai 'pending' dan HANYA dikreditkan selepas kelulusan Pasukan Pengesahan. */
 'use strict';
 const { tx } = require('./lib/tx');
 const crypto = require('crypto');
@@ -130,7 +130,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       if (p === null) return p;
       if (p.mentorUid) { ok = false; return; }
       p.mentorUid = mentorUid; p.mentorCode = code; p.attributedAt = Date.now();
-      if (flags.length) p.hold = { flags, at: Date.now() };      // ganjaran ditahan sehingga Admin menyemak
+      if (flags.length) p.hold = { flags, at: Date.now() };      // ganjaran ditahan sehingga Pasukan Pengesahan menyemak
       if (deviceId) p.devices = Object.assign({}, p.devices || {}, { [deviceId]: true });
       ok = true; return p;
     });
@@ -164,7 +164,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       if (g.committed) {
         multi = true;
         await flag('multi-account', { uid, others: others.slice(0, 20), deviceId, n: others.length + 1 });
-        // Tahan ganjaran Affiliate daripada akaun ini sehingga Admin menyemak (Lepaskan = buang tahanan).
+        // Tahan ganjaran Affiliate daripada akaun ini sehingga Pasukan Pengesahan menyemak (Lepaskan = buang tahanan).
         await db.ref('pembimbing/' + uid + '/hold').transaction((h) => h || { flags: ['multi-account'], at: now });
       }
     }
@@ -282,7 +282,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     return id;
   };
 
-  /** Identiti ringkas untuk semakan Admin sahaja (data sedia ada; tiada data baharu dikumpul). */
+  /** Identiti ringkas untuk semakan Pasukan Pengesahan sahaja (data sedia ada; tiada data baharu dikumpul). */
   async function person(u) {
     const [r, v, c, p] = await Promise.all(['riders/', 'vendors/', 'customers/', 'pembimbing/'].map((x) => db.ref(x + u).once('value').then((s) => s.val())));
     const s = (x, n) => (x == null || x === '' ? null : String(x).slice(0, n || 80));
@@ -346,7 +346,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
   };
 
   /** Pesanan direfund/dibatalkan: ganjaran Affiliate yang BELUM dibayar ditanda 'reversed' (tidak boleh diluluskan lagi).
-      Ganjaran yang SUDAH dikreditkan tidak ditolak automatik (tiada potongan senyap) — ditanda untuk keputusan Admin. */
+      Ganjaran yang SUDAH dikreditkan tidak ditolak automatik (tiada potongan senyap) — ditanda untuk keputusan Pasukan Pengesahan. */
   api.reverseOrderRewards = async (orderId, reason) => {
     if (!orderId) return { reversed: 0, review: 0 };
     let reversed = 0, review = 0;
@@ -368,7 +368,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
     return { reversed, review };
   };
 
-  /** Product Affiliate: pesanan kedai selesai → komisen 'pending' untuk Affiliate (Admin semak). Idempotent.
+  /** Product Affiliate: pesanan kedai selesai → komisen 'pending' untuk Affiliate (Pasukan Pengesahan menyemak). Idempotent.
       Pemilik komisen dibaca daripada paffOrders (pelayan sahaja), bukan daripada vorders (boleh ditulis Vendor). */
   api.recordProductAff = async (vendorUid, orderId) => {
     const pa = (await db.ref('paffOrders/' + orderId).once('value')).val();

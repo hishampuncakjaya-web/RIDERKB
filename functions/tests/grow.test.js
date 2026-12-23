@@ -86,7 +86,7 @@ const OLD = Date.now() - 30 * 864e5;
     const r = await G('C4', 'logMiss', { q: '0123456789', area: 'Selangor' }); expect(r.skipped, 'telefon diterima');
   });
 
-  await T('3. Calon semakan tidak kelihatan kepada pelanggan/rider; selepas Admin lulus → kelihatan', async () => {
+  await T('3. Calon semakan tidak kelihatan kepada pelanggan/rider; selepas Pasukan Pengesahan lulus → kelihatan', async () => {
     for (const u of [null, 'C1', 'R1']) { const l = await G(u, 'list'); expect(!l.items.length, 'calon semakan kelihatan kepada ' + u); }
     const one = await G('C1', 'list', { c: cidA }); expect(!one.one, 'calon semakan boleh dibuka terus');
     await fails(G('C1', 'support', { c: cidA }), 'not-found');

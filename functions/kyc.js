@@ -5,7 +5,7 @@
      2. Rider muat naik 4 gambar: MyKad (depan), selfie sambil pegang MyKad, lesen memandu, kenderaan dengan no. plat jelas.
      3. Rider sahkan nombor telefon melalui WhatsApp (kod 6 digit dihantar ke nombor Admin) — kos sifar, tiada SMS.
      4. Rider tanda persetujuan (PDPA) dan hantar → status 'submitted' → Admin dimaklumkan.
-     5. Admin semak satu per satu (senarai semak wajib), kemudian LULUS (riders/{uid}/approved = true) atau TOLAK dengan sebab.
+     5. Pasukan Pengesahan menyemak satu per satu (senarai semak wajib), kemudian LULUS (riders/{uid}/approved = true) atau TOLAK dengan sebab.
         Rider yang ditolak boleh betulkan & hantar semula.
    KESELAMATAN & PRIVASI:
      - Gambar dokumen TIDAK disimpan dalam RTDB dan TIDAK awam. Pelayan memuat naik ke Cloudinary sebagai aset "authenticated"
@@ -70,7 +70,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   /** Kunci HMAC untuk no. MyKad: KYC_PEPPER jika ditetapkan, jika tidak diterbitkan daripada rahsia Cloudinary (pelayan sahaja). */
   const pepper = () => { const p = String(process.env.KYC_PEPPER || '').trim(); if (p.length >= 16) return p; const c = cfg(); return c.apiSecret ? 'kycv1|' + c.apiSecret : ''; };
   const icHash = (ic) => { const k = pepper(); return k ? crypto.createHmac('sha256', k).update('MYKAD:' + ic).digest('hex').slice(0, 40) : null; };
-  const NO_CLD = 'Muat naik dokumen belum diaktifkan (Cloudinary belum ditetapkan oleh Admin MYRIDERKU). Sila hubungi Admin.';
+  const NO_CLD = 'Muat naik dokumen belum diaktifkan (Cloudinary belum ditetapkan oleh Pasukan MYRIDERKU). Sila hubungi Pasukan Sokongan MYRIDERKU.';
   const requireAdmin = (req) => { requireAuth(req); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.'); return req.auth.uid; };
   const audit = (action, uid, by, note) => db.ref('kycAudit').push({ at: Date.now(), action, uid, by: by || null, note: note ? text(note, 200) : null });
   const notify = (fn) => { try { const p = fn(); if (p && p.catch) p.catch(() => {}); } catch (_) {} };
@@ -111,7 +111,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   async function save(req) {
     const uid = req.auth.uid, d = req.data || {}, now = Date.now();
     const r = await riderOf(uid), k = (await val('kyc/' + uid)) || {};
-    if (!editable(k)) throw new HttpsError('failed-precondition', k.status === 'approved' ? 'Identiti anda sudah disahkan. Hubungi Admin untuk sebarang perubahan.' : 'Permohonan sedang disemak Admin. Tunggu keputusan dahulu.');
+    if (!editable(k)) throw new HttpsError('failed-precondition', k.status === 'approved' ? 'Identiti anda sudah disahkan. Hubungi Pasukan Sokongan MYRIDERKU untuk sebarang perubahan.' : 'Permohonan sedang disemak oleh Pasukan Pengesahan. Tunggu keputusan dahulu.');
     const up = { updatedAt: now, status: k.status || 'draft' };
     if (d.fullName != null) {
       const n = text(d.fullName, 80).toUpperCase();
@@ -165,7 +165,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     const c = cfg(); if (!c.ok) throw new HttpsError('failed-precondition', NO_CLD);
     let over = false;
     await db.ref('kycRL/' + uid + '/' + mytDay()).transaction((n) => { over = false; if ((n || 0) >= DAILY_UPLOADS) { over = true; return; } return (n || 0) + 1; });
-    if (over) throw new HttpsError('resource-exhausted', 'Terlalu banyak muat naik hari ini. Cuba lagi esok atau hubungi Admin.');
+    if (over) throw new HttpsError('resource-exhausted', 'Terlalu banyak muat naik hari ini. Cuba lagi esok atau hubungi Pasukan Sokongan MYRIDERKU.');
     const ts = Math.floor(Date.now() / 1000), params = { folder: 'myriderku/kyc/' + uid, public_id: kind + '_' + ts, timestamp: ts, type: 'authenticated', overwrite: 'false' };
     const form = new URLSearchParams(Object.assign({}, params, { file: img, api_key: c.apiKey, signature: sign(params, c.apiSecret) }));
     let up;
@@ -281,7 +281,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       if (miss.length) throw new HttpsError('failed-precondition', 'Tandakan semua semakan sebelum meluluskan: ' + miss.map((x) => CHECKS[x]).join('; ') + '.');
       if (k.dupOf && k.dupOf.length && d.dupOk !== true) throw new HttpsError('failed-precondition', 'MyKad ini sudah digunakan akaun lain. Sahkan anda sudah menyemak (contoh: pemilik sama tukar akaun) sebelum meluluskan.');
       // Keputusan Pengasas: Akademi Rider WAJIB lulus sebelum akaun diaktifkan. Jika belum, identiti disahkan dahulu;
-      // akaun diaktifkan automatik sebaik Admin meluluskan Akademi (akademi.js).
+      // akaun diaktifkan automatik sebaik Pasukan Pengesahan meluluskan Akademi (akademi.js).
       const akd = await val('akademi/' + uid + '/status'), act = akd === 'passed';
       const w = {
         ['kyc/' + uid + '/status']: 'approved', ['kyc/' + uid + '/checks']: checks, ['kyc/' + uid + '/reviewedAt']: now, ['kyc/' + uid + '/reviewedBy']: by, ['kyc/' + uid + '/rejectReason']: null,
@@ -290,7 +290,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       if (act) w['riders/' + uid + '/approved'] = true;
       if (k.icHash) w['kycIc/' + k.icHash] = uid;
       await db.ref().update(w);
-      await audit('approved', uid, by, d.dupOk ? 'MyKad pendua disemak Admin' : null);
+      await audit('approved', uid, by, d.dupOk ? 'MyKad pendua disemak oleh Pasukan Pengesahan' : null);
       if (deps.push) notify(() => deps.push.toUser(uid, ['rider'], act ? { title: '✅ Akaun Rider diluluskan', body: 'Identiti anda telah disahkan. Selamat datang ke MYRIDERKU!', url: 'rider.html', tag: 'kyc' }
         : { title: '✅ Identiti disahkan — satu langkah lagi', body: 'Lengkapkan Akademi Rider (10 minit) untuk mengaktifkan akaun anda.', url: 'akademi.html', tag: 'kyc' }));
       return { ok: true, status: 'approved', activated: act, needAkademi: !act };

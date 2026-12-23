@@ -104,15 +104,15 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=109-mg"></script>
-<script src="mrk-sound.js?v=2"></script>
+<script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=140"></script>
-<script src="mrk-hebahan.js?v=2"></script>
-<script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script>
+<script src="v81-callables.js?v=141"></script>
+<script src="mrk-hebahan.js?v=3"></script>
+<script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
-<script src="k1-pay.js?v=5"></script>
+<script src="k1-pay.js?v=6"></script>
 <script src="mrk-loc.js?v=1"></script>
-<script src="mrk-grow.js?v=3"></script>
+<script src="mrk-grow.js?v=4"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=4"></script>
 <script src="myriderku-chat.js?v=93"></script>
@@ -126,7 +126,7 @@ const PAFFK='mrk_paff';
 { const a=String(Q.get('aff')||'').toUpperCase(), k=Q.get('kedai'); if(/^[A-Z0-9]{4,20}$/.test(a)&&/^[A-Za-z0-9_-]{6,128}$/.test(k||'')) try{ localStorage.setItem(PAFFK,JSON.stringify({c:a,v:k,t:Date.now()})) }catch(_){} }
 { const vd=Q.get('vd'); if(/^[A-Za-z0-9_-]{6,40}$/.test(vd||'')) try{ const x=JSON.parse(localStorage.getItem(PAFFK)||'null'); if(x&&x.v===Q.get('kedai')){ x.vd=vd; localStorage.setItem(PAFFK,JSON.stringify(x)) } }catch(_){} }
 const affVdFor=v=>{ try{ const x=JSON.parse(localStorage.getItem(PAFFK)||'null'); return x&&x.v===v&&x.vd&&Date.now()-x.t<7*864e5?x.vd:null }catch(_){ return null } };
-/* Video Affiliate yang diluluskan Admin: dipaparkan sebagai pautan (dibuka di app TikTok/YouTube/Facebook/Instagram; tiada pemain pihak ketiga dimuatkan). */
+/* Video Affiliate yang diluluskan oleh Pasukan Pengesahan: dipaparkan sebagai pautan (dibuka di app TikTok/YouTube/Facebook/Instagram; tiada pemain pihak ketiga dimuatkan). */
 const VIDC={}, VPL={tiktok:['TikTok','#000'],youtube:['YouTube','#FF0000'],facebook:['Facebook','#1877F2'],instagram:['Instagram','#C13584']};
 function shopVideos(v){ const V=window.MYRIDERKU_V81; if(!V||typeof V.affVideo!=='function') return;
   const draw=L=>{ const b=document.getElementById('vidBox'); if(!b||!L||!L.length) return;
@@ -290,7 +290,7 @@ async function home(){
     if(window.MRKGrow) MRKGrow.shop($('#v'),{query,empty:!filtered.length});
     try{ if(window.MRKHebahan&&RKB.auth&&RKB.auth.currentUser) MRKHebahan.start('customer',document.querySelector('.pad')); }catch(_){}   /* Hebahan Admin */
     try{ if(window.MRKSokongan&&RKB.auth&&RKB.auth.currentUser) MRKSokongan.start('customer',document.querySelector('.pad')); }catch(_){}
-    try{ const cu=RKB.auth&&RKB.auth.currentUser; if(cu&&!cu.isAnonymous&&RKB.pushInit) RKB.pushInit('customer',cu); }catch(_){}   /* notifikasi telefon pesanan kedai */   /* Chat Sokongan Admin */   // Kedai Dicari (P0) — kosong bila suis Admin TUTUP
+    try{ const cu=RKB.auth&&RKB.auth.currentUser; if(cu&&!cu.isAnonymous&&RKB.pushInit) RKB.pushInit('customer',cu); }catch(_){}   /* notifikasi telefon pesanan kedai */   /* Chat Pasukan Sokongan */   // Kedai Dicari (P0) — kosong bila suis Admin TUTUP
     const inp=$('#bizSearch'); if(inp){inp.oninput=()=>{query=inp.value.trim().toLowerCase();const y=scrollY,pos=inp.selectionStart;draw();scrollTo(0,y);const n=$('#bizSearch');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}
     const lb=$('#mkLoc'); if(lb) lb.onclick=()=>{ if(!navigator.geolocation) return toast('Peranti tidak menyokong lokasi.'); lb.textContent='Mengesan lokasi…'; navigator.geolocation.getCurrentPosition(p=>{ me=[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)]; try{localStorage.setItem('rkb-geo',JSON.stringify(me))}catch(_){} sort='near'; draw() },()=>{ toast('Lokasi tidak dibenarkan.'); draw() },{enableHighAccuracy:false,timeout:10000,maximumAge:600000}) };
     $('#v').onclick=e=>{const c=e.target.closest('[data-cat]');if(c){activeCat=c.dataset.cat;draw();return}const so=e.target.closest('[data-sort]');if(so){sort=so.dataset.sort;draw();return}const ro=e.target.closest('[data-ro]');if(ro){const x=roNow[+ro.dataset.ro];if(x)reorder(x.v,x.c);return}const b=e.target.closest('.shop');if(b)openShop(b.dataset.u)};
@@ -691,7 +691,7 @@ async function place(st,s){
     // tulisan tertunda mungkin sudah sampai
     try{ const ex=await Promise.race([RKB.db.ref('vorders/'+uid+'/'+id+'/ref').once('value'),new Promise((_,r)=>setTimeout(r,4000))]); if(ex&&ex.exists()){ try{ localStorage.setItem(SK,JSON.stringify({v:uid,o:id})) }catch(_){} track(uid,id); return } }catch(_){}
     b.disabled=false; refreshFee();
-    err(e&&e.code==='TIMEOUT'?'⚠️ Talian lemah. Semak Jejak pesanan sebelum cuba semula.':e&&e.code==='permission-denied'?'⚠️ Akaun tidak dibenarkan membuat pesanan. Sila hubungi Admin.':e&&e.code==='failed-precondition'?('⚠️ '+(e.message||'Kedai tidak tersedia.')):e&&e.message?('⚠️ '+e.message):'⚠️ Sambungan bermasalah. Tekan sekali lagi.');
+    err(e&&e.code==='TIMEOUT'?'⚠️ Talian lemah. Semak Jejak pesanan sebelum cuba semula.':e&&e.code==='permission-denied'?'⚠️ Akaun tidak dibenarkan membuat pesanan. Sila hubungi Pasukan Sokongan MYRIDERKU.':e&&e.code==='failed-precondition'?('⚠️ '+(e.message||'Kedai tidak tersedia.')):e&&e.message?('⚠️ '+e.message):'⚠️ Sambungan bermasalah. Tekan sekali lagi.');
   }
 }
 
@@ -791,7 +791,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
     f.innerHTML='<div class="mut">Memuatkan penerima…</div>';
     var c=(typeof shop!=='undefined'&&shop&&shop.lat!=null)?{lat:+shop.lat,lng:+shop.lng}:{};
     MYRIDERKU_V81.sumbang('senarai',c).then(function(r){ SB.list=r.data.list;
-      f.innerHTML=SB.list.length?'<div class="mut" style="margin:6px 0">Pilih penerima (disahkan Admin). Lokasi hantar ditetapkan ke penerima. Bayar online sahaja.</div>'+SB.list.map(function(p){ return '<label style="display:flex;gap:8px;padding:6px 0;border-top:1px solid #F3D9D2"><input type="radio" name="sbR" value="'+e(p.id)+'" style="width:auto"'+(p.baki?'':' disabled')+'><span><b>'+e(p.nama)+'</b> · '+e(p.jenis)+(p.km!=null?' · '+p.km+' km':'')+'<br><small class="mut">'+e(p.alamat)+' · '+(p.baki?'Boleh terima '+p.baki+' lagi hari ini':'Cukup untuk hari ini')+'</small></span></label>'; }).join(''):'<div class="mut">Belum ada penerima berdaftar berdekatan kedai ini.</div>';
+      f.innerHTML=SB.list.length?'<div class="mut" style="margin:6px 0">Pilih penerima (disahkan oleh Pasukan Pengesahan). Lokasi hantar ditetapkan ke penerima. Bayar online sahaja.</div>'+SB.list.map(function(p){ return '<label style="display:flex;gap:8px;padding:6px 0;border-top:1px solid #F3D9D2"><input type="radio" name="sbR" value="'+e(p.id)+'" style="width:auto"'+(p.baki?'':' disabled')+'><span><b>'+e(p.nama)+'</b> · '+e(p.jenis)+(p.km!=null?' · '+p.km+' km':'')+'<br><small class="mut">'+e(p.alamat)+' · '+(p.baki?'Boleh terima '+p.baki+' lagi hari ini':'Cukup untuk hari ini')+'</small></span></label>'; }).join(''):'<div class="mut">Belum ada penerima berdaftar berdekatan kedai ini.</div>';
     }).catch(function(x){ f.textContent=x.message; }); }
   document.addEventListener('change',function(ev){ var t=ev.target;
     if(t.id==='hdOn'){ q('#hdF').classList.toggle('hide',!t.checked); if(t.checked){ q('#sbOn').checked=false; sbShow(); } }

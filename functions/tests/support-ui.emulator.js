@@ -1,5 +1,5 @@
 /* Ujian pelayar CHAT SOKONGAN — emulator Auth+RTDB+Functions, projek demo-myriderku (TIADA produksi).
-   Rider tekan "Hubungi Admin" → hantar mesej → Admin nampak di Chat Sokongan → balas → Rider nampak lencana & balasan;
+   Rider tekan "Hubungi Pasukan Sokongan MYRIDERKU" → hantar mesej → Admin nampak di Chat Sokongan → balas → Rider nampak lencana & balasan;
    Admin mulakan chat dengan Vendor dari kad Admin; Customer boleh chat dari laman Kedai.
    Jalankan: firebase emulators:exec --only auth,database,functions --project demo-myriderku "node functions/tests/support-ui.emulator.js" */
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -51,9 +51,9 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
 
   const ca = await ctx(false), pa = await ca.newPage(); pa.on('pageerror', (e) => errs.push('admin :: ' + e.message)); pa.on('dialog', (d) => d.accept());
   const cr = await ctx(false); let pr;
-  await T('Rider: kad "Hubungi Admin MYRIDERKU" muncul dalam app → buka chat → hantar mesej (butang pantas)', async () => {
+  await T('Rider: kad "Hubungi Pasukan Sokongan MYRIDERKU" muncul dalam app → buka chat → hantar mesej (butang pantas)', async () => {
     pr = await rider(cr); await pr.waitForSelector('#mrkSokongan', { timeout: 30000 });
-    ok(/Hubungi Admin MYRIDERKU/.test(await pr.textContent('#mrkSokongan')), 'kad');
+    ok(/Hubungi Pasukan Sokongan MYRIDERKU/.test(await pr.textContent('#mrkSokongan')), 'kad');
     await pr.click('#mrkSokongan'); await pr.waitForSelector('#mrs.on', { timeout: 10000 });
     await pr.waitForFunction(() => /Salam/.test(document.querySelector('#mrs .ls').textContent), null, { timeout: 15000 });
     await pr.click('#mrs .qr button >> nth=1'); ok(/wallet/i.test(await pr.inputValue('#mrs textarea')), 'butang pantas');
@@ -74,9 +74,9 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   await T('Rider: lencana + BUNYI "Mesej Admin" bila ada balasan baharu (muat semula) → buka → balasan Admin dipapar, lencana hilang', async () => {
     await pr.reload(); await pr.waitForSelector('#mrkSokongan i b', { state: 'visible', timeout: 40000 });
     ok((await pr.textContent('#mrkSokongan i b')) === '1' && /balasan baharu/.test(await pr.textContent('#mrkSokongan small')), 'lencana');
-    await pr.waitForFunction(() => (window.__snd || []).some((i) => i.kind === 'msg' && /Admin/.test(i.title || '')), null, { timeout: 10000 }).catch(() => { throw new Error('bunyi Mesej Admin tidak dimainkan'); });
+    await pr.waitForFunction(() => (window.__snd || []).some((i) => i.kind === 'msg' && /MYRIDERKU|Pasukan/.test(i.title || '')), null, { timeout: 10000 }).catch(() => { throw new Error('bunyi Mesej Admin tidak dimainkan'); });
     if (SHOTS) { await pr.$eval('#mrkSokongan', (e) => e.scrollIntoView({ block: 'center' })); await pr.screenshot({ path: SHOTS + '/sokongan-rider-kad.png' }); }
-    await pr.click('#mrkSokongan'); await pr.waitForFunction(() => /Admin MYRIDERKU/.test(document.querySelector('#mrs .ls').textContent) && /sedang semak/.test(document.querySelector('#mrs .ls').textContent), null, { timeout: 15000 });
+    await pr.click('#mrkSokongan'); await pr.waitForFunction(() => /Pasukan Sokongan MYRIDERKU/.test(document.querySelector('#mrs .ls').textContent) && /sedang semak/.test(document.querySelector('#mrs .ls').textContent), null, { timeout: 15000 });
     await pr.waitForFunction(() => getComputedStyle(document.querySelector('#mrkSokongan i b')).display === 'none', null, { timeout: 10000 });
   });
   await T('Pautan notifikasi ?sokongan=1 membuka chat terus', async () => {

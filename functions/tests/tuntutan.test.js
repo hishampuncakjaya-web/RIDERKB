@@ -39,7 +39,7 @@ const TC = (uid, data, tok) => call('tuntutan', uid, data, tok);
     expect(!TN.late({ status: 'baru', createdAt: now - 23 * H }, now) && TN.late({ status: 'baru', createdAt: now - 25 * H }, now), 'baru');
     expect(TN.late({ status: 'semak', createdAt: now - 99 * H, updatedAt: now - 73 * H }, now) && !TN.late({ status: 'selesai', createdAt: 0 }, now), 'semak/selesai');
   });
-  await T('Suis pusatTuntutan MATI → ditolak dengan arahan guna Chat Admin', async () => { await fails(TC('C1', { op: 'cats' }), 'failed-precondition', /Chat Admin/); });
+  await T('Suis pusatTuntutan MATI → ditolak dengan arahan guna Chat Sokongan', async () => { await fails(TC('C1', { op: 'cats' }), 'failed-precondition', /Chat Sokongan/); });
   await flag('pusatTuntutan', true);
   await T('Tetamu (anonymous) ditolak; peranan tanpa rekod ditolak', async () => {
     await fails(TC('C1', { op: 'hantar', role: 'customer', cat: 'lain', text: 'Masalah akaun saya sejak semalam' }, ANON), 'failed-precondition', /log masuk/);
@@ -100,7 +100,7 @@ const TC = (uid, data, tok) => call('tuntutan', uid, data, tok);
     const c = await val('claims/' + id1);
     expect(c.status === 'selesai' && c.remedy === 'refund_manual' && /dipulangkan/.test(c.decision) && !(await val('claimsOpen/' + id1)) && before === after, before + ' / ' + after);
     const mine = (await TC('C1', { op: 'saya' })).list.find((x) => x.id === id1);
-    expect(mine.decision && mine.remedyN === 'Bayaran dipulangkan (oleh Admin)' && !mine.late, JSON.stringify(mine));
+    expect(mine.decision && mine.remedyN === 'Bayaran dipulangkan (oleh Pasukan MYRIDERKU)' && !mine.late, JSON.stringify(mine));
     expect(Object.values(await val('adminAudit')).some((x) => x.action === 'tuntutan_selesai' && x.ref === no1), 'audit');
   });
   await T('Tiket ditutup tidak boleh dibalas/dibatalkan; tiket terbuka boleh dibatalkan pengguna', async () => {

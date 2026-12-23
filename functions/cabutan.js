@@ -7,7 +7,7 @@
      + 1 penyertaan PERCUMA setiap akaun (jawab soalan kemahiran) — laluan tanpa pembelian.
    - Cabutan telus: kod rahsia dijana & di-hash semasa deposit disahkan; selepas cabutan kod didedahkan supaya
      sesiapa boleh mengesahkan keputusan. Seorang hanya boleh menang satu hadiah.
-   - Pemenang menuntut (jawab soalan kemahiran + Maklumat Bank DISAHKAN Admin; DuitNow QR pilihan) → arahan bayaran
+   - Pemenang menuntut (jawab soalan kemahiran + Maklumat Bank DISAHKAN Pasukan Pengesahan; DuitNow QR pilihan) → arahan bayaran
      dicipta automatik dalam barisan Admin. Admin memindahkan wang & tanda "Sudah dibayar" (rujukan bank).
    - Tidak dituntut dalam 30 hari / hadiah tidak berpemenang / cabutan dibatalkan → dipulangkan kepada penganjur.
    TIDAK menyentuh wallet, settlement, ledger pesanan, formula komisen atau aliran bayaran pesanan.
@@ -279,7 +279,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       if (x.status !== 'tuntut') throw new HttpsError('failed-precondition', x.status === 'luput' ? 'Tempoh tuntutan telah tamat.' : 'Hadiah ini sudah dituntut.');
       if (t > x.tamatTuntut) { await luput(id, c); throw new HttpsError('failed-precondition', 'Tempoh tuntutan telah tamat.'); }
       if (Number(d.jawapan) !== c.soalan.b) throw new HttpsError('invalid-argument', 'Jawapan soalan kemahiran belum tepat. Cuba lagi.');
-      const b = await bank.verifiedBank(uid);   // mesej jelas jika belum isi / belum disahkan Admin
+      const b = await bank.verifiedBank(uid);   // mesej jelas jika belum isi / belum disahkan oleh Pasukan Pengesahan
       const qr = await upPriv(d.qr, 'myriderku/cabutan-qr', id + '_' + i);
       let ok = false;
       await db.ref('cabutanMenang/' + id + '/' + i + '/status').transaction((st) => { if (st == null) return null; if (st !== 'tuntut') { ok = false; return; } ok = true; return 'menunggu_bayar'; });

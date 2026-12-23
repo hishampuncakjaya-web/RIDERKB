@@ -10,7 +10,7 @@ const FINAL = ['selesai', 'batal'];
 
 async function blockedCheck(db, uid) {
   const p = (await db.ref('customers/' + uid).once('value')).val() || {};
-  if (p.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun Customer disekat oleh Admin.');
+  if (p.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun Customer disekat oleh Pasukan MYRIDERKU.');
 }
 
 /** Senarai pesanan milik Customer sahaja (medan selamat; tiada telefon/riderPay/need). Perlu .indexOn customerUid. */

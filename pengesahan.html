@@ -52,7 +52,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
     </div>
 
     <div class="card" id="s4"><h2><span class="n" data-n="4">4</span>Gambar dokumen</h2>
-      <div class="mut">Ambil gambar terang, tidak kabur dan semua sudut kelihatan. Gambar disimpan secara <b>peribadi</b>: hanya Admin MYRIDERKU boleh melihatnya untuk semakan.</div>
+      <div class="mut">Ambil gambar terang, tidak kabur dan semua sudut kelihatan. Gambar disimpan secara <b>peribadi</b>: hanya Pasukan MYRIDERKU boleh melihatnya untuk semakan.</div>
       <div class="docs" id="docs"></div><div class="msg" id="m2"></div>
     </div>
 
@@ -63,7 +63,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
     </div>
 
     <div class="card" id="s6"><h2><span class="n">6</span>Media sosial <span class="mut" style="font-weight:700">(pilihan)</span></h2>
-      <div class="mut">Tidak wajib. Jika diisi, ia membantu Admin mengenali anda dengan lebih cepat.</div>
+      <div class="mut">Tidak wajib. Jika diisi, ia membantu Pasukan Pengesahan mengenali anda dengan lebih cepat.</div>
       <label for="fb">Facebook</label><input id="fb" type="url" placeholder="https://www.facebook.com/nama.anda">
       <label for="tt">TikTok</label><input id="tt" type="text" placeholder="@nama_anda">
       <label for="ig">Instagram</label><input id="ig" type="text" placeholder="@nama_anda">
@@ -74,14 +74,14 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
       <div class="pdpa"><b>Notis Privasi Pengesahan Identiti</b>
         <ul>
           <li>Maklumat dan gambar ini digunakan <b>hanya</b> untuk mengesahkan identiti, kelayakan memandu dan keselamatan perkhidmatan MYRIDERKU.</li>
-          <li>Gambar dokumen disimpan secara peribadi dan hanya boleh dilihat oleh Admin MYRIDERKU melalui pautan sementara.</li>
+          <li>Gambar dokumen disimpan secara peribadi dan hanya boleh dilihat oleh Pasukan MYRIDERKU melalui pautan sementara.</li>
           <li>No. MyKad penuh tidak disimpan. Maklumat tidak dijual atau dikongsi kepada pihak lain, kecuali jika diwajibkan oleh undang-undang.</li>
           <li>Jika permohonan ditolak dan tidak dihantar semula dalam 30 hari, gambar dokumen dipadam secara automatik.</li>
           <li>Untuk mengelakkan penipuan dan akaun berganda, kami merekod ID peranti aplikasi, model telefon dan kod rangkaian yang disulitkan (alamat IP tidak disimpan).</li>
-        <li>Anda boleh meminta untuk melihat, membetulkan atau memadam maklumat anda dengan menghubungi Admin MYRIDERKU.</li>
+        <li>Anda boleh meminta untuk melihat, membetulkan atau memadam maklumat anda dengan menghubungi Pasukan Sokongan MYRIDERKU.</li>
         </ul></div>
       <label class="chk"><input type="checkbox" id="cs"> Saya mengesahkan semua maklumat dan dokumen adalah asli dan milik saya, dan saya bersetuju dengan notis privasi di atas.</label>
-      <button class="btn" id="go" type="button">Hantar untuk semakan Admin</button><div class="msg" id="m5"></div>
+      <button class="btn" id="go" type="button">Hantar untuk semakan Pasukan Pengesahan</button><div class="msg" id="m5"></div>
     </div>
   </div>
 </main></div>
@@ -91,7 +91,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>(function(){ var c=window.RKB_CFG.firebase; firebase.initializeApp(c); firebase.initializeApp(c,'rider'); window.MYRIDERKU_ROLE='rider'; })();</script>
-<script src="v81-callables.js?v=140"></script>
+<script src="v81-callables.js?v=141"></script>
 <script>
 (function(){
   var app=firebase.app('rider'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, S=null, busy=false;
@@ -104,9 +104,9 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
   function locked(){ return S&&(S.status==='submitted'||S.status==='approved'); }
   function draw(){
     var s=S, st=s.status, b=$('ban');
-    var T={none:['b-none','Lengkapkan semua langkah di bawah dan hantar untuk semakan. Akaun Rider anda diaktifkan selepas Admin mengesahkan identiti anda.'],
-      draft:['b-none','Teruskan melengkapkan semua langkah, kemudian tekan "Hantar untuk semakan Admin".'],
-      submitted:['b-sub','⏳ Dokumen anda sedang disemak Admin. Kami akan maklumkan keputusan. Admin mungkin menghubungi anda melalui WhatsApp.'],
+    var T={none:['b-none','Lengkapkan semua langkah di bawah dan hantar untuk semakan. Akaun Rider anda diaktifkan selepas Pasukan Pengesahan mengesahkan identiti anda.'],
+      draft:['b-none','Teruskan melengkapkan semua langkah, kemudian tekan "Hantar untuk semakan Pasukan Pengesahan".'],
+      submitted:['b-sub','⏳ Dokumen anda sedang disemak oleh Pasukan Pengesahan. Kami akan maklumkan keputusan. Pasukan Pengesahan mungkin menghubungi anda melalui WhatsApp.'],
       approved:['b-ok','✅ Identiti anda telah disahkan. Terima kasih!'],
       rejected:['b-no','Permohonan perlu dibetulkan: '+(s.rejectReason||'')+' — Betulkan bahagian berkaitan dan hantar semula.']}[st]||['b-none',''];
     if(s.legacy&&st==='none') T=['b-none','Akaun Rider anda sudah aktif. Sila lengkapkan pengesahan identiti untuk kekal aktif dan menepati syarat keselamatan MYRIDERKU.'];
@@ -125,7 +125,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
     if(s.consentAt) $('cs').checked=true;
     var lock=locked(); document.querySelectorAll('#app input,#app button').forEach(function(x){ x.disabled=lock; });
     $('s7').classList.toggle('hide',lock);
-    if(s.uploadReady===false) say('m2','Muat naik dokumen belum diaktifkan oleh Admin. Sila hubungi Admin MYRIDERKU.');
+    if(s.uploadReady===false) say('m2','Muat naik dokumen belum diaktifkan oleh Pasukan MYRIDERKU. Sila hubungi Pasukan Sokongan MYRIDERKU.');
   }
   function load(){ return V.kyc('me').then(function(r){ S=r.data; $('msg').classList.add('hide'); $('app').classList.remove('hide'); draw(); }); }
   function fields(){

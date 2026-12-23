@@ -95,7 +95,7 @@ const notifs = async (u) => Object.values((await val('social/notif/' + u)) || {}
     expect(!JSON.stringify(f).includes('+60111'), 'tiada telefon');
     await fails(S('C1', 'followers', {}), 'permission-denied');
   });
-  await T('Lapor mesej pasukan: ahli sahaja; bukan mesej sendiri; sekali seorang; disembunyi automatik; Admin menyemak', async () => {
+  await T('Lapor mesej pasukan: ahli sahaja; bukan mesej sendiri; sekali seorang; disembunyi automatik; Pasukan Pengesahan menyemak', async () => {
     const m = (await S('C1', 'teamSend', { room: 'C1', text: 'Mesyuarat pasukan malam ini jam 9' })).id;
     await rl(); const bad = (await S('R1', 'teamSend', { room: 'C1', text: 'Mesej yang mengganggu ahli lain' })).id;
     await fails(S('C1', 'teamReport', { room: 'C1', mid: m }), 'invalid-argument', /sendiri/);

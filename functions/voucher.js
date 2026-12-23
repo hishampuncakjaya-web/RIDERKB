@@ -75,7 +75,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
 
   const ops = {};
   ops.set = async (uid, d) => {
-    if (!(await on())) throw new HttpsError('failed-precondition', 'Baucar kedai belum diaktifkan oleh Admin MYRIDERKU.');
+    if (!(await on())) throw new HttpsError('failed-precondition', 'Baucar kedai belum diaktifkan oleh Pasukan MYRIDERKU.');
     const [vend, shop] = await Promise.all([val('vendors/' + uid), val('vshops/' + uid)]);
     if (!vend || vend.approved === false || vend.suspended === true || !shop) throw new HttpsError('permission-denied', 'Akaun kedai belum diluluskan.');
     const c = String(d.code || '').trim().toUpperCase(), pct = Math.round(+d.pct), min = r2(d.min), qty = Math.round(+d.qty), days = Math.round(+d.days);

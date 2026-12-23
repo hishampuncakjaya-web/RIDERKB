@@ -68,7 +68,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       riderAktif: async (req) => {
         const uid = requireAuth(req), d = req.data || {}, op = String(d.op || '');
         if (!ops[op]) throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
-        if (!(await feat.isOn('riderAktif'))) throw new HttpsError('failed-precondition', 'Rider Aktif belum diaktifkan oleh Admin.');
+        if (!(await feat.isOn('riderAktif'))) throw new HttpsError('failed-precondition', 'Rider Aktif belum diaktifkan oleh Pasukan MYRIDERKU.');
         return ops[op](uid, d, req);
       },
     },

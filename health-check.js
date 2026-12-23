@@ -51,7 +51,7 @@
    row('storage','LOCAL STORAGE','Ujian baca/tulis storan tempatan')+
    row('clock','DEVICE CLOCK','Semakan jam peranti')+
    '</div><div class="hc-section-title">DIAGNOSTIC REPORT</div><div id="hcAdvice" class="hc-advice">Jalankan imbasan untuk melihat keputusan.</div>'+
-   (role==='admin'?'<div class="hc-section-title">MISSION CONTROL • MAINTENANCE</div><div class="hc-maint"><div class="hc-maint-head"><div><b>Maintenance Mode</b><small id="hcMaintStatus">Menyemak status operasi…</small></div><span id="hcMaintLamp" class="hc-maint-lamp">●</span></div><label for="hcMaintMsg">Mesej kepada pengguna</label><textarea id="hcMaintMsg" maxlength="240" placeholder="Contoh: Sistem sedang diselenggara. Sila cuba sebentar lagi."></textarea><div class="hc-maint-actions"><button id="hcMaintOn" type="button">AKTIFKAN MAINTENANCE</button><button id="hcMaintOff" type="button">PULIHKAN OPERASI</button></div><small class="hc-security-note">Perlindungan wajib: Firebase Rules mesti mengehadkan /system/maintenance kepada Admin yang disahkan. UI sahaja bukan kawalan keselamatan.</small></div>':'')+
+   (role==='admin'?'<div class="hc-section-title">MISSION CONTROL • MAINTENANCE</div><div class="hc-maint"><div class="hc-maint-head"><div><b>Maintenance Mode</b><small id="hcMaintStatus">Menyemak status operasi…</small></div><span id="hcMaintLamp" class="hc-maint-lamp">●</span></div><label for="hcMaintMsg">Mesej kepada pengguna</label><textarea id="hcMaintMsg" maxlength="240" placeholder="Contoh: Sistem sedang diselenggara. Sila cuba sebentar lagi."></textarea><div class="hc-maint-actions"><button id="hcMaintOn" type="button">AKTIFKAN MAINTENANCE</button><button id="hcMaintOff" type="button">PULIHKAN OPERASI</button></div><small class="hc-security-note">Perlindungan wajib: Firebase Rules mesti mengehadkan /system/maintenance kepada Pasukan MYRIDERKU yang disahkan. UI sahaja bukan kawalan keselamatan.</small></div>':'')+
    '<footer class="hc-foot"><span id="hcTime">Belum diperiksa</span><button type="button" id="hcCloseBottom">TUTUP</button></footer></section>';
   document.body.appendChild(d);
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.hc-close')||e.target.id==='hcCloseBottom')d.classList.remove('show')});
@@ -108,7 +108,7 @@
   f().then(r=>{const x=r&&r.data||{};
     if(!x.configured) set('cloudinary','na','Cloudinary belum dikonfigurasi di backend (Cloud Name / API Key / API Secret).','Ikut langkah dalam Admin → Kunci Ciri → Gambar Produk.');
     else set('cloudinary',x.usage&&x.usage.pct>=80?'warn':'ok','Cloudinary dikonfigurasi ('+x.cloudName+')'+(x.usage?' · kuota bulanan '+x.usage.pct+'%':'')+'.','Status ini bukan bukti upload berjaya; uji dengan akaun Vendor.')
-  }).catch(e=>set('cloudinary','na','Status Cloudinary hanya boleh disemak oleh Admin ('+(e.code||e.message)+').',''));
+  }).catch(e=>set('cloudinary','na','Status Cloudinary hanya boleh disemak oleh Pasukan Pengesahan ('+(e.code||e.message)+').',''));
  }
  async function checkWeather(){
   try{const url='https://api.open-meteo.com/v1/forecast?latitude=6.1254&longitude=102.2381&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FKuala_Lumpur';

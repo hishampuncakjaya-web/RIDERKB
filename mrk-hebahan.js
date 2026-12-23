@@ -20,7 +20,7 @@
   function render(box, items) {
     if (!items.length) { box.remove(); return; }
     box.innerHTML = items.map(function (it) {
-      return '<div class="mhb-c" data-hid="' + esc(it.id) + '"><div class="mhb-k">📣 Hebahan Admin MYRIDERKU</div><h4>' + esc(it.title) + '</h4><p>' + esc(it.body) + '</p>'
+      return '<div class="mhb-c" data-hid="' + esc(it.id) + '"><div class="mhb-k">📣 Hebahan MYRIDERKU</div><h4>' + esc(it.title) + '</h4><p>' + esc(it.body) + '</p>'
         + '<div class="mhb-a">' + (it.url ? '<a class="go" href="' + esc(it.url) + '">Buka</a>' : '') + '<button type="button" class="ok" data-hok="' + esc(it.id) + '">Faham ✓</button></div>'
         + '<div class="mhb-t">' + esc(when(it.at)) + '</div></div>';
     }).join('');
@@ -43,10 +43,10 @@
       var items = (r && r.items) || []; if (!items.length || !anchor.parentNode) return;
       var box = d.createElement('div'); box.className = 'mhb'; box.id = 'mrkHebahan';
       anchor.parentNode.insertBefore(box, anchor); render(box, items);
-      /* Bunyi "Mesej & hebahan Admin" sekali bagi setiap hebahan baharu (id disimpan dalam telefon ini). */
+      /* Bunyi "Mesej & hebahan MYRIDERKU" sekali bagi setiap hebahan baharu (id disimpan dalam telefon ini). */
       try { var seen = JSON.parse(localStorage.getItem('mrkHbSeen') || '[]'), nw = items.filter(function (x) { return seen.indexOf(x.id) < 0; });
         if (nw.length) { localStorage.setItem('mrkHbSeen', JSON.stringify(seen.concat(nw.map(function (x) { return x.id; })).slice(-50)));
-          if (g.RKB && g.RKB.beep) g.RKB.beep({ kind: 'msg', title: '📣 Hebahan Admin MYRIDERKU', body: String(nw[0].title || '').slice(0, 100), tag: 'hebahan' }); } } catch (_) {}
+          if (g.RKB && g.RKB.beep) g.RKB.beep({ kind: 'msg', title: '📣 Hebahan MYRIDERKU', body: String(nw[0].title || '').slice(0, 100), tag: 'hebahan' }); } } catch (_) {}
       box.onclick = function (e) {
         var b = e.target.closest('[data-hok]'); if (!b) return; var id = b.dataset.hok;
         items = items.filter(function (x) { return x.id !== id; }); render(box, items);

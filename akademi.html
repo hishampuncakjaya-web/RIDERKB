@@ -31,7 +31,7 @@ textarea{width:100%;min-height:78px;padding:11px;border:1px solid #d5dce6;border
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=19">
 </head><body class="pg-akademi">
 <div class="wrap"><header class="hero"><a href="rider.html">‹ Kembali ke app Rider</a><h1>🎓 Akademi Rider MYRIDERKU</h1>
-<p>Dua langkah ringkas (kira-kira 10 minit): taklimat SOP dan 4 situasi KBAT. Tiada jawapan yang dihafal — kami menilai cara anda berfikir, keselamatan dan kejujuran. Keputusan dibuat oleh Admin.</p></header>
+<p>Dua langkah ringkas (kira-kira 10 minit): taklimat SOP dan 4 situasi KBAT. Tiada jawapan yang dihafal — kami menilai cara anda berfikir, keselamatan dan kejujuran. Keputusan dibuat oleh Pasukan MYRIDERKU.</p></header>
 <main class="c">
   <div id="msg" class="card mut">Memuatkan…</div>
   <div id="app" class="hide">
@@ -40,7 +40,7 @@ textarea{width:100%;min-height:78px;padding:11px;border:1px solid #d5dce6;border
     <div id="s2" class="hide">
       <div class="card"><h2><span class="n">2</span>Situasi KBAT</h2><div class="mut">Pilih jawapan, kemudian tulis <b>kenapa</b> dalam 1–2 ayat (sekurang-kurangnya <span id="mw">6</span> patah perkataan). Boleh guna 🎤 pada papan kekunci untuk bercakap. Ejaan & bahasa tidak dinilai.</div><div class="prog"><i id="pg" style="width:0"></i></div></div>
       <div id="qs"></div>
-      <div class="card"><button class="btn" id="sub" type="button">Hantar jawapan untuk semakan Admin</button><div class="msg" id="m2"></div></div>
+      <div class="card"><button class="btn" id="sub" type="button">Hantar jawapan untuk semakan Pasukan Pengesahan</button><div class="msg" id="m2"></div></div>
     </div>
   </div>
 </main></div>
@@ -50,7 +50,7 @@ textarea{width:100%;min-height:78px;padding:11px;border:1px solid #d5dce6;border
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>(function(){ var c=window.RKB_CFG.firebase; firebase.initializeApp(c); firebase.initializeApp(c,'rider'); window.MYRIDERKU_ROLE='rider'; })();</script>
-<script src="v81-callables.js?v=140"></script>
+<script src="v81-callables.js?v=141"></script>
 <script>
 (function(){
   var app=firebase.app('rider'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, S=null, RK={};
@@ -59,10 +59,10 @@ textarea{width:100%;min-height:78px;padding:11px;border:1px solid #d5dce6;border
   function ban(cls,t){ $('ban').className='banner '+cls; $('ban').innerHTML=t; $('ban').classList.remove('hide'); }
   function draw(){ var d=S; $('msg').classList.add('hide'); $('app').classList.remove('hide'); $('mw').textContent=d.minWords;
     $('ban').classList.add('hide'); $('s1').classList.add('hide'); $('s2').classList.add('hide');
-    if(d.status==='submitted') return ban('b-sub','⏳ Jawapan anda sedang disemak Admin. Anda akan menerima notifikasi selepas keputusan dibuat.');
+    if(d.status==='submitted') return ban('b-sub','⏳ Jawapan anda sedang disemak oleh Pasukan Pengesahan. Anda akan menerima notifikasi selepas keputusan dibuat.');
     if(d.status==='passed') return ban('b-ok','🎓 Tahniah! Anda lulus Akademi Rider.'+(d.note?'<br><span style="font-weight:600">'+esc(d.note)+'</span>':'')+'<br><a href="rider.html">Kembali ke app Rider</a>');
     if(d.status==='rejected'){ var w=d.retryAt&&d.retryAt>Date.now();
-      ban('b-no','Perlu cuba semula. Maklum balas Admin: '+esc(d.note||'-')+'<br>'+(d.tries>=d.maxTries?'Had cubaan dicapai — hubungi Admin.':w?'Anda boleh cuba semula selepas '+new Date(d.retryAt).toLocaleString('ms-MY')+'.':'<button class="btn" id="again" type="button">Cuba semula (soalan baharu)</button>'));
+      ban('b-no','Perlu cuba semula. Maklum balas Pasukan Penilai: '+esc(d.note||'-')+'<br>'+(d.tries>=d.maxTries?'Had cubaan dicapai — hubungi Pasukan Sokongan MYRIDERKU.':w?'Anda boleh cuba semula selepas '+new Date(d.retryAt).toLocaleString('ms-MY')+'.':'<button class="btn" id="again" type="button">Cuba semula (soalan baharu)</button>'));
       if($('again')) $('again').onclick=function(){ startK(); }; return; }
     if(!d.sopDone){ $('s1').classList.remove('hide');
       $('sopT').innerHTML=d.sop.map(function(x){ return '<div style="margin-top:10px"><b>'+esc(x[0])+'</b><div class="mut">'+esc(x[1])+'</div></div>'; }).join('')+'<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">';

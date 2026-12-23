@@ -1,16 +1,16 @@
-/* MYRIDERKU — Bayar Dahulu: Transfer / DuitNow QR dengan pengesahan Admin (selaras aliran LIVE "Keluaran 1").
+/* MYRIDERKU — Bayar Dahulu: Transfer / DuitNow QR dengan pengesahan Pasukan Pengesahan (selaras aliran LIVE "Keluaran 1").
    Aliran:
      1. Customer pilih "Transfer / QR" → pesanan dicipta dengan payHold:true (Rider TIDAK ditawarkan, Vendor TIDAK boleh terima).
         Tempoh bayar 15 minit (payment.payBy).
      2. Customer bayar ke akaun/QR rasmi MYRIDERKU, muat naik resit + no. rujukan bank → status "proof_submitted".
         Pesanan dengan resit TIDAK tamat secara automatik.
-     3. Admin semak penyata bank, kemudian:
+     3. Pasukan Pengesahan menyemak penyata bank, kemudian:
           Sahkan (rujukan bank + jumlah mesti sama tepat) → payHold dibuang, paymentStatus 'paid', entri ledger 'payment_in',
           pesanan Tempah ditawarkan kepada Rider; pesanan Kedai boleh diterima Vendor.
           Tolak (sebab wajib) → Customer diberi 10 minit untuk hantar resit yang betul.
      4. Tiada resit dalam tempoh → pesanan dibatalkan ("expired_unpaid"). Tiada wang bergerak; tiada polisi refund automatik.
    KESELAMATAN:
-     - Status "dibayar" HANYA ditetapkan oleh Admin (atau callback Billplz yang disahkan pelayan) — tidak pernah oleh klik Customer.
+     - Status "dibayar" HANYA ditetapkan oleh Pasukan MYRIDERKU (atau callback Billplz yang disahkan pelayan) — tidak pernah oleh klik Customer.
      - Gambar resit TIDAK disimpan dalam RTDB. Ia dimuat naik oleh pelayan ke Cloudinary sebagai aset "authenticated" (peribadi);
        RTDB hanya menyimpan public_id. Admin melihat melalui pautan muat turun bertandatangan yang tamat dalam 10 minit.
      - Cloudinary belum ditetapkan → muat naik resit ditolak dengan mesej jelas (fail-closed). Admin masih boleh mengesahkan
@@ -63,7 +63,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     const s = Object.keys(params).filter((k) => params[k] !== '' && params[k] != null).sort().map((k) => k + '=' + params[k]).join('&');
     return crypto.createHash('sha1').update(s + secret).digest('hex');
   };
-  const NO_CLD = 'Muat naik resit belum diaktifkan (Cloudinary belum ditetapkan oleh Admin MYRIDERKU). Sila hubungi Admin melalui WhatsApp dengan resit dan nombor pesanan anda.';
+  const NO_CLD = 'Muat naik resit belum diaktifkan (Cloudinary belum ditetapkan oleh Pasukan MYRIDERKU). Sila hubungi Pasukan Sokongan MYRIDERKU melalui WhatsApp dengan resit dan nombor pesanan anda.';
   const requireAdmin = (req) => { requireAuth(req); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.'); return req.auth.uid; };
   const audit = (action, orderId, amount, by, note) => db.ref('paymentAudit').push({ at: Date.now(), action, orderId: orderId || null, amount: amount == null ? null : r2(amount), by: by || null, note: note ? text(note, 160) : null });
 
@@ -137,15 +137,15 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     const o = loc.o, p = o.payment || {};
     if (o.customerUid !== uid) throw new HttpsError('permission-denied', 'Pesanan ini bukan milik anda.');
     if (!o.payHold || o.paymentStatus === 'paid') throw new HttpsError('failed-precondition', 'Pesanan ini tidak menunggu bayaran.');
-    if (['batal', 'ditolak'].includes(o.status) || p.status === 'expired_unpaid') throw new HttpsError('failed-precondition', 'Tempoh bayaran tamat dan pesanan telah dibatalkan. Jika anda SUDAH membayar, hubungi Admin dengan resit dan nombor pesanan.');
-    if (p.status === 'proof_submitted') throw new HttpsError('already-exists', 'Resit sudah dihantar dan sedang disemak Admin.');
+    if (['batal', 'ditolak'].includes(o.status) || p.status === 'expired_unpaid') throw new HttpsError('failed-precondition', 'Tempoh bayaran tamat dan pesanan telah dibatalkan. Jika anda SUDAH membayar, hubungi Pasukan Sokongan MYRIDERKU dengan resit dan nombor pesanan.');
+    if (p.status === 'proof_submitted') throw new HttpsError('already-exists', 'Resit sudah dihantar dan sedang disemak oleh Pasukan Pengesahan.');
     if (Date.now() > Number(p.payBy || 0)) throw new HttpsError('deadline-exceeded', 'Tempoh bayaran tamat.');
     const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(img);
     if (!m || img.length > MAX_DATAURL) throw new HttpsError('invalid-argument', 'Gambar resit tidak sah atau terlalu besar. Cuba tangkap layar resit sahaja.');
     const c = cfg(); if (!c.ok) throw new HttpsError('failed-precondition', NO_CLD);
     let over = false;
     await db.ref('payRL/' + uid + '/' + mytDay()).transaction((n) => { over = false; if ((n || 0) >= DAILY_PROOFS) { over = true; return; } return (n || 0) + 1; });
-    if (over) throw new HttpsError('resource-exhausted', 'Terlalu banyak resit dihantar hari ini. Hubungi Admin melalui WhatsApp.');
+    if (over) throw new HttpsError('resource-exhausted', 'Terlalu banyak resit dihantar hari ini. Hubungi Pasukan Sokongan MYRIDERKU melalui WhatsApp.');
 
     // Muat naik oleh PELAYAN sebagai aset peribadi (authenticated). Secret tidak pernah keluar dari pelayan.
     const ts = Math.floor(Date.now() / 1000), params = { folder: 'myriderku/resit', public_id: orderId + '_' + ts, timestamp: ts, type: 'authenticated', overwrite: 'false' };
@@ -234,7 +234,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     }
     await db.ref('payQueue/' + orderId).remove();
     const sen = fin.toSen(amount);
-    await L.postEntry(db, L.entryId(orderId, 'payment_in'), { orderId, kind: 'payment_in', account: 'platform', amountSen: sen, status: 'recorded', note: 'Transfer/QR disahkan Admin · ruj ' + reference + ' (' + loc.kind + ')' });
+    await L.postEntry(db, L.entryId(orderId, 'payment_in'), { orderId, kind: 'payment_in', account: 'platform', amountSen: sen, status: 'recorded', note: 'Transfer/QR disahkan oleh Pasukan Pengesahan · ruj ' + reference + ' (' + loc.kind + ')' });
     const nref = normRef(reference); if (nref.length >= 4) await db.ref('paymentRefs/' + nref + '/' + orderId).set(Date.now());
     await audit('verified', orderId, amount, by, reference);
     if (loc.kind === 'tempah' && deps.offer) await deps.offer(orderId, r.order).catch((e) => console.error('offer selepas bayaran', orderId, e));
@@ -292,7 +292,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (!loc.o.payHold) return;
     await api.expireDue(Date.now(), orderId);
     const o = (await val(loc.path)) || {}, p = o.payment || {};
-    if (p.status === 'proof_submitted') throw new HttpsError('failed-precondition', 'Resit anda sedang disemak Admin. Jangan bayar sekali lagi.');
+    if (p.status === 'proof_submitted') throw new HttpsError('failed-precondition', 'Resit anda sedang disemak oleh Pasukan Pengesahan. Jangan bayar sekali lagi.');
     if (p.status === 'expired_unpaid' || ['batal', 'ditolak'].includes(o.status)) throw new HttpsError('failed-precondition', 'Tempoh bayaran tamat dan pesanan telah dibatalkan.');
   };
 

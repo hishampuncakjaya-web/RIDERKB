@@ -1,4 +1,4 @@
-/* Ujian emulator: Bayar Dahulu (Transfer / DuitNow QR) + pengesahan Admin — k1pay.js.
+/* Ujian emulator: Bayar Dahulu (Transfer / DuitNow QR) + pengesahan Pasukan Pengesahan — k1pay.js.
    Kod functions/index.js SEBENAR dimuatkan; callable melalui .run(). Projek demo-* sahaja (tiada produksi).
    Cloudinary TIDAK dihubungi: global.__cldFetch (hanya aktif bila FUNCTIONS_EMULATOR=true) meniru API upload dan
    MENGESAHKAN tandatangan SHA-1 + type=authenticated, supaya ralat tandatangan dikesan.

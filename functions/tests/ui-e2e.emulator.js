@@ -106,7 +106,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await pr.selectOption('#bank','MBBEMYKL'); await pr.fill('#acc','5123 4567 8901'); await pr.fill('#nm','Rider Ujian'); await pr.click('#go');
     await pr.waitForFunction(()=>/tandakan pengesahan/.test(document.getElementById('res').textContent),null,{timeout:10000});
     await pr.check('#ok'); await pr.click('#go');
-    await pr.waitForFunction(()=>/Sedang disemak Admin/.test(document.getElementById('cur').textContent)&&/\*\*\*\*8901/.test(document.getElementById('cur').textContent),null,{timeout:20000});
+    await pr.waitForFunction(()=>/Sedang disemak oleh Pasukan Pengesahan/.test(document.getElementById('cur').textContent)&&/\*\*\*\*8901/.test(document.getElementById('cur').textContent),null,{timeout:20000});
     ok(!/512345678901/.test(await pr.textContent('body')),'nombor penuh tidak dipaparkan kepada pengguna');
     if(SH) await pr.screenshot({path:SH+'/bank-rider-menunggu.png'});
     ok((await dbGet('bankAccounts/'+rUid+'/status'))==='pending','backend pending');
@@ -469,7 +469,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok((await dbGet('social/posts/'+kPid+'/hidden'))===true,'disembunyi');
     if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-komuniti.png',fullPage:true});
     await pa.click('#posts .it:has-text("isi minyak") button[data-h="0"]'); await pa.waitForTimeout(800); });
-  await T('Komuniti Fasa 1: balas komen (pelanggan); Admin semak rekod lencana bertarikh → tarik balik → pulihkan', async()=>{
+  await T('Komuniti Fasa 1: balas komen (pelanggan); Pasukan Pengesahan menyemak rekod lencana bertarikh → tarik balik → pulihkan', async()=>{
     const pc=await cc.newPage(); proWatch(pc); await pc.setViewportSize({width:390,height:844});
     await pc.goto('http://127.0.0.1:8088/komuniti.html'); await pc.waitForFunction(()=>/isi minyak/.test(document.getElementById('feed').textContent),null,{timeout:30000});
     const cu=await pc.evaluate(()=>{const a=firebase.apps.find(x=>x.auth().currentUser);return a&&a.auth().currentUser.uid});
@@ -530,7 +530,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SHOTS) await prp.screenshot({path:SHOTS+'/komuniti-cabaran.png',fullPage:true}); });
   await T('Push telefon: lalai BELUM AKTIF (pengguna & Admin); kunci disimpan Admin → suis Kunci Ciri → butang Hidupkan dipaparkan kepada pengguna', async()=>{
     await prp.goto('http://127.0.0.1:8088/komuniti.html?as=rider&v=notif'); await prp.waitForFunction(()=>!/Menyemak/.test(document.getElementById('pushMsg').textContent),null,{timeout:30000});
-    ok(/belum diaktifkan oleh Admin/.test(await prp.textContent('#pushMsg'))&&await prp.isHidden('#pushOn'),'pengguna: belum aktif — '+await prp.textContent('#pushMsg'));
+    ok(/belum diaktifkan oleh Pasukan MYRIDERKU/.test(await prp.textContent('#pushMsg'))&&await prp.isHidden('#pushOn'),'pengguna: belum aktif — '+await prp.textContent('#pushMsg'));
     await pa.goto('http://127.0.0.1:8088/admin-komuniti.html'); await pa.waitForFunction(()=>/BELUM AKTIF/.test(document.getElementById('pSt').textContent),null,{timeout:30000});
     await pa.fill('#vk','salah'); await pa.click('#vkSave'); await pa.waitForFunction(()=>/tidak sah/.test(document.getElementById('pMsg').textContent),null,{timeout:20000});
     await pa.fill('#vk','B'+'A'.repeat(86)); await pa.click('#vkSave'); await pa.waitForFunction(()=>/DIMATIKAN/.test(document.getElementById('pSt').textContent),null,{timeout:20000});
