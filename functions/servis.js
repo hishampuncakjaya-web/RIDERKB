@@ -10,7 +10,11 @@
 const { HttpsError } = require('firebase-functions/v2/https');
 
 const CATS = ['Paip & air', 'Elektrik & wayar', 'Aircond', 'Cuci rumah', 'Baiki & tukang kayu', 'Cat & renovasi kecil', 'Kebun & rumput', 'Urut & spa', 'Kenderaan (di rumah)', 'Lain-lain'];
-const UNIT = { sekali: 'sekali', sejam: 'sejam', seunit: 'seunit' };
+/* 🎪 Sewa Barang Kenduri: guna aliran sama (penyedia disahkan, bayar online dahulu, escrow sedia ada). Harga semajlis; penyedia hantar, pasang & ambil semula. */
+const SEWA = ['Sewa: Khemah & kanopi', 'Sewa: Kerusi & meja', 'Sewa: Peralatan dapur & katering', 'Sewa: Pelamin & hiasan', 'Sewa: PA system & pentas', 'Sewa: Lain-lain'];
+CATS.push(...SEWA);
+const isSewa = (c) => SEWA.includes(c);
+const UNIT = { sekali: 'sekali', sejam: 'sejam', seunit: 'seunit', semajlis: 'semajlis' };
 const MAX_ITEMS = 40, MAXKM = 40, H = 36e5;
 const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n || 80);
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
@@ -29,7 +33,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     const [b, v] = await Promise.all([val('svcS/' + uid), val('vendors/' + uid)]);
     return (b && b.status === 'lulus' && v && v.approved === true && !v.suspended && !v.archived) ? { b, v } : null;
   }
-  const itemOut = (id, m) => ({ id, n: m.n, cat: m.cat, unit: m.unit, p: custP(m.p), desc: m.desc || '', img: m.img || null });
+  const itemOut = (id, m) => ({ id, n: m.n, cat: m.cat, unit: m.unit, p: custP(m.p), desc: m.desc || '', img: m.img || null, mq: isSewa(m.cat) ? 300 : 10 });
 
   /* Dipanggil createMarketplaceOrder bila d.servis. Pulang menu sintetik (harga tetap penyedia) untuk priceCart sedia ada. */
   async function forOrder({ vendorUid, items, pay, voucher, sv }) {
@@ -45,15 +49,16 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) throw new HttpsError('invalid-argument', 'Lokasi tempat servis tidak sah. Tekan "Guna lokasi saya".');
     const shop = (await val('vshops/' + vendorUid)) || {};
     if (shop.lat != null && hav(lat, lng, +shop.lat, +shop.lng) > MAXKM) throw new HttpsError('failed-precondition', 'Lokasi anda di luar kawasan servis penyedia ini (maks ' + MAXKM + ' km).');
-    const sm = (await val('smenu/' + vendorUid)) || {}, menu = {};
+    const sm = (await val('smenu/' + vendorUid)) || {}, menu = {}; let nSewa = 0, nAll = 0;
     for (const it of Object.values(items || {})) {
       const k = s(it && it.id, 40), m = sm[k], q = Math.round(+(it && it.q));
       if (!m || m.on === false) throw new HttpsError('failed-precondition', 'Servis tidak lagi tersedia. Sila semak semula.');
-      if (!(q >= 1 && q <= 10)) throw new HttpsError('invalid-argument', 'Kuantiti servis 1 hingga 10.');
+      const mq = isSewa(m.cat) ? 300 : 10; nAll++; if (mq > 10) nSewa++;
+      if (!(q >= 1 && q <= mq)) throw new HttpsError('invalid-argument', 'Kuantiti 1 hingga ' + mq + ' bagi "' + m.n + '".');
       menu[k] = { n: m.n + ' (' + m.unit + ')', p: m.p, on: true };
     }
     if (!Object.keys(menu).length) throw new HttpsError('invalid-argument', 'Pilih sekurang-kurangnya satu servis.');
-    return { menu, sv: { at, label: slotLabel(at), alamat, lat, lng, nota: s(x.nota, 200) } };
+    return { menu, maxQ: nSewa ? 300 : 10, sv: Object.assign({ at, label: slotLabel(at), alamat, lat, lng, nota: s(x.nota, 200) }, nSewa === nAll ? { sewa: true } : {}) };
   }
 
   const api = {};
@@ -81,18 +86,18 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     }
     await needOn();
     if (op === 'senarai') {
-      const cat = CATS.includes(d.cat) ? d.cat : '', lat = +d.lat, lng = +d.lng, geo = Number.isFinite(lat) && Number.isFinite(lng);
+      const sewa = d.jenis === 'sewa', cat = CATS.includes(d.cat) && isSewa(d.cat) === sewa ? d.cat : '', lat = +d.lat, lng = +d.lng, geo = Number.isFinite(lat) && Number.isFinite(lng);
       const all = (await db.ref('svcS').orderByChild('status').equalTo('lulus').limitToLast(300).once('value')).val() || {}, list = [];
       await Promise.all(Object.entries(all).map(async ([u, b]) => {
         const [v, sh, sm] = await Promise.all([val('vendors/' + u), val('vshops/' + u), val('smenu/' + u)]);
         if (!v || v.approved !== true || v.suspended || v.archived) return;
-        const items = Object.values(sm || {}).filter((m) => m.on !== false && (!cat || m.cat === cat));
+        const items = Object.values(sm || {}).filter((m) => m.on !== false && isSewa(m.cat) === sewa && (!cat || m.cat === cat));
         if (!items.length) return;
         const km = geo && sh && sh.lat != null ? hav(lat, lng, +sh.lat, +sh.lng) : null;
         if (km != null && km > MAXKM) return;
         list.push({ v: u, nama: b.nama, kat: b.kat || [], img: (sh && sh.img) || null, km: km == null ? null : Math.round(km * 10) / 10, dari: Math.min(...items.map((m) => custP(m.p))), n: items.length, rating: sh && sh.rating || null });
       }));
-      return { ok: true, cats: CATS, list: list.sort((a, b) => (a.km == null ? 999 : a.km) - (b.km == null ? 999 : b.km)).slice(0, 60) };
+      return { ok: true, cats: CATS.filter((c) => isSewa(c) === sewa), list: list.sort((a, b) => (a.km == null ? 999 : a.km) - (b.km == null ? 999 : b.km)).slice(0, 60) };
     }
     if (op === 'kedai') {
       const v = s(d.v, 128); if (!VID.test(v) || !(await provider(v))) throw new HttpsError('not-found', 'Penyedia tidak ditemui.');
@@ -139,6 +144,6 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     }
     throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
   };
-  return { api, forOrder, CATS };
+  return { api, forOrder, CATS, SEWA };
 };
 module.exports.custP = custP;

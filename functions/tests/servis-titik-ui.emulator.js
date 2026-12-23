@@ -102,7 +102,7 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     const c = await ctx(), p = await c.newPage(); p.on('pageerror', (e) => errs.push('vendor ' + e.message));
     await p.goto('http://127.0.0.1:8088/vendor.html'); await p.waitForFunction(() => window.RKB && RKB.auth, null, { timeout: 30000 });
     await p.evaluate(() => RKB.auth.signInWithEmailAndPassword('kedai.tk@example.test', 'Rahsia123!'));
-    await p.waitForSelector('#tkCard [data-tk="' + O + '"]', { timeout: 40000 });
+    try { await p.waitForSelector('#tkCard [data-tk="' + O + '"]', { timeout: 40000 }); } catch (e) { throw new Error('tkCard=' + await p.evaluate(() => { const c = document.getElementById('tkCard'); return c ? c.textContent.slice(0, 300) : 'TIADA; proGrid=' + !!document.getElementById('proGrid') + ' titik=' + !!(window.MYRIDERKU_V81 && MYRIDERKU_V81.titik) + ' js=' + JSON.stringify(window.__tkErr || null) + ' sv=' + !!document.getElementById('svLink') + ' cd=' + !!document.getElementById('cdLink'); }) + ' FF=' + JSON.stringify(await p.evaluate(() => MYRIDERKU_V81.featureFlags().then((r) => r.data.flags.titikAmbil, (e) => 'ERR ' + e.message)))); }
     ok(/Siti Aminah/.test(await p.textContent('#tkCard')) && /•••7890/.test(await p.textContent('#tkCard')), 'penerima');
     await p.click('#tkCard [data-tka="terima"]');
     const kod = await until(async () => { const x = await dbGet('titikIn/' + kUid + '/' + O); return x && x.st === 'ada' ? x.kod : null; }, 20000, 'diterima');
@@ -122,6 +122,26 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await a.click('[data-id="' + t2 + '"] [data-a="a_lulus"]');
     await until(async () => (await dbGet('svcS/' + t2 + '/status')) === 'lulus', 20000, 'lulus');
     await c.close();
+  });
+  await T('💡 KOTAK CADANGAN: pelanggan hantar dari cadangan.html → Admin nampak & balas "Dalam perancangan" → pelanggan nampak balasan', async () => {
+    await dbPut('settings/features/kotakCadangan', { on: true, by: 'ujian', at: now });
+    const c = await ctx(), p = await c.newPage(); p.on('pageerror', (e) => errs.push('cadangan ' + e.message));
+    await p.goto('http://127.0.0.1:8088/cadangan.html?r=customer'); await login(p, 'pelanggan.sv@example.test');
+    await p.waitForSelector('#cGo', { timeout: 30000 });
+    await p.selectOption('#cJ', 'cadangan'); await p.selectOption('#cM', 'Kedai & marketplace');
+    await p.fill('#cT', 'Tolong tambah penapis kedai halal sahaja di laman utama.'); await p.click('#cGo');
+    await p.waitForFunction(() => /penapis kedai halal/.test(document.getElementById('sv').textContent) && /Baharu/.test(document.getElementById('sv').textContent), null, { timeout: 20000 });
+    const a = await c.newPage(); a.on('pageerror', (e) => errs.push('admin-cad ' + e.message));
+    await a.goto('http://127.0.0.1:8088/admin-cadangan.html'); await a.waitForFunction(() => window.firebase && firebase.apps.length > 1, null, { timeout: 30000 });
+    await a.evaluate((e) => firebase.app('admin').auth().signInWithEmailAndPassword(e, 'AdminRahsia1!'), ADMIN_EMAIL);
+    await a.waitForSelector('#lst [data-id] .bl', { timeout: 30000 });
+    ok(/penapis kedai halal/.test(await a.textContent('#lst')) && /Pelanggan: Aiman SV/.test(await a.textContent('#lst')), 'admin nampak');
+    if (SHOTS) { await wait(400); await a.screenshot({ path: SHOTS + '/cad-admin.png' }); }
+    await a.fill('#lst [data-id] .bl', 'Idea bagus! Kami rancang untuk bulan depan.'); await a.click('#lst [data-id] [data-a="dirancang"]');
+    await a.waitForFunction(() => /Tiada maklum balas/.test(document.getElementById('lst').textContent), null, { timeout: 20000 });
+    await p.reload(); await p.waitForFunction(() => /Dalam perancangan/.test(document.getElementById('sv').textContent) && /Kami rancang/.test(document.getElementById('sv').textContent), null, { timeout: 30000 });
+    if (SHOTS) { await wait(400); await p.screenshot({ path: SHOTS + '/cad-user.png', fullPage: true }); }
+    await dbPut('settings/features/kotakCadangan', null); await c.close();
   });
   await T('Tiada ralat JavaScript', async () => ok(!errs.length, errs.join(' ; ')));
   for (const k of ['servisRumah', 'titikAmbil', 'hantarBarang']) await dbPut('settings/features/' + k, null);

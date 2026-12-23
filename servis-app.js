@@ -7,10 +7,12 @@
   var A = function (op, d) { return window.MYRIDERKU_V81.servis(op, d || {}).then(function (r) { return r.data; }); };
   var toast = function (t) { var e = $('#svToast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, 3800); };
   var member = function (why) { return window.MRAuth ? MRAuth.require({ reason: why }) : Promise.resolve(); };
-  var UN = { sekali: 'sekali', sejam: 'sejam', seunit: 'seunit' };
+  var UN = { sekali: 'sekali', sejam: 'sejam', seunit: 'seunit', semajlis: 'semajlis' };
+  var SW = new URLSearchParams(location.search).get('jenis') === 'sewa';
   var S = { tab: (location.hash || '').slice(1) || 'cari', cat: '', geo: null, shop: null, pick: {} };
   function tabs() {
-    return '<div class="ps-hero"><b>🛠️ Servis Rumah</b><span>Tukang, elektrik, aircond, cuci rumah &amp; lagi — penyedia disahkan MYRIDERKU. Tempah masa, bayar online dengan selamat.</span></div>'
+    return (SW ? '<div class="ps-hero"><b>🎪 Sewa Barang Kenduri</b><span>Khemah, kerusi, meja, periuk besar, pelamin &amp; PA system — pembekal disahkan MYRIDERKU hantar, pasang &amp; ambil semula. Bayar online dengan selamat.</span></div>'
+      : '<div class="ps-hero"><b>🛠️ Servis Rumah</b><span>Tukang, elektrik, aircond, cuci rumah &amp; lagi — penyedia disahkan MYRIDERKU. Tempah masa, bayar online dengan selamat.</span></div>')
       + '<div class="ps-tabs" id="svTabs">' + [['cari', '🔎 Cari servis'], ['penyedia', '🧰 Penyedia']].map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div id="svV"></div>';
   }
   function V(h) { $('#svV').innerHTML = h; }
@@ -20,11 +22,11 @@
   async function cari() {
     V('<div class="ps-card ps-mut">Mencari penyedia berdekatan…</div>');
     try {
-      var g = await geo(), r = await A('senarai', { cat: S.cat, lat: g && g[0], lng: g && g[1] });
-      var h = '<div class="ps-cats" id="svCats"><button type="button" class="ps-chip' + (S.cat ? '' : ' on') + '" data-c="">Semua</button>' + r.cats.map(function (c) { return '<button type="button" class="ps-chip' + (c === S.cat ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
+      var g = await geo(), r = await A('senarai', { cat: S.cat, jenis: SW ? 'sewa' : '', lat: g && g[0], lng: g && g[1] });
+      var h = '<div class="ps-cats" id="svCats"><button type="button" class="ps-chip' + (S.cat ? '' : ' on') + '" data-c="">Semua</button>' + r.cats.map(function (c) { return '<button type="button" class="ps-chip' + (c === S.cat ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c.replace(/^Sewa: /, '')) + '</button>'; }).join('') + '</div>';
       h += r.list.length ? r.list.map(function (s) {
         return '<div class="ps-row" data-v="' + esc(s.v) + '">' + (s.img ? '<img src="' + esc(s.img) + '" alt="">' : '<div class="sv-ic">🛠️</div>') + '<div style="flex:1;min-width:0"><b>' + esc(s.nama) + '</b><div class="ps-mut">' + esc(s.kat.join(' · ')) + (s.km != null ? ' · ' + s.km + ' km' : '') + '</div></div><div style="text-align:right"><small class="ps-mut">dari</small><br><b style="color:#D3122A">' + rm(s.dari) + '</b></div></div>';
-      }).join('') : '<div class="ps-card ps-mut">Belum ada penyedia ' + esc(S.cat || 'servis') + ' disahkan di kawasan anda. Kenal tukang yang bagus? Ajak mereka daftar di tab Penyedia.</div>';
+      }).join('') : '<div class="ps-card ps-mut">Belum ada ' + (SW ? 'pembekal sewa' : 'penyedia') + ' ' + esc((S.cat || (SW ? '' : 'servis')).replace(/^Sewa: /, '')) + ' disahkan di kawasan anda. Kenal tukang yang bagus? Ajak mereka daftar di tab Penyedia.</div>';
       V('<div class="ps-card">' + h + '</div>' + (g ? '' : '<div class="ps-safe">📍 Benarkan lokasi untuk lihat penyedia paling dekat.</div>'));
     } catch (e) { V(err(e)); }
   }
@@ -38,11 +40,11 @@
       var h = '<div class="ps-card"><button type="button" class="ps-btn g" data-back style="width:auto;margin:0 0 8px">← Kembali</button><b style="font-size:18px">' + esc(s.nama) + '</b><div class="ps-mut">' + esc(s.kat.join(' · ')) + (s.addr ? ' · ' + esc(s.addr) : '') + '</div></div>';
       h += '<div class="ps-card"><b>Pilih servis</b>' + s.items.map(function (it) {
         return '<div class="sv-it" data-i="' + esc(it.id) + '"><div style="flex:1"><b>' + esc(it.n) + '</b><div class="ps-mut">' + esc(it.desc || it.cat) + '</div><b style="color:#D3122A">' + rm(it.p) + '</b> <small class="ps-mut">/ ' + esc(UN[it.unit] || it.unit) + '</small></div>'
-          + '<div class="bo-q"><button type="button" data-d="-1">−</button><input type="number" min="0" max="10" value="0" inputmode="numeric"><button type="button" data-d="1">+</button></div></div>';
+          + '<div class="bo-q"><button type="button" data-d="-1">−</button><input type="number" min="0" max="' + (it.mq || 10) + '" data-mq="' + (it.mq || 10) + '" value="0" inputmode="numeric"><button type="button" data-d="1">+</button></div></div>';
       }).join('') + '<div id="svSum" class="ps-mut" style="margin-top:8px">Belum pilih servis.</div></div>';
-      h += '<div class="ps-card ps-f"><b>Butiran tempahan</b><label>Tarikh &amp; masa (8 pagi – 10 malam)</label><input id="svAt" type="datetime-local" step="3600" min="' + local(minSlot()) + '" value="' + local(minSlot()) + '">'
-        + '<label>Alamat penuh tempat servis</label><textarea id="svAd" rows="2" placeholder="No rumah, jalan, taman, bandar"></textarea><button type="button" class="ps-btn g" id="svGeo">📍 Guna lokasi saya</button>'
-        + '<label>Terangkan masalah (pilihan)</label><textarea id="svNt" rows="2" maxlength="200" placeholder="Cth: aircond bilik utama bocor air"></textarea>'
+      h += '<div class="ps-card ps-f"><b>Butiran tempahan</b><label>' + (SW ? 'Tarikh &amp; masa hantar/pasang (8 pagi – 10 malam)' : 'Tarikh &amp; masa (8 pagi – 10 malam)') + '</label><input id="svAt" type="datetime-local" step="3600" min="' + local(minSlot()) + '" value="' + local(minSlot()) + '">'
+        + '<label>' + (SW ? 'Alamat penuh tempat majlis' : 'Alamat penuh tempat servis') + '</label><textarea id="svAd" rows="2" placeholder="No rumah, jalan, taman, bandar"></textarea><button type="button" class="ps-btn g" id="svGeo">📍 Guna lokasi saya</button>'
+        + '<label>' + (SW ? 'Nota majlis (pilihan)' : 'Terangkan masalah (pilihan)') + '</label><textarea id="svNt" rows="2" maxlength="200" placeholder="' + (SW ? 'Cth: majlis 2 hari, ambil semula Ahad petang' : 'Cth: aircond bilik utama bocor air') + '"></textarea>'
         + '<label>Nama</label><input id="svN" value="' + esc(sv.n || '') + '"><label>Telefon</label><input id="svP" type="tel" value="' + esc(sv.p || '') + '">'
         + '<div class="ps-safe">💳 Bayar online dahulu — wang disimpan dengan selamat dan hanya dilepaskan kepada penyedia selepas kerja siap disahkan.</div>'
         + '<div id="svErr" style="color:#B42318;font-size:13px;margin-top:8px"></div><button type="button" class="ps-btn" id="svGo" disabled>Tempah &amp; bayar</button></div>';
@@ -89,7 +91,7 @@
       var h = '<div class="ps-card"><b>✅ ' + esc(r.nama) + '</b><div class="ps-mut">Penyedia disahkan · ' + esc(r.kat.join(', ')) + '. Tempahan masuk ke app Vendor anda (Pesanan).</div></div>';
       h += '<div class="ps-card"><b>Servis saya</b>' + (r.items.length ? r.items.map(function (it) { return '<div class="ps-row" style="cursor:default"><div style="flex:1"><b>' + esc(it.n) + '</b><div class="ps-mut">' + esc(it.cat) + ' · harga anda ' + rm(it.pv) + ' / ' + esc(it.unit) + ' · pelanggan nampak ' + rm(it.p) + '</div></div><button type="button" class="ps-btn g" style="width:auto" data-off="' + esc(it.id) + '" data-on="' + (it.on ? '0' : '1') + '">' + (it.on ? 'Henti' : 'Aktifkan') + '</button></div>'; }).join('') : '<div class="ps-mut">Belum ada servis.</div>') + '</div>';
       h += '<div class="ps-card ps-f"><b>Tambah servis</b><label>Nama servis</label><input id="iN" maxlength="60" placeholder="Cth: Cuci aircond 1–1.5HP"><label>Kategori</label><select id="iC">' + r.kat.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>'
-        + '<label>Harga anda (RM)</label><input id="iP" type="number" min="10" max="3000" step="1"><label>Unit harga</label><select id="iU"><option value="seunit">seunit</option><option value="sekali">sekali datang</option><option value="sejam">sejam</option></select>'
+        + '<label>Harga anda (RM)</label><input id="iP" type="number" min="10" max="3000" step="1"><label>Unit harga</label><select id="iU"><option value="seunit">seunit</option><option value="sekali">sekali datang</option><option value="sejam">sejam</option><option value="semajlis">semajlis (sewa kenduri)</option></select>'
         + '<label>Penerangan (pilihan)</label><textarea id="iD" rows="2" maxlength="300"></textarea><div id="iE" style="color:#B42318;font-size:13px"></div><button type="button" class="ps-btn" id="iGo">Simpan servis</button></div>';
       V(h);
     } catch (e) { V(err(e)); }
@@ -102,7 +104,7 @@
     var c = e.target.closest('[data-c]'); if (c && c.closest('#svCats')) { S.cat = c.dataset.c; return cari(); }
     var v = e.target.closest('[data-v]'); if (v) return kedai(v.dataset.v);
     if (e.target.closest('[data-back]')) return cari();
-    var q = e.target.closest('[data-d]'); if (q) { var row = q.closest('[data-i]'), inp = $('input', row), n = Math.max(0, Math.min(10, (+inp.value || 0) + (+q.dataset.d))); inp.value = n; S.pick[row.dataset.i] = n; return sum(); }
+    var q = e.target.closest('[data-d]'); if (q) { var row = q.closest('[data-i]'), inp = $('input', row), n = Math.max(0, Math.min(+inp.dataset.mq || 10, (+inp.value || 0) + (+q.dataset.d))); inp.value = n; S.pick[row.dataset.i] = n; return sum(); }
     if (e.target.id === 'svGeo') { S.geo = null; var g = await geo(); e.target.textContent = g ? '📍 Lokasi dikesan ✓' : '📍 Lokasi tidak dapat dikesan — cuba lagi'; return; }
     if (e.target.id === 'svGo') return book();
     if (e.target.id === 'pGo') {
@@ -112,7 +114,7 @@
     if (e.target.id === 'iGo') { e.target.disabled = true; try { await A('item', { n: $('#iN').value, cat: $('#iC').value, p: +$('#iP').value, unit: $('#iU').value, desc: $('#iD').value }); toast('Servis disimpan ✅'); penyedia(); } catch (x) { e.target.disabled = false; $('#iE').textContent = x.message; } return; }
     var off = e.target.closest('[data-off]'); if (off) { try { await A('itemOff', { id: off.dataset.off, on: off.dataset.on === '1' }); penyedia(); } catch (x) { toast(x.message); } }
   });
-  M.addEventListener('change', function (e) { var row = e.target.closest('[data-i]'); if (row && e.target.matches('input')) { var n = Math.max(0, Math.min(10, Math.round(+e.target.value || 0))); e.target.value = n; S.pick[row.dataset.i] = n; sum(); } });
+  M.addEventListener('change', function (e) { var row = e.target.closest('[data-i]'); if (row && e.target.matches('input')) { var n = Math.max(0, Math.min(+e.target.dataset.mq || 10, Math.round(+e.target.value || 0))); e.target.value = n; S.pick[row.dataset.i] = n; sum(); } });
   (function start(n) {
     if (!window.MYRIDERKU_V81 || !MYRIDERKU_V81.servis) { if (n < 40) return setTimeout(function () { start(n + 1); }, 250); M.innerHTML = err('Sambungan belum sedia. Muat semula.'); return; }
     A('info').then(function (i) { if (!i.on) { M.innerHTML = '<div class="ps-card"><b>🛠️ Servis Rumah akan datang</b><p class="ps-mut">Penyedia servis disahkan di kawasan anda akan dibuka tidak lama lagi.</p><a href="customer.html">← Kembali</a></div>'; return; } M.innerHTML = tabs(); go(S.tab); }).catch(function (e) { M.innerHTML = err(e); });

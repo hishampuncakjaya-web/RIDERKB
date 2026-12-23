@@ -25,8 +25,9 @@
         +(r.kawasan?'<div><small>Purata pesanan kedai aktif di '+esc(r.kawasan.n)+'</small><b>'+r.kawasan.purata+'</b><small>'+(r.done>=r.kawasan.purata?'Anda di atas purata 👍':'Anda di bawah purata')+'</small></div>':'')+'</div>';
       if(r.slow&&r.slow.length) h+='<div class="mut" style="font-size:12px">Menu tiada jualan dalam '+r.days+' hari — pertimbang gambar baharu, harga atau promosi:</div><div style="font-size:13px;margin:4px 0">'+r.slow.map(esc).join(' · ')+'</div>';
       if(r.iklan&&r.iklan.length) h+='<div class="mut" style="font-size:12px;margin-top:8px">Prestasi iklan anda</div>'+r.iklan.slice(0,5).map(function(a){ return '<div class="kp-row">'+esc(a.area)+' · '+dt(a.start)+'–'+dt(a.end)+'<b style="float:right">'+a.papar+' papar · '+a.klik+' klik</b></div>'; }).join('');
+      if(r.cadangan&&r.cadangan.length) h+='<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFF7E6;border:1px solid #F6D18A"><b>💡 Cadangan pintar untuk kedai anda</b>'+r.cadangan.map(function(t){ return '<div style="font-size:13px;margin-top:6px">• '+esc(t)+'</div>'; }).join('')+'</div>';
       h+='<div class="mut" style="font-size:12px;margin-top:6px">Vendor Pro aktif sehingga '+dt(proUntil)+'</div>';
-    } else if(onPro) h+='<div class="kp-lock">🔒 <b>Vendor Pro</b>: waktu paling sibuk, menu tak laku, pelanggan berulang, banding dengan kedai di kawasan anda, laporan 30 hari & prestasi iklan.</div>';
+    } else if(onPro) h+='<div class="kp-lock">🔒 <b>Vendor Pro</b>: waktu paling sibuk, menu tak laku, pelanggan berulang, 💡 cadangan pintar, banding dengan kedai di kawasan anda, laporan 30 hari & prestasi iklan.</div>';
     return h;
   }
   function buyForm(P, type){

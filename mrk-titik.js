@@ -49,7 +49,7 @@
     V.featureFlags().then(function (r) {
       var f = (r && r.data && r.data.flags) || {};
       if (f.servisRumah) link('svLink', 'servis.html#penyedia', '🛠️', 'Servis Rumah', 'Tawarkan servis (tukang, aircond, cuci rumah…) kepada pelanggan berdekatan');
-      if (f.titikAmbil) { panel(); setInterval(function () { var a = document.activeElement; if (!document.hidden && !(a && a.closest && a.closest('#tkCard'))) panel(); }, 60000); }
+      if (f.titikAmbil) { try { ((window.RKB && RKB.auth) || firebase.auth()).onAuthStateChanged(function (u) { if (u) panel(); }); } catch (_) { panel(); } setInterval(function () { var a = document.activeElement; if (!document.hidden && !(a && a.closest && a.closest('#tkCard'))) panel(); }, 60000); }
     }).catch(function () {});
   })(0);
 })();

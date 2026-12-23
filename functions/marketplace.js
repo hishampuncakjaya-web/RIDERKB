@@ -80,7 +80,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Admin.');
     const flashOn = !!(deps.flash && await deps.flash.on());
     const vcIn = d.voucher ? await deps.voucher.resolve(vendorUid, d.voucher, uid) : null;   // 🎟️ Baucar Kedai (ralat jelas jika tidak sah)
-    const priced = sv ? priceCart(sv.menu, src.items, { flash: false, maxQ: 10, noStock: true }) : bo ? priceCart(bo.menu, src.items, { flash: false, maxQ: 10000, noStock: true }) : priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn });
+    const priced = sv ? priceCart(sv.menu, src.items, { flash: false, maxQ: sv.maxQ || 10, noStock: true }) : bo ? priceCart(bo.menu, src.items, { flash: false, maxQ: 10000, noStock: true }) : priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn });
     if (vcIn && !priced.vc) throw new HttpsError('failed-precondition', 'Belanja minimum untuk baucar "' + vcIn.code + '" ialah RM' + vcIn.min.toFixed(2) + '.');
     if (src.total != null && Math.abs(Number(src.total) - priced.total) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
     // MYRIDERKU Affiliate — Product Affiliate: kadar ditetapkan Vendor bagi setiap produk (vmenu.aff, 1–30%),
@@ -134,7 +134,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (sched) od.sched = { at: sched.at, kind: sched.kind };
     if (pk) Object.assign(od, { pukal: pk.pk, preOk: true, preOkAt: now });   // kedai sudah terima permintaan
     if (bo) Object.assign(od, { borong: { n: bo.n }, vehicle: bo.vehicle, notes: text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1🏭 BORONG · '), 600) });
-    if (sv) Object.assign(od, { servis: sv.sv, notes: text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1🛠️ SERVIS RUMAH ' + sv.sv.label + ' · ' + sv.sv.alamat + ' · '), 600) });
+    if (sv) Object.assign(od, { servis: sv.sv, notes: text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1' + (sv.sv.sewa ? '🎪 SEWA KENDURI ' : '🛠️ SERVIS RUMAH ') + sv.sv.label + ' · ' + sv.sv.alamat + ' · '), 600) });
     if (priced.vc) od.vc = priced.vc;
     if (deps.vip) { try { const vt = await deps.vip.tierOf(uid); if (vt && vt !== 'gangsa') od.vipT = vt; } catch (_) {} }   // 🎁 lencana VIP untuk kedai (paparan sahaja)   // paparan: kod, %, jumlah jimat (ditanggung Vendor)
     if (paff) od.paff = Object.assign({ code: paff.code, sen: paff.sen, items: paff.items }, paff.vd ? { vd: paff.vd } : {});   // paparan Vendor; pemilik komisen disimpan di paffOrders (pelayan sahaja)

@@ -16,6 +16,12 @@ const { tx } = require('./lib/tx');
 const UIDRE = /^[A-Za-z0-9_-]{1,128}$/, IDRE = /^[A-Za-z0-9_-]{6,40}$/;
 const CATS = ['Elektronik & Telefon', 'Kenderaan & Alat Ganti', 'Perabot & Rumah', 'Fesyen & Pakaian', 'Bayi & Kanak-kanak', 'Hobi & Sukan', 'Buku & Alat Tulis', 'Makanan Buatan Sendiri', 'Pertanian & Kampung', 'Perkakas & Hardware', 'Lain-lain'];
 const CONDS = ['baru', 'terpakai'];
+/* Iklan klasifikasi (tiada barang fizikal): harga = gaji / sewa / yuran dengan jenis tempoh; tiada "keadaan". */
+const KLAS = ['Jawatan Kosong', 'Rumah & Bilik Sewa', 'Kelas & Tuisyen'];
+CATS.splice(CATS.length - 1, 0, ...KLAS);
+const PT = { bulan: '/bulan', hari: '/hari', jam: '/jam', sekali: '' };
+/* Anti-penipuan kerja: majikan sebenar tidak meminta bayaran daripada pencari kerja. */
+const JOBSCAM = ['yuran', 'deposit', 'bayar dahulu', 'bayar pendaftaran', 'modal', 'tugasan online', 'task online', 'like dan follow', 'like & follow', 'telegram', 'komisen harian', 'gaji harian tanpa', 'kerja mudah gaji', 'top up', 'topup', 'beli produk dahulu', 'macau', 'kemboja', 'cambodia', 'myanmar', 'luar negara tanpa'];
 const BANNED = ['dadah', 'ganja', 'syabu', 'pil kuda', 'senjata', 'pistol', 'senapang', 'peluru', 'bom', 'mercun', 'arak', 'alkohol', 'beer', 'wiski', 'rokok', 'vape', 'cecair vape', 'tembakau', 'ubat tidur', 'antibiotik', 'ubat kuat',
   'kripto', 'bitcoin', 'pelaburan', 'pinjaman', 'ah long', 'akaun bank', 'kad atm', 'ic palsu', 'lesen palsu', 'dokumen', 'pasport', 'akaun facebook', 'akaun shopee', 'akaun game', 'judi', 'loteri', 'nombor ekor',
   'haiwan liar', 'sisik tenggiling', 'gading', 'penyu', 'telur penyu', 'burung liar', 'replika', 'tiruan', 'barang curi', 'susu ibu'];
@@ -29,8 +35,8 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   const on = async () => !!(feat && await feat.isOn('pasar'));
   const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B-\u001F\u007F<>]/g, ' ').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
   const short = (n) => { const p = String(n || 'Pengguna').trim().split(/\s+/); return (p[0] || 'Pengguna').slice(0, 14) + (p[1] ? ' ' + p[1][0] + '.' : ''); };
-  const banned = (t) => { const s = ' ' + String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ') + ' '; return BANNED.find((b) => s.includes(' ' + b + ' ')); };
-  const pub = (id, x) => ({ id, t: x.t, d: x.d, p: x.p, cat: x.cat, cond: x.cond, area: x.area, lat: x.lat, lng: x.lng, img: x.img || [], at: x.at, st: x.st, n: x.n, uid: x.uid, since: x.since || null, views: x.views || 0 });
+  const banned = (t, klas) => { const s = ' ' + String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ') + ' '; return BANNED.find((b) => !(klas && b === 'dokumen') && s.includes(' ' + b + ' ')); };
+  const pub = (id, x) => ({ id, t: x.t, d: x.d, p: x.p, pt: x.pt || null, cat: x.cat, cond: x.cond || null, area: x.area, lat: x.lat, lng: x.lng, img: x.img || [], at: x.at, st: x.st, n: x.n, uid: x.uid, since: x.since || null, views: x.views || 0, boost: +x.boost > Date.now() || undefined });
 
   async function who(uid) {
     const [c, r, v, u] = await Promise.all([val('customers/' + uid), val('riders/' + uid), val('vendors/' + uid), val('users/' + uid)]);
@@ -45,7 +51,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   async function need() { if (!(await on())) throw new HttpsError('failed-precondition', 'Pasar MYRIDERKU belum dibuka oleh Admin.'); }
 
   const ops = {};
-  ops.status = async () => ({ ok: true, enabled: await on(), cats: CATS, conds: CONDS, rules: BANNED.length });
+  ops.status = async () => ({ ok: true, enabled: await on(), cats: CATS, conds: CONDS, klas: KLAS, pt: Object.keys(PT), rules: BANNED.length });
 
   ops.list = async (_uid, d) => {
     if (!(await on())) return { ok: true, enabled: false, items: [] };
@@ -58,6 +64,9 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       const km = (x) => x.lat == null ? 9999 : Math.hypot((x.lat - lat) * 111, (x.lng - lng) * 111 * Math.cos(lat * Math.PI / 180));
       out.forEach((x) => { x.km = Math.round(km(x) * 10) / 10; }); out.sort((a, b) => a.km - b.km);
     } else out.sort((a, b) => b.at - a.at);
+    /* ⭐ Iklan Tonjol (dibayar & disahkan Admin) dipaparkan dahulu — maksimum 6 supaya senarai biasa kekal kelihatan. */
+    const bo = out.filter((x) => x.boost).slice(0, 6), ids = new Set(bo.map((x) => x.id));
+    out.splice(0, out.length, ...bo, ...out.filter((x) => !ids.has(x.id)));
     return { ok: true, enabled: true, items: out.slice(0, 60), cats: CATS };
   };
 
@@ -74,16 +83,19 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     await need();
     const me = await who(uid);
     if (me.blocked) throw new HttpsError('permission-denied', 'Akaun anda disekat.');
-    const t = clean(d.t, 70), desc = clean(d.d, 800), p = r2(d.p), cat = String(d.cat || ''), cond = String(d.cond || ''), area = clean(d.area, 40);
+    const cat = String(d.cat || ''), klas = KLAS.includes(cat);
+    const t = clean(d.t, 70), desc = clean(d.d, 800), p = r2(d.p), cond = klas ? '' : String(d.cond || ''), area = clean(d.area, 40), pt = klas ? String(d.pt || '') : '';
+    if (klas && !(pt in PT)) throw new HttpsError('invalid-argument', 'Pilih jenis harga (sebulan / sehari / sejam / sekali).');
     if (t.length < 4) throw new HttpsError('invalid-argument', 'Tajuk terlalu pendek.');
     if (!(p >= 1 && p <= 20000)) throw new HttpsError('invalid-argument', 'Harga mesti RM1 hingga RM20,000.');
-    if (!CATS.includes(cat) || !CONDS.includes(cond)) throw new HttpsError('invalid-argument', 'Kategori atau keadaan tidak sah.');
+    if (!CATS.includes(cat) || (!klas && !CONDS.includes(cond))) throw new HttpsError('invalid-argument', 'Kategori atau keadaan tidak sah.');
     if (area.length < 2) throw new HttpsError('invalid-argument', 'Nyatakan kawasan (cth. Kota Bharu).');
     screen(t, 'Tajuk'); screen(desc, 'Penerangan'); screen(area, 'Kawasan');
-    const bad = banned(t + ' ' + desc);
+    const bad = banned(t + ' ' + desc, klas);
     if (bad) throw new HttpsError('invalid-argument', 'Barang ini tidak dibenarkan di Pasar MYRIDERKU ("' + bad + '"). Semak Peraturan Pasar.');
+    if (cat === 'Jawatan Kosong') { const low = (t + ' ' + desc).toLowerCase(), j = JOBSCAM.find((w) => low.includes(w)); if (j) throw new HttpsError('invalid-argument', 'Iklan kerja tidak boleh meminta sebarang bayaran, deposit atau tugasan online daripada pencari kerja ("' + j + '"). Majikan sebenar tidak mengenakan bayaran.'); }
     const imgs = Array.isArray(d.img) ? d.img.slice(0, 3) : [];
-    if (!imgs.length) throw new HttpsError('invalid-argument', 'Sertakan sekurang-kurangnya 1 gambar sebenar barang.');
+    if (!imgs.length && cat !== 'Jawatan Kosong') throw new HttpsError('invalid-argument', cat === 'Rumah & Bilik Sewa' ? 'Sertakan sekurang-kurangnya 1 gambar sebenar rumah/bilik.' : 'Sertakan sekurang-kurangnya 1 gambar sebenar barang.');
     const now = Date.now();
     const lock = await tx(db.ref('ratelimit/pasar_' + uid), (last) => (last && now - Number(last) < 60000) ? undefined : now);
     if (!lock.committed) throw new HttpsError('resource-exhausted', 'Tunggu sebentar sebelum mengiklankan barang lain.');
@@ -98,7 +110,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const up = [];
     for (let i = 0; i < imgs.length; i++) up.push(await media.upTo(String(imgs[i]), 'myriderku/pasar', id + '_' + i));
     const lat = Number(d.lat), lng = Number(d.lng), hasLoc = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-    const item = { uid, n: short(me.name), t, d: desc, p, cat, cond, area, img: up.map((u) => u.url), pid: up.map((u) => u.publicId), at: now, st: 'aktif', since: created,
+    const item = { uid, n: short(me.name), t, d: desc, p, cat, cond, ...(pt ? { pt } : {}), area, img: up.map((u) => u.url), pid: up.map((u) => u.publicId), at: now, st: 'aktif', since: created,
       ...(hasLoc ? { lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100 } : {}) };
     await db.ref().update({ ['pasar/items/' + id]: item, ['pasar/byUser/' + uid + '/' + id]: now, ['pasar/since/' + uid]: created });
     return { ok: true, id };

@@ -43,7 +43,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=135"></script>
+<script src="v81-callables.js?v=136"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin');
@@ -53,12 +53,12 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
   function render(){
     if(!D) return; $('hasil').textContent=rm(D.hasilBulan);
     if(st==='harga'){ var h=D.harga; $('lst').innerHTML='<div class="card"><h2>Harga pakej</h2><div class="grid3">'
-      +[['iklan','d1','Iklan 1 hari'],['iklan','d7','Iklan 7 hari'],['iklan','d30','Iklan 30 hari'],['pro','m1','Vendor Pro 1 bulan'],['pro','m3','Vendor Pro 3 bulan']].map(function(x){ return '<label>'+x[2]+' (RM)<input type="number" step="0.5" min="1" data-g="'+x[0]+'" data-p="'+x[1]+'" value="'+h[x[0]][x[1]]+'"></label>'; }).join('')
+      +[['iklan','d1','Iklan 1 hari'],['iklan','d7','Iklan 7 hari'],['iklan','d30','Iklan 30 hari'],['pro','m1','Vendor Pro 1 bulan'],['pro','m3','Vendor Pro 3 bulan'],['tonjol','t3','Tonjol Pasar 3 hari'],['tonjol','t7','Tonjol Pasar 7 hari']].map(function(x){ return '<label>'+x[2]+' (RM)<input type="number" step="0.5" min="1" data-g="'+x[0]+'" data-p="'+x[1]+'" value="'+h[x[0]][x[1]]+'"></label>'; }).join('')
       +'<label>Slot iklan setiap kawasan<input type="number" min="1" max="10" id="slot" value="'+h.slot+'"></label></div><button class="btn" id="simpan" type="button">Simpan harga</button><div class="er" id="herr"></div></div>'; return; }
     if(st==='aktif'){ $('lst').innerHTML=D.aktif.length?D.aktif.map(function(a){ return '<div class="row"><b>'+esc(a.shop)+'</b><span class="pill">'+esc(a.areaN)+'</span><div class="l">Tamat '+dt(a.end)+' · '+a.papar+' paparan · '+a.klik+' klik</div></div>'; }).join(''):'<div class="card mut">Tiada iklan aktif.</div>'; return; }
     var L=D.list; if(!L.length){ $('lst').innerHTML='<div class="card mut">Tiada permohonan.</div>'; return; }
     $('lst').innerHTML=L.map(function(r){ return '<div class="row" data-id="'+esc(r.id)+'" style="cursor:default"><div style="display:flex;gap:10px"><a href="'+esc(r.resit)+'" target="_blank" rel="noopener"><img class="thumb" src="'+esc(r.resit)+'" alt="Resit"></a><div style="flex:1">'
-      +'<b>'+esc(r.shop)+'</b><span class="pill">'+(r.type==='pro'?'📊 Vendor Pro':'📣 Iklan')+'</span><div class="l">'+esc(r.pkgN)+(r.type==='iklan'?' · '+esc(r.areaN):'')+' · <b>'+rm(r.rm)+'</b> · '+dt(r.at)+'</div>'
+      +'<b>'+esc(r.shop)+'</b><span class="pill">'+(r.type==='pro'?'📊 Vendor Pro':r.type==='tonjol'?'⭐ Tonjol Pasar':'📣 Iklan')+'</span><div class="l">'+esc(r.pkgN)+(r.type==='iklan'?' · '+esc(r.areaN):'')+' · <b>'+rm(r.rm)+'</b> · '+dt(r.at)+'</div>'
       +(r.ref?'<div class="l">Rujukan: '+esc(r.ref)+'</div>':'')+(r.sebab?'<div class="l">Sebab: '+esc(r.sebab)+'</div>':'')
       +(st==='menunggu'?'<div style="margin-top:6px"><button class="btn" data-a="a_lulus" type="button">✅ Lulus (bayaran diterima)</button><button class="btn r" data-a="a_tolak" type="button">Tolak</button></div>':'')
       +'<div class="er"></div></div></div></div>'; }).join('');
@@ -66,7 +66,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
   function load(){ $('lst').innerHTML='<div class="mut">Memuatkan…</div>'; return A('a_senarai',{status:['menunggu','lulus','tolak'].indexOf(st)>=0?st:'menunggu'}).then(function(r){ D=r; render(); }).catch(function(e){ $('lst').innerHTML='<div class="card er">'+esc(e.message)+'</div>'; }); }
   $('tabs').onclick=function(e){ var b=e.target.closest('[data-s]'); if(!b) return; st=b.dataset.s; [].forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); }); load(); };
   $('lst').onclick=function(e){
-    if(e.target.id==='simpan'){ var h={iklan:{},pro:{},slot:+$('slot').value}; [].forEach.call(document.querySelectorAll('[data-g]'),function(i){ h[i.dataset.g][i.dataset.p]=+i.value; });
+    if(e.target.id==='simpan'){ var h={iklan:{},pro:{},tonjol:{},slot:+$('slot').value}; [].forEach.call(document.querySelectorAll('[data-g]'),function(i){ h[i.dataset.g][i.dataset.p]=+i.value; });
       A('a_harga',{harga:h}).then(function(){ $('herr').style.color='#067647'; $('herr').textContent='Disimpan.'; }).catch(function(er){ $('herr').textContent=er.message; }); return; }
     var b=e.target.closest('[data-a]'); if(!b) return; var row=b.closest('[data-id]'), d={id:row.dataset.id};
     if(b.dataset.a==='a_tolak'){ var s=prompt('Sebab ditolak (dilihat Vendor):'); if(s==null) return; d.sebab=s; }

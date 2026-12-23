@@ -1082,6 +1082,8 @@ exports.tuntutan = onCall({ region: REGION, timeoutSeconds: 60 }, tuntutan.api.t
 const penjaga = require("./penjaga")(db, requireAuth, isAdmin, { feat, push, claims: (t) => tuntutan.api.openSummary(t) });
 const borong = require("./borong")(db, requireAuth, isAdmin, { feat, kawasan, media: social.media, push });
 exports.borong = onCall({ region: REGION, timeoutSeconds: 60 }, borong.api.borong);
+const cadangan = require("./cadangan")(db, requireAuth, isAdmin, { feat, media: social.media, push });
+exports.cadangan = onCall({ region: REGION, timeoutSeconds: 60 }, cadangan.api.cadangan);
 const tolong = require("./tolong")(db, requireAuth, isAdmin, { feat, media: social.media, push });
 exports.tolong = onCall({ region: REGION, timeoutSeconds: 60 }, tolong.api.tolong);
 /* 📍 Titik Ambil + 🛠️ Servis Rumah — di atas aliran Hantar Barang & pesanan kedai sedia ada (harga/komisen/wallet tidak berubah). */

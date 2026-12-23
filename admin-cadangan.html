@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Kotak Cadangan &amp; Titik Ambil</title>
+<style>
+:root{--red:#D3122A;--gold:#E9B949;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#ebe3df;--bg:#F6F2EE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.mut{color:var(--mut);font-size:12px}.hide{display:none!important}
+.btn{border:0;border-radius:9px;padding:8px 12px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px}.btn.r{background:var(--red)}.btn.w{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.4}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:700 12.5px system-ui;color:var(--navy);cursor:pointer}.tabs button.on{background:var(--navy);color:#fff}
+.sev-crit{border-left:4px solid var(--red)}.sev-warn{border-left:4px solid #F79009}.sev-info{border-left:4px solid #98A2B3}.grp{font:800 13px system-ui;margin:14px 0 6px;color:var(--navy)}.lk{display:inline-block;margin-right:10px;font-weight:700;font-size:12.5px;color:var(--red);background:none;border:0;cursor:pointer;padding:0;text-decoration:none}
+.lay{display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}@media(max-width:820px){.sev-crit{border-left:4px solid var(--red)}.sev-warn{border-left:4px solid #F79009}.sev-info{border-left:4px solid #98A2B3}.grp{font:800 13px system-ui;margin:14px 0 6px;color:var(--navy)}.lk{display:inline-block;margin-right:10px;font-weight:700;font-size:12.5px;color:var(--red);background:none;border:0;cursor:pointer;padding:0;text-decoration:none}
+.lay{grid-template-columns:1fr}}
+.row{padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}.row.on{border-color:var(--navy);box-shadow:0 0 0 2px #4A0B1322}.row.late{border-left:4px solid var(--red)}
+.row b{font-size:13.5px}.row .l{font-size:12.5px;color:var(--mut);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-block;font:800 10.5px system-ui;border-radius:20px;padding:2px 8px;margin-left:4px;background:#EEF1F6;color:var(--navy)}.pill.late{background:#FEE4E2;color:#B42318}
+.m{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:8px 0;white-space:pre-wrap}.m.admin{border-color:var(--red)}.m small{display:block;color:var(--mut);font-size:11px}
+.im{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.im img{width:90px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:14px system-ui}textarea{min-height:90px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:13px}.kv span{color:var(--mut)}.er{color:var(--red);font-size:12.5px;margin-top:6px}
+.thumb{width:70px;height:70px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.grid3 input{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px}
+.kpi{font:800 22px system-ui;color:var(--navy)}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="myriderku-console-2027.css?v=1">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=19">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>💡 Kotak Cadangan</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="warn">Maklum balas sebenar daripada Pelanggan, Rider & Vendor. Tetapkan status dan tulis balasan — pengguna menerima notifikasi. Bahagian yang paling kerap disebut dipaparkan di bawah untuk membantu keutamaan penambahbaikan.</div>
+    <div id="mdl" class="mut" style="margin:6px 0"></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="lst"></div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=136"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin');
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var A=function(op,d){ return V.cadangan(op,d||{}).then(function(r){return r.data}); };
+  var ST={baru:'Baharu',dikaji:'Sedang dikaji',dirancang:'Dalam perancangan',siap:'Sudah dilaksanakan',tolak:'Tidak dapat dilaksanakan'}, RL={customer:'Pelanggan',rider:'Rider',vendor:'Vendor'};
+  var st='baru', dt=function(t){ return t?new Date(t).toLocaleString('ms-MY',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'-'; };
+  function render(D){
+    $('tabs').innerHTML=Object.keys(ST).map(function(k){ return '<button data-s="'+k+'" class="'+(k===st?'on':'')+'">'+ST[k]+' ('+(D.kira[k]||0)+')</button>'; }).join('');
+    var m=Object.entries(D.modul||{}).sort(function(a,b){return b[1]-a[1]}).slice(0,5);
+    $('mdl').innerHTML=m.length?'📊 Paling kerap disebut: '+m.map(function(x){ return '<b>'+esc(x[0])+'</b> ('+x[1]+')'; }).join(' · '):'';
+    if(!D.list.length){ $('lst').innerHTML='<div class="card mut">Tiada maklum balas dalam senarai ini.</div>'; return; }
+    $('lst').innerHTML=D.list.map(function(r){ return '<div class="row" data-id="'+esc(r.id)+'" style="cursor:default"><div style="display:flex;gap:10px">'
+      +(r.img?'<a href="'+esc(r.img)+'" target="_blank" rel="noopener"><img class="thumb" src="'+esc(r.img)+'" alt="Gambar"></a>':'')+'<div style="flex:1">'
+      +'<b>'+esc(r.jenisN)+'</b> · '+esc(r.modul)+'<div class="l">'+esc(RL[r.role]||r.role)+': '+esc(r.nama||'-')+' · '+dt(r.at)+'</div>'
+      +'<div style="white-space:pre-wrap;margin:6px 0">'+esc(r.teks)+'</div>'
+      +(r.balas?'<div class="l">Balasan: '+esc(r.balas)+'</div>':'')
+      +'<textarea class="bl" rows="2" maxlength="500" placeholder="Balasan kepada pengguna (pilihan)" style="width:100%"></textarea>'
+      +'<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+Object.keys(ST).filter(function(k){return k!=='baru'}).map(function(k){ return '<button class="btn'+(k==='tolak'?' r':'')+'" data-a="'+k+'" type="button">'+ST[k]+'</button>'; }).join('')+'</div>'
+      +'<div class="er"></div></div></div></div>'; }).join('');
+  }
+  function load(){ $('lst').innerHTML='<div class="mut">Memuatkan…</div>'; return A('a_senarai',{status:st}).then(render).catch(function(e){ $('lst').innerHTML='<div class="card er">'+esc(e.message)+'</div>'; }); }
+  $('tabs').onclick=function(e){ var b=e.target.closest('[data-s]'); if(!b) return; st=b.dataset.s; load(); };
+  $('lst').onclick=function(e){
+    var b=e.target.closest('[data-a]'); if(!b) return; var row=b.closest('[data-id]');
+    b.disabled=true; A('a_status',{id:row.dataset.id,status:b.dataset.a,balas:row.querySelector('.bl').value}).then(load).catch(function(er){ b.disabled=false; row.querySelector('.er').textContent=er.message; });
+  };
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+  });
+})();
+</script>
+</body></html>

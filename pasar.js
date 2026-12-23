@@ -5,9 +5,12 @@
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var rm = function (n) { return 'RM' + (+n || 0).toFixed(2); };
+  var PTX = { bulan: '/bulan', hari: '/hari', jam: '/jam', sekali: '' }, KL = ['Jawatan Kosong', 'Rumah & Bilik Sewa', 'Kelas & Tuisyen'];
+  var price = function (x) { return rm(x.p) + (x.pt ? (PTX[x.pt] || '') : ''); };
+  var condT = function (x) { return x.cat === 'Jawatan Kosong' ? 'Gaji' : x.cat === 'Rumah & Bilik Sewa' ? 'Sewa' : x.cond ? (x.cond === 'baru' ? 'Baru' : 'Terpakai') : 'Yuran'; };
   var V = function () { return window.MYRIDERKU_V81; };
   var Q = new URLSearchParams(location.search);
-  var S = { tab: 'beli', cat: '', q: '', cats: [], near: false, geo: null, unread: 0 };
+  var S = { tab: 'beli', cat: Q.get('cat') || '', q: '', cats: [], near: false, geo: null, unread: 0 };
   var box = $('#ps');
   function toast(t) { var e = $('#psToast'); e.textContent = t; e.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { e.hidden = true; }, 3500); }
   function errMsg(e) { return String((e && e.message) || e || 'Ralat').replace(/^[a-z-]+:\s*/i, ''); }
@@ -44,7 +47,7 @@
       el.className = 'ps-grid';
       el.innerHTML = r.items.map(function (x) {
         return '<button type="button" class="ps-it" data-id="' + esc(x.id) + '">' + (x.img[0] ? '<img loading="lazy" src="' + esc(x.img[0]) + '" alt="' + esc(x.t) + '">' : '<span class="ph"></span>') +
-          '<div><b>' + rm(x.p) + '</b><span>' + esc(x.t) + '</span><small>📍 ' + esc(x.area) + (x.km != null && x.km < 9000 ? ' · ' + x.km + ' km' : '') + ' · ' + ago(x.at) + '</small></div></button>';
+          (x.boost ? '<em class="ps-bo">⭐ Ditonjolkan</em>' : '') + '<div><b>' + price(x) + '</b><span>' + esc(x.t) + '</span><small>📍 ' + esc(x.area) + (x.km != null && x.km < 9000 ? ' · ' + x.km + ' km' : '') + ' · ' + ago(x.at) + '</small></div></button>';
       }).join('');
     }).catch(function (e) { var el = $('#psList'); if (el) el.innerHTML = '<div class="ps-card">Tak dapat memuatkan Pasar: ' + esc(errMsg(e)) + '</div>'; });
   }
@@ -55,12 +58,13 @@
       var x = r.item;
       box.innerHTML = '<button class="ps-chip" type="button" data-tab="beli">‹ Kembali</button><div class="ps-card">' +
         (x.img.length ? '<div class="ps-gal">' + x.img.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(x.t) + '">'; }).join('') + '</div>' : '') +
-        '<div style="font-size:22px;font-weight:900;color:#D3122A;margin-top:10px">' + rm(x.p) + '</div><div style="font-size:17px;font-weight:800">' + esc(x.t) + '</div>' +
-        '<div class="ps-mut">' + esc(x.cat) + ' · ' + (x.cond === 'baru' ? 'Baru' : 'Terpakai') + ' · 📍 ' + esc(x.area) + ' · ' + ago(x.at) + ' lalu · ' + (x.views || 0) + ' tontonan</div>' +
+        '<div style="font-size:22px;font-weight:900;color:#D3122A;margin-top:10px">' + price(x) + '</div><div style="font-size:17px;font-weight:800">' + esc(x.t) + '</div>' +
+        '<div class="ps-mut">' + esc(x.cat) + ' · ' + condT(x) + ' · 📍 ' + esc(x.area) + ' · ' + ago(x.at) + ' lalu · ' + (x.views || 0) + ' tontonan</div>' +
         (x.st === 'terjual' ? '<div class="ps-st x" style="margin-top:6px">TERJUAL</div>' : '') +
         '<p style="white-space:pre-wrap;margin:12px 0">' + esc(x.d || '') + '</p><div class="ps-mut">Penjual: <b>' + esc(x.n) + '</b></div>' +
         (r.mine ? '<button class="ps-btn g" type="button" data-tab="mine">Urus iklan ini di Iklan saya</button>' :
-          (x.st === 'aktif' ? '<button class="ps-btn" id="psChat" type="button">💬 Chat penjual</button><a class="ps-btn g" style="display:block;text-align:center;text-decoration:none" href="customer.html?pasar=1&n=' + encodeURIComponent('Pasar MYRIDERKU: ' + x.t) + '">🛵 Tempah Rider hantar barang</a>' : '') +
+          (x.st === 'aktif' ? '<button class="ps-btn" id="psChat" type="button">💬 Chat ' + (x.cat === 'Jawatan Kosong' ? 'majikan' : x.cat === 'Rumah & Bilik Sewa' ? 'tuan rumah' : 'penjual') + '</button>' + (KL.indexOf(x.cat) >= 0 ? '' : '<a class="ps-btn g" style="display:block;text-align:center;text-decoration:none" href="customer.html?pasar=1&n=' + encodeURIComponent('Pasar MYRIDERKU: ' + x.t) + '">🛵 Tempah Rider hantar barang</a>') : '') +
+          (x.cat === 'Jawatan Kosong' ? '<div class="ps-safe" style="border-color:#B42318"><b>⚠️ Awas penipuan kerja:</b> Majikan sebenar TIDAK meminta yuran, deposit, pembelian produk atau tugasan "like/follow". Jangan serah IC, akaun bank atau kata laluan. Laporkan iklan yang mencurigakan.</div>' : x.cat === 'Rumah & Bilik Sewa' ? '<div class="ps-safe" style="border-color:#B42318"><b>⚠️ Awas:</b> Lihat rumah/bilik dan sahkan pemilik sebelum membayar sebarang deposit. Minta perjanjian sewa bertulis.</div>' : '') +
           '<button class="ps-btn g" id="psRpt" type="button">🚩 Laporkan iklan</button>') +
         '<div class="ps-safe"><b>Tip selamat:</b> Jumpa di tempat awam atau guna Rider MYRIDERKU. Periksa barang sebelum bayar. Jangan bayar deposit kepada orang yang tidak dikenali. Bayaran barang dibuat terus antara pembeli dan penjual.</div></div>';
       var c = $('#psChat'); if (c) c.onclick = function () { member().then(function () { thread(x.id + '_' + firebase.auth().currentUser.uid, x); }).catch(function () {}); };
@@ -80,34 +84,60 @@
         '<label>Tajuk</label><input id="fT" maxlength="70" placeholder="cth. Kipas berdiri KDK, elok">' +
         '<label>Harga (RM)</label><input id="fP" type="number" inputmode="decimal" min="1" max="20000" step="0.5">' +
         '<label>Kategori</label><select id="fC">' + S.cats.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select>' +
-        '<label>Keadaan</label><select id="fK"><option value="terpakai">Terpakai</option><option value="baru">Baru</option></select>' +
+        '<div id="fKw"><label>Keadaan</label><select id="fK"><option value="terpakai">Terpakai</option><option value="baru">Baru</option></select></div>' +
+        '<div id="fPw" hidden><label>Jenis harga</label><select id="fPt"><option value="bulan">Sebulan</option><option value="hari">Sehari</option><option value="jam">Sejam</option><option value="sekali">Sekali / runding</option></select></div>' +
         '<label>Kawasan</label><input id="fA" maxlength="40" placeholder="cth. Kota Bharu">' +
         '<label>Penerangan</label><textarea id="fD" rows="4" maxlength="800" placeholder="Keadaan, saiz, sebab jual… (tanpa nombor telefon; pembeli chat dalam app)"></textarea>' +
         '<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="fL" style="width:auto"> Tunjukkan anggaran jarak (lokasi dibundarkan ~1 km)</label>' +
         '<div class="ps-safe">Dilarang: dadah, senjata, arak, rokok/vape, ubat, haiwan dilindungi, barang tiruan/curi, akaun & dokumen, pelaburan/pinjaman, judi. Iklan yang melanggar akan disekat.</div>' +
         '<button class="ps-btn" id="fGo" type="button">Terbitkan iklan</button></div>';
+      $('#fC').onchange = function () { var k = KL.indexOf(this.value) >= 0, j = this.value === 'Jawatan Kosong'; $('#fKw').hidden = k; $('#fPw').hidden = !k;
+        $('#fP').previousElementSibling.textContent = j ? 'Gaji (RM)' : this.value === 'Rumah & Bilik Sewa' ? 'Sewa (RM)' : this.value === 'Kelas & Tuisyen' ? 'Yuran (RM)' : 'Harga (RM)';
+        $('#fImg').previousElementSibling.textContent = j ? 'Gambar / poster (pilihan, maks 3)' : 'Gambar sebenar (1–3)'; };
+      if (S.cat && S.cats.indexOf(S.cat) >= 0) { $('#fC').value = S.cat; $('#fC').onchange(); }
       $('#fImg').onchange = function () { var fs = [].slice.call(this.files || [], 0, 3); imgs = []; $('#fTh').innerHTML = '';
         Promise.all(fs.map(compress)).then(function (a) { imgs = a; $('#fTh').innerHTML = a.map(function (d) { return '<img src="' + d + '" alt="">'; }).join(''); }).catch(function () { toast('Gambar tidak dapat diproses. Cuba gambar lain.'); }); };
       $('#fGo').onclick = function () {
-        var b = this, d = { t: $('#fT').value, p: +$('#fP').value, cat: $('#fC').value, cond: $('#fK').value, area: $('#fA').value, d: $('#fD').value, img: imgs };
-        if (!imgs.length) return toast('Sertakan sekurang-kurangnya 1 gambar.');
+        var b = this, d = { t: $('#fT').value, p: +$('#fP').value, cat: $('#fC').value, cond: $('#fK').value, pt: $('#fPt').value, area: $('#fA').value, d: $('#fD').value, img: imgs };
+        if (!imgs.length && d.cat !== 'Jawatan Kosong') return toast('Sertakan sekurang-kurangnya 1 gambar.');
         var go = function () { b.disabled = true; b.textContent = 'Memuat naik…'; call('create', d).then(function (r) { toast('✅ Iklan diterbitkan'); detail(r.id); }).catch(function (e) { b.disabled = false; b.textContent = 'Terbitkan iklan'; toast(errMsg(e)); }); };
         if ($('#fL').checked && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { d.lat = p.coords.latitude; d.lng = p.coords.longitude; go(); }, go, { timeout: 8000 }); else go();
       };
     }).catch(function () { S.tab = 'beli'; beli(); });
   }
   /* ---------- Iklan saya ---------- */
+  /* ⭐ Iklan Tonjol (berbayar): pindahan ke akaun MYRIDERKU + resit; Admin sahkan. */
+  function tonjol(id) {
+    var T = S.tj; if (!T) return;
+    var pend = (T.reqs || []).filter(function (r) { return r.status === 'menunggu'; })[0];
+    var el = document.createElement('div'); el.className = 'ps-card ps-f'; el.id = 'tjBox';
+    el.innerHTML = '<b>⭐ Tonjolkan iklan</b><div class="ps-mut">Iklan dipaparkan di bahagian atas Pasar dengan label “Ditonjolkan” — lebih ramai pembeli / pencari kerja / penyewa nampak.</div>' +
+      (pend ? '<div class="ps-safe">⏳ Permohonan ' + esc(pend.pkgN) + ' (' + rm(pend.rm) + ') sedang disemak Admin.</div>' : !T.pay ? '<div class="ps-safe">Maklumat bayaran MYRIDERKU belum ditetapkan. Hubungi Admin.</div>' :
+      '<label>Pakej</label><select id="tjP">' + Object.keys(T.harga).map(function (k) { return '<option value="' + k + '">' + esc(T.pkgN[k]) + ' — ' + rm(T.harga[k]) + '</option>'; }).join('') + '</select>' +
+      '<div class="ps-safe">Pindahkan jumlah pakej ke:<br><b>' + esc(T.pay.bank) + ' · ' + esc(T.pay.acc) + '</b><br>' + esc(T.pay.name) + (T.pay.qr ? '<br><img src="' + esc(T.pay.qr) + '" alt="QR" style="width:150px;margin-top:6px;border-radius:10px">' : '') + '</div>' +
+      '<label>Gambar resit pindahan</label><input id="tjR" type="file" accept="image/*"><label>No. rujukan (pilihan)</label><input id="tjF" maxlength="60">' +
+      '<button class="ps-btn" id="tjGo" type="button" data-i="' + esc(id) + '">Hantar untuk pengesahan</button>');
+    var old = $('#tjBox'); if (old) old.remove(); $('#psMine').before(el); el.scrollIntoView({ behavior: 'smooth' });
+    var go = $('#tjGo'); if (go) go.onclick = function () {
+      var f = $('#tjR').files[0]; if (!f) return toast('Sila pilih gambar resit.');
+      go.disabled = true; go.textContent = 'Menghantar…';
+      compress(f).then(function (img) { return V().kedaiPro('tonjol', { item: id, pkg: $('#tjP').value, resit: img, ref: $('#tjF').value }); })
+        .then(function () { toast('✅ Dihantar. Iklan ditonjolkan selepas Admin sahkan bayaran.'); tjLoad().then(mine); })
+        .catch(function (e) { go.disabled = false; go.textContent = 'Hantar untuk pengesahan'; toast(errMsg(e)); });
+    };
+  }
+  function tjLoad() { return V().kedaiPro('tonjolInfo', {}).then(function (r) { S.tj = r.data; }).catch(function () { S.tj = null; }); }
   function mine() {
     member().then(function () {
       box.innerHTML = head() + '<div id="psMine" class="ps-card ps-mut">Memuatkan…</div>';
-      return call('mine').then(function (r) {
+      return (S.tj === undefined ? tjLoad() : Promise.resolve()).then(function () { return call('mine'); }).then(function (r) {
         var el = $('#psMine');
         if (!r.items.length) { el.innerHTML = 'Anda belum ada iklan. <button class="ps-btn" type="button" data-tab="jual">➕ Jual barang</button>'; return; }
         var L = { aktif: 'Aktif', terjual: 'Terjual', tarik: 'Ditarik', semak: 'Disemak Admin', sekat: 'Disekat' };
         el.className = 'ps-card';
         el.innerHTML = r.items.map(function (x) {
           return '<div class="ps-row" data-id="' + esc(x.id) + '"><img src="' + esc(x.img[0] || '') + '" alt=""><div><b>' + esc(x.t) + '</b><span>' + rm(x.p) + ' · ' + (x.views || 0) + ' tontonan · <i class="ps-st ' + (x.st === 'aktif' ? '' : 'x') + '">' + esc(L[x.st] || x.st) + '</i></span></div></div>' +
-            '<div style="display:flex;gap:6px;margin:6px 0 8px">' + (x.st === 'aktif' ? '<button class="ps-chip" data-st="terjual" data-i="' + esc(x.id) + '" type="button">✔ Terjual</button><button class="ps-chip" data-st="tarik" data-i="' + esc(x.id) + '" type="button">Tarik</button>' :
+            '<div style="display:flex;gap:6px;margin:6px 0 8px">' + (x.st === 'aktif' ? (S.tj ? '<button class="ps-chip" data-tj="' + esc(x.id) + '" type="button">' + (x.boost ? '⭐ Dilanjutkan' : '⭐ Tonjolkan') + '</button>' : '') + '<button class="ps-chip" data-st="terjual" data-i="' + esc(x.id) + '" type="button">✔ Terjual</button><button class="ps-chip" data-st="tarik" data-i="' + esc(x.id) + '" type="button">Tarik</button>' :
               (x.st === 'terjual' || x.st === 'tarik') ? '<button class="ps-chip" data-st="aktif" data-i="' + esc(x.id) + '" type="button">↻ Aktifkan semula</button>' : '') + '</div>';
         }).join('');
       });
@@ -148,6 +178,7 @@
   box.addEventListener('click', function (e) {
     var t = e.target.closest('[data-tab]'); if (t) return go(t.dataset.tab);
     var c = e.target.closest('[data-cat]'); if (c) { S.cat = c.dataset.cat; return beli(); }
+    var tj = e.target.closest('[data-tj]'); if (tj) return tonjol(tj.dataset.tj);
     var s = e.target.closest('[data-st]'); if (s) { s.disabled = true; return call('update', { id: s.dataset.i, st: s.dataset.st }).then(function () { toast('Dikemas kini'); mine(); }).catch(function (er) { s.disabled = false; toast(errMsg(er)); }); }
     var th = e.target.closest('[data-tid]'); if (th) return thread(th.dataset.tid);
     var i = e.target.closest('[data-id]'); if (i) return detail(i.dataset.id);
