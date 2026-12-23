@@ -114,7 +114,23 @@ body.mini .brand{justify-content:center;padding:18px 0}
 .gate input:focus{border-color:#9fb2d3;box-shadow:0 0 0 3px rgba(37,99,235,.12)}.gate .btn{width:100%;height:46px;justify-content:center;margin-top:18px;font-size:14px}
 .err{color:var(--crit);font-size:12.5px;font-weight:600;min-height:18px;margin-top:8px}
 .skel{background:linear-gradient(90deg,var(--chip) 25%,var(--panel2) 50%,var(--chip) 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px;color:transparent!important}@keyframes sk{to{background-position:-200% 0}}
-.fade{animation:fd .25s ease}@keyframes fd{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.fade{animation:fd .25s ease}
+/* ✨ Suasana hidup: lencana berdenyut, loceng bergoyang bila ada perkara baharu, penunjuk LANGSUNG */
+@keyframes pulseR{0%{box-shadow:0 0 0 0 rgba(220,38,38,.65)}70%{box-shadow:0 0 0 9px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+@keyframes pulseA{0%{box-shadow:0 0 0 0 rgba(217,119,6,.55)}70%{box-shadow:0 0 0 7px rgba(217,119,6,0)}100%{box-shadow:0 0 0 0 rgba(217,119,6,0)}}
+@keyframes blinkB{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes glowC{0%,100%{border-color:rgba(220,38,38,.35)}50%{border-color:rgba(220,38,38,.95)}}
+.it .bdg{animation:pulseR 1.8s infinite}.it .bdg.w{animation:pulseA 2.4s infinite}
+.ib .dot{animation:pulseR 1.6s infinite}.ib.ring svg{animation:ring 1s ease 2;transform-origin:50% 10%}
+.bdg.pop,.dot.pop{animation:pop .5s ease 2,pulseR 1.6s infinite .9s}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#16A34A;background:rgba(22,163,74,.1);border-radius:99px;padding:3px 9px;margin-left:8px;vertical-align:middle}
+.live i{width:7px;height:7px;border-radius:50%;background:#16A34A;animation:blinkB 1.2s infinite}
+.live.sync i{background:#D97706}.live.off{color:#9B1C1C;background:rgba(220,38,38,.1)}.live.off i{background:#DC2626;animation:none}
+.card.crit-glow{border:2px solid rgba(220,38,38,.5);animation:glowC 1.6s infinite}
+.ntoast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#7F1D1D;color:#fff;font-weight:700;font-size:14px;padding:11px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:fd .3s ease}
+@media (prefers-reduced-motion:reduce){.it .bdg,.ib .dot,.live i,.card.crit-glow,.ib.ring svg{animation:none!important}}@keyframes fd{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .scrim{display:none}
 /* responsif */
 @media (max-width:1200px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr 1fr}}
@@ -334,7 +350,7 @@ function drawMap(){
   setTimeout(function(){ if(map) map.invalidateSize() },200);
 }
 function vTindakan(){ return '<div class="ph"><div><h1>Perlu Tindakan</h1><p>Semua kerja Admin yang tertunggak, dikumpul daripada data sebenar. Tekan untuk terus ke modul berkaitan.</p></div><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button></div>'+
-  '<div class="g2e">'+D.actions.map(function(a){ return '<div class="card"><div class="ch"><h3><span class="badge '+a.sev+'">'+a.n+'</span>'+esc(a.label)+'</h3><a class="btn" href="'+esc(a.href)+'">Buka'+I('chevR')+'</a></div><div class="cb">'+
+  '<div class="g2e">'+D.actions.map(function(a){ return '<div class="card'+(a.sev==='crit'&&a.n?' crit-glow':'')+'"><div class="ch"><h3><span class="badge '+a.sev+'">'+a.n+'</span>'+esc(a.label)+'</h3><a class="btn" href="'+esc(a.href)+'">Buka'+I('chevR')+'</a></div><div class="cb">'+
     ((a.items||[]).length?'<ul class="feed">'+a.items.map(function(it){return '<li><span class="ft"><b>'+(it.ref?'#'+esc(it.ref):'—')+'</b><small>'+esc(it.text||'')+'</small></span><span class="tm">'+ago(it.at)+'</span></li>'}).join('')+'</ul>':'<div class="note" style="padding:0">'+(a.n?'Buka modul untuk butiran.':'Tiada — beres ✓')+'</div>')+'</div></div>' }).join('')+'</div>' }
 function vAktiviti(){ return '<div class="ph"><div><h1>Aktiviti Sistem</h1><p>Tempahan, pendaftaran dan laporan dalam 48 jam lepas.</p></div><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button></div><div class="card"><div class="cb">'+feed(D.recent,40)+'</div></div>' }
 function cmp(a){ var x=sum(a.slice(-7)), y=sum(a.slice(-14,-7)), m=sum(a); return {w:x,pw:y,m:m} }
@@ -453,8 +469,16 @@ function route(){
   bindCommon(); window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
-function load(){ return V.adminOverview().then(function(r){ D=r.data; var n=D.actions.reduce(function(s,a){return s+a.n},0);
-    $('bell').innerHTML=I('bell')+(n?'<span class="dot">'+(n>99?'99+':n)+'</span>':''); route() },
+var LASTN=null, LASTK={};
+function liveSet(st){ var e=$('live'); if(!e){ e=document.createElement('span'); e.id='live'; $('ttl').insertAdjacentElement('afterend',e) } e.className='live'+(st==='sync'?' sync':st==='off'?' off':''); e.innerHTML='<i></i>'+(st==='off'?'TERPUTUS':'LANGSUNG'); e.title=st==='off'?'Sambungan terputus — akan cuba semula':'Data dikemas kini automatik setiap 30 saat'; }
+function bellSet(){ var n=D.actions.reduce(function(s,a){return s+a.n},0), b=$('bell'), up=LASTN!=null&&n>LASTN;
+  b.innerHTML=I('bell')+(n?'<span class="dot'+(up?' pop':'')+'">'+(n>99?'99+':n)+'</span>':''); b.title=n?n+' perkara perlu tindakan':'Tiada tindakan tertunggak';
+  if(up){ b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring');
+    var baru=D.actions.filter(function(a){return a.n>(LASTK[a.k]||0)}).map(function(a){return a.label}).slice(0,2);
+    var t=document.createElement('div'); t.className='ntoast'; t.textContent='🔔 Baharu: '+(baru.join(' · ')||'perkara perlu tindakan'); document.body.appendChild(t); setTimeout(function(){t.remove()},5000);
+    try{ navigator.vibrate&&navigator.vibrate([120,60,120]) }catch(_){} }
+  LASTN=n; LASTK={}; D.actions.forEach(function(a){LASTK[a.k]=a.n}); liveSet('on'); }
+function load(){ return V.adminOverview().then(function(r){ D=r.data; bellSet(); route() },
   function(e){ if(e&&/permission|Admin sahaja/i.test((e.code||'')+' '+(e.message||''))){ $('view').innerHTML='<div class="card"><div class="cb"><div class="empty" style="background:#FDE8E8;color:var(--crit)">'+I('shield')+'Akaun ini bukan Admin MYRIDERKU.</div></div></div>'; return }
     $('view').innerHTML='<div class="card"><div class="cb"><div class="empty" style="background:#FEF3C7;color:#92400E">'+I('alert')+esc((e&&e.message)||'Data tidak dapat dimuatkan.')+' <button class="btn" type="button" onclick="location.reload()">Cuba lagi</button></div></div></div>' }) }
 /* ---------- sesi ---------- */
@@ -464,8 +488,10 @@ auth.onAuthStateChanged(function(u){
   $('gate').classList.add('hide'); $('shell').classList.remove('hide');
   $('pem').textContent=u.email||''; $('av').textContent=String(u.email||'A').charAt(0).toUpperCase();
   setTheme(document.documentElement.dataset.theme||'light'); sys(); route(); load();
-  setInterval(function(){ if(!document.hidden&&['dashboard','tindakan','aktiviti'].indexOf(cur)>=0) V.adminOverview().then(function(r){ D=r.data; var n=D.actions.reduce(function(s,a){return s+a.n},0); $('bell').innerHTML=I('bell')+(n?'<span class="dot">'+(n>99?'99+':n)+'</span>':''); drawNav();
-    if(cur==='dashboard'){ /* kemas kini senyap tanpa menetapkan semula peta */ var v=$('view'),y=scrollY; if(map){map.remove();map=null} v.innerHTML=vDashboard(); drawCharts(); drawMap(); bindCommon(); scrollTo(0,y) } else route() }).catch(function(){}) },60000);
+  /* Kemas kini setiap 30 saat di SEMUA halaman (lencana & loceng); paparan dilukis semula hanya untuk Dashboard/Tindakan/Aktiviti */
+  setInterval(function(){ if(document.hidden) return; liveSet('sync'); V.adminOverview().then(function(r){ D=r.data; bellSet(); drawNav();
+    if(['dashboard','tindakan','aktiviti'].indexOf(cur)<0) return;
+    if(cur==='dashboard'){ /* kemas kini senyap tanpa menetapkan semula peta */ var v=$('view'),y=scrollY; if(map){map.remove();map=null} v.innerHTML=vDashboard(); drawCharts(); drawMap(); bindCommon(); scrollTo(0,y) } else route() }).catch(function(){ liveSet('off') }) },30000);
 });
 })();
 </script>
