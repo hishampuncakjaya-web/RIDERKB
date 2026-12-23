@@ -166,6 +166,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
     <textarea id="sgT" maxlength="120" rows="3" placeholder="cth. Nasi kerabu panas baru masak! Diskaun 10% hari ini sahaja 🔥" style="width:100%;margin-top:8px"></textarea>
     <div class="mut" style="display:flex;justify-content:space-between"><span id="sgCnt">0/120</span><span id="sgBaki"></span></div>
     <div id="sgMsg" class="mut" style="min-height:18px;margin-top:6px"></div><button class="btn sm" id="sgGo" type="button">Hantar siaran</button><div id="sgList" style="margin-top:8px"></div></div>
+  <div id="cbBox"></div>
   <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
   <div class="card hide" id="vvCard"><h3>🎬 Video Affiliate tentang kedai anda</h3><div class="mut">Video ini dibuat oleh MYRIDERKU Affiliate dan diluluskan oleh Pasukan Pengesahan, kemudian dipaparkan di halaman kedai anda. Jika video mengelirukan, tekan Lapor.</div><div id="vvList"></div></div>
  </div>
@@ -210,11 +211,11 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=154"></script>
+<script src="v81-callables.js?v=155"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script>
-<script src="mrk-pantas.js?v=1"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=1"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
@@ -356,7 +357,7 @@ function playVendorAlert(){ const n=ORDERS?ORDERS.filter(DUE).length:0; R.beep({
 function startData(){
   if(started)return;started=true;R.pushInit('vendor',user);
   const on=(ref,cb)=>{ref.on('value',cb,e=>toast('Ralat: '+e.code));dataOffs.push(()=>ref.off('value',cb))};
-  on(db.ref('vmenu/'+user.uid),s=>{menu=s.val()||{};paint();imgNudge()});
+  on(db.ref('vmenu/'+user.uid),s=>{menu=s.val()||{};paint();imgNudge();cbPaint()});
   loadVFlash(); loadVc(); loadSG(); loadJD(); loadPK(); loadCop(); loadSiar(); loadBB();
   setInterval(()=>{ if(ORDERS&&ORDERS.some(o=>o.status==='baru'&&o.sched)){ paint(); alarm(); popNew() } },60000);   /* pra-pesanan menjadi 'boleh terima' */
   on(db.ref('vpayouts/'+user.uid),s=>{payouts=s.val()||{};paint()});
@@ -976,6 +977,10 @@ function paintMore(){
 })();
 
 /* Peringatan gambar: menu bergambar lebih menarik dalam app & video/poster promosi yang dikongsi Duta */
+/* 🍱 Set Combo (suis setCombo) */
+let cbOn=null; function cbPaint(){ const b=document.getElementById('cbBox'); if(!b||!window.MRKBajet) return;
+  const go=()=>{ if(cbOn) MRKBajet.vendor(b,db,user.uid,menu); else b.innerHTML=''; };
+  if(cbOn===null){ cbOn=false; MYRIDERKU_V81.featureFlags().then(r=>{ cbOn=!!(r&&r.data&&r.data.flags&&r.data.flags.setCombo); go() }).catch(()=>{}); } else go(); }
 function imgNudge(){ const el=document.getElementById('imgNudge'); if(!el) return; const L=Object.values(menu||{}).filter(m=>m&&m.on!==false);
   const no=L.filter(m=>!(Array.isArray(m.img)?m.img.length:m.img)).length;
   if(!L.length||!no){ el.style.display="none"; return; }

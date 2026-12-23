@@ -75,7 +75,7 @@
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=154"></script>
+<script src="v81-callables.js?v=155"></script><script src="mrk-bajet.js?v=1"></script>
 <script src="k1-pay.js?v=6"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script src="kongsi-jejak.js?v=3"></script>
@@ -269,15 +269,19 @@ else{
       if(!m) return; await submitReceipt('issue',m);
     };
   }
+  /* ❤️ Rider Kegemaran (suis riderKegemaran) — butang selepas pesanan selesai */
+  function fvAdd(box){ try{ const V=window.MYRIDERKU_V81; if(!window.MRKBajet||!V||!V.featureFlags||!o.riderUid) return;
+    V.featureFlags().then(r=>{ const f=(r&&r.data&&r.data.flags)||{}; if(!f.riderKegemaran||box.querySelector('.fvw')) return; const d=document.createElement('div'); d.className='fvw'; box.appendChild(d); MRKBajet.favBtn(d,id,o.riderName) }).catch(()=>{}) }catch(_){} }
   /* penilaian */
   function drawRate(){
     const box=$('#rate'), key=o.status+'|'+(o.rating?o.rating.stars:'');
     if(o.status!=='selesai'){ box.classList.add('hide'); return }
     box.classList.remove('hide'); if(key===rateKey) return; rateKey=key;
-    if(o.rating){ box.innerHTML='<div class="big">Terima kasih! Penilaian anda sangat bermakna untuk rider 💖</div><div style="font-size:26px;margin-top:6px">'+'⭐'.repeat(o.rating.stars)+'</div>'+reviewBlock(); return }
+    if(o.rating){ box.innerHTML='<div class="big">Terima kasih! Penilaian anda sangat bermakna untuk rider 💖</div><div style="font-size:26px;margin-top:6px">'+'⭐'.repeat(o.rating.stars)+'</div>'+reviewBlock(); fvAdd(box); return }
     stars=0;
     box.innerHTML='<div class="big">Macam mana rider tadi? Pendapat anda bantu rider kami ⭐</div><div id="stars" style="margin:6px 0">'+[1,2,3,4,5].map(n=>'<button class="star" data-n="'+n+'" type="button">⭐</button>').join('')+'</div><input id="rc" maxlength="140" placeholder="Komen (pilihan)" style="width:100%;margin-bottom:8px"><button class="btn grn full" id="rs" type="button" disabled>Hantar penilaian</button><div class="mut" id="rerr"></div>';
     $('#stars').onclick=e=>{ const b=e.target.closest('.star'); if(!b) return; stars=+b.dataset.n; [...document.querySelectorAll('.star')].forEach(x=>x.classList.toggle('on',+x.dataset.n<=stars)); $('#rs').disabled=false };
+    fvAdd(box);
     $('#rs').onclick=async()=>{ try{ const r={stars,t:Date.now()}, c=$('#rc').value.trim().slice(0,140); if(c) r.c=c; await RKB.db.ref('orders/'+id+'/rating').set(r) }catch(e){ $('#rerr').textContent='Tak dapat hantar penilaian. Cuba lagi.' } };
   }
   /* bukti hantar (gambar daripada rider) */

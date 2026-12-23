@@ -23,6 +23,22 @@ const TAGRE = /\[#U=([\d.]+);K=([\d.]+);S=([\d.]+)\]\s?/;
 const UID = (v, what) => { const s = String(v || ''); if (!/^[A-Za-z0-9_-]{1,128}$/.test(s)) throw new HttpsError('invalid-argument', (what || 'ID') + ' tidak sah.'); return s; };
 const ID = (v, what) => { const s = String(v || ''); if (!/^[A-Za-z0-9_-]{6,128}$/.test(s)) throw new HttpsError('invalid-argument', (what || 'ID') + ' tidak sah.'); return s; };
 
+/* 🍱 Set Combo Vendor (suis setCombo): item menu dengan cb = { idKomponen: bil } (2–6 keping, komponen bukan set).
+   Harga Vendor set ≤ jumlah harga Vendor komponen (pelanggan tidak pernah bayar lebih). MARKUP MYRIDERKU = jumlah markup
+   komponen (seperti dibeli berasingan) → bahagian MYRIDERKU tidak berkurang; diskaun ditanggung Vendor. Tiada Flash/Beli Beramai. */
+function comboOf(menu, m) {
+  const cb = m && m.cb; if (!cb || typeof cb !== 'object') return null;
+  let pcs = 0, sumB = 0, mk = 0; const parts = [];
+  for (const [cid, c0] of Object.entries(cb)) {
+    const c = menu[cid], n = Math.round(Number(c0));
+    if (!c || c.cb || c.on === false || c.st === 0 || !(n >= 1 && n <= 6)) return { bad: true };
+    const b = r2((c.pp != null && +c.pp < +c.p) ? +c.pp : +c.p); if (!(b > 0)) return { bad: true };
+    pcs += n; sumB += b * n; mk += vMarkup(b) * n; parts.push({ id: cid, n, st: c.st });
+  }
+  if (pcs < 2 || pcs > 6 || Object.keys(cb).length > 6) return { bad: true };
+  return { bad: false, sumB: r2(sumB), mk: r2(mk), parts };
+}
+
 function priceCart(menu, items, opts) {
   opts = opts || {}; const now = opts.now || Date.now();
   const list = Object.values(items || {});
@@ -32,17 +48,20 @@ function priceCart(menu, items, opts) {
     const id = text(it && it.id, 40), q = Math.round(Number(it && it.q));
     const m = menu[id];
     if (!m || m.on === false || m.st === 0) throw new HttpsError('failed-precondition', 'Item tidak lagi tersedia. Sila semak semula troli.');
+    const cbx = m.cb ? comboOf(menu, m) : null;
+    if (cbx && (!opts.combo || cbx.bad || r2(baseOf(m)) > cbx.sumB)) throw new HttpsError('failed-precondition', 'Set "' + text(m.n, 40) + '" tidak lagi tersedia. Sila semak semula troli.');
+    if (cbx && cbx.parts.some((x) => x.st > 0 && x.st < x.n * Math.round(Number(it && it.q)))) throw new HttpsError('failed-precondition', 'Stok komponen set berubah, sila semak semula pesanan.');
     if (!Number.isInteger(q) || q < 1 || q > (opts.maxQ || 50) || (!opts.noStock && m.st > 0 && q > m.st)) throw new HttpsError('failed-precondition', 'Stok berubah, sila semak semula pesanan.');
-    const fs = opts.flash ? activeFs(m, now) : null;   // ⚡ Flash Sale: hanya bila ciri AKTIF & dalam tempoh (kuota ditempah selepas ini)
+    const fs = opts.flash && !cbx ? activeFs(m, now) : null;   // ⚡ Flash Sale: hanya bila ciri AKTIF & dalam tempoh (kuota ditempah selepas ini)
     if (fs && q > fs.qty) throw new HttpsError('failed-precondition', 'Kuantiti melebihi had Flash Sale (' + fs.qty + ').');
     // 👥 Beli Beramai: harga beramai untuk item tawaran sahaja (bukan Flash); markup MYRIDERKU atas harga ASAL → tidak rugi.
-    const dl = (!fs && opts.deal && opts.deal.item === id) ? opts.deal : null;
+    const dl = (!fs && !cbx && opts.deal && opts.deal.item === id) ? opts.deal : null;
     if (dl && q > dl.maxQ) throw new HttpsError('failed-precondition', 'Kuantiti melebihi had Beli Beramai (' + dl.maxQ + ').');
     const unit = r2(fs ? fs.p : dl ? dl.p : baseOf(m));
     if (!(unit > 0 && unit <= 5000)) throw new HttpsError('failed-precondition', 'Harga item tidak sah.');
-    const mk = vMarkup(dl ? r2(baseOf(m)) : unit);
+    const mk = cbx ? cbx.mk : vMarkup(dl ? r2(baseOf(m)) : unit);
     sub += unit * q; markup += mk * q;
-    out['i' + i] = Object.assign({ n: text(m.n, 60), q, p: unit, cp: r2(unit + mk), id }, fs ? { fs: fs.id, fq: fs.qty } : {}, dl ? { bb: dl.id, vp: r2(baseOf(m)) } : {});   // p = harga Vendor (diterima 100%), cp = harga jualan seunit kepada Customer
+    out['i' + i] = Object.assign({ n: text(m.n, 60), q, p: unit, cp: r2(unit + mk), id }, fs ? { fs: fs.id, fq: fs.qty } : {}, dl ? { bb: dl.id, vp: r2(baseOf(m)) } : {}, cbx ? { cb: cbx.parts.map((x) => text((menu[x.id] || {}).n, 40) + (x.n > 1 ? ' ×' + x.n : '')).join(' + ').slice(0, 200) } : {});   // p = harga Vendor (diterima 100%), cp = harga jualan seunit kepada Customer
   });
   sub = r2(sub); markup = r2(markup);
   /* 🎟️ Baucar Kedai: diskaun % pada harga Vendor (bukan item Flash) bila jumlah asal ≥ belanja minimum.
@@ -84,10 +103,11 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     { const w = require('./waktu').openNow(shop, Date.now(), (shop.jam && shop.jam.cu === true) ? (await db.ref('publicConfig/cutiUmum').once('value')).val() : null); if (!w.ok && !sched && !bo && !sv) throw new HttpsError('failed-precondition', w.why === 'cuti' ? (w.nota ? 'Kedai tutup sempena ' + w.nota + '.' : 'Kedai sedang bercuti hingga ' + w.hingga + '.') : 'Kedai di luar waktu berniaga sekarang.'); }   // ⏰ Waktu Berniaga & Cuti (waktu.js)
     if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Pasukan MYRIDERKU.');
     const flashOn = !!(deps.flash && await deps.flash.on());
+    const comboOn = !!(deps.feat && await deps.feat.isOn('setCombo'));
     const vcIn = d.voucher ? await deps.voucher.resolve(vendorUid, d.voucher, uid) : null;   // 🎟️ Baucar Kedai (ralat jelas jika tidak sah)
     const bbIn = (d.bbr && deps.beramai && !sv && !bo && !d.pukal) ? await deps.beramai.resolve(d.bbr, uid, vendorUid) : null;   // 👥 Beli Beramai
     if (bbIn && vcIn) throw new HttpsError('failed-precondition', 'Harga Beli Beramai tidak boleh digabung dengan baucar.');
-    const priced = sv ? priceCart(sv.menu, src.items, { flash: false, maxQ: sv.maxQ || 10, noStock: true }) : bo ? priceCart(bo.menu, src.items, { flash: false, maxQ: 10000, noStock: true }) : priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn, deal: bbIn });
+    const priced = sv ? priceCart(sv.menu, src.items, { flash: false, maxQ: sv.maxQ || 10, noStock: true }) : bo ? priceCart(bo.menu, src.items, { flash: false, maxQ: 10000, noStock: true }) : priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn, deal: bbIn, combo: comboOn });
     if (bbIn && !Object.values(priced.items).some((x) => x.bb)) throw new HttpsError('failed-precondition', 'Item Beli Beramai tiada dalam troli.');
     if (vcIn && !priced.vc) throw new HttpsError('failed-precondition', 'Belanja minimum untuk baucar "' + vcIn.code + '" ialah RM' + vcIn.min.toFixed(2) + '.');
     if (src.total != null && Math.abs(Number(src.total) - priced.total) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
@@ -315,3 +335,4 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
 module.exports.priceCart = priceCart;
 module.exports.vMarkup = vMarkup;
 module.exports.vPrice = vPrice;
+module.exports.comboOf = comboOf;

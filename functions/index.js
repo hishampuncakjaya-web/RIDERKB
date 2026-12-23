@@ -979,7 +979,9 @@ exports.customerCancelOrder = onCall({ region: REGION }, async (req) => {
   return r;
 });
 
-const dispatchApi = require("./dispatch")(db, requireAuth, (k) => feat.isOn(k));
+const kegemaranApi = require("./kegemaran")(db, requireAuth, { feat: { isOn: (k) => feat.isOn(k) } });   /* ❤️ Rider Kegemaran */
+const dispatchApi = require("./dispatch")(db, requireAuth, (k) => feat.isOn(k), kegemaranApi);
+exports.riderKegemaran = onCall({ region: REGION }, kegemaranApi.riderKegemaran);
 exports.riderDeclineOrder = onCall({ region: REGION }, dispatchApi.riderDeclineOrder);
 
 const chat = require("./chat")(db, requireAuth, isAdmin);
@@ -1089,6 +1091,7 @@ exports.kadQr = onCall({ region: REGION }, require("./kadqr")(db, { feat }).api.
 const percayaApi = require("./percaya")(db, requireAuth, isAdmin, (k) => feat.isOn(k));
 custGuard.trust = percayaApi.sekatTunai;   /* 🛡️ Skor Kepercayaan: Tunai disekat sementara untuk akaun berisiko (suis skorPercaya) */
 exports.percaya = onCall({ region: REGION }, percayaApi.percaya);   /* 🛡️ lapor (Rider) · lencana · saya · Admin */
+exports.bajet = onCall({ region: REGION }, require("./bajet")(db, requireAuth, { feat }).bajet);   /* 💰 Bajet Saya */
 exports.pantas = onCall({ region: REGION }, require("./pantas")(db, requireAuth, isAdmin, { feat }).api.pantas);   /* ⚡ Kedai Pantas · ⏱️ Anggaran Sampai · 🔥 Zon Sibuk */
 exports.riderStandby = onCall({ region: REGION }, require("./standby")(db, requireAuth, isAdmin, { feat }).api.riderStandby);   /* 🛵 Rider Standby Kawasan */
 exports.waktuNiaga = onCall({ region: REGION }, require("./waktu")(db, requireAuth, isAdmin, { feat }).api.waktuNiaga);   /* ⏰ Waktu Berniaga & Cuti */

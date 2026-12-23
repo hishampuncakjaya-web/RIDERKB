@@ -22,7 +22,7 @@ function canSee(dispatch, uid, now) {
   return c[uid] != null && !dec[uid];   // km 0 (Rider di kedai) ialah calon sah
 }
 
-module.exports = (db, requireAuth, isOn) => {
+module.exports = (db, requireAuth, isOn, kegemaran) => {
   const api = {};
 
   api.offer = async (orderId, order) => {
@@ -44,9 +44,16 @@ module.exports = (db, requireAuth, isOn) => {
       const b = await kumpul.pilih(db, orderId, order, new Set(elig.map(([u]) => u))).catch((e) => { console.error('kumpul', orderId, e); return []; });
       if (b.length) { const km = Object.fromEntries(elig); list = b.map(([u]) => [u, km[u]]); b.forEach(([u, ref]) => { kp[u] = ref; }); }
     }
+    // ❤️ Rider Kegemaran: jika tiada job berkumpulan, Rider kegemaran pelanggan (layak, ≤ 5 km) mendapat tawaran eksklusif dahulu.
+    let fav = [];
+    if (!Object.keys(kp).length && kegemaran) {
+      const km = Object.fromEntries(elig);
+      fav = await kegemaran.pilih(order, km).catch((e) => { console.error('kegemaran', orderId, e); return []; });
+      if (fav.length) list = fav.map((u) => [u, km[u]]);
+    }
     const candidates = Object.fromEntries(list);
-    const up = { ['dispatch/' + orderId]: Object.assign({ candidates, at: now, open: list.length === 0 }, Object.keys(kp).length ? { kumpul: kp } : {}) };
-    for (const [uid, km] of list) up['riderOffers/' + uid + '/' + orderId] = Object.assign({ at: now, km, ref: String(order.ref || '').slice(0, 40) }, kp[uid] ? { kumpul: kp[uid] } : {});
+    const up = { ['dispatch/' + orderId]: Object.assign({ candidates, at: now, open: list.length === 0 }, Object.keys(kp).length ? { kumpul: kp } : {}, fav.length ? { fav } : {}) };
+    for (const [uid, km] of list) up['riderOffers/' + uid + '/' + orderId] = Object.assign({ at: now, km, ref: String(order.ref || '').slice(0, 40) }, kp[uid] ? { kumpul: kp[uid] } : {}, fav.includes(uid) ? { fav: true } : {});
     await db.ref().update(up);
     return { candidates: list.length };
   };

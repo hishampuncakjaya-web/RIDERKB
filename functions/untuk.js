@@ -77,7 +77,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       const dist = loc && sh.lat != null && sh.lng != null ? km(lat, lng, +sh.lat, +sh.lng) : null;
       if (dist != null && dist > 25) continue;
       for (const [id, m] of Object.entries((menus || {})[v] || {})) {
-        if (!IID.test(id) || !m || m.on === false || m.st === 0 || !m.n || !(+m.p > 0)) continue;
+        if (!IID.test(id) || !m || m.on === false || m.st === 0 || !m.n || !(+m.p > 0) || m.cb) continue;   // 🍱 set combo: harga khas (lihat marketplace.comboOf)
         const fp = fsOf(m, now), pp = m.pp != null && +m.pp > 0 && +m.pp < +m.p ? r2(m.pp) : null;
         const eff = fp || pp || r2(m.p), k = v + '|' + id, img = imgOf(m);
         let sc = 0; const why = [];
