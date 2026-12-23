@@ -107,7 +107,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=151"></script>
+<script src="v81-callables.js?v=152"></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -116,7 +116,8 @@ body{padding-bottom:90px}
 <script src="mrk-grow.js?v=5"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=5"></script>
-<script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script><script src="mrk-hidup.js?v=9"></script>
+<script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-hidup.js?v=9"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -263,10 +264,11 @@ async function home(){
   { const qc=Q.get('cat'); if(qc&&cats.includes(qc)) activeCat=qc; const qq=Q.get('q'); if(qq) query=String(qq).trim().toLowerCase().slice(0,60); }   // dari laman utama: kategori terus ditapis
   /* V93: laman utama gaya aplikasi makanan — carian, kategori ikon, promosi, susunan, jarak & anggaran masa. */
   let sort='rec', me=null, roNow=[]; try{ me=JSON.parse(localStorage.getItem('rkb-geo')||'null') }catch(_){}
+  const PN=window.MRKPantas?await MRKPantas.load(me):null; if(PN&&window.MRKPantas) MRKPantas.css();   /* ⚡ Kedai Pantas · ⏱️ Anggaran Sampai (data sebenar) */
   const km=s=>me&&s.lat!=null?RKB.hav([me[0],me[1]],[+s.lat,+s.lng]):null;
   const eta=k=>k==null?null:Math.round(15+k*3);
   const card=([u,s])=>{ const k=km(s), e=eta(k);
-    return `<button class="mk-card shop ${s.open?'':'off'}" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-cover')}${s.promo?`<span class="mk-pr">${SV(IC.tag,12)} ${esc(String(s.promo).slice(0,28))}</span>`:''}<span class="mk-st ${s.open?'on':''}">${s.open?'Buka':'Tutup'}</span><div class="mk-bd">${kqBadge(u)}<div class="mk-row"><b class="mk-nm">${esc(RKB.up(s.name))}</b>${rateTag(s)}</div>${SG[u]?'<span class="sg">🏅 SUPER GERAI</span>':''}<div class="mk-mt">${esc(s.cat||'Kedai')}</div>${window.MRKWaktu&&MRKWaktu.label(s)?`<div class="mk-mt" style="color:${s.open?'#11683a':'#B42318'};font-weight:700">${esc(MRKWaktu.label(s))}</div>`:''}<div class="mk-mt">${k!=null?`${SV(IC.pin,12)} ${k.toFixed(1)} km`:''}${e!=null&&s.open?` &nbsp;${SV(IC.clock,12)} ~${e} min`:''}</div></div></button>` };
+    return `<button class="mk-card shop ${s.open?'':'off'}" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-cover')}${s.promo?`<span class="mk-pr">${SV(IC.tag,12)} ${esc(String(s.promo).slice(0,28))}</span>`:''}<span class="mk-st ${s.open?'on':''}">${s.open?'Buka':'Tutup'}</span><div class="mk-bd">${kqBadge(u)}<div class="mk-row"><b class="mk-nm">${esc(RKB.up(s.name))}</b>${rateTag(s)}</div>${SG[u]?'<span class="sg">🏅 SUPER GERAI</span>':''}${PN?MRKPantas.badge(PN,u):''}<div class="mk-mt">${esc(s.cat||'Kedai')}</div>${window.MRKWaktu&&MRKWaktu.label(s)?`<div class="mk-mt" style="color:${s.open?'#11683a':'#B42318'};font-weight:700">${esc(MRKWaktu.label(s))}</div>`:''}<div class="mk-mt">${k!=null?`${SV(IC.pin,12)} ${k.toFixed(1)} km`:''}${s.open&&PN&&MRKPantas.etaTxt(PN,u)?` &nbsp;${SV(IC.clock,12)} ${MRKPantas.etaTxt(PN,u)}`:e!=null&&s.open?` &nbsp;${SV(IC.clock,12)} ~${e} min`:''}</div></div></button>` };
   const draw=()=>{
     let filtered=E.filter(([u,s])=>(activeCat==='Semua'||String(s.cat||'').toLowerCase()===activeCat.toLowerCase())&&(!query||[s.name,s.cat,s.addr,s.desc,s.promo].join(' ').toLowerCase().includes(query)));
     const cmp={rec:(a,b)=>(!!b[1].open-!!a[1].open)||(((KQ[b[0]]||{}).l?1:0)-((KQ[a[0]]||{}).l?1:0))||(!!b[1].promo-!!a[1].promo)||((km(a[1])??99)-(km(b[1])??99))||String(a[1].name).localeCompare(String(b[1].name)),
@@ -660,6 +662,7 @@ function drawMenu(){
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
   h+='<div id="vidBox"></div>';
   view(h); cartBar(); shopVideos(uid); cxFill();
+  try{ if(window.MRKPantas){ let g=null; try{ g=JSON.parse(localStorage.getItem('rkb-geo')||'null') }catch(_){} MRKPantas.shop(document.getElementById('sbC'),uid,g); } }catch(_){}
   try{ if(window.MRKStandby&&shop.lat!=null) MRKStandby.badge(document.getElementById('sbC'),{lat:shop.lat,lng:shop.lng}); }catch(_){}
   { const pid=Q.get('p'); if(pid&&!drawMenu._p){ const el=[...document.querySelectorAll('.it[data-pid]')].find(e=>e.dataset.pid===pid); if(el){ drawMenu._p=1; el.style.outline='3px solid #f59e0b'; el.style.borderRadius='12px'; setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),200);
     if(Q.get('add')==='1') setTimeout(()=>{ const pb=document.querySelector('.it[data-pid="'+CSS.escape(pid)+'"] [data-d="1"]'); if(pb&&!pb.disabled){ pb.click(); toast('✅ '+((menu[pid]&&menu[pid].n)||'Item')+' ditambah ke troli') } },300); } } }

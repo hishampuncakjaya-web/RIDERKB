@@ -175,6 +175,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
   <div class="card"><h3>Produk terlaris (30 hari)</h3><div id="top"></div></div>
   <div class="card"><h3>Bayaran (Payout)</h3><div id="pay"></div></div>
   <div id="lmBox"></div>
+  <div id="mpBox"></div>
   <div id="kpBox"></div>
  </div>
  <div data-p="more" class="pad hide">
@@ -209,10 +210,11 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=151"></script>
+<script src="v81-callables.js?v=152"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script>
+<script src="mrk-pantas.js?v=1"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
@@ -906,7 +908,8 @@ function itemModal(id){
 
 /* ---------- Jualan & payout ---------- */
 function paintSales(){
-  try{ if(window.MRKLaporan) MRKLaporan.paint($('#lmBox')); }catch(_){}   /* 📈 Laporan Mingguan */
+  try{ if(window.MRKLaporan) MRKLaporan.paint($('#lmBox')); }catch(_){}
+  try{ if(window.MRKPantas) MRKPantas.vendor($('#mpBox')); }catch(_){}   /* ⚡ Lencana Kedai Pantas */   /* 📈 Laporan Mingguan */
   try{ if(window.MRKKedaiPro) MRKKedaiPro.paint($('#kpBox')); }catch(_){}   /* 📊 Vendor Pro & 📣 Iklan Kedai */
   const now=Date.now(),t0=dayStart(now),
     td=calc(ORDERS,t0,t0+864e5),wk=calc(ORDERS,t0-6*864e5,t0+864e5),mo=calc(ORDERS,t0-29*864e5,t0+864e5);
