@@ -178,6 +178,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
   <div id="lmBox"></div>
   <div id="mpBox"></div>
   <div id="kpBox"></div>
+  <div id="hpBox"></div>
  </div>
  <div data-p="more" class="pad hide">
   <div id="wtBox"></div>
@@ -211,11 +212,11 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=155"></script>
+<script src="v81-callables.js?v=156"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=1"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
@@ -839,6 +840,7 @@ function itemModal(id){
   <button class="btn gry sm" id="imgClear" type="button">Kosongkan gambar pilihan</button>
   <label for="mc">Kategori (pilihan)</label><input id="mc" maxlength="30" enterkeyhint="next" value="${esc(m.c||'')}">
   <label for="md">Penerangan (pilihan)</label><input id="md" maxlength="120" enterkeyhint="done" value="${esc(m.d||'')}">
+  ${window.VFF&&VFF.tagMakanan&&window.MRKBajet?MRKBajet.tagForm(m):''}
   <div class="mfoot"><div class="mut" id="imgStat" aria-live="polite"></div><div class="err" id="merr" role="alert"></div>
   <div class="acts"><button class="btn grn" id="msv" type="button">Simpan produk</button><button class="btn gry" id="mcn" type="button">Batal</button></div></div></div>`;
   document.body.appendChild(d);
@@ -875,6 +877,7 @@ function itemModal(id){
     const st=sv===''?-1:parseInt(sv,10);if(!(st>=-1&&st<=9999)||!Number.isFinite(st)){er.textContent='Stok tak sah (0 hingga 9999).';return}
     const v={n:n.slice(0,60),p:Math.round(p*100)/100,st,on:m.on!==false,pp:pp===null?null:Math.round(pp*100)/100,c:d.querySelector('#mc').value.trim().slice(0,30)||null,d:d.querySelector('#md').value.trim().slice(0,120)||null,aff:(function(x){x=parseInt(x,10);return x>=1&&x<=30?x:null})(d.querySelector('#maf').value)};
     if(d.querySelector('#mrb')) v.rb=d.querySelector('#mrb').checked?true:null;
+    if(d.querySelector('[data-tg]')) v.tg=MRKBajet.tagRead(d);   /* 🏷️ Tag Makanan */
     const btn=d.querySelector('#msv');btn.disabled=true;btn.textContent='Menyimpan…';
     try{
       // 1) Butiran produk (tanpa medan gambar — gambar hanya ditulis oleh pelayan selepas disahkan).
@@ -980,7 +983,7 @@ function paintMore(){
 /* 🍱 Set Combo (suis setCombo) */
 let cbOn=null; function cbPaint(){ const b=document.getElementById('cbBox'); if(!b||!window.MRKBajet) return;
   const go=()=>{ if(cbOn) MRKBajet.vendor(b,db,user.uid,menu); else b.innerHTML=''; };
-  if(cbOn===null){ cbOn=false; MYRIDERKU_V81.featureFlags().then(r=>{ cbOn=!!(r&&r.data&&r.data.flags&&r.data.flags.setCombo); go() }).catch(()=>{}); } else go(); }
+  if(cbOn===null){ cbOn=false; MYRIDERKU_V81.featureFlags().then(r=>{ const f=(r&&r.data&&r.data.flags)||{}; window.VFF=f; cbOn=!!f.setCombo; go(); if(f.hadPesanan) MRKBajet.had(document.getElementById('hpBox')) }).catch(()=>{}); } else go(); }
 function imgNudge(){ const el=document.getElementById('imgNudge'); if(!el) return; const L=Object.values(menu||{}).filter(m=>m&&m.on!==false);
   const no=L.filter(m=>!(Array.isArray(m.img)?m.img.length:m.img)).length;
   if(!L.length||!no){ el.style.display="none"; return; }

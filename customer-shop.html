@@ -107,7 +107,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=155"></script>
+<script src="v81-callables.js?v=156"></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -117,7 +117,7 @@ body{padding-bottom:90px}
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=5"></script>
 <script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=1"></script><script src="mrk-hidup.js?v=9"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=2"></script><script src="mrk-hidup.js?v=9"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -337,7 +337,8 @@ async function bbTunggu(v,nm){ const V=window.MYRIDERKU_V81; let st=null; try{ i
 const KAUNTER=Q.get('kaunter')==='1';
 async function openShop(u){
   const s=shops[u]; if(!s) return; if(!s.open&&!(PK&&PK.v===u)){ if(s.pre===true) await jdLoad(); if(!(s.pre===true&&JDok())){ bbTunggu(u,s.name); return } }
-  uid=u; shop=s; cart={}; SCH=null; if(PK&&PK.v!==u) PK=null; $('#ttl').textContent=s.name;
+  uid=u; shop=s; cart={}; SCH=null; SBK=false; TGF=null;
+  if(+s.maxAktif>0&&window.MYRIDERKU_V81&&MYRIDERKU_V81.kedaiSibuk) loadFF().then(()=>FF.hadPesanan?MYRIDERKU_V81.kedaiSibuk('status',{v:u}):null).then(r=>{ if(r&&r.data&&r.data.sibuk&&uid===u){ SBK=true; drawMenu() } }).catch(()=>{});   /* 🚦 Had Pesanan Kedai */ if(PK&&PK.v!==u) PK=null; $('#ttl').textContent=s.name;
   view('<div class="card mut">Memuatkan menu…</div>');
   await loadSG();
   try{ menu=(await RKB.db.ref('vmenu/'+u).once('value')).val()||{} }catch(e){ toast('Tak dapat memuatkan menu.'); home(); return }
@@ -657,6 +658,8 @@ async function grStart(){
   if(window.MRAuth){ try{ await MRAuth.require({reason:'Log masuk untuk Pesan Bersama dengan rakan.'}) }catch(e){ return } }
   try{ const r=await MYRIDERKU_V81.grup('create',{v:uid}); GR={gid:r.data.gid,host:true,data:r.data}; drawMenu(); toast('Kumpulan dibuka 45 minit. Kongsi pautan kepada rakan.') }catch(e){ toast(e.message) }
 }
+let SBK=false, TGF=null;   /* 🚦 kedai sibuk · 🏷️ penapis tag */
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-tgf]'); if(!b) return; TGF=TGF===b.dataset.tgf?null:b.dataset.tgf; drawMenu() });
 function drawMenu(){
   const rv=Array.isArray(shop.reviews)?shop.reviews:Object.values(shop.reviews||{});
   const I=items(); let cat=null, h=`<button class="btn gry sm" id="bk" type="button">‹ Semua kedai</button><div class="sp-hero"><div class="sp-tools"><button type="button" id="shB" aria-label="Kongsi kedai ini">${SV(IC.share,20)}</button><button type="button" id="favB" class="${isFav(uid)?'on':''}" aria-label="Kedai kegemaran" aria-pressed="${isFav(uid)}">${SV(IC.heart,22)}</button></div>${coverHtml(uid,shop,'sp-cov')}<div class="sp-in"><h2>${esc(RKB.up(shop.name))}</h2><div class="sp-mt">${SG[uid]?'<span class="sg" title="Dikira dari pesanan sebenar 30 hari: penilaian tinggi & jarang tolak pesanan">🏅 SUPER GERAI</span>':''}${rateTag(shop)}<span>${esc(shop.cat||'')}</span></div>${shop.addr?`<div class="sp-ad">${SV(IC.pin,13)} ${esc(shop.addr)}</div>`:''}${shop.promo?`<div class="sp-pr">${SV(IC.tag,13)} ${esc(shop.promo)}</div>`:''}</div></div>${rv.length?`<div class="sp-rv">${rv.slice(0,5).map(r=>`<div class="sp-r"><div>${STAR.repeat(Math.max(1,Math.min(5,+r.s||0)))}</div><p>${esc(r.c)}</p><span>${esc(r.n)}</span></div>`).join('')}</div>`:''}`;
@@ -667,8 +670,10 @@ function drawMenu(){
   if(GR.gid&&GR.data&&GR.data.v===uid) h+=grHtml(); else if(FF.pesanBersama) h+=`<button class="btn gry sm" id="grBtn" type="button" style="margin:8px 0">👥 Pesan Bersama rakan · satu penghantaran</button>`;
   if(FF.tempahanPukal&&shop.pukal&&shop.pukal.on===true&&!PK){ const c=pkCfg(shop); h+=`<button type="button" class="pk-card" id="pkBtn"><span class="pk-i">🍱</span><span><b>Tempahan Pukal & Katering Majlis</b><small>Kenduri, mesyuarat, tahlil · min ${c.min} pax · notis ${c.notice} jam</small></span><i>›</i></button>` }
   if(PK&&PK.v===uid) h+=`<div class="card pk-on">🍱 <b>Tempahan pukal</b> · ${esc(PK.label)} · ${PK.pax} pax — item mengikut tempahan yang diterima kedai.</div>`;
+  if(SBK) h+=`<div class="card" style="background:#FFF4E5;border:1px solid #F3D3A1;margin:8px 0">🚦 <b>Kedai sedang sibuk</b><div class="mut">Kedai sedang menyediakan banyak pesanan. Anda boleh pilih menu sekarang dan hantar pesanan dalam beberapa minit.</div></div>`;
+  if(FF.tagMakanan&&window.MRKBajet){ const has=MRKBajet.TAGS.filter(t=>I.some(([,m])=>m.tg&&m.tg[t[0]]===true)); if(has.length){ h+=`<div class="vc-row">${has.map(t=>`<button type="button" class="vc-chip ${TGF===t[0]?'on':''}" data-tgf="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('')}</div>`; if(TGF) I.splice(0,I.length,...I.filter(([,m])=>m.tg&&m.tg[TGF]===true)) } }
   h+=I.length?'<div class="card">'+I.map(([k,m])=>{ const out=m.st===0, q=cart[k]||0, fz=fsOk(m), max=Math.min(m.st>0?Math.min(99,m.st):99, fz?+m.fs.qty:99), pr=vpOf(m), was=fz||(m.pp!=null&&+m.pp<+m.p)?RKB.vPrice(+m.p):0;
-    return `<div class="it" data-pid="${esc(k)}">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${fz?`<div class="fs-tag">⚡ Flash Sale · tamat <span data-fsend="${+m.fs.end}">${left(+m.fs.end)}</span></div>`:''}${m.cb&&cbInfo(m)&&!cbInfo(m).bad?`<div class="mut" style="font-weight:700;color:#7a4a00">🍱 ${esc(cbInfo(m).nm)}</div>`:''}${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${m.cb&&cbInfo(m)&&!cbInfo(m).bad&&cbInfo(m).sumC>pr?`<s class="mut">${rm(cbInfo(m).sumC)}</s> <span class="fs-tag" style="display:inline-block">Jimat ${rm(r2(cbInfo(m).sumC-pr))}</span> `:''}${was&&!m.cb?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
+    return `<div class="it" data-pid="${esc(k)}">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${FF.tagMakanan&&window.MRKBajet&&m.tg?`<div>${MRKBajet.chips(m)}</div>`:''}${fz?`<div class="fs-tag">⚡ Flash Sale · tamat <span data-fsend="${+m.fs.end}">${left(+m.fs.end)}</span></div>`:''}${m.cb&&cbInfo(m)&&!cbInfo(m).bad?`<div class="mut" style="font-weight:700;color:#7a4a00">🍱 ${esc(cbInfo(m).nm)}</div>`:''}${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${m.cb&&cbInfo(m)&&!cbInfo(m).bad&&cbInfo(m).sumC>pr?`<s class="mut">${rm(cbInfo(m).sumC)}</s> <span class="fs-tag" style="display:inline-block">Jimat ${rm(r2(cbInfo(m).sumC-pr))}</span> `:''}${was&&!m.cb?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
   h+='<div id="vidBox"></div>';
   view(h); cartBar(); shopVideos(uid); cxFill();
@@ -838,6 +843,7 @@ function track(u,id){
     if(o.status==='selesai'){ h+=o.rating?`<div class="card"><div class="big">Terima kasih atas penilaian anda</div><div style="margin-top:6px">${STAR.repeat(Math.max(1,Math.min(5,+o.rating.stars||0)))}</div>${gReview()}</div>`:'<div class="card"><div class="big">Bagaimana pesanan anda?</div><div class="mut" style="margin:4px 0 6px">Penilaian anda membantu pelanggan lain dan kedai tempatan.</div><div id="stars" role="radiogroup" aria-label="Penilaian bintang">'+[1,2,3,4,5].map(n=>`<button class="star" data-n="${n}" type="button" aria-label="${n} bintang"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button>`).join('')+'</div><div id="rvBox" class="hide"><textarea class="f" id="rvTx" maxlength="140" rows="2" placeholder="Ulasan ringkas (pilihan): rasa, kebersihan, layanan…"></textarea><button class="btn full" id="rvGo" type="button" style="margin-top:8px">Hantar penilaian</button></div></div>'; }
     const roC={}; IL.forEach(i=>{ if(i&&i.id&&+i.q>0) roC[i.id]=(roC[i.id]||0)+(+i.q) });
     if(o.status==='selesai'&&sh) h+=`<div class="card ro-done"><div class="big">Suka pesanan ini?</div><div class="mut" style="margin:4px 0 2px">Pesan lagi dengan sekali tekan, atau kongsi kedai ini dengan keluarga dan rakan. Kongsian anda membantu peniaga tempatan.</div><div class="acts">${Object.keys(roC).length?`<button class="btn" id="roB" type="button">${SV(IC.again,18)} Pesan semula</button>`:''}<button class="btn gry" id="shB2" type="button">${SV(IC.share,18)} Kongsi kedai</button><button class="btn gry" id="favB2" type="button">${SV(IC.heart,18)} ${isFav(u)?'Kegemaran ✓':'Kegemaran'}</button>${Object.keys(roC).length?'<button class="btn gry hide" id="ulB" type="button">🔁 Ingatkan saya pesan semula</button>':''}</div></div>`;
+    if(FF.resitRasmi&&(o.status==='selesai'||(o.riderStatus==='selesai'&&!['batal','ditolak'].includes(o.status)))) h+=`<a class="btn gry" href="resit.html?id=${encodeURIComponent(id)}" style="display:block;text-align:center;width:100%;margin-top:8px;text-decoration:none">🧾 Resit rasmi (cetak / PDF / kongsi)</a>`;   /* 🧾 Resit Pesanan Rasmi */
     if(o.delivery===true&&o.riderUid&&!['selesai','batal','tolak'].includes(o.status)&&o.riderStatus!=='selesai') h+=`<div class="card hide" id="kodBx" style="margin-top:8px;border:2px dashed #E4572E"></div>`;
     if(['selesai','batal','tolak'].includes(o.status)||o.riderStatus==='diambil') h+=`<button type="button" class="btn gry hide" id="tnB" style="width:100%;margin-top:8px">📋 Ada masalah dengan pesanan ini? Buat tuntutan</button>`;
     h+='<div class="acts"><a class="btn gry" href="customer-shop.html">🏪 Semua kedai</a><a class="btn gry" href="customer.html">🛵 Hantar barang</a></div>';

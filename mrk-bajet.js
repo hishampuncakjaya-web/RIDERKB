@@ -107,5 +107,27 @@
     };
   }
 
-  window.MRKBajet = { mount: mount, favBtn: favBtn, vendor: vendor };
+  /* ---------- 🏷️ Tag Makanan (pengakuan Vendor) ---------- */
+  var TAGS = [['h', '☪️', 'Halal'], ['p', '🌶️', 'Pedas'], ['v', '🥬', 'Vegetarian'], ['k', '🥜', 'Tanpa kacang'], ['c', '🧒', 'Sesuai kanak-kanak']];
+  var tagsOf = function (m) { var t = (m && m.tg) || {}; return TAGS.filter(function (x) { return t[x[0]] === true; }); };
+  var chips = function (m) { css(); return tagsOf(m).map(function (x) { return '<span class="bj-tag" title="' + x[2] + ' (pengakuan kedai)">' + x[1] + ' ' + x[2] + '</span>'; }).join(''); };
+  var tagForm = function (m) {
+    return '<div style="margin:10px 0"><b style="font:800 13px system-ui">🏷️ Tag makanan</b> <span class="mut" style="font-size:12px">(pengakuan anda sendiri — pastikan benar)</span><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'
+      + TAGS.map(function (x) { return '<label style="border:1px solid #e3e7ef;border-radius:999px;padding:6px 10px;font:700 12px system-ui"><input type="checkbox" data-tg="' + x[0] + '"' + ((m && m.tg && m.tg[x[0]] === true) ? ' checked' : '') + '> ' + x[1] + ' ' + x[2] + '</label>'; }).join('') + '</div></div>';
+  };
+  var tagRead = function (root) { var o = {}, n = 0; root.querySelectorAll('[data-tg]').forEach(function (i) { if (i.checked) { o[i.dataset.tg] = true; n++; } }); return n ? o : null; };
+
+  /* ---------- 🚦 Had Pesanan Kedai (Vendor) ---------- */
+  function had(box) {
+    if (!box || !V() || !V().kedaiSibuk) return; css();
+    var draw = function (d) {
+      box.innerHTML = '<div class="card"><h3>🚦 Had Pesanan Serentak</h3><div class="mut">Bila pesanan yang sedang anda sediakan mencapai had ini, pelanggan baharu nampak "Kedai sibuk" dan boleh cuba semula beberapa minit kemudian. Tempahan berjadual tidak terjejas. 0 = tiada had.</div>'
+        + '<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="hpN" type="number" min="0" max="50" value="' + (d.max || 0) + '" style="width:90px;padding:10px;border:1px solid #d0d5dd;border-radius:10px;font:800 16px system-ui"><button class="bj-add" id="hpS" type="button">Simpan</button></div>'
+        + '<div class="mut" style="margin-top:6px">Sedang disediakan sekarang: <b>' + (d.aktif || 0) + '</b>' + (d.max ? ' / ' + d.max + (d.aktif >= d.max ? ' · <b style="color:#b42318">SIBUK</b>' : '') : '') + '</div></div>';
+      box.querySelector('#hpS').onclick = function () { V().kedaiSibuk('set', { max: +box.querySelector('#hpN').value }).then(function (r) { draw(r.data); }, function (e) { alert(e.message); }); };
+    };
+    V().kedaiSibuk('saya', {}).then(function (r) { if (r.data && r.data.enabled) draw(r.data); }).catch(function () {});
+  }
+
+  window.MRKBajet = { mount: mount, favBtn: favBtn, vendor: vendor, TAGS: TAGS, tagsOf: tagsOf, chips: chips, tagForm: tagForm, tagRead: tagRead, had: had };
 })();

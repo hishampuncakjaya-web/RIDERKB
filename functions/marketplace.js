@@ -136,6 +136,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const ebIn = (d.ebc && deps.ebaucar && !sv && !bo && !d.pukal) ? await deps.ebaucar.resolve(d.ebc, uid, vendorUid) : null;
     if (ebIn && pay !== 'online') throw new HttpsError('failed-precondition', 'Pilih bayaran online untuk menggunakan E-baucar.');
     await custGuard.beforeOrder(db, req, uid, pay);   // anti-akaun palsu: akaun sebenar + had tunai akaun baharu
+    if (deps.sibuk && !sched) await deps.sibuk.semak(vendorUid, shop);   // 🚦 Had Pesanan Kedai: ditolak sebelum bayaran/stok/baucar ditempah
     const name = text(src.name, 60), phone = text(src.phone, 20);
     if (name.length < 2 || phone.replace(/\D/g, '').length < 9) throw new HttpsError('invalid-argument', 'Nama dan telefon diperlukan.');
     let fee = null, km = 0, addr = '', lat = null, lng = null, kmLaras = null;
