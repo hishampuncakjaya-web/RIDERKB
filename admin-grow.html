@@ -15,6 +15,9 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
 .it b{font-size:14.5px}.src{font-size:12px;color:var(--mut)}.pill{display:inline-block;font:800 11px system-ui;border-radius:20px;padding:2px 8px;margin-left:6px;background:#FDECEE;color:#9B0D1B}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.kv label{font-size:12px;font-weight:700;color:var(--mut)}.kv input{width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font:inherit}
 .mt{width:100%;border-collapse:collapse;font-size:13px}.mt th,.mt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.mt th{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}.mt td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+body.mrk-console #ci table.mt{display:table!important;width:100%}body.mrk-console #ci table.mt>thead{display:table-header-group!important}body.mrk-console #ci table.mt>tbody{display:table-row-group!important}#ci .mt th,#ci .mt td{text-align:center!important;white-space:nowrap}#ci .mt th:first-child,#ci .mt td:first-child{text-align:left!important}
+.ci-l{list-style:none;padding:0;margin:6px 0 10px}.ci-l li{padding:8px 10px;border-radius:10px;margin:5px 0;font-size:13.5px;line-height:1.45}.ci-l .bad{background:#FDECEC;color:#9F1239}.ci-l .warn{background:#FFF4E0;color:#92400E}.ci-l .ok{background:#E8F7EE;color:#166534}
+.lv{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800}.lv.bad{background:#FDECEC;color:#B91C1C}.lv.warn{background:#FFF4E0;color:#B45309}.lv.ok{background:#E8F7EE;color:#15803D}.lv.mut{background:#F1F5F9;color:#64748B}.dl{font-size:11.5px;font-weight:800;margin-left:4px}.dl.up{color:#15803D}.dl.dn{color:#B91C1C}
 .fn{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 12px}.fn div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.fn b{display:block;font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums}.fn span{font-size:11.5px;color:var(--mut)}
 .fl span{display:inline-block;margin-right:12px;font-weight:700}.on{color:#11683a}.off{color:var(--red)}
 </style>
@@ -28,6 +31,9 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
   <div id="app" class="hide">
     <div class="card"><div class="warn"><b>Cara kerja:</b> calon baharu (daripada pesanan Tempah yang selesai, carian tanpa hasil oleh ≥3 pengguna, atau cadangan pelanggan) masuk sebagai <b>Semakan</b> dan <b>tidak dipaparkan</b> kepada umum sehingga anda luluskan. Periksa nama, pastikan bukan rumah persendirian dan belum berdaftar. Bila kedai mendaftar dan Vendor diluluskan, tekan <b>Aktifkan</b> supaya semua penyokong menerima notifikasi. Tiada wang atau komisen disentuh.
       <div class="fl" id="fl" style="margin-top:6px"></div> Suis di <a href="admin-ciri.html">🔐 Kunci Ciri</a>.</div></div>
+    <div class="card" id="ciCard"><h2>📊 Command Intelligence</h2><div class="mut">Daripada pesanan <b>selesai</b> sebenar (Tempah + kedai). Tiada wang atau data peribadi. Data dikira semula paling kerap setiap 10 minit.</div>
+      <div class="tabs" id="ciDays" style="margin-top:8px"><button type="button" data-d="7">7 hari</button><button type="button" data-d="30" class="on">30 hari</button><button type="button" data-d="90">90 hari</button><button type="button" id="ciRef">🔄 Muat semula</button></div>
+      <div id="ci" class="mut">Memuatkan…</div></div>
     <div class="card"><h2>Calon kedai</h2>
       <div class="tabs" id="tabs"></div>
       <div id="list" class="mut">Memuatkan…</div></div>
@@ -45,7 +51,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=123"></script>
+<script src="v81-callables.js?v=124"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin');
@@ -106,18 +112,46 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
         +'<div><b>'+(m.orders||0)+'</b><span>Pesanan selesai di kedai aktif (semua masa)</span></div><div><b>'+(m.withOrders||0)+'</b><span>Kedai aktif yang sudah ada pesanan</span></div></div>'
         +(bySrc.length?'<div class="mut" style="margin-bottom:8px">Klik ikut sumber: '+bySrc.map(function(x){return esc(x[0])+' <b>'+x[1]+'</b>'}).join(' · ')+'</div>':'')
         +'<div class="mut" style="margin-bottom:8px">Calon ikut status: '+ST.map(function(s){return s[1]+' <b>'+(bs[s[0]]||0)+'</b>'}).join(' · ')+'</div>'
-        +((m.shops||[]).length?'<div style="overflow-x:auto"><table class="mt"><thead><tr><th>Kedai diaktifkan</th><th>Poskod</th><th>Penggerak</th><th>Diaktifkan</th><th>Pesanan pertama</th><th style="text-align:right">Pesanan selesai</th></tr></thead><tbody>'
+        +((m.shops||[]).length?'<div style="overflow-x:auto"><table class="mt"><thead><tr><th>Kedai diaktifkan</th><th>Poskod</th><th>Penggerak</th><th>Diaktifkan</th><th>Pesanan pertama</th><th>Pesanan selesai</th></tr></thead><tbody>'
           +m.shops.map(function(x){ return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.pc||'—')+'</td><td>'+esc(x.scout||'—')+'</td><td>'+dt(x.activatedAt)+'</td><td>'+dt(x.first)+'</td><td class="n">'+x.orders+'</td></tr>'; }).join('')+'</tbody></table></div>'
           :'<div class="mut">Belum ada kedai yang diaktifkan melalui Kedai Dicari.</div>');
     }).catch(function(e){ $('met').textContent=e.message; });
   }
+  var ciD=30;
+  function ciLoad(refresh){
+    $('ci').textContent='Mengira…';
+    V.adminKpi({days:ciD,refresh:!!refresh}).then(function(r){ var d=r.data, k=d.kpi, p=k.prev;
+      var dl=function(a,b,u){ if(a==null||b==null) return ''; var x=Math.round((a-b)*10)/10; if(!x) return '<span class="dl">±0</span>'; return '<span class="dl '+(x>0?'up':'dn')+'">'+(x>0?'▲ ':'▼ ')+Math.abs(x)+(u||'')+'</span>'; };
+      var pc=function(v){ return v==null?'—':v+'%'; };
+      var h='<div class="fn">'
+        +'<div><b>'+k.active+dl(k.active,p.active)+'</b><span>Pelanggan aktif</span></div>'
+        +'<div><b>'+k.fresh+'</b><span>Pelanggan baharu</span></div>'
+        +'<div><b>'+k.returning+'</b><span>Pelanggan kembali</span></div>'
+        +'<div><b>'+k.orders+dl(k.orders,p.orders)+'</b><span>Pesanan selesai</span></div>'
+        +'<div><b>'+pc(k.repeatRate)+dl(k.repeatRate,p.repeatRate,' mata')+'</b><span>Kadar pesanan ulangan (≥2 pesanan)</span></div>'
+        +'<div><b>'+(k.perCustomer==null?'—':k.perCustomer)+'</b><span>Pesanan / pelanggan</span></div>'
+        +'<div><b>'+pc(k.r7.rate)+'</b><span>Retention D7 (kohort '+k.r7.cohort+')</span></div>'
+        +'<div><b>'+pc(k.r30.rate)+'</b><span>Retention D30 (kohort '+k.r30.cohort+')</span></div>'
+        +'<div><b>'+k.supply.ridersOnline+' / '+k.supply.ridersApproved+'</b><span>Rider online / diluluskan</span></div>'
+        +'<div><b>'+k.supply.shopsOpen+' / '+k.supply.shops+'</b><span>Kedai buka / aktif</span></div></div>';
+      h+='<div class="mut" style="margin:-4px 0 8px">▲▼ berbanding '+d.days+' hari sebelumnya. Retention = pelanggan membuat pesanan kedua dalam 7/30 hari selepas pesanan pertama (kohort yang cukup matang sahaja).</div>';
+      if(d.insights.length) h+='<b>Cerapan</b><ul class="ci-l">'+d.insights.map(function(x){ return '<li class="'+esc(x.lv)+'">'+esc(x.t)+'</li>'; }).join('')+'</ul>';
+      h+='<b>Keseimbangan ikut kawasan ('+d.days+' hari)</b><div style="overflow-x:auto"><table class="mt" id="ciArea"><thead><tr><th>Kawasan</th><th>Status</th><th>Pelanggan</th><th>Rider</th><th>Kedai (buka)</th><th>Pesanan</th><th>Hantaran/rider/hari</th></tr></thead><tbody>'
+        +d.areas.map(function(a){ return '<tr><td>'+esc(a.n)+'</td><td><span class="lv '+esc(a.level)+'">'+esc(a.status)+'</span></td><td class="n">'+a.customers+'</td><td class="n">'+a.riders+'</td><td class="n">'+a.shops+' ('+a.open+')</td><td class="n">'+a.orders+'</td><td class="n">'+(a.perRiderDay==null?'—':a.perRiderDay)+'</td></tr>'; }).join('')+'</tbody></table></div>';
+      h+='<b style="display:block;margin-top:12px">Kohort mingguan (pesanan pertama)</b><div style="overflow-x:auto"><table class="mt" id="ciCoh"><thead><tr><th>Minggu bermula</th><th>Pelanggan baharu</th><th>Kembali ≤7 hari</th><th>Kembali ≤30 hari</th></tr></thead><tbody>'
+        +d.cohorts.map(function(c){ return '<tr><td>'+esc(c.week)+'</td><td class="n">'+c.size+'</td><td class="n">'+pc(c.r7)+'</td><td class="n">'+pc(c.r30)+'</td></tr>'; }).join('')+'</tbody></table></div>';
+      h+='<div class="mut" style="margin-top:8px">Dikira '+new Date(d.at).toLocaleString('ms-MY')+(d.cached?' (cache)':'')+'. "—" = kohort belum cukup matang atau tiada data.</div>';
+      $('ci').innerHTML=h;
+    }).catch(function(e){ $('ci').textContent=e.message; });
+  }
+  $('ciDays').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; if(b.id==='ciRef') return ciLoad(true); ciD=+b.dataset.d; Array.prototype.forEach.call(this.children,function(x){ if(x.dataset.d) x.classList.toggle('on',x===b); }); ciLoad(false); };
   $('mDays').onclick=function(e){ var b=e.target.closest('[data-d]'); if(!b) return; mD=+b.dataset.d; Array.prototype.forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); }); metrics(); };
   $('scan').onclick=function(){ var b=this; b.disabled=true; $('scanMsg').textContent='Mengimbas…'; G('scan',{days:30}).then(function(d){ $('scanMsg').textContent=d.seen+' pesanan disemak, '+d.added+' rekod baharu.'; load(); }).catch(function(e){ $('scanMsg').textContent=e.message; }).then(function(){ b.disabled=false; }); };
   $('cfgSave').onclick=function(){ var set={}; Array.prototype.forEach.call(document.querySelectorAll('#cfg [data-k]'),function(i){ set[i.dataset.k]=+i.value; }); $('cfgMsg').textContent='…'; G('settings',{set:set}).then(function(){ $('cfgMsg').textContent='Disimpan ✓'; }).catch(function(e){ $('cfgMsg').textContent=e.message; }); };
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
-    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); metrics();
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); metrics(); ciLoad(false);
   });
 })();
 </script>

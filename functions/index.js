@@ -1016,6 +1016,9 @@ exports.ulang = onCall({ region: REGION }, ulang.api.ulang);
 /* 🏅 Super Gerai & 📋 Kad Menu Harian Taman (gerai.js). Suis: superGerai, menuHarian. */
 const gerai = require("./gerai")(db, requireAuth, isAdmin, { feat, push, kawasan });
 exports.gerai = onCall({ region: REGION }, gerai.api.gerai);
+/* 📊 Command Intelligence (kpi.js): KPI ulangan, retention D7/D30, keseimbangan kawasan — Admin sahaja. */
+const kpi = require("./kpi")(db, isAdmin, { kawasan });
+exports.adminKpi = onCall({ region: REGION }, kpi.api.adminKpi);
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
