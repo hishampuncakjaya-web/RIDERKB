@@ -106,7 +106,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=143"></script>
+<script src="v81-callables.js?v=144"></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -328,6 +328,9 @@ function cpOf(k){ const m=menu[k], unit=r2(base(m)), mk=r2(RKB.vPrice(unit)-unit
 let VC={v:null,code:null,pct:0,min:0}, VL=[], FF={};
 /* 👥 Beli Beramai-ramai: harga beramai untuk peserta selepas sasaran tercapai (pelayan mengesahkan semula). */
 let BB=null;
+/* 🎁 E-baucar Hadiah: ?ebc=KOD → pesanan dibayar daripada baki baucar (bayaran online; pelayan sahkan pemilik & baki). */
+let EBC=(()=>{ try{ const q=new URLSearchParams(location.search).get('ebc'); if(q&&/^EB[A-Z0-9]{10}$/.test(q)){ sessionStorage.setItem('mr-ebc',q); return q } return sessionStorage.getItem('mr-ebc') }catch(_){ return null } })();
+if(EBC) setTimeout(()=>{ try{ toast('🎁 E-baucar Hadiah akan digunakan untuk pesanan ini (bayaran online)') }catch(_){} },1500);
 function bbAct(){ return !!(BB&&BB.v===uid&&cart[BB.item]) }
 function bbOn(k,m){ return !!(BB&&BB.v===uid&&BB.item===k&&!fsOk(m)) }
 async function bbInit(id){ try{ if(window.MRAuth){ try{ await MRAuth.require({reason:'Log masuk untuk menggunakan harga Beli Beramai.'}) }catch(_){ return } }
@@ -693,17 +696,18 @@ async function place(st,s){
   const ref='KDI-'+id.slice(0,4).toUpperCase();
   const SM=smallOf(S2.total), hq=st.mode==='hantar'&&quote, tag=`[#U=${hq?quote.fee.toFixed(2):'0.00'};K=${hq?quote.km:0};S=${SM.toFixed(2)}] `;
   const note=(st.mode==='hantar'?'[HANTAR] ':'[AMBIL SENDIRI] ')+tag+$('#nt').value.trim();
-  const od={ref,createdAt:Date.now(),name:nm.slice(0,60),phone:ph.slice(0,20),phoneKey:RKB.phoneKey(ph),items:its,sub:S2.sub,markup:S2.markup,total:S2.total,pricingPolicy:'vendor_full_price_plus_platform_markup_v1',status:'baru',pay:st.pay,notes:note.slice(0,300)};
+  const od={ref,createdAt:Date.now(),name:nm.slice(0,60),phone:ph.slice(0,20),phoneKey:RKB.phoneKey(ph),items:its,sub:S2.sub,markup:S2.markup,total:S2.total,pricingPolicy:'vendor_full_price_plus_platform_markup_v1',status:'baru',pay:EBC?'online':st.pay,notes:note.slice(0,300)};
   if(st.mode==='hantar'){ od.addr=addr.slice(0,200); if(geo){ od.lat=geo[0]; od.lng=geo[1] } }
   try{
     // Pesanan marketplace mesti melalui Callable kerana Firebase Rules melarang
     // Customer menulis terus ke vorders/orders.
     await RKB.ensureGuestAuth();
     if(!window.MYRIDERKU_V81||typeof window.MYRIDERKU_V81.createMarketplaceOrder!=='function') throw new Error('Jambatan fungsi marketplace belum dimuat. Muat semula halaman.');
-    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},cabFor()?{cab:cabFor()}:{},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},bbAct()?{bbr:BB.id}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
+    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},cabFor()?{cab:cabFor()}:{},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},bbAct()?{bbr:BB.id}:{},EBC?{ebc:EBC}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
     try{ localStorage.removeItem(pendingKey) }catch(_){}
     if(SCH!=null&&LG.on) lgSave({vendorUid:uid,delivery:st.mode==='hantar',order:od},SCH);
     if(bbAct()) BB=null;
+    if(EBC){ EBC=null; try{ sessionStorage.removeItem('mr-ebc') }catch(_){} }
     VC={v:null,code:null,pct:0,min:0}; SCH=null; PK=null; if(GR.host) GR={gid:null,host:false,data:null};
     try{ saveReorder(uid,{...cart},Object.values(its).map(i=>i.q+'× '+i.n).join(', ')) }catch(_){}
     try{ localStorage.setItem('rkb',JSON.stringify({n:nm,p:ph})); localStorage.setItem('rkb-lastsend',String(Date.now())); localStorage.setItem(SK,JSON.stringify({v:uid,o:id})) }catch(_){}

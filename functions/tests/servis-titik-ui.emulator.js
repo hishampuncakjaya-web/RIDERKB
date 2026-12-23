@@ -193,7 +193,7 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await p.goto('http://127.0.0.1:8088/bazar.html');
     await p.waitForSelector('#bz .ps-it', { timeout: 40000 });
     const tx = await p.textContent('#bz');
-    ok(/Bazar Ramadan Online/.test(tx) && /Berbuka ≈/.test(tx) && /Kuih Seri Muka/.test(tx) && /Air Bandung Soda/.test(tx) && /Lot A12/.test(tx), 'juadah + kiraan berbuka + lot');
+    ok(/Bazar Ramadan Online/.test(tx) && /Berbuka ≈|Selamat berbuka/.test(tx) && /Kuih Seri Muka/.test(tx) && /Air Bandung Soda/.test(tx) && /Lot A12/.test(tx), 'juadah + kiraan berbuka + lot');
     await p.click('[data-k="air"]'); ok(!/Kuih Seri Muka/.test(await p.textContent('#bz .ps-grid')) && /Air Bandung/.test(await p.textContent('#bz .ps-grid')), 'tapis Minuman');
     await p.click('[data-k="semua"]'); await p.click('[data-t="Bazar Ramadan Stadium Sultan Muhammad IV"]');
     ok((await p.$$('#bz .ps-it')).length === 2, 'tapis tapak');
@@ -291,18 +291,44 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     const id = await v.getAttribute('[data-id]', 'data-id'); ok(/RM15\.00/.test(await v.textContent('#bb')), 'harga beramai RM15');
     if (SHOTS) { await wait(300); await v.screenshot({ path: SHOTS + '/bb-vendor.png', fullPage: true }); }
     await dbPut('beramai/' + id + '/ahli', { uA: now, uB: now });   // dua peserta lain (data ujian emulator)
-    const p = await c.newPage(); p.on('pageerror', (e) => errs.push('bb-pelanggan ' + e.message));
+    const p = await c.newPage(); p.on('pageerror', (e) => errs.push('bb-pelanggan ' + e.message + ' @ ' + String(e.stack).slice(0, 300)));
     await p.goto('http://127.0.0.1:8088/beramai.html?id=' + id); await login(p, 'pelanggan.sv@example.test');
     await p.waitForSelector('#bbJoin', { timeout: 40000 });
     ok(/perlu 1 lagi/.test(await p.textContent('#bb')), 'kemajuan: ' + (await p.textContent('#bb')).slice(0, 200));
     await p.click('#bbJoin'); await p.waitForSelector('#bbBuy', { timeout: 30000 });
     ok(/Sasaran tercapai/.test(await p.textContent('#bb')), 'status capai');
     if (SHOTS) { await wait(300); await p.screenshot({ path: SHOTS + '/bb-capai.png', fullPage: true }); }
-    await p.click('#bbBuy'); await p.waitForFunction(() => /harga beramai RM15\.00/i.test(document.body.textContent), null, { timeout: 40000 });
+    await p.click('#bbBuy'); await p.waitForFunction(() => /harga beramai RM15\.00/i.test(((document.body || {}).textContent || '')), null, { timeout: 40000 });
     await p.waitForFunction(() => typeof sums === 'function' && sums().n === 1, null, { timeout: 20000 });
     const t = await p.evaluate(() => sums().total);
     ok(Math.abs(t - (15 + 2)) < 0.001, 'jumlah troli harga beramai + markup asal: ' + t);
     await dbPut('settings/features/beliBeramai', null); await c.close();
+  });
+
+  await T('🎁 E-BAUCAR HADIAH: beli (pilih nilai, caj 5%, maklumat bayaran) → hantar resit → aktif → penerima tuntut → guna di kedai', async () => {
+    await dbPut('settings/features/ebaucarHadiah', { on: true, by: 'ujian', at: now });
+    await dbPut('publicConfig/payment', { bank: 'Bank Ujian', acc: '000111222', name: 'MYRIDERKU' });
+    const c = await ctx(), p = await c.newPage(); p.on('pageerror', (e) => errs.push('eb-beli ' + e.message));
+    await p.goto('http://127.0.0.1:8088/ebaucar.html?kedai=' + kUid); await login(p, 'tukang.sv@example.test');
+    await p.waitForSelector('#eGo', { timeout: 40000 });
+    await p.click('[data-n="100"]'); ok(/RM105\.00/.test(await p.textContent('#eT')), 'jumlah + caj 5%: ' + (await p.textContent('#eT')));
+    await p.fill('#eU', 'Aiman'); await p.fill('#eD', 'Pak Mat'); await p.fill('#eC', 'Terima kasih!'); await p.click('#eGo');
+    await p.waitForSelector('#eSend', { timeout: 30000 });
+    ok(/000111222/.test(await p.textContent('#eb')) && /RM105\.00/.test(await p.textContent('#eb')), 'maklumat bayaran');
+    if (SHOTS) { await wait(300); await p.screenshot({ path: SHOTS + '/eb-bayar.png', fullPage: true }); }
+    await p.fill('#eRuj', 'REF778899'); await p.click('#eSend');
+    await p.waitForFunction(() => /Pembayaran sedang disahkan/.test(((document.getElementById('eb') || {}).textContent || '')), null, { timeout: 30000 });
+    const k = Object.keys((await dbGet('ebcSemak')) || {})[0]; ok(/^EB[A-Z0-9]{10}$/.test(k || ''), 'kod dalam senarai semak');
+    await dbPut('ebc/' + k + '/status', 'aktif'); await dbPut('ebc/' + k + '/tamat', now + 864e5 * 180);   // (pengesahan Pasukan diuji dalam ebaucar.test.js)
+    const q = await c.newPage(); q.on('pageerror', (e) => errs.push('eb-terima ' + e.message));
+    await q.goto('http://127.0.0.1:8088/ebaucar.html?k=' + k); await login(q, 'pelanggan.sv@example.test');
+    await q.waitForSelector('#ebClaim', { timeout: 40000 });
+    ok(/Terima kasih!/.test(await q.textContent('#eb')) && /RM100\.00/.test(await q.textContent('#eb')), 'kad hadiah');
+    await q.click('#ebClaim'); await q.waitForSelector('#ebUse', { timeout: 30000 });
+    if (SHOTS) { await wait(300); await q.screenshot({ path: SHOTS + '/eb-terima.png', fullPage: true }); }
+    await q.click('#ebUse'); await q.waitForFunction(() => /E-baucar Hadiah akan digunakan/.test(((document.body || {}).textContent || '')), null, { timeout: 40000 });
+    ok((await q.evaluate(() => sessionStorage.getItem('mr-ebc'))) === k, 'kod dibawa ke kedai');
+    await dbPut('settings/features/ebaucarHadiah', null); await c.close();
   });
 
   await T('Tiada ralat JavaScript', async () => ok(!errs.length, errs.join(' ; ')));

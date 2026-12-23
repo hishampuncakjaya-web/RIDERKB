@@ -110,6 +110,9 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     }
     const pay = ['cash', 'online'].includes(src.pay) ? src.pay : null;
     if (!pay) throw new HttpsError('invalid-argument', 'Kaedah bayaran tidak sah.');
+    // 🎁 E-baucar Hadiah: pesanan online biasa yang dibayar daripada baki baucar (pegangan dilepaskan seperti Billplz)
+    const ebIn = (d.ebc && deps.ebaucar && !sv && !bo && !d.pukal) ? await deps.ebaucar.resolve(d.ebc, uid, vendorUid) : null;
+    if (ebIn && pay !== 'online') throw new HttpsError('failed-precondition', 'Pilih bayaran online untuk menggunakan E-baucar.');
     await custGuard.beforeOrder(db, req, uid, pay);   // anti-akaun palsu: akaun sebenar + had tunai akaun baharu
     const name = text(src.name, 60), phone = text(src.phone, 20);
     if (name.length < 2 || phone.replace(/\D/g, '').length < 9) throw new HttpsError('invalid-argument', 'Nama dan telefon diperlukan.');
@@ -153,6 +156,14 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       try { await deps.voucher.reserve(vendorUid, vcIn, orderId, uid); }
       catch (e) { if (fsItems.length) await deps.flash.releaseOrder(vendorUid, orderId, fsItems); throw e; }
     }
+    if (ebIn) {
+      const due = od.payment.amountDue;
+      if (!(await deps.ebaucar.charge(ebIn.kod, orderId, vendorUid, due))) {
+        if (fsItems.length) await deps.flash.releaseOrder(vendorUid, orderId, fsItems);
+        if (priced.vc) await deps.voucher.release(vendorUid, priced.vc.code, orderId);
+        throw new HttpsError('failed-precondition', 'Baki E-baucar RM' + ebIn.baki.toFixed(2) + ' tidak mencukupi untuk jumlah RM' + due.toFixed(2) + '. Kurangkan troli.');
+      }
+    }
     if (bbIn) {
       try { await deps.beramai.reserve(bbIn, uid, vendorUid, orderId); }
       catch (e) { if (fsItems.length) await deps.flash.releaseOrder(vendorUid, orderId, fsItems); throw e; }
@@ -168,6 +179,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       if (fsItems.length && !(ex && ex.customerUid === uid)) await deps.flash.releaseOrder(vendorUid, orderId, fsItems);
       if (pk && !(ex && ex.customerUid === uid)) await deps.katering.release(pk.pk.id, orderId);
       if (bbIn && !(ex && ex.customerUid === uid)) await deps.beramai.release(bbIn, uid, orderId);
+      if (ebIn && !(ex && ex.customerUid === uid)) await deps.ebaucar.uncharge(ebIn.kod, orderId);
       if (ex && ex.customerUid === uid) return { ok: true, orderId, ref: ex.ref, total: ex.total, fee: ex.fee || 0, duplicate: true }; // cuba semula yang selamat
       throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
     }
@@ -178,6 +190,10 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (deps.cabutan && d.cab) await deps.cabutan.noteAff(orderId, d.cab, vendorUid, uid);   // 🎁 Cabutan Affiliate: rekod pautan sahaja (tiada kesan kewangan)
     if (paff) await db.ref('paffOrders/' + orderId).set({ uid: paff.uid, code: paff.code, sen: paff.sen, vendorUid, self: paff.self || null, vd: paff.vd || null, at: now });
     await custGuard.record(db, uid, orderId, 'm', pay, vendorUid);
+    if (od.payHold && ebIn) {
+      const rel = await deps.ebaucar.release(orderId, vendorUid);
+      if (rel && rel.out === 'ok') { await deps.ebaucar.paid(ebIn.kod, orderId, od.payment.amountDue); return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0, ebaucar: true, payment: { status: 'verified_ebaucar', amountDue: od.payment.amountDue } }; }
+    }
     if (od.payHold) {
       await db.ref('payQueue/' + orderId).set({ kind: 'kedai', vendorUid, at: now, payBy: od.payment.payBy });
       return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0, payment: { status: od.payment.status, amountDue: od.payment.amountDue, payBy: od.payment.payBy } };

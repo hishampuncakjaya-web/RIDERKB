@@ -35,6 +35,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     <div class="warn">Deposit penganjur disimpan dalam akaun rasmi MYRIDERKU dan direkod dalam lejar <b>Dana Cabutan</b> (bukan wallet). Sahkan deposit hanya selepas wang <b>benar-benar masuk</b> ke penyata bank (jumlah tepat). Pindahan hadiah & pemulangan dibuat secara manual — tanda "Sudah dibayar" dengan rujukan bank selepas pindahan berjaya.</div>
     <div id="sum" class="grid3"></div>
     <div class="card"><b>🧾 Deposit menunggu pengesahan</b><div id="dep"></div></div>
+    <div class="card" id="ebCard"><b>🎁 E-baucar Hadiah menunggu pengesahan</b><div id="eb"></div></div>
     <div class="card"><b>💸 Hadiah perlu dipindahkan kepada pemenang</b><div id="bay"></div></div>
     <div class="card"><b>↩️ Pemulangan kepada penganjur</b><div id="pul"></div></div>
     <div class="card"><b>📋 Semua cabutan</b><div id="all"></div></div>
@@ -45,7 +46,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=143"></script>
+<script src="v81-callables.js?v=144"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin'), D=null;
@@ -65,6 +66,18 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     $('pul').innerHTML=r.pulang.length?r.pulang.map(function(x){ return '<div class="row" style="cursor:default" data-k="'+esc(x.k)+'" data-t="pulang"><b>'+rm(x.rm)+'</b> · '+esc(x.sebab)+'<div class="l">Bank penganjur: '+bank(x.bankKini)+'</div><input data-f="ruj" placeholder="Rujukan pindahan bank"> <button class="btn" data-a="pulang" type="button">Sudah dipulangkan</button></div>'; }).join(''):'<div class="l">Tiada.</div>';
     $('all').innerHTML=L.length?L.map(function(c){ var d=c.dana||{}; return '<div class="row" style="cursor:default" data-id="'+esc(c.id)+'"><b>'+esc(c.tajuk)+'</b> · '+esc(ST[c.status]||c.status)+' · '+esc(c.orgNama)+'<div class="l">'+tgl(c.mula)+' → '+tgl(c.tamat)+' · deposit '+rm(c.deposit)+' · caj '+rm(c.caj)+(c.dana?' · dibayar '+rm(d.dibayar)+' · dipulang '+rm(d.dipulang):'')+(c.keputusan?' · '+c.keputusan.orang+' peserta / '+c.keputusan.tiket+' penyertaan':'')+'</div><a class="btn" href="cabutan.html?id='+esc(c.id)+'" target="_blank" rel="noopener">Halaman awam</a>'+(c.status==='lulus'?' <button class="btn" data-a="cabut" type="button">Cabut sekarang</button> <button class="btn" data-a="batal" type="button">Batal</button>':'')+'</div>'; }).join(''):'<div class="l">Tiada cabutan.</div>';
   }).catch(function(e){ $('all').innerHTML='<div class="er">'+esc(e.message)+'</div>'; }); }
+  /* 🎁 E-baucar Hadiah: pembayaran pembeli (nilai + caj 5%) disahkan di sini — jumlah mesti tepat */
+  var EA=function(op,d){ return V.ebaucar(op,d||{}).then(function(r){return r.data}); };
+  function loadEb(){ if(!V.ebaucar) return; EA('on').then(function(r){ if(!r.on){ $('ebCard').style.display='none'; return null; } return EA('a_senarai'); }).then(function(r){ if(!r) return;
+    $('eb').innerHTML=r.list.length?r.list.map(function(x){ return '<div class="row" style="cursor:default" data-eb="'+esc(x.kod)+'"><b>'+rm(x.bayar)+'</b> · '+esc(x.dari)+' → '+esc(x.untuk)+(x.kedai?' · 🏪 '+esc(x.kedai):' · semua kedai')+'<div class="l">Nilai '+rm(x.nilai)+' + caj '+rm(x.caj)+' · ruj pembeli: <b>'+esc(x.ruj)+'</b> · '+tgl(x.at)+'</div><button class="btn" data-e="resit" type="button">Lihat resit</button><div class="im" data-im></div><div class="grid3"><input data-f="ruj" placeholder="Rujukan dalam penyata bank"><input data-f="jum" inputmode="decimal" placeholder="Jumlah diterima (RM)"></div><button class="btn" data-e="sah" type="button">✅ Sahkan bayaran</button> <button class="btn" data-e="tolak" type="button">Tolak</button></div>'; }).join(''):'<div class="l">Tiada.</div>';
+  }).catch(function(e){ $('eb').innerHTML='<div class="er">'+esc(e.message)+'</div>'; }); }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-e]'); if(!b) return; var row=b.closest('[data-eb]'), k=row.dataset.eb, f=function(n){return row.querySelector('[data-f="'+n+'"]').value}, a=b.dataset.e;
+    var done=function(p){ b.disabled=true; p.then(loadEb).catch(function(er){ b.disabled=false; alert(er.message); }); };
+    if(a==='resit') return EA('a_resit',{kod:k}).then(function(r){ row.querySelector('[data-im]').innerHTML=r.img?'<a href="'+esc(r.img)+'" target="_blank" rel="noopener"><img src="'+esc(r.img)+'" alt="resit"></a>':'<span class="l">Tiada gambar. Semak berdasarkan rujukan & penyata bank.</span>'; }).catch(function(er){ alert(er.message); });
+    if(a==='sah') return done(EA('a_sahkan',{kod:k,ruj:f('ruj'),jumlah:+f('jum')}));
+    if(a==='tolak'){ var s=prompt('Sebab resit ditolak (dihantar kepada pembeli):'); if(s) done(EA('a_tolak',{kod:k,nota:s})); }
+  });
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-a]'); if(!b) return; var row=b.closest('.row'), id=row&&row.dataset.id, k=row&&row.dataset.k, f=function(n){var i=row.querySelector('[data-f="'+n+'"]');return i?i.value:''}, a=b.dataset.a;
     var done=function(p){ b.disabled=true; p.then(load).catch(function(er){ b.disabled=false; alert(er.message); }); };
@@ -78,7 +91,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
-    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); loadEb();
   });
 })();
 </script>
