@@ -27,7 +27,7 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
   <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
   <div id="app" class="hide">
     <div class="card" id="listCard"><h2>Permohonan</h2>
-      <div class="tabs" id="tabs"><button data-s="submitted" class="on">Menunggu semakan <span id="nq"></span></button><button data-s="rejected">Ditolak</button><button data-s="approved">Diluluskan</button></div>
+      <div class="tabs" id="tabs"><button data-s="submitted" class="on">Menunggu semakan <span id="nq"></span></button><button data-s="rejected">Ditolak</button><button data-s="approved">Diluluskan</button><button data-s="jenis">🚗 Mohon Kereta <span id="nj"></span></button></div>
       <div id="list" class="mut">Memuatkan…</div>
       <div class="mut" id="cldNote"></div>
     </div>
@@ -48,7 +48,13 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
   var dt=function(t){return t?new Date(t).toLocaleString('ms-MY'):'—'}, err=function(e){alert((e&&e.message)||'Ralat')};
   var ST={submitted:['Menunggu semakan','w'],approved:['Diluluskan','ok'],rejected:['Ditolak','bad'],draft:['Draf',''],none:['Belum mula','']};
   function waNo(p){ p=String(p||'').replace(/\D/g,''); if(!p) return ''; if(p.charAt(0)==='0') p='6'+p; return p; }
-  function load(){ $('list').textContent='Memuatkan…';
+  /* 🚗 Permohonan Kereta (rider sedia ada) — semak lesen D/DA & gambar kenderaan sebelum lulus */
+  function loadJenis(){ return V.kyc('adminJenis',{list:true}).then(function(r){ var L=r.data.list||[]; $('nj').textContent=L.length?'('+L.length+')':'';
+      if(cur!=='jenis') return; $('list').innerHTML=L.length?L.map(function(x){ var m=x.minta||{}; return '<div class="card" style="margin:8px 0"><b>'+esc(x.fullName||x.name)+'</b> · kini '+esc(x.kini)+'<div class="mut">Mohon 🚗 Kereta · '+esc(m.plate)+' · '+esc(m.model)+' · lesen: '+esc((x.lic||[]).join(', '))+'</div>'
+        +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-jok="'+esc(x.uid)+'" type="button">✅ Lulus</button><button class="btn gry" data-jno="'+esc(x.uid)+'" type="button">Tolak</button></div></div>'; }).join(''):'<div class="mut">Tiada permohonan.</div>'; },err); }
+  document.addEventListener('click',function(e){ var a=e.target.closest('[data-jok],[data-jno]'); if(!a) return; var ok=!!a.dataset.jok, u=a.dataset.jok||a.dataset.jno;
+    if(!confirm(ok?'Luluskan Kereta? Pastikan lesen D/DA sah dan plat sepadan.':'Tolak permohonan ini?')) return; a.disabled=true; V.kyc('adminJenis',{uid:u,ok:ok}).then(loadJenis,err); });
+  function load(){ if(cur==='jenis') return loadJenis(); loadJenis(); $('list').textContent='Memuatkan…';
     return V.kyc('adminList',{status:cur}).then(function(r){ var d=r.data;
       if(cur==='submitted') $('nq').textContent=d.list.length?'('+d.list.length+')':'';
       $('cldNote').textContent=d.uploadReady?'':'⚠️ Cloudinary belum ditetapkan: Rider tidak boleh memuat naik dokumen dan gambar tidak boleh dipaparkan.';
@@ -73,7 +79,7 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
     h+='<h3>Akaun</h3><div class="grid">'+kv('Nama akaun',esc(a.name))+kv('Telefon akaun',esc(a.phone))+kv('E-mel',esc(a.email))+kv('Didaftar',esc(dt(a.reg)))+kv('Telefon (model)',esc((n.devices||[]).map(function(x){return x.ua}).filter(Boolean).slice(0,3).join(' · '))||'<span class="mut">belum direkod</span>')+kv('Rangkaian internet sama',n.sameIpCount?(+n.sameIpCount)+' akaun lain <span class="mut">(rangkaian telco/WiFi dikongsi adalah biasa — bukan bukti)</span>':'Tiada')+'</div>';
     h+='<div style="margin-top:8px">'+(w?'<a class="btn w" target="_blank" rel="noopener" href="https://wa.me/'+w+'">💬 WhatsApp</a><a class="btn w" href="tel:'+esc(a.phone)+'">📞 Telefon / video call</a>':'')+'</div>';
     h+='<h3>Maklumat identiti</h3><div class="grid">'+kv('Nama penuh (MyKad)',esc(d.fullName))+kv('MyKad (4 digit akhir)',d.icLast4?'••••••••'+esc(d.icLast4):'')+kv('Tahun lahir',d.dobYear?esc(d.dobYear)+' (umur ~'+(new Date().getFullYear()-d.dobYear)+')':'')+
-      kv('Nama pemegang akaun bank',d.bankName?esc(d.bankName)+' <span class="chip">'+esc(d.bankStatus)+'</span>':'')+kv('Lesen',esc(lic)+(expSoon?' <span class="chip bad">hampir tamat</span>':''))+kv('No. plat',esc(d.plate))+kv('Kenderaan',esc(d.vehicle))+
+      kv('Nama pemegang akaun bank',d.bankName?esc(d.bankName)+' <span class="chip">'+esc(d.bankStatus)+'</span>':'')+kv('Lesen',esc(lic)+(expSoon?' <span class="chip bad">hampir tamat</span>':''))+kv('No. plat',esc(d.plate))+kv('Kenderaan',esc(d.vehicle))+kv('Jenis kenderaan',d.jenis?(d.jenis==='Kereta'?'🚗 Kereta':'🛵 Motor'):'<span class="chip bad">belum dipilih</span>')+
       kv('Waris / kecemasan',em.name?esc(em.name)+' ('+esc(em.rel)+')<br>'+esc(em.phone):'')+kv('Kod WhatsApp',d.phone&&d.phone.code?'<span style="font:900 18px ui-monospace,monospace;letter-spacing:2px">'+esc(d.phone.code)+'</span><br><span class="mut">Padankan dengan mesej WhatsApp daripada '+esc(a.phone)+'</span>':'')+
       kv('Media sosial (pilihan)',soc)+kv('Persetujuan privasi',esc(dt(d.consentAt)))+kv('Dihantar',esc(dt(d.submittedAt))+(d.submits>1?' (kali ke-'+(+d.submits)+')':''))+'</div>';
     h+='<h3>Dokumen <span class="mut">(pautan sementara, tamat '+esc(new Date(d.expiresAt).toLocaleTimeString('ms-MY'))+')</span></h3><div class="imgs">'+Object.keys(d.kinds).map(function(k){ var im=d.imgs[k];

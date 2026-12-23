@@ -309,7 +309,12 @@ function kycPend(){ MYRIDERKU_V81.kyc('me').then(r=>{ const k=r.data||{}; kycSt=
  }).catch(()=>{}); }
 /* Rider lama (diluluskan sebelum pengesahan diwajibkan): peringatan lembut, akaun TIDAK dikunci. */
 function kycNudge(){ if(kycSt!==null||document.getElementById('kycNudge')) return; kycSt='?';
-  MYRIDERKU_V81.kyc('me').then(r=>{ const k=r.data||{}; kycSt=k.status; if(k.status==='approved'||k.status==='submitted') return;
+  MYRIDERKU_V81.kyc('me').then(r=>{ const k=r.data||{}; kycSt=k.status;
+    if(k.status==='approved'&&k.jenisSah!=='Kereta'&&!k.jenisMinta&&!localStorage.getItem('mrk_jk_x')){ const j=document.createElement('a'); j.id='kycNudge'; j.href='pengesahan.html';   /* 🚗 jemput pemandu kereta mohon job Kereta */
+      j.style.cssText='display:block;margin:10px 12px 0;padding:12px 14px;border-radius:14px;background:#EFF8FF;color:#175CD3;font-weight:800;text-decoration:none;border:1px solid #B2DDFF';
+      j.innerHTML='🚗 Ada kereta? Mohon pengesahan untuk terima job Kereta juga. <span data-x style="float:right;opacity:.6">✕</span>'; j.onclick=e=>{ if(e.target.dataset.x!==undefined){ e.preventDefault(); localStorage.setItem('mrk_jk_x','1'); j.remove(); } };
+      const a=$('#app'); a.insertBefore(j,a.firstChild); return; }
+    if(k.status==='approved'||k.status==='submitted') return;
     const d=document.createElement('a'); d.id='kycNudge'; d.href='pengesahan.html';
     d.style.cssText='display:block;margin:10px 12px 0;padding:12px 14px;border-radius:14px;background:#fff4e5;color:#7a4a00;font-weight:800;text-decoration:none;border:1px solid #f3d3a1';
     d.textContent=k.status==='rejected'?'⚠️ Pengesahan identiti perlu dibetulkan. Tekan di sini.':'🪪 Lengkapkan Pengesahan Identiti (MyKad, lesen, kenderaan) untuk kekal aktif. Tekan di sini.';

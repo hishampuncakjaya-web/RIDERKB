@@ -91,7 +91,7 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     await pr.fill('#fn', 'Ahmad bin Ali'); await pr.fill('#ic', '12345');
     await pr.click('#save1'); await pr.waitForFunction(() => /MyKad tidak sah/.test(document.getElementById('m1').textContent), null, { timeout: 20000 });
     await pr.fill('#ic', '900101-03-5678'); await pr.check('#cls input[value="B2"]'); await pr.fill('#lx', new Date(Date.now() + 400 * 864e5).toISOString().slice(0, 10));
-    await pr.fill('#pl', 'dab 1234'); await pr.fill('#vh', 'Honda Wave hitam'); await pr.fill('#en', 'Siti Aminah'); await pr.fill('#er', 'Isteri'); await pr.fill('#ep', '0139998888');
+    await pr.fill('#pl', 'dab 1234'); await pr.fill('#vh', 'Honda Wave hitam'); await pr.selectOption('#jk', 'Motor'); await pr.fill('#en', 'Siti Aminah'); await pr.fill('#er', 'Isteri'); await pr.fill('#ep', '0139998888');
     await pr.click('#save1'); await pr.waitForFunction(() => /Disimpan/.test(document.getElementById('m1').textContent), null, { timeout: 20000 });
     ok(/••••5678/.test(await pr.getAttribute('#ic', 'placeholder')) && (await pr.inputValue('#ic')) === '', 'MyKad dikosongkan selepas simpan; 4 digit sahaja dipapar');
     for (const k of ['ic', 'selfie', 'license', 'vehicle']) {

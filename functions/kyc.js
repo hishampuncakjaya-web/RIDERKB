@@ -23,6 +23,11 @@ const { HttpsError } = require('firebase-functions/v2/https');
 const KINDS = { ic: 'MyKad (depan)', selfie: 'Selfie sambil pegang MyKad', license: 'Lesen memandu', vehicle: 'Kenderaan dengan no. plat' };
 const CHECKS = { name: 'Nama MyKad padan dengan nama akaun', selfie: 'Wajah selfie padan dengan MyKad', license: 'Lesen sah & kelas betul', plate: 'No. plat padan dengan gambar kenderaan', phone: 'Telefon disahkan melalui WhatsApp' };
 const LIC = ['B2', 'B1', 'B', 'D', 'DA', 'E'];
+/* 🚗 Jenis kenderaan (Motor/Kereta): disahkan Pasukan Pengesahan → kenderaan/{uid}. Hanya 'Kereta' yang disahkan boleh menerima
+   job Kereta (dispatch + acceptOrder). Rider tanpa jenis disahkan = Motor.
+   Disimpan di kenderaan/{uid} (pelayan sahaja — klien tidak boleh menulis), BUKAN riders/{uid} yang boleh ditulis Rider sendiri. Tiada wang/tambang/formula disentuh. */
+const JENIS = ['Motor', 'Kereta'], JLIC = { Motor: ['B2', 'B1', 'B'], Kereta: ['D', 'DA'] };
+const licOk = (j, cls) => (cls || []).some((c) => JLIC[j].includes(c));
 const URL_TTL_S = 600, MAX_DATAURL = 1400000, DAILY_UPLOADS = 25, NOT_SET = 'BELUM_DITETAPKAN';
 const REJECT_KEEP_MS = 30 * 864e5, DRAFT_KEEP_MS = 60 * 864e5;
 const UID_RE = /^[A-Za-z0-9_-]{1,128}$/;
@@ -86,7 +91,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   function todo(k) {
     k = k || {}; const t = [];
     if (!k.fullName || !k.icLast4) t.push('Maklumat MyKad'); if (!k.licenseClass || !k.licenseClass.length || !k.licenseExpiry) t.push('Lesen memandu');
-    if (!k.plate || !k.vehicle) t.push('Kenderaan & no. plat'); if (!k.emergency || !k.emergency.phone) t.push('Kontak kecemasan');
+    if (!k.plate || !k.vehicle || !JENIS.includes(k.jenis)) t.push('Kenderaan & no. plat'); if (!k.emergency || !k.emergency.phone) t.push('Kontak kecemasan');
     Object.keys(KINDS).forEach((x) => { if (!(k.docs && k.docs[x] && k.docs[x].pid)) t.push('Gambar ' + KINDS[x]); });
     if (!k.phone || !k.phone.code) t.push('Sahkan telefon WhatsApp');
     return t;
@@ -98,7 +103,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     return {
       status: k.status || 'none', legacy: !k.status && r && r.approved === true,
       fullName: k.fullName || '', icLast4: k.icLast4 || '', licenseClass: k.licenseClass || [], licenseExpiry: k.licenseExpiry || '',
-      plate: k.plate || (r && r.plate) || '', vehicle: k.vehicle || '', emergency: k.emergency || { name: '', phone: '', rel: '' },
+      plate: k.plate || (r && r.plate) || '', vehicle: k.vehicle || '', jenis: k.jenis || '', jenisSah: (r && r._kend) || '', jenisMinta: k.jenisMinta || null, emergency: k.emergency || { name: '', phone: '', rel: '' },
       social: k.social || {}, docs, phone: k.phone ? { code: k.phone.code, at: k.phone.at } : null, consentAt: k.consentAt || null,
       submittedAt: k.submittedAt || null, reviewedAt: k.reviewedAt || null, rejectReason: k.status === 'rejected' ? (k.rejectReason || '') : '',
       kinds: KINDS, licClasses: LIC, uploadReady: cfg().ok, todo: ['none', 'draft', 'rejected'].includes(k.status || 'none') ? todo(k) : []
@@ -106,7 +111,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   }
 
   /* ---------- Rider ---------- */
-  async function me(req) { const uid = req.auth.uid; const [r, k] = await Promise.all([riderOf(uid), val('kyc/' + uid)]); return mine(k, r); }
+  async function me(req) { const uid = req.auth.uid; const [r, k, kd] = await Promise.all([riderOf(uid), val('kyc/' + uid), val('kenderaan/' + uid)]); return mine(k, Object.assign({}, r, { _kend: kd || 'Motor' })); }
 
   async function save(req) {
     const uid = req.auth.uid, d = req.data || {}, now = Date.now();
@@ -136,6 +141,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       up.licenseExpiry = e;
     }
     if (d.plate != null) { const p = text(d.plate, 12).toUpperCase().replace(/[^A-Z0-9 ]/g, ''); if (!/^[A-Z]{1,3} ?\d{1,4} ?[A-Z]{0,2}$/.test(p)) throw new HttpsError('invalid-argument', 'No. plat tidak sah (cth DAB 1234).'); up.plate = p; }
+    if (d.jenis != null) { if (!JENIS.includes(d.jenis)) throw new HttpsError('invalid-argument', 'Pilih jenis kenderaan: Motor atau Kereta.'); up.jenis = d.jenis; }
     if (d.vehicle != null) { const v = text(d.vehicle, 60); if (v.length < 3) throw new HttpsError('invalid-argument', 'Nyatakan jenama/model & warna kenderaan (cth Honda Wave hitam).'); up.vehicle = v; }
     if (d.emergency != null) {
       const e = d.emergency || {}, ph = digits(e.phone);
@@ -200,7 +206,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (!editable(k)) throw new HttpsError('failed-precondition', k.status === 'approved' ? 'Identiti anda sudah disahkan.' : 'Permohonan sudah dihantar dan sedang disemak.');
     const miss = [];
     if (!k.fullName) miss.push('nama penuh'); if (!k.icLast4) miss.push('no. MyKad');
-    if (!k.licenseClass || !k.licenseClass.length || !k.licenseExpiry) miss.push('lesen memandu'); if (!k.plate || !k.vehicle) miss.push('kenderaan');
+    if (!k.licenseClass || !k.licenseClass.length || !k.licenseExpiry) miss.push('lesen memandu'); if (!k.plate || !k.vehicle || !JENIS.includes(k.jenis)) miss.push('kenderaan & jenis kenderaan'); else if (k.licenseClass && !licOk(k.jenis, k.licenseClass)) miss.push('kelas lesen yang sepadan dengan ' + k.jenis + ' (' + JLIC[k.jenis].join('/') + ')');
     if (!k.emergency || !k.emergency.phone) miss.push('waris / kontak kecemasan');
     Object.keys(KINDS).forEach((x) => { if (!(k.docs && k.docs[x] && k.docs[x].pid)) miss.push('gambar ' + KINDS[x]); });
     if (!k.phone || !k.phone.code) miss.push('pengesahan telefon WhatsApp');
@@ -263,7 +269,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     return {
       uid, status: k.status, account: { name: (r && r.name) || '', phone: (r && r.phone) || '', email: (r && r.email) || '', approved: !!(r && r.approved === true), plate: (r && r.plate) || '', reg: (r && r.reg) || 0 },
       fullName: k.fullName || '', icLast4: k.icLast4 || '', dobYear: k.dobYear || null, licenseClass: k.licenseClass || [], licenseExpiry: k.licenseExpiry || '',
-      plate: k.plate || '', vehicle: k.vehicle || '', emergency: k.emergency || null, social: k.social || {}, phone: k.phone || null,
+      plate: k.plate || '', vehicle: k.vehicle || '', jenis: k.jenis || '', jenisMinta: k.jenisMinta || null, emergency: k.emergency || null, social: k.social || {}, phone: k.phone || null,
       consentAt: k.consentAt || null, submittedAt: k.submittedAt || null, submits: k.submits || 0, reviewedAt: k.reviewedAt || null, rejectReason: k.rejectReason || '', checks: k.checks || {},
       bankName: bank && bank.accountName ? String(bank.accountName) : '', bankStatus: bank && bank.status || '',
       net, kycAt: (r && r.kycAt) || null, dups, imgs, expiresAt: (ts + URL_TTL_S) * 1000, checkList: CHECKS, kinds: KINDS, audit: au
@@ -285,7 +291,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       const akd = await val('akademi/' + uid + '/status'), act = akd === 'passed';
       const w = {
         ['kyc/' + uid + '/status']: 'approved', ['kyc/' + uid + '/checks']: checks, ['kyc/' + uid + '/reviewedAt']: now, ['kyc/' + uid + '/reviewedBy']: by, ['kyc/' + uid + '/rejectReason']: null,
-        ['kycQueue/' + uid]: null, ['riders/' + uid + '/kycAt']: now
+        ['kycQueue/' + uid]: null, ['riders/' + uid + '/kycAt']: now, ['kenderaan/' + uid]: k.jenis === 'Kereta' ? 'Kereta' : 'Motor'
       };
       if (act) w['riders/' + uid + '/approved'] = true;
       if (k.icHash) w['kycIc/' + k.icHash] = uid;
@@ -352,8 +358,33 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     return { sent };
   };
 
-  const OPS = { me, save, upload, phoneCode, submit };
-  const ADMIN_OPS = { adminList, adminGet, adminDecide, adminRemind };
+  /** Rider sedia ada (sudah disahkan): mohon tukar/isi jenis kenderaan → Pasukan Pengesahan sahkan. */
+  async function jenisMinta(req) {
+    const uid = req.auth.uid, d = req.data || {}, r = await riderOf(uid), k = (await val('kyc/' + uid)) || {};
+    if (!JENIS.includes(d.jenis)) throw new HttpsError('invalid-argument', 'Pilih jenis kenderaan: Motor atau Kereta.');
+    if (editable(k)) return save({ auth: req.auth, data: { jenis: d.jenis } });   // KYC belum dihantar: simpan terus dalam draf
+    if (d.jenis === 'Motor') { await db.ref().update({ ['kenderaan/' + uid]: 'Motor', ['kyc/' + uid + '/jenis']: 'Motor', ['kyc/' + uid + '/jenisMinta']: null, ['jenisQueue/' + uid]: null }); return mine(Object.assign({}, k, { jenis: 'Motor', jenisMinta: null }), Object.assign({}, r, { _kend: 'Motor' })); }   // turun taraf: tiada risiko
+    if ((await val('kenderaan/' + uid)) === 'Kereta') return mine(k, Object.assign({}, r, { _kend: 'Kereta' }));
+    if (!licOk('Kereta', k.licenseClass)) throw new HttpsError('failed-precondition', 'Lesen anda tiada kelas D/DA. Kemas kini lesen melalui Pasukan Sokongan dahulu.');
+    const m = { j: 'Kereta', at: Date.now(), plate: text(d.plate || '', 12).toUpperCase().replace(/[^A-Z0-9 ]/g, ''), model: text(d.model || '', 60) };
+    if (!/^[A-Z]{1,3} ?\d{1,4} ?[A-Z]{0,2}$/.test(m.plate)) throw new HttpsError('invalid-argument', 'No. plat kereta tidak sah (cth DAB 1234).');
+    if (m.model.length < 3) throw new HttpsError('invalid-argument', 'Nyatakan jenama/model & warna kereta (cth Perodua Myvi putih).');
+    await db.ref().update({ ['kyc/' + uid + '/jenisMinta']: m, ['jenisQueue/' + uid]: m.at });
+    return mine(Object.assign({}, k, { jenisMinta: m }), r);
+  }
+  async function adminJenis(req) {
+    const by = requireAdmin(req), d = req.data || {};
+    if (d.list) { const q = (await val('jenisQueue')) || {}; return { ok: true, list: await Promise.all(Object.keys(q).slice(0, 100).map(async (u) => { const [k, r] = await Promise.all([val('kyc/' + u), val('riders/' + u)]); return { uid: u, name: (r && r.name) || '', fullName: (k && k.fullName) || '', lic: (k && k.licenseClass) || [], minta: k && k.jenisMinta, kini: (await val('kenderaan/' + u)) || 'Motor' }; })) }; }
+    const uid = String(d.uid || ''); if (!UID_RE.test(uid)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+    const k = (await val('kyc/' + uid)) || {}, m = k.jenisMinta; if (!m) throw new HttpsError('failed-precondition', 'Tiada permohonan jenis kenderaan.');
+    const w = { ['kyc/' + uid + '/jenisMinta']: null, ['jenisQueue/' + uid]: null };
+    if (d.ok === true) Object.assign(w, { ['kenderaan/' + uid]: m.j, ['riders/' + uid + '/plate']: m.plate, ['kyc/' + uid + '/jenis']: m.j, ['kyc/' + uid + '/plate']: m.plate, ['kyc/' + uid + '/vehicle']: m.model });
+    await db.ref().update(w); await audit(d.ok === true ? 'jenis-lulus' : 'jenis-tolak', uid, by, m.j + ' ' + m.plate);
+    if (deps.push) notify(() => deps.push.toUser(uid, ['rider'], d.ok === true ? { title: '🚗 Kereta disahkan', body: 'Anda kini boleh menerima job Kereta (bungkusan besar) selain job biasa.', url: 'rider.html', tag: 'kyc' } : { title: 'Permohonan Kereta ditolak', body: 'Hubungi Pasukan Sokongan MYRIDERKU untuk maklumat lanjut.', url: 'rider.html', tag: 'kyc' }));
+    return { ok: true };
+  }
+  const OPS = { me, save, upload, phoneCode, submit, jenisMinta };
+  const ADMIN_OPS = { adminList, adminGet, adminDecide, adminRemind, adminJenis };
   /** Satu callable 'kyc' dengan { op }. */
   api.kyc = async (req) => {
     requireAuth(req);

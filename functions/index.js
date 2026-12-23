@@ -67,7 +67,8 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
     "already-claimed": "Pesanan telah diambil atau tidak lagi tersedia.",
     "wallet-insufficient": "Baki Wallet tersedia tidak mencukupi untuk COD.",
     "unpaid": "Bayaran pesanan ini belum disahkan oleh Pasukan Pengesahan.",
-    "not-offered": "Pesanan ini sedang ditawarkan kepada Rider terdekat. Cuba lagi dalam 1 minit."
+    "not-offered": "Pesanan ini sedang ditawarkan kepada Rider terdekat. Cuba lagi dalam 1 minit.",
+    "vehicle": "Pesanan ini memerlukan Kereta. Hanya pemandu Kereta yang disahkan boleh menerimanya."
   };
   const fail = (k) => { throw new HttpsError("failed-precondition", messages[k] || "Pesanan tidak dapat diterima."); };
   /* FASA 1 Rider OS (diluluskan Pengasas): transaksi SEMPIT. Dahulu satu transaksi pada akar (/) memuat turun SELURUH RTDB
@@ -83,6 +84,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
   if (o0.customerUid && o0.customerUid === uid) fail("self-order");   // anti-pakatan: Rider tidak boleh menerima pesanan akaun sendiri
   if (o0.payHold) fail("unpaid");
   if (!canSee(d0, uid, Date.now())) fail("not-offered");
+  if (o0.vehicle === "Kereta" && (await db.ref("kenderaan/" + uid).get()).val() !== "Kereta") fail("vehicle");   /* 🚗 job Kereta: pemandu Kereta disahkan sahaja */
   const need = o0.pay === "cash" ? money(o0.need || 0) : 0;
 
   // 1) Tempah baki COD pada rekod Rider sahaja. Pesanan tunai: baki tersedia mesti ≥ need walaupun need = 0

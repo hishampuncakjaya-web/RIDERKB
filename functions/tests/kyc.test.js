@@ -41,7 +41,7 @@ const val = async (p) => (await db.ref(p).once('value')).val();
 const IMG = 'data:image/jpeg;base64,' + Buffer.from('gambar-ujian').toString('base64');
 const IC = '900101035678';
 const future = new Date(Date.now() + 400 * 864e5).toISOString().slice(0, 10);
-const FULL = { fullName: 'Ahmad bin Ali', ic: '900101-03-5678', licenseClass: ['B2'], licenseExpiry: future, plate: 'dab 1234', vehicle: 'Honda Wave hitam', emergency: { name: 'Siti Aminah', phone: '0139998888', rel: 'Isteri' } };
+const FULL = { fullName: 'Ahmad bin Ali', ic: '900101-03-5678', licenseClass: ['B2'], licenseExpiry: future, plate: 'dab 1234', vehicle: 'Honda Wave hitam', jenis: 'Motor', emergency: { name: 'Siti Aminah', phone: '0139998888', rel: 'Isteri' } };
 async function fillAll(uid, extra) {
   await K(uid, Object.assign({ op: 'save' }, FULL, extra || {}));
   for (const kind of ['ic', 'selfie', 'license', 'vehicle']) await K(uid, { op: 'upload', kind, image: IMG });
@@ -184,6 +184,39 @@ async function fillAll(uid, extra) {
     await db.ref('kycRemind/R7').set({ n: 3, at: 0 }); const d2 = await k3.remindDaily(); expect((await val('kycRemind/R7/n')) === 3, 'maks 3 kali');
   });
 
+  await T('🚗 Jenis kenderaan: wajib dalam KYC; Kereta disahkan Admin → kenderaan/{uid}; job Kereta hanya pemandu Kereta (dispatch + acceptOrder)', async () => {
+    // R1 diluluskan sebagai Motor (jenis dalam FULL) → kenderaan/R1 = Motor
+    expect((await val('kenderaan/R1')) === 'Motor', 'lulus KYC → Motor: ' + await val('kenderaan/R1'));
+    await fails(K('R1', { op: 'jenisMinta', jenis: 'Kereta', plate: 'WXY 9', model: 'Perodua Myvi putih' }), 'failed-precondition', /D\/DA/);   // lesen B2 sahaja
+    await db.ref('kyc/R1/licenseClass').set(['B2', 'D']);
+    await fails(K('R1', { op: 'jenisMinta', jenis: 'Kereta', plate: '!!', model: 'Myvi' }), 'invalid-argument', /plat/);
+    const m = await K('R1', { op: 'jenisMinta', jenis: 'Kereta', plate: 'wxy 9', model: 'Perodua Myvi putih' });
+    expect(m.jenisMinta && m.jenisMinta.plate === 'WXY 9' && (await val('kenderaan/R1')) === 'Motor', 'belum disahkan = masih Motor');
+    await fails(K('R1', { op: 'adminJenis', uid: 'R1', ok: true }), 'permission-denied');
+    const L = await K('ADM', { op: 'adminJenis', list: true }, ADMIN); expect(L.list.length === 1 && L.list[0].minta.j === 'Kereta', JSON.stringify(L));
+    // job Kereta: rider Motor ditolak; selepas lulus diterima
+    await db.ref().update({ 'riders/R1/online': true, 'riders/R1/approved': true, 'riders/RM/online': true, 'riders/RM/approved': true,
+      'orders/ORDKERETA1': { status: 'baru', vehicle: 'Kereta', pay: 'online', customerUid: 'CX', createdAt: Date.now(), pick: { lat: 6.1, lng: 102.2 }, drop: { lat: 6.12, lng: 102.2 } } });
+    const AO = (uid, id) => fn.acceptOrder.run({ auth: { uid, token: {} }, data: { orderId: id }, rawRequest: { headers: {} } });
+    await fails(AO('RM', 'ORDKERETA1'), 'failed-precondition', /memerlukan Kereta/);
+    await fails(AO('R1', 'ORDKERETA1'), 'failed-precondition', /memerlukan Kereta/);
+    await db.ref('riders/R1/vehicle').set('Kereta');   // rider cuba "naik taraf" sendiri melalui riders/{uid} → TIDAK berkesan
+    await fails(AO('R1', 'ORDKERETA1'), 'failed-precondition', /memerlukan Kereta/);
+    await K('ADM', { op: 'adminJenis', uid: 'R1', ok: true }, ADMIN);
+    expect((await val('kenderaan/R1')) === 'Kereta' && !(await val('jenisQueue/R1')) && (await val('kyc/R1/plate')) === 'WXY 9', 'disahkan');
+    const ok = await AO('R1', 'ORDKERETA1'); expect(ok && (await val('orders/ORDKERETA1/riderUid')) === 'R1', JSON.stringify(ok));
+    // dispatch: calon job Kereta hanya pemandu Kereta disahkan
+    const D = require('../dispatch'); const now = Date.now();
+    await db.ref().update({ 'riders/R1/lat': 6.1, 'riders/R1/lng': 102.2, 'riders/R1/t': now, 'riders/RM/lat': 6.1, 'riders/RM/lng': 102.2, 'riders/RM/t': now, 'riders/RM/vehicle': 'Kereta' });
+    const DA = D(db, () => null); await DA.offer('ORDK2', { vehicle: 'Kereta', pay: 'online', pick: { lat: 6.1, lng: 102.2 } });
+    const c = (await val('dispatch/ORDK2/candidates')) || {}; expect(c.R1 != null && c.RM == null, 'calon Kereta ' + JSON.stringify(c));
+    await DA.offer('ORDM2', { vehicle: 'Motor', pay: 'online', pick: { lat: 6.1, lng: 102.2 } });
+    const c2 = (await val('dispatch/ORDM2/candidates')) || {}; expect(c2.R1 != null && c2.RM != null, 'job Motor: semua ' + JSON.stringify(c2));
+    // turun taraf ke Motor: serta-merta, tanpa semakan
+    await K('R1', { op: 'jenisMinta', jenis: 'Motor' }); expect((await val('kenderaan/R1')) === 'Motor', 'turun Motor');
+    const rules = JSON.parse(require('fs').readFileSync(__dirname + '/../../rules-candidates/database.rules.V93_CANDIDATE.json', 'utf8')).rules;
+    expect(!rules.kenderaan && !rules.jenisQueue, 'rules tidak membuka kenderaan/*');
+  });
   const pass = results.filter((r) => r[0] === 'PASS').length;
   results.forEach((r) => console.log(r[0] + ' | ' + r[1] + (r[2] ? '\n      → ' + r[2] : '')));
   console.log('JUMLAH PENGESAHAN IDENTITI: ' + pass + '/' + results.length + ' PASS');

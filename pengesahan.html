@@ -39,6 +39,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
     <div class="card" id="s2"><h2><span class="n" data-n="2">2</span>Lesen & kenderaan</h2>
       <label>Kelas lesen memandu (pilih semua yang ada)</label><div class="cls" id="cls"></div>
       <label for="lx">Tarikh tamat lesen</label><input id="lx" type="date">
+      <label for="jk">Jenis kenderaan</label><select id="jk" style="width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:12px;font:inherit;background:#fff"><option value="">— Pilih —</option><option value="Motor">🛵 Motor (lesen B/B1/B2)</option><option value="Kereta">🚗 Kereta (lesen D/DA) — boleh terima job Kereta & job biasa</option></select>
       <label for="pl">No. plat kenderaan</label><input id="pl" type="text" maxlength="12" placeholder="DAB 1234" style="text-transform:uppercase">
       <label for="vh">Jenama, model & warna kenderaan</label><input id="vh" type="text" maxlength="60" placeholder="Honda Wave 125 hitam">
     </div>
@@ -113,26 +114,41 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
     b.className='banner '+T[0]; b.textContent=T[1];
     $('fn').value=$('fn').value||s.fullName||''; $('ic').placeholder=s.icLast4?'Disimpan: ••••••••'+s.icLast4+' (isi semula hanya jika mahu tukar)':'900101-03-1234';
     $('cls').innerHTML=(s.licClasses||[]).map(function(c){ return '<label><input type="checkbox" value="'+esc(c)+'"'+((s.licenseClass||[]).indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>'; }).join('');
-    $('lx').value=$('lx').value||s.licenseExpiry||''; $('pl').value=$('pl').value||s.plate||''; $('vh').value=$('vh').value||s.vehicle||'';
+    $('lx').value=$('lx').value||s.licenseExpiry||''; $('pl').value=$('pl').value||s.plate||''; $('vh').value=$('vh').value||s.vehicle||''; $('jk').value=$('jk').value||s.jenis||'';
+    jkFill(s);
     var e=s.emergency||{}; $('en').value=$('en').value||e.name||''; $('er').value=$('er').value||e.rel||''; $('ep').value=$('ep').value||e.phone||'';
     var so=s.social||{}; $('fb').value=$('fb').value||so.fb||''; $('tt').value=$('tt').value||so.tiktok||''; $('ig').value=$('ig').value||so.ig||'';
     $('docs').innerHTML=Object.keys(s.kinds||{}).map(function(k){ var ok=s.docs&&s.docs[k];
       return '<div class="doc'+(ok?' ok':'')+'" data-k="'+k+'"><span class="ic">'+DOCI[k]+'</span><b>'+esc(s.kinds[k])+'</b><span class="mut">'+esc(TIP[k])+'</span><span class="st">'+(ok?'✓ Dimuat naik':'Tekan untuk ambil gambar')+'</span>'+
         (locked()?'':'<input type="file" accept="image/*" capture="'+CAP[k]+'" data-k="'+k+'" aria-label="'+esc(s.kinds[k])+'">')+'</div>'; }).join('');
     if(s.phone&&s.phone.code){ $('codeBox').classList.remove('hide'); $('code').textContent=s.phone.code; }
-    var done={1:!!(s.fullName&&s.icLast4),2:!!((s.licenseClass||[]).length&&s.licenseExpiry&&s.plate&&s.vehicle),3:!!(s.emergency&&s.emergency.phone),4:Object.keys(s.docs||{}).every(function(k){return s.docs[k]}),5:!!(s.phone&&s.phone.code)};
+    var done={1:!!(s.fullName&&s.icLast4),2:!!((s.licenseClass||[]).length&&s.licenseExpiry&&s.plate&&s.vehicle&&s.jenis),3:!!(s.emergency&&s.emergency.phone),4:Object.keys(s.docs||{}).every(function(k){return s.docs[k]}),5:!!(s.phone&&s.phone.code)};
     document.querySelectorAll('.n[data-n]').forEach(function(n){ var ok=done[n.dataset.n]; n.className='n'+(ok?' ok':''); n.textContent=ok?'✓':n.dataset.n; });
     if(s.consentAt) $('cs').checked=true;
     var lock=locked(); document.querySelectorAll('#app input,#app button').forEach(function(x){ x.disabled=lock; });
     $('s7').classList.toggle('hide',lock);
     if(s.uploadReady===false) say('m2','Muat naik dokumen belum diaktifkan oleh Pasukan MYRIDERKU. Sila hubungi Pasukan Sokongan MYRIDERKU.');
   }
+  /* 🚗 Rider sudah disahkan: mohon jenis kenderaan (Kereta perlu disahkan Pasukan Pengesahan) */
+  function jkFill(s){
+    var bx=$('jkBox'); if(!bx){ bx=document.createElement('div'); bx.id='jkBox'; bx.className='card'; $('app').insertBefore(bx,$('app').firstChild); }
+    if(!(s.status==='approved'||s.legacy)){ bx.style.display='none'; return; } bx.style.display='';
+    var cur=s.jenisSah||'Motor', m=s.jenisMinta;
+    bx.innerHTML='<b>🚗 Jenis kenderaan disahkan: '+(cur==='Kereta'?'🚗 Kereta':'🛵 Motor')+'</b>'
+      +(m?'<div class="mut" style="margin-top:6px">⏳ Permohonan Kereta ('+esc(m.plate)+' · '+esc(m.model)+') sedang disemak Pasukan Pengesahan.</div>'
+      :cur==='Kereta'?'<div class="mut" style="margin-top:6px">Anda boleh menerima job Kereta dan job biasa.</div><button class="btn gry" type="button" id="jkM" style="margin-top:8px">Tukar ke Motor</button>'
+      :'<div class="mut" style="margin-top:6px">Ada kereta? Mohon untuk menerima job Kereta (bungkusan besar) juga. Lesen kelas D/DA diperlukan.</div><input id="jkP" placeholder="No. plat kereta (cth DAB 1234)" maxlength="12" style="margin-top:8px;text-transform:uppercase"><input id="jkV" placeholder="Jenama, model & warna (cth Perodua Myvi putih)" maxlength="60" style="margin-top:6px"><button class="btn" type="button" id="jkK" style="margin-top:8px">Mohon pengesahan Kereta</button>')
+      +'<div class="mut" id="jkMsg" style="margin-top:6px"></div>';
+    var go=function(d){ V.kyc('jenisMinta',d).then(function(r){ S=r.data; jkFill(S); },function(e){ $('jkMsg').textContent=msgOf(e); }); };
+    if($('jkK')) $('jkK').onclick=function(){ go({jenis:'Kereta',plate:$('jkP').value,model:$('jkV').value}); };
+    if($('jkM')) $('jkM').onclick=function(){ if(confirm('Tukar ke Motor? Anda tidak lagi menerima job Kereta.')) go({jenis:'Motor'}); };
+  }
   function load(){ return V.kyc('me').then(function(r){ S=r.data; $('msg').classList.add('hide'); $('app').classList.remove('hide'); draw(); }); }
   function fields(){
     var d={}, v=function(i){return $(i).value.trim()};
     if(v('fn')) d.fullName=v('fn'); if(v('ic')) d.ic=v('ic');
     var cls=[].slice.call(document.querySelectorAll('#cls input:checked')).map(function(x){return x.value}); if(cls.length) d.licenseClass=cls;
-    if(v('lx')) d.licenseExpiry=v('lx'); if(v('pl')) d.plate=v('pl'); if(v('vh')) d.vehicle=v('vh');
+    if(v('lx')) d.licenseExpiry=v('lx'); if(v('pl')) d.plate=v('pl'); if(v('vh')) d.vehicle=v('vh'); if(v('jk')) d.jenis=v('jk');
     if(v('en')||v('ep')||v('er')) d.emergency={name:v('en'),rel:v('er'),phone:v('ep')};
     return d;
   }
