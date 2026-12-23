@@ -10,7 +10,7 @@ export const FUNCTIONS = ['acceptOrder','akademi','flash','pasar','voucher','tro
 /* Pencetus RTDB (bukan HTTP — tidak diprob melalui URL) */
 export const TRIGGERS = ['pushOnOrder','pushOnDispatch','pushOnVorder','socialOnMenu','socialOnShopPromo','cartRemind','repeatRemind','superGeraiDaily','jadualRemind','socialWeeklyAward','imgRetention','productImagesOnMenu'];
 export const HTTP_FUNCTIONS = ['refClick','billplzWebhook','shopCover'];
-export const PAGES = ['index.html','customer.html','customer-shop.html','customer-track.html','rider.html','vendor.html','admin.html','pembimbing.html','pengeluaran.html','admin-kewangan.html','bayaran.html','admin-ai.html','admin-ciri.html','komuniti.html','admin-komuniti.html','pasar.html','wrapped.html','menu-harian.html','peta-rider.html','admin-tuntutan.html','admin-penjaga.html','admin-kedaipro.html','ulasan.html','admin-pasar.html','bank.html'];
+export const PAGES = ['index.html','customer.html','customer-shop.html','customer-track.html','rider.html','vendor.html','admin.html','pembimbing.html','pengeluaran.html','admin-kewangan.html','bayaran.html','admin-ai.html','admin-ciri.html','komuniti.html','admin-komuniti.html','pasar.html','wrapped.html','menu-harian.html','peta-rider.html','admin-tuntutan.html','admin-penjaga.html','admin-kedaipro.html','borong.html','admin-borong.html','ulasan.html','admin-pasar.html','bank.html'];
 export const sh = (c) => execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 export const sha256 = async (buf) => { const { createHash } = await import('node:crypto'); return createHash('sha256').update(buf).digest('hex'); };
 export async function get(url, opt = {}) {

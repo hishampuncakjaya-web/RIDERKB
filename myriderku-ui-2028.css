@@ -52,7 +52,7 @@ html body #mgInv{border-radius:18px!important;padding:14px 16px!important;line-h
 html body #mgInv small{color:rgba(255,255,255,.78)!important;font-size:12.5px!important;line-height:1.4;display:block;margin-top:2px}
 
 /* ---------- Butang terapung AI ---------- */
-html body .mrp-fab{width:54px!important;height:54px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important}
+html body .mrp-fab{width:54px!important;height:54px!important}
 
 /* ---------- Navigasi bawah Rider OS ---------- */
 html body #rosTabs{height:66px!important;background:rgba(10,14,26,.96)!important;backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.08)!important}

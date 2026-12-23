@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',pasar:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MYRIDERKU | Pasar Borong</title>
+<meta name="theme-color" content="#4A0B13">
+<script src="theme.js?v=mg"></script>
+<link rel="manifest" href="/c/manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-customer-v5-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-customer-v5.png">
+<link rel="stylesheet" href="theme.css?v=mg-mg2">
+<link rel="stylesheet" href="myriderku-brand.css?v=mg-mg2">
+<link rel="stylesheet" href="myriderku-ui.css?v=mg">
+<link rel="stylesheet" href="myriderku-v73-ceria-multipage.css?v=73-mg2">
+<link rel="stylesheet" href="myriderku-v87-fixes.css?v=87-mg">
+<link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<style>
+html body.pg-pasar pg-borong{margin:0;background:#F6F4F1!important;color:#162033!important;font:15px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#ps{max-width:720px;margin:0 auto;padding:12px 12px 96px}#ps *{box-sizing:border-box}
+.ps-hero{background:linear-gradient(135deg,#8E0F1F,#D3122A 60%,#F0532B)!important;color:#fff!important;border-radius:22px;padding:18px 16px;box-shadow:0 12px 28px rgba(211,18,42,.22)}
+.ps-hero b{display:block;font-size:20px;color:#fff!important}.ps-hero span{font-size:13px;color:#FFE8E3!important}
+.ps-tabs{display:flex;gap:8px;margin:12px 0;overflow-x:auto}.ps-tabs button,.ps-chip{flex:none;border:1px solid #EAD9D5;background:#fff!important;color:#5B2A2A!important;border-radius:999px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer}
+.ps-tabs button.on,.ps-chip.on{background:#D3122A!important;border-color:#D3122A;color:#fff!important}
+.ps-search{display:flex;gap:8px}.ps-search input{flex:1;border:1px solid #E5DAD6;border-radius:14px;padding:11px 13px;font:inherit;background:#fff}
+.ps-cats{display:flex;gap:6px;overflow-x:auto;margin:10px 0 4px;padding-bottom:4px}
+.ps-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}@media(min-width:620px){.ps-grid{grid-template-columns:repeat(3,1fr)}}
+.ps-it{background:#fff!important;border:1px solid #EFE4E0;border-radius:16px;overflow:hidden;text-align:left;padding:0;cursor:pointer;font:inherit;color:inherit!important;box-shadow:0 4px 14px rgba(40,10,10,.05)}
+.ps-it img,.ps-it .ph{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#F3ECE9}
+.ps-it div{padding:8px 10px 10px}.ps-it b{display:block;color:#D3122A!important;font-size:16px}.ps-it span{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ps-it small{color:#8A7A78!important;font-size:11.5px}
+.ps-card{background:#fff!important;border:1px solid #EFE4E0;border-radius:18px;padding:14px;margin-top:12px}
+.ps-btn{border:0;border-radius:14px;padding:12px 14px;font-weight:800;font:inherit;font-weight:800;background:#D3122A!important;color:#fff!important;cursor:pointer;width:100%;margin-top:8px}.ps-btn.g{background:#F3ECE9!important;color:#5B2A2A!important}
+.ps-f label{display:block;font-size:12.5px;font-weight:700;color:#6A5A58;margin:10px 0 4px}.ps-f input,.ps-f select,.ps-f textarea{width:100%;border:1px solid #E5DAD6;border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
+.ps-safe{background:#FFF7E6!important;border:1px solid #F6D18A;border-radius:14px;padding:10px 12px;font-size:12.5px;color:#7A4B00!important;margin-top:10px}
+.ps-gal{display:flex;gap:6px;overflow-x:auto}.ps-gal img{width:100%;max-height:340px;object-fit:contain;border-radius:14px;background:#F3ECE9;flex:none}
+.ps-msgs{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;padding:6px 0}.ps-m{max-width:80%;padding:8px 11px;border-radius:14px;background:#F3ECE9;font-size:14px;white-space:pre-wrap}.ps-m.me{align-self:flex-end;background:#D3122A;color:#fff}
+.ps-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F1E8E5;cursor:pointer}.ps-row img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#F3ECE9}.ps-row div{flex:1;min-width:0}.ps-row b,.ps-row span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ps-row span{font-size:12.5px;color:#8A7A78}
+.ps-badge{background:#D3122A;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 7px}
+.ps-mut{color:#8A7A78!important;font-size:13px}.ps-st{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:#EAF7EE;color:#146C2E}.ps-st.x{background:#FDECEE;color:#B42318}
+.ps-thumbs{display:flex;gap:6px;margin-top:6px}.ps-thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.bo-tiers{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.bo-tiers span{font-size:12px;border:1px solid #EAD9D5;border-radius:10px;padding:3px 8px;background:#FFF8F6}.bo-tiers span.on{border-color:#D3122A;background:#FDECEE}
+.bo-q{display:flex;align-items:center;gap:6px;margin-top:8px}.bo-q button{width:38px;height:38px;border-radius:12px;border:1px solid #E5DAD6;background:#fff;font-size:18px;font-weight:800;color:#D3122A}.bo-q input{width:72px;text-align:center;border:1px solid #E5DAD6;border-radius:12px;padding:9px;font:inherit}.bo-q span{font-size:13px;margin-left:4px}
+.bo-toast,#psToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1E1214;color:#fff;padding:10px 14px;border-radius:12px;font-size:13.5px;z-index:9999;max-width:90vw}
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=19">
+</head>
+<body class="role-customer pg-pasar pg-borong pg-sub">
+<header class="hd"><h1>🏭 Pasar Borong</h1></header>
+<main id="ps"><div id="bo" aria-live="polite"><div class="ps-card ps-mut">Memuatkan Pasar Borong…</div></div></main>
+<div id="boToast" class="bo-toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js?v=109-mg"></script>
+<script src="akaun-auth.js?v=3-mg"></script>
+<script src="v81-callables.js?v=133"></script>
+<script>RKB.installFab('MYRIDERKU')</script>
+<script src="borong-app.js?v=1"></script>
+</body>
+</html>

@@ -58,6 +58,7 @@ const near = { lat: 6.1254, lng: 102.2381 };
     expect((await val('dispatch/' + O1 + '/candidates/R1')) > 0, 'dispatch ditulis sebelum jawapan (ditunggu)');
     const rm = to(TOK('r1')); expect(rm.length === 1 && /Tawaran pesanan baharu/.test(rm[0].data.title) && /rider\.html$/.test(rm[0].data.url), JSON.stringify(SENT.map((m) => m.data.title)));
     expect(to(TOK('r4')).length === 0, 'Rider jauh tidak dimaklumkan');
+    const ra = JSON.parse(rm[0].data.acts || '[]'); expect(ra.length === 1 && /Lihat tawaran/.test(ra[0].t) && /rider\.html$/.test(ra[0].u), '🖼️ butang notis Rider: ' + rm[0].data.acts);
     const am = to(TOK('adm')); expect(am.length === 1 && /Pesanan baharu/.test(am[0].data.title) && /admin\.html$/.test(am[0].data.url), 'admin');
     expect(to(TOK('c1')).length === 0, 'pelanggan tidak dapat push semasa tempah');
   });
@@ -65,6 +66,7 @@ const near = { lat: 6.1254, lng: 102.2381 };
     SENT = [];
     await call('acceptOrder', 'R1', { orderId: O1 });
     const cm = to(TOK('c1')); expect(cm.length === 1 && /Rider dalam perjalanan/.test(cm[0].data.title) && /customer-track\.html\?id=ordINLINE001$/.test(cm[0].data.url), JSON.stringify(SENT.map((m) => m.data.title)));
+    expect(/Jejak pesanan/.test(cm[0].data.acts || '') && !cm[0].data.img && !cm[0].data.who, '🖼️ butang Jejak; tiada gambar bila tiada sumber: ' + JSON.stringify(cm[0].data));
   });
   await T('Rider ambil barang → Customer dapat "Barang telah diambil"', async () => {
     SENT = [];
@@ -87,8 +89,12 @@ const near = { lat: 6.1254, lng: 102.2381 };
   });
   await T('Vendor terima pesanan → Customer dapat "Kedai sedang menyediakan"', async () => {
     SENT = [];
+    await db.ref('vshops/V1/img').set('https://res.cloudinary.com/demo/image/upload/kedai.jpg');
     await call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'accept', prepMinutes: 15 });
-    expect(to(TOK('c1')).some((m) => /Kedai sedang menyediakan/.test(m.data.title) && /customer-shop\.html\?v=V1&o=mkINLINE0001$/.test(m.data.url)), JSON.stringify(SENT.map((m) => m.data.title)));
+    const km = to(TOK('c1')).find((m) => /Kedai sedang menyediakan/.test(m.data.title) && /customer-shop\.html\?v=V1&o=mkINLINE0001$/.test(m.data.url));
+    expect(km, JSON.stringify(SENT.map((m) => m.data.title)));
+    expect(km.data.who === 'https://res.cloudinary.com/demo/image/upload/kedai.jpg' && /Lihat pesanan/.test(km.data.acts) && Object.values(km.data).every((v) => typeof v === 'string'), '🖼️ logo kedai + butang; semua medan data FCM rentetan: ' + JSON.stringify(km.data));
+    await db.ref('vshops/V1/img').set('javascript:alert(1)');
   });
   await T('Customer hantar mesej Chat Sokongan → Admin dapat notifikasi dengan pautan ke perbualan', async () => {
     SENT = [];

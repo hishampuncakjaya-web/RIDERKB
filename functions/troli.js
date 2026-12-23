@@ -57,7 +57,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       const gate = await tx(db.ref('cartPush/' + uid), (last) => (last && now - Number(last) < GAP) ? undefined : now);
       if (!gate.committed) { await db.ref('carts/' + uid + '/pushed').set(true); continue; }
       const qty = Object.values(c.items || {}).reduce((a, q) => a + (+q || 0), 0);
-      if (push && push.toUser) await push.toUser(uid, ['customer'], { title: '🛒 Troli anda masih menunggu', body: qty + ' item dari ' + String(c.n || 'kedai').slice(0, 40) + ' belum dipesan. Sambung sekarang sebelum stok habis.', url: 'customer-shop.html?kedai=' + encodeURIComponent(c.v) + '&troli=1', tag: 'troli-' + uid }).catch(() => null);
+      if (push && push.toUser) await push.toUser(uid, ['customer'], { who: shop.img || null, title: '🛒 Troli anda masih menunggu', body: qty + ' item dari ' + String(c.n || 'kedai').slice(0, 40) + ' belum dipesan. Sambung sekarang sebelum stok habis.', url: 'customer-shop.html?kedai=' + encodeURIComponent(c.v) + '&troli=1', tag: 'troli-' + uid }).catch(() => null);
       await db.ref('carts/' + uid + '/pushed').set(true);
       sent++;
       if (sent >= 500) break;

@@ -854,13 +854,37 @@
     var show = function () {
       var b = d.createElement('button'); b.type = 'button'; b.className = 'mrp-fab'; b.setAttribute('aria-label', 'Buka MYRIDERKU AI');
       b.innerHTML = '<img src="' + MASCOT + '" alt=""><span>AI</span>';
-      var H = function () { return g.innerHeight || 700; }, y0 = Number(localStorage.getItem('mrp_fab_b_' + role)) || opt.bottom || 96;
-      var setB = function (v) { v = Math.max(70, Math.min(H() - 140, v)); b.style.bottom = v + 'px'; return v; };
-      var cur = setB(y0), start = null, moved = false;
-      b.addEventListener('pointerdown', function (e) { start = { y: e.clientY, b: cur }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
-      b.addEventListener('pointermove', function (e) { if (!start) return; var dy = start.y - e.clientY; if (Math.abs(dy) > 6) moved = true; if (moved) cur = setB(start.b + dy); });
-      b.addEventListener('pointerup', function () { if (moved) try { localStorage.setItem('mrp_fab_b_' + role, String(cur)); } catch (x) {} start = null; });
+      /* Boleh diseret ke mana-mana; melekat ke tepi kiri/kanan; kedudukan diingati; elak menutup butang lain secara automatik. */
+      var PK = 'mrp_fab_p_' + role, W = function () { return g.innerWidth || 390; }, H = function () { return g.innerHeight || 700; };
+      var pos = null; try { pos = JSON.parse(localStorage.getItem(PK) || 'null'); } catch (x) {}
+      if (!pos) pos = { s: 'r', b: Number(localStorage.getItem('mrp_fab_b_' + role)) || opt.bottom || 96 };
+      var put = function (s, bt, x) {
+        bt = Math.max(16, Math.min(H() - 80, bt)); b.style.setProperty('bottom', bt + 'px', 'important');
+        if (x != null) { b.style.setProperty('left', Math.max(4, Math.min(W() - 62, x)) + 'px', 'important'); b.style.setProperty('right', 'auto', 'important'); }
+        else if (s === 'l') { b.style.setProperty('left', '12px', 'important'); b.style.setProperty('right', 'auto', 'important'); }
+        else { b.style.setProperty('right', '12px', 'important'); b.style.setProperty('left', 'auto', 'important'); }
+        return bt;
+      };
+      var cur = put(pos.s, pos.b), start = null, moved = false, userAt = 0;
+      b.addEventListener('pointerdown', function (e) { var r = b.getBoundingClientRect(); start = { x: e.clientX, y: e.clientY, l: r.left, b: cur }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+      b.addEventListener('pointermove', function (e) { if (!start) return; var dx = e.clientX - start.x, dy = start.y - e.clientY; if (Math.abs(dx) + Math.abs(dy) > 8) moved = true; if (moved) cur = put(pos.s, start.b + dy, start.l + dx); });
+      var drop = function () { if (!start) return; start = null; if (!moved) return; var r = b.getBoundingClientRect(); pos = { s: r.left + r.width / 2 < W() / 2 ? 'l' : 'r', b: cur }; cur = put(pos.s, cur); userAt = Date.now(); try { localStorage.setItem(PK, JSON.stringify(pos)); } catch (x) {} };
+      b.addEventListener('pointerup', drop); b.addEventListener('pointercancel', drop);
       b.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; return; } ai(role); });
+      var hits = function () {   // adakah butang AI sedang menutup butang/pautan/input lain?
+        var r = b.getBoundingClientRect(), pts = [[r.left + 6, r.top + 6], [r.right - 6, r.top + 6], [r.left + 6, r.bottom - 6], [r.right - 6, r.bottom - 6], [r.left + r.width / 2, r.top + r.height / 2]];
+        b.style.visibility = 'hidden';
+        try { return pts.some(function (p) { var el = d.elementFromPoint(p[0], p[1]); return el && el.closest && el.closest('button,a,input,select,textarea,[role=button],.leaflet-control'); }); }
+        finally { b.style.visibility = ''; }
+      };
+      var dodge = function () {
+        if (start || !b.isConnected || getComputedStyle(b).display === 'none' || Date.now() - userAt < 1500 || !hits()) return;
+        var base = pos.b, tries = [];
+        for (var k = 1; k <= 12; k++) tries.push([pos.s, base + k * 40], [pos.s, base - k * 40], [pos.s === 'r' ? 'l' : 'r', base + (k - 1) * 40]);
+        for (var t = 0; t < tries.length; t++) { if (tries[t][1] < 16 || tries[t][1] > H() - 80) continue; cur = put(tries[t][0], tries[t][1]); if (!hits()) return; }
+        cur = put(pos.s, pos.b);
+      };
+      setInterval(dodge, 1200); g.addEventListener('resize', function () { cur = put(pos.s, pos.b); });
       d.body.appendChild(b);
     };
     var check = function () {

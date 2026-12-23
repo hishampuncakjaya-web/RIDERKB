@@ -51,6 +51,12 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
       if (capKey && !(await capOk(capKey))) return { sent: 0, skipped: 'cap' };
       const url = /^https?:\/\//.test(msg.url || '') ? msg.url : base() + String(msg.url || '').replace(/^\//, '');
       const data = { title: String(msg.title || 'MYRIDERKU').slice(0, 80), body: String(msg.body || '').slice(0, 200), url, tag: String(msg.tag || 'rkb').slice(0, 60), icon: 'icon-192.png' };
+      // 🖼️ Notis kaya (pilihan): gambar pengirim/kedai di kiri, gambar besar, hingga 2 butang. Hanya URL https (gambar) & laluan app sendiri (butang).
+      const https = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]{4,400}$/.test(u)) ? u : null;
+      if (https(msg.who)) data.who = msg.who;
+      if (https(msg.img)) data.img = msg.img;
+      const acts = (Array.isArray(msg.acts) ? msg.acts : []).slice(0, 2).map((x, i) => ({ a: 'a' + i, t: String(x && x.t || '').slice(0, 24), u: /^https?:\/\//.test(String(x && x.u || '')) ? '' : base() + String(x && x.u || '').replace(/^\//, '') })).filter((x) => x.t && x.u);
+      if (acts.length) data.acts = JSON.stringify(acts);
       let sent = 0, removed = 0;
       for (let i = 0; i < uniq.length; i += 500) {
         const chunk = uniq.slice(i, i + 500);
@@ -87,7 +93,7 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     if (isNew && a.status && !a.marketplace) out.push(toAdmins({ title: '🆕 Pesanan baharu', body: 'Pesanan ' + String(a.ref || id).slice(0, 30) + (a.price ? ' · RM' + (Number(a.price) || 0).toFixed(2) : '') + '. Pantau di Admin.', url: 'admin.html', tag: 'adm-ord-' + id }, 'order'));
     if (a.status !== b.status) {
       const M = { diterima: ['🛵 Rider dalam perjalanan', 'Pesanan anda telah diterima oleh Rider.'], diambil: ['📦 Barang telah diambil', 'Rider sedang menghantar pesanan anda.'], selesai: ['✅ Pesanan selesai', 'Terima kasih kerana menggunakan MYRIDERKU. Nilaikan Rider anda!'], batal: ['🚫 Pesanan dibatalkan', 'Pesanan anda telah dibatalkan.'] };
-      if (M[a.status]) out.push(toOrder(id, a.customerUid, { title: M[a.status][0], body: M[a.status][1], url, tag }));
+      if (M[a.status]) out.push(toOrder(id, a.customerUid, { title: M[a.status][0], body: M[a.status][1], url, tag, acts: a.status === 'selesai' ? [{ t: '⭐ Nilai Rider', u: url }] : [{ t: '📍 Jejak pesanan', u: url }] }));
       if (a.status === 'batal' && a.riderUid && b.status && b.status !== 'baru') out.push(toUser(a.riderUid, ['rider'], { title: '🚫 Pesanan dibatalkan', body: 'Pesanan yang anda terima telah dibatalkan.', url: 'rider.html', tag }));
       if (FINAL.includes(a.status)) out.push(db.ref('push/o/' + id).remove());
     }
@@ -97,7 +103,7 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
   async function onDispatch(id, b, a) {
     const before = (b && b.candidates) || {}, after = (a && a.candidates) || {};
     const fresh = Object.keys(after).filter((u) => !before[u]).slice(0, 50);
-    return Promise.all(fresh.map((u) => toUser(u, ['rider'], { title: '🔔 Tawaran pesanan baharu', body: 'Ada pesanan berhampiran anda (' + (Number(after[u]) ? Number(after[u]).toFixed(1) + ' km' : 'dekat') + '). Buka app untuk terima.', url: 'rider.html', tag: 'offer-' + id })));
+    return Promise.all(fresh.map((u) => toUser(u, ['rider'], { title: '🔔 Tawaran pesanan baharu', body: 'Ada pesanan berhampiran anda (' + (Number(after[u]) ? Number(after[u]).toFixed(1) + ' km' : 'dekat') + '). Buka app untuk terima.', url: 'rider.html', tag: 'offer-' + id, acts: [{ t: '👀 Lihat tawaran', u: 'rider.html' }] })));
   }
   async function onVorder(vendorUid, id, b, a) {
     if (!a) return null;
@@ -106,12 +112,16 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     if (!b.status && a.status === 'baru') {
       out.push(toUser(vendorUid, ['vendor'], a.sched && +a.sched.at > 0
         ? { title: '🗓️ Pra-pesanan baharu', body: 'Untuk ' + require('./jadual').label(+a.sched.at) + '. Sahkan pra-pesanan; butang Terima dibuka 60 minit sebelum slot.', url: 'vendor.html', tag }
-        : { title: '🧾 Pesanan baharu', body: 'Kedai anda menerima pesanan baharu. Sila sahkan segera.', url: 'vendor.html', tag }));
+        : { title: '🧾 Pesanan baharu', body: 'Kedai anda menerima pesanan baharu' + (a.total ? ' · RM' + (Number(a.total) || 0).toFixed(2) : '') + '. Sila sahkan segera.', url: 'vendor.html', tag, acts: [{ t: '🧾 Lihat pesanan', u: 'vendor.html' }] }));
       out.push(toAdmins({ title: '🛍️ Pesanan kedai baharu', body: 'Satu pesanan kedai baharu diterima. Pantau di Admin.', url: 'admin.html', tag: 'adm-' + tag }, 'vorder'));
     }
     if (a.status !== b.status && b.status) {
       const M = { diterima: ['👨‍🍳 Kedai sedang menyediakan', 'Pesanan anda diterima oleh kedai.'], siap: ['✅ Pesanan siap', 'Pesanan anda sudah siap.'], ditolak: ['❌ Pesanan ditolak', 'Maaf, kedai tidak dapat menerima pesanan anda.'], selesai: ['🎉 Pesanan selesai', 'Terima kasih! Nilaikan kedai anda.'], batal: ['🚫 Pesanan dibatalkan', 'Pesanan kedai anda telah dibatalkan.'] };
-      if (M[a.status] && a.customerUid) out.push(toUser(a.customerUid, ['customer'], { title: M[a.status][0], body: M[a.status][1], url: 'customer-shop.html?v=' + encodeURIComponent(vendorUid) + '&o=' + encodeURIComponent(id), tag }));
+      if (M[a.status] && a.customerUid) {
+        let sh = null; try { sh = (await db.ref('vshops/' + vendorUid).once('value')).val(); } catch (_) {}
+        const u2 = 'customer-shop.html?v=' + encodeURIComponent(vendorUid) + '&o=' + encodeURIComponent(id);
+        out.push(toUser(a.customerUid, ['customer'], { title: (sh && sh.name ? String(sh.name).slice(0, 30) + ' · ' : '') + M[a.status][0], body: M[a.status][1], url: u2, tag, who: sh && sh.img, acts: [{ t: '📍 Lihat pesanan', u: u2 }] }));
+      }
       if (a.status === 'batal' && b.status !== 'baru') out.push(toUser(vendorUid, ['vendor'], { title: '🚫 Pesanan dibatalkan', body: 'Satu pesanan kedai telah dibatalkan.', url: 'vendor.html', tag }));
     }
     return Promise.all(out);

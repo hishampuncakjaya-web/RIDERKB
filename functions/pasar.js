@@ -158,7 +158,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       ['pasar/inbox/' + other + '/' + tid + '/t']: sum.t, ['pasar/inbox/' + other + '/' + tid + '/img']: sum.img, ['pasar/inbox/' + other + '/' + tid + '/buyer']: buyer, ['pasar/inbox/' + other + '/' + tid + '/seller']: x.uid,
       ['pasar/inbox/' + other + '/' + tid + '/with']: meName });
     await db.ref('pasar/inbox/' + other + '/' + tid + '/unread').transaction((n) => (+n || 0) + 1);
-    if (push && push.toUser) push.toUser(other, null, { title: '🛍️ ' + meName + ' · ' + String(x.t).slice(0, 30), body: text.slice(0, 90), url: 'pasar.html?t=' + encodeURIComponent(tid), tag: 'pasar-' + tid }).catch(() => {});
+    if (push && push.toUser) push.toUser(other, null, { title: '🛍️ ' + meName + ' · ' + String(x.t).slice(0, 30), body: text.slice(0, 90), url: 'pasar.html?t=' + encodeURIComponent(tid), tag: 'pasar-' + tid, img: sum.img || null, acts: [{ t: '💬 Balas', u: 'pasar.html?t=' + encodeURIComponent(tid) }] }).catch(() => {});
     return { ok: true, tid };
   };
   ops.thread = async (uid, d) => {
