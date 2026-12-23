@@ -336,6 +336,10 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-ai.png',fullPage:true}); });
   await T('Admin Kunci Ciri: senarai suis; ciri belum dibina & Bayaran Online (tiada kunci) tidak boleh diaktifkan; HENTI/AKTIF Prestasi dilog', async()=>{
     await pa.goto('http://127.0.0.1:8088/admin-ciri.html'); await pa.waitForSelector('[data-row="prestasi"]',{timeout:30000});
+    ok(/aktif/.test(await pa.textContent('#ciSum'))&&(await pa.$$('.ci-h')).length>=2,'ringkasan & kumpulan');
+    await pa.click('[data-tab="akan"]'); ok(!(await pa.$('[data-row="prestasi"]'))&&!!(await pa.$('[data-row="modalPusingan"]')),'tab Akan datang menapis');
+    await pa.fill('#ciQ','prestasi'); await pa.click('[data-tab="semua"]'); ok((await pa.$$('[data-row]')).length===1,'carian');
+    await pa.fill('#ciQ',''); await pa.dispatchEvent('#ciQ','input');
     ok(await pa.isDisabled('[data-row="topup"] button')&&await pa.isDisabled('[data-row="ridePenumpang"] button'),'belum dibina = terkunci');
     ok(/AKAN DATANG/.test(await pa.textContent('[data-row="modalPusingan"]')),'label AKAN DATANG');
     ok(await pa.isDisabled('[data-row="bayaranOnline"] button')&&/BELUM SEDIA/.test(await pa.textContent('[data-row="bayaranOnline"]')),'bayaran online belum sedia');
