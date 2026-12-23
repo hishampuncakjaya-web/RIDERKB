@@ -103,6 +103,7 @@
     ulang:['ulang',function(op,d){var o=d||{};o.op=op;return o}],
     gerai:['gerai',function(op,d){var o=d||{};o.op=op;return o}],
     adminKpi:['adminKpi',function(d){return d||{}}],
+    rumah:['rumah',function(op,d){var o=d||{};o.op=op;return o}],
     riderOsStatus:['riderOsStatus',function(){return {}}],
     riderSetUi:['riderSetUi',function(ui){return {ui:ui}}],
     adminRiderOs:['adminRiderOs',function(op,d){var o=d||{};o.op=op||'get';return o}],

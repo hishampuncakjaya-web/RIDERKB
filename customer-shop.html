@@ -86,7 +86,7 @@ body{padding-bottom:90px}
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=14">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=15">
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Pesan terus dari kedai rakan kami</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
@@ -104,7 +104,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=124"></script>
+<script src="v81-callables.js?v=125"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -357,6 +357,53 @@ async function ulHome(){
 async function ulangFill(rid){ try{ const x=(await MYRIDERKU_V81.ulang('get',{id:rid})).data; if(x.v!==uid) return; cart={}; let n=0; Object.entries(x.items||{}).forEach(([k,q])=>{ const m=menu[k]; if(m&&m.on!==false&&m.st!==0){ cart[k]=m.st>0?Math.min(q,m.st):q; n++ } }); drawMenu(); toast(n?'Pesanan berulang dimasukkan ke troli. Harga semasa dipaparkan — semak & pesan.':'Item pesanan berulang tiada stok sekarang.') }catch(e){ toast(e.message) } }
 /* ➕ Tambah Sekali: item murah dari kedai sama yang belum dalam troli (harga & formula biasa; dikira semula oleh pelayan) */
 let AO=[];
+/* 🏠 Profil Rumah: pedas/alahan/nota tetap → diisi ke Catatan checkout (pelanggan boleh ubah). Suis profilRumah. */
+let RM=null;
+async function rmGet(force){ if(RM&&!force) return RM; try{ RM=(await MYRIDERKU_V81.rumah('get',{})).data }catch(_){ RM={enabled:false} } return RM }
+async function rmFill(){ try{ await loadFF(); const u=RKB.auth&&RKB.auth.currentUser; const box=$('#rmBox'); if(!FF.profilRumah||!u||u.isAnonymous||!box) return;
+  const r=await rmGet(); if(!r.enabled||!$('#rmBox')) return; const nt=$('#nt');
+  if(r.profile&&r.profile.auto&&r.line&&nt&&!nt.value.trim()) nt.value=r.line;
+  box.innerHTML=r.profile?`<div class="rm-chip">🏠 <span>Profil Rumah${r.profile.auto?' diisi ke catatan':''}</span><button type="button" id="rmEd">Ubah</button></div>`:`<button type="button" class="rm-add" id="rmEd">🏠 Simpan pilihan pedas & alahan (Profil Rumah)</button>`;
+  $('#rmEd').onclick=()=>rmSheet() }catch(_){} }
+async function rmSheet(){
+  const r=await rmGet(true); if(!r.enabled) return toast('Profil Rumah belum diaktifkan.');
+  const p=r.profile||{pedas:0,alahan:[],lain:'',nota:'',auto:true}, al=new Set(p.alahan); let pedas=p.pedas;
+  const w=document.createElement('div'); w.id='rmSheet'; w.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center';
+  const draw=()=>{ w.innerHTML=`<div style="background:#fff;color:#162033;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto"><b style="font-size:18px">🏠 Profil Rumah</b><div class="mut" style="margin:4px 0 10px">Diisi automatik ke catatan setiap kali checkout. Anda boleh ubah sebelum hantar.</div>
+    <div class="mut" style="font-weight:700">Tahap pedas</div><div class="ul-days">${r.pedasList.map((n,i)=>`<button type="button" data-pd="${i}" class="${pedas===i?'on':''}">${i?esc(n):'Tiada pilihan'}</button>`).join('')}</div>
+    <div class="mut" style="font-weight:700;margin-top:10px">Alahan</div><div class="ul-days">${Object.entries(r.alahanList).map(([k,n])=>`<button type="button" data-al="${k}" class="${al.has(k)?'on':''}">${esc(n)}</button>`).join('')}</div>
+    <input class="f" id="rmLain" maxlength="40" placeholder="Alahan lain (pilihan)" value="${esc(p.lain)}" style="margin-top:8px">
+    <div class="mut" style="font-weight:700;margin-top:10px">Nota tetap</div><input class="f" id="rmNota" maxlength="80" placeholder="Cth: tak nak sayur, sudu plastik" value="${esc(p.nota)}">
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="rmAuto" ${p.auto!==false?'checked':''} style="width:20px;height:20px;min-width:20px;flex:0 0 20px;margin:0;padding:0;accent-color:#D3122A"><span>Isi automatik di checkout</span></label>
+    <div class="mut" style="margin-top:8px;font-size:12.5px;line-height:1.45">⚠️ Alahan dihantar sebagai makluman kepada kedai, bukan jaminan. Untuk alahan serius, sahkan terus dengan kedai.</div>
+    <div id="rmErr" style="color:#B91C1C;min-height:18px;margin:8px 0;font-size:13px"></div>
+    <button class="btn full" id="rmGo" type="button">Simpan</button><button class="btn gry full" id="rmX" type="button" style="margin-top:8px">Batal</button></div>`;
+    const keep=()=>{ p.lain=w.querySelector('#rmLain').value; p.nota=w.querySelector('#rmNota').value; p.auto=w.querySelector('#rmAuto').checked };
+    w.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{ keep(); pedas=+b.dataset.pd; draw() });
+    w.querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>{ keep(); al.has(b.dataset.al)?al.delete(b.dataset.al):al.add(b.dataset.al); draw() });
+    w.querySelector('#rmX').onclick=()=>w.remove();
+    w.querySelector('#rmGo').onclick=async e=>{ keep(); e.target.disabled=true; const old=(RM&&RM.line)||''; try{ const x=(await MYRIDERKU_V81.rumah('set',{pedas,alahan:[...al],lain:p.lain,nota:p.nota,auto:p.auto})).data; RM=Object.assign({},RM,{profile:x.profile,line:x.line}); const nt=$('#nt'); if(nt){ const v=nt.value.trim(); if(!v||v===old) nt.value=(x.profile&&x.profile.auto)?x.line:''; else if(old&&v.indexOf(old)===0) nt.value=((x.profile&&x.profile.auto)?x.line:'')+v.slice(old.length) } w.remove(); toast('Profil Rumah disimpan ✓'); rmFill() }catch(err){ e.target.disabled=false; w.querySelector('#rmErr').textContent=String(err.message||err) } } };
+  draw(); w.onclick=e=>{ if(e.target===w) w.remove() }; document.body.appendChild(w);
+}
+/* 💡 Cadangan ikut konteks: peraturan mudah ikut tarikh & masa MYT (tiada AI berbayar), item sebenar kedai ini sahaja. Suis cadanganKonteks. */
+function cxRule(now){
+  const d=new Date((now||Date.now())+8*3600e3), day=d.getUTCDate(), hr=d.getUTCHours()+d.getUTCMinutes()/60;
+  const rules=[];
+  if(day>=25||day<=3) rules.push({k:'gaji',t:'🎉 Minggu gaji — hidangan untuk keluarga',f:(m,pr)=>/set|famil|keluarga|combo|pakej|platter|besar|jumbo|dulang|talam/i.test(m.n)||pr>=20,s:(a,b)=>b.pr-a.pr});
+  if(day>=18&&day<=24) rules.push({k:'jimat',t:'💰 Jimat hujung bulan — bawah RM10',f:(m,pr)=>pr<=10,s:(a,b)=>a.pr-b.pr});
+  if(hr>=6&&hr<11) rules.push({k:'sarapan',t:'🌅 Untuk sarapan',f:(m)=>/nasi lemak|roti|kuih|teh|kopi|nasi kerabu|nasi dagang|bihun|mee|lontong|sarapan|tosai|capati|pulut|sandwic|bubur/i.test(m.n),s:(a,b)=>a.pr-b.pr});
+  if(hr>=15&&hr<19) rules.push({k:'petang',t:'☕ Minum petang',f:(m)=>/kuih|goreng|teh|kopi|cendol|air|keropok|pisang|cucur|ais|kek|karipap|popia|donut|minum/i.test(m.n),s:(a,b)=>a.pr-b.pr});
+  return rules;
+}
+async function cxFill(){ try{ await loadFF(); if(!FF.cadanganKonteks||$('#cxBox')) return; const first=document.querySelector('#v .it'); if(!first) return;
+  let pick=null, list=[];
+  for(const r of cxRule()){ list=Object.entries(menu).filter(([k,m])=>m&&m.n&&+m.p>0&&m.on!==false&&m.st!==0).map(([k,m])=>({k,m,pr:RKB.vPrice(base(m))})).filter(x=>r.f(x.m,x.pr)).sort(r.s).slice(0,6); if(list.length>=2){ pick=r; break } }
+  if(!pick) return;
+  const b=document.createElement('div'); b.id='cxBox'; b.className='cx-box'; b.dataset.rule=pick.k;
+  b.innerHTML=`<div class="cx-t">${pick.t}</div><div class="ao-row">${list.map(x=>`<button type="button" class="ao-it" data-cx="${esc(x.k)}">${aoImg(x.m)}<b>${esc(x.m.n)}</b><span>${rm(x.pr)}</span></button>`).join('')}</div>`;
+  first.closest('.card').before(b);
+  b.onclick=e=>{ const t=e.target.closest('[data-cx]'); if(!t) return; const pl=document.querySelector('.it [data-k="'+CSS.escape(t.dataset.cx)+'"][data-d="1"]'); if(pl&&!pl.disabled){ pl.click(); toast('Ditambah ✓') } else toast('Had kuantiti dicapai') };
+}catch(_){} }
 /* 🏅 Super Gerai (senarai dari pelayan, dikira harian) & 📋 pautan Menu Harian Taman */
 let SG={}, SGt=0;
 async function loadSG(){ if(Date.now()-SGt<300000) return; SGt=Date.now(); try{ const r=(await MYRIDERKU_V81.gerai('superList',{})).data; SG=r&&r.on?(r.list||{}):{} }catch(_){ SG={} } }
@@ -401,7 +448,7 @@ function drawMenu(){
     return `<div class="it" data-pid="${esc(k)}">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${fz?`<div class="fs-tag">⚡ Flash Sale · tamat <span data-fsend="${+m.fs.end}">${left(+m.fs.end)}</span></div>`:''}${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${was?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
   h+='<div id="vidBox"></div>';
-  view(h); cartBar(); shopVideos(uid);
+  view(h); cartBar(); shopVideos(uid); cxFill();
   { const pid=Q.get('p'); if(pid&&!drawMenu._p){ drawMenu._p=1; const el=[...document.querySelectorAll('.it[data-pid]')].find(e=>e.dataset.pid===pid); if(el){ el.style.outline='3px solid #f59e0b'; el.style.borderRadius='12px'; setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),200) } } }
   $('#bk').onclick=home;
   { const u=uid, s=shop; $('#favB').onclick=()=>{ const on=togFav(u), b=$('#favB'); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on) }; $('#shB').onclick=()=>shareShop(u,s) }
@@ -434,10 +481,10 @@ function checkout(){
   ${(AO=addonItems()).length?`<div class="card ao-box"><div class="big">➕ Tambah sekali?</div><div class="mut" style="margin:2px 0 8px">Dari kedai yang sama — dihantar bersama, tiada caj penghantaran tambahan.</div><div class="ao-row">${AO.map(([k,m])=>`<button type="button" class="ao-it" data-ao="${esc(k)}">${aoImg(m)}<b>${esc(m.n)}</b><span>+ ${rm(cpOfNew(k))}</span></button>`).join('')}</div></div>`:''}
   <div class="card"><div class="big">Cara terima</div><div class="opts" id="mode" style="margin-top:8px"><button class="on" data-m="ambil" type="button">🚶 Ambil sendiri</button><button data-m="hantar" type="button">🛵 Hantar (rider)</button></div>
   <div id="addrBox" class="hide"><label class="l">Alamat hantar</label><input class="f" id="addr" maxlength="200" placeholder="No rumah, taman, kawasan"><div class="acts"><button class="btn gry sm" id="gps" type="button">📍 Guna lokasi saya</button></div><div class="mut" id="gpsT"></div><div id="pinWrap" class="hide" style="margin-top:10px"><div id="pinMap" style="height:230px;border-radius:14px;overflow:hidden;border:1px solid #E6EBF2"></div><div class="mut" id="pinT" style="margin-top:6px">Seret pin (atau tekan peta) ke pintu rumah anda supaya Rider sampai tepat. Upah dikira semula.</div></div><div class="mut" id="feeT" style="margin-top:6px">Upah rider dikira ikut jarak dari kedai ke lokasi anda. Satu order, satu bayaran. Rider dipanggil automatik bila kedai terima.</div></div></div>
-  <div class="card"><label class="l" style="margin-top:0">Nama</label><input class="f" id="nm" maxlength="60" value="${esc(nm)}" autocomplete="name"><label class="l">No. telefon</label><input class="f" id="ph" type="tel" inputmode="tel" maxlength="20" value="${esc(ph)}" placeholder="0123456789" autocomplete="tel"><label class="l">Catatan (pilihan)</label><textarea class="f" id="nt" maxlength="200" rows="2" placeholder="Cth: kurang pedas"></textarea>
+  <div class="card"><label class="l" style="margin-top:0">Nama</label><input class="f" id="nm" maxlength="60" value="${esc(nm)}" autocomplete="name"><label class="l">No. telefon</label><input class="f" id="ph" type="tel" inputmode="tel" maxlength="20" value="${esc(ph)}" placeholder="0123456789" autocomplete="tel"><label class="l">Catatan (pilihan)</label><textarea class="f" id="nt" maxlength="200" rows="2" placeholder="Cth: kurang pedas"></textarea><div id="rmBox"></div>
   <div class="big" style="margin-top:12px">Bayaran</div><div class="opts" id="pay" style="margin-top:8px"><button class="on" data-p="cash" type="button">💵 Tunai</button><button data-p="online" type="button">📲 Transfer / QR</button></div></div>
   <div class="err" id="err" style="color:#fda4af;min-height:20px"></div><button class="btn full" id="go" type="button">🛒 Hantar pesanan · ${rm(s.total)}</button>`);
-  $('#bk').onclick=drawMenu;
+  $('#bk').onclick=drawMenu; rmFill();
   { const ab=document.querySelector('.ao-box'); if(ab) ab.onclick=e=>{ const b=e.target.closest('[data-ao]'); if(!b) return; const keep={nm:$('#nm').value,ph:$('#ph').value,nt:$('#nt')?$('#nt').value:'',addr:$('#addr')?$('#addr').value:'',mode,pay}; cart[b.dataset.ao]=1; saveTroli(); checkout(); $('#nm').value=keep.nm; $('#ph').value=keep.ph; if($('#nt')) $('#nt').value=keep.nt; if($('#addr')) $('#addr').value=keep.addr; if(keep.mode==='hantar') document.querySelector('#mode [data-m="hantar"]').click(); if(keep.pay!=='cash'){ const pb=document.querySelector('#pay [data-p="'+keep.pay+'"]'); if(pb&&!pb.disabled) pb.click() } toast('Ditambah ✓'); }; }
   $('#mode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; QM=mode; [...$('#mode').children].forEach(x=>x.classList.toggle('on',x===b)); $('#addrBox').classList.toggle('hide',mode!=='hantar'); if(mode==='hantar'&&pinMap) setTimeout(()=>pinMap.invalidateSize(),60); if(mode==='hantar'&&(geo||$('#addr').value.trim())&&!quote) getQuote(); else refreshFee() };
   $('#pay').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pay=b.dataset.p; [...$('#pay').children].forEach(x=>x.classList.toggle('on',x===b)) };

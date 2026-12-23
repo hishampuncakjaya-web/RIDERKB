@@ -1019,6 +1019,9 @@ exports.gerai = onCall({ region: REGION }, gerai.api.gerai);
 /* 📊 Command Intelligence (kpi.js): KPI ulangan, retention D7/D30, keseimbangan kawasan — Admin sahaja. */
 const kpi = require("./kpi")(db, isAdmin, { kawasan });
 exports.adminKpi = onCall({ region: REGION }, kpi.api.adminKpi);
+/* 🏠 Profil Rumah (rumah.js): pedas/alahan/nota tetap → diisi ke catatan checkout. Suis: profilRumah. */
+const rumah = require("./rumah")(db, requireAuth, { feat });
+exports.rumah = onCall({ region: REGION }, rumah.api.rumah);
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
