@@ -212,7 +212,7 @@
     var u = encodeURIComponent(url), t = encodeURIComponent(text), f = encodeURIComponent(full);
     var soc = [
       ['WhatsApp', '#25D366', 'W', 'https://wa.me/?text=' + f],
-      ['Facebook', '#1877F2', 'f', 'https://www.facebook.com/sharer/sharer.php?u=' + u],
+      ['Facebook', '#1877F2', 'f', 'https://www.facebook.com/sharer/sharer.php?u=' + u, 2],   // Facebook tidak benarkan ayat diisi automatik → ayat disalin dahulu
       ['Telegram', '#229ED9', 'T', 'https://t.me/share/url?url=' + u + '&text=' + t],
       ['X', '#111', 'X', 'https://twitter.com/intent/tweet?url=' + u + '&text=' + t],
       ['TikTok', '#000', '♪', 'https://www.tiktok.com/upload', 1],
@@ -221,21 +221,31 @@
     ];
     var html = '<div class="mrp-c"><div style="font-weight:800;margin-bottom:6px">' + esc(opts.title || 'Kongsi') + '</div><div class="mrp-note" id="mrpShTx" style="word-break:break-word;white-space:pre-line;margin-bottom:12px">' + esc(full) + '</div>'
       + (gen ? '<button type="button" class="mrp-row" data-regen="1" style="margin:-4px 0 12px"><span class="mrp-i">🔄</span><span>Ayat lain<small>Ayat baharu yang sesuai dengan masa sekarang</small></span>›</button>' : '') + '<div class="mrp-soc">'
-      + soc.map(function (x) { return '<a href="' + x[3] + '" target="_blank" rel="noopener"' + (x[4] ? ' data-copy="1"' : '') + '><i style="background:' + x[1] + '">' + x[2] + '</i>' + x[0] + '</a>'; }).join('')
+      + soc.map(function (x) { return '<a href="' + x[3] + '" target="_blank" rel="noopener"' + (x[4] ? ' data-copy="' + x[4] + '"' : '') + '><i style="background:' + x[1] + '">' + x[2] + '</i>' + x[0] + '</a>'; }).join('')
       + '<button type="button" data-cp="1"><i style="background:#4A0B13">' + I('copy', 20) + '</i>Salin</button></div>'
       + (navigator.share ? '<button type="button" class="mrp-row" data-native="1" style="margin-top:10px"><span class="mrp-i">' + I('share', 18) + '</span><span>Kongsi melalui app lain…</span>›</button>' : '')
-      + '</div><p class="mrp-note">Perkongsian dibuat secara manual melalui akaun media sosial anda sendiri. Untuk TikTok, Instagram dan YouTube, pautan disalin dahulu supaya anda boleh tampal dalam kapsyen atau penerangan. Tiada pengiklanan berbayar atau automatik dibuat oleh MYRIDERKU.</p>';
+      + '</div><p class="mrp-note">Perkongsian dibuat secara manual melalui akaun media sosial anda sendiri. Untuk Facebook, TikTok, Instagram dan YouTube, ayat & pautan disalin dahulu — tekan lama kotak tulisan dan pilih Tampal (Paste). Facebook sendiri tidak membenarkan ayat diisi automatik. Tiada pengiklanan berbayar atau automatik dibuat oleh MYRIDERKU.</p>';
     var s = sheet(opts.sheetTitle || 'Kongsi & Promosi', html);
     var redo = function () {
       text = gen(); full = text + ' ' + url; t = encodeURIComponent(text); f = encodeURIComponent(full);
       var tx = s.bd.querySelector('#mrpShTx'); if (tx) tx.textContent = full;
       s.bd.querySelectorAll('.mrp-soc a').forEach(function (a) { var h = a.getAttribute('href'); if (/wa\.me/.test(h)) a.href = 'https://wa.me/?text=' + f; else if (/t\.me|twitter/.test(h)) a.href = h.replace(/text=[^&]*/, 'text=' + t); });
     };
-    var copy = function () { try { navigator.clipboard.writeText(full).then(function () { toast('Pautan disalin ✓'); }, function () { toast(full); }); } catch (e) { toast(full); } };
+    var copy = function (msg) { try { navigator.clipboard.writeText(full).then(function () { toast(msg || 'Pautan disalin ✓'); }, function () { toast(full); }); } catch (e) { toast(full); } };
+    var TIP = { '1': 'Ayat & pautan disalin ✓ Tampal dalam kapsyen / penerangan.', '2': 'Ayat disalin ✓ Dalam Facebook, tekan lama kotak tulisan → Tampal (Paste).' };
     s.bd.addEventListener('click', function (e) {
       var a = e.target.closest('a,button'); if (!a) return;
       if (a.dataset.regen) { redo(); return; }
-      if (a.dataset.copy) copy();
+      if (a.dataset.copy === '2' && !a.dataset.go) {   // Facebook: salin dahulu, tunjuk arahan, kemudian buka
+        e.preventDefault(); copy(TIP['2']);
+        var bx = s.bd.querySelector('#mrpFb') || d.createElement('div'); bx.id = 'mrpFb';
+        bx.style.cssText = 'margin:12px 0 0;padding:12px;border-radius:14px;background:#EEF4FF;border:1px solid #C9DAFF;font:600 14px system-ui;color:#14213d';
+        bx.innerHTML = '✅ <b>Ayat & pautan sudah disalin.</b><br>Dalam Facebook: <b>tekan lama</b> kotak "What\'s on your mind?" → pilih <b>Tampal / Paste</b>. Pratonton pautan muncul selepas anda Post.'
+          + '<a href="' + esc(a.getAttribute('href')) + '" target="_blank" rel="noopener" data-copy="2" data-go="1" style="display:block;margin-top:10px;text-align:center;background:#1877F2;color:#fff;border-radius:12px;padding:12px;font-weight:800;text-decoration:none">Buka Facebook ›</a>';
+        if (!bx.parentNode) s.bd.querySelector('.mrp-soc').insertAdjacentElement('afterend', bx);
+        return;
+      }
+      if (a.dataset.copy) copy(TIP[a.dataset.copy]);
       if (a.dataset.cp) copy();
       if (a.dataset.native) navigator.share({ title: opts.title || 'MYRIDERKU', text: text, url: url }).catch(function () {});
     });
