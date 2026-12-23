@@ -133,6 +133,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
         <a class="btn sm wa" id="wa" target="_blank" rel="noopener">WhatsApp</a>
         <button class="btn sm blu" id="copyUrl" type="button">Salin pautan</button>
         <button class="btn sm gry" id="qrBtn" type="button">Kod QR</button>
+        <button class="btn sm" id="kqBtn" type="button" style="display:none;grid-column:1/-1;background:linear-gradient(135deg,#D3122A,#F97316);color:#fff">📱 Kad QR Saya · stiker, poster, wallpaper</button>
       </div>
     </div>
     <div class="card">
@@ -215,8 +216,9 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   firebase.initializeApp(c); if(as){ firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as; document.getElementById('back').href=as+'.html'; }
 })();
 </script>
-<script src="v81-callables.js?v=152"></script>
+<script src="v81-callables.js?v=153"></script>
 <script src="qrcode.js?v=1"></script>
+<script src="mrk-kadqr.js?v=1"></script>
 <script src="promo-kedai.js?v=5"></script>
 <script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
 <script>
@@ -369,6 +371,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   $('shareMain').onclick=function(){ if(!D) return; share({kind:'app',ctx:{kod:MYCODE},title:'Jemput rakan ke MYRIDERKU (kod '+MYCODE+')',sheetTitle:'Kongsi pautan jemputan',url:URL0,text:'Jom sertai MYRIDERKU — penghantaran & kedai tempatan. Guna kod saya '+MYCODE+':'}); };
   $('copyUrl').onclick=function(){ copy(URL0,'Pautan disalin ✓'); }; $('copyCode').onclick=function(){ copy(MYCODE,'Kod disalin ✓'); };
   $('qrBtn').onclick=function(){ qr(URL0,'Kod jemputan saya'); };
+  try{ if(V.kadQr) V.kadQr({}).then(function(r){ if(r&&r.data&&r.data.enabled) $('kqBtn').style.display=''; },function(){}); }catch(_){}
+  $('kqBtn').onclick=function(){ if(!D||!window.MRKKadQR) return; MRKKadQR.open({code:MYCODE,apiB:(window.RKB_CFG||{}).apiUrl,landing:String(URL0).split('?')[0],stats:D.qr}); };   /* 📱 Kad QR Saya */
 
   /* Kod QR untuk ditunjuk bersemuka (dijana dalam telefon; tiada servis luar) */
   function qr(link,title){

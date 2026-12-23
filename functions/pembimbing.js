@@ -214,8 +214,9 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       const since = day(Date.now() - 29 * 86400000), per = (await db.ref('vpromo/' + uid).orderByKey().startAt(since).once('value')).val() || {};
       shopPromo = { clicks30: Object.values(per).reduce((a, n) => a + (Number(n) || 0), 0) };
     }
+    const qrS = (await db.ref('qrScan/' + p.code).once('value')).val() || {};
     return {
-      shopPromo, byCat, byRole,
+      shopPromo, byCat, byRole, qr: { v: +qrS.v || 0, c: +qrS.c || 0, r: +qrS.r || 0 },
       ...links(p.code), status: p.status,
       stats: { clicks: (p.stats && p.stats.clicks) || 0, signups: list.length, active: list.filter((r) => r.status === 'active').length },
       earnings: { pending: sum(['pending']), approved: sum(['approved']), paid: sum(['applied']), rejected: sum(['rejected']), wallet: Number(p.wallet || 0) },
@@ -236,7 +237,9 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       req.query = Object.assign({}, req.query, { k: shop, ref: CODE_RE.test(code) ? code : '' });
       return opts.preview(req, res);
     }
-    const dest = shop ? landing + 'customer-shop.html?kedai=' + encodeURIComponent(shop) + '&s=1' + (q ? '&' + q : '') : landing + (q ? '?' + q : '');
+    // 📱 Kad QR Saya: ?q=v|c|r → halaman scan khusus (peniaga / pelanggan / rider), kod rujukan dibawa.
+    const qt = ['v', 'c', 'r'].includes(String((req.query && req.query.q) || '')) ? String(req.query.q) : '';
+    const dest = !shop && qt ? landing + 'qr.html?t=' + qt + (q ? '&' + q : '') : shop ? landing + 'customer-shop.html?kedai=' + encodeURIComponent(shop) + '&s=1' + (q ? '&' + q : '') : landing + (q ? '?' + q : '');
     try {
       if (CODE_RE.test(code) && (await db.ref('refCodes/' + code).once('value')).exists()) {
         const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
@@ -248,6 +251,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
           await Promise.all([
             tx(db.ref('refClicks/' + code + '/' + day(Date.now())), (n) => (Number(n) || 0) + 1),
             tx(db.ref('pembimbing/' + uid + '/stats/clicks'), (n) => (Number(n) || 0) + 1),
+            qt ? tx(db.ref('qrScan/' + code + '/' + qt), (n) => (Number(n) || 0) + 1) : null,   // imbasan Kad QR ikut jenis
             shop ? tx(db.ref('vpromo/' + shop + '/' + day(Date.now())), (n) => (Number(n) || 0) + 1) : null,   // klik pautan promosi kedai (sesiapa yang berkongsi)
           ]);
         }

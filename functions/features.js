@@ -92,6 +92,7 @@ const FEATURES = [
     needs: 'Kerja berjadual skorKedai harian 04:17 MYT (Vercel Cron).' },
   { k: 'kadCop', label: '🎫 Kad Cop Setia Digital (beli N kali → baucar peribadi; diskaun ditanggung Vendor, markup MYRIDERKU kekal)', built: true, def: false,
     needs: 'Tiada. Vendor tetapkan kad cop sendiri di app Vendor. Maksimum 1 cop sehari setiap kedai.' },
+  { k: 'kadQr', label: '📱 Kad QR Saya (stiker, poster & wallpaper QR jemputan peribadi + halaman imbasan peniaga/pelanggan/rider dengan kiraan sebenar)', built: true, def: false, needs: 'Tiada' },
   { k: 'lencanaPantas', label: '⚡ Lencana Kedai Pantas (dikira automatik: ≥10 pesanan, terima ≥90%, batal ≤5%, sedia ≤20 min — 30 hari)', built: true, def: false, needs: 'Tiada' },
   { k: 'anggaranSampai', label: '⏱️ Anggaran Sampai (julat minit daripada masa sedia sebenar kedai, tunggu rider & kelajuan penghantaran sebenar)', built: true, def: false, needs: 'Tiada' },
   { k: 'zonSibuk', label: '🔥 Zon Sibuk Rider (kawasan ambil paling sibuk ikut jam, daripada pesanan selesai 30 hari — Rider diluluskan sahaja)', built: true, def: false, needs: 'Tiada' },
