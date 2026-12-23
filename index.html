@@ -142,6 +142,42 @@ a{color:inherit}img{max-width:100%;display:block}
 @media (prefers-reduced-motion:reduce){.ct-in{animation:none}}
 .eyerow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.eyerow .eye{margin-bottom:0}#langBox:empty{display:none}
 .lang-sw{border:1px solid #cbd3dc;background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font:800 12px Inter,system-ui;cursor:pointer}
+/* 🎨 Laman hidup (mrk-langsung.js) */
+.ct-tick[hidden],#lvNowChip[hidden]{display:none!important}
+.lv-hero{position:relative;overflow:hidden;transition:background .6s}.lv-hero>.wrap{position:relative;z-index:1}
+.lv-hero.t-pagi{background:linear-gradient(180deg,#FFF4E3 0%,#FFFDF8 70%,#fff)}.lv-hero.t-tghari{background:linear-gradient(180deg,#E9F6FF 0%,#F8FCFF 70%,#fff)}
+.lv-hero.t-petang{background:linear-gradient(180deg,#FFE6D6 0%,#FFF5EE 70%,#fff)}
+.lv-hero.t-malam{background:linear-gradient(180deg,#121a3a 0%,#25204a 78%,#2d2350)}.lv-hero.t-malam .hl{color:#fff}.lv-hero.t-malam .hl em{color:#FF6B7A}
+.lv-hero.t-malam .lead,.lv-hero.t-malam .note,.lv-hero.t-malam .doorh{color:#d9def0}
+.lv-scene{position:absolute;inset:0;pointer-events:none;z-index:0}
+.lv-sky{position:absolute;top:18px;right:6%;font-size:46px;opacity:.85;animation:lvSky 9s ease-in-out infinite alternate}
+.lv-fd{position:absolute;bottom:-40px;font-size:26px;opacity:0;animation:lvFd 11s linear infinite}
+.lv-road{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#0000,#0000 40%,rgba(20,33,61,.07) 40%)}
+.lv-hero.t-malam .lv-road{background:linear-gradient(#0000,#0000 40%,rgba(255,255,255,.08) 40%)}
+.lv-road i{position:absolute;left:0;right:0;bottom:12px;height:3px;background:repeating-linear-gradient(90deg,rgba(211,18,42,.35) 0 22px,#0000 22px 46px);animation:lvRoad 1.2s linear infinite}
+.lv-rider{position:absolute;bottom:14px;left:-70px;font-size:34px;display:inline-flex;animation:lvRide 14s linear infinite}.lv-rider span{display:inline-block;transform:scaleX(-1);animation:lvBump .45s ease-in-out infinite alternate}
+.lv-rider b{font-size:17px;margin:-6px 0 0 -12px}
+@keyframes lvRide{0%{left:-70px}100%{left:calc(100% + 70px)}}@keyframes lvBump{to{transform:scaleX(-1) translateY(-3px)}}
+@keyframes lvRoad{to{background-position:-46px 0}}@keyframes lvSky{to{transform:translateY(10px) rotate(8deg)}}
+@keyframes lvFd{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:.5}80%{opacity:.35}100%{transform:translateY(-560px) rotate(25deg);opacity:0}}
+.lv-chip{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:6px 12px;border-radius:999px;background:#E8F8EE;color:#0b6b33;font:800 13px Inter,system-ui;text-decoration:none;border:1px solid #bfe8cf}
+.lv-dot{width:9px;height:9px;border-radius:50%;background:#16a34a;display:inline-block;margin-right:8px;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:lvPulse 1.6s infinite}.lv-chip .lv-dot{margin-right:0}
+@keyframes lvPulse{70%{box-shadow:0 0 0 9px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+.lv-sec{padding-top:26px;padding-bottom:10px}.lv-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:12px}.lv-hd h3{display:flex;align-items:center;margin:0}.lv-hd .sub{margin:4px 0 0}
+.lv-mq{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:4px 16px 12px}.lv-mq::-webkit-scrollbar{display:none}
+.lv-mq.run{overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000)}
+.lv-tr{display:flex;gap:12px;width:max-content}.lv-mq.run .lv-tr{animation:lvMq linear infinite}.lv-mq.run:hover .lv-tr,.lv-mq.run:active .lv-tr,.lv-mq.run:focus-within .lv-tr{animation-play-state:paused}
+@keyframes lvMq{to{transform:translateX(calc(-50% - 6px))}}
+.lv-shop,.lv-it{flex:0 0 auto;width:168px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:0 4px 14px rgba(20,33,61,.06);transition:transform .2s}
+.lv-shop:hover,.lv-it:hover{transform:translateY(-3px)}.lv-shop b,.lv-it b{display:block;padding:8px 10px 0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-shop small,.lv-it small{display:block;padding:2px 10px 10px;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-cv{position:relative;display:block;height:96px;background:linear-gradient(135deg,#D3122A,#FF7A45)}.lv-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lv-cv em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 28px Inter,system-ui;color:#fff;font-style:normal}.lv-cv img+em{display:none}
+.lv-on{position:absolute;left:8px;top:8px;background:#fff;color:#0b6b33;font:800 11px system-ui;border-radius:999px;padding:3px 8px;z-index:1}
+.lv-pr{display:block;margin:-4px 10px 10px;font:700 11.5px system-ui;color:#9a3412;background:#FFF1E6;border-radius:8px;padding:4px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-it{width:150px}.lv-it img{display:block;width:100%;height:120px;object-fit:cover;background:#f3f4f6}
+.lv-rv .lv-w{transition:opacity .6s ease,transform .6s ease}.lv-rv .lv-w:not(.lv-in){opacity:0;transform:translateY(18px)}
+@media (prefers-reduced-motion:reduce){.lv-scene,.lv-dot{animation:none!important}.lv-scene *{animation:none!important}.lv-fd,.lv-rider{display:none}}
 /* ✨ Ciri Terkini (mrk-ciri.js — hanya ciri AKTIF) */
 #ciri .ct-h h3{margin:0 0 4px}#ciri .ct-h p{margin:0 0 12px;color:var(--mut)}
 .ct-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}.ct-tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:700 13px Inter,system-ui;cursor:pointer;color:var(--ink)}
@@ -155,7 +191,7 @@ a{color:inherit}img{max-width:100%;display:block}
 .ct-more{margin-top:12px;border:0;background:var(--gl);color:var(--gd);border-radius:12px;padding:11px 16px;font:800 14px Inter,system-ui;cursor:pointer}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
-<script src="mrk-copy.js?v=1"></script><script src="mrk-lang.js?v=1"></script><script src="firebase-config.js"></script><script src="mrk-ciri.js?v=2"></script>
+<script src="mrk-copy.js?v=1"></script><script src="mrk-lang.js?v=1"></script><script src="firebase-config.js"></script><script src="mrk-ciri.js?v=2"></script><script src="mrk-waktu.js?v=1"></script><script src="mrk-langsung.js?v=1"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -184,7 +220,7 @@ a{color:inherit}img{max-width:100%;display:block}
  <div>
   <div class="eyerow"><span class="eye"><i></i>Platform tempatan untuk seluruh Malaysia</span><span id="langBox"></span></div>
   <h1 class="hl" id="heroH">Pesan dari kedai tempatan.<br><em>Dihantar rider tempatan.</em></h1>
-  <button type="button" class="ct-tick" id="ctTick" hidden></button>
+  <button type="button" class="ct-tick" id="ctTick" hidden></button><div id="lvNowChip" hidden></div>
   <p class="lead" id="heroL">Makanan, barang runcit, servis dan pelbagai keperluan daripada peniaga di kawasan anda. Mudah, cepat, dan wang kekal dalam komuniti kita.</p>
   <div class="hcta"><a class="b g" href="customer-shop.html"><svg><use href="#i-shop"/></svg>Lihat Kedai Berdekatan</a><button type="button" class="b o" data-share><svg><use href="#i-share"/></svg>Kongsi</button></div>
   <p class="note"><svg><use href="#i-ok"/></svg>Lihat kedai tanpa perlu daftar. Akaun hanya diperlukan semasa membuat pesanan.</p>
@@ -199,6 +235,8 @@ a{color:inherit}img{max-width:100%;display:block}
  </div>
 </div></section>
 
+<section class="sec lv-sec" id="bukaNow" hidden><div class="wrap"></div></section>
+
 <section class="sec" id="tentang"><div class="wrap">
  <h3>Kenapa orang pilih MYRIDERKU?</h3><p class="sub">Satu platform yang memberi manfaat kepada semua yang terlibat: pelanggan, peniaga dan rider tempatan.</p>
  <div class="why">
@@ -207,6 +245,8 @@ a{color:inherit}img{max-width:100%;display:block}
   <div class="wc"><span class="ic"><svg><use href="#i-moto"/></svg></span><b>Untuk Rider</b><ul><li>Pilih masa kerja anda sendiri</li><li>Semua tip pelanggan milik anda</li><li>Pendapatan terus ke Wallet dalam app</li></ul><a class="lnk" href="rider.html">Jadi rider →</a></div>
  </div>
 </div></section>
+
+<section class="sec lv-sec" id="galeriMenu" hidden><div class="wrap"></div></section>
 
 <section class="sec" id="kategori" style="padding-top:6px"><div class="wrap">
  <div class="shead"><div><h3>Pelbagai Kategori Perniagaan</h3><p class="sub">Bukan sekadar makanan. Pelbagai jenis perniagaan boleh menyertai MYRIDERKU.</p></div><a class="lnk" href="customer-shop.html">Lihat Semua Kedai →</a></div>
@@ -280,7 +320,8 @@ a{color:inherit}img{max-width:100%;display:block}
  /* ✍️ Hero & ayat kongsi ikut situasi (mrk-copy.js): Hook → Masalah → Penyelesaian → CTA; berubah setiap lawatan */
  var EN_=window.MRKLang&&MRKLang.lang()==='en';   /* 🌐 dwibahasa */
  try{ if(window.MRKLang){ MRKLang.apply(); MRKLang.toggle(document.getElementById('langBox')); } }catch(_){}
- try{ if(window.MRKCiri) MRKCiri.mount(document.getElementById('ciriBox')); }catch(_){}   /* ✨ Ciri Terkini — hanya ciri AKTIF */
+ try{ if(window.MRKCiri) MRKCiri.mount(document.getElementById('ciriBox')); }catch(_){}
+ try{ if(window.MRKLangsung) MRKLangsung.mount(); }catch(_){}   /* 🎨 hero ikut waktu + 🟢 Buka Sekarang + 🍽️ Galeri Menu (data sebenar) */   /* ✨ Ciri Terkini — hanya ciri AKTIF */
  if(window.MRKCopy){ try{ var hx=EN_?MRKLang.hero(MRKCopy.sit().tags):MRKCopy.hero(),hh=document.getElementById('heroH'),hl=document.getElementById('heroL'); if(hh){ hh.textContent=hx.hl; hh.appendChild(document.createElement('br')); var em=document.createElement('em'); em.textContent=hx.em; hh.appendChild(em); } if(hl) hl.textContent=hx.lead; }catch(_){} }
  var U=location.origin+'/'+(window.MRKLang&&MRKLang.lang()==='en'?'?lang=en':''),T=(window.MRKLang&&MRKLang.lang()==='en')?MRKLang.META.share:window.MRKCopy?MRKCopy.make('app',{}).text:'MYRIDERKU — pesan dari kedai tempatan, dihantar rider tempatan. Lihat kedai berdekatan anda di sini:',M=T+' '+U,e=encodeURIComponent;
  var H={wa:'https://wa.me/?text='+e(M),fb:'https://www.facebook.com/sharer/sharer.php?u='+e(U),tg:'https://t.me/share/url?url='+e(U)+'&text='+e(T)};
