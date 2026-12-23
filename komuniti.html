@@ -80,7 +80,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=17">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=18">
 </head><body class="pg-komuniti">
 <header class="top"><div class="row"><a class="bk" id="back" href="customer.html">‹ Kembali</a><button class="bell" id="bellB" type="button" aria-label="Notifikasi"><span id="bellI"></span><span class="dot hide" id="bellN">0</span></button></div>
   <h1>Komuniti MYRIDERKU</h1><small id="who">Memuatkan…</small></header>
@@ -137,7 +137,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
   window.__as=as||'customer';
 })();
 </script>
-<script src="v81-callables.js?v=127"></script>
+<script src="v81-callables.js?v=128"></script>
 <script src="myriderku-pro.js?v=20-ui"></script>
 <script>
 (function(){
@@ -448,6 +448,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     if(!u){ $('msg').innerHTML='Sila log masuk di <a href="'+(AS==='customer'?'customer.html':AS+'.html')+'">app '+esc(ROLE[AS]||'')+'</a> dahulu untuk menyertai komuniti.'; return; }
     S('status').then(function(st){ ST=st;
       if(!st.flags.komuniti){ $('msg').innerHTML='Komuniti MYRIDERKU sedang dihentikan sementara oleh Admin.'; return; }
+      { var qp=new URLSearchParams(location.search).get('p'); if(qp&&/^-?[A-Za-z0-9_-]{6,40}$/.test(qp)) S('one',{id:qp}).then(function(r){ var s=P.sheet('Siaran',postHtml(r.post)); loadImgs(s.bd); postActions(s.bd); },err); }   // pautan dari HOT 24 / kongsi
       $('msg').classList.add('hide'); $('who').textContent=st.me.role?(st.me.n+' · '+ROLE[st.me.role]):'Lengkapkan profil anda untuk mula berkongsi';
       try{
       if(st.me.banned) $('cmp').innerHTML='<div class="mut">Akaun anda digantung daripada aktiviti komuniti. Hubungi Admin MYRIDERKU.</div>';

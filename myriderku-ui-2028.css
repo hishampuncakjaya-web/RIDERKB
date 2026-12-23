@@ -260,3 +260,19 @@ html body:not(#_x) header.hd:not(#_y) .sm{color:rgba(255,255,255,.8)!important}
 .pk-st{font-weight:800;margin-top:3px}.pk-st.ok{color:#166534!important}.pk-st.w{color:#92400E!important}.pk-st.no{color:#B91C1C!important}.pk-acts{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
 .pk-n{background:#DC2626;color:#fff;font-size:11.5px;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
 .pk-list{margin-top:12px}.pk-req{border:1px solid #EEE3E0;border-radius:14px;padding:10px 12px;margin-top:8px;font-size:13.5px;line-height:1.45}.pk-req.minta{border-color:#F59E0B;background:#FFFBEB}.pk-req .acts{display:flex;gap:8px;margin-top:8px}
+/* 🔥 HOT 24 tempatan */
+.hot-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hot-h select{max-width:46%;font:inherit;font-size:12.5px;font-weight:700;border:1px solid #EAECF0;border-radius:999px;padding:5px 8px;background:#fff;color:#344054}
+.hot-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.hot-c,.hot-m{flex:0 0 auto;scroll-snap-align:start;text-align:left;border:1px solid #EAECF0;background:#fff;border-radius:16px;cursor:pointer;font:inherit;color:#101828;box-shadow:0 4px 14px rgba(15,27,61,.06)}
+.hot-c{width:132px;padding:8px;position:relative}
+.hot-c img,.hot-c .hot-ph{display:flex;align-items:center;justify-content:center;width:100%;height:78px;object-fit:cover;border-radius:12px;background:#FFF1EC;font-size:28px;font-style:normal}
+.hot-c b,.hot-m b{display:block;font-size:13.5px;margin-top:6px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hot-c small,.hot-m small{display:block;font-size:11.5px;color:#667085;margin-top:2px}
+.hot-n{position:absolute;top:12px;left:12px;background:#D3122A;color:#fff;font-weight:900;font-size:12px;border-radius:999px;padding:2px 8px}
+.hot-m{width:160px;padding:10px 12px}
+.hot-m em{display:inline-block;margin-top:6px;font-style:normal;font-size:11px;font-weight:800;color:#B42318;background:#FEF3F2;border-radius:999px;padding:2px 8px}
+.hot-sub{font-weight:800;font-size:13.5px;margin:8px 2px 6px;color:#344054}
+.hot-p{display:block;background:#fff;border:1px solid #EAECF0;border-radius:14px;padding:10px 12px;margin:0 0 8px;color:#101828;text-decoration:none;font-size:13.5px}
+.hot-p small{display:block;color:#667085;margin-top:4px}
+.hot-nt{font-size:12px;margin:2px 2px 6px}

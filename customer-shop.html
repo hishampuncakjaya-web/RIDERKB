@@ -86,7 +86,7 @@ body{padding-bottom:90px}
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=17">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=18">
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Pesan terus dari kedai rakan kami</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
@@ -104,7 +104,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=127"></script>
+<script src="v81-callables.js?v=128"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -112,7 +112,7 @@ body{padding-bottom:90px}
 <script src="mrk-loc.js?v=1"></script>
 <script src="mrk-grow.js?v=2"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="promo-kedai.js?v=2"></script>
+<script src="promo-kedai.js?v=3"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -159,7 +159,7 @@ async function reorder(v,c){
   await openShop(v); if(uid!==v) return; let miss=0, add=0;
   Object.entries(c||{}).forEach(([k,q])=>{ q=Math.max(0,Math.min(99,Math.floor(+q||0))); if(!q) return; const m=menu[k]; if(!m||m.on===false||!m.n||m.st===0){ miss++; return } const n=m.st>0?Math.min(q,m.st):q; if(n<q) miss++; cart[k]=n; add++ });
   drawMenu(); toast(add?(miss?'Sebahagian item sudah tiada atau stok terhad. Semak troli sebelum pesan.':'Item pesanan lepas dimasukkan ke troli. Harga semasa dipaparkan. Semak & pesan.'):'Item pesanan lepas sudah tiada dalam menu kedai ini.') }
-function shareShop(u,s){ if(window.MRPromo) MRPromo.open({vuid:u,shop:s,coverUrl:coverUrl(u,s)}); else{ const url=location.origin+location.pathname.replace(/\/(?:c|r|v|a)\/[^/]*$/,'/').replace(/[^/]*$/,'')+'customer-shop.html?kedai='+encodeURIComponent(u); open('https://wa.me/?text='+encodeURIComponent('Jom pesan dari '+(s&&s.name||'kedai ini')+' di MYRIDERKU! '+url),'_blank') } }
+function shareShop(u,s){ if(window.MRPromo) MRPromo.open({vuid:u,shop:s,coverUrl:coverUrl(u,s),onShare:ch=>{ if(FF.hot24) MYRIDERKU_V81.hot('share',{k:u,ch}).catch(()=>{}) }}); else{ const url=location.origin+location.pathname.replace(/\/(?:c|r|v|a)\/[^/]*$/,'/').replace(/[^/]*$/,'')+'customer-shop.html?kedai='+encodeURIComponent(u); open('https://wa.me/?text='+encodeURIComponent('Jom pesan dari '+(s&&s.name||'kedai ini')+' di MYRIDERKU! '+url),'_blank') } }
 /* ---- Upah rider: RM5 untuk 5 KM pertama; RM1 bagi setiap KM tambahan ---- */
 const PR=Object.freeze({base:5,perKm:1});
 /* POLISI: RM5.00 meliputi 5 KM pertama. Selepas itu RM1.00/KM tambahan; tiada pembundaran tambang. */
@@ -282,7 +282,7 @@ async function home(){
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>';
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
-    view(h); ulHome(); mhLink(); jdHome(); pkHome();
+    view(h); ulHome(); mhLink(); jdHome(); pkHome(); hotHome(!query&&activeCat==='Semua');
     if(window.MRKGrow) MRKGrow.shop($('#v'),{query,empty:!filtered.length});
     try{ if(window.MRKHebahan&&RKB.auth&&RKB.auth.currentUser) MRKHebahan.start('customer',document.querySelector('.pad')); }catch(_){}   /* Hebahan Admin */
     try{ if(window.MRKSokongan&&RKB.auth&&RKB.auth.currentUser) MRKSokongan.start('customer',document.querySelector('.pad')); }catch(_){}
@@ -396,6 +396,32 @@ async function pkSheet(){
     catch(err){ e.target.disabled=false; er(err.message||'Gagal menghantar.') } };
   paint(); document.body.appendChild(w);
 }
+/* 🔥 HOT 24 tempatan: kedai, menu & siaran komuniti paling hangat 24 jam lalu (data sebenar, tiada angka jualan). */
+async function hotHome(show){
+  try{ if(show===false){ const b=$('#hotBox'); if(b) b.remove(); return }
+    await loadFF(); if(!FF.hot24) return;
+    let g=null; try{ g=JSON.parse(localStorage.getItem('rkb-geo')||'null') }catch(_){}
+    const a=localStorage.getItem('rkb-hot-area')||'', key=a||(Array.isArray(g)?g.join(','):'');
+    let r=hotHome._c&&hotHome._c.key===key&&Date.now()-hotHome._c.at<120000?hotHome._c.r:null;   // cache 2 minit: tapis/cari tidak memanggil pelayan lagi
+    if(!r){ await RKB.ensureGuestAuth(); r=(await MYRIDERKU_V81.hot('top',a?{area:a}:(Array.isArray(g)?{lat:g[0],lng:g[1]}:{}))).data; hotHome._c={key,at:Date.now(),r} }
+    let box=$('#hotBox'); const root=$('#v'); if(!root) return;
+    if(!r.kedai.length&&!r.menu.length&&!r.komuniti.length){ if(box) box.remove(); return }
+    if(!box){ box=document.createElement('div'); box.id='hotBox'; const at=root.querySelector('.mk-sort'); if(at) at.parentNode.insertBefore(box,at); else root.appendChild(box) }
+    const where=r.fallback?'Seluruh MYRIDERKU':(r.areaN||'Seluruh MYRIDERKU');
+    const opts='<option value="">📍 Ikut lokasi saya</option>'+(r.areas||[]).map(x=>`<option value="${esc(x.k)}"${x.k===a?' selected':''}>${esc(x.n)}</option>`).join('');
+    box.innerHTML=`<div class="mk-h hot-h"><span>🔥 HOT 24 · ${esc(where)}</span><select id="hotA" aria-label="Pilih kawasan HOT 24">${opts}</select></div>`
+      +(r.fallback&&r.wanted?`<div class="mut hot-nt">Belum cukup aktiviti di ${esc(r.wanted)} hari ini — paparan seluruh MYRIDERKU.</div>`:'')
+      +`<div class="hot-row">${r.kedai.map((x,i)=>`<button type="button" class="hot-c" data-hk="${esc(x.k)}"><span class="hot-n">#${i+1}</span>${x.th?`<img alt="" loading="lazy" src="${esc(x.th)}">`:x.cv?`<img alt="" loading="lazy" src="${esc(coverUrl(x.k,{coverV:x.cv}))}">`:'<i class="hot-ph">🏪</i>'}<b>${esc(x.n)}</b><small>${esc(x.tag)}${x.open?'':' · Tutup'}</small></button>`).join('')}</div>`
+      +(r.menu.length?`<div class="hot-sub">🍽️ Menu paling dipesan</div><div class="hot-row">${r.menu.map(x=>`<button type="button" class="hot-m" data-hk="${esc(x.k)}" data-hp="${esc(x.id)}"><b>${esc(x.n)}</b><small>${esc(x.shop)}</small><em>${esc(x.tag)}</em></button>`).join('')}</div>`:'')
+      +(r.komuniti.length?`<div class="hot-sub">💬 Hangat di Komuniti</div>${r.komuniti.map(x=>`<a class="hot-p" href="komuniti.html?p=${encodeURIComponent(x.id)}">“${esc(x.t)}”<small>— ${esc(x.n)}</small></a>`).join('')}`:'')
+      +`<div class="mut hot-nt">Berdasarkan pesanan, lawatan pautan dikongsi & kongsian sebenar 24 jam lalu. Kongsi kedai kegemaran anda untuk bantu peniaga tempatan naik!</div>`;
+    $('#hotA').onchange=e=>{ try{ localStorage.setItem('rkb-hot-area',e.target.value) }catch(_){ } hotHome._c=null; hotHome() };
+    box.onclick=e=>{ const b=e.target.closest('[data-hk]'); if(!b) return; if(b.dataset.hp){ location.href='customer-shop.html?kedai='+encodeURIComponent(b.dataset.hk)+'&p='+encodeURIComponent(b.dataset.hp); return } openShop(b.dataset.hk) };
+  }catch(e){ const b=$('#hotBox'); if(b) b.remove() }
+}
+/* Share Engine: lawatan dari pautan dikongsi (?s=1) dikira sekali sehari bagi setiap pelawat × kedai. */
+async function hotVisit(){ try{ const k=Q.get('kedai'); if(Q.get('s')!=='1'||!/^[A-Za-z0-9_-]{6,128}$/.test(k||'')) return; await loadFF(); if(!FF.hot24) return; await RKB.ensureGuestAuth(); await MYRIDERKU_V81.hot('visit',{k}) }catch(_){ } }
+addEventListener('load',hotVisit);
 async function pkHome(){
   try{ await loadFF(); const u=RKB.auth&&RKB.auth.currentUser; if(!FF.tempahanPukal||!u||u.isAnonymous) return;
     const r=(await MYRIDERKU_V81.katering('saya',{})).data; const L=(r.list||[]).filter(x=>['minta','terima','dipesan'].includes(x.status)||Date.now()-x.createdAt<3*864e5);

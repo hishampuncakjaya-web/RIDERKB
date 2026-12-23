@@ -236,7 +236,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       req.query = Object.assign({}, req.query, { k: shop, ref: CODE_RE.test(code) ? code : '' });
       return opts.preview(req, res);
     }
-    const dest = shop ? landing + 'customer-shop.html?kedai=' + encodeURIComponent(shop) + (q ? '&' + q : '') : landing + (q ? '?' + q : '');
+    const dest = shop ? landing + 'customer-shop.html?kedai=' + encodeURIComponent(shop) + '&s=1' + (q ? '&' + q : '') : landing + (q ? '?' + q : '');
     try {
       if (CODE_RE.test(code) && (await db.ref('refCodes/' + code).once('value')).exists()) {
         const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();

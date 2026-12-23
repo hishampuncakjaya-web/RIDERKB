@@ -34,11 +34,11 @@ const now = Date.now();
 
   await T('Pautan promosi Vendor (/r/KOD?k=Vendor) → terus ke kedai dengan ?ref=KOD (302)', async () => {
     const [st, loc] = await hit({ c: vCode, k: 'VEND01' }, '1.1.1.1');
-    expect(st === 302 && /customer-shop\.html\?kedai=VEND01&ref=/.test(loc) && loc.endsWith(vCode), loc);
+    expect(st === 302 && /customer-shop\.html\?kedai=VEND01&s=1&ref=/.test(loc) && loc.endsWith(vCode), loc);
   });
   await T('Pembimbing promosi kedai orang lain → kedai itu, kod Pembimbing dibawa', async () => {
     const [st, loc] = await hit({ c: pCode, k: 'VEND01' }, '2.2.2.2');
-    expect(st === 302 && /kedai=VEND01&ref=/.test(loc) && loc.endsWith(pCode), loc);
+    expect(st === 302 && /kedai=VEND01&s=1&ref=/.test(loc) && loc.endsWith(pCode), loc);
   });
   await T('Klik dikira: kedai (vpromo) & pemilik kod; klik berulang IP sama hari sama tidak dikira dua kali', async () => {
     await hit({ c: pCode, k: 'VEND01' }, '2.2.2.2');
@@ -52,7 +52,7 @@ const now = Date.now();
   });
   await T('Tanpa kod sah → tetap ke kedai tanpa ref (tiada klik dikira)', async () => {
     const [st, loc] = await hit({ c: 'zz', k: 'VEND01' }, '6.6.6.6');
-    expect(st === 302 && /kedai=VEND01$/.test(loc), loc);
+    expect(st === 302 && /kedai=VEND01&s=1$/.test(loc), loc);
   });
   await T('Papan Vendor: shopPromo.clicks30 = klik pautan kedai 30 hari (data sebenar); bukan Vendor → null', async () => {
     await db.ref('vpromo/VEND01/' + day(Date.now() - 40 * 86400000)).set(50);   // di luar 30 hari

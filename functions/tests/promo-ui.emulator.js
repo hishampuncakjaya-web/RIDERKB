@@ -46,7 +46,7 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
   await T('Vendor: "Kongsi Kedai" membuka helaian promosi dengan kod rujukan Vendor sendiri', async () => {
     await pv.locator('#proGrid .mrp-t', { hasText: 'Kongsi Kedai' }).click();
     await pv.waitForSelector('#mrpk #mrpkU', { timeout: 20000 });
-    const u = await pv.inputValue('#mrpkU'); const m = /customer-shop\.html\?kedai=([^&]+)&ref=(MR[A-Z0-9]+)$/.exec(u);
+    const u = await pv.inputValue('#mrpkU'); const m = /customer-shop\.html\?kedai=([^&]+)&s=1&ref=(MR[A-Z0-9]+)$/.exec(u);
     ok(m && decodeURIComponent(m[1]) === vUid, 'pautan: ' + u); vCode = m[2];
     ok((await pv.textContent('#mrpk .mrpk-sub')).includes(vCode), 'kod tidak dipaparkan');
   });
@@ -85,7 +85,7 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
   await T('Pembimbing: Kongsi → pautan kedai itu dengan kod PEMBIMBING (bukan kod Vendor) + poster; tiada statistik Vendor', async () => {
     await pp.click(`#pkList [data-pk="${vUid}"]`); await pp.waitForSelector('#mrpk #mrpkPv img', { timeout: 20000 });
     const u = await pp.inputValue('#mrpkU');
-    ok(u.endsWith('customer-shop.html?kedai=' + vUid + '&ref=' + pCode) && pCode !== vCode, u + ' / ' + vCode);
+    ok(u.endsWith('customer-shop.html?kedai=' + vUid + '&s=1&ref=' + pCode) && pCode !== vCode, u + ' / ' + vCode);
     ok(!(await pp.$('#mrpk .mrpk-st')), 'statistik Vendor bocor ke Pembimbing');
     if (SHOTS) await pp.screenshot({ path: SHOTS + '/promo-pembimbing-sheet.png' });
   });

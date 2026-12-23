@@ -1059,6 +1059,8 @@ exports.petaRider = onCall({ region: REGION }, peta.api.petaRider);
 /* 🍱 Tempahan Pukal & Katering Majlis (katering.js): permintaan → kedai terima → bayar dahulu. Suis: tempahanPukal. */
 const katering = require("./katering")(db, requireAuth, isAdmin, { feat, push });
 exports.katering = onCall({ region: REGION }, katering.api.katering);
+const hot = require("./hot")(db, requireAuth, isAdmin, { feat, kawasan });
+exports.hot = onCall({ region: REGION }, hot.api.hot);
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);

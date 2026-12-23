@@ -1,6 +1,6 @@
 /* MYRIDERKU — Promosi Kedai (Vendor & Pembimbing).
    window.MRPromo.link(vendorUid, code)  → pautan kedai yang membawa kod rujukan (satu peringkat; tiada perubahan kadar)
-   window.MRPromo.open({vuid, shop, code, stats}) → helaian kongsi: WhatsApp / Facebook / Telegram / salin / poster QR
+   window.MRPromo.open({vuid, shop, code, stats, onShare}) → helaian kongsi: WhatsApp / Facebook / Telegram / salin / poster QR
    Poster dijana dalam telefon (canvas + qrcode.js, MIT) — tiada servis berbayar, tiada data dihantar ke pihak ketiga. */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
   function link(vuid, code) {
     var v = encodeURIComponent(vuid || ''), c = code ? encodeURIComponent(code) : '';
     if (c && apiBase()) return apiBase() + '/r/' + c + '?k=' + v;
-    return appBase() + 'customer-shop.html?kedai=' + v + (c ? '&ref=' + c : '');
+    return appBase() + 'customer-shop.html?kedai=' + v + '&s=1' + (c ? '&ref=' + c : '');   // s=1: lawatan dari pautan dikongsi (HOT 24)
   }
 
   function loadImg(src) {
@@ -124,6 +124,12 @@
     d.body.appendChild(w);
     var Q = function (s) { return w.querySelector(s); }, blob = null, done = function () { w.remove(); };
     w.addEventListener('click', function (e) { if (e.target === w) done(); });
+    // Share Engine: maklumkan saluran yang ditekan (dikira sekali sehari bagi setiap pengguna × kedai di pelayan)
+    if (typeof o.onShare === 'function') w.addEventListener('click', function (e) {
+      var a = e.target.closest('a.b,button.b'); if (!a) return;
+      var h = a.getAttribute('href') || '', ch = /wa\.me/.test(h) ? 'wa' : /facebook/.test(h) ? 'fb' : /t\.me/.test(h) ? 'tg' : a.id === 'mrpkC' ? 'copy' : a.id === 'mrpkS2' ? 'poster' : a.id === 'mrpkD' ? 'poster' : null;
+      if (ch) try { o.onShare(ch); } catch (_) { }
+    }, true);
     Q('.mrpk-x').onclick = done;
     Q('#mrpkC').onclick = function () {
       var t = Q('#mrpkU').value, b = this;

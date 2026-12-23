@@ -70,7 +70,7 @@ const now = Date.now();
     expect(fb.st === 200, 'fb');
     expect(((await val('pembimbing/PBM001/stats/clicks')) || 0) === before, 'bot tidak dikira');
     const h = mkRes(); await fn.refClick({ query: { c: pCode, k: 'VEND01' }, headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 14)', 'x-forwarded-for': '6.6.6.6' }, path: '/' }, h);
-    expect(h.st === 302 && /customer-shop\.html\?kedai=VEND01&ref=/.test(h.loc), 'manusia ' + h.st + ' ' + h.loc);
+    expect(h.st === 302 && /customer-shop\.html\?kedai=VEND01&s=1&ref=/.test(h.loc), 'manusia ' + h.st + ' ' + h.loc);
     expect(((await val('pembimbing/PBM001/stats/clicks')) || 0) === before + 1, 'manusia dikira');
   });
   await T('Telegram auto: fail-closed tanpa token (tiada panggilan rangkaian)', async () => {

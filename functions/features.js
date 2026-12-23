@@ -78,6 +78,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Data agregat ikut kawasan sahaja (tiada alamat/nama). Tiada harga surge — upah tidak berubah; panduan, bukan jaminan tugasan.' },
   { k: 'tempahanPukal', label: '🍱 Tempahan Pukal & Katering Majlis (kenduri, mesyuarat, tahlil)', built: true, def: false,
     needs: 'Sudah dibina. Kedai hidupkan sendiri & tetapkan pax minimum/notis. Wajib bayar dahulu (online). Harga & formula sama seperti pesanan biasa.' },
+  { k: 'hot24', label: '🔥 HOT 24 Tempatan + Share Engine (kedai, menu & siaran paling hangat di kawasan; kiraan kongsi)', built: true, def: false,
+    needs: 'Sudah dibina. Data sebenar 24 jam sahaja (pesanan, lawatan pautan dikongsi, kongsian, siaran komuniti). Tiada angka jualan kedai dipaparkan, tiada gosip/berita.' },
   { k: 'wrapped', label: '🎁 MYRIDERKU Wrapped (ringkasan tahunan untuk dikongsi)', built: true, def: false,
     needs: 'Sudah dibina. Dikira dari pesanan selesai sebenar; kad boleh dikongsi ke WhatsApp. Tiada wang atau kadar komisen dipaparkan.' },
   { k: 'pindahWang', label: 'Pindah Wang', built: false, needs: 'Belum dibina — perlu polisi, keselamatan & kelulusan Pengasas.' },
