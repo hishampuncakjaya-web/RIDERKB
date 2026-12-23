@@ -34,11 +34,14 @@ function priceCart(menu, items, opts) {
     if (!Number.isInteger(q) || q < 1 || q > (opts.maxQ || 50) || (!opts.noStock && m.st > 0 && q > m.st)) throw new HttpsError('failed-precondition', 'Stok berubah, sila semak semula pesanan.');
     const fs = opts.flash ? activeFs(m, now) : null;   // ⚡ Flash Sale: hanya bila ciri AKTIF & dalam tempoh (kuota ditempah selepas ini)
     if (fs && q > fs.qty) throw new HttpsError('failed-precondition', 'Kuantiti melebihi had Flash Sale (' + fs.qty + ').');
-    const unit = r2(fs ? fs.p : baseOf(m));
+    // 👥 Beli Beramai: harga beramai untuk item tawaran sahaja (bukan Flash); markup MYRIDERKU atas harga ASAL → tidak rugi.
+    const dl = (!fs && opts.deal && opts.deal.item === id) ? opts.deal : null;
+    if (dl && q > dl.maxQ) throw new HttpsError('failed-precondition', 'Kuantiti melebihi had Beli Beramai (' + dl.maxQ + ').');
+    const unit = r2(fs ? fs.p : dl ? dl.p : baseOf(m));
     if (!(unit > 0 && unit <= 5000)) throw new HttpsError('failed-precondition', 'Harga item tidak sah.');
-    const mk = vMarkup(unit);
+    const mk = vMarkup(dl ? r2(baseOf(m)) : unit);
     sub += unit * q; markup += mk * q;
-    out['i' + i] = Object.assign({ n: text(m.n, 60), q, p: unit, cp: r2(unit + mk), id }, fs ? { fs: fs.id, fq: fs.qty } : {});   // p = harga Vendor (diterima 100%), cp = harga jualan seunit kepada Customer
+    out['i' + i] = Object.assign({ n: text(m.n, 60), q, p: unit, cp: r2(unit + mk), id }, fs ? { fs: fs.id, fq: fs.qty } : {}, dl ? { bb: dl.id, vp: r2(baseOf(m)) } : {});   // p = harga Vendor (diterima 100%), cp = harga jualan seunit kepada Customer
   });
   sub = r2(sub); markup = r2(markup);
   /* 🎟️ Baucar Kedai: diskaun % pada harga Vendor (bukan item Flash) bila jumlah asal ≥ belanja minimum.
@@ -47,7 +50,7 @@ function priceCart(menu, items, opts) {
   if (vc && r2(sub + markup) >= r2(vc.min)) {
     let s2 = 0, save = 0;
     Object.values(out).forEach((x) => {
-      if (!x.fs) {
+      if (!x.fs && !x.bb) {
         const mk = r2(x.cp - x.p), u2 = r2(x.p * (100 - vc.pct) / 100);
         if (u2 > 0) { save += (x.p - u2) * x.q; x.vp = x.p; x.p = u2; x.cp = r2(u2 + mk); }
       }
@@ -80,7 +83,10 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Pasukan MYRIDERKU.');
     const flashOn = !!(deps.flash && await deps.flash.on());
     const vcIn = d.voucher ? await deps.voucher.resolve(vendorUid, d.voucher, uid) : null;   // 🎟️ Baucar Kedai (ralat jelas jika tidak sah)
-    const priced = sv ? priceCart(sv.menu, src.items, { flash: false, maxQ: sv.maxQ || 10, noStock: true }) : bo ? priceCart(bo.menu, src.items, { flash: false, maxQ: 10000, noStock: true }) : priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn });
+    const bbIn = (d.bbr && deps.beramai && !sv && !bo && !d.pukal) ? await deps.beramai.resolve(d.bbr, uid, vendorUid) : null;   // 👥 Beli Beramai
+    if (bbIn && vcIn) throw new HttpsError('failed-precondition', 'Harga Beli Beramai tidak boleh digabung dengan baucar.');
+    const priced = sv ? priceCart(sv.menu, src.items, { flash: false, maxQ: sv.maxQ || 10, noStock: true }) : bo ? priceCart(bo.menu, src.items, { flash: false, maxQ: 10000, noStock: true }) : priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn, deal: bbIn });
+    if (bbIn && !Object.values(priced.items).some((x) => x.bb)) throw new HttpsError('failed-precondition', 'Item Beli Beramai tiada dalam troli.');
     if (vcIn && !priced.vc) throw new HttpsError('failed-precondition', 'Belanja minimum untuk baucar "' + vcIn.code + '" ialah RM' + vcIn.min.toFixed(2) + '.');
     if (src.total != null && Math.abs(Number(src.total) - priced.total) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
     // MYRIDERKU Affiliate — Product Affiliate: kadar ditetapkan Vendor bagi setiap produk (vmenu.aff, 1–30%),
@@ -147,6 +153,10 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       try { await deps.voucher.reserve(vendorUid, vcIn, orderId, uid); }
       catch (e) { if (fsItems.length) await deps.flash.releaseOrder(vendorUid, orderId, fsItems); throw e; }
     }
+    if (bbIn) {
+      try { await deps.beramai.reserve(bbIn, uid, vendorUid, orderId); }
+      catch (e) { if (fsItems.length) await deps.flash.releaseOrder(vendorUid, orderId, fsItems); throw e; }
+    }
     if (pk) {
       try { await deps.katering.reserve(pk.pk.id, orderId); }
       catch (e) { if (priced.vc) await deps.voucher.release(vendorUid, priced.vc.code, orderId); throw e; }
@@ -157,6 +167,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       if (priced.vc && !(ex && ex.customerUid === uid)) await deps.voucher.release(vendorUid, priced.vc.code, orderId);
       if (fsItems.length && !(ex && ex.customerUid === uid)) await deps.flash.releaseOrder(vendorUid, orderId, fsItems);
       if (pk && !(ex && ex.customerUid === uid)) await deps.katering.release(pk.pk.id, orderId);
+      if (bbIn && !(ex && ex.customerUid === uid)) await deps.beramai.release(bbIn, uid, orderId);
       if (ex && ex.customerUid === uid) return { ok: true, orderId, ref: ex.ref, total: ex.total, fee: ex.fee || 0, duplicate: true }; // cuba semula yang selamat
       throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
     }

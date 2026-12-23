@@ -86,6 +86,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Baca sahaja — tiada wang digerakkan, tiada kunci dilepaskan automatik. Imbasan 3 kali sehari (Vercel Cron) + push Admin.' },
   { k: 'cegahTuntutan', label: '📸 Cegah Tuntutan (gambar bungkusan Vendor, bukti ambil/hantar wajib, kod serahan, had masa aduan, pihak bertanggungjawab)', built: true, def: false,
     needs: 'Sudah dibina. Tiada wang bergerak. Gambar bungkusan & bukti ke Cloudinary perlukan Cloudinary; tanpanya, gambar bungkusan tidak diwajibkan dan bukti Rider kekal cara lama.' },
+  { k: 'beliBeramai', label: '👥 Beli Beramai-ramai (harga turun bila sasaran peserta tercapai; diskaun ditanggung Vendor, markup kekal)', built: true, def: false,
+    needs: 'Tiada. Vendor buka tawaran di app Vendor; pelanggan sertai percuma & kongsi pautan.' },
   { k: 'langgananKedai', label: '🔁 Langganan Kedai (pra-pesanan Tunai dicipta automatik setiap hari pada hari & masa pilihan pelanggan)', built: true, def: false,
     needs: 'Kerja berjadual langgananJana (harian 13:23 MYT). Kedai mesti terima pra-pesanan (suis jadualPesanan HIDUP).' },
   { k: 'janaPendapatan', label: '📈 Jana Pendapatan (panduan langkah demi langkah Rider, Vendor & Affiliate; status dikira dari data sebenar)', built: true, def: false,

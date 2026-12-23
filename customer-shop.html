@@ -106,7 +106,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=142"></script>
+<script src="v81-callables.js?v=143"></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -221,7 +221,7 @@ const TAGRE=/\[#U=([\d.]+);K=([\d.]+);S=([\d.]+)\]\s?/;
 function ext(o){ const m=String(o.notes||'').match(TAGRE); if(!m) return o; return {...o,notes:String(o.notes).replace(TAGRE,''),fee:o.addr?+m[1]:undefined,km:+m[2],small:+m[3]} }
 
 if(!RKB.ok){ view('<div class="card">Sistem belum tersedia. Sila cuba sebentar lagi.</div>') }
-else RKB.loadShares().then(()=>{ const v=Q.get('v'), o=Q.get('o'), k=Q.get('kedai'), gq=Q.get('grup'); if(v&&o) track(v,o); else if(gq&&/^g[a-z0-9]{6,20}$/.test(gq)) grJoin(gq); else if(k&&/^[A-Za-z0-9_-]{6,128}$/.test(k)) home().then(async()=>{ if(shops[k]){ await openShop(k); if(Q.get('troli')) troliRestore(k); const ul=Q.get('ulang'); if(ul&&/^r[a-z0-9]{6,20}$/.test(ul)){ if(window.MRAuth){ try{ await MRAuth.require({reason:'Log masuk untuk membuka pesanan berulang anda.'}) }catch(_){ return } } ulangFill(ul) } } else toast('Kedai tidak ditemui.') }); else home() });
+else RKB.loadShares().then(()=>{ const v=Q.get('v'), o=Q.get('o'), k=Q.get('kedai'), gq=Q.get('grup'); if(v&&o) track(v,o); else if(gq&&/^g[a-z0-9]{6,20}$/.test(gq)) grJoin(gq); else if(k&&/^[A-Za-z0-9_-]{6,128}$/.test(k)) home().then(async()=>{ if(shops[k]){ await openShop(k); if(Q.get('troli')) troliRestore(k); const bq=Q.get('bbr'); if(bq&&/^b[a-z0-9]{6,20}$/.test(bq)) bbInit(bq); const ul=Q.get('ulang'); if(ul&&/^r[a-z0-9]{6,20}$/.test(ul)){ if(window.MRAuth){ try{ await MRAuth.require({reason:'Log masuk untuk membuka pesanan berulang anda.'}) }catch(_){ return } } ulangFill(ul) } } else toast('Kedai tidak ditemui.') }); else home() });
 
 /* ---------- Senarai kedai ---------- */
 /* V93: ikon garis moden (tanpa kartun) + gambar sebenar kedai + penilaian */
@@ -318,14 +318,22 @@ async function openShop(u){
   drawMenu();
 }
 const items=()=>Object.entries(menu).filter(([k,m])=>m&&m.on!==false&&m.n).sort((a,b)=>String(a[1].c||'~').localeCompare(String(b[1].c||'~'))||String(a[1].n).localeCompare(String(b[1].n)));
-function sums(){ let sub=0, total=0, markup=0,n=0; Object.entries(cart).forEach(([k,q])=>{ const m=menu[k]; if(m){ const unit=base(m), customer=RKB.vPrice(unit); sub+=unit*q; total+=customer*q; markup+=(customer-unit)*q; n+=q } }); sub=r2(sub); markup=r2(markup); total=r2(total);
+function sums(){ let sub=0, total=0, markup=0,n=0; Object.entries(cart).forEach(([k,q])=>{ const m=menu[k]; if(m){ const bb=bbOn(k,m), b0=base(m), unit=bb?BB.p:b0, customer=bb?r2(BB.p+r2(RKB.vPrice(b0)-b0)):RKB.vPrice(unit); sub+=unit*q; total+=customer*q; markup+=(customer-unit)*q; n+=q } }); sub=r2(sub); markup=r2(markup); total=r2(total);
   /* 🎟️ Baucar Kedai — sama dengan pelayan (marketplace.priceCart): diskaun % pada harga Vendor (bukan item Flash), markup kekal atas harga asal */
-  const vc=VC.v===uid&&VC.code?VC:null;
+  const vc=VC.v===uid&&VC.code&&!bbAct()?VC:null;   // 👥 Beli Beramai tidak digabung dengan baucar
   if(vc&&total>=vc.min){ let s2=0,save=0,t2=0; Object.entries(cart).forEach(([k,q])=>{ const m=menu[k]; if(!m) return; const unit=r2(base(m)), mk=r2(RKB.vPrice(unit)-unit); let u2=unit; if(!fsOk(m)){ const x=r2(unit*(100-vc.pct)/100); if(x>0){ save+=(unit-x)*q; u2=x } } s2+=u2*q; t2+=r2(u2+mk)*q }); save=r2(save); if(save>0) return {sub:r2(s2),markup,n,total:r2(r2(s2)+markup),save,code:vc.code,orig:total} }
   return {sub,markup,n,total} }
 /* Harga seunit kepada pelanggan (selepas baucar jika layak) — untuk ringkasan checkout */
-function cpOf(k){ const m=menu[k], unit=r2(base(m)), mk=r2(RKB.vPrice(unit)-unit), s=sums(); if(s.save&&!fsOk(m)){ const x=r2(unit*(100-VC.pct)/100); if(x>0) return r2(x+mk) } return r2(unit+mk) }
+function cpOf(k){ const m=menu[k], unit=r2(base(m)), mk=r2(RKB.vPrice(unit)-unit), s=sums(); if(bbOn(k,m)) return r2(BB.p+mk); if(s.save&&!fsOk(m)){ const x=r2(unit*(100-VC.pct)/100); if(x>0) return r2(x+mk) } return r2(unit+mk) }
 let VC={v:null,code:null,pct:0,min:0}, VL=[], FF={};
+/* 👥 Beli Beramai-ramai: harga beramai untuk peserta selepas sasaran tercapai (pelayan mengesahkan semula). */
+let BB=null;
+function bbAct(){ return !!(BB&&BB.v===uid&&cart[BB.item]) }
+function bbOn(k,m){ return !!(BB&&BB.v===uid&&BB.item===k&&!fsOk(m)) }
+async function bbInit(id){ try{ if(window.MRAuth){ try{ await MRAuth.require({reason:'Log masuk untuk menggunakan harga Beli Beramai.'}) }catch(_){ return } }
+  const d=(await MYRIDERKU_V81.beramai('lihat',{id})).data; if(!d||d.v!==uid) return;
+  if(d.status!=='capai'||!d.saya||!d.saya.sertai||d.saya.guna){ toast(d.status==='buka'?'Sasaran Beli Beramai belum tercapai.':!d.saya||!d.saya.sertai?'Anda belum menyertai tawaran ini.':d.saya.guna?'Harga beramai sudah digunakan.':'Tawaran Beli Beramai sudah tamat.'); return }
+  BB={id,v:d.v,item:d.item,p:d.hargaB,maxQ:d.maxQ}; if(menu[d.item]&&!cart[d.item]) cart[d.item]=1; drawMenu(); toast('👥 Harga beramai RM'+d.hargaB.toFixed(2)+' untuk '+d.nama+' (maks '+d.maxQ+')') }catch(e){ toast((e&&e.message)||'Tawaran tidak dapat dimuatkan.') } }
 /* 🔁 Pesanan Berulang: peringatan push ikut hari & slot (tiada caj automatik) */
 const HARI_S=[[1,'Isn'],[2,'Sel'],[3,'Rab'],[4,'Kha'],[5,'Jum'],[6,'Sab'],[0,'Ahd']];
 async function ulangSheet(v,items,shopName,ex){
@@ -692,9 +700,10 @@ async function place(st,s){
     // Customer menulis terus ke vorders/orders.
     await RKB.ensureGuestAuth();
     if(!window.MYRIDERKU_V81||typeof window.MYRIDERKU_V81.createMarketplaceOrder!=='function') throw new Error('Jambatan fungsi marketplace belum dimuat. Muat semula halaman.');
-    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},cabFor()?{cab:cabFor()}:{},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
+    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},cabFor()?{cab:cabFor()}:{},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},bbAct()?{bbr:BB.id}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
     try{ localStorage.removeItem(pendingKey) }catch(_){}
     if(SCH!=null&&LG.on) lgSave({vendorUid:uid,delivery:st.mode==='hantar',order:od},SCH);
+    if(bbAct()) BB=null;
     VC={v:null,code:null,pct:0,min:0}; SCH=null; PK=null; if(GR.host) GR={gid:null,host:false,data:null};
     try{ saveReorder(uid,{...cart},Object.values(its).map(i=>i.q+'× '+i.n).join(', ')) }catch(_){}
     try{ localStorage.setItem('rkb',JSON.stringify({n:nm,p:ph})); localStorage.setItem('rkb-lastsend',String(Date.now())); localStorage.setItem(SK,JSON.stringify({v:uid,o:id})) }catch(_){}

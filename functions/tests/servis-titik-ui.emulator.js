@@ -277,6 +277,34 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await c.close();
   });
 
+  await T('👥 BELI BERAMAI: Vendor buka tawaran → pelanggan sertai (sasaran tercapai) → pesan di kedai dengan harga beramai', async () => {
+    await dbPut('settings/features/beliBeramai', { on: true, by: 'ujian', at: now });
+    await dbPut('vmenu/' + kUid + '/kb1', { n: 'Kek Batik', p: 20, on: true });
+    const c = await ctx(), v = await c.newPage(); v.on('pageerror', (e) => errs.push('bb-vendor ' + e.message));
+    await v.goto('http://127.0.0.1:8088/vendor.html');
+    await v.waitForFunction(() => window.firebase && firebase.apps.some((x) => x.name === 'vendor'), null, { timeout: 30000 });
+    await v.evaluate(() => firebase.app('vendor').auth().signInWithEmailAndPassword('kedai.tk@example.test', 'Rahsia123!')); await v.reload();
+    await v.waitForSelector('#bbLink', { timeout: 40000 }); await v.click('#bbLink');
+    await v.waitForSelector('#bGo', { timeout: 40000 });
+    await v.selectOption('#bI', 'kb1'); await v.fill('#bP', '25'); await v.fill('#bT', '3');
+    await v.click('#bGo'); await v.waitForSelector('[data-id]', { timeout: 30000 });
+    const id = await v.getAttribute('[data-id]', 'data-id'); ok(/RM15\.00/.test(await v.textContent('#bb')), 'harga beramai RM15');
+    if (SHOTS) { await wait(300); await v.screenshot({ path: SHOTS + '/bb-vendor.png', fullPage: true }); }
+    await dbPut('beramai/' + id + '/ahli', { uA: now, uB: now });   // dua peserta lain (data ujian emulator)
+    const p = await c.newPage(); p.on('pageerror', (e) => errs.push('bb-pelanggan ' + e.message));
+    await p.goto('http://127.0.0.1:8088/beramai.html?id=' + id); await login(p, 'pelanggan.sv@example.test');
+    await p.waitForSelector('#bbJoin', { timeout: 40000 });
+    ok(/perlu 1 lagi/.test(await p.textContent('#bb')), 'kemajuan: ' + (await p.textContent('#bb')).slice(0, 200));
+    await p.click('#bbJoin'); await p.waitForSelector('#bbBuy', { timeout: 30000 });
+    ok(/Sasaran tercapai/.test(await p.textContent('#bb')), 'status capai');
+    if (SHOTS) { await wait(300); await p.screenshot({ path: SHOTS + '/bb-capai.png', fullPage: true }); }
+    await p.click('#bbBuy'); await p.waitForFunction(() => /harga beramai RM15\.00/i.test(document.body.textContent), null, { timeout: 40000 });
+    await p.waitForFunction(() => typeof sums === 'function' && sums().n === 1, null, { timeout: 20000 });
+    const t = await p.evaluate(() => sums().total);
+    ok(Math.abs(t - (15 + 2)) < 0.001, 'jumlah troli harga beramai + markup asal: ' + t);
+    await dbPut('settings/features/beliBeramai', null); await c.close();
+  });
+
   await T('Tiada ralat JavaScript', async () => ok(!errs.length, errs.join(' ; ')));
   for (const k of ['servisRumah', 'titikAmbil', 'hantarBarang']) await dbPut('settings/features/' + k, null);
   await br.close();
