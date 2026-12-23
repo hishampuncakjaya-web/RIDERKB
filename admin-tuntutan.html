@@ -40,7 +40,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=130"></script>
+<script src="v81-callables.js?v=131"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin');
@@ -60,21 +60,27 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
   function openT(id){
     cur=id; $('det').innerHTML='<div class="mut">Memuatkan…</div>';
     A('a_lihat',{id:id}).then(function(r){
-      var c=r.c, u=r.user, x=c.ctx||{}, open=['baru','semak','perlu_info'].indexOf(c.status)>=0;
+      var c=r.c, u=r.user, x=c.ctx||{}, open=['baru','semak','perlu_info'].indexOf(c.status)>=0, B=r.bukti, F=r.fault||{};
+      var shot=function(lbl,src,at){ return '<div style="text-align:center;font-size:11.5px">'+(src?'<a href="'+esc(src)+'" target="_blank" rel="noopener"><img alt="'+esc(lbl)+'" src="'+esc(src)+'"></a>':'<div style="width:90px;height:90px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--mut)">'+(at?'✓':'tiada')+'</div>')+'<div>'+esc(lbl)+(at?' · '+esc(dt(at)):'')+'</div></div>'; };
+      var bk=B?'<label>Bukti pesanan</label><div class="im">'+shot('Bungkusan (Kedai)',B.siap,B.siapAt)+shot('Ambil (Rider)',B.ambil,B.ambilAt)+shot('Hantar (Rider)',B.hantar,B.hantarAt)+'</div>'
+        +'<div class="mut" style="font-size:12.5px;margin-top:4px">'+(B.kodAt?'🔐 Kod serahan pelanggan disahkan '+esc(dt(B.kodAt)):'Kod serahan: tidak digunakan')+(B.selesaiAt?' · Selesai '+esc(dt(B.selesaiAt)):'')+'</div>':'';
       $('det').innerHTML='<h2>'+esc(c.no)+' · '+esc(c.catN)+' <span class="pill'+(c.late?' late':'')+'">'+esc(c.statusN)+(c.late?' · LEWAT':'')+'</span></h2>'
-        +'<div class="kv"><span>Pengguna</span><b>'+esc(u.name||'—')+' ('+esc(RL[c.role])+') · '+u.claims+' tiket</b><span>Telefon</span><b>'+esc(u.phone||'—')+'</b>'
+        +'<div class="kv"><span>Pengguna</span><b>'+esc(u.name||'—')+' ('+esc(RL[c.role])+') · '+u.claims+' tiket · '+u.ok+' diterima · '+u.no+' ditolak'+(u.frequent?' <span class="pill late">KERAP DITOLAK</span>':'')+'</b><span>Telefon</span><b>'+esc(u.phone||'—')+'</b>'
         +(c.orderId?'<span>Pesanan</span><b>#'+esc(x.ref||c.orderId)+' · '+esc(x.kind==='kedai'?'Pesanan kedai':'Penghantaran')+' · status '+esc(x.status)+' · '+esc(x.pay||'')+'</b>':'')
-        +'<span>Dihantar</span><b>'+esc(dt(c.createdAt))+'</b>'+(c.dueAt?'<span>Tarikh akhir SLA</span><b>'+esc(dt(c.dueAt))+'</b>':'')+'</div>'
+        +'<span>Dihantar</span><b>'+esc(dt(c.createdAt))+'</b>'+(c.dueAt?'<span>Tarikh akhir SLA</span><b>'+esc(dt(c.dueAt))+'</b>':'')
+        +(F.rider?'<span>Rekod Rider</span><b>'+F.rider.n+' kecuaian terbukti</b>':'')+(F.kedai?'<span>Rekod Kedai</span><b>'+F.kedai.n+' kecuaian terbukti</b>':'')
+        +'</div>'+bk
         +'<div class="m"><small>Pengguna · '+esc(dt(c.createdAt))+'</small>'+esc(c.text)+imgs(c.imgs)+'</div>'
         +c.m.map(function(m){ return '<div class="m '+(m.from==='admin'?'admin':'')+'"><small>'+(m.from==='admin'?'Admin':'Pengguna')+' · '+esc(dt(m.at))+'</small>'+esc(m.text)+imgs(m.imgs)+'</div>'; }).join('')
-        +(c.decision?'<div class="warn"><b>Keputusan:</b> '+esc(c.decision)+(c.remedyN?'<br>Tindakan: '+esc(c.remedyN):'')+'</div>':'')
+        +(c.decision?'<div class="warn"><b>Keputusan:</b> '+esc(c.decision)+(c.liableN?'<br>Pihak bertanggungjawab: '+esc(c.liableN):'')+(c.remedyN?'<br>Tindakan: '+esc(c.remedyN):'')+'</div>':'')
         +(open?'<label for="aS">Tindakan</label><select id="aS"><option value="semak">Sedang disemak (jawab pengguna)</option><option value="perlu_info">Minta maklumat tambahan</option><option value="selesai">Tutup — tuntutan diterima</option><option value="ditolak">Tutup — tuntutan ditolak</option></select>'
+          +'<div id="aLw" class="hide"><label for="aL">Pihak bertanggungjawab (ikut bukti — wajib jika diterima)</label><select id="aL"><option value="">— pilih —</option>'+Object.keys(r.liable||{}).map(function(k){ return '<option value="'+k+'">'+esc(r.liable[k])+'</option>'; }).join('')+'</select></div>'
           +'<div id="aRw" class="hide"><label for="aR">Tindakan kewangan (rekod sahaja)</label><select id="aR">'+Object.keys(REM).map(function(k){ return '<option value="'+k+'">'+esc(REM[k])+'</option>'; }).join('')+'</select></div>'
           +'<label for="aT">Mesej / keputusan bertulis kepada pengguna</label><textarea id="aT" maxlength="1000"></textarea><button class="btn" id="aGo" type="button">Hantar</button><div class="er" id="aE"></div>':'');
       if(open){
-        $('aS').onchange=function(){ $('aRw').classList.toggle('hide',['selesai','ditolak'].indexOf(this.value)<0); };
+        $('aS').onchange=function(){ var cl=['selesai','ditolak'].indexOf(this.value)<0; $('aRw').classList.toggle('hide',cl); $('aLw').classList.toggle('hide',cl); };
         $('aGo').onclick=function(){ var b=this; b.disabled=true; $('aE').textContent='';
-          A('a_jawab',{id:id,status:$('aS').value,text:$('aT').value,remedy:$('aR').value}).then(function(){ openT(id); loadList(); }).catch(function(e){ $('aE').textContent=e.message; b.disabled=false; }); };
+          A('a_jawab',{id:id,status:$('aS').value,text:$('aT').value,remedy:$('aR').value,liable:$('aL').value}).then(function(){ openT(id); loadList(); }).catch(function(e){ $('aE').textContent=e.message; b.disabled=false; }); };
       }
     }).catch(function(e){ $('det').innerHTML='<div class="er">'+esc(e.message)+'</div>'; });
   }

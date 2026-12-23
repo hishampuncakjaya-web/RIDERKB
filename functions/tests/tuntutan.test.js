@@ -95,7 +95,7 @@ const TC = (uid, data, tok) => call('tuntutan', uid, data, tok);
   await T('Tutup tiket wajib keputusan bertulis; keputusan & tindakan direkod; TIADA wang/wallet/ledger berubah', async () => {
     await fails(TC('A1', { op: 'a_jawab', id: id1, status: 'selesai', text: 'ok' }, ADMIN), 'invalid-argument', /Keputusan bertulis/);
     const before = JSON.stringify([await val('customers/C1/wallet'), await val('riders/R1/wallet'), await val('vendors/VEND01/wallet'), await val('ledger'), await val('refundQueue')]);
-    await TC('A1', { op: 'a_jawab', id: id1, status: 'selesai', text: 'Tuntutan diterima. Bayaran RM25 akan dipulangkan dalam 3 hari bekerja.', remedy: 'refund_manual' }, ADMIN);
+    await TC('A1', { op: 'a_jawab', id: id1, status: 'selesai', text: 'Tuntutan diterima. Bayaran RM25 akan dipulangkan dalam 3 hari bekerja.', remedy: 'refund_manual', liable: 'kedai' }, ADMIN);
     const after = JSON.stringify([await val('customers/C1/wallet'), await val('riders/R1/wallet'), await val('vendors/VEND01/wallet'), await val('ledger'), await val('refundQueue')]);
     const c = await val('claims/' + id1);
     expect(c.status === 'selesai' && c.remedy === 'refund_manual' && /dipulangkan/.test(c.decision) && !(await val('claimsOpen/' + id1)) && before === after, before + ' / ' + after);

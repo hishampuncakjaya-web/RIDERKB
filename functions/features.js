@@ -84,6 +84,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Tiada wang bergerak automatik — refund/pelarasan tetap dibuat Admin melalui aliran sedia ada. Bukti gambar perlukan Cloudinary.' },
   { k: 'penjagaTersekat', label: '🛡️ Penjaga Tersekat (amaran perkara menunggu terlalu lama, status permohonan untuk pengguna, kunci wallet tanpa pesanan aktif)', built: true, def: false,
     needs: 'Sudah dibina. Baca sahaja — tiada wang digerakkan, tiada kunci dilepaskan automatik. Imbasan 3 kali sehari (Vercel Cron) + push Admin.' },
+  { k: 'cegahTuntutan', label: '📸 Cegah Tuntutan (gambar bungkusan Vendor, bukti ambil/hantar wajib, kod serahan, had masa aduan, pihak bertanggungjawab)', built: true, def: false,
+    needs: 'Sudah dibina. Tiada wang bergerak. Gambar bungkusan & bukti ke Cloudinary perlukan Cloudinary; tanpanya, gambar bungkusan tidak diwajibkan dan bukti Rider kekal cara lama.' },
   { k: 'wrapped', label: '🎁 MYRIDERKU Wrapped (ringkasan tahunan untuk dikongsi)', built: true, def: false,
     needs: 'Sudah dibina. Dikira dari pesanan selesai sebenar; kad boleh dikongsi ke WhatsApp. Tiada wang atau kadar komisen dipaparkan.' },
   { k: 'pindahWang', label: 'Pindah Wang', built: false, needs: 'Belum dibina — perlu polisi, keselamatan & kelulusan Pengasas.' },

@@ -117,7 +117,7 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     await a.selectOption('#aS', 'selesai'); await a.fill('#aT', 'ok');
     await a.evaluate(() => document.getElementById('aGo').click());
     await a.waitForFunction(() => /Keputusan bertulis wajib/.test(document.getElementById('aE').textContent), null, { timeout: 15000 });
-    await a.selectOption('#aR', 'refund_manual'); await a.fill('#aT', 'Tuntutan diterima. RM8.80 akan dipulangkan ke akaun anda dalam 3 hari bekerja.');
+    await a.selectOption('#aL', 'kedai'); await a.selectOption('#aR', 'refund_manual'); await a.fill('#aT', 'Tuntutan diterima. RM8.80 akan dipulangkan ke akaun anda dalam 3 hari bekerja.');
     await a.evaluate(() => document.getElementById('aGo').click());
     await a.waitForFunction(() => /Keputusan:/.test(document.getElementById('det').textContent), null, { timeout: 20000 });
     if (SHOTS) await a.screenshot({ path: SHOTS + '/tn-admin.png' });

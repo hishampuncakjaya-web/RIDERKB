@@ -191,10 +191,10 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="mrk-sound.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=130"></script>
+<script src="v81-callables.js?v=131"></script>
 <script src="mrk-wrapped.js?v=1" data-role="rider" defer></script>
 <script src="mrk-hebahan.js?v=2"></script>
-<script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=2"></script>
+<script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script>
 <script src="myriderku-pro.js?v=20-ui"></script>
 <script src="wallet-history.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
@@ -448,7 +448,7 @@ function riderEarningsRows(o){
 const RST={baru:'Baru',diterima:'Ke kedai',diambil:'Dalam penghantaran',selesai:'Selesai',batal:'Dibatalkan'};
 function card(o){
   const ok=eligible(o), C=contacts[o.k]||{}, ph=RKB.phoneOf(o,C), rv=C.recv||o.recv||'';
-  let nx=o.status==='baru'?(ok?['terima','Terima order','grn']:['lock','Wallet tidak mencukupi · tersedia '+rm(walletAvailable())+', perlu '+rm(o.need),'gry']):{diterima:(o.pickPhoto?['diambil',+o.vendorPay>0&&!o.vendorPaidAt?'Barang dah diambil · bayar kedai '+rm(o.vendorPay)+' dari wallet':'Barang dah diambil','blu']:null),diambil:(o.dropPhoto?['selesai',o.pay==='cash'?'Terima tunai '+rm(cashDue(o))+' & selesai':'Hantar selesai','grn']:null)}[o.status];
+  let nx=o.status==='baru'?(ok?['terima','Terima order','grn']:['lock','Wallet tidak mencukupi · tersedia '+rm(walletAvailable())+', perlu '+rm(o.need),'gry']):{diterima:(o.pickPhoto?['diambil',+o.vendorPay>0&&!o.vendorPaidAt?'Barang dah diambil · bayar kedai '+rm(o.vendorPay)+' dari wallet':'Barang dah diambil','blu']:null),diambil:(o.dropPhoto||o.dropCode?['selesai',o.pay==='cash'?'Terima tunai '+rm(cashDue(o))+' & selesai':'Hantar selesai','grn']:null)}[o.status];
   // Pesanan Marketplace: Rider hanya boleh ambil barang selepas kedai sahkan setiap item dan tanda Siap (dikuatkuasa juga di backend).
   const vWait=o.status==='diterima'&&o.marketplace&&!['siap','selesai'].includes(o.vendorStatus), vc=o.vendorCheck||{};
   if(vWait) nx=['lock','Menunggu kedai sahkan item'+(vc.total?' ('+(+vc.done||0)+'/'+vc.total+')':'')+' & tanda Siap','gry'];
@@ -465,7 +465,7 @@ function card(o){
   ${riderEarningsRows(o)}
   ${o.status==='selesai'&&RKB.confState(o)?`<div class="row"><span>Pengesahan</span><span>${esc(RKB.confState(o).t)}</span></div>`:''}
   <div class="acts">${nx?`<button class="btn ${nx[2]} full" data-a="${nx[0]}" data-k="${o.k}" ${nx[0]==='lock'?'disabled':''}>${nx[1]}</button>`:''}${o.status==='baru'&&o.offered?`<button class="btn gry full" data-a="tolak" data-k="${o.k}">Tolak tawaran</button>`:''}${mine(o)&&o.pay==='cash'&&o.status==='diambil'&&o.arrivedDropAt&&!cashOpen(o)?`<button class="btn gry full" data-a="nopay" data-k="${o.k}">Pelanggan tidak bayar</button>`:''}
-  ${mine(o)&&o.status==='diterima'&&!o.arrivedAt?`<button class="btn blu full" data-a="arrive" data-k="${o.k}">Dah sampai di lokasi ambil</button>`:''}${mine(o)&&o.status==='diterima'&&o.arrivedAt&&!o.pickPhoto?`<button class="btn blu full" data-a="proofP" data-k="${o.k}">Ambil gambar barang</button>`:''}${mine(o)&&o.status==='diambil'&&!o.arrivedDropAt?`<button class="btn blu full" data-a="arriveD" data-k="${o.k}">Dah sampai di lokasi hantar</button>`:''}${mine(o)&&o.status==='diambil'&&o.arrivedDropAt&&!o.dropPhoto?`<button class="btn blu full" data-a="proofD" data-k="${o.k}">Ambil gambar bukti hantar</button>`:''}</div>
+  ${mine(o)&&o.status==='diterima'&&!o.arrivedAt?`<button class="btn blu full" data-a="arrive" data-k="${o.k}">Dah sampai di lokasi ambil</button>`:''}${mine(o)&&o.status==='diterima'&&o.arrivedAt&&!o.pickPhoto?`<button class="btn blu full" data-a="proofP" data-k="${o.k}">Ambil gambar barang</button>`:''}${mine(o)&&o.status==='diambil'&&!o.arrivedDropAt?`<button class="btn blu full" data-a="arriveD" data-k="${o.k}">Dah sampai di lokasi hantar</button>`:''}${mine(o)&&o.status==='diambil'&&o.arrivedDropAt&&!o.dropPhoto&&!o.dropCode?`<button class="btn blu full" data-a="proofD" data-k="${o.k}">Ambil gambar bukti hantar</button><button class="btn full" data-a="kodD" data-k="${o.k}" style="margin-top:6px">🔐 Masukkan kod serahan pelanggan</button>`:''}</div>
   ${active(o)?`<div class="acts" style="margin-top:8px"><a class="btn gry sm" href="tel:+${RKB.tel(ph)}">Telefon</a><a class="btn gry sm" target="_blank" href="https://wa.me/${RKB.tel(ph)}">WhatsApp</a><a class="btn blu sm" target="_blank" href="${RKB.gmNav(o.status==='diterima'?p:d)}">${o.status==='diterima'?'Navigasi ke Ambil':'Navigasi ke Hantar'}</a><a class="btn gry sm" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${RKB.f6(o.status==='diterima'?p:d)}&navigate=yes">Waze</a>${(()=>{ const m=String(rv).match(/\+?\d[\d\s-]{7,14}\d/), rp=m?RKB.tel(m[0]):''; return rp?`<a class="btn gry sm" href="tel:+${rp}">Telefon penerima</a><a class="btn gry sm" target="_blank" href="https://wa.me/${rp}">WhatsApp penerima</a>`:'' })()}</div>
   <div class="acts"><details class="more" style="flex:1 1 auto"><summary class="btn gry sm" style="display:block">Lagi</summary><div class="acts"><button class="btn gry sm" data-a="show" data-k="${o.k}">Lihat di peta</button><a class="btn gry sm" target="_blank" href="${RKB.gmNav(p)}">Ke Ambil</a><a class="btn gry sm" target="_blank" href="${RKB.gmNav(d)}">Ke Hantar</a><a class="btn gry sm" target="_blank" href="${RKB.gmFull(p,d,o.vehicle)}">Laluan penuh</a></div></details><button class="btn gry sm" data-a="chat" data-k="${o.k}" style="flex:0 0 auto">Chat</button><button class="btn gry sm" data-a="sos" data-k="${o.k}" style="flex:0 0 auto">SOS</button></div>`:''}</div></details>`;
 }
@@ -505,6 +505,7 @@ $('#list').onclick=async e=>{
   if(a==='tolak'){ b.disabled=true; try{ await MYRIDERKU_V81.riderDecline(k); toast('Tawaran ditolak. Order dihantar kepada rider lain.') }catch(err){ toast('Gagal: '+(err.message||err.code)) } render(); return }
   if(a==='show'){ sel=k; updMap(); window.scrollTo({top:0,behavior:'smooth'}); return }
   if(a==='nopay'){ await reportNoPay(k); return }
+  if(a==='kodD'){ const c=prompt('Masukkan kod serahan 4 digit daripada pelanggan (minta selepas barang diserahkan):',''); if(c==null) return; try{ await MYRIDERKU_V81.bukti('kod_sah',{orderId:k,kod:c}); toast('🔐 Kod sah. Tekan "Hantar selesai" ✅'); render() }catch(err){ toast(err.message||'Kod gagal disahkan') } return }
   if(a==='arrive'||a==='arriveD'||a==='proofP'||a==='proofD'){
     if(a==='arriveD'){ const fd=tooFar(orders[k]||{pick:{},drop:{lat:0,lng:0}}); if(fd!=null){ toast('Anda masih '+fd+' m dari lokasi hantar (had '+dropR()+' m). Dekati lokasi dulu 📍'); return } }
     const drop=(a==='arriveD'||a==='proofD'); proofK=k; proofT=drop?'D':'P'; $('#proofIn').value=''; $('#proofIn').click();   // kamera terus dibuka

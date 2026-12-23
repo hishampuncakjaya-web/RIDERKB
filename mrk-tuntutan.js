@@ -109,7 +109,7 @@
             + '<div class="mut">' + (c.ref ? 'Pesanan #' + esc(c.ref) + ' · ' : '') + 'Dihantar ' + esc(dt(c.createdAt)) + (openSt ? ' · disemak sejak ' + ago(c.createdAt) + (c.dueAt ? ' · dijangka ' + esc(dt(c.dueAt)) : '') : '') + '</div>'
             + '<div class="m">' + esc(c.text) + (c.imgs.length ? '<div class="im">' + c.imgs.map(function (u) { return '<img alt="Bukti" src="' + esc(u) + '">'; }).join('') + '</div>' : '') + '</div>'
             + c.m.map(function (m) { return '<div class="m ' + (m.from === 'admin' ? 'admin' : '') + '"><small>' + (m.from === 'admin' ? 'Admin MYRIDERKU' : 'Anda') + ' · ' + esc(dt(m.at)) + '</small>' + esc(m.text) + (m.imgs && m.imgs.length ? '<div class="im">' + m.imgs.map(function (u) { return '<img alt="Bukti" src="' + esc(u) + '">'; }).join('') + '</div>' : '') + '</div>'; }).join('')
-            + (c.decision ? '<div class="dec"><b>Keputusan:</b> ' + esc(c.decision) + (c.remedyN ? '<br><span class="mut">Tindakan: ' + esc(c.remedyN) + '</span>' : '') + '</div>' : '')
+            + (c.decision ? '<div class="dec"><b>Keputusan:</b> ' + esc(c.decision) + (c.liableN ? '<br><span class="mut">Pihak bertanggungjawab: ' + esc(c.liableN) + '</span>' : '') + (c.remedyN ? '<br><span class="mut">Tindakan: ' + esc(c.remedyN) + '</span>' : '') + '</div>' : '')
             + (openSt ? '<label>Tambah maklumat</label><textarea maxlength="800" data-r="1" style="min-height:70px"></textarea><div class="row"><button class="lk" type="button" data-send="1">Hantar maklumat ›</button><button class="lk" type="button" data-x="1" style="color:#5f6b7f">Batalkan tuntutan</button></div><div class="er"></div>' : '')
             + '</div>';
         }).join('');

@@ -189,10 +189,10 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=130"></script>
+<script src="v81-callables.js?v=131"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=2"></script>
-<script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=2"></script>
+<script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="myriderku-pro.js?v=20-ui"></script>
@@ -598,6 +598,11 @@ $('#olist').addEventListener('change',async e=>{
   try{ const r=await MYRIDERKU_V81.vendorCheck(c.dataset.id,c.dataset.chk,c.checked); const p=r&&r.data&&r.data.check; if(p&&p.done===p.total) toast('Semua item disahkan ✅ Tekan "Dah siap".'); }
   catch(err){ c.checked=!c.checked; toast('Gagal: '+(err.message||err.code)); } finally{ c.disabled=false; }
 });
+/* 📸 Bukti Serahan (suis cegahTuntutan): gambar bungkusan semasa Siap — dimampatkan, dimuat naik oleh pelayan ke Cloudinary. */
+window.__BK=null; setTimeout(()=>{ try{ if(MYRIDERKU_V81.bukti) MYRIDERKU_V81.bukti('status',{}).then(r=>{ window.__BK=r.data||null }).catch(()=>{}) }catch(_){} },2500);
+function packShot(id){ return new Promise((res,rej)=>{ const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.setAttribute('capture','environment');
+  i.onchange=async()=>{ try{ const f=i.files&&i.files[0]; if(!f) return rej(new Error('Tiada gambar dipilih.')); const d=await RKB.compressImg(f,900,.6); await MYRIDERKU_V81.bukti('siap',{orderId:id,img:d}); res() }catch(er){ rej(er) } };
+  i.addEventListener('cancel',()=>rej(new Error('Gambar bungkusan diperlukan sebelum menanda Siap.'))); i.click() }) }
 $('#olist').onclick=async e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const id=b.dataset.id,o=orders[id];if(!o)return;
   if(b.dataset.a==='chat'){ if(window.MRChat) MRChat.open(id,{title:'Pelanggan #'+(o.ref||'')}); return }
@@ -614,7 +619,9 @@ $('#olist').onclick=async e=>{
       const why=prompt('Sebab tolak (cth: stok habis):','');if(why===null)return;
       await MYRIDERKU_V81.vendorStatus(id,'reject',0,(why||'Ditolak kedai').trim().slice(0,120));toast('Order ditolak');
     }else if(b.dataset.a==='pok'){await MYRIDERKU_V81.jadual('preOk',{orderId:id});toast('Pra-pesanan disahkan ✅ Pelanggan dimaklumkan.')
-    }else if(b.dataset.a==='rdy'){await MYRIDERKU_V81.vendorStatus(id,'ready');toast('Ditanda siap 🍽️')}
+    }else if(b.dataset.a==='rdy'){
+      if(window.__BK&&__BK.pack&&o.delivery===true&&!o.packPhoto){ toast('📸 Ambil gambar bungkusan dahulu'); await packShot(id); toast('Gambar bungkusan disimpan ✅'); }   /* 📸 Fasa A: bukti sebelum diserahkan kepada Rider */
+      await MYRIDERKU_V81.vendorStatus(id,'ready');toast('Ditanda siap 🍽️')}
     else if(b.dataset.a==='fin'){await MYRIDERKU_V81.vendorStatus(id,'complete');toast('Selesai 🎉')}
     else if(b.dataset.a==='can'){
       const why=prompt('Sebab batal:','');if(why===null)return;
