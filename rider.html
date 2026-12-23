@@ -194,8 +194,8 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="mrk-sound.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=156"></script><script src="mrk-standby.js?v=1"></script>
-<script src="mrk-pantas.js?v=1"></script>
+<script src="v81-callables.js?v=157"></script><script src="mrk-standby.js?v=1"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-petunjuk.js?v=1"></script>
 <script>(function sb(n){ if(window.MRKStandby&&window.MYRIDERKU_V81&&document.getElementById('sbBox')){ MRKStandby.card(document.getElementById('sbBox')); if(window.MRKPantas) MRKPantas.zon(document.getElementById('zsBox')); return; } if(n<40) setTimeout(function(){sb(n+1)},500); })(0);</script>
 <script src="mrk-wrapped.js?v=1" data-role="rider" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
@@ -475,7 +475,7 @@ function card(o){
   <div class="row"><span>Pendapatan penghantaran</span><b>${rm(RKB.riderPay(o))}${o.rain?' (hujan)':''}</b></div>
   ${riderEarningsRows(o)}
   ${o.status==='selesai'&&RKB.confState(o)?`<div class="row"><span>Pengesahan</span><span>${esc(RKB.confState(o).t)}</span></div>`:''}
-  <div class="acts">${nx?`<button class="btn ${nx[2]} full" data-a="${nx[0]}" data-k="${o.k}" ${nx[0]==='lock'?'disabled':''}>${nx[1]}</button>`:''}${o.status==='baru'&&o.offered?`<button class="btn gry full" data-a="tolak" data-k="${o.k}">Tolak tawaran</button>`:''}${mine(o)&&o.pay==='cash'&&o.status==='diambil'&&o.arrivedDropAt&&!cashOpen(o)?`<button class="btn gry full" data-a="nopay" data-k="${o.k}">Pelanggan tidak bayar</button>`:''}${PC.on&&mine(o)&&o.status==='diambil'&&o.arrivedDropAt?`<button class="btn gry full" data-a="lapor" data-k="${o.k}">⚠️ Pelanggan tidak dapat dihubungi</button>`:''}
+  <div class="acts">${nx?`<button class="btn ${nx[2]} full" data-a="${nx[0]}" data-k="${o.k}" ${nx[0]==='lock'?'disabled':''}>${nx[1]}</button>`:''}${o.status==='baru'&&o.offered?`<button class="btn gry full" data-a="tolak" data-k="${o.k}">Tolak tawaran</button>`:''}${mine(o)&&o.pay==='cash'&&o.status==='diambil'&&o.arrivedDropAt&&!cashOpen(o)?`<button class="btn gry full" data-a="nopay" data-k="${o.k}">Pelanggan tidak bayar</button>`:''}${PC.on&&mine(o)&&o.status==='diambil'&&o.arrivedDropAt?`<button class="btn gry full" data-a="lapor" data-k="${o.k}">⚠️ Pelanggan tidak dapat dihubungi</button>`:''}${PH&&mine(o)&&['diterima','diambil'].includes(o.status)&&o.drop?`<button class="btn gry full" data-a="petunjuk" data-k="${o.k}">📍 Petunjuk lokasi pelanggan</button>`:''}
   ${mine(o)&&o.tb&&(o.status==='diterima'||o.status==='diambil')?`<button class="btn ${o.tb.resit?'gry':'blu'} full" data-a="tbResit" data-k="${o.k}">🧾 ${o.tb.resit?'Hantar semula resit':'Hantar resit belian'}</button>`:''}
   ${mine(o)&&o.status==='diterima'&&!o.arrivedAt?`<button class="btn blu full" data-a="arrive" data-k="${o.k}">Dah sampai di lokasi ambil</button>`:''}${mine(o)&&o.status==='diterima'&&o.arrivedAt&&!o.pickPhoto?`<button class="btn blu full" data-a="proofP" data-k="${o.k}">Ambil gambar barang</button>`:''}${mine(o)&&o.status==='diambil'&&!o.arrivedDropAt?`<button class="btn blu full" data-a="arriveD" data-k="${o.k}">Dah sampai di lokasi hantar</button>`:''}${mine(o)&&o.status==='diambil'&&o.arrivedDropAt&&!o.dropPhoto&&!o.dropCode?`<button class="btn blu full" data-a="proofD" data-k="${o.k}">Ambil gambar bukti hantar</button><button class="btn full" data-a="kodD" data-k="${o.k}" style="margin-top:6px">🔐 Masukkan kod serahan pelanggan</button>`:''}</div>
   ${active(o)?`<div class="acts" style="margin-top:8px"><a class="btn gry sm" href="tel:+${RKB.tel(ph)}">Telefon</a><a class="btn gry sm" target="_blank" href="https://wa.me/${RKB.tel(ph)}">WhatsApp</a><a class="btn blu sm" target="_blank" href="${RKB.gmNav(o.status==='diterima'?p:d)}">${o.status==='diterima'?'Navigasi ke Ambil':'Navigasi ke Hantar'}</a><a class="btn gry sm" target="_blank" rel="noopener" href="https://waze.com/ul?ll=${RKB.f6(o.status==='diterima'?p:d)}&navigate=yes">Waze</a>${(()=>{ const m=String(rv).match(/\+?\d[\d\s-]{7,14}\d/), rp=m?RKB.tel(m[0]):''; return rp?`<a class="btn gry sm" href="tel:+${rp}">Telefon penerima</a><a class="btn gry sm" target="_blank" href="https://wa.me/${rp}">WhatsApp penerima</a>`:'' })()}</div>
@@ -500,7 +500,8 @@ function ocOpen(k){ const o=list().find(x=>x.k===k); if(!o) return; popK=k; cons
 function ocSync(L){ if(!popK) return; const o=(L||[]).find(x=>x.k===popK); if(!o){ ocClose(); return } ocFill(o); }
 document.addEventListener('click',e=>{ const s=e.target.closest&&e.target.closest('#list summary.order-summary'); if(!s) return; e.preventDefault(); const d=s.closest('details[data-k]'); if(d) ocOpen(d.getAttribute('data-k')); });
 /* 🧺 Hantar Berkumpulan (riderOffers.kumpul) + 🛡️ lencana Pelanggan dipercayai (percaya.lencana) — paparan sahaja */
-let PC={on:false,ok:{}}, OFR={}, pcKey='', pcAt=0, ofrRef=null;
+let PC={on:false,ok:{}}, OFR={}, pcKey='', pcAt=0, ofrRef=null, PH=false;   /* 📍 PH = suis petunjukLokasi */
+try{ MYRIDERKU_V81.featureFlags().then(r=>{ PH=!!(r&&r.data&&r.data.flags&&r.data.flags.petunjukLokasi); if(PH) render() }).catch(()=>{}) }catch(_){}
 function ofrWatch(){ if(ofrRef||!user) return; ofrRef=db.ref('riderOffers/'+user.uid); ofrRef.on('value',s=>{ OFR=s.val()||{}; render() },()=>{}); }
 function pcLoad(L){ const ids=L.map(o=>o.k).filter(Boolean).slice(0,20), key=ids.join(',');
   if(!ids.length||(key===pcKey&&Date.now()-pcAt<120000)) return; pcKey=key; pcAt=Date.now();
@@ -524,6 +525,7 @@ $('#list').onclick=async e=>{
   if(a==='tolak'){ b.disabled=true; try{ await MYRIDERKU_V81.riderDecline(k); toast('Tawaran ditolak. Order dihantar kepada rider lain.') }catch(err){ toast('Gagal: '+(err.message||err.code)) } render(); return }
   if(a==='show'){ sel=k; updMap(); window.scrollTo({top:0,behavior:'smooth'}); return }
   if(a==='nopay'){ await reportNoPay(k); return }
+  if(a==='petunjuk'){ if(window.MRKPetunjuk) MRKPetunjuk.rider(k); return }
   if(a==='lapor'){ const c=prompt('Sebab laporan (taip nombor):\n1 = Tidak menjawab panggilan / tiada di lokasi\n2 = Alamat palsu / tidak wujud\n3 = Lain-lain\n\nPastikan anda sudah cuba telefon & WhatsApp sekurang-kurangnya 5 minit.','1'); if(c==null) return;
     const sb={1:'tidak_jawab',2:'alamat_palsu',3:'lain'}[String(c).trim()]; if(!sb) return toast('Pilih 1, 2 atau 3.'); const nt=prompt('Catatan ringkas (pilihan):','')||'';
     try{ const r=await MYRIDERKU_V81.percaya('lapor',{orderId:k,sebab:sb,nota:nt}); toast((r.data&&r.data.msg)||'Laporan dihantar.') }catch(err){ toast(err.message||'Laporan gagal.') } return }

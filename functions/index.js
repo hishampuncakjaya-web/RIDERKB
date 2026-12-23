@@ -1130,6 +1130,7 @@ const borong = require("./borong")(db, requireAuth, isAdmin, { feat, kawasan, me
 exports.borong = onCall({ region: REGION, timeoutSeconds: 60 }, borong.api.borong);
 const cadangan = require("./cadangan")(db, requireAuth, isAdmin, { feat, media: social.media, push });
 exports.cadangan = onCall({ region: REGION, timeoutSeconds: 60 }, cadangan.api.cadangan);
+exports.petunjuk = onCall({ region: REGION, timeoutSeconds: 60, secrets: ["CLOUDINARY_API_SECRET"] }, require("./petunjuk")(db, requireAuth, { feat, media: social.media }).petunjuk);   /* 📍 Petunjuk Lokasi Rumah */
 const tolong = require("./tolong")(db, requireAuth, isAdmin, { feat, media: social.media, push });
 exports.tolong = onCall({ region: REGION, timeoutSeconds: 60 }, tolong.api.tolong);
 exports.tbAuto = onSchedule({ schedule: "every 30 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await tolong.proses(Date.now()); });   // 🛍️ sahkan automatik tuntutan Tolong Belikan selepas 2 jam
