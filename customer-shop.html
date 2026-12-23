@@ -116,6 +116,7 @@ body{padding-bottom:90px}
 <script src="mrk-grow.js?v=4"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=5"></script>
+<script src="mrk-hidup.js?v=2"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -287,7 +288,17 @@ async function home(){
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>';
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
-    view(h); ulHome(); mhLink(); jdHome(); pkHome(); hotHome(!query&&activeCat==='Semua'); adHome(!query&&activeCat==='Semua');
+    view(h);
+    /* ✨ Suasana hidup — data sebenar sahaja */
+    if(window.MRKHidup&&!query&&activeCat==='Semua'){ try{
+      MRKHidup.search($('#bizSearch'),[...new Set([...open.map(([,s])=>s.name),...FL.items.map(x=>x.n),...promos.map(([,s])=>s.promo)])].filter(Boolean).map(x=>String(x).slice(0,32)).sort(()=>Math.random()-.5));
+      document.querySelectorAll('.fs-card,.mk-promo:not(.mk-fav)').forEach(c=>c.classList.add('mh-shine'));
+      if(FL.on) MRKHidup.live({flash:FL.items.filter(x=>shops[x.v]&&shops[x.v].open).map(x=>Object.assign({},x,{pv:RKB.vPrice(x.p),pv0:RKB.vPrice(x.base)}))});
+      MRKHidup.promo({flash:FL.on?FL.items.filter(x=>shops[x.v]&&shops[x.v].open).map(x=>Object.assign({},x,{pv:RKB.vPrice(x.p),pv0:RKB.vPrice(x.base)})):[],
+        promos:promos.map(([u,s])=>({shop:s.name,cat:s.cat,promo:s.promo})),
+        go:k=>{ const e=document.querySelector(k==='flash'?'.fs-h':'.mk-promo:not(.mk-fav)'); if(e) e.scrollIntoView({behavior:'smooth',block:'center'}) }});
+    }catch(_){} }
+    ulHome(); mhLink(); jdHome(); pkHome(); hotHome(!query&&activeCat==='Semua'); adHome(!query&&activeCat==='Semua');
     if(window.MRKGrow) MRKGrow.shop($('#v'),{query,empty:!filtered.length});
     try{ if(window.MRKHebahan&&RKB.auth&&RKB.auth.currentUser) MRKHebahan.start('customer',document.querySelector('.pad')); }catch(_){}   /* Hebahan Admin */
     try{ if(window.MRKSokongan&&RKB.auth&&RKB.auth.currentUser) MRKSokongan.start('customer',document.querySelector('.pad')); }catch(_){}

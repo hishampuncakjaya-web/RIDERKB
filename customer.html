@@ -329,7 +329,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=147"></script>
 <script src="mrk-wrapped.js?v=1" data-role="customer" defer></script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script><script src="mrk-hidup.js?v=2"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=1-mg"></script>
 <script>
@@ -360,6 +360,13 @@ if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
   {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
 ]);
 if(window.MRPro&&MRPro.community) MRPro.community(document.getElementById('proKom'),'customer');
+/* ✨ Suasana hidup: ikon menu melambai + pop-up/gelembung Flash Sale SEBENAR (tiada data rekaan) */
+if(window.MRKHidup){ MRKHidup.grid(document.getElementById('proGrid'));
+  (function fl(n){ var V=window.MYRIDERKU_V81; if(!V||!V.flash||!window.RKB||!RKB.vPrice){ if(n<20) setTimeout(function(){fl(n+1)},500); return; }
+    V.flash('list',{}).then(function(r){ var x=r&&r.data; if(!x||!x.enabled) return;
+      var its=(x.items||[]).map(function(i){return Object.assign({},i,{pv:RKB.vPrice(i.p),pv0:RKB.vPrice(i.base)})});
+      MRKHidup.live({flash:its,tile:'Beli di Kedai',strip:document.getElementById('proGrid')});
+      MRKHidup.promo({flash:its,delay:1800,go:function(){location.href='customer-shop.html'}}) },function(){}); })(0); }
 if(window.MRPro&&MRPro.fab) MRPro.fab('customer',{bottom:210});   /* MYRIDERKU AI terapung */
 /* Jemput Peniaga untuk Pelanggan: dipaparkan hanya bila suis Admin jemputPeniaga AKTIF (tiada butang hiasan). */
 (function tryInv(n){ const V=window.MYRIDERKU_V81; if(!V||!V.featureFlags){ if(n<20) setTimeout(()=>tryInv(n+1),500); return; }

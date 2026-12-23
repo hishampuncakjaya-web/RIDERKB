@@ -1,0 +1,166 @@
+/* MYRIDERKU — ✨ Suasana Hidup (Pelanggan). Kos sifar, DATA SEBENAR sahaja (tiada promosi rekaan).
+   - Ikon grid menu "melambai" satu-satu, lencana berdenyut, maklum balas tekan (tekan → mengecil & riak)
+   - Carian: placeholder bertukar-tukar daripada nama kedai/kategori/promosi sebenar
+   - Pop-up promosi harian (sekali sehari setiap peranti) — HANYA jika ada Flash Sale / promosi kedai sebenar
+   - Gelembung terapung Flash Sale dengan kiraan masa (boleh ditutup) — hanya jika Flash Sale aktif
+   - Menghormati "kurangkan gerakan" pada telefon.
+   API: MRKHidup.grid(el) · MRKHidup.search(input, words) · MRKHidup.promo({flash:[...], promos:[...], go}) */
+(function () {
+  'use strict';
+  var d = document, W = window;
+  var RM = W.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rm(n) { return 'RM' + (+n || 0).toFixed(2); }
+  function css() {
+    if (d.getElementById('mrkHidupS')) return;
+    var s = d.createElement('style'); s.id = 'mrkHidupS';
+    s.textContent = ''
+      + '@keyframes mhWave{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-6deg)}50%{transform:translateY(0) rotate(5deg)}75%{transform:translateY(-2px) rotate(-2deg)}}'
+      + '@keyframes mhPulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.6)}70%{box-shadow:0 0 0 8px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}'
+      + '@keyframes mhBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}'
+      + '@keyframes mhShine{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(260%) skewX(-20deg)}}'
+      + '@keyframes mhIn{0%{opacity:0;transform:scale(.7) translateY(30px)}70%{transform:scale(1.04)}100%{opacity:1;transform:none}}'
+      + '@keyframes mhSpark{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(120px) rotate(320deg);opacity:0}}'
+      + '@keyframes mhRip{to{transform:scale(3.2);opacity:0}}'
+      + '@keyframes mhGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(245,158,11,0))}50%{filter:drop-shadow(0 0 8px rgba(245,158,11,.75))}}'
+      + '.mh-wave{animation:mhWave .9s ease}'
+      + '.mrp-n,.mh-badge{animation:mhPulse 1.8s infinite}'
+      + '.mh-press{transition:transform .12s ease}.mh-press:active{transform:scale(.93)}'
+      + '.mh-rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);width:40px;height:40px;margin:-20px 0 0 -20px;pointer-events:none;animation:mhRip .55s ease-out forwards}'
+      + '.mh-shine{position:relative;overflow:hidden}.mh-shine::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:mhShine 3.2s infinite;pointer-events:none}'
+      + '.fs-h{animation:mhGlow 2s infinite}'
+      + '#mhPop{position:fixed;inset:0;z-index:9800;background:rgba(5,12,24,.62);display:flex;align-items:center;justify-content:center;padding:22px}'
+      + '#mhPop .bx{position:relative;width:100%;max-width:360px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#7A0F1C 0%,#C2410C 55%,#F59E0B 100%);color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.4);animation:mhIn .55s cubic-bezier(.2,.9,.3,1.2)}'
+      + '#mhPop .tp{padding:20px 20px 6px;text-align:center}#mhPop .tg{display:inline-block;background:#fff;color:#7A0F1C;font-weight:900;font-size:12px;letter-spacing:.12em;border-radius:99px;padding:5px 12px}'
+      + '#mhPop h2{color:#fff!important;-webkit-text-fill-color:#fff;background:none!important;margin:12px 0 2px;font-size:30px;line-height:1.05;font-weight:900;letter-spacing:-.5px;text-shadow:0 3px 0 rgba(0,0,0,.18)}#mhPop h2 em{font-style:normal;color:#FDE047!important;-webkit-text-fill-color:#FDE047}'
+      + '#mhPop .sb{font-size:13px;opacity:.92}#mhPop .ct{display:inline-flex;gap:6px;margin-top:10px}#mhPop .ct b{background:rgba(0,0,0,.28);border-radius:8px;padding:4px 8px;font-size:16px;font-variant-numeric:tabular-nums}'
+      + '#mhPop .its{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 8px}#mhPop .it{background:#fff;color:#101828;border-radius:16px;padding:11px;text-align:left;position:relative}'
+      + '#mhPop .it .off{position:absolute;top:-8px;right:-6px;background:#DC2626;color:#fff;font-weight:900;font-size:12px;border-radius:99px;padding:3px 8px;animation:mhPulse 1.6s infinite}'
+      + '#mhPop .it{display:flex;flex-direction:column;align-items:flex-start}#mhPop .its.one{grid-template-columns:1fr;max-width:230px;margin:0 auto}#mhPop .it b{display:block;width:100%;font-size:13.5px;line-height:1.25;max-height:2.5em;overflow:hidden}#mhPop .it small{display:block;width:100%;color:#667085;font-size:11.5px;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '#mhPop .it s{color:#98A2B3;font-size:11.5px}#mhPop .it .p{color:#DC2626;font-weight:900;font-size:17px}'
+      + '#mhPop .go{display:block;margin:8px 18px 20px;border:0;border-radius:99px;background:#FDE047;color:#7A0F1C;font-weight:900;font-size:17px;padding:13px;width:calc(100% - 36px);box-shadow:0 6px 0 #CA8A04;cursor:pointer}'
+      + '#mhPop .go:active{transform:translateY(3px);box-shadow:0 3px 0 #CA8A04}'
+      + '#mhPop .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#7A0F1C;font-size:18px;font-weight:900;z-index:2;cursor:pointer}'
+      + '#mhPop .sp{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;animation:mhSpark 2.6s linear infinite}'
+      + '#mhBub{position:fixed;left:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#DC2626,#F59E0B);color:#fff;border:0;border-radius:99px;padding:9px 14px 9px 11px;font-weight:800;font-size:13px;box-shadow:0 10px 24px rgba(220,38,38,.35);animation:mhBob 2.4s ease-in-out infinite;cursor:pointer}'
+      + '#mhBub i{font-style:normal;font-size:18px}#mhBub span{font-variant-numeric:tabular-nums}#mhBub .c{margin-left:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.25);display:inline-flex;align-items:center;justify-content:center;font-size:11px}'
+      + '@keyframes mhTag{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}'
+      + '.mh-tag{position:absolute;top:-7px;right:-4px;z-index:2;background:linear-gradient(135deg,#DC2626,#F97316);color:#fff;font-size:10px;font-weight:900;letter-spacing:.03em;border-radius:99px;padding:2px 7px;border:2px solid #fff;animation:mhTag 1.3s ease-in-out infinite;white-space:nowrap}'
+      + '.mh-dot{position:absolute;top:3px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#DC2626;border:2px solid #fff;animation:mhPulse 1.6s infinite}'
+      + '.mh-strip{margin:14px 16px 4px;border-radius:18px;background:#fff;border:1px solid #F3D3D3;box-shadow:0 6px 18px rgba(122,15,28,.08);overflow:hidden}'
+      + '.mh-strip .hd{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;background:linear-gradient(90deg,#7A0F1C,#C2410C);color:#fff}'
+      + '.mh-strip .hd b{font-size:15px;font-weight:900;letter-spacing:.02em}.mh-strip .hd .ct{display:flex;gap:4px;margin-left:8px}.mh-strip .hd .ct i{font-style:normal;background:rgba(0,0,0,.3);border-radius:6px;padding:2px 6px;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}'
+      + '.mh-strip .hd a{color:#FDE047;font-weight:800;font-size:13px;text-decoration:none}'
+      + '.mh-strip .row{display:flex;gap:10px;overflow-x:auto;padding:12px;scrollbar-width:none}.mh-strip .row::-webkit-scrollbar{display:none}'
+      + '.mh-strip .pc{flex:none;width:118px;border:1px solid #F2F4F7;border-radius:14px;padding:9px;text-align:left;background:#FFFBF5;position:relative;cursor:pointer;color:#101828;font:inherit}'
+      + '.mh-strip .pc .off{position:absolute;top:6px;right:6px;background:#DC2626;color:#fff;font-size:10.5px;font-weight:900;border-radius:6px;padding:1px 5px}'
+      + '.mh-strip .pc b{display:block;font-size:12.5px;line-height:1.25;height:2.5em;overflow:hidden;margin-top:14px}.mh-strip .pc small{display:block;font-size:10.5px;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.mh-strip .pc .p{color:#DC2626;font-weight:900;font-size:16px;margin-top:4px}.mh-strip .pc s{font-size:10.5px;color:#98A2B3}'
+      + '.mh-strip .bar{height:6px;border-radius:99px;background:#FDE2E2;margin-top:6px;overflow:hidden}.mh-strip .bar i{display:block;height:100%;background:linear-gradient(90deg,#F97316,#DC2626)}'
+      + '.mh-strip .lf{font-size:10.5px;color:#B42318;font-weight:700;margin-top:3px}'
+      + '@media (prefers-reduced-motion:reduce){.mh-tag,.mh-dot{animation:none!important}}'
+      + '@media (prefers-reduced-motion:reduce){.mh-wave,.mrp-n,.mh-badge,.mh-shine::after,.fs-h,#mhPop .bx,#mhPop .sp,#mhBub,#mhPop .it .off{animation:none!important}}';
+    d.head.appendChild(s);
+  }
+
+  /* Maklum balas tekan untuk semua butang/kad (riak + mengecil) */
+  function press(root) {
+    if (RM) return;
+    (root || d).addEventListener('pointerdown', function (e) {
+      var b = e.target.closest('.mrp-t,.mk-card,.mk-promo,.mk-cat,.btn,.mh-press'); if (!b) return;
+      b.classList.add('mh-press');
+      var r = b.getBoundingClientRect(), x = d.createElement('span'); x.className = 'mh-rip';
+      if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+      if (getComputedStyle(b).overflow !== 'hidden') b.style.overflow = 'hidden';
+      x.style.left = (e.clientX - r.left) + 'px'; x.style.top = (e.clientY - r.top) + 'px'; b.appendChild(x);
+      setTimeout(function () { x.remove(); }, 600);
+    }, { passive: true });
+  }
+
+  /* Ikon grid "melambai" satu demi satu — menarik mata ke menu */
+  function grid(el) {
+    css(); if (!el || RM) return;
+    var i = 0;
+    setInterval(function () {
+      if (d.hidden) return;
+      var ic = el.querySelectorAll('.mrp-i'); if (!ic.length) return;
+      var e = ic[i++ % ic.length]; e.classList.remove('mh-wave'); void e.offsetWidth; e.classList.add('mh-wave');
+    }, 1400);
+  }
+
+  /* Placeholder carian bertukar — perkataan daripada data sebenar */
+  function search(inp, words) {
+    if (!inp || !words || !words.length || inp.dataset.mh) return; inp.dataset.mh = '1';
+    var base = inp.getAttribute('placeholder') || 'Cari', k = 0, ws = words.filter(Boolean).slice(0, 12);
+    var t = setInterval(function () {
+      if (!d.body.contains(inp)) return clearInterval(t);
+      if (d.activeElement === inp || inp.value) return;
+      inp.setAttribute('placeholder', '🔍 Cuba: ' + ws[k++ % ws.length]);
+    }, 2600);
+    inp.addEventListener('blur', function () { if (!inp.value) inp.setAttribute('placeholder', base); });
+  }
+
+  function cd(end) { var s = Math.max(0, Math.floor((end - Date.now()) / 1000)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return [h, m, x].map(function (n) { return (n < 10 ? '0' : '') + n; }); }
+
+  /* Pop-up promosi harian + gelembung Flash Sale. flash: [{n,shop,p,base,end,left}] (harga paparan sudah dikira oleh pemanggil) */
+  function promo(o) {
+    css(); o = o || {};
+    var fl = (o.flash || []).filter(function (x) { return x && x.left > 0 && x.end > Date.now(); });
+    var pr = (o.promos || []).filter(Boolean);
+    if (!fl.length && !pr.length) return;
+    var end = fl.length ? Math.min.apply(null, fl.map(function (x) { return x.end; })) : 0;
+    // gelembung terapung (Flash Sale sahaja)
+    var bubKey = 'mh-bub-' + new Date().toDateString();
+    if (fl.length && !d.getElementById('mhBub') && !sessionStorage.getItem(bubKey)) {
+      var bb = d.createElement('button'); bb.id = 'mhBub'; bb.type = 'button';
+      bb.innerHTML = '<i>⚡</i>Flash Sale <span>' + cd(end).join(':') + '</span><b class="c" aria-label="Tutup">✕</b>';
+      d.body.appendChild(bb);
+      var tk = setInterval(function () { if (!d.body.contains(bb)) return clearInterval(tk); if (end <= Date.now()) { bb.remove(); return clearInterval(tk); } bb.querySelector('span').textContent = cd(end).join(':'); }, 1000);
+      bb.onclick = function (e) { if (e.target.closest('.c')) { sessionStorage.setItem(bubKey, '1'); bb.remove(); return; } if (o.go) o.go('flash'); };
+    }
+    // pop-up sekali sehari
+    var key = 'mh-pop-' + new Date().toDateString();
+    try { if (localStorage.getItem(key)) return; } catch (_) {}
+    setTimeout(function () {
+      if (d.getElementById('mhPop') || d.getElementById('mrpk') || d.querySelector('.bb-sh')) return;
+      try { localStorage.setItem(key, '1'); } catch (_) {}
+      var w = d.createElement('div'); w.id = 'mhPop';
+      var sp = ''; if (!RM) for (var i = 0; i < 14; i++) sp += '<i class="sp" style="left:' + (5 + i * 7) + '%;background:' + ['#FDE047', '#fff', '#22C55E', '#60A5FA'][i % 4] + ';animation-delay:' + (i * 0.19).toFixed(2) + 's"></i>';
+      var body = fl.length
+        ? '<div class="tp"><span class="tg">MYRIDERKU ⚡ FLASH SALE</span><h2>Harga <em>Jatuh</em><br>Hari Ini!</h2><div class="sb">Stok terhad — berakhir dalam</div><div class="ct">' + cd(end).map(function (x) { return '<b>' + x + '</b>'; }).join('') + '</div></div>'
+          + '<div class="its' + (fl.length === 1 ? ' one' : '') + '">' + fl.slice(0, 2).map(function (x) { return '<div class="it"><span class="off">-' + Math.round((1 - x.p / x.base) * 100) + '%</span><b>' + esc(x.n) + '</b><small>' + esc(x.shop) + '</small><s>' + rm(x.pv0) + '</s><div class="p">' + rm(x.pv) + '</div></div>'; }).join('') + '</div>'
+          + '<button class="go" type="button">REBUT SEKARANG ›</button>'
+        : '<div class="tp"><span class="tg">MYRIDERKU 🎁 PROMOSI HARI INI</span><h2>Kedai Sekitar <em>Ada Tawaran!</em></h2><div class="sb">Tawaran sebenar daripada kedai yang sedang dibuka</div></div>'
+          + '<div class="its' + (pr.length === 1 ? ' one' : '') + '">' + pr.slice(0, 2).map(function (x) { return '<div class="it"><b>' + esc(x.shop) + '</b><small>' + esc(x.cat || 'Kedai tempatan') + '</small><div class="p" style="font-size:13.5px">🎁 ' + esc(String(x.promo).slice(0, 40)) + '</div></div>'; }).join('') + '</div>'
+          + '<button class="go" type="button">LIHAT TAWARAN ›</button>';
+      w.innerHTML = '<div class="bx" role="dialog" aria-modal="true" aria-label="Promosi hari ini">' + sp + '<button class="x" type="button" aria-label="Tutup">✕</button>' + body + '</div>';
+      d.body.appendChild(w);
+      var close = function () { w.remove(); };
+      w.onclick = function (e) { if (e.target === w || e.target.closest('.x')) close(); };
+      w.querySelector('.go').onclick = function () { close(); if (o.go) o.go(fl.length ? 'flash' : 'promo'); };
+      if (fl.length) { var t = setInterval(function () { if (!d.body.contains(w)) return clearInterval(t); var b = w.querySelectorAll('.ct b'), c = cd(end); for (var j = 0; j < b.length; j++) b[j].textContent = c[j]; }, 1000); }
+    }, o.delay || 1200);
+  }
+
+  /* Isyarat hidup daripada Flash Sale SEBENAR: tag pada ikon menu, titik merah tab Kedai, jalur produk berharga + kiraan masa */
+  function live(o) {
+    css(); o = o || {};
+    var fl = (o.flash || []).filter(function (x) { return x && x.left > 0 && x.end > Date.now(); });
+    if (!fl.length) return;
+    var end = Math.min.apply(null, fl.map(function (x) { return x.end; }));
+    if (o.tile) { var ts = d.querySelectorAll('.mrp-t'); for (var i = 0; i < ts.length; i++) if (ts[i].textContent.indexOf(o.tile) === 0 && !ts[i].querySelector('.mh-tag')) { ts[i].style.position = 'relative'; ts[i].insertAdjacentHTML('beforeend', '<span class="mh-tag">⚡ FLASH</span>'); } }
+    var tab = d.querySelector('#rkTabs a[href^="customer-shop.html"]'); if (tab && !tab.querySelector('.mh-dot')) { tab.style.position = 'relative'; tab.insertAdjacentHTML('beforeend', '<span class="mh-dot" aria-label="Flash Sale aktif"></span>'); }
+    if (o.strip && !d.getElementById('mhStrip')) {
+      var w = d.createElement('div'); w.id = 'mhStrip'; w.className = 'mh-strip';
+      w.innerHTML = '<div class="hd"><div style="display:flex;align-items:center"><b>⚡ FLASH SALE</b><span class="ct">' + cd(end).map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span></div><a href="' + esc(o.href || 'customer-shop.html') + '">Lihat semua ›</a></div>'
+        + '<div class="row">' + fl.slice(0, 12).map(function (x) { var sold = x.qty ? Math.round(100 * (x.qty - x.left) / x.qty) : 0;
+          return '<button type="button" class="pc mh-shine" data-v="' + esc(x.v) + '"><span class="off">-' + Math.round((1 - x.p / x.base) * 100) + '%</span><b>' + esc(x.n) + '</b><small>' + esc(x.shop) + '</small><div class="p">' + rm(x.pv) + '</div><s>' + rm(x.pv0) + '</s><div class="bar"><i style="width:' + Math.max(6, sold) + '%"></i></div><div class="lf">' + (x.left <= 5 ? '🔥 Tinggal ' + x.left + '!' : 'Baki ' + x.left) + '</div></button>'; }).join('') + '</div>';
+      o.strip.insertAdjacentElement('afterend', w);
+      w.onclick = function (e) { var b = e.target.closest('.pc'); if (b) location.href = (o.href || 'customer-shop.html') + '?kedai=' + encodeURIComponent(b.dataset.v); };
+      var t = setInterval(function () { if (!d.body.contains(w)) return clearInterval(t); if (end <= Date.now()) { w.remove(); return clearInterval(t); } var c = cd(end), ii = w.querySelectorAll('.ct i'); for (var j = 0; j < ii.length; j++) ii[j].textContent = c[j]; }, 1000);
+    }
+  }
+
+  css(); press(d);
+  W.MRKHidup = { grid: grid, search: search, promo: promo, live: live, css: css };
+})();
