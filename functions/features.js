@@ -96,6 +96,7 @@ const FEATURES = [
   { k: 'lencanaPantas', label: '⚡ Lencana Kedai Pantas (dikira automatik: ≥10 pesanan, terima ≥90%, batal ≤5%, sedia ≤20 min — 30 hari)', built: true, def: false, needs: 'Tiada' },
   { k: 'anggaranSampai', label: '⏱️ Anggaran Sampai (julat minit daripada masa sedia sebenar kedai, tunggu rider & kelajuan penghantaran sebenar)', built: true, def: false, needs: 'Tiada' },
   { k: 'zonSibuk', label: '🔥 Zon Sibuk Rider (kawasan ambil paling sibuk ikut jam, daripada pesanan selesai 30 hari — Rider diluluskan sahaja)', built: true, def: false, needs: 'Tiada' },
+  { k: 'kenderaanKereta', label: '🚗 Job Kereta hanya untuk pemandu Kereta disahkan (hidupkan selepas sekurang-kurangnya seorang pemandu Kereta diluluskan di Pengesahan Identiti)', built: true, def: false },
   { k: 'riderStandby', label: '🛵 Rider Standby Kawasan (rider tekan Saya sedia 1–4 jam; pelanggan & vendor nampak bilangan rider sedia berhampiran)', built: true, def: false,
     needs: 'Sudah dibina. Kiraan sahaja (tiada nama/lokasi rider). Amaran, bukan sekatan pesanan. Dispatch & upah TIDAK berubah.' },
   { k: 'rajaJemputRider', label: '🛵 Raja Jemput Rider (papan mingguan siapa bawa rider aktif: KYC lulus + 5 penghantaran sebenar)', built: true, def: false,

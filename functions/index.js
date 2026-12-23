@@ -84,7 +84,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
   if (o0.customerUid && o0.customerUid === uid) fail("self-order");   // anti-pakatan: Rider tidak boleh menerima pesanan akaun sendiri
   if (o0.payHold) fail("unpaid");
   if (!canSee(d0, uid, Date.now())) fail("not-offered");
-  if (o0.vehicle === "Kereta" && (await db.ref("kenderaan/" + uid).get()).val() !== "Kereta") fail("vehicle");   /* 🚗 job Kereta: pemandu Kereta disahkan sahaja */
+  if (o0.vehicle === "Kereta" && await feat.isOn("kenderaanKereta") && (await db.ref("kenderaan/" + uid).get()).val() !== "Kereta") fail("vehicle");   /* 🚗 job Kereta: pemandu Kereta disahkan sahaja */
   const need = o0.pay === "cash" ? money(o0.need || 0) : 0;
 
   // 1) Tempah baki COD pada rekod Rider sahaja. Pesanan tunai: baki tersedia mesti ≥ need walaupun need = 0
@@ -976,7 +976,7 @@ exports.customerCancelOrder = onCall({ region: REGION }, async (req) => {
   return r;
 });
 
-const dispatchApi = require("./dispatch")(db, requireAuth);
+const dispatchApi = require("./dispatch")(db, requireAuth, (k) => feat.isOn(k));
 exports.riderDeclineOrder = onCall({ region: REGION }, dispatchApi.riderDeclineOrder);
 
 const chat = require("./chat")(db, requireAuth, isAdmin);

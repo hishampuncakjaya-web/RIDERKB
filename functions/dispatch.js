@@ -21,18 +21,20 @@ function canSee(dispatch, uid, now) {
   return !!c[uid] && !dec[uid];
 }
 
-module.exports = (db, requireAuth) => {
+module.exports = (db, requireAuth, isOn) => {
   const api = {};
 
   api.offer = async (orderId, order) => {
     if (!order || !order.pick) return { candidates: 0 };
     const riders = (await db.ref('riders').once('value')).val() || {};
-    const kend = order.vehicle === 'Kereta' ? ((await db.ref('kenderaan').once('value')).val() || {}) : {};   // 🚗 jenis disahkan (pelayan sahaja)
+    // 🚗 Suis kenderaanKereta HIDUP: job Kereta hanya pemandu Kereta disahkan (kenderaan/{uid}, pelayan sahaja). MATI: tingkah laku asal.
+    const ketat = order.vehicle === 'Kereta' && !!(isOn && await isOn('kenderaanKereta'));
+    const kend = ketat ? ((await db.ref('kenderaan').once('value')).val() || {}) : {};
     const now = Date.now(), need = Number(order.need || 0);
     const list = Object.entries(riders).filter(([u, r]) => r && r.approved === true && r.suspended !== true && r.online === true
       && Number.isFinite(+r.lat) && Number.isFinite(+r.lng) && now - Number(r.t || 0) <= FRESH_MS
       && (order.pay !== 'cash' || (+r.wallet || 0) - (+r.walletReserved || 0) >= need)
-      && (order.vehicle !== 'Kereta' || kend[u] === 'Kereta'))
+      && (order.vehicle !== 'Kereta' || (ketat ? kend[u] === 'Kereta' : String(r.vehicle || '').toLowerCase().includes('kereta'))))
       .map(([uid, r]) => [uid, Math.round(hav(order.pick, { lat: +r.lat, lng: +r.lng }) * 10) / 10])
       .filter(([, km]) => km <= 15).sort((a, b) => a[1] - b[1]).slice(0, MAX_CANDIDATES);
     const candidates = Object.fromEntries(list);

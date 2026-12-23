@@ -198,6 +198,12 @@ async function fillAll(uid, extra) {
     await db.ref().update({ 'riders/R1/online': true, 'riders/R1/approved': true, 'riders/RM/online': true, 'riders/RM/approved': true,
       'orders/ORDKERETA1': { status: 'baru', vehicle: 'Kereta', pay: 'online', customerUid: 'CX', createdAt: Date.now(), pick: { lat: 6.1, lng: 102.2 }, drop: { lat: 6.12, lng: 102.2 } } });
     const AO = (uid, id) => fn.acceptOrder.run({ auth: { uid, token: {} }, data: { orderId: id }, rawRequest: { headers: {} } });
+    const FL = (on) => fn.adminFeatureFlags.run({ auth: { uid: 'ADM', token: ADMIN }, data: { set: { kenderaanKereta: on }, confirm: on ? 'AKTIF' : 'HENTI' }, rawRequest: { headers: {} } });
+    // Suis MATI (lalai): tingkah laku asal — sekatan Kereta tidak dikuatkuasakan
+    await db.ref('orders/ORDKERETA0').set({ status: 'baru', vehicle: 'Kereta', pay: 'online', customerUid: 'CX', createdAt: Date.now(), pick: { lat: 6.1, lng: 102.2 }, drop: { lat: 6.12, lng: 102.2 } });
+    const off = await AO('RM', 'ORDKERETA0'); expect(off && (await val('orders/ORDKERETA0/riderUid')) === 'RM', 'suis MATI → asal: ' + JSON.stringify(off));
+    await db.ref('riders/RM/walletReserved').set(0);
+    await FL(true);
     await fails(AO('RM', 'ORDKERETA1'), 'failed-precondition', /memerlukan Kereta/);
     await fails(AO('R1', 'ORDKERETA1'), 'failed-precondition', /memerlukan Kereta/);
     await db.ref('riders/R1/vehicle').set('Kereta');   // rider cuba "naik taraf" sendiri melalui riders/{uid} → TIDAK berkesan
@@ -208,7 +214,8 @@ async function fillAll(uid, extra) {
     // dispatch: calon job Kereta hanya pemandu Kereta disahkan
     const D = require('../dispatch'); const now = Date.now();
     await db.ref().update({ 'riders/R1/lat': 6.1, 'riders/R1/lng': 102.2, 'riders/R1/t': now, 'riders/RM/lat': 6.1, 'riders/RM/lng': 102.2, 'riders/RM/t': now, 'riders/RM/vehicle': 'Kereta' });
-    const DA = D(db, () => null); await DA.offer('ORDK2', { vehicle: 'Kereta', pay: 'online', pick: { lat: 6.1, lng: 102.2 } });
+    const DO = D(db, () => null); await DO.offer('ORDK0', { vehicle: 'Kereta', pay: 'online', pick: { lat: 6.1, lng: 102.2 } }); expect((await val('dispatch/ORDK0/candidates')).RM != null, 'suis MATI: asal');
+    const DA = D(db, () => null, async (k) => k === 'kenderaanKereta'); await DA.offer('ORDK2', { vehicle: 'Kereta', pay: 'online', pick: { lat: 6.1, lng: 102.2 } });
     const c = (await val('dispatch/ORDK2/candidates')) || {}; expect(c.R1 != null && c.RM == null, 'calon Kereta ' + JSON.stringify(c));
     await DA.offer('ORDM2', { vehicle: 'Motor', pay: 'online', pick: { lat: 6.1, lng: 102.2 } });
     const c2 = (await val('dispatch/ORDM2/candidates')) || {}; expect(c2.R1 != null && c2.RM != null, 'job Motor: semua ' + JSON.stringify(c2));
