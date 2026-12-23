@@ -1000,7 +1000,14 @@ exports.affVideo = onCall({ region: REGION }, affVid.affVideo);
 /* ⚡ Flash Sale Vendor (flash.js): harga Flash disahkan di pelayan (priceCart); kuota pelayan sahaja; suis flashSale lalai MATI. */
 const flash = require("./flash")(db, requireAuth, isAdmin, { feat, push });
 exports.flash = onCall({ region: REGION, timeoutSeconds: 60 }, flash.api.flash);
-const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid, flash });
+/* 🎟️ Baucar Kedai (voucher.js), 🛒 Troli Tertinggal (troli.js), 👥 Pesan Bersama (grup.js) — suis lalai MATI. */
+const voucher = require("./voucher")(db, requireAuth, isAdmin, { feat });
+exports.voucher = onCall({ region: REGION }, voucher.api.voucher);
+const troli = require("./troli")(db, requireAuth, isAdmin, { feat, push });
+exports.troli = onCall({ region: REGION }, troli.api.troli);
+const grup = require("./grup")(db, requireAuth, isAdmin, { feat, push });
+exports.grup = onCall({ region: REGION }, grup.api.grup);
+const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid, flash, voucher, troli });
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);
 exports.riderSaveProof = onCall({ region: REGION }, mk.riderSaveProof);
@@ -1156,6 +1163,7 @@ const akademi = require("./akademi")(db, requireAuth, isAdmin, { push, aiEval: (
 exports.akademi = onCall({ region: REGION, timeoutSeconds: 60 }, akademi.akademi);
 const kyc = require("./kyc")(db, requireAuth, isAdmin, { cld: cldCreds, push, linked: (u) => pb.linked(u) });
 exports.kycRemind = onSchedule({ schedule: "37 10 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await kyc.remindDaily(); });
+exports.cartRemind = onSchedule({ schedule: "41 12,19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await troli.remind(); });
 exports.kyc = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, kyc.kyc);
 exports.tgAutoPost = onSchedule({ schedule: "7 10 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 120 }, async () => { await seo.tgAutoPost(); });
 exports.k1ExpireUnpaid = onSchedule({ schedule: "every 1 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION, secrets: PAY_SECRETS }, async () => { const now = Date.now(); await k1.expireDue(now); await payments.sweepOpenBills(now); });

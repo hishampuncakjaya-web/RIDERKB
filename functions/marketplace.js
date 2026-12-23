@@ -41,6 +41,21 @@ function priceCart(menu, items, opts) {
     out['i' + i] = Object.assign({ n: text(m.n, 60), q, p: unit, cp: r2(unit + mk), id }, fs ? { fs: fs.id, fq: fs.qty } : {});   // p = harga Vendor (diterima 100%), cp = harga jualan seunit kepada Customer
   });
   sub = r2(sub); markup = r2(markup);
+  /* 🎟️ Baucar Kedai: diskaun % pada harga Vendor (bukan item Flash) bila jumlah asal ≥ belanja minimum.
+     Markup MYRIDERKU KEKAL dikira atas harga asal → bahagian MYRIDERKU tidak berkurang; Vendor menanggung diskaun. */
+  const vc = opts.voucher;
+  if (vc && r2(sub + markup) >= r2(vc.min)) {
+    let s2 = 0, save = 0;
+    Object.values(out).forEach((x) => {
+      if (!x.fs) {
+        const mk = r2(x.cp - x.p), u2 = r2(x.p * (100 - vc.pct) / 100);
+        if (u2 > 0) { save += (x.p - u2) * x.q; x.vp = x.p; x.p = u2; x.cp = r2(u2 + mk); }
+      }
+      s2 += x.p * x.q;
+    });
+    save = r2(save);
+    if (save > 0) return { items: out, sub: r2(s2), markup, total: r2(r2(s2) + markup), vc: { code: vc.code, pct: vc.pct, save } };
+  }
   return { items: out, sub, markup, total: r2(sub + markup) };
 }
 
@@ -57,7 +72,9 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (shop.open === false || vendor.suspended === true || vendor.approved === false) throw new HttpsError('failed-precondition', 'Kedai tidak menerima pesanan sekarang.');
     if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Admin.');
     const flashOn = !!(deps.flash && await deps.flash.on());
-    const priced = priceCart(menuS.val() || {}, src.items, { flash: flashOn });
+    const vcIn = d.voucher ? await deps.voucher.resolve(vendorUid, d.voucher, uid) : null;   // 🎟️ Baucar Kedai (ralat jelas jika tidak sah)
+    const priced = priceCart(menuS.val() || {}, src.items, { flash: flashOn, voucher: vcIn });
+    if (vcIn && !priced.vc) throw new HttpsError('failed-precondition', 'Belanja minimum untuk baucar "' + vcIn.code + '" ialah RM' + vcIn.min.toFixed(2) + '.');
     if (src.total != null && Math.abs(Number(src.total) - priced.total) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
     // MYRIDERKU Affiliate — Product Affiliate: kadar ditetapkan Vendor bagi setiap produk (vmenu.aff, 1–30%),
     // disnapshot pada masa pesanan (perubahan kadar kemudian tidak menjejaskan pesanan ini). Harga pelanggan TIDAK berubah.
@@ -104,18 +121,25 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       escrow: 1,                                              // Escrow wallet (Pengasas, Dis 2026): penyelesaian tunai melalui wallet
     };
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
+    if (priced.vc) od.vc = priced.vc;   // paparan: kod, %, jumlah jimat (ditanggung Vendor)
     if (paff) od.paff = Object.assign({ code: paff.code, sen: paff.sen, items: paff.items }, paff.vd ? { vd: paff.vd } : {});   // paparan Vendor; pemilik komisen disimpan di paffOrders (pelayan sahaja)
     if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
     const fsItems = flashOn ? Object.values(priced.items).filter((x) => x.fs).map((x) => ({ id: x.id, n: x.n, q: x.q, fs: x.fs, fsQty: x.fq })) : [];
     if (fsItems.length) await deps.flash.reserveOrder(vendorUid, orderId, fsItems);   // stok Flash habis → ditolak di sini
+    if (priced.vc) {
+      try { await deps.voucher.reserve(vendorUid, vcIn, orderId, uid); }
+      catch (e) { if (fsItems.length) await deps.flash.releaseOrder(vendorUid, orderId, fsItems); throw e; }
+    }
     const claim = await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (cur) => (cur !== null ? undefined : od));
     if (!claim.committed) {
       const ex = claim.snapshot.val();
+      if (priced.vc && !(ex && ex.customerUid === uid)) await deps.voucher.release(vendorUid, priced.vc.code, orderId);
       if (fsItems.length && !(ex && ex.customerUid === uid)) await deps.flash.releaseOrder(vendorUid, orderId, fsItems);
       if (ex && ex.customerUid === uid) return { ok: true, orderId, ref: ex.ref, total: ex.total, fee: ex.fee || 0, duplicate: true }; // cuba semula yang selamat
       throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
     }
     await db.ref('mkIndex/' + orderId).set({ vendorUid, customerUid: uid, at: now });
+    if (deps.troli) deps.troli.clear(uid, vendorUid).catch(() => {});   // troli tertinggal: pesanan dibuat → tiada peringatan
     if (paff) await db.ref('paffOrders/' + orderId).set({ uid: paff.uid, code: paff.code, sen: paff.sen, vendorUid, self: paff.self || null, vd: paff.vd || null, at: now });
     await custGuard.record(db, uid, orderId, 'm', pay, vendorUid);
     if (od.payHold) {
@@ -128,15 +152,16 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   api.cancelMarketplaceOrder = async (req) => {
     const uid = requireAuth(req), d = req.data || {};
     const vendorUid = UID(d.vendorUid, 'Kedai'), orderId = ID(d.orderId, 'ID pesanan');
-    let out = 'not-found', items = null;
+    let out = 'not-found', items = null, vcCode = null;
     await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (o) => {
       if (o === null) return o;
       if (o.customerUid !== uid && !isAdmin(req)) { out = 'forbidden'; return; }
       if (o.status !== 'baru') { out = 'too-late'; return; }
-      items = o.items; o.status = 'batal'; o.reason = 'Dibatalkan pelanggan'; o.t = Object.assign({}, o.t || {}, { batal: Date.now() }); out = 'ok'; return o;
+      items = o.items; vcCode = o.vc && o.vc.code; o.status = 'batal'; o.reason = 'Dibatalkan pelanggan'; o.t = Object.assign({}, o.t || {}, { batal: Date.now() }); out = 'ok'; return o;
     });
     const msg = { 'not-found': 'Pesanan tidak ditemui.', forbidden: 'Pesanan ini bukan milik anda.', 'too-late': 'Kedai sudah memproses pesanan ini. Hubungi kedai.' };
     if (out !== 'ok') throw new HttpsError('failed-precondition', msg[out]);
+    if (deps.voucher && vcCode) await deps.voucher.release(vendorUid, vcCode, orderId);
     if (deps.flash && items) await deps.flash.releaseOrder(vendorUid, orderId, Object.values(items).filter((x) => x && x.fs).map((x) => ({ id: x.id, fs: x.fs })));
     return { ok: true, orderId, status: 'batal' };
   };

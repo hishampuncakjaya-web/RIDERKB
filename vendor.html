@@ -87,7 +87,7 @@ html body .v-esc{margin:8px 0;padding:10px 12px;border-radius:12px;background:#f
 html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!important}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=11">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=12">
 </head><body class="role-vendor">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="MYRIDERKU Affiliate"><i aria-hidden="true">🤝</i><span>Affiliate</span></a></div></header>
@@ -145,6 +145,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
  </div>
  <div data-p="menu" class="pad hide">
   <button class="btn full" id="addI">+ Tambah produk</button>
+  <div class="card hide" id="vcCard"><h3>🎟️ Baucar Kedai</h3><div class="mut">Diskaun daripada harga anda (ditanggung kedai). Pelanggan tekan "Guna" di halaman kedai anda. Satu kegunaan seorang.</div><div id="vcList" style="margin-top:8px"></div><button class="btn sm" id="vcAdd" type="button" style="margin-top:8px">+ Cipta baucar</button></div>
   <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
   <div class="card hide" id="vvCard"><h3>🎬 Video Affiliate tentang kedai anda</h3><div class="mut">Video ini dibuat oleh MYRIDERKU Affiliate dan diluluskan Admin, kemudian dipaparkan di halaman kedai anda. Jika video mengelirukan, tekan Lapor.</div><div id="vvList"></div></div>
  </div>
@@ -185,7 +186,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=119"></script>
+<script src="v81-callables.js?v=120"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -289,7 +290,7 @@ function startData(){
   if(started)return;started=true;R.pushInit('vendor',user);
   const on=(ref,cb)=>{ref.on('value',cb,e=>toast('Ralat: '+e.code));dataOffs.push(()=>ref.off('value',cb))};
   on(db.ref('vmenu/'+user.uid),s=>{menu=s.val()||{};paint();imgNudge()});
-  loadVFlash();
+  loadVFlash(); loadVc();
   on(db.ref('vpayouts/'+user.uid),s=>{payouts=s.val()||{};paint()});
   const q=db.ref('vorders/'+user.uid).orderByChild('createdAt').limitToLast(300);
   let first=true;const seen=new Set();
@@ -620,6 +621,20 @@ function flashSheet(id){
       w.remove(); toast('⚡ Flash Sale dimulakan'+(r.data.notified?' · '+r.data.notified+' pengikut dimaklumkan':'')); loadVFlash();
     }catch(err){ b.disabled=false; w.querySelector('#fsMsg').textContent=String(err.message||err).replace(/^.*?:\s*/,''); } };
 }
+/* ---------- 🎟️ Baucar Kedai (suis Admin; dikira pelayan) ---------- */
+async function loadVc(){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.voucher) return; const r=await V.voucher('mine',{}); const c=$('#vcCard'); if(!r.data.enabled){ c.classList.add('hide'); return } c.classList.remove('hide');
+  $('#vcList').innerHTML=r.data.items.length?r.data.items.map(x=>`<div class="mi" style="align-items:center"><div style="flex:1"><b>${esc(x.code)}</b> · ${x.pct}%${+x.min?' · min '+rm(x.min):''}<div class="mut">Digunakan ${x.used}/${x.qty} · ${x.active?'tamat '+new Date(x.end).toLocaleDateString('ms-MY'):'TIDAK AKTIF'}</div></div>${x.active?`<button class="btn gry sm" data-vcstop="${esc(x.code)}" type="button">Henti</button>`:''}</div>`).join(''):'<div class="mut">Belum ada baucar.</div>' }catch(_){} }
+$('#vcList').addEventListener('click',async e=>{ const b=e.target.closest('[data-vcstop]'); if(!b||!confirm('Hentikan baucar '+b.dataset.vcstop+'?')) return; try{ await MYRIDERKU_V81.voucher('stop',{code:b.dataset.vcstop}); toast('Baucar dihentikan'); loadVc() }catch(err){ toast(err.message) } });
+$('#vcAdd').onclick=()=>{ const w=document.createElement('div'); w.id='vcSheet'; w.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center';
+  w.innerHTML=`<div style="background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))"><b style="font-size:18px">🎟️ Cipta baucar</b>
+  <label class="mut" style="display:block;margin-top:10px">Kod (4–12 huruf/nombor)</label><input id="vcC" maxlength="12" value="JIMAT10" style="width:100%;text-transform:uppercase">
+  <label class="mut" style="display:block;margin-top:8px">Diskaun (%)</label><input id="vcP" type="number" min="5" max="50" value="10" style="width:100%">
+  <label class="mut" style="display:block;margin-top:8px">Belanja minimum (RM, 0 = tiada)</label><input id="vcM" type="number" min="0" step="1" value="20" style="width:100%">
+  <label class="mut" style="display:block;margin-top:8px">Kuota (bilangan pesanan)</label><input id="vcQ" type="number" min="1" max="1000" value="50" style="width:100%">
+  <label class="mut" style="display:block;margin-top:8px">Tempoh</label><select id="vcD" style="width:100%">${[1,3,7,14,30].map(d=>`<option value="${d}" ${d===7?'selected':''}>${d} hari</option>`).join('')}</select>
+  <div id="vcMsg" class="mut" style="min-height:18px;margin:8px 0"></div><button class="btn" id="vcGo" type="button" style="width:100%">Cipta baucar</button><button class="btn gry" id="vcX" type="button" style="width:100%;margin-top:8px">Batal</button></div>`;
+  document.body.appendChild(w); w.onclick=e=>{ if(e.target===w||e.target.id==='vcX') w.remove() };
+  w.querySelector('#vcGo').onclick=async e=>{ const b=e.target; b.disabled=true; try{ const r=await MYRIDERKU_V81.voucher('set',{code:w.querySelector('#vcC').value,pct:+w.querySelector('#vcP').value,min:+w.querySelector('#vcM').value,qty:+w.querySelector('#vcQ').value,days:+w.querySelector('#vcD').value}); w.remove(); toast('Baucar '+r.data.code+' dicipta'); loadVc() }catch(err){ b.disabled=false; w.querySelector('#vcMsg').textContent=String(err.message||err) } } };
 /* ---------- Menu & stok ---------- */
 function paintMenu(){
   const E=Object.entries(menu).sort((a,b)=>String(a[1].n).localeCompare(String(b[1].n)));
