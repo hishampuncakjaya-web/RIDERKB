@@ -87,7 +87,7 @@ html body .v-esc{margin:8px 0;padding:10px 12px;border-radius:12px;background:#f
 html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!important}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=13">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=14">
 </head><body class="role-vendor">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="MYRIDERKU Affiliate"><i aria-hidden="true">🤝</i><span>Affiliate</span></a></div></header>
@@ -145,6 +145,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
  </div>
  <div data-p="menu" class="pad hide">
   <button class="btn full" id="addI">+ Tambah produk</button>
+  <div class="card hide sg-card" id="sgCard"></div>
   <div class="card hide" id="vcCard"><h3>🎟️ Baucar Kedai</h3><div class="mut">Diskaun daripada harga anda (ditanggung kedai). Pelanggan tekan "Guna" di halaman kedai anda. Satu kegunaan seorang.</div><div id="vcList" style="margin-top:8px"></div><button class="btn sm" id="vcAdd" type="button" style="margin-top:8px">+ Cipta baucar</button></div>
   <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
   <div class="card hide" id="vvCard"><h3>🎬 Video Affiliate tentang kedai anda</h3><div class="mut">Video ini dibuat oleh MYRIDERKU Affiliate dan diluluskan Admin, kemudian dipaparkan di halaman kedai anda. Jika video mengelirukan, tekan Lapor.</div><div id="vvList"></div></div>
@@ -186,7 +187,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=122"></script>
+<script src="v81-callables.js?v=123"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
@@ -291,7 +292,7 @@ function startData(){
   if(started)return;started=true;R.pushInit('vendor',user);
   const on=(ref,cb)=>{ref.on('value',cb,e=>toast('Ralat: '+e.code));dataOffs.push(()=>ref.off('value',cb))};
   on(db.ref('vmenu/'+user.uid),s=>{menu=s.val()||{};paint();imgNudge()});
-  loadVFlash(); loadVc();
+  loadVFlash(); loadVc(); loadSG();
   on(db.ref('vpayouts/'+user.uid),s=>{payouts=s.val()||{};paint()});
   const q=db.ref('vorders/'+user.uid).orderByChild('createdAt').limitToLast(300);
   let first=true;const seen=new Set();
@@ -461,6 +462,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
     {label:'Affiliate',ic:'users',href:'pembimbing.html?as=vendor'},
     {label:'Pasar',ic:'store',tone:'gold',badge:'Baru',href:'pasar.html'},
     {label:'QR Ulasan',ic:'star',href:'ulasan.html'},
+    {label:'Menu Harian',ic:'share',href:'menu-harian.html'},
     {label:'Liga Duta',ic:'star',tone:'gold',badge:'🔥',href:'pembimbing.html?as=vendor&tab=liga'},
     {label:'Prestasi',ic:'trophy',tone:'gold',act:()=>MRPro.perf('vendor')},
     {label:'MYRIDERKU AI',ic:'ai',tone:'navy',act:()=>MRPro.ai('vendor')},
@@ -624,6 +626,10 @@ function flashSheet(id){
     }catch(err){ b.disabled=false; w.querySelector('#fsMsg').textContent=String(err.message||err).replace(/^.*?:\s*/,''); } };
 }
 /* ---------- 🎟️ Baucar Kedai (suis Admin; dikira pelayan) ---------- */
+/* 🏅 Super Gerai: kemajuan syarat dari pesanan sebenar 30 hari (suis superGerai) */
+async function loadSG(){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.gerai) return; const r=(await V.gerai('mine',{})).data; const c=$('#sgCard'); if(!r||!r.on){ c.classList.add('hide'); return }
+  c.innerHTML=`<h3>${r.super?'🏅 Kedai anda SUPER GERAI':'🏅 Jadi Super Gerai'}</h3><div class="mut">${r.super?'Lencana dipaparkan kepada pelanggan di senarai kedai, halaman kedai dan Menu Harian Taman. Ia dikira semula setiap hari — kekalkan prestasi ini.':'Lencana percuma untuk kedai yang konsisten. Dikira setiap hari dari pesanan 30 hari terakhir. Tidak boleh dibeli.'}</div><div style="margin-top:8px">${r.checks.map(x=>`<div class="sg-row"><span>${esc(x.n)} <span class="mut">(${esc(x.need)})</span></span><em class="${x.ok?'ok':'no'}">${x.ok?'✓ ':''}${esc(String(x.v))}</em></div>`).join('')}</div>${!r.super&&r.meets?'<div class="mut" style="margin-top:6px">✅ Semua syarat dipenuhi — lencana akan muncul selepas kiraan harian seterusnya (3:21 pagi).</div>':''}`;
+  c.classList.remove('hide') }catch(_){} }
 async function loadVc(){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.voucher) return; const r=await V.voucher('mine',{}); const c=$('#vcCard'); if(!r.data.enabled){ c.classList.add('hide'); return } c.classList.remove('hide');
   $('#vcList').innerHTML=r.data.items.length?r.data.items.map(x=>`<div class="mi" style="align-items:center"><div style="flex:1"><b>${esc(x.code)}</b> · ${x.pct}%${+x.min?' · min '+rm(x.min):''}<div class="mut">Digunakan ${x.used}/${x.qty} · ${x.active?'tamat '+new Date(x.end).toLocaleDateString('ms-MY'):'TIDAK AKTIF'}</div></div>${x.active?`<button class="btn gry sm" data-vcstop="${esc(x.code)}" type="button">Henti</button>`:''}</div>`).join(''):'<div class="mut">Belum ada baucar.</div>' }catch(_){} }
 $('#vcList').addEventListener('click',async e=>{ const b=e.target.closest('[data-vcstop]'); if(!b||!confirm('Hentikan baucar '+b.dataset.vcstop+'?')) return; try{ await MYRIDERKU_V81.voucher('stop',{code:b.dataset.vcstop}); toast('Baucar dihentikan'); loadVc() }catch(err){ toast(err.message) } });

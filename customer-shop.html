@@ -86,7 +86,7 @@ body{padding-bottom:90px}
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=13">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=14">
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Pesan terus dari kedai rakan kami</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
@@ -104,7 +104,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=122"></script>
+<script src="v81-callables.js?v=123"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -250,7 +250,7 @@ async function home(){
   let last=null; try{ last=JSON.parse(localStorage.getItem(SK)||'null') }catch(_){}
   loadFlash();
   try{ shops=(await RKB.db.ref('vshops').once('value')).val()||{} }catch(e){ view('<div class="card">Tak dapat memuatkan kedai. Semak internet dan cuba lagi.<div class="acts"><button class="btn" onclick="home()">🔄 Cuba lagi</button></div></div>'); return }
-  await loadFlash();
+  await loadFlash(); await loadSG();
   const E=Object.entries(shops).filter(([,s])=>s&&s.suspended!==true).sort((a,b)=>(!!b[1].open-!!a[1].open)||String(a[1].name).localeCompare(String(b[1].name)));
   let activeCat='Semua', query='';
   const cats=['Semua','Makanan & Minuman','Runcit & Mini Mart','Fesyen & Pakaian','Kecantikan & Penjagaan Diri','Kesihatan & Farmasi','Elektronik & Telefon','Hardware & Perkakasan','Automotif & Alat Ganti','Pertanian & Hasil Kampung','Hadiah & Bunga','Dobi & Cucian','Servis & Pembaikan','Lain-lain'];
@@ -260,7 +260,7 @@ async function home(){
   const km=s=>me&&s.lat!=null?RKB.hav([me[0],me[1]],[+s.lat,+s.lng]):null;
   const eta=k=>k==null?null:Math.round(15+k*3);
   const card=([u,s])=>{ const k=km(s), e=eta(k);
-    return `<button class="mk-card shop ${s.open?'':'off'}" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-cover')}${s.promo?`<span class="mk-pr">${SV(IC.tag,12)} ${esc(String(s.promo).slice(0,28))}</span>`:''}<span class="mk-st ${s.open?'on':''}">${s.open?'Buka':'Tutup'}</span><div class="mk-bd"><div class="mk-row"><b class="mk-nm">${esc(RKB.up(s.name))}</b>${rateTag(s)}</div><div class="mk-mt">${esc(s.cat||'Kedai')}</div><div class="mk-mt">${k!=null?`${SV(IC.pin,12)} ${k.toFixed(1)} km`:''}${e!=null&&s.open?` &nbsp;${SV(IC.clock,12)} ~${e} min`:''}</div></div></button>` };
+    return `<button class="mk-card shop ${s.open?'':'off'}" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-cover')}${s.promo?`<span class="mk-pr">${SV(IC.tag,12)} ${esc(String(s.promo).slice(0,28))}</span>`:''}<span class="mk-st ${s.open?'on':''}">${s.open?'Buka':'Tutup'}</span><div class="mk-bd"><div class="mk-row"><b class="mk-nm">${esc(RKB.up(s.name))}</b>${rateTag(s)}</div>${SG[u]?'<span class="sg">🏅 SUPER GERAI</span>':''}<div class="mk-mt">${esc(s.cat||'Kedai')}</div><div class="mk-mt">${k!=null?`${SV(IC.pin,12)} ${k.toFixed(1)} km`:''}${e!=null&&s.open?` &nbsp;${SV(IC.clock,12)} ~${e} min`:''}</div></div></button>` };
   const draw=()=>{
     let filtered=E.filter(([u,s])=>(activeCat==='Semua'||String(s.cat||'').toLowerCase()===activeCat.toLowerCase())&&(!query||[s.name,s.cat,s.addr,s.desc,s.promo].join(' ').toLowerCase().includes(query)));
     const cmp={rec:(a,b)=>(!!b[1].open-!!a[1].open)||(!!b[1].promo-!!a[1].promo)||((km(a[1])??99)-(km(b[1])??99))||String(a[1].name).localeCompare(String(b[1].name)),
@@ -282,7 +282,7 @@ async function home(){
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>';
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
-    view(h); ulHome();
+    view(h); ulHome(); mhLink();
     if(window.MRKGrow) MRKGrow.shop($('#v'),{query,empty:!filtered.length});
     try{ if(window.MRKHebahan&&RKB.auth&&RKB.auth.currentUser) MRKHebahan.start('customer',document.querySelector('.pad')); }catch(_){}   /* Hebahan Admin */
     try{ if(window.MRKSokongan&&RKB.auth&&RKB.auth.currentUser) MRKSokongan.start('customer',document.querySelector('.pad')); }catch(_){}
@@ -307,6 +307,7 @@ async function openShop(u){
   const s=shops[u]; if(!s) return; if(!s.open){ toast('Kedai ini sedang tutup.'); return }
   uid=u; shop=s; cart={}; $('#ttl').textContent=s.name;
   view('<div class="card mut">Memuatkan menu…</div>');
+  await loadSG();
   try{ menu=(await RKB.db.ref('vmenu/'+u).once('value')).val()||{} }catch(e){ toast('Tak dapat memuatkan menu.'); home(); return }
   if(Object.values(menu).some(m=>m&&m.fs)) await loadFlash(u);
   await Promise.all([loadVouch(u),loadFF()]); if(VC.v!==u) VC={v:null,code:null,pct:0,min:0};
@@ -345,7 +346,7 @@ async function ulangSheet(v,items,shopName,ex){
 async function ulHome(){
   try{ await loadFF(); const u=RKB.auth&&RKB.auth.currentUser; if(!FF.pesananBerulang||!u||u.isAnonymous) return;
     const r=(await MYRIDERKU_V81.ulang('list',{})).data; if(!r.enabled||!r.items.length) { const o=$('#ulHomeBox'); if(o) o.remove(); return }
-    let box=$('#ulHomeBox'); if(!box){ box=document.createElement('div'); box.id='ulHomeBox'; const root=$('#v'); root.insertBefore(box,root.querySelector('.mk-h')||root.firstChild) }
+    let box=$('#ulHomeBox'); if(!box){ box=document.createElement('div'); box.id='ulHomeBox'; const root=$('#v'); root.insertBefore(box,root.querySelector(':scope > .mk-h')||root.firstChild) }
     box.innerHTML=`<div class="mk-h">🔁 Pesanan berulang saya</div><div class="card" style="padding:6px 12px">${r.items.map(x=>`<div class="ul-row"><div><b>${esc(x.n)}</b><span>${esc(x.label)} · ${esc(x.slotN)}${x.on?'':' · DIHENTIKAN'}</span></div><button class="btn sm" data-ulgo="${esc(x.id)}" data-v="${esc(x.v)}" type="button">Pesan</button><button class="btn gry sm" data-ulon="${esc(x.id)}" data-on="${x.on?0:1}" type="button">${x.on?'Henti':'Sambung'}</button><button class="btn gry sm" data-uldel="${esc(x.id)}" type="button">✕</button></div>`).join('')}</div>`;
     box.onclick=async e=>{ const g=e.target.closest('[data-ulgo]'), t=e.target.closest('[data-ulon]'), d=e.target.closest('[data-uldel]');
       try{ if(g){ if(shops[g.dataset.v]){ await openShop(g.dataset.v); ulangFill(g.dataset.ulgo) } }
@@ -356,6 +357,10 @@ async function ulHome(){
 async function ulangFill(rid){ try{ const x=(await MYRIDERKU_V81.ulang('get',{id:rid})).data; if(x.v!==uid) return; cart={}; let n=0; Object.entries(x.items||{}).forEach(([k,q])=>{ const m=menu[k]; if(m&&m.on!==false&&m.st!==0){ cart[k]=m.st>0?Math.min(q,m.st):q; n++ } }); drawMenu(); toast(n?'Pesanan berulang dimasukkan ke troli. Harga semasa dipaparkan — semak & pesan.':'Item pesanan berulang tiada stok sekarang.') }catch(e){ toast(e.message) } }
 /* ➕ Tambah Sekali: item murah dari kedai sama yang belum dalam troli (harga & formula biasa; dikira semula oleh pelayan) */
 let AO=[];
+/* 🏅 Super Gerai (senarai dari pelayan, dikira harian) & 📋 pautan Menu Harian Taman */
+let SG={}, SGt=0;
+async function loadSG(){ if(Date.now()-SGt<300000) return; SGt=Date.now(); try{ const r=(await MYRIDERKU_V81.gerai('superList',{})).data; SG=r&&r.on?(r.list||{}):{} }catch(_){ SG={} } }
+async function mhLink(){ try{ await loadFF(); if(!FF.menuHarian||$('#mhLink')) return; const a=document.createElement('a'); a.id='mhLink'; a.href='menu-harian.html'; a.className='mh-link'; a.innerHTML='📋 <b>Menu Harian Taman</b><span>Kedai buka hari ini di kawasan anda · kongsi ke WhatsApp</span>'; const root=$('#v'); root.insertBefore(a,root.querySelector(':scope > .mk-h')||root.firstChild) }catch(_){} }
 const aoImg=m=>{ const u=Array.isArray(m.img)?m.img[0]:(m.img&&typeof m.img==='object'?Object.values(m.img)[0]:m.img); return /^https:\/\//.test(String(u||''))?`<img src="${esc(u)}" alt="" loading="lazy">`:'<i>🛍️</i>' };
 /* harga seunit item baharu (selepas baucar jika layak, sama seperti cpOf) */
 function cpOfNew(k){ cart[k]=1; const c=cpOf(k); delete cart[k]; return c }
@@ -389,7 +394,7 @@ async function grStart(){
 }
 function drawMenu(){
   const rv=Array.isArray(shop.reviews)?shop.reviews:Object.values(shop.reviews||{});
-  const I=items(); let cat=null, h=`<button class="btn gry sm" id="bk" type="button">‹ Semua kedai</button><div class="sp-hero"><div class="sp-tools"><button type="button" id="shB" aria-label="Kongsi kedai ini">${SV(IC.share,20)}</button><button type="button" id="favB" class="${isFav(uid)?'on':''}" aria-label="Kedai kegemaran" aria-pressed="${isFav(uid)}">${SV(IC.heart,22)}</button></div>${coverHtml(uid,shop,'sp-cov')}<div class="sp-in"><h2>${esc(RKB.up(shop.name))}</h2><div class="sp-mt">${rateTag(shop)}<span>${esc(shop.cat||'')}</span></div>${shop.addr?`<div class="sp-ad">${SV(IC.pin,13)} ${esc(shop.addr)}</div>`:''}${shop.promo?`<div class="sp-pr">${SV(IC.tag,13)} ${esc(shop.promo)}</div>`:''}</div></div>${rv.length?`<div class="sp-rv">${rv.slice(0,5).map(r=>`<div class="sp-r"><div>${STAR.repeat(Math.max(1,Math.min(5,+r.s||0)))}</div><p>${esc(r.c)}</p><span>${esc(r.n)}</span></div>`).join('')}</div>`:''}`;
+  const I=items(); let cat=null, h=`<button class="btn gry sm" id="bk" type="button">‹ Semua kedai</button><div class="sp-hero"><div class="sp-tools"><button type="button" id="shB" aria-label="Kongsi kedai ini">${SV(IC.share,20)}</button><button type="button" id="favB" class="${isFav(uid)?'on':''}" aria-label="Kedai kegemaran" aria-pressed="${isFav(uid)}">${SV(IC.heart,22)}</button></div>${coverHtml(uid,shop,'sp-cov')}<div class="sp-in"><h2>${esc(RKB.up(shop.name))}</h2><div class="sp-mt">${SG[uid]?'<span class="sg" title="Dikira dari pesanan sebenar 30 hari: penilaian tinggi & jarang tolak pesanan">🏅 SUPER GERAI</span>':''}${rateTag(shop)}<span>${esc(shop.cat||'')}</span></div>${shop.addr?`<div class="sp-ad">${SV(IC.pin,13)} ${esc(shop.addr)}</div>`:''}${shop.promo?`<div class="sp-pr">${SV(IC.tag,13)} ${esc(shop.promo)}</div>`:''}</div></div>${rv.length?`<div class="sp-rv">${rv.slice(0,5).map(r=>`<div class="sp-r"><div>${STAR.repeat(Math.max(1,Math.min(5,+r.s||0)))}</div><p>${esc(r.c)}</p><span>${esc(r.n)}</span></div>`).join('')}</div>`:''}`;
   if(VL.length) h+=`<div class="vc-row">${VL.map(x=>`<button type="button" class="vc-chip ${VC.code===x.code?'on':''}" data-vc="${esc(x.code)}"><b>🎟️ ${x.pct}%</b><span>${esc(x.code)}${+x.min?' · min '+rm(x.min):''}</span><i>${VC.code===x.code?'✓ Dipilih':'Guna'}</i></button>`).join('')}</div>`;
   if(GR.gid&&GR.data&&GR.data.v===uid) h+=grHtml(); else if(FF.pesanBersama) h+=`<button class="btn gry sm" id="grBtn" type="button" style="margin:8px 0">👥 Pesan Bersama rakan · satu penghantaran</button>`;
   h+=I.length?'<div class="card">'+I.map(([k,m])=>{ const out=m.st===0, q=cart[k]||0, fz=fsOk(m), max=Math.min(m.st>0?Math.min(99,m.st):99, fz?+m.fs.qty:99), pr=RKB.vPrice(base(m)), was=fz||(m.pp!=null&&+m.pp<+m.p)?RKB.vPrice(+m.p):0;
