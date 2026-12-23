@@ -63,6 +63,18 @@
       penyelesaian: [['Pra-pesan juadah dari gerai & kedai berdekatan di MYRIDERKU ikut slot berbuka — ambil sendiri atau rider hantar.'], ['Pilih juadah ikut tapak bazar, bayar dalam app, terus siap untuk berbuka.'], ['Tempah awal di MYRIDERKU — juadah disimpan untuk anda, tak perlu berebut.'], ['Satu app untuk kuih, lauk & air dari bazar berdekatan — rider tempatan boleh hantar.']],
       cta: [['👉 Lihat juadah Bazar Ramadan:'], ['👉 Pra-pesan sekarang:'], ['👉 Jom ke Bazar Ramadan Online:']],
     },
+    cabutan: {
+      hook: [['🎁 Cabutan Bertuah {nama} sedang berjalan!'], ['Belanja macam biasa, peluang menang hadiah tunai 🎉'], ['Hadiah tunai menanti pemenang{harga}! 🏆'], ['Hujung bulan ni, cuba nasib dengan {nama} 🍀', 'gaji'], ['Jumaat yang berkat — jom sertai cabutan {nama} 🎁', 'jumaat']],
+      masalah: [['Selalu beli, tapi tak pernah dapat apa-apa lebih?'], ['Banyak cabutan di luar sana, tapi tak tahu siapa sebenarnya menang.'], ['Penat isi borang panjang semata-mata nak masuk peraduan.']],
+      penyelesaian: [['Setiap pesanan yang selesai = 1 penyertaan, harga tidak naik. Ada juga 1 penyertaan percuma untuk setiap akaun.'], ['Cabutan dibuat secara telus — keputusan boleh disemak semula, dan bukti pemenang dibayar dipaparkan.'], ['Sertai di MYRIDERKU: pesan dari {nama}, atau tuntut penyertaan percuma dengan menjawab satu soalan.']],
+      cta: [['👉 Sertai sekarang:'], ['👉 Lihat hadiah & cara sertai:'], ['👉 Tuntut penyertaan percuma anda:']],
+    },
+    menang: {
+      hook: [['🏆 Tahniah kepada pemenang Cabutan Bertuah {nama}!'], ['🎉 Hadiah dah sampai ke tangan pemenang!'], ['✅ Bukti: pemenang cabutan {nama} sudah dibayar.']],
+      masalah: [['Ramai ragu-ragu — "cabutan ni betul ke?"'], ['Selalu dengar cabutan, jarang nampak bukti pemenang.']],
+      penyelesaian: [['Di MYRIDERKU, keputusan cabutan boleh disemak sesiapa sahaja, dan status bayaran pemenang dipaparkan secara terbuka.'], ['Hadiah dipindahkan terus ke akaun bank pemenang yang disahkan — lihat sendiri senarai pemenang.']],
+      cta: [['👉 Lihat keputusan & sertai cabutan seterusnya:'], ['👉 Semak bukti pemenang:'], ['👉 Giliran anda pula — jom sertai:']],
+    },
     rider: {
       hook: [['Ada motor & masa lapang? 🛵'], ['Kenal kawasan sendiri macam belakang tangan? 🗺️'], ['Nak duit poket tanpa bos pantau setiap minit? ⏱️'], ['Tengah hari lapang lepas hantar anak sekolah? 🛵', 'tghari'], ['Petang terluang lepas kerja? 🌇', 'petang'], ['Nak pendapatan tambahan ikut masa sendiri? 💪'], ['Hujung minggu terluang? Jadikan pendapatan 🛵', 'hujung'], ['Hujung bulan sempit? 💡', 'sesak'], ['Waktu malam lapang? 🌙', 'malam']],
       masalah: [['Kerja tetap tak cukup, kerja sambilan pula ikat masa.'], ['Nak kerja tapi tak nak terikat jadual?'], ['Susah cari kerja dekat dengan rumah.'], ['Kos sara hidup naik, pendapatan tetap sama.'], ['Motor ada, tapi lebih banyak terparkir di rumah.']],

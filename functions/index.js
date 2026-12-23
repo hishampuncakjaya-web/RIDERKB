@@ -1106,7 +1106,7 @@ exports.penjagaScan = onSchedule({ schedule: "13 9,14,20 * * *", timeZone: "Asia
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
-const mk = require("./marketplace")(db, requireAuth, isAdmin, { affVid, flash, voucher, troli, vip, borong: { forOrder: (a) => borong.forOrder(a) }, servis: { forOrder: (a) => servis.forOrder(a) }, hadiah: { forOrder: (a) => hadiah.forOrder(a), noteOrder: (i, o) => hadiah.noteOrder(i, o) }, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) }, katering: { forOrder: (a) => katering.forOrder(a), reserve: (...a) => katering.reserve(...a), release: (...a) => katering.release(...a), orderCancelled: (id) => katering.orderCancelled(id) } });   // jadual: ditakrif selepas grup (suis ciri)
+const mk = require("./marketplace")(db, requireAuth, isAdmin, { cabutan: { noteAff: (...a) => cabutan.noteAff(...a) }, affVid, flash, voucher, troli, vip, borong: { forOrder: (a) => borong.forOrder(a) }, servis: { forOrder: (a) => servis.forOrder(a) }, hadiah: { forOrder: (a) => hadiah.forOrder(a), noteOrder: (i, o) => hadiah.noteOrder(i, o) }, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) }, katering: { forOrder: (a) => katering.forOrder(a), reserve: (...a) => katering.reserve(...a), release: (...a) => katering.release(...a), orderCancelled: (id) => katering.orderCancelled(id) } });   // jadual: ditakrif selepas grup (suis ciri)
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 exports.cancelMarketplaceOrder = onCall({ region: REGION }, mk.cancelMarketplaceOrder);
 exports.riderSaveProof = onCall({ region: REGION, timeoutSeconds: 60 }, async (req) => ((await bukti.api.on()) && bukti.api.ready()) ? bukti.api.riderProof(req) : mk.riderSaveProof(req));   // 📸 Cloudinary bila Fasa A HIDUP
@@ -1217,6 +1217,9 @@ exports.withdrawRequest = onCall({ region: REGION }, async (req) => {
 exports.adminReviewWithdrawal = onCall({ region: REGION }, payments.adminReviewWithdrawal);
 /* Maklumat Bank (semua peranan). Disimpan di bankAccounts/{uid} (Rules: tiada akses klien); Admin sahkan setiap perubahan. */
 exports.bankGet = onCall({ region: REGION }, bank.bankGet);
+/* 🎁 Cabutan Bertuah Fasa 1 (cabutan.js): deposit penganjur + caj 10%, cabutan telus, tuntutan ke bank disahkan. Tidak menyentuh wallet/settlement. */
+const cabutan = require("./cabutan")(db, requireAuth, isAdmin, { feat, push, bank: { verifiedBank: (u) => bank.verifiedBank(u) }, cld: cldCreds });
+exports.cabutan = onCall({ region: REGION, secrets: ["CLOUDINARY_API_SECRET"], timeoutSeconds: 120 }, cabutan.api.cabutan);
 exports.bankSave = onCall({ region: REGION }, bank.bankSave);
 exports.adminBankList = onCall({ region: REGION }, bank.adminBankList);
 exports.adminBankReview = onCall({ region: REGION }, bank.adminBankReview);

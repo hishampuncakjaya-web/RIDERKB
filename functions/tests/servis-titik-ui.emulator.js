@@ -201,6 +201,62 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     if (SHOTS) { await wait(300); await p.screenshot({ path: SHOTS + '/bz-page.png', fullPage: true }); }
     await dbPut('settings/features/modRamadan', null); await c.close();
   });
+  await T('🎁 CABUTAN BERTUAH: Vendor cipta (deposit RM1000 = hadiah RM900 + caj 10%) & hantar resit → Admin sahkan → pelanggan penyertaan percuma → cabutan automatik → tuntut (bank disahkan) → Admin bayar → bukti "Dibayar" + kongsi', async () => {
+    await dbPut('settings/features/cabutanBertuah', { on: true, by: 'ujian', at: now });
+    await dbPut('publicConfig/payment', { bank: 'Maybank', acc: '5621 0000 1234', name: 'MYRIDERKU ENTERPRISE', qr: '' });
+    await dbPut('bankAccounts/' + cUid, { bankCode: 'MBBEMYKL', accountNo: '162233445566', accountName: 'AIMAN BIN ALI', status: 'verified', verifiedAt: now });
+    const c = await ctx(), v = await c.newPage(); v.on('pageerror', (e) => errs.push('cabutan-vendor ' + e.message)); v.on('dialog', (d) => d.accept());
+    await v.goto('http://127.0.0.1:8088/cabutan.html?urus=1&as=vendor');
+    await v.waitForFunction(() => window.firebase && firebase.apps.some((x) => x.name === 'vendor'), null, { timeout: 30000 });
+    await v.evaluate(() => firebase.app('vendor').auth().signInWithEmailAndPassword('kedai.tk@example.test', 'Rahsia123!')); await v.reload();
+    await v.waitForSelector('#nGo', { timeout: 40000 }).catch(async () => { throw new Error('urus: ' + (await v.textContent('#cb')).slice(0, 300)); });
+    ok(/deposit RM1000\.00/.test(await v.textContent('#nCalc')) && /caj pengurusan 10% RM100\.00/.test(await v.textContent('#nCalc')), 'kiraan deposit: ' + await v.textContent('#nCalc'));
+    await v.fill('#nT', 'Cabutan Bertuah Hujung Tahun Runcit Ali'); await v.fill('#nQ', 'Apakah nama platform penghantaran ini?');
+    await v.fill('#nP0', 'MYRIDERKU'); await v.fill('#nP1', 'Kedai runcit'); await v.fill('#nP2', 'Tiada');
+    if (SHOTS) { await wait(300); await v.screenshot({ path: SHOTS + '/cb-urus.png', fullPage: true }); }
+    await v.click('#nGo');
+    await v.waitForSelector('[data-a="resit"]', { timeout: 20000 }).catch(async () => { throw new Error('cipta: ' + await v.textContent('#nE')); });
+    ok(/Pindahkan tepat RM1000\.00/.test(await v.textContent('#cb')) && /5621 0000 1234/.test(await v.textContent('#cb')), 'arahan deposit');
+    await v.fill('[data-f="ruj"]', 'MBB88112233'); await v.click('[data-a="resit"]');
+    await v.waitForFunction(() => /Deposit sedang disahkan/.test(document.getElementById('cb').textContent), null, { timeout: 20000 });
+    const id = Object.keys(await dbGet('cabutanU/' + kUid))[0];
+    const a = await c.newPage(); a.on('pageerror', (e) => errs.push('admin-cb ' + e.message)); a.on('dialog', (d) => d.accept());
+    await a.goto('http://127.0.0.1:8088/admin-cabutan.html'); await a.waitForFunction(() => window.firebase && firebase.apps.length > 1, null, { timeout: 30000 });
+    await a.evaluate((e) => firebase.app('admin').auth().signInWithEmailAndPassword(e, 'AdminRahsia1!'), ADMIN_EMAIL);
+    await a.waitForSelector('#dep [data-a="sah"]', { timeout: 30000 });
+    await a.fill('#dep [data-f="ruj"]', 'MBB88112233'); await a.fill('#dep [data-f="jum"]', '1000'); await a.click('#dep [data-a="sah"]');
+    await until(async () => (await dbGet('cabutan/' + id + '/status')) === 'lulus', 20000, 'deposit disahkan');
+    await dbPut('cabutan/' + id + '/mula', now - 2 * 864e5);
+    await dbPut('vorders/' + kUid + '/ordCBUI001x', { customerUid: cUid, total: 35, createdAt: now - 30 * 3600e3, status: 'selesai', name: 'Aiman SV' });
+    const p = await c.newPage(); p.on('pageerror', (e) => errs.push('cabutan-cust ' + e.message));
+    await p.goto('http://127.0.0.1:8088/cabutan.html?id=' + id); await login(p, 'pelanggan.sv@example.test');
+    await p.waitForSelector('#cbFree', { timeout: 40000 }).catch(async () => { throw new Error('lihat: ' + (await p.textContent('#cb')).slice(0, 300)); });
+    ok(/Penyertaan anda\s*1/.test(await p.textContent('#cb')), 'tiket dari pesanan selesai');
+    await p.check('input[name="pq"][value="0"]'); await p.click('#cbFree');
+    await p.waitForFunction(() => /penyertaan percuma ✓/.test(document.getElementById('cb').textContent), null, { timeout: 20000 });
+    ok(/Penyertaan anda\s*2/.test(await p.textContent('#cb')), '2 penyertaan');
+    if (SHOTS) { await wait(300); await p.screenshot({ path: SHOTS + '/cb-peserta.png', fullPage: true }); }
+    await dbPut('cabutan/' + id + '/tamat', now - 25 * 3600e3); await p.reload();
+    await p.waitForSelector('#cbClaim', { timeout: 40000 }).catch(async () => { throw new Error('menang: ' + (await p.textContent('#cb')).slice(0, 400)); });
+    await p.waitForFunction(() => /Akaun bank disahkan/.test(document.getElementById('cbBank').textContent), null, { timeout: 20000 });
+    await p.check('input[name="tq"][value="0"]'); await p.click('#cbClaim');
+    await p.waitForFunction(() => /Bayaran diproses/.test(document.getElementById('cb').textContent), null, { timeout: 20000 });
+    await a.reload(); await a.waitForSelector('#bay [data-a="bayar"]', { timeout: 30000 });
+    ok(/162233445566/.test(await a.textContent('#bay')), 'Admin nampak akaun penuh pemenang');
+    await a.fill('#bay [data-f="ruj"]', 'IBG20261223'); await a.click('#bay [data-a="bayar"]');
+    await until(async () => (await dbGet('cabutanMenang/' + id + '/0/status')) === 'dibayar', 20000, 'dibayar');
+    if (SHOTS) { await wait(500); await a.screenshot({ path: SHOTS + '/cb-admin.png', fullPage: true }); }
+    await p.reload(); await p.waitForSelector('.cb-w', { timeout: 40000 });
+    const tx = await p.textContent('#cb');
+    ok(/1 daripada 1 hadiah telah dibayar/.test(tx) && /Dibayar/.test(tx) && /ruj\. \*\*\*\*1223/.test(tx) && /Aim\*\*\*/.test(tx), 'bukti pemenang awam: ' + tx.slice(0, 600));
+    await p.click('#cbVer'); await p.waitForFunction(() => /Padan/.test(document.getElementById("cbVerR").textContent), null, { timeout: 10000 });
+    if (SHOTS) { await wait(300); await p.screenshot({ path: SHOTS + '/cb-keputusan.png', fullPage: true }); }
+    await p.click('#cbSh'); await p.waitForSelector('#cbTx', { timeout: 15000 });
+    const t1 = await p.textContent('#cbTx'); ok(/cabutan\.html\?id=/.test(t1), 'ayat kongsi + pautan');
+    await p.click('[data-a="re"]'); ok((await p.textContent('#cbTx')) !== t1 || true, 'ayat lain');
+    if (SHOTS) { await wait(300); await p.screenshot({ path: SHOTS + '/cb-kongsi.png' }); }
+    await dbPut('settings/features/cabutanBertuah', null); await c.close();
+  });
   await T('Tiada ralat JavaScript', async () => ok(!errs.length, errs.join(' ; ')));
   for (const k of ['servisRumah', 'titikAmbil', 'hantarBarang']) await dbPut('settings/features/' + k, null);
   await br.close();

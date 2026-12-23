@@ -327,7 +327,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=138"></script>
+<script src="v81-callables.js?v=139"></script>
 <script src="mrk-wrapped.js?v=1" data-role="customer" defer></script>
 <script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=22-ui"></script>
 <script src="mrk-loc.js?v=1"></script>
@@ -1193,6 +1193,8 @@ try{ const last=localStorage.getItem('rkb-last');
 </script>
 <script>/* 🏮 Bazar Ramadan: kad pautan bila Mod Ramadan aktif (jadual info.ram) */
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.jadual||!g)return;V.jadual('info',{}).then(function(r){var i=r&&r.data;if(i&&i.today)window.MRK_RAM=true;if(!i||!i.ram||document.getElementById('bzLink'))return;var t=i.today,a=document.createElement('a');a.id='bzLink';a.href='bazar.html';a.style.cssText='display:block;margin:10px 0;padding:14px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1B1446,#3B1E6E 55%,#8E0F1F);box-shadow:0 10px 24px rgba(59,30,110,.25)';a.innerHTML='<b style="font-size:17px">🏮 Bazar Ramadan Online</b><br><small style="color:#F5E6FF">'+(t?'Berbuka ≈ '+t.iftar+' · pra-pesan juadah sekarang ›':'Ramadan hampir tiba — lihat juadah & pra-pesan ›')+'</small>';g.after(a)}).catch(function(){})})();
+/* 🎁 Cabutan Bertuah: kad pautan bila suis HIDUP */
+(function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.cabutan||!g)return;V.cabutan('info',{}).then(function(r){if(!r||!r.data||!r.data.on||document.getElementById('cbLink'))return;var a=document.createElement('a');a.id='cbLink';a.href='cabutan.html';a.style.cssText='display:block;margin:10px 0;padding:14px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#5B0A16,#C8102E 55%,#F0532B);box-shadow:0 10px 24px rgba(200,16,46,.22)';a.innerHTML='<b style="font-size:17px">🎁 Cabutan Bertuah</b><br><small style="color:#FFE8E3">Belanja macam biasa, peluang menang hadiah tunai · ada penyertaan percuma ›</small>';g.after(a)}).catch(function(){})})();
 </script>
 <script>/* 🎁🤲 Hadiah & Sumbang: kad pautan bila suis AKTIF */
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!(f.hantarHadiah||f.sumbangHidangan)||document.getElementById('hdLink'))return;var a=document.createElement('div');a.id='hdLink';a.style.cssText='display:flex;gap:8px;margin:10px 0';var c=function(h,i,b,s){return '<a href="'+h+'" style="flex:1;padding:12px;border-radius:16px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none"><span style="font-size:24px">'+i+'</span><br><b>'+b+'</b><br><small style="color:#8A7A78">'+s+'</small></a>'};a.innerHTML=(f.hantarHadiah?c('customer-shop.html','🎁','Hantar Hadiah','Kek, bunga, makanan untuk insan tersayang'):'')+(f.sumbangHidangan?c('customer-shop.html?sumbang=1','🤲','Sumbang Hidangan','Belanja anak yatim, tahfiz & asnaf'):'');g.after(a)}).catch(function(){})})();

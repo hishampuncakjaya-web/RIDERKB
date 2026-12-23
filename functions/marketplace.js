@@ -164,6 +164,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (hd && deps.hadiah) await deps.hadiah.noteOrder(orderId, od);
     if (sched) await deps.jadual.indexOrder(orderId, vendorUid, sched.at);
     if (deps.troli) deps.troli.clear(uid, vendorUid).catch(() => {});   // troli tertinggal: pesanan dibuat → tiada peringatan
+    if (deps.cabutan && d.cab) await deps.cabutan.noteAff(orderId, d.cab, vendorUid, uid);   // 🎁 Cabutan Affiliate: rekod pautan sahaja (tiada kesan kewangan)
     if (paff) await db.ref('paffOrders/' + orderId).set({ uid: paff.uid, code: paff.code, sen: paff.sen, vendorUid, self: paff.self || null, vd: paff.vd || null, at: now });
     await custGuard.record(db, uid, orderId, 'm', pay, vendorUid);
     if (od.payHold) {

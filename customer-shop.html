@@ -106,7 +106,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=138"></script>
+<script src="v81-callables.js?v=139"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -133,6 +133,8 @@ function shopVideos(v){ const V=window.MYRIDERKU_V81; if(!V||typeof V.affVideo!=
     b.innerHTML='<div class="card"><h3 style="margin:0 0 6px">🎬 Video tentang kedai ini</h3><div class="mut" style="margin-bottom:6px">Dikongsi oleh komuniti MYRIDERKU Affiliate.</div>'+L.map(x=>{ const pl=VPL[x.plat]||['Video','#334']; return `<a class="it" href="${esc(x.url)}" target="_blank" rel="noopener nofollow" style="text-decoration:none;color:inherit"><span style="background:${pl[1]};color:#fff;border-radius:8px;padding:4px 8px;font-weight:800;font-size:12px;flex:0 0 auto">${pl[0]}</span><div style="min-width:0;flex:1"><div class="nm">${esc(x.title)}</div>${x.cap?`<div class="mut">${esc(x.cap)}</div>`:''}</div><span aria-hidden="true">›</span></a>` }).join('')+'</div>'; };
   if(VIDC[v]) return draw(VIDC[v]);
   V.affVideo('shop',{v}).then(r=>{ VIDC[v]=(r&&r.data&&r.data.videos)||[]; draw(VIDC[v]) },()=>{}); }
+const cabFor=()=>{ try{ const k=String(Q.get('cab')||'').toUpperCase(); if(/^[A-Z0-9]{4,20}$/.test(k)) localStorage.setItem('mrk-cab',JSON.stringify({c:k,t:Date.now()})); const x=JSON.parse(localStorage.getItem('mrk-cab')||'null'); return x&&Date.now()-x.t<14*864e5?x.c:null }catch(_){ return null } };   // 🎁 Cabutan Affiliate: pautan cabutan → pesanan dikira (tiada kesan harga/komisen)
+cabFor();
 const affFor=v=>{ try{ const x=JSON.parse(localStorage.getItem(PAFFK)||'null'); return x&&x.v===v&&Date.now()-x.t<7*864e5?x.c:null }catch(_){ return null } };
 const ST_L={baru:'🆕 Menunggu kedai terima',diterima:'👨‍🍳 Kedai sedang sediakan',siap:'✅ Siap! Boleh diambil',selesai:'🎉 Selesai',ditolak:'❌ Ditolak kedai',batal:'🚫 Dibatalkan'};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.add('hide'),3500)}
@@ -679,7 +681,7 @@ async function place(st,s){
     // Customer menulis terus ke vorders/orders.
     await RKB.ensureGuestAuth();
     if(!window.MYRIDERKU_V81||typeof window.MYRIDERKU_V81.createMarketplaceOrder!=='function') throw new Error('Jambatan fungsi marketplace belum dimuat. Muat semula halaman.');
-    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
+    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},cabFor()?{cab:cabFor()}:{},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
     try{ localStorage.removeItem(pendingKey) }catch(_){}
     VC={v:null,code:null,pct:0,min:0}; SCH=null; PK=null; if(GR.host) GR={gid:null,host:false,data:null};
     try{ saveReorder(uid,{...cart},Object.values(its).map(i=>i.q+'× '+i.n).join(', ')) }catch(_){}

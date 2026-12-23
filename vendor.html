@@ -147,6 +147,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
   <button class="btn full" id="addI">+ Tambah produk</button>
   <div class="card hide sg-card" id="sgCard"></div>
   <div class="card hide jd-card" id="jdCard"></div>
+  <div id="cbSlot"></div><script>(function(){var g=document.getElementById('cbSlot');var go=function(){var V=window.MYRIDERKU_V81;if(!V||!V.cabutan||!g)return;V.cabutan('info',{}).then(function(r){if(!r||!r.data||!r.data.on||document.getElementById('cbLink'))return;var a=document.createElement('a');a.id='cbLink';a.href='cabutan.html?urus=1&as=vendor';a.style.cssText='display:block;margin:10px 0;padding:14px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#5B0A16,#C8102E 55%,#F0532B);box-shadow:0 10px 24px rgba(200,16,46,.22)';a.innerHTML='<b style="font-size:17px">🎁 Anjurkan Cabutan Kedai</b><br><small style="color:#FFE8E3">Tarik lebih ramai pelanggan: setiap pesanan selesai = 1 penyertaan · panduan langkah demi langkah ›</small>';g.appendChild(a)}).catch(function(){})};if(document.readyState==='complete')go();else addEventListener('load',go)})();</script>
   <div class="card hide jd-card" id="pkCard"></div>
   <div class="card hide" id="vcCard"><h3>🎟️ Baucar Kedai</h3><div class="mut">Diskaun daripada harga anda (ditanggung kedai). Pelanggan tekan "Guna" di halaman kedai anda. Satu kegunaan seorang.</div><div id="vcList" style="margin-top:8px"></div><button class="btn sm" id="vcAdd" type="button" style="margin-top:8px">+ Cipta baucar</button></div>
   <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
@@ -190,7 +191,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=138"></script>
+<script src="v81-callables.js?v=139"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script><script src="mrk-kedaipro.js?v=2"></script>
