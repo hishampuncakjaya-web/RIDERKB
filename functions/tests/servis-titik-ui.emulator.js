@@ -143,6 +143,36 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     if (SHOTS) { await wait(400); await p.screenshot({ path: SHOTS + '/cad-user.png', fullPage: true }); }
     await dbPut('settings/features/kotakCadangan', null); await c.close();
   });
+  await T('🤲 SUMBANG HIDANGAN + 🎁 HADIAH: Admin daftar penerima → pelanggan checkout kedai (Hantar) → pilih penerima → alamat ditetapkan; borang hadiah', async () => {
+    for (const k of ['sumbangHidangan', 'hantarHadiah']) await dbPut('settings/features/' + k, { on: true, by: 'ujian', at: now });
+    await dbPut('vmenu/' + kUid + '/m1', { n: 'Nasi Lemak Ayam', p: 7, on: true });
+    const c = await ctx(), a = await c.newPage(); a.on('pageerror', (e) => errs.push('admin-sb ' + e.message));
+    await a.goto('http://127.0.0.1:8088/admin-sumbang.html'); await a.waitForFunction(() => window.firebase && firebase.apps.length > 1, null, { timeout: 30000 });
+    await a.evaluate((e) => firebase.app('admin').auth().signInWithEmailAndPassword(e, 'AdminRahsia1!'), ADMIN_EMAIL);
+    await a.waitForSelector('#pJ option', { state: 'attached', timeout: 30000 });
+    await a.fill('#pN', 'Maahad Tahfiz Darul Quran'); await a.selectOption('#pJ', 'Maahad tahfiz'); await a.fill('#pA', 'Jalan Pengkalan Chepa, Kota Bharu');
+    await a.fill('#pLa', '6.14'); await a.fill('#pLn', '102.26'); await a.fill('#pT', '0191234567'); await a.fill('#pH', '20'); await a.click('#pGo');
+    await a.waitForFunction(() => /Maahad Tahfiz Darul Quran/.test(document.getElementById('lst').textContent), null, { timeout: 20000 }).catch(async (e) => { throw new Error('admin: ' + await a.textContent('#pE') + ' | ' + await a.textContent('#lst')); });
+    if (SHOTS) { await wait(300); await a.screenshot({ path: SHOTS + '/sb-admin.png', fullPage: true }); }
+    const p = await c.newPage(); p.on('pageerror', (e) => errs.push('shop-sb ' + e.message));
+    await p.goto('http://127.0.0.1:8088/customer-shop.html?sumbang=1'); await login(p, 'pelanggan.sv@example.test');
+    await p.waitForFunction((v) => typeof shops !== 'undefined' && shops[v], kUid, { timeout: 30000 }); await p.evaluate((v) => openShop(v), kUid);
+    await p.waitForFunction(() => typeof menu !== 'undefined' && menu.m1, null, { timeout: 30000 }).catch(async () => { throw new Error('shop: ' + (await p.textContent('body')).slice(0, 300)); });
+    await p.evaluate(() => { cart = { m1: 2 }; cartBar(); checkout(); });
+    await p.click('#mode [data-m="hantar"]'); await p.waitForSelector('#giftBox:not(.hide)', { timeout: 20000 });
+    await p.waitForSelector('input[name="sbR"]', { timeout: 20000 });
+    ok(await p.isChecked('#sbOn'), 'mod sumbang dari pautan ?sumbang=1');
+    await p.check('input[name="sbR"]');
+    ok(/^Maahad Tahfiz Darul Quran, Jalan Pengkalan Chepa/.test(await p.inputValue('#addr')), 'alamat = penerima');
+    ok(await p.evaluate(() => JSON.stringify(window.__giftOpt()) === JSON.stringify({ sumbang: { id: window.__giftOpt().sumbang.id } }) && /^p/.test(window.__giftOpt().sumbang.id)), 'opt sumbang dihantar');
+    ok(await p.evaluate(() => window.__giftErr('cash')) === 'Sumbangan hanya melalui bayaran online.', 'tunai ditolak di UI');
+    if (SHOTS) { await wait(300); await p.locator('#giftBox').screenshot({ path: SHOTS + '/sb-checkout.png' }); }
+    await p.check('#hdOn'); ok(!(await p.isChecked('#sbOn')) && await p.isVisible('#hdN'), 'tukar ke hadiah');
+    await p.fill('#hdN', 'Siti'); await p.fill('#hdT', '0134567890'); await p.fill('#hdU', 'Selamat hari jadi!'); await p.check('#hdK');
+    ok(await p.evaluate(() => { const o = window.__giftOpt().hadiah; return o && o.nama === 'Siti' && o.kejut === true && window.__giftErr('online') === ''; }), 'opt hadiah');
+    if (SHOTS) { await wait(300); await p.locator('#giftBox').screenshot({ path: SHOTS + '/hd-checkout.png' }); }
+    for (const k of ['sumbangHidangan', 'hantarHadiah']) await dbPut('settings/features/' + k, null); await c.close();
+  });
   await T('Tiada ralat JavaScript', async () => ok(!errs.length, errs.join(' ; ')));
   for (const k of ['servisRumah', 'titikAmbil', 'hantarBarang']) await dbPut('settings/features/' + k, null);
   await br.close();

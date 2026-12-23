@@ -74,7 +74,10 @@
   function head(t) {
     var m = me(), tier = S.perf && S.perf.me && S.perf.me.tier;
     return '<div class="ros-hd"><div class="id"><b>' + t + '</b><small>' + esc(m.name || 'Rider') + (m.plate ? ' · ' + esc(m.plate) : '') + '</small></div>'
-      + (tier ? '<span class="ros-tier">' + esc(tier.n || tier.k || '') + '</span>' : '') + '</div>';
+      + (tier ? '<span class="ros-tier">' + esc(tier.n || tier.k || '') + '</span>' : '')
+      + (t === 'COMMAND CENTRE' ? (function () { var on = online(), st = opening || G('gpsStarting');   // suis ONLINE/OFFLINE sentiasa nampak (fungsi sama: #onBtn → startGps/stopGps)
+        return '<button type="button" id="rosSwT" class="ros-pw' + (on ? ' on' : '') + (st ? ' st' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Tukar ONLINE / OFFLINE"' + (st ? ' disabled' : '') + '>'
+          + '<span class="tx">' + (st ? 'GPS…' : on ? 'ONLINE' : 'OFFLINE') + '</span><span class="kn">⏻</span></button>'; })() : '') + '</div>';
   }
 
   /* ---------- COMMAND ---------- */
@@ -284,8 +287,12 @@
   }
   document.addEventListener('click', function (e) {
     if (!S.on) return;
-    var t = e.target.closest('#rosMain [data-a],#rosMain [data-act],#rosMain [data-rep],#rosOpen,#rosClose,#rosMain .ros-blip:not(.ros-mblip)'); if (!t) return;
+    var t = e.target.closest('#rosMain [data-a],#rosMain [data-act],#rosMain [data-rep],#rosOpen,#rosClose,#rosSwT,#rosMain .ros-blip:not(.ros-mblip)'); if (!t) return;
     mech();
+    if (t.id === 'rosSwT') {
+      if (!online()) t = { id: 'rosOpen' };
+      else { var aj = activeJob(); if (aj && !confirm('Anda ada tugas aktif #' + (aj.ref || '') + '. Tetap OFFLINE? Tugas aktif masih perlu diselesaikan.')) return; t = { id: 'rosClose' }; }
+    }
     if (t.id === 'rosOpen') { ac(); opening = true; draw(true); setTimeout(function () { try { B().toggleOnline(); } catch (x) {} }, 700); var w = 0, iv = setInterval(function () { if (online() || G('gpsErr') || ++w > 40) { clearInterval(iv); opening = false; draw(true); } }, 500); return; }
     if (t.id === 'rosClose') { try { B().toggleOnline(); } catch (x) {} setTimeout(function () { if (!online()) { GT.skip = false; gate(true); } draw(true); }, 400); return; }
     if (t.classList.contains('ros-blip')) { pickOrder(t.dataset.k); return; }

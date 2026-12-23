@@ -88,6 +88,10 @@
   function render(d){
     $('msg').classList.add('hide'); $('main').classList.remove('hide');
     $('ref').textContent=d.ref?'#'+d.ref:'';
+    if((d.hadiah||d.sumbang)&&!document.getElementById('hdCard')){ var hc=document.createElement('div'); hc.id='hdCard'; hc.className='card'; hc.style.cssText='border:2px dashed #F59E0B;background:#FFFBEB;text-align:center';
+      var E=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+      hc.innerHTML=d.hadiah?'<div style="font-size:34px">🎁</div><b>Ada hadiah untuk anda!</b>'+(d.hadiah.ucapan?'<div style="font-size:16px;margin:8px 0;font-style:italic">“'+E(d.hadiah.ucapan)+'”</div>':'')+(d.hadiah.dari?'<div class="lbl">— '+E(d.hadiah.dari)+'</div>':''):'<div style="font-size:34px">🤲</div><b>Sumbangan hidangan untuk '+E(d.sumbang.nama)+'</b><div class="lbl">Dihantar oleh Rider MYRIDERKU. Terima kasih kepada penderma.</div>';
+      $('main').insertBefore(hc,$('main').firstChild); }
     var lv=level(d); Array.prototype.forEach.call($('bar').children,function(x,i){ x.classList.toggle('on',i<lv||(lv===0&&i===0&&d.st!=='batal')); });
     $('st').textContent=d.wait?'Menunggu pengesahan bayaran':(d.st==='diterima'&&d.at.tibaAmbil?'Rider tiba di lokasi ambil':d.st==='diambil'&&d.at.tibaHantar?'Rider telah tiba':ST[d.st]||'Status dikemas kini');
     var A=d.at||{}, S=[['Pesanan dibuat',A.dibuat],['Rider ditemui',A.diterima],['Barang diambil',A.diambil],['Rider tiba',A.tibaHantar],['Selesai',A.selesai]];

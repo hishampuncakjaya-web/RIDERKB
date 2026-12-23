@@ -31,6 +31,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     <div class="card"><h2>Iklan <span id="st" class="mut"></span></h2>
       <div style="display:flex;gap:6px;margin-bottom:8px"><button class="btn r" data-f="laporan" type="button">Dilaporkan / disemak</button><button class="btn g" data-f="semua" type="button">Semua terbaru</button></div>
       <div id="list">Memuatkan…</div><div class="mut" id="msg"></div></div>
+    <div class="card"><h2>🏡 Ejen Hartanah</h2><div class="warn">Semak No. REN/REA/PEA di daftar rasmi LPPEH sebelum Lulus. Lencana “Ejen Berdaftar” dipaparkan pada iklan hartanah baharu ejen.</div><div id="ejL">Memuatkan…</div></div>
   </div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -39,7 +40,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=136"></script>
+<script src="v81-callables.js?v=137"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, F='laporan';
@@ -54,10 +55,14 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
   document.addEventListener('click',function(e){ var f=e.target.closest('[data-f]'); if(f){ F=f.dataset.f; return load(); }
     var b=e.target.closest('button[data-st]'); if(!b) return; var note=prompt(b.dataset.st==='sekat'?'Sebab disekat (dimaklumkan kepada penjual):':'Catatan pemulihan (pilihan):'); if(note===null) return;
     b.disabled=true; V.pasar('admin',{act:'decide',id:b.dataset.id,st:b.dataset.st,note:note}).then(function(){ $('msg').textContent='Disimpan ✓'; load(); },function(er){ b.disabled=false; $('msg').textContent=er.message; }); });
+  function ejLoad(){ V.pasar('admin',{act:'ejen_list'}).then(function(r){ var L=r.data.list, E=function(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+    $('ejL').innerHTML=L.length?L.map(function(e){ return '<div style="border-top:1px solid #e5e7eb;padding:8px 0" data-u="'+E(e.uid)+'"><b>'+E(e.nama)+'</b> · '+E(e.ren)+' · '+E(e.agensi)+' · <b>'+E(e.status)+'</b>'+(e.sebab?' ('+E(e.sebab)+')':'')+(e.status!=='lulus'?' <button class="btn g" data-ej="lulus" type="button">Lulus</button>':'')+(e.status!=='tolak'?' <button class="btn r" data-ej="tolak" type="button">'+(e.status==='lulus'?'Tarik lencana':'Tolak')+'</button>':'')+'</div>'; }).join(''):'<div class="mut">Tiada permohonan.</div>'; }).catch(function(e){ $('ejL').textContent=e.message; }); }
+  document.addEventListener('click',function(e){ var b=e.target.closest('[data-ej]'); if(!b) return; var note=''; if(b.dataset.ej==='tolak'){ note=prompt('Sebab (dilihat pemohon):'); if(note==null) return; } b.disabled=true;
+    V.pasar('admin',{act:'ejen_set',uid:b.closest('[data-u]').dataset.u,st:b.dataset.ej,note:note}).then(ejLoad,function(er){ b.disabled=false; alert(er.message); }); });
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
-    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); ejLoad();
   });
 })();
 </script>

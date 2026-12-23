@@ -17,7 +17,7 @@ const UIDRE = /^[A-Za-z0-9_-]{1,128}$/, IDRE = /^[A-Za-z0-9_-]{6,40}$/;
 const CATS = ['Elektronik & Telefon', 'Kenderaan & Alat Ganti', 'Perabot & Rumah', 'Fesyen & Pakaian', 'Bayi & Kanak-kanak', 'Hobi & Sukan', 'Buku & Alat Tulis', 'Makanan Buatan Sendiri', 'Pertanian & Kampung', 'Perkakas & Hardware', 'Lain-lain'];
 const CONDS = ['baru', 'terpakai'];
 /* Iklan klasifikasi (tiada barang fizikal): harga = gaji / sewa / yuran dengan jenis tempoh; tiada "keadaan". */
-const KLAS = ['Jawatan Kosong', 'Rumah & Bilik Sewa', 'Kelas & Tuisyen'];
+const KLAS = ['Jawatan Kosong', 'Rumah & Bilik Sewa', 'Hartanah Dijual', 'Kelas & Tuisyen'];
 CATS.splice(CATS.length - 1, 0, ...KLAS);
 const PT = { bulan: '/bulan', hari: '/hari', jam: '/jam', sekali: '' };
 /* Anti-penipuan kerja: majikan sebenar tidak meminta bayaran daripada pencari kerja. */
@@ -36,7 +36,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B-\u001F\u007F<>]/g, ' ').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
   const short = (n) => { const p = String(n || 'Pengguna').trim().split(/\s+/); return (p[0] || 'Pengguna').slice(0, 14) + (p[1] ? ' ' + p[1][0] + '.' : ''); };
   const banned = (t, klas) => { const s = ' ' + String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ') + ' '; return BANNED.find((b) => !(klas && b === 'dokumen') && s.includes(' ' + b + ' ')); };
-  const pub = (id, x) => ({ id, t: x.t, d: x.d, p: x.p, pt: x.pt || null, cat: x.cat, cond: x.cond || null, area: x.area, lat: x.lat, lng: x.lng, img: x.img || [], at: x.at, st: x.st, n: x.n, uid: x.uid, since: x.since || null, views: x.views || 0, boost: +x.boost > Date.now() || undefined });
+  const pub = (id, x) => ({ id, t: x.t, d: x.d, p: x.p, pt: x.pt || null, cat: x.cat, cond: x.cond || null, area: x.area, lat: x.lat, lng: x.lng, img: x.img || [], at: x.at, st: x.st, n: x.n, uid: x.uid, since: x.since || null, views: x.views || 0, ejen: x.ejen || undefined, boost: +x.boost > Date.now() || undefined });
 
   async function who(uid) {
     const [c, r, v, u] = await Promise.all([val('customers/' + uid), val('riders/' + uid), val('vendors/' + uid), val('users/' + uid)]);
@@ -87,7 +87,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const t = clean(d.t, 70), desc = clean(d.d, 800), p = r2(d.p), cond = klas ? '' : String(d.cond || ''), area = clean(d.area, 40), pt = klas ? String(d.pt || '') : '';
     if (klas && !(pt in PT)) throw new HttpsError('invalid-argument', 'Pilih jenis harga (sebulan / sehari / sejam / sekali).');
     if (t.length < 4) throw new HttpsError('invalid-argument', 'Tajuk terlalu pendek.');
-    if (!(p >= 1 && p <= 20000)) throw new HttpsError('invalid-argument', 'Harga mesti RM1 hingga RM20,000.');
+    if (!(p >= 1 && p <= (cat === 'Hartanah Dijual' ? 20000000 : 20000))) throw new HttpsError('invalid-argument', cat === 'Hartanah Dijual' ? 'Harga hartanah mesti hingga RM20 juta.' : 'Harga mesti RM1 hingga RM20,000.');
     if (!CATS.includes(cat) || (!klas && !CONDS.includes(cond))) throw new HttpsError('invalid-argument', 'Kategori atau keadaan tidak sah.');
     if (area.length < 2) throw new HttpsError('invalid-argument', 'Nyatakan kawasan (cth. Kota Bharu).');
     screen(t, 'Tajuk'); screen(desc, 'Penerangan'); screen(area, 'Kawasan');
@@ -110,7 +110,9 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const up = [];
     for (let i = 0; i < imgs.length; i++) up.push(await media.upTo(String(imgs[i]), 'myriderku/pasar', id + '_' + i));
     const lat = Number(d.lat), lng = Number(d.lng), hasLoc = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-    const item = { uid, n: short(me.name), t, d: desc, p, cat, cond, ...(pt ? { pt } : {}), area, img: up.map((u) => u.url), pid: up.map((u) => u.publicId), at: now, st: 'aktif', since: created,
+    const ej = (cat === 'Rumah & Bilik Sewa' || cat === 'Hartanah Dijual') ? await val('pasarEjen/' + uid) : null;
+    if (cat === 'Hartanah Dijual' && !(p >= 1000)) throw new HttpsError('invalid-argument', 'Harga hartanah tidak sah.');
+    const item = { uid, n: short(me.name), ...(ej && ej.status === 'lulus' ? { ejen: { ren: ej.ren, agensi: ej.agensi } } : {}), t, d: desc, p, cat, cond, ...(pt ? { pt } : {}), area, img: up.map((u) => u.url), pid: up.map((u) => u.publicId), at: now, st: 'aktif', since: created,
       ...(hasLoc ? { lat: Math.round(lat * 100) / 100, lng: Math.round(lng * 100) / 100 } : {}) };
     await db.ref().update({ ['pasar/items/' + id]: item, ['pasar/byUser/' + uid + '/' + id]: now, ['pasar/since/' + uid]: created });
     return { ok: true, id };
@@ -190,8 +192,31 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   };
 
   /* ---------- Admin ---------- */
+  /* 🏡 Ejen Hartanah: mohon lencana "Ejen Berdaftar" (No. REN/REA/PEA disemak Admin dengan daftar rasmi LPPEH secara manual). */
+  ops.ejen = async (uid, d) => {
+    await need();
+    const nama = clean(d.nama, 60), ren = clean(d.ren, 20).toUpperCase().replace(/\s+/g, ''), agensi = clean(d.agensi, 80);
+    if (nama.length < 3 || agensi.length < 3) throw new HttpsError('invalid-argument', 'Isi nama penuh dan nama agensi.');
+    if (!/^(REN|REA|PEA|E)\d{3,6}$/.test(ren)) throw new HttpsError('invalid-argument', 'No. pendaftaran tidak sah (cth: REN 12345, REA 1234, PEA 123).');
+    if (d.setuju !== true) throw new HttpsError('invalid-argument', 'Sila sahkan maklumat adalah benar.');
+    const cur = await val('pasarEjen/' + uid);
+    if (cur && cur.status === 'lulus') throw new HttpsError('failed-precondition', 'Anda sudah disahkan sebagai Ejen Berdaftar.');
+    await db.ref('pasarEjen/' + uid).set({ nama, ren, agensi, status: 'menunggu', at: Date.now() });
+    if (push && push.toAdmins) push.toAdmins({ title: '🏡 Permohonan Ejen Hartanah', body: nama + ' · ' + ren + ' · ' + agensi, url: 'admin-pasar.html', tag: 'ejen' }, 'ejen').catch(() => {});
+    return { ok: true };
+  };
+  ops.ejenSaya = async (uid) => { const e = await val('pasarEjen/' + uid); return { ok: true, ejen: e ? { status: e.status, ren: e.ren, agensi: e.agensi, sebab: e.sebab || null } : null }; };
   ops.admin = async (uid, d, req) => {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+    if (d.act === 'ejen_list') { const all = (await val('pasarEjen')) || {}; return { ok: true, list: Object.entries(all).map(([u, e]) => Object.assign({ uid: u }, e)).sort((a, b) => (a.status === 'menunggu' ? -1 : 0) - (b.status === 'menunggu' ? -1 : 0) || b.at - a.at).slice(0, 200) }; }
+    if (d.act === 'ejen_set') {
+      const u = String(d.uid || ''); if (!UIDRE.test(u) || !(await val('pasarEjen/' + u))) throw new HttpsError('not-found', 'Permohonan tidak ditemui.');
+      if (!['lulus', 'tolak'].includes(d.st)) throw new HttpsError('invalid-argument', 'Keputusan tidak sah.');
+      await db.ref('pasarEjen/' + u).update({ status: d.st, sebab: d.st === 'tolak' ? clean(d.note, 160) : null, by: uid, doneAt: Date.now() });
+      await db.ref('adminLogs').push({ type: 'pasar_ejen_' + d.st, id: u, by: uid, at: Date.now() });
+      if (push && push.toUser) push.toUser(u, null, { title: d.st === 'lulus' ? '✅ Anda kini Ejen Berdaftar di Pasar' : 'Permohonan Ejen Hartanah ditolak', body: d.st === 'lulus' ? 'Iklan hartanah baharu anda akan memaparkan lencana Ejen Berdaftar.' : clean(d.note, 100), url: 'pasar.html', tag: 'ejen' }).catch(() => {});
+      return { ok: true };
+    }
     if (d.act === 'decide') {
       const id = String(d.id || ''); if (!IDRE.test(id)) throw new HttpsError('invalid-argument', 'Iklan tidak sah.');
       if (!['sekat', 'aktif'].includes(d.st)) throw new HttpsError('invalid-argument', 'Keputusan tidak sah.');
@@ -213,7 +238,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (op === 'status' || op === 'list') return ops[op](null, d);
     if (op === 'admin') return ops.admin(requireAuth(req), d, req);
     if (!ops[op]) throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
-    const uid = (op === 'create' || op === 'msg') ? realUser(req) : requireAuth(req);
+    const uid = (op === 'create' || op === 'msg' || op === 'ejen') ? realUser(req) : requireAuth(req);
     return ops[op](uid, d);
   };
   return { api, CATS, BANNED };

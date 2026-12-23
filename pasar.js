@@ -5,9 +5,9 @@
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var rm = function (n) { return 'RM' + (+n || 0).toFixed(2); };
-  var PTX = { bulan: '/bulan', hari: '/hari', jam: '/jam', sekali: '' }, KL = ['Jawatan Kosong', 'Rumah & Bilik Sewa', 'Kelas & Tuisyen'];
+  var PTX = { bulan: '/bulan', hari: '/hari', jam: '/jam', sekali: '' }, KL = ['Jawatan Kosong', 'Rumah & Bilik Sewa', 'Hartanah Dijual', 'Kelas & Tuisyen'];
   var price = function (x) { return rm(x.p) + (x.pt ? (PTX[x.pt] || '') : ''); };
-  var condT = function (x) { return x.cat === 'Jawatan Kosong' ? 'Gaji' : x.cat === 'Rumah & Bilik Sewa' ? 'Sewa' : x.cond ? (x.cond === 'baru' ? 'Baru' : 'Terpakai') : 'Yuran'; };
+  var condT = function (x) { return x.cat === 'Jawatan Kosong' ? 'Gaji' : x.cat === 'Rumah & Bilik Sewa' ? 'Sewa' : x.cat === 'Hartanah Dijual' ? 'Harga jual' : x.cond ? (x.cond === 'baru' ? 'Baru' : 'Terpakai') : 'Yuran'; };
   var V = function () { return window.MYRIDERKU_V81; };
   var Q = new URLSearchParams(location.search);
   var S = { tab: 'beli', cat: Q.get('cat') || '', q: '', cats: [], near: false, geo: null, unread: 0 };
@@ -47,7 +47,7 @@
       el.className = 'ps-grid';
       el.innerHTML = r.items.map(function (x) {
         return '<button type="button" class="ps-it" data-id="' + esc(x.id) + '">' + (x.img[0] ? '<img loading="lazy" src="' + esc(x.img[0]) + '" alt="' + esc(x.t) + '">' : '<span class="ph"></span>') +
-          (x.boost ? '<em class="ps-bo">⭐ Ditonjolkan</em>' : '') + '<div><b>' + price(x) + '</b><span>' + esc(x.t) + '</span><small>📍 ' + esc(x.area) + (x.km != null && x.km < 9000 ? ' · ' + x.km + ' km' : '') + ' · ' + ago(x.at) + '</small></div></button>';
+          (x.boost ? '<em class="ps-bo">⭐ Ditonjolkan</em>' : x.ejen ? '<em class="ps-bo" style="background:#067647">✅ Ejen</em>' : '') + '<div><b>' + price(x) + '</b><span>' + esc(x.t) + '</span><small>📍 ' + esc(x.area) + (x.km != null && x.km < 9000 ? ' · ' + x.km + ' km' : '') + ' · ' + ago(x.at) + '</small></div></button>';
       }).join('');
     }).catch(function (e) { var el = $('#psList'); if (el) el.innerHTML = '<div class="ps-card">Tak dapat memuatkan Pasar: ' + esc(errMsg(e)) + '</div>'; });
   }
@@ -61,10 +61,10 @@
         '<div style="font-size:22px;font-weight:900;color:#D3122A;margin-top:10px">' + price(x) + '</div><div style="font-size:17px;font-weight:800">' + esc(x.t) + '</div>' +
         '<div class="ps-mut">' + esc(x.cat) + ' · ' + condT(x) + ' · 📍 ' + esc(x.area) + ' · ' + ago(x.at) + ' lalu · ' + (x.views || 0) + ' tontonan</div>' +
         (x.st === 'terjual' ? '<div class="ps-st x" style="margin-top:6px">TERJUAL</div>' : '') +
-        '<p style="white-space:pre-wrap;margin:12px 0">' + esc(x.d || '') + '</p><div class="ps-mut">Penjual: <b>' + esc(x.n) + '</b></div>' +
+        '<p style="white-space:pre-wrap;margin:12px 0">' + esc(x.d || '') + '</p><div class="ps-mut">Penjual: <b>' + esc(x.n) + '</b>' + (x.ejen ? ' <span class="ps-st" style="background:#ECFDF3;color:#067647">✅ Ejen Berdaftar ' + esc(x.ejen.ren) + ' · ' + esc(x.ejen.agensi) + '</span>' : '') + '</div>' +
         (r.mine ? '<button class="ps-btn g" type="button" data-tab="mine">Urus iklan ini di Iklan saya</button>' :
-          (x.st === 'aktif' ? '<button class="ps-btn" id="psChat" type="button">💬 Chat ' + (x.cat === 'Jawatan Kosong' ? 'majikan' : x.cat === 'Rumah & Bilik Sewa' ? 'tuan rumah' : 'penjual') + '</button>' + (KL.indexOf(x.cat) >= 0 ? '' : '<a class="ps-btn g" style="display:block;text-align:center;text-decoration:none" href="customer.html?pasar=1&n=' + encodeURIComponent('Pasar MYRIDERKU: ' + x.t) + '">🛵 Tempah Rider hantar barang</a>') : '') +
-          (x.cat === 'Jawatan Kosong' ? '<div class="ps-safe" style="border-color:#B42318"><b>⚠️ Awas penipuan kerja:</b> Majikan sebenar TIDAK meminta yuran, deposit, pembelian produk atau tugasan "like/follow". Jangan serah IC, akaun bank atau kata laluan. Laporkan iklan yang mencurigakan.</div>' : x.cat === 'Rumah & Bilik Sewa' ? '<div class="ps-safe" style="border-color:#B42318"><b>⚠️ Awas:</b> Lihat rumah/bilik dan sahkan pemilik sebelum membayar sebarang deposit. Minta perjanjian sewa bertulis.</div>' : '') +
+          (x.st === 'aktif' ? '<button class="ps-btn" id="psChat" type="button">💬 Chat ' + (x.cat === 'Jawatan Kosong' ? 'majikan' : x.cat === 'Rumah & Bilik Sewa' || x.cat === 'Hartanah Dijual' ? (x.ejen ? 'ejen' : 'pemilik') : 'penjual') + '</button>' + (KL.indexOf(x.cat) >= 0 ? '' : '<a class="ps-btn g" style="display:block;text-align:center;text-decoration:none" href="customer.html?pasar=1&n=' + encodeURIComponent('Pasar MYRIDERKU: ' + x.t) + '">🛵 Tempah Rider hantar barang</a>') : '') +
+          (x.cat === 'Jawatan Kosong' ? '<div class="ps-safe" style="border-color:#B42318"><b>⚠️ Awas penipuan kerja:</b> Majikan sebenar TIDAK meminta yuran, deposit, pembelian produk atau tugasan "like/follow". Jangan serah IC, akaun bank atau kata laluan. Laporkan iklan yang mencurigakan.</div>' : (x.cat === 'Rumah & Bilik Sewa' || x.cat === 'Hartanah Dijual') ? '<div class="ps-safe" style="border-color:#B42318"><b>⚠️ Awas:</b> Semak pendaftaran ejen di laman rasmi LPPEH dan hak milik hartanah sebelum membayar. Lihat rumah/bilik dan sahkan pemilik sebelum membayar sebarang deposit. Minta perjanjian sewa bertulis.</div>' : '') +
           '<button class="ps-btn g" id="psRpt" type="button">🚩 Laporkan iklan</button>') +
         '<div class="ps-safe"><b>Tip selamat:</b> Jumpa di tempat awam atau guna Rider MYRIDERKU. Periksa barang sebelum bayar. Jangan bayar deposit kepada orang yang tidak dikenali. Bayaran barang dibuat terus antara pembeli dan penjual.</div></div>';
       var c = $('#psChat'); if (c) c.onclick = function () { member().then(function () { thread(x.id + '_' + firebase.auth().currentUser.uid, x); }).catch(function () {}); };
@@ -90,10 +90,16 @@
         '<label>Penerangan</label><textarea id="fD" rows="4" maxlength="800" placeholder="Keadaan, saiz, sebab jual… (tanpa nombor telefon; pembeli chat dalam app)"></textarea>' +
         '<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="fL" style="width:auto"> Tunjukkan anggaran jarak (lokasi dibundarkan ~1 km)</label>' +
         '<div class="ps-safe">Dilarang: dadah, senjata, arak, rokok/vape, ubat, haiwan dilindungi, barang tiruan/curi, akaun & dokumen, pelaburan/pinjaman, judi. Iklan yang melanggar akan disekat.</div>' +
-        '<button class="ps-btn" id="fGo" type="button">Terbitkan iklan</button></div>';
+        '<button class="ps-btn" id="fGo" type="button">Terbitkan iklan</button></div>' +
+        '<div class="ps-card ps-f" id="ejBox" hidden><b>🏡 Ejen hartanah berdaftar?</b><div class="ps-mut">Mohon lencana <b>✅ Ejen Berdaftar</b> — Admin menyemak No. pendaftaran anda dengan daftar rasmi.</div><div id="ejSt"></div>' +
+        '<label>Nama penuh</label><input id="ejN" maxlength="60"><label>No. REN / REA / PEA</label><input id="ejR" maxlength="20" placeholder="cth: REN 12345"><label>Agensi</label><input id="ejA" maxlength="80">' +
+        '<label style="display:flex;gap:8px;font-weight:600"><input type="checkbox" id="ejS" style="width:auto">Saya sahkan maklumat ini benar.</label><button class="ps-btn g" id="ejGo" type="button">Mohon lencana</button></div>';
       $('#fC').onchange = function () { var k = KL.indexOf(this.value) >= 0, j = this.value === 'Jawatan Kosong'; $('#fKw').hidden = k; $('#fPw').hidden = !k;
-        $('#fP').previousElementSibling.textContent = j ? 'Gaji (RM)' : this.value === 'Rumah & Bilik Sewa' ? 'Sewa (RM)' : this.value === 'Kelas & Tuisyen' ? 'Yuran (RM)' : 'Harga (RM)';
+        $('#fP').previousElementSibling.textContent = j ? 'Gaji (RM)' : this.value === 'Rumah & Bilik Sewa' ? 'Sewa (RM)' : this.value === 'Hartanah Dijual' ? 'Harga jual (RM)' : this.value === 'Kelas & Tuisyen' ? 'Yuran (RM)' : 'Harga (RM)';
         $('#fImg').previousElementSibling.textContent = j ? 'Gambar / poster (pilihan, maks 3)' : 'Gambar sebenar (1–3)'; };
+      var fco = $('#fC').onchange; $('#fC').onchange = function () { fco.call(this); var h = this.value === 'Rumah & Bilik Sewa' || this.value === 'Hartanah Dijual'; $('#ejBox').hidden = !h;
+        if (h && !S.ejT) { S.ejT = 1; call('ejenSaya').then(function (r) { var e = r.ejen; if (e) $('#ejSt').innerHTML = '<div class="ps-safe">' + (e.status === 'lulus' ? '✅ Anda Ejen Berdaftar (' + esc(e.ren) + ').' : e.status === 'menunggu' ? '⏳ Permohonan sedang disemak Admin.' : 'Ditolak: ' + esc(e.sebab || '')) + '</div>'; }).catch(function () {}); } };
+      $('#ejGo').onclick = function () { var b = this; b.disabled = true; call('ejen', { nama: $('#ejN').value, ren: $('#ejR').value, agensi: $('#ejA').value, setuju: $('#ejS').checked }).then(function () { toast('✅ Permohonan dihantar kepada Admin.'); $('#ejSt').innerHTML = '<div class="ps-safe">⏳ Permohonan sedang disemak Admin.</div>'; }).catch(function (e) { b.disabled = false; toast(errMsg(e)); }); };
       if (S.cat && S.cats.indexOf(S.cat) >= 0) { $('#fC').value = S.cat; $('#fC').onchange(); }
       $('#fImg').onchange = function () { var fs = [].slice.call(this.files || [], 0, 3); imgs = []; $('#fTh').innerHTML = '';
         Promise.all(fs.map(compress)).then(function (a) { imgs = a; $('#fTh').innerHTML = a.map(function (d) { return '<img src="' + d + '" alt="">'; }).join(''); }).catch(function () { toast('Gambar tidak dapat diproses. Cuba gambar lain.'); }); };

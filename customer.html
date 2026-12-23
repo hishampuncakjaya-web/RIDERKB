@@ -327,7 +327,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=136"></script>
+<script src="v81-callables.js?v=137"></script>
 <script src="mrk-wrapped.js?v=1" data-role="customer" defer></script>
 <script src="myriderku-pro.js?v=21-ui"></script>
 <script src="mrk-loc.js?v=1"></script>
@@ -1190,6 +1190,9 @@ try{ const last=localStorage.getItem('rkb-last');
 </script>
 <script>/* 🏭 Pasar Borong: pautan hanya dipapar bila ciri AKTIF (tiada butang hiasan) */
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!f.pasarBorong||document.getElementById('boLink'))return;var a=document.createElement('a');a.id='boLink';a.href='borong.html';a.className='bo-link';a.style.cssText='display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none;font-weight:700';a.innerHTML='<span style="font-size:24px">🏭</span><span style="flex:1">Pasar Borong<br><small style="font-weight:500;color:#8A7A78">Beli stok kedai secara pukal terus dari pemborong</small></span><span>›</span>';g.parentNode.insertBefore(a,g.nextSibling)}).catch(function(){})})();
+</script>
+<script>/* 🎁🤲 Hadiah & Sumbang: kad pautan bila suis AKTIF */
+(function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!(f.hantarHadiah||f.sumbangHidangan)||document.getElementById('hdLink'))return;var a=document.createElement('div');a.id='hdLink';a.style.cssText='display:flex;gap:8px;margin:10px 0';var c=function(h,i,b,s){return '<a href="'+h+'" style="flex:1;padding:12px;border-radius:16px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none"><span style="font-size:24px">'+i+'</span><br><b>'+b+'</b><br><small style="color:#8A7A78">'+s+'</small></a>'};a.innerHTML=(f.hantarHadiah?c('customer-shop.html','🎁','Hantar Hadiah','Kek, bunga, makanan untuk insan tersayang'):'')+(f.sumbangHidangan?c('customer-shop.html?sumbang=1','🤲','Sumbang Hidangan','Belanja anak yatim, tahfiz & asnaf'):'');g.after(a)}).catch(function(){})})();
 </script>
 <script>/* 🛠️ Servis Rumah: kad pautan bila suis AKTIF */
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!f.servisRumah||document.getElementById('svLink'))return;var a=document.createElement('a');a.id='svLink';a.href='servis.html';a.style.cssText='display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none';a.innerHTML='<span style="font-size:24px">🛠️</span><span style="flex:1"><b>Servis Rumah</b><br><small style="color:#8A7A78">Tukang, elektrik, aircond, cuci rumah — penyedia disahkan</small></span><span>›</span>';(document.getElementById('boLink')||g).after(a);var b=document.createElement('a');b.id='swLink';b.href='servis.html?jenis=sewa';b.style.cssText=a.style.cssText;b.innerHTML='<span style="font-size:24px">🎪</span><span style="flex:1"><b>Sewa Barang Kenduri</b><br><small style="color:#8A7A78">Khemah, kerusi, meja, periuk besar, PA system — hantar &amp; pasang</small></span><span>›</span>';a.after(b)}).catch(function(){})})();

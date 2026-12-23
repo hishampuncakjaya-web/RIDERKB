@@ -118,6 +118,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       if (tag && Math.abs(Number(tag[1]) - fee) > 0.011) throw new HttpsError('failed-precondition', 'Upah penghantaran telah berubah. Sila semak semula.');
       if (nRiders > 1) fee = r2(fee * nRiders);   // 🍱 pukal besar: setiap rider = satu penghantaran penuh (upah & formula biasa)
     }
+    const hd = (deps.hadiah && (d.hadiah || d.sumbang)) ? await deps.hadiah.forOrder({ d, delivery, pay, lat, lng }) : null;   // 🎁 hadiah / 🤲 sumbangan
     const now = Date.now();
     const lock = await tx(db.ref('ratelimit/mk_' + uid), (last) => (last && now - Number(last) < 15000) ? undefined : now);
     if (!lock.committed) throw new HttpsError('resource-exhausted', 'Sila tunggu sebentar sebelum menghantar pesanan baharu.');
@@ -130,6 +131,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       escrow: 1,                                              // Escrow wallet (Pengasas, Dis 2026): penyelesaian tunai melalui wallet
     };
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
+    if (hd) { Object.assign(od, hd.hadiah ? { hadiah: hd.hadiah } : { sumbang: hd.sumbang }); if (hd.addr) od.addr = hd.addr; od.notes = text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1' + hd.note), 600); }
     if (delivery && nRiders > 1) Object.assign(od, { riders: nRiders, feeEach: r2(fee / nRiders) });
     if (sched) od.sched = { at: sched.at, kind: sched.kind };
     if (pk) Object.assign(od, { pukal: pk.pk, preOk: true, preOkAt: now });   // kedai sudah terima permintaan
@@ -159,6 +161,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       throw new HttpsError('already-exists', 'ID pesanan telah digunakan.');
     }
     await db.ref('mkIndex/' + orderId).set({ vendorUid, customerUid: uid, at: now });
+    if (hd && deps.hadiah) await deps.hadiah.noteOrder(orderId, od);
     if (sched) await deps.jadual.indexOrder(orderId, vendorUid, sched.at);
     if (deps.troli) deps.troli.clear(uid, vendorUid).catch(() => {});   // troli tertinggal: pesanan dibuat → tiada peringatan
     if (paff) await db.ref('paffOrders/' + orderId).set({ uid: paff.uid, code: paff.code, sen: paff.sen, vendorUid, self: paff.self || null, vd: paff.vd || null, at: now });
@@ -242,6 +245,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       notes: text('Ambil pesanan kedai ' + sh.name + ' #' + o.ref + (cash ? ' (KUTIP TUNAI RM' + r2(productTotal + fare).toFixed(2) + ': produk RM' + productTotal.toFixed(2) + ' + upah RM' + fare.toFixed(2) + ')' : ' (sudah dibayar online, tiada kutipan)'), 600),
       name: text(o.name, 60), km: o.km, rain: false, rainFee: 0, fare, tip: 0, price: fare, pay: o.pay,
       itemEst: cash ? productTotal : 0,
+      ...(o.hadiah ? { hadiah: { dari: o.hadiah.dari || '', ucapan: o.hadiah.ucapan || '', kejut: o.hadiah.kejut === true } } : {}), ...(o.sumbang ? { sumbang: { nama: o.sumbang.nama } } : {}),
       // Escrow: Rider wajib ada & dikunci SEKURANG-KURANGNYA jumlah dibayar pelanggan (produk + upah), dan ≥ paras minimum.
       need: cash ? (o.escrow === 1 ? Math.max(r2(productTotal + fare), cfg) : r2(cfg + productTotal)) : 0,
       ...(cash && o.escrow === 1 ? { escrow: 1, vendorSub: r2(o.sub), mkShare: r2((+o.markup || 0) + (+o.small || 0)) } : {}),
@@ -253,7 +257,8 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     order.formula = newFormula ? fin.FORMULA_VERSION : 'legacy-80';
     if (!newFormula) delete order.split;
     const claim = await tx(db.ref('orders/' + orderId), (cur) => (cur !== null ? undefined : order));
-    if (claim.committed) await db.ref('orderContacts/' + orderId).set({ customerUid: o.customerUid, phone: o.phone, phoneKey: o.phoneKey || '' });
+    const rcv = o.hadiah ? { recv: o.hadiah.nama, recvPhone: o.hadiah.tel } : o.sumbang ? { recv: o.sumbang.nama, recvPhone: (((await db.ref('sumbangP/' + o.sumbang.id + '/tel').once('value')).val()) || '') } : {};
+    if (claim.committed) await db.ref('orderContacts/' + orderId).set(Object.assign({ customerUid: o.customerUid, phone: o.phone, phoneKey: o.phoneKey || '' }, rcv));
     const ids = claim.committed ? [orderId] : [];
     if (claim.committed && parts > 1) {
       for (let n = 2; n <= parts; n++) {
@@ -261,7 +266,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
         po.ref = order.ref + '-' + n; po.marketplace.part = n;
         po.notes = text('Bahagian ' + n + '/' + parts + ' · ' + order.notes, 600);
         const c2 = await tx(db.ref('orders/' + pid), (cur) => (cur !== null ? undefined : po));
-        if (c2.committed) { ids.push(pid); await db.ref('orderContacts/' + pid).set({ customerUid: o.customerUid, phone: o.phone, phoneKey: o.phoneKey || '' }); }
+        if (c2.committed) { ids.push(pid); await db.ref('orderContacts/' + pid).set(Object.assign({ customerUid: o.customerUid, phone: o.phone, phoneKey: o.phoneKey || '' }, rcv)); }
       }
       await db.ref('orders/' + orderId + '/notes').set(text('Bahagian 1/' + parts + ' · ' + order.notes, 600));
     }

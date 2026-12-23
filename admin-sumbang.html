@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Sumbang Hidangan &amp; Titik Ambil</title>
+<style>
+:root{--red:#D3122A;--gold:#E9B949;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#ebe3df;--bg:#F6F2EE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.mut{color:var(--mut);font-size:12px}.hide{display:none!important}
+.btn{border:0;border-radius:9px;padding:8px 12px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px}.btn.r{background:var(--red)}.btn.w{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.4}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:700 12.5px system-ui;color:var(--navy);cursor:pointer}.tabs button.on{background:var(--navy);color:#fff}
+.sev-crit{border-left:4px solid var(--red)}.sev-warn{border-left:4px solid #F79009}.sev-info{border-left:4px solid #98A2B3}.grp{font:800 13px system-ui;margin:14px 0 6px;color:var(--navy)}.lk{display:inline-block;margin-right:10px;font-weight:700;font-size:12.5px;color:var(--red);background:none;border:0;cursor:pointer;padding:0;text-decoration:none}
+.lay{display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}@media(max-width:820px){.sev-crit{border-left:4px solid var(--red)}.sev-warn{border-left:4px solid #F79009}.sev-info{border-left:4px solid #98A2B3}.grp{font:800 13px system-ui;margin:14px 0 6px;color:var(--navy)}.lk{display:inline-block;margin-right:10px;font-weight:700;font-size:12.5px;color:var(--red);background:none;border:0;cursor:pointer;padding:0;text-decoration:none}
+.lay{grid-template-columns:1fr}}
+.row{padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}.row.on{border-color:var(--navy);box-shadow:0 0 0 2px #4A0B1322}.row.late{border-left:4px solid var(--red)}
+.row b{font-size:13.5px}.row .l{font-size:12.5px;color:var(--mut);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-block;font:800 10.5px system-ui;border-radius:20px;padding:2px 8px;margin-left:4px;background:#EEF1F6;color:var(--navy)}.pill.late{background:#FEE4E2;color:#B42318}
+.m{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:8px 0;white-space:pre-wrap}.m.admin{border-color:var(--red)}.m small{display:block;color:var(--mut);font-size:11px}
+.im{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.im img{width:90px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:14px system-ui}textarea{min-height:90px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:13px}.kv span{color:var(--mut)}.er{color:var(--red);font-size:12.5px;margin-top:6px}
+.thumb{width:70px;height:70px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.grid3 input{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px}
+.kpi{font:800 22px system-ui;color:var(--navy)}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="myriderku-console-2027.css?v=1">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=19">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>🤲 Sumbang Hidangan</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="warn">Daftar <b>penerima yang telah disahkan</b> sahaja (lawat / hubungi dahulu). Pelanggan memilih penerima semasa checkout kedai; Rider menghantar ke lokasi berdaftar. Had sehari mengelak lambakan makanan.</div>
+    <div class="card"><b id="fT">Tambah penerima</b><input type="hidden" id="pI">
+      <label>Nama<input id="pN" maxlength="80"></label><label>Jenis<select id="pJ"></select></label><label>Alamat penuh<input id="pA" maxlength="200"></label>
+      <label>Lat<input id="pLa" inputmode="decimal"></label><label>Lng<input id="pLn" inputmode="decimal"></label><label>Telefon wakil (untuk Rider)<input id="pT" type="tel"></label>
+      <label>Had hidangan sehari<input id="pH" type="number" min="1" max="500" value="30"></label><label><input type="checkbox" id="pO" checked style="width:auto"> Aktif</label>
+      <button class="btn" id="pGo" type="button">Simpan</button><div class="er" id="pE"></div></div>
+    <div id="lst"></div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=137"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin'), L=[];
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var A=function(op,d){ return V.sumbang(op,d||{}).then(function(r){return r.data}); };
+  function load(){ return A('a_senarai').then(function(r){ L=r.list; $('pJ').innerHTML=r.jenis.map(function(j){return '<option>'+esc(j)+'</option>'}).join('');
+    $('lst').innerHTML=L.length?L.map(function(p){ return '<div class="row" style="cursor:default" data-id="'+esc(p.id)+'"><b>'+esc(p.nama)+'</b> · '+esc(p.jenis)+(p.on===false?' · <b>TIDAK AKTIF</b>':'')+'<div class="l">'+esc(p.alamat)+' · had '+p.had+'/hari</div><div class="l">30 hari: <b>'+p.bil30+'</b> hidangan · RM'+(+p.rm30).toFixed(2)+' · '+p.penderma30+' penderma</div><button class="btn g" data-e="1" type="button">Ubah</button></div>'; }).join(''):'<div class="card mut">Belum ada penerima.</div>';
+  }).catch(function(e){ $('lst').innerHTML='<div class="card er">'+esc(e.message)+'</div>'; }); }
+  $('lst').onclick=function(e){ var b=e.target.closest('[data-e]'); if(!b) return; var p=L.find(function(x){return x.id===b.closest('[data-id]').dataset.id}); if(!p) return;
+    $('pI').value=p.id; $('pN').value=p.nama; $('pJ').value=p.jenis; $('pA').value=p.alamat; $('pLa').value=p.lat; $('pLn').value=p.lng; $('pT').value=p.tel||''; $('pH').value=p.had; $('pO').checked=p.on!==false; $('fT').textContent='Ubah penerima'; scrollTo(0,0); };
+  $('pGo').onclick=function(){ var b=this; b.disabled=true; $('pE').textContent='';
+    A('a_simpan',{id:$('pI').value,nama:$('pN').value,jenis:$('pJ').value,alamat:$('pA').value,lat:+$('pLa').value,lng:+$('pLn').value,tel:$('pT').value,had:+$('pH').value,on:$('pO').checked})
+      .then(function(){ b.disabled=false; $('pI').value=''; $('fT').textContent='Tambah penerima'; ['pN','pA','pLa','pLn','pT'].forEach(function(i){$(i).value=''}); load(); })
+      .catch(function(er){ b.disabled=false; $('pE').textContent=er.message; }); };
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+  });
+})();
+</script>
+</body></html>

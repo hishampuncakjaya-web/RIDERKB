@@ -105,7 +105,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=136"></script>
+<script src="v81-callables.js?v=137"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -628,7 +628,7 @@ function checkout(){
   <div class="card checkout-summary"><div class="big">${esc(RKB.up(shop.name))}</div><div class="checkout-lines">${lines}</div><div class="checkout-total"><span>Jumlah produk</span><strong>${rm(s.total)}</strong></div><div id="feeRow"></div></div>
   ${(AO=addonItems()).length?`<div class="card ao-box"><div class="big">➕ Tambah sekali?</div><div class="mut" style="margin:2px 0 8px">Dari kedai yang sama — dihantar bersama, tiada caj penghantaran tambahan.</div><div class="ao-row">${AO.map(([k,m])=>`<button type="button" class="ao-it" data-ao="${esc(k)}">${aoImg(m)}<b>${esc(m.n)}</b><span>+ ${rm(cpOfNew(k))}</span></button>`).join('')}</div></div>`:''}
   <div class="card"><div class="big">Cara terima</div><div class="opts" id="mode" style="margin-top:8px"><button class="on" data-m="ambil" type="button">🚶 Ambil sendiri</button><button data-m="hantar" type="button">🛵 Hantar (rider)</button></div>
-  <div id="addrBox" class="hide"><label class="l">Alamat hantar</label><input class="f" id="addr" maxlength="200" placeholder="No rumah, taman, kawasan"><div class="acts"><button class="btn gry sm" id="gps" type="button">📍 Guna lokasi saya</button></div><div class="mut" id="gpsT"></div><div id="pinWrap" class="hide" style="margin-top:10px"><div id="pinMap" style="height:230px;border-radius:14px;overflow:hidden;border:1px solid #E6EBF2"></div><div class="mut" id="pinT" style="margin-top:6px">Seret pin (atau tekan peta) ke pintu rumah anda supaya Rider sampai tepat. Upah dikira semula.</div></div><div class="mut" id="feeT" style="margin-top:6px">Upah rider dikira ikut jarak dari kedai ke lokasi anda. Satu order, satu bayaran. Rider dipanggil automatik bila kedai terima.</div></div></div>
+  <div id="addrBox" class="hide"><label class="l">Alamat hantar</label><input class="f" id="addr" maxlength="200" placeholder="No rumah, taman, kawasan"><div class="acts"><button class="btn gry sm" id="gps" type="button">📍 Guna lokasi saya</button></div><div class="mut" id="gpsT"></div><div id="giftBox" class="hide" style="margin-top:10px;padding:10px;border-radius:14px;background:#FFF7F5;border:1px solid #F3D9D2"><label id="hdRow" class="hide" style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="hdOn" style="width:auto">🎁 Ini hadiah untuk orang lain</label><div id="hdF" class="hide"><label class="l">Nama penerima</label><input class="f" id="hdN" maxlength="60"><label class="l">Telefon penerima</label><input class="f" id="hdT" type="tel" maxlength="15" placeholder="0123456789"><label class="l">Daripada (nama pada kad)</label><input class="f" id="hdD" maxlength="40"><label class="l">Ucapan pada kad (pilihan)</label><textarea class="f" id="hdU" rows="2" maxlength="200" placeholder="Selamat hari jadi! 🎂"></textarea><label style="display:flex;gap:8px;font-weight:600;margin-top:6px"><input type="checkbox" id="hdK" style="width:auto">🤫 Kejutan — Rider tidak menyebut harga kepada penerima</label><div class="mut">Isi alamat penerima di ruangan alamat di atas. Selepas pesanan, kongsi pautan jejak kepada penerima jika mahu.</div></div><label id="sbRow" class="hide" style="display:flex;gap:8px;font-weight:700;margin-top:6px"><input type="checkbox" id="sbOn" style="width:auto">🤲 Sumbang hidangan ini kepada penerima memerlukan</label><div id="sbF" class="hide"></div></div><div id="pinWrap" class="hide" style="margin-top:10px"><div id="pinMap" style="height:230px;border-radius:14px;overflow:hidden;border:1px solid #E6EBF2"></div><div class="mut" id="pinT" style="margin-top:6px">Seret pin (atau tekan peta) ke pintu rumah anda supaya Rider sampai tepat. Upah dikira semula.</div></div><div class="mut" id="feeT" style="margin-top:6px">Upah rider dikira ikut jarak dari kedai ke lokasi anda. Satu order, satu bayaran. Rider dipanggil automatik bila kedai terima.</div></div></div>
   <div id="jdBox"></div><div class="card"><label class="l" style="margin-top:0">Nama</label><input class="f" id="nm" maxlength="60" value="${esc(nm)}" autocomplete="name"><label class="l">No. telefon</label><input class="f" id="ph" type="tel" inputmode="tel" maxlength="20" value="${esc(ph)}" placeholder="0123456789" autocomplete="tel"><label class="l">Catatan (pilihan)</label><textarea class="f" id="nt" maxlength="200" rows="2" placeholder="Cth: kurang pedas"></textarea><div id="rmBox"></div>
   <div class="big" style="margin-top:12px">Bayaran</div><div class="opts" id="pay" style="margin-top:8px"><button class="on" data-p="cash" type="button">💵 Tunai</button><button data-p="online" type="button">📲 Transfer / QR</button></div></div>
   <div class="err" id="err" style="color:#fda4af;min-height:20px"></div><button class="btn full" id="go" type="button">🛒 Hantar pesanan · ${rm(s.total)}</button>`);
@@ -647,6 +647,7 @@ async function place(st,s){
   const err=t=>{ $('#err').textContent=t }, nm=$('#nm').value.trim(), ph=$('#ph').value.trim(), addr=($('#addr')?$('#addr').value.trim():'');
   if(!nm) return err('Isi nama anda.'); if(!phoneOk(ph)) return err('Nombor telefon nampak tak betul. Contoh: 0123456789');
   if(st.mode==='hantar'&&!addr) return err('Isi alamat hantar.');
+  if(st.mode==='hantar'&&window.__giftErr){ const ge=window.__giftErr(st.pay); if(ge) return err(ge); }
   if(st.mode==='hantar'){ if(!quote||!geo){ err('Mengira upah rider…'); await getQuote() } if(!quote||!geo) return err('Upah rider belum dapat dikira. Tekan “Guna lokasi saya” atau taip alamat lebih jelas.'); err('') }
   try{ const w=30000-(Date.now()-(+localStorage.getItem('rkb-lastsend')||0)); if(w>0) return err('Sila tunggu '+Math.ceil(w/1000)+' saat sebelum hantar lagi.') }catch(_){}
   /* Akaun wajib untuk transaksi (E-mel / Google). Sesi tetamu dihubungkan: UID kekal. */
@@ -676,7 +677,7 @@ async function place(st,s){
     // Customer menulis terus ke vorders/orders.
     await RKB.ensureGuestAuth();
     if(!window.MYRIDERKU_V81||typeof window.MYRIDERKU_V81.createMarketplaceOrder!=='function') throw new Error('Jambatan fungsi marketplace belum dimuat. Muat semula halaman.');
-    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},S2.save?{voucher:S2.code}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
+    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
     try{ localStorage.removeItem(pendingKey) }catch(_){}
     VC={v:null,code:null,pct:0,min:0}; SCH=null; PK=null; if(GR.host) GR={gid:null,host:false,data:null};
     try{ saveReorder(uid,{...cart},Object.values(its).map(i=>i.q+'× '+i.n).join(', ')) }catch(_){}
@@ -774,4 +775,32 @@ function track(u,id){
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 
+<script>/* 🎁 Hantar Hadiah + 🤲 Sumbang Hidangan (suis hantarHadiah / sumbangHidangan). Semakan sebenar oleh pelayan (hadiah.js). */
+(function(){
+  var F=null, SB={list:[],pick:null};
+  function q(s){return document.querySelector(s)}
+  function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function init(){ var g=q('#giftBox'); if(!g||g.dataset.ok||!F) return; g.dataset.ok=1; if(!F.hadiah&&!F.sumbang) return; g.classList.remove('hide');
+    q('#hdRow').classList.toggle('hide',!F.hadiah); q('#sbRow').classList.toggle('hide',!F.sumbang);
+    if(F.sumbang&&/sumbang=1/.test(location.search+' '+(sessionStorage.getItem('mrk-sumbang')||''))){ q('#sbOn').checked=true; sbShow(); } }
+  function sbShow(){ var f=q('#sbF'), on=q('#sbOn').checked; f.classList.toggle('hide',!on); if(on){ q('#hdOn').checked=false; q('#hdF').classList.add('hide'); } if(!on){ SB.pick=null; return }
+    f.innerHTML='<div class="mut">Memuatkan penerima…</div>';
+    var c=(typeof shop!=='undefined'&&shop&&shop.lat!=null)?{lat:+shop.lat,lng:+shop.lng}:{};
+    MYRIDERKU_V81.sumbang('senarai',c).then(function(r){ SB.list=r.data.list;
+      f.innerHTML=SB.list.length?'<div class="mut" style="margin:6px 0">Pilih penerima (disahkan Admin). Lokasi hantar ditetapkan ke penerima. Bayar online sahaja.</div>'+SB.list.map(function(p){ return '<label style="display:flex;gap:8px;padding:6px 0;border-top:1px solid #F3D9D2"><input type="radio" name="sbR" value="'+e(p.id)+'" style="width:auto"'+(p.baki?'':' disabled')+'><span><b>'+e(p.nama)+'</b> · '+e(p.jenis)+(p.km!=null?' · '+p.km+' km':'')+'<br><small class="mut">'+e(p.alamat)+' · '+(p.baki?'Boleh terima '+p.baki+' lagi hari ini':'Cukup untuk hari ini')+'</small></span></label>'; }).join(''):'<div class="mut">Belum ada penerima berdaftar berdekatan kedai ini.</div>';
+    }).catch(function(x){ f.textContent=x.message; }); }
+  document.addEventListener('change',function(ev){ var t=ev.target;
+    if(t.id==='hdOn'){ q('#hdF').classList.toggle('hide',!t.checked); if(t.checked){ q('#sbOn').checked=false; sbShow(); } }
+    else if(t.id==='sbOn') sbShow();
+    else if(t.name==='sbR'){ var p=SB.list.find(function(x){return x.id===t.value}); if(!p) return; SB.pick=p; q('#addr').value=(p.nama+', '+p.alamat).slice(0,200); try{ geo=[p.lat,p.lng]; getQuote(); }catch(_){} }
+  });
+  window.__giftErr=function(pay){ if(q('#sbOn')&&q('#sbOn').checked){ if(!SB.pick) return 'Pilih penerima sumbangan.'; if(pay!=='online') return 'Sumbangan hanya melalui bayaran online.'; }
+    if(q('#hdOn')&&q('#hdOn').checked){ if(q('#hdN').value.trim().length<2) return 'Isi nama penerima hadiah.'; if(q('#hdT').value.replace(/\D/g,'').length<9) return 'Isi telefon penerima hadiah.'; } return ''; };
+  window.__giftOpt=function(){ if(q('#sbOn')&&q('#sbOn').checked&&SB.pick) return {sumbang:{id:SB.pick.id}};
+    if(q('#hdOn')&&q('#hdOn').checked) return {hadiah:{nama:q('#hdN').value.trim(),tel:q('#hdT').value.trim(),dari:q('#hdD').value.trim(),ucapan:q('#hdU').value.trim(),kejut:q('#hdK').checked}}; return {}; };
+  (function start(n){ if(!window.MYRIDERKU_V81||!MYRIDERKU_V81.sumbang){ if(n<40) setTimeout(function(){start(n+1)},300); return }
+    if(/sumbang=1/.test(location.search)) try{ sessionStorage.setItem('mrk-sumbang','sumbang=1') }catch(_){}
+    MYRIDERKU_V81.sumbang('info').then(function(r){ F=r.data; init(); setInterval(init,800); }).catch(function(){}); })(0);
+})();
+</script>
 </body></html>
