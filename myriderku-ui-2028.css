@@ -276,3 +276,6 @@ html body:not(#_x) header.hd:not(#_y) .sm{color:rgba(255,255,255,.8)!important}
 .hot-p{display:block;background:#fff;border:1px solid #EAECF0;border-radius:14px;padding:10px 12px;margin:0 0 8px;color:#101828;text-decoration:none;font-size:13.5px}
 .hot-p small{display:block;color:#667085;margin-top:4px}
 .hot-nt{font-size:12px;margin:2px 2px 6px}
+
+/* Butang sedang menghantar / sudah dihantar: tidak boleh ditekan lagi */
+button:disabled,button[aria-busy="true"],a[aria-disabled="true"]{opacity:.55!important;cursor:not-allowed!important;pointer-events:none}

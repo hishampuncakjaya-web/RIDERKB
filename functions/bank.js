@@ -54,6 +54,8 @@ module.exports = (db, requireAuth, isAdmin) => {
     if (cur && cur.bankCode === bankCode && cur.accountNo === accountNo && cur.accountName.toUpperCase() === accountName.toUpperCase() && cur.status !== 'rejected') {
       return Object.assign(view(cur), { unchanged: true });
     }
+    // Sudah dihantar & sedang disemak → dikunci sehingga keputusan (elak tukar-tukar semasa semakan / hantar berulang).
+    if (cur && cur.status === 'pending') throw new HttpsError('failed-precondition', 'Maklumat Bank anda sedang disemak oleh Pasukan Pengesahan. Anda boleh menukarnya selepas keputusan dibuat. Jika tersilap, hubungi Pasukan Sokongan melalui Chat.');
     let allowed = false;
     await tx(db.ref('bankRL/' + uid + '/' + dayKey(now)), (n) => { n = Number(n) || 0; if (n >= DAY_LIMIT) { allowed = false; return; } allowed = true; return n + 1; });
     if (!allowed) throw new HttpsError('resource-exhausted', 'Terlalu banyak perubahan hari ini. Cuba lagi esok atau hubungi Pasukan Sokongan MYRIDERKU.');

@@ -343,7 +343,7 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
     const dv = id === orderId ? del.val() : (await db.ref("orders/" + id).once("value")).val();
     if (dv) await dispatchApi.offer(id, Object.assign({}, dv, { vendorStatus: next })).catch((e) => console.error("offer", id, e));
   }
-  if (action === "complete") { try { await settleApi.settleMarketplace(uid, orderId); } catch (e) { console.error("settleMarketplace", orderId, e); } }
+  if (action === "complete") { try { await settleApi.settleMarketplace(uid, orderId); } catch (e) { console.error("settleMarketplace", orderId, e); } await cop.onDone(uid, orderId); }
   if (action === "ready" && snapshot) await kualiti.onReady(uid, orderId, snapshot);   // ⏱️ Jaminan Tepat Masa (tidak pernah melempar)
   return { ok: true, orderId, action };
 });
@@ -496,6 +496,7 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
     try { await settleApi.settleDelivery(orderId); } catch (e) { console.error('settleDelivery', orderId, e); }
     try { await tolong.onSelesai(orderId); } catch (e) { console.error('tbSelesai', orderId, e); }    /* Kedai Dicari (P0): rekod permintaan sebenar SELEPAS wang selesai; ralat tidak menjejaskan pesanan. Trigger RTDB tidak berjalan di Vercel. */
     try { await grow.onOrderDone(orderId); } catch (e) { console.error('growOnOrderDone', orderId, e); }
+    if (ord && ord.marketplace && ord.marketplace.vendorUid && !(ord.marketplace.parts > 1)) await cop.onDone(ord.marketplace.vendorUid, ord.marketplace.oid || orderId);   // 🎫 Kad Cop (tidak pernah melempar)
   }
   return { ok:true, orderId, status: action === 'pickup' ? 'diambil' : 'selesai' };
 });
@@ -1060,6 +1061,11 @@ const vip = require("./vip")(db, requireAuth, isAdmin, { feat });
 exports.vip = onCall({ region: REGION, timeoutSeconds: 60 }, vip.api.vip);
 const voucher = require("./voucher")(db, requireAuth, isAdmin, { feat, vip });
 exports.voucher = onCall({ region: REGION }, voucher.api.voucher);
+/* 🎫 Kad Cop Setia (cop.js) & 📣 Siaran Kedai (siaran.js) — suis kadCop / siaranKedai, lalai MATI. */
+const cop = require("./cop")(db, requireAuth, isAdmin, { feat, push });
+exports.kadCop = onCall({ region: REGION }, cop.api.kadCop);
+const siaran = require("./siaran")(db, requireAuth, isAdmin, { feat, push, screen: require("./social").screen });
+exports.siaranKedai = onCall({ region: REGION }, siaran.api.siaranKedai);
 const troli = require("./troli")(db, requireAuth, isAdmin, { feat, push });
 exports.troli = onCall({ region: REGION }, troli.api.troli);
 const grup = require("./grup")(db, requireAuth, isAdmin, { feat, push });

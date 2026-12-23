@@ -106,7 +106,7 @@
     rumah:['rumah',function(op,d){var o=d||{};o.op=op;return o}],
     jadual:['jadual',function(op,d){var o=d||{};o.op=op;return o}],
     petaRider:['petaRider',function(d){return d||{}}],
-    katering:['katering',function(op,d){var o=d||{};o.op=op;return o}],hot:['hot',function(op,d){var o=d||{};o.op=op;return o}],tuntutan:['tuntutan',function(op,d){var o=d||{};o.op=op;return o}],penjaga:['penjaga',function(op,d){var o=d||{};o.op=op;return o}],bukti:['bukti',function(op,d){var o=d||{};o.op=op;return o}],kedaiPro:['kedaiPro',function(op,d){var o=d||{};o.op=op;return o}],hantar:['hantar',function(op,d){var o=d||{};o.op=op;return o}],borong:['borong',function(op,d){var o=d||{};o.op=op;return o}],tolong:['tolong',function(op,d){var o=d||{};o.op=op;return o}],vip:['vip',function(op,d){var o=d||{};o.op=op;return o}],titik:['titik',function(op,d){var o=d||{};o.op=op;return o}],servis:['servis',function(op,d){var o=d||{};o.op=op;return o}],cadangan:['cadangan',function(op,d){var o=d||{};o.op=op;return o}],sumbang:['sumbang',function(op,d){var o=d||{};o.op=op;return o}],riderAktif:['riderAktif',function(op,d){var o=d||{};o.op=op;return o}],cabutan:['cabutan',function(op,d){var o=d||{};o.op=op;return o}],kualiti:['kualiti',function(op,d){var o=d||{};o.op=op;return o}],ebaucar:['ebaucar',function(op,d){var o=d||{};o.op=op;return o}],beramai:['beramai',function(op,d){var o=d||{};o.op=op;return o}],langganan:['langganan',function(op,d){var o=d||{};o.op=op;return o}],jana:['jana',function(op,d){var o=d||{};o.op=op;return o}],
+    katering:['katering',function(op,d){var o=d||{};o.op=op;return o}],hot:['hot',function(op,d){var o=d||{};o.op=op;return o}],tuntutan:['tuntutan',function(op,d){var o=d||{};o.op=op;return o}],kadCop:['kadCop',function(op,d){var o=d||{};o.op=op;return o}],siaranKedai:['siaranKedai',function(op,d){var o=d||{};o.op=op;return o}],penjaga:['penjaga',function(op,d){var o=d||{};o.op=op;return o}],bukti:['bukti',function(op,d){var o=d||{};o.op=op;return o}],kedaiPro:['kedaiPro',function(op,d){var o=d||{};o.op=op;return o}],hantar:['hantar',function(op,d){var o=d||{};o.op=op;return o}],borong:['borong',function(op,d){var o=d||{};o.op=op;return o}],tolong:['tolong',function(op,d){var o=d||{};o.op=op;return o}],vip:['vip',function(op,d){var o=d||{};o.op=op;return o}],titik:['titik',function(op,d){var o=d||{};o.op=op;return o}],servis:['servis',function(op,d){var o=d||{};o.op=op;return o}],cadangan:['cadangan',function(op,d){var o=d||{};o.op=op;return o}],sumbang:['sumbang',function(op,d){var o=d||{};o.op=op;return o}],riderAktif:['riderAktif',function(op,d){var o=d||{};o.op=op;return o}],cabutan:['cabutan',function(op,d){var o=d||{};o.op=op;return o}],kualiti:['kualiti',function(op,d){var o=d||{};o.op=op;return o}],ebaucar:['ebaucar',function(op,d){var o=d||{};o.op=op;return o}],beramai:['beramai',function(op,d){var o=d||{};o.op=op;return o}],langganan:['langganan',function(op,d){var o=d||{};o.op=op;return o}],jana:['jana',function(op,d){var o=d||{};o.op=op;return o}],
     riderOsStatus:['riderOsStatus',function(){return {}}],
     riderSetUi:['riderSetUi',function(ui){return {ui:ui}}],
     adminRiderOs:['adminRiderOs',function(op,d){var o=d||{};o.op=op||'get';return o}],
@@ -147,12 +147,28 @@
   var api={__v87:true,__v93:true};
   /* URL fungsi HTTP (cth. gambar kedai). MYRIDERKU_FN_BASE boleh ditetapkan untuk emulator. */
   api.fnUrl=function(name){ var ab=apiBase(); if(ab) return ab+'/api/req/'+name; var b=g.MYRIDERKU_FN_BASE; if(!b){ var p=(g.RKB_CFG&&g.RKB_CFG.firebase&&g.RKB_CFG.firebase.projectId)||'riderkb-fe7e1'; b='https://asia-southeast1-'+p+'.cloudfunctions.net/'; } return b+name; };
+  /* Anti tekan berulang (semua app): butang yang baru ditekan dikunci sehingga pelayan menjawab, dan panggilan
+     yang SAMA (nama + data) semasa masih berjalan tidak dihantar dua kali — ia berkongsi jawapan yang sama. */
+  var lastBtn=null, lastAt=0, inflight={};
+  try{ g.document&&g.document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('button,a.btn,[role="button"]'); if(b){ lastBtn=b; lastAt=Date.now(); } },true); }catch(e){}
+  function lockBtn(){
+    var b=lastBtn; if(!b||Date.now()-lastAt>1500||!b.isConnected) return function(){};
+    if(b.tagName==='BUTTON'){ if(b.disabled) return function(){}; b.disabled=true; b.setAttribute('aria-busy','true'); return function(){ b.removeAttribute('aria-busy'); b.disabled=false; }; }
+    if(b.getAttribute('aria-disabled')==='true') return function(){};
+    b.setAttribute('aria-disabled','true'); return function(){ b.removeAttribute('aria-disabled'); };
+  }
   Object.keys(names).forEach(function(k){
     api[k]=function(){
       var a=arguments, spec=names[k];
       try{
-        var c=getFns().httpsCallable(spec[0]), d=spec[1].apply(null,a);
-        return d===undefined?c():c(d);
+        var c=getFns().httpsCallable(spec[0]), d=spec[1].apply(null,a), key;
+        try{ key=spec[0]+'|'+JSON.stringify(d===undefined?null:d); }catch(e){ key=null; }
+        if(key&&inflight[key]) return inflight[key];
+        var undo=lockBtn(), p=(d===undefined?c():c(d));
+        var done=function(){ if(key) delete inflight[key]; undo(); };
+        p.then(done,done);
+        if(key) inflight[key]=p;
+        return p;
       }catch(e){ return Promise.reject(e); }
     };
   });

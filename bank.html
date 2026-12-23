@@ -11,10 +11,11 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}input,selec
 .btn{width:100%;margin-top:16px;border:0;border-radius:12px;padding:14px;font:800 16px system-ui;color:#fff;background:var(--red);cursor:pointer}.btn:disabled{opacity:.5}
 .st{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}.st.pending{background:#fff7d6;color:#7a5b00}.st.verified{background:#F6EDE3;color:#63111C}.st.rejected{background:#fde2e2;color:#9b1111}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px}.chk input{width:22px;height:22px;flex:0 0 22px;margin:0}.hide{display:none}.big{font-size:20px;font-weight:900;color:var(--navy)}
+button:disabled,.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}input:disabled,select:disabled{background:#f1f1f1;color:#777}
 </style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=19">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
 </head><body class="pg-sub">
 <div class="wrap"><header class="hero"><a id="back" href="customer.html">‹ Kembali</a><h1>Maklumat Bank</h1><div class="mut" style="color:#cbd5e1">Untuk menerima pendapatan, ganjaran dan pengeluaran wallet</div></header>
 <main class="c">
@@ -43,7 +44,7 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}input,selec
   window.__as=as; window.__ap=ap;
 })();
 </script>
-<script src="v81-callables.js?v=145"></script>
+<script src="v81-callables.js?v=146"></script>
 <script>
 (function(){
   var as=window.__as, ap=window.__ap, app=ap?firebase.app(ap):firebase.app(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -60,6 +61,9 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}input,selec
       (d.status==='rejected'&&d.note?'<div style="margin-top:8px;color:#9b1111"><b>Sebab:</b> '+esc(d.note)+'</div>':'')+
       (d.status==='pending'?'<div class="mut" style="margin-top:8px">Pengeluaran boleh dibuat selepas Pasukan Pengesahan mengesahkan akaun ini.</div>':'');
     $('fT').textContent=d.status==='rejected'?'Betulkan maklumat bank':'Tukar maklumat bank';
+    var lk=d.status==='pending'; ['bank','acc','nm','ok','go'].forEach(function(i){ $(i).disabled=lk; });
+    $('go').textContent=lk?'⏳ Dihantar — menunggu semakan':'Simpan & hantar untuk pengesahan';
+    if(lk) $('res').textContent='Borang dikunci semasa semakan. Anda boleh menukar maklumat selepas keputusan dibuat. Jika tersilap, hubungi Pasukan Sokongan melalui Chat.';
     if(d.bankCode) $('bank').value=d.bankCode; if(d.accountName&&!$('nm').value) $('nm').value=d.accountName;
   }
   function load(){ V.bankGet().then(function(r){ show(r.data||{}); }).catch(function(e){ $('msg').textContent=(e&&e.message)||'Tidak dapat memuatkan maklumat bank.'; }); }
@@ -72,7 +76,7 @@ label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}input,selec
     $('go').disabled=true; $('res').textContent='Menyimpan…';
     V.bankSave(p).then(function(r){ var d=r.data||{}; $('acc').value=''; $('ok').checked=false;
       $('res').textContent=d.unchanged?'Tiada perubahan.':'Disimpan ✅ Pasukan MYRIDERKU akan menyemak sebelum pengeluaran dibenarkan.'; load(); })
-     .catch(function(e){ $('res').textContent=(e&&e.message)||'Tidak berjaya.'; }).then(function(){ $('go').disabled=false; });
+     .catch(function(e){ $('res').textContent=(e&&e.message)||'Tidak berjaya.'; $('go').disabled=false; });
   };
   app.auth().onAuthStateChanged(function(u){ if(u) return load(); $('msg').innerHTML='Sila log masuk dahulu di <a href="'+esc($('back').getAttribute('href'))+'">app</a>.'; });
 })();

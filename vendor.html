@@ -87,7 +87,7 @@ html body .v-esc{margin:8px 0;padding:10px 12px;border-radius:12px;background:#f
 html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!important}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=19">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
 </head><body class="role-vendor">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="MYRIDERKU Affiliate"><i aria-hidden="true">🤝</i><span>Affiliate</span></a></div></header>
@@ -153,6 +153,17 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
   <div id="cbSlot"></div><script>(function(){var g=document.getElementById('cbSlot');var go=function(){var V=window.MYRIDERKU_V81;if(!V||!V.cabutan||!g)return;V.cabutan('info',{}).then(function(r){if(!r||!r.data||!r.data.on||document.getElementById('cbLink'))return;var a=document.createElement('a');a.id='cbLink';a.href='cabutan.html?urus=1&as=vendor';a.style.cssText='display:block;margin:10px 0;padding:14px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#5B0A16,#C8102E 55%,#F0532B);box-shadow:0 10px 24px rgba(200,16,46,.22)';a.innerHTML='<b style="font-size:17px">🎁 Anjurkan Cabutan Kedai</b><br><small style="color:#FFE8E3">Tarik lebih ramai pelanggan: setiap pesanan selesai = 1 penyertaan · panduan langkah demi langkah ›</small>';g.appendChild(a)}).catch(function(){})};if(document.readyState==='complete')go();else addEventListener('load',go)})();</script>
   <div class="card hide jd-card" id="pkCard"></div>
   <div class="card hide" id="vcCard"><h3>🎟️ Baucar Kedai</h3><div class="mut">Diskaun daripada harga anda (ditanggung kedai). Pelanggan tekan "Guna" di halaman kedai anda. Satu kegunaan seorang.</div><div id="vcList" style="margin-top:8px"></div><button class="btn sm" id="vcAdd" type="button" style="margin-top:8px">+ Cipta baucar</button></div>
+  <div class="card hide" id="cpCard"><h3>🎫 Kad Cop Setia</h3><div class="mut">Pelanggan dapat 1 cop setiap pesanan selesai (maksimum 1 sehari). Cukup cop → baucar diskaun peribadi untuk pesanan seterusnya di kedai anda. Diskaun ditanggung kedai — pelanggan kembali berulang kali.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">
+      <label class="mut">Bilangan cop<select id="cpN" style="width:100%">5,6,7,8,9,10,12</select></label>
+      <label class="mut">Diskaun ganjaran<select id="cpP" style="width:100%"></select></label>
+      <label class="mut">Belanja min (RM)<input id="cpM" type="number" min="0" max="200" step="1" value="10" style="width:100%"></label></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="cpOn"> <b>Aktifkan Kad Cop untuk kedai saya</b></label>
+    <div id="cpMsg" class="mut" style="min-height:18px;margin-top:6px"></div><button class="btn sm" id="cpGo" type="button">Simpan Kad Cop</button></div>
+  <div class="card hide" id="sgCard2"><h3>📣 Siaran ke Pengikut</h3><div class="mut" id="sgInfo">Hantar promosi terus ke telefon pengikut kedai anda.</div>
+    <textarea id="sgT" maxlength="120" rows="3" placeholder="cth. Nasi kerabu panas baru masak! Diskaun 10% hari ini sahaja 🔥" style="width:100%;margin-top:8px"></textarea>
+    <div class="mut" style="display:flex;justify-content:space-between"><span id="sgCnt">0/120</span><span id="sgBaki"></span></div>
+    <div id="sgMsg" class="mut" style="min-height:18px;margin-top:6px"></div><button class="btn sm" id="sgGo" type="button">Hantar siaran</button><div id="sgList" style="margin-top:8px"></div></div>
   <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
   <div class="card hide" id="vvCard"><h3>🎬 Video Affiliate tentang kedai anda</h3><div class="mut">Video ini dibuat oleh MYRIDERKU Affiliate dan diluluskan oleh Pasukan Pengesahan, kemudian dipaparkan di halaman kedai anda. Jika video mengelirukan, tekan Lapor.</div><div id="vvList"></div></div>
  </div>
@@ -194,7 +205,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=145"></script>
+<script src="v81-callables.js?v=146"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script>
@@ -338,7 +349,7 @@ function startData(){
   if(started)return;started=true;R.pushInit('vendor',user);
   const on=(ref,cb)=>{ref.on('value',cb,e=>toast('Ralat: '+e.code));dataOffs.push(()=>ref.off('value',cb))};
   on(db.ref('vmenu/'+user.uid),s=>{menu=s.val()||{};paint();imgNudge()});
-  loadVFlash(); loadVc(); loadSG(); loadJD(); loadPK();
+  loadVFlash(); loadVc(); loadSG(); loadJD(); loadPK(); loadCop(); loadSiar();
   setInterval(()=>{ if(ORDERS&&ORDERS.some(o=>o.status==='baru'&&o.sched)){ paint(); alarm(); popNew() } },60000);   /* pra-pesanan menjadi 'boleh terima' */
   on(db.ref('vpayouts/'+user.uid),s=>{payouts=s.val()||{};paint()});
   const q=db.ref('vorders/'+user.uid).orderByChild('createdAt').limitToLast(300);
@@ -705,6 +716,20 @@ $('#vcAdd').onclick=()=>{ const w=document.createElement('div'); w.id='vcSheet';
   <div id="vcMsg" class="mut" style="min-height:18px;margin:8px 0"></div><button class="btn" id="vcGo" type="button" style="width:100%">Cipta baucar</button><button class="btn gry" id="vcX" type="button" style="width:100%;margin-top:8px">Batal</button></div>`;
   document.body.appendChild(w); w.onclick=e=>{ if(e.target===w||e.target.id==='vcX') w.remove() };
   w.querySelector('#vcGo').onclick=async e=>{ const b=e.target; b.disabled=true; try{ const r=await MYRIDERKU_V81.voucher('set',{code:w.querySelector('#vcC').value,pct:+w.querySelector('#vcP').value,min:+w.querySelector('#vcM').value,qty:+w.querySelector('#vcQ').value,days:+w.querySelector('#vcD').value,tier:w.querySelector('#vcT').value||undefined}); w.remove(); toast('Baucar '+r.data.code+' dicipta'); loadVc() }catch(err){ b.disabled=false; w.querySelector('#vcMsg').textContent=String(err.message||err) } } };
+/* ---------- 🎫 Kad Cop Setia & 📣 Siaran ke Pengikut ---------- */
+async function loadCop(){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.kadCop) return; const r=await V.kadCop('vlihat',{}), d=r.data, c=$('#cpCard'); if(!d.enabled){ c.classList.add('hide'); return } c.classList.remove('hide');
+  $('#cpN').innerHTML=[5,6,7,8,9,10,12].map(n=>`<option value="${n}" ${n===d.cfg.n?'selected':''}>${n} cop</option>`).join('');
+  $('#cpP').innerHTML=[10,15,20,25,30,40,50].map(n=>`<option value="${n}" ${n===d.cfg.pct?'selected':''}>${n}%</option>`).join('');
+  $('#cpM').value=d.cfg.min; $('#cpOn').checked=d.cfg.on;
+  $('#cpMsg').textContent=d.cfg.on?'✅ Aktif: '+d.cfg.n+' cop → diskaun '+d.cfg.pct+'%'+(+d.cfg.min?' (belanja min '+rm(d.cfg.min)+')':''):'Belum aktif.'; }catch(e){} }
+$('#cpGo').onclick=async()=>{ try{ const r=await MYRIDERKU_V81.kadCop('vset',{n:+$('#cpN').value,pct:+$('#cpP').value,min:+$('#cpM').value,on:$('#cpOn').checked}); toast('Kad Cop disimpan ✅'); loadCop() }catch(e){ $('#cpMsg').textContent=e.message } };
+async function loadSiar(){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.siaranKedai) return; const r=await V.siaranKedai('lihat',{}), d=r.data, c=$('#sgCard2'); if(!d.enabled){ c.classList.add('hide'); return } c.classList.remove('hide');
+  $('#sgInfo').textContent='Hantar promosi terus ke telefon '+d.pengikut+' pengikut kedai anda. '+(d.pro?'Vendor Pro: 3 siaran seminggu.':'1 siaran percuma seminggu (Vendor Pro: 3).');
+  $('#sgBaki').textContent='Baki minggu ini: '+d.baki+'/'+d.had; $('#sgGo').disabled=!d.baki; $('#sgGo').textContent=d.baki?'Hantar siaran':'✅ Siaran minggu ini sudah dihantar';
+  $('#sgList').innerHTML=d.items.map(x=>`<div class="mi"><div style="flex:1">${esc(x.text)}<div class="mut">${new Date(x.at).toLocaleString('ms-MY')} · ${x.n} pengikut</div></div></div>`).join(''); }catch(e){} }
+$('#sgT').oninput=()=>{ $('#sgCnt').textContent=$('#sgT').value.length+'/120' };
+$('#sgGo').onclick=async()=>{ const t=$('#sgT').value.trim(); if(t.length<10){ $('#sgMsg').textContent='Tulis sekurang-kurangnya 10 aksara.'; return } if(!confirm('Hantar siaran ini kepada semua pengikut? Siaran tidak boleh ditarik balik.')) return;
+  $('#sgGo').disabled=true; try{ const r=await MYRIDERKU_V81.siaranKedai('hantar',{text:t}); $('#sgT').value=''; $('#sgMsg').textContent='✅ Dihantar kepada '+r.data.pengikut+' pengikut.'; }catch(e){ $('#sgMsg').textContent=e.message } loadSiar() };
 /* ---------- Menu & stok ---------- */
 function paintMenu(){
   const E=Object.entries(menu).sort((a,b)=>String(a[1].n).localeCompare(String(b[1].n)));

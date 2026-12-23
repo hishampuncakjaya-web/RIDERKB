@@ -88,7 +88,7 @@ body{padding-bottom:90px}
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=19">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
 <script src="mrk-copy.js?v=1"></script>
 </head><body class="role-customer">
 <div class="wrap">
@@ -107,7 +107,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=145"></script>
+<script src="v81-callables.js?v=146"></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -326,7 +326,7 @@ function sums(){ let sub=0, total=0, markup=0,n=0; Object.entries(cart).forEach(
   return {sub,markup,n,total} }
 /* Harga seunit kepada pelanggan (selepas baucar jika layak) — untuk ringkasan checkout */
 function cpOf(k){ const m=menu[k], unit=r2(base(m)), mk=r2(RKB.vPrice(unit)-unit), s=sums(); if(bbOn(k,m)) return r2(BB.p+mk); if(s.save&&!fsOk(m)){ const x=r2(unit*(100-VC.pct)/100); if(x>0) return r2(x+mk) } return r2(unit+mk) }
-let VC={v:null,code:null,pct:0,min:0}, VL=[], FF={};
+let VC={v:null,code:null,pct:0,min:0}, VL=[], FF={}, CP=null, SI=[];
 /* 👥 Beli Beramai-ramai: harga beramai untuk peserta selepas sasaran tercapai (pelayan mengesahkan semula). */
 let BB=null;
 /* ⭐ Skor Kualiti Kedai (lencana) & ⏱️ Kredit Tepat Masa (dipotong daripada markup MYRIDERKU; pelayan mengira semula). */
@@ -595,7 +595,9 @@ function cpOfNew(k){ cart[k]=1; const c=cpOf(k); delete cart[k]; return c }
 function addonItems(){ if(!FF.tambahSekali||PK) return []; return Object.entries(menu).filter(([k,m])=>m&&!cart[k]&&m.on!==false&&m.st!==0&&m.n&&+m.p>0&&RKB.vPrice(base(m))<=8).sort((a,b)=>base(a[1])-base(b[1])).slice(0,4) }
 /* ⭐ Ulasan Google: dipapar kepada SEMUA pelanggan selepas menilai (tidak ditapis ikut bintang — dasar Google). */
 function gReview(){ const u=(window.RKB&&RKB.cfg&&RKB.cfg.reviewUrl)||''; if(!/^https:\/\/(g\.page|maps\.app\.goo\.gl|www\.google\.com|search\.google\.com)\//.test(u)) return ''; return `<div class="mut" style="margin-top:10px;line-height:1.55">Ulasan jujur anda di Google (boleh sertakan gambar) membantu jiran lain menemui peniaga tempatan.</div><a class="btn gry" target="_blank" rel="noopener" href="${esc(u)}" style="display:block;text-align:center;text-decoration:none;margin-top:8px">⭐ Tulis ulasan di Google</a>` }
-async function loadVouch(v){ VL=[]; try{ const k='mrk-recent-shops', L=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x!==v); L.unshift(v); localStorage.setItem(k,JSON.stringify(L.slice(0,12))) }catch(_){} try{ const V=window.MYRIDERKU_V81; if(!V||!V.voucher) return; const r=await V.voucher('list',{v}); if(r.data.enabled) VL=r.data.items||[] }catch(_){} }
+async function loadVouch(v){ VL=[]; try{ const k='mrk-recent-shops', L=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x!==v); L.unshift(v); localStorage.setItem(k,JSON.stringify(L.slice(0,12))) }catch(_){} try{ const V=window.MYRIDERKU_V81; if(!V||!V.voucher) return; const r=await V.voucher('list',{v}); if(r.data.enabled) VL=r.data.items||[] }catch(_){}
+  CP=null; SI=[]; try{ const V=window.MYRIDERKU_V81; const [c,s]=await Promise.all([V.kadCop?V.kadCop('kedai',{v}).catch(()=>null):null, V.siaranKedai?V.siaranKedai('kedai',{v}).catch(()=>null):null]);
+    if(c&&c.data&&c.data.cfg){ CP=c.data; (CP.ganjaran||[]).forEach(g=>VL.unshift({code:g.code,pct:g.pct,min:g.min,cop:true})) } if(s&&s.data) SI=s.data.items||[] }catch(_){} }
 async function loadFF(){ try{ const V=window.MYRIDERKU_V81; if(V&&V.featureFlags&&!loadFF._d){ const r=await V.featureFlags(); FF=(r&&r.data&&r.data.flags)||{}; loadFF._d=1 } }catch(_){} }
 /* 🛒 Troli tertinggal: simpan troli akaun sebenar (ID & kuantiti sahaja) — pelayan hanya menyimpan bila suis AKTIF */
 function saveTroli(){ clearTimeout(saveTroli._t); saveTroli._t=setTimeout(()=>{ try{ const u=RKB.auth&&RKB.auth.currentUser, V=window.MYRIDERKU_V81; if(!u||u.isAnonymous||!V||!V.troli||GR.gid&&!GR.host||!FF.troliTertinggal) return; V.troli('save',{v:uid,items:cart}).catch(()=>{}) }catch(_){} },1500) }
@@ -623,7 +625,9 @@ async function grStart(){
 function drawMenu(){
   const rv=Array.isArray(shop.reviews)?shop.reviews:Object.values(shop.reviews||{});
   const I=items(); let cat=null, h=`<button class="btn gry sm" id="bk" type="button">‹ Semua kedai</button><div class="sp-hero"><div class="sp-tools"><button type="button" id="shB" aria-label="Kongsi kedai ini">${SV(IC.share,20)}</button><button type="button" id="favB" class="${isFav(uid)?'on':''}" aria-label="Kedai kegemaran" aria-pressed="${isFav(uid)}">${SV(IC.heart,22)}</button></div>${coverHtml(uid,shop,'sp-cov')}<div class="sp-in"><h2>${esc(RKB.up(shop.name))}</h2><div class="sp-mt">${SG[uid]?'<span class="sg" title="Dikira dari pesanan sebenar 30 hari: penilaian tinggi & jarang tolak pesanan">🏅 SUPER GERAI</span>':''}${rateTag(shop)}<span>${esc(shop.cat||'')}</span></div>${shop.addr?`<div class="sp-ad">${SV(IC.pin,13)} ${esc(shop.addr)}</div>`:''}${shop.promo?`<div class="sp-pr">${SV(IC.tag,13)} ${esc(shop.promo)}</div>`:''}</div></div>${rv.length?`<div class="sp-rv">${rv.slice(0,5).map(r=>`<div class="sp-r"><div>${STAR.repeat(Math.max(1,Math.min(5,+r.s||0)))}</div><p>${esc(r.c)}</p><span>${esc(r.n)}</span></div>`).join('')}</div>`:''}`;
-  if(VL.length) h+=`<div class="vc-row">${VL.map(x=>`<button type="button" class="vc-chip ${VC.code===x.code?'on':''}" data-vc="${esc(x.code)}"><b>${x.tier?({perak:'🥈',emas:'🥇',platinum:'💎'}[x.tier]||'🎟️'):'🎟️'} ${x.pct}%</b><span>${esc(x.code)}${x.tierN?' · VIP '+esc(x.tierN)+'+':''}${+x.min?' · min '+rm(x.min):''}</span><i>${VC.code===x.code?'✓ Dipilih':'Guna'}</i></button>`).join('')}</div>`;
+  if(VL.length) h+=`<div class="vc-row">${VL.map(x=>`<button type="button" class="vc-chip ${VC.code===x.code?'on':''}" data-vc="${esc(x.code)}"><b>${x.cop?'🎫':x.tier?({perak:'🥈',emas:'🥇',platinum:'💎'}[x.tier]||'🎟️'):'🎟️'} ${x.pct}%</b><span>${x.cop?'Ganjaran Kad Cop · ':''}${esc(x.code)}${x.tierN?' · VIP '+esc(x.tierN)+'+':''}${+x.min?' · min '+rm(x.min):''}</span><i>${VC.code===x.code?'✓ Dipilih':'Guna'}</i></button>`).join('')}</div>`;
+  if(SI.length) h+=SI.map(x=>`<div class="card" style="background:#FFF7ED;border:1px solid #FED7AA;margin:8px 0">📣 <b>Daripada kedai</b> <span class="mut">· ${new Date(x.at).toLocaleDateString('ms-MY')}</span><div style="margin-top:4px">${esc(x.text)}</div></div>`).join('');
+  if(CP&&CP.cfg){ const n=+CP.n||0, t=CP.cfg.n; h+=`<div class="card" style="margin:8px 0"><b>🎫 Kad Cop Setia</b><div class="mut">Kumpul ${t} cop → diskaun ${CP.cfg.pct}% untuk pesanan seterusnya${+CP.cfg.min?' (belanja min '+rm(CP.cfg.min)+')':''}. 1 cop setiap pesanan selesai, maksimum 1 sehari.</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${Array.from({length:t},(_,i)=>`<span style="width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:2px dashed #E11D48;${i<n?'background:#E11D48;color:#fff;border-style:solid':''}">${i<n?'✓':i+1}</span>`).join('')}</div><div class="mut" style="margin-top:6px">${CP.n==null?'Log masuk untuk mula kumpul cop.':(t-n)+' cop lagi untuk ganjaran.'}${(CP.ganjaran||[]).length?' <b>Anda ada '+CP.ganjaran.length+' ganjaran — pilih 🎫 di atas.</b>':''}</div></div>` }
   if(GR.gid&&GR.data&&GR.data.v===uid) h+=grHtml(); else if(FF.pesanBersama) h+=`<button class="btn gry sm" id="grBtn" type="button" style="margin:8px 0">👥 Pesan Bersama rakan · satu penghantaran</button>`;
   if(FF.tempahanPukal&&shop.pukal&&shop.pukal.on===true&&!PK){ const c=pkCfg(shop); h+=`<button type="button" class="pk-card" id="pkBtn"><span class="pk-i">🍱</span><span><b>Tempahan Pukal & Katering Majlis</b><small>Kenduri, mesyuarat, tahlil · min ${c.min} pax · notis ${c.notice} jam</small></span><i>›</i></button>` }
   if(PK&&PK.v===uid) h+=`<div class="card pk-on">🍱 <b>Tempahan pukal</b> · ${esc(PK.label)} · ${PK.pax} pax — item mengikut tempahan yang diterima kedai.</div>`;

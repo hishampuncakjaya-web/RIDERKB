@@ -30,8 +30,9 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   async function resolve(v, code, uid) {
     const c = String(code || '').trim().toUpperCase();
     if (!CODE.test(c)) throw new HttpsError('invalid-argument', 'Kod baucar tidak sah.');
-    if (!(await on())) throw new HttpsError('failed-precondition', 'Baucar kedai belum diaktifkan.');
     const x = await val('vvouch/' + v + '/' + c);
+    if (!(x && x.cop) && !(await on())) throw new HttpsError('failed-precondition', 'Baucar kedai belum diaktifkan.');   // 🎫 baucar Kad Cop: sah walaupun Baucar Kedai mati
+    if (x && x.own && x.own !== uid) throw new HttpsError('failed-precondition', 'Baucar "' + c + '" adalah baucar peribadi pelanggan lain.');
     if (!valid(x, Date.now())) throw new HttpsError('failed-precondition', 'Baucar "' + c + '" tidak sah atau sudah tamat.');
     const u = await val('vcUse/' + v + '/' + c);
     if (u && u.by && u.by[uid]) {
@@ -86,7 +87,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (![1, 3, 7, 14, 30].includes(days)) throw new HttpsError('invalid-argument', 'Tempoh tidak sah.');
     const all = (await val('vvouch/' + uid)) || {}, now = Date.now();
     if (all[c]) throw new HttpsError('already-exists', 'Kod ini sudah pernah digunakan oleh kedai anda. Pilih kod lain.');
-    if (Object.values(all).filter((x) => valid(x, now)).length >= MAX_ACTIVE) throw new HttpsError('resource-exhausted', 'Maksimum ' + MAX_ACTIVE + ' baucar aktif serentak.');
+    if (Object.values(all).filter((x) => !x.own && valid(x, now)).length >= MAX_ACTIVE) throw new HttpsError('resource-exhausted', 'Maksimum ' + MAX_ACTIVE + ' baucar aktif serentak.');
     const x = { pct, min, qty, end: now + days * 864e5, on: true, at: now };
     if (d.tier) { if (!TN[d.tier]) throw new HttpsError('invalid-argument', 'Tahap VIP tidak sah.'); x.tier = d.tier; }
     await db.ref('vvouch/' + uid + '/' + c).set(x);
@@ -100,7 +101,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   };
   ops.mine = async (uid) => {
     const all = (await val('vvouch/' + uid)) || {}, now = Date.now(), out = [];
-    for (const [c, x] of Object.entries(all)) out.push({ code: c, pct: x.pct, min: x.min, qty: x.qty, end: x.end, tier: x.tier || null, used: await used(uid, c), active: valid(x, now) });
+    for (const [c, x] of Object.entries(all)) if (!x.own) out.push({ code: c, pct: x.pct, min: x.min, qty: x.qty, end: x.end, tier: x.tier || null, used: await used(uid, c), active: valid(x, now) });
     out.sort((a, b) => b.active - a.active || b.end - a.end);
     return { ok: true, enabled: await on(), items: out.slice(0, 30) };
   };
@@ -109,7 +110,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (!(await on())) return { ok: true, enabled: false, items: [] };
     const v = String(d.v || ''); if (!UIDRE.test(v)) throw new HttpsError('invalid-argument', 'Kedai tidak sah.');
     const all = (await val('vvouch/' + v)) || {}, now = Date.now(), out = [];
-    for (const [c, x] of Object.entries(all)) { if (!valid(x, now)) continue; const left = Math.max(0, x.qty - await used(v, c)); if (left > 0) out.push({ code: c, pct: x.pct, min: x.min, end: x.end, left, tier: x.tier || null, tierN: x.tier ? TN[x.tier] : null }); }
+    for (const [c, x] of Object.entries(all)) { if (x.own || !valid(x, now)) continue; const left = Math.max(0, x.qty - await used(v, c)); if (left > 0) out.push({ code: c, pct: x.pct, min: x.min, end: x.end, left, tier: x.tier || null, tierN: x.tier ? TN[x.tier] : null }); }
     out.sort((a, b) => b.pct - a.pct);
     return { ok: true, enabled: true, items: out };
   };
