@@ -68,7 +68,8 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
     "wallet-insufficient": "Baki Wallet tersedia tidak mencukupi untuk COD.",
     "unpaid": "Bayaran pesanan ini belum disahkan oleh Pasukan Pengesahan.",
     "not-offered": "Pesanan ini sedang ditawarkan kepada Rider terdekat. Cuba lagi dalam 1 minit.",
-    "vehicle": "Pesanan ini memerlukan Kereta. Hanya pemandu Kereta yang disahkan boleh menerimanya."
+    "vehicle": "Pesanan ini memerlukan Kereta. Hanya pemandu Kereta yang disahkan boleh menerimanya.",
+    "penuh": "Anda sudah ada 2 job aktif. Selesaikan satu dahulu sebelum menerima job baharu."
   };
   const fail = (k) => { throw new HttpsError("failed-precondition", messages[k] || "Pesanan tidak dapat diterima."); };
   /* FASA 1 Rider OS (diluluskan Pengasas): transaksi SEMPIT. Dahulu satu transaksi pada akar (/) memuat turun SELURUH RTDB
@@ -85,6 +86,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
   if (o0.payHold) fail("unpaid");
   if (!canSee(d0, uid, Date.now())) fail("not-offered");
   if (o0.vehicle === "Kereta" && await feat.isOn("kenderaanKereta") && (await db.ref("kenderaan/" + uid).get()).val() !== "Kereta") fail("vehicle");   /* 🚗 job Kereta: pemandu Kereta disahkan sahaja */
+  if (await feat.isOn("hantarBerkumpulan") && await require("./kumpul").penuh(db, uid)) fail("penuh");   /* 🧺 maks 2 job aktif (adil kepada pelanggan) */
   const need = o0.pay === "cash" ? money(o0.need || 0) : 0;
 
   // 1) Tempah baki COD pada rekod Rider sahaja. Pesanan tunai: baki tersedia mesti ≥ need walaupun need = 0
@@ -527,6 +529,7 @@ exports.riderCashIssue = onCall({ region: REGION }, async (req) => {
   const r = (await db.ref('riders/' + uid).once('value')).val() || {};
   await db.ref('reports').push({ t: Date.now(), type: 'nopay', from: 'rider', uid, orderId, ref: String(snap.ref || ''), name: String(r.name || '').slice(0, 80), phone: String(r.phone || '').slice(0, 24),
     msg: 'Pelanggan tidak bayar tunai RM' + cashDue(snap).toFixed(2) + (note ? ' — ' + note : ''), loc });
+  await percayaApi.dariNoPay(orderId, snap, uid, note).catch((e) => console.error('percaya nopay', orderId, e));   /* 🛡️ masuk semakan Skor Kepercayaan (perlu disahkan Admin) */
   return { ok: true };
 });
 
@@ -807,7 +810,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       notes: assigned ? String(o.notes || "").slice(0, 300) : "",
       name: assigned ? String(o.name || "").slice(0, 80) : "",   // nama pelanggan hanya selepas Rider terima (privasi tawaran)
       t: o.t && typeof o.t === "object" ? o.t : {},
-      offered: !!(disp[id] && disp[id].candidates && disp[id].candidates[uid]),
+      offered: !!(disp[id] && disp[id].candidates && disp[id].candidates[uid] != null),
       pickPhoto: o.pickPhoto || null, dropPhoto: o.dropPhoto || null, dropCode: o.dropCode || null, parcel: o.parcel && typeof o.parcel === "object" ? { jenisN: String(o.parcel.jenisN || "").slice(0, 40), nilai: Number(o.parcel.nilai) || 0 } : null, arrivedAt: o.arrivedAt || null, arrivedDropAt: o.arrivedDropAt || null,
       titik: o.titik && typeof o.titik === "object" ? { nama: String(o.titik.nama || "").slice(0, 60), jam: String(o.titik.jam || "").slice(0, 60) } : null,
       tb: o.tb && typeof o.tb === "object" ? { kedai: String(o.tb.kedai || "").slice(0, 80), list: (o.tb.list || []).slice(0, 20), had: Number(o.tb.had || 0), gantiN: String(o.tb.gantiN || ""), resit: assigned && o.tb.resit ? o.tb.resit : null, prepaid: o.tb.prepaid === true, tuntut: assigned && o.tb.tuntut ? { state: o.tb.tuntut.state, rider: o.tb.tuntut.rider == null ? null : o.tb.tuntut.rider, autoAt: o.tb.tuntut.autoAt } : null } : null,
@@ -1083,6 +1086,9 @@ const laporanM = require("./laporan")(db, requireAuth, isAdmin, { feat, push });
 exports.laporanVendor = onCall({ region: REGION }, laporanM.api.laporanVendor);
 exports.laporanMingguan = onSchedule({ schedule: "13 8 * * 1", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300 }, async () => { await laporanM.run(Date.now()); });
 exports.kadQr = onCall({ region: REGION }, require("./kadqr")(db, { feat }).api.kadQr);   /* 📱 Kad QR Saya (kiraan awam) */
+const percayaApi = require("./percaya")(db, requireAuth, isAdmin, (k) => feat.isOn(k));
+custGuard.trust = percayaApi.sekatTunai;   /* 🛡️ Skor Kepercayaan: Tunai disekat sementara untuk akaun berisiko (suis skorPercaya) */
+exports.percaya = onCall({ region: REGION }, percayaApi.percaya);   /* 🛡️ lapor (Rider) · lencana · saya · Admin */
 exports.pantas = onCall({ region: REGION }, require("./pantas")(db, requireAuth, isAdmin, { feat }).api.pantas);   /* ⚡ Kedai Pantas · ⏱️ Anggaran Sampai · 🔥 Zon Sibuk */
 exports.riderStandby = onCall({ region: REGION }, require("./standby")(db, requireAuth, isAdmin, { feat }).api.riderStandby);   /* 🛵 Rider Standby Kawasan */
 exports.waktuNiaga = onCall({ region: REGION }, require("./waktu")(db, requireAuth, isAdmin, { feat }).api.waktuNiaga);   /* ⏰ Waktu Berniaga & Cuti */

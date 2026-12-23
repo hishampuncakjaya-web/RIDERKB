@@ -7,6 +7,7 @@
 'use strict';
 const { tx } = require('./lib/tx');
 const { HttpsError } = require('firebase-functions/v2/https');
+const kumpul = require('./kumpul');
 
 const EXCLUSIVE_MS = 60000, FRESH_MS = 180000, MAX_CANDIDATES = 5;
 const hav = (a, b) => { const R = 6371, t = (x) => x * Math.PI / 180, dLa = t(b.lat - a.lat), dLo = t(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
@@ -18,7 +19,7 @@ function canSee(dispatch, uid, now) {
   const remaining = Object.keys(c).filter((u) => !dec[u]);
   if (!remaining.length) return true;
   if (now - Number(dispatch.at || 0) >= EXCLUSIVE_MS) return true;
-  return !!c[uid] && !dec[uid];
+  return c[uid] != null && !dec[uid];   // km 0 (Rider di kedai) ialah calon sah
 }
 
 module.exports = (db, requireAuth, isOn) => {
@@ -31,15 +32,21 @@ module.exports = (db, requireAuth, isOn) => {
     const ketat = order.vehicle === 'Kereta' && !!(isOn && await isOn('kenderaanKereta'));
     const kend = ketat ? ((await db.ref('kenderaan').once('value')).val() || {}) : {};
     const now = Date.now(), need = Number(order.need || 0);
-    const list = Object.entries(riders).filter(([u, r]) => r && r.approved === true && r.suspended !== true && r.online === true
+    const elig = Object.entries(riders).filter(([u, r]) => r && r.approved === true && r.suspended !== true && r.online === true
       && Number.isFinite(+r.lat) && Number.isFinite(+r.lng) && now - Number(r.t || 0) <= FRESH_MS
       && (order.pay !== 'cash' || (+r.wallet || 0) - (+r.walletReserved || 0) >= need)
       && (order.vehicle !== 'Kereta' || (ketat ? kend[u] === 'Kereta' : String(r.vehicle || '').toLowerCase().includes('kereta'))))
       .map(([uid, r]) => [uid, Math.round(hav(order.pick, { lat: +r.lat, lng: +r.lng }) * 10) / 10])
-      .filter(([, km]) => km <= 15).sort((a, b) => a[1] - b[1]).slice(0, MAX_CANDIDATES);
+      .filter(([, km]) => km <= 15).sort((a, b) => a[1] - b[1]);
+    let list = elig.slice(0, MAX_CANDIDATES), kp = {};
+    // 🧺 Hantar Berkumpulan: Rider yang masih di kedai yang sama mendapat tawaran eksklusif dahulu (suis hantarBerkumpulan).
+    if (isOn && await isOn('hantarBerkumpulan')) {
+      const b = await kumpul.pilih(db, orderId, order, new Set(elig.map(([u]) => u))).catch((e) => { console.error('kumpul', orderId, e); return []; });
+      if (b.length) { const km = Object.fromEntries(elig); list = b.map(([u]) => [u, km[u]]); b.forEach(([u, ref]) => { kp[u] = ref; }); }
+    }
     const candidates = Object.fromEntries(list);
-    const up = { ['dispatch/' + orderId]: { candidates, at: now, open: list.length === 0 } };
-    for (const [uid, km] of list) up['riderOffers/' + uid + '/' + orderId] = { at: now, km, ref: String(order.ref || '').slice(0, 40) };
+    const up = { ['dispatch/' + orderId]: Object.assign({ candidates, at: now, open: list.length === 0 }, Object.keys(kp).length ? { kumpul: kp } : {}) };
+    for (const [uid, km] of list) up['riderOffers/' + uid + '/' + orderId] = Object.assign({ at: now, km, ref: String(order.ref || '').slice(0, 40) }, kp[uid] ? { kumpul: kp[uid] } : {});
     await db.ref().update(up);
     return { candidates: list.length };
   };
@@ -50,7 +57,7 @@ module.exports = (db, requireAuth, isOn) => {
     let ok = false;
     await tx(db.ref('dispatch/' + orderId), (d) => {
       if (d === null) return d;
-      if (!d.candidates || !d.candidates[uid]) { ok = false; return; }
+      if (!d.candidates || d.candidates[uid] == null) { ok = false; return; }
       d.declined = Object.assign({}, d.declined || {}, { [uid]: true });
       if (Object.keys(d.candidates).every((u) => d.declined[u])) d.open = true;   // semua menolak → buka kepada semua
       ok = true; return d;

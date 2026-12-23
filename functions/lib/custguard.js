@@ -49,6 +49,8 @@ async function cashLimit(db, uid, pay) {
 async function beforeOrder(db, req, uid, pay) {
   await requireAccount(db, req);
   await cashLimit(db, uid, pay);
+  if (pay === 'cash' && typeof module.exports.trust === 'function' && await module.exports.trust(uid))   // 🛡️ Skor Kepercayaan (percaya.js)
+    throw new HttpsError('failed-precondition', 'Bayaran Tunai tidak tersedia buat sementara untuk akaun anda. Sila pilih bayaran online. Hubungi Pasukan Sokongan MYRIDERKU jika ini satu kesilapan.', { reason: 'TRUST_CASH_OFF' });
 }
 
 /** Rekod selepas pesanan berjaya disimpan (kegagalan rekod tidak membatalkan pesanan). */
