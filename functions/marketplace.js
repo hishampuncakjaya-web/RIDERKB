@@ -81,6 +81,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (sv && delivery) throw new HttpsError('invalid-argument', 'Tempahan servis tidak melibatkan penghantaran.');
     const bo = (d.borong === true && deps.borong && !pk) ? await deps.borong.forOrder({ uid, vendorUid, items: src.items, pay: src.pay, voucher: d.voucher }) : null;   // 🏭 Pasar Borong: harga tier & MOQ (pelayan)
     if ((shop.open === false && !sched && !bo && !sv) || vendor.suspended === true || vendor.approved === false) throw new HttpsError('failed-precondition', 'Kedai tidak menerima pesanan sekarang.');
+    { const w = require('./waktu').openNow(shop, Date.now()); if (!w.ok && !sched && !bo && !sv) throw new HttpsError('failed-precondition', w.why === 'cuti' ? 'Kedai sedang bercuti hingga ' + w.hingga + '.' : 'Kedai di luar waktu berniaga sekarang.'); }   // ⏰ Waktu Berniaga & Cuti (waktu.js)
     if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Pasukan MYRIDERKU.');
     const flashOn = !!(deps.flash && await deps.flash.on());
     const vcIn = d.voucher ? await deps.voucher.resolve(vendorUid, d.voucher, uid) : null;   // 🎟️ Baucar Kedai (ralat jelas jika tidak sah)

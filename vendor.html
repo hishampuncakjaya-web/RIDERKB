@@ -173,9 +173,11 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
   <div class="card"><h3>7 hari terakhir (jualan anda)</h3><div class="bars" id="bars"></div></div>
   <div class="card"><h3>Produk terlaris (30 hari)</h3><div id="top"></div></div>
   <div class="card"><h3>Bayaran (Payout)</h3><div id="pay"></div></div>
+  <div id="lmBox"></div>
   <div id="kpBox"></div>
  </div>
  <div data-p="more" class="pad hide">
+  <div id="wtBox"></div>
   <div class="card"><h3>Ulasan pelanggan</h3><div id="rev"></div></div>
   <div class="card"><h3>Tetapan</h3>
    <button class="btn gry full" id="editP" type="button">Edit profil &amp; promosi kedai</button>
@@ -206,10 +208,10 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=150"></script>
+<script src="v81-callables.js?v=151"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
-<script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script>
+<script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=1"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
@@ -252,6 +254,7 @@ $('#thB').textContent=RKB_THEME.label();$('#thB').onclick=()=>{RKB_THEME.cycle()
 const ST_L={baru:'Baru',diterima:'Disediakan',siap:'Siap',selesai:'Selesai',ditolak:'Ditolak',batal:'Dibatalkan'};
 
 let user=null,me=null,shop=null,menu={},orders={},payouts={},tab='order',offs=[],dataOffs=[],alarmT=null,editingProfile=false,regMode=false,setupShown=false,nullT=null;
+if(location.hash==='#jualan') tab='sales';   /* 📈 pautan notifikasi Laporan Mingguan */
 let ORDERS=[];
 
 /* ---------- Auth ---------- */
@@ -303,7 +306,8 @@ function vendorEvents(){
   Object.entries(orders).forEach(([k,o])=>{ const p=prevV[k]; if(!o||!p) return; const ref='#'+(o.ref||'');
     if(p.s!=='batal'&&o.status==='batal'){ R.beep({kind:'cancel',title:'❌ Pesanan dibatalkan',body:'Pesanan '+ref+' telah dibatalkan',tag:'v-batal-'+k}); toast('❌ Pesanan '+ref+' dibatalkan'); return; }
     if(o.delivery===true&&p.rs!=='diambil'&&o.riderStatus==='diambil'){ R.beep({kind:'rider',title:'🛵 Rider telah ambil barang',body:'Pesanan '+ref,tag:'v-rider-'+k}); toast('🛵 Rider telah ambil pesanan '+ref); return; }
-    if(o.delivery===true&&!p.r&&o.riderUid&&!['batal','ditolak','selesai'].includes(o.status)){ R.beep({kind:'rider',title:'🛵 Rider dalam perjalanan ke kedai',body:'Pesanan '+ref+(o.riderName?' · '+R.up(o.riderName):''),tag:'v-rider-'+k}); toast('🛵 Rider menuju ke kedai untuk '+ref); }
+    if(o.delivery===true&&!p.r&&o.riderUid&&!['batal','ditolak','selesai'].includes(o.status)){ R.beep({kind:'rider',title:'🛵 Rider dalam perjalanan ke kedai',body:'Pesanan '+ref+(o.riderName?' · '+R.up(o.riderName):''),tag:'v-rider-'+k}); toast('🛵 Rider menuju ke kedai untuk '+ref);
+      try{ if(window.MRKAlert) MRKAlert.show({ id:'v-rdr-'+k, tone:'ok', icon:'🛵', kicker:'Rider sudah terima tugasan', title:'Mula sediakan pesanan '+ref+' sekarang', sub:(o.riderName?R.up(o.riderName)+' dalam perjalanan ke kedai anda.':'Rider dalam perjalanan ke kedai anda.')+' Sahkan setiap item semasa disediakan, kemudian tekan Tandakan siap.', primary:{label:'👨‍🍳 Mula sediakan',fn:()=>{ tab='order'; paint(); }}, close:'Tutup', vibrate:true, beep:false }); }catch(_){} }
   });
 }
 /* 🗓️ Pra-pesanan: menunggu (belum boleh Terima) sehingga 60 minit sebelum slot — tiada bunyi berulang sepanjang menunggu. */
@@ -553,6 +557,7 @@ function paint(){
   $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===tab));
   const nb=ORDERS.filter(o=>o.status==='baru').length,d=$('#nDot');d.textContent=nb;d.classList.toggle('hide',!nb);
   const op=!!shop.open;$('#openB').classList.toggle('on',op);$('#openT').textContent=op?'Kedai dibuka':'Kedai ditutup';$('#openS').textContent=op?'Menerima tempahan':'Pelanggan tak boleh tempah';
+  try{ if(op&&window.MRKWaktu){ const w=MRKWaktu.openNow(shop); if(!w.ok) $('#openS').textContent=w.why==='cuti'?'🏖️ Sedang bercuti — pelanggan tak boleh tempah':'⏰ Di luar waktu berniaga — pelanggan tak boleh tempah'; } }catch(_){}
   if(tab==='order')paintOrders();else if(tab==='menu'){paintMenu();loadVv();}else if(tab==='sales')paintSales();else paintMore();
 }
 /* Video Affiliate tentang kedai ini (data sebenar; dimuat sekali setiap 5 minit) */
@@ -581,7 +586,10 @@ function card(o){
   const chk=o.chk||{}, ik=Object.keys(o.items||{}), nChk=ik.filter(k=>chk[k]).length, allChk=ik.length>0&&nChk===ik.length;
   const picked=['diambil','selesai'].includes(o.riderStatus), isDel=o.delivery===true, paidLock=o.status!=='baru'&&o.paymentStatus==='paid';
   const canBtn=(picked||paidLock)?'':`<button class="btn gry" data-a="can" data-id="${esc(o.id)}">Batal</button>`;
-  const items=o.status==='diterima'
+  const waitR=o.status==='diterima'&&isDel&&!o.riderUid&&!o.sched;   /* 🛵 Sediakan hanya selepas Rider terima — elak makanan terbuang bila tiada Rider */
+  const items=waitR
+    ? '<div class="warn" style="background:#FFF7E0;border:1px solid #EFD27F;border-radius:12px;padding:10px;margin-bottom:6px;font-size:13px;line-height:1.5"><b>⏳ Menunggu Rider terima tugasan.</b> Jangan sediakan dahulu — anda akan dapat <b>pop up</b> sebaik Rider terima. Ini mengelakkan makanan terbuang jika tiada Rider.</div>'+ik.map(k=>{const i=o.items[k];return `<div class="it"><span>${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`}).join('')
+    : o.status==='diterima'
     ? '<div class="mut" style="margin-bottom:4px"><b>Sahkan setiap item satu persatu</b> semasa disediakan ('+nChk+'/'+ik.length+')</div>'+ik.map(k=>{const i=o.items[k];return `<label class="it" style="cursor:pointer;align-items:center"><span><input type="checkbox" data-chk="${esc(k)}" data-id="${esc(o.id)}" ${chk[k]?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></label>`}).join('')
     : ik.map(k=>{const i=o.items[k];return `<div class="it"><span>${chk[k]?'✅ ':''}${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`}).join('');
   const w=['baru','diterima'].includes(o.status)?mismatch(o,menu):[];
@@ -589,7 +597,8 @@ function card(o){
   if(o.status==='baru')acts=JDW(o)
     ?`${o.preOk?'<div class="mut" style="flex-basis:100%">✅ Disahkan — pelanggan dimaklumkan.</div>':`<button class="btn grn" data-a="pok" data-id="${esc(o.id)}">✅ Sahkan pra-pesanan</button>`}<button class="btn" type="button" disabled>Terima (mulai ${esc(jdTime(+o.sched.at-36e5))})</button><button class="btn gry" data-a="rej" data-id="${esc(o.id)}">Tolak</button>`
     :`<button class="btn grn" data-a="acc" data-id="${esc(o.id)}">Terima pesanan</button><button class="btn gry" data-a="rej" data-id="${esc(o.id)}">Tolak</button>`;
-  if(o.status==='diterima')acts=`<button class="btn grn" data-a="rdy" data-id="${esc(o.id)}" ${allChk?'':'disabled title="Sahkan semua item dahulu"'}>Tandakan siap${allChk?'':' ('+nChk+'/'+ik.length+')'}</button>${canBtn}`;
+  if(o.status==='diterima'&&waitR)acts=`<div class="mut" style="flex-basis:100%">🛵 Mencari Rider untuk pesanan ini…</div>${canBtn}`;
+  else if(o.status==='diterima')acts=`<button class="btn grn" data-a="rdy" data-id="${esc(o.id)}" ${allChk?'':'disabled title="Sahkan semua item dahulu"'}>Tandakan siap${allChk?'':' ('+nChk+'/'+ik.length+')'}</button>${canBtn}`;
   if(o.status==='siap'){
     if(isDel&&!picked) acts=`<div class="mut" style="flex-basis:100%">🛵 ${o.riderUid?'Rider dalam perjalanan ke kedai. Serahkan barang bila Rider tiba — Rider akan tekan "Ambil barang".':'Menunggu Rider menerima tugasan.'}</div>${canBtn}`;
     else acts=`<button class="btn grn" data-a="fin" data-id="${esc(o.id)}">${isDel?'Sahkan diserah kepada Rider':'Dah diserah kepada pelanggan'}</button>${isDel?'':canBtn}`;
@@ -894,6 +903,7 @@ function itemModal(id){
 
 /* ---------- Jualan & payout ---------- */
 function paintSales(){
+  try{ if(window.MRKLaporan) MRKLaporan.paint($('#lmBox')); }catch(_){}   /* 📈 Laporan Mingguan */
   try{ if(window.MRKKedaiPro) MRKKedaiPro.paint($('#kpBox')); }catch(_){}   /* 📊 Vendor Pro & 📣 Iklan Kedai */
   const now=Date.now(),t0=dayStart(now),
     td=calc(ORDERS,t0,t0+864e5),wk=calc(ORDERS,t0-6*864e5,t0+864e5),mo=calc(ORDERS,t0-29*864e5,t0+864e5);
@@ -908,6 +918,7 @@ function paintSales(){
   $('#pay').innerHTML=`<div class="row"><span>Belum dibayar kepada anda</span><span>${rm(un.net)}</span></div><div class="mut" style="margin:4px 0 8px">${un.n} order selesai selepas bayaran terakhir. Pasukan MYRIDERKU akan merekod bayaran.</div>`+(P.length?P.slice(0,10).map(p=>`<div class="row"><span>${esc(new Date(p.t).toLocaleDateString('ms-MY'))}${p.note?' · '+esc(p.note):''}</span><span>${rm(p.amt)}</span></div>`).join(''):'<div class="mut">Belum ada rekod bayaran.</div>');
 }
 function paintMore(){
+  try{ if(window.MRKWaktu&&!paintMore._wt){ paintMore._wt=1; MRKWaktu.editor($('#wtBox')); } }catch(_){}   /* ⏰ Waktu Berniaga & Cuti */
   const r=ORDERS.filter(o=>o.rating).slice(0,20);
   $('#rev').innerHTML=r.length?r.map(o=>`<div class="row" style="display:block"><b>${'★'.repeat(+o.rating.stars||0)}${'☆'.repeat(5-(+o.rating.stars||0))}</b> <span class="mut">#${esc(o.ref)}</span>${o.rating.c?'<div>'+esc(o.rating.c)+'</div>':''}</div>`).join(''):'<div class="mut">Belum ada ulasan.</div>';
 }

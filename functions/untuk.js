@@ -11,6 +11,7 @@
      baharu → peringatan mesra). Maks 300 seorang sehari. Rekod: rindu/sent/{uid}. */
 'use strict';
 const { HttpsError } = require('firebase-functions/v2/https');
+const { openNow } = require('./waktu');
 
 const UID = /^[A-Za-z0-9_-]{1,128}$/, IID = /^[A-Za-z0-9_-]{1,64}$/;
 const DAY = 864e5, SCAN = 30 * 60e3, KEEP = 120 * DAY, POPD = 7 * DAY;
@@ -71,7 +72,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const lat = +d.lat, lng = +d.lng, loc = Number.isFinite(lat) && Number.isFinite(lng) && (lat || lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
     const out = [];
     for (const [v, sh] of Object.entries(shops || {})) {
-      if (!UID.test(v) || !sh || sh.open !== true || !sh.name || v === uid) continue;
+      if (!UID.test(v) || !sh || sh.open !== true || !sh.name || v === uid || !openNow(sh, now).ok) continue;
       const vd = (vend || {})[v]; if (!vd || vd.approved !== true || vd.suspended === true || sh.suspended === true) continue;
       const dist = loc && sh.lat != null && sh.lng != null ? km(lat, lng, +sh.lat, +sh.lng) : null;
       if (dist != null && dist > 25) continue;
