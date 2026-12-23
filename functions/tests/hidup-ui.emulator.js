@@ -119,7 +119,7 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     await q.waitForSelector('#mhBr .it', { timeout: 60000 });
     const t = await q.textContent('#mhBr'); ok(/Roti John Istimewa · RM9\.00/.test(t) && /LANGSUNG/.test(t), t);
     await q.evaluate(() => [...document.querySelectorAll('#mhBr .it')].find((e) => /Roti John/.test(e.textContent)).querySelector('[data-a=suka]').click());
-    await q.waitForFunction(() => /❤️ 1/.test(document.getElementById('mhBr').textContent), null, { timeout: 20000 });
+    await q.waitForFunction(() => [...document.querySelectorAll('#mhBr [data-a=suka].on')].some((b) => /1/.test(b.textContent)), null, { timeout: 20000 });
     await q.evaluate(() => document.getElementById('mhBr').scrollIntoView({ block: 'center' }));
     if (SHOTS) await (await q.$('#mhBr')).screenshot({ path: SHOTS + '/berita.png' });
   });
@@ -133,6 +133,16 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     await q.waitForSelector('#mhRj li', { timeout: 60000 });
     const t = await q.textContent('#mhRj'); ok(/Raja Jemput minggu ini/.test(t) && /Hakim R\./.test(t) && /1 kedai/.test(t) && /belum di papan/.test(t) && /Cadang kedai/.test(t), t);
     if (SHOTS) await (await q.$('#mhRj')).screenshot({ path: SHOTS + '/raja.png' });
+  });
+  await T('Untuk Anda: kad produk bergambar + "+ Tambah" terus masuk troli kedai', async () => {
+    await flag('untukAnda', true); await dbPut('vshops/' + vUid + '/open', true); await dbPut('ua/lock', null);
+    const q = await page(); await goto(q, 'customer.html'); await login(q, 'pelanggan.cop@example.test');
+    await q.goto('http://127.0.0.1:8088/customer.html');
+    await q.waitForSelector('#mhUa .c', { timeout: 60000 });
+    const t = await q.textContent('#mhUa'); ok(/Untuk Anda/.test(t) && /Kek Batik|Roti John/.test(t) && /\+ Tambah/.test(t), t);
+    if (SHOTS) await (await q.$('#mhUa')).screenshot({ path: SHOTS + '/untuk.png' });
+    await Promise.all([q.waitForURL(/add=1/, { timeout: 30000 }), q.evaluate(() => document.querySelector('#mhUa [data-add]').click())]);
+    await q.waitForFunction(() => { const c = document.getElementById('cartbar'); return c && !c.classList.contains('hide') && /1/.test(c.textContent); }, null, { timeout: 60000 });
   });
   await T('Tiada Flash Sale → TIADA pop-up rekaan', async () => {
     await dbPut('flashIdx', null);

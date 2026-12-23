@@ -1072,6 +1072,10 @@ exports.bilaBuka = onCall({ region: REGION }, require("./bilabuka")(db, requireA
 exports.berita = onCall({ region: REGION }, require("./berita")(db, requireAuth, isAdmin, { feat }).api.berita);
 /* 🏆 Raja Jemput (raja.js) — suis rajaJemput, lalai MATI. Tiada wang disentuh. */
 exports.rajaJemput = onCall({ region: REGION }, require("./raja")(db, requireAuth, isAdmin, { feat, push }).api.rajaJemput);
+/* ✨ Untuk Anda + 💛 Kami Rindu Anda (untuk.js) — suis untukAnda / kamiRindu, lalai MATI. Tiada wang disentuh. */
+const untukM = require("./untuk")(db, requireAuth, isAdmin, { feat, push });
+exports.untukAnda = onCall({ region: REGION }, untukM.api.untukAnda);
+exports.rinduHarian = onSchedule({ schedule: "47 11 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300 }, async () => { await untukM.rindu(Date.now()); });
 const troli = require("./troli")(db, requireAuth, isAdmin, { feat, push });
 exports.troli = onCall({ region: REGION }, troli.api.troli);
 const grup = require("./grup")(db, requireAuth, isAdmin, { feat, push });

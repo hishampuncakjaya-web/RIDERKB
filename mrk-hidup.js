@@ -256,6 +256,38 @@
     }, function () {});
   }
 
+  /* ✨ Untuk Anda — suapan produk peribadi daripada pelayan (untuk.js). "+ Tambah" = satu tekan terus ke troli kedai. */
+  var UA = { at: 0, data: null };
+  function untuk(anchor, o) {
+    css(); o = o || {}; var V = W.MYRIDERKU_V81; if (!anchor || !V || !V.untukAnda) return;
+    if (!d.getElementById('mhUaS')) { var st = d.createElement('style'); st.id = 'mhUaS'; st.textContent = ''
+      + '.mh-ua{margin:16px 16px 6px}.mh-ua .h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}.mh-ua .h b{font-size:18px;font-weight:900;color:#101828}.mh-ua .h small{color:#667085;font-size:12px}'
+      + '.mh-ua .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mh-ua .c{background:#fff;border:1px solid #EAECF0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 4px 14px rgba(16,24,40,.06);cursor:pointer;position:relative}'
+      + '.mh-ua .im{aspect-ratio:1/1;background:linear-gradient(135deg,#FFF1E6,#FDE2E2);display:flex;align-items:center;justify-content:center;font-size:42px;overflow:hidden}.mh-ua .im img{width:100%;height:100%;object-fit:cover;animation:mhKb 8s ease-in-out infinite}'
+      + '.mh-ua .mh-tgx{position:absolute;top:8px;left:8px;background:rgba(16,24,40,.78);color:#fff;font-size:10.5px;font-weight:800;border-radius:99px;padding:3px 8px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.mh-ua .mh-tgx.f{background:linear-gradient(135deg,#DC2626,#F97316)}.mh-ua .bd{padding:9px 10px 10px;display:flex;flex-direction:column;gap:2px;flex:1}'
+      + '.mh-ua .bd b{font-size:13.5px;line-height:1.25;max-height:2.5em;overflow:hidden;color:#101828}.mh-ua .bd small{font-size:11.5px;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.mh-ua .pr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:6px}.mh-ua .pr span{color:#DC2626;font-weight:900;font-size:15.5px}.mh-ua .pr s{display:block;color:#98A2B3;font-size:11px;font-weight:600}'
+      + '.mh-ua .ad{flex:none;border:0;border-radius:99px;background:linear-gradient(135deg,#DC2626,#F97316);color:#fff;font-weight:900;font-size:12.5px;padding:7px 11px;cursor:pointer;box-shadow:0 3px 0 #9A3412;font-family:inherit}.mh-ua .ad:active{transform:translateY(2px);box-shadow:0 1px 0 #9A3412}';
+      d.head.appendChild(st); }
+    var box = d.createElement('div'); box.className = 'mh-ua'; box.id = 'mhUa'; box.style.display = 'none';
+    var old = d.getElementById('mhUa'); if (old) old.remove();
+    anchor.insertAdjacentElement(o.before ? 'beforebegin' : 'afterend', box);
+    var go = function (x, add) { location.href = (o.shopUrl || 'customer-shop.html') + '?kedai=' + encodeURIComponent(x.v) + '&p=' + encodeURIComponent(x.id) + (add ? '&add=1' : ''); };
+    function draw(x) {
+      if (!x || !x.enabled || !x.items || !x.items.length) { box.style.display = 'none'; return; }
+      var its = x.items.slice(0, o.max || 8); box.style.display = '';
+      box.innerHTML = '<div class="h"><b>✨ Untuk Anda</b><small>' + (x.personal ? 'dipilih ikut pesanan anda' : 'pilihan popular berhampiran') + '</small></div><div class="g">'
+        + its.map(function (y, i) { var f = y.why && /Flash|promosi/.test(y.why[0] || ''); return '<div class="c mh-press" data-i="' + i + '"><div class="im">' + (y.img ? '<img loading="lazy" alt="' + esc(y.n) + '" src="' + esc(y.img) + '">' : '🍽️') + '</div>'
+          + (y.why && y.why[0] ? '<span class="mh-tgx' + (f ? ' f' : '') + '">' + esc(y.why[0]) + '</span>' : '')
+          + '<div class="bd"><b>' + esc(y.n) + '</b><small>' + esc(y.shop) + (y.why && y.why[1] ? ' · ' + esc(y.why[1]) : '') + '</small><div class="pr"><span>' + rm(y.price) + (y.was ? '<s>' + rm(y.was) + '</s>' : '') + '</span><button type="button" class="ad" data-add="' + i + '">+ Tambah</button></div></div></div>'; }).join('') + '</div>';
+      box.onclick = function (e) { var a = e.target.closest('[data-add]'); if (a) { e.stopPropagation(); go(its[+a.dataset.add], true); return; } var c = e.target.closest('[data-i]'); if (c) go(its[+c.dataset.i], false); };
+    }
+    if (UA.data && Date.now() - UA.at < 120000) return draw(UA.data);
+    var g = null; try { g = JSON.parse(localStorage.getItem('rkb-geo') || 'null'); } catch (_) {}
+    V.untukAnda('list', g && g.length === 2 ? { lat: g[0], lng: g[1] } : {}).then(function (r) { UA = { at: Date.now(), data: r && r.data }; if (d.body.contains(box)) draw(UA.data); }, function () {});
+  }
+
   css(); press(d);
-  W.MRKHidup = { grid: grid, search: search, promo: promo, live: live, berita: berita, raja: raja, css: css };
+  W.MRKHidup = { grid: grid, search: search, promo: promo, live: live, berita: berita, raja: raja, untuk: untuk, css: css };
 })();

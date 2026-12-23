@@ -107,7 +107,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=149"></script>
+<script src="v81-callables.js?v=150"></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -116,7 +116,7 @@ body{padding-bottom:90px}
 <script src="mrk-grow.js?v=5"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=5"></script>
-<script src="mrk-hidup.js?v=5"></script>
+<script src="mrk-hidup.js?v=7"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -293,6 +293,7 @@ async function home(){
     if(window.MRKHidup&&!query&&activeCat==='Semua'){ try{
       MRKHidup.search($('#bizSearch'),[...new Set([...open.map(([,s])=>s.name),...FL.items.map(x=>x.n),...promos.map(([,s])=>s.promo)])].filter(Boolean).map(x=>String(x).slice(0,32)).sort(()=>Math.random()-.5));
       document.querySelectorAll('.fs-card,.mk-promo:not(.mk-fav)').forEach(c=>c.classList.add('mh-shine'));
+      { const an=document.querySelector('.fs-row')||document.querySelector('.mk-promos:not(.fs-row)'), g=document.querySelector('.mk-grid'); if(window.MYRIDERKU_V81&&MYRIDERKU_V81.untukAnda&&(an||g)) MRKHidup.untuk(an||g,{max:8,before:!an}); }
       if(FL.on) MRKHidup.live({flash:FL.items.filter(x=>shops[x.v]&&shops[x.v].open).map(x=>Object.assign({},x,{pv:RKB.vPrice(x.p),pv0:RKB.vPrice(x.base)}))});
       MRKHidup.promo({flash:FL.on?FL.items.filter(x=>shops[x.v]&&shops[x.v].open).map(x=>Object.assign({},x,{pv:RKB.vPrice(x.p),pv0:RKB.vPrice(x.base)})):[],
         promos:promos.map(([u,s])=>({shop:s.name,cat:s.cat,promo:s.promo})),
@@ -658,7 +659,8 @@ function drawMenu(){
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
   h+='<div id="vidBox"></div>';
   view(h); cartBar(); shopVideos(uid); cxFill();
-  { const pid=Q.get('p'); if(pid&&!drawMenu._p){ drawMenu._p=1; const el=[...document.querySelectorAll('.it[data-pid]')].find(e=>e.dataset.pid===pid); if(el){ el.style.outline='3px solid #f59e0b'; el.style.borderRadius='12px'; setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),200) } } }
+  { const pid=Q.get('p'); if(pid&&!drawMenu._p){ const el=[...document.querySelectorAll('.it[data-pid]')].find(e=>e.dataset.pid===pid); if(el){ drawMenu._p=1; el.style.outline='3px solid #f59e0b'; el.style.borderRadius='12px'; setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),200);
+    if(Q.get('add')==='1') setTimeout(()=>{ const pb=document.querySelector('.it[data-pid="'+CSS.escape(pid)+'"] [data-d="1"]'); if(pb&&!pb.disabled){ pb.click(); toast('✅ '+((menu[pid]&&menu[pid].n)||'Item')+' ditambah ke troli') } },300); } } }
   $('#bk').onclick=home;
   { const u=uid, s=shop; $('#favB').onclick=()=>{ const on=togFav(u), b=$('#favB'); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on) }; $('#shB').onclick=()=>shareShop(u,s) }
   folBtn();
