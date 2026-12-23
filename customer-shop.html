@@ -106,7 +106,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=141"></script>
+<script src="v81-callables.js?v=142"></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -461,6 +461,14 @@ async function pkGo(q){
   SCH=q.at; checkout();
 }
 /* 🗓️ Pesanan Dijadualkan & 🌙 Mod Ramadan (jadual.js). Pelayan mengesahkan semua slot; harga & bayaran tidak berubah. */
+let LG={on:false,hari:[]};
+/* 🔁 Langganan Kedai: ulang pra-pesanan ini secara automatik (Tunai sahaja; harga dikira semula oleh pelayan setiap kali). */
+function lgHtml(){ const H=['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'];
+  return `<div class="lg-box" style="margin-top:10px;padding:10px;border-radius:12px;background:#F3F7FF;border:1px solid #C9D8F5"><button type="button" data-lg="1" id="lgOn" class="${LG.on?'on':''}" style="font-weight:800">${LG.on?'☑️':'⬜'} 🔁 Jadikan langganan (ulang setiap minggu)</button>
+  ${LG.on?`<div class="ul-days" id="lgDays" style="margin-top:8px">${[1,2,3,4,5,6,0].map(h=>`<button type="button" data-lgh="${h}" class="${LG.hari.includes(h)?'on':''}">${H[h]}</button>`).join('')}</div><div class="mut" style="margin-top:6px">Pesanan sama dibuat automatik pada hari dipilih, jam ${jdTime(SCH)}. Bayaran <b>Tunai</b> sahaja. Boleh langkau, jeda atau henti bila-bila masa di <a href="langganan.html">Langganan Saya</a>.</div>`:''}</div>`; }
+async function lgSave(tpl,at){ try{ if(!LG.on||!LG.hari.length) return; const d=new Date(at+JMYT), masa=String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');
+  if(tpl.order.pay!=='cash'){ alert('Langganan hanya untuk bayaran Tunai — pesanan ini dibuat sekali sahaja.'); return }
+  await MYRIDERKU_V81.langganan('cipta',{tpl,hari:LG.hari,masa}); LG={on:false,hari:[]}; try{ MRAlert&&MRAlert.toast&&MRAlert.toast('🔁 Langganan disimpan') }catch(_){} }catch(e){ alert('Pesanan berjaya, tetapi langganan tidak disimpan: '+((e&&e.message)||'ralat')) } }
 let JD=null, SCH=null; const JMYT=8*3600e3, JDAY=864e5;
 async function jdLoad(){ if(JD) return JD; try{ JD=(await MYRIDERKU_V81.jadual('info',{})).data }catch(_){ JD={pre:false,ram:false,days:[]} } return JD }
 const JDok=()=>!!(JD&&(JD.pre||(JD.ram&&JD.days&&JD.days.length)));
@@ -488,9 +496,12 @@ async function jdFill(){ try{ const box=$('#jdBox'); if(!box||!shop) return; if(
     ${closed?'<div class="mut" style="margin-top:6px">Kedai sedang tutup — pilih masa untuk pra-pesanan.</div>':''}
     ${SCH!=null?`<div class="ul-days" style="margin-top:10px">${days.map(i=>`<button type="button" data-di="${i}" class="${i===di?'on':''}">${i===0?'Hari ini':i===1?'Esok':jdDay(jdD0(Date.now())+i*JDAY)}</button>`).join('')}</div>
     <div class="jd-slots">${sl.map(x=>`<button type="button" data-at="${x.at}" class="${x.at===SCH?'on ':''}${x.k}">${x.k!=='biasa'?'🌙 ':''}${jdTime(x.at)}</button>`).join('')}</div>
-    <div class="mut jd-note">Dijadualkan: <b>${jdLbl(SCH)}</b>${(sl.find(x=>x.at===SCH)||{}).k==='berbuka'?' · sebelum berbuka':(sl.find(x=>x.at===SCH)||{}).k==='sahur'?' · sahur':''}. Kedai akan mengesahkan pra-pesanan anda.${sl.some(x=>x.k!=='biasa')?' 🌙 = waktu anggaran berbuka/sahur.':''}</div>`:''}</div>`;
+    <div class="mut jd-note">Dijadualkan: <b>${jdLbl(SCH)}</b>${(sl.find(x=>x.at===SCH)||{}).k==='berbuka'?' · sebelum berbuka':(sl.find(x=>x.at===SCH)||{}).k==='sahur'?' · sahur':''}. Kedai akan mengesahkan pra-pesanan anda.${sl.some(x=>x.k!=='biasa')?' 🌙 = waktu anggaran berbuka/sahur.':''}</div>${window.__lgOn?lgHtml():''}`:''}</div>`;
     refreshFee(); };
+  if(window.__lgOn==null){ window.__lgOn=false; try{ MYRIDERKU_V81.langganan('on',{}).then(r=>{ window.__lgOn=!!(r&&r.data&&r.data.on); if(window.__lgOn&&SCH!=null) draw() }).catch(()=>{}) }catch(_){} }
   box.onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.lg){ LG.on=!LG.on; if(LG.on&&!LG.hari.length) LG.hari=[new Date(SCH+JMYT).getUTCDay()]; return draw() }
+    if(b.dataset.lgh!=null){ const h=+b.dataset.lgh; LG.hari=LG.hari.includes(h)?LG.hari.filter(x=>x!==h):LG.hari.concat(h); return draw() }
     if(b.dataset.w==='now') SCH=null; else if(b.dataset.w==='jd'){ if(SCH==null) SCH=jdSlots(di)[0].at }
     else if(b.dataset.di!=null){ di=+b.dataset.di; SCH=jdSlots(di)[0].at } else if(b.dataset.at) SCH=+b.dataset.at; draw() };
   draw() }catch(_){} }
@@ -683,6 +694,7 @@ async function place(st,s){
     if(!window.MYRIDERKU_V81||typeof window.MYRIDERKU_V81.createMarketplaceOrder!=='function') throw new Error('Jambatan fungsi marketplace belum dimuat. Muat semula halaman.');
     await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},cabFor()?{cab:cabFor()}:{},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
     try{ localStorage.removeItem(pendingKey) }catch(_){}
+    if(SCH!=null&&LG.on) lgSave({vendorUid:uid,delivery:st.mode==='hantar',order:od},SCH);
     VC={v:null,code:null,pct:0,min:0}; SCH=null; PK=null; if(GR.host) GR={gid:null,host:false,data:null};
     try{ saveReorder(uid,{...cart},Object.values(its).map(i=>i.q+'× '+i.n).join(', ')) }catch(_){}
     try{ localStorage.setItem('rkb',JSON.stringify({n:nm,p:ph})); localStorage.setItem('rkb-lastsend',String(Date.now())); localStorage.setItem(SK,JSON.stringify({v:uid,o:id})) }catch(_){}
