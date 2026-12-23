@@ -86,7 +86,7 @@ body{padding-bottom:90px}
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=12">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=13">
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Pesan terus dari kedai rakan kami</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
@@ -104,7 +104,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=121"></script>
+<script src="v81-callables.js?v=122"></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -217,7 +217,7 @@ const TAGRE=/\[#U=([\d.]+);K=([\d.]+);S=([\d.]+)\]\s?/;
 function ext(o){ const m=String(o.notes||'').match(TAGRE); if(!m) return o; return {...o,notes:String(o.notes).replace(TAGRE,''),fee:o.addr?+m[1]:undefined,km:+m[2],small:+m[3]} }
 
 if(!RKB.ok){ view('<div class="card">Sistem belum tersedia. Sila cuba sebentar lagi.</div>') }
-else RKB.loadShares().then(()=>{ const v=Q.get('v'), o=Q.get('o'), k=Q.get('kedai'), gq=Q.get('grup'); if(v&&o) track(v,o); else if(gq&&/^g[a-z0-9]{6,20}$/.test(gq)) grJoin(gq); else if(k&&/^[A-Za-z0-9_-]{6,128}$/.test(k)) home().then(async()=>{ if(shops[k]){ await openShop(k); if(Q.get('troli')) troliRestore(k) } else toast('Kedai tidak ditemui.') }); else home() });
+else RKB.loadShares().then(()=>{ const v=Q.get('v'), o=Q.get('o'), k=Q.get('kedai'), gq=Q.get('grup'); if(v&&o) track(v,o); else if(gq&&/^g[a-z0-9]{6,20}$/.test(gq)) grJoin(gq); else if(k&&/^[A-Za-z0-9_-]{6,128}$/.test(k)) home().then(async()=>{ if(shops[k]){ await openShop(k); if(Q.get('troli')) troliRestore(k); const ul=Q.get('ulang'); if(ul&&/^r[a-z0-9]{6,20}$/.test(ul)){ if(window.MRAuth){ try{ await MRAuth.require({reason:'Log masuk untuk membuka pesanan berulang anda.'}) }catch(_){ return } } ulangFill(ul) } } else toast('Kedai tidak ditemui.') }); else home() });
 
 /* ---------- Senarai kedai ---------- */
 /* V93: ikon garis moden (tanpa kartun) + gambar sebenar kedai + penilaian */
@@ -282,7 +282,7 @@ async function home(){
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>';
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
-    view(h);
+    view(h); ulHome();
     if(window.MRKGrow) MRKGrow.shop($('#v'),{query,empty:!filtered.length});
     try{ if(window.MRKHebahan&&RKB.auth&&RKB.auth.currentUser) MRKHebahan.start('customer',document.querySelector('.pad')); }catch(_){}   /* Hebahan Admin */
     try{ if(window.MRKSokongan&&RKB.auth&&RKB.auth.currentUser) MRKSokongan.start('customer',document.querySelector('.pad')); }catch(_){}
@@ -321,6 +321,45 @@ function sums(){ let sub=0, total=0, markup=0,n=0; Object.entries(cart).forEach(
 /* Harga seunit kepada pelanggan (selepas baucar jika layak) — untuk ringkasan checkout */
 function cpOf(k){ const m=menu[k], unit=r2(base(m)), mk=r2(RKB.vPrice(unit)-unit), s=sums(); if(s.save&&!fsOk(m)){ const x=r2(unit*(100-VC.pct)/100); if(x>0) return r2(x+mk) } return r2(unit+mk) }
 let VC={v:null,code:null,pct:0,min:0}, VL=[], FF={};
+/* 🔁 Pesanan Berulang: peringatan push ikut hari & slot (tiada caj automatik) */
+const HARI_S=[[1,'Isn'],[2,'Sel'],[3,'Rab'],[4,'Kha'],[5,'Jum'],[6,'Sab'],[0,'Ahd']];
+async function ulangSheet(v,items,shopName,ex){
+  if(window.MRAuth){ try{ await MRAuth.require({reason:'Log masuk untuk menyimpan peringatan pesanan berulang.'}) }catch(e){ return } }
+  let st={slots:[]}; try{ st=(await MYRIDERKU_V81.ulang('status',{})).data }catch(_){}
+  if(!st.enabled) return toast('Pesanan Berulang belum diaktifkan.');
+  const days=new Set(ex?ex.days:[1,2,3,4,5]); let slot=ex?ex.slot:'tengahari';
+  const w=document.createElement('div'); w.id='ulSheet'; w.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center';
+  const draw=()=>{ w.innerHTML=`<div style="background:#fff;color:#162033;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto"><b style="font-size:18px">🔁 Pesanan berulang</b>
+    <div class="mut" style="margin:6px 0 10px">${esc(shopName||'')} · ${Object.entries(items).map(([k,q])=>q+'× '+esc((menu[k]&&menu[k].n)||'item')).join(', ')}</div>
+    <div class="mut" style="font-weight:700">Hari</div><div class="ul-days">${HARI_S.map(([d,n])=>`<button type="button" data-d="${d}" class="${days.has(d)?'on':''}">${n}</button>`).join('')}</div>
+    <div class="mut" style="font-weight:700;margin-top:10px">Masa peringatan</div><div class="ul-days">${st.slots.map(x=>`<button type="button" data-s="${x.k}" class="${slot===x.k?'on':''}">${esc(x.n)}</button>`).join('')}</div>
+    <div class="mut" style="margin-top:10px;line-height:1.5">Kami hantar notifikasi pada masa itu. Anda semak troli (harga semasa) dan tekan pesan sendiri — <b>tiada bayaran ditolak secara automatik</b>.</div>
+    <div id="ulErr" style="color:#B91C1C;min-height:18px;margin:8px 0;font-size:13px"></div>
+    <button class="btn full" id="ulGo" type="button">Simpan peringatan</button><button class="btn gry full" id="ulX" type="button" style="margin-top:8px">Batal</button></div>`;
+    w.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ const d=+b.dataset.d; days.has(d)?days.delete(d):days.add(d); draw() });
+    w.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ slot=b.dataset.s; draw() });
+    w.querySelector('#ulX').onclick=()=>w.remove();
+    w.querySelector('#ulGo').onclick=async e=>{ e.target.disabled=true; try{ await MYRIDERKU_V81.ulang('set',{id:ex&&ex.id,v,items,days:[...days],slot}); w.remove(); toast('Peringatan disimpan ✓ Kami akan ingatkan anda.'); if($('#ulHomeBox')) ulHome() }catch(err){ e.target.disabled=false; w.querySelector('#ulErr').textContent=String(err.message||err) } } };
+  draw(); w.onclick=e=>{ if(e.target===w) w.remove() }; document.body.appendChild(w);
+}
+async function ulHome(){
+  try{ await loadFF(); const u=RKB.auth&&RKB.auth.currentUser; if(!FF.pesananBerulang||!u||u.isAnonymous) return;
+    const r=(await MYRIDERKU_V81.ulang('list',{})).data; if(!r.enabled||!r.items.length) { const o=$('#ulHomeBox'); if(o) o.remove(); return }
+    let box=$('#ulHomeBox'); if(!box){ box=document.createElement('div'); box.id='ulHomeBox'; const root=$('#v'); root.insertBefore(box,root.querySelector('.mk-h')||root.firstChild) }
+    box.innerHTML=`<div class="mk-h">🔁 Pesanan berulang saya</div><div class="card" style="padding:6px 12px">${r.items.map(x=>`<div class="ul-row"><div><b>${esc(x.n)}</b><span>${esc(x.label)} · ${esc(x.slotN)}${x.on?'':' · DIHENTIKAN'}</span></div><button class="btn sm" data-ulgo="${esc(x.id)}" data-v="${esc(x.v)}" type="button">Pesan</button><button class="btn gry sm" data-ulon="${esc(x.id)}" data-on="${x.on?0:1}" type="button">${x.on?'Henti':'Sambung'}</button><button class="btn gry sm" data-uldel="${esc(x.id)}" type="button">✕</button></div>`).join('')}</div>`;
+    box.onclick=async e=>{ const g=e.target.closest('[data-ulgo]'), t=e.target.closest('[data-ulon]'), d=e.target.closest('[data-uldel]');
+      try{ if(g){ if(shops[g.dataset.v]){ await openShop(g.dataset.v); ulangFill(g.dataset.ulgo) } }
+        else if(t){ await MYRIDERKU_V81.ulang('toggle',{id:t.dataset.ulon,on:t.dataset.on==='1'}); ulHome() }
+        else if(d){ if(!confirm('Padam peringatan ini?')) return; await MYRIDERKU_V81.ulang('remove',{id:d.dataset.uldel}); ulHome() } }catch(err){ toast(err.message) } };
+  }catch(_){}
+}
+async function ulangFill(rid){ try{ const x=(await MYRIDERKU_V81.ulang('get',{id:rid})).data; if(x.v!==uid) return; cart={}; let n=0; Object.entries(x.items||{}).forEach(([k,q])=>{ const m=menu[k]; if(m&&m.on!==false&&m.st!==0){ cart[k]=m.st>0?Math.min(q,m.st):q; n++ } }); drawMenu(); toast(n?'Pesanan berulang dimasukkan ke troli. Harga semasa dipaparkan — semak & pesan.':'Item pesanan berulang tiada stok sekarang.') }catch(e){ toast(e.message) } }
+/* ➕ Tambah Sekali: item murah dari kedai sama yang belum dalam troli (harga & formula biasa; dikira semula oleh pelayan) */
+let AO=[];
+const aoImg=m=>{ const u=Array.isArray(m.img)?m.img[0]:(m.img&&typeof m.img==='object'?Object.values(m.img)[0]:m.img); return /^https:\/\//.test(String(u||''))?`<img src="${esc(u)}" alt="" loading="lazy">`:'<i>🛍️</i>' };
+/* harga seunit item baharu (selepas baucar jika layak, sama seperti cpOf) */
+function cpOfNew(k){ cart[k]=1; const c=cpOf(k); delete cart[k]; return c }
+function addonItems(){ if(!FF.tambahSekali) return []; return Object.entries(menu).filter(([k,m])=>m&&!cart[k]&&m.on!==false&&m.st!==0&&m.n&&+m.p>0&&RKB.vPrice(base(m))<=8).sort((a,b)=>base(a[1])-base(b[1])).slice(0,4) }
 /* ⭐ Ulasan Google: dipapar kepada SEMUA pelanggan selepas menilai (tidak ditapis ikut bintang — dasar Google). */
 function gReview(){ const u=(window.RKB&&RKB.cfg&&RKB.cfg.reviewUrl)||''; if(!/^https:\/\/(g\.page|maps\.app\.goo\.gl|www\.google\.com|search\.google\.com)\//.test(u)) return ''; return `<div class="mut" style="margin-top:10px;line-height:1.55">Ulasan jujur anda di Google (boleh sertakan gambar) membantu jiran lain menemui peniaga tempatan.</div><a class="btn gry" target="_blank" rel="noopener" href="${esc(u)}" style="display:block;text-align:center;text-decoration:none;margin-top:8px">⭐ Tulis ulasan di Google</a>` }
 async function loadVouch(v){ VL=[]; try{ const V=window.MYRIDERKU_V81; if(!V||!V.voucher) return; const r=await V.voucher('list',{v}); if(r.data.enabled) VL=r.data.items||[] }catch(_){} }
@@ -387,12 +426,14 @@ function checkout(){
   const lines=Object.entries(cart).map(([k,q])=>`<div class="row checkout-item"><span>${q}× ${esc(menu[k].n)}</span><strong>${rm(cpOf(k)*q)}</strong></div>`).join('')+(s.save?`<div class="row checkout-item vc-line"><span>🎟️ Baucar ${esc(s.code)} (ditanggung kedai)</span><strong>−${rm(s.save)}</strong></div>`:'');
   view(`<button class="btn gry sm" id="bk" type="button">‹ Ubah pesanan</button>
   <div class="card checkout-summary"><div class="big">${esc(RKB.up(shop.name))}</div><div class="checkout-lines">${lines}</div><div class="checkout-total"><span>Jumlah produk</span><strong>${rm(s.total)}</strong></div><div id="feeRow"></div></div>
+  ${(AO=addonItems()).length?`<div class="card ao-box"><div class="big">➕ Tambah sekali?</div><div class="mut" style="margin:2px 0 8px">Dari kedai yang sama — dihantar bersama, tiada caj penghantaran tambahan.</div><div class="ao-row">${AO.map(([k,m])=>`<button type="button" class="ao-it" data-ao="${esc(k)}">${aoImg(m)}<b>${esc(m.n)}</b><span>+ ${rm(cpOfNew(k))}</span></button>`).join('')}</div></div>`:''}
   <div class="card"><div class="big">Cara terima</div><div class="opts" id="mode" style="margin-top:8px"><button class="on" data-m="ambil" type="button">🚶 Ambil sendiri</button><button data-m="hantar" type="button">🛵 Hantar (rider)</button></div>
   <div id="addrBox" class="hide"><label class="l">Alamat hantar</label><input class="f" id="addr" maxlength="200" placeholder="No rumah, taman, kawasan"><div class="acts"><button class="btn gry sm" id="gps" type="button">📍 Guna lokasi saya</button></div><div class="mut" id="gpsT"></div><div id="pinWrap" class="hide" style="margin-top:10px"><div id="pinMap" style="height:230px;border-radius:14px;overflow:hidden;border:1px solid #E6EBF2"></div><div class="mut" id="pinT" style="margin-top:6px">Seret pin (atau tekan peta) ke pintu rumah anda supaya Rider sampai tepat. Upah dikira semula.</div></div><div class="mut" id="feeT" style="margin-top:6px">Upah rider dikira ikut jarak dari kedai ke lokasi anda. Satu order, satu bayaran. Rider dipanggil automatik bila kedai terima.</div></div></div>
   <div class="card"><label class="l" style="margin-top:0">Nama</label><input class="f" id="nm" maxlength="60" value="${esc(nm)}" autocomplete="name"><label class="l">No. telefon</label><input class="f" id="ph" type="tel" inputmode="tel" maxlength="20" value="${esc(ph)}" placeholder="0123456789" autocomplete="tel"><label class="l">Catatan (pilihan)</label><textarea class="f" id="nt" maxlength="200" rows="2" placeholder="Cth: kurang pedas"></textarea>
   <div class="big" style="margin-top:12px">Bayaran</div><div class="opts" id="pay" style="margin-top:8px"><button class="on" data-p="cash" type="button">💵 Tunai</button><button data-p="online" type="button">📲 Transfer / QR</button></div></div>
   <div class="err" id="err" style="color:#fda4af;min-height:20px"></div><button class="btn full" id="go" type="button">🛒 Hantar pesanan · ${rm(s.total)}</button>`);
   $('#bk').onclick=drawMenu;
+  { const ab=document.querySelector('.ao-box'); if(ab) ab.onclick=e=>{ const b=e.target.closest('[data-ao]'); if(!b) return; const keep={nm:$('#nm').value,ph:$('#ph').value,nt:$('#nt')?$('#nt').value:'',addr:$('#addr')?$('#addr').value:'',mode,pay}; cart[b.dataset.ao]=1; saveTroli(); checkout(); $('#nm').value=keep.nm; $('#ph').value=keep.ph; if($('#nt')) $('#nt').value=keep.nt; if($('#addr')) $('#addr').value=keep.addr; if(keep.mode==='hantar') document.querySelector('#mode [data-m="hantar"]').click(); if(keep.pay!=='cash'){ const pb=document.querySelector('#pay [data-p="'+keep.pay+'"]'); if(pb&&!pb.disabled) pb.click() } toast('Ditambah ✓'); }; }
   $('#mode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; QM=mode; [...$('#mode').children].forEach(x=>x.classList.toggle('on',x===b)); $('#addrBox').classList.toggle('hide',mode!=='hantar'); if(mode==='hantar'&&pinMap) setTimeout(()=>pinMap.invalidateSize(),60); if(mode==='hantar'&&(geo||$('#addr').value.trim())&&!quote) getQuote(); else refreshFee() };
   $('#pay').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pay=b.dataset.p; [...$('#pay').children].forEach(x=>x.classList.toggle('on',x===b)) };
   geo=null; quote=null; QM='ambil'; qSeq++;
@@ -506,11 +547,12 @@ function track(u,id){
     if(o.status==='baru') h+='<div class="acts"><button class="btn gry full" id="cx" type="button" style="border:1px solid #ef4444">🚫 Batalkan pesanan</button></div>';
     if(o.status==='selesai'){ h+=o.rating?`<div class="card"><div class="big">Terima kasih atas penilaian anda</div><div style="margin-top:6px">${STAR.repeat(Math.max(1,Math.min(5,+o.rating.stars||0)))}</div>${gReview()}</div>`:'<div class="card"><div class="big">Bagaimana pesanan anda?</div><div class="mut" style="margin:4px 0 6px">Penilaian anda membantu pelanggan lain dan kedai tempatan.</div><div id="stars" role="radiogroup" aria-label="Penilaian bintang">'+[1,2,3,4,5].map(n=>`<button class="star" data-n="${n}" type="button" aria-label="${n} bintang"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button>`).join('')+'</div><div id="rvBox" class="hide"><textarea class="f" id="rvTx" maxlength="140" rows="2" placeholder="Ulasan ringkas (pilihan): rasa, kebersihan, layanan…"></textarea><button class="btn full" id="rvGo" type="button" style="margin-top:8px">Hantar penilaian</button></div></div>'; }
     const roC={}; IL.forEach(i=>{ if(i&&i.id&&+i.q>0) roC[i.id]=(roC[i.id]||0)+(+i.q) });
-    if(o.status==='selesai'&&sh) h+=`<div class="card ro-done"><div class="big">Suka pesanan ini?</div><div class="mut" style="margin:4px 0 2px">Pesan lagi dengan sekali tekan, atau kongsi kedai ini dengan keluarga dan rakan. Kongsian anda membantu peniaga tempatan.</div><div class="acts">${Object.keys(roC).length?`<button class="btn" id="roB" type="button">${SV(IC.again,18)} Pesan semula</button>`:''}<button class="btn gry" id="shB2" type="button">${SV(IC.share,18)} Kongsi kedai</button><button class="btn gry" id="favB2" type="button">${SV(IC.heart,18)} ${isFav(u)?'Kegemaran ✓':'Kegemaran'}</button></div></div>`;
+    if(o.status==='selesai'&&sh) h+=`<div class="card ro-done"><div class="big">Suka pesanan ini?</div><div class="mut" style="margin:4px 0 2px">Pesan lagi dengan sekali tekan, atau kongsi kedai ini dengan keluarga dan rakan. Kongsian anda membantu peniaga tempatan.</div><div class="acts">${Object.keys(roC).length?`<button class="btn" id="roB" type="button">${SV(IC.again,18)} Pesan semula</button>`:''}<button class="btn gry" id="shB2" type="button">${SV(IC.share,18)} Kongsi kedai</button><button class="btn gry" id="favB2" type="button">${SV(IC.heart,18)} ${isFav(u)?'Kegemaran ✓':'Kegemaran'}</button>${Object.keys(roC).length?'<button class="btn gry hide" id="ulB" type="button">🔁 Ingatkan saya pesan semula</button>':''}</div></div>`;
     h+='<div class="acts"><a class="btn gry" href="customer-shop.html">🏪 Semua kedai</a><a class="btn gry" href="customer.html">🛵 Hantar barang</a></div>';
     view(h);
     const ks=$('#k1slot'); if(ks){ if(!K1EL){ K1EL=document.createElement('div'); K1Pay.mount(K1EL,{orderId:id,vendorUid:u}) } else if(K1EL._k1) K1EL._k1.refresh(); ks.appendChild(K1EL) }
     const roB=$('#roB'); if(roB) roB.onclick=()=>{ if(off) off(); reorder(u,roC) };
+    const ulB=$('#ulB'); if(ulB){ loadFF().then(()=>{ if(FF.pesananBerulang) ulB.classList.remove('hide') }); ulB.onclick=()=>ulangSheet(u,roC,sh.name) }
     const sb2=$('#shB2'); if(sb2) sb2.onclick=()=>shareShop(u,sh);
     const fb2=$('#favB2'); if(fb2) fb2.onclick=()=>{ const on=togFav(u); fb2.innerHTML=SV(IC.heart,18)+(on?' Kegemaran ✓':' Kegemaran') };
     const rd=$('#rd'); if(rd) rd.onclick=()=>{ DS[id]=null; dispatchRider(id,ext(cur),sh) };

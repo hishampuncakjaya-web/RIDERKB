@@ -1010,6 +1010,9 @@ const troli = require("./troli")(db, requireAuth, isAdmin, { feat, push });
 exports.troli = onCall({ region: REGION }, troli.api.troli);
 const grup = require("./grup")(db, requireAuth, isAdmin, { feat, push });
 exports.grup = onCall({ region: REGION }, grup.api.grup);
+/* 🔁 Pesanan Berulang (ulang.js): peringatan push pada hari & slot pilihan pelanggan — tiada caj automatik. Suis: pesananBerulang. */
+const ulang = require("./ulang")(db, requireAuth, isAdmin, { feat, push });
+exports.ulang = onCall({ region: REGION }, ulang.api.ulang);
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
@@ -1170,6 +1173,7 @@ exports.akademi = onCall({ region: REGION, timeoutSeconds: 60 }, akademi.akademi
 const kyc = require("./kyc")(db, requireAuth, isAdmin, { cld: cldCreds, push, linked: (u) => pb.linked(u) });
 exports.kycRemind = onSchedule({ schedule: "37 10 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await kyc.remindDaily(); });
 exports.cartRemind = onSchedule({ schedule: "41 12,19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await troli.remind(); });
+exports.repeatRemind = onSchedule({ schedule: "41 7,10,16 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await ulang.remind(); });
 exports.kyc = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, kyc.kyc);
 exports.tgAutoPost = onSchedule({ schedule: "7 10 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 120 }, async () => { await seo.tgAutoPost(); });
 exports.k1ExpireUnpaid = onSchedule({ schedule: "every 1 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION, secrets: PAY_SECRETS }, async () => { const now = Date.now(); await k1.expireDue(now); await payments.sweepOpenBills(now); });

@@ -213,3 +213,9 @@ html body:not(#_x) header.hd:not(#_y) .sm{color:rgba(255,255,255,.8)!important}
 .vc-chip.on{border-style:solid!important;background:#FFEDD5!important}
 .vc-line strong{color:#15803D!important}
 .gr-box{border:1.5px solid #C7D2FE!important;background:#F5F7FF!important}.gr-box .gr-m{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:13.5px}
+
+/* ================= 🔁 Pesanan Berulang & ➕ Tambah Sekali ================= */
+.ul-days{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ul-days button{border:1px solid #E5DAD6;background:#fff;color:#5B2A2A;border-radius:999px;padding:8px 12px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}.ul-days button.on{background:#D3122A;border-color:#D3122A;color:#fff}
+.ul-row{display:flex;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid #F1E8E5}.ul-row:last-child{border:0}.ul-row div{flex:1;min-width:0}.ul-row b{display:block;font-size:14.5px}.ul-row span{display:block;font-size:12px;color:#8A7A78}
+.ao-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.ao-it{flex:none;width:112px;border:1px solid #EFE4E0;background:#fff!important;color:#162033!important;border-radius:14px;padding:8px;text-align:left;font:inherit;cursor:pointer}
+.ao-it img,.ao-it i{display:grid;place-items:center;width:100%;height:70px;object-fit:cover;border-radius:10px;background:#F3ECE9;font-style:normal;font-size:24px;margin-bottom:6px}.ao-it b{display:block;font-size:13px;line-height:1.25;max-height:2.5em;overflow:hidden}.ao-it span{display:block;color:#D3122A;font-weight:900;font-size:13px;margin-top:3px}
