@@ -92,6 +92,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Laporan asas 7 hari percuma untuk semua Vendor; Pro berbayar melalui resit yang disahkan Admin (perlukan Cloudinary).' },
   { k: 'hantarBarang', label: '📦 Hantar Barang & Dokumen (jenis bungkusan, penerima wajib, nilai diisytihar, sahkan bukan barang larangan)', built: true, def: false,
     needs: 'Sudah dibina di atas servis Bungkusan / Pos sedia ada. Harga, escrow, komisen & aliran bayaran tidak berubah.' },
+  { k: 'pasarBorong', label: '🏭 Pasar Borong Tempatan (pembekal disahkan SSM, harga ikut kuantiti, MOQ, Minta Sebut Harga)', built: true, def: false,
+    needs: 'Sudah dibina. Pesanan melalui aliran pesanan kedai sedia ada (bayar online sahaja, markup sedia ada). Lori/van menunggu kadar Pengasas; produk besar guna tambang Kereta.' },
   { k: 'wrapped', label: '🎁 MYRIDERKU Wrapped (ringkasan tahunan untuk dikongsi)', built: true, def: false,
     needs: 'Sudah dibina. Dikira dari pesanan selesai sebenar; kad boleh dikongsi ke WhatsApp. Tiada wang atau kadar komisen dipaparkan.' },
   { k: 'pindahWang', label: 'Pindah Wang', built: false, needs: 'Belum dibina — perlu polisi, keselamatan & kelulusan Pengasas.' },

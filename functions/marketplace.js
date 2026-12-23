@@ -73,11 +73,12 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     // 🍱 Tempahan Pukal (katering.js): permintaan yang DITERIMA kedai → pra-pesanan bayar dahulu, item mesti sama.
     const pk = (d.pukal && deps.katering) ? await deps.katering.forOrder({ uid, vendorUid, id: d.pukal.id, items: src.items, at: d.sched && d.sched.at, pay: src.pay, voucher: d.voucher }) : null;
     const sched = pk || ((d.sched && deps.jadual) ? await deps.jadual.check({ shop, uid, at: d.sched.at, pay: src.pay }) : null);
-    if ((shop.open === false && !sched) || vendor.suspended === true || vendor.approved === false) throw new HttpsError('failed-precondition', 'Kedai tidak menerima pesanan sekarang.');
+    const bo = (d.borong === true && deps.borong && !pk) ? await deps.borong.forOrder({ uid, vendorUid, items: src.items, pay: src.pay, voucher: d.voucher }) : null;   // 🏭 Pasar Borong: harga tier & MOQ (pelayan)
+    if ((shop.open === false && !sched && !bo) || vendor.suspended === true || vendor.approved === false) throw new HttpsError('failed-precondition', 'Kedai tidak menerima pesanan sekarang.');
     if (cust.status === 'blocked') throw new HttpsError('permission-denied', 'Akaun disekat oleh Admin.');
     const flashOn = !!(deps.flash && await deps.flash.on());
     const vcIn = d.voucher ? await deps.voucher.resolve(vendorUid, d.voucher, uid) : null;   // 🎟️ Baucar Kedai (ralat jelas jika tidak sah)
-    const priced = priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn });
+    const priced = bo ? priceCart(bo.menu, src.items, { flash: false, maxQ: 10000, noStock: true }) : priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn });
     if (vcIn && !priced.vc) throw new HttpsError('failed-precondition', 'Belanja minimum untuk baucar "' + vcIn.code + '" ialah RM' + vcIn.min.toFixed(2) + '.');
     if (src.total != null && Math.abs(Number(src.total) - priced.total) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
     // MYRIDERKU Affiliate — Product Affiliate: kadar ditetapkan Vendor bagi setiap produk (vmenu.aff, 1–30%),
@@ -111,7 +112,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       lat = Number(src.lat); lng = Number(src.lng); addr = text(src.addr, 200); km = tag ? Number(tag[2]) : NaN;
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || !addr) throw new HttpsError('invalid-argument', 'Lokasi penghantaran tidak sah.');
       if (!(km > 0 && km <= 60)) throw new HttpsError('invalid-argument', 'Jarak penghantaran tidak sah.');
-      km = Math.round(km * 10) / 10; fee = fin.deliveryFare(km, 'Motor');
+      km = Math.round(km * 10) / 10; fee = fin.deliveryFare(km, bo ? bo.vehicle : 'Motor');   // borong: produk besar → tambang Kereta sedia ada
       if (tag && Math.abs(Number(tag[1]) - fee) > 0.011) throw new HttpsError('failed-precondition', 'Upah penghantaran telah berubah. Sila semak semula.');
       if (nRiders > 1) fee = r2(fee * nRiders);   // 🍱 pukal besar: setiap rider = satu penghantaran penuh (upah & formula biasa)
     }
@@ -130,6 +131,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (delivery && nRiders > 1) Object.assign(od, { riders: nRiders, feeEach: r2(fee / nRiders) });
     if (sched) od.sched = { at: sched.at, kind: sched.kind };
     if (pk) Object.assign(od, { pukal: pk.pk, preOk: true, preOkAt: now });   // kedai sudah terima permintaan
+    if (bo) Object.assign(od, { borong: { n: bo.n }, vehicle: bo.vehicle, notes: text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1🏭 BORONG · '), 600) });
     if (priced.vc) od.vc = priced.vc;   // paparan: kod, %, jumlah jimat (ditanggung Vendor)
     if (paff) od.paff = Object.assign({ code: paff.code, sen: paff.sen, items: paff.items }, paff.vd ? { vd: paff.vd } : {});   // paparan Vendor; pemilik komisen disimpan di paffOrders (pelayan sahaja)
     if (pay === 'online') Object.assign(od, K1.holdFields('kedai', od, now));   // bayar dahulu: Vendor terima selepas Admin sahkan bayaran
@@ -225,11 +227,12 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (!o || o.delivery !== true || !sh || sh.lat == null || o.lat == null) return { created: false };
     const cfg = Number((await db.ref('publicConfig/walletMinCash').once('value')).val()) || 0;
     const cash = o.pay === 'cash', productTotal = r2(o.total + (o.small || 0));
-    const fare = fin.deliveryFare(o.km, 'Motor');
+    const veh = o.borong && o.vehicle === 'Kereta' ? 'Kereta' : 'Motor';   // 🏭 borong: kenderaan ditetapkan semasa pesanan (tambang sedia ada)
+    const fare = fin.deliveryFare(o.km, veh);
     const parts = (o.pay !== 'cash' && +o.riders > 1) ? Math.min(5, Math.round(+o.riders)) : 1;   // 🍱 pukal: beberapa rider (bayar online sahaja)
     const order = {
       ref: 'RKB-' + orderId.slice(0, 4).toUpperCase(), createdAt: Date.now(), status: 'baru', customerUid: o.customerUid,
-      service: 'Tapau Makanan', vehicle: 'Motor', marketplace: Object.assign({ vendorUid, ref: o.ref }, parts > 1 ? { oid: orderId, part: 1, parts } : {}),
+      service: o.borong ? 'Bungkusan / Pos' : 'Tapau Makanan', vehicle: veh, marketplace: Object.assign({ vendorUid, ref: o.ref }, parts > 1 ? { oid: orderId, part: 1, parts } : {}),
       pick: { lat: +sh.lat, lng: +sh.lng, addr: text(sh.name + (sh.addr ? ', ' + sh.addr : ''), 200) },
       drop: { lat: +o.lat, lng: +o.lng, addr: text(o.addr, 200) },
       notes: text('Ambil pesanan kedai ' + sh.name + ' #' + o.ref + (cash ? ' (KUTIP TUNAI RM' + r2(productTotal + fare).toFixed(2) + ': produk RM' + productTotal.toFixed(2) + ' + upah RM' + fare.toFixed(2) + ')' : ' (sudah dibayar online, tiada kutipan)'), 600),
