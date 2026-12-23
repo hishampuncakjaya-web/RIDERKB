@@ -27,6 +27,7 @@
 <style>.role-customer .wrap{padding-bottom:calc(170px + env(safe-area-inset-bottom))}</style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=19">
+<script src="mrk-copy.js?v=1"></script>
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">JEJAK ORDER</span><h1 id="ref">MYRIDERKU</h1><div class="sm" id="when"></div></div><a class="hbtn" href="customer.html">＋ Tempah</a></header>
@@ -77,7 +78,7 @@
 <script src="v81-callables.js?v=138"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
-<script src="kongsi-jejak.js?v=2"></script>
+<script src="kongsi-jejak.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>
 function mrkKod(id,el,pc){ try{ if(!el||el.dataset.done||!window.MYRIDERKU_V81||!MYRIDERKU_V81.bukti) return; el.dataset.done='1';
@@ -306,7 +307,7 @@ else{
 (function(){var b=document.getElementById('dShare');if(!b)return;b.onclick=function(){b.disabled=true;
   var api=window.MYRIDERKU_V81,base=location.origin+location.pathname.replace(/[^/]*$/,'').replace(/\/(?:c|r|v|a)\/$/,'/');
   (api&&api.pembimbingDashboard?api.pembimbingDashboard().then(function(r){return (r&&r.data&&r.data.url)||base+'index.html'}).catch(function(){return base+'index.html'}):Promise.resolve(base+'index.html')).then(function(u){
-    var t='Baru guna MYRIDERKU — pesanan sampai terus ke rumah 🛵 Sokong kedai & rider tempatan. Cuba di sini 👉 '+u;
+    var t=window.MRKCopy?MRKCopy.make('app',{url:u}).text:'Baru guna MYRIDERKU — pesanan sampai terus ke rumah 🛵 Sokong kedai & rider tempatan. Cuba di sini 👉 '+u;
     if(navigator.share) return navigator.share({title:'MYRIDERKU',text:t}).catch(function(){});
     location.href='https://wa.me/?text='+encodeURIComponent(t);
   }).then(function(){b.disabled=false});};})();

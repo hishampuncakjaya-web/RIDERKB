@@ -207,7 +207,8 @@
   /* ---------- Kongsi ---------- */
   function share(opts) {
     opts = opts || {};
-    var url = opts.url || location.origin + '/', text = opts.text || 'MYRIDERKU', full = text + ' ' + url;
+    var gen = opts.kind && window.MRKCopy ? function () { return MRKCopy.make(opts.kind, opts.ctx || {}).text; } : null;   // ✍️ Hook→Masalah→Penyelesaian→CTA, berubah ikut situasi
+    var url = opts.url || location.origin + '/', text = gen ? gen() : (opts.text || 'MYRIDERKU'), full = text + ' ' + url;
     var u = encodeURIComponent(url), t = encodeURIComponent(text), f = encodeURIComponent(full);
     var soc = [
       ['WhatsApp', '#25D366', 'W', 'https://wa.me/?text=' + f],
@@ -218,15 +219,22 @@
       ['Instagram', 'linear-gradient(45deg,#f09433,#dc2743,#bc1888)', 'IG', 'https://www.instagram.com/', 1],
       ['YouTube', '#FF0000', '▶', 'https://studio.youtube.com/', 1]
     ];
-    var html = '<div class="mrp-c"><div style="font-weight:800;margin-bottom:6px">' + esc(opts.title || 'Kongsi') + '</div><div class="mrp-note" style="word-break:break-all;margin-bottom:12px">' + esc(full) + '</div><div class="mrp-soc">'
+    var html = '<div class="mrp-c"><div style="font-weight:800;margin-bottom:6px">' + esc(opts.title || 'Kongsi') + '</div><div class="mrp-note" id="mrpShTx" style="word-break:break-word;white-space:pre-line;margin-bottom:12px">' + esc(full) + '</div>'
+      + (gen ? '<button type="button" class="mrp-row" data-regen="1" style="margin:-4px 0 12px"><span class="mrp-i">🔄</span><span>Ayat lain<small>Ayat baharu yang sesuai dengan masa sekarang</small></span>›</button>' : '') + '<div class="mrp-soc">'
       + soc.map(function (x) { return '<a href="' + x[3] + '" target="_blank" rel="noopener"' + (x[4] ? ' data-copy="1"' : '') + '><i style="background:' + x[1] + '">' + x[2] + '</i>' + x[0] + '</a>'; }).join('')
       + '<button type="button" data-cp="1"><i style="background:#4A0B13">' + I('copy', 20) + '</i>Salin</button></div>'
       + (navigator.share ? '<button type="button" class="mrp-row" data-native="1" style="margin-top:10px"><span class="mrp-i">' + I('share', 18) + '</span><span>Kongsi melalui app lain…</span>›</button>' : '')
       + '</div><p class="mrp-note">Perkongsian dibuat secara manual melalui akaun media sosial anda sendiri. Untuk TikTok, Instagram dan YouTube, pautan disalin dahulu supaya anda boleh tampal dalam kapsyen atau penerangan. Tiada pengiklanan berbayar atau automatik dibuat oleh MYRIDERKU.</p>';
     var s = sheet(opts.sheetTitle || 'Kongsi & Promosi', html);
+    var redo = function () {
+      text = gen(); full = text + ' ' + url; t = encodeURIComponent(text); f = encodeURIComponent(full);
+      var tx = s.bd.querySelector('#mrpShTx'); if (tx) tx.textContent = full;
+      s.bd.querySelectorAll('.mrp-soc a').forEach(function (a) { var h = a.getAttribute('href'); if (/wa\.me/.test(h)) a.href = 'https://wa.me/?text=' + f; else if (/t\.me|twitter/.test(h)) a.href = h.replace(/text=[^&]*/, 'text=' + t); });
+    };
     var copy = function () { try { navigator.clipboard.writeText(full).then(function () { toast('Pautan disalin ✓'); }, function () { toast(full); }); } catch (e) { toast(full); } };
     s.bd.addEventListener('click', function (e) {
       var a = e.target.closest('a,button'); if (!a) return;
+      if (a.dataset.regen) { redo(); return; }
       if (a.dataset.copy) copy();
       if (a.dataset.cp) copy();
       if (a.dataset.native) navigator.share({ title: opts.title || 'MYRIDERKU', text: text, url: url }).catch(function () {});

@@ -88,6 +88,7 @@ body{padding-bottom:90px}
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=19">
+<script src="mrk-copy.js?v=1"></script>
 </head><body class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Pesan terus dari kedai rakan kami</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
@@ -111,9 +112,9 @@ body{padding-bottom:90px}
 <script src="mrk-alert.js?v=5"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="mrk-loc.js?v=1"></script>
-<script src="mrk-grow.js?v=2"></script>
+<script src="mrk-grow.js?v=3"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="promo-kedai.js?v=3"></script>
+<script src="promo-kedai.js?v=4"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -160,7 +161,7 @@ async function reorder(v,c){
   await openShop(v); if(uid!==v) return; let miss=0, add=0;
   Object.entries(c||{}).forEach(([k,q])=>{ q=Math.max(0,Math.min(99,Math.floor(+q||0))); if(!q) return; const m=menu[k]; if(!m||m.on===false||!m.n||m.st===0){ miss++; return } const n=m.st>0?Math.min(q,m.st):q; if(n<q) miss++; cart[k]=n; add++ });
   drawMenu(); toast(add?(miss?'Sebahagian item sudah tiada atau stok terhad. Semak troli sebelum pesan.':'Item pesanan lepas dimasukkan ke troli. Harga semasa dipaparkan. Semak & pesan.'):'Item pesanan lepas sudah tiada dalam menu kedai ini.') }
-function shareShop(u,s){ if(window.MRPromo) MRPromo.open({vuid:u,shop:s,coverUrl:coverUrl(u,s),onShare:ch=>{ if(FF.hot24) MYRIDERKU_V81.hot('share',{k:u,ch}).catch(()=>{}) }}); else{ const url=location.origin+location.pathname.replace(/\/(?:c|r|v|a)\/[^/]*$/,'/').replace(/[^/]*$/,'')+'customer-shop.html?kedai='+encodeURIComponent(u); open('https://wa.me/?text='+encodeURIComponent('Jom pesan dari '+(s&&s.name||'kedai ini')+' di MYRIDERKU! '+url),'_blank') } }
+function shareShop(u,s){ if(window.MRPromo) MRPromo.open({vuid:u,shop:s,coverUrl:coverUrl(u,s),onShare:ch=>{ if(FF.hot24) MYRIDERKU_V81.hot('share',{k:u,ch}).catch(()=>{}) }}); else{ const url=location.origin+location.pathname.replace(/\/(?:c|r|v|a)\/[^/]*$/,'/').replace(/[^/]*$/,'')+'customer-shop.html?kedai='+encodeURIComponent(u); open('https://wa.me/?text='+encodeURIComponent(window.MRKCopy?MRKCopy.make('kedai',{nama:s&&s.name,url}).text:'Jom pesan dari '+(s&&s.name||'kedai ini')+' di MYRIDERKU! '+url),'_blank') } }
 /* ---- Upah rider: RM5 untuk 5 KM pertama; RM1 bagi setiap KM tambahan ---- */
 const PR=Object.freeze({base:5,perKm:1});
 /* POLISI: RM5.00 meliputi 5 KM pertama. Selepas itu RM1.00/KM tambahan; tiada pembundaran tambang. */
@@ -493,6 +494,7 @@ async function jdFill(){ try{ const box=$('#jdBox'); if(!box||!shop) return; if(
   draw() }catch(_){} }
 async function jdHome(){ try{ await jdLoad(); if(!JDok()) return;
   document.querySelectorAll('.mk-card.off[data-u]').forEach(c=>{ const x=shops[c.dataset.u]; const t=x&&x.pre===true&&c.querySelector('.mk-st'); if(t){ t.textContent='🗓️ Pra-pesan'; t.classList.add('pre') } });
+  if(JD&&JD.today) window.MRK_RAM=true;
   if(!JD.ram||$('#ramBox')) return; const root=$('#v'); if(!root||!root.querySelector('.mk-h')) return;
   const t=JD.today, b=document.createElement('div'); b.id='ramBox'; b.className='ram-box';
   const dur=ms=>{ const m=Math.max(0,Math.round(ms/6e4)); return (m>=60?Math.floor(m/60)+'j ':'')+(m%60)+'m' };

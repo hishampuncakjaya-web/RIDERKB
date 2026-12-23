@@ -204,8 +204,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 </script>
 <script src="v81-callables.js?v=138"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="promo-kedai.js?v=3"></script>
-<script src="myriderku-pro.js?v=21-ui"></script>
+<script src="promo-kedai.js?v=4"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=22-ui"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
@@ -244,7 +244,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   $('ppQ').oninput=drawProds;
   $('ppList').onclick=function(e){ var t=e.target.closest('[data-pst]'); if(t&&MYCODE&&P&&P.studio){ var y=PRODS[+t.getAttribute('data-pst')]; P.studio({role:ROLE,url:prodUrl(y),subject:y.n+' dari '+y.shop+' ('+rm(y.price)+')',kicker:'PILIHAN SAYA DI MYRIDERKU',img:y.img||null}); return; }
     var b=e.target.closest('[data-ps]'); if(!b||!MYCODE) return; var x=PRODS[+b.getAttribute('data-ps')];
-    share({title:x.n,sheetTitle:'Kongsi produk',url:prodUrl(x),text:'Hai 😊 Cuba '+x.n+' dari '+x.shop+' di MYRIDERKU ('+rm(x.price)+'). Pesan di sini:'}); };
+    share({kind:'produk',ctx:{item:x.n,nama:x.shop,harga:rm(x.price)},title:x.n,sheetTitle:'Kongsi produk',url:prodUrl(x),text:'Hai 😊 Cuba '+x.n+' dari '+x.shop+' di MYRIDERKU ('+rm(x.price)+'). Pesan di sini:'}); };
 
   /* ---- Video Affiliate ---- */
   var VST={pending:'Menunggu semakan',approved:'Diluluskan',rejected:'Tidak diluluskan'}, VPL={tiktok:'TikTok',youtube:'YouTube',facebook:'Facebook',instagram:'Instagram'}, VIDS=[];
@@ -294,15 +294,15 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       $('lgH').innerHTML=h.length?h.map(function(x){ return ['🥇','🥈','🥉'][x.rank-1]+' <b>'+esc(x.name)+'</b> · '+x.p+' mata'; }).join('<br>'):'Belum ada juara lagi.';
       var P0=d.points||{}; $('lgPts').innerHTML='👀 Klik unik pada pautan anda: <b>+'+(P0.click||1)+'</b> (maks 30 sehari)<br>🎉 Rakan mendaftar: <b>+'+(P0.signup||10)+'</b><br>🛵 Pesanan pertama rakan: <b>+'+(P0.first||30)+'</b><br>📦 Pesanan seterusnya: <b>+'+(P0.order||5)+'</b>';
     },function(e){ $('lgMe').textContent='Tidak dapat memuatkan Liga: '+(e&&e.message||'cuba lagi'); }); }
-  $('lgShare').onclick=function(){ if(D) share({title:'MYRIDERKU',text:'Hai 😊 Saya guna MYRIDERKU — penghantaran & kedai tempatan. Cuba di sini:',url:URL0}); };
+  $('lgShare').onclick=function(){ if(D) share({kind:'app',ctx:{kod:MYCODE},title:'MYRIDERKU',text:'Hai 😊 Saya guna MYRIDERKU — penghantaran & kedai tempatan. Cuba di sini:',url:URL0}); };
   $('lgStudio').onclick=function(){ if(P&&P.studio) P.studio({role:ROLE,subject:'MYRIDERKU',url:URL0}); else toast('Muat semula halaman.'); };
 
-  function share(o){ if(P&&P.share) return P.share(o); location.href='https://wa.me/?text='+encodeURIComponent(o.text+' '+o.url); }
+  function share(o){ if(P&&P.share) return P.share(o); var tx=o.kind&&window.MRKCopy?MRKCopy.make(o.kind,o.ctx||{}).text:o.text; location.href='https://wa.me/?text='+encodeURIComponent(tx+' '+o.url); }
 
   function load(){
     V.pembimbingDashboard().then(function(r){
       var d=D=r.data; $('msg').classList.add('hide');
-      MYCODE=d.code; URL0=d.url; $('code').textContent=d.code; $('url').textContent=d.url; $('wa').href='https://wa.me/?text='+encodeURIComponent('Hai 😊 Saya nak kongsi MYRIDERKU — mudah untuk hantar barang, tapau makanan & beli dari kedai berdekatan, sambil sokong peniaga dan rider tempatan. Kalau perlu bantuan untuk mula, beritahu saya ya, saya sedia bantu. Daftar guna kod saya: '+d.code+' '+d.url);
+      MYCODE=d.code; URL0=d.url; $('code').textContent=d.code; $('url').textContent=d.url; $('wa').onclick=function(){ if(window.MRKCopy) this.href='https://wa.me/?text='+encodeURIComponent(MRKCopy.make('app',{kod:d.code,url:d.url}).text); }; $('wa').href='https://wa.me/?text='+encodeURIComponent('Hai 😊 Saya nak kongsi MYRIDERKU — mudah untuk hantar barang, tapau makanan & beli dari kedai berdekatan, sambil sokong peniaga dan rider tempatan. Kalau perlu bantuan untuk mula, beritahu saya ya, saya sedia bantu. Daftar guna kod saya: '+d.code+' '+d.url);
       drawRoles(d.code, d.url);
       $('sClicks').textContent=d.stats.clicks; $('sSign').textContent=d.stats.signups; $('sAct').textContent=d.stats.active;
       $('ePend').textContent=rm(d.earnings.pending+d.earnings.approved); $('ePaid').textContent=rm(d.earnings.paid); $('eWal').textContent=rm(d.earnings.wallet);
@@ -334,9 +334,9 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
     $('roleLinks').onclick=function(e){ var b=e.target.closest('button'); if(!b) return;
       if(b.dataset.cp) return copy(b.dataset.cp,'Pautan disalin ✓');
       if(b.dataset.qr) return qr(b.dataset.qr,'Jemput '+b.dataset.qn);
-      var r=ROLES.filter(function(x){return x[0]===b.dataset.sh})[0]; if(r) share({title:'Jemput '+r[1]+' ke MYRIDERKU',sheetTitle:'Jemput '+r[1],url:roleUrl(base,r[0],code),text:r[3]+code+':'}); };
+      var r=ROLES.filter(function(x){return x[0]===b.dataset.sh})[0]; if(r) share({kind:({rider:'rider',vendor:'vendor'})[r[0]]||'app',ctx:{kod:code},title:'Jemput '+r[1]+' ke MYRIDERKU',sheetTitle:'Jemput '+r[1],url:roleUrl(base,r[0],code),text:r[3]+code+':'}); };
   }
-  $('shareMain').onclick=function(){ if(!D) return; share({title:'Jemput rakan ke MYRIDERKU (kod '+MYCODE+')',sheetTitle:'Kongsi pautan jemputan',url:URL0,text:'Jom sertai MYRIDERKU — penghantaran & kedai tempatan. Guna kod saya '+MYCODE+':'}); };
+  $('shareMain').onclick=function(){ if(!D) return; share({kind:'app',ctx:{kod:MYCODE},title:'Jemput rakan ke MYRIDERKU (kod '+MYCODE+')',sheetTitle:'Kongsi pautan jemputan',url:URL0,text:'Jom sertai MYRIDERKU — penghantaran & kedai tempatan. Guna kod saya '+MYCODE+':'}); };
   $('copyUrl').onclick=function(){ copy(URL0,'Pautan disalin ✓'); }; $('copyCode').onclick=function(){ copy(MYCODE,'Kod disalin ✓'); };
   $('qrBtn').onclick=function(){ qr(URL0,'Kod jemputan saya'); };
 

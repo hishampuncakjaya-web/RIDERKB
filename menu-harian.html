@@ -25,6 +25,7 @@ html body.pg-mh{margin:0;min-height:100vh;background:#F6F1EF!important;color:#16
 .mh-mut{color:#8A7A78;font-size:13px;line-height:1.5}
 #mhToast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#162033;color:#fff;padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:9999;max-width:90vw}
 </style>
+<script src="mrk-copy.js?v=1"></script>
 </head>
 <body class="pg-mh">
 <main id="mh"><div class="mh-hero"><a href="customer-shop.html">‹ Kedai</a><h1>📋 Menu Harian Taman</h1><p>Kedai yang buka hari ini di kawasan anda — kongsi ke kumpulan WhatsApp taman.</p></div><div class="mh-pad" id="mhB"><div class="mh-mut">Memuatkan…</div></div></main>
@@ -63,9 +64,10 @@ html body.pg-mh{margin:0;min-height:100vh;background:#F6F1EF!important;color:#16
     }).catch(function(e){B.innerHTML=areasHtml(a)+'<div class="mh-shop">'+esc(e&&e.message||e)+'</div>';bindAreas()});
   }
   function shareText(d){
-    var t='📋 *MENU HARI INI · '+d.area.n.toUpperCase()+'*\n'+tarikh(d.date)+'\n';
+    var mc=window.MRKCopy?MRKCopy.make('menu',{nama:d.area.n}).parts:null;
+    var t=(mc?mc.hook+'\n\n':'')+'📋 *MENU HARI INI · '+d.area.n.toUpperCase()+'*\n'+tarikh(d.date)+'\n';
     d.shops.slice(0,8).forEach(function(s){t+='\n🏪 *'+s.n+'*'+(s.super?' 🏅':'')+'\n'+s.items.map(function(i){return '• '+i.n+' — '+rm(i.cp)}).join('\n')+'\n👉 '+shopUrl(s.v)+'\n'});
-    return t+'\nPesan & hantar oleh rider tempatan MYRIDERKU 🛵';
+    return t+'\n'+(mc?mc.masalah+' '+mc.penyelesaian:'Pesan & hantar oleh rider tempatan MYRIDERKU 🛵');
   }
   function card(d){
     var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d'),F='Inter,system-ui,sans-serif';

@@ -1,0 +1,117 @@
+/* MYRIDERKU — ✍️ Enjin Ayat Kongsi (kos sifar, tiada AI/API luar).
+   Formula: HOOK → MASALAH → PENYELESAIAN → CTA. Setiap bahagian dipilih berasingan daripada kolam ayat,
+   mengutamakan ayat yang KENA DENGAN SITUASI (waktu MYT, Jumaat, hujung minggu, awal/hujung bulan, Ramadan/berbuka/sahur),
+   dan TIDAK MENGULANG ayat yang baru digunakan pada peranti ini (sejarah 10 terakhir setiap bahagian, localStorage).
+   Peraturan kandungan: tiada angka rekaan, tiada janji harga/percuma yang tidak benar, tiada kadar komisen atau maklumat dalaman.
+   API: MRKCopy.make(kind, ctx) → { text, parts, sit } · MRKCopy.hero(role) → { hl, em, lead, cta } · MRKCopy.sit() */
+(function (g) {
+  'use strict';
+  var MYT = 8 * 3600e3;
+  function sit(now) {
+    var d = new Date((now || Date.now()) + MYT), h = d.getUTCHours(), day = d.getUTCDay(), dt = d.getUTCDate();
+    var t = h >= 5 && h < 11 ? 'pagi' : h < 15 ? 'tghari' : h < 19 ? 'petang' : h < 24 ? 'malam' : 'lewat';
+    if (h < 5) t = 'lewat';
+    var s = { masa: t, jam: h, jumaat: day === 5, hujung: day === 0 || day === 6, gaji: dt >= 25 || dt <= 3, sesak: dt >= 18 && dt <= 24, ram: !!g.MRK_RAM, tags: [] };
+    s.tags.push(t); if (s.jumaat) s.tags.push('jumaat'); if (s.hujung) s.tags.push('hujung'); if (s.gaji) s.tags.push('gaji'); if (s.sesak) s.tags.push('sesak');
+    if (s.ram) { s.tags.push('ram'); if (h >= 14 && h < 20) s.tags.push('berbuka'); if (h >= 1 && h < 6) s.tags.push('sahur'); }
+    return s;
+  }
+  /* Kolam ayat: [teks, tag?]. Tag = situasi; tanpa tag = umum. {nama} {item} {harga} diganti daripada ctx. */
+  var P = {
+    app: {
+      hook: [['Lapar tapi malas nak keluar? 🍜', 'tghari'], ['Petang-petang macam ni, teringat kuih panas? ☕', 'petang'], ['Malam-malam tiba-tiba lapar? 🌙', 'malam'], ['Pagi sibuk, sarapan belum sempat? 🍳', 'pagi'],
+        ['Lepas Jumaat, nak makan apa hari ni? 🕌', 'jumaat'], ['Hujung minggu ni nak rehat di rumah? 🛋️', 'hujung'], ['Gaji dah masuk — masa belanja diri sikit 😄', 'gaji'], ['Hujung bulan, nak jimat tapi tetap nak makan sedap? 💡', 'sesak'],
+        ['Dah nak berbuka, juadah belum ada? 🌙', 'berbuka'], ['Sahur nanti nak makan apa? 🌙', 'sahur'],
+        ['Tahu tak kedai kegemaran anda boleh hantar ke rumah? 🛵'], ['Ada barang nak dihantar hari ini? 📦'], ['Nak sokong peniaga kampung sendiri? 🤝']],
+      masalah: [['Keluar beli sendiri makan masa, minyak & parking.'], ['Cari rider sendiri pun susah, harga pula tak tentu.'], ['Kedai sedap dekat rumah, tapi tak semua orang tahu.'], ['Panas terik, nak keluar pun malas.', 'tghari'],
+        ['Jalan sesak waktu balik kerja.', 'petang'], ['Kedai dah nak tutup, tak sempat pergi.', 'malam'], ['Bazar sesak, parking jauh, juadah cepat habis.', 'berbuka'], ['Belanja kena berhati-hati hujung bulan ni.', 'sesak']],
+      penyelesaian: [['MYRIDERKU — pesan dari kedai tempatan, dihantar rider tempatan.'], ['Pilih kedai berdekatan, bayar, dan jejak rider secara langsung di MYRIDERKU.'], ['Di MYRIDERKU, harga jelas sebelum pesan & rider dari kawasan anda sendiri.'],
+        ['MYRIDERKU hantar makanan, barang runcit & bungkusan — semuanya dari peniaga sekitar anda.'], ['Pra-pesan juadah di MYRIDERKU ikut slot berbuka — ambil sendiri atau rider hantar.', 'ram']],
+      cta: [['👉 Lihat kedai berdekatan:'], ['👉 Cuba sekarang:'], ['👉 Jom pesan di sini:'], ['👉 Tengok menu hari ini:'], ['👉 Klik & pilih kedai anda:']],
+    },
+    kedai: {
+      hook: [['{nama} kini boleh pesan online! 🛵'], ['Rindu {nama}? Sekarang tak perlu keluar rumah 😋'], ['Makan tengah hari dari {nama}, terus ke depan pintu 🍱', 'tghari'], ['Minum petang? {nama} ada ☕', 'petang'],
+        ['Malam ni makan {nama}? 🌙', 'malam'], ['Sarapan pagi dari {nama} 🍳', 'pagi'], ['Jumaat berkat — belanja keluarga makan {nama} 🕌', 'jumaat'], ['Hujung minggu = masa {nama} 🎉', 'hujung'],
+        ['Juadah berbuka dari {nama} 🌙', 'berbuka'], ['Gaji masuk, jom belanja {nama} 😄', 'gaji'], ['Kedai tempatan yang anda kenal — {nama} 🏪']],
+      masalah: [['Tak sempat singgah kedai?'], ['Malas beratur & cari parking?'], ['Hujan atau panas, nak keluar pun susah.'], ['Kerja sampai lewat, perut dah berbunyi.', 'petang'], ['Anak-anak minta makan, dapur belum berasap.'],
+        ['Bazar sesak, juadah kegemaran cepat habis.', 'berbuka']],
+      penyelesaian: [['Pesan terus dari {nama} di MYRIDERKU — rider tempatan hantar, anda jejak secara langsung.'], ['Pilih menu {nama}, bayar dalam app, ambil sendiri atau minta rider hantar.'], ['Setiap pesanan anda menyokong {nama} dan rider kawasan kita.'],
+        ['Pra-pesan juadah {nama} ikut slot berbuka di MYRIDERKU.', 'ram']],
+      cta: [['👉 Lihat menu {nama}:'], ['👉 Pesan sekarang:'], ['👉 Klik untuk pesan:'], ['👉 Jom sokong {nama}:'], ['👉 Tengok menu hari ini:']],
+    },
+    produk: {
+      hook: [['{item} dari {nama} — dah cuba? 😋'], ['Craving {item}? 🤤'], ['Ini antara menu yang selalu dicari di {nama} 👀'], ['Teringin {item} hari ini? 😋'], ['{item} untuk makan tengah hari? 🍱', 'tghari'], ['{item} panas-panas petang ni ☕', 'petang'], ['Malam ni {item}? 🌙', 'malam'], ['{item} untuk juadah berbuka 🌙', 'berbuka']],
+      masalah: [['Tak sempat ke kedai?'], ['Malas keluar beratur?'], ['Kedai jauh sikit dari rumah?'], ['Cuaca tak menentu, malas nak keluar?'], ['Sibuk kerja, perut dah lapar?']],
+      penyelesaian: [['Pilih {item} di MYRIDERKU, bayar dalam app & jejak rider sampai ke pintu{harga}.'], ['Pesan {item} terus dari {nama} di MYRIDERKU{harga} — rider tempatan hantar.'], ['{nama} sediakan, rider MYRIDERKU hantar. Jejak pesanan anda secara langsung{harga}.']],
+      cta: [['👉 Pesan di sini:'], ['👉 Tengok & pesan:'], ['👉 Klik untuk pesan:']],
+    },
+    menu: {
+      hook: [['Menu hari ini dari {nama} dah keluar! 📋'], ['Apa ada di {nama} hari ini? 👀'], ['Makan tengah hari settle — menu {nama} hari ini 🍱', 'tghari'], ['Menu berbuka {nama} hari ini 🌙', 'berbuka'], ['Menu malam {nama} 🌙', 'malam']],
+      masalah: [['Pening fikir nak makan apa?'], ['Tak nak lepaskan menu istimewa hari ini?'], ['Menu terhad — siapa cepat dia dapat.'], ['Scroll banyak group WhatsApp untuk cari menu?']],
+      penyelesaian: [['Lihat menu penuh & pesan terus di MYRIDERKU — ambil sendiri atau rider hantar.'], ['Pilih, bayar & jejak pesanan anda di MYRIDERKU.'], ['Tempah awal, ambil sendiri atau biar rider tempatan hantar.'], ['Semua menu kedai kawasan anda dalam satu senarai — pesan terus di MYRIDERKU.']],
+      cta: [['👉 Lihat menu hari ini:'], ['👉 Pesan sebelum habis:'], ['👉 Klik di sini:']],
+    },
+    jejak: {
+      hook: [['📦 Pesanan anda sedang dalam perjalanan!'], ['🛵 Rider sedang menuju ke lokasi anda!'], ['📍 Nak tahu barang anda dah sampai mana?'], ['🔔 Ada barang untuk anda!'], ['🛵 Penghantaran MYRIDERKU untuk anda sedang berjalan.']],
+      masalah: [['Tak perlu telefon bertanya "dah sampai mana?".'], ['Tak perlu tunggu di depan pintu tanpa tahu masa.'], ['Tak perlu teka bila barang akan tiba.']],
+      penyelesaian: [['Jejak rider secara langsung — lokasi & status dikemas kini sendiri.'], ['Lihat lokasi rider dan anggaran masa tiba di pautan ini.'], ['Pautan ini tunjuk status penghantaran secara langsung, terus dari telefon rider.']],
+      cta: [['👉 Jejak di sini:'], ['👉 Buka pautan jejak:']],
+    },
+    bazar: {
+      hook: [['🏮 Bazar Ramadan kini dalam telefon anda!'], ['Juadah kegemaran selalu habis awal? 🍢'], ['Dah nak berbuka, juadah belum beli? 🌙', 'berbuka'], ['Sahur nanti nak makan apa? 🌙', 'sahur'], ['Kuih, lauk & air bazar — tak perlu bersesak 🏮']],
+      masalah: [['Bazar sesak, parking jauh, juadah kegemaran cepat habis.'], ['Balik kerja lewat, bazar dah nak tutup.'], ['Panas terik waktu puasa, nak keluar pun penat.']],
+      penyelesaian: [['Pra-pesan juadah dari gerai & kedai berdekatan di MYRIDERKU ikut slot berbuka — ambil sendiri atau rider hantar.'], ['Pilih juadah ikut tapak bazar, bayar dalam app, terus siap untuk berbuka.'], ['Tempah awal di MYRIDERKU — juadah disimpan untuk anda, tak perlu berebut.'], ['Satu app untuk kuih, lauk & air dari bazar berdekatan — rider tempatan boleh hantar.']],
+      cta: [['👉 Lihat juadah Bazar Ramadan:'], ['👉 Pra-pesan sekarang:'], ['👉 Jom ke Bazar Ramadan Online:']],
+    },
+    rider: {
+      hook: [['Ada motor & masa lapang? 🛵'], ['Kenal kawasan sendiri macam belakang tangan? 🗺️'], ['Nak duit poket tanpa bos pantau setiap minit? ⏱️'], ['Tengah hari lapang lepas hantar anak sekolah? 🛵', 'tghari'], ['Petang terluang lepas kerja? 🌇', 'petang'], ['Nak pendapatan tambahan ikut masa sendiri? 💪'], ['Hujung minggu terluang? Jadikan pendapatan 🛵', 'hujung'], ['Hujung bulan sempit? 💡', 'sesak'], ['Waktu malam lapang? 🌙', 'malam']],
+      masalah: [['Kerja tetap tak cukup, kerja sambilan pula ikat masa.'], ['Nak kerja tapi tak nak terikat jadual?'], ['Susah cari kerja dekat dengan rumah.'], ['Kos sara hidup naik, pendapatan tetap sama.'], ['Motor ada, tapi lebih banyak terparkir di rumah.']],
+      penyelesaian: [['Jadi Rider MYRIDERKU — ONLINE bila anda mahu, terima pesanan dari kawasan sendiri, pendapatan masuk wallet.'], ['Daftar Rider MYRIDERKU: hantar pesanan peniaga tempatan, anda tentukan masa kerja.'], ['Dengan MYRIDERKU, anda pilih bila ONLINE — tip pelanggan sepenuhnya milik rider.'], ['Rider MYRIDERKU hantar untuk peniaga kawasan sendiri — dekat, kenal jalan, jimat masa.']],
+      cta: [['👉 Daftar Rider di sini:'], ['👉 Jom mula:'], ['👉 Klik untuk daftar:']],
+    },
+    vendor: {
+      hook: [['Ada kedai atau jual dari rumah? 🏪'], ['Masakan anda sedap, tapi ramai belum tahu? 🍲'], ['Pelanggan tetap minta "boleh hantar tak?" 📲'], ['Nak kedai online sendiri tanpa bayar buat website? 💻'], ['Jualan perlahan hujung bulan? 📉', 'sesak'], ['Ramadan nak tiba — gerai bazar anda dah online? 🏮', 'ram']],
+      masalah: [['Pelanggan nak pesan tapi kedai tiada sistem penghantaran.'], ['Ambil order melalui WhatsApp satu-satu memang memenatkan.'], ['Pelanggan baru susah nak jumpa kedai anda.']],
+      penyelesaian: [['Buka kedai di MYRIDERKU — menu online, pesanan tersusun, rider tempatan hantar.'], ['Kedai anda di MYRIDERKU boleh dicari pelanggan berdekatan, dan rider tempatan uruskan penghantaran.'], ['Di MYRIDERKU, pelanggan pesan & bayar dalam app; anda sahkan, rider ambil.']],
+      cta: [['👉 Daftar kedai anda:'], ['👉 Buka kedai online sekarang:'], ['👉 Klik untuk mula:']],
+    },
+    dicari: {
+      hook: [['📣 Ramai nak {nama} ada di MYRIDERKU!'], ['{nama}, pelanggan anda sedang mencari! 👀'], ['Siapa kenal {nama}? 🙋'], ['Kedai kegemaran kita, {nama}, belum online! 🏪'], ['Jom bantu {nama} dapat lebih ramai pelanggan 🤝']],
+      masalah: [['Pelanggan nak pesan {nama} dari rumah, tapi belum boleh.'], ['Kedai sedap, tapi belum ada pesanan online.'], ['Pelanggan dari jauh tak tahu {nama} wujud.'], ['Tak semua orang sempat singgah ke kedai.']],
+      penyelesaian: [['Bantu jemput {nama} ke MYRIDERKU — kedai online sendiri, rider tempatan hantar.'], ['Kongsi pautan ini kepada {nama} supaya mereka boleh mula terima pesanan online.'], ['Setiap sokongan menunjukkan {nama} ada permintaan — mudah untuk mereka buat keputusan sertai MYRIDERKU.']],
+      cta: [['👉 Sokong di sini:'], ['👉 Klik & sokong {nama}:'], ['👉 Kongsi kepada pemilik kedai:']],
+    },
+  };
+  var H = { masalah: 'masalah', penyelesaian: 'penyelesaian' };
+  function hist(k) { try { return JSON.parse(localStorage.getItem('mrk-copy-' + k) || '[]'); } catch (_) { return []; } }
+  function save(k, a) { try { localStorage.setItem('mrk-copy-' + k, JSON.stringify(a.slice(-10))); } catch (_) {} }
+  function fill(t, c) {
+    return t.replace(/\{nama\}/g, c.nama || 'kedai ini').replace(/\{item\}/g, c.item || 'menu kegemaran').replace(/\{harga\}/g, c.harga ? ' (' + c.harga + ')' : '');
+  }
+  function pick(kind, part, s, c) {
+    var pool = (P[kind] && P[kind][part]) || [], key = kind + '-' + part, h = hist(key);
+    var ok = pool.map(function (x, i) { return { t: x[0], tag: x[1], i: i }; }).filter(function (x) { return (!x.tag || s.tags.indexOf(x.tag) >= 0) && (!/\{nama\}/.test(x.t) || c.nama || kind !== 'app'); });
+    var fresh = ok.filter(function (x) { return h.indexOf(x.i) < 0; });
+    if (!fresh.length) { var last = h[h.length - 1]; h = [last]; fresh = ok.filter(function (x) { return x.i !== last; }); if (!fresh.length) fresh = ok; }   // kitaran baharu, tetapi jangan ulang ayat terakhir
+    var sit1 = fresh.filter(function (x) { return x.tag; }), src = sit1.length && Math.random() < 0.75 ? sit1 : fresh;   // utamakan ayat situasi
+    var x = src[Math.floor(Math.random() * src.length)]; if (!x) return '';
+    h.push(x.i); save(key, h); return fill(x.t, c);
+  }
+  function make(kind, ctx) {
+    var c = ctx || {}, s = sit(); if (!P[kind]) kind = 'app';
+    var parts = { hook: pick(kind, 'hook', s, c), masalah: pick(kind, 'masalah', s, c), penyelesaian: pick(kind, 'penyelesaian', s, c), cta: pick(kind, 'cta', s, c) };
+    var text = parts.hook + '\n' + parts.masalah + '\n' + parts.penyelesaian + '\n' + parts.cta + (c.kod ? ' (kod jemputan: ' + c.kod + ')' : '') + (c.url ? ' ' + c.url : '');
+    return { text: text, parts: parts, sit: s, oneLine: (parts.hook + ' ' + parts.penyelesaian + ' ' + parts.cta).trim() };
+  }
+  /* Hero laman utama mengikut situasi (tiada sejarah: sentiasa sepadan dengan masa semasa, berubah setiap lawatan). */
+  var HERO = [
+    ['Lapar tengah hari?', 'Kedai tempatan hantar ke pintu.', 'tghari'], ['Minum petang tanpa keluar rumah.', 'Kuih & kopi dari kedai berdekatan.', 'petang'], ['Lapar malam-malam?', 'Masih ada kedai berdekatan yang buka.', 'malam'],
+    ['Sarapan belum sempat?', 'Pesan dari kedai pagi berhampiran.', 'pagi'], ['Jumaat berkat.', 'Belanja keluarga dari kedai tempatan.', 'jumaat'], ['Hujung minggu, rehat saja.', 'Biar rider tempatan yang hantar.', 'hujung'],
+    ['Juadah berbuka, tanpa bersesak.', 'Pra-pesan dari bazar & kedai berdekatan.', 'berbuka'], ['Pesan dari kedai tempatan.', 'Dihantar rider tempatan.']];
+  function hero() {
+    var s = sit(), ok = HERO.filter(function (x) { return !x[2] || s.tags.indexOf(x[2]) >= 0; }), sp = ok.filter(function (x) { return x[2]; });
+    var x = (sp.length ? sp : ok)[Math.floor(Math.random() * (sp.length || ok.length))], m = make('app', {});
+    return { hl: x[0], em: x[1], lead: m.parts.masalah + ' ' + m.parts.penyelesaian, sit: s };
+  }
+  g.MRKCopy = { make: make, hero: hero, sit: sit, kinds: Object.keys(P) };
+})(window);

@@ -104,7 +104,7 @@
   }
   function share(it) {
     if (data && data.kad) return shareCard(it);
-    var text = 'Jom sokong ' + it.name + ' supaya boleh dipesan di MYRIDERKU!' + (it.supporters ? ' Sudah ' + it.supporters + ' orang menyokong.' : '');
+    var text = (g.MRKCopy ? g.MRKCopy.make('dicari', { nama: it.name }).text : 'Jom sokong ' + it.name + ' supaya boleh dipesan di MYRIDERKU!') + (it.supporters ? ' (Sudah ' + it.supporters + ' orang menyokong.)' : '');
     var url = shareUrl(it.id, 'wa');
     if (g.navigator.share) return g.navigator.share({ title: 'Kedai Dicari — MYRIDERKU', text: text, url: shareUrl(it.id, 'kongsi') }).catch(function () {});
     g.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');

@@ -159,7 +159,7 @@
   ACT.style = function () { RKB_STYLE.cycle(); draw(); };
   ACT.ai = function () { if (window.MRPro && MRPro.ai) MRPro.ai('customer'); };
   ACT.share = function () {
-    var url = location.origin + location.pathname.replace(/(?:(?:c|r|v|a)\/)?akaun\.html$/, 'customer.html'), data = { title: 'MYRIDERKU', text: 'Hantar barang & beli di kedai berdekatan dengan MYRIDERKU.', url: url };
+    var url = location.origin + location.pathname.replace(/(?:(?:c|r|v|a)\/)?akaun\.html$/, 'customer.html'), data = { title: 'MYRIDERKU', text: window.MRKCopy ? MRKCopy.make('app', {}).text : 'Hantar barang & beli di kedai berdekatan dengan MYRIDERKU.', url: url };
     if (navigator.share) { navigator.share(data).catch(function () { }); return; }
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Pautan disalin ✓'); }, function () { toast(url); }); else toast(url);
   };

@@ -39,6 +39,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=19">
+<script src="mrk-copy.js?v=1"></script>
 </head><body class="pg-sub">
 <div class="wrap">
   <div class="hero"><a class="bk" id="back" href="rider.html">‹ Kembali</a><h1>Jemput Peniaga</h1><p>Kedai yang dicari pelanggan MYRIDERKU di kawasan anda. Kenal pemiliknya? Kongsi pautan jemputan.</p></div>
@@ -70,7 +71,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
 <script src="v81-callables.js?v=138"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="mrk-loc.js?v=1"></script>
-<script src="mrk-grow.js?v=2"></script>
+<script src="mrk-grow.js?v=3"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, ROLE=window.MRK_AS, G=window.MRKGrow, esc=G.esc, app=ROLE==='customer'?firebase.app():firebase.app(ROLE);
@@ -150,7 +151,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
     q('#go').onclick=function(){
       var b=this; b.disabled=true; b.textContent='Menjana…';
       G.call('invite',{c:it.id,consent:true,as:ROLE}).then(function(r){
-        var url=location.origin+'/'+r.url, text='Salam, ramai pelanggan MYRIDERKU mencari '+it.name+'. Jom daftar kedai di MYRIDERKU (percuma): '+url;
+        var url=location.origin+'/'+r.url, text=window.MRKCopy?('Salam, pelanggan MYRIDERKU sedang mencari '+it.name+'.\n'+(function(m){return m.parts.masalah+'\n'+m.parts.penyelesaian+'\n'+m.parts.cta})(MRKCopy.make('vendor',{}))+' '+url):'Salam, ramai pelanggan MYRIDERKU mencari '+it.name+'. Jom daftar kedai di MYRIDERKU (percuma): '+url;
         b.classList.add('hide');
         q('#out').innerHTML='<div class="lnk">'+esc(url)+'</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(text)+'">WhatsApp</a><button class="btn gh" type="button" id="cp">Salin pautan</button></div>'
           +(r.again?'<div class="note">Ini pautan jemputan anda yang masih aktif untuk kedai ini.</div>':'<div class="note">Pautan sah selama 14 hari.</div>');

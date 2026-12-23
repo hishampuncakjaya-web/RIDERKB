@@ -29,7 +29,7 @@
     var list = S.items.filter(function (x) { return (S.kat === 'semua' || x.kat === S.kat) && (!S.tapak || x.tapak === S.tapak) && (!q || (x.n + ' ' + x.shop).toLowerCase().indexOf(q) >= 0); });
     if (S.me) list.sort(function (a, b) { return (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km); });
     root.innerHTML = hero() +
-      '<div class="bz-act">' + (S.ff.hantarHadiah ? '<a href="customer-shop.html"><b>🎁 Hantar juadah</b>kepada ibu bapa, jiran & kawan</a>' : '') +
+      '<div class="bz-act"><a href="#" id="bzSh"><b>📤 Kongsi Bazar</b>ajak keluarga & kawan pra-pesan</a>' + (S.ff.hantarHadiah ? '<a href="customer-shop.html"><b>🎁 Hantar juadah</b>kepada ibu bapa, jiran & kawan</a>' : '') +
       (S.ff.sumbangHidangan ? '<a href="customer-shop.html?sumbang=1"><b>🤲 Sumbang juadah</b>untuk anak yatim, tahfiz & asnaf</a>' : '') + '</div>' +
       '<div class="ps-search"><input id="bzQ" placeholder="Cari juadah atau kedai…" value="' + esc(S.q) + '"></div>' +
       '<div class="ps-cats">' + KAT.map(function (k) { return '<button type="button" class="ps-chip' + (S.kat === k[0] ? ' on' : '') + '" data-k="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>' +
@@ -43,6 +43,8 @@
       '<div class="ps-mut" style="margin-top:12px;font-size:11.5px">' + esc((S.info && S.info.note) || '') + ' Kategori ialah anggaran berdasarkan nama juadah.</div>';
   }
   document.addEventListener('click', function (e) {
+    if (e.target.closest('#bzSh')) { e.preventDefault(); var u = location.origin + '/bazar.html', tx = window.MRKCopy ? MRKCopy.make('bazar', {}).text : 'Bazar Ramadan Online MYRIDERKU:';
+      if (navigator.share) navigator.share({ title: 'Bazar Ramadan Online', text: tx, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(tx + ' ' + u), '_blank', 'noopener'); return; }
     var b = e.target.closest('[data-k]'); if (b) { S.kat = b.dataset.k; draw(); return; }
     b = e.target.closest('[data-t]'); if (b) { S.tapak = b.dataset.t; draw(); return; }
     if (e.target.id === 'bzGps' && navigator.geolocation) { e.target.textContent = 'Mencari lokasi…'; navigator.geolocation.getCurrentPosition(function (p) { S.me = [p.coords.latitude, p.coords.longitude]; S.items.forEach(function (x) { x.km = km(x); }); draw(); }, function () { e.target.textContent = 'Lokasi tidak dibenarkan'; }, { enableHighAccuracy: false, timeout: 10000 }); }
@@ -51,7 +53,7 @@
   (function start(n) {
     if (!V() || !V().jadual) { if (n < 50) return setTimeout(function () { start(n + 1); }, 200); return; }
     Promise.all([V().jadual('info', {}), V().jadual('bazar', { penuh: true }), V().featureFlags ? V().featureFlags().catch(function () { return null; }) : null]).then(function (r) {
-      S.info = r[0].data; S.items = (r[1].data.items || []).map(function (x) { x.kat = katOf(x.n); x.km = null; return x; });
+      S.info = r[0].data; window.MRK_RAM = !!S.info.today; S.items = (r[1].data.items || []).map(function (x) { x.kat = katOf(x.n); x.km = null; return x; });
       S.ff = (r[2] && r[2].data && r[2].data.flags) || {};
       if (!S.info.ram) { $('#bz').innerHTML = hero() + '<div class="ps-card ps-mut">Bazar Ramadan belum dibuka. Ia akan dibuka apabila Mod Ramadan diaktifkan.</div>'; return; }
       draw();

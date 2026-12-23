@@ -38,7 +38,7 @@
     return V.trackShare(orderId).then(function (r) {
       var tok = r && r.data && r.data.token; if (!tok) throw new Error('Pautan tidak dapat dicipta.');
       var url = base() + 'jejak.html?t=' + encodeURIComponent(tok);
-      var text = 'Jejak penghantaran MYRIDERKU' + (ref ? ' #' + ref : '') + ' secara langsung: ';
+      var text = window.MRKCopy ? MRKCopy.make('jejak', {}).text + (ref ? ' (#' + ref + ')' : '') + ' ' : 'Jejak penghantaran MYRIDERKU' + (ref ? ' #' + ref : '') + ' secara langsung: ';
       if (pc.tel) text = 'Salam' + (pc.nama ? ' ' + pc.nama : '') + ', barang untuk anda sedang dihantar oleh MYRIDERKU' + (ref ? ' (#' + ref + ')' : '') + '.\n'
         + (pc.kod ? '🔐 Kod serahan: *' + pc.kod + '* — beri kod ini kepada Rider HANYA selepas anda menerima dan menyemak barang.\n' : '🔐 Kod serahan akan dihantar sebaik Rider mengambil barang.\n')
         + 'Jejak langsung: ';

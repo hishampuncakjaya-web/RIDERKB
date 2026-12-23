@@ -138,6 +138,7 @@ a{color:inherit}img{max-width:100%;display:block}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
+<script src="mrk-copy.js?v=1"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -165,8 +166,8 @@ a{color:inherit}img{max-width:100%;display:block}
 <section class="hero" id="utama"><div class="wrap">
  <div>
   <span class="eye"><i></i>Platform tempatan untuk seluruh Malaysia</span>
-  <h1 class="hl">Pesan dari kedai tempatan.<br><em>Dihantar rider tempatan.</em></h1>
-  <p class="lead">Makanan, barang runcit, servis dan pelbagai keperluan daripada peniaga di kawasan anda. Mudah, cepat, dan wang kekal dalam komuniti kita.</p>
+  <h1 class="hl" id="heroH">Pesan dari kedai tempatan.<br><em>Dihantar rider tempatan.</em></h1>
+  <p class="lead" id="heroL">Makanan, barang runcit, servis dan pelbagai keperluan daripada peniaga di kawasan anda. Mudah, cepat, dan wang kekal dalam komuniti kita.</p>
   <div class="hcta"><a class="b g" href="customer-shop.html"><svg><use href="#i-shop"/></svg>Lihat Kedai Berdekatan</a><button type="button" class="b o" data-share><svg><use href="#i-share"/></svg>Kongsi</button></div>
   <p class="note"><svg><use href="#i-ok"/></svg>Lihat kedai tanpa perlu daftar. Akaun hanya diperlukan semasa membuat pesanan.</p>
  </div>
@@ -256,7 +257,9 @@ a{color:inherit}img{max-width:100%;display:block}
 <a href="komuniti.html">Komuniti</a> · <a href="customer-track.html">Jejak pesanan</a> · <a href="admin-pro.html">Admin</a></div></footer>
 <script>
 (function(){
- var U=location.origin+'/',T='MYRIDERKU — pesan dari kedai tempatan, dihantar rider tempatan. Lihat kedai berdekatan anda di sini:',M=T+' '+U,e=encodeURIComponent;
+ /* ✍️ Hero & ayat kongsi ikut situasi (mrk-copy.js): Hook → Masalah → Penyelesaian → CTA; berubah setiap lawatan */
+ if(window.MRKCopy){ try{ var hx=MRKCopy.hero(),hh=document.getElementById('heroH'),hl=document.getElementById('heroL'); if(hh){ hh.textContent=hx.hl; hh.appendChild(document.createElement('br')); var em=document.createElement('em'); em.textContent=hx.em; hh.appendChild(em); } if(hl) hl.textContent=hx.lead; }catch(_){} }
+ var U=location.origin+'/',T=window.MRKCopy?MRKCopy.make('app',{}).text:'MYRIDERKU — pesan dari kedai tempatan, dihantar rider tempatan. Lihat kedai berdekatan anda di sini:',M=T+' '+U,e=encodeURIComponent;
  var H={wa:'https://wa.me/?text='+e(M),fb:'https://www.facebook.com/sharer/sharer.php?u='+e(U),tg:'https://t.me/share/url?url='+e(U)+'&text='+e(T)};
  document.querySelectorAll('[data-sh]').forEach(function(a){var k=a.getAttribute('data-sh');if(H[k])a.href=H[k];else a.addEventListener('click',function(){var sp=a.querySelector('span'),done=function(){sp.textContent='Pautan disalin';setTimeout(function(){sp.textContent='Salin pautan'},2000)};if(navigator.clipboard)navigator.clipboard.writeText(U).then(done,function(){prompt('Salin pautan ini:',U)});else prompt('Salin pautan ini:',U)})});
  document.querySelectorAll('[data-share]').forEach(function(b){b.addEventListener('click',function(){if(navigator.share)navigator.share({title:'MYRIDERKU',text:T,url:U}).catch(function(){});else{var k=document.getElementById('kongsi');k.scrollIntoView({behavior:'smooth'})}})});

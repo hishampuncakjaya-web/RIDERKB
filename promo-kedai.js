@@ -105,7 +105,7 @@
     css();
     var old = d.getElementById('mrpk'); if (old) old.remove();
     var url = link(o.vuid, o.code), sh = o.shop || {};
-    var text = 'Jom pesan dari ' + (sh.name || 'kedai ini') + ' di MYRIDERKU!' + (sh.promo ? ' ' + sh.promo : '') + ' ';
+    var text = (window.MRKCopy ? MRKCopy.make('kedai', { nama: sh.name }).text : 'Jom pesan dari ' + (sh.name || 'kedai ini') + ' di MYRIDERKU!') + (sh.promo ? '\n🎁 ' + sh.promo : '') + ' ';
     var w = d.createElement('div'); w.id = 'mrpk';
     w.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-label="Promosi kedai">'
       + '<div class="mrpk-hd"><div class="mrpk-tt">Promosi ' + esc(sh.name || 'kedai') + '</div><button class="mrpk-x" type="button" aria-label="Tutup">✕</button></div>'

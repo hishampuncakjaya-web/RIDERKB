@@ -179,7 +179,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="mrk-loc.js?v=1"></script>
-<script src="mrk-grow.js?v=2"></script>
+<script src="mrk-grow.js?v=3"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -196,10 +196,10 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script><script src="mrk-kedaipro.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
-<script src="myriderku-pro.js?v=21-ui"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=22-ui"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="promo-kedai.js?v=3"></script>
-<script src="kongsi-jejak.js?v=2"></script>
+<script src="promo-kedai.js?v=4"></script>
+<script src="kongsi-jejak.js?v=3"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('MYRIDERKU Vendor')</script>
 <script>
@@ -493,7 +493,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
   const go=t=>{tab=t;paint();scrollTo({top:0,behavior:'smooth'})};
   const shopUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'').replace(/\/(?:c|r|v|a)\/$/,'/')+'customer-shop.html?kedai='+encodeURIComponent(user?user.uid:'');
   const shareShop=async()=>{   // pautan kedai + kod rujukan Vendor sendiri, poster QR & statistik sebenar
-    if(!user||!window.MRPromo) return MRPro.share({title:'Kongsi kedai anda',sheetTitle:'Promosi & Media Sosial',url:shopUrl(),text:'Jom pesan dari '+((shop&&shop.name)||'kedai kami')+' di MYRIDERKU! 🛵'});
+    if(!user||!window.MRPromo) return MRPro.share({kind:'kedai',ctx:{nama:shop&&shop.name},title:'Kongsi kedai anda',sheetTitle:'Promosi & Media Sosial',url:shopUrl(),text:'Jom pesan dari '+((shop&&shop.name)||'kedai kami')+' di MYRIDERKU! 🛵'});
     let code=null,stats=null; try{ const r=await MYRIDERKU_V81.pembimbingDashboard(); const x=r.data||{}; code=x.code||null;
       stats=[['Klik pautan kedai (30 hari)',String((x.shopPromo&&x.shopPromo.clicks30)||0)],['Pelanggan baharu melalui kod anda',String((x.stats&&x.stats.signups)||0)]] }catch(_){}
     const cov=shop&&shop.coverV&&MYRIDERKU_V81.fnUrl?MYRIDERKU_V81.fnUrl('shopCover')+'?u='+encodeURIComponent(user.uid)+'&v='+shop.coverV:null;
