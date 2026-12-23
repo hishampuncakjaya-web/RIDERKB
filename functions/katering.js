@@ -13,7 +13,7 @@
 const { HttpsError } = require('firebase-functions/v2/https');
 const { tx } = require('./lib/tx');
 const MYT = 8 * 3600e3, DAY = 864e5, H = 3600e3, STEP = 15 * 60e3, MAX_DAYS = 30, OPEN = 7 * 60, CLOSE = 22 * 60 + 30;
-const LOCK_MS = 24 * H, PAY_BY_MS = 2 * H, MAX_OPEN = 3, MAX_PAX = 1000, MAX_Q = 1000;
+const LOCK_MS = 24 * H, PAY_BY_MS = 2 * H, MAX_OPEN = 3, MAX_PAX = 1000, MAX_Q = 1000, MAX_RIDERS = 5;
 const EV = { kenduri: 'Kenduri / Walimah', mesyuarat: 'Mesyuarat / Pejabat', tahlil: 'Tahlil / Doa Selamat', berbuka: 'Berbuka Puasa', harijadi: 'Hari Jadi / Parti', sekolah: 'Sekolah / Program', lain: 'Lain-lain' };
 const NOTICES = [12, 24, 48, 72];
 const text = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -53,7 +53,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   const realUser = (req) => { const p = req.auth && req.auth.token && req.auth.token.firebase && req.auth.token.firebase.sign_in_provider; if (!p || p === 'anonymous') throw new HttpsError('unauthenticated', 'Sila log masuk (E-mel atau Google) untuk membuat tempahan pukal.'); };
   const pub = (id, r, side) => {
     const o = { id, v: r.v, shop: r.shop, at: r.at, label: label(r.at), pax: r.pax, ev: r.ev, evN: EV[r.ev] || EV.lain, items: r.items, est: r.est, delivery: !!r.delivery,
-      note: r.note || '', reply: r.reply || '', status: r.status, createdAt: r.createdAt, orderId: r.orderId || null };
+      note: r.note || '', reply: r.reply || '', riders: r.delivery ? Math.max(1, +r.riders || 1) : 0, status: r.status, createdAt: r.createdAt, orderId: r.orderId || null };
     if (side === 'v') Object.assign(o, { name: r.name, phone: r.phone });
     return o;
   };
@@ -103,18 +103,19 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   }
 
   async function jawab(req) {
-    const uid = requireAuth(req), d = req.data || {}, id = UID(d.id), ok = d.ok === true, reply = text(d.reply, 200);
+    const uid = requireAuth(req), d = req.data || {}, id = UID(d.id), ok = d.ok === true, reply = text(d.reply, 200), nR = Math.round(+d.riders || 1);
+    if (ok && !(nR >= 1 && nR <= MAX_RIDERS)) throw new HttpsError('invalid-argument', 'Bilangan rider mesti 1 hingga ' + MAX_RIDERS + '.');
     let out = 'nf', r0 = null;
     await tx(db.ref('pukal/' + id), (r) => {
       if (r === null) return r;
       if (r.v !== uid && !isAdmin(req)) { out = 'forbidden'; return; }
       if (r.status !== 'minta') { out = 'done'; return; }
       if (ok && nowFn() > r.at - PAY_BY_MS) { out = 'late'; return; }
-      r.status = ok ? 'terima' : 'tolak'; r.reply = reply; r.answeredAt = nowFn(); out = 'ok'; r0 = r; return r;
+      r.status = ok ? 'terima' : 'tolak'; r.reply = reply; if (ok) r.riders = r.delivery ? nR : 1; r.answeredAt = nowFn(); out = 'ok'; r0 = r; return r;
     });
     const m = { nf: 'Permintaan tidak ditemui.', forbidden: 'Bukan permintaan kedai anda.', done: 'Permintaan ini sudah dijawab atau dibatalkan.', late: 'Masa majlis terlalu hampir untuk diterima.' };
     if (out !== 'ok') throw new HttpsError('failed-precondition', m[out]);
-    note(r0.uid, 'customer', ok ? '✅ Tempahan pukal diterima' : '❌ Tempahan pukal ditolak', r0.shop + (ok ? ' boleh sediakan ' + r0.pax + ' pax untuk ' + label(r0.at) + '. Teruskan & bayar untuk sahkan.' : (reply ? ': ' + reply : ' tidak dapat menerima tempahan ini.')));
+    note(r0.uid, 'customer', ok ? '✅ Tempahan pukal diterima' : '❌ Tempahan pukal ditolak', r0.shop + (ok ? ' boleh sediakan ' + r0.pax + ' pax untuk ' + label(r0.at) + (r0.riders > 1 ? ' (' + r0.riders + ' rider)' : '') + '. Teruskan & bayar untuk sahkan.' : (reply ? ': ' + reply : ' tidak dapat menerima tempahan ini.')));
     return { ok: true, status: r0.status };
   }
 
@@ -147,7 +148,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const got = {}; Object.values(items || {}).forEach((x) => { const k = text(x && x.id, 40); got[k] = (got[k] || 0) + Math.round(+(x && x.q)); });
     const same = Object.keys(want).length === Object.keys(got).length && Object.keys(want).every((k) => got[k] === want[k]);
     if (!same) throw new HttpsError('failed-precondition', 'Item troli tidak sama dengan tempahan yang diterima kedai.');
-    return { at: r.at, kind: 'pukal', label: label(r.at) + ' · ' + r.pax + ' pax · ' + (EV[r.ev] || EV.lain), pk: { id, pax: r.pax, ev: r.ev } };
+    return { at: r.at, kind: 'pukal', label: label(r.at) + ' · ' + r.pax + ' pax · ' + (EV[r.ev] || EV.lain), pk: { id, pax: r.pax, ev: r.ev, riders: r.delivery ? Math.min(MAX_RIDERS, Math.max(1, +r.riders || 1)) : 1 } };
   }
   /** Tempah permintaan untuk satu pesanan (sebelum vorders dicipta). */
   async function reserve(id, orderId) {
@@ -188,3 +189,4 @@ module.exports.atOk = atOk;
 module.exports.label = label;
 module.exports.LOCK_MS = LOCK_MS;
 module.exports.EV = EV;
+module.exports.MAX_RIDERS = MAX_RIDERS;

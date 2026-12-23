@@ -103,7 +103,40 @@ const mk = async (uid, o) => { await unlock(); return call('createMarketplaceOrd
     const L = (await call('katering', 'C2', { op: 'saya' })).list.filter((x) => x.status === 'minta');
     await call('katering', 'C2', { op: 'batal', id: L[0].id }); expect((await val('pukal/' + L[0].id + '/status')) === 'batal', 'batal');
   });
+  let mid, bigId;
+  await T('Pukal besar: kedai tetapkan 3 rider → upah pelanggan = upah biasa × 3 (setiap rider formula biasa)', async () => {
+    await unlock(); const q = await minta('C1', { delivery: true, items: [{ id: 'm1', q: 150 }] }); bigId = q.id;
+    await fails(call('katering', 'V1', { op: 'jawab', id: bigId, ok: true, riders: 9 }), 'invalid-argument', /1 hingga 5/);
+    await call('katering', 'V1', { op: 'jawab', id: bigId, ok: true, riders: 3 });
+    expect((await call('katering', 'C1', { op: 'saya' })).list.find((x) => x.id === bigId).riders === 3, 'riders');
+    const fare = require('../lib/finance').deliveryFare(3, 'Motor');
+    mid = 'pkBig00001';
+    const r = await mk('C1', { vendorUid: 'V1', orderId: mid, delivery: true, sched: { at: AT }, pukal: { id: bigId },
+      order: { name: 'Pelanggan', phone: '0123456789', pay: 'online', items: { i0: { id: 'm1', q: 150 } }, notes: '[HANTAR] [#U=' + fare.toFixed(2) + ';K=3;S=0.00] ', lat: 6.13, lng: 102.24, addr: 'Dewan Orang Ramai' } });
+    const o = await val('vorders/V1/' + mid);
+    expect(r.ok && o.riders === 3 && o.feeEach === fare && o.fee === Math.round(fare * 300) / 100 && o.payment.amountDue === Math.round((o.total + o.fee) * 100) / 100, JSON.stringify({ fee: o.fee, each: o.feeEach, due: o.payment.amountDue, total: o.total }));
+  });
+  await T('Kedai terima → 3 penghantaran berasingan dicipta (bahagian 1/3, 2/3, 3/3), tiada tunai/kunci wallet', async () => {
+    await db.ref('vorders/V1/' + mid).update({ payHold: null, paymentStatus: 'paid', sched: { at: Date.now() + 30 * 60e3, kind: 'pukal' } });
+    await db.ref('vshops/V1').update({ lat: 6.12, lng: 102.23 });
+    await call('updateVendorOrderStatus', 'V1', { orderId: mid, action: 'accept', prepMinutes: 30 });
+    const a = await val('orders/' + mid), b = await val('orders/' + mid + '_2'), c = await val('orders/' + mid + '_3');
+    expect(a && b && c && !(await val('orders/' + mid + '_4')), 'bilangan');
+    expect([a, b, c].every((x, i) => x.fare === a.fare && x.need === 0 && x.pay === 'online' && x.marketplace.oid === mid && x.marketplace.parts === 3 && x.marketplace.part === i + 1 && x.status === 'baru'), JSON.stringify(b.marketplace));
+    expect(/Bahagian 2\/3/.test(b.notes) && /Bahagian 1\/3/.test(a.notes) && b.vendorStatus === 'diterima', b.notes);
+  });
+  await T('Sahkan item disalin ke semua bahagian; Rider bahagian 2 ambil & selesai — status kedai "selesai" hanya bila semua bahagian selesai', async () => {
+    await call('updateVendorOrderStatus', 'V1', { orderId: mid, action: 'check', item: 'i0' });
+    expect((await val('orders/' + mid + '_3/vendorCheck/done')) === 1, 'vendorCheck');
+    await call('updateVendorOrderStatus', 'V1', { orderId: mid, action: 'ready' });
+    await db.ref().update({ ['riders/R2']: { approved: true, online: true, wallet: 0 }, ['orders/' + mid + '_2/riderUid']: 'R2', ['orders/' + mid + '_2/status']: 'diterima' });
+    await call('riderUpdateOrderStatus', 'R2', { orderId: mid + '_2', action: 'pickup' });
+    await call('riderUpdateOrderStatus', 'R2', { orderId: mid + '_2', action: 'complete' });
+    const v = await val('vorders/V1/' + mid);
+    expect(v.rp && v.rp.p2 === 'selesai' && v.riderStatus === 'diambil' && !(await val('vorders/V1/' + mid + '_2')), JSON.stringify(v.rp) + v.riderStatus);
+  });
   await T('Pesanan biasa tidak terjejas (had 50 & stok kekal)', async () => {
+
     await db.ref('vshops/V1/open').set(true);
     await fails(mk('C1', { vendorUid: 'V1', orderId: 'pkNorm0001', delivery: false, order: { name: 'Pelanggan', phone: '0123456789', pay: 'online', items: { i0: { id: 'm1', q: 11 } }, notes: '[AMBIL SENDIRI] ' } }), 'failed-precondition', /Stok/);
     const r = await mk('C1', { vendorUid: 'V1', orderId: 'pkNorm0002', delivery: false, order: { name: 'Pelanggan', phone: '0123456789', pay: 'online', items: { i0: { id: 'm1', q: 2 } }, notes: '[AMBIL SENDIRI] ' } });

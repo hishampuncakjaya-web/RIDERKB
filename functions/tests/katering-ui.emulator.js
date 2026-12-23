@@ -33,7 +33,7 @@ http.createServer((q, s) => { const ch = []; q.on('data', (c) => ch.push(c)); q.
   J(404, {});
 }); }).listen(8091);
 
-const R = []; const T = async (n, f) => { try { await f(); R.push(['PASS', n]); } catch (e) { R.push([BEFORE ? 'GAGAL(sebelum)' : 'FAIL', n, String(e && e.message || e).split('\n')[0]]); } };
+const R = []; const T = async (n, f) => { try { await f(); R.push(['PASS', n]); } catch (e) { R.push([BEFORE ? 'GAGAL(sebelum)' : 'FAIL', n, String(e && e.message || e).split('\n')[0] + ' @' + ((String(e && e.stack).match(/katering-ui\.emulator\.js:(\d+)/) || [])[1] || '')]); } };
 const ok = (c, m) => { if (!c) throw new Error(m || 'assert'); };
 http.createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]); const f = path.join(ROOT, u === '/' ? 'index.html' : u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
   const t = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' }[path.extname(f)] || 'application/octet-stream'; s.writeHead(200, { 'content-type': t }); fs.createReadStream(f).pipe(s); }).listen(8088);
@@ -87,7 +87,7 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     await v.waitForFunction(() => /disimpan/.test(document.getElementById('toast').textContent), null, { timeout: 15000 });
     const c = await dbGet('vshops/' + vUid + '/pukal'); ok(c && c.on === true && c.min === 30 && c.notice === 48, JSON.stringify(c));
   });
-  const p = await page();
+  const p = await (async () => { const c = await ctx({ viewport: { width: 390, height: 844 }, geolocation: { latitude: 6.135, longitude: 102.245 }, permissions: ['geolocation'] }); const pg = await c.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); return pg; })();
   await T('Pelanggan: kad Tempahan Pukal di kedai → hantar permintaan 40 pax (kuantiti melebihi stok harian)', async () => {
     await goto(p, 'customer-shop.html'); await login(p, 'pelanggan.pukal@example.test'); await p.reload();
     await p.waitForSelector('.mk-card[data-u]', { timeout: 60000 }); await p.click('.mk-card[data-u]');
@@ -98,32 +98,44 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     await p.evaluate(() => document.querySelector('#pkEv [data-ev="tahlil"]').click());
     ok(/RM\s?500\.00/.test(await p.textContent('#pkEst')), await p.textContent('#pkEst'));   // (9+1)*40 + (1.5+1)*40 = 400 + 100 → harga pelanggan biasa
     if (SHOTS) await p.screenshot({ path: SHOTS + '/k-sheet.png' });
-    await p.click('#pkGo'); await p.waitForFunction(() => !document.getElementById('pkSheet'), null, { timeout: 30000 });
+    const hit = await p.evaluate(() => { const b = document.getElementById('pkGo'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e === b ? 'ok' : (e ? e.tagName + '#' + e.id + '.' + e.className : 'null') + ' r=' + JSON.stringify(r); });
+    ok(hit === 'ok', 'butang dilindungi: ' + hit);
+    await p.fill('#pkNm', 'Pelanggan Pukal'); await p.fill('#pkPh', '0123456789');
+    await p.evaluate(() => document.getElementById('pkGo').click());
+    try { await p.waitForFunction(() => !document.getElementById('pkSheet'), null, { timeout: 30000 }); } catch (e) { throw new Error('borang: ' + (await p.textContent('#pkErr'))); }
     const L = await dbGet('pukalC/' + cUid); ok(L && Object.keys(L).length === 1, 'indeks');
   });
   let rid;
   await T('Vendor: permintaan dipaparkan → Terima dengan nota', async () => {
     await v.evaluate(() => loadPK()); await v.waitForSelector('#pkCard [data-pkok]', { timeout: 30000 });
     const t = await v.textContent('#pkCard'); ok(/40 pax · Tahlil/.test(t) && /40× Nasi Minyak Ayam/.test(t) && /1 baharu/.test(t), t.slice(0, 300));
-    v.once('dialog', (d) => d.accept('Insya-Allah siap'));
-    await v.click('#pkCard [data-pkok]'); await v.waitForFunction(() => /menunggu bayaran/i.test(document.getElementById('pkCard').textContent), null, { timeout: 30000 });
-    rid = Object.keys(await dbGet('pukalC/' + cUid))[0]; ok((await dbGet('pukal/' + rid + '/status')) === 'terima', 'status');
+    const ans = ['2', 'Insya-Allah siap']; const dh = (d) => d.accept(ans.shift() || ''); v.on('dialog', dh);   // bilangan rider, kemudian nota
+    await v.evaluate(() => document.querySelector('#pkCard [data-pkok]').click()); await v.waitForFunction(() => /menunggu bayaran/i.test(document.getElementById('pkCard').textContent), null, { timeout: 30000 });
+    v.off('dialog', dh); rid = Object.keys(await dbGet('pukalC/' + cUid))[0]; ok((await dbGet('pukal/' + rid + '/status')) === 'terima' && (await dbGet('pukal/' + rid + '/riders')) === 2, 'status/riders');
     if (SHOTS) await v.evaluate(() => document.getElementById('pkCard').scrollIntoView()), await v.screenshot({ path: SHOTS + '/k-vendor.png' });
   });
   await T('Pelanggan: "Tempahan pukal saya" → Teruskan & bayar: Tunai dibuang, item & masa dikunci', async () => {
     await p.goto('http://127.0.0.1:8088/customer-shop.html'); await p.waitForSelector('#pkHomeBox [data-pkgo]', { timeout: 60000 });
-    ok(/Diterima kedai/.test(await p.textContent('#pkHomeBox')) && /Insya-Allah siap/.test(await p.textContent('#pkHomeBox')), await p.textContent('#pkHomeBox'));
+    ok(/2 rider/.test(await p.textContent('#pkHomeBox')) && /Diterima kedai/.test(await p.textContent('#pkHomeBox')) && /Insya-Allah siap/.test(await p.textContent('#pkHomeBox')), await p.textContent('#pkHomeBox'));
     if (SHOTS) await p.screenshot({ path: SHOTS + '/k-home.png' });
-    await p.click('#pkHomeBox [data-pkgo]'); await p.waitForSelector('#jdBox .pk-on', { timeout: 30000 });
+    await p.evaluate(() => document.querySelector('#pkHomeBox [data-pkgo]').click()); await p.waitForSelector('#jdBox .pk-on', { timeout: 30000 });
     ok(!(await p.$('#pay [data-p="cash"]')) && /Bayar tempahan pukal/.test(await p.textContent('#go')) && /40 pax/.test(await p.textContent('#jdBox')) && /40× Nasi Minyak Ayam/.test(await p.textContent('.checkout-lines')), 'checkout');
     if (SHOTS) await p.screenshot({ path: SHOTS + '/k-checkout.png', fullPage: true });
+    ok(!(await p.$('#addrBox.hide')), 'mod hantar dipilih automatik');
+    await p.fill('#addr', 'Dewan Orang Ramai Taman Ujian'); await p.focus('#nm'); await new Promise((r) => setTimeout(r, 1500)); await p.evaluate(() => document.getElementById('gps').click());
+    await p.waitForFunction(() => /2 rider ×/.test(document.getElementById('feeRow').textContent), null, { timeout: 30000 });
+    const fr = await p.textContent('#feeRow'); ok(/2 rider × RM\s?5\.00 = RM\s?10\.00/.test(fr) && /RM\s?510\.00/.test(await p.textContent('#go')), fr + ' | ' + await p.textContent('#go'));
+    if (SHOTS) await p.evaluate(() => document.getElementById('feeRow').scrollIntoView({ block: 'center' })), await p.screenshot({ path: SHOTS + '/k-fee.png' });
     await p.fill('#nm', 'Pelanggan Pukal'); await p.fill('#ph', '0123456789');
+    const dbg = await p.evaluate(() => JSON.stringify({ q: typeof quote !== 'undefined' && quote, g: typeof geo !== 'undefined' && geo, m: typeof QM !== 'undefined' && QM }));
     await p.evaluate(() => document.getElementById('go').click());
     let st = null; for (let i = 0; i < 30; i++) { st = await dbGet('pukal/' + rid); if (st && st.status === 'dipesan') break; await new Promise((r) => setTimeout(r, 1000)); }
-    ok(st.status === 'dipesan' && st.orderId, JSON.stringify(st));
-    const o = await dbGet('vorders/' + vUid + '/' + st.orderId); ok(o && o.pay === 'online' && o.pukal.pax === 40 && o.sched.kind === 'pukal' && o.total === 500 && o.preOk === true, JSON.stringify(o).slice(0, 300));
+    ok(st.status === 'dipesan' && st.orderId, 'ralat checkout: ' + dbg + ' ' + (await p.textContent('#err').catch(() => '?')) + ' | ' + st.status);
+    const o = await dbGet('vorders/' + vUid + '/' + st.orderId); ok(o && o.pay === 'online' && o.pukal.pax === 40 && o.sched.kind === 'pukal' && o.total === 500 && o.riders === 2 && o.fee === 10 && o.preOk === true, JSON.stringify(o).slice(0, 300));
   });
   await T('Vendor: pesanan ditanda Tempahan pukal · 40 pax', async () => {
+    const oid = (await dbGet('pukal/' + rid)).orderId;   // simulasi: Admin sahkan bayaran Transfer/QR (vendor hanya nampak selepas itu)
+    await dbPut('vorders/' + vUid + '/' + oid + '/payHold', null); await dbPut('vorders/' + vUid + '/' + oid + '/paymentStatus', 'paid');
     await v.reload(); await v.waitForFunction(() => !document.getElementById('app').classList.contains('hide'), null, { timeout: 60000 });
     await v.waitForSelector('.jd-tag', { state: 'attached', timeout: 60000 });
     ok(/Tempahan pukal · 40 pax/.test(await v.evaluate(() => [...document.querySelectorAll('.jd-tag')].map((e) => e.textContent).join(' '))), 'tag');

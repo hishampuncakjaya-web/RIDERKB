@@ -206,9 +206,9 @@ async function getQuote(){
 const SMALL_MIN=10, SMALL_FEE=0;                 // dimansuhkan: polisi baharu guna markup RM1/unit (bawah RM10). Order lama yang ada caj kecil masih dipaparkan betul
 const smallOf=t=>t<SMALL_MIN?SMALL_FEE:0;
 function refreshFee(){
-  const r=$('#feeRow'), g=$('#go'); if(!r||!g||g.disabled) return; const s=sums(), sm=smallOf(s.total), hq=QM==='hantar'&&quote, tot=r2(s.total+sm+(hq?quote.fee:0));
+  const r=$('#feeRow'), g=$('#go'); if(!r||!g||g.disabled) return; const s=sums(), sm=smallOf(s.total), hq=QM==='hantar'&&quote, nR=(PK&&PK.riders>1)?PK.riders:1, tot=r2(s.total+sm+(hq?quote.fee*nR:0));
   let h=''; if(sm) h+=`<div class="row"><span>Caj pesanan kecil <small class="mut">(bawah ${rm(SMALL_MIN)})</small></span><span>${rm(sm)}</span></div>`;
-  if(hq) h+=`<div class="row"><span>🛵 Upah rider <small class="mut">(${quote.km} km${quote.est?', anggaran':''})</small></span><span>${rm(quote.fee)}</span></div>`;
+  if(hq) h+=`<div class="row"><span>🛵 Upah rider <small class="mut">(${quote.km} km${quote.est?', anggaran':''})</small></span><span>${nR>1?nR+' rider × '+rm(quote.fee)+' = '+rm(r2(quote.fee*nR)):rm(quote.fee)}</span></div>`;
   if(sm||hq) h+=`<div class="row"><span><b>Jumlah bayar</b></span><span><b>${rm(tot)}</b></span></div>`;
   r.innerHTML=h; g.textContent=(PK?'🍱 Bayar tempahan pukal · ':SCH!=null?'🗓️ Hantar pra-pesanan · ':'🛒 Hantar pesanan · ')+rm(tot);
 }
@@ -367,7 +367,7 @@ async function pkSheet(){
   const c=pkCfg(shop), I=items(); let nm='',ph=''; try{ const d=JSON.parse(localStorage.getItem('rkb')||'null')||{}; nm=d.n||''; ph=d.p||'' }catch(_){}
   const minD=new Date(Date.now()+c.notice*3600e3+8*3600e3).toISOString().slice(0,10), maxD=new Date(Date.now()+30*864e5+8*3600e3).toISOString().slice(0,10);
   const q={}; let ev='kenduri', dlv=true;
-  const w=document.createElement('div'); w.id='pkSheet'; w.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center';
+  const w=document.createElement('div'); w.id='pkSheet'; w.style.cssText='position:fixed;inset:0;z-index:99000;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center';
   const est=()=>r2(Object.entries(q).reduce((a,[k,n])=>a+(menu[k]?RKB.vPrice(base(menu[k]))*n:0),0));
   w.innerHTML=`<div class="pk-sh"><b style="font-size:18px">🍱 Tempahan Pukal · ${esc(RKB.up(shop.name))}</b>
     <div class="mut" style="margin:4px 0 10px">Hantar permintaan dahulu — <b>tiada bayaran</b> sehingga kedai menerima. Minimum ${c.min} pax · notis ${c.notice} jam.</div>
@@ -402,7 +402,7 @@ async function pkHome(){
     let box=$('#pkHomeBox'); if(!L.length){ if(box) box.remove(); return }
     if(!box){ box=document.createElement('div'); box.id='pkHomeBox'; const root=$('#v'); if(!root) return; root.insertBefore(box,root.querySelector(':scope > .mk-h')||root.firstChild) }
     box.innerHTML=`<div class="mk-h">🍱 Tempahan pukal saya</div><div class="card" style="padding:6px 12px">${L.map(x=>{ const s=PKST[x.status]||[x.status,'x'];
-      return `<div class="pk-row"><div><b>${esc(x.shop)} · ${x.pax} pax</b><span>${esc(x.label)} · ${esc(x.evN)}</span><span class="pk-st ${s[1]}">${s[0]}</span>${x.reply?`<span class="mut">Kedai: “${esc(x.reply)}”</span>`:''}</div><div class="pk-acts">${x.status==='terima'?`<button type="button" class="btn sm" data-pkgo="${esc(x.id)}">Teruskan & bayar</button>`:''}${x.status==='minta'||x.status==='terima'?`<button type="button" class="btn gry sm" data-pkx="${esc(x.id)}">Batal</button>`:''}</div></div>` }).join('')}</div>`;
+      return `<div class="pk-row"><div><b>${esc(x.shop)} · ${x.pax} pax</b><span>${esc(x.label)} · ${esc(x.evN)}${x.riders>1?' · 🛵 '+x.riders+' rider':''}</span><span class="pk-st ${s[1]}">${s[0]}</span>${x.reply?`<span class="mut">Kedai: “${esc(x.reply)}”</span>`:''}</div><div class="pk-acts">${x.status==='terima'?`<button type="button" class="btn sm" data-pkgo="${esc(x.id)}">Teruskan & bayar</button>`:''}${x.status==='minta'||x.status==='terima'?`<button type="button" class="btn gry sm" data-pkx="${esc(x.id)}">Batal</button>`:''}</div></div>` }).join('')}</div>`;
     box.onclick=async e=>{ const g=e.target.closest('[data-pkgo]'), x=e.target.closest('[data-pkx]');
       try{ if(g){ const q=L.find(y=>y.id===g.dataset.pkgo); if(q) await pkGo(q) }
         else if(x){ if(!confirm('Batalkan permintaan tempahan pukal ini?')) return; await MYRIDERKU_V81.katering('batal',{id:x.dataset.pkx}); toast('Dibatalkan.'); pkHome() } }catch(err){ toast(err.message) } };
@@ -432,7 +432,7 @@ function jdSlots(i){
   return out.map(x=>{ if(rd&&x.at>=rd.iftarAt-72e5&&x.at<=rd.iftarAt) x.k='berbuka'; return x })
     .filter(x=>x.at>=now+JD.ahead*6e4&&x.at<=now+3*JDAY&&(x.k!=='sahur'||(x.at>=rd.imsakAt-9e6&&x.at<=rd.imsakAt-9e5))&&!seen.has(x.at)&&seen.add(x.at)).sort((a,b)=>a.at-b.at);
 }
-async function jdFill(){ try{ const box=$('#jdBox'); if(!box||!shop) return; if(PK){ box.innerHTML=`<div class="card pk-on">🍱 <b>Tempahan pukal · ${esc(PK.label)}</b><div class="mut" style="margin-top:4px">${PK.pax} pax · ${esc(PK.evN)}. Wajib bayar dahulu (Transfer / QR). Tidak boleh dibatalkan dalam tempoh 24 jam sebelum majlis.</div></div>`; return } await jdLoad(); if(!JDok()||shop.pre!==true||!$('#jdBox')) return;
+async function jdFill(){ try{ const box=$('#jdBox'); if(!box||!shop) return; if(PK){ box.innerHTML=`<div class="card pk-on">🍱 <b>Tempahan pukal · ${esc(PK.label)}</b><div class="mut" style="margin-top:4px">${PK.pax} pax · ${esc(PK.evN)}${PK.riders>1?' · dihantar oleh '+PK.riders+' rider (upah × '+PK.riders+')':''}. Wajib bayar dahulu (Transfer / QR). Tidak boleh dibatalkan dalam tempoh 24 jam sebelum majlis.</div></div>`; return } await jdLoad(); if(!JDok()||shop.pre!==true||!$('#jdBox')) return;
   const days=[0,1,2].filter(i=>jdSlots(i).length); if(!days.length) return;
   const closed=shop.open!==true;
   const all=days.flatMap(i=>jdSlots(i));
@@ -598,6 +598,7 @@ function checkout(){
   geo=null; quote=null; QM='ambil'; qSeq++;
   $('#addr').addEventListener('change',()=>{ geo=null; getQuote() });
   $('#gps').onclick=()=>{ if(!navigator.geolocation){ $('#gpsT').textContent='Peranti tak sokong lokasi.'; return } $('#gpsT').textContent='Mengesan…'; navigator.geolocation.getCurrentPosition(p=>{ geo=[+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)]; $('#gpsT').textContent='✅ Lokasi dikesan'; if(!$('#addr').value.trim()) $('#addr').value='Lokasi GPS saya ('+geo.join(', ')+')'; getQuote() },()=>{ $('#gpsT').textContent='Tak dapat akses lokasi. Taip alamat sahaja.' },{enableHighAccuracy:true,timeout:12000}) };
+  if(PK&&PK.delivery){ const hb=$('#mode [data-m="hantar"]'); if(hb) hb.click(); }   /* 🍱 ikut pilihan semasa permintaan */
   $('#go').onclick=()=>place({get mode(){return mode},get pay(){return pay}},s); refreshFee();
 }
 async function place(st,s){

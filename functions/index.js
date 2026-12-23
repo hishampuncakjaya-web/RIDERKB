@@ -210,7 +210,7 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
     });
     if (out !== "ok") throw new HttpsError("failed-precondition", { "not-owned": "Pesanan ini bukan milik kedai anda.", "bad-state": "Item hanya boleh disahkan semasa pesanan sedang disediakan.", "no-item": "Item tidak ditemui dalam pesanan." }[out] || "Gagal.");
     const del = await db.ref("orders/" + orderId).once("value");
-    if (ownsDel(del.val())) await db.ref("orders/" + orderId + "/vendorCheck").set(prog);
+    if (ownsDel(del.val())) { await db.ref("orders/" + orderId + "/vendorCheck").set(prog); await syncParts(uid, orderId, { vendorCheck: prog }, false); }
     return { ok: true, orderId, action, check: prog };
   }
   if (!transitions[action]) throw new HttpsError("invalid-argument", "Tindakan Vendor tidak sah.");
@@ -324,7 +324,7 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
   }
   let offerFor = null;
   if (action === "accept" && snapshot && snapshot.delivery === true) {
-    try { if ((await mk.createDeliveryForMarketplace(uid, orderId)).created) offerFor = orderId; }
+    try { const cd = await mk.createDeliveryForMarketplace(uid, orderId); if (cd.created) offerFor = cd.ids && cd.ids.length ? cd.ids : [orderId]; }
     catch (e) { console.error("createDeliveryForMarketplace", orderId, e); }
   }
   const del = await db.ref("orders/" + orderId).once("value");
@@ -333,7 +333,11 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
     if (action === "accept") up.vendorCheck = { done: 0, total: Object.keys((snapshot && snapshot.items) || {}).length };
     await db.ref("orders/" + orderId).update(up);
   }
-  if (offerFor) await dispatchApi.offer(orderId, Object.assign({}, del.val(), { vendorStatus: next })).catch((e) => console.error("offer", orderId, e));
+  await syncParts(uid, orderId, ownsDel(del.val()) ? { vendorStatus: next, ...(action === "accept" ? { vendorCheck: { done: 0, total: Object.keys((snapshot && snapshot.items) || {}).length } } : {}) } : null, ["cancel", "reject"].includes(action));
+  if (offerFor) for (const id of offerFor) {
+    const dv = id === orderId ? del.val() : (await db.ref("orders/" + id).once("value")).val();
+    if (dv) await dispatchApi.offer(id, Object.assign({}, dv, { vendorStatus: next })).catch((e) => console.error("offer", id, e));
+  }
   if (action === "complete") { try { await settleApi.settleMarketplace(uid, orderId); } catch (e) { console.error("settleMarketplace", orderId, e); } }
   return { ok: true, orderId, action };
 });
@@ -388,6 +392,20 @@ function escrowVendorPay(o) {
   return money(o.vendorSub || 0);
 }
 
+/** 🍱 Pukal berbilang rider: salin status kedai ke penghantaran bahagian 2..n; batal bahagian yang belum diambil bila pesanan kedai dibatalkan.
+    Bahagian tambahan sentiasa bayar online (tiada tunai/kunci wallet), jadi pembatalan tidak menyentuh wallet. */
+async function syncParts(vendorUid, orderId, up, cancel) {
+  try {
+    const n = Number((await db.ref("vorders/" + vendorUid + "/" + orderId + "/riders").once("value")).val()) || 1;
+    for (let i = 2; i <= Math.min(5, n); i++) {
+      const ref = db.ref("orders/" + orderId + "_" + i), o = (await ref.once("value")).val();
+      if (!o || !o.marketplace || o.marketplace.vendorUid !== vendorUid || o.marketplace.oid !== orderId) continue;
+      if (up) await ref.update(up);
+      if (cancel && !["diambil", "selesai"].includes(o.status) && o.status !== "batal") await ref.update({ status: "batal", reason: "Pesanan kedai dibatalkan", t: Object.assign({}, o.t || {}, { batal: Date.now() }) });
+    }
+  } catch (e) { console.error("syncParts", orderId, e); }
+}
+
 /** Rider status updates are server-validated; COD reservation is released atomically on completion. */
 exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
   const uid = requireAuth(req);
@@ -406,7 +424,7 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
     if (order.status !== expected) { outcome='bad-transition'; return; }
     if (action === 'complete' && order.pay === 'cash' && !(req.data && req.data.cashConfirmed === true)) { outcome = 'cash-unconfirmed'; return; }   // Rider wajib sahkan tunai diterima
     if (action === 'pickup' && order.marketplace && order.marketplace.vendorUid) {   // Rider ambil hanya selepas kedai sahkan semua item & tanda Siap
-      const vo = root.vorders && root.vorders[order.marketplace.vendorUid] && root.vorders[order.marketplace.vendorUid][orderId];
+      const vo = root.vorders && root.vorders[order.marketplace.vendorUid] && root.vorders[order.marketplace.vendorUid][order.marketplace.oid || orderId];   // pukal: bahagian 2..n merujuk pesanan kedai asal
       if (!vo || !['siap', 'selesai'].includes(vo.status)) { outcome = vo && ['batal', 'ditolak'].includes(vo.status) ? 'vendor-cancelled' : 'vendor-not-ready'; return; }
     }
     const now = Date.now();
@@ -451,7 +469,15 @@ exports.riderUpdateOrderStatus = onCall({ region: REGION }, async (req) => {
   }
   const ord = tx.snapshot.val() && tx.snapshot.val().orders ? tx.snapshot.val().orders[orderId] : null;
   if (ord && ord.marketplace && ord.marketplace.vendorUid) {
-    db.ref('vorders/' + ord.marketplace.vendorUid + '/' + orderId).update({ riderStatus: action === 'pickup' ? 'diambil' : 'selesai', riderLoc: null }).catch(() => {});
+    const mp = ord.marketplace, oid = mp.oid || orderId;
+    if (mp.parts > 1) {   // 🍱 pukal: status Rider 'selesai' hanya bila SEMUA bahagian selesai
+      try {
+        await db.ref('vorders/' + mp.vendorUid + '/' + oid + '/rp/p' + (mp.part || 1)).set(action === 'pickup' ? 'diambil' : 'selesai');
+        const rp = (await db.ref('vorders/' + mp.vendorUid + '/' + oid + '/rp').once('value')).val() || {};
+        const all = Array.from({ length: mp.parts }, (_, i) => rp['p' + (i + 1)]);
+        await db.ref('vorders/' + mp.vendorUid + '/' + oid).update({ riderStatus: all.every((x) => x === 'selesai') ? 'selesai' : 'diambil', riderLoc: null });
+      } catch (e) { console.error('rp', orderId, e); }
+    } else db.ref('vorders/' + mp.vendorUid + '/' + orderId).update({ riderStatus: action === 'pickup' ? 'diambil' : 'selesai', riderLoc: null }).catch(() => {});
   }
   if (action === 'pickup' || action === 'complete') { try { await settleApi.escrowVendorPay(orderId); } catch (e) { console.error('escrowVendorPay', orderId, e); } }
   if (action === 'complete') {

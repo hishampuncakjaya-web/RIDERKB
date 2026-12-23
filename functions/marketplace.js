@@ -105,6 +105,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const name = text(src.name, 60), phone = text(src.phone, 20);
     if (name.length < 2 || phone.replace(/\D/g, '').length < 9) throw new HttpsError('invalid-argument', 'Nama dan telefon diperlukan.');
     let fee = null, km = 0, addr = '', lat = null, lng = null;
+    const nRiders = (pk && delivery) ? Math.min(5, Math.max(1, Math.round(+pk.pk.riders || 1))) : 1;
     const tag = String(src.notes || '').match(TAGRE);
     if (delivery) {
       lat = Number(src.lat); lng = Number(src.lng); addr = text(src.addr, 200); km = tag ? Number(tag[2]) : NaN;
@@ -112,6 +113,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       if (!(km > 0 && km <= 60)) throw new HttpsError('invalid-argument', 'Jarak penghantaran tidak sah.');
       km = Math.round(km * 10) / 10; fee = fin.deliveryFare(km, 'Motor');
       if (tag && Math.abs(Number(tag[1]) - fee) > 0.011) throw new HttpsError('failed-precondition', 'Upah penghantaran telah berubah. Sila semak semula.');
+      if (nRiders > 1) fee = r2(fee * nRiders);   // 🍱 pukal besar: setiap rider = satu penghantaran penuh (upah & formula biasa)
     }
     const now = Date.now();
     const lock = await tx(db.ref('ratelimit/mk_' + uid), (last) => (last && now - Number(last) < 15000) ? undefined : now);
@@ -125,6 +127,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       escrow: 1,                                              // Escrow wallet (Pengasas, Dis 2026): penyelesaian tunai melalui wallet
     };
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
+    if (delivery && nRiders > 1) Object.assign(od, { riders: nRiders, feeEach: r2(fee / nRiders) });
     if (sched) od.sched = { at: sched.at, kind: sched.kind };
     if (pk) Object.assign(od, { pukal: pk.pk, preOk: true, preOkAt: now });   // kedai sudah terima permintaan
     if (priced.vc) od.vc = priced.vc;   // paparan: kod, %, jumlah jimat (ditanggung Vendor)
@@ -223,9 +226,10 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const cfg = Number((await db.ref('publicConfig/walletMinCash').once('value')).val()) || 0;
     const cash = o.pay === 'cash', productTotal = r2(o.total + (o.small || 0));
     const fare = fin.deliveryFare(o.km, 'Motor');
+    const parts = (o.pay !== 'cash' && +o.riders > 1) ? Math.min(5, Math.round(+o.riders)) : 1;   // 🍱 pukal: beberapa rider (bayar online sahaja)
     const order = {
       ref: 'RKB-' + orderId.slice(0, 4).toUpperCase(), createdAt: Date.now(), status: 'baru', customerUid: o.customerUid,
-      service: 'Tapau Makanan', vehicle: 'Motor', marketplace: { vendorUid, ref: o.ref },
+      service: 'Tapau Makanan', vehicle: 'Motor', marketplace: Object.assign({ vendorUid, ref: o.ref }, parts > 1 ? { oid: orderId, part: 1, parts } : {}),
       pick: { lat: +sh.lat, lng: +sh.lng, addr: text(sh.name + (sh.addr ? ', ' + sh.addr : ''), 200) },
       drop: { lat: +o.lat, lng: +o.lng, addr: text(o.addr, 200) },
       notes: text('Ambil pesanan kedai ' + sh.name + ' #' + o.ref + (cash ? ' (KUTIP TUNAI RM' + r2(productTotal + fare).toFixed(2) + ': produk RM' + productTotal.toFixed(2) + ' + upah RM' + fare.toFixed(2) + ')' : ' (sudah dibayar online, tiada kutipan)'), 600),
@@ -243,7 +247,18 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (!newFormula) delete order.split;
     const claim = await tx(db.ref('orders/' + orderId), (cur) => (cur !== null ? undefined : order));
     if (claim.committed) await db.ref('orderContacts/' + orderId).set({ customerUid: o.customerUid, phone: o.phone, phoneKey: o.phoneKey || '' });
-    return { created: claim.committed };
+    const ids = claim.committed ? [orderId] : [];
+    if (claim.committed && parts > 1) {
+      for (let n = 2; n <= parts; n++) {
+        const pid = orderId + '_' + n, po = JSON.parse(JSON.stringify(order));
+        po.ref = order.ref + '-' + n; po.marketplace.part = n;
+        po.notes = text('Bahagian ' + n + '/' + parts + ' · ' + order.notes, 600);
+        const c2 = await tx(db.ref('orders/' + pid), (cur) => (cur !== null ? undefined : po));
+        if (c2.committed) { ids.push(pid); await db.ref('orderContacts/' + pid).set({ customerUid: o.customerUid, phone: o.phone, phoneKey: o.phoneKey || '' }); }
+      }
+      await db.ref('orders/' + orderId + '/notes').set(text('Bahagian 1/' + parts + ' · ' + order.notes, 600));
+    }
+    return { created: claim.committed, ids };
   };
 
   return api;
