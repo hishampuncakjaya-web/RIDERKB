@@ -104,9 +104,9 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=128"></script>
+<script src="v81-callables.js?v=129"></script>
 <script src="mrk-hebahan.js?v=2"></script>
-<script src="mrk-sokongan.js?v=2"></script>
+<script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=1"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="mrk-loc.js?v=1"></script>
@@ -735,8 +735,10 @@ function track(u,id){
     if(o.status==='selesai'){ h+=o.rating?`<div class="card"><div class="big">Terima kasih atas penilaian anda</div><div style="margin-top:6px">${STAR.repeat(Math.max(1,Math.min(5,+o.rating.stars||0)))}</div>${gReview()}</div>`:'<div class="card"><div class="big">Bagaimana pesanan anda?</div><div class="mut" style="margin:4px 0 6px">Penilaian anda membantu pelanggan lain dan kedai tempatan.</div><div id="stars" role="radiogroup" aria-label="Penilaian bintang">'+[1,2,3,4,5].map(n=>`<button class="star" data-n="${n}" type="button" aria-label="${n} bintang"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button>`).join('')+'</div><div id="rvBox" class="hide"><textarea class="f" id="rvTx" maxlength="140" rows="2" placeholder="Ulasan ringkas (pilihan): rasa, kebersihan, layanan…"></textarea><button class="btn full" id="rvGo" type="button" style="margin-top:8px">Hantar penilaian</button></div></div>'; }
     const roC={}; IL.forEach(i=>{ if(i&&i.id&&+i.q>0) roC[i.id]=(roC[i.id]||0)+(+i.q) });
     if(o.status==='selesai'&&sh) h+=`<div class="card ro-done"><div class="big">Suka pesanan ini?</div><div class="mut" style="margin:4px 0 2px">Pesan lagi dengan sekali tekan, atau kongsi kedai ini dengan keluarga dan rakan. Kongsian anda membantu peniaga tempatan.</div><div class="acts">${Object.keys(roC).length?`<button class="btn" id="roB" type="button">${SV(IC.again,18)} Pesan semula</button>`:''}<button class="btn gry" id="shB2" type="button">${SV(IC.share,18)} Kongsi kedai</button><button class="btn gry" id="favB2" type="button">${SV(IC.heart,18)} ${isFav(u)?'Kegemaran ✓':'Kegemaran'}</button>${Object.keys(roC).length?'<button class="btn gry hide" id="ulB" type="button">🔁 Ingatkan saya pesan semula</button>':''}</div></div>`;
+    if(['selesai','batal','tolak'].includes(o.status)||o.riderStatus==='diambil') h+=`<button type="button" class="btn gry hide" id="tnB" style="width:100%;margin-top:8px">📋 Ada masalah dengan pesanan ini? Buat tuntutan</button>`;
     h+='<div class="acts"><a class="btn gry" href="customer-shop.html">🏪 Semua kedai</a><a class="btn gry" href="customer.html">🛵 Hantar barang</a></div>';
     view(h);
+    const tnB=$('#tnB'); if(tnB&&window.MRKTuntutan){ MRKTuntutan.flagOn().then(on=>{ const u0=RKB.auth&&RKB.auth.currentUser; if(on&&u0&&!u0.isAnonymous) tnB.classList.remove('hide') }); tnB.onclick=()=>MRKTuntutan.open({role:'customer',orderId:id,v:u,ref:o.ref}) }
     const ks=$('#k1slot'); if(ks){ if(!K1EL){ K1EL=document.createElement('div'); K1Pay.mount(K1EL,{orderId:id,vendorUid:u}) } else if(K1EL._k1) K1EL._k1.refresh(); ks.appendChild(K1EL) }
     const roB=$('#roB'); if(roB) roB.onclick=()=>{ if(off) off(); reorder(u,roC) };
     const ulB=$('#ulB'); if(ulB){ loadFF().then(()=>{ if(FF.pesananBerulang) ulB.classList.remove('hide') }); ulB.onclick=()=>ulangSheet(u,roC,sh.name) }

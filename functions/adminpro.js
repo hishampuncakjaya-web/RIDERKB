@@ -14,7 +14,8 @@ const REVENUE = ['platform_fare', 'platform_markup'];          // bahagian MYRID
 const r2 = (n) => Math.round((+n || 0) * 100) / 100;
 const s = (v, n) => String(v == null ? '' : v).slice(0, n || 80);
 
-module.exports = (db, isAdmin) => {
+module.exports = (db, isAdmin, deps) => {
+  deps = deps || {};
   const api = {};
   const need = (req) => { if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.'); };
   const val = async (ref) => (await ref.once('value')).val() || {};
@@ -125,6 +126,9 @@ module.exports = (db, isAdmin) => {
       { k: 'reward', label: 'Ganjaran Affiliate menunggu kelulusan', sev: 'info', n: rewards.length, items: top(rewards), href: 'admin-kewangan.html#rwCard' },
       { k: 'fraud', label: 'Bendera anti-penipuan', sev: 'warn', n: Object.keys(flags).length, items: [], href: 'admin-kewangan.html#ffCard' },
     ];
+    if (deps.claims) {   // Pusat Tuntutan: tiket terbuka (merah jika ada yang lewat SLA)
+      try { const cs = await deps.claims(now); if (cs.n) actions.push({ k: 'claim', label: 'Tuntutan pengguna' + (cs.late ? ' (' + cs.late + ' lewat)' : ''), sev: cs.late ? 'crit' : 'warn', n: cs.n, items: top(cs.items), href: 'admin-tuntutan.html' }); } catch (e) { console.warn('claims summary', e.message); }
+    }
 
     recent.sort((a, b) => b.at - a.at);
     return {

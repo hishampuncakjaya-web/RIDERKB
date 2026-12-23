@@ -1061,6 +1061,8 @@ const katering = require("./katering")(db, requireAuth, isAdmin, { feat, push })
 exports.katering = onCall({ region: REGION }, katering.api.katering);
 const hot = require("./hot")(db, requireAuth, isAdmin, { feat, kawasan });
 exports.hot = onCall({ region: REGION }, hot.api.hot);
+const tuntutan = require("./tuntutan")(db, requireAuth, isAdmin, { feat, push, media: social.media });
+exports.tuntutan = onCall({ region: REGION, timeoutSeconds: 60 }, tuntutan.api.tuntutan);
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
@@ -1151,7 +1153,7 @@ exports.paymentStatus = onCall({ region: REGION }, payments.paymentStatus);
 exports.billplzWebhook = onRequest({ region: REGION, secrets: PAY_SECRETS }, payments.billplzWebhook);
 exports.adminReconcilePayments = onCall({ region: REGION, secrets: PAY_SECRETS }, payments.adminReconcilePayments);
 /* Admin Pro (Command Centre): papan pemuka, transaksi & audit — baca sahaja, Admin sahaja. */
-const adminPro = require("./adminpro")(db, isAdmin);
+const adminPro = require("./adminpro")(db, isAdmin, { claims: (t) => tuntutan.api.openSummary(t) });
 exports.adminOverview = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminOverview);
 exports.adminTransactions = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminTransactions);
 exports.adminAuditLog = onCall({ region: REGION }, adminPro.adminAuditLog);

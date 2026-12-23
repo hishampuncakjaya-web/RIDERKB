@@ -102,7 +102,7 @@
     var c = d.createElement('div'); c.className = 'msp'; c.id = 'mrkSokongan'; c.setAttribute('role', 'button'); c.tabIndex = 0;
     c.innerHTML = '<i>💬<b></b></i><div><strong>Hubungi Admin MYRIDERKU</strong><small></small></div><u>Chat ›</u>';
     c.onclick = open; c.onkeydown = function (e) { if (e.key === 'Enter') open(); };
-    anchor.parentNode.insertBefore(c, anchor); S.card = c; badge();
+    anchor.parentNode.insertBefore(c, anchor); S.card = c; badge(); try { if (g.MRKTuntutan) g.MRKTuntutan.card(S.role, c); } catch (_) {}   // Pusat Tuntutan (suis pusatTuntutan)
     d.addEventListener('visibilitychange', function () { if (!d.hidden) peek(); });
     peek(); loop();
     try { if (/[?&]sokongan=1/.test(location.search)) open(); } catch (_) {}
