@@ -110,6 +110,21 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     ok(/Jadi Super Gerai/.test(t) && /Pesanan selesai/.test(t) && /\b4\b/.test(t) && !/komisen|markup/i.test(t), t);
     if (SHOTS) await q.evaluate(() => document.getElementById('sgCard').scrollIntoView()), await q.screenshot({ path: SHOTS + '/g-vendor.png' });
   });
+  await T('Admin: butang "Kira sekarang" di Ciri → kira semula guna data sebenar', async () => {
+    const AEM = require('fs').readFileSync(__dirname + '/../index.js', 'utf8').match(/ADMIN_EMAIL\s*=\s*["']([^"']+)["']/)[1];
+    await mkUser(AEM, 'AdminRahsia1!');
+    const q = await (await ctx({ viewport: { width: 390, height: 844 } })).newPage(); q.on('dialog', (d) => d.accept());
+    await q.goto('http://127.0.0.1:8088/admin-ciri.html'); await q.waitForFunction(() => window.firebase && firebase.apps.length > 1, null, { timeout: 30000 });
+    await q.evaluate((e) => firebase.app('admin').auth().signInWithEmailAndPassword(e, 'AdminRahsia1!'), AEM);
+    await q.waitForSelector('[data-row="superGerai"] [data-sgnow]', { timeout: 90000 });
+    ok(!(await q.$('[data-row="wrapped"] [data-sgnow]')), 'butang muncul pada ciri lain');
+    await q.evaluate(() => document.querySelector('[data-sgnow]').click());
+    await q.waitForFunction(() => /Dikira ✓/.test((document.querySelector('[data-sgres]') || {}).textContent || ''), null, { timeout: 90000 });
+    const t = await q.textContent('[data-sgres]');
+    ok(/0 kedai layak · baharu 0 · hilang 1/.test(t), t);   // kedai tanpa pesanan sebenar kehilangan lencana
+    ok(!(await dbGet('superGerai/' + vUid)), 'lencana tidak dibuang');
+    if (SHOTS) { await q.evaluate(() => document.querySelector('[data-row="superGerai"]').scrollIntoView()); await q.screenshot({ path: SHOTS + '/g-admin.png' }); }
+  });
   await T('Suis MATI → tiada lencana & tiada pautan Menu Harian', async () => {
     for (const k of ['superGerai', 'menuHarian']) await flag(k, false);
     const q = await page(); await goto(q, 'customer-shop.html'); await q.waitForSelector('.mk-card.shop', { timeout: 90000 }); await q.waitForTimeout(3000);
