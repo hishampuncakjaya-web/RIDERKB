@@ -1027,6 +1027,9 @@ exports.rumah = onCall({ region: REGION }, rumah.api.rumah);
 /* 🗓️ Pesanan Dijadualkan & 🌙 Mod Ramadan (jadual.js). Suis: jadualPesanan, modRamadan. */
 const jadual = require("./jadual")(db, requireAuth, isAdmin, { feat, push, custguard: require("./lib/custguard") });
 exports.jadual = onCall({ region: REGION }, jadual.api.jadual);
+/* 🗺️ Peta Permintaan Rider (peta.js): data agregat ikut kawasan, tiada harga surge. Suis: petaPermintaan. */
+const peta = require("./peta")(db, requireAuth, isAdmin, { feat, kawasan });
+exports.petaRider = onCall({ region: REGION }, peta.api.petaRider);
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);

@@ -105,6 +105,7 @@
     adminKpi:['adminKpi',function(d){return d||{}}],
     rumah:['rumah',function(op,d){var o=d||{};o.op=op;return o}],
     jadual:['jadual',function(op,d){var o=d||{};o.op=op;return o}],
+    petaRider:['petaRider',function(d){return d||{}}],
     riderOsStatus:['riderOsStatus',function(){return {}}],
     riderSetUi:['riderSetUi',function(ui){return {ui:ui}}],
     adminRiderOs:['adminRiderOs',function(op,d){var o=d||{};o.op=op||'get';return o}],

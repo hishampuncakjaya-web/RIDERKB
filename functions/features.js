@@ -74,6 +74,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Butang Terima vendor (panggil Rider) dibuka 60 minit sebelum slot. Pra-pesanan Tunai hanya untuk pelanggan yang ada pesanan selesai. Harga & bayaran tidak berubah.' },
   { k: 'modRamadan', label: '🌙 Mod Ramadan (Bazar Ramadan, slot sebelum berbuka & sahur, kiraan waktu berbuka)', built: true, def: false,
     needs: 'Sudah dibina. Tetapkan tarikh & waktu berbuka/imsak di bawah sebelum menghidupkan. Waktu ialah anggaran — rujuk jadual rasmi.' },
+  { k: 'petaPermintaan', label: '🗺️ Peta Permintaan Rider (kawasan perlukan rider, waktu biasa sibuk)', built: true, def: false,
+    needs: 'Sudah dibina. Data agregat ikut kawasan sahaja (tiada alamat/nama). Tiada harga surge — upah tidak berubah; panduan, bukan jaminan tugasan.' },
   { k: 'wrapped', label: '🎁 MYRIDERKU Wrapped (ringkasan tahunan untuk dikongsi)', built: true, def: false,
     needs: 'Sudah dibina. Dikira dari pesanan selesai sebenar; kad boleh dikongsi ke WhatsApp. Tiada wang atau kadar komisen dipaparkan.' },
   { k: 'pindahWang', label: 'Pindah Wang', built: false, needs: 'Belum dibina — perlu polisi, keselamatan & kelulusan Pengasas.' },
