@@ -190,7 +190,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=134"></script>
+<script src="v81-callables.js?v=135"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=2"></script>
 <script src="mrk-sokongan.js?v=3"></script><script src="mrk-tuntutan.js?v=3"></script><script src="mrk-kedaipro.js?v=1"></script>
@@ -589,6 +589,7 @@ function card(o){
   ${o.paff&&+o.paff.sen>0?`<div class="mut" style="margin-top:4px">🤝 Jualan melalui MYRIDERKU Affiliate (kod ${esc(o.paff.code)}). Komisen ${rm(o.paff.sen/100)} ikut kadar yang anda tetapkan, ditolak daripada wallet hanya selepas pesanan selesai dan diluluskan Admin.</div>`:''}
   ${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}
   ${o.addr&&!closed?`<div class="mut">Alamat: ${esc(o.addr)}</div>`:''}
+  ${o.servis?`<div style="margin-top:6px;padding:8px 10px;border-radius:12px;background:#FFF7E6;border:1px solid #F6D18A">🛠️ <b>SERVIS RUMAH · ${esc(o.servis.label)}</b>${closed?'':`<br>📍 ${esc(o.servis.alamat)} · <a href="https://www.google.com/maps/dir/?api=1&destination=${+o.servis.lat},${+o.servis.lng}" target="_blank" rel="noopener">Navigasi</a>${o.servis.nota?'<br>📝 '+esc(o.servis.nota):''}`}</div>`:''}
   ${closed?`<div class="mut" style="margin-top:6px">${esc(RKB.up(o.name)||'PELANGGAN')} · Maklumat hubungan & alamat disembunyikan selepas pesanan ditutup.</div>`:`<div class="mut" style="margin-top:6px">${esc(RKB.up(o.name))}${o.vipT?' <b title="Pelanggan setia MYRIDERKU">'+({perak:'🥈 VIP Perak',emas:'🥇 VIP Emas',platinum:'💎 VIP Platinum'}[o.vipT]||'')+'</b>':''} · <a href="https://wa.me/${esc(ph)}" target="_blank" rel="noopener">${esc(o.phone)}</a></div>`}
   ${(o.riderUid||o.riderName)&&!['selesai','ditolak','batal'].includes(o.status)?`<details class="rider-assigned-card" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft,rgba(0,0,0,.03))"><summary style="cursor:pointer;font-weight:800">🛵 ${esc(RKB.up(o.riderName)||'Rider ditugaskan')} · Lihat butiran</summary><div style="margin-top:7px"><b>${esc(RKB.up(o.riderName)||'Rider')}</b></div><div class="mut">${esc(o.riderPlate||'No. pendaftaran belum direkod')} · ${esc(o.riderStatus||'Dalam proses penghantaran')}</div>${o.riderPhone?`<div class="acts"><a class="btn blu sm" href="tel:${esc(String(o.riderPhone))}">📞 Telefon Rider</a><a class="btn grn sm" target="_blank" rel="noopener" href="https://wa.me/${esc(R.tel(o.riderPhone))}">💬 WhatsApp</a></div>`:''}${o.riderLoc&&o.riderLoc.t?`<div class="mut" style="margin-top:5px">📍 Lokasi ${Date.now()-(+o.riderLoc.t)>90000?'tidak terkini':'dikemas kini '+esc(R.ago(o.riderLoc.t))}</div>`:'<div class="mut">Lokasi langsung belum dikongsi kepada Vendor.</div>'}</details>`:''}
   ${w.length?'<div class="warn">⚠️ Semak sebelum terima:<br>'+w.map(esc).join('<br>')+'</div>':''}
@@ -927,4 +928,5 @@ function imgNudge(){ const el=document.getElementById('imgNudge'); if(!el) retur
 <script>/* 🏭 Pasar Borong: pautan hanya dipapar bila ciri AKTIF (tiada butang hiasan) */
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!f.pasarBorong||document.getElementById('boLink'))return;var a=document.createElement('a');a.id='boLink';a.href='borong.html#pembekal';a.className='bo-link';a.style.cssText='display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none;font-weight:700';a.innerHTML='<span style="font-size:24px">🏭</span><span style="flex:1">Pasar Borong<br><small style="font-weight:500;color:#8A7A78">Jual stok secara pukal kepada kedai lain sebagai pembekal disahkan</small></span><span>›</span>';g.parentNode.insertBefore(a,g.nextSibling)}).catch(function(){})})();
 </script>
+<script src="mrk-titik.js?v=1"></script>
 </body></html>

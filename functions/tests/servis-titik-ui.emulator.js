@@ -1,0 +1,133 @@
+/* MYRIDERKU — Ujian UI (emulator): Servis Rumah + Titik Ambil. Tiada sambungan LIVE. */
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const ROOT = process.env.ROOT || path.join(__dirname, '..', '..'), FB = process.env.FIREBASE_SDK_DIR, SHOTS = process.env.SHOTS || '';
+const NS = 'demo-myriderku', PROJ = 'demo-myriderku';
+const R = []; const T = async (n, f) => { try { await f(); R.push(['PASS', n]); } catch (e) { R.push(['FAIL', n, String(e && e.message || e).split('\n').slice(0, 6).join(' ~ ').slice(0, 700)]); } };
+const ok = (c, m) => { if (!c) throw new Error(m || 'assert'); };
+http.createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]); const f = path.join(ROOT, u === '/' ? 'index.html' : u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
+  const t = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' }[path.extname(f)] || 'application/octet-stream'; s.writeHead(200, { 'content-type': t }); fs.createReadStream(f).pipe(s); }).listen(8088);
+const cfgPatch = `;(function(){window.RKB_CFG.apiUrl='';var C=window.RKB_CFG.firebase;C.projectId='${PROJ}';C.databaseURL='https://${NS}.firebaseio.com';C.authDomain='localhost';window.MYRIDERKU_FN_BASE='http://127.0.0.1:5001/${PROJ}/asia-southeast1/';
+var o=firebase.initializeApp.bind(firebase);firebase.initializeApp=function(c,n){var a=o(c,n);try{a.auth().useEmulator('http://127.0.0.1:9099',{disableWarnings:true})}catch(e){}try{a.database().useEmulator('127.0.0.1',9000)}catch(e){}try{a.functions('asia-southeast1').useEmulator('127.0.0.1',5001)}catch(e){};return a}})();`;
+const dbUrl = (p) => `http://127.0.0.1:9000/${p}.json?ns=${NS}&access_token=owner`;
+const dbGet = async (p) => (await fetch(dbUrl(p))).json();
+const dbPut = async (p, v) => fetch(dbUrl(p), { method: 'PUT', body: JSON.stringify(v) });
+const authApi = (ep, b) => fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/${ep}?key=fake`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer owner' }, body: JSON.stringify(b) }).then((r) => r.json());
+async function mkUser(email, pw) { const r = await authApi('accounts:signUp', { email, password: pw }); await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJ}/accounts:update`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer owner' }, body: JSON.stringify({ localId: r.localId, emailVerified: true }) }); return r.localId; }
+const LF = process.env.LEAFLET_DIR || '';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (Date.now() < end) { v = await fn(); if (v) return v; await wait(400); } throw new Error('masa tamat: ' + what + ' ' + JSON.stringify(v)); }
+
+(async () => {
+  { const r = await fetch(`http://127.0.0.1:9000/.settings/rules.json?ns=${NS}`, { method: 'PUT', headers: { authorization: 'Bearer owner' }, body: fs.readFileSync(ROOT + '/rules-candidates/database.rules.V93_CANDIDATE.json', 'utf8') }); if (!r.ok) throw new Error('rules ' + r.status); }
+  const br = await chromium.launch(); const errs = [];
+  async function ctx(rider) {
+    const c = await br.newContext({ serviceWorkers: 'block', isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1 });
+    await c.addInitScript(() => { try { sessionStorage.setItem('rkb_skip_install', '1'); } catch (e) {} });
+    if (rider) await c.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} });   // app Rider dipasang (PWA)
+    await c.route('https://www.gstatic.com/firebasejs/**', (r) => { const f = FB + r.request().url().split('/').pop(); fs.existsSync(f) ? r.fulfill({ path: f, contentType: 'text/javascript' }) : r.fulfill({ status: 404, body: '' }); });
+    await c.route('https://cdnjs.cloudflare.com/ajax/libs/leaflet/**', (r) => { const f = LF + '/' + r.request().url().split('/').pop().replace('.min.', '.'); fs.existsSync(f) ? r.fulfill({ path: f, contentType: f.endsWith('.css') ? 'text/css' : 'text/javascript' }) : r.abort(); });
+    await c.route('**/firebase-config.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(ROOT + '/firebase-config.js', 'utf8') + cfgPatch }));
+    await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => /^https:\/\/(www\.gstatic\.com\/firebasejs|cdnjs\.cloudflare\.com\/ajax\/libs\/leaflet)\//.test(r.request().url()) ? r.fallback() : r.abort());
+    return c;
+  }
+  const now = Date.now();
+  const ADMIN_EMAIL = fs.readFileSync(ROOT + '/functions/index.js', 'utf8').match(/ADMIN_EMAIL = "([^"]+)"/)[1];
+  await mkUser(ADMIN_EMAIL, 'AdminRahsia1!');
+  const tUid = await mkUser('tukang.sv@example.test', 'Rahsia123!'), t2 = await mkUser('tukang2.sv@example.test', 'Rahsia123!'), cUid = await mkUser('pelanggan.sv@example.test', 'Rahsia123!'), kUid = await mkUser('kedai.tk@example.test', 'Rahsia123!');
+  for (const k of ['servisRumah', 'titikAmbil', 'hantarBarang']) await dbPut('settings/features/' + k, { on: true, by: 'ujian', at: now });
+  await dbPut('vendors/' + tUid, { approved: true, name: 'Aircond Pak Mat', shop: 'Aircond Pak Mat' }); await dbPut('vshops/' + tUid, { name: 'Aircond Pak Mat', addr: 'Jalan Hamzah, Kota Bharu', lat: 6.12, lng: 102.24, open: false });
+  await dbPut('vendors/' + t2, { approved: true, name: 'Cuci Kilat' }); await dbPut('vshops/' + t2, { name: 'Cuci Kilat', lat: 6.12, lng: 102.24 });
+  await dbPut('svcS/' + tUid, { status: 'lulus', nama: 'Aircond Pak Mat', kat: ['Aircond'], tel: '0123456789', at: now });
+  await dbPut('svcS/' + t2, { status: 'menunggu', nama: 'Cuci Kilat Enterprise', kat: ['Cuci rumah'], tel: '0198765432', at: now });
+  await dbPut('smenu/' + tUid, { s1: { n: 'Cuci aircond 1-1.5HP', cat: 'Aircond', unit: 'seunit', p: 80, desc: 'Cuci kimia', on: true, at: now } });
+  await dbPut('customers/' + cUid, { name: 'Aiman SV', phone: '60123456789', profileComplete: true, status: 'active', createdAt: now - 90 * 864e5 });
+  await dbPut('orders/estDone' + cUid + 'x', { status: 'selesai', customerUid: cUid }); await dbPut('custOrders/' + cUid + '/estDone' + cUid + 'x', { k: 'o', pay: 'cash', at: 1 });
+  await dbPut('vendors/' + kUid, { approved: true, name: 'Runcit Ali', shop: 'Runcit Ali' }); await dbPut('vshops/' + kUid, { name: 'Runcit Ali', addr: 'Lot 3, Jalan Pasar, Kota Bharu', lat: 6.131, lng: 102.251, open: true });
+  await dbPut('titikS/' + kUid, { status: 'lulus', nama: 'Runcit Ali', jam: '9 pagi - 10 malam', maks: 30, buka: true, at: now });
+  const login = async (p, e) => { await p.waitForFunction(() => window.RKB && RKB.auth, null, { timeout: 30000 }); await p.evaluate((x) => RKB.auth.signInWithEmailAndPassword(x, 'Rahsia123!'), e); await p.reload(); };
+  await T('PELANGGAN: cari servis (penyedia disahkan sahaja) → pilih servis → masa, alamat & lokasi → tempah & bayar online → halaman bayaran', async () => {
+    const c = await ctx(); await c.grantPermissions(['geolocation']); await c.setGeolocation({ latitude: 6.13, longitude: 102.25 });
+    const p = await c.newPage(); p.on('pageerror', (e) => errs.push('pelanggan ' + e.message));
+    await p.goto('http://127.0.0.1:8088/servis.html'); await login(p, 'pelanggan.sv@example.test');
+    await p.waitForSelector('[data-v="' + tUid + '"]', { timeout: 30000 });
+    ok(!(await p.$('[data-v="' + t2 + '"]')), 'penyedia belum lulus tidak dipapar');
+    ok(/RM88\.00/.test(await p.textContent('[data-v="' + tUid + '"]')), 'harga pelanggan dari RM88');
+    if (SHOTS) { await wait(400); await p.screenshot({ path: SHOTS + '/sv-senarai.png' }); }
+    await p.click('[data-v="' + tUid + '"]'); await p.waitForSelector('[data-i="s1"]');
+    ok(await p.isDisabled('#svGo'), 'butang tempah dikunci tanpa servis');
+    await p.click('[data-i="s1"] [data-d="1"]'); await p.click('[data-i="s1"] [data-d="1"]');
+    ok(/2 servis · Jumlah RM176\.00/.test(await p.textContent('#svSum')), await p.textContent('#svSum'));
+    await p.fill('#svAd', 'No 5, Jalan Mawar, Kota Bharu'); await p.click('#svGeo'); await p.waitForFunction(() => /dikesan/.test(document.getElementById('svGeo').textContent));
+    await p.fill('#svNt', 'Aircond bilik bocor'); await p.fill('#svN', 'Aiman SV'); await p.fill('#svP', '0123456789');
+    const d = new Date(Date.now() + 2 * 864e5); d.setHours(10, 0, 0, 0); const pad = (n) => String(n).padStart(2, '0');
+    await p.fill('#svAt', d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T10:00');
+    if (SHOTS) { await wait(400); await p.screenshot({ path: SHOTS + '/sv-tempah.png', fullPage: true }); }
+    await p.click('#svGo'); await p.waitForURL(/customer-shop\.html\?v=/, { timeout: 30000 });
+    const o = new URL(p.url()).searchParams.get('o'), vo = await dbGet('vorders/' + tUid + '/' + o);
+    ok(vo && vo.servis && vo.servis.alamat === 'No 5, Jalan Mawar, Kota Bharu' && vo.total === 176 && vo.pay === 'online' && vo.payHold && vo.delivery === false, JSON.stringify(vo && { s: vo.servis, t: vo.total, h: vo.payHold }));
+    await c.close();
+  });
+  await T('PENYEDIA: tab Penyedia — tambah servis (harga tidak sah ditolak dengan mesej jelas)', async () => {
+    const c = await ctx(), p = await c.newPage(); p.on('pageerror', (e) => errs.push('penyedia ' + e.message));
+    await p.goto('http://127.0.0.1:8088/servis.html#penyedia'); await login(p, 'tukang.sv@example.test');
+    await p.waitForSelector('#iGo', { timeout: 30000 });
+    await p.fill('#iN', 'Servis aircond penuh'); await p.fill('#iP', '5'); await p.click('#iGo');
+    await p.waitForFunction(() => /RM10/.test(document.getElementById('iE').textContent), null, { timeout: 15000 });
+    await p.fill('#iP', '150'); await p.click('#iGo');
+    await p.waitForFunction(() => /Servis aircond penuh/.test(document.getElementById('sv').textContent), null, { timeout: 20000 });
+    ok(/pelanggan nampak RM165\.00/.test(await p.textContent('#sv')), 'harga pelanggan');
+    if (SHOTS) { await wait(400); await p.screenshot({ path: SHOTS + '/sv-penyedia.png', fullPage: true }); }
+    await c.close();
+  });
+  await T('PELANGGAN (Hantar Barang): pilihan "Hantar ke Titik Ambil" → senarai kedai berdekatan → lokasi hantar = kedai', async () => {
+    const c = await ctx(), p = await c.newPage(); p.on('pageerror', (e) => errs.push('customer ' + e.message));
+    await p.goto('http://127.0.0.1:8088/customer.html');
+    await p.waitForFunction(() => { const b = document.querySelector('.svc[data-s="Bungkusan / Pos"] b'); return b && /Hantar Barang/.test(b.textContent); }, null, { timeout: 30000 });
+    await p.evaluate(() => document.querySelector('.svc[data-s="Bungkusan / Pos"]').click());
+    await p.waitForSelector('#tkBox:not(.hide)', { timeout: 15000 });
+    await p.evaluate(() => setPoint('pick', [6.1254, 102.2381], 'Rumah pengirim'));
+    await p.check('#tkOn'); await p.waitForSelector('input[name="tkR"]', { timeout: 20000 });
+    ok(/Runcit Ali/.test(await p.textContent('#tkL')), 'kedai disenarai');
+    await p.check('input[name="tkR"]');
+    ok(await p.evaluate(() => Math.abs(S.drop[0] - 6.131) < 1e-6 && Math.abs(S.drop[1] - 102.251) < 1e-6 && /Runcit Ali/.test(document.getElementById('drop').value)), 'lokasi hantar = kedai');
+    await wait(500); if (SHOTS) await p.locator('#pcBox').screenshot({ path: SHOTS + '/tk-pilih.png' });
+    await c.close();
+  });
+  await T('VENDOR (Titik Ambil): parcel masuk → Terima daripada Rider (kod dijana) → Serah dengan kod betul', async () => {
+    const O = 'ORDTITIK01';
+    await dbPut('orders/' + O, { ref: 'RKB-TK01', createdAt: now - 300000, status: 'diambil', customerUid: cUid, service: 'Bungkusan / Pos', riderName: 'Rider TK', parcel: { jenis: 'kecil', jenisN: 'Bungkusan kecil', nilai: 50, sah: true }, titik: { v: kUid, nama: 'Runcit Ali', addr: 'Lot 3', jam: '9-10' } });
+    await dbPut('orderContacts/' + O, { customerUid: cUid, phone: '60123456789', recv: 'Siti Aminah', recvPhone: '60134567890' });
+    await dbPut('titikIn/' + kUid + '/' + O, { st: 'otw', at: now, ref: 'RKB-TK01' });
+    const c = await ctx(), p = await c.newPage(); p.on('pageerror', (e) => errs.push('vendor ' + e.message));
+    await p.goto('http://127.0.0.1:8088/vendor.html'); await p.waitForFunction(() => window.RKB && RKB.auth, null, { timeout: 30000 });
+    await p.evaluate(() => RKB.auth.signInWithEmailAndPassword('kedai.tk@example.test', 'Rahsia123!'));
+    await p.waitForSelector('#tkCard [data-tk="' + O + '"]', { timeout: 40000 });
+    ok(/Siti Aminah/.test(await p.textContent('#tkCard')) && /•••7890/.test(await p.textContent('#tkCard')), 'penerima');
+    await p.click('#tkCard [data-tka="terima"]');
+    const kod = await until(async () => { const x = await dbGet('titikIn/' + kUid + '/' + O); return x && x.st === 'ada' ? x.kod : null; }, 20000, 'diterima');
+    await p.waitForSelector('#tkCard .tkK', { timeout: 20000 });
+    if (SHOTS) { await wait(400); await p.locator('#tkCard').screenshot({ path: SHOTS + '/tk-vendor.png' }); }
+    await p.fill('#tkCard .tkK', kod); await p.click('#tkCard [data-tka="serah"]');
+    await until(async () => (await dbGet('titikIn/' + kUid + '/' + O + '/st')) === 'diserah', 20000, 'diserah');
+    await c.close();
+  });
+  await T('ADMIN: Servis & Titik Ambil — senarai Menunggu, Lulus penyedia', async () => {
+    const c = await ctx(), a = await c.newPage(); a.on('pageerror', (e) => errs.push('admin ' + e.message)); a.on('dialog', (d) => d.accept());
+    await a.goto('http://127.0.0.1:8088/admin-servis.html'); await a.waitForFunction(() => window.firebase && firebase.apps.length > 1, null, { timeout: 30000 });
+    await a.evaluate((e) => firebase.app('admin').auth().signInWithEmailAndPassword(e, 'AdminRahsia1!'), ADMIN_EMAIL);
+    await a.waitForSelector('[data-id="' + t2 + '"]', { timeout: 30000 });
+    ok(/Cuci rumah/.test(await a.textContent('[data-id="' + t2 + '"]')) && /0198765432/.test(await a.textContent('[data-id="' + t2 + '"]')), 'kategori & telefon');
+    if (SHOTS) { await wait(400); await a.screenshot({ path: SHOTS + '/sv-admin.png' }); }
+    await a.click('[data-id="' + t2 + '"] [data-a="a_lulus"]');
+    await until(async () => (await dbGet('svcS/' + t2 + '/status')) === 'lulus', 20000, 'lulus');
+    await c.close();
+  });
+  await T('Tiada ralat JavaScript', async () => ok(!errs.length, errs.join(' ; ')));
+  for (const k of ['servisRumah', 'titikAmbil', 'hantarBarang']) await dbPut('settings/features/' + k, null);
+  await br.close();
+  for (const r of R) console.log(r.join(' | '));
+  const f = R.filter((r) => r[0] === 'FAIL').length;
+  console.log(`\nJUMLAH SERVIS + TITIK UI: ${R.filter((r) => r[0] === 'PASS').length}/${R.filter((r) => r[0] !== 'NOTA').length} PASS`);
+  process.exit(f ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

@@ -41,7 +41,8 @@ module.exports = function (db, requireAuth, deps) {
     const nilai = Math.round((Number(p.nilai) || 0) * 100) / 100;
     if (!(nilai >= 0 && nilai <= NILAI_MAX)) throw new HttpsError('invalid-argument', 'Nilai barang diisytihar mesti antara RM0 dan RM' + NILAI_MAX + '. Barang bernilai lebih tinggi tidak diterima.');
     if (p.sah !== true) throw new HttpsError('failed-precondition', 'Sahkan barang anda bukan barang larangan.');
-    return { parcel: { jenis: p.jenis, jenisN: j.n, nilai, sah: true }, recv: nama, recvPhone: tel };
+    const titik = (p.titik && deps.titik) ? await deps.titik.forParcel(p.titik, src.drop) : null;   // 📍 Titik Ambil (lokasi hantar = kedai)
+    return Object.assign({ parcel: { jenis: p.jenis, jenisN: j.n, nilai, sah: true }, recv: nama, recvPhone: tel }, titik ? { titik } : {});
   };
   api.hantar = async (req) => {
     const d = req.data || {}, op = String(d.op || '');

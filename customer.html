@@ -244,6 +244,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
    <label>Nama penerima</label><input id="pcN" maxlength="60" placeholder="Cth: Siti Aminah" autocomplete="off"><div class="fmsg" id="pcNM"></div>
    <label>No. telefon penerima</label><input id="pcT" type="tel" inputmode="tel" maxlength="15" placeholder="Cth: 0123456789" autocomplete="off"><div class="fmsg" id="pcTM"></div>
    <label>Nilai barang diisytihar (RM) <span style="color:var(--mut);font-weight:400">· had tuntutan jika rosak/hilang, maks RM<span id="pcMx">500</span></span></label><input id="pcV" type="number" inputmode="decimal" min="0" max="500" placeholder="Cth: 50 (0 untuk dokumen)"><div class="fmsg" id="pcVM"></div>
+   <div id="tkBox" class="hide" style="margin-top:10px;padding:8px 10px;border-radius:12px;background:#F4F8FF;border:1px solid #CFE0FF"><label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="tkOn" style="width:auto">📍 Hantar ke Titik Ambil (penerima ambil sendiri di kedai dengan kod)</label><div id="tkL" class="hide" style="margin-top:6px"></div><div class="fmsg" id="tkLM"></div></div>
    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;margin-top:8px"><input type="checkbox" id="pcS" style="width:auto;margin-top:3px"><span>Saya sahkan barang ini <b>bukan barang larangan</b> dan dibungkus dengan baik.<br><small id="pcL" style="color:var(--mut);font-weight:400"></small></span></label><div class="fmsg" id="pcSM"></div>
   </div>
   <div id="tbBox" class="hide" style="margin-top:10px;border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:10px">
@@ -326,7 +327,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="mrk-sound.js?v=2"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=134"></script>
+<script src="v81-callables.js?v=135"></script>
 <script src="mrk-wrapped.js?v=1" data-role="customer" defer></script>
 <script src="myriderku-pro.js?v=21-ui"></script>
 <script src="mrk-loc.js?v=1"></script>
@@ -432,12 +433,24 @@ try{ setTimeout(function tbi(n){ const V=window.MYRIDERKU_V81; if(!V||!V.tolong)
     const sb=document.querySelector('.svc[data-s="Beli Barang / Pasar"]'); if(sb){ sb.querySelector('b').textContent='Tolong Belikan'; sb.querySelector('small').textContent='Farmasi, runcit, mana-mana kedai' }
     ['tbK','tbL','tbH'].forEach(id=>$('#'+id).addEventListener('input',()=>{ $('#'+id).classList.remove('bad'); $('#'+id+'M').textContent='' }));
     syncTB() }).catch(()=>{}) },1200) }catch(_){}
+/* 📍 Titik Ambil (suis titikAmbil): lokasi hantar ditetapkan ke kedai dipilih — tambang dikira seperti biasa. */
+const TKX={on:false,v:null,list:[]};
+async function tkLoad(){ const g=S.drop||S.pick; const L=$('#tkL'); if(!g){ L.innerHTML='<small class="mut">Pilih lokasi ambil dahulu, kemudian tandakan semula.</small>'; return }
+  try{ const r=await MYRIDERKU_V81.titik('senarai',{lat:g.lat!=null?g.lat:g[0],lng:g.lng!=null?g.lng:g[1]}); TKX.list=r.data.list;
+    L.innerHTML=TKX.list.length?TKX.list.map(t=>`<label style="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #e5e7eb"><input type="radio" name="tkR" value="${esc(t.v)}" style="width:auto"><span><b>${esc(t.nama)}</b> · ${t.km} km<br><small class="mut">${esc(t.addr)} · ${esc(t.jam)}</small></span></label>`).join(''):'<small class="mut">Belum ada Titik Ambil berdekatan.</small>' }catch(e){ L.textContent=e.message } }
+function tkPick(v){ const t=TKX.list.find(x=>x.v===v); if(!t) return; TKX.v=v; $('#tkLM').textContent='';
+  setPoint('drop',[t.lat,t.lng],t.nama+', '+t.addr); try{ route() }catch(_){} }
+try{ setTimeout(function tki(n){ const V=window.MYRIDERKU_V81; if(!V||!V.titik){ if((n||0)<20) setTimeout(()=>tki((n||0)+1),500); return }
+  V.titik('info').then(r=>{ if(!r.data||!r.data.on) return; TKX.on=true; $('#tkBox').classList.remove('hide');
+    $('#tkOn').onchange=e=>{ $('#tkL').classList.toggle('hide',!e.target.checked); if(e.target.checked) tkLoad(); else TKX.v=null };
+    $('#tkL').onchange=e=>{ if(e.target.name==='tkR') tkPick(e.target.value) } }).catch(()=>{}) },1300) }catch(_){}
 function pcErr(){ if(!(HB.on&&S.service==='Bungkusan / Pos')) return '';
   if(!HB.j) return bad('pcJ','Pilih jenis barang.');
   if(HB.info.jenis[HB.j].kereta&&S.vehicle!=='Kereta') return 'Bungkusan besar mesti dihantar dengan Kereta.';
   if($('#pcN').value.trim().length<2) return bad('pcN','Nama penerima diperlukan.');
   if(!/^(\+?60|0)?1\d{8,9}$/.test($('#pcT').value.replace(/[\s-]/g,''))) return bad('pcT','No. telefon penerima tak betul. Contoh: 0123456789');
   const v=$('#pcV').value===''?0:+$('#pcV').value; if(!(v>=0&&v<=HB.info.nilaiMax)) return bad('pcV','Nilai mesti antara RM0 dan RM'+HB.info.nilaiMax+'.');
+  if(TKX.on&&$('#tkOn').checked&&!TKX.v) return bad('tkL','Pilih satu Titik Ambil.');
   if(!$('#pcS').checked) return bad('pcS','Sila sahkan barang bukan barang larangan.');
   return '' }
 
@@ -884,7 +897,7 @@ async function send(){
   sending=true; setBtn('⏳ Menghantar…',true); $('#err').textContent='';
   trackUrl=new URL('customer-track.html?id='+id,location.href).href;
   if(tbOn()){ order.tb={kedai:$('#tbK').value.trim().slice(0,80),list:tbList(),had:+(+$('#tbH').value).toFixed(2),ganti:$('#tbG').value}; order.itemEst=order.tb.had }
-  if(HB.on&&S.service==='Bungkusan / Pos'){ order.parcel={jenis:HB.j,nama:$('#pcN').value.trim().slice(0,60),tel:$('#pcT').value.trim().slice(0,15),nilai:$('#pcV').value===''?0:+$('#pcV').value,sah:$('#pcS').checked===true}; contact.recv=order.parcel.nama }
+  if(HB.on&&S.service==='Bungkusan / Pos'){ order.parcel={jenis:HB.j,nama:$('#pcN').value.trim().slice(0,60),tel:$('#pcT').value.trim().slice(0,15),nilai:$('#pcV').value===''?0:+$('#pcV').value,sah:$('#pcS').checked===true}; if(TKX.on&&$('#tkOn').checked&&TKX.v) order.parcel.titik=TKX.v; contact.recv=order.parcel.nama }
   const payload={orderId:id,order,contact};
   const timeout=new Promise((_,rej)=>setTimeout(()=>rej({code:'TIMEOUT'}),12000));
   const done=(result)=>{
@@ -1177,6 +1190,9 @@ try{ const last=localStorage.getItem('rkb-last');
 </script>
 <script>/* 🏭 Pasar Borong: pautan hanya dipapar bila ciri AKTIF (tiada butang hiasan) */
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!f.pasarBorong||document.getElementById('boLink'))return;var a=document.createElement('a');a.id='boLink';a.href='borong.html';a.className='bo-link';a.style.cssText='display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none;font-weight:700';a.innerHTML='<span style="font-size:24px">🏭</span><span style="flex:1">Pasar Borong<br><small style="font-weight:500;color:#8A7A78">Beli stok kedai secara pukal terus dari pemborong</small></span><span>›</span>';g.parentNode.insertBefore(a,g.nextSibling)}).catch(function(){})})();
+</script>
+<script>/* 🛠️ Servis Rumah: kad pautan bila suis AKTIF */
+(function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!f.servisRumah||document.getElementById('svLink'))return;var a=document.createElement('a');a.id='svLink';a.href='servis.html';a.style.cssText='display:flex;align-items:center;gap:10px;margin:10px 0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none';a.innerHTML='<span style="font-size:24px">🛠️</span><span style="flex:1"><b>Servis Rumah</b><br><small style="color:#8A7A78">Tukang, elektrik, aircond, cuci rumah — penyedia disahkan</small></span><span>›</span>';(document.getElementById('boLink')||g).after(a)}).catch(function(){})})();
 </script>
 </body>
 </html>

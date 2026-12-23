@@ -74,7 +74,7 @@
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=2"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=134"></script>
+<script src="v81-callables.js?v=135"></script>
 <script src="k1-pay.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script src="kongsi-jejak.js?v=2"></script>
@@ -116,6 +116,9 @@ else{
     const over=o.status==='selesai'||o.status==='batal';
     { let kb=$('#kodBx'); if(!kb){ kb=document.createElement('div'); kb.id='kodBx'; kb.className='card hide'; kb.style.cssText='margin-top:8px;border:2px dashed #E4572E'; $('#headline').closest('.card').after(kb) }
       if(o.status==='diterima'||o.status==='diambil') mrkKod(id,kb,!!o.parcel); else kb.classList.add('hide') }
+    /* 📍 Titik Ambil: status parcel & kod ambil untuk dikongsi kepada penerima */
+    if(o.titik&&window.MYRIDERKU_V81&&MYRIDERKU_V81.titik){ let tk=$('#tkBx'); if(!tk){ tk=document.createElement('div'); tk.id='tkBx'; tk.className='card'; tk.style.cssText='margin-top:8px;border:2px dashed #2563EB'; ($('#kodBx')||$('#headline').closest('.card')).after(tk); tk.innerHTML='<b>📍 Titik Ambil · '+esc(o.titik.nama)+'</b><div class="mut">'+esc(o.titik.addr||'')+(o.titik.jam?' · '+esc(o.titik.jam):'')+'</div><div id="tkS" style="margin-top:6px">…</div>' }
+      if(!tk.dataset.at||Date.now()-tk.dataset.at>20000){ tk.dataset.at=Date.now(); MYRIDERKU_V81.titik('kod',{orderId:id}).then(r=>{ const d=r.data; $('#tkS').innerHTML=d.st==='ada'?'📦 Parcel sudah di kedai. <b>Kod ambil: <span style="font-size:22px;letter-spacing:3px">'+esc(d.kod)+'</span></b><br><small class="mut">Kongsi kod ini kepada penerima. Kedai hanya serah parcel dengan kod betul.</small>':d.st==='diserah'?'✅ Penerima telah mengambil parcel.':'🛵 Dalam perjalanan ke Titik Ambil. Kod ambil dipaparkan bila kedai terima parcel.' }).catch(()=>{}) } }
     /* 🛍️ Tolong Belikan: senarai belian, had & resit bergambar daripada Rider */
     if(o.tb){ let tb=$('#tbBx'); if(!tb){ tb=document.createElement('div'); tb.id='tbBx'; tb.className='card'; tb.style.cssText='margin-top:8px'; ($('#kodBx')||$('#headline').closest('.card')).after(tb) }
       const rs=o.tb.resit, f=n=>'RM'+(+n||0).toFixed(2), up=o.pay==='cash'?(+o.price||0)+(+o.tip||0):0;

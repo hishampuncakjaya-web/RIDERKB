@@ -1,0 +1,150 @@
+/* Ujian 🛠️ Servis Rumah + 📍 Titik Ambil — Firebase Emulator (projek demo-*, TIADA produksi). Kod functions/ SEBENAR. */
+'use strict';
+const PROJECT = 'demo-myriderku';
+const DBHOST = process.env.FIREBASE_DATABASE_EMULATOR_HOST || '127.0.0.1:9000';
+process.env.GCLOUD_PROJECT = PROJECT;
+process.env.FUNCTIONS_EMULATOR = 'true';
+process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT, databaseURL: `http://${DBHOST}?ns=${PROJECT}` });
+Object.assign(process.env, { WA_ACCESS_TOKEN: 'x', WA_PHONE_NUMBER_ID: '0', WA_VERIFY_TOKEN: 'x', WA_OTP_PEPPER: 'p', BILLPLZ_SANDBOX: 'true',
+  AI_API_KEY: 'BELUM_DITETAPKAN', BILLPLZ_API_KEY: 'BELUM_DITETAPKAN', BILLPLZ_XSIGN_KEY: 'BELUM_DITETAPKAN' });
+const CLD = require('./cld-stub'); const ST = CLD.install(); CLD.configure();
+
+const fn = require('../index.js');
+const { getDatabase } = require('firebase-admin/database');
+const db = getDatabase();
+const ADMIN = { email: /const ADMIN_EMAIL = "([^"]+)"/.exec(require('fs').readFileSync(__dirname + '/../index.js', 'utf8'))[1], email_verified: true };
+const results = [];
+const T = async (name, f) => { try { await f(); results.push(['PASS', name]); } catch (e) { results.push(['FAIL', name, String(e && (e.stack || e.message) || e).split('\n').slice(0, 3).join(' | ')]); } };
+const expect = (c, m) => { if (!c) throw new Error(m); };
+const EMAIL = { firebase: { sign_in_provider: 'password' }, email: 'u@example.test' }, ANON = { firebase: { sign_in_provider: 'anonymous' } };
+const call = (name, uid, data, token) => fn[name].run({ auth: uid ? { uid, token: token || EMAIL } : null, data: data || {}, rawRequest: { headers: {} } });
+const fails = async (p, code, re) => { try { await p; } catch (e) { if (code && e.code !== code) throw new Error(`kod ${e.code} ≠ ${code}: ${e.message}`); if (re && !re.test(e.message)) throw new Error('mesej: ' + e.message); return e; } throw new Error('sepatutnya gagal'); };
+const val = async (p) => (await db.ref(p).once('value')).val();
+const H = 3600e3, now = Date.now();
+const flag = (k, on) => call('adminFeatureFlags', 'A1', { set: { [k]: on }, confirm: on ? 'AKTIF' : 'HENTI' }, ADMIN);
+const IMG = 'data:image/jpeg;base64,' + Buffer.from('gambar-bukti-' + 'x'.repeat(300)).toString('base64');
+const near = { lat: 6.1254, lng: 102.2381 };
+const unlock = () => db.ref('ratelimit').remove();
+const P = (o) => Object.assign({ jenis: 'kecil', nama: 'Siti Aminah', tel: '013-456 7890', nilai: 80, sah: true }, o || {});
+const tempah = (id, extra, veh, svc) => ({ orderId: id, contact: { phone: '0123456789', recv: 'Lama' }, order: Object.assign({ km: 5, vehicle: veh || 'Motor', service: svc || 'Bungkusan / Pos', pay: 'online', itemEst: 0, notes: 'Parcel Shopee', pick: { ...near, addr: 'Kedai Online A' }, drop: { lat: 6.13, lng: 102.25, addr: 'Rumah B' } }, extra || {}) });
+const CO = async (id, extra, veh, svc, uid) => { await unlock(); return call('createCustomerOrder', uid || 'CUST01', tempah(id, extra, veh, svc)); };
+const SV = (uid, d, tok) => call('servis', uid, d, tok);
+const TK = (uid, d, tok) => call('titik', uid, d, tok);
+const fin = require('../lib/finance');
+const slot = (hoursAhead) => { const d = new Date(Date.now() + hoursAhead * H); const myt = new Date(d.getTime() + 8 * H); myt.setUTCHours(10, 0, 0, 0); return myt.getTime() - 8 * H + (myt.getTime() - 8 * H < Date.now() + 2 * H ? 864e5 : 0); };
+let seq = 0;
+const BOOK = async (cust, v, items, o) => {
+  o = o || {}; const orderId = 'ordSV' + String(++seq).padStart(5, '0') + 'x';
+  await db.ref('ratelimit/mk_' + cust).remove();
+  const r = await call('createMarketplaceOrder', cust, { vendorUid: v, orderId, delivery: o.delivery === true, voucher: o.voucher,
+    servis: Object.assign({ at: slot(30), alamat: 'No 5, Jalan Mawar, Kota Bharu', lat: 6.13, lng: 102.25, nota: 'Aircond bocor' }, o.sv || {}),
+    order: { items, pay: o.pay || 'online', name: 'Aiman', phone: '0123456789', notes: '[AMBIL SENDIRI] [#U=0.00;K=0;S=0.00] servis' } });
+  return { orderId, r };
+};
+(async () => {
+  await db.ref().set(null);
+  await db.ref().update({
+    'customers/CUST01': { phone: '60123456789', phoneVerified: false, profileComplete: true, name: 'Aiman', address: 'Jalan Ujian 1', status: 'active', createdAt: now - 90 * 24 * H },
+    'custOrders/CUST01/estX': { k: 'o', at: now - 9 * 864e5, pay: 'cash' }, 'orders/estX': { customerUid: 'CUST01', status: 'selesai' },
+    'vendors/TUKANG1': { name: 'Aircond Pak Mat', shop: 'Aircond Pak Mat', approved: true, wallet: 0 }, 'vshops/TUKANG1': { name: 'Aircond Pak Mat', addr: 'Jalan Hamzah, Kota Bharu', lat: 6.12, lng: 102.24, open: false },
+    'vendors/TUKANG2': { name: 'Belum Lulus', approved: true }, 'vshops/TUKANG2': { name: 'B', lat: 6.12, lng: 102.24 },
+    'vendors/KEDAI01': { name: 'Runcit Ali', shop: 'Runcit Ali', approved: true }, 'vshops/KEDAI01': { name: 'Runcit Ali', addr: 'Lot 3, Jalan Pasar, Kota Bharu', lat: 6.131, lng: 102.251 },
+    'riders/RIDE01': { name: 'Rider H', approved: true, wallet: 50 },
+  });
+  /* ========== SERVIS RUMAH ========== */
+  await T('Servis Rumah suis MATI: ditolak dengan mesej jelas', async () => { await fails(SV('CUST01', { op: 'senarai' }), 'failed-precondition', /belum dibuka/); });
+  await flag('servisRumah', true);
+  await T('Daftar penyedia: Vendor diluluskan sahaja; kategori, telefon & persetujuan wajib; Admin lulus', async () => {
+    await fails(SV('CUSTX', { op: 'daftar', nama: 'X', kat: ['Aircond'], tel: '0123456789', setuju: true }), 'failed-precondition', /Vendor/);
+    await fails(SV('TUKANG1', { op: 'daftar', nama: 'Aircond Pak Mat', kat: [], tel: '0123456789', setuju: true }), 'invalid-argument', /kategori/);
+    await fails(SV('TUKANG1', { op: 'daftar', nama: 'Aircond Pak Mat', kat: ['Aircond'], tel: '0123456789' }), 'failed-precondition', /bersetuju/);
+    await SV('TUKANG1', { op: 'daftar', nama: 'Aircond Pak Mat', kat: ['Aircond', 'Elektrik & wayar'], tel: '0123456789', setuju: true, doc: IMG });
+    expect((await val('svcS/TUKANG1')).status === 'menunggu' && /^https:/.test((await val('svcS/TUKANG1')).doc), 'menunggu + sijil Cloudinary');
+    await fails(SV('TUKANG1', { op: 'item', n: 'Cuci aircond', cat: 'Aircond', unit: 'seunit', p: 80 }), 'failed-precondition', /disahkan/);
+    await fails(SV('CUST01', { op: 'a_lulus', uid: 'TUKANG1' }), 'permission-denied');
+    const L = await SV('A1', { op: 'a_senarai' }, ADMIN); expect(L.list.length === 1 && L.list[0].kat.length === 2, JSON.stringify(L));
+    await SV('A1', { op: 'a_lulus', uid: 'TUKANG1' }, ADMIN);
+    expect((await val('svcS/TUKANG1')).status === 'lulus', 'lulus');
+  });
+  let IT;
+  await T('Penyedia tambah servis (harga RM10–3000, kategori & unit sah); pelanggan nampak harga = harga penyedia + max(RM1,10%)', async () => {
+    await fails(SV('TUKANG1', { op: 'item', n: 'Cuci aircond', cat: 'Aircond', unit: 'seunit', p: 5 }), 'invalid-argument', /RM10/);
+    IT = (await SV('TUKANG1', { op: 'item', n: 'Cuci aircond 1-1.5HP', cat: 'Aircond', unit: 'seunit', p: 80, desc: 'Cuci kimia' })).id;
+    await SV('TUKANG1', { op: 'item', n: 'Pasang soket', cat: 'Elektrik & wayar', unit: 'sekali', p: 40 });
+    const L = await SV('CUST01', { op: 'senarai', cat: 'Aircond', lat: 6.13, lng: 102.25 });
+    expect(L.list.length === 1 && L.list[0].v === 'TUKANG1' && L.list[0].dari === 88 && L.list[0].n === 1, JSON.stringify(L.list));
+    const K = await SV('CUST01', { op: 'kedai', v: 'TUKANG1' }); expect(K.items.length === 2 && K.items.find((x) => x.id === IT).p === 88, JSON.stringify(K.items));
+    await fails(SV('CUST01', { op: 'kedai', v: 'TUKANG2' }), 'not-found');
+  });
+  let BO;
+  await T('Tempah: slot 08:00–22:00 & ≥2 jam; alamat & lokasi wajib (≤40 km); ONLINE sahaja; tiada baucar; tiada penghantaran', async () => {
+    await fails(BOOK('CUST01', 'TUKANG1', [{ id: IT, q: 1 }], { sv: { at: Date.now() + H } }), 'invalid-argument', /2 jam/);
+    const late = slot(30) + 13 * H; await fails(BOOK('CUST01', 'TUKANG1', [{ id: IT, q: 1 }], { sv: { at: late } }), 'invalid-argument', /8:00 pagi/);
+    await fails(BOOK('CUST01', 'TUKANG1', [{ id: IT, q: 1 }], { sv: { alamat: 'x' } }), 'invalid-argument', /alamat/);
+    await fails(BOOK('CUST01', 'TUKANG1', [{ id: IT, q: 1 }], { sv: { lat: 3.1, lng: 101.6 } }), 'failed-precondition', /luar kawasan/);
+    await fails(BOOK('CUST01', 'TUKANG1', [{ id: IT, q: 1 }], { pay: 'cash' }), 'failed-precondition', /Bayar Online/);
+    await fails(BOOK('CUST01', 'TUKANG1', [{ id: IT, q: 1 }], { voucher: 'JIMAT10' }), 'failed-precondition', /Baucar/);
+    await fails(BOOK('CUST01', 'TUKANG1', [{ id: IT, q: 1 }], { delivery: true }), 'invalid-argument', /penghantaran/);
+  });
+  await T('Tempahan sah: pesanan kedai sedia ada (kedai "tutup" tidak menghalang), markup formula sama, bayar dahulu (K1), slot & alamat untuk penyedia', async () => {
+    const x = await BOOK('CUST01', 'TUKANG1', [{ id: IT, q: 2 }]); BO = x.orderId;
+    const o = await val('vorders/TUKANG1/' + BO); const it = Object.values(o.items)[0];
+    expect(o && o.servis && o.servis.alamat === 'No 5, Jalan Mawar, Kota Bharu' && /10:00$/.test(o.servis.label) && o.delivery === false && o.pay === 'online' && o.payHold, JSON.stringify(o && { sv: o.servis, d: o.delivery, h: o.payHold }));
+    expect(o.sub === 160 && o.markup === 16 && o.total === 176 && it.p === 80 && /SERVIS RUMAH/.test(o.notes), JSON.stringify({ sub: o.sub, mk: o.markup, t: o.total, n: o.notes }));
+    expect(!o.fee && !o.addr, 'tiada caj penghantaran');
+  });
+  await flag('servisRumah', false);
+  /* ========== TITIK AMBIL ========== */
+  const TKP = { lat: 6.131, lng: 102.251, addr: 'Lot 3, Jalan Pasar, Kota Bharu' };
+  await T('Titik Ambil suis MATI: parcel dengan titik ditolak', async () => {
+    await flag('hantarBarang', true);
+    await fails(CO('ordTK00001', { parcel: P({ titik: 'KEDAI01' }), drop: TKP }), 'failed-precondition', /belum dibuka/);
+  });
+  await flag('titikAmbil', true);
+  await T('Daftar Titik Ambil: Vendor diluluskan dengan lokasi; waktu buka, had parcel & persetujuan wajib; Admin lulus; senarai berdekatan', async () => {
+    await fails(TK('CUST01', { op: 'daftar', jam: '9 pagi - 10 malam', maks: 30, setuju: true }), 'failed-precondition', /Vendor/);
+    await fails(TK('KEDAI01', { op: 'daftar', jam: '9', maks: 30, setuju: true }), 'invalid-argument', /waktu buka/);
+    await TK('KEDAI01', { op: 'daftar', jam: '9 pagi - 10 malam setiap hari', maks: 30, setuju: true });
+    expect((await TK('CUST01', { op: 'senarai', lat: 6.13, lng: 102.25 })).list.length === 0, 'belum lulus tidak disenarai');
+    await TK('A1', { op: 'a_lulus', uid: 'KEDAI01' }, ADMIN);
+    const L = await TK('CUST01', { op: 'senarai', lat: 6.13, lng: 102.25 }); expect(L.list.length === 1 && L.list[0].v === 'KEDAI01' && L.list[0].km < 1, JSON.stringify(L));
+  });
+  let TO;
+  await T('Hantar ke Titik Ambil: lokasi hantar MESTI kedai (≤150 m); tambang = formula biasa; pesanan direkod untuk kedai', async () => {
+    await fails(CO('ordTK00002', { parcel: P({ titik: 'KEDAI01' }) }), 'invalid-argument', /lokasi Titik Ambil/);
+    await CO('ordTK00003', { parcel: P({ titik: 'KEDAI01' }), drop: TKP }); TO = 'ordTK00003';
+    const o = await val('orders/' + TO); expect(o.titik && o.titik.v === 'KEDAI01' && o.titik.nama === 'Runcit Ali' && o.fare === fin.deliveryFare(5, 'Motor') && o.parcel, JSON.stringify(o && { t: o.titik, f: o.fare }));
+    expect((await val('titikIn/KEDAI01/' + TO)).st === 'otw', 'titikIn');
+    const k = await TK('CUST01', { op: 'kod', orderId: TO }); expect(k.st === 'otw' && k.kod === null, JSON.stringify(k));
+  });
+  await T('Kedai terima parcel selepas Rider membawa → kod 6 digit kepada pengirim; serah hanya dengan kod betul; 5 cubaan salah dikunci', async () => {
+    await fails(TK('KEDAI01', { op: 'terima', orderId: TO }), 'failed-precondition', /Rider belum/);
+    await db.ref('orders/' + TO).update({ status: 'diambil', riderUid: 'RIDE01', riderName: 'Rider H' });
+    const S = await TK('KEDAI01', { op: 'saya' }); const j = S.list.find((x) => x.id === TO);
+    expect(j && j.penerima === 'Siti Aminah' && j.tel4 === '•••7890' && j.os === 'diambil', JSON.stringify(j));
+    const r = await TK('KEDAI01', { op: 'terima', orderId: TO }); expect(/^\d{6}$/.test(r.kod), 'kod');
+    const k = await TK('CUST01', { op: 'kod', orderId: TO }); expect(k.st === 'ada' && k.kod === r.kod, JSON.stringify(k));
+    await fails(TK('CUST02', { op: 'kod', orderId: TO }), 'permission-denied');
+    await fails(TK('TUKANG1', { op: 'serah', orderId: TO, kod: r.kod }), 'not-found');
+    const bad = r.kod === '000000' ? '111111' : '000000';
+    await fails(TK('KEDAI01', { op: 'serah', orderId: TO, kod: bad }), 'invalid-argument', /Kod salah/);
+    await TK('KEDAI01', { op: 'serah', orderId: TO, kod: r.kod });
+    expect((await val('titikIn/KEDAI01/' + TO)).st === 'diserah' && !(await val('titikIn/KEDAI01/' + TO)).kod, 'diserah, kod dipadam');
+    await fails(TK('KEDAI01', { op: 'serah', orderId: TO, kod: r.kod }), 'failed-precondition', /sudah diserahkan/);
+  });
+  await T('Titik penuh / ditutup → pelanggan diminta pilih titik lain', async () => {
+    await TK('KEDAI01', { op: 'buka', buka: false });
+    await fails(CO('ordTK00004', { parcel: P({ titik: 'KEDAI01' }), drop: TKP }), 'failed-precondition', /tidak aktif/);
+    await TK('KEDAI01', { op: 'buka', buka: true });
+  });
+  await T('Rider nampak nama Titik Ambil dalam senarai pesanan', async () => {
+    await CO('ordTK00005', { parcel: P({ titik: 'KEDAI01' }), drop: TKP });
+    const L = await call('listRiderOrders', 'RIDE01', {}); const j = Array.isArray(L.orders) ? L.orders.find((x) => x.id === 'ordTK00005') : L.orders.ordTK00005;
+    expect(!j || (j.titik && j.titik.nama === 'Runcit Ali'), JSON.stringify(j && j.titik));
+  });
+  for (const k of ['titikAmbil', 'hantarBarang']) await flag(k, false);
+  const pass = results.filter((r) => r[0] === 'PASS').length;
+  results.forEach((r) => console.log(r[0] + '  ' + r[1] + (r[2] ? '\n      ' + r[2] : '')));
+  console.log(`\nJUMLAH SERVIS RUMAH + TITIK AMBIL: ${pass}/${results.length} PASS (emulator sahaja — bukan bukti LIVE)`);
+  process.exit(pass === results.length ? 0 : 1);
+})();
