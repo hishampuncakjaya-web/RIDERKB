@@ -102,8 +102,8 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     const o = await dbGet('orders/' + O), O2 = 'ORDTOLONG2';
     await dbPut('orderContacts/' + O2, { customerUid: cUid, phone: '60123456789' });
     await dbPut('orders/' + O2, Object.assign(o, { ref: 'RKB-TB02', status: 'selesai', pay: 'online', paymentStatus: 'paid', escrow: null, need: 0, riderUid: rUid,
-      tb: Object.assign(o.tb, { prepaid: true, tuntut: { state: 'tunggu', rm: 42.3, at: Date.now(), autoAt: Date.now() + 7200e3 } }) }));
-    await dbPut('tbTuntut/' + O2, { rid: rUid, cust: cUid, autoAt: Date.now() + 7200e3, state: 'tunggu' });
+      tb: Object.assign(o.tb, { prepaid: true, tuntut: { state: 'tunggu', rm: 42.3, at: Date.now(), autoAt: Date.now() + 1800e3 } }) }));
+    await dbPut('tbTuntut/' + O2, { rid: rUid, cust: cUid, autoAt: Date.now() + 1800e3, state: 'tunggu' });
     const c = await ctx(), cp = await c.newPage(); cp.on('pageerror', (e) => errs.push('track2 ' + e.message));
     await cp.goto('http://127.0.0.1:8088/customer-track.html?id=' + O2); await cp.waitForFunction(() => window.RKB && RKB.auth, null, { timeout: 30000 });
     await cp.evaluate(() => RKB.auth.signInWithEmailAndPassword('pembeli.tb@example.test', 'Rahsia123!')); await cp.reload();

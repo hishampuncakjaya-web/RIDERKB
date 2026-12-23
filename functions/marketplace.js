@@ -8,6 +8,7 @@ const { tx } = require('./lib/tx');
 const { HttpsError } = require('firebase-functions/v2/https');
 const K1 = require('./k1pay');
 const fin = require('./lib/finance');
+const GEO = require('./lib/geo');
 const custGuard = require('./lib/custguard');
 const { activeFs } = require('./flash');
 
@@ -116,14 +117,16 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     await custGuard.beforeOrder(db, req, uid, pay);   // anti-akaun palsu: akaun sebenar + had tunai akaun baharu
     const name = text(src.name, 60), phone = text(src.phone, 20);
     if (name.length < 2 || phone.replace(/\D/g, '').length < 9) throw new HttpsError('invalid-argument', 'Nama dan telefon diperlukan.');
-    let fee = null, km = 0, addr = '', lat = null, lng = null;
+    let fee = null, km = 0, addr = '', lat = null, lng = null, kmLaras = null;
     const nRiders = (pk && delivery) ? Math.min(5, Math.max(1, Math.round(+pk.pk.riders || 1))) : 1;
     const tag = String(src.notes || '').match(TAGRE);
     if (delivery) {
       lat = Number(src.lat); lng = Number(src.lng); addr = text(src.addr, 200); km = tag ? Number(tag[2]) : NaN;
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || !addr) throw new HttpsError('invalid-argument', 'Lokasi penghantaran tidak sah.');
       if (!(km > 0 && km <= 60)) throw new HttpsError('invalid-argument', 'Jarak penghantaran tidak sah.');
-      km = Math.round(km * 10) / 10; fee = fin.deliveryFare(km, bo ? bo.vehicle : 'Motor');   // borong: produk besar → tambang Kereta sedia ada
+      const kv = GEO.kmSah(km, shop, { lat, lng }); km = kv.km; if (kv.laras) kmLaras = kv.laras;   // anti-manipulasi: jarak ≥ garis lurus kedai→pelanggan
+      if (km > 60) throw new HttpsError('invalid-argument', 'Jarak penghantaran tidak sah.');
+      fee = fin.deliveryFare(km, bo ? bo.vehicle : 'Motor');   // borong: produk besar → tambang Kereta sedia ada
       if (tag && Math.abs(Number(tag[1]) - fee) > 0.011) throw new HttpsError('failed-precondition', 'Upah penghantaran telah berubah. Sila semak semula.');
       if (nRiders > 1) fee = r2(fee * nRiders);   // 🍱 pukal besar: setiap rider = satu penghantaran penuh (upah & formula biasa)
     }
@@ -142,7 +145,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       escrow: 1,                                              // Escrow wallet (Pengasas, Dis 2026): penyelesaian tunai melalui wallet
     };
     if (tmIn) { od.markup = r2(od.markup - tmIn.off); od.total = r2(od.total - tmIn.off); od.tmk = { rm: tmIn.off }; }
-    if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
+    if (delivery) Object.assign(od, { addr, lat, lng, km, fee, ...(kmLaras ? { kmLaras } : {}) });
     if (hd) { Object.assign(od, hd.hadiah ? { hadiah: hd.hadiah } : { sumbang: hd.sumbang }); if (hd.addr) od.addr = hd.addr; od.notes = text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1' + hd.note), 600); }
     if (delivery && nRiders > 1) Object.assign(od, { riders: nRiders, feeEach: r2(fee / nRiders) });
     if (sched) od.sched = { at: sched.at, kind: sched.kind };

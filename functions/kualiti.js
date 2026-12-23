@@ -100,7 +100,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   /** Dipanggil selepas Vendor menanda SIAP. */
   api.onReady = async (v, orderId, o) => {
     try {
-      if (!o || !o.customerUid || !(await onT())) return;
+      if (!o || !o.customerUid || o.customerUid === v || !(await onT())) return;   // anti-pakatan: Vendor beli dari kedai sendiri tiada kredit
       const m = lewatMin(o); if (!m) return;
       const t = now(), ref = db.ref('tmK/' + o.customerUid);
       const cur = (await ref.once('value')).val() || {};

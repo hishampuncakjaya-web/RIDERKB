@@ -35,13 +35,14 @@ async function postEntry(db, id, entry) {
 /** Kenakan entri pada wallet tepat sekali. Status mesti 'recorded' (dengan applyTo) atau 'approved'. */
 async function applyEntry(db, id, by, guard) {
   const ref = db.ref('ledger/' + id);
-  let claimed = null, reason = 'not-found';
+  let claimed = null, reason = 'not-found', resume = false;
   await tx(ref, (e) => {
-    claimed = null;
+    claimed = null; resume = false;
     if (e === null) return e;                               // cache kosong pada panggilan pertama; jangan batal
     if (!e.applyTo || !e.applyTo.path) { reason = 'no-wallet-effect'; return; }
     if (e.status === 'applied') { reason = 'already-applied'; return; }
     if (!['recorded', 'approved', 'applying'].includes(e.status)) { reason = 'status-' + e.status; return; }
+    resume = e.status === 'applying';                      // hanya percubaan TERGANGGU boleh mempunyai tanda wallet yang sah
     e.status = 'applying'; e.applyingAt = Date.now(); if (by) e.applyingBy = by;
     claimed = e; return e;
   });
@@ -52,7 +53,9 @@ async function applyEntry(db, id, by, guard) {
     wrote = false;
     if (node === null) return null;                         // cache kosong pada panggilan pertama: biar pelayan beri nilai sebenar (elak pepijat null-first)
     const marks = node.walletApplied || {};
-    if (marks[id]) { duplicate = true; return node; }       // telah dikenakan sebelum ini (cth. pemulihan selepas gangguan)
+    /* ANTI-PENIPUAN: tanda walletApplied hanya dipercayai untuk pemulihan percubaan terganggu ('applying') DAN mesti sepadan
+       dengan amaun entri. Tanda yang dicipta sendiri oleh pemilik akaun (cth. untuk mengelak tolakan komisen) diabaikan. */
+    if (marks[id] && resume && Number(marks[id].a) === claimed.amountSen) { duplicate = true; return node; }
     duplicate = false; insufficient = false;
     const cur = Math.round(Number(node[field] || 0) * 100);
     const next = cur + claimed.amountSen;

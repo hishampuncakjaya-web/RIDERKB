@@ -62,6 +62,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
   const orderId = cleanId(req.data && req.data.orderId);
   const messages = {
     "not-found": "Pesanan atau akaun Rider tidak ditemui.",
+    "self-order": "Anda tidak boleh menerima pesanan yang dibuat oleh akaun anda sendiri.",
     "rider-ineligible": "Akaun Rider belum diluluskan, digantung atau tidak online.",
     "already-claimed": "Pesanan telah diambil atau tidak lagi tersedia.",
     "wallet-insufficient": "Baki Wallet tersedia tidak mencukupi untuk COD.",
@@ -79,6 +80,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
   if (!o0 || !r0) fail("not-found");
   if (r0.approved !== true || r0.suspended === true || r0.online !== true) fail("rider-ineligible");
   if (o0.status !== "baru" || o0.riderUid) fail("already-claimed");
+  if (o0.customerUid && o0.customerUid === uid) fail("self-order");   // anti-pakatan: Rider tidak boleh menerima pesanan akaun sendiri
   if (o0.payHold) fail("unpaid");
   if (!canSee(d0, uid, Date.now())) fail("not-offered");
   const need = o0.pay === "cash" ? money(o0.need || 0) : 0;
@@ -687,13 +689,15 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const pc=await hantar.api.forOrder(src,vehicle,service);   // 📦 Hantar Barang & Dokumen (null bila suis MATI / servis lain)
   const tb=await tolong.forOrder(src,service,pay,uid);   // 🛍️ Tolong Belikan (null bila suis MATI / servis lain): had belanja = itemEst
   const itemEst=tb?tb.itemEst:(pay==="cash"?money(src.itemEst||0):0),rain=src.rain===true;
-  const fare=fin.deliveryFare(km,vehicle),rainFee=rain?2:0;
+  const kv=require("./lib/geo").kmSah(km,pick,drop),kmF=kv.km;   // anti-manipulasi: jarak tambang ≥ garis lurus ambil→hantar (klien tidak boleh pendekkan)
+  if(kmF>250)throw new HttpsError("invalid-argument","Jarak terlalu jauh.");
+  const fare=fin.deliveryFare(kmF,vehicle),rainFee=rain?2:0;
   const price=Math.round((fare+rainFee)*100)/100;                        // jumlah dibayar Customer (tanpa tip) — sama seperti LIVE
   const fcfg=(await db.ref("settings/finance").once("value")).val()||{};
   const newFormula=!!fcfg.formulaStart&&Date.now()>=Number(fcfg.formulaStart);
   const cfg=await db.ref("publicConfig/walletMinCash").once("value"),minCash=Math.max(0,Number(cfg.val())||0),need=pay==="cash"?Math.max(Math.round((fare+(rain?2:0)+itemEst)*100)/100,minCash):0;   // Escrow: kunci ≥ jumlah dibayar pelanggan (tambang+hujan+barang) & ≥ paras minimum
   const now=Date.now(),ref=text(src.ref,30)||("RKB-"+orderId.slice(0,4).toUpperCase());
-  const order={ref,createdAt:now,status:"baru",customerUid:uid,service,vehicle,pick,drop,notes:text(src.notes,600),name:customer.name,km:Math.round(km*10)/10,rain,rainFee,fare,tip:0,price,pay,itemEst,need,...(pay==="cash"?{escrow:1}:{}),
+  const order={ref,createdAt:now,status:"baru",customerUid:uid,service,vehicle,pick,drop,notes:text(src.notes,600),name:customer.name,km:Math.round(kmF*10)/10,...(kv.laras?{kmLaras:kv.laras}:{}),rain,rainFee,fare,tip:0,price,pay,itemEst,need,...(pay==="cash"?{escrow:1}:{}),
     riderPay:newFormula?fin.splitDelivery({fare,rainFee}).rm.rider:Math.round(price*80)/100,     // formula baharu hanya selepas formulaStart
     formula:newFormula?fin.FORMULA_VERSION:"legacy-80",...(pc?{parcel:pc.parcel}:{}),...(pc&&pc.titik?{titik:pc.titik}:{}),...(tb?{tb:tb.tb}:{})};
   if(pay==="online")Object.assign(order,K1.holdFields("tempah",order,now));   // bayar dahulu: tiada tawaran Rider sehingga Pasukan Pengesahan sahkan
@@ -753,8 +757,10 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
  * Returns only fields needed to evaluate/operate a job; no customer name,
  * phone, receiver details, or orderContacts. Admin SDK reads the source.
  */
+let tbLast = 0;   // 🛍️ sahkan automatik tuntutan Tolong Belikan (30 minit) — maks sekali seminit setiap instans; cron hanya sandaran
 exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
   const uid = requireAuth(req);
+  if (Date.now() - tbLast > 60e3) { tbLast = Date.now(); tolong.proses(Date.now()).catch((e) => console.error("tbProses", e.message)); }
   const riderSnap = await db.ref("riders/" + uid).once("value");
   const rider = riderSnap.val() || {};
   if (rider.approved !== true || rider.suspended === true) {

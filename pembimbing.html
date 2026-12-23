@@ -63,6 +63,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 #qrM{position:fixed;inset:0;z-index:50;background:rgba(5,12,24,.6);display:flex;align-items:center;justify-content:center;padding:18px}
 #qrM .bx{background:#fff;border-radius:22px;padding:20px;max-width:340px;width:100%;text-align:center}
 #qrM img.q{width:240px;height:240px;image-rendering:pixelated;margin:10px auto;display:block}
+.vbx{background:linear-gradient(135deg,#FFF7ED,#FFE4E6);border:1px solid #FBCFE8}.vbx .vh{font-weight:900;font-size:19px;color:#7A1020}.vbx .vp{margin:6px 0 8px;font-size:14px}.vbx .vl{margin:0 0 10px;padding-left:18px;font-size:13.5px;line-height:1.5}.vbx .vl li{margin-bottom:6px}.vbx .vs{background:#fff;border-radius:12px;padding:10px;font-size:13.5px;margin-bottom:10px}.vbx .vs b{color:#7A1020}
+.nudge{position:fixed;left:12px;right:12px;bottom:16px;z-index:60;background:#1F0A0E;color:#fff;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px}.nudge .btns{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}.nudge .x{float:right;background:none;border:0;color:#fff;font-size:18px}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
@@ -75,6 +77,17 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   <div><span class="n">1</span><b>Kongsi</b><small>Hantar pautan atau tunjuk kod QR anda</small></div>
   <div><span class="n">2</span><b>Rakan daftar</b><small>Kod anda direkod bila mereka log masuk</small></div>
   <div><span class="n">3</span><b>Ganjaran</b><small>Dikira sistem, dibayar selepas semakan Pasukan Pengesahan</small></div>
+</div>
+<div class="card vbx" id="vbx">
+  <div class="vh">💸 Telefon anda boleh jadi sumber pendapatan</div>
+  <div class="vp">Setiap hari kawan-kawan anda <b>tetap</b> pesan makanan & barang — tapi duitnya pergi ke orang lain. <b>Kenapa bukan anda?</b></div>
+  <ul class="vl">
+    <li>🔁 <b>Ganjaran berulang, bukan sekali</b> — setiap kali rakan yang daftar melalui pautan anda membuat pesanan, anda dapat ganjaran. Kongsi sekali, terima berkali-kali.</li>
+    <li>🏪 <b>Promosi kedai = tolong orang kampung</b> — kedai dapat pelanggan, kawan dapat makanan dihantar, pelanggan baharu itu direkod untuk anda.</li>
+    <li>🛡️ <b>Telus</b> — setiap klik, pendaftaran & pesanan dikira daripada data sebenar dan boleh disemak di tab Ganjaran.</li>
+  </ul>
+  <div class="vs" id="vSt">Memuatkan prestasi anda…</div>
+  <div class="btns"><button class="btn" type="button" id="vGo">📲 Kongsi sekarang — ambil 10 saat</button></div>
 </div>
 <nav class="tabs" id="tabs" role="tablist">
   <button type="button" data-t="liga" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Liga</button>
@@ -136,7 +149,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
     <div class="card mine hide" id="myShop"></div>
     <div class="card" id="pkBox">
       <div class="h2" id="pkTitle">Promosikan kedai tempatan</div>
-      <div class="mut">Pilih kedai, kemudian kongsi pautan atau poster QR. Pelanggan baharu yang mendaftar melaluinya direkod untuk anda, dan kedai mendapat pelanggan.</div>
+      <div class="mut"><b>Kedai kegemaran anda mungkin sepi pelanggan.</b> Kongsi pautan atau poster QR kedai itu ke group WhatsApp / FB kawasan anda — kedai dapat pelanggan, kawan dapat makanan dihantar, dan setiap pelanggan baharu yang daftar <b>direkod untuk anda</b> (ganjaran pada setiap pesanan mereka).</div>
       <input class="srch" id="pkQ" type="search" placeholder="Cari nama kedai atau kategori" autocomplete="off" aria-label="Cari kedai">
       <div id="pkList"><div class="mut">Memuatkan kedai…</div></div>
     </div>
@@ -297,7 +310,20 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   $('lgShare').onclick=function(){ if(D) share({kind:'app',ctx:{kod:MYCODE},title:'MYRIDERKU',text:'Hai 😊 Saya guna MYRIDERKU — penghantaran & kedai tempatan. Cuba di sini:',url:URL0}); };
   $('lgStudio').onclick=function(){ if(P&&P.studio) P.studio({role:ROLE,subject:'MYRIDERKU',url:URL0}); else toast('Muat semula halaman.'); };
 
-  function share(o){ if(P&&P.share) return P.share(o); var tx=o.kind&&window.MRKCopy?MRKCopy.make(o.kind,o.ctx||{}).text:o.text; location.href='https://wa.me/?text='+encodeURIComponent(tx+' '+o.url); }
+  $('vGo').onclick=function(){ if(D) share({kind:'app',ctx:{kod:MYCODE},title:'MYRIDERKU',text:'Hai 😊 Saya guna MYRIDERKU — penghantaran & kedai tempatan. Cuba di sini:',url:URL0}); else toast('Sedang memuatkan…'); };
+  var nudged=0;
+  function nudge(o){ if(nudged++>=3) return; setTimeout(function(){ var n=document.querySelector('.nudge'); if(n) n.remove(); n=document.createElement('div'); n.className='nudge';
+    n.innerHTML='<button class="x" type="button" aria-label="Tutup">×</button>✅ <b>Bagus!</b> Setiap rakan yang daftar melalui pautan ini akan direkod untuk anda — ganjaran pada <b>setiap</b> pesanan mereka.<br>Orang biasa kongsi ke 1 tempat. <b>Duta terbaik kongsi ke 3 tempat.</b> Teruskan?'
+      +'<div class="btns"><button class="btn sm" type="button" data-nx="wa">WhatsApp group lain</button><button class="btn sm gry" type="button" data-nx="fb">Facebook</button><button class="btn sm gry" type="button" data-nx="cp">Salin untuk TikTok/IG</button></div>';
+    document.body.appendChild(n);
+    n.onclick=function(e){ var b=e.target.closest('[data-nx],.x'); if(!b) return; if(b.classList.contains('x')){ n.remove(); return; }
+      var tx=(o.kind&&window.MRKCopy?MRKCopy.make(o.kind,o.ctx||{}).text:o.text)+' '+o.url, k=b.dataset.nx;
+      if(k==='wa') window.open('https://wa.me/?text='+encodeURIComponent(tx),'_blank');
+      else if(k==='fb') window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(o.url),'_blank');
+      else if(navigator.clipboard) navigator.clipboard.writeText(tx).then(function(){ toast('Disalin ✓ Tampal dalam kapsyen TikTok / Instagram.'); });
+      n.remove(); };
+    setTimeout(function(){ if(n.parentNode) n.remove(); },20000); },1200); }
+  function share(o){ nudge(o); if(P&&P.share) return P.share(o); var tx=o.kind&&window.MRKCopy?MRKCopy.make(o.kind,o.ctx||{}).text:o.text; location.href='https://wa.me/?text='+encodeURIComponent(tx+' '+o.url); }
 
   function load(){
     V.pembimbingDashboard().then(function(r){
@@ -305,6 +331,10 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       MYCODE=d.code; URL0=d.url; $('code').textContent=d.code; $('url').textContent=d.url; $('wa').onclick=function(){ if(window.MRKCopy) this.href='https://wa.me/?text='+encodeURIComponent(MRKCopy.make('app',{kod:d.code,url:d.url}).text); }; $('wa').href='https://wa.me/?text='+encodeURIComponent('Hai 😊 Saya nak kongsi MYRIDERKU — mudah untuk hantar barang, tapau makanan & beli dari kedai berdekatan, sambil sokong peniaga dan rider tempatan. Kalau perlu bantuan untuk mula, beritahu saya ya, saya sedia bantu. Daftar guna kod saya: '+d.code+' '+d.url);
       drawRoles(d.code, d.url);
       $('sClicks').textContent=d.stats.clicks; $('sSign').textContent=d.stats.signups; $('sAct').textContent=d.stats.active;
+      (function(){ var e=d.earnings||{}, st=d.stats||{}, tunggu=(+e.pending||0)+(+e.approved||0);
+        $('vSt').innerHTML=(st.signups||tunggu||e.paid)
+          ? 'Prestasi anda: <b>'+(+st.clicks||0)+'</b> klik · <b>'+(+st.signups||0)+'</b> rakan daftar · <b>'+(+st.active||0)+'</b> aktif<br>Ganjaran: <b>'+rm(+e.paid||0)+'</b> dibayar'+(tunggu?' · <b>'+rm(tunggu)+'</b> sedang disemak':'')+'<br><small class="mut">Lebih ramai rakan aktif = lebih banyak ganjaran berulang. Kongsi ke 1 group lagi hari ini.</small>'
+          : 'Anda belum mula. <b>Langkah pertama paling mudah:</b> kongsi pautan anda ke 1 group WhatsApp keluarga atau kawan hari ini. Rakan pertama yang daftar akan muncul di sini.'; })();
       $('ePend').textContent=rm(d.earnings.pending+d.earnings.approved); $('ePaid').textContent=rm(d.earnings.paid); $('eWal').textContent=rm(d.earnings.wallet);
       $('rw').innerHTML=(d.rewards||[]).map(function(x){return '<div class="li"><div class="l"><b>'+esc(KIND[x.kind]||'Ganjaran')+'</b><span class="mut">'+d8(x.at)+'</span></div><div class="r"><b>'+rm((x.amountSen||0)/100)+'</b><br><span class="st '+esc(x.status)+'">'+esc(STS[x.status]||x.status)+'</span></div></div>'}).join('')||'<div class="mut">Belum ada ganjaran. Mula kongsi pautan anda di tab <b>Jemput</b>.</div>';
       var bc=d.byCat||{}, br=d.byRole||{}, CATS=[['customerShop','Pelanggan · beli-belah di kedai','customer'],['customerDelivery','Pelanggan · penghantaran','customer'],['vendor','Kedai (Vendor)','vendor'],['rider','Rider · penghantaran','rider'],['product','Produk (Product Affiliate)','']];

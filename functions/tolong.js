@@ -11,10 +11,10 @@
    1. Pelanggan bayar ke MYRIDERKU (Transfer/QR/FPX): upah penghantaran + HAD BELANJA (tolak kredit baki jika ada).
       Tawaran Rider hanya selepas bayaran disahkan (aliran K1 sedia ada). Tiada tunai bertukar tangan.
    2. Rider beli guna wang sendiri ≤ had, hantar resit bergambar (wajib sebelum tanda Selesai).
-   3. Selepas Selesai: pelanggan "Sahkan barang diterima" ATAU automatik selepas 2 jam tanpa aduan
+   3. Selepas Selesai: pelanggan "Sahkan barang diterima" ATAU automatik selepas 30 minit tanpa aduan
       → wallet Rider +jumlah resit (bayaran balik barang; upah ikut settleDelivery sedia ada, formula TIDAK berubah)
       → baki (had − resit) menjadi KREDIT pelanggan (ditolak automatik pada Tolong Belikan seterusnya; boleh minta pulang ke bank).
-   4. Aduan dalam 2 jam (barang tak sama / tak cukup) → wang dibekukan; Pasukan Pengesahan putuskan jumlah kepada Rider,
+   4. Aduan dalam 30 minit (barang tak sama / tak cukup) → wang dibekukan; Pasukan Pengesahan putuskan jumlah kepada Rider,
       selebihnya menjadi kredit pelanggan. Semua entri ledger ID tetap (selamat diulang). */
 'use strict';
 const { HttpsError } = require('firebase-functions/v2/https');
@@ -26,7 +26,7 @@ const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n || 80);
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const keyOf = (n) => s(n, 80).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 const ACTIVE = ['diterima', 'diambil'];
-const TUNGGU_MS = 2 * 3600e3;
+const TUNGGU_MS = 30 * 60e3;   // Keputusan Pengasas: 30 minit
 const L = require('./lib/ledger');
 const sen = (rm) => Math.round((Number(rm) || 0) * 100);
 
@@ -104,14 +104,14 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     });
   }
 
-  /** Rider tanda Selesai (pesanan bayar dahulu): mula tempoh pengesahan pelanggan 2 jam. */
+  /** Rider tanda Selesai (pesanan bayar dahulu): mula tempoh pengesahan pelanggan 30 minit. */
   async function onSelesai(orderId) {
     const o = await val('orders/' + orderId);
     if (!o || !o.tb || !o.tb.prepaid || o.status !== 'selesai' || (o.tb.tuntut && o.tb.tuntut.state)) return;
     const at = Date.now(), rm = r2(o.tb.resit && o.tb.resit.rm);
     await db.ref('orders/' + orderId + '/tb/tuntut').set({ state: 'tunggu', rm, at, autoAt: at + TUNGGU_MS });
     await db.ref('tbTuntut/' + orderId).set({ rid: o.riderUid, cust: o.customerUid, autoAt: at + TUNGGU_MS, state: 'tunggu' });
-    if (push) push.toOrder(orderId, o.customerUid, { title: '🛍️ Sahkan barang diterima', body: 'Semak barang anda (resit RM' + rm.toFixed(2) + '). Tekan "Sahkan" atau "Lapor masalah" dalam 2 jam — selepas itu disahkan automatik.', url: 'customer-track.html?id=' + orderId }).catch(() => {});
+    if (push) push.toOrder(orderId, o.customerUid, { title: '🛍️ Sahkan barang diterima', body: 'Semak barang anda (resit RM' + rm.toFixed(2) + '). Tekan "Sahkan" atau "Lapor masalah" dalam 30 minit — selepas itu disahkan automatik.', url: 'customer-track.html?id=' + orderId }).catch(() => {});
   }
 
   /** Lepaskan wang: Rider +rmRider (bayaran balik barang), pelanggan kredit (had − rmRider). Sekali sahaja (transaksi + ID ledger tetap). */
@@ -143,7 +143,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     }
     return { ok: true, tuntut: t };
   }
-  /** Proses tuntutan yang sudah lepas 2 jam tanpa aduan (dipanggil oleh cron & setiap panggilan berkaitan). */
+  /** Proses tuntutan yang sudah lepas 30 minit tanpa aduan (dipanggil oleh cron & setiap panggilan berkaitan). */
   async function proses(now) {
     const q = (await db.ref('tbTuntut').orderByChild('state').equalTo('tunggu').once('value')).val() || {};
     let n = 0;
@@ -154,7 +154,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   const api = {};
   api.tolong = async (req) => {
     const d = req.data || {}, op = String(d.op || ''), now = Date.now();
-    if (op === 'info') return { ok: true, on: await on(), dahulu: await dahulu(), ganti: GANTI, hadMin: HAD_MIN, hadMax: HAD_MAX, maxLines: MAX_LINES, tungguJam: TUNGGU_MS / 3600e3 };
+    if (op === 'info') return { ok: true, on: await on(), dahulu: await dahulu(), ganti: GANTI, hadMin: HAD_MIN, hadMax: HAD_MAX, maxLines: MAX_LINES, tungguMin: TUNGGU_MS / 60e3 };
     const uid = requireAuth(req);
     await proses(now).catch((e) => console.error('tb proses', e.message));
     const mine = async (id) => {
@@ -171,7 +171,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (op === 'adu') {
       const id = s(d.orderId, 128), o = await mine(id), t = o.tb.tuntut;
       if (o.customerUid !== uid) throw new HttpsError('permission-denied', 'Bukan pesanan anda.');
-      if (!t || t.state !== 'tunggu' || now > t.autoAt) throw new HttpsError('failed-precondition', 'Tempoh aduan (2 jam selepas serahan) telah tamat atau pesanan sudah disahkan.');
+      if (!t || t.state !== 'tunggu' || now > t.autoAt) throw new HttpsError('failed-precondition', 'Tempoh aduan (30 minit selepas serahan) telah tamat atau pesanan sudah disahkan.');
       const sebab = s(d.sebab, 300); if (sebab.length < 10) throw new HttpsError('invalid-argument', 'Terangkan masalah (sekurang-kurangnya 10 aksara).');
       await db.ref('orders/' + id + '/tb/tuntut').update({ state: 'adu', sebab, aduAt: now });
       await db.ref('tbTuntut/' + id).update({ state: 'adu', adu: true });

@@ -424,7 +424,7 @@ function syncTB(){ const on=tbOn(); $('#tbBox').classList.toggle('hide',!on); co
   if(on&&TBX.info.dahulu&&S.pay!=='online'){ const b=document.querySelector('.popt[data-p="online"]'); if(b) b.click() } }
 /* 💳 Bayar dahulu: pelanggan bayar upah + had belanja kepada MYRIDERKU; Rider dibayar balik ikut resit; baki jadi kredit. */
 function tbDahulu(){ const k=TBX.kredit||0;
-  $('#tbNote').innerHTML='🛡️ <b>Bayar dahulu kepada MYRIDERKU</b>: upah penghantaran + had belanja. Rider beli ikut resit; <b>baki yang tidak dibelanjakan menjadi kredit anda</b> (ditolak automatik pada Tolong Belikan seterusnya atau minta pulang ke bank). Selepas barang sampai, tekan <b>Sahkan</b> atau <b>Lapor masalah</b> dalam '+TBX.info.tungguJam+' jam.'
+  $('#tbNote').innerHTML='🛡️ <b>Bayar dahulu kepada MYRIDERKU</b>: upah penghantaran + had belanja. Rider beli ikut resit; <b>baki yang tidak dibelanjakan menjadi kredit anda</b> (ditolak automatik pada Tolong Belikan seterusnya atau minta pulang ke bank). Selepas barang sampai, tekan <b>Sahkan</b> atau <b>Lapor masalah</b> dalam '+TBX.info.tungguMin+' minit.'
     +(k>0?'<div style="margin-top:6px;color:#15803D;font-weight:700">💳 Kredit anda RM'+k.toFixed(2)+' akan ditolak daripada had belanja.</div>':'') }
 function tbList(){ return $('#tbL').value.split('\n').map(l=>l.trim()).filter(l=>l.length>=2).slice(0,25).map(l=>{ const m=l.match(/^(.*?)\s*[-–x×]\s*([\w\s.]{1,20})$/i); return m&&m[1].length>=2?{n:m[1].slice(0,60),q:m[2].trim().slice(0,20)}:{n:l.slice(0,60),q:''} }) }
 function tbErr(){ if(!tbOn()) return '';

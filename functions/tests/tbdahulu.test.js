@@ -85,7 +85,7 @@ const ORDER = async (cust, o) => {
     expect((await TB('C1', { op: 'kredit' })).rm === 17.5, 'kredit dipulangkan selepas batal');
   });
   let C;
-  await T('Aduan dalam 2 jam → wang dibekukan (auto tidak bayar); Pasukan putuskan RM20 kepada Rider, baki jadi kredit', async () => {
+  await T('Aduan dalam 30 minit → wang dibekukan (auto tidak bayar); Pasukan putuskan RM20 kepada Rider, baki jadi kredit', async () => {
     const x = await ORDER('C1', { pay: 'online', tb: tbForm({ had: 50 }) }); C = x.id; let o = await val('orders/' + C);
     await call('adminVerifyManualPayment', 'A1', { orderId: C, reference: 'TRX5678', amount: o.payment.amountDue }, ADMIN);
     await call('acceptOrder', 'R1', { orderId: C }); await call('riderUpdateOrderStatus', 'R1', { orderId: C, action: 'pickup' });
@@ -103,13 +103,13 @@ const ORDER = async (cust, o) => {
     expect(Math.abs((await val('riders/R1/wallet')) - w - 20) < 0.001, 'rider +20');
     expect(Math.abs((await TB('C1', { op: 'kredit' })).rm - (k0 + 30)) < 0.001, 'kredit +30');
   });
-  await T('Tiada aduan → sahkan automatik selepas 2 jam (cron); Rider nampak tuntutan', async () => {
+  await T('Tiada aduan → sahkan automatik selepas 30 minit (cron); Rider nampak tuntutan', async () => {
     const x = await ORDER('C1', { pay: 'online', tb: tbForm({ had: 20 }) }); const D = x.id; const o = await val('orders/' + D);
     await call('adminVerifyManualPayment', 'A1', { orderId: D, reference: 'TRX9999', amount: o.payment.amountDue }, ADMIN);
     await call('acceptOrder', 'R1', { orderId: D }); await call('riderUpdateOrderStatus', 'R1', { orderId: D, action: 'pickup' });
     await TB('R1', { op: 'resit', orderId: D, jumlah: 15, img: IMG }); await call('riderUpdateOrderStatus', 'R1', { orderId: D, action: 'complete' });
     const w = await val('riders/R1/wallet'); await fn.tbAuto.run({});
-    expect((await val('riders/R1/wallet')) === w, 'belum 2 jam');
+    expect((await val('riders/R1/wallet')) === w, 'belum 30 minit');
     await db.ref('tbTuntut/' + D + '/autoAt').set(now - 1); await fn.tbAuto.run({});
     expect(Math.abs((await val('riders/R1/wallet')) - w - 15) < 0.001 && (await val('orders/' + D + '/tb/tuntut/oleh')) === 'auto', 'auto');
     const S = await TB('R1', { op: 'saya' }); expect(S.list.length === 3 && S.list.every((z) => z.state === 'dibayar'), JSON.stringify(S.list.map((z) => z.state)));
