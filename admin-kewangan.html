@@ -46,7 +46,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     <div class="card" id="bkCard"><h2>Pengesahan Maklumat Bank</h2><div class="mut">Semak nama pemegang akaun sama dengan nama berdaftar. Pengeluaran hanya dibenarkan ke akaun yang disahkan. Setiap perubahan oleh pengguna perlu disahkan semula.</div>
       <div style="margin:8px 0"><select id="bkSt"><option value="pending">Menunggu pengesahan</option><option value="verified">Disahkan</option><option value="rejected">Ditolak</option></select></div>
       <table><thead><tr><th>Dikemas kini</th><th>Nama berdaftar</th><th>Bank / Akaun</th><th>Nama pemegang</th><th></th></tr></thead><tbody id="bk"></tbody></table></div>
-    <div class="card" id="wdCard"><h2>Permohonan pengeluaran</h2><div class="mut">Caj pengeluaran ditanggung pemohon. API Payment Order hanya digunakan jika <code>settings/payments.payoutApiEnabled</code> = true; jika tidak, bayar secara manual dan tekan "Tanda dibayar" dengan rujukan bank.</div>
+    <div class="card" id="wdCard"><h2>Permohonan pengeluaran</h2><div id="wdBad"></div><div class="mut">Caj pengeluaran ditanggung pemohon. API Payment Order hanya digunakan jika <code>settings/payments.payoutApiEnabled</code> = true; jika tidak, bayar secara manual dan tekan "Tanda dibayar" dengan rujukan bank.</div>
       <table><thead><tr><th>Masa</th><th>Peranan</th><th>Bank / Akaun</th><th>Jumlah</th><th>Caj</th><th>Bersih</th><th>Status</th><th></th></tr></thead><tbody id="wd"></tbody></table></div>
   </div>
 </main>
@@ -56,7 +56,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=146"></script>
+<script src="v81-callables.js?v=147"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -136,10 +136,16 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     if(!rel&&!confirm('Sahkan ini sebagai penipuan? Ganjaran Affiliate untuk pengguna ini akan terus ditahan.')) return;
     b.disabled=true; b.dataset.id.split(',').reduce(function(p,id){ return p.then(function(){ return V.adminResolveFlag(id,rel); }); },Promise.resolve()).then(loadRw,function(x){ b.disabled=false; err(x); }); };
   function loadWd(){ return db.ref('withdrawals').orderByChild('createdAt').limitToLast(200).once('value').then(function(s){ var v=s.val()||{};
+    var open=Object.keys(v).filter(function(id){ return v[id]&&(v[id].status==='requested'||v[id].status==='approved') });
+    if(!open.length||!V.adminOverview) return v;
+    return V.adminOverview().then(function(r){ var a=((r.data&&r.data.actions)||[]).filter(function(x){return x.k==='wdbad'})[0];
+      ((a&&a.items)||[]).forEach(function(x){ if(v[x.id]) v[x.id]._bad=(/bank ([^—]+) —/.exec(x.text)||[])[1]||'tidak sah' }); return v }).catch(function(){ return v });
+  }).then(function(v){
+    var bad=Object.keys(v).filter(function(id){return v[id]._bad}).length; $('wdBad').innerHTML=bad?'<div class="note" style="background:#FDE8E8;color:#9B1C1C;padding:10px 12px;border-radius:10px;margin:8px 0">⚠️ <b>'+bad+' permohonan</b> ke akaun bank yang tidak lagi sah. Wang pengguna sedang ditahan — tekan <b>Tolak (pulang baki)</b> supaya wang dipulangkan ke wallet mereka.</div>':'';
     $('wd').innerHTML=Object.keys(v).reverse().map(function(id){ var w=v[id], act='';
-      if(w.status==='requested') act='<button class="btn" data-w="approve" data-id="'+esc(id)+'">Lulus</button><button class="btn r" data-w="reject" data-id="'+esc(id)+'">Tolak (pulang baki)</button>';
+      if(w.status==='requested') act=(w._bad?'':'<button class="btn" data-w="approve" data-id="'+esc(id)+'">Lulus</button>')+'<button class="btn r" data-w="reject" data-id="'+esc(id)+'">Tolak (pulang baki)</button>';
       if(w.status==='approved') act='<button class="btn g" data-w="mark-paid" data-id="'+esc(id)+'">Tanda dibayar</button>';
-      return '<tr><td>'+esc(dt(w.createdAt))+'</td><td>'+esc(w.role)+'</td><td>'+esc(w.bankCode)+' · '+esc(w.accountNo)+'<br><span class="mut">'+esc(w.accountName)+'</span></td><td>'+rm(w.amountSen)+'</td><td>'+rm(w.feeSen)+'</td><td><b>'+rm(w.netSen)+'</b></td><td>'+esc(w.status)+(w.payoutStatus?'<br><span class="mut">'+esc(w.payoutStatus)+'</span>':'')+'</td><td>'+act+'</td></tr>'; }).join('')||'<tr><td colspan="8" class="mut">Tiada permohonan.</td></tr>'; }); }
+      return '<tr><td>'+esc(dt(w.createdAt))+'</td><td>'+esc(w.role)+'</td><td>'+esc(w.bankCode)+' · '+esc(w.accountNo)+'<br><span class="mut">'+esc(w.accountName)+'</span></td><td>'+rm(w.amountSen)+'</td><td>'+rm(w.feeSen)+'</td><td><b>'+rm(w.netSen)+'</b></td><td>'+esc({requested:'Menunggu',approved:'Diluluskan',paid:'Dibayar',rejected:'Ditolak'}[w.status]||w.status)+(w._bad?'<br><span style="color:#9B1C1C;font-weight:700">⚠️ Bank '+esc(w._bad)+'</span>':'')+(w.note?'<br><span class="mut">'+esc(w.note)+'</span>':'')+(w.payoutStatus?'<br><span class="mut">'+esc(w.payoutStatus)+'</span>':'')+'</td><td>'+act+'</td></tr>'; }).join('')||'<tr><td colspan="8" class="mut">Tiada permohonan.</td></tr>'; }); }
   $('wd').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; var a=b.dataset.w, ref='', note='';
     if(a==='mark-paid'){ ref=prompt('Rujukan pemindahan bank:')||''; if(!ref) return; }
     if(a==='reject'){ note=prompt('Sebab penolakan:')||''; if(!note) return; }

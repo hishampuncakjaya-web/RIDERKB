@@ -112,9 +112,18 @@ module.exports = (db, isAdmin, deps) => {
     const wds = [...Object.entries(wdReq), ...Object.entries(wdApp)].map(([id, w]) => ({ id, ref: s(w.role, 12), at: +w.createdAt || 0, text: 'RM' + ((+w.amountSen || 0) / 100).toFixed(2) + ' · ' + (w.status === 'approved' ? 'diluluskan, belum dibayar' : 'menunggu kelulusan') }));
     const rewards = Object.entries(ledgerPend).filter(([, e]) => e && /^mentor/.test(e.kind || '')).map(([id, e]) => ({ id, ref: s(e.orderId, 30), at: +e.at || 0, text: 'RM' + ((+e.amountSen || 0) / 100).toFixed(2) }));
     const top = (arr) => arr.sort((a, b) => b.at - a.at).slice(0, 5);
+    /* Pengeluaran ke akaun bank yang TIDAK LAGI disahkan/sama → mesti Ditolak supaya wang pulang ke wallet pengguna */
+    const wdBad = [];
+    for (const [id, w] of [...Object.entries(wdReq), ...Object.entries(wdApp)]) {
+      if (!w || !w.uid) continue;
+      const b = await val(db.ref('bankAccounts/' + w.uid));
+      if (!b || b.status !== 'verified' || b.accountNo !== w.accountNo || b.bankCode !== w.bankCode)
+        wdBad.push({ id, ref: s(w.role, 12), at: +w.createdAt || 0, text: 'RM' + ((+w.amountSen || 0) / 100).toFixed(2) + ' · bank ' + (b.status === 'rejected' ? 'DITOLAK' : b.status === 'pending' ? 'sedang disemak' : b.accountNo ? 'ditukar' : 'tiada') + ' — tekan Tolak untuk pulangkan wang' });
+    }
     const actions = [
+      { k: 'wdbad', label: 'Pengeluaran ke akaun bank tidak sah (pulangkan wang)', sev: 'crit', n: wdBad.length, items: wdBad.sort((a, b) => b.at - a.at).slice(0, 50), href: 'admin-kewangan.html#wdCard' },
       { k: 'sos', label: 'SOS & laporan', sev: reps.some((r) => r.type === 'sos') ? 'crit' : 'warn', n: reps.length, items: top(reps.map((r) => ({ ...r }))), href: 'admin.html' },
-      { k: 'proof', label: 'Resit Transfer/QR menunggu pengesahan', sev: 'warn', n: A.proofs.length, items: top(A.proofs), href: 'admin-kewangan.html#k1card' },
+      { k: 'proof', label: 'Resit Transfer/QR menunggu pengesahan' + (A.proofs.some((p) => now - p.at > 10 * 60e3) ? ' (ada > 10 minit)' : ''), sev: A.proofs.some((p) => now - p.at > 10 * 60e3) ? 'crit' : 'warn', n: A.proofs.length, items: top(A.proofs), href: 'admin-kewangan.html#k1card' },
       { k: 'refund', label: 'Bayaran perlu dipulangkan', sev: 'crit', n: Object.keys(refundQ).length, items: top(Object.entries(refundQ).map(([id, r]) => ({ id, ref: s(r.ref || r.orderId, 30), at: +r.at || 0, text: 'RM' + ((+r.amountSen || 0) / 100).toFixed(2) }))), href: 'admin-kewangan.html#rfCard' },
       { k: 'wait', label: 'Pesanan menunggu Rider > 10 minit', sev: 'crit', n: A.waitLong.length, items: top(A.waitLong), href: 'admin.html?tab=order' },
       { k: 'cash', label: 'Pelanggan belum bayar tunai (dilapor Rider)', sev: 'warn', n: A.cash.length, items: top(A.cash), href: 'admin.html?tab=order' },
@@ -126,6 +135,12 @@ module.exports = (db, isAdmin, deps) => {
       { k: 'reward', label: 'Ganjaran Affiliate menunggu kelulusan', sev: 'info', n: rewards.length, items: top(rewards), href: 'admin-kewangan.html#rwCard' },
       { k: 'fraud', label: 'Bendera anti-penipuan', sev: 'warn', n: Object.keys(flags).length, items: [], href: 'admin-kewangan.html#ffCard' },
     ];
+    try {   // 💳 bayaran lain menunggu semakan Pasukan Pengesahan
+      const eb = Object.keys((await val(db.ref('ebcSemak'))) || {}).length;
+      if (eb) actions.push({ k: 'ebc', label: 'Resit E-baucar Hadiah menunggu pengesahan', sev: 'warn', n: eb, items: [], href: 'admin-cabutan.html#ebCard' });
+      const kp = Object.keys((await val(db.ref('kpReq').orderByChild('status').equalTo('menunggu'))) || {}).length;
+      if (kp) actions.push({ k: 'kp', label: 'Bayaran Iklan / Vendor Pro menunggu semakan', sev: 'warn', n: kp, items: [], href: 'admin-kedaipro.html' });
+    } catch (e) { console.warn('pay summary', e.message); }
     if (deps.claims) {   // Pusat Tuntutan: tiket terbuka (merah jika ada yang lewat SLA)
       try { const cs = await deps.claims(now); if (cs.n) actions.push({ k: 'claim', label: 'Tuntutan pengguna' + (cs.late ? ' (' + cs.late + ' lewat)' : ''), sev: cs.late ? 'crit' : 'warn', n: cs.n, items: top(cs.items), href: 'admin-tuntutan.html' }); } catch (e) { console.warn('claims summary', e.message); }
     }

@@ -149,6 +149,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (hd) { Object.assign(od, hd.hadiah ? { hadiah: hd.hadiah } : { sumbang: hd.sumbang }); if (hd.addr) od.addr = hd.addr; od.notes = text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1' + hd.note), 600); }
     if (delivery && nRiders > 1) Object.assign(od, { riders: nRiders, feeEach: r2(fee / nRiders) });
     if (sched) od.sched = { at: sched.at, kind: sched.kind };
+    if (!delivery && d.kaunter === true && !sched && !pk && !sv && !bo && deps.feat && await deps.feat.isOn('pesanKaunter')) { od.kaunter = true; od.notes = text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1🧾 KAUNTER · '), 600); }   // 🧾 pelanggan di kedai (aliran Ambil Sendiri sedia ada)
     if (pk) Object.assign(od, { pukal: pk.pk, preOk: true, preOkAt: now });   // kedai sudah terima permintaan
     if (bo) Object.assign(od, { borong: { n: bo.n }, vehicle: bo.vehicle, notes: text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1🏭 BORONG · '), 600) });
     if (sv) Object.assign(od, { servis: sv.sv, notes: text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1' + (sv.sv.sewa ? '🎪 SEWA KENDURI ' : '🛠️ SERVIS RUMAH ') + sv.sv.label + ' · ' + sv.sv.alamat + ' · '), 600) });

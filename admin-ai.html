@@ -49,7 +49,12 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
       <button class="btn" id="save" type="button">Simpan konfigurasi</button> <button class="btn r" id="onB" type="button">Aktifkan AI</button> <button class="btn g" id="offB" type="button">Matikan AI</button>
       <span class="mut" id="msg"></span></div>
     <div class="card"><h2>Penggunaan bulan ini</h2><div id="use" class="kv"></div>
-      <table style="margin-top:10px"><thead><tr><th>Masa</th><th>Peranan</th><th>Status</th><th>Token</th><th>Kos (USD)</th></tr></thead><tbody id="log"></tbody></table>
+      <div id="aiSum" style="margin-top:12px"></div><h3 style="margin:14px 0 8px;font-size:15px">Aktiviti terkini</h3><div id="log" class="ailog"></div>
+      <style>.ailog{display:grid;gap:8px}.ai-it{display:flex;gap:12px;align-items:flex-start;border:1px solid #EAECF0;border-radius:14px;padding:11px 13px;background:#fff}
+      .ai-ic{flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px}.ai-ic.ok{background:#E6F6EE}.ai-ic.no{background:#FEF3C7}.ai-ic.bad{background:#FDE8E8}
+      .ai-b{flex:1;min-width:0}.ai-t{font-weight:700;font-size:14px;color:#101828}.ai-s{font-size:12.5px;color:#667085;margin-top:2px}.ai-r{text-align:right;font-size:12px;color:#667085;white-space:nowrap}
+      .ai-pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:#F2F4F7;color:#344054;margin-right:6px}
+      .ai-sum{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;font-size:13.5px}.ai-sum.w{background:#FEF3C7;color:#92400E}.ai-sum.g{background:#E6F6EE;color:#05603A}</style>
       <div class="mut" style="margin-top:6px">Log hanya menyimpan metadata. Kandungan soalan dan jawapan tidak disimpan.</div></div>
     <div class="card"><h2>Mata Prestasi & Ranking</h2>
       <div class="mut" style="margin-bottom:8px">Formula telus (perf-v1): Mata = wSelesai × pesanan selesai + wBintang × Σ(bintang − 3). Pesanan sendiri tidak dikira; had pesanan dikira bagi setiap pelanggan sehari. Tiada wang atau komisen terlibat.</div>
@@ -64,7 +69,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=146"></script>
+<script src="v81-callables.js?v=147"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -83,7 +88,20 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
   function load(set){ $('msg').textContent='…'; return V.adminAiConfig(set).then(function(r){ show(r); $('msg').textContent=set?'Disimpan ✓':''; },function(e){ $('msg').textContent=e.message; }); }
   function usage(){ return V.adminAiUsage().then(function(r){ var u=r.data.usage||{};
     $('use').innerHTML='<div>Bulan<b>'+esc(r.data.month)+'</b></div><div>Permintaan<b>'+(u.req||0)+'</b></div><div>Berjaya<b>'+(u.ok||0)+'</b></div><div>Token<b>'+(u.tokens||0).toLocaleString()+'</b></div><div>Anggaran kos<b>USD '+(u.cost||0).toFixed(4)+'</b></div><div>Hari ini<b>'+r.data.today+' soalan</b></div>';
-    $('log').innerHTML=(r.data.recent||[]).map(function(x){return '<tr><td>'+esc(dt(x.at))+'</td><td>'+esc(x.role)+'</td><td>'+(x.ok?'<span class="on">OK</span>':'<span class="off">'+esc(x.err||'gagal')+'</span>')+'</td><td>'+x.tok+'</td><td>'+(+x.cost||0).toFixed(5)+'</td></tr>'}).join('')||'<tr><td colspan="5" class="mut">Belum ada penggunaan.</td></tr>'; }); }
+    var RL={customer:'Pelanggan',rider:'Rider',vendor:'Vendor',admin:'Admin'};
+    /* Ralat teknikal pembekal AI → ayat ringkas yang admin faham */
+    function why(e){ e=String(e||''); var c=(/http_(\d+)/.exec(e)||[])[1];
+      if(c==='503'||/high demand|overloaded/i.test(e)) return ['no','Pembekal AI sibuk seketika','Bukan masalah MYRIDERKU. Pengguna boleh cuba semula sebentar lagi.'];
+      if(c==='429'||/rate|quota/i.test(e)) return ['no','Had penggunaan pembekal dicapai','Tunggu beberapa minit atau semak had/kuota akaun AI.'];
+      if(c==='401'||c==='403'||/key|auth/i.test(e)) return ['bad','Kunci API AI tidak sah','Semak kunci API di Vercel (environment variable). Perlu tindakan.'];
+      if(/cap|budget|had/i.test(e)) return ['no','Had harian/bulanan MYRIDERKU dicapai','Kawalan kos berfungsi. Naikkan had di atas jika perlu.'];
+      if(c&&+c>=500) return ['no','Pembekal AI ada gangguan ('+c+')','Biasanya sementara.'];
+      return ['bad','Gagal menjawab','Butiran: '+e.slice(0,80)]; }
+    var rec=r.data.recent||[], bad=rec.filter(function(x){return !x.ok}), busy=bad.filter(function(x){return why(x.err)[0]==='no'}).length;
+    $('aiSum').innerHTML=!rec.length?'':bad.length?'<div class="ai-sum w">⚠️ <div><b>'+bad.length+' daripada '+rec.length+' soalan terkini tidak dijawab.</b><br>'+(busy===bad.length?'Semuanya kerana pembekal AI sibuk sementara. Tiada tindakan diperlukan.':'Ada yang memerlukan semakan, lihat tanda merah di bawah.')+'</div></div>':'<div class="ai-sum g">✅ <div><b>Semua '+rec.length+' soalan terkini berjaya dijawab.</b></div></div>';
+    $('log').innerHTML=rec.map(function(x){ var w=x.ok?['ok','Dijawab','']:why(x.err);
+      return '<div class="ai-it"><div class="ai-ic '+w[0]+'">'+(x.ok?'✅':w[0]==='no'?'⏳':'⛔')+'</div><div class="ai-b"><div class="ai-t">'+esc(w[1])+'</div><div class="ai-s"><span class="ai-pill">'+esc(RL[x.role]||x.role||'-')+'</span>'+esc(dt(x.at))+'</div>'+(w[2]?'<div class="ai-s">'+esc(w[2])+'</div>':'')+'</div>'
+        +'<div class="ai-r">'+(x.ok?(+x.tok||0).toLocaleString()+' token<br>USD '+(+x.cost||0).toFixed(4):'')+'</div></div>' }).join('')||'<div class="mut">Belum ada penggunaan.</div>'; }); }
   /* Tukar penyedia → kosongkan Model & URL lama (guna lalai penyedia baharu); elak model penyedia lain dihantar ke penyedia baharu. */
   var PH={gemini:'gemini-3.1-flash-lite',groq:'llama-3.3-70b-versatile',deepseek:'deepseek-chat',openai:'cth. gpt-4o-mini',custom:'wajib diisi'};
   $('provider').onchange=function(){ $('model').value=''; $('baseUrl').value=''; $('model').placeholder=PH[this.value]||'ikut penyedia'; };

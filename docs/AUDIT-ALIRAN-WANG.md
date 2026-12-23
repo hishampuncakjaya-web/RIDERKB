@@ -44,3 +44,15 @@ Keputusan ujian di bawah datang daripada **emulator sahaja**. Ia bukan bukti bah
 
 - Tiada perubahan Rules.
 - Kod backend melalui cawangan backend dan memerlukan kelulusan merge.
+
+## Tambahan (23 Dis 2026): Pengeluaran ke akaun bank yang ditolak
+
+**Kes LIVE:** Rider memohon pengeluaran, kemudian Maklumat Bank ditolak. Amaun pengeluaran sudah **ditahan** daripada wallet (ledger `withdraw_hold`). Wang tidak hilang: ia menunggu tindakan Admin.
+
+**Pembaikan:**
+1. `adminBankReview` (tolak): permohonan `requested` ke akaun yang ditolak itu dibatalkan secara automatik dan amaun dipulangkan melalui `withdraw_release`. Pemulangan berlaku sekali sahaja (idempoten). Permohonan ke akaun lain yang masih sah tidak terjejas.
+2. `adminReviewWithdrawal` (lulus): ditolak jika akaun bank permohonan tidak lagi disahkan atau tidak sama.
+3. Isyarat Admin baharu: "Pengeluaran ke akaun bank tidak sah" (merah), dengan lencana pada setiap menu Kewangan.
+
+**Untuk kes sedia ada:** Admin → Pengeluaran → tekan **Tolak (pulang baki)**, dan amaun kembali ke wallet Rider.
+Tiada perubahan Rules. Tiada perubahan formula komisen atau settlement.

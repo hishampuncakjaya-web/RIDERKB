@@ -107,7 +107,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=146"></script>
+<script src="v81-callables.js?v=147"></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -115,7 +115,7 @@ body{padding-bottom:90px}
 <script src="mrk-loc.js?v=1"></script>
 <script src="mrk-grow.js?v=4"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="promo-kedai.js?v=4"></script>
+<script src="promo-kedai.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -160,7 +160,7 @@ const roList=()=>{ const h=lsGet(ROK,[]); return Array.isArray(h)?h.filter(x=>x&
 function saveReorder(v,c,t){ const h=roList().filter(x=>x.v!==v); h.unshift({v,c,t:String(t||'').slice(0,120),at:Date.now()}); try{ localStorage.setItem(ROK,JSON.stringify(h.slice(0,5))) }catch(_){} }
 async function reorder(v,c){
   if(!shops[v]){ try{ const x=(await RKB.db.ref('vshops/'+v).once('value')).val(); if(x) shops[v]=x }catch(_){} }
-  const s=shops[v]; if(!s||s.suspended===true) return toast('Kedai ini tidak lagi tersedia.'); if(!s.open){ if(s.pre===true) await jdLoad(); if(!(s.pre===true&&JDok())) return toast('Kedai ini sedang tutup. Cuba lagi bila kedai dibuka.') }
+  const s=shops[v]; if(!s||s.suspended===true) return toast('Kedai ini tidak lagi tersedia.'); if(!s.open){ if(s.pre===true) await jdLoad(); if(!(s.pre===true&&JDok())) return bbTunggu(v,s.name) }
   await openShop(v); if(uid!==v) return; let miss=0, add=0;
   Object.entries(c||{}).forEach(([k,q])=>{ q=Math.max(0,Math.min(99,Math.floor(+q||0))); if(!q) return; const m=menu[k]; if(!m||m.on===false||!m.n||m.st===0){ miss++; return } const n=m.st>0?Math.min(q,m.st):q; if(n<q) miss++; cart[k]=n; add++ });
   drawMenu(); toast(add?(miss?'Sebahagian item sudah tiada atau stok terhad. Semak troli sebelum pesan.':'Item pesanan lepas dimasukkan ke troli. Harga semasa dipaparkan. Semak & pesan.'):'Item pesanan lepas sudah tiada dalam menu kedai ini.') }
@@ -308,8 +308,19 @@ async function grJoin(gid){
 async function troliRestore(v){ try{ const r=await MYRIDERKU_V81.troli('get',{}); const c=r.data.cart; if(!c||c.v!==v) return; let n=0; Object.entries(c.items||{}).forEach(([k,q])=>{ const m=menu[k]; if(m&&m.on!==false&&m.st!==0){ cart[k]=m.st>0?Math.min(q,m.st):q; n++ } }); if(n){ drawMenu(); toast('Troli anda dipulihkan. Harga semasa dipaparkan — semak & pesan.') } }catch(_){} }
 
 /* ---------- Menu ---------- */
+/* 🔔 Beritahu Bila Kedai Buka — kedai tutup: pelanggan daftar, dimaklumkan sekali bila Vendor buka */
+async function bbTunggu(v,nm){ const V=window.MYRIDERKU_V81; let st=null; try{ if(V&&V.bilaBuka) st=(await V.bilaBuka('status',{v})).data }catch(_){}
+  if(!st||!st.enabled) return toast('Kedai ini sedang tutup. Cuba lagi bila kedai dibuka.');
+  const w=document.createElement('div'); w.className='bb-sh'; w.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center';
+  w.innerHTML=`<div class="card" style="width:100%;max-width:520px;margin:0;border-radius:20px 20px 0 0;padding:20px"><div class="big">🔴 ${esc(nm||'Kedai')} sedang tutup</div><div class="mut" style="margin:6px 0 14px">Tak perlu semak berulang kali. Kami hantar <b>satu notifikasi</b> sebaik kedai ini dibuka — anda boleh pesan sebelum sibuk.</div><button class="btn" id="bbY" type="button" ${st.daftar?'disabled':''}>${st.daftar?'✅ Anda akan dimaklumkan':'🔔 Beritahu saya bila dibuka'}</button><button class="btn gry" id="bbX" type="button" style="margin-top:8px">Tutup</button></div>`;
+  document.body.appendChild(w); const done=()=>w.remove(); w.onclick=e=>{ if(e.target===w) done() }; w.querySelector('#bbX').onclick=done;
+  w.querySelector('#bbY').onclick=async e=>{ const b=e.currentTarget; if(window.MRAuth){ try{ await MRAuth.require({reason:'Log masuk supaya kami boleh maklumkan anda bila kedai dibuka.'}) }catch(_){ return } }
+    try{ const r=await V.bilaBuka('daftar',{v}); if(r.data&&r.data.buka){ done(); toast('Kedai sudah dibuka! 🟢'); return } b.disabled=true; b.textContent='✅ Anda akan dimaklumkan'; toast('🔔 Kami maklumkan bila kedai dibuka'); if('Notification' in window&&Notification.permission==='default') Notification.requestPermission() }catch(x){ toast((x&&x.message)||'Gagal. Cuba lagi.') } };
+}
+/* 🧾 Pesan di Kaunter: imbas poster QR di kedai → Ambil Sendiri bertanda KAUNTER */
+const KAUNTER=Q.get('kaunter')==='1';
 async function openShop(u){
-  const s=shops[u]; if(!s) return; if(!s.open&&!(PK&&PK.v===u)){ if(s.pre===true) await jdLoad(); if(!(s.pre===true&&JDok())){ toast('Kedai ini sedang tutup.'); return } }
+  const s=shops[u]; if(!s) return; if(!s.open&&!(PK&&PK.v===u)){ if(s.pre===true) await jdLoad(); if(!(s.pre===true&&JDok())){ bbTunggu(u,s.name); return } }
   uid=u; shop=s; cart={}; SCH=null; if(PK&&PK.v!==u) PK=null; $('#ttl').textContent=s.name;
   view('<div class="card mut">Memuatkan menu…</div>');
   await loadSG();
@@ -664,6 +675,7 @@ function checkout(){
   let mode='ambil', pay='cash';
   const lines=Object.entries(cart).map(([k,q])=>`<div class="row checkout-item"><span>${q}× ${esc(menu[k].n)}</span><strong>${rm(cpOf(k)*q)}</strong></div>`).join('')+(s.save?`<div class="row checkout-item vc-line"><span>🎟️ Baucar ${esc(s.code)} (ditanggung kedai)</span><strong>−${rm(s.save)}</strong></div>`:'');
   view(`<button class="btn gry sm" id="bk" type="button">‹ Ubah pesanan</button>
+  ${KAUNTER?'<div class="card" style="background:#ECFDF3;border-color:#ABEFC6"><b>🧾 Pesan di Kaunter</b><div class="mut">Anda di kedai — pilih <b>Ambil Sendiri</b>, bayar di telefon dan tunggu nama/nombor pesanan dipanggil. Tak perlu beratur.</div></div>':''}
   <div class="card checkout-summary"><div class="big">${esc(RKB.up(shop.name))}</div><div class="checkout-lines">${lines}</div><div class="checkout-total"><span>Jumlah produk</span><strong>${rm(s.total)}</strong></div><div id="feeRow"></div></div>
   ${(AO=addonItems()).length?`<div class="card ao-box"><div class="big">➕ Tambah sekali?</div><div class="mut" style="margin:2px 0 8px">Dari kedai yang sama — dihantar bersama, tiada caj penghantaran tambahan.</div><div class="ao-row">${AO.map(([k,m])=>`<button type="button" class="ao-it" data-ao="${esc(k)}">${aoImg(m)}<b>${esc(m.n)}</b><span>+ ${rm(cpOfNew(k))}</span></button>`).join('')}</div></div>`:''}
   <div class="card"><div class="big">Cara terima</div><div class="opts" id="mode" style="margin-top:8px"><button class="on" data-m="ambil" type="button">🚶 Ambil sendiri</button><button data-m="hantar" type="button">🛵 Hantar (rider)</button></div>
@@ -716,7 +728,7 @@ async function place(st,s){
     // Customer menulis terus ke vorders/orders.
     await RKB.ensureGuestAuth();
     if(!window.MYRIDERKU_V81||typeof window.MYRIDERKU_V81.createMarketplaceOrder!=='function') throw new Error('Jambatan fungsi marketplace belum dimuat. Muat semula halaman.');
-    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',aff:affFor(uid),affVd:affVdFor(uid)},cabFor()?{cab:cabFor()}:{},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},bbAct()?{bbr:BB.id}:{},EBC?{ebc:EBC}:{},TM?{tmk:TM.k}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
+    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',...(KAUNTER&&st.mode!=='hantar'&&SCH==null?{kaunter:true}:{}),aff:affFor(uid),affVd:affVdFor(uid)},cabFor()?{cab:cabFor()}:{},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},bbAct()?{bbr:BB.id}:{},EBC?{ebc:EBC}:{},TM?{tmk:TM.k}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
     try{ localStorage.removeItem(pendingKey) }catch(_){}
     if(SCH!=null&&LG.on) lgSave({vendorUid:uid,delivery:st.mode==='hantar',order:od},SCH);
     if(bbAct()) BB=null;

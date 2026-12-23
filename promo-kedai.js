@@ -70,11 +70,11 @@
       var n = qr.getModuleCount(), cell = Math.floor(qs / (n + 2)), qx = (W - cell * n) / 2, qy = y + 40 + (qs - cell * n) / 2;
       ctx.fillStyle = '#4A0B13';
       for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(qx + c * cell, qy + r * cell, cell, cell);
-      ctx.textAlign = 'center'; ctx.fillStyle = '#101828'; ctx.font = '800 44px ' + F; ctx.fillText('Imbas untuk pesan', W / 2, y + qs + 92);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#101828'; ctx.font = '800 44px ' + F; ctx.fillText(o.qrT || 'Imbas untuk pesan', W / 2, y + qs + 92);
       ctx.fillStyle = '#667085'; ctx.font = '500 28px ' + F; ctx.fillText('Buka kamera telefon & halakan ke kod ini', W / 2, y + qs + 140);
       // kaki
       ctx.fillStyle = '#475467'; ctx.font = '600 30px ' + F;
-      ctx.fillText('Pesan terus · Penghantaran oleh Rider tempatan', W / 2, H - 92);
+      ctx.fillText(o.foot || 'Pesan terus · Penghantaran oleh Rider tempatan', W / 2, H - 92);
       ctx.fillStyle = '#4A0B13'; ctx.font = '800 34px ' + F; ctx.fillText('MYRIDERKU', W / 2, H - 44);
       ctx.textAlign = 'left';
       return new Promise(function (ok, no) { try { cv.toBlob(function (b) { b ? ok(b) : no(new Error('blob')); }, 'image/png'); } catch (e) { no(e); } });
@@ -104,12 +104,12 @@
   function open(o) {
     css();
     var old = d.getElementById('mrpk'); if (old) old.remove();
-    var url = link(o.vuid, o.code), sh = o.shop || {};
+    var url = o.kaunter ? appBase() + 'customer-shop.html?kedai=' + encodeURIComponent(o.vuid || '') + '&kaunter=1' : link(o.vuid, o.code), sh = o.shop || {};   // 🧾 Pesan di Kaunter: pelanggan di kedai
     var text = (window.MRKCopy ? MRKCopy.make('kedai', { nama: sh.name }).text : 'Jom pesan dari ' + (sh.name || 'kedai ini') + ' di MYRIDERKU!') + (sh.promo ? '\n🎁 ' + sh.promo : '') + ' ';
     var w = d.createElement('div'); w.id = 'mrpk';
     w.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-label="Promosi kedai">'
-      + '<div class="mrpk-hd"><div class="mrpk-tt">Promosi ' + esc(sh.name || 'kedai') + '</div><button class="mrpk-x" type="button" aria-label="Tutup">✕</button></div>'
-      + '<div class="mrpk-sub">' + (o.code ? 'Pautan & poster ini membawa kod rujukan anda (' + esc(o.code) + '). Pelanggan baharu yang mendaftar melaluinya direkod untuk anda.' : 'Kongsi pautan atau poster kedai.') + '</div>'
+      + '<div class="mrpk-hd"><div class="mrpk-tt">' + (o.kaunter ? '🧾 Poster Kaunter ' : 'Promosi ') + esc(sh.name || 'kedai') + '</div><button class="mrpk-x" type="button" aria-label="Tutup">✕</button></div>'
+      + '<div class="mrpk-sub">' + (o.kaunter ? 'Muat turun & cetak (A4/A5), tampal di kaunter atau meja. Pelanggan imbas → pesan & bayar di telefon → anda terima pesanan bertanda 🧾 KAUNTER.' : o.code ? 'Pautan & poster ini membawa kod rujukan anda (' + esc(o.code) + '). Pelanggan baharu yang mendaftar melaluinya direkod untuk anda.' : 'Kongsi pautan atau poster kedai.') + '</div>'
       + '<div class="mrpk-pv" id="mrpkPv">Menjana poster…</div>'
       + '<div class="mrpk-ln"><input id="mrpkU" readonly value="' + esc(url) + '" aria-label="Pautan kedai"><button class="b" type="button" id="mrpkC">Salin</button></div>'
       + '<div class="mrpk-gr">'
@@ -136,7 +136,7 @@
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Disalin ✓'; }, function () { Q('#mrpkU').select(); try { d.execCommand('copy'); b.textContent = 'Disalin ✓'; } catch (e) { } });
     };
     var fname = 'poster-' + String(sh.name || 'kedai').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png';
-    var gen = poster({ name: sh.name, cat: sh.cat, promo: sh.promo, link: url, coverUrl: o.coverUrl }).then(function (b) {
+    var gen = poster(o.kaunter ? { name: sh.name, cat: sh.cat, promo: '🧾 PESAN DI KAUNTER · Tak perlu beratur — pesan & bayar di telefon, ambil bila siap', link: url, coverUrl: o.coverUrl, qrT: 'Imbas untuk pesan di sini', foot: 'Pesanan terus ke dapur · Kumpul Kad Cop setiap pesanan' } : { name: sh.name, cat: sh.cat, promo: sh.promo, link: url, coverUrl: o.coverUrl }).then(function (b) {
       blob = b; var u = URL.createObjectURL(b); Q('#mrpkPv').innerHTML = '<img alt="Poster kedai dengan kod QR" src="' + u + '">'; return b;
     }, function () { Q('#mrpkPv').textContent = 'Poster tidak dapat dijana pada peranti ini. Pautan masih boleh dikongsi.'; return null; });
     if (Q('#mrpkV')) Q('#mrpkV').onclick = function () {   // kandungan siap: nama kedai, gambar & pautan berkod terus ke Studio

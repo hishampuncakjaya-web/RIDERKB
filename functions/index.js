@@ -1066,6 +1066,8 @@ const cop = require("./cop")(db, requireAuth, isAdmin, { feat, push });
 exports.kadCop = onCall({ region: REGION }, cop.api.kadCop);
 const siaran = require("./siaran")(db, requireAuth, isAdmin, { feat, push, screen: require("./social").screen });
 exports.siaranKedai = onCall({ region: REGION }, siaran.api.siaranKedai);
+/* 🔔 Beritahu Bila Kedai Buka & 🧾 Pesan di Kaunter (bilabuka.js) — suis bilaBuka / pesanKaunter, lalai MATI. */
+exports.bilaBuka = onCall({ region: REGION }, require("./bilabuka")(db, requireAuth, isAdmin, { feat, push }).api.bilaBuka);
 const troli = require("./troli")(db, requireAuth, isAdmin, { feat, push });
 exports.troli = onCall({ region: REGION }, troli.api.troli);
 const grup = require("./grup")(db, requireAuth, isAdmin, { feat, push });
@@ -1132,7 +1134,7 @@ exports.kualiti = onCall({ region: REGION }, kualiti.kualiti);   // ⏱️ Jamin
 exports.skorKedai = onSchedule({ schedule: "17 4 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await kualiti.harian(); });
 const ebaucarM = require("./ebaucar")(db, requireAuth, isAdmin, { feat, push, cld: cldCreds });
 exports.ebaucar = onCall({ region: REGION }, ebaucarM.api.ebaucar);   // 🎁 E-baucar Hadiah
-const mk = require("./marketplace")(db, requireAuth, isAdmin, { kualiti, ebaucar: Object.assign({}, ebaucarM, { release: (o, v) => k1.releaseExternal(o, v, "ebaucar") }), beramai, cabutan: { noteAff: (...a) => cabutan.noteAff(...a) }, affVid, flash, voucher, troli, vip, borong: { forOrder: (a) => borong.forOrder(a) }, servis: { forOrder: (a) => servis.forOrder(a) }, hadiah: { forOrder: (a) => hadiah.forOrder(a), noteOrder: (i, o) => hadiah.noteOrder(i, o) }, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) }, katering: { forOrder: (a) => katering.forOrder(a), reserve: (...a) => katering.reserve(...a), release: (...a) => katering.release(...a), orderCancelled: (id) => katering.orderCancelled(id) } });   // jadual: ditakrif selepas grup (suis ciri)
+const mk = require("./marketplace")(db, requireAuth, isAdmin, { feat, kualiti, ebaucar: Object.assign({}, ebaucarM, { release: (o, v) => k1.releaseExternal(o, v, "ebaucar") }), beramai, cabutan: { noteAff: (...a) => cabutan.noteAff(...a) }, affVid, flash, voucher, troli, vip, borong: { forOrder: (a) => borong.forOrder(a) }, servis: { forOrder: (a) => servis.forOrder(a) }, hadiah: { forOrder: (a) => hadiah.forOrder(a), noteOrder: (i, o) => hadiah.noteOrder(i, o) }, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) }, katering: { forOrder: (a) => katering.forOrder(a), reserve: (...a) => katering.reserve(...a), release: (...a) => katering.release(...a), orderCancelled: (id) => katering.orderCancelled(id) } });   // jadual: ditakrif selepas grup (suis ciri)
 exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
 // 🔁 Langganan Kedai: pra-pesanan harian dicipta melalui createMarketplaceOrder yang SAMA (harga/komisen/escrow tidak berubah)
 const langganan = require("./langganan")(db, requireAuth, isAdmin, { feat, push, createOrder: (r) => mk.createMarketplaceOrder(r) });

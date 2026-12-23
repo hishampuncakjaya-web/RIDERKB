@@ -348,6 +348,10 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     const w = (await ref.once('value')).val();
     if (!w) throw new HttpsError('not-found', 'Permohonan tidak ditemui.');
     const next = { approve: ['requested', 'approved'], reject: ['requested', 'rejected'], 'mark-paid': ['approved', 'paid'] }[action];
+    if (action === 'approve') {   // hanya ke akaun yang MASIH disahkan & sama dengan permohonan
+      const b = (await db.ref('bankAccounts/' + w.uid).once('value')).val();
+      if (!b || b.status !== 'verified' || b.accountNo !== w.accountNo || b.bankCode !== w.bankCode) throw new HttpsError('failed-precondition', 'Akaun bank permohonan ini tidak lagi disahkan. Tekan Tolak supaya amaun dipulangkan ke wallet pengguna.');
+    }
     let ok = false;
     await tx(ref, (cur) => { if (cur === null) return cur; if (cur.status !== next[0]) { ok = false; return; } cur.status = next[1]; cur[next[1] + 'At'] = Date.now(); cur.by = req.auth.uid; if (d.note) cur.note = String(d.note).slice(0, 200); if (d.reference) cur.reference = String(d.reference).slice(0, 80); ok = true; return cur; });
     if (!ok) throw new HttpsError('failed-precondition', 'Status permohonan telah berubah.');

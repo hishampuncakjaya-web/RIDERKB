@@ -227,7 +227,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   await T('Admin: lulus → status manual (API Payment Order mati) → tanda dibayar dengan rujukan', async()=>{
     say(null); await pa.click('#wd button[data-w="approve"]'); await pa.waitForSelector('#wd button[data-w="mark-paid"]',{timeout:20000});
     ok(/manual/.test(await pa.textContent('#wd')),'manual'); say('FT-REF-001'); await pa.click('#wd button[data-w="mark-paid"]');
-    await pa.waitForFunction(()=>/paid/.test(document.getElementById('wd').textContent),null,{timeout:20000});
+    await pa.waitForFunction(()=>/Dibayar/.test(document.getElementById('wd').textContent),null,{timeout:20000});
     const w=Object.values(await dbGet('withdrawals'))[0]; ok(w.status==='paid'&&w.reference==='FT-REF-001','rekod'); const l=await dbGet('ledger'); ok(Object.keys(l).some(k=>/__withdraw_paid$/.test(k)),'ledger withdraw_paid'); });
   await T('Admin: aktifkan formula memerlukan pengesahan bertaip "AKTIF" (salah taip = tiada perubahan)', async()=>{
     say('ya'); await pa.click('#actF'); await pa.waitForTimeout(800); ok(!(await dbGet('settings/finance/formulaStart')),'tidak berubah');

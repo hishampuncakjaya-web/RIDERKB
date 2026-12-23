@@ -153,6 +153,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
   <div id="cbSlot"></div><script>(function(){var g=document.getElementById('cbSlot');var go=function(){var V=window.MYRIDERKU_V81;if(!V||!V.cabutan||!g)return;V.cabutan('info',{}).then(function(r){if(!r||!r.data||!r.data.on||document.getElementById('cbLink'))return;var a=document.createElement('a');a.id='cbLink';a.href='cabutan.html?urus=1&as=vendor';a.style.cssText='display:block;margin:10px 0;padding:14px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#5B0A16,#C8102E 55%,#F0532B);box-shadow:0 10px 24px rgba(200,16,46,.22)';a.innerHTML='<b style="font-size:17px">🎁 Anjurkan Cabutan Kedai</b><br><small style="color:#FFE8E3">Tarik lebih ramai pelanggan: setiap pesanan selesai = 1 penyertaan · panduan langkah demi langkah ›</small>';g.appendChild(a)}).catch(function(){})};if(document.readyState==='complete')go();else addEventListener('load',go)})();</script>
   <div class="card hide jd-card" id="pkCard"></div>
   <div class="card hide" id="vcCard"><h3>🎟️ Baucar Kedai</h3><div class="mut">Diskaun daripada harga anda (ditanggung kedai). Pelanggan tekan "Guna" di halaman kedai anda. Satu kegunaan seorang.</div><div id="vcList" style="margin-top:8px"></div><button class="btn sm" id="vcAdd" type="button" style="margin-top:8px">+ Cipta baucar</button></div>
+  <div class="card hide" id="bbCard"><h3>🧾 Pesan di Kaunter &amp; 🔔 Pelanggan Menunggu</h3><div class="mut" id="bbW"></div><div id="bbK" class="hide"><div class="mut" style="margin:6px 0">Cetak poster QR dan letak di kaunter. Pelanggan yang datang imbas, pesan &amp; bayar di telefon — tak perlu beratur. Pesanan masuk seperti Ambil Sendiri bertanda 🧾 KAUNTER dan dikira untuk Kad Cop.</div><button class="btn" id="bbGo" type="button">🧾 Jana Poster QR Kaunter</button></div></div>
   <div class="card hide" id="cpCard"><h3>🎫 Kad Cop Setia</h3><div class="mut">Pelanggan dapat 1 cop setiap pesanan selesai (maksimum 1 sehari). Cukup cop → baucar diskaun peribadi untuk pesanan seterusnya di kedai anda. Diskaun ditanggung kedai — pelanggan kembali berulang kali.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">
       <label class="mut">Bilangan cop<select id="cpN" style="width:100%">5,6,7,8,9,10,12</select></label>
@@ -205,7 +206,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=146"></script>
+<script src="v81-callables.js?v=147"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script>
@@ -213,7 +214,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="promo-kedai.js?v=4"></script>
+<script src="promo-kedai.js?v=5"></script>
 <script src="kongsi-jejak.js?v=3"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('MYRIDERKU Vendor')</script>
@@ -349,7 +350,7 @@ function startData(){
   if(started)return;started=true;R.pushInit('vendor',user);
   const on=(ref,cb)=>{ref.on('value',cb,e=>toast('Ralat: '+e.code));dataOffs.push(()=>ref.off('value',cb))};
   on(db.ref('vmenu/'+user.uid),s=>{menu=s.val()||{};paint();imgNudge()});
-  loadVFlash(); loadVc(); loadSG(); loadJD(); loadPK(); loadCop(); loadSiar();
+  loadVFlash(); loadVc(); loadSG(); loadJD(); loadPK(); loadCop(); loadSiar(); loadBB();
   setInterval(()=>{ if(ORDERS&&ORDERS.some(o=>o.status==='baru'&&o.sched)){ paint(); alarm(); popNew() } },60000);   /* pra-pesanan menjadi 'boleh terima' */
   on(db.ref('vpayouts/'+user.uid),s=>{payouts=s.val()||{};paint()});
   const q=db.ref('vorders/'+user.uid).orderByChild('createdAt').limitToLast(300);
@@ -498,7 +499,7 @@ $('#openB').onclick=async()=>{
   if(!shop)return;const to=!shop.open;
   if(to&&!Object.values(menu).some(m=>m.on&&m.st!==0)){toast('Tambah sekurang-kurangnya 1 produk yang ada stok dahulu.');return}
   if(!to&&ORDERS.some(o=>o.status==='baru')&&!confirm('Ada order baru belum dijawab. Tutup kedai juga?'))return;
-  try{await db.ref('vshops/'+user.uid+'/open').set(to);toast(to?'Kedai dibuka 🟢':'Kedai ditutup 🔴');if(to&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){toast('Gagal: '+(e.code||e.message))}
+  try{await db.ref('vshops/'+user.uid+'/open').set(to);toast(to?'Kedai dibuka 🟢':'Kedai ditutup 🔴');if(to&&MYRIDERKU_V81.bilaBuka)MYRIDERKU_V81.bilaBuka('buka',{}).then(r=>{const n=r.data&&r.data.menunggu;if(n)toast('🔔 '+n+' pelanggan yang menunggu telah dimaklumkan kedai anda dibuka');loadBB()}).catch(()=>{});if(to&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){toast('Gagal: '+(e.code||e.message))}
 };
 
 /* ---------- Navigasi tab ---------- */
@@ -717,6 +718,9 @@ $('#vcAdd').onclick=()=>{ const w=document.createElement('div'); w.id='vcSheet';
   document.body.appendChild(w); w.onclick=e=>{ if(e.target===w||e.target.id==='vcX') w.remove() };
   w.querySelector('#vcGo').onclick=async e=>{ const b=e.target; b.disabled=true; try{ const r=await MYRIDERKU_V81.voucher('set',{code:w.querySelector('#vcC').value,pct:+w.querySelector('#vcP').value,min:+w.querySelector('#vcM').value,qty:+w.querySelector('#vcQ').value,days:+w.querySelector('#vcD').value,tier:w.querySelector('#vcT').value||undefined}); w.remove(); toast('Baucar '+r.data.code+' dicipta'); loadVc() }catch(err){ b.disabled=false; w.querySelector('#vcMsg').textContent=String(err.message||err) } } };
 /* ---------- 🎫 Kad Cop Setia & 📣 Siaran ke Pengikut ---------- */
+async function loadBB(){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.bilaBuka) return; const d=(await V.bilaBuka('vinfo',{})).data||{}, c=$('#bbCard'); if(!d.bilaBuka&&!d.kaunter){ c.classList.add('hide'); return } c.classList.remove('hide');
+  $('#bbW').textContent=d.bilaBuka?(d.menunggu?'🔔 '+d.menunggu+' pelanggan sedang menunggu kedai anda dibuka. Mereka akan dimaklumkan sebaik anda buka kedai.':'🔔 Bila kedai tutup, pelanggan boleh tekan "Beritahu saya" — mereka dimaklumkan sebaik anda buka.'):''; $('#bbK').classList.toggle('hide',!d.kaunter) }catch(_){} }
+$('#bbGo').onclick=()=>{ if(!window.MRPromo||!user) return toast('Poster belum sedia. Muat semula halaman.'); const cov=shop&&shop.coverV&&MYRIDERKU_V81.fnUrl?MYRIDERKU_V81.fnUrl('shopCover')+'?u='+encodeURIComponent(user.uid)+'&v='+shop.coverV:null; MRPromo.open({vuid:user.uid,kaunter:true,coverUrl:cov,shop:{name:(shop&&shop.name)||(me&&me.shop)||'Kedai',cat:shop&&shop.cat}}) };
 async function loadCop(){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.kadCop) return; const r=await V.kadCop('vlihat',{}), d=r.data, c=$('#cpCard'); if(!d.enabled){ c.classList.add('hide'); return } c.classList.remove('hide');
   $('#cpN').innerHTML=[5,6,7,8,9,10,12].map(n=>`<option value="${n}" ${n===d.cfg.n?'selected':''}>${n} cop</option>`).join('');
   $('#cpP').innerHTML=[10,15,20,25,30,40,50].map(n=>`<option value="${n}" ${n===d.cfg.pct?'selected':''}>${n}%</option>`).join('');

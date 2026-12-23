@@ -28,7 +28,7 @@ body.mini{--sb:76px}
 .it:hover{background:rgba(255,255,255,.06);color:#fff}
 .it.on{background:rgba(211,18,42,.13);color:#fff}.it.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--yellow)}
 .it.on svg.i{color:var(--yellow)}.it .ex{margin-left:auto;opacity:.45;width:14px;height:14px}
-.it .bdg{margin-left:auto;background:var(--crit);color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;min-width:20px;text-align:center}
+.it .bdg.w{background:#D97706}.it .bdg{margin-left:auto;background:var(--crit);color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;min-width:20px;text-align:center}
 .it.soon{opacity:.55;cursor:not-allowed}.it>span:first-of-type{min-width:0;overflow:hidden;text-overflow:ellipsis}.it.soon .pill{margin-left:auto;flex:none;font-size:8.5px;font-weight:800;letter-spacing:.6px;background:rgba(255,255,255,.1);color:#C9D3E6;padding:2px 6px;border-radius:6px}
 .sbf{padding:12px;border-top:1px solid rgba(255,255,255,.07);font-size:11.5px;color:#7F8FAD}
 body.mini .brand b,body.mini .brand small,body.mini .grp,body.mini .it span,body.mini .it .ex,body.mini .it .pill,body.mini .sbf{display:none}
@@ -167,7 +167,7 @@ body.mini .brand{justify-content:center;padding:18px 0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=146"></script>
+<script src="v81-callables.js?v=147"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="admin-pro-radar.js?v=2"></script>
@@ -208,11 +208,15 @@ var NAV=[
 var INTERNAL={dashboard:'Dashboard Utama',radar:'Radar Langsung',tindakan:'Perlu Tindakan',aktiviti:'Aktiviti Sistem',transaksi:'Transaksi (Ledger)',billplz:'FPX / Billplz',analitik:'Laporan & Trend',audit:'Audit Log'};
 var D=null, cur='dashboard', range=7, map=null;
 function drawNav(){
-  var badge={tindakan:D?D.actions.reduce(function(s,a){return s+a.n},0):0};
+  /* Isyarat setiap menu: kiraan perkara menunggu tindakan (merah = kritikal) — data sebenar adminOverview */
+  var MAP={proof:'qr',refund:'refund',wd:'wd',wdbad:'wd',bank:'verify',reward:'komisen',fraud:'kewangan',kyc:'kyc',vendor:'vendor',rider:'rider',claim:'tuntutan',stuck:'penjaga',sos:'aduan',wait:'order',cash:'order',ebc:'cabutan',kp:'kedaipro'};
+  var FIN=['proof','refund','wd','wdbad','reward','fraud','bank','cash','ebc','kp'];
+  var badge={tindakan:D?D.actions.reduce(function(s,a){return s+a.n},0):0}, crit={};
+  (D?D.actions:[]).forEach(function(a){ if(!a.n) return; var k=MAP[a.k]; if(k){ badge[k]=(badge[k]||0)+a.n; if(a.sev==='crit') crit[k]=1 } if(FIN.indexOf(a.k)>=0&&k!=='kewangan'){ badge.kewangan=(badge.kewangan||0)+a.n; if(a.sev==='crit') crit.kewangan=1 } if(a.sev==='crit') crit.tindakan=1 });
   $('nav').innerHTML=NAV.map(function(g){return '<div class="grp">'+g[0]+'</div>'+g[1].map(function(x){
     if(!x[3]) return '<div class="it soon" title="'+esc(x[2])+' — akan datang, belum diaktifkan">'+I(x[1])+'<span>'+esc(x[2])+'</span><span class="pill">AKAN DATANG</span></div>';
     var ext=x[3].charAt(0)!=='#', b=badge[x[0]];
-    return '<a class="it'+(!ext&&cur===x[0]?' on':'')+'" href="'+x[3]+'" data-k="'+x[0]+'" title="'+esc(x[2])+'">'+I(x[1])+'<span>'+esc(x[2])+'</span>'+(b?'<span class="bdg">'+b+'</span>':ext?I('chevR','ex'):'')+'</a>'}).join('')}).join('');
+    return '<a class="it'+(!ext&&cur===x[0]?' on':'')+'" href="'+x[3]+'" data-k="'+x[0]+'" title="'+esc(x[2])+'">'+I(x[1])+'<span>'+esc(x[2])+'</span>'+(b?'<span class="bdg'+(crit[x[0]]?'':' w')+'" title="'+b+' perlu tindakan">'+b+'</span>':ext?I('chevR','ex'):'')+'</a>'}).join('')}).join('');
 }
 /* ---------- tema, menu, carian ---------- */
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('mrk-admin-theme',t)}catch(_){}$('thm').innerHTML=I(t==='dark'?'sun':'moon');if(D&&cur==='dashboard')drawCharts();if(D&&cur==='analitik')drawAnalytics()}
