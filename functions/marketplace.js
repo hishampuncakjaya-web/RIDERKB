@@ -132,6 +132,8 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const lock = await tx(db.ref('ratelimit/mk_' + uid), (last) => (last && now - Number(last) < 15000) ? undefined : now);
     if (!lock.committed) throw new HttpsError('resource-exhausted', 'Sila tunggu sebentar sebelum menghantar pesanan baharu.');
     const notes = (delivery ? '[HANTAR] ' : '[AMBIL SENDIRI] ') + `[#U=${delivery ? fee.toFixed(2) : '0.00'};K=${delivery ? km : 0};S=0.00] ` + text((pk ? '🍱 TEMPAHAN PUKAL ' + sched.label + ' · ' : '') + (sched && !pk ? '🗓️ PRA-PESANAN ' + sched.label + (sched.kind === 'berbuka' ? ' (berbuka)' : sched.kind === 'sahur' ? ' (sahur)' : '') + ' · ' : '') + String(src.notes || '').replace(TAGRE, '').replace(/^\[(HANTAR|AMBIL SENDIRI)\]\s*/, ''), 240);
+    // ⏱️ Kredit Tepat Masa: potong MARKUP MYRIDERKU sahaja (maks 50% markup pesanan ini); harga Vendor & upah Rider tidak berubah
+    const tmIn = (d.tmk && deps.kualiti && !sv && !bo && !pk) ? await deps.kualiti.credit(uid, d.tmk, priced.markup) : null;
     const od = {
       ref: 'KDI-' + orderId.slice(0, 4).toUpperCase(), createdAt: now, customerUid: uid, vendorUid,
       name, phone, phoneKey: phone.replace(/\D/g, '').replace(/^0/, '60'), items: priced.items,
@@ -139,6 +141,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       status: 'baru', pay, notes, delivery, serverPriced: true, formula: fin.FORMULA_VERSION,
       escrow: 1,                                              // Escrow wallet (Pengasas, Dis 2026): penyelesaian tunai melalui wallet
     };
+    if (tmIn) { od.markup = r2(od.markup - tmIn.off); od.total = r2(od.total - tmIn.off); od.tmk = { rm: tmIn.off }; }
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee });
     if (hd) { Object.assign(od, hd.hadiah ? { hadiah: hd.hadiah } : { sumbang: hd.sumbang }); if (hd.addr) od.addr = hd.addr; od.notes = text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1' + hd.note), 600); }
     if (delivery && nRiders > 1) Object.assign(od, { riders: nRiders, feeEach: r2(fee / nRiders) });
@@ -156,6 +159,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       try { await deps.voucher.reserve(vendorUid, vcIn, orderId, uid); }
       catch (e) { if (fsItems.length) await deps.flash.releaseOrder(vendorUid, orderId, fsItems); throw e; }
     }
+    if (tmIn) await deps.kualiti.useCredit(uid, tmIn.k, orderId, vendorUid);   // dipulangkan sendiri jika pesanan tidak wujud / batal
     if (ebIn) {
       const due = od.payment.amountDue;
       if (!(await deps.ebaucar.charge(ebIn.kod, orderId, vendorUid, due))) {

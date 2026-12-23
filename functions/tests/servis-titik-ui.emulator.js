@@ -331,6 +331,31 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await dbPut('settings/features/ebaucarHadiah', null); await c.close();
   });
 
+  await T('⭐ SKOR KUALITI & ⏱️ TEPAT MASA: kad skor + tip di app Vendor → lencana di senarai kedai → kredit ditolak di checkout', async () => {
+    for (const k of ['skorKualiti', 'jaminanTepat']) await dbPut('settings/features/' + k, { on: true, by: 'ujian', at: now });
+    await dbPut('vmenu/' + kUid + '/kb1', { n: 'Kek Batik', p: 20, on: true });
+    for (let i = 0; i < 6; i++) { const c0 = now - (i + 1) * 3600e3; await dbPut('vorders/' + kUid + '/kq' + i + 'xxxxx', { status: 'selesai', customerUid: cUid, createdAt: c0, t: { diterima: c0 + 2 * 60e3, siap: c0 + 14 * 60e3 }, prep: 15, rating: { stars: 5 }, total: 22 }); }
+    await dbPut('tmK/' + cUid + '/kqLate0001', { rm: 2, at: now, exp: now + 864e5 * 30, v: kUid, kedai: 'Runcit Ali', lewat: 25 });
+    const c = await ctx(), v = await c.newPage(); v.on('pageerror', (e) => errs.push('kq-vendor ' + e.message));
+    await v.goto('http://127.0.0.1:8088/vendor.html');
+    await v.waitForFunction(() => window.firebase && firebase.apps.some((x) => x.name === 'vendor'), null, { timeout: 30000 });
+    await v.evaluate(() => firebase.app('vendor').auth().signInWithEmailAndPassword('kedai.tk@example.test', 'Rahsia123!')); await v.reload();
+    await v.waitForSelector('#kqCard', { timeout: 40000 });
+    const kt = await v.textContent('#kqCard'); ok(/100/.test(kt) && /Kedai Cemerlang/.test(kt) && /siap tepat masa 100%/.test(kt), 'kad skor: ' + kt.slice(0, 200));
+    ok(!/komisen|caj platform|markup/i.test(kt), 'tiada maklumat dalaman');
+    if (SHOTS) { await wait(300); await v.screenshot({ path: SHOTS + '/kq-vendor.png' }); }
+    const p = await c.newPage(); p.on('pageerror', (e) => errs.push('kq-pelanggan ' + e.message));
+    await p.goto('http://127.0.0.1:8088/customer-shop.html'); await login(p, 'pelanggan.sv@example.test');
+    await p.waitForSelector('[data-u="' + kUid + '"] .kq-b', { timeout: 40000 });
+    ok(/⭐ 100 · Cemerlang/.test(await p.textContent('[data-u="' + kUid + '"] .kq-b')), 'lencana');
+    await p.click('[data-u="' + kUid + '"]'); await p.waitForFunction(() => typeof menu === 'object' && menu.kb1, null, { timeout: 30000 });
+    for (let i = 0; i < 6; i++) { await wait(1500); await p.evaluate(() => { if (!document.querySelector('.checkout-total')) { cart = { kb1: 1 }; checkout(); } }); if (await p.$('.tm-row')) break; }
+    await p.waitForSelector('.tm-row', { timeout: 45000 }).catch(async () => { throw new Error('tm: ' + JSON.stringify(await p.evaluate(() => ({ e: window.__tmErr || null, u: !!(RKB.auth && RKB.auth.currentUser), an: RKB.auth && RKB.auth.currentUser && RKB.auth.currentUser.isAnonymous, box: !!document.querySelector('.checkout-total'), m: sums().markup })))); });
+    ok(/−RM\s?1\.00/.test(await p.textContent('.tm-row')), 'kredit maks 50% markup: ' + (await p.textContent('.tm-row')));
+    if (SHOTS) { await wait(300); await p.screenshot({ path: SHOTS + '/kq-checkout.png', fullPage: true }); }
+    for (const k of ['skorKualiti', 'jaminanTepat']) await dbPut('settings/features/' + k, null); await c.close();
+  });
+
   await T('Tiada ralat JavaScript', async () => ok(!errs.length, errs.join(' ; ')));
   for (const k of ['servisRumah', 'titikAmbil', 'hantarBarang']) await dbPut('settings/features/' + k, null);
   await br.close();
