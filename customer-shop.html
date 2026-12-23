@@ -116,7 +116,7 @@ body{padding-bottom:90px}
 <script src="mrk-grow.js?v=5"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=5"></script>
-<script src="mrk-waktu.js?v=1"></script><script src="mrk-standby.js?v=1"></script><script src="mrk-hidup.js?v=8"></script>
+<script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script><script src="mrk-hidup.js?v=9"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -255,7 +255,7 @@ async function home(){
   view('<div class="card mut">Memuatkan kedai…</div>');
   let last=null; try{ last=JSON.parse(localStorage.getItem(SK)||'null') }catch(_){}
   loadFlash();
-  try{ shops=(await RKB.db.ref('vshops').once('value')).val()||{}; if(window.MRKWaktu) MRKWaktu.apply(shops) }catch(e){ view('<div class="card">Tak dapat memuatkan kedai. Semak internet dan cuba lagi.<div class="acts"><button class="btn" onclick="home()">🔄 Cuba lagi</button></div></div>'); return }
+  try{ shops=(await RKB.db.ref('vshops').once('value')).val()||{}; if(window.MRKWaktu){ await MRKWaktu.load(RKB.db); MRKWaktu.apply(shops) } }catch(e){ view('<div class="card">Tak dapat memuatkan kedai. Semak internet dan cuba lagi.<div class="acts"><button class="btn" onclick="home()">🔄 Cuba lagi</button></div></div>'); return }
   await loadFlash(); await loadSG(); await kqLoad();
   const E=Object.entries(shops).filter(([,s])=>s&&s.suspended!==true).sort((a,b)=>(!!b[1].open-!!a[1].open)||String(a[1].name).localeCompare(String(b[1].name)));
   let activeCat='Semua', query='';

@@ -117,6 +117,22 @@ const vo = (cu, t, st, sub, items) => ({ status: st, customerUid: cu, createdAt:
     expect((await val('vshops/VendorA1/cuti/nota')) === 'Cuti Raya', 'nota');
     await Wn('VendorA1', { op: 'cutiBatal' }); const o = await mk('wtOrd0004', 'C2'); expect(o && (o.ok || o.orderId), JSON.stringify(o));
   });
+  await T('Cuti Umum: Admin sahaja isi; kedai pilih negeri → tutup pada cuti nasional/negerinya sahaja', async () => {
+    const t0 = ymdT(Date.now()); await db.ref().update({ 'customers/C3': cust, 'customers/C4': cust, 'customers/C5': cust });
+    await fails(Wn('VendorA1', { op: 'umumSet', tarikh: t0, n: 'Cuti X', ng: ['*'] }), 'permission-denied');
+    await fails(call('waktuNiaga', 'A1', { op: 'umumSet', tarikh: t0, n: 'Cuti X', ng: [] }, ADMIN), 'invalid-argument');
+    await call('waktuNiaga', 'A1', { op: 'umumSet', tarikh: t0, n: 'Hari Keputeraan Sultan Kelantan', ng: ['Kelantan', 'Negeri Palsu'] }, ADMIN);
+    expect(JSON.stringify(await val('publicConfig/cutiUmum/' + t0 + '/ng')) === '["Kelantan"]', 'negeri ditapis');
+    await fails(Wn('VendorA1', { op: 'jam', auto: false, d: ['', '', '', '', '', '', ''].map(() => '08:00-22:00'), cu: true }), 'invalid-argument', /negeri/);
+    await Wn('VendorA1', { op: 'jam', auto: false, d: ['', '', '', '', '', '', ''].map(() => '08:00-22:00'), cu: true, negeri: 'Johor' });
+    const o1 = await mk('wtOrd0005', 'C3'); expect(o1 && (o1.ok || o1.orderId), 'Johor tidak terkesan');
+    await Wn('VendorA1', { op: 'jam', auto: false, d: ['', '', '', '', '', '', ''].map(() => '08:00-22:00'), cu: true, negeri: 'Kelantan' });
+    await fails(mk('wtOrd0006', 'C4'), 'failed-precondition', /sempena Hari Keputeraan/);
+    const inf = await Wn('VendorA1', { op: 'info' }); expect(inf.st.why === 'cuti' && inf.akan[0].kena === true && inf.negeriL.length === 16, JSON.stringify(inf.akan));
+    await Wn('VendorA1', { op: 'jam', auto: false, d: ['', '', '', '', '', '', ''].map(() => '08:00-22:00'), cu: false, negeri: 'Kelantan' });
+    const o2 = await mk('wtOrd0007', 'C5'); expect(o2 && (o2.ok || o2.orderId), 'pilihan dimatikan → diterima');
+    await call('waktuNiaga', 'A1', { op: 'umumPadam', tarikh: t0 }, ADMIN); expect(!(await val('publicConfig/cutiUmum/' + t0)), 'padam');
+  });
   const pass = results.filter((r) => r[0] === 'PASS').length;
   results.forEach((r) => console.log(r[0] + '  ' + r[1] + (r[2] ? '\n      ' + r[2] : '')));
   console.log('\nJUMLAH LAPORAN + BANDAR + WAKTU: ' + pass + '/' + results.length + ' PASS (emulator sahaja — bukan bukti LIVE)');

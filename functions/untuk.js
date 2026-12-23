@@ -66,13 +66,13 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (!(await on('untukAnda'))) return { ok: true, enabled: false, items: [] };
     const now = Date.now();
     await refresh(now).catch((e) => console.warn('untuk refresh', e.message));
-    const [shops, vend, menus, popS, fol, me] = await Promise.all([val('vshops'), val('vendors'), val('vmenu'), val('ua/pop'), uid ? val('social/follows/' + uid) : null, uid ? profOf(uid) : { s: {}, i: {} }]);
+    const [shops, vend, menus, popS, fol, me, hol] = await Promise.all([val('vshops'), val('vendors'), val('vmenu'), val('ua/pop'), uid ? val('social/follows/' + uid) : null, uid ? profOf(uid) : { s: {}, i: {} }, val('publicConfig/cutiUmum')]);
     let pop = {}; try { pop = JSON.parse(popS || '{}'); } catch (_) {}
     const maxPop = Math.max(1, ...Object.values(pop));
     const lat = +d.lat, lng = +d.lng, loc = Number.isFinite(lat) && Number.isFinite(lng) && (lat || lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
     const out = [];
     for (const [v, sh] of Object.entries(shops || {})) {
-      if (!UID.test(v) || !sh || sh.open !== true || !sh.name || v === uid || !openNow(sh, now).ok) continue;
+      if (!UID.test(v) || !sh || sh.open !== true || !sh.name || v === uid || !openNow(sh, now, hol).ok) continue;
       const vd = (vend || {})[v]; if (!vd || vd.approved !== true || vd.suspended === true || sh.suspended === true) continue;
       const dist = loc && sh.lat != null && sh.lng != null ? km(lat, lng, +sh.lat, +sh.lng) : null;
       if (dist != null && dist > 25) continue;
@@ -88,13 +88,26 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
         if (dist != null) { sc += Math.max(0, 20 * (1 - dist / 15)); if (!why.length) why.push('📍 ' + (dist < 1 ? Math.round(dist * 1000) + ' m' : dist.toFixed(1) + ' km')); }
         if (img) sc += 8;
         if (fp || pp) { sc += 12; why.unshift(fp ? '⚡ Flash Sale' : '🏷️ Harga promosi'); }
-        out.push({ v, id, n: clean(m.n, 60), shop: clean(sh.name, 40), img, price: vPrice(eff), was: eff < r2(m.p) ? vPrice(m.p) : null, why: why.slice(0, 2), sc: Math.round(sc * 10) / 10 });
+        const was = eff < r2(m.p) ? vPrice(m.p) : null;
+        out.push({ v, id, n: clean(m.n, 60), shop: clean(sh.name, 40), img, price: vPrice(eff), was, pct: was ? Math.round((1 - vPrice(eff) / was) * 100) : null,
+          end: fp ? +m.fs.end : null, fq: fp ? Math.max(0, +m.fs.qty || 0) : null, fid: fp ? String(m.fs.id || '') : null,
+          sold7: pop[k] >= 3 ? pop[k] : null, km: dist != null ? Math.round(dist * 10) / 10 : null, why: why.slice(0, 2), sc: Math.round(sc * 10) / 10 });
       }
     }
     out.sort((a, b) => b.sc - a.sc || (b.img ? 1 : 0) - (a.img ? 1 : 0));
     const per = {}, items = [];
     for (const x of out) { per[x.v] = (per[x.v] || 0) + 1; if (per[x.v] > 2) continue; delete x.sc; items.push(x); if (items.length >= 24) break; }
-    return { ok: true, enabled: true, items, personal: !!(me.last) };
+    // ⚡ Baki Flash sebenar (flashSold, sama seperti flash.js)
+    await Promise.all(items.filter((x) => x.fid).map(async (x) => { const n = Number(await val('flashSold/' + x.v + '/' + x.id + '/' + x.fid + '/n')) || 0; x.left = Math.max(0, x.fq - n); }));
+    items.forEach((x) => { delete x.fid; delete x.fq; });
+    // 🛵 Aktiviti sebenar 3 jam terakhir (tanpa nama/uid pelanggan): "Seseorang baru pesan X di Y"
+    const recent = [];
+    await Promise.all(Object.keys(per).slice(0, 30).map(async (v) => {
+      const L = (await db.ref('vorders/' + v).orderByChild('createdAt').startAt(now - 3 * 3600e3).limitToLast(3).once('value')).val() || {};
+      for (const o of Object.values(L)) { if (!o || ['batal', 'tolak', 'ditolak'].includes(o.status) || o.customerUid === uid) continue; const it = Object.values(o.items || {}).find((y) => y && y.n); if (it) recent.push({ n: clean(it.n, 40), shop: clean(((shops || {})[v] || {}).name, 30), at: +o.createdAt }); }
+    }));
+    recent.sort((a, b) => b.at - a.at);
+    return { ok: true, enabled: true, items, personal: !!(me.last), recent: recent.slice(0, 8) };
   };
 
   /** 💛 Kami Rindu Anda — dipanggil oleh kerja harian. */

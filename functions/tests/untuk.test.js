@@ -53,11 +53,18 @@ const done = (cu, t, items) => ({ status: 'selesai', customerUid: cu, createdAt:
     expect(it[0].id === 'a1' && /pernah pesan/.test(it[0].why.join()) && it[0].price === 11 && it[0].img, JSON.stringify(it[0]));
     const ids = it.map((x) => x.id).join(); expect(!/a3|c1|x1/.test(ids), ids);
     const kb = it.find((x) => x.id === 'b1'); expect(kb.price === 16.5 && kb.was === 22 && /Flash/.test(kb.why[0]), JSON.stringify(kb));
+    expect(kb.end > Date.now() && kb.left === 5 && kb.pct === 25, 'flash hidup ' + JSON.stringify(kb));
     const br = it.find((x) => x.id === 'b2'); expect(br.price === 11 && br.was === 13.2, JSON.stringify(br));
     expect(r.personal === true, 'personal');
   });
   await T('Tetamu/pelanggan baharu tetap dapat suapan (laris + promosi), tiada maklumat orang lain', async () => {
     const r = await U(null); expect(r.items.length >= 3 && r.personal === false, JSON.stringify(r)); expect(!JSON.stringify(r).match(/C1|C2|C3/), 'bocor');
+  });
+  await T('Aktiviti terkini: pesanan 3 jam terakhir tanpa nama/uid; pesanan batal & milik sendiri dikecualikan', async () => {
+    await db.ref('vorders/VA/o9').set({ status: 'baru', customerUid: 'C7', createdAt: Date.now() - 60e3, items: { i0: { id: 'a2', n: 'Air Kelapa', q: 1 } } });
+    await db.ref('vorders/VA/o8').set({ status: 'batal', customerUid: 'C8', createdAt: Date.now() - 30e3, items: { i0: { id: 'a1', n: 'Nasi Kerabu', q: 1 } } });
+    const r = await U(null); expect(r.recent.length === 1 && r.recent[0].n === 'Air Kelapa' && r.recent[0].shop === 'Nasi Kerabu Mek' && !/C7|customerUid/.test(JSON.stringify(r.recent)), JSON.stringify(r.recent));
+    const mine = await U('C7'); expect(mine.recent.length === 0, 'sendiri');
   });
   await T('Rules: klien tidak boleh membaca ua/* (profil), rindu/*, raja/*, berita/* (lalai tolak)', async () => {
     const rules = JSON.parse(require('fs').readFileSync(__dirname + '/../../rules-candidates/database.rules.V93_CANDIDATE.json', 'utf8')).rules;

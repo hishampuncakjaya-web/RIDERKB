@@ -212,7 +212,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="v81-callables.js?v=151"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
-<script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=1"></script><script src="mrk-standby.js?v=1"></script>
+<script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
 <script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=23-ui"></script>
@@ -558,6 +558,7 @@ function paint(){
   $$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.n===tab));
   const nb=ORDERS.filter(o=>o.status==='baru').length,d=$('#nDot');d.textContent=nb;d.classList.toggle('hide',!nb);
   const op=!!shop.open;$('#openB').classList.toggle('on',op);$('#openT').textContent=op?'Kedai dibuka':'Kedai ditutup';$('#openS').textContent=op?'Menerima tempahan':'Pelanggan tak boleh tempah';
+  try{ if(window.MRKWaktu&&!paint._wl){ paint._wl=1; MRKWaktu.load(db).then(()=>{ try{ paint() }catch(_){} }); } }catch(_){}
   try{ if(op&&window.MRKWaktu){ const w=MRKWaktu.openNow(shop); if(!w.ok) $('#openS').textContent=w.why==='cuti'?'🏖️ Sedang bercuti — pelanggan tak boleh tempah':'⏰ Di luar waktu berniaga — pelanggan tak boleh tempah'; } }catch(_){}
   try{ if(window.MRKStandby&&shop.lat!=null&&(!paint._sb||Date.now()-paint._sb>120000)){ paint._sb=Date.now(); MRKStandby.badge($('#sbV'),{lat:shop.lat,lng:shop.lng},{vendor:true}); } }catch(_){}
   if(tab==='order')paintOrders();else if(tab==='menu'){paintMenu();loadVv();}else if(tab==='sales')paintSales();else paintMore();
