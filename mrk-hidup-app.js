@@ -17,9 +17,7 @@
     try { if (g.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (e) {}
     var c = navigator.connection; return !!(c && c.saveData);
   };
-  /* Keputusan Pengasas (Dis 2026): animasi app HIDUP secara lalai walaupun telefon dalam Jimat Bateri / Alih keluar animasi.
-     Pengguna yang mahu kurang gerakan: ?animasi=off (disimpan). Animasi app lembut (≤ 1 kelipan sesaat). */
-  var calm = function () { if (g.MRKLancar && MRKLancar.lite()) return true; return pref() === 'off'; };
+  var calm = function () { var p = pref(); if (p === 'on') return false; if (p === 'off') return true; return sysCalm(); };
   /** Buang peraturan CSS "@media (prefers-reduced-motion: reduce)" yang mematikan SEMUA animasi app (hanya bila pengguna pilih 'on'). */
   var unlock = function () {
     Array.prototype.forEach.call(d.styleSheets, function (sh) {
@@ -28,10 +26,9 @@
     });
   };
   try { var qa = new URLSearchParams(location.search).get('animasi'); if (qa === 'on' || qa === 'off') localStorage.setItem('mrk_anim', qa); else if (qa === 'auto') localStorage.removeItem('mrk_anim'); } catch (e) {}
-  if (pref() !== 'off') { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', unlock); else unlock(); g.addEventListener('load', unlock); }
+  if (pref() === 'on') { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', unlock); else unlock(); g.addEventListener('load', unlock); }
   /** Pemberitahuan sekali: telefon mematikan animasi → tawar "Hidupkan animasi". */
   var hint = function () {
-    return;   // tidak diperlukan lagi: animasi hidup secara lalai
     if (pref() || !sysCalm()) return; try { if (localStorage.getItem('mrk_anim_h')) return; localStorage.setItem('mrk_anim_h', '1'); } catch (e) { return; }
     var b = d.createElement('div'); b.setAttribute('role', 'status');
     b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:2147482000;background:#0F1B3D;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui,sans-serif';
@@ -144,7 +141,6 @@
     mo.observe(d.body, { childList: true, subtree: true });
   }
   function stop() { on = false; H.classList.remove('hd'); if (mo) mo.disconnect(); }
-  g.addEventListener('mrk:lite', function () { if (on) stop(); });   // ⚡ Mod Lancar dikesan semasa digunakan
   function init() {
     if (calm()) { var f0 = ffCache(); if (f0 && f0.appHidup) hint(); else loadFF().then(function (f1) { if (f1.appHidup) hint(); }); return; }
     var f = ffCache(); if (f && f.appHidup) start();
