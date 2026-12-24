@@ -142,7 +142,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
   <div id="ohist"></div>
   <div class="v26-h">Alat kedai</div>
   <div id="imgNudge" style="display:none;margin:10px 0;padding:12px 14px;border-radius:14px;background:#FFF7E6;border:1px solid #F5C26B;font-size:13.5px;color:#5a3d00"></div>
-  <div id="proGrid"></div><div id="proKom"></div>
+  <div id="lenSlot"></div><div id="proGrid"></div><div id="proKom"></div>
    <div id="kqSlot"></div><script>(function(){var go=function(){var V=window.MYRIDERKU_V81,g=document.getElementById('kqSlot');if(!V||!V.kualiti||!g||g.dataset.done)return;V.kualiti('on',{}).then(function(r){if(!r||!r.data||!r.data.skor)return null;return V.kualiti('saya',{})}).then(function(r){if(!r||g.dataset.done)return;g.dataset.done=1;var x=r.data,e=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};var h='<div id="kqCard" style="margin:12px 0;padding:14px;border-radius:16px;background:#fff;border:1.5px solid #F3D9D3;color:#14213D"><b style="display:block">⭐ Skor Kualiti Kedai</b>';if(x.baharu)h+='<small style="color:#6B6B6B">Skor dipaparkan selepas 5 pesanan dalam 30 hari ('+x.n+' setakat ini).</small>';else{h+='<div style="font-size:32px;font-weight:900;color:'+(x.s>=90?'#0E7A3A':x.s>=75?'#8A5A00':'#B42318')+'">'+x.s+'<small style="font-size:14px;color:#6B6B6B"> / 100'+(x.lencana?' · '+(x.lencana==='cemerlang'?'🏅 Kedai Cemerlang':'✅ Kedai Dipercayai'):'')+'</small></div><small style="color:#6B6B6B">'+x.n+' pesanan 30 hari · terima '+x.p.terima+'% · siap tepat masa '+x.p.tepat+'%'+(x.p.nilai!=null?' · penilaian '+x.p.nilai+'★':'')+(x.p.pantasMin!=null?' · terima dalam ~'+x.p.pantasMin+' min':'')+'</small>';if(x.tip&&x.tip.length)h+='<ul style="margin:8px 0 0 18px;padding:0;font-size:13px">'+x.tip.map(function(t){return '<li>'+e(t)+'</li>'}).join('')+'</ul>';h+='<small style="display:block;margin-top:6px;color:#6B6B6B">Skor tinggi = kedai dipaparkan lebih atas dengan lencana kepada pelanggan.</small>'}g.innerHTML=h+'</div>'}).catch(function(){})};var w=function(){try{var A=firebase.app('vendor').auth();var off=A.onAuthStateChanged(function(u){if(u){off();go()}})}catch(_){}};if(document.readyState==='complete')w();else addEventListener('load',w)})();</script>
    <div id="bbSlot"></div><script>(function(){var go=function(){var V=window.MYRIDERKU_V81,g=document.getElementById('bbSlot');if(!V||!V.beramai||!g||document.getElementById('bbLink'))return;V.beramai('on',{}).then(function(r){if(!r||!r.data||!r.data.on||document.getElementById('bbLink'))return;var a=document.createElement('a');a.id='bbLink';a.href='beramai.html?urus=1&as=vendor';a.style.cssText='display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px;border-radius:16px;background:#fff;border:1.5px solid #F3D9D3;text-decoration:none;color:#14213D';a.innerHTML='<span style="font-size:26px">👥</span><span style="flex:1"><b style="display:block">Beli Beramai-ramai</b><small style="color:#6B6B6B">Tawarkan harga beramai — pelanggan kongsi sendiri, pesanan datang serentak</small></span><span>›</span>';g.appendChild(a)}).catch(function(){})};if(document.readyState==='complete')setTimeout(go,1200);else window.addEventListener('load',function(){setTimeout(go,1200)})})();</script>
    <div id="jnSlot"></div><script>(function(){var go=function(){var V=window.MYRIDERKU_V81,g=document.getElementById('jnSlot');if(!V||!V.jana||!g||document.getElementById('jnLink'))return;V.jana('on',{}).then(function(r){if(!r||!r.data||!r.data.on||document.getElementById('jnLink'))return;var a=document.createElement('a');a.id='jnLink';a.href='jana.html?as=vendor';a.style.cssText='display:flex;gap:12px;align-items:center;margin:10px 0;padding:14px;border-radius:16px;text-decoration:none;color:#13213C;background:#FFF8E6;border:1.5px solid #F5C451';a.innerHTML='<span style="font-size:30px">📈</span><span><b style="font-size:16px;display:block">Jana Pendapatan</b><small style="color:#5B4A2A">Langkah demi langkah untuk tambah jualan kedai anda ›</small></span>';g.appendChild(a)}).catch(function(){})};if(document.readyState==='complete')go();else addEventListener('load',go)})();</script>
@@ -212,16 +212,17 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=157"></script>
+<script src="v81-callables.js?v=158"></script>
 <script src="mrk-wrapped.js?v=1" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=2"></script><script src="mrk-akses.js?v=1"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=2"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-pencapaian.js?v=1"></script>
+<script>(function(){try{firebase.auth().onAuthStateChanged(function(u){if(!u||!window.MRKLencana)return;setTimeout(function(){MRKLencana.vendor(document.getElementById("lenSlot"),(typeof shop!=="undefined"&&shop&&shop.name)||"")},1500);var V=window.MYRIDERKU_V81;if(V&&V.featureFlags)V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};window.VFF=Object.assign(window.VFF||{},f);if(f.nilaiRiderVendor&&typeof paintOrders==="function")try{paintOrders()}catch(_){}}).catch(function(){})})}catch(_){}})();</script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=24"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=25"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="promo-kedai.js?v=5"></script>
+<script src="promo-kedai.js?v=6"></script>
 <script src="kongsi-jejak.js?v=3"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.gateInstall('MYRIDERKU Vendor')</script>
@@ -518,7 +519,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
 /* PRO V2 — grid menu Vendor (fungsi sedia ada + Prestasi, AI, Kongsi, Wallet; tiada perubahan aliran pesanan) */
 (function(){ if(!window.MRPro) return;
   const go=t=>{tab=t;paint();scrollTo({top:0,behavior:'smooth'})};
-  const shopUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'').replace(/\/(?:c|r|v|a)\/$/,'/')+'customer-shop.html?kedai='+encodeURIComponent(user?user.uid:'');
+  const shopUrl=()=>window.MRPromo&&user?MRPromo.link(user.uid):location.origin+location.pathname.replace(/[^/]*$/,'').replace(/\/(?:c|r|v|a)\/$/,'/')+'customer-shop.html?kedai='+encodeURIComponent(user?user.uid:'');
   const shareShop=async()=>{   // pautan kedai + kod rujukan Vendor sendiri, poster QR & statistik sebenar
     if(!user||!window.MRPromo) return MRPro.share({kind:'kedai',ctx:{nama:shop&&shop.name},title:'Kongsi kedai anda',sheetTitle:'Promosi & Media Sosial',url:shopUrl(),text:'Jom pesan dari '+((shop&&shop.name)||'kedai kami')+' di MYRIDERKU! 🛵'});
     let code=null,stats=null; try{ const r=await MYRIDERKU_V81.pembimbingDashboard(); const x=r.data||{}; code=x.code||null;
@@ -615,6 +616,7 @@ function card(o){
   if(!picked&&paidLock&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">💳 Pelanggan sudah bayar dalam talian — pembatalan perlu melalui Pasukan MYRIDERKU.</div>`;
   if(picked&&['diterima','siap'].includes(o.status)) acts+=`<div class="mut" style="flex-basis:100%">🔒 Rider sudah mengambil barang — pesanan tidak boleh dibatalkan.</div>`;
   if(!['selesai','ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="chat" data-id="${esc(o.id)}">Chat pelanggan</button>`;
+  if(window.VFF&&VFF.nilaiRiderVendor&&isDel&&o.riderUid&&picked&&!o.vrNilai) acts+=`<button class="btn gry" data-a="nrd" data-id="${esc(o.id)}">⭐ Nilai Rider</button>`;
   if(isDel&&(o.riderUid||o.riderName)&&o.riderStatus!=='selesai'&&!['ditolak','batal'].includes(o.status)) acts+=`<button class="btn gry" data-a="trk" data-id="${esc(o.id)}">Kongsi jejak</button>`;
   const ph=R.tel(o.phone), closed=['selesai','ditolak','batal'].includes(o.status);
   /* Paparan sahaja: pesanan lama mungkin tiada medan delivery tetapi ada tag [HANTAR] dalam nota. Tindakan tetap guna isDel. */
@@ -649,6 +651,7 @@ function packShot(id){ return new Promise((res,rej)=>{ const i=document.createEl
 $('#olist').onclick=async e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const id=b.dataset.id,o=orders[id];if(!o)return;
   if(b.dataset.a==='chat'){ if(window.MRChat) MRChat.open(id,{title:'Pelanggan #'+(o.ref||'')}); return }
+  if(b.dataset.a==='nrd'){ if(window.MRKNilai) MRKNilai.open(id,()=>{ b.remove() }); return }
   if(b.dataset.a==='trk'){ if(window.MRTrack) MRTrack.share(id,o.ref); return }
   b.disabled=true;
   const base='vorders/'+user.uid+'/'+id+'/'; let stockTaken=false;

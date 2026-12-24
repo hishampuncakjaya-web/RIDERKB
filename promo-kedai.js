@@ -12,7 +12,7 @@
   /* Pautan pendek melalui API (klik dikira, terus ke kedai); jika API tiada → pautan terus ke kedai + ?ref= */
   function link(vuid, code) {
     var v = encodeURIComponent(vuid || ''), c = code ? encodeURIComponent(code) : '';
-    if (c && apiBase()) return apiBase() + '/r/' + c + '?k=' + v;
+    if (apiBase()) return apiBase() + '/s/' + v + '?go=1' + (c ? '&ref=' + c : '');   // 🔗 pratonton kedai sendiri di FB/WhatsApp; manusia terus ke kedai (ref dikira melalui /r/)
     return appBase() + 'customer-shop.html?kedai=' + v + '&s=1' + (c ? '&ref=' + c : '');   // s=1: lawatan dari pautan dikongsi (HOT 24)
   }
 

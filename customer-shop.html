@@ -107,7 +107,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=157"></script>
+<script src="v81-callables.js?v=158"></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -115,7 +115,7 @@ body{padding-bottom:90px}
 <script src="mrk-loc.js?v=1"></script>
 <script src="mrk-grow.js?v=5"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="promo-kedai.js?v=5"></script>
+<script src="promo-kedai.js?v=6"></script>
 <script src="mrk-waktu.js?v=2"></script><script src="mrk-standby.js?v=1"></script>
 <script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=2"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-suara.js?v=1"></script><script src="mrk-lang.js?v=1"></script><script src="mrk-lang-app.js?v=1"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-peta.js?v=1"></script><script src="mrk-hidup.js?v=9"></script>
 <script src="myriderku-chat.js?v=93"></script>
@@ -166,7 +166,7 @@ async function reorder(v,c){
   await openShop(v); if(uid!==v) return; let miss=0, add=0;
   Object.entries(c||{}).forEach(([k,q])=>{ q=Math.max(0,Math.min(99,Math.floor(+q||0))); if(!q) return; const m=menu[k]; if(!m||m.on===false||!m.n||m.st===0){ miss++; return } const n=m.st>0?Math.min(q,m.st):q; if(n<q) miss++; cart[k]=n; add++ });
   drawMenu(); toast(add?(miss?'Sebahagian item sudah tiada atau stok terhad. Semak troli sebelum pesan.':'Item pesanan lepas dimasukkan ke troli. Harga semasa dipaparkan. Semak & pesan.'):'Item pesanan lepas sudah tiada dalam menu kedai ini.') }
-function shareShop(u,s){ if(window.MRPromo) MRPromo.open({vuid:u,shop:s,coverUrl:coverUrl(u,s),onShare:ch=>{ if(FF.hot24) MYRIDERKU_V81.hot('share',{k:u,ch}).catch(()=>{}) }}); else{ const url=location.origin+location.pathname.replace(/\/(?:c|r|v|a)\/[^/]*$/,'/').replace(/[^/]*$/,'')+'customer-shop.html?kedai='+encodeURIComponent(u); open('https://wa.me/?text='+encodeURIComponent(window.MRKCopy?MRKCopy.make('kedai',{nama:s&&s.name,url}).text:'Jom pesan dari '+(s&&s.name||'kedai ini')+' di MYRIDERKU! '+url),'_blank') } }
+function shareShop(u,s){ if(window.MRPromo) MRPromo.open({vuid:u,shop:s,coverUrl:coverUrl(u,s),onShare:ch=>{ if(FF.hot24) MYRIDERKU_V81.hot('share',{k:u,ch}).catch(()=>{}) }}); else{ const url=window.MRPromo?MRPromo.link(u):location.origin+location.pathname.replace(/\/(?:c|r|v|a)\/[^/]*$/,'/').replace(/[^/]*$/,'')+'customer-shop.html?kedai='+encodeURIComponent(u); open('https://wa.me/?text='+encodeURIComponent(window.MRKCopy?MRKCopy.make('kedai',{nama:s&&s.name,url}).text:'Jom pesan dari '+(s&&s.name||'kedai ini')+' di MYRIDERKU! '+url),'_blank') } }
 /* ---- Upah rider: RM5 untuk 5 KM pertama; RM1 bagi setiap KM tambahan ---- */
 const PR=Object.freeze({base:5,perKm:1});
 /* POLISI: RM5.00 meliputi 5 KM pertama. Selepas itu RM1.00/KM tambahan; tiada pembundaran tambang. */

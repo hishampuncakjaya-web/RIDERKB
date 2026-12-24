@@ -102,6 +102,8 @@ const FEATURES = [
     needs: 'Paparan sahaja; pilihan disimpan pada peranti.' },
   { k: 'petaKedai', label: '🗺️ Peta Kedai Buka Sekarang (pin kedai sebenar yang buka & berlokasi; tekan → buka kedai)', built: true, def: false,
     needs: 'Peta OpenStreetMap (Leaflet) sedia ada.' },
+  { k: 'lencanaKedai', label: '🏆 Lencana Pencapaian Kedai (10/50/100/250/500/1000… pesanan selesai sebenar → kad bergambar sedia kongsi)', built: true, def: false, needs: [] },
+  { k: 'nilaiRiderVendor', label: '⭐ Vendor Nilai Rider (👍/👎 + sebab, sekali setiap pesanan selepas Rider ambil barang; Admin lihat, Rider lihat ringkasan)', built: true, def: false, needs: [] },
   { k: 'petunjukLokasi', label: '📍 Petunjuk Lokasi Rumah (nota + gambar pintu/pagar; Rider nampak selepas terima job sahaja, titik hantar ≤ 300 m dari rumah)', built: true, def: false,
     needs: 'Gambar disimpan di Cloudinary (bukan Base64). Laluan custHint pelayan sahaja.' },
   { k: 'appDwibahasa', label: '🌐 App Pelanggan Dwibahasa (butang English di app kedai, troli, checkout & jejak; nama menu & kedai kekal seperti ditulis Vendor)', built: true, def: false,

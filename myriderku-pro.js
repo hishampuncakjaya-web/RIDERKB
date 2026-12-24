@@ -423,7 +423,7 @@
     var s = sheet('Kongsi kad', '<div class="mrp-c mrp-note">Menyediakan kad…</div>');
     var urlP = (api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data && r.data.url; }).catch(function () { return null; }) : Promise.resolve(null));
     urlP.then(function (ref) {
-      var url = ref || location.origin + '/index.html';
+      var url = o.linkUrl || ref || location.origin + '/index.html';   // linkUrl: pautan khusus (cth. kedai sendiri)
       return makeCard(Object.assign({}, o, { url: url })).then(function (k) {
         var file = k.blob && typeof File === 'function' ? new File([k.blob], 'myriderku.png', { type: 'image/png' }) : null;
         var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));

@@ -30,6 +30,7 @@ module.exports = (db, opts) => {
     .sort((a, b) => String(a[1].c || '~').localeCompare(String(b[1].c || '~')) || String(a[1].n).localeCompare(String(b[1].n)));
   const archived = async () => (await db.ref('settings/vendorArchive').once('value')).val() || {};
   const visible = (s, k, arch) => s && s.name && s.suspended !== true && !arch[k];
+  const BOT_UA = /facebookexternalhit|facebookcatalog|Facebot|meta-externalagent|WhatsApp|TelegramBot|Twitterbot|Slackbot|Discordbot|LinkedInBot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|vkShare|Embedly|Iframely|preview/i;
   const shopLink = (k) => landing + 'customer-shop.html?kedai=' + encodeURIComponent(k);
 
   api.shopPage = async (req, res) => {
@@ -53,6 +54,13 @@ module.exports = (db, opts) => {
     const img = s.coverV ? O + '/api/req/shopCover?u=' + encodeURIComponent(k) + '&v=' + encodeURIComponent(String(s.coverV)) : (httpsImg(s.thumb) || landing + 'home-c.jpg');
     const canon = O + '/s/' + encodeURIComponent(k);
     const cta = CODE_RE.test(ref) ? O + '/r/' + ref + '?k=' + encodeURIComponent(k) : shopLink(k);
+    /* 🔗 Pratonton Pautan Kedai: pautan kongsi = /s/<kedai>?go=1. Bot pratonton (Facebook, WhatsApp, Telegram, X…) baca og:* kedai ini;
+       manusia terus ke kedai (klik ref masih dikira melalui /r/). Tanpa go=1 → laman SEO biasa. */
+    const ua = String((req.headers && req.headers['user-agent']) || '');
+    if (String((req.query && req.query.go) || '') === '1' && !BOT_UA.test(ua)) {
+      res.set('Cache-Control', 'private, no-store');
+      return res.redirect(302, CODE_RE.test(ref) ? cta : shopLink(k) + '&s=1');
+    }
     const ld = { '@context': 'https://schema.org', '@type': /makan|minum/i.test(cat) ? 'Restaurant' : 'Store', name, url: canon, image: img, description: desc,
       ...(addr ? { address: { '@type': 'PostalAddress', streetAddress: addr, addressCountry: 'MY' } } : {}),
       ...(s.lat && s.lng && isFinite(+s.lat) && isFinite(+s.lng) ? { geo: { '@type': 'GeoCoordinates', latitude: +s.lat, longitude: +s.lng } } : {}),
