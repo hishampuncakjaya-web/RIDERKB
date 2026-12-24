@@ -21,6 +21,7 @@
     if (S.cabar) h += '<div class="ban">⚔️ <b>' + esc(S.cabar.oleh) + ' mencabar anda!</b><div style="margin:6px 0 10px;opacity:.9">Skor ' + fmt(S.cabar.skor) + ' dalam ' + esc(S.cabar.gameN) + '. ' + (S.cabar.main ? S.cabar.main + ' orang sudah cuba, ' + S.cabar.kalah + ' menang.' : 'Jadi yang pertama!') + '</div>'
       + '<button class="btn" data-play="' + esc(S.cabar.game) + '" data-cab="' + esc(S.cabar.kod) + '">Terima cabaran 💪</button></div>';
     if (!S.member) {
+      if (S.cabar) h += '<p class="mut" style="text-align:center;margin:-4px 0 12px">Tak perlu daftar untuk cuba 👆 Main 30 saat terus.</p>';
       h += '<div class="c"><h2>🔐 Daftar untuk bermain</h2><p class="mut">Check-in, skor & liga disimpan dalam akaun anda. Daftar percuma dengan E-mel atau Google.</p><button class="btn" data-login="1">Daftar / Log masuk</button></div>';
       h += '<div class="c" id="ligaC"></div>'; app.innerHTML = h; liga(); return;
     }
@@ -34,7 +35,7 @@
     h += '<div class="c" id="misiC" hidden></div>';
     h += '<div class="c"><h2>🎮 Game 30 saat</h2><p class="mut" style="margin-top:-4px">Baki hari ini: <b>' + st.bakiMain + '/' + st.had + '</b> · Minggu ini: <b>' + fmt(st.mingguIni) + '</b> mata</p><div class="gm">'
       + st.games.map(function (g) { var em = g.n.split(' ')[0]; return '<button data-play="' + g.k + '"' + (st.bakiMain ? '' : ' disabled') + '><em>' + em + '</em>' + esc(g.n.slice(em.length + 1)) + '<small>Terbaik ' + fmt(g.best) + '</small></button>'; }).join('') + '</div>'
-      + '<div class="row" style="margin-top:10px">' + st.games.filter(function (g) { return g.best; }).slice(0, 3).map(function (g) { return '<button class="btn g sm" data-cb="' + g.k + '">⚔️ Cabar: ' + esc(g.n.split(' ')[0]) + ' ' + fmt(g.best) + '</button>'; }).join('') + '</div></div>';
+      + '<div class="row" style="margin-top:10px">' + st.games.filter(function (g) { return g.best; }).slice(0, 3).map(function (g) { return '<button class="btn g sm" data-cb="' + g.k + '">⚔️ Cabar: ' + esc(g.n.split(' ')[0]) + ' ' + fmt(g.best) + '</button>'; }).join('') + '</div>' + (st.gc ? '<p class="mut" style="margin:8px 0 0">🤝 Lencana Geng Cabar: <b>' + st.gc + '</b> kawan baharu bermain melalui cabaran anda</p>' : '<p class="mut" style="margin:8px 0 0">🤝 Kawan yang daftar melalui cabaran anda = lencana Geng Cabar untuk kalian berdua.</p>') + '</div>';
     h += '<div class="c" id="gengC">' + gengHtml() + '</div><div class="c" id="ligaC"></div>'
       + '<p class="mut" style="text-align:center;margin-top:14px">Ganjaran lencana & kedudukan sahaja — tiada wang atau pertaruhan. Skor disemak oleh sistem; had ' + st.had + ' permainan sehari.</p>';
     app.innerHTML = h; liga(); misi();
@@ -83,10 +84,10 @@
     return s;
   }
   function play(game, cab) {
-    if (!S.member) return login();
+    if (!S.member && !(cab && S.cabar && S.cabar.kod === cab)) return login();
     var btns = app.querySelectorAll('[data-play]'); btns.forEach(function (b) { b.disabled = true; });
     call('mula', { game: game, cabar: cab || null }).then(function (r) {
-      var G = { laju: laju, teka: teka, tap: tap }[game], nm = (S.st.games.filter(function (g) { return g.k === game; })[0] || { n: '🎮' }).n;
+      var G = { laju: laju, teka: teka, tap: tap }[game], nm = (((S.st && S.st.games) || [{ k: game, n: (S.cabar && S.cabar.gameN) || '🎮' }]).filter(function (g) { return g.k === game; })[0] || { n: '🎮' }).n;
       var s = stage(nm), A = s.querySelector('#gA'), stopped = false, score = 0, setScore = function (v) { score = Math.max(0, v); s.querySelector('#gS').textContent = '⭐ ' + fmt(score); };
       s.querySelector('.x').onclick = function () { stopped = true; s.remove(); toast('Permainan dibatalkan.'); refresh(); };
       var n = 3; A.innerHTML = '<div class="big">3</div>';
@@ -105,6 +106,14 @@
     var go = function (tries) {
       call('hantar', { id: id, skor: score }).then(function (r) {
         if (r.rekod || (r.cabar && r.cabar.menang)) conf();
+        if (r.tetamu) {   // ⚔️ tetamu: skor belum masuk liga — ajak daftar 1 tekan, skor disimpan automatik selepas itu
+          try { localStorage.setItem('mrk_tt', JSON.stringify({ t: r.simpan, at: Date.now() })); } catch (_) {}
+          A.innerHTML = '<div class="q"><div class="em">' + (r.cabar && r.cabar.menang ? '🏆' : '🎉') + '</div><div style="font:900 40px system-ui">' + fmt(r.skor) + '</div>'
+            + (r.cabar ? '<p style="font-weight:800">' + (r.cabar.menang ? '⚔️ Anda kalahkan ' + esc(r.cabar.oleh) + '!' : '😅 Hampir! Sasaran ' + fmt(r.cabar.sasaran) + '.') + '</p>' : '')
+            + '<p>Simpan skor ini, masuk <b>Liga Mingguan</b> & cabar balik. Percuma.</p><button data-x="dt">💾 Simpan skor — Daftar 1 tekan</button><button data-x="ok">Nanti</button></div>';
+          A.onclick = function (e) { var b = e.target.closest('[data-x]'); if (!b) return; s.remove(); if (b.dataset.x === 'dt') login(); else refresh(); };
+          return;
+        }
         A.innerHTML = '<div class="q"><div class="em">' + (r.rekod ? '🏆' : '🎉') + '</div><div style="font:900 40px system-ui">' + fmt(r.skor) + '</div><p>' + (r.rekod ? 'Rekod peribadi baharu!' : 'Syabas!') + (r.mingguBaru ? ' Mata liga minggu ini dikemas kini.' : '') + '</p>'
           + (r.cabar ? '<p style="font-weight:800">' + (r.cabar.menang ? '⚔️ Anda kalahkan ' + esc(r.cabar.oleh) + ' (' + fmt(r.cabar.sasaran) + ')!' : '😅 Belum lagi — sasaran ' + fmt(r.cabar.sasaran) + '. Cuba lagi!') + '</p>' : '')
           + '<button data-x="cb">⚔️ Cabar kawan</button><button data-x="ok">Selesai</button></div>';
@@ -159,10 +168,27 @@
   }
 
   /* ---------- Cabar & Geng ---------- */
+  /* Hook–Masalah–Penyelesaian–CTA, bertukar setiap kali dikongsi (tiada ayat sama berturut-turut). */
+  var AYAT = [
+    ['⚔️ {s} mata dalam {g}. Ada berani?', 'Bosan tunggu makanan sampai?', 'Main 30 saat di MYRIDERKU sambil pesan dari kedai tempatan.', '👉 Terima cabaran, tak perlu daftar dulu:'],
+    ['😎 Saya baru cetak {s} mata!', 'Ramai kata game ni senang… sampai cuba sendiri.', 'Game 30 saat, Liga Mingguan & lencana di MYRIDERKU — percuma.', '👉 Buktikan anda lebih laju:'],
+    ['🔥 Rekod saya: {s} mata ({g}).', 'Rehat 5 minit tapi tak tahu nak buat apa?', 'Cabar saya 30 saat je. Menang? Masuk liga & naik ranking.', '👉 Tekan & main terus:'],
+    ['🏆 Siapa boleh kalahkan {s} mata?', 'Group sembang sunyi? Jom hidupkan!', 'Cabar kawan di MYRIDERKU — main sekali, terus nampak siapa juara.', '👉 Sahut cabaran ni:'],
+    ['⏱️ 30 saat. {s} mata. Giliran anda.', 'Game lain minta daftar macam-macam dulu.', 'Yang ni terus main — daftar hanya kalau nak simpan skor.', '👉 Cuba sekarang:']
+  ];
+  function ayat(s, g) { var i = 0; try { i = (+localStorage.getItem('mrk_ay') + 1) % AYAT.length; localStorage.setItem('mrk_ay', i); } catch (_) { i = Math.floor(Math.random() * AYAT.length); } return AYAT[i].map(function (x) { return x.replace('{s}', s).replace('{g}', g); }).join('\n'); }
+  /** Selepas daftar: simpan skor tetamu (sekali) + 🤝 lencana Geng Cabar. */
+  function simpanTetamu() {
+    var x = null; try { x = JSON.parse(localStorage.getItem('mrk_tt') || 'null'); } catch (_) {}
+    if (!x || !x.t || Date.now() - x.at > 864e5) return; try { localStorage.removeItem('mrk_tt'); } catch (_) {}
+    call('simpanTetamu', { tok: x.t }).then(function (r) { conf(); toast(r.gengCabar ? '🤝 Lencana Geng Cabar untuk anda & ' + r.oleh + '! Skor ' + fmt(r.skor) + ' disimpan.' : '💾 Skor ' + fmt(r.skor) + ' disimpan ke Liga Mingguan!'); refresh(); }).catch(function () {});
+  }
   function cabar(game) {
     call('cabar', { game: game }).then(function (r) {
-      var url = base() + 'main.html?c=' + r.kod, text = '⚔️ Saya dapat ' + fmt(r.skor) + ' dalam ' + r.game + ' di MYRIDERKU. Boleh kalahkan saya? 😎';
-      if (window.MRPro && MRPro.share) MRPro.share({ title: 'Cabar Kawan', sheetTitle: 'Cabar Kawan', text: text, url: url });
+      var ab = String((window.RKB_CFG && RKB_CFG.apiUrl) || '').replace(/\/$/, ''), url = ab ? ab + '/api/req/cabarPage?k=' + r.kod : base() + 'main.html?c=' + r.kod;
+      var text = ayat(fmt(r.skor), r.game);
+      if (window.MRPro && MRPro.shareCard) MRPro.shareCard({ theme: 'rawak', kicker: '⚔️ CABAR KAWAN', title: fmt(r.skor) + ' mata', body: 'Saya cabar anda dalam ' + r.game + '. Rasa boleh kalahkan? 😎 Imbas & main 30 saat — tak perlu daftar dulu.', qr: true, linkUrl: url, shareText: text });
+      else if (window.MRPro && MRPro.share) MRPro.share({ title: 'Cabar Kawan', sheetTitle: 'Cabar Kawan', text: text, url: url });
       else if (navigator.share) navigator.share({ text: text, url: url }).catch(function () {});
     }).catch(function (e) { toast(msg(e)); });
   }
@@ -187,7 +213,7 @@
     var p = S.member ? call('status') : call('liga', { jenis: 'individu' });
     return p.then(function (r) {
       if (!r.enabled) { app.innerHTML = '<div class="c"><h2>🎮 Main & Menang</h2><p class="mut">Ciri ini akan dibuka tidak lama lagi.</p></div>'; return; }
-      if (S.member) S.st = r; draw();
+      if (S.member) { S.st = r; if (!refresh._tt) { refresh._tt = 1; simpanTetamu(); } } draw();
       var gk = Q.get('g'); if (gk && S.member && !S.st.geng && d.getElementById('gKd')) { d.getElementById('gKd').value = gk.toUpperCase(); Q.delete('g'); }
     }).catch(function (e) { app.innerHTML = '<div class="c mut">' + esc(msg(e)) + '</div>'; });
   }

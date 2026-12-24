@@ -7,7 +7,7 @@ const { HttpsError } = require('firebase-functions/v2/https');
 const crypto = require('crypto');
 const MYT = 8 * 3600e3, DAY = 864e5;
 const GAMES = { laju: { cap: 900, n: '🛵 Rider Laju' }, teka: { cap: 2000, n: '🧠 Teka Menu' }, tap: { cap: 420, n: '⚡ Tap Pantas' } };
-const HAD_SEHARI = 15, MIN_MS = 29e3, MAX_MS = 300e3, LENCANA_CI = [3, 7, 14, 30, 60, 100];
+const HAD_TAMU = 5, HAD_SEHARI = 15, MIN_MS = 29e3, MAX_MS = 300e3, LENCANA_CI = [3, 7, 14, 30, 60, 100];
 const ymd = (t) => new Date(t + MYT).toISOString().slice(0, 10);
 const minggu = (t) => { const x = new Date(t + MYT); const dow = (x.getUTCDay() + 6) % 7; return ymd(t - dow * DAY); };   // Isnin (MYT)
 const KOD = /^[A-Z0-9]{6}$/;
@@ -36,7 +36,8 @@ module.exports = (db, requireAuth, deps) => {
     const [ci, best, wk, hari, geng] = await Promise.all([val('mainanCI/' + uid), val('mainanBest/' + uid), val('mainanW/' + w + '/' + uid), val('mainanHari/' + today + '/' + uid), val('mainanAhli/' + uid)]);
     const g = geng ? await val('mainanGeng/' + geng) : null;
     const c = ci || {}, streak = c.last === today || c.last === ymd(now - DAY) ? (+c.streak || 0) : 0;
-    return { enabled: true, checkin: { hariIni: c.last === today, streak, terbaik: +c.best || 0, jumlah: +c.total || 0, lencana: LENCANA_CI.filter((x) => (+c.best || 0) >= x), seterusnya: LENCANA_CI.find((x) => streak < x) || null, hari: Object.keys(c.d || {}).filter((k) => k >= ymd(now - 34 * DAY)) },
+    const gc = +((await val('mainanGC/' + uid)) || 0);
+    return { enabled: true, gc, checkin: { hariIni: c.last === today, streak, terbaik: +c.best || 0, jumlah: +c.total || 0, lencana: LENCANA_CI.filter((x) => (+c.best || 0) >= x), seterusnya: LENCANA_CI.find((x) => streak < x) || null, hari: Object.keys(c.d || {}).filter((k) => k >= ymd(now - 34 * DAY)) },
       games: Object.keys(GAMES).map((k) => ({ k, n: GAMES[k].n, best: +((best || {})[k]) || 0, minggu: +(((wk || {}).g || {})[k]) || 0 })),
       mingguIni: +((wk || {}).t) || 0, bakiMain: Math.max(0, HAD_SEHARI - (+hari || 0)), had: HAD_SEHARI,
       geng: g ? { kod: geng, nama: g.nama, ahli: +g.n || 0, ketua: g.owner === uid } : null };
@@ -57,17 +58,22 @@ module.exports = (db, requireAuth, deps) => {
   };
 
   /* ---------- 🎮 Game: mula → hantar ---------- */
-  ops.mula = async (uid, d) => {
+  ops.mula = async (uid, d, tamu) => {
     const g = String(d.game || ''); if (!GAMES[g]) throw new HttpsError('invalid-argument', 'Permainan tidak sah.');
-    const today = ymd(Date.now());
-    const r = await db.ref('mainanHari/' + today + '/' + uid).transaction((n) => ((+n || 0) >= HAD_SEHARI ? undefined : (+n || 0) + 1));
-    if (!r.committed) throw new HttpsError('resource-exhausted', 'Had ' + HAD_SEHARI + ' permainan hari ini dicapai. Jumpa esok! 👋');
-    const cab = KOD.test(String(d.cabar || '')) ? String(d.cabar) : null;
+    const today = ymd(Date.now()), cab = KOD.test(String(d.cabar || '')) ? String(d.cabar) : null, HAD = tamu ? HAD_TAMU : HAD_SEHARI;
+    if (tamu) {   // ⚔️ tetamu hanya boleh main melalui pautan cabaran yang sah (maks HAD_TAMU sehari, maks 500 tetamu setiap cabaran)
+      const c = cab ? await val('mainanCabar/' + cab) : null;
+      if (!c || c.g !== g || Date.now() - c.at > 7 * DAY) throw new HttpsError('failed-precondition', 'Daftar akaun (E-mel atau Google) untuk bermain & masuk liga.');
+      const t = await db.ref('mainanCabar/' + cab + '/tamu').transaction((n) => ((+n || 0) >= 500 ? undefined : (+n || 0) + 1));
+      if (!t.committed) throw new HttpsError('resource-exhausted', 'Cabaran ini sangat popular! Daftar untuk terus bermain.');
+    }
+    const r = await db.ref('mainanHari/' + today + '/' + uid).transaction((n) => ((+n || 0) >= HAD ? undefined : (+n || 0) + 1));
+    if (!r.committed) throw new HttpsError('resource-exhausted', tamu ? 'Daftar percuma untuk terus bermain hari ini 🎮' : 'Had ' + HAD_SEHARI + ' permainan hari ini dicapai. Jumpa esok! 👋');
     const id = crypto.randomBytes(9).toString('hex'), seed = crypto.randomBytes(4).readUInt32BE(0);
     await db.ref('mainanSesi/' + uid).set({ [id]: { g, at: Date.now(), seed, cabar: cab } });   // satu sesi aktif sahaja
-    return { ok: true, id, seed, saat: 30, baki: HAD_SEHARI - r.snapshot.val() };
+    return { ok: true, id, seed, saat: 30, baki: HAD - r.snapshot.val(), tetamu: !!tamu };
   };
-  ops.hantar = async (uid, d) => {
+  ops.hantar = async (uid, d, tamu) => {
     const id = String(d.id || ''); if (!/^[a-f0-9]{18}$/.test(id)) throw new HttpsError('invalid-argument', 'Sesi tidak sah.');
     let s = null;
     await db.ref('mainanSesi/' + uid + '/' + id).transaction((x) => { s = x; return null; });   // sekali guna
@@ -77,14 +83,6 @@ module.exports = (db, requireAuth, deps) => {
     if (el > MAX_MS) throw new HttpsError('deadline-exceeded', 'Sesi tamat. Main semula.');
     const skor = Math.floor(+d.skor);
     if (!Number.isFinite(skor) || skor < 0 || skor > G.cap) throw new HttpsError('invalid-argument', 'Skor tidak sah.');
-    const w = minggu(now), me = await siapa(uid);
-    let rekod = false, mingguBaru = false;
-    await db.ref('mainanBest/' + uid + '/' + s.g).transaction((b) => { rekod = false; if (skor > (+b || 0)) { rekod = true; return skor; } return; });
-    await db.ref('mainanW/' + w + '/' + uid).transaction((x) => {
-      mingguBaru = false; x = x || { g: {} }; x.g = x.g || {}; if (skor > (+x.g[s.g] || 0)) { x.g[s.g] = skor; mingguBaru = true; }
-      x.t = Object.keys(GAMES).reduce((a, k) => a + (+x.g[k] || 0), 0) + (+x.m || 0); x.nama = me.nama; x.p = me.peranan; x.a = me.kawasan; return x;
-    });
-    const geng = await val('mainanAhli/' + uid); if (geng) await db.ref('mainanW/' + w + '/' + uid + '/geng').set(geng);
     let cabar = null;
     if (s.cabar) {
       const c = await val('mainanCabar/' + s.cabar);
@@ -93,7 +91,38 @@ module.exports = (db, requireAuth, deps) => {
         await db.ref('mainanCabar/' + s.cabar).transaction((x) => { if (!x) return x; x.main = (+x.main || 0) + 1; if (menang) x.kalah = (+x.kalah || 0) + 1; return x; });
       }
     }
-    return { ok: true, skor, rekod, mingguBaru, cabar };
+    if (tamu) {   // skor tetamu TIDAK masuk liga; token 24 j untuk disimpan selepas daftar
+      const tok = crypto.randomBytes(16).toString('hex');
+      await db.ref('mainanTT/' + tok).set({ g: s.g, skor, cabar: s.cabar || null, at: now, anon: uid });
+      return { ok: true, skor, rekod: false, mingguBaru: false, cabar, tetamu: true, simpan: tok };
+    }
+    return Object.assign({ ok: true, skor, cabar }, await rekodSkor(uid, s.g, skor, now));
+  };
+  const rekodSkor = async (uid, g, skor, now) => {
+    const s = { g }, w = minggu(now), me = await siapa(uid);
+    let rekod = false, mingguBaru = false;
+    await db.ref('mainanBest/' + uid + '/' + s.g).transaction((b) => { rekod = false; if (skor > (+b || 0)) { rekod = true; return skor; } return; });
+    await db.ref('mainanW/' + w + '/' + uid).transaction((x) => {
+      mingguBaru = false; x = x || { g: {} }; x.g = x.g || {}; if (skor > (+x.g[s.g] || 0)) { x.g[s.g] = skor; mingguBaru = true; }
+      x.t = Object.keys(GAMES).reduce((a, k) => a + (+x.g[k] || 0), 0) + (+x.m || 0); x.nama = me.nama; x.p = me.peranan; x.a = me.kawasan; return x;
+    });
+    const geng = await val('mainanAhli/' + uid); if (geng) await db.ref('mainanW/' + w + '/' + uid + '/geng').set(geng);
+    return { rekod, mingguBaru };
+  };
+  /** Simpan skor tetamu selepas daftar + 🤝 lencana Geng Cabar (pemain BAHARU sahaja, sekali, kedua-dua pihak). */
+  ops.simpanTetamu = async (uid, d) => {
+    const tok = String(d.tok || ''); if (!/^[a-f0-9]{32}$/.test(tok)) throw new HttpsError('invalid-argument', 'Token tidak sah.');
+    let t = null; await db.ref('mainanTT/' + tok).transaction((x) => { t = x; return null; });
+    if (!t || Date.now() - +t.at > DAY || !GAMES[t.g]) throw new HttpsError('not-found', 'Skor tetamu tamat atau sudah disimpan.');
+    const baru = !(await val('mainanBest/' + uid)) && !(await val('mainanCI/' + uid));
+    const r = await rekodSkor(uid, t.g, Math.min(+t.skor || 0, GAMES[t.g].cap), Date.now());
+    let gengCabar = false;
+    const c = t.cabar ? await val('mainanCabar/' + t.cabar) : null;
+    if (baru && c && c.uid !== uid) {
+      const j = await db.ref('mainanJemput/' + uid).transaction((x) => (x ? undefined : { oleh: c.uid, at: Date.now() }));
+      if (j.committed) { gengCabar = true; await Promise.all([db.ref('mainanGC/' + c.uid).transaction((n) => (+n || 0) + 1), db.ref('mainanGC/' + uid).transaction((n) => (+n || 0) + 1)]); }
+    }
+    return Object.assign({ ok: true, skor: +t.skor || 0, game: GAMES[t.g].n, gengCabar, oleh: c ? c.nama : null }, r);
   };
 
   /* ---------- 🏆 Liga Mingguan ---------- */
@@ -200,9 +229,28 @@ module.exports = (db, requireAuth, deps) => {
       return { enabled: true, kod: k, oleh: c.nama, game: c.g, gameN: GAMES[c.g].n, skor: c.skor, main: +c.main || 0, kalah: +c.kalah || 0 };
     }
     if (op === 'liga') { requireAuth(req); return Object.assign({ enabled: true }, await ops.liga(req.auth.uid, d)); }
+    { const prov = req.auth && req.auth.token && req.auth.token.firebase && req.auth.token.firebase.sign_in_provider;
+      if (prov === 'anonymous' && (op === 'mula' || op === 'hantar')) return Object.assign({ enabled: true }, await ops[op](requireAuth(req), d, true)); }
     const uid = daftar(req);
     if (!ops[op] || op === 'liga') throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
     return Object.assign({ enabled: true }, await ops[op](uid, d));
+  };
+  /* 🔗 Pratonton pautan cabaran: /api/req/cabarPage?k=KOD. Bot (WhatsApp/FB/Telegram) baca og:* "X mencabar anda";
+     manusia terus ke main.html?c=KOD (boleh main sebagai tetamu). Tiada data peribadi selain nama ringkas. */
+  api.cabarPage = async (req, res) => {
+    const land = String(deps.landing || 'https://riderkb-fe7e1.web.app/').replace(/\/?$/, '/');
+    const k = String((req.query && req.query.k) || '').toUpperCase(), go = land + 'main.html' + (KOD.test(k) ? '?c=' + k : '');
+    const ua = String((req.headers && req.headers['user-agent']) || '');
+    if (!/facebookexternalhit|Facebot|meta-externalagent|WhatsApp|TelegramBot|Twitterbot|Slackbot|Discordbot|LinkedInBot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely|preview/i.test(ua)) return res.redirect(302, go);
+    const c = KOD.test(k) ? await val('mainanCabar/' + k) : null;
+    const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+    const ok = c && GAMES[c.g] && Date.now() - c.at < 7 * DAY;
+    const title = ok ? '⚔️ ' + c.nama + ' mencabar anda: ' + c.skor + ' mata dalam ' + GAMES[c.g].n : '🎮 Main & Menang di MYRIDERKU';
+    const desc = 'Rasa boleh kalahkan? Main 30 saat terus — tak perlu daftar dulu. Menang, simpan skor & masuk Liga Mingguan. Percuma.';
+    res.set('Content-Type', 'text/html; charset=utf-8'); res.set('Cache-Control', 'public, max-age=300');
+    return res.status(200).send('<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + E(title) + '</title>'
+      + '<meta property="og:type" content="website"><meta property="og:site_name" content="MYRIDERKU"><meta property="og:title" content="' + E(title) + '"><meta property="og:description" content="' + E(desc) + '"><meta property="og:url" content="' + E(go) + '"><meta property="og:image" content="' + E(land + 'home-c.jpg') + '"><meta name="twitter:card" content="summary_large_image">'
+      + '<meta http-equiv="refresh" content="0;url=' + E(go) + '"></head><body><a href="' + E(go) + '">' + E(title) + '</a></body></html>');
   };
   return api;
 };
