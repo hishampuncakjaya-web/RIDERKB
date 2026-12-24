@@ -74,6 +74,7 @@
     adminPerfConfig:['adminPerfConfig',function(p){return p||{}}],
     aiStatus:['aiStatus',function(role){return {role:role||'customer'}}],
     dutaBoard:['dutaBoard',function(){return {}}],
+    peringatan:['peringatan',function(op,d){var o=d||{};o.op=op;return o}],
     dutaTerimaKasih:['dutaTerimaKasih',function(op,d){var o=d||{};o.op=op;return o}],
     aiAsk:['aiAsk',function(role,message,history,mode){return {role:role||'customer',message:message,history:history||[],mode:mode||null}}],
     adminAiConfig:['adminAiConfig',function(set){return set?{set:set}:{}}],
