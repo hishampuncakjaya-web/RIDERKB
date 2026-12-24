@@ -86,7 +86,14 @@
     var prod = (o.nama || '').trim(), line = prod && o.kat !== 'rider' && o.kat !== 'app' ? '\n\n📍 ' + prod + (o.shop && o.shop !== prod ? ' — ' + o.shop : '') + ', kini di MYRIDERKU. Rider tempatan hantar terus ke rumah.' : '';
     var tags = ['#MYRIDERKU', ROLETAG[o.role] || '', camel(prod), o.shop ? camel(o.shop) : '', tag, '#PenghantaranTempatan', '#SokongPeniagaTempatan'].filter(Boolean).join(' ').split(' ').filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' ');
     var kap = s.hook + line + '\n\n' + s.sol + '\n\n' + s.cta + (o.url ? '\n👉 ' + o.url : '') + '\n\n' + tags;
-    return { s: s, prompt: prompt, skrip: skrip, kap: kap };
+    /* Google Flow (Veo) menjana 8 saat setiap klip → 2 klip × 8s, setiap klip 2 ayat sahaja supaya tidak tergesa-gesa */
+    var head = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
+      + 'Character: ' + who + '. Same character, same outfit and same setting as the other clip.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly and clearly, lip-sync if a person speaks.\n\n';
+    var rules = '\n\nRules: no prices, no discount claims, no other brands or logos, no on-screen text or subtitles, no medical or income guarantees, family-friendly, modest clothing.';
+    var p1 = head + 'Clip 1 of 2.\n0-4s HOOK — close-up, expressive reaction to camera. Line: "' + s.hook + '"\n4-8s PROBLEM — show the everyday frustration realistically. Line: "' + s.masalah + '"' + rules;
+    var p2 = head + 'Clip 2 of 2 (continues clip 1).\n0-5s SOLUTION — ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'show the product clearly, then a local delivery rider arriving at the door') + '. Line: "' + s.sol + '"\n5-8s CALL TO ACTION — smiles at camera holding a smartphone. Line: "' + s.cta + '"' + rules
+      + (o.gambar ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : '');
+    return { s: s, prompt: prompt, p1: p1, p2: p2, skrip: skrip, kap: kap };
   }
 
   function open(o0) {
@@ -139,9 +146,11 @@
         $('skOut').innerHTML = '<div class="sk-c"><h4>📝 Skrip (Hook → Masalah → Penyelesaian → CTA)</h4><div class="sk-t">' + esc(res.skrip) + '</div><div class="sk-a"><button type="button" id="skR" style="grid-column:1/-1">🎲 Variasi lain</button></div></div>'
           + (g.MRKVidKilat ? '<div class="sk-c" style="border-color:#22C55E"><h4>🆓 Versi 1 — Percuma (dijana dalam telefon)</h4><div class="sk-n" style="margin:0 0 6px">Video 4 babak + muzik, siap dalam beberapa saat. Tiada had, tiada akaun diperlukan.</div><div class="sk-a"><button type="button" class="pri" id="skV" style="grid-column:1/-1">🎞️ Jana Video Percuma</button></div></div>' : '')
           + '<div class="sk-c" style="border-color:#3B82F6"><h4>🌐 Versi 2 — Video realistik di Google Flow (akaun Google anda)</h4>'
-          + '<div class="sk-n" style="margin:0 0 6px">1) Salin prompt → 2) Buka Flow & log masuk akaun Google anda → 3) Muat naik gambar produk (jika ada) → 4) Tampal prompt & jana. Guna kuota akaun anda sendiri; boleh tukar akaun bila kuota habis.</div>'
-          + '<div class="sk-t" style="max-height:150px">' + esc(res.prompt) + '</div>'
-          + '<div class="sk-a"><button type="button" class="pri" id="skP">📋 Salin prompt</button><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">↗ Buka Google Flow</a>'
+          + '<div class="sk-n" style="margin:0 0 6px">Flow menjana <b>8 saat setiap klip</b>, jadi skrip dibahagi 2 klip:<br>1) Buka Flow (log masuk akaun Google anda) → 2) Tekan <b>+</b> untuk muat naik gambar produk (jika ada) → 3) Tampal <b>Klip 1</b> & jana, muat turun → 4) Ulang untuk <b>Klip 2</b> → 5) Tekan <b>🎞️ Gabung klip</b> di bawah — app satukan & tambah kad akhir QR anda.</div>'
+          + '<div class="sk-t" style="max-height:110px"><b>Klip 1 (Hook + Masalah)</b>\n' + esc(res.p1) + '</div>'
+          + '<div class="sk-t" style="max-height:110px"><b>Klip 2 (Penyelesaian + CTA)</b>\n' + esc(res.p2) + '</div>'
+          + '<div class="sk-a"><button type="button" class="pri" id="skP">📋 Salin Klip 1</button><button type="button" class="pri" id="skP2">📋 Salin Klip 2</button><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">↗ Buka Google Flow</a>'
+          + (g.MRKGabung ? '<button type="button" id="skJn" style="background:#1D4ED8;color:#fff;border-color:#1D4ED8">🎞️ Gabung klip + QR</button>' : '<span></span>')
           + '<a href="' + esc(chooser) + '" target="_blank" rel="noopener">🔄 Tukar / tambah akaun Google</a>' + (/^(https:\/\/|data:image\/)/.test(st.img || '') ? '<button type="button" id="skIm">💾 Simpan gambar produk</button>' : '<span></span>') + '</div>'
           + '<div class="sk-n">Log masuk & log keluar dibuat terus di laman Google — MYRIDERKU tidak menyimpan atau melihat akaun Google anda. Kuota & polisi ditentukan oleh Google.</div></div>'
           + '<div class="sk-c"><h4>#️⃣ Kapsyen + hashtag (berkisar MYRIDERKU)</h4><div class="sk-t">' + esc(res.kap) + '</div><div class="sk-a"><button type="button" id="skC">📋 Salin kapsyen</button>' + (navigator.share ? '<button type="button" id="skS">↗ Kongsi (app lain)</button>' : '<span></span>') + '</div>'
@@ -156,7 +165,8 @@
             var u = URL.createObjectURL(bl), a2 = d.createElement('a'); a2.href = u; a2.download = nm; d.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); $('skM').textContent = '✔ Gambar dimuat turun — muat naik ke Flow.';
           }).catch(function () { $('skM').textContent = 'Gambar tidak dapat disimpan. Tekan lama pada gambar produk di kedai untuk simpan.'; }).then(function () { b.disabled = false; }); };
         $('skSo').onclick = function (e) { var a2 = e.target.closest('[data-so]'); if (!a2) return; var x = SOC[+a2.getAttribute('data-so')]; if (x[3]) copy(res.kap, 'Kapsyen'); };
-        $('skP').onclick = function () { copy(res.prompt, 'Prompt'); };
+        $('skP').onclick = function () { copy(res.p1, 'Klip 1'); }; $('skP2').onclick = function () { copy(res.p2, 'Klip 2'); };
+        if ($('skJn')) $('skJn').onclick = function () { g.MRKGabung.open({ url: st.url || u, cta: res.s.cta }); };
         $('skC').onclick = function () { copy(res.kap, 'Kapsyen'); };
         if ($('skS')) $('skS').onclick = function () { navigator.share({ text: res.kap }).catch(function () {}); };
         if ($('skV')) $('skV').onclick = function () { var r = res; close(); g.MRKVidKilat.open({ role: role, title: r.s.hook, sub: r.s.sol.replace(/\s*—.*$/, '').slice(0, 80), url: st.url, skrip: r.s, kat: st.kat, nama: $('skN').value, imgUrl: st.img }); };
