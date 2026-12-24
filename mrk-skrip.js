@@ -252,10 +252,10 @@
           }).catch(function () { $('skM').textContent = 'Gambar tidak dapat disimpan. Tekan lama pada gambar produk di kedai untuk simpan.'; }).then(function () { b.disabled = false; }); };
         $('skSo').onclick = function (e) { var a2 = e.target.closest('[data-so]'); if (!a2) return; var x = SOC[+a2.getAttribute('data-so')]; if (x[3]) copy(res.kap, 'Kapsyen'); };
         [].forEach.call($('skOut').querySelectorAll('[data-fp]'), function (a2) { a2.addEventListener('click', function () { var i = +a2.getAttribute('data-fp'); copy(res.p4[i], 'Prompt Babak ' + (i + 1)); a2.textContent = '✓ Disalin — tampal di Flow'; a2.style.background = '#16A34A'; }); });
-        if ($('skJn')) $('skJn').onclick = function () { g.MRKGabung.open({ url: st.url || u, cta: res.s.cta }); };
+        if ($('skJn')) $('skJn').onclick = function () { g.MRKGabung.open({ url: st.url || u, cta: res.s.cta, kap: res.kap }); };
         $('skC').onclick = function () { copy(res.kap, 'Kapsyen'); };
         if ($('skS')) $('skS').onclick = function () { navigator.share({ text: res.kap }).catch(function () {}); };
-        if ($('skV')) $('skV').onclick = function () { var r = res; close(); g.MRKVidKilat.open({ role: role, title: r.s.hook, sub: r.s.sol.replace(/\s*—.*$/, '').slice(0, 80), url: st.url, skrip: r.s, mode: /^(rider|vendor|app)$/.test(st.kat) ? 'cerita' : 'babak', kat: st.kat, nama: $('skN').value, imgUrl: st.img }); };
+        if ($('skV')) $('skV').onclick = function () { var r = res; close(); g.MRKVidKilat.open({ role: role, title: r.s.hook, sub: r.s.sol.replace(/\s*—.*$/, '').slice(0, 80), url: st.url, skrip: r.s, kap: r.kap, mode: /^(rider|vendor|app)$/.test(st.kat) ? 'cerita' : 'babak', kat: st.kat, nama: $('skN').value, imgUrl: st.img }); };
         $('skM').textContent = '✅ Siap. Tekan 🎲 untuk versi lain.';
         try { $('skOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
       });

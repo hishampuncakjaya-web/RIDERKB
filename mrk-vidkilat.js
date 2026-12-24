@@ -161,16 +161,24 @@
       var bb = st.mode !== 'ringkas', cr = st.mode === 'cerita', sc = !bb ? null : cr ? [$('vkH').value.trim(), $('vkMs').value.trim(), $('vkAg').value.trim(), $('vkRl').value.trim(), $('vkPy').value.trim()] : [$('vkH').value.trim(), $('vkMs').value.trim(), $('vkPy').value.trim()];
       if (bb && sc.some(function (v) { return !v; })) { b.disabled = false; try { ac && ac.close(); } catch (e) {} return msg('Lengkapkan semua babak (atau tekan 🎲 Skrip lain).'); }
       var dur = cr && st.dur < 15 ? 20 : bb && st.dur < 8 ? 8 : st.dur;   // 6 babak perlu ≥15s supaya sempat dibaca
-      Promise.all([urlP, qrP()]).then(function (r) {
+      var r0url = null;
+      Promise.all([urlP, qrP()]).then(function (r) { r0url = r[0];
         return render({ imgs: st.imgs.map(function (k) { return k.im; }), ar: st.ar, dur: dur, title: $('vkT').value.trim() || df.t, sub: $('vkS').value.trim(), url: r[0], em: df.em, scenes: sc, cta: bb ? $('vkC').value.trim() : '', ac: ac, mood: st.mood }, function (pc) { msg('🎬 Merakam video… ' + pc + '% (jangan tutup skrin)'); });
       }).then(function (blob) {
         if (blobUrl) URL.revokeObjectURL(blobUrl); blobUrl = URL.createObjectURL(blob);
         var ext = /mp4/.test(blob.type) ? 'mp4' : 'webm', name = 'myriderku-video-' + Date.now() + '.' + ext, file = null;
         try { file = new File([blob], name, { type: blob.type }); } catch (e) {}
         var canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
-        $('vkOut').innerHTML = '<video class="vk-v" src="' + blobUrl + '" controls playsinline loop autoplay muted></video><div class="vk-a">'
-          + (canShare ? '<button type="button" class="pri" id="vkSh">↗ Kongsi</button>' : '') + '<a id="vkDl" href="' + blobUrl + '" download="' + esc(name) + '"' + (canShare ? '' : ' class="pri" style="grid-column:1/-1"') + '>⬇ Simpan video</a></div>';
-        if (canShare) $('vkSh').onclick = function () { navigator.share({ files: [file], text: ($('vkT').value.trim() || df.t) }).catch(function () {}); };
+        /* 📝 Kapsyen + hashtag: TikTok/Instagram/Facebook TIDAK menerima teks bersama fail video → kapsyen disalin automatik semasa Kongsi, pengguna tampal di ruangan kapsyen */
+        var kap = o0.kap || (g.MRKSkrip ? g.MRKSkrip.build({ kat: o0.kat || KAT[role], nama: o0.nama || '', role: role, url: r0url }).kap : '') || '';
+        var cpy = function (t) { if (!t) return; try { if (navigator.clipboard) { navigator.clipboard.writeText(t).catch(function () {}); return; } } catch (e) {} var ta = d.createElement('textarea'); ta.value = t; d.body.appendChild(ta); ta.select(); try { d.execCommand('copy'); } catch (e) {} ta.remove(); };
+        $('vkOut').innerHTML = '<video class="vk-v" src="' + blobUrl + '" controls playsinline loop autoplay muted></video>'
+          + (kap ? '<label class="vk-l" for="vkKp">#️⃣ Kapsyen + hashtag (disalin automatik bila Kongsi)</label><textarea class="vk-in" id="vkKp" rows="5" style="resize:vertical">' + esc(kap) + '</textarea>' : '') + '<div class="vk-a">'
+          + (canShare ? '<button type="button" class="pri" id="vkSh">↗ Kongsi</button>' : '') + '<a id="vkDl" href="' + blobUrl + '" download="' + esc(name) + '"' + (canShare ? '' : ' class="pri" style="grid-column:1/-1"') + '>⬇ Simpan video</a>' + (kap ? '<button type="button" id="vkCp" style="grid-column:1/-1">📋 Salin kapsyen</button>' : '') + '</div>';
+        var kapNow = function () { return $('vkKp') ? $('vkKp').value : ''; };
+        if ($('vkCp')) $('vkCp').onclick = function () { cpy(kapNow()); msg('✔ Kapsyen disalin — di TikTok/Instagram, tekan ruangan kapsyen (Add description) → tekan lama → Tampal.'); };
+        if ($('vkDl') && kap) $('vkDl').addEventListener('click', function () { cpy(kapNow()); msg('✔ Video disimpan & kapsyen disalin — tampal di ruangan kapsyen semasa muat naik.'); });
+        if (canShare) $('vkSh').onclick = function () { var k = kapNow(); cpy(k); if (k) msg('✔ Kapsyen & hashtag disalin — di TikTok/Instagram, tekan ruangan kapsyen (Add description) → tekan lama → Tampal.'); navigator.share({ files: [file], text: k || ($('vkT').value.trim() || df.t) }).catch(function () {}); };
         msg('✅ Siap (' + ext.toUpperCase() + ', ' + Math.max(1, Math.round(blob.size / 1024)) + ' KB).');
         try { $('vkOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
       }).catch(function (e) { msg('⚠️ ' + (e && e.message || 'Video tidak dapat dijana.')); }).then(function () { b.disabled = false; });
