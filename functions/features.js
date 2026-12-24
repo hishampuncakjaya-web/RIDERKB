@@ -105,6 +105,7 @@ const FEATURES = [
   { k: 'jagaMotor', label: '🔧 Jaga Motor Rider (km penghantaran sebenar + peringatan servis/minyak hitam + rekod servis)', built: true, def: false, needs: [] },
   { k: 'jawapanKedai', label: '💬 Jawapan Pantas Kedai (Vendor isi soalan lazim; pelanggan nampak di halaman kedai; tiada AI)', built: true, def: false, needs: [] },
   { k: 'tanpaPlastik', label: '🌱 Tanpa Plastik (pelanggan pilih tak perlu sudu/plastik; Vendor nampak tanda; lencana Hijau; harga tidak berubah)', built: true, def: false, needs: [] },
+  { k: 'videoKilat', label: '🎞️ Video Kilat (video promosi 1 ketik dari gambar sebenar, dijana dalam telefon pengguna — kos sifar; tiada harga dipaparkan)', built: true, def: false, needs: [] },
   { k: 'akademiVendor', label: '🎓 Akademi Vendor (5 modul ringkas: foto, bungkus, masa, ulasan, kebersihan → lencana Kedai Terlatih)', built: true, def: false, needs: [] },
   { k: 'penandaAras', label: '📊 Penanda Aras Kedai (banding dengan purata kedai 15 km, tanpa nama; guna data Skor Kualiti harian)', built: true, def: false, needs: 'Hidupkan juga Skor Kualiti Kedai (skorKualiti) supaya skor dikira setiap hari.' },
   { k: 'selamatPulang', label: '🛟 Rider Selamat Pulang (pilihan Rider; lewat sahkan → Admin Pro Perlu Tindakan; tiada lokasi dijejak)', built: true, def: false, needs: [] },
