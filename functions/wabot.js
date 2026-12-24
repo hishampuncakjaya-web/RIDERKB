@@ -82,8 +82,10 @@ module.exports = (db, deps) => {
   async function hook(req, res) {
     if (req.method === 'GET') {
       const q = req.query || {};
-      if (q['hub.mode'] === 'subscribe' && env.WA_VERIFY_TOKEN && !/BELUM|^x$/.test(env.WA_VERIFY_TOKEN) && String(q['hub.verify_token'] || '') === env.WA_VERIFY_TOKEN) return res.status(200).send(String(q['hub.challenge'] || ''));
-      return res.status(403).send('forbidden');
+      const want = String(env.WA_VERIFY_TOKEN || '').trim(), got = String(q['hub.verify_token'] || '').trim();
+      if (q['hub.mode'] === 'subscribe' && want && !/BELUM|^x$/.test(want) && got === want) return res.status(200).send(String(q['hub.challenge'] || ''));
+      // sebab ringkas (tiada nilai rahsia didedahkan) untuk memudahkan semakan tetapan
+      return res.status(403).send('forbidden: ' + (!want ? 'WA_VERIFY_TOKEN tiada di pelayan' : q['hub.mode'] !== 'subscribe' ? 'hub.mode bukan subscribe' : got.toLowerCase() === want.toLowerCase() ? 'huruf besar/kecil berbeza' : 'token tidak sepadan'));
     }
     if (req.method !== 'POST') return res.status(405).send('method');
     const raw = req.rawBody || await readRaw(req); if (!sigOk(raw, req.headers && req.headers['x-hub-signature-256'])) return res.status(401).send('signature');
