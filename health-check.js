@@ -96,7 +96,7 @@
   } else if(role==='admin'){
    try{const s=await timeout(R.db.ref('riders').once('value'));const all=Object.values(s.val()||{}),on=all.filter(x=>x&&x.online===true),stale=on.filter(x=>!Number(x.t)||Date.now()-Number(x.t)>120000);
     if(!on.length)set('gps','warn','Tiada Rider Online untuk dipantau.');
-    else if(stale.length)set('gps','bad',stale.length+'/'+on.length+' Rider Online mempunyai GPS lapuk/melebihi 2 minit.','Semak rider yang terjejas dan lokasi terakhir.');
+    else if(stale.length)set('gps',stale.length===on.length?'bad':'warn',stale.length+'/'+on.length+' Rider Online tetapi lokasi tidak dikemas kini >2 minit (biasanya skrin dikunci / app di latar belakang).','Rider ini dikecualikan daripada agihan job secara automatik sehingga lokasi segar. Hidupkan suis panduanOnline supaya rider dipandu sendiri bila membuka app.');
     else set('gps','ok',on.length+' Rider Online; semua timestamp GPS dalam 2 minit.');
    }catch(e){set('gps','bad','Admin gagal membaca senarai Rider: '+(e.code||e.message),'Semak Firebase Rules admin pada /riders.')}
   }else set('gps','na','GPS operasi disemak pada aplikasi Rider dan Admin sahaja.');
