@@ -1,0 +1,90 @@
+/* Ujian BOT WHATSAPP TEMPAHAN (wabot.js) — Firebase Emulator (projek demo-*, TIADA produksi; Meta API distub).
+   Jalankan: FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:9000 node functions/tests/wabot.test.js */
+'use strict';
+const PROJECT = 'demo-myriderku', DBHOST = process.env.FIREBASE_DATABASE_EMULATOR_HOST || '127.0.0.1:9000';
+process.env.GCLOUD_PROJECT = PROJECT;
+const crypto = require('crypto');
+const admin = require('firebase-admin'); admin.initializeApp({ projectId: PROJECT, databaseURL: `http://${DBHOST}?ns=${PROJECT}` });
+const db = admin.database();
+const results = []; const expect = (c, m) => { if (!c) throw new Error(m || 'gagal'); };
+const T = async (n, f) => { try { await f(); results.push(['PASS', n]); } catch (e) { results.push(['FAIL', n, e.message]); } };
+const fails = async (p, code) => { try { await p; } catch (e) { if (!code || String(e.code || e.message).includes(code)) return; throw e; } throw new Error('sepatutnya gagal'); };
+let FLAG = false; const SENT = [];
+const env = { WA_APP_SECRET: 'rahsia-ujian', WA_VERIFY_TOKEN: 'sahkan-ujian', WA_ACCESS_TOKEN: 'tok', WA_PHONE_NUMBER_ID: '123' };
+const fetchStub = async (url, o) => { SENT.push(JSON.parse(o.body)); return { ok: true, status: 200 }; };
+const ADMIN = (req) => !!(req.auth && req.auth.uid === 'ADM');
+const M = require('../wabot.js')(db, { env, feat: { isOn: async (k) => k === 'waBot' && FLAG }, isAdmin: ADMIN, fetch: fetchStub });
+const res = () => { const r = { code: 0, body: '' }; r.status = (c) => { r.code = c; return r; }; r.send = (b) => { r.body = b; return r; }; return r; };
+let N = 0;
+const msg = (from, m) => ({ object: 'whatsapp_business_account', entry: [{ changes: [{ value: { contacts: [{ wa_id: from, profile: { name: 'Pelanggan Ujian' } }], messages: [Object.assign({ from, id: 'wamid.' + (++N), timestamp: '1' }, m)] } }] }] });
+const post = async (body, opt) => { opt = opt || {}; const raw = Buffer.from(JSON.stringify(body)); const sig = 'sha256=' + crypto.createHmac('sha256', opt.secret || env.WA_APP_SECRET).update(raw).digest('hex'); const r = res(); await M.hook({ method: 'POST', rawBody: raw, headers: { 'x-hub-signature-256': opt.nosig ? undefined : sig } }, r); return r; };
+const call = (uid, data) => M.api({ auth: { uid }, data });
+const P = '60123456789';
+(async () => {
+  await db.ref().set(null);
+  await T('GET pengesahan Meta: token betul → challenge; salah → 403', async () => {
+    let r = res(); await M.hook({ method: 'GET', query: { 'hub.mode': 'subscribe', 'hub.verify_token': 'sahkan-ujian', 'hub.challenge': '777' } }, r); expect(r.code === 200 && r.body === '777');
+    r = res(); await M.hook({ method: 'GET', query: { 'hub.mode': 'subscribe', 'hub.verify_token': 'salah', 'hub.challenge': '777' } }, r); expect(r.code === 403);
+  });
+  await T('Tandatangan tiada / palsu → 401, tiada data ditulis', async () => {
+    FLAG = true; expect((await post(msg(P, { type: 'text', text: { body: 'hai' } }), { nosig: true })).code === 401);
+    expect((await post(msg(P, { type: 'text', text: { body: 'hai' } }), { secret: 'palsu' })).code === 401);
+    expect(!(await db.ref('wa').once('value')).exists());
+  });
+  await T('Suis OFF → 200 tetapi tiada apa-apa disimpan', async () => {
+    FLAG = false; const r = await post(msg(P, { type: 'location', location: { latitude: 6.1, longitude: 102.2 } })); expect(r.code === 200 && r.body === 'off');
+    expect(!(await db.ref('wa').once('value')).exists()); FLAG = true;
+  });
+  await T('Lokasi AMBIL → HANTAR → nota masuk Peti Masuk (mod dengar: bot tidak membalas)', async () => {
+    await post(msg(P, { type: 'location', location: { latitude: 6.125401, longitude: 102.238102, name: 'Pasar Siti Khadijah' } }));
+    await post(msg(P, { type: 'location', location: { latitude: 6.13, longitude: 102.25, address: 'Jalan Hospital' } }));
+    await post(msg(P, { type: 'text', text: { body: '2 bungkus nasi kerabu, bayar online' } }));
+    const r = await call('ADM', { op: 'senarai' }); const q = r.rows[0];
+    expect(r.rows.length === 1 && q.phone === P && q.pk.lat === 6.125401 && q.dk.lng === 102.25 && /nasi kerabu/.test(q.n) && q.pay === 'online' && q.st === 'baru', JSON.stringify(r.rows));
+    expect(/customer\.html\?pk=6\.125401%2C102\.238102/.test(q.link) && /src=wa/.test(q.link), q.link);
+    expect(SENT.length === 0, 'mod dengar tidak sepatutnya membalas'); expect(r.ready === true && r.mode === 'dengar');
+  });
+  await T('Mesej sama dihantar semula oleh Meta → diabaikan (idempoten)', async () => {
+    const b = msg(P, { type: 'text', text: { body: 'ulang' } }); await post(b); await post(b);
+    const q = (await call('ADM', { op: 'senarai' })).rows[0]; expect((q.n.match(/ulang/g) || []).length === 1, q.n);
+  });
+  await T('Mod balas: bot menyapa & membimbing langkah demi langkah', async () => {
+    await call('ADM', { op: 'mod', v: 'balas' }); const P2 = '60199999999';
+    await post(msg(P2, { type: 'text', text: { body: 'nak hantar barang' } })); expect(SENT.length === 1 && /lokasi AMBIL/.test(SENT[0].text.body) && SENT[0].to === P2);
+    await post(msg(P2, { type: 'location', location: { latitude: 3.1, longitude: 101.6 } })); expect(/lokasi HANTAR/.test(SENT[1].text.body));
+    await post(msg(P2, { type: 'location', location: { latitude: 3.2, longitude: 101.7 } })); expect(/barang/.test(SENT[2].text.body));
+    expect(!/RM\s?\d/.test(SENT.map((x) => x.text.body).join(' ')), 'bot tidak boleh menyebut harga');
+  });
+  await T('Aduan / "admin" → ditanda serah kepada admin', async () => {
+    await post(msg('60177777777', { type: 'text', text: { body: 'saya nak buat aduan, nak refund' } }));
+    const q = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === '60177777777'); expect(q && q.ho === true, JSON.stringify(q));
+  });
+  await T('Admin "Hantar pautan" → WhatsApp dihantar dengan pautan tempahan, status dihantar', async () => {
+    const q = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === P); SENT.length = 0;
+    const r = await call('ADM', { op: 'pautan', id: q.id }); expect(r.ok && SENT.length === 1 && SENT[0].to === P && SENT[0].text.body.includes(r.link) && /Bayar Online/.test(SENT[0].text.body));
+    expect(!/RM\s?\d/.test(SENT[0].text.body)); expect((await db.ref('wa/q/' + q.id + '/st').once('value')).val() === 'dihantar');
+  });
+  await T('Sekat nombor → mesej seterusnya diabaikan', async () => {
+    const q = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === '60177777777'); await call('ADM', { op: 'sekat', id: q.id });
+    const before = (await call('ADM', { op: 'senarai' })).rows.length; await post(msg('60177777777', { type: 'location', location: { latitude: 1, longitude: 1 } }));
+    expect((await call('ADM', { op: 'senarai' })).rows.length === before);
+  });
+  await T('Bukan admin → ditolak; koordinat tidak sah diabaikan', async () => {
+    await fails(call('C1', { op: 'senarai' }), 'permission-denied'); await fails(M.api({ data: { op: 'senarai' } }), 'permission-denied');
+    const n0 = (await call('ADM', { op: 'senarai' })).rows.length; await post(msg('60155555555', { type: 'location', location: { latitude: 999, longitude: 5 } })); await post(msg('60155555555', { type: 'location', location: { latitude: 1, longitude: 1 } }));
+    const s = (await db.ref('wa/s').once('value')).val(); expect(Object.values(s).some((x) => x.pk && x.pk.lat === 1) && (await call('ADM', { op: 'senarai' })).rows.length === n0);
+  });
+  await T('Privasi: nod wa/ tidak boleh dibaca klien (rules)', async () => {
+    const rules = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../database.rules.json'), 'utf8')).rules;
+    expect(!rules.wa || (rules.wa['.read'] !== true && rules.wa['.write'] !== true), 'wa/ terbuka');
+  });
+  await T('Vercel tanpa rawBody: JSON dihurai semula gaya Meta → tandatangan masih sah', async () => {
+    const body = msg('60188888888', { type: 'text', text: { body: 'Kedai/é 😀' } });
+    const metaRaw = Buffer.from(JSON.stringify(body).replace(/[\u007f-\uffff]/g, (c) => '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4)).replace(/\//g, '\\/'));
+    const sig = 'sha256=' + crypto.createHmac('sha256', env.WA_APP_SECRET).update(metaRaw).digest('hex');
+    const r = res(); await M.hook({ method: 'POST', body: JSON.parse(metaRaw.toString()), headers: { 'x-hub-signature-256': sig } }, r); expect(r.code === 200, r.code + ' ' + r.body);
+  });
+  for (const r of results) console.log(r[0] + '  ' + r[1] + (r[2] ? '\n      ' + r[2] : ''));
+  console.log('\nJUMLAH BOT WHATSAPP: ' + results.filter((r) => r[0] === 'PASS').length + '/' + results.length + ' PASS');
+  process.exit(results.every((r) => r[0] === 'PASS') ? 0 : 1);
+})().catch((e) => { console.error(e); process.exit(1); });

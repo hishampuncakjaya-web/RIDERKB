@@ -1087,6 +1087,9 @@ exports.rajaJemput = onCall({ region: REGION }, require("./raja")(db, requireAut
 const untukM = require("./untuk")(db, requireAuth, isAdmin, { feat, push });
 exports.untukAnda = onCall({ region: REGION }, untukM.api.untukAnda);
 /* 📅 Peringatan Penting + 🤲 doa (ingat.js) — suis peringatanPenting, lalai MATI. Tiada wang. */
+const wabot = require("./wabot")(db, { feat, isAdmin });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
+exports.waHook = onRequest({ region: REGION }, wabot.hook);
+exports.waPeti = onCall({ region: REGION }, wabot.api);
 const ingat = require("./ingat")(db, requireAuth, { feat, push });
 exports.peringatan = onCall({ region: REGION }, ingat.api);
 exports.ingatHarian = onSchedule({ schedule: "23 8 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await ingat.daily(Date.now()); });
