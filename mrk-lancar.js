@@ -23,6 +23,9 @@
     if (b.style.overflow === 'hidden' || b.style.overflowY === 'hidden') { b.style.overflow = ''; b.style.overflowY = ''; fixed = true; }
     if (b.style.position === 'fixed') { var y = -parseInt(b.style.top || '0', 10) || 0; b.style.position = ''; b.style.top = ''; b.style.width = ''; if (y) scrollTo(0, y); fixed = true; }
     if (b.classList.contains('myr-map-lock')) { b.classList.remove('myr-map-lock'); fixed = true; }
+    /* Dikesan pada telefon sebenar (Dis 2026): <html> dikira overflow-y:hidden oleh CSS walaupun tiada pop-up → skrin tidak boleh diskrol.
+       Paksa skrol menegak semula dengan gaya inline !important (pop-up yang menetapkan style.overflow='hidden' masih menggantikannya). */
+    if (!H.style.overflow && !H.style.overflowY && getComputedStyle(H).overflowY === 'hidden') { H.style.setProperty('overflow-y', 'auto', 'important'); fixed = true; }
     if (fixed) { unlocks++; log.push(new Date().toLocaleTimeString() + ' kunci skrol dibuka'); }
   };
   setInterval(guard, 1200);
@@ -49,6 +52,15 @@
   d.addEventListener('touchstart', function (e) { var t = e.touches[0]; var el = d.elementFromPoint(t.clientX, t.clientY); last = { at: desc(el), ch: chain(el) }; tm = 0; tmPrev = 0; y0 = scrollY; }, { capture: true, passive: true });
   d.addEventListener('touchmove', function (e) { tm++; setTimeout(function () { if (e.defaultPrevented) tmPrev++; }, 0); }, { capture: true, passive: true });
   d.addEventListener('touchend', function () { last.gerak = tm; last.dihalang = tmPrev; setTimeout(function () { last.dy = Math.round(scrollY - y0); draw(); }, 400); }, { capture: true, passive: true });
+  var srcRules = function () {   // cari peraturan CSS yang mengenakan overflow pada <html>
+    var out = [], walk = function (rules, src) { for (var i = 0; i < rules.length && out.length < 4; i++) { var x = rules[i];
+      if (x.cssRules && !x.selectorText) { walk(x.cssRules, src); continue; }
+      if (!x.selectorText || !/overflow/.test(x.style.cssText)) continue;
+      var m = false; try { m = H.matches(x.selectorText); } catch (e) {}
+      if (m) out.push(src + ' ' + x.selectorText.slice(0, 50) + '{' + x.style.cssText.replace(/\s+/g, '').slice(0, 50) + '}'); } };
+    for (var j = 0; j < d.styleSheets.length; j++) { var sh = d.styleSheets[j]; try { walk(sh.cssRules, (sh.href || ('style#' + j + (sh.ownerNode && sh.ownerNode.id ? '.' + sh.ownerNode.id : ''))).split('/').pop().split('?')[0]); } catch (e) {} }
+    return (out.join(' | ') || 'tiada') + ' · kelas html:"' + H.className + '"';
+  };
   var box, draw = function () {
     if (!d.body) return;
     if (!box) {
@@ -68,6 +80,7 @@
       + '\nsentuhan terakhir: ' + (last.at || '-') + ' gerak=' + (last.gerak || 0) + ' dihalang=' + (last.dihalang || 0) + ' dy=' + (last.dy == null ? '-' : last.dy)
       + '\nlaluan: ' + (last.ch || '-')
       + '\nkunci dibuka auto: ' + unlocks + (log.length ? ' (' + log.slice(-2).join('; ') + ')' : '')
+      + '\nsumber kunci html: ' + srcRules()
       + '\nralat: ' + (errs.slice(-3).join(' | ') || 'tiada')
       + '\n(?diag=0 untuk tutup panel)';
   };
