@@ -51,7 +51,7 @@
     var ov = d.createElement('div'); ov.className = 'vk-ov'; ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(13,20,40,.55);display:flex;align-items:flex-end;justify-content:center';
     ov.innerHTML = '<div style="background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 26px;color:#0F1B3D;font:15px system-ui,sans-serif">'
       + '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🎞️ Gabung klip + QR</b><button type="button" data-x style="width:36px;height:36px;border-radius:50%;border:0;background:#F1F3F7;font-size:18px">✕</button></div>'
-      + '<p style="color:#5B6478;font-size:13.5px">Pilih klip yang dimuat turun dari Google Flow <b>ikut urutan</b> (Klip 1, kemudian Klip 2). App akan menyambungnya dan menambah kad akhir dengan QR pautan anda.</p>'
+      + '<p style="color:#5B6478;font-size:13.5px">Pilih semua klip yang dimuat turun dari Google Flow (boleh pilih sekali gus). App menyusun ikut masa muat turun — Babak 1 dahulu; tekan ✕ untuk buang jika salah. App akan menyambungnya dan menambah kad akhir dengan QR pautan anda.</p>'
       + '<input type="file" accept="video/*" multiple hidden data-f><button type="button" data-p style="width:100%;padding:14px;border-radius:14px;border:2px dashed #1D4ED8;background:#EFF6FF;color:#1D4ED8;font-weight:800">➕ Pilih klip video</button>'
       + '<div data-l style="margin:10px 0"></div><button type="button" data-g disabled style="width:100%;padding:14px;border-radius:14px;border:0;background:#13213C;color:#fff;font-weight:900;font-size:16px">🎬 Gabung sekarang</button>'
       + '<div data-m style="margin-top:8px;font-weight:700;color:#1D4ED8" aria-live="polite"></div><div data-o></div></div>';
@@ -61,7 +61,7 @@
     q('x').onclick = close; ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     var draw = function () { q('l').innerHTML = files.map(function (f, i) { return '<div style="display:flex;justify-content:space-between;padding:8px 10px;background:#F6F7FB;border-radius:10px;margin-top:6px"><span>' + (i + 1) + '. ' + esc(f.name.slice(0, 34)) + '</span><button type="button" data-r="' + i + '" style="border:0;background:none;color:#C73448;font-weight:900">✕</button></div>'; }).join(''); q('g').disabled = !files.length; };
     q('p').onclick = function () { q('f').click(); };
-    q('f').onchange = function () { [].slice.call(this.files || []).forEach(function (f) { if (/^video\//.test(f.type) && files.length < 4) files.push(f); }); this.value = ''; draw(); };
+    q('f').onchange = function () { [].slice.call(this.files || []).forEach(function (f) { if (/^video\//.test(f.type) && files.length < 4) files.push(f); }); files.sort(function (a, b) { return (a.lastModified || 0) - (b.lastModified || 0); }); this.value = ''; draw(); };   // susun ikut masa muat turun (Babak 1 dahulu)
     q('l').onclick = function (e) { var b = e.target.closest('[data-r]'); if (b) { files.splice(+b.getAttribute('data-r'), 1); draw(); } };
     q('g').onclick = function () {
       var b = this; b.disabled = true; q('o').innerHTML = '';

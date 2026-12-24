@@ -93,7 +93,15 @@
     var p1 = head + 'Clip 1 of 2.\n0-4s HOOK — close-up, expressive reaction to camera. Line: "' + s.hook + '"\n4-8s PROBLEM — show the everyday frustration realistically. Line: "' + s.masalah + '"' + rules;
     var p2 = head + 'Clip 2 of 2 (continues clip 1).\n0-5s SOLUTION — ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'show the product clearly, then a local delivery rider arriving at the door') + '. Line: "' + s.sol + '"\n5-8s CALL TO ACTION — smiles at camera holding a smartphone. Line: "' + s.cta + '"' + rules
       + (o.gambar ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : '');
-    return { s: s, prompt: prompt, p1: p1, p2: p2, skrip: skrip, kap: kap };
+    /* 4 prompt — 1 babak = 1 klip 8 saat (had Flow), 1 ayat sahaja, watak & tempat sama untuk semua klip */
+    var head4 = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
+      + 'Character: ' + who + '. IMPORTANT: exactly the same character, outfit, hairstyle/hijab and location in all 4 clips of this series.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly, lip-sync if a person speaks. Say the line once only.\n\n';
+    var sol4 = o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'show the product clearly and attractively, then a local delivery rider hands it over at the door';
+    var P4 = [['HOOK', 'close-up, expressive surprised reaction straight to camera, grab attention in the first second', s.hook],
+      ['PROBLEM', 'show the everyday frustration realistically, slightly tired expression', s.masalah],
+      ['SOLUTION', sol4, s.sol], ['CALL TO ACTION', 'smiles at camera holding a smartphone showing an app, friendly and confident', s.cta]].map(function (x, i) {
+      return head4 + 'Clip ' + (i + 1) + ' of 4 — ' + x[0] + ': ' + x[1] + '. Line: "' + x[2] + '"' + rules + (o.gambar && i >= 2 ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : ''); });
+    return { s: s, prompt: prompt, p1: p1, p2: p2, p4: P4, skrip: skrip, kap: kap };
   }
 
   function open(o0) {
@@ -146,11 +154,10 @@
         $('skOut').innerHTML = '<div class="sk-c"><h4>📝 Skrip (Hook → Masalah → Penyelesaian → CTA)</h4><div class="sk-t">' + esc(res.skrip) + '</div><div class="sk-a"><button type="button" id="skR" style="grid-column:1/-1">🎲 Variasi lain</button></div></div>'
           + (g.MRKVidKilat ? '<div class="sk-c" style="border-color:#22C55E"><h4>🆓 Versi 1 — Percuma (dijana dalam telefon)</h4><div class="sk-n" style="margin:0 0 6px">Video 4 babak + muzik, siap dalam beberapa saat. Tiada had, tiada akaun diperlukan.</div><div class="sk-a"><button type="button" class="pri" id="skV" style="grid-column:1/-1">🎞️ Jana Video Percuma</button></div></div>' : '')
           + '<div class="sk-c" style="border-color:#3B82F6"><h4>🌐 Versi 2 — Video realistik di Google Flow (akaun Google anda)</h4>'
-          + '<div class="sk-n" style="margin:0 0 6px">Flow menjana <b>8 saat setiap klip</b>, jadi skrip dibahagi 2 klip:<br>1) Buka Flow (log masuk akaun Google anda) → 2) Tekan <b>+</b> untuk muat naik gambar produk (jika ada) → 3) Tampal <b>Klip 1</b> & jana, muat turun → 4) Ulang untuk <b>Klip 2</b> → 5) Tekan <b>🎞️ Gabung klip</b> di bawah — app satukan & tambah kad akhir QR anda.</div>'
-          + '<div class="sk-t" style="max-height:110px"><b>Klip 1 (Hook + Masalah)</b>\n' + esc(res.p1) + '</div>'
-          + '<div class="sk-t" style="max-height:110px"><b>Klip 2 (Penyelesaian + CTA)</b>\n' + esc(res.p2) + '</div>'
-          + '<div class="sk-a"><button type="button" class="pri" id="skP">📋 Salin Klip 1</button><button type="button" class="pri" id="skP2">📋 Salin Klip 2</button><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">↗ Buka Google Flow</a>'
-          + (g.MRKGabung ? '<button type="button" id="skJn" style="background:#1D4ED8;color:#fff;border-color:#1D4ED8">🎞️ Gabung klip + QR</button>' : '<span></span>')
+          + '<div class="sk-n" style="margin:0 0 6px">4 babak = 4 klip (Flow jana 8 saat setiap klip). Untuk setiap babak: tekan butang → prompt <b>disalin</b> & Flow <b>dibuka</b> → tekan lama ruang taip, <b>Tampal</b>, tekan <b>→</b> → muat turun video. Selepas 4 klip, tekan <b>🎞️ Gabung</b> — app susun ikut urutan & tambah kad akhir QR anda.</div>'
+          + res.p4.map(function (p4, i) { return '<div class="sk-t" style="max-height:none;display:flex;gap:10px;align-items:center;padding:10px"><span style="flex:1"><b>' + ['🎣 Babak 1 — Hook', '😩 Babak 2 — Masalah', '✅ Babak 3 — Penyelesaian', '👉 Babak 4 — CTA'][i] + '</b><br><small>“' + esc([res.s.hook, res.s.masalah, res.s.sol, res.s.cta][i]) + '”</small></span>'
+            + '<a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener" data-fp="' + i + '" style="flex:0 0 auto;padding:10px 12px;border-radius:12px;background:#1D4ED8;color:#fff;font-weight:800;text-decoration:none;font-size:13px">📋 Salin &amp; buka Flow</a></div>'; }).join('')
+          + '<div class="sk-a">' + (g.MRKGabung ? '<button type="button" id="skJn" class="pri" style="grid-column:1/-1">🎞️ Gabung 4 klip + QR</button>' : '')
           + '<a href="' + esc(chooser) + '" target="_blank" rel="noopener">🔄 Tukar / tambah akaun Google</a>' + (/^(https:\/\/|data:image\/)/.test(st.img || '') ? '<button type="button" id="skIm">💾 Simpan gambar produk</button>' : '<span></span>') + '</div>'
           + '<div class="sk-n">Log masuk & log keluar dibuat terus di laman Google — MYRIDERKU tidak menyimpan atau melihat akaun Google anda. Kuota & polisi ditentukan oleh Google.</div></div>'
           + '<div class="sk-c"><h4>#️⃣ Kapsyen + hashtag (berkisar MYRIDERKU)</h4><div class="sk-t">' + esc(res.kap) + '</div><div class="sk-a"><button type="button" id="skC">📋 Salin kapsyen</button>' + (navigator.share ? '<button type="button" id="skS">↗ Kongsi (app lain)</button>' : '<span></span>') + '</div>'
@@ -165,7 +172,7 @@
             var u = URL.createObjectURL(bl), a2 = d.createElement('a'); a2.href = u; a2.download = nm; d.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); $('skM').textContent = '✔ Gambar dimuat turun — muat naik ke Flow.';
           }).catch(function () { $('skM').textContent = 'Gambar tidak dapat disimpan. Tekan lama pada gambar produk di kedai untuk simpan.'; }).then(function () { b.disabled = false; }); };
         $('skSo').onclick = function (e) { var a2 = e.target.closest('[data-so]'); if (!a2) return; var x = SOC[+a2.getAttribute('data-so')]; if (x[3]) copy(res.kap, 'Kapsyen'); };
-        $('skP').onclick = function () { copy(res.p1, 'Klip 1'); }; $('skP2').onclick = function () { copy(res.p2, 'Klip 2'); };
+        [].forEach.call($('skOut').querySelectorAll('[data-fp]'), function (a2) { a2.addEventListener('click', function () { var i = +a2.getAttribute('data-fp'); copy(res.p4[i], 'Prompt Babak ' + (i + 1)); a2.textContent = '✓ Disalin — tampal di Flow'; a2.style.background = '#16A34A'; }); });
         if ($('skJn')) $('skJn').onclick = function () { g.MRKGabung.open({ url: st.url || u, cta: res.s.cta }); };
         $('skC').onclick = function () { copy(res.kap, 'Kapsyen'); };
         if ($('skS')) $('skS').onclick = function () { navigator.share({ text: res.kap }).catch(function () {}); };
