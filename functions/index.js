@@ -1271,7 +1271,11 @@ exports.paymentStatus = onCall({ region: REGION }, payments.paymentStatus);
 exports.billplzWebhook = onRequest({ region: REGION, secrets: PAY_SECRETS }, payments.billplzWebhook);
 exports.adminReconcilePayments = onCall({ region: REGION, secrets: PAY_SECRETS }, payments.adminReconcilePayments);
 /* Admin Pro (Command Centre): papan pemuka, transaksi & audit — baca sahaja, Admin sahaja. */
-const adminPro = require("./adminpro")(db, isAdmin, { claims: (t) => tuntutan.api.openSummary(t), stuck: (t) => penjaga.api.summary(t) });
+const vmaju = require("./vmaju")(db, requireAuth, { feat });   /* 🎓 Akademi Vendor · 📊 Penanda Aras · 🛟 Selamat Pulang */
+exports.akademiVendor = onCall({ region: REGION }, vmaju.akademiVendor);
+exports.penandaAras = onCall({ region: REGION }, vmaju.penandaAras);
+exports.selamatPulang = onCall({ region: REGION }, vmaju.selamatPulang);
+const adminPro = require("./adminpro")(db, isAdmin, { claims: (t) => tuntutan.api.openSummary(t), stuck: (t) => penjaga.api.summary(t), selamat: (t) => vmaju.lewat(t) });
 exports.adminOverview = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminOverview);
 exports.adminTransactions = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminTransactions);
 exports.adminAuditLog = onCall({ region: REGION }, adminPro.adminAuditLog);

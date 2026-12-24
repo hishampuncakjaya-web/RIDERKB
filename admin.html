@@ -33,6 +33,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-admin-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="stylesheet" href="myriderku-2029.css?v=1">
 </head><body class="role-admin">
 <div class="wrap wide">
 <header class="hd"><div><span class="tag">ADMIN</span><h1>MYRIDERKU Admin 🧑‍💼</h1><div class="sm" id="who"></div></div><div class="hdNav" style="display:flex;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%"><button class="hbtn" type="button" onclick="MRKSound.open()" title="Bunyi notifikasi">🔔 Bunyi</button><a class="hbtn" href="admin-pro.html" style="text-decoration:none;background:#D3122A;color:#4A0B13">✨ Admin Pro</a><a class="hbtn" href="admin-kewangan.html" style="text-decoration:none">💰 Kewangan</a><a class="hbtn" href="admin-ai.html" style="text-decoration:none">🤖 AI &amp; Prestasi</a><a class="hbtn" href="admin-ciri.html" style="text-decoration:none">🔐 Kunci Ciri</a><a class="hbtn" href="admin-komuniti.html" style="text-decoration:none">💬 Komuniti</a><a class="hbtn" href="admin-hebahan.html" style="text-decoration:none">📣 Hebahan</a><a class="hbtn" href="admin-sokongan.html" style="text-decoration:none">💬 Chat</a><button class="hbtn" id="thB" type="button"></button><button class="hbtn hide" id="out">Log keluar</button></div></header>
@@ -47,7 +48,7 @@
 </div>
 
 <div id="app" class="pad hide">
-  <div class="stats" id="stats"></div>
+  <div class="k29" id="stats"></div>
   <div id="late" class="hide" style="background:#3b1d0a;border:2px solid #f59e0b;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:14px;line-height:1.5;cursor:pointer"></div>
   <div class="card hide" id="repCard" style="margin-top:0"><h3>🆘 Laporan &amp; SOS <span id="repN" class="mut"></span></h3><div id="reps"></div></div>
   <div class="tabs" id="mtabs" style="padding:0 0 10px"></div>
@@ -156,7 +157,7 @@
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=162"></script>
+<script src="v81-callables.js?v=163"></script>
 <script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=25"></script><script src="mrk-pencapaian.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>RKB.gateInstall('MYRIDERKU Admin')</script>
@@ -308,7 +309,12 @@ function stats(L){
   const per={}; D.forEach(o=>{const n=o.riderName||'-'; per[n]=per[n]||{n:0,s:0}; per[n].n++; per[n].s+=RKB.riderPay(o)});
   const SI={box:'<path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5V17l9 4.5 9-4.5V7.5M12 12v9.5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',bike:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h5l3-6h3M9 8h4l2 3"/>',done:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/>',cash:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="8" width="17" height="11" rx="2.5"/><path d="M16 13.5h2"/>',bank:'<path d="M3 9.5 12 4l9 5.5zM5 10v7M9.5 10v7M14.5 10v7M19 10v7M3.5 20h17"/>',live:'<circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',wait:'<path d="M7 3.5h10M7 20.5h10M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5M16 3.5c0 4.5-8 4.5-8 8.5s8 4 8 8.5"/>'};
   const onN=Object.values(riders).filter(isOn).length;
-  $('#stats').innerHTML=[['Order hari ini',T.length,'box','r'],['Baru',L.filter(o=>o.status==='baru').length,'bell','g'],['Aktif',L.filter(isAct).length,'bike','r'],['Selesai hari ini',D.length,'done','m'],['Upah dikutip hari ini',rm(D.reduce((a,o)=>a+(+o.price||0),0)),'cash','g'],['Bahagian rider',rm(D.reduce((a,o)=>a+RKB.riderPay(o),0)),'wallet','r'],['Dana Operasi',rm(D.reduce((a,o)=>a+RKB.platCut(o),0)),'bank','m'],['Rider online',onN,'live',onN?'ok':'m'],['Rider menunggu',Object.values(riders).filter(r=>r.approved!==true).length,'wait','g']].map(x=>`<div class="stat s27 t-${x[3]}"><span class="si"><svg viewBox="0 0 24 24" aria-hidden="true">${SI[x[2]]}</svg></span><b>${x[1]}</b><small>${x[0]}</small></div>`).join('');
+  const waitN=Object.values(riders).filter(r=>r&&(r.approved===undefined||r.approved===null)&&r.suspended!==true&&r.archived!==true).length;   /* sama dengan Admin Pro & tapisan "Menunggu kelulusan" */
+  const K=(lb,v,ic,tone,go,big)=>`<${go?'button type="button" data-k29="'+go+'"':'div'} class="k29c t-${tone}${big?' k29w':''}"><span class="k29i"><svg viewBox="0 0 24 24" aria-hidden="true">${SI[ic]}</svg></span><span class="k29t"><b>${v}</b><small>${lb}</small></span>${go?'<i class="k29a" aria-hidden="true">›</i>':''}</${go?'button':'div'}>`;
+  $('#stats').innerHTML=`<div class="k29h">Operasi hari ini</div><div class="k29g">${K('Order hari ini',T.length,'box','r','order')}${K('Baru',L.filter(o=>o.status==='baru').length,'bell','g','order')}${K('Aktif',L.filter(isAct).length,'bike','b','order')}${K('Selesai',D.length,'done','ok','order')}</div>`
+   +`<div class="k29h">Kewangan hari ini</div><div class="k29m">${K('Upah dikutip',rm(D.reduce((a,o)=>a+(+o.price||0),0)),'cash','g')}${K('Bahagian rider',rm(D.reduce((a,o)=>a+RKB.riderPay(o),0)),'wallet','r')}${K('Dana Operasi',rm(D.reduce((a,o)=>a+RKB.platCut(o),0)),'bank','b')}</div>`
+   +`<div class="k29h">Rider</div><div class="k29g">${K('Rider online',onN,'live',onN?'ok':'m','peta')}${K('Menunggu kelulusan',waitN,'wait',waitN?'g':'m','rider:wait')}</div>`;
+  $('#stats').onclick=e=>{const b=e.target.closest('[data-k29]'); if(!b) return; const [t,f]=b.dataset.k29.split(':'); if(f){const el=$(t==='rider'?'#rF':'#vF'); if(el){ el.value=f; el.dispatchEvent(new Event('change')); }} const tb=document.querySelector('[data-t="'+t+'"],[data-tab-btn="'+t+'"]'); if(tb) tb.click(); else if(typeof setTab==='function') setTab(t); window.scrollTo({top:0,behavior:'smooth'}); };
   return per;
 }
 setInterval(()=>{ if(started) render() },15000);

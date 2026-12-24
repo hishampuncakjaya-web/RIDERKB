@@ -107,7 +107,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=162"></script><script src="mrk-selesa.js?v=1" defer></script><script src="mrk-ramal.js?v=1" defer></script>
+<script src="v81-callables.js?v=163"></script><script src="mrk-selesa.js?v=1" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -687,7 +687,7 @@ function drawMenu(){
     return `<div class="it" data-pid="${esc(k)}">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${FF.tagMakanan&&window.MRKBajet&&m.tg?`<div>${MRKBajet.chips(m)}</div>`:''}${fz?`<div class="fs-tag">⚡ Flash Sale · tamat <span data-fsend="${+m.fs.end}">${left(+m.fs.end)}</span></div>`:''}${m.cb&&cbInfo(m)&&!cbInfo(m).bad?`<div class="mut" style="font-weight:700;color:#7a4a00">🍱 ${esc(cbInfo(m).nm)}</div>`:''}${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${m.cb&&cbInfo(m)&&!cbInfo(m).bad&&cbInfo(m).sumC>pr?`<s class="mut">${rm(cbInfo(m).sumC)}</s> <span class="fs-tag" style="display:inline-block">Jimat ${rm(r2(cbInfo(m).sumC-pr))}</span> `:''}${was&&!m.cb?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
   h+='<div id="vidBox"></div>';
-  view(h); cartBar(); shopVideos(uid); cxFill(); if(FF.menuKegemaran&&window.MRKFav) MRKFav.decorate(uid);
+  view(h); cartBar(); shopVideos(uid); cxFill(); if(FF.menuKegemaran&&window.MRKFav) MRKFav.decorate(uid); if(FF.akademiVendor&&window.MRKAkademiV) MRKAkademiV.badge(uid,document.getElementById("ttl"));
   try{ if(window.MRKPantas){ let g=null; try{ g=JSON.parse(localStorage.getItem('rkb-geo')||'null') }catch(_){} MRKPantas.shop(document.getElementById('sbC'),uid,g); } }catch(_){}
   try{ if(window.MRKStandby&&shop.lat!=null) MRKStandby.badge(document.getElementById('sbC'),{lat:shop.lat,lng:shop.lng}); }catch(_){}
   { const pid=Q.get('p'); if(pid&&!drawMenu._p){ const el=[...document.querySelectorAll('.it[data-pid]')].find(e=>e.dataset.pid===pid); if(el){ drawMenu._p=1; el.style.outline='3px solid #f59e0b'; el.style.borderRadius='12px'; setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),200);

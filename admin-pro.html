@@ -183,7 +183,7 @@ body.mini .brand{justify-content:center;padding:18px 0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=162"></script>
+<script src="v81-callables.js?v=163"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="admin-pro-radar.js?v=2"></script>
@@ -225,7 +225,7 @@ var INTERNAL={dashboard:'Dashboard Utama',radar:'Radar Langsung',tindakan:'Perlu
 var D=null, cur='dashboard', range=7, map=null;
 function drawNav(){
   /* Isyarat setiap menu: kiraan perkara menunggu tindakan (merah = kritikal) — data sebenar adminOverview */
-  var MAP={proof:'qr',refund:'refund',wd:'wd',wdbad:'wd',bank:'verify',reward:'komisen',fraud:'kewangan',kyc:'kyc',vendor:'vendor',rider:'rider',claim:'tuntutan',stuck:'penjaga',sos:'aduan',wait:'order',cash:'order',ebc:'cabutan',kp:'kedaipro'};
+  var MAP={selamat:'rider',proof:'qr',refund:'refund',wd:'wd',wdbad:'wd',bank:'verify',reward:'komisen',fraud:'kewangan',kyc:'kyc',vendor:'vendor',rider:'rider',claim:'tuntutan',stuck:'penjaga',sos:'aduan',wait:'order',cash:'order',ebc:'cabutan',kp:'kedaipro'};
   var FIN=['proof','refund','wd','wdbad','reward','fraud','bank','cash','ebc','kp'];
   var badge={tindakan:D?D.actions.reduce(function(s,a){return s+a.n},0):0}, crit={}, go={}, gn={};
   var aim=function(k,a){ if(a.href&&a.n>(gn[k]||0)){ gn[k]=a.n; go[k]=a.href } };   /* menu bernombor → terus ke perkara yang perlu diurus */

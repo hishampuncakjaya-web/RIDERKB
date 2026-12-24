@@ -1,0 +1,31 @@
+/* MYRIDERKU 2029 — papan pemuka Admin (k29). Fail ini dimuat TERAKHIR; kelas baharu supaya tiada pertindihan dengan gaya lama. */
+:root{--k29-bg:#fff;--k29-line:#EEE6E2;--k29-ink:#1A1416;--k29-mut:#7C6E72;--k29-r:#C8102E;--k29-g:#B7791F;--k29-b:#1D4ED8;--k29-ok:#047857;--k29-m:#94A3B8}
+html body #stats.k29{display:block!important;gap:0!important;margin:14px 0 4px}
+.k29h{font:700 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--k29-mut);margin:16px 4px 8px}
+.k29h:first-child{margin-top:4px}
+.k29g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:720px){.k29g{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.k29m{display:grid;grid-template-columns:1fr;gap:0;background:var(--k29-bg);border:1px solid var(--k29-line);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(26,20,22,.04),0 8px 24px -12px rgba(26,20,22,.12)}
+@media(min-width:720px){.k29m{grid-template-columns:repeat(3,1fr)}}
+.k29c{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;min-width:0;padding:14px;background:var(--k29-bg);border:1px solid var(--k29-line);border-radius:18px;box-shadow:0 1px 2px rgba(26,20,22,.04),0 8px 24px -12px rgba(26,20,22,.12);color:var(--k29-ink);font-family:Inter,system-ui,sans-serif;transition:transform .15s ease,box-shadow .15s ease}
+button.k29c{cursor:pointer;width:100%}
+button.k29c:active{transform:scale(.98)}
+button.k29c:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+@media(hover:hover){button.k29c:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(26,20,22,.06),0 14px 28px -14px rgba(26,20,22,.22)}}
+.k29m .k29c{border:0;border-radius:0;box-shadow:none;padding:14px 16px}
+.k29m .k29c+.k29c{border-top:1px solid var(--k29-line)}
+@media(min-width:720px){.k29m .k29c+.k29c{border-top:0;border-left:1px solid var(--k29-line)}}
+.k29i{flex:0 0 40px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 12%,#fff);color:var(--tc)}
+.k29i svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.k29t{display:flex;flex-direction:column;min-width:0;flex:1}
+.k29t b{font-size:clamp(18px,5.4vw,24px);font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.k29t small{margin-top:3px;font-size:12.5px;font-weight:600;color:var(--k29-mut);line-height:1.25}
+.k29m .k29t{flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:10px}
+.k29m .k29t small{margin:0;font-size:13.5px;color:var(--k29-ink)}
+.k29m .k29t b{font-size:18px}
+@media(min-width:720px){.k29m .k29t{flex-direction:column-reverse;align-items:flex-start}}
+.k29a{font-style:normal;font-size:20px;color:#C9BCC0;margin-left:auto}
+.k29c.t-r{--tc:var(--k29-r)}.k29c.t-g{--tc:var(--k29-g)}.k29c.t-b{--tc:var(--k29-b)}.k29c.t-ok{--tc:var(--k29-ok)}.k29c.t-m{--tc:var(--k29-m)}
+.k29c.t-g .k29t b{color:var(--k29-ink)}
+[data-theme=dark] .k29c,[data-theme=dark] .k29m{--k29-bg:#1E1A1C;--k29-line:#2E2729;--k29-ink:#F5EFF0;--k29-mut:#A99CA0}
+@media(prefers-reduced-motion:reduce){.k29c{transition:none}}
