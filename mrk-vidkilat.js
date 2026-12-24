@@ -62,15 +62,31 @@
       var qr = null; try { if (g.qrcode && o.url) { qr = g.qrcode(0, 'M'); qr.addData(String(o.url)); qr.make(); } } catch (e) { qr = null; }
       var ease = function (p) { p = Math.max(0, Math.min(1, p)); return 1 - Math.pow(1 - p, 3); };
       var cover = function (im, z, dx, dy) { var s = Math.max(W / im.width, H / im.height) * z, w = im.width * s, h = im.height * s; x.drawImage(im, (W - w) / 2 + dx, (H - h) / 2 + dy, w, h); };
+      /* ✨ Lebih hidup (kos sifar): gambar yang nisbahnya jauh berbeza → latar kabur + produk penuh (tidak terpotong); latar kabur dikira SEKALI sahaja */
+      var prep = imgs.map(function (im) { var ra = (im.width / im.height) / (W / H); if (ra > .82 && ra < 1.22) return null;
+        try { var b = d.createElement('canvas'); b.width = W / 4; b.height = H / 4; var bx = b.getContext('2d'), s0 = Math.max(b.width / im.width, b.height / im.height) * 1.15; bx.filter = 'blur(6px) brightness(.7) saturate(1.2)'; bx.drawImage(im, (b.width - im.width * s0) / 2, (b.height - im.height * s0) / 2, im.width * s0, im.height * s0); return b; } catch (e) { return null; } });
+      var MOVE = [[1.02, 1.14, 0, 0, 0, -12], [1.16, 1.03, 0, 0, 0, 10], [1.08, 1.12, -40, 40, 0, 0], [1.08, 1.12, 40, -40, 0, 0], [1.1, 1.1, 0, 0, 30, -30], [1.04, 1.16, 20, -10, 10, -20]];
+      var smooth = function (p) { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); };
+      var shot = function (k, l) { var im = imgs[k], m = MOVE[k % MOVE.length], p = smooth(l / seg), z = m[0] + (m[1] - m[0]) * p, dx = m[2] + (m[3] - m[2]) * p, dy = m[4] + (m[5] - m[4]) * p, pb = 1 + .012 * Math.max(0, Math.cos(l * Math.PI * 4));   // denyut lembut ikut rentak
+        if (prep[k]) { x.drawImage(prep[k], -W * .05, -H * .05, W * 1.1, H * 1.1); var s = Math.min(W * .9 / im.width, H * (V ? .5 : .46) / im.height) * (.96 + .08 * p) * pb, w = im.width * s, h = im.height * s, cx = (W - w) / 2 + dx * .3, cy = H * (V ? .3 : .33) - h / 2 + dy * .3;
+          x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 40; x.shadowOffsetY = 18; x.fillStyle = '#000'; x.beginPath(); x.roundRect ? x.roundRect(cx, cy, w, h, 28) : x.rect(cx, cy, w, h); x.fill(); x.restore(); x.save(); x.beginPath(); x.roundRect ? x.roundRect(cx, cy, w, h, 28) : x.rect(cx, cy, w, h); x.clip(); x.drawImage(im, cx, cy, w, h); x.restore(); }
+        else cover(im, z * pb, dx, dy); };
+      var TRN = ['fade', 'push', 'zoom', 'flash'];
       var SC = o.scenes && (o.scenes.length === 3 || o.scenes.length === 5) ? o.scenes : null, NS = SC ? SC.length : 3, TAG = NS === 5 ? ['', 'MASALAH', 'BAYANGKAN', 'KITA SAMA', 'PENYELESAIAN'] : ['', 'MASALAH', 'PENYELESAIAN'];
       var ctaT = SC ? Math.max(2, T * .25) : Math.max(1.6, Math.min(3, T * .3)), bodyT = T - ctaT, seg = bodyT / n;
       var frame = function (t) {
         // latar: gambar (Ken Burns + resap silang) atau gradien jenama
         if (imgs.length) {
           var i = Math.max(0, Math.min(n - 1, Math.floor(Math.min(Math.max(0, t), bodyT - .001) / seg))), lt = t - i * seg;
-          var draw = function (k, l) { var im = imgs[k], z = 1.04 + .1 * (l / seg), dir = k % 2 ? -1 : 1; cover(im, z, dir * 18 * (l / seg), -10 * (l / seg)); };
-          draw(i, Math.min(lt, seg));
-          if (i + 1 < n && lt > seg - .45) { x.save(); x.globalAlpha = ease((lt - (seg - .45)) / .45); draw(i + 1, 0); x.restore(); }
+          var TD = .5, tp = i + 1 < n && lt > seg - TD ? ease((lt - (seg - TD)) / TD) : 0, tr = TRN[i % TRN.length];
+          if (!tp) shot(i, Math.min(lt, seg));
+          else if (tr === 'push') { x.save(); x.translate(-W * tp, 0); shot(i, Math.min(lt, seg)); x.restore(); x.save(); x.translate(W * (1 - tp), 0); shot(i + 1, 0); x.restore(); }
+          else if (tr === 'zoom') { x.save(); x.translate(W / 2, H / 2); x.scale(1 + tp * .25, 1 + tp * .25); x.translate(-W / 2, -H / 2); shot(i, Math.min(lt, seg)); x.restore(); x.save(); x.globalAlpha = tp; shot(i + 1, 0); x.restore(); }
+          else { shot(i, Math.min(lt, seg)); x.save(); x.globalAlpha = tp; shot(i + 1, 0); x.restore(); if (tr === 'flash') { x.save(); x.globalAlpha = Math.max(0, .55 - Math.abs(tp - .5) * 1.1); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.restore(); } }
+          // kilauan cahaya menyapu + vignet + warna hangat
+          var sw = ((lt / seg) * 1.6 - .3) * (W + H); x.save(); x.globalCompositeOperation = 'lighter'; var sg = x.createLinearGradient(sw - 220, 0, sw + 220, H * .5); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,240,210,.10)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = sg; x.fillRect(0, 0, W, H); x.restore();
+          x.save(); x.globalCompositeOperation = 'soft-light'; x.fillStyle = 'rgba(255,170,90,.18)'; x.fillRect(0, 0, W, H); x.restore();
+          var vg = x.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .35, W / 2, H * .5, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = vg; x.fillRect(0, 0, W, H);
           var gr = x.createLinearGradient(0, H * .45, 0, H); gr.addColorStop(0, 'rgba(15,27,61,0)'); gr.addColorStop(1, 'rgba(15,27,61,.88)'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
         } else {
           var gb = x.createLinearGradient(0, 0, W * .4, H); gb.addColorStop(0, '#E8333F'); gb.addColorStop(.6, '#8E0F24'); gb.addColorStop(1, '#0F1B3D'); x.fillStyle = gb; x.fillRect(0, 0, W, H);
@@ -78,8 +94,9 @@
           x.font = (V ? 170 : 220) + 'px' + F; x.textAlign = 'center'; x.textBaseline = 'middle'; var bz = 1 + .06 * Math.sin(t * 3); x.save(); x.translate(W / 2, H * (V ? .36 : .34)); x.scale(bz, bz); x.fillText(o.em || '🛵', 0, 0); x.restore();
         }
         // jenama di atas
-        x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = 'rgba(15,27,61,.55)'; var bw = V ? 290 : 300; x.beginPath(); x.roundRect ? x.roundRect(28, 28, bw, 64, 32) : x.rect(28, 28, bw, 64); x.fill();
-        x.fillStyle = '#fff'; x.font = '900 34px' + F; x.fillText('MYRIDERKU', 56, 72);
+        x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = 'rgba(15,27,61,.6)'; var bw = V ? 290 : 300; x.beginPath(); x.roundRect ? x.roundRect(28, 28, bw, 64, 32) : x.rect(28, 28, bw, 64); x.fill();
+        if (o.logo && o.logo.width) { var lh2 = 40, lw2 = Math.min(bw - 36, lh2 * o.logo.width / o.logo.height); x.drawImage(o.logo, 28 + (bw - lw2) / 2, 28 + (64 - lw2 * o.logo.height / o.logo.width) / 2, lw2, lw2 * o.logo.height / o.logo.width); }
+        else { x.fillStyle = '#fff'; x.font = '900 34px' + F; x.fillText('MYRIDERKU', 56, 72); }
         // tajuk & sub (masuk perlahan) — mod 4 babak: Hook → Masalah → Penyelesaian, setiap satu masuk & keluar
         var fs = V ? 58 : 62, ttl = o.title, sub = o.sub, a, tag = '';
         if (SC) { var sl = bodyT / NS, si = Math.min(NS - 1, Math.floor(Math.min(t, bodyT - .001) / sl)), st2 = t - si * sl; ttl = SC[si]; sub = ''; tag = TAG[si]; a = Math.min(ease(st2 / .45), t < bodyT ? Math.min(1, (sl - st2) / .25 + (si === NS - 1 ? 1 : 0)) : 1); fs = V ? 54 : 58; }
@@ -90,7 +107,12 @@
         var y0 = H * (V ? .64 : .68) - (ls.length - 1) * fs * .6;
         if (tag) { x.font = '900 26px' + F; var tw = x.measureText(tag).width + 40; x.fillStyle = tag === 'MASALAH' || tag === 'BAYANGKAN' ? '#F59E0B' : tag === 'KITA SAMA' ? '#60A5FA' : '#22C55E'; x.beginPath(); x.roundRect ? x.roundRect(W / 2 - tw / 2, y0 - fs - 46, tw, 44, 22) : x.rect(W / 2 - tw / 2, y0 - fs - 46, tw, 44); x.fill(); x.fillStyle = '#0F1B3D'; x.fillText(tag, W / 2, y0 - fs - 15); x.font = '900 ' + fs + 'px' + F; }
         x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 16;
-        ls.forEach(function (l, j) { x.fillText(l, W / 2, y0 + j * fs * 1.18); });
+        var st3 = SC ? (t - Math.min(NS - 1, Math.floor(Math.min(t, bodyT - .001) / (bodyT / NS))) * (bodyT / NS)) : t, wi = 0;   // perkataan muncul satu demi satu (pop lembut)
+        ls.forEach(function (l, j) { var ws = l.split(' '), CJK = ws.length < 2, lw = x.measureText(l).width, cx = W / 2 - lw / 2;
+          if (CJK || t >= bodyT) { x.fillText(l, W / 2, y0 + j * fs * 1.18); return; }
+          x.textAlign = 'left'; ws.forEach(function (w, q) { var pw = ease((st3 - .08 * wi - .05) / .25), ww = x.measureText(w + (q < ws.length - 1 ? ' ' : '')).width; wi++;
+            if (pw > 0) { x.save(); x.globalAlpha = x.globalAlpha * Math.min(1, pw); x.translate(cx + ww / 2, y0 + j * fs * 1.18); var sc2 = .7 + .3 * Math.min(1, pw) + .08 * Math.sin(Math.min(1, pw) * Math.PI); x.scale(sc2, sc2); x.fillText(w, -ww / 2, 0); x.restore(); }
+            cx += ww; }); x.textAlign = 'center'; });
         if (sub) { x.font = '700 ' + (V ? 30 : 32) + 'px' + F; x.fillStyle = '#FFD7A8'; wrap(x, sub, W - 120).forEach(function (l, j) { x.fillText(l, W / 2, y0 + ls.length * fs * 1.18 + 18 + j * 40); }); }
         x.restore();
         // CTA: QR / pautan
@@ -162,8 +184,9 @@
       if (bb && sc.some(function (v) { return !v; })) { b.disabled = false; try { ac && ac.close(); } catch (e) {} return msg('Lengkapkan semua babak (atau tekan 🎲 Skrip lain).'); }
       var dur = cr && st.dur < 15 ? 20 : bb && st.dur < 8 ? 8 : st.dur;   // 6 babak perlu ≥15s supaya sempat dibaca
       var r0url = null;
-      Promise.all([urlP, qrP()]).then(function (r) { r0url = r[0];
-        return render({ imgs: st.imgs.map(function (k) { return k.im; }), ar: st.ar, dur: dur, title: $('vkT').value.trim() || df.t, sub: $('vkS').value.trim(), url: r[0], em: df.em, scenes: sc, cta: bb ? $('vkC').value.trim() : '', ac: ac, mood: st.mood }, function (pc) { msg('🎬 Merakam video… ' + pc + '% (jangan tutup skrin)'); });
+      var logoP = new Promise(function (ok) { var li = new Image(); li.onload = function () { ok(li); }; li.onerror = function () { ok(null); }; li.src = '/myriderku-logo-w.png'; });
+      Promise.all([urlP, qrP(), logoP]).then(function (r) { r0url = r[0];
+        return render({ imgs: st.imgs.map(function (k) { return k.im; }), ar: st.ar, dur: dur, title: $('vkT').value.trim() || df.t, sub: $('vkS').value.trim(), url: r[0], em: df.em, scenes: sc, cta: bb ? $('vkC').value.trim() : '', ac: ac, mood: st.mood, logo: r[2] }, function (pc) { msg('🎬 Merakam video… ' + pc + '% (jangan tutup skrin)'); });
       }).then(function (blob) {
         if (blobUrl) URL.revokeObjectURL(blobUrl); blobUrl = URL.createObjectURL(blob);
         var ext = /mp4/.test(blob.type) ? 'mp4' : 'webm', name = 'myriderku-video-' + Date.now() + '.' + ext, file = null;
