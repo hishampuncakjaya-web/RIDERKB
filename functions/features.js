@@ -102,6 +102,7 @@ const FEATURES = [
     needs: 'Paparan sahaja; pilihan disimpan pada peranti.' },
   { k: 'petaKedai', label: '🗺️ Peta Kedai Buka Sekarang (pin kedai sebenar yang buka & berlokasi; tekan → buka kedai)', built: true, def: false,
     needs: 'Peta OpenStreetMap (Leaflet) sedia ada.' },
+  { k: 'checkinGame', label: '🎮 Check-in Harian, Game Ringan 30 s, Liga Mingguan (individu/geng/kawasan/peranan) & Cabar Kawan — lencana sahaja, tiada wang; skor disemak pelayan, had 15 main sehari', built: true, def: false, needs: [] },
   { k: 'appHidup', label: '✨ App Hidup (animasi semua app: kad muncul berperingkat, butang responsif, baris kedai bergerak & giliran adil, denyut pesanan baharu, konfeti; senarai pesanan/wallet tidak bertukar tempat; mati sendiri dalam mod kurang gerakan/Penjimat Data)', built: true, def: false, needs: [] },
   { k: 'lencanaKedai', label: '🏆 Lencana Pencapaian Kedai (10/50/100/250/500/1000… pesanan selesai sebenar → kad bergambar sedia kongsi)', built: true, def: false, needs: [] },
   { k: 'nilaiRiderVendor', label: '⭐ Vendor Nilai Rider (👍/👎 + sebab, sekali setiap pesanan selepas Rider ambil barang; Admin lihat, Rider lihat ringkasan)', built: true, def: false, needs: [] },

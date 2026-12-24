@@ -1130,6 +1130,7 @@ const borong = require("./borong")(db, requireAuth, isAdmin, { feat, kawasan, me
 exports.borong = onCall({ region: REGION, timeoutSeconds: 60 }, borong.api.borong);
 const cadangan = require("./cadangan")(db, requireAuth, isAdmin, { feat, media: social.media, push });
 exports.cadangan = onCall({ region: REGION, timeoutSeconds: 60 }, cadangan.api.cadangan);
+exports.mainan = onCall({ region: REGION }, require("./mainan")(db, requireAuth, { feat }).mainan);   /* 🎮 Check-in, Game, Liga, Cabar */
 const pencapaianApi = require("./pencapaian")(db, requireAuth, isAdmin, { feat });
 exports.pencapaian = onCall({ region: REGION }, pencapaianApi.pencapaian);   /* 🏆 Lencana Pencapaian Kedai */
 exports.nilaiRider = onCall({ region: REGION }, pencapaianApi.nilaiRider);   /* ⭐ Vendor Nilai Rider */
