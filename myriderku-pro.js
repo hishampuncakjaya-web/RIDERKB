@@ -567,6 +567,8 @@
       + '<div class="mrp-cd"><h4><i>2</i>Kapsyen anda</h4><textarea id="stO" maxlength="2200" aria-label="Kapsyen" placeholder="Tekan ✨ Jana kapsyen AI, atau tulis sendiri di sini."></textarea>'
       + '<div class="mrp-acts"><button type="button" class="mrp-btn alt" id="stC">📋 Salin</button><button type="button" class="mrp-btn alt" id="stSh">↗ Kongsi</button></div></div>'
       + '<div class="mrp-cd"><h4><i>3</i>Poster & video</h4><button type="button" class="mrp-btn" id="stPo">🖼️ Poster QR</button>'
+      + '<label>📷 Gambar produk untuk video (hingga 4)</label><div id="stGm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>'
+      + '<div class="mrp-acts"><button type="button" class="mrp-btn alt" id="stGp">🛍️ Pilih produk</button><button type="button" class="mrp-btn alt" id="stGg">🖼️ Dari galeri</button></div><input type="file" id="stGf" accept="image/*" multiple hidden><div id="stGl"></div>'
       + '<label>Muzik video</label><div class="mrp-pl" id="stMu" style="grid-template-columns:repeat(3,1fr)">' + [['rawak', '🎲 Rawak'], ['ceria', '😄 Ceria'], ['santai', '🌙 Santai'], ['bertenaga', '⚡ Bertenaga'], ['tradisional', '🥁 Tradisional'], ['tiada', '🔇 Tiada']].map(function (m, i) { return '<button type="button" data-mu="' + m[0] + '"' + (i ? '' : ' class="on"') + '>' + m[1] + '</button>'; }).join('') + '</div>'
       + '<label for="stVs">Skrip video (Hook → Masalah → Penyelesaian → CTA)</label><textarea id="stVs" style="min-height:118px;font-size:13.5px" placeholder="Tekan 🎬 Video baharu — MYRIDERKU AI tulis skrip baharu setiap kali. Anda boleh ubah sebelum jana semula."></textarea>'
       + '<div class="mrp-acts"><button type="button" class="mrp-btn navy" id="stVd">🎬 Video baharu</button><button type="button" class="mrp-btn alt" id="stVr">🎲 Gaya lain</button></div>' + (function () { try { var c = JSON.parse(sessionStorage.getItem('mrk_ff') || 'null'); return g.MRKVidKilat && c && c.f && c.f.videoKilat ? '<button type="button" class="mrp-btn" id="stVk" style="margin-top:8px;width:100%">🎞️ Video Kilat — dari gambar anda (1 ketik)</button>' + (g.MRKSkrip ? '<button type="button" class="mrp-btn alt" id="stSk" style="margin-top:8px;width:100%">🎬 Skrip Video AI — Hook, Masalah, Penyelesaian, CTA</button>' : '') + '' : ''; } catch (e) { return ''; } })() + '<div class="mrp-msg" id="stM2"></div><div id="stImg"></div></div>'
@@ -626,7 +628,7 @@
       var mu = (s.bd.querySelector('#stMu .on') || {}).getAttribute ? s.bd.querySelector('#stMu .on').getAttribute('data-mu') : 'rawak';
       Promise.all([link(), getScript(fresh)]).then(function (r) {
         var u = r[0], sc = r[1]; $('stVs').value = makeVideo.text(sc); msg('Menjana video… (±15 saat, jangan tutup skrin)');
-        return makeVideo({ script: sc, url: u, img: o.img || null, music: mu === 'rawak' ? null : mu }).then(function (v) {
+        return makeVideo({ script: sc, url: u, img: GM.length ? null : o.img || null, imgEls: GM.map(function (q) { return q.im; }), music: mu === 'rawak' ? null : mu }).then(function (v) {
           var file = typeof File === 'function' ? new File([v.blob], 'myriderku-promosi.' + v.ext, { type: v.type }) : null;
           var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] })), src = URL.createObjectURL(v.blob);
           $('stImg').innerHTML = '<video src="' + src + '" controls playsinline loop style="width:100%;max-height:70vh;border-radius:14px;margin-top:8px;background:#000;display:block"></video>'
@@ -636,6 +638,20 @@
         });
       }).catch(function (e) { msg('Video tidak dapat dijana: ' + errMsg(e)); }).then(function () { bs.forEach(function (x) { x.disabled = false; }); });
     };
+    /* 📷 Gambar produk: produk sebenar (affiliateProducts sedia ada; Vendor hanya produk sendiri) atau galeri telefon. Harga tidak dipaparkan. */
+    var GM = [], drawGm = function () { $('stGm').innerHTML = GM.length ? GM.map(function (g2, i) { return '<span style="position:relative"><img src="' + esc(g2.src) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px;display:block"><button type="button" data-gx="' + i + '" aria-label="Buang" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#C73448;color:#fff;font-weight:900">×</button></span>'; }).join('') : '<span class="mrp-note" style="margin:0">Tiada gambar — video guna latar warna. Tambah gambar produk supaya lebih menarik.</span>'; };
+    var addGm = function (src, cors) { if (GM.length >= 4) return msg('Maksimum 4 gambar.'); var im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.onload = function () { GM.push({ src: src, im: im }); drawGm(); }; im.onerror = function () { msg('Gambar tidak dapat dimuatkan.'); }; im.src = src; };
+    drawGm(); if (o.img && /^https:\/\//.test(o.img)) addGm(o.img, true);
+    $('stGm').onclick = function (e) { var b = e.target.closest('[data-gx]'); if (!b) return; var k = +b.getAttribute('data-gx'); if (/^blob:/.test(GM[k].src)) URL.revokeObjectURL(GM[k].src); GM.splice(k, 1); drawGm(); };
+    $('stGg').onclick = function () { $('stGf').click(); };
+    $('stGf').onchange = function () { [].slice.call(this.files || [], 0, 4).forEach(function (f) { if (/^image\//.test(f.type)) addGm(URL.createObjectURL(f), false); }); this.value = ''; };
+    var PRS = null;
+    $('stGp').onclick = function () { var V = g.MYRIDERKU_V81; if (!V || typeof V.affiliateProducts !== 'function') { $('stGl').innerHTML = '<p class="mrp-note">Log masuk untuk memilih produk.</p>'; return; }
+      $('stGl').innerHTML = '<p class="mrp-note">Memuatkan produk…</p>';
+      V.affiliateProducts().then(function (r) { PRS = ((r && r.data && r.data.products) || []).filter(function (p2) { return p2.img && (role !== 'vendor' || !o.uid || p2.v === o.uid); }).slice(0, 60);
+        $('stGl').innerHTML = PRS.length ? '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:240px;overflow:auto;margin-top:6px">' + PRS.map(function (p2, i) { return '<button type="button" data-gi="' + i + '" style="border:0;padding:0;background:none;text-align:left"><img src="' + esc(p2.img) + '" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block"><small style="display:block;font-size:11px;line-height:1.2;max-height:2.4em;overflow:hidden">' + esc(p2.n) + '</small></button>'; }).join('') + '</div>' : '<p class="mrp-note">Tiada produk bergambar ditemui. Guna 🖼️ Dari galeri.</p>'; },
+        function () { $('stGl').innerHTML = '<p class="mrp-note">Tidak dapat memuatkan produk. Cuba lagi.</p>'; }); };
+    $('stGl').onclick = function (e) { var b = e.target.closest('[data-gi]'); if (!b) return; var p2 = PRS[+b.getAttribute('data-gi')]; addGm(p2.img, true); b.style.opacity = '.4'; };
     $('stVd').onclick = function () { render(this, true); };
     $('stVr').onclick = function () { render(this, false); };
     return s;
@@ -783,14 +799,15 @@
   function loadImgV(src) { return new Promise(function (ok) { if (!src || !/^https:\/\//.test(src)) return ok(null); var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = src; setTimeout(function () { ok(null); }, 6000); }); }
   function makeVideo(o) {
     if (o && o.url && !g.qrcode && !o._q) return loadQR().then(function () { return makeVideo(Object.assign({}, o, { _q: 1 })); });
-    if (o && o.img && !o._i) return loadImgV(o.img).then(function (im) { return makeVideo(Object.assign({}, o, { _i: 1, imgEl: im })); });
+    if (o && o.img && !o._i) return loadImgV(o.img).then(function (im) { return makeVideo(Object.assign({}, o, { _i: 1, imgEl: im, imgEls: o.imgEls && o.imgEls.length ? o.imgEls : im ? [im] : null })); });
     return new Promise(function (ok, bad) {
       var AC = g.AudioContext || g.webkitAudioContext, moods = ['ceria', 'santai', 'bertenaga', 'tradisional'];
       var mood = o.music === 'tiada' ? null : (moods.indexOf(o.music) >= 0 ? o.music : rnd(moods)), withA = !!(mood && AC);
       var type = pickType(withA); if (!type) return bad(new Error('Rakaman video tidak disokong.'));
       var th = o.theme != null && THEMES[o.theme] ? THEMES[o.theme] : rnd(THEMES), bgFx = rnd(['rays', 'bubbles', 'grid', 'confetti', 'waves']), txFx = rnd(['pop', 'slide', 'zoom', 'type']);
       var sc = o.script || vScript('pelanggan'), W = 720, H = 1280, c = d.createElement('canvas'); c.width = W; c.height = H;
-      var x = c.getContext('2d'), F = ' system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', cx = W / 2, fg = th.dark ? '#0F1B3D' : '#fff';
+      var PH = (o.imgEls || []).filter(Boolean); if (PH.length && !o.imgEl) o.imgEl = PH[0];
+      var x = c.getContext('2d'), F = ' system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', cx = W / 2, fg = th.dark && !PH.length ? '#0F1B3D' : '#fff';
       var S = [{ k: 'hook', d: 3, tag: '', emo: rnd(['🤔', '😮', '👀', '⚡']) }, { k: 'masalah', d: 3, tag: 'MASALAH', emo: rnd(['😩', '😓', '🥲', '😤']) },
         { k: 'penyelesaian', d: 3.6, tag: 'PENYELESAIAN', emo: rnd(['✅', '🛵', '🎉', '💡']) }, { k: 'cta', d: 4.2, tag: '', emo: '👇' }];
       var T = 0; S.forEach(function (s) { s.t0 = T; T += s.d; });
@@ -800,7 +817,15 @@
       var ease = function (p) { p = Math.max(0, Math.min(1, p)); return 1 - Math.pow(1 - p, 3); };
       var back = function (p) { p = Math.max(0, Math.min(1, p)); var s2 = 1.70158; return 1 + (s2 + 1) * Math.pow(p - 1, 3) + s2 * Math.pow(p - 1, 2); };
       var logo = function (lx, ly, sc2) { x.save(); x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = 6 * sc2; x.strokeStyle = '#ff5a3c'; x.beginPath(); x.moveTo(lx + 3 * sc2, ly + 23 * sc2); x.lineTo(lx + 11 * sc2, ly + 4 * sc2); x.lineTo(lx + 18 * sc2, ly + 15 * sc2); x.stroke(); x.strokeStyle = '#C73448'; x.beginPath(); x.moveTo(lx + 18 * sc2, ly + 15 * sc2); x.lineTo(lx + 23 * sc2, ly + 4 * sc2); x.lineTo(lx + 31 * sc2, ly + 23 * sc2); x.stroke(); x.restore(); };
+      var cover = function (im, z, px, py) { var r = Math.max(W / im.width, H / im.height) * z, w = im.width * r, h = im.height * r; x.drawImage(im, (W - w) / 2 + px, (H - h) / 2 + py, w, h); };
       var bg = function (t) {
+        if (PH.length) {   // 📷 gambar produk sebenar sebagai latar penuh (Ken Burns + peralihan), lapisan gelap supaya teks jelas
+          var seg = T / PH.length, k = Math.min(PH.length - 1, Math.floor(t / seg)), lt2 = t - k * seg, z = 1.08 + .1 * (lt2 / seg), dir = k % 2 ? -1 : 1;
+          cover(PH[k], z, dir * 30 * (lt2 / seg - .5), -20 * (lt2 / seg - .5));
+          if (k + 1 < PH.length && lt2 > seg - .5) { x.save(); x.globalAlpha = (lt2 - seg + .5) / .5; cover(PH[k + 1], 1.08, 0, 0); x.restore(); }
+          var sh = x.createLinearGradient(0, 0, 0, H); sh.addColorStop(0, 'rgba(10,16,35,.55)'); sh.addColorStop(.35, 'rgba(10,16,35,.25)'); sh.addColorStop(.6, 'rgba(10,16,35,.6)'); sh.addColorStop(1, 'rgba(10,16,35,.9)'); x.fillStyle = sh; x.fillRect(0, 0, W, H);
+          logo(48, 60, 1.6); x.fillStyle = '#fff'; x.font = '900 40px' + F; x.textAlign = 'left'; x.fillText('MYRIDERKU', 112, 96); return;
+        }
         var gr = x.createLinearGradient(0, 0, W * .3, H); gr.addColorStop(0, th.bg[0]); gr.addColorStop(.55, th.bg[1]); gr.addColorStop(1, th.bg[2]); x.fillStyle = gr; x.fillRect(0, 0, W, H);
         x.save(); x.globalAlpha = th.dark ? .08 : .1;
         if (bgFx === 'rays') { x.translate(cx, H * .45); x.rotate(t * .2); x.fillStyle = th.ac; for (var i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.beginPath(); x.moveTo(0, 0); x.lineTo(-60, -1100); x.lineTo(60, -1100); x.fill(); } }
