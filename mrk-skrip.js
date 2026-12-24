@@ -117,10 +117,12 @@
     $('skPp').onclick = function () { var V = g.MYRIDERKU_V81; if (!V || typeof V.affiliateProducts !== 'function') { $('skPl').innerHTML = '<div class="sk-n">Log masuk untuk memilih produk.</div>'; return; }
       $('skPl').innerHTML = '<div class="sk-n">Memuatkan produk…</div>';
       V.affiliateProducts().then(function (r) { PR = ((r && r.data && r.data.products) || []).filter(function (x) { return role !== 'vendor' || !o0.uid || x.v === o0.uid; }); drawPr(''); }, function () { $('skPl').innerHTML = '<div class="sk-n">Tidak dapat memuatkan produk. Cuba lagi.</div>'; }); };
-    $('skPl').addEventListener('click', function (e) { var b = e.target.closest('[data-pi]'); if (!b) return; var x = PR[+b.getAttribute('data-pi')];
+    var pick = function (x, url) {
       $('skN').value = x.n; st.shop = x.shop; st.img = x.img || null; st.gambar = !!x.img; st.kat = guessKat(x.n); setChip('skK', st.kat);
-      codeP.then(function (code) { st.url = location.origin + '/customer-shop.html?kedai=' + encodeURIComponent(x.v) + '&p=' + encodeURIComponent(x.pid) + (code ? '&aff=' + encodeURIComponent(code) + '&ref=' + encodeURIComponent(code) : ''); });
-      $('skPl').innerHTML = '<div class="sk-m">✔ Dipilih: ' + esc(x.n) + ' (' + esc(x.shop) + ')</div>'; });
+      $('skPl').innerHTML = '<div class="sk-m">✔ Dipilih: ' + esc(x.n) + ' (' + esc(x.shop) + ')</div>';
+      return (url ? Promise.resolve(url) : codeP.then(function (code) { return location.origin + '/customer-shop.html?kedai=' + encodeURIComponent(x.v) + '&p=' + encodeURIComponent(x.pid) + (code ? '&aff=' + encodeURIComponent(code) + '&ref=' + encodeURIComponent(code) : ''); })).then(function (u) { st.url = u; });
+    };
+    $('skPl').addEventListener('click', function (e) { var b = e.target.closest('[data-pi]'); if (!b) return; pick(PR[+b.getAttribute('data-pi')]); });
     [['skK', 'kat'], ['skG', 'gaya'], ['skW', 'watak'], ['skL', 'log']].forEach(function (p) { $(p[0]).onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); }); st[p[1]] = b.getAttribute('data-v'); }; });
     var close = function () { ov.remove(); d.documentElement.style.overflow = ''; };
     ov.querySelector('.sk-x').onclick = close; ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
@@ -156,6 +158,10 @@
       });
     };
     $('skGo').onclick = gen;
+    /* ⚡ Auto: produk dihantar terus (cth. dari senarai Affiliate) → dipilih & skrip dijana serta-merta, pengguna hanya tekan Video / Flow / Kongsi */
+    if (o0.prod) pick(o0.prod, o0.url || null).then(function () { if (o0.auto !== false) gen(); });
+    else if (o0.auto) gen();
+    else if (role !== 'rider' && g.MYRIDERKU_V81 && MYRIDERKU_V81.affiliateProducts) $('skPp').click();   // senarai produk dimuat sendiri — pengguna hanya pilih
   }
   g.MRKSkrip = { open: open, build: build };
 })(window, document);

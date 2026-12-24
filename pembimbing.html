@@ -166,6 +166,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 
   <!-- TAB: VIDEO AFFILIATE -->
   <section id="p-video" class="hide">
+    <div class="card hide" id="vdAuto" style="border:2px solid #1D4ED8"><div class="h2">⚡ Video automatik</div><div class="mut">Pilih produk → skrip, kapsyen &amp; hashtag siap sendiri. Kemudian pilih: video percuma dalam telefon, atau video realistik di Google Flow (akaun Google anda).</div>
+      <div class="btns"><button class="btn sm" type="button" id="vdPick" style="background:#1D4ED8;color:#fff">🛍️ Pilih produk &amp; jana</button><button class="btn sm" type="button" id="vdApp">🎬 Promosi MYRIDERKU</button></div></div>
     <div class="card"><div class="h2">🎬 Video Affiliate</div>
       <div class="mut">Rakam video ringkas tentang produk atau kedai di akaun TikTok, YouTube Shorts, Facebook atau Instagram Reels anda sendiri. MYRIDERKU tidak menyimpan video anda.</div>
       <ol class="mut" style="padding-left:18px;margin:8px 0">
@@ -220,7 +222,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 <script src="qrcode.js?v=1"></script>
 <script src="mrk-kadqr.js?v=1"></script>
 <script src="promo-kedai.js?v=6"></script>
-<script src="mrk-copy.js?v=1"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script>
+<script src="mrk-copy.js?v=1"></script><script src="mrk-vidkilat.js?v=5"></script><script src="mrk-skrip.js?v=7"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
@@ -253,11 +255,12 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   function prodUrl(x){ var b; try{ b=new URL(URL0).origin+'/'; }catch(e){ b=location.origin+'/'; } return b+'customer-shop.html?kedai='+encodeURIComponent(x.v)+'&p='+encodeURIComponent(x.pid)+'&aff='+encodeURIComponent(MYCODE)+'&ref='+encodeURIComponent(MYCODE); }
   function drawProds(){ if(!PRODS) return; var q=String($('ppQ').value||'').trim().toLowerCase();
     var L=PRODS.filter(function(x){ return !q||(x.n+' '+x.shop).toLowerCase().indexOf(q)>=0; }).slice(0,100);
-    $('ppList').innerHTML=L.map(function(x,i){ return '<div class="li" data-pi="'+PRODS.indexOf(x)+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" style="width:52px;height:52px;object-fit:cover;border-radius:10px;flex:0 0 52px;margin-right:10px">':'')+'<div class="l" style="flex:1;min-width:0"><b>'+esc(x.n)+'</b><span class="mut">'+esc(x.shop)+(x.open?'':' · tutup sekarang')+' · '+rm(x.price)+'</span><span style="color:#15803d;font-weight:800">Komisen anda '+rm(x.earn)+' seunit</span></div><div class="r" style="display:flex;gap:6px"><button class="btn sm" type="button" data-pst="'+PRODS.indexOf(x)+'">✨ AI</button><button class="btn sm" type="button" data-ps="'+PRODS.indexOf(x)+'">Kongsi</button></div></div>'; }).join('')||'<div class="mut">'+(PRODS.length?'Tiada produk sepadan.':'Belum ada kedai yang menawarkan komisen produk. Jemput kedai kegemaran anda menyertai MYRIDERKU Affiliate.')+'</div>'; }
+    $('ppList').innerHTML=L.map(function(x,i){ return '<div class="li" data-pi="'+PRODS.indexOf(x)+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" loading="lazy" style="width:52px;height:52px;object-fit:cover;border-radius:10px;flex:0 0 52px;margin-right:10px">':'')+'<div class="l" style="flex:1;min-width:0"><b>'+esc(x.n)+'</b><span class="mut">'+esc(x.shop)+(x.open?'':' · tutup sekarang')+' · '+rm(x.price)+'</span><span style="color:#15803d;font-weight:800">Komisen anda '+rm(x.earn)+' seunit</span></div><div class="r" style="display:flex;gap:6px"><button class="btn sm" type="button" data-pst="'+PRODS.indexOf(x)+'">✨ AI</button>'+(window.MRKSkrip&&FFV()?'<button type="button" class="btn sm" style="background:#1D4ED8;color:#fff" data-pvid="'+PRODS.indexOf(x)+'">🎬 Video</button> ':'')+'<button class="btn sm" type="button" data-ps="'+PRODS.indexOf(x)+'">Kongsi</button></div></div>'; }).join('')||'<div class="mut">'+(PRODS.length?'Tiada produk sepadan.':'Belum ada kedai yang menawarkan komisen produk. Jemput kedai kegemaran anda menyertai MYRIDERKU Affiliate.')+'</div>'; }
+  function FFV(){ try{ var c=JSON.parse(sessionStorage.getItem('mrk_ff')||'null'); return !!(c&&c.f&&c.f.videoKilat); }catch(e){ return false; } }
   function loadProds(){ if(PRODS){ drawProds(); return; } if(typeof V.affiliateProducts!=='function'){ $('ppList').innerHTML='<div class="mut">Muat semula halaman.</div>'; return; }
     V.affiliateProducts().then(function(r){ PRODS=(r.data&&r.data.products)||[]; drawProds(); },function(e){ $('ppList').innerHTML='<div class="mut">Tidak dapat memuatkan: '+esc(e&&e.message||'cuba lagi')+'</div>'; }); }
   $('ppQ').oninput=drawProds;
-  $('ppList').onclick=function(e){ var t=e.target.closest('[data-pst]'); if(t&&MYCODE&&P&&P.studio){ var y=PRODS[+t.getAttribute('data-pst')]; P.studio({role:ROLE,url:prodUrl(y),subject:y.n+' dari '+y.shop+' ('+rm(y.price)+')',kicker:'PILIHAN SAYA DI MYRIDERKU',img:y.img||null}); return; }
+  $('ppList').onclick=function(e){ var vb=e.target.closest('[data-pvid]'); if(vb&&MYCODE&&window.MRKSkrip){ var y0=PRODS[+vb.getAttribute('data-pvid')]; MRKSkrip.open({role:ROLE==='vendor'?'vendor':ROLE==='rider'?'rider':'customer',prod:y0,url:prodUrl(y0),auto:true}); return; } var t=e.target.closest('[data-pst]'); if(t&&MYCODE&&P&&P.studio){ var y=PRODS[+t.getAttribute('data-pst')]; P.studio({role:ROLE,url:prodUrl(y),subject:y.n+' dari '+y.shop+' ('+rm(y.price)+')',kicker:'PILIHAN SAYA DI MYRIDERKU',img:y.img||null}); return; }
     var b=e.target.closest('[data-ps]'); if(!b||!MYCODE) return; var x=PRODS[+b.getAttribute('data-ps')];
     share({kind:'produk',ctx:{item:x.n,nama:x.shop,harga:rm(x.price)},title:x.n,sheetTitle:'Kongsi produk',url:prodUrl(x),text:'Hai 😊 Cuba '+x.n+' dari '+x.shop+' di MYRIDERKU ('+rm(x.price)+'). Pesan di sini:'}); };
 
@@ -422,4 +425,12 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   if(P&&P.fab) P.fab(ROLE,{bottom:90});   /* MYRIDERKU AI terapung */
 })();
 </script>
+<script>(function(){ var R=function(){ var c; try{ c=JSON.parse(sessionStorage.getItem('mrk_ff')||'null'); }catch(e){}
+  var on=function(f){ var b=document.getElementById('vdAuto'); if(b&&window.MRKSkrip) b.classList.toggle('hide',!(f&&f.videoKilat)); };
+  if(c&&c.f) on(c.f); else if(window.MYRIDERKU_V81&&MYRIDERKU_V81.featureFlags) MYRIDERKU_V81.featureFlags().then(function(r){ var f=r&&r.data&&r.data.flags||{}; try{ sessionStorage.setItem('mrk_ff',JSON.stringify({at:Date.now(),f:f})); }catch(e){} on(f); }).catch(function(){});
+  var role=function(){ return /[?&]as=vendor/.test(location.search)?'vendor':/[?&]as=rider/.test(location.search)?'rider':'customer'; };
+  var p=document.getElementById('vdPick'), a=document.getElementById('vdApp');
+  if(p) p.onclick=function(){ MRKSkrip.open({role:role()}); };
+  if(a) a.onclick=function(){ MRKSkrip.open({role:role(),kat:role()==='rider'?'rider':'app',auto:true}); };
+ }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',R); else R(); })();</script>
 </body></html>
