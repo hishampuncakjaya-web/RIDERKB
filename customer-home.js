@@ -109,6 +109,7 @@
       .filter(function (x) { return x[1].name && x[1].open; });
     var near = me ? all.filter(function (x) { return x[2] != null && x[2] <= NEAR_KM; }).sort(function (a, b) { return a[2] - b[2]; })
       : all.sort(function (a, b) { return ((b[1].rating && b[1].rating.avg) || 0) - ((a[1].rating && a[1].rating.avg) || 0); });
+    if (window.MRKAppHidup) near = MRKAppHidup.rotate(near, me ? 3 : 0);   // ✨ giliran adil (3 terdekat kekal di depan)
     var title = me ? 'Kedai berdekatan' + (place ? ' ' + esc(place) : '') : 'Kedai dibuka sekarang';
     var sub = me ? 'Dibuka sekarang · disusun ikut jarak' : 'Tetapkan lokasi untuk lihat jarak';
     var h = '<div class="ch-h"><div><b>' + title + '</b><small>' + sub + '</small></div><a href="customer-shop.html">Lihat semua ›</a></div>';
@@ -117,6 +118,7 @@
       '<br>Anda masih boleh guna <b>Hantar Barang</b> di bawah.<br><a href="vendor.html">Kenal peniaga tempatan? Jemput mereka sertai ›</a></div>';
     var shown = {}; near.slice(0, 4).forEach(function (x) { shown[x[0]] = 1; });   // elak ulang kedai yang sudah kelihatan
     var promos = all.filter(function (x) { return x[1].promo && !shown[x[0]] && (!me || (x[2] != null && x[2] <= NEAR_KM)); }).slice(0, 8);
+    if (window.MRKAppHidup) promos = MRKAppHidup.rotate(promos, 0);
     if (promos.length) h += '<div class="ch-h"><div><b>' + SV(IC.tag, 16) + ' Promosi kedai</b><small>Tawaran sebenar daripada peniaga</small></div></div><div class="ch-row">' +
       promos.map(function (x) { return card(x[0], x[1], x[2]); }).join('') + '</div>';
     root.innerHTML = h;

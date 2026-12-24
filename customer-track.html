@@ -106,6 +106,7 @@ else{
   }
   function render(){
     const chg=prevSt!==null&&prevSt!==o.status, wasSt=prevSt;
+    if(chg&&o.status==='selesai'&&window.MRKAppHidup) MRKAppHidup.confetti();   // ✨ App Hidup
     $('#ref').textContent='#'+o.ref; $('#when').textContent='Dibuat '+RKB.hm(o.createdAt);
     const batal=o.status==='batal', idx=ST.findIndex(x=>x[0]===o.status);
     $('#stp').innerHTML=batal?'<div class="now" style="width:100%"><i>✖</i>Dibatalkan</div>':ST.map((x,i)=>`<div class="${i<idx?'done':i===idx?'now':''}"><i>${i<idx?'✓':x[1]}</i>${x[2]}</div>`).join('');
@@ -329,4 +330,5 @@ else{
   }).then(function(){b.disabled=false});};})();
 </script>
 <script>try{ if(window.MRKAkses) MRKAkses.mount(document.querySelector('header.hd')) }catch(_){}</script>
+<script src="mrk-hidup-app.js?v=1"></script>
 </body></html>

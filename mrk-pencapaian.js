@@ -35,6 +35,7 @@
     },
     teks: function (t, nama) { return '🎉 ' + (nama || 'Kedai kami') + ' telah mencapai ' + t + ' pesanan di MYRIDERKU! Terima kasih semua pelanggan. Jom pesan lagi 🛵'; },
     kongsi: function (t, nama) {
+      if (g.MRKAppHidup) MRKAppHidup.confetti();
       var uid = g.firebase && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.uid;
       var url = g.MRPromo && uid ? MRPromo.link(uid) : location.origin + '/';
       var title = MRKLencana.teks(t, nama);

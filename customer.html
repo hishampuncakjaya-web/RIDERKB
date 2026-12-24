@@ -331,7 +331,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="mrk-wrapped.js?v=1" data-role="customer" defer></script>
 <script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=25"></script><script src="mrk-hidup.js?v=9"></script>
 <script src="mrk-loc.js?v=1"></script>
-<script src="customer-home.js?v=1-mg"></script>
+<script src="customer-home.js?v=2"></script>
 <script>
 /* Kepala halaman: lokasi dinamik (GPS atau pilihan manual). Tiada lokasi tetap. */
 (function(){ if(!window.MRKLoc) return;
@@ -1225,5 +1225,6 @@ try{ const last=localStorage.getItem('rkb-last');
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!f.pasar||document.getElementById('klLink'))return;var a=document.createElement('div');a.id='klLink';a.style.cssText='display:flex;gap:8px;margin:10px 0';a.innerHTML=[['Jawatan Kosong','💼','Jawatan Kosong'],['Rumah & Bilik Sewa','🏠','Rumah Sewa'],['Kelas & Tuisyen','📚','Kelas']].map(function(x){return '<a href="pasar.html?cat='+encodeURIComponent(x[0])+'" style="flex:1;text-align:center;padding:10px 6px;border-radius:14px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none;font-weight:700;font-size:13px"><span style="font-size:22px;display:block">'+x[1]+'</span>'+x[2]+'</a>'}).join('');(document.getElementById('swLink')||document.getElementById('svLink')||g).after(a)}).catch(function(){})})();
 </script>
 <script src="mrk-cadangan.js?v=2"></script>
+<script src="mrk-hidup-app.js?v=1"></script>
 </body>
 </html>
