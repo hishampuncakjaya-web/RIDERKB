@@ -10,10 +10,33 @@
 (function (g) {
   'use strict';
   var d = document, H = d.documentElement, on = false, seen = Object.create(null), visit = 0;
-  var calm = function () {
+  /* Pilihan pengguna (localStorage mrk_anim): 'on' = sentiasa hidup walaupun telefon dalam Jimat Bateri / Alih keluar animasi;
+     'off' = sentiasa mati; tiada = ikut tetapan telefon. */
+  var pref = function () { try { return localStorage.getItem('mrk_anim'); } catch (e) { return null; } };
+  var sysCalm = function () {
     try { if (g.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (e) {}
     var c = navigator.connection; return !!(c && c.saveData);
   };
+  var calm = function () { var p = pref(); if (p === 'on') return false; if (p === 'off') return true; return sysCalm(); };
+  /** Buang peraturan CSS "@media (prefers-reduced-motion: reduce)" yang mematikan SEMUA animasi app (hanya bila pengguna pilih 'on'). */
+  var unlock = function () {
+    Array.prototype.forEach.call(d.styleSheets, function (sh) {
+      var R; try { R = sh.cssRules; } catch (e) { return; }   // helaian luar (CDN) tidak boleh dibaca — abaikan
+      for (var i = R.length - 1; i >= 0; i--) { var r = R[i]; if (r.media && /prefers-reduced-motion\s*:\s*reduce/.test(r.media.mediaText || r.conditionText || '')) try { sh.deleteRule(i); } catch (e) {} }
+    });
+  };
+  try { var qa = new URLSearchParams(location.search).get('animasi'); if (qa === 'on' || qa === 'off') localStorage.setItem('mrk_anim', qa); else if (qa === 'auto') localStorage.removeItem('mrk_anim'); } catch (e) {}
+  if (pref() === 'on') { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', unlock); else unlock(); g.addEventListener('load', unlock); }
+  /** Pemberitahuan sekali: telefon mematikan animasi → tawar "Hidupkan animasi". */
+  var hint = function () {
+    if (pref() || !sysCalm()) return; try { if (localStorage.getItem('mrk_anim_h')) return; localStorage.setItem('mrk_anim_h', '1'); } catch (e) { return; }
+    var b = d.createElement('div'); b.setAttribute('role', 'status');
+    b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;z-index:2147482000;background:#0F1B3D;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui,sans-serif';
+    b.innerHTML = '<b>✨ Animasi app dimatikan oleh telefon</b><div style="opacity:.85;margin:2px 0 10px">Biasanya kerana Mod Jimat Bateri atau "Alih keluar animasi". Mahu app sentiasa hidup?</div><div style="display:flex;gap:8px"><button type="button" data-an="on" style="flex:1;border:0;border-radius:12px;padding:10px;background:#E8333F;color:#fff;font-weight:800">Hidupkan animasi</button><button type="button" data-an="x" style="flex:1;border:0;border-radius:12px;padding:10px;background:#334155;color:#fff">Biarkan</button></div>';
+    b.onclick = function (e) { var t = e.target.closest('[data-an]'); if (!t) return; b.remove(); if (t.dataset.an === 'on') setPref('on'); };
+    d.body.appendChild(b);
+  };
+  var setPref = function (v) { try { if (v) localStorage.setItem('mrk_anim', v); else localStorage.removeItem('mrk_anim'); } catch (e) {} location.reload(); };
   var ffCache = function () { try { var c = JSON.parse(sessionStorage.getItem('mrk_ff') || 'null'); if (c && Date.now() - c.at < 600000) return c.f || {}; } catch (e) {} return null; };
   var loadFF = function () {
     var c = ffCache(); if (c) return Promise.resolve(c);
@@ -119,10 +142,10 @@
   }
   function stop() { on = false; H.classList.remove('hd'); if (mo) mo.disconnect(); }
   function init() {
-    if (calm()) return;
+    if (calm()) { var f0 = ffCache(); if (f0 && f0.appHidup) hint(); else loadFF().then(function (f1) { if (f1.appHidup) hint(); }); return; }
     var f = ffCache(); if (f && f.appHidup) start();
     loadFF().then(function (f2) { if (f2.appHidup && !calm()) start(); else if (on) stop(); });
   }
-  g.MRKAppHidup = { init: init, confetti: confetti, rotate: rotate, isOn: function () { return on; } };
+  g.MRKAppHidup = { init: init, confetti: confetti, rotate: rotate, isOn: function () { return on; }, pref: pref, setPref: setPref };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { setTimeout(init, 300); }); else setTimeout(init, 300);
 })(window);

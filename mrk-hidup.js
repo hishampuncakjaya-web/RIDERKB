@@ -9,6 +9,7 @@
   'use strict';
   var d = document, W = window;
   var RM = W.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { var AP = localStorage.getItem('mrk_anim'); if (AP === 'on') RM = false; else if (AP === 'off') RM = true; } catch (e) {}   // pilihan pengguna (App Hidup)
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rm(n) { return 'RM' + (+n || 0).toFixed(2); }
   function css() {
