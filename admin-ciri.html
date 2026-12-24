@@ -30,7 +30,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     <div class="card"><div class="warn"><b>Cara guna:</b> setiap ciri dikawal oleh suis di backend. Ciri baharu kekal <b>TERKUNCI</b> sehingga Tuan menekan <b>Aktifkan</b> dan menaip <code>AKTIF</code>.
       Suis hanya boleh dihidupkan jika keperluan sebenar sudah dipenuhi (contoh: kunci Billplz sudah ada). Ciri yang <b>belum dibina</b> tidak boleh dihidupkan langsung — tiada transaksi sebenar diproses.
       Menghentikan ciri memerlukan <code>HENTI</code>. Setiap perubahan direkod dalam log Admin. Baki wallet dan ledger tidak disentuh.</div></div>
-    <div class="card"><h2>Ciri & status</h2><div id="ciSum" class="mut" style="margin-bottom:8px"></div><input id="ciQ" type="search" placeholder="Cari ciri… (cth. baucar, rider, ramadan)" style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:12px;font:inherit;margin-bottom:8px"><div id="ciTabs" class="ci-tabs"></div><div id="list">Memuatkan…</div><div class="mut" id="msg"></div></div>
+    <div class="card"><h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Ciri & status<button type="button" id="ciRef" style="border:1px solid #ddd;background:#fff;border-radius:10px;padding:6px 12px;font:700 13px system-ui;cursor:pointer;color:#4A0B13">⟳ Muat semula</button></h2><div id="ciAt" class="mut" style="font-size:12px;margin:-4px 0 6px"></div><div id="ciSum" class="mut" style="margin-bottom:8px"></div><input id="ciQ" type="search" placeholder="Cari ciri… (cth. baucar, rider, ramadan)" style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:12px;font:inherit;margin-bottom:8px"><div id="ciTabs" class="ci-tabs"></div><div id="list">Memuatkan…</div><div class="mut" id="msg"></div></div>
     <div class="card"><h2><img src="myriderku-mark-tile.png" alt="">MYRIDERKU AI</h2><div id="ai" class="mut">Memuatkan…</div>
       <a class="btn" href="admin-ai.html" style="display:inline-block;text-decoration:none;margin-top:8px">Urus AI & Prestasi ›</a></div>
     <div class="card" id="rosCard"><h2>🤖 Rider OS — kumpulan perintis</h2>
@@ -121,6 +121,11 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
     $('gate').classList.add('hide'); $('app').classList.remove('hide');
     Promise.all([load(),ai(),imgs(false),ros()]).catch(function(){});
+    var stamp=function(){ $('ciAt').textContent='Dikemas kini '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); };
+    var re=function(){ try{ sessionStorage.removeItem('mrk_ff'); }catch(e){} return Promise.all([load(),ai(),imgs(false),ros()]).then(stamp,stamp); };
+    stamp(); $('ciRef').onclick=function(){ var b=this; b.disabled=true; b.textContent='Memuat…'; re().then(function(){ b.disabled=false; b.textContent='⟳ Muat semula'; }); };
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') re(); });   /* auto: bila kembali ke tab ini */
+    setInterval(function(){ if(!document.hidden && !document.activeElement.matches('input,textarea')) re(); },60000);   /* auto setiap 60 saat */
   });
 })();
 </script>
