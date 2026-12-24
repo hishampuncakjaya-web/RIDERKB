@@ -1,20 +1,25 @@
 /* ⚡ Mod Lancar — pengesan automatik telefon/internet perlahan. Frontend sahaja, kos sifar, tiada data dihantar ke mana-mana.
    Bila perlahan: html.mrk-lite → animasi berulang & kesan berat (blur, parallax) dimatikan, peralihan dipendekkan (≤120 ms).
-   Isyarat: (1) kadar bingkai sebenar < 45 fps semasa digunakan, (2) banyak "long task" (> 50 ms) berturut, (3) internet 2G/3G atau
-   Penjimat Data, (4) telefon RAM ≤ 2 GB / ≤ 4 teras, (5) bateri < 20% & tidak dicas. Keputusan diingati (sesi + 3 hari untuk telefon lemah).
+   Isyarat (diukur, bukan diteka): (1) kadar bingkai sebenar < 30 fps dua kali, (2) ≥ 6 tugas panjang dalam 5 s selepas halaman siap,
+   (3) internet 2G/3G atau Penjimat Data. Bateri rendah / RAM TIDAK lagi dikira (animasi kekal). Keputusan diingati (sesi; 3 hari jika < 18 fps).
+   Mod Lancar TIDAK mematikan semua gerakan: animasi masuk & peralihan kekal; hanya gelung berterusan dihentikan & blur dibuang.
    Dimuat awal dalam <head> supaya halaman seterusnya terus lancar tanpa tersekat. ?lancar=off matikan pengesan; ?lancar=on paksa hidup. */
 (function (g) {
   'use strict';
-  var d = document, H = d.documentElement, KEY = 'mrk_lite', K3 = 'mrk_lite3', lite = false, why = '';
+  var d = document, H = d.documentElement, KEY = 'mrk_lite2', K3 = 'mrk_lite4', lite = false, why = '';
+  try { sessionStorage.removeItem('mrk_lite'); localStorage.removeItem('mrk_lite3'); } catch (e) {}   // buang keputusan versi lama (terlalu sensitif)
   var ls = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
   var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
   try { var q = new URLSearchParams(location.search).get('lancar'); if (q === 'off' || q === 'on') ls('mrk_lancar', q); else if (q === 'auto') ls('mrk_lancar', null); } catch (e) {}
   var mode = ls('mrk_lancar');   // 'off' = jangan sesekali; 'on' = sentiasa; tiada = automatik
 
   var css = d.createElement('style'); css.id = 'mrk-lite-css';
-  css.textContent = 'html.mrk-lite :not([class*=spin]):not([class*=load]):not([class*=shim]),html.mrk-lite *::before,html.mrk-lite *::after{animation-iteration-count:1!important;animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.12s!important;transition-delay:0s!important;scroll-behavior:auto!important}'
+  css.textContent = 'html.mrk-lite *,html.mrk-lite *::before,html.mrk-lite *::after{animation-iteration-count:2!important}'   /* gelung berterusan berhenti selepas 2 kitaran; animasi masuk & peralihan kekal */
     + 'html.mrk-lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-attachment:scroll!important}'
-    + 'html.mrk-lite .hd-cf,html.mrk-lite canvas.mh-fx{display:none!important}';
+    + 'html.mrk-lite .hd-cf{display:none!important}'
+    /* Pengadang skrin tergelincir ke tepi (app pengguna sahaja; Admin dikecualikan kerana jadual lebar): kandungan lebih lebar dipotong,
+       bukan melebarkan skrin. 'clip' tidak mencipta bekas skrol, jadi menu melekat (sticky) & skrol biasa kekal. */
+    + (/admin/i.test(location.pathname) ? '' : 'html:root{overflow-x:hidden!important;max-width:100%}html:root body{overflow-x:clip!important;overflow-y:visible!important;max-width:100%;position:relative}');
   (d.head || H).appendChild(css);
 
   var on = function (r, simpan) {
@@ -36,21 +41,19 @@
     if (ss(KEY)) on(ss(KEY));
     else if (+ls(K3) > Date.now() - 3 * 864e5) on('telefon perlahan (diingati)');
     else {
-      var c = navigator.connection || {}, mem = navigator.deviceMemory, cpu = navigator.hardwareConcurrency;
+      var c = navigator.connection || {};
       if (c.saveData) on('Penjimat Data');
       else if (/^(slow-2g|2g|3g)$/.test(c.effectiveType || '')) on('internet perlahan');
-      else if ((mem && mem <= 2) || (cpu && cpu <= 4 && mem && mem <= 3)) on('telefon RAM rendah', true);
       try { if (c.addEventListener) c.addEventListener('change', function () { if (c.saveData || /^(slow-2g|2g)$/.test(c.effectiveType || '')) on('internet perlahan'); }); } catch (e) {}
-      try { if (navigator.getBattery) navigator.getBattery().then(function (bt) { var chk = function () { if (!bt.charging && bt.level < 0.2) on('bateri rendah'); }; chk(); bt.addEventListener('levelchange', chk); bt.addEventListener('chargingchange', chk); }); } catch (e) {}
       /* Kadar bingkai sebenar: sampel 2 s selepas muat, kemudian setiap 15 s semasa halaman kelihatan. */
       var sample = function () {
         if (lite || d.hidden) return; var n = 0, t0 = 0, worst = 0, last = 0;
-        var step = function (t) { if (!t0) { t0 = last = t; } else { worst = Math.max(worst, t - last); last = t; } n++; if (t - t0 < 2000) requestAnimationFrame(step); else { var fps = (n - 1) * 1000 / (t - t0); if (fps < 45 || worst > 250) { bad++; if (bad >= 2 || fps < 30) on('telefon perlahan (' + Math.round(fps) + ' fps)', fps < 30); } else bad = Math.max(0, bad - 1); } };
+        var step = function (t) { if (!t0) { t0 = last = t; } else { worst = Math.max(worst, t - last); last = t; } n++; if (t - t0 < 2000) requestAnimationFrame(step); else { var fps = (n - 1) * 1000 / (t - t0); if (fps < 30 || worst > 400) { bad++; if (bad >= 2 || fps < 18) on('telefon perlahan (' + Math.round(fps) + ' fps)', fps < 18); } else bad = Math.max(0, bad - 1); } };
         requestAnimationFrame(step);
       }, bad = 0;
       g.addEventListener('load', function () { setTimeout(sample, 600); setInterval(sample, 15000); });
       g.addEventListener('load', function () { setTimeout(function () {   // abaikan beban awal memuat halaman (SDK, gambar)
-        try { var lt = []; new PerformanceObserver(function (l) { var now = performance.now(); l.getEntries().forEach(function (e) { if (e.duration > 120) lt.push(now); }); lt = lt.filter(function (t) { return now - t < 5000; }); if (lt.length >= 4) on('telefon sibuk'); }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+        try { var lt = []; new PerformanceObserver(function (l) { var now = performance.now(); l.getEntries().forEach(function (e) { if (e.duration > 120) lt.push(now); }); lt = lt.filter(function (t) { return now - t < 5000; }); if (lt.length >= 6) on('telefon sibuk'); }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
       }, 3000); });
     }
   }
