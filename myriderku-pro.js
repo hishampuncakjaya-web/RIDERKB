@@ -855,7 +855,7 @@
         rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2500000 });
       } catch (e) { return bad(e); }
       rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
-      rec.onstop = function () { clearInterval(iv); if (ac) ac.close().catch(function () {}); var bt = type.split(';')[0], blob = new Blob(chunks, { type: bt }); if (!blob.size) return bad(new Error('Video kosong.')); ok({ blob: blob, type: bt, ext: /mp4/.test(bt) ? 'mp4' : 'webm', theme: th.n, music: ac ? mood : null, script: sc }); };
+      rec.onstop = function () { clearInterval(iv); if (ac) ac.close().catch(function () {}); var bt = type.split(';')[0], blob = new Blob(chunks, { type: bt }); if (!blob.size) return bad(new Error('Video kosong.')); (g.MRKVidFix ? g.MRKVidFix.fix(blob, T) : Promise.resolve(blob)).then(function (fb) { ok({ blob: fb, type: bt, ext: /mp4/.test(bt) ? 'mp4' : 'webm', theme: th.n, music: ac ? mood : null, script: sc }); }); };   // MRKVidFix: tempoh penuh dibaca WhatsApp
       (ac && ac.resume ? ac.resume() : Promise.resolve()).catch(function () {}).then(function () {
         rec.start(500); t0 = performance.now();
         iv = setInterval(function () { var t = (performance.now() - t0) / 1000; frame(Math.min(t, T)); if (t >= T + .2 && rec.state === 'recording') rec.stop(); }, 33);

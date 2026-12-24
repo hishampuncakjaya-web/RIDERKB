@@ -108,7 +108,7 @@
       var ms = new MediaStream(tracks);
       var rec, chunks = []; try { rec = new MediaRecorder(ms, { mimeType: type, videoBitsPerSecond: V ? 3500000 : 3000000 }); } catch (e) { return bad(e); }
       rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-      rec.onstop = function () { ms.getTracks().forEach(function (k) { k.stop(); }); try { o.ac && o.ac.close(); } catch (e) {} ok(new Blob(chunks, { type: type.split(';')[0] })); };
+      rec.onstop = function () { ms.getTracks().forEach(function (k) { k.stop(); }); try { o.ac && o.ac.close(); } catch (e) {} var bl = new Blob(chunks, { type: type.split(';')[0] }); (g.MRKVidFix ? g.MRKVidFix.fix(bl, T) : Promise.resolve(bl)).then(ok); };
       frame(0); rec.start(250);
       var t0 = performance.now(), last = -1;
       (function loop(now) { var t = (now - t0) / 1000; if (t >= T) { frame(T); setTimeout(function () { rec.stop(); }, 120); return; } frame(t); var pc = Math.floor(t / T * 100); if (pc !== last) { last = pc; onProg && onProg(pc); } requestAnimationFrame(loop); })(t0);
