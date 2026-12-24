@@ -20,6 +20,7 @@ function rng(s) { const m = RG.exec(String(s || '')); return m ? [mins(m[1], m[2
 /** Status sebenar kedai pada masa now: {ok, why:'cuti'|'luar'|null, hingga?} — tidak menyemak suis Buka. */
 function openNow(sh, now, hol) {
   now = now || Date.now(); if (!sh) return { ok: false, why: null };
+  if (+sh.rehat > now && +sh.rehat - now <= 61 * 60e3) return { ok: false, why: 'rehat', hingga: +sh.rehat };   // ⏸️ Rehat Sekejap
   const c = sh.cuti, today = ymd(now);
   if (c && YMD.test(c.dari) && YMD.test(c.hingga) && today >= c.dari && today <= c.hingga) return { ok: false, why: 'cuti', hingga: c.hingga };
   const j = sh.jam;

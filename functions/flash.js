@@ -121,6 +121,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
         const msg = { title: '⚡ Flash Sale di ' + String(shop.name || 'kedai').slice(0, 40), body: String(m.n || 'Produk').slice(0, 50) + ' kini RM' + p.toFixed(2) + ' (-' + pct + '%) · ' + qty + ' unit sahaja, ' + hours + ' jam.', url: 'customer-shop.html?kedai=' + encodeURIComponent(uid), tag: 'flash-' + uid };
         await Promise.all(fol.map((f) => push.toUser(f, ['customer'], msg).catch(() => null)));
         notified = fol.length;
+        if (deps.selesa) { const skip = {}; fol.forEach((f) => { skip[f] = 1; }); notified += await deps.selesa.flashFav(uid, item, Object.assign({}, msg, { title: '❤️ Menu kegemaran anda: Flash Sale!' }), skip).catch(() => 0); }
       }
     }
     return { ok: true, fs, notified };

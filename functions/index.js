@@ -1060,7 +1060,11 @@ exports.adminAiUsage = onCall({ region: REGION }, ai.adminAiUsage);
 const affVid = require("./affvideo")(db, requireAuth, isAdmin, { notify: (uid, title, body) => push.toUser(uid, null, { title, body, url: "pembimbing.html#video", tag: "affvideo" }) });
 exports.affVideo = onCall({ region: REGION }, affVid.affVideo);
 /* ⚡ Flash Sale Vendor (flash.js): harga Flash disahkan di pelayan (priceCart); kuota pelayan sahaja; suis flashSale lalai MATI. */
-const flash = require("./flash")(db, requireAuth, isAdmin, { feat, push });
+const selesa = require("./selesa")(db, requireAuth, { feat, push });   /* ⏸️ Rehat · ❤️ Kegemaran · 🛡️ Kongsi Syif */
+exports.rehatKedai = onCall({ region: REGION }, selesa.rehatKedai);
+exports.kegemaran = onCall({ region: REGION }, selesa.kegemaran);
+exports.kongsiSyif = onCall({ region: REGION }, selesa.kongsiSyif);
+const flash = require("./flash")(db, requireAuth, isAdmin, { feat, push, selesa });
 exports.flash = onCall({ region: REGION, timeoutSeconds: 60 }, flash.api.flash);
 /* 🎟️ Baucar Kedai (voucher.js), 🛒 Troli Tertinggal (troli.js), 👥 Pesan Bersama (grup.js) — suis lalai MATI. */
 /* 🎁 Ganjaran & VIP (Fasa 1) — mata & tahap daripada pesanan selesai sebenar; tiada perubahan harga/komisen/wallet. */

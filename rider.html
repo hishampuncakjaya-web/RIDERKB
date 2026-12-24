@@ -138,7 +138,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
       <div class="r26-links acts"><a id="prof" href="#">Profil &amp; no. plat</a><a id="topup" target="_blank" rel="noopener">Top up wallet</a><button class="btn gry sm" id="tstSnd" type="button">🔔 Bunyi notifikasi</button><button class="btn gry sm" id="thBtn" type="button"></button></div>
     </div>
   </div>
-  <div class="pad" style="padding-bottom:0"><div id="proGrid"></div><div id="proKom"></div><div id="nrSlot"></div></div>
+  <div class="pad" style="padding-bottom:0"><div id="proGrid"></div><div id="proKom"></div><div id="nrSlot"></div><div id="sySlot"></div></div>
   <div class="tabs" id="tabs"></div>
   <div class="pad">
     <div id="mapbox"><div id="map" class="map"></div><div class="r26-legend"><span><i style="background:#F79009"></i>Order baru</span><span><i style="background:#12B76A"></i>Ambil</span><span><i style="background:#F04438"></i>Hantar</span><span><i style="background:#4A0B13"></i>Anda</span><span><i style="background:#98A2B3"></i>Kamera/AES</span></div></div>
@@ -194,9 +194,9 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="mrk-sound.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=160"></script><script src="mrk-standby.js?v=1"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-pencapaian.js?v=2"></script>
-<script>(function(){try{firebase.auth().onAuthStateChanged(function(u){if(u&&window.MRKNilai)setTimeout(function(){MRKNilai.rider(document.getElementById("nrSlot"))},1500)})}catch(_){}})();</script>
+<script src="v81-callables.js?v=161"></script><script src="mrk-standby.js?v=1"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-selesa.js?v=1" defer></script><script src="mrk-pencapaian.js?v=2"></script>
+<script>(function(){try{firebase.auth().onAuthStateChanged(function(u){if(u&&window.MRKNilai)setTimeout(function(){MRKNilai.rider(document.getElementById("nrSlot"));if(window.MRKSyif)MRKSyif.rider(document.getElementById("sySlot"))},1500)})}catch(_){}})();</script>
 <script>(function sb(n){ if(window.MRKStandby&&window.MYRIDERKU_V81&&document.getElementById('sbBox')){ MRKStandby.card(document.getElementById('sbBox')); if(window.MRKPantas) MRKPantas.zon(document.getElementById('zsBox')); return; } if(n<40) setTimeout(function(){sb(n+1)},500); })(0);</script>
 <script src="mrk-wrapped.js?v=1" data-role="rider" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>

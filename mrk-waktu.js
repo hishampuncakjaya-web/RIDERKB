@@ -13,6 +13,7 @@
   function holOf(d, ng) { var h = H && H[d]; if (!h || !h.n) return null; var L = Array.isArray(h.ng) ? h.ng : Object.values(h.ng || {}); return L.indexOf('*') >= 0 || (ng && L.indexOf(ng) >= 0) ? h : null; }
   function openNow(sh, now) {
     now = now || Date.now(); if (!sh) return { ok: false };
+    if (+sh.rehat > now && +sh.rehat - now <= 61 * 60e3) return { ok: false, why: 'rehat', hingga: +sh.rehat };   // ⏸️ Rehat Sekejap
     var c = sh.cuti, today = ymd(now);
     if (c && YMD.test(c.dari) && YMD.test(c.hingga) && today >= c.dari && today <= c.hingga) return { ok: false, why: 'cuti', hingga: c.hingga, nota: c.nota };
     var j = sh.jam;
@@ -27,6 +28,7 @@
   function label(sh) {
     var w = openNow(sh); if (w.ok) { var j = sh && sh.jam; if (j && j.auto && Array.isArray(j.d)) { var s = j.d[new Date(Date.now() + MY).getUTCDay()]; if (s) return '⏰ Hari ini ' + jam12(s.slice(0, 5)) + ' – ' + jam12(s.slice(6)); } return ''; }
     if (w.why === 'cuti') return w.umum ? '🇲🇾 Tutup hari ini · ' + w.nota : '🏖️ Bercuti hingga ' + tgl(w.hingga) + (w.nota ? ' · ' + w.nota : '');
+    if (w.why === 'rehat') { var dt = new Date(w.hingga + MY); return '⏸️ Rehat sekejap · buka semula ' + jam12(('0' + dt.getUTCHours()).slice(-2) + ':' + ('0' + dt.getUTCMinutes()).slice(-2)); }
     if (w.why === 'luar') return '⏰ Buka ' + (w.next || 'semula kemudian');
     return '';
   }
