@@ -186,3 +186,7 @@ body.ros-gate-on{overflow:hidden}
 .ros-akt{margin-top:10px;font-size:12px}.ros-akt .r1{display:flex;justify-content:space-between;gap:8px}.ros-akt b{color:#FFD76A}
 .ros-akt .pb{height:7px;border-radius:9px;background:#2a1018;margin:8px 0 5px;overflow:hidden}.ros-akt .pb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#D3122A,#FFD76A);box-shadow:0 0 8px #FFD76A}
 .ros-akt small{color:#aab4cc;font-size:11px}.ros-akt .sb{margin-top:8px;padding:7px 9px;border-radius:10px;background:rgba(211,18,42,.18);border:1px solid #D3122A;color:#ffb3b3;font-weight:800;animation:rosSwB 1.6s ease-in-out infinite}
+
+.ros-mn{flex:0 0 auto;width:42px;height:42px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ros-mn:active{transform:scale(.94)}
+.ros-hd .id{min-width:0}

@@ -59,6 +59,7 @@
     p.innerHTML = h + '</div>';
   }
   function open() {
+    if (!opts) return;
     build(); draw(); isOpen = true; d.body.classList.add('lc-open');
     ov.classList.add('on'); p.classList.add('on'); p.setAttribute('aria-hidden', 'false');
     try { history.pushState({ laci: 1 }, ''); } catch (e) {}
@@ -70,6 +71,7 @@
     if (fromNav !== true) { try { if (history.state && history.state.laci) history.back(); } catch (e) {} }
   }
   g.MRKLaci = {
+    ready: function () { return !!opts; },
     mount: function (o) {
       opts = o || {}; build(); d.body.classList.add('lc-on');
       if (o.host && !o.host.querySelector('.lc-btn')) {

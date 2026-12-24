@@ -79,10 +79,12 @@
       + '<div class="pb"><i style="width:' + pct + '%"></i></div><small>' + (d.cukup ? '✅ Hari ini dikira untuk streak' : 'Lagi ' + K.fmt(d.sasaran - d.hari) + ' ONLINE untuk kekalkan streak') + ' · minggu ini ' + K.fmt(d.minggu) + '</small>'
       + (d.sibuk > 0 ? '<div class="sb">📍 ' + d.sibuk + ' pesanan sebenar sedang menunggu dalam 5 km' + (online() ? '' : ' — buka pintu untuk menerima') + '</div>' : '') + '</div>';
   }
+  /* ☰ dalam Command Centre: buka menu laci Rider (Wallet, Pengeluaran, Bank, Prestasi, Affiliate, AI, Bunyi …) */
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.ros-mn'); if (b && window.MRKLaci) { e.preventDefault(); MRKLaci.open(); } });
   document.addEventListener('mrk-aktif', function () { try { if (S.on && S.view === 'cmd') draw(); } catch (_) {} });
   function head(t) {
     var m = me(), tier = S.perf && S.perf.me && S.perf.me.tier;
-    return '<div class="ros-hd"><div class="id"><b>' + t + '</b><small>' + esc(m.name || 'Rider') + (m.plate ? ' · ' + esc(m.plate) : '') + '</small></div>'
+    return '<div class="ros-hd">' + (window.MRKLaci ? '<button type="button" class="ros-mn" aria-label="Buka menu">☰</button>' : '') + '<div class="id"><b>' + t + '</b><small>' + esc(m.name || 'Rider') + (m.plate ? ' · ' + esc(m.plate) : '') + '</small></div>'
       + (tier ? '<span class="ros-tier">' + esc(tier.n || tier.k || '') + '</span>' : '')
       + (t === 'COMMAND CENTRE' ? (function () { var on = online(), st = opening || G('gpsStarting');   // suis ONLINE/OFFLINE sentiasa nampak (fungsi sama: #onBtn → startGps/stopGps)
         return '<button type="button" id="rosSwT" class="ros-pw' + (on ? ' on' : '') + (st ? ' st' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Tukar ONLINE / OFFLINE"' + (st ? ' disabled' : '') + '>'
