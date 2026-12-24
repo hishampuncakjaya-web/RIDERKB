@@ -103,6 +103,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<style>html body.lc-on:not(#_x) header.hd:not(#_y) a.hbtn.vq:not(#_r):not(#_z){display:none!important}</style>
 </head><body class="role-rider">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP RIDER</span><h1>MYRIDERKU Rider</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=rider" style="text-decoration:none" title="Pengeluaran wallet"><i>🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=rider" style="text-decoration:none" title="Maklumat Bank" aria-label="Maklumat Bank"><i>💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=rider" style="text-decoration:none" title="Affiliate"><i>🤝</i><span>Affiliate</span></a><button class="hbtn vq hide" id="out"><span>Log keluar</span></button></div></header>
@@ -201,7 +202,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="mrk-wrapped.js?v=1" data-role="rider" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=25"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=25"></script><script src="mrk-laci.js?v=3"></script>
 <script src="wallet-history.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>
@@ -385,7 +386,8 @@ function openHist(mode){
 /* PRO V2 — grid menu Rider (aliran tugas sedia ada tidak diubah) */
 (function(){ if(!window.MRPro) return;
   const jobs=t=>{tab=t;render();setTimeout(()=>{const l=$('#tabs');l&&l.scrollIntoView({behavior:'smooth'})},50)};
-  MRPro.grid($('#proGrid'),[
+  /* ☰ Dis 2026: halaman utama hanya 4 menu utama; selebihnya dalam menu laci (semua fungsi kekal) */
+  const CI=[
     {label:'Terima Order',ic:'bike',act:()=>jobs('baru')},
     {label:'Tugas Aktif',ic:'truck',act:()=>jobs('aktif')},
     {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'rider',topup:true,label:'Wallet Rider',balance:walletBalance(),sub:'Baki tersedia RM '+walletAvailable().toFixed(2),onHistory:()=>openHist('w')})},
@@ -398,7 +400,20 @@ function openHist(mode){
     {label:'Studio Promosi',ic:'promo',tone:'navy',act:()=>MRPro.studio({role:'rider'})},
     {label:'Bunyi Notifikasi',ic:'bell',act:()=>MRKSound.open()},
     {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
-  ]);
+  ], KEEP=['Terima Order','Tugas Aktif','Wallet','Pendapatan'];
+  MRPro.grid($('#proGrid'),CI.filter(x=>KEEP.indexOf(x.label)>=0));
+  if(window.MRKLaci){ const EM={truck:'🛵',store:'🏪',promo:'📣',map:'📍',gift:'🎁',users:'🤝',star:'⭐',wallet:'👛',ai:'🤖',bell:'🔔',bike:'🏍️',chart:'📈',trophy:'🏆',share:'🔗',help:'❓'};
+    const by=l=>{const x=CI.find(y=>y.label===l); return x?Object.assign({em:EM[x.ic]||'•'},x):null};
+    const ff=k=>{try{const c=JSON.parse(sessionStorage.getItem('mrk_ff')||'null');return !!(c&&c.f&&c.f[k])}catch(e){return false}};
+    MRKLaci.mount({host:document.querySelector('header.hd > div'),title:'MYRIDERKU',sub:'Menu Rider',sections:[
+    {t:'Kerja', items:[by('Terima Order'),by('Tugas Aktif'),by('Pasar')]},
+    {t:'Wang', items:[by('Wallet'),by('Pendapatan'),{label:'Pengeluaran',em:'🏦',href:'pengeluaran.html?as=rider'},{label:'Maklumat Bank',em:'💳',href:'bank.html?as=rider'}]},
+    {t:'Prestasi & Ganjaran', items:[by('Prestasi & Ranking'),{label:'Main & Menang',em:'🎮',href:'main.html',show:function(){return ff('checkinGame')}},by('Affiliate'),by('Liga Duta')]},
+    {t:'Alat', items:[by('MYRIDERKU AI'),by('Studio Promosi'),{label:'Komuniti',em:'💬',href:'komuniti.html'}]},
+    {t:'Tetapan', items:[by('Bunyi Notifikasi')]},
+    {t:'Akan datang', items:[by('Ride Penumpang')]}
+    ].map(sec=>(sec.items=sec.items.filter(Boolean),sec))});
+  };
   /* Jemput Peniaga (P0): dipaparkan hanya bila suis Admin jemputPeniaga AKTIF — tiada butang hiasan. */
   try{ if(window.MRKHebahan) MRKHebahan.start('rider',$('#proGrid')); }catch(_){}   /* Hebahan Admin */
   try{ if(window.MRKSokongan) MRKSokongan.start('rider',$('#proGrid')); }catch(_){}   /* Chat Pasukan Sokongan */

@@ -88,6 +88,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<style>html body.lc-on:not(#_x) header.hd:not(#_y) a.hbtn.vq:not(#_r):not(#_z){display:none!important}</style>
 </head><body class="role-vendor">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="MYRIDERKU Affiliate"><i aria-hidden="true">🤝</i><span>Affiliate</span></a></div></header>
@@ -220,7 +221,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script>(function(){try{firebase.auth().onAuthStateChanged(function(u){if(!u||!window.MRKLencana)return;setTimeout(function(){MRKLencana.vendor(document.getElementById("lenSlot"),(typeof shop!=="undefined"&&shop&&shop.name)||"");if(window.MRKSedia)MRKSedia.vendor(document.getElementById("lenSlot"));if(window.MRKRehat)MRKRehat.vendor(document.getElementById("lenSlot"));if(window.MRKRamal)MRKRamal.vendor(document.getElementById("lenSlot"));if(window.MRKAras)MRKAras.vendor(document.getElementById("lenSlot"));if(window.MRKAkademiV)MRKAkademiV.vendor(document.getElementById("lenSlot"));if(window.MRKFaq)MRKFaq.vendor(document.getElementById("lenSlot"))},1500);var V=window.MYRIDERKU_V81;if(V&&V.featureFlags)V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};window.VFF=Object.assign(window.VFF||{},f);if(f.posterHarian&&!document.getElementById("psBtn")){var sl=document.getElementById("lenSlot"),pb=document.createElement("button");pb.id="psBtn";pb.type="button";pb.className="mpc-go";pb.style.margin="10px 0";pb.textContent="📣 Poster Status Hari Ini";pb.onclick=function(){MRKPoster.open((typeof shop!=="undefined"&&shop&&shop.name)||"",(typeof menu!=="undefined"&&menu)||{},u.uid)};sl.appendChild(pb)}if(f.nilaiRiderVendor&&typeof paintOrders==="function")try{paintOrders()}catch(_){}}).catch(function(){})})}catch(_){}})();</script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=25"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=25"></script><script src="mrk-laci.js?v=3"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=6"></script>
 <script src="kongsi-jejak.js?v=3"></script>
@@ -527,7 +528,8 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
     const cov=shop&&shop.coverV&&MYRIDERKU_V81.fnUrl?MYRIDERKU_V81.fnUrl('shopCover')+'?u='+encodeURIComponent(user.uid)+'&v='+shop.coverV:null;
     MRPromo.open({vuid:user.uid,code,stats,coverUrl:cov,shop:{name:(shop&&shop.name)||(me&&me.shop)||'Kedai',cat:shop&&shop.cat,promo:shop&&shop.promo}});
   };
-  MRPro.grid($('#proGrid'),[
+  /* ☰ Dis 2026: halaman utama hanya 4 menu utama; selebihnya dalam menu laci (semua fungsi kekal) */
+  const CI=[
     {label:'Promosi',ic:'promo',act:()=>{const b=$('#editP');b&&b.click()}},
     {label:'Kongsi Kedai',ic:'share',act:shareShop},
     {label:'Wallet',ic:'wallet',tone:'gold',act:()=>MRPro.wallet({role:'vendor',topup:true,label:'Wallet Kedai',balance:Math.round((+(me&&me.wallet)||0)*100)/100,sub:'Baki tersedia RM '+(Math.round(((+(me&&me.wallet)||0)-(+(me&&me.walletReserved)||0))*100)/100).toFixed(2)+((+(me&&me.walletReserved)||0)>0?' · dikunci RM '+(+me.walletReserved).toFixed(2):'')})},
@@ -542,7 +544,19 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
     {label:'Ulasan',ic:'star',act:()=>go('more')},
     {label:'Bunyi Notifikasi',ic:'bell',act:()=>MRKSound.open()},
     {label:'Bantuan',ic:'help',act:()=>{const a=$('#waAdm');a&&a.href&&open(a.href,'_blank','noopener')}}
-  ]);
+  ], KEEP=['Promosi','Kongsi Kedai','Wallet','Prestasi'];
+  MRPro.grid($('#proGrid'),CI.filter(x=>KEEP.indexOf(x.label)>=0));
+  if(window.MRKLaci){ const EM={truck:'🛵',store:'🏪',promo:'📣',map:'📍',gift:'🎁',users:'🤝',star:'⭐',wallet:'👛',ai:'🤖',bell:'🔔',bike:'🏍️',chart:'📈',trophy:'🏆',share:'🔗',help:'❓'};
+    const by=l=>{const x=CI.find(y=>y.label===l); return x?Object.assign({em:EM[x.ic]||'•'},x):null};
+    const ff=k=>{try{const c=JSON.parse(sessionStorage.getItem('mrk_ff')||'null');return !!(c&&c.f&&c.f[k])}catch(e){return false}};
+    MRKLaci.mount({host:document.querySelector('header.hd > div'),title:'MYRIDERKU',sub:'Menu Kedai',sections:[
+    {t:'Kedai', items:[by('Promosi'),by('Kongsi Kedai'),by('Menu Harian'),by('QR Ulasan'),by('Ulasan'),by('Pasar')]},
+    {t:'Wang', items:[by('Wallet'),{label:'Pengeluaran',em:'🏦',href:'pengeluaran.html?as=vendor'},{label:'Maklumat Bank',em:'💳',href:'bank.html?as=vendor'}]},
+    {t:'Prestasi & Ganjaran', items:[by('Prestasi'),{label:'Main & Menang',em:'🎮',href:'main.html',show:function(){return ff('checkinGame')}},by('Affiliate'),by('Liga Duta')]},
+    {t:'Alat', items:[by('MYRIDERKU AI'),by('Studio Promosi'),{label:'Komuniti',em:'💬',href:'komuniti.html'}]},
+    {t:'Tetapan & Bantuan', items:[by('Bunyi Notifikasi'),by('Bantuan')]}
+    ].map(sec=>(sec.items=sec.items.filter(Boolean),sec))});
+  };
   /* Jemput Peniaga (P0): dipaparkan hanya bila suis Admin jemputPeniaga AKTIF — tiada butang hiasan. */
   try{ if(MRPro.fab) MRPro.fab('vendor',{bottom:100}); }catch(_){}   /* MYRIDERKU AI terapung */
   try{ if(window.MRKHebahan) MRKHebahan.start('vendor',$('#proGrid')); }catch(_){}   /* Hebahan Admin */
