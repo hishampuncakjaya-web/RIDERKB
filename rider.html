@@ -195,14 +195,14 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="mrk-sound.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=164"></script><script src="mrk-standby.js?v=1"></script>
+<script src="v81-callables.js?v=165"></script><script src="mrk-standby.js?v=1"></script>
 <script src="mrk-pantas.js?v=1"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-selesa.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=1" defer></script><script src="mrk-pencapaian.js?v=2"></script>
 <script>(function(){try{firebase.auth().onAuthStateChanged(function(u){if(u&&window.MRKNilai)setTimeout(function(){MRKNilai.rider(document.getElementById("nrSlot"));if(window.MRKSyif)MRKSyif.rider(document.getElementById("sySlot"));if(window.MRKSelamat)MRKSelamat.rider(document.getElementById("sySlot"));if(window.MRKMotor)MRKMotor.rider(document.getElementById("sySlot"))},1500)})}catch(_){}})();</script>
 <script>(function sb(n){ if(window.MRKStandby&&window.MYRIDERKU_V81&&document.getElementById('sbBox')){ MRKStandby.card(document.getElementById('sbBox')); if(window.MRKPantas) MRKPantas.zon(document.getElementById('zsBox')); return; } if(n<40) setTimeout(function(){sb(n+1)},500); })(0);</script>
 <script src="mrk-wrapped.js?v=2" data-role="rider" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
-<script src="mrk-copy.js?v=1"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=4"></script><script src="mrk-ke.js?v=1"></script><script src="mrk-vidkilat.js?v=9"></script><script src="mrk-sebar.js?v=1"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=15"></script>
+<script src="mrk-copy.js?v=1"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=4"></script><script src="mrk-ke.js?v=1"></script><script src="mrk-vidkilat.js?v=9"></script><script src="mrk-kesan.js?v=1" data-role="rider"></script><script src="mrk-sebar.js?v=1"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=15"></script>
 <script src="wallet-history.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>
@@ -408,7 +408,7 @@ function openHist(mode){
     MRKLaci.mount({host:document.querySelector('header.hd > div'),title:'MYRIDERKU',sub:'Menu Rider',sections:[
     {t:'Kerja', items:[by('Terima Order'),by('Tugas Aktif'),by('Pasar')]},
     {t:'Wang', items:[by('Wallet'),by('Pendapatan'),{label:'Pengeluaran',em:'🏦',href:'pengeluaran.html?as=rider'},{label:'Maklumat Bank',em:'💳',href:'bank.html?as=rider'}]},
-    {t:'Prestasi & Ganjaran', items:[by('Prestasi & Ranking'),{label:'Main & Menang',em:'🎮',href:'main.html',show:function(){return ff('checkinGame')}},by('Affiliate'),by('Liga Duta')]},
+    {t:'Prestasi & Ganjaran', items:[by('Prestasi & Ranking'),{label:'Main & Menang',em:'🎮',href:'main.html',show:function(){return ff('checkinGame')}},by('Affiliate'),by('Liga Duta'),{label:'Kad Pencapaian',em:'🎨',act:function(){MRKKesan.card()},show:function(){return !!window.MRKKesan&&ff('sebarGembira')}}]},
     {t:'Alat', items:[by('MYRIDERKU AI'),by('Studio Promosi'),{label:'Sebar Sekarang',em:'📣',act:function(){MRKSebar.go('rider')},show:function(){return !!window.MRKSebar&&ff('videoKilat')}},{label:'Skrip Video AI',em:'🎬',act:function(){MRKSkrip.open({role:'rider'})},show:function(){return !!window.MRKSkrip&&ff('videoKilat')}},{label:'Video Kilat',em:'🎞️',act:()=>MRKVidKilat.open({role:'rider'}),show:function(){return !!window.MRKVidKilat&&ff('videoKilat')}},{label:'Komuniti',em:'💬',href:'komuniti.html'}]},
     {t:'Tetapan', items:[by('Bunyi Notifikasi')]},
     {t:'Akan datang', items:[by('Ride Penumpang')]}

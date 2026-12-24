@@ -5,7 +5,7 @@
    Liga mingguan (Isnin–Ahad, waktu Malaysia): ranking, jurang ke kedudukan atas, streak hari, misi mingguan, peringkat seumur hidup,
    notifikasi hasil ("pautan diklik", "rakan mendaftar", "pesanan pertama") & "anda dipintas", Juara mingguan + lencana.
    Tiada ganjaran tunai tambahan (ganjaran wang kekal pada Affiliate sedia ada); tiada kadar komisen dipaparkan.
-   Nod (pelayan sahaja): duta/ev/{uid}/{key}, duta/w/{minggu}/{uid}, duta/u/{uid}, duta/cap/{hari}/{uid}, duta/nt/{uid}, duta/hof/{minggu}. */
+   Nod (pelayan sahaja): duta/ev/{uid}/{key}, duta/w/{minggu}/{uid}, duta/u/{uid}, duta/cap/{hari}/{uid}, duta/nt/{uid}, duta/hof/{minggu}, duta/vi/{vendorUid}/{orderId} (💌 terima kasih). */
 'use strict';
 const { HttpsError } = require('firebase-functions/v2/https');
 const { tx } = require('./lib/tx');
@@ -42,6 +42,8 @@ module.exports = (db, requireAuth, opts) => {
     if (kind === 'click') { const c = await tx(db.ref('duta/cap/' + d + '/' + uid), (n) => ((Number(n) || 0) >= CLICK_CAP ? undefined : (Number(n) || 0) + 1)); if (!c.committed) return null; }
     const ev = await tx(db.ref('duta/ev/' + uid + '/' + String(key).replace(/[.#$/[\]]/g, '_').slice(0, 120)), (e) => (e ? undefined : { k: kind, p: pts, w: wk, at: t, m: meta || null }));
     if (!ev.committed) return null;
+    // 💌 Indeks pesanan → Duta untuk "Terima kasih daripada kedai" (identiti Duta TIDAK didedahkan kepada vendor)
+    if (/^o_/.test(String(key))) { try { const oid = String(key).slice(2).replace(/[.#$/[\]]/g, '_'), vu = await val('orders/' + oid + '/vendorUid'); if (vu && UID.test(String(vu))) await db.ref('duta/vi/' + vu + '/' + oid).set({ u: uid, at: t }); } catch (_) {} }
     let before = 0, after = 0;
     await tx(db.ref('duta/w/' + wk + '/' + uid), (x) => { x = x || { p: 0, c: 0, s: 0, o: 0 }; before = Number(x.p) || 0; x.p = before + pts; after = x.p; x[{ click: 'c', signup: 's', first: 'o', order: 'o' }[kind]] = (x[{ click: 'c', signup: 's', first: 'o', order: 'o' }[kind]] || 0) + 1; x.at = t; return x; });
     const u0 = await val('duta/u/' + uid);
@@ -90,12 +92,41 @@ module.exports = (db, requireAuth, opts) => {
       week: wk, endsAt: Date.parse(wk.slice(0, 4) + '-' + wk.slice(4, 6) + '-' + wk.slice(6, 8) + 'T00:00:00+08:00') + 7 * 86400000,
       me: { rank: idx >= 0 ? idx + 1 : null, p: Number(mw.p) || 0, gap: idx > 0 ? Math.max(1, rows[idx - 1][1].p - (Number(mw.p) || 0) + 1) : (idx === -1 ? 1 : null),
         clicks: mw.c || 0, signups: mw.s || 0, orders: mw.o || 0, total, tier: tr, streak: me && me.last && (me.last === day(t) || me.last === day(t - 86400000)) ? Number(me.streak) || 0 : 0, best: Number(me && me.best) || 0,
-        badges: Object.keys((me && me.b) || {}).slice(-20) },
+        badges: Object.keys((me && me.b) || {}).slice(-20), thanks: Number(me && me.ty) || 0 },
+      community: await community(rows, prev),
       missions: [{ t: 'Dapat 5 klik unik', cur: Math.min(5, mw.c || 0), goal: 5 }, { t: '1 pendaftaran baharu', cur: Math.min(1, mw.s || 0), goal: 1 }, { t: '1 pesanan daripada jemputan', cur: Math.min(1, mw.o || 0), goal: 1 }],
       board, players: rows.length, champions: hof || [], prize: prize ? String(prize).slice(0, 140) : null,
       points: PTS,
       coach: coach(rows, idx, mw, me, total, t),
     };
+  }
+
+  /** 🤝 Misi komuniti mingguan: jumlah pendaftaran + pesanan SEBENAR semua Duta minggu ini (agregat sahaja).
+      Sasaran: settings/duta/misi (Admin, nombor) atau automatik = 110% minggu lepas (min 10). */
+  async function community(rows, prev) {
+    const cur = rows.reduce((a, [, x]) => a + (Number(x.s) || 0) + (Number(x.o) || 0), 0);
+    const [set, last] = await Promise.all([val('settings/duta/misi'), val('duta/w/' + prev)]);
+    const lp = Object.values(last || {}).reduce((a, x) => a + (Number(x && x.s) || 0) + (Number(x && x.o) || 0), 0);
+    const goal = Number(set) > 0 ? Math.floor(Number(set)) : Math.max(10, Math.ceil(lp * 1.1));
+    return { cur, goal, people: rows.length, t: 'Bersama-sama bantu kedai & rider tempatan: pendaftaran + pesanan melalui perkongsian minggu ini' };
+  }
+
+  /** 💌 Terima kasih daripada kedai. op 'senarai': pesanan kedai ini yang datang melalui perkongsian Duta (tanpa identiti Duta).
+      op 'hantar' {id}: sekali bagi setiap pesanan → notifikasi kepada Duta + kiraan "dihargai". Tiada wang terlibat. */
+  async function terimaKasih(req) {
+    const uid = requireAuth(req), d0 = (req && req.data) || {};
+    if (d0.op === 'hantar') {
+      const id = String(d0.id || '').replace(/[.#$/[\]]/g, '_').slice(0, 120); if (!id) throw new HttpsError('invalid-argument', 'Pesanan tidak sah.');
+      const x = await val('duta/vi/' + uid + '/' + id); if (!x || !x.u) throw new HttpsError('not-found', 'Pesanan ini bukan daripada perkongsian.');
+      const r = await tx(db.ref('duta/vi/' + uid + '/' + id + '/ty'), (v) => (v ? undefined : now())); if (!r.committed) return { ok: true, already: true };
+      await tx(db.ref('duta/u/' + x.u + '/ty'), (n) => (Number(n) || 0) + 1);
+      const v = (await val('vendors/' + uid)) || {}, shop = String(v.shop || v.name || 'Sebuah kedai tempatan').slice(0, 30);
+      if (push && push.toUser) await push.toUser(x.u, null, { title: '💌 ' + shop + ' berterima kasih kepada anda!', body: 'Pesanan melalui perkongsian anda telah diterima. Terima kasih kerana menyokong kedai tempatan!', url: 'pembimbing.html#liga', tag: 'duta-ty' }).catch(() => {});
+      return { ok: true };
+    }
+    const all = (await val('duta/vi/' + uid)) || {};
+    const rows = Object.entries(all).map(([id, x]) => ({ id, at: Number(x && x.at) || 0, ty: !!(x && x.ty) })).sort((a, b) => b.at - a.at).slice(0, 30);
+    return { ok: true, rows };
   }
 
   /** JURULATIH DUTA (tanpa AI, kos sifar): analisis jurang, kelebihan/kelemahan berbanding purata liga (agregat sahaja),
@@ -151,5 +182,5 @@ module.exports = (db, requireAuth, opts) => {
     return { ok: true, sent: L.length };
   }
 
-  return { award, revoke, dutaBoard, weekly, daily, week, day, tier };
+  return { award, revoke, dutaBoard, terimaKasih, weekly, daily, week, day, tier };
 };

@@ -33,7 +33,7 @@ const now = Date.now();
   await db.ref().update({
     'customers/DUTA01': { name: 'aminah binti ali', createdAt: now }, 'customers/DUTA02': { name: 'Bakar', createdAt: now },
     'customers/BARU01': { name: 'Baru Satu', createdAt: now }, 'customers/BARU02': { name: 'Baru Dua', createdAt: now },
-    'vendors/VDUTA1': { approved: true, shop: 'Kedai Duta', createdAt: now }, 'vshops/VDUTA1': { name: 'Kedai Duta', open: true },
+    'vendors/VDUTA1': { approved: true, shop: 'Kedai Duta', createdAt: now }, 'vshops/VDUTA1': { name: 'Kedai Duta', open: true }, 'orders/ORDDUTA001/vendorUid': 'VDUTA1',
   });
   const c1 = (await pbm.pembimbingMe({ auth: { uid: 'DUTA01' }, data: {} })).code, c2 = (await pbm.pembimbingMe({ auth: { uid: 'DUTA02' }, data: {} })).code;
   const click = (code, ip, ua) => new Promise((r) => pbm.refClick({ query: { c: code }, headers: { 'x-forwarded-for': ip, 'user-agent': ua || 'Mozilla/5.0' }, path: '/' }, { set() { return this; }, redirect: () => r(), status() { return this; }, send: () => r() }));
@@ -99,6 +99,19 @@ const now = Date.now();
   await T('Kandungan Hari Ini: hanya Duta aktif 14 hari menerima notifikasi', async () => {
     PUSH.length = 0; await db.ref('duta/nt').remove(); await db.ref('duta/u/LAMA01').set({ total: 5, last: '20200101' });
     const r = await D.daily(); expect(r.sent >= 1 && PUSH.some((x) => /Kandungan Hari Ini/.test(x[1])) && !PUSH.some((x) => x[0] === 'LAMA01'), JSON.stringify(r));
+  });
+  await T('💌 Terima kasih: vendor nampak pesanan melalui perkongsian (TANPA identiti penyebar), hantar sekali sahaja, penyebar dapat notifikasi + kiraan dihargai', async () => {
+    const L = await D.terimaKasih({ auth: { uid: 'VDUTA1' }, data: {} });
+    expect(L.rows.length === 1 && L.rows[0].id === 'ORDDUTA001' && !JSON.stringify(L).includes('DUTA01'), JSON.stringify(L));
+    PUSH.length = 0; const a = await D.terimaKasih({ auth: { uid: 'VDUTA1' }, data: { op: 'hantar', id: 'ORDDUTA001' } });
+    const b = await D.terimaKasih({ auth: { uid: 'VDUTA1' }, data: { op: 'hantar', id: 'ORDDUTA001' } });
+    expect(a.ok && b.already && (await val('duta/u/DUTA01/ty')) === 1 && PUSH.filter((x) => x[0] === 'DUTA01' && /berterima kasih/.test(x[1])).length === 1, JSON.stringify([a, b, PUSH]));
+    await fails(D.terimaKasih({ auth: { uid: 'VLAIN1' }, data: { op: 'hantar', id: 'ORDDUTA001' } }), 'not-found');
+    const m = await D.dutaBoard({ auth: { uid: 'DUTA01' }, data: {} }); expect(m.me.thanks === 1, JSON.stringify(m.me));
+  });
+  await T('🤝 Misi komuniti: agregat pendaftaran + pesanan minggu ini, sasaran Admin atau automatik (min 10), tiada data peribadi', async () => {
+    const r = await D.dutaBoard({ auth: { uid: 'DUTA01' }, data: {} }); expect(r.community && r.community.goal >= 10 && typeof r.community.cur === 'number' && !/uid|DUTA0/.test(JSON.stringify(r.community)), JSON.stringify(r.community));
+    await db.ref('settings/duta/misi').set(77); const r2 = await D.dutaBoard({ auth: { uid: 'DUTA01' }, data: {} }); expect(r2.community.goal === 77, JSON.stringify(r2.community)); await db.ref('settings/duta/misi').remove();
   });
   await T('Callable dutaBoard berdaftar di index (perlu log masuk)', async () => {
     const r = await call('dutaBoard', 'DUTA01'); expect(r && r.me && Array.isArray(r.board), JSON.stringify(r).slice(0, 200));
