@@ -10,7 +10,13 @@
   var NM = { rider: ['🛵', 'Rider'], vendor: ['🏪', 'Vendor'], affiliate: ['🤝', 'Affiliate'], mula: ['🚀', 'Mula di sini'] };
   var S = { d: null, tab: Q.get('p') };
   // Pautan langkah: buka dalam app peranan yang betul (sesi berasingan).
-  var link = function (u) { return u === 'rider.html' || u === 'vendor.html' || u === 'pembimbing.html' || u === 'bank.html' || u === 'pengesahan.html' || u === 'akademi.html' ? u : 'index.html'; };
+  var link = function (u) { var h = String(u || '').split('#'), b = h[0]; b = b === 'rider.html' || b === 'vendor.html' || b === 'pembimbing.html' || b === 'bank.html' || b === 'pengesahan.html' || b === 'akademi.html' ? b : 'index.html'; return h[1] && /^[a-z]+(=[A-Za-z0-9 %]+)?$/.test(h[1]) ? b + '#' + h[1] : b; };
+  /* 👉 Butang tindakan bagi setiap tip — terus ke tempat yang betul dalam app (tiada butang hiasan: hanya tip yang ada destinasi). */
+  var TIPGO = [[/^⏰/, 'Pergi ONLINE', 'rider.html#ke=onBtn'], [/^🤝/, 'Jemput rakan', 'pembimbing.html#jemput'],
+    [/^📸/, 'Kemas kini gambar produk', 'vendor.html#tab=menu'], [/^🕐/, 'Buka kedai & urus item', 'vendor.html#ke=openB'], [/^🎟/, 'Cipta baucar', 'vendor.html#ke=vcCard'],
+    [/^🎁/, 'Urus Cabutan Kedai', 'vendor.html#ke=cbSlot'], [/^📤/, 'Kongsi kedai sekarang', 'vendor.html#buka=Kongsi%20Kedai'],
+    [/^🎯/, 'Kongsi pautan saya', 'pembimbing.html#jemput'], [/^✍/, 'Kongsi produk', 'pembimbing.html#produk'], [/^🧑/, 'Lihat rakan saya', 'pembimbing.html#jemput'], [/^🏆/, 'Buka Liga Duta', 'pembimbing.html#liga']];
+  var tipBtn = function (t) { for (var i = 0; i < TIPGO.length; i++) if (TIPGO[i][0].test(t)) return '<a class="jn-go" href="' + esc(link(TIPGO[i][2])) + '" style="display:inline-block;margin-top:8px;padding:8px 14px;border-radius:999px;background:#FFF1F2;color:#B4142A;font-weight:800;font-size:14px;text-decoration:none">' + esc(TIPGO[i][1]) + ' ›</a>'; return ''; };
 
   function draw() {
     var d = S.d, tabs = Object.keys(d.peranan).sort(function (a, b) { return ['rider', 'vendor', 'affiliate'].indexOf(a) - ['rider', 'vendor', 'affiliate'].indexOf(b); });
@@ -29,7 +35,7 @@
       h += '<div class="ps-card"><b>Senarai langkah</b>' + r.langkah.map(function (x, i) {
         return '<div class="jn-s' + (x.done ? ' ok' : '') + (nx && nx.k === x.k ? ' nx' : '') + '"><span class="ck">' + (x.done ? '✓' : i + 1) + '</span><div><b>' + esc(x.t) + '</b><span class="ps-mut">' + esc(x.d) + '</span>' + (x.done ? '' : '<br><a href="' + link(x.link) + '">' + esc(x.cta) + ' ›</a>') + '</div></div>';
       }).join('') + '</div>';
-      h += '<div class="ps-card"><b>💡 Cara tambah pendapatan</b>' + r.tips.map(function (t) { return '<div class="jn-tip">' + esc(t) + '</div>'; }).join('') + '</div>';
+      h += '<div class="ps-card"><b>💡 Cara tambah pendapatan</b>' + r.tips.map(function (t) { return '<div class="jn-tip">' + esc(t) + (tipBtn(t) ? '<br>' + tipBtn(t) : '') + '</div>'; }).join('') + '</div>';
     }
     h += '<p class="ps-mut" style="text-align:center;margin-top:12px">Status dikemas kini secara automatik daripada aktiviti sebenar anda di MYRIDERKU.</p>';
     $('#jn').innerHTML = h;
