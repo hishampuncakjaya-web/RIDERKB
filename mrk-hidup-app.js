@@ -17,7 +17,7 @@
     try { if (g.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (e) {}
     var c = navigator.connection; return !!(c && c.saveData);
   };
-  var calm = function () { var p = pref(); if (p === 'on') return false; if (p === 'off') return true; return sysCalm(); };
+  var calm = function () { if (g.MRKLancar && MRKLancar.lite()) return true; var p = pref(); if (p === 'on') return false; if (p === 'off') return true; return sysCalm(); };
   /** Buang peraturan CSS "@media (prefers-reduced-motion: reduce)" yang mematikan SEMUA animasi app (hanya bila pengguna pilih 'on'). */
   var unlock = function () {
     Array.prototype.forEach.call(d.styleSheets, function (sh) {
@@ -141,6 +141,7 @@
     mo.observe(d.body, { childList: true, subtree: true });
   }
   function stop() { on = false; H.classList.remove('hd'); if (mo) mo.disconnect(); }
+  g.addEventListener('mrk:lite', function () { if (on) stop(); });   // ⚡ Mod Lancar dikesan semasa digunakan
   function init() {
     if (calm()) { var f0 = ffCache(); if (f0 && f0.appHidup) hint(); else loadFF().then(function (f1) { if (f1.appHidup) hint(); }); return; }
     var f = ffCache(); if (f && f.appHidup) start();

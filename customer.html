@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ms">
 <head>
-<meta charset="utf-8"><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script>
+<meta charset="utf-8"><script src="mrk-lancar.js?v=1"></script><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MYRIDERKU | Tempahan & Marketplace</title>
 <meta name="theme-color" content="#4A0B13">
@@ -329,7 +329,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=163"></script>
 <script src="mrk-wrapped.js?v=1" data-role="customer" defer></script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=25"></script><script src="mrk-hidup.js?v=10"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=25"></script><script src="mrk-hidup.js?v=11"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=3"></script>
 <script>
@@ -1225,7 +1225,7 @@ try{ const last=localStorage.getItem('rkb-last');
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!f.pasar||document.getElementById('klLink'))return;var a=document.createElement('div');a.id='klLink';a.style.cssText='display:flex;gap:8px;margin:10px 0';a.innerHTML=[['Jawatan Kosong','💼','Jawatan Kosong'],['Rumah & Bilik Sewa','🏠','Rumah Sewa'],['Kelas & Tuisyen','📚','Kelas']].map(function(x){return '<a href="pasar.html?cat='+encodeURIComponent(x[0])+'" style="flex:1;text-align:center;padding:10px 6px;border-radius:14px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none;font-weight:700;font-size:13px"><span style="font-size:22px;display:block">'+x[1]+'</span>'+x[2]+'</a>'}).join('');(document.getElementById('swLink')||document.getElementById('svLink')||g).after(a)}).catch(function(){})})();
 </script>
 <script src="mrk-cadangan.js?v=2"></script>
-<script src="mrk-hidup-app.js?v=2"></script>
+<script src="mrk-hidup-app.js?v=3"></script>
 <script src="mrk-main-pintu.js?v=1"></script>
 </body>
 </html>
