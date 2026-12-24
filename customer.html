@@ -80,6 +80,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:transparent
 .price b{font-size:28px;letter-spacing:-.5px}
 .btns{display:flex;gap:10px}
 body.typing .bar{display:none}
+.bar{transition:transform .22s ease}body.bar-off .bar{transform:translateY(118%);pointer-events:none}
 body.typing{padding-bottom:24px}
 .btn{flex:1;border:0;border-radius:16px;padding:16px;font:inherit;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#D3122A,#f97316)}
 .btn.back{flex:0 0 90px;background:var(--card);border:1px solid var(--line)}
@@ -329,7 +330,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=164"></script>
 <script src="mrk-wrapped.js?v=1" data-role="customer" defer></script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=25"></script><script src="mrk-hidup.js?v=13"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=25"></script><script src="mrk-laci.js?v=1"></script><script src="mrk-hidup.js?v=13"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=3"></script>
 <script>
@@ -345,7 +346,8 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 </script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('tempah')</script>
 <script>/* PRO V2 — grid menu Pelanggan (pautan ke fungsi sedia ada; Ride & fungsi wallet baharu dikunci) */
-if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
+/* ☰ Dis 2026: halaman utama hanya 4 menu utama; selebihnya dalam menu laci (MRKLaci) — semua fungsi kekal, cuma dipindahkan */
+var CI=[
   {label:'Hantar Barang',ic:'truck',act:function(){var e=document.getElementById('steps');if(e)e.scrollIntoView({behavior:'smooth'})}},
   {label:'Beli di Kedai',ic:'store',href:'customer-shop.html'},
   {label:'Pasar',ic:'promo',tone:'gold',badge:'Baru',href:'pasar.html'},
@@ -358,7 +360,22 @@ if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),[
   {label:'Studio Promosi',ic:'promo',tone:'navy',act:function(){MRPro.studio({role:'customer'})}},
   {label:'Bunyi Notifikasi',ic:'bell',act:function(){MRKSound.open()}},
   {label:'Ride Penumpang',ic:'bike',soon:true,soonMsg:'Ride penumpang belum dibuka (menunggu kelulusan polisi Fasa D5).'}
-]);
+];
+if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),CI.slice(0,4));
+(function(){ if(!window.MRKLaci) return;
+  var EM={truck:'🛵',store:'🏪',promo:'📣',map:'📍',gift:'🎁',users:'🤝',star:'⭐',wallet:'👛',ai:'🤖',bell:'🔔',bike:'🏍️'};
+  var by=function(l){ for(var k=0;k<CI.length;k++) if(CI[k].label===l) return Object.assign({em:EM[CI[k].ic]||'•'},CI[k]); return null; };
+  var ff=function(k){ try{ var c=JSON.parse(sessionStorage.getItem('mrk_ff')||'null'); return !!(c&&c.f&&c.f[k]); }catch(e){ return false; } };
+  var clk=function(id){ return function(){ var e=document.getElementById(id); if(e) e.click(); }; };
+  MRKLaci.mount({ host:document.querySelector('.wrap > header > div'), title:'MYRIDERKU', sub:'Menu Pelanggan', sections:[
+    {t:'Pesanan', items:[by('Hantar Barang'),by('Beli di Kedai'),by('Pasar'),by('Jejak Pesanan')]},
+    {t:'Akaun', items:[{label:'Profil & Akaun',em:'👤',href:'akaun.html'},by('Wallet'),{label:'Maklumat Bank',em:'🏦',href:'bank.html?as=customer'}]},
+    {t:'Ganjaran', items:[by('Ganjaran & VIP'),{label:'Main & Menang',em:'🎮',href:'main.html',show:function(){ return ff('checkinGame'); }},by('Affiliate'),by('Liga Duta')]},
+    {t:'Alat', items:[by('MYRIDERKU AI'),by('Studio Promosi'),{label:'Komuniti',em:'💬',href:'komuniti.html'}]},
+    {t:'Tetapan', items:[by('Bunyi Notifikasi'),{label:'Bahasa',em:'🌐',act:clk('lg')},{label:'Tema paparan',em:'🎨',act:clk('th')}]},
+    {t:'Akan datang', items:[by('Ride Penumpang')]}
+  ].map(function(sec){ sec.items=sec.items.filter(Boolean); return sec; }) });
+})();
 if(window.MRPro&&MRPro.community) MRPro.community(document.getElementById('proKom'),'customer');
 /* ✨ Suasana hidup: ikon menu melambai + pop-up/gelembung Flash Sale SEBENAR (tiada data rekaan) */
 if(window.MRKHidup){ MRKHidup.grid(document.getElementById('proGrid'));
@@ -717,10 +734,13 @@ async function checkRain(){
   }finally{if(seq===weatherSeq){weatherPending=false;price()}}
 }
 
+/* ☰ Bar "Anggaran upah + Seterusnya" hanya muncul di bahagian Tempah (bukan menutup suku skrin halaman utama) */
+window.barSync=function(){ var h=document.getElementById('tempahH'); var on=(S&&S.step>0)||!h||h.getBoundingClientRect().top<innerHeight*0.7; document.body.classList.toggle('bar-off',!on); };
+{ let q=0; const f=()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; barSync(); }); }; addEventListener('scroll',f,{passive:true}); addEventListener('resize',f,{passive:true}); }
 /* ---- Wizard ---- */
 const secs=$$('section'), stEls=$$('.st'), LAST=2;
 function show(n){
-  S.step=n;
+  S.step=n; if(window.barSync) barSync();
   secs.forEach((x,i)=>x.classList.toggle('on',i===n));
   stEls.forEach((x,i)=>{x.classList.toggle('on',i===n);x.classList.toggle('done',i<n);x.querySelector('i').textContent=i<n?'✓':i+1});
   $('#back').style.display=n?'block':'none';
