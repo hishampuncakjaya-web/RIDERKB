@@ -67,7 +67,7 @@
       var frame = function (t) {
         // latar: gambar (Ken Burns + resap silang) atau gradien jenama
         if (imgs.length) {
-          var i = Math.min(n - 1, Math.floor(Math.min(t, bodyT - .001) / seg)), lt = t - i * seg;
+          var i = Math.max(0, Math.min(n - 1, Math.floor(Math.min(Math.max(0, t), bodyT - .001) / seg))), lt = t - i * seg;
           var draw = function (k, l) { var im = imgs[k], z = 1.04 + .1 * (l / seg), dir = k % 2 ? -1 : 1; cover(im, z, dir * 18 * (l / seg), -10 * (l / seg)); };
           draw(i, Math.min(lt, seg));
           if (i + 1 < n && lt > seg - .45) { x.save(); x.globalAlpha = ease((lt - (seg - .45)) / .45); draw(i + 1, 0); x.restore(); }
@@ -111,7 +111,8 @@
       rec.onstop = function () { ms.getTracks().forEach(function (k) { k.stop(); }); try { o.ac && o.ac.close(); } catch (e) {} var bl = new Blob(chunks, { type: type.split(';')[0] }); (g.MRKVidFix ? g.MRKVidFix.fix(bl, T) : Promise.resolve(bl)).then(ok); };
       frame(0); rec.start(250);
       var t0 = performance.now(), last = -1;
-      (function loop(now) { var t = (now - t0) / 1000; if (t >= T) { frame(T); setTimeout(function () { rec.stop(); }, 120); return; } frame(t); var pc = Math.floor(t / T * 100); if (pc !== last) { last = pc; onProg && onProg(pc); } requestAnimationFrame(loop); })(t0);
+      (function loop() { var t = Math.max(0, (performance.now() - t0) / 1000); if (t >= T) { frame(T); setTimeout(function () { rec.stop(); }, 120); return; } try { frame(t); } catch (e) { try { rec.stop(); } catch (_) {} return bad(e); }   // masa tidak boleh negatif (cap masa rAF telefon boleh lebih awal daripada t0 → indeks gambar -1)
+        var pc = Math.floor(t / T * 100); if (pc !== last) { last = pc; onProg && onProg(pc); } requestAnimationFrame(loop); })();
     });
   }
 
