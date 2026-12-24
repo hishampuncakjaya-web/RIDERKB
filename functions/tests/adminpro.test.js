@@ -30,6 +30,7 @@ const A = (r, k) => r.actions.find((x) => x.k === k);
       R2: { approved: true, name: 'Offline', online: true, t: now - 10 * MIN, lat: 3.1, lng: 101.6, createdAt: now - 10 * DAY },
       R3: { name: 'Baharu', plate: 'ABC123', createdAt: now - 2 * MIN },
       R4: { name: 'Digantung', suspended: true, createdAt: now - 20 * DAY },
+      R5: { name: 'Gantung Butang', approved: false, createdAt: now - 20 * DAY },
     },
     vendors: { V1: { approved: true, shop: 'Kedai Aktif', createdAt: now - 30 * DAY }, V2: { shop: 'Kedai Baharu', category: 'Makanan', createdAt: now - MIN }, V3: { approved: true, archived: true, shop: 'Arkib' } },
     orders: {
@@ -93,7 +94,7 @@ const A = (r, k) => r.actions.find((x) => x.k === k);
     const want = { sos: 1, proof: 1, refund: 1, wait: 1, cash: 1, wd: 1, bank: 1, vendor: 1, rider: 1, reward: 1, fraud: 1 };
     for (const [k, n] of Object.entries(want)) expect(A(O, k) && A(O, k).n === n, k + '=' + (A(O, k) || {}).n);
     expect(A(O, 'sos').sev === 'crit' && A(O, 'wait').items[0].ref === 'RKB-A1', 'sev/items');
-    expect(A(O, 'refund').href === 'admin-kewangan.html#rfCard' && A(O, 'rider').href === 'admin.html?tab=rider', 'pautan');
+    expect(A(O, 'refund').href === 'admin-kewangan.html#rfCard' && A(O, 'rider').href === 'admin.html?tab=rider&f=wait', 'pautan');
     expect(A(O, 'kyc').n === 1 && A(O, 'kyc').href === 'admin-pengesahan.html', 'pengesahan identiti dalam Perlu Tindakan');
     expect(A(O, 'vendor').items[0].ref === 'Kedai Baharu' && A(O, 'rider').items.length === 1, 'vendor/rider baharu (gantung tidak dikira)');
   });

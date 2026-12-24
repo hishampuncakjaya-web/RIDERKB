@@ -227,12 +227,13 @@ function drawNav(){
   /* Isyarat setiap menu: kiraan perkara menunggu tindakan (merah = kritikal) — data sebenar adminOverview */
   var MAP={proof:'qr',refund:'refund',wd:'wd',wdbad:'wd',bank:'verify',reward:'komisen',fraud:'kewangan',kyc:'kyc',vendor:'vendor',rider:'rider',claim:'tuntutan',stuck:'penjaga',sos:'aduan',wait:'order',cash:'order',ebc:'cabutan',kp:'kedaipro'};
   var FIN=['proof','refund','wd','wdbad','reward','fraud','bank','cash','ebc','kp'];
-  var badge={tindakan:D?D.actions.reduce(function(s,a){return s+a.n},0):0}, crit={};
-  (D?D.actions:[]).forEach(function(a){ if(!a.n) return; var k=MAP[a.k]; if(k){ badge[k]=(badge[k]||0)+a.n; if(a.sev==='crit') crit[k]=1 } if(FIN.indexOf(a.k)>=0&&k!=='kewangan'){ badge.kewangan=(badge.kewangan||0)+a.n; if(a.sev==='crit') crit.kewangan=1 } if(a.sev==='crit') crit.tindakan=1 });
+  var badge={tindakan:D?D.actions.reduce(function(s,a){return s+a.n},0):0}, crit={}, go={}, gn={};
+  var aim=function(k,a){ if(a.href&&a.n>(gn[k]||0)){ gn[k]=a.n; go[k]=a.href } };   /* menu bernombor → terus ke perkara yang perlu diurus */
+  (D?D.actions:[]).forEach(function(a){ if(!a.n) return; var k=MAP[a.k]; if(k){ badge[k]=(badge[k]||0)+a.n; aim(k,a); if(a.sev==='crit') crit[k]=1 } if(FIN.indexOf(a.k)>=0&&k!=='kewangan'){ badge.kewangan=(badge.kewangan||0)+a.n; aim('kewangan',a); if(a.sev==='crit') crit.kewangan=1 } if(a.sev==='crit') crit.tindakan=1 });
   $('nav').innerHTML=NAV.map(function(g){return '<div class="grp">'+g[0]+'</div>'+g[1].map(function(x){
     if(!x[3]) return '<div class="it soon" title="'+esc(x[2])+' — akan datang, belum diaktifkan">'+I(x[1])+'<span>'+esc(x[2])+'</span><span class="pill">AKAN DATANG</span></div>';
-    var ext=x[3].charAt(0)!=='#', b=badge[x[0]];
-    return '<a class="it'+(!ext&&cur===x[0]?' on':'')+'" href="'+x[3]+'" data-k="'+x[0]+'" title="'+esc(x[2])+'">'+I(x[1])+'<span>'+esc(x[2])+'</span>'+(b?'<span class="bdg'+(crit[x[0]]?'':' w')+'" title="'+b+' perlu tindakan">'+b+'</span>':ext?I('chevR','ex'):'')+'</a>'}).join('')}).join('');
+    var ext=x[3].charAt(0)!=='#', b=badge[x[0]], hr=(b&&go[x[0]])||x[3];
+    return '<a class="it'+(!ext&&cur===x[0]?' on':'')+'" href="'+esc(hr)+'" data-k="'+x[0]+'" title="'+esc(x[2])+'">'+I(x[1])+'<span>'+esc(x[2])+'</span>'+(b?'<span class="bdg'+(crit[x[0]]?'':' w')+'" title="'+b+' perlu tindakan">'+b+'</span>':ext?I('chevR','ex'):'')+'</a>'}).join('')}).join('');
 }
 /* ---------- tema, menu, carian ---------- */
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('mrk-admin-theme',t)}catch(_){}$('thm').innerHTML=I(t==='dark'?'sun':'moon');if(D&&cur==='dashboard')drawCharts();if(D&&cur==='analitik')drawAnalytics()}
@@ -350,8 +351,11 @@ function drawMap(){
   setTimeout(function(){ if(map) map.invalidateSize() },200);
 }
 function vTindakan(){ return '<div class="ph"><div><h1>Perlu Tindakan</h1><p>Semua kerja Admin yang tertunggak, dikumpul daripada data sebenar. Tekan untuk terus ke modul berkaitan.</p></div><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button></div>'+
-  '<div class="g2e">'+D.actions.map(function(a){ return '<div class="card'+(a.sev==='crit'&&a.n?' crit-glow':'')+'"><div class="ch"><h3><span class="badge '+a.sev+'">'+a.n+'</span>'+esc(a.label)+'</h3><a class="btn" href="'+esc(a.href)+'">Buka'+I('chevR')+'</a></div><div class="cb">'+
-    ((a.items||[]).length?'<ul class="feed">'+a.items.map(function(it){return '<li><span class="ft"><b>'+(it.ref?'#'+esc(it.ref):'—')+'</b><small>'+esc(it.text||'')+'</small></span><span class="tm">'+ago(it.at)+'</span></li>'}).join('')+'</ul>':'<div class="note" style="padding:0">'+(a.n?'Buka modul untuk butiran.':'Tiada — beres ✓')+'</div>')+'</div></div>' }).join('')+'</div>' }
+  (function(){ var L=D.actions.filter(function(a){return a.n}).sort(function(a,b){return (b.sev==='crit')-(a.sev==='crit')||b.n-a.n}), Z=D.actions.filter(function(a){return !a.n});
+    return (L.length?'':'<div class="card"><div class="cb"><b>✅ Tiada kerja tertunggak.</b> Semua beres.</div></div>')+'<div class="g2e">'+L.map(ACT).join('')+'</div>'+
+      (Z.length?'<details class="card" style="margin-top:12px"><summary class="cb" style="cursor:pointer">✓ '+Z.length+' perkara lain sudah beres (tekan untuk lihat)</summary><div class="cb">'+Z.map(function(a){return '<div>✓ '+esc(a.label)+'</div>'}).join('')+'</div></details>':''); })() }
+function ACT(a){ return '<div class="card'+(a.sev==='crit'&&a.n?' crit-glow':'')+'"><div class="ch"><h3><span class="badge '+a.sev+'">'+a.n+'</span>'+esc(a.label)+'</h3><a class="btn" href="'+esc(a.href)+'">Buka'+I('chevR')+'</a></div><div class="cb">'+
+    ((a.items||[]).length?'<ul class="feed">'+a.items.map(function(it){return '<li><span class="ft"><b>'+(it.ref?'#'+esc(it.ref):'—')+'</b><small>'+esc(it.text||'')+'</small></span><span class="tm">'+ago(it.at)+'</span></li>'}).join('')+'</ul>':'<div class="note" style="padding:0">'+(a.n?'Buka modul untuk butiran.':'Tiada — beres ✓')+'</div>')+'</div></div>' }
 function vAktiviti(){ return '<div class="ph"><div><h1>Aktiviti Sistem</h1><p>Tempahan, pendaftaran dan laporan dalam 48 jam lepas.</p></div><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button></div><div class="card"><div class="cb">'+feed(D.recent,40)+'</div></div>' }
 function cmp(a){ var x=sum(a.slice(-7)), y=sum(a.slice(-14,-7)), m=sum(a); return {w:x,pw:y,m:m} }
 function vAnalitik(){ var S=D.series, o=cmp(S.orders.map(function(v,i){return v+S.shop[i]})), r=cmp(S.revenueSen), v=cmp(S.valueSen), c=cmp(S.customers);

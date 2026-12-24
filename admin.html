@@ -454,7 +454,7 @@ document.querySelector("#customerList")?.addEventListener("click",async e=>{
 const TABS=[['order','📋 Order'],['peta','🗺️ Peta'],['rider','🛵 Rider'],['vendor','🏪 Vendor'],['kedai','⭐ Kedai & Kamera'],['customer','👤 Customer'],['tetapan','⚙️ Tetapan']];
 let curTab='order', retTab=null;
 try{ const t=sessionStorage.getItem('rkb-atab'); if(TABS.some(x=>x[0]===t)) curTab=t }catch(_){}
-try{ const q=new URLSearchParams(location.search).get('tab'); if(TABS.some(x=>x[0]===q)) curTab=q }catch(_){}   /* pautan terus dari Admin Pro */
+try{ const sp=new URLSearchParams(location.search), q=sp.get('tab'), f=sp.get('f'); if(TABS.some(x=>x[0]===q)) curTab=q; if(f&&/^[a-z]{1,12}$/.test(f)){ const el=document.querySelector(q==='vendor'?'#vF':q==='rider'?'#rF':'#none'); if(el&&[...el.options].some(o=>o.value===f)) el.value=f; } }catch(_){}   /* pautan terus dari Admin Pro (f=wait → tapis Menunggu kelulusan) */   /* pautan terus dari Admin Pro */
 function drawTabs(badges){
   badges=badges||{};
   $('#mtabs').innerHTML=TABS.map(t=>`<button class="tab ${curTab===t[0]?'on':''}" data-t="${t[0]}" type="button">${t[1]}${badges[t[0]]?' <span class="tbadge">'+badges[t[0]]+'</span>':''}</button>`).join('');

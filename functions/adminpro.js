@@ -76,7 +76,7 @@ module.exports = (db, isAdmin, deps) => {
 
     /* Pengguna */
     const isOn = (r) => r && r.online === true && r.t && now - r.t < ONLINE_MS;
-    const pend = (x) => x && x.approved !== true && x.suspended !== true && x.archived !== true;
+    const pend = (x) => x && (x.approved === undefined || x.approved === null) && x.suspended !== true && x.archived !== true;   // sama dengan tapisan "Menunggu kelulusan" di admin.html (approved:false = digantung, bukan menunggu)
     let ridersApproved = 0, ridersOnline = 0; const ridersPending = [], vendorsPending = [], online = [];
     for (const [u, r] of Object.entries(riders)) {
       if (!r || typeof r !== 'object') continue;
@@ -129,9 +129,9 @@ module.exports = (db, isAdmin, deps) => {
       { k: 'cash', label: 'Pelanggan belum bayar tunai (dilapor Rider)', sev: 'warn', n: A.cash.length, items: top(A.cash), href: 'admin.html?tab=order' },
       { k: 'wd', label: 'Permohonan pengeluaran', sev: 'warn', n: wds.length, items: top(wds), href: 'admin-kewangan.html#wdCard' },
       { k: 'bank', label: 'Maklumat bank menunggu pengesahan', sev: 'info', n: Object.keys(bankPend).length, items: [], href: 'admin-kewangan.html#bkCard' },
-      { k: 'vendor', label: 'Vendor baharu menunggu kelulusan', sev: 'info', n: vendorsPending.length, items: top(vendorsPending), href: 'admin.html?tab=vendor' },
+      { k: 'vendor', label: 'Vendor baharu menunggu kelulusan', sev: 'info', n: vendorsPending.length, items: top(vendorsPending), href: 'admin.html?tab=vendor&f=wait' },
       { k: 'kyc', label: 'Pengesahan identiti Rider menunggu semakan', sev: 'warn', n: Object.keys(kycQ || {}).length, items: [], href: 'admin-pengesahan.html' },
-      { k: 'rider', label: 'Rider baharu menunggu kelulusan', sev: 'info', n: ridersPending.length, items: top(ridersPending), href: 'admin.html?tab=rider' },
+      { k: 'rider', label: 'Rider baharu menunggu kelulusan', sev: 'info', n: ridersPending.length, items: top(ridersPending), href: 'admin.html?tab=rider&f=wait' },
       { k: 'reward', label: 'Ganjaran Affiliate menunggu kelulusan', sev: 'info', n: rewards.length, items: top(rewards), href: 'admin-kewangan.html#rwCard' },
       { k: 'fraud', label: 'Bendera anti-penipuan', sev: 'warn', n: Object.keys(flags).length, items: [], href: 'admin-kewangan.html#ffCard' },
     ];

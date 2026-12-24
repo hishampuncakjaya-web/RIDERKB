@@ -80,8 +80,9 @@ async function mkUser(email, pw) { const r = await authApi('accounts:signUp', { 
   await T('Perlu Tindakan: SOS, refund, menunggu Rider, Rider baharu → pautan modul betul; loceng menunjukkan jumlah', async () => {
     const acts = await pd.$$eval('.act', (a) => a.map((x) => [x.dataset.act, x.querySelector('.n').textContent, x.getAttribute('href')]));
     const m = Object.fromEntries(acts.map((a) => [a[0], a]));
-    ok(m.sos && m.sos[1] === '1' && m.refund[2] === 'admin-kewangan.html#rfCard' && m.wait && m.rider[2] === 'admin.html?tab=rider', JSON.stringify(acts));
+    ok(m.sos && m.sos[1] === '1' && m.refund[2] === 'admin-kewangan.html#rfCard' && m.wait && m.rider[2] === 'admin.html?tab=rider&f=wait', JSON.stringify(acts));
     ok(!m.vendor && !m.fraud, 'perkara kosong tidak dipaparkan di dashboard');
+    ok(await pd.$eval('#nav a[data-k="rider"]', (e) => e.getAttribute('href')) === 'admin.html?tab=rider&f=wait', 'menu Rider bernombor → terus ke tapisan Menunggu');
     ok((await pd.textContent('#bell .dot')) === String(acts.reduce((s, a) => s + +a[1], 0)), 'loceng');
   });
   await T('Carta 7/30 hari & peta Rider online dipaparkan', async () => {
