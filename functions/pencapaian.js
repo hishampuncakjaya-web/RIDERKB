@@ -62,5 +62,29 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     }
     throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
   };
+  /* ---------- ⏱️ Masa Sedia Kedai (suis masaSedia): median minit dari Diterima → Siap, 40 pesanan terkini sebenar ---------- */
+  const med = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const prepList = (all) => Object.values(all || {}).filter((o) => o && o.t && +o.t.diterima && +o.t.siap > +o.t.diterima)
+    .sort((a, b) => (+b.t.siap) - (+a.t.siap)).slice(0, 40).map((o) => (o.t.siap - o.t.diterima) / 60e3).filter((m) => m > 0.5 && m < 240);
+  const globalPrep = async () => {
+    const c = await val('prepGlobal'); if (c && Date.now() - (+c.at || 0) < 6 * 3600e3) return +c.med || null;
+    const all = (await val('vorders')) || {}, per = [];
+    Object.values(all).forEach((v) => { const L = prepList(v); if (L.length >= 5) per.push(med(L)); });
+    const g = per.length >= 3 ? Math.round(med(per)) : null;
+    await db.ref('prepGlobal').set({ med: g, n: per.length, at: Date.now() });
+    return g;
+  };
+  api.masaSedia = async (req) => {
+    const uid = requireAuth(req);
+    if (!(await deps.feat.isOn('masaSedia'))) return { enabled: false };
+    await vendorOk(uid);
+    const L = prepList(await val('vorders/' + uid)), m = med(L), min = m == null ? null : Math.round(m);
+    const g = await globalPrep();
+    if (L.length >= 5 && min != null) await db.ref('vshops/' + uid + '/prepMin').set(Math.max(3, Math.min(90, min)));   // anggaran masa untuk pelanggan
+    const tips = [];
+    if (min != null && g != null && min > g + 3) tips.push('Sediakan bahan asas (nasi, sos, bungkusan) lebih awal pada waktu puncak.', 'Matikan menu yang lama disediakan bila kedai sibuk.', 'Gunakan butang "Tandakan siap" sebaik sahaja siap supaya Rider dimaklumkan segera.');
+    else if (min != null) tips.push('Bagus! Kekalkan kepantasan ini — pelanggan dan Rider suka kedai yang cepat.');
+    return { enabled: true, minit: min, sampel: L.length, platform: g, cukup: L.length >= 5, tips };
+  };
   return api;
 };

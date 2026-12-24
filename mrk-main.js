@@ -31,12 +31,22 @@
       + '<button class="btn" data-ci="1"' + (c.hariIni ? ' disabled>✅ Sudah check-in hari ini — datang esok!' : '>Check-in sekarang 🔥') + '</button>'
       + (c.seterusnya ? '<p class="mut" style="margin:8px 0 0">Lencana seterusnya: 🔥' + c.seterusnya + ' (lagi ' + (c.seterusnya - c.streak) + ' hari)</p>' : '')
       + '<div class="bd">' + [3, 7, 14, 30, 60, 100].map(function (x) { return '<span class="' + (c.lencana.indexOf(x) >= 0 ? '' : 'off') + '">🔥' + x + '</span>'; }).join('') + '</div></div>';
+    h += '<div class="c" id="misiC" hidden></div>';
     h += '<div class="c"><h2>🎮 Game 30 saat</h2><p class="mut" style="margin-top:-4px">Baki hari ini: <b>' + st.bakiMain + '/' + st.had + '</b> · Minggu ini: <b>' + fmt(st.mingguIni) + '</b> mata</p><div class="gm">'
       + st.games.map(function (g) { var em = g.n.split(' ')[0]; return '<button data-play="' + g.k + '"' + (st.bakiMain ? '' : ' disabled') + '><em>' + em + '</em>' + esc(g.n.slice(em.length + 1)) + '<small>Terbaik ' + fmt(g.best) + '</small></button>'; }).join('') + '</div>'
       + '<div class="row" style="margin-top:10px">' + st.games.filter(function (g) { return g.best; }).slice(0, 3).map(function (g) { return '<button class="btn g sm" data-cb="' + g.k + '">⚔️ Cabar: ' + esc(g.n.split(' ')[0]) + ' ' + fmt(g.best) + '</button>'; }).join('') + '</div></div>';
     h += '<div class="c" id="gengC">' + gengHtml() + '</div><div class="c" id="ligaC"></div>'
       + '<p class="mut" style="text-align:center;margin-top:14px">Ganjaran lencana & kedudukan sahaja — tiada wang atau pertaruhan. Skor disemak oleh sistem; had ' + st.had + ' permainan sehari.</p>';
-    app.innerHTML = h; liga();
+    app.innerHTML = h; liga(); misi();
+  }
+  function misi() {
+    var box = d.getElementById('misiC'); if (!box) return;
+    call('misi').then(function (r) {
+      if (!r.misiOn) return; box.hidden = false;
+      var n = r.misi.filter(function (m) { return m.dituntut; }).length;
+      box.innerHTML = '<h2>🎯 Misi Harian <small class="mut">' + n + '/3</small></h2><p class="mut" style="margin-top:-4px">Setiap misi +' + r.mata + ' mata Liga Mingguan · ' + r.jumlah + ' misi selesai setakat ini</p>'
+        + r.misi.map(function (m) { return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)"><span style="flex:1">' + esc(m.n) + '</span>' + (m.dituntut ? '<b style="color:#16834a">✅ +' + r.mata + '</b>' : m.siap ? '<button class="btn sm" data-tt="' + m.k + '">Tuntut +' + r.mata + '</button>' : '<span class="mut">Belum</span>') + '</div>'; }).join('');
+    }).catch(function () {});
   }
   function gengHtml() {
     var g = S.st.geng;
@@ -164,6 +174,7 @@
     if (b.dataset.ci) { b.disabled = true; return call('checkin').then(function (r) { buzz([15, 30, 15]); if (r.baru) conf(); toast(r.lencanaBaru ? '🏅 Lencana 🔥' + r.lencanaBaru + ' dicapai!' : '🔥 Check-in berjaya! ' + r.streak + ' hari berturut-turut.'); refresh(); }).catch(function (e2) { b.disabled = false; toast(msg(e2)); }); }
     if (b.dataset.play) return play(b.dataset.play, b.dataset.cab);
     if (b.dataset.cb) return cabar(b.dataset.cb);
+    if (b.dataset.tt) { b.disabled = true; return call('tuntut', { k: b.dataset.tt }).then(function (r) { conf(); toast('🎯 +' + r.mata + ' mata liga!'); refresh(); }).catch(function (e2) { b.disabled = false; toast(msg(e2)); }); }
     if (b.dataset.lg) { S.liga = b.dataset.lg; return liga(); }
     if (b.dataset.gb) return call('gengBuat', { nama: d.getElementById('gNm').value }).then(function (r) { conf(); toast('👥 Geng ' + r.nama + ' dibuat! Kod: ' + r.kod); refresh(); }).catch(function (e2) { toast(msg(e2)); });
     if (b.dataset.gm) return call('gengMasuk', { kod: d.getElementById('gKd').value }).then(function (r) { toast('👥 Selamat datang ke ' + r.nama + '!'); refresh(); }).catch(function (e2) { toast(msg(e2)); });

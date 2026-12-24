@@ -92,7 +92,7 @@
 
   var SHOPS = null;
   function card(u, s, km) {
-    var url = coverUrl(u, s), eta = km == null ? null : Math.round(15 + km * 3);
+    var url = coverUrl(u, s), eta = km == null ? null : Math.round((+s.prepMin >= 3 && +s.prepMin <= 90 ? +s.prepMin : 15) + km * 3);   // ⏱️ Masa Sedia sebenar kedai bila ada
     var rate = s.rating && s.rating.count ? '<span class="st">★ ' + (+s.rating.avg).toFixed(1) + '</span>' : '<span>Baharu</span>';
     return '<a class="ch-card" href="customer-shop.html?kedai=' + encodeURIComponent(u) + '"><div class="ch-cov">' +
       (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') +

@@ -82,7 +82,7 @@ module.exports = (db, requireAuth, deps) => {
     await db.ref('mainanBest/' + uid + '/' + s.g).transaction((b) => { rekod = false; if (skor > (+b || 0)) { rekod = true; return skor; } return; });
     await db.ref('mainanW/' + w + '/' + uid).transaction((x) => {
       mingguBaru = false; x = x || { g: {} }; x.g = x.g || {}; if (skor > (+x.g[s.g] || 0)) { x.g[s.g] = skor; mingguBaru = true; }
-      x.t = Object.keys(GAMES).reduce((a, k) => a + (+x.g[k] || 0), 0); x.nama = me.nama; x.p = me.peranan; x.a = me.kawasan; return x;
+      x.t = Object.keys(GAMES).reduce((a, k) => a + (+x.g[k] || 0), 0) + (+x.m || 0); x.nama = me.nama; x.p = me.peranan; x.a = me.kawasan; return x;
     });
     const geng = await val('mainanAhli/' + uid); if (geng) await db.ref('mainanW/' + w + '/' + uid + '/geng').set(geng);
     let cabar = null;
@@ -142,6 +142,42 @@ module.exports = (db, requireAuth, deps) => {
     await db.ref('mainanW/' + minggu(Date.now()) + '/' + uid + '/geng').remove();
     return { ok: true };
   };
+
+  /* ---------- 🎯 Misi Harian (suis misiHarian) — disahkan daripada data sebenar; +100 mata liga setiap misi; tiada wang ---------- */
+  const MISI = {
+    ci: { n: '📅 Check-in hari ini', ok: async (uid, t) => ((await val('mainanCI/' + uid + '/last')) === t) },
+    main: { n: '🎮 Main 1 game', ok: async (uid, t) => (+(await val('mainanHari/' + t + '/' + uid)) || 0) >= 1 },
+    pesan: { n: '🛍️ Selesaikan 1 pesanan', ok: async (uid, t) => (await custOrders(uid)).some((o) => o.status === 'selesai' && ymd(doneAt(o)) === t) },
+    baru: { n: '🏪 Cuba 1 kedai baharu', ok: async (uid, t) => {
+      const L = (await custOrders(uid)).filter((o) => o.status === 'selesai'); const seen = {}, today = [];
+      for (const o of L.sort((a, b) => doneAt(a) - doneAt(b))) { const ix = await val('mkIndex/' + o.id); const v = ix && ix.vendorUid; if (!v) continue; if (ymd(doneAt(o)) === t && !seen[v]) today.push(v); seen[v] = 1; }
+      return today.length > 0; } },
+    ulas: { n: '📝 Tulis 1 ulasan pesanan', ok: async (uid, t) => { for (const o of (await custOrders(uid)).slice(-15)) { const r = await val('social/reviewed/' + o.id); if (r && r.by === uid && ymd(+r.at || 0) === t) return true; } return false; } },
+    hantar3: { n: '🛵 Hantar 3 pesanan', ok: async (uid, t) => Object.values((await db.ref('orders').orderByChild('riderUid').equalTo(uid).limitToLast(80).once('value')).val() || {}).filter((o) => o && o.status === 'selesai' && ymd(doneAt(o)) === t).length >= 3 },
+    siap3: { n: '🏪 Selesaikan 3 pesanan kedai', ok: async (uid, t) => Object.values((await db.ref('vorders/' + uid).orderByKey().limitToLast(120).once('value')).val() || {}).filter((o) => o && o.status === 'selesai' && ymd(+((o.t || {}).selesai) || 0) === t).length >= 3 },
+    poster: { n: '📣 Kongsi poster menu hari ini', ok: async (uid, t) => !!(await val('mainanPoster/' + t + '/' + uid)) }
+  };
+  const doneAt = (o) => Number((o.t || {}).selesai || o.completedAt || o.updatedAt || o.createdAt || 0);
+  const custOrders = async (uid) => { const v = (await db.ref('orders').orderByChild('customerUid').equalTo(uid).limitToLast(60).once('value')).val() || {}; return Object.entries(v).map(([id, o]) => Object.assign({ id }, o)).filter((o) => o.customerUid === uid); };
+  const misiHari = (peranan, t) => { const day = Math.floor(Date.parse(t) / DAY); const third = peranan === 'rider' ? 'hantar3' : peranan === 'vendor' ? (day % 2 ? 'siap3' : 'poster') : ['pesan', 'baru', 'ulas'][day % 3]; return ['ci', 'main', third]; };
+  ops.misi = async (uid) => {
+    if (!(await deps.feat.isOn('misiHarian'))) return { misiOn: false };
+    const t = ymd(Date.now()), me = await siapa(uid), ks = misiHari(me.peranan, t), done = (await val('mainanMisi/' + t + '/' + uid)) || {};
+    const st = await Promise.all(ks.map((k) => (done[k] ? true : MISI[k].ok(uid, t).catch(() => false))));
+    return { misiOn: true, misi: ks.map((k, i) => ({ k, n: MISI[k].n, siap: !!st[i], dituntut: !!done[k] })), jumlah: +(await val('mainanMisiN/' + uid)) || 0, mata: 100 };
+  };
+  ops.tuntut = async (uid, d) => {
+    if (!(await deps.feat.isOn('misiHarian'))) throw new HttpsError('failed-precondition', 'Misi Harian belum diaktifkan.');
+    const t = ymd(Date.now()), k = String(d.k || ''), me = await siapa(uid);
+    if (!misiHari(me.peranan, t).includes(k)) throw new HttpsError('invalid-argument', 'Misi tiada hari ini.');
+    if (!(await MISI[k].ok(uid, t))) throw new HttpsError('failed-precondition', 'Misi belum selesai.');
+    const r = await db.ref('mainanMisi/' + t + '/' + uid + '/' + k).transaction((x) => (x ? undefined : Date.now()));
+    if (!r.committed) throw new HttpsError('already-exists', 'Ganjaran misi ini sudah dituntut.');
+    await db.ref('mainanW/' + minggu(Date.now()) + '/' + uid).transaction((x) => { x = x || { g: {} }; x.g = x.g || {}; x.m = (+x.m || 0) + 100; x.t = Object.keys(GAMES).reduce((a, g) => a + (+x.g[g] || 0), 0) + x.m; x.nama = me.nama; x.p = me.peranan; x.a = me.kawasan; return x; });
+    const n = await db.ref('mainanMisiN/' + uid).transaction((c) => (+c || 0) + 1);
+    return { ok: true, mata: 100, jumlah: n.snapshot.val() };
+  };
+  ops.poster = async (uid) => { await db.ref('mainanPoster/' + ymd(Date.now()) + '/' + uid).set(Date.now()); return { ok: true }; };   // Vendor tanda poster dikongsi (misi sahaja)
 
   /* ---------- ⚔️ Cabar Kawan ---------- */
   ops.cabar = async (uid, d) => {
