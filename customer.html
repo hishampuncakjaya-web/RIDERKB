@@ -329,8 +329,8 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=164"></script>
-<script src="mrk-wrapped.js?v=1" data-role="customer" defer></script>
-<script src="mrk-copy.js?v=1"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=4"></script><script src="mrk-vidkilat.js?v=6"></script><script src="mrk-gabung.js?v=4"></script><script src="mrk-skrip.js?v=13"></script><script src="mrk-hidup.js?v=13"></script>
+<script src="mrk-wrapped.js?v=2" data-role="customer" defer></script>
+<script src="mrk-copy.js?v=1"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=4"></script><script src="mrk-vidkilat.js?v=6"></script><script src="mrk-gabung.js?v=4"></script><script src="mrk-skrip.js?v=13"></script><script src="mrk-hidup.js?v=14"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=3"></script>
 <script>
@@ -384,10 +384,15 @@ if(window.MRKHidup){ MRKHidup.grid(document.getElementById('proGrid'));
   (function ua(n){ var V=window.MYRIDERKU_V81; if(!V||!V.untukAnda){ if(n<20) setTimeout(function(){ua(n+1)},500); return; } MRKHidup.untuk(document.getElementById('proGrid'),{max:6}); })(0);
   (function rj(n){ var V=window.MYRIDERKU_V81; if(!V||!V.rajaJemput){ if(n<20) setTimeout(function(){rj(n+1)},500); return; } MRKHidup.raja(document.getElementById('proGrid')); })(0);
   (function fl(n){ var V=window.MYRIDERKU_V81; if(!V||!V.flash||!window.RKB||!RKB.vPrice){ if(n<20) setTimeout(function(){fl(n+1)},500); return; }
-    V.flash('list',{}).then(function(r){ var x=r&&r.data; if(!x||!x.enabled) return;
-      var its=(x.items||[]).map(function(i){return Object.assign({},i,{pv:RKB.vPrice(i.p),pv0:RKB.vPrice(i.base)})});
+    /* Tiada Flash Sale → pop-up guna promosi SEBENAR kedai yang sedang dibuka (medan promo kedai). Tiada data rekaan. */
+    var kp=function(){ if(!RKB.ok) return; RKB.db.ref('shops').once('value').then(function(sn){ var C={}; (RKB.CATS||[]).forEach(function(c){C[c.id]=c.e});
+      var pr=Object.values(sn.val()||{}).filter(function(s){return s&&s.open&&s.promo&&s.suspended!==true&&s.active!==false}).sort(function(){return Math.random()-.5}).slice(0,3)
+        .map(function(s){return {shop:s.name,cat:s.cat,promo:s.promo,e:C[s.cat]||'🏪'}});
+      if(pr.length) MRKHidup.promo({promos:pr,delay:1800,go:function(){location.href='customer-shop.html'}}); }).catch(function(){}); };
+    V.flash('list',{}).then(function(r){ var x=r&&r.data, its=x&&x.enabled?(x.items||[]).filter(function(i){return i&&i.left>0&&i.end>Date.now()}).map(function(i){return Object.assign({},i,{pv:RKB.vPrice(i.p),pv0:RKB.vPrice(i.base)})}):[];
+      if(!its.length) return kp();
       MRKHidup.live({flash:its,tile:'Beli di Kedai',strip:document.getElementById('proGrid')});
-      MRKHidup.promo({flash:its,delay:1800,go:function(){location.href='customer-shop.html'}}) },function(){}); })(0); }
+      MRKHidup.promo({flash:its,delay:1800,go:function(){location.href='customer-shop.html'}}) },kp); })(0); }
 if(window.MRPro&&MRPro.fab) MRPro.fab('customer',{bottom:210});   /* MYRIDERKU AI terapung */
 /* Jemput Peniaga untuk Pelanggan: dipaparkan hanya bila suis Admin jemputPeniaga AKTIF (tiada butang hiasan). */
 (function tryInv(n){ const V=window.MYRIDERKU_V81; if(!V||!V.featureFlags){ if(n<20) setTimeout(()=>tryInv(n+1),500); return; }
