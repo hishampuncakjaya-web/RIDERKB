@@ -167,7 +167,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   <!-- TAB: VIDEO AFFILIATE -->
   <section id="p-video" class="hide">
     <div class="card hide" id="vdAuto" style="border:2px solid #1D4ED8"><div class="h2">⚡ Video automatik</div><div class="mut">Pilih produk → skrip, kapsyen &amp; hashtag siap sendiri. Kemudian pilih: video percuma dalam telefon, atau video realistik di Google Flow (akaun Google anda).</div>
-      <div class="btns"><button class="btn sm" type="button" id="vdPick" style="background:#1D4ED8;color:#fff">🛍️ Pilih produk &amp; jana</button><button class="btn sm" type="button" id="vdApp">🎬 Promosi MYRIDERKU</button></div></div>
+      <div class="btns"><button class="btn sm" type="button" id="vdSb" style="background:#D3122A;color:#fff">📣 Sebar Sekarang (1 tekan)</button><button class="btn sm" type="button" id="vdPick" style="background:#1D4ED8;color:#fff">🛍️ Pilih produk &amp; jana</button><button class="btn sm" type="button" id="vdApp">🎬 Promosi MYRIDERKU</button></div></div>
     <div class="card"><div class="h2">🎬 Video Affiliate</div>
       <div class="mut">Rakam video ringkas tentang produk atau kedai di akaun TikTok, YouTube Shorts, Facebook atau Instagram Reels anda sendiri. MYRIDERKU tidak menyimpan video anda.</div>
       <ol class="mut" style="padding-left:18px;margin:8px 0">
@@ -222,7 +222,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 <script src="qrcode.js?v=1"></script>
 <script src="mrk-kadqr.js?v=1"></script>
 <script src="promo-kedai.js?v=6"></script>
-<script src="mrk-copy.js?v=1"></script><script src="mrk-vidkilat.js?v=8"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=14"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script>
+<script src="mrk-copy.js?v=1"></script><script src="mrk-vidkilat.js?v=9"></script><script src="mrk-sebar.js?v=1"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=15"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
@@ -429,7 +429,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   var on=function(f){ var b=document.getElementById('vdAuto'); if(b&&window.MRKSkrip) b.classList.toggle('hide',!(f&&f.videoKilat)); };
   if(c&&c.f) on(c.f); else if(window.MYRIDERKU_V81&&MYRIDERKU_V81.featureFlags) MYRIDERKU_V81.featureFlags().then(function(r){ var f=r&&r.data&&r.data.flags||{}; try{ sessionStorage.setItem('mrk_ff',JSON.stringify({at:Date.now(),f:f})); }catch(e){} on(f); }).catch(function(){});
   var role=function(){ return /[?&]as=vendor/.test(location.search)?'vendor':/[?&]as=rider/.test(location.search)?'rider':'customer'; };
-  var p=document.getElementById('vdPick'), a=document.getElementById('vdApp');
+  var p=document.getElementById('vdPick'), a=document.getElementById('vdApp'); var sb=document.getElementById('vdSb'); if(sb) sb.onclick=function(){ if(window.MRKSebar) MRKSebar.go('pembimbing') };
   if(p) p.onclick=function(){ MRKSkrip.open({role:role()}); };
   if(a) a.onclick=function(){ MRKSkrip.open({role:role(),kat:role()==='rider'?'rider':'app',auto:true}); };
  }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',R); else R(); })();</script>

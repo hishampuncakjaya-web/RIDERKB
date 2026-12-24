@@ -29,7 +29,7 @@
     return null;
   };
   var loadImg = function (f) { return new Promise(function (ok) { var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { ok({ im: im, u: u }); }; im.onerror = function () { URL.revokeObjectURL(u); ok(null); }; im.src = u; }); };
-  var wrap = function (x, t, maxW) { var w = String(t).split(/\s+/), out = [], l = ''; w.forEach(function (k) { var q = l ? l + ' ' + k : k; if (l && x.measureText(q).width > maxW) { out.push(l); l = k; } else l = q; }); if (l) out.push(l); return out.slice(0, 4); };
+  var CJ = /[\u3000-\u9fff\uff00-\uffef]/, wrap = function (x, t, maxW) { var w = String(t).match(/[\u3000-\u9fff\uff00-\uffef]|[^\s\u3000-\u9fff\uff00-\uffef]+/g) || [], out = [], l = ''; w.forEach(function (k) { var q = l ? l + (CJ.test(k) || CJ.test(l.slice(-1)) ? '' : ' ') + k : k; if (l && x.measureText(q).width > maxW) { out.push(l); l = k; } else l = q; }); if (l) out.push(l); return out.slice(0, 4); };
 
   /* 🎵 Muzik latar dijana dalam telefon (Web Audio) — tiada lagu berlesen, tiada kos. mood: ceria | santai | bertenaga */
   function music(ac, dest, mood, T) {
@@ -139,7 +139,7 @@
     $('vkT').value = o0.title || df.t; $('vkS').value = o0.sub || df.s;
     var KAT = { rider: 'rider', vendor: 'makanan', customer: 'app' };
     var fill = function (sk) { if (!sk) return; $('vkH').value = sk.hook || ''; $('vkMs').value = sk.masalah || ''; $('vkPy').value = sk.sol || ''; $('vkC').value = sk.cta || ''; $('vkAg').value = sk.agit || ''; $('vkRl').value = sk.rel || ''; };
-    var auto = function () { if (g.MRKSkrip) fill(g.MRKSkrip.build({ kat: o0.kat || KAT[role], nama: o0.nama || '' }).s); };
+    var auto = function () { if (g.MRKSkrip) fill(g.MRKSkrip.build({ kat: o0.kat || KAT[role], nama: o0.nama || '', lang: o0.lang }).s); };
     if (o0.skrip) fill(o0.skrip); else auto();
     if ($('vkRn')) $('vkRn').onclick = auto;
     var modeUi = function () { var bb = st.mode !== 'ringkas'; $('vkBb').style.display = bb ? '' : 'none'; $('vkRk').style.display = bb ? 'none' : ''; $('vkCr').style.display = st.mode === 'cerita' ? '' : 'none'; };
@@ -170,7 +170,7 @@
         try { file = new File([blob], name, { type: blob.type }); } catch (e) {}
         var canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
         /* 📝 Kapsyen + hashtag: TikTok/Instagram/Facebook TIDAK menerima teks bersama fail video → kapsyen disalin automatik semasa Kongsi, pengguna tampal di ruangan kapsyen */
-        var kap = o0.kap || (g.MRKSkrip ? g.MRKSkrip.build({ kat: o0.kat || KAT[role], nama: o0.nama || '', role: role, url: r0url }).kap : '') || '';
+        var kap = o0.kap || (g.MRKSkrip ? g.MRKSkrip.build({ kat: o0.kat || KAT[role], nama: o0.nama || '', role: role, url: r0url, lang: o0.lang }).kap : '') || '';
         var cpy = function (t) { if (!t) return; try { if (navigator.clipboard) { navigator.clipboard.writeText(t).catch(function () {}); return; } } catch (e) {} var ta = d.createElement('textarea'); ta.value = t; d.body.appendChild(ta); ta.select(); try { d.execCommand('copy'); } catch (e) {} ta.remove(); };
         $('vkOut').innerHTML = '<video class="vk-v" src="' + blobUrl + '" controls playsinline loop autoplay muted></video>'
           + (kap ? '<label class="vk-l" for="vkKp">#️⃣ Kapsyen + hashtag (disalin automatik bila Kongsi)</label><textarea class="vk-in" id="vkKp" rows="5" style="resize:vertical">' + esc(kap) + '</textarea>' : '') + '<div class="vk-a">'
@@ -179,10 +179,12 @@
         if ($('vkCp')) $('vkCp').onclick = function () { cpy(kapNow()); msg('✔ Kapsyen disalin — di TikTok/Instagram, tekan ruangan kapsyen (Add description) → tekan lama → Tampal.'); };
         if ($('vkDl') && kap) $('vkDl').addEventListener('click', function () { cpy(kapNow()); msg('✔ Video disimpan & kapsyen disalin — tampal di ruangan kapsyen semasa muat naik.'); });
         if (canShare) $('vkSh').onclick = function () { var k = kapNow(); cpy(k); if (k) msg('✔ Kapsyen & hashtag disalin — di TikTok/Instagram, tekan ruangan kapsyen (Add description) → tekan lama → Tampal.'); navigator.share({ files: [file], text: k || ($('vkT').value.trim() || df.t) }).catch(function () {}); };
+        if (role !== 'vendor') $('vkOut').insertAdjacentHTML('beforeend', '<a href="pembimbing.html#liga" style="display:block;margin-top:10px;padding:10px 12px;border-radius:12px;background:#EEF4FF;color:#1D4ED8;font-weight:800;font-size:13px;text-decoration:none">🏆 Setiap klik, pendaftaran & pesanan SEBENAR melalui pautan anda dikira dalam Liga Duta ›</a>');
         msg('✅ Siap (' + ext.toUpperCase() + ', ' + Math.max(1, Math.round(blob.size / 1024)) + ' KB).');
         try { $('vkOut').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
       }).catch(function (e) { msg('⚠️ ' + (e && e.message || 'Video tidak dapat dijana.')); }).then(function () { b.disabled = false; });
     };
+    if (o0.autoGo) $('vkGo').click();   // 📣 Sebar Sekarang: satu tekan → terus jana (masih dalam ketikan pengguna, bunyi dibenarkan)
   }
   g.MRKVidKilat = { open: open, render: render, supported: function () { return !!pickType(); } };
 })(window, document);

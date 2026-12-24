@@ -330,7 +330,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=164"></script>
 <script src="mrk-wrapped.js?v=2" data-role="customer" defer></script>
-<script src="mrk-copy.js?v=1"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=4"></script><script src="mrk-vidkilat.js?v=8"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=14"></script><script src="mrk-hidup.js?v=14"></script>
+<script src="mrk-copy.js?v=1"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=4"></script><script src="mrk-vidkilat.js?v=9"></script><script src="mrk-sebar.js?v=1"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=15"></script><script src="mrk-hidup.js?v=14"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="customer-home.js?v=3"></script>
 <script>
@@ -371,7 +371,7 @@ if(window.MRPro) MRPro.grid(document.getElementById('proGrid'),CI.slice(0,4));
     {t:'Pesanan', items:[by('Hantar Barang'),by('Beli di Kedai'),by('Pasar'),by('Jejak Pesanan')]},
     {t:'Akaun', items:[{label:'Profil & Akaun',em:'👤',href:'akaun.html'},by('Wallet'),{label:'Maklumat Bank',em:'🏦',href:'bank.html?as=customer'}]},
     {t:'Ganjaran', items:[by('Ganjaran & VIP'),{label:'Main & Menang',em:'🎮',href:'main.html',show:function(){ return ff('checkinGame'); }},by('Affiliate'),by('Liga Duta')]},
-    {t:'Alat', items:[by('MYRIDERKU AI'),by('Studio Promosi'),{label:'Skrip Video AI',em:'🎬',act:function(){MRKSkrip.open({role:'customer'})},show:function(){return !!window.MRKSkrip&&ff('videoKilat')}},{label:'Video Kilat',em:'🎞️',act:function(){MRKVidKilat.open({role:'customer'})},show:function(){return !!window.MRKVidKilat&&ff('videoKilat')}},{label:'Komuniti',em:'💬',href:'komuniti.html'}]},
+    {t:'Alat', items:[by('MYRIDERKU AI'),by('Studio Promosi'),{label:'Sebar Sekarang',em:'📣',act:function(){MRKSebar.go('customer')},show:function(){return !!window.MRKSebar&&ff('videoKilat')}},{label:'Skrip Video AI',em:'🎬',act:function(){MRKSkrip.open({role:'customer'})},show:function(){return !!window.MRKSkrip&&ff('videoKilat')}},{label:'Video Kilat',em:'🎞️',act:function(){MRKVidKilat.open({role:'customer'})},show:function(){return !!window.MRKVidKilat&&ff('videoKilat')}},{label:'Komuniti',em:'💬',href:'komuniti.html'}]},
     {t:'Tetapan', items:[by('Bunyi Notifikasi'),{label:'Bahasa',em:'🌐',act:clk('lg')},{label:'Tema paparan',em:'🎨',act:clk('th')}]},
     {t:'Akan datang', items:[by('Ride Penumpang')]}
   ].map(function(sec){ sec.items=sec.items.filter(Boolean); return sec; }) });

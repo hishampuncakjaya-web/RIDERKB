@@ -103,6 +103,40 @@
   CTA = CTA.concat(['Tekan pautan di bawah, cuba sekarang!', 'Imbas QR dan pesan hari ni!', 'Kongsi dengan kawan yang perlukan ni!', 'Simpan video ni, cuba nanti!', 'Komen "nak" kalau nak cuba!', 'Sokong tempatan — pesan di MYRIDERKU!', 'Pautan ada di bio, jom cuba!']);
   RCTA = RCTA.concat(['Daftar Rider MYRIDERKU sekarang!', 'Jom sertai Rider MYRIDERKU di kawasan anda!', 'Imbas QR, daftar Rider hari ni!', 'Pautan pendaftaran Rider ada di bawah!']);
   VCTA = VCTA.concat(['Imbas QR, daftar kedai di MYRIDERKU!', 'Jom jadi peniaga MYRIDERKU!', 'Pautan daftar kedai ada di bawah!']);
+  /* 🌏 Kapsyen & teks video pelbagai bahasa (BM lalai). Varian: makanan / rider / vendor, lain-lain guna 'gen'. */
+  var LB = {
+    en: { nm: 'our shop', sp: 'English with a friendly Malaysian accent', ln: 'now on MYRIDERKU. Local riders deliver to your door.', tg: '#SupportLocal #LocalDelivery #Malaysia',
+      gen: { h: ['Need something delivered today?', 'This makes life so much easier!', 'Still going out for every little thing?'], m: ['Traffic, parking, long queues — every single time.', 'No time to go out after a long day.', 'The shop is far and the weather is bad.'],
+        a: ['Your whole evening disappears on the road.', 'By the time you get there, it\'s sold out.', 'Tired, hungry and still stuck in traffic.'], r: ['We\'ve all been there, right?', 'Busy families everywhere feel the same.', 'Comment "me" if this is you!'],
+        p: ['Order {N} on MYRIDERKU — a local rider brings it to your door.', 'Open MYRIDERKU, pick {N}, done. Delivered by riders from your own area.', '{N} is now on MYRIDERKU. Support local shops from home.'], c: ['Tap the link and try MYRIDERKU today!', 'Scan the QR and order now!', 'Support local — download MYRIDERKU!'] },
+      makanan: { h: ['Hungry but too tired to go out?', 'Craving something tasty tonight?', 'Rainy night, empty stomach?'], m: ['Long queues, no parking, food gets cold.', 'Too tired to cook after work.', 'Your favourite stall is too far away.'],
+        a: ['The kids are hungry and it\'s pouring outside.', 'Instant noodles again, for the third time this week.'], r: ['Every working parent knows this feeling.', 'Who else? Be honest!'], p: ['Order {N} on MYRIDERKU — delivered hot to your door by a local rider.', 'Get {N} on MYRIDERKU without leaving home.'] },
+      rider: { h: ['Got a motorbike and some free time?', 'Want to work on your own schedule?'], m: ['Fixed hours don\'t fit your life.', 'You want extra income but don\'t know where to start.'], a: ['The bills keep coming every month.', 'Time passes and chances slip away.'],
+        r: ['Many young Malaysians feel the same.', 'You\'re not alone in this.'], p: ['Become a MYRIDERKU Rider — go online when you\'re free and deliver in your own area.', 'Join MYRIDERKU as a Rider and help your neighbours get their orders.'], c: ['Tap the link to register as a Rider!', 'Scan the QR and sign up today!'] },
+      vendor: { h: ['Great cooking, but few customers?', 'Selling from home? This is for you!'], m: ['Renting a shop is expensive.', 'Customers want to buy, but no one can deliver.'], a: ['Stock is waiting and sales are slow.', 'Orders get lost in chat messages.'],
+        r: ['Every small business starts here.', 'Home sellers everywhere know this feeling.'], p: ['Open your shop on MYRIDERKU — list your products and local riders deliver.', 'Get orders in one app and let MYRIDERKU riders handle delivery.'], c: ['Tap the link and open your shop today!', 'Scan the QR to register your shop!'] } },
+    zh: { nm: '我们的店', sp: 'Malaysian Mandarin Chinese', ln: '现已上架 MYRIDERKU，本地骑士送到家。', tg: '#支持本地 #本地外送 #马来西亚',
+      gen: { h: ['今天有东西要送吗？', '这个让生活方便多了！', '还在为小事到处跑吗？'], m: ['塞车、找停车位、排长龙，每次都这样。', '下班后累到不想出门。', '店太远，天气又不好。'],
+        a: ['整个晚上都浪费在路上。', '到了才发现已经卖完了。', '又累又饿，还卡在车阵里。'], r: ['大家都经历过，对吧？', '忙碌的家庭都有同感。', '是你的话，留言“我”！'],
+        p: ['在 MYRIDERKU 订 {N}，本地骑士送到家门口。', '打开 MYRIDERKU，选 {N}，搞定！由你附近的骑士配送。', '{N} 已经在 MYRIDERKU 上了，在家也能支持本地商家。'], c: ['点击链接，今天就试试 MYRIDERKU！', '扫描二维码，马上下单！', '支持本地，下载 MYRIDERKU！'] },
+      makanan: { h: ['肚子饿但懒得出门？', '今晚想吃点好吃的？', '下雨天，肚子饿？'], m: ['排长龙、没停车位、食物都冷了。', '下班太累不想煮饭。', '喜欢的摊位太远了。'],
+        a: ['孩子饿了，外面又下大雨。', '这个星期第三次吃泡面了。'], r: ['每个上班族父母都懂这种感觉。', '还有谁？老实说！'], p: ['在 MYRIDERKU 订 {N}，本地骑士热腾腾送到家。', '不用出门，在 MYRIDERKU 就能吃到 {N}。'] },
+      rider: { h: ['有摩托车又有空闲时间？', '想按自己的时间工作吗？'], m: ['固定工作时间不适合你。', '想增加收入却不知道从哪里开始。'], a: ['每个月账单不停来。', '时间过去，机会也溜走了。'],
+        r: ['很多年轻人都有同样的感受。', '你并不孤单。'], p: ['成为 MYRIDERKU 骑士——有空就上线，在自己的地区送货。', '加入 MYRIDERKU 骑士，帮邻居送订单。'], c: ['点击链接注册成为骑士！', '扫描二维码，今天就报名！'] },
+      vendor: { h: ['手艺很好，但顾客不多？', '在家做生意？这个适合你！'], m: ['租店面太贵了。', '顾客想买，却没人帮忙送。'], a: ['货在等，生意却很慢。', '订单在聊天记录里弄丢了。'],
+        r: ['每个小生意都是这样开始的。', '在家做生意的人都懂。'], p: ['在 MYRIDERKU 开店——上架产品，本地骑士帮你送。', '订单集中在一个应用里，送货交给 MYRIDERKU 骑士。'], c: ['点击链接，今天就开店！', '扫描二维码注册你的店！'] } },
+    ta: { nm: 'எங்கள் கடை', sp: 'Malaysian Tamil', ln: 'இப்போது MYRIDERKU-வில். உள்ளூர் ரைடர்கள் வீட்டுக்கே டெலிவரி செய்வார்கள்.', tg: '#உள்ளூரைஆதரிப்போம் #மலேசியா',
+      gen: { h: ['இன்று ஏதாவது அனுப்ப வேண்டுமா?', 'இது வாழ்க்கையை மிகவும் எளிதாக்குகிறது!', 'சின்ன வேலைக்கும் வெளியே போகிறீர்களா?'], m: ['போக்குவரத்து நெரிசல், பார்க்கிங், நீண்ட வரிசை.', 'வேலை முடிந்து வெளியே போக நேரமில்லை.', 'கடை தூரம், வானிலையும் சரியில்லை.'],
+        a: ['மாலை முழுவதும் சாலையிலேயே போய்விடுகிறது.', 'அங்கே போனால் எல்லாம் தீர்ந்துவிட்டது.', 'களைப்பு, பசி, இன்னும் நெரிசலில்.'], r: ['நம் எல்லோருக்கும் இது நடந்திருக்கிறது, இல்லையா?', 'பிஸியான குடும்பங்கள் எல்லோரும் இதை உணர்கிறார்கள்.', 'உங்களுக்கும் இப்படியா? "நான்" என்று கமெண்ட் செய்யுங்கள்!'],
+        p: ['MYRIDERKU-வில் {N} ஆர்டர் செய்யுங்கள் — உள்ளூர் ரைடர் உங்கள் வீட்டு வாசலுக்கே கொண்டு வருவார்.', 'MYRIDERKU-ஐ திறந்து, {N} தேர்ந்தெடுங்கள், முடிந்தது!', '{N} இப்போது MYRIDERKU-வில். வீட்டிலிருந்தே உள்ளூர் கடைகளை ஆதரியுங்கள்.'], c: ['இணைப்பைத் தட்டி இன்றே MYRIDERKU-ஐ முயற்சிக்கவும்!', 'QR-ஐ ஸ்கேன் செய்து இப்போதே ஆர்டர் செய்யுங்கள்!', 'உள்ளூரை ஆதரியுங்கள் — MYRIDERKU-ஐ பதிவிறக்குங்கள்!'] },
+      makanan: { h: ['பசிக்கிறது, ஆனால் வெளியே போக சோம்பலா?', 'இன்று இரவு சுவையாக ஏதாவது சாப்பிட ஆசையா?'], m: ['நீண்ட வரிசை, பார்க்கிங் இல்லை, உணவு ஆறிவிடுகிறது.', 'வேலை முடிந்து சமைக்க களைப்பாக இருக்கிறது.'],
+        a: ['குழந்தைகளுக்கு பசி, வெளியே கனமழை.'], r: ['வேலை செய்யும் எல்லா பெற்றோருக்கும் இது தெரியும்.'], p: ['MYRIDERKU-வில் {N} ஆர்டர் செய்யுங்கள் — சூடாக உங்கள் வீட்டுக்கே.', 'வீட்டை விட்டு வெளியே போகாமல் MYRIDERKU-வில் {N} பெறுங்கள்.'] },
+      rider: { h: ['மோட்டார் சைக்கிளும் ஓய்வு நேரமும் இருக்கிறதா?', 'உங்கள் நேரத்தில் வேலை செய்ய விருப்பமா?'], m: ['நிலையான வேலை நேரம் உங்களுக்கு பொருந்தவில்லை.', 'கூடுதல் வருமானம் வேண்டும், எங்கே தொடங்குவது தெரியவில்லை.'], a: ['ஒவ்வொரு மாதமும் பில்கள் வந்துகொண்டே இருக்கின்றன.'],
+        r: ['பல இளைஞர்களும் இப்படித்தான் உணர்கிறார்கள்.'], p: ['MYRIDERKU ரைடராகுங்கள் — நேரம் இருக்கும்போது ஆன்லைனில் வந்து உங்கள் பகுதியில் டெலிவரி செய்யுங்கள்.'], c: ['ரைடராக பதிவு செய்ய இணைப்பைத் தட்டுங்கள்!', 'QR-ஐ ஸ்கேன் செய்து இன்றே பதிவு செய்யுங்கள்!'] },
+      vendor: { h: ['சமையல் அருமை, ஆனால் வாடிக்கையாளர்கள் குறைவா?', 'வீட்டிலிருந்து விற்கிறீர்களா? இது உங்களுக்காக!'], m: ['கடை வாடகை மிக அதிகம்.', 'வாடிக்கையாளர்கள் வாங்க விரும்புகிறார்கள், ஆனால் டெலிவரி செய்ய யாருமில்லை.'], a: ['பொருட்கள் காத்திருக்கின்றன, விற்பனை மெதுவாக உள்ளது.'],
+        r: ['ஒவ்வொரு சிறு வணிகமும் இப்படித்தான் தொடங்குகிறது.'], p: ['MYRIDERKU-வில் உங்கள் கடையைத் திறங்கள் — பொருட்களைப் பட்டியலிடுங்கள், உள்ளூர் ரைடர்கள் டெலிவரி செய்வார்கள்.'], c: ['இணைப்பைத் தட்டி இன்றே கடையைத் திறங்கள்!', 'QR-ஐ ஸ்கேன் செய்து கடையைப் பதிவு செய்யுங்கள்!'] } }
+  };
+  var BHS = { ms: ['🇲🇾 BM'], en: ['🇬🇧 English'], zh: ['🇨🇳 中文'], ta: ['🇮🇳 தமிழ்'] };
   var GAYA = { ugc: ['UGC', 'authentic UGC smartphone selfie style, handheld, natural lighting, real home/street setting'], iklan: ['Iklan', 'polished commercial ad style, cinematic lighting, smooth camera moves, shallow depth of field'], pov: ['POV', 'first-person POV smartphone shots, hands visible, immersive'] };
   var WATAK = { rawak: ['🎲 Rawak', 'R'], perempuan: ['Muslimah', 'P'], lelaki: ['Muslimin', 'L'], tiada: ['Tiada', null] };
   /* 👗 Watak sentiasa bertukar (tiada ulangan berturut), sopan & Islamik: aurat ditutup, pakaian longgar, kemas & sedap mata memandang */
@@ -147,8 +181,11 @@
   function build(o) {
     var k = K[o.kat] || K.app, nm = (o.nama || '').trim() || (o.kat === 'rider' ? 'Rider MYRIDERKU' : /^(app|vendor|pasar)$/.test(o.kat) ? 'MYRIDERKU' : 'kedai kami'), f = function (t) { t = t.replace(/\{N\}/g, nm); return t.charAt(0).toUpperCase() + t.slice(1); };
     var s = { hook: f(pick(k.h, o.kat + 'h')), masalah: f(pick(k.m, o.kat + 'm')), sol: f(pick(k.p, o.kat + 'p')), cta: o.kat === 'rider' ? pick(RCTA, 'rc') : o.kat === 'vendor' ? pick(VCTA, 'vc') : pick(CTA, 'c'), agit: f(pick(k.a, o.kat + 'a')), rel: f(pick(k.r, o.kat + 'r')) };
+    var LL = o.lang && LB[o.lang]; if (LL) { var vv = LL[o.kat] || {}, pl = function (k2) { return (vv[k2] || LL.gen[k2]).concat(vv[k2] ? [] : []); };
+      if (!o.nama || !String(o.nama).trim()) nm = /^(app|vendor|pasar|rider)$/.test(o.kat) ? 'MYRIDERKU' : LL.nm;
+      var fL = function (t) { return t.replace(/\{N\}/g, nm); }; s = { hook: fL(pick(pl('h'), o.lang + o.kat + 'h')), masalah: fL(pick(pl('m'), o.lang + o.kat + 'm')), sol: fL(pick(pl('p'), o.lang + o.kat + 'p')), cta: pick(vv.c || LL.gen.c, o.lang + o.kat + 'c'), agit: fL(pick(pl('a'), o.lang + o.kat + 'a')), rel: fL(pick(pl('r'), o.lang + o.kat + 'r')) }; }
     var dur = o.dur || 12, sc = dur <= 8 ? [2, 2, 2, 2] : [3, 3, 3, 3], t = 0, tm = sc.map(function (x) { var a = t; t += x; return a + '-' + t + 's'; });
-    var w = WATAK[o.watak] || WATAK.tiada, gy = GAYA[o.gaya] || GAYA.ugc, lg = LOG[o.log] || LOG.std, who = !w[1] ? persona(null) : persona(w[1]) + '. Modest Islamic appearance: aurat fully covered, loose non-transparent clothing, polite gestures, no physical contact between men and women';
+    var w = WATAK[o.watak] || WATAK.tiada, gy = GAYA[o.gaya] || GAYA.ugc, lg = LL ? [0, LL.sp] : (LOG[o.log] || LOG.std), who = !w[1] ? persona(null) : persona(w[1]) + '. Modest Islamic appearance: aurat fully covered, loose non-transparent clothing, polite gestures, no physical contact between men and women';
     var prompt = 'Create a vertical 9:16 video, about ' + t + ' seconds, ' + gy[1] + ', set in Malaysia.\n'
       + 'Subject: ' + nm + ' — ' + k.v + '.\n'
       + 'Character: ' + who + '. Keep the same character and look in every scene.\n'
@@ -162,8 +199,8 @@
     var skrip = '🎣 HOOK: ' + s.hook + '\n😩 MASALAH: ' + s.masalah + '\n😣 BAYANGKAN*: ' + s.agit + '\n🤝 KITA SAMA*: ' + s.rel + '\n✅ PENYELESAIAN: ' + s.sol + '\n👉 CTA: ' + s.cta + '\n\n* Untuk video percuma 6 babak sahaja (Google Flow guna 4 babak).';
     var tag = { makanan: '#MakanSedap #FoodMalaysia', runcit: '#BarangDapur #KedaiRuncit', fesyen: '#FesyenMuslimah #OOTDMalaysia', kecantikan: '#Skincare #CantikSelalu', servis: '#HantarBarang #Servis', rider: '#KerjaPartTime #RiderMalaysia', app: '#AppMalaysia #SokongLokal', vendor: '#NiagaDariRumah #UsahawanTempatan', pasar: '#PasarTempatan #KedaiSekitar' }[o.kat] || '';
     /* Kapsyen berkisar MYRIDERKU sahaja: produk/kedai + pautan MYRIDERKU pengguna. Tiada harga, tiada platform lain. */
-    var prod = (o.nama || '').trim(), line = prod && !/^(rider|app|vendor)$/.test(o.kat) ? '\n\n📍 ' + prod + (o.shop && o.shop !== prod ? ' — ' + o.shop : '') + ', kini di MYRIDERKU. Rider tempatan hantar terus ke rumah.' : '';
-    var tags = ['#MYRIDERKU', ROLETAG[o.role] || '', camel(prod), o.shop ? camel(o.shop) : '', tag, '#PenghantaranTempatan', '#SokongPeniagaTempatan'].filter(Boolean).join(' ').split(' ').filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' ');
+    var prod = (o.nama || '').trim(), line = prod && !/^(rider|app|vendor)$/.test(o.kat) ? '\n\n📍 ' + prod + (o.shop && o.shop !== prod ? ' — ' + o.shop : '') + (LL ? ', ' + LL.ln : ', kini di MYRIDERKU. Rider tempatan hantar terus ke rumah.') : '';
+    var tags = ['#MYRIDERKU', ROLETAG[o.role] || '', camel(prod), o.shop ? camel(o.shop) : '', LL ? '' : tag, LL ? LL.tg : '#PenghantaranTempatan #SokongPeniagaTempatan'].filter(Boolean).join(' ').split(' ').filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' ');
     var kap = s.hook + line + '\n\n' + s.sol + '\n\n' + s.cta + (o.url ? '\n👉 ' + o.url : '') + '\n\n' + tags;
     /* Google Flow (Veo) menjana 8 saat setiap klip → 2 klip × 8s, setiap klip 2 ayat sahaja supaya tidak tergesa-gesa */
     var head = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
@@ -186,7 +223,7 @@
   function open(o0) {
     o0 = o0 || {}; var role = o0.role || 'customer';
     if (!d.getElementById('skCss')) { var st0 = d.createElement('style'); st0.id = 'skCss'; st0.textContent = CSS; d.head.appendChild(st0); }
-    var st = { kat: o0.kat || (role === 'rider' ? 'rider' : role === 'vendor' ? 'makanan' : 'app'), gaya: 'ugc', watak: 'rawak', log: 'std', dur: 12, gambar: role === 'vendor', url: o0.url || null }, res = null;
+    var st = { kat: o0.kat || (role === 'rider' ? 'rider' : role === 'vendor' ? 'makanan' : 'app'), gaya: 'ugc', watak: 'rawak', log: 'std', lang: o0.lang || (function () { try { return localStorage.getItem('mrk_sk_lang') || 'ms'; } catch (e) { return 'ms'; } })(), dur: 12, gambar: role === 'vendor', url: o0.url || null }, res = null;
     var chips = function (id, obj, cur) { return '<div class="sk-ch" id="' + id + '">' + Object.keys(obj).map(function (k) { return '<button type="button" data-v="' + k + '"' + (k === cur ? ' class="on"' : '') + '>' + esc(obj[k].l || obj[k][0]) + '</button>'; }).join('') + '</div>'; };
     var ov = d.createElement('div'); ov.className = 'sk-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = '<div class="sk-s"><div class="sk-h"><b>🎬 Skrip Video AI</b><button type="button" class="sk-x" aria-label="Tutup">✕</button></div>'
@@ -194,6 +231,8 @@
       + '<button type="button" class="sk-x" id="skPp" style="width:100%;height:auto;padding:12px;font-weight:800;font-size:14px;margin-top:4px">🛍️ Pilih produk ' + (role === 'vendor' ? 'kedai saya' : 'Affiliate saya') + '</button><div id="skPl"></div>'
       + '<label class="sk-l" for="skN">Nama produk / kedai (pilihan)</label><input class="sk-in" id="skN" maxlength="50" placeholder="Contoh: Nasi Lemak Mak Long">'
       + '<label class="sk-l">🎯 Topik video (semua cara jana pendapatan melalui MYRIDERKU)</label>' + chips('skK', K, st.kat)
+      + (g.MRKSebar ? '<div id="skId" style="margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#FFF7E6;border:1.5px solid #FCD34D;font-size:13.5px"><b>💡 Idea hari ini:</b> ' + esc(g.MRKSebar.idea(role).t) + ' <button type="button" id="skIg" style="margin-left:6px;border:0;background:#0F1B3D;color:#fff;border-radius:99px;padding:5px 12px;font-weight:800;font-size:12.5px">Guna</button></div>' : '')
+      + '<label class="sk-l">🌏 Bahasa kapsyen & video</label>' + chips('skB', BHS, st.lang)
       + '<label class="sk-l">Gaya video</label>' + chips('skG', GAYA, st.gaya)
       + '<label class="sk-l">Watak</label>' + chips('skW', WATAK, st.watak)
       + '<label class="sk-l">Loghat</label>' + chips('skL', LOG, st.log)
@@ -217,14 +256,14 @@
       return (url ? Promise.resolve(url) : codeP.then(function (code) { return location.origin + '/customer-shop.html?kedai=' + encodeURIComponent(x.v) + '&p=' + encodeURIComponent(x.pid) + (code ? '&aff=' + encodeURIComponent(code) + '&ref=' + encodeURIComponent(code) : ''); })).then(function (u) { st.url = u; });
     };
     $('skPl').addEventListener('click', function (e) { var b = e.target.closest('[data-pi]'); if (!b) return; pick(PR[+b.getAttribute('data-pi')]); });
-    [['skK', 'kat'], ['skG', 'gaya'], ['skW', 'watak'], ['skL', 'log']].forEach(function (p) { $(p[0]).onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); }); st[p[1]] = b.getAttribute('data-v'); }; });
+    [['skK', 'kat'], ['skG', 'gaya'], ['skW', 'watak'], ['skL', 'log'], ['skB', 'lang']].forEach(function (p) { $(p[0]).onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); }); st[p[1]] = b.getAttribute('data-v'); if (p[1] === 'lang') try { localStorage.setItem('mrk_sk_lang', st.lang); } catch (e2) {} }; });
     var close = function () { ov.remove(); d.documentElement.style.overflow = ''; };
     ov.querySelector('.sk-x').onclick = close; ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     var copy = function (t, m) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('skM').textContent = '✔ ' + m + ' disalin'; }).catch(function () { var ta = d.createElement('textarea'); ta.value = t; d.body.appendChild(ta); ta.select(); try { d.execCommand('copy'); $('skM').textContent = '✔ ' + m + ' disalin'; } catch (e) {} ta.remove(); }); };
     var urlP = st.url ? Promise.resolve(st.url) : (g.MYRIDERKU_V81 && MYRIDERKU_V81.pembimbingDashboard ? MYRIDERKU_V81.pembimbingDashboard().then(function (r) { return r && r.data && r.data.url || null; }).catch(function () { return null; }) : Promise.resolve(null));
     var gen = function () {
       urlP.then(function (u0) { var u = st.url || u0;
-        res = build({ kat: st.kat, gaya: st.gaya, watak: st.watak, log: st.log, dur: st.dur, nama: $('skN').value, shop: st.shop, role: role, gambar: st.gambar, url: u });
+        res = build({ lang: st.lang, kat: st.kat, gaya: st.gaya, watak: st.watak, log: st.log, dur: st.dur, nama: $('skN').value, shop: st.shop, role: role, gambar: st.gambar, url: u });
 
         /* 📤 Kongsi ke media sosial pengguna — pautan MYRIDERKU mereka sendiri disertakan. TikTok/Instagram/Threads tiada pautan kongsi web untuk video: kapsyen disalin dahulu, kemudian app dibuka. */
         var su = encodeURIComponent(u || location.origin), stx = encodeURIComponent(res.kap);
@@ -255,12 +294,13 @@
         if ($('skJn')) $('skJn').onclick = function () { g.MRKGabung.open({ url: st.url || u, cta: res.s.cta, kap: res.kap }); };
         $('skC').onclick = function () { copy(res.kap, 'Kapsyen'); };
         if ($('skS')) $('skS').onclick = function () { navigator.share({ text: res.kap }).catch(function () {}); };
-        if ($('skV')) $('skV').onclick = function () { var r = res; close(); g.MRKVidKilat.open({ role: role, title: r.s.hook, sub: r.s.sol.replace(/\s*—.*$/, '').slice(0, 80), url: st.url, skrip: r.s, kap: r.kap, mode: /^(rider|vendor|app)$/.test(st.kat) ? 'cerita' : 'babak', kat: st.kat, nama: $('skN').value, imgUrl: st.img }); };
+        if ($('skV')) $('skV').onclick = function () { var r = res; close(); g.MRKVidKilat.open({ role: role, title: r.s.hook, sub: r.s.sol.replace(/\s*—.*$/, '').slice(0, 80), url: st.url, skrip: r.s, kap: r.kap, lang: st.lang, mode: /^(rider|vendor|app)$/.test(st.kat) ? 'cerita' : 'babak', kat: st.kat, nama: $('skN').value, imgUrl: st.img }); };
         $('skM').textContent = '✅ Siap. Tekan 🎲 untuk versi lain.';
         try { $('skOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
       });
     };
     $('skGo').onclick = gen;
+    if ($('skIg')) $('skIg').onclick = function () { var id = g.MRKSebar.idea(role); st.kat = id.kat; [].forEach.call($('skK').children, function (c) { c.classList.toggle('on', c.getAttribute('data-v') === id.kat); }); gen(); };
     /* ⚡ Auto: produk dihantar terus (cth. dari senarai Affiliate) → dipilih & skrip dijana serta-merta, pengguna hanya tekan Video / Flow / Kongsi */
     if (o0.prod) pick(o0.prod, o0.url || null).then(function () { if (o0.auto !== false) gen(); });
     else if (o0.auto) gen();
