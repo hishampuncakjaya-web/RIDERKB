@@ -141,13 +141,20 @@
           + '<div class="sk-c" style="border-color:#3B82F6"><h4>🌐 Versi 2 — Video realistik di Google Flow (akaun Google anda)</h4>'
           + '<div class="sk-n" style="margin:0 0 6px">1) Salin prompt → 2) Buka Flow & log masuk akaun Google anda → 3) Muat naik gambar produk (jika ada) → 4) Tampal prompt & jana. Guna kuota akaun anda sendiri; boleh tukar akaun bila kuota habis.</div>'
           + '<div class="sk-t" style="max-height:150px">' + esc(res.prompt) + '</div>'
-          + '<div class="sk-a"><button type="button" class="pri" id="skP">📋 Salin prompt</button><a href= + FLOW +  target="_blank" rel="noopener">↗ Buka Google Flow</a>'
-          + '<a href="' + esc(chooser) + '" target="_blank" rel="noopener">🔄 Tukar / tambah akaun Google</a>' + (st.img ? '<a href="' + esc(st.img) + '" target="_blank" rel="noopener">🖼️ Buka gambar produk</a>' : '<span></span>') + '</div>'
+          + '<div class="sk-a"><button type="button" class="pri" id="skP">📋 Salin prompt</button><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">↗ Buka Google Flow</a>'
+          + '<a href="' + esc(chooser) + '" target="_blank" rel="noopener">🔄 Tukar / tambah akaun Google</a>' + (/^(https:\/\/|data:image\/)/.test(st.img || '') ? '<button type="button" id="skIm">💾 Simpan gambar produk</button>' : '<span></span>') + '</div>'
           + '<div class="sk-n">Log masuk & log keluar dibuat terus di laman Google — MYRIDERKU tidak menyimpan atau melihat akaun Google anda. Kuota & polisi ditentukan oleh Google.</div></div>'
           + '<div class="sk-c"><h4>#️⃣ Kapsyen + hashtag (berkisar MYRIDERKU)</h4><div class="sk-t">' + esc(res.kap) + '</div><div class="sk-a"><button type="button" id="skC">📋 Salin kapsyen</button>' + (navigator.share ? '<button type="button" id="skS">↗ Kongsi (app lain)</button>' : '<span></span>') + '</div>'
           + '<h4 style="margin:12px 0 6px">📤 Siarkan ke media sosial anda</h4><div id="skSo" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' + SOC.map(function (x, i) { return '<a href="' + esc(x[2]) + '" target="_blank" rel="noopener" data-so="' + i + '" style="background:' + x[1] + ';color:#fff;border-radius:12px;padding:10px 4px;text-align:center;font:800 12px system-ui;text-decoration:none">' + esc(x[0]) + '</a>'; }).join('') + '</div>'
           + '<div class="sk-n">TikTok, Instagram & YouTube: kapsyen disalin automatik — tampal semasa muat naik video anda. Siaran dibuat melalui akaun anda sendiri, ikut polisi setiap platform.</div></div>';
         $('skR').onclick = gen;
+        /* 💾 Simpan gambar produk ke telefon (untuk dimuat naik ke Flow) — tidak membuka halaman baharu */
+        if ($('skIm')) $('skIm').onclick = function () { var b = this; b.disabled = true; $('skM').textContent = 'Menyediakan gambar…';
+          fetch(st.img).then(function (r) { if (!r.ok) throw new Error('x'); return r.blob(); }).then(function (bl) {
+            var ext = /png/.test(bl.type) ? 'png' : /webp/.test(bl.type) ? 'webp' : 'jpg', nm = 'myriderku-produk.' + ext, f = typeof File === 'function' ? new File([bl], nm, { type: bl.type || 'image/jpeg' }) : null;
+            if (f && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).then(function () { $('skM').textContent = '✔ Pilih "Simpan" / galeri, kemudian muat naik ke Flow.'; }, function () {});
+            var u = URL.createObjectURL(bl), a2 = d.createElement('a'); a2.href = u; a2.download = nm; d.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); $('skM').textContent = '✔ Gambar dimuat turun — muat naik ke Flow.';
+          }).catch(function () { $('skM').textContent = 'Gambar tidak dapat disimpan. Tekan lama pada gambar produk di kedai untuk simpan.'; }).then(function () { b.disabled = false; }); };
         $('skSo').onclick = function (e) { var a2 = e.target.closest('[data-so]'); if (!a2) return; var x = SOC[+a2.getAttribute('data-so')]; if (x[3]) copy(res.kap, 'Kapsyen'); };
         $('skP').onclick = function () { copy(res.prompt, 'Prompt'); };
         $('skC').onclick = function () { copy(res.kap, 'Kapsyen'); };
