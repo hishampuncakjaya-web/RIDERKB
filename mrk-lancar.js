@@ -31,13 +31,13 @@
   var note = function () {   // makluman kecil sekali sahaja (tidak menghalang)
     if (ls('mrk_lite_h')) return; ls('mrk_lite_h', '1');
     var b = d.createElement('div'); b.setAttribute('role', 'status');
-    b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:2147482000;background:#0F1B3D;color:#fff;border-radius:99px;padding:9px 16px;font:600 13px/1.3 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center';
+    b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:2147482000;background:#0F1B3D;color:#fff;border-radius:99px;padding:9px 16px;font:600 13px/1.3 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center;pointer-events:none';
     b.textContent = '⚡ Mod Lancar: animasi diringkaskan supaya app lebih pantas';
     d.body.appendChild(b); setTimeout(function () { b.remove(); }, 4000);
   };
 
   if (mode === 'on') on('pilihan pengguna');
-  else if (mode !== 'off') {
+  else if (mode !== 'off' && !/\/main(\.html)?$/.test(location.pathname)) {   // halaman permainan dikecualikan: permainan memang perlukan gerakan penuh
     if (ss(KEY)) on(ss(KEY));
     else if (+ls(K3) > Date.now() - 3 * 864e5) on('telefon perlahan (diingati)');
     else {
