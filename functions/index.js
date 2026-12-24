@@ -1271,6 +1271,10 @@ exports.paymentStatus = onCall({ region: REGION }, payments.paymentStatus);
 exports.billplzWebhook = onRequest({ region: REGION, secrets: PAY_SECRETS }, payments.billplzWebhook);
 exports.adminReconcilePayments = onCall({ region: REGION, secrets: PAY_SECRETS }, payments.adminReconcilePayments);
 /* Admin Pro (Command Centre): papan pemuka, transaksi & audit — baca sahaja, Admin sahaja. */
+const jaga = require("./jaga")(db, requireAuth, { feat });   /* 🔧 Jaga Motor · 💬 Jawapan Pantas · 🌱 Tanpa Plastik */
+exports.jagaMotor = onCall({ region: REGION }, jaga.jagaMotor);
+exports.jawapanKedai = onCall({ region: REGION }, jaga.jawapanKedai);
+exports.tanpaPlastik = onCall({ region: REGION }, jaga.tanpaPlastik);
 const vmaju = require("./vmaju")(db, requireAuth, { feat });   /* 🎓 Akademi Vendor · 📊 Penanda Aras · 🛟 Selamat Pulang */
 exports.akademiVendor = onCall({ region: REGION }, vmaju.akademiVendor);
 exports.penandaAras = onCall({ region: REGION }, vmaju.penandaAras);
