@@ -4,21 +4,25 @@
   'use strict';
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var pickType = function (aud) { if (!g.MediaRecorder || !MediaRecorder.isTypeSupported) return null; var L = (aud ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus'] : []).concat(['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp8', 'video/webm']); for (var i = 0; i < L.length; i++) if (MediaRecorder.isTypeSupported(L[i])) return L[i]; return null; };
+  var LOGO = null, loadLogo = function () { return LOGO ? Promise.resolve() : new Promise(function (ok) { var im = new Image(); im.onload = function () { LOGO = im; ok(); }; im.onerror = function () { ok(); }; im.src = '/myriderku-logo-w.png'; }); };
   var loadQR = function () { return g.qrcode ? Promise.resolve() : new Promise(function (ok) { var s = d.createElement('script'); s.src = '/qrcode.js'; s.onload = s.onerror = function () { ok(); }; d.head.appendChild(s); }); };
   var wrap = function (x, t, mw) { var w = String(t || '').split(/\s+/), out = [], l = ''; w.forEach(function (k) { var q = l ? l + ' ' + k : k; if (l && x.measureText(q).width > mw) { out.push(l); l = k; } else l = q; }); if (l) out.push(l); return out.slice(0, 3); };
 
   /* files: senarai File video; o: {url, cta, endSec}; onProg(teks) */
   function join(files, o, ac, onProg) {
-    return loadQR().then(function () { return new Promise(function (ok, bad) {
+    return Promise.all([loadQR(), loadLogo()]).then(function () { return new Promise(function (ok, bad) {
       var withA = !!(ac && ac.createMediaStreamDestination), type = pickType(withA); if (!type) return bad(new Error('Telefon ini tidak menyokong rakaman video.'));
       var W = 720, H = 1280, c = d.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), F = ' system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
       var dest = withA ? ac.createMediaStreamDestination() : null, endT = o.endSec || 3, qr = null;
       try { if (g.qrcode && o.url) { qr = g.qrcode(0, 'M'); qr.addData(String(o.url)); qr.make(); } } catch (e) { qr = null; }
       var vids = files.map(function (f) { var v = d.createElement('video'); v.src = URL.createObjectURL(f); v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); if (withA) { try { ac.createMediaElementSource(v).connect(dest); } catch (e) {} } else v.muted = true; return v; });
       var cover = function (v) { var vw = v.videoWidth || W, vh = v.videoHeight || H, r = Math.max(W / vw, H / vh); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.drawImage(v, (W - vw * r) / 2, (H - vh * r) / 2, vw * r, vh * r); };
+      /* 🔒 Logo rasmi MYRIDERKU dikunci di atas setiap klip (AI tidak melukis logo — kita letak logo sebenar) */
+      var mark = function () { var lw = 250, lh = LOGO ? lw * LOGO.height / LOGO.width : 40; x.save(); x.fillStyle = 'rgba(19,33,60,.72)'; x.beginPath(); if (x.roundRect) x.roundRect(28, 34, lw + 36, lh + 26, 18); else x.rect(28, 34, lw + 36, lh + 26); x.fill();
+        if (LOGO) x.drawImage(LOGO, 46, 47, lw, lh); else { x.fillStyle = '#fff'; x.font = '900 34px' + F; x.textAlign = 'left'; x.fillText('MYRIDERKU', 46, 80); } x.restore(); };
       var endCard = function (p) {
         var gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#13213C'); gr.addColorStop(1, '#7A0A16'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-        x.globalAlpha = Math.min(1, p * 3); x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '900 46px' + F; x.fillText('MYRIDERKU', W / 2, 170);
+        x.globalAlpha = Math.min(1, p * 3); x.textAlign = 'center'; x.fillStyle = '#fff'; if (LOGO) { var ew = 460, eh = ew * LOGO.height / LOGO.width; x.drawImage(LOGO, (W - ew) / 2, 120, ew, eh); } else { x.font = '900 46px' + F; x.fillText('MYRIDERKU', W / 2, 170); }
         x.font = '900 44px' + F; wrap(x, o.cta || 'Imbas & pesan sekarang', W - 100).forEach(function (l, i) { x.fillText(l, W / 2, 290 + i * 56); });
         var qs = 400, qx = (W - qs) / 2, qy = 470; x.fillStyle = '#fff'; x.fillRect(qx - 24, qy - 24, qs + 48, qs + 48);
         if (qr) { var n = qr.getModuleCount(), cl = qs / n; x.fillStyle = '#111'; for (var r = 0; r < n; r++) for (var cc = 0; cc < n; cc++) if (qr.isDark(r, cc)) x.fillRect(qx + cc * cl, qy + r * cl, Math.ceil(cl), Math.ceil(cl)); }
@@ -39,7 +43,7 @@
         cur.onended = function () { i++; next(); }; cur.onerror = function () { i++; next(); };
         cur.currentTime = 0; var pr = cur.play(); if (pr && pr.catch) pr.catch(function () { i++; next(); });
       };
-      var draw = function () { if (cur && cur.readyState >= 2) cover(cur); raf = rec.state === 'recording' ? setTimeout(draw, 33) : null; };
+      var draw = function () { if (cur && cur.readyState >= 2) { cover(cur); mark(); } raf = rec.state === 'recording' ? setTimeout(draw, 33) : null; };
       Promise.all(vids.map(function (v) { return new Promise(function (r) { if (v.readyState >= 1) return r(); v.onloadedmetadata = function () { r(); }; v.onerror = function () { r(); }; setTimeout(r, 6000); }); })).then(function () {
         (ac && ac.resume ? ac.resume() : Promise.resolve()).catch(function () {}).then(function () { rec.start(500); t0 = performance.now(); draw(); next(); });
       });

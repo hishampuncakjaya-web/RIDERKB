@@ -41,7 +41,23 @@
   var CTA = ['Muat turun MYRIDERKU sekarang — pautan di bio!', 'Imbas kod QR / tekan pautan, terus pesan!', 'Cuba hari ni, sokong peniaga tempatan!', 'Jangan tunggu, pesan sekarang di MYRIDERKU!'];
   var RCTA = ['Daftar jadi Rider MYRIDERKU — pautan di bio!', 'Tekan pautan, daftar Rider hari ni!'];
   var GAYA = { ugc: ['UGC', 'authentic UGC smartphone selfie style, handheld, natural lighting, real home/street setting'], iklan: ['Iklan', 'polished commercial ad style, cinematic lighting, smooth camera moves, shallow depth of field'], pov: ['POV', 'first-person POV smartphone shots, hands visible, immersive'] };
-  var WATAK = { tiada: ['Tiada', null], lelaki: ['Lelaki', 'a friendly Malaysian man in his 20s-30s, casual modest outfit'], perempuan: ['Perempuan', 'a friendly Malaysian woman in her 20s-30s, wearing a modest outfit and hijab'] };
+  var WATAK = { rawak: ['🎲 Rawak', 'R'], perempuan: ['Muslimah', 'P'], lelaki: ['Muslimin', 'L'], tiada: ['Tiada', null] };
+  /* 👗 Watak sentiasa bertukar (tiada ulangan berturut), sopan & Islamik: aurat ditutup, pakaian longgar, kemas & sedap mata memandang */
+  var MUSLIMAH = ['a cheerful Malay Muslim woman in her mid-20s, soft dusty-pink bawal hijab neatly pinned, loose cream baju kurung moden, light natural makeup',
+    'a warm Malay Muslim mother in her 30s, navy blue shawl hijab covering the chest, loose long-sleeved maxi dress, gentle smile',
+    'a confident young Muslimah professional in her late 20s, beige instant hijab, loose long cardigan over a long-sleeved blouse and wide trousers',
+    'a friendly Muslimah university student, sage-green bawal hijab, loose long-sleeved tunic and long skirt, minimal makeup',
+    'an elegant Malay Muslim woman in her 30s, maroon chiffon shawl hijab, loose kebaya-style long dress with long sleeves',
+    'a sweet Muslimah in her early 20s, lilac square hijab, oversized long-sleeved knit top and loose palazzo pants',
+    'a cheerful Muslimah home-cook in her 40s, black tudung sarung, loose batik long-sleeved blouse, apron in the kitchen',
+    'a stylish Muslimah in her late 20s, white satin shawl hijab, loose emerald long jubah with long sleeves'];
+  var MUSLIMIN = ['a friendly Malay Muslim man in his late 20s, neat short beard, white kopiah, loose long-sleeved light-blue baju Melayu',
+    'a smart young Muslim man in his 20s, neat haircut, long-sleeved navy polo, loose chino trousers, polite smile',
+    'a cheerful Malay Muslim father in his 30s, trimmed beard, long-sleeved batik shirt, songkok optional, warm expression',
+    'a young Muslim man in his early 20s, clean-shaven, loose long-sleeved grey kurta, friendly and energetic',
+    'a calm Malay Muslim man in his 30s, neat beard, black kopiah, long-sleeved maroon jubah, gentle smile',
+    'a Malay Muslim delivery rider in his 20s, plain red riding jacket with long sleeves, plain red helmet in hand, neat appearance'];
+  var persona = function (w) { if (!w) return 'no on-screen person (voice-over narrator only)'; var g2 = w === 'R' ? (Math.random() < .55 ? 'P' : 'L') : w; return g2 === 'P' ? pick(MUSLIMAH, 'wp') : pick(MUSLIMIN, 'wl'); };
   var LOG = { std: ['Standard', 'standard Malaysian Malay'], utara: ['Utara', 'Northern Malaysian (Kedah/Penang) Malay dialect'], kel: ['Kelantan', 'Kelantanese Malay dialect'], ns: ['N. Sembilan', 'Negeri Sembilan Malay dialect'] };
   var CSS = '.sk-ov{position:fixed;inset:0;z-index:2147480100;background:rgba(15,27,61,.55);display:flex;align-items:flex-end;justify-content:center}'
     + '.sk-s{background:#fff;color:#0F1B3D;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'
@@ -69,7 +85,7 @@
     var k = K[o.kat] || K.app, nm = (o.nama || '').trim() || (o.kat === 'rider' ? 'Rider MYRIDERKU' : o.kat === 'app' ? 'MYRIDERKU' : 'kedai kami'), f = function (t) { t = t.replace(/\{N\}/g, nm); return t.charAt(0).toUpperCase() + t.slice(1); };
     var s = { hook: f(pick(k.h, o.kat + 'h')), masalah: f(pick(k.m, o.kat + 'm')), sol: f(pick(k.p, o.kat + 'p')), cta: pick(o.kat === 'rider' ? RCTA : CTA, o.kat === 'rider' ? 'rc' : 'c') };
     var dur = o.dur || 12, sc = dur <= 8 ? [2, 2, 2, 2] : [3, 3, 3, 3], t = 0, tm = sc.map(function (x) { var a = t; t += x; return a + '-' + t + 's'; });
-    var w = WATAK[o.watak] || WATAK.tiada, gy = GAYA[o.gaya] || GAYA.ugc, lg = LOG[o.log] || LOG.std, who = w[1] ? w[1] : 'no on-screen person (voice-over narrator only)';
+    var w = WATAK[o.watak] || WATAK.tiada, gy = GAYA[o.gaya] || GAYA.ugc, lg = LOG[o.log] || LOG.std, who = !w[1] ? persona(null) : persona(w[1]) + '. Modest Islamic appearance: aurat fully covered, loose non-transparent clothing, polite gestures, no physical contact between men and women';
     var prompt = 'Create a vertical 9:16 video, about ' + t + ' seconds, ' + gy[1] + ', set in Malaysia.\n'
       + 'Subject: ' + nm + ' — ' + k.v + '.\n'
       + 'Character: ' + who + '. Keep the same character and look in every scene.\n'
@@ -78,7 +94,7 @@
       + 'Scene 2 (' + tm[1] + ') PROBLEM — show the everyday frustration realistically. Line: "' + s.masalah + '"\n'
       + 'Scene 3 (' + tm[2] + ') SOLUTION — show ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'the product/service clearly, then a local delivery rider arriving at the door') + '. Line: "' + s.sol + '"\n'
       + 'Scene 4 (' + tm[3] + ') CALL TO ACTION — person smiles at camera holding a smartphone. Line: "' + s.cta + '"\n\n'
-      + 'Rules: no prices, no discount claims, no other brands or logos, no on-screen text or subtitles, no medical or income guarantees, family-friendly, modest clothing.'
+      + 'Rules: no prices, no discount claims, no logos or brand names drawn on clothing, bags or signs (the official MYRIDERKU logo is added afterwards), delivery rider wears a plain red jacket, no on-screen text or subtitles, no medical or income guarantees, family-friendly, Islamic-modest clothing, halal-friendly setting.'
       + (o.gambar ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : '');
     var skrip = '🎣 HOOK: ' + s.hook + '\n😩 MASALAH: ' + s.masalah + '\n✅ PENYELESAIAN: ' + s.sol + '\n👉 CTA: ' + s.cta;
     var tag = { makanan: '#MakanSedap #FoodMalaysia', runcit: '#BarangDapur #KedaiRuncit', fesyen: '#FesyenMuslimah #OOTDMalaysia', kecantikan: '#Skincare #CantikSelalu', servis: '#HantarBarang #Servis', rider: '#KerjaPartTime #RiderMalaysia', app: '#AppMalaysia #SokongLokal' }[o.kat] || '';
@@ -89,7 +105,7 @@
     /* Google Flow (Veo) menjana 8 saat setiap klip → 2 klip × 8s, setiap klip 2 ayat sahaja supaya tidak tergesa-gesa */
     var head = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
       + 'Character: ' + who + '. Same character, same outfit and same setting as the other clip.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly and clearly, lip-sync if a person speaks.\n\n';
-    var rules = '\n\nRules: no prices, no discount claims, no other brands or logos, no on-screen text or subtitles, no medical or income guarantees, family-friendly, modest clothing.';
+    var rules = '\n\nRules: no prices, no discount claims, no logos or brand names drawn on clothing, bags or signs (the official MYRIDERKU logo is added afterwards), delivery rider wears a plain red jacket, no on-screen text or subtitles, no medical or income guarantees, family-friendly, Islamic-modest clothing, halal-friendly setting.';
     var p1 = head + 'Clip 1 of 2.\n0-4s HOOK — close-up, expressive reaction to camera. Line: "' + s.hook + '"\n4-8s PROBLEM — show the everyday frustration realistically. Line: "' + s.masalah + '"' + rules;
     var p2 = head + 'Clip 2 of 2 (continues clip 1).\n0-5s SOLUTION — ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'show the product clearly, then a local delivery rider arriving at the door') + '. Line: "' + s.sol + '"\n5-8s CALL TO ACTION — smiles at camera holding a smartphone. Line: "' + s.cta + '"' + rules
       + (o.gambar ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : '');
@@ -107,7 +123,7 @@
   function open(o0) {
     o0 = o0 || {}; var role = o0.role || 'customer';
     if (!d.getElementById('skCss')) { var st0 = d.createElement('style'); st0.id = 'skCss'; st0.textContent = CSS; d.head.appendChild(st0); }
-    var st = { kat: o0.kat || (role === 'rider' ? 'rider' : role === 'vendor' ? 'makanan' : 'app'), gaya: 'ugc', watak: 'perempuan', log: 'std', dur: 12, gambar: role === 'vendor', url: o0.url || null }, res = null;
+    var st = { kat: o0.kat || (role === 'rider' ? 'rider' : role === 'vendor' ? 'makanan' : 'app'), gaya: 'ugc', watak: 'rawak', log: 'std', dur: 12, gambar: role === 'vendor', url: o0.url || null }, res = null;
     var chips = function (id, obj, cur) { return '<div class="sk-ch" id="' + id + '">' + Object.keys(obj).map(function (k) { return '<button type="button" data-v="' + k + '"' + (k === cur ? ' class="on"' : '') + '>' + esc(obj[k].l || obj[k][0]) + '</button>'; }).join('') + '</div>'; };
     var ov = d.createElement('div'); ov.className = 'sk-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = '<div class="sk-s"><div class="sk-h"><b>🎬 Skrip Video AI</b><button type="button" class="sk-x" aria-label="Tutup">✕</button></div>'
