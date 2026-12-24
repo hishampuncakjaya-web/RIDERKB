@@ -48,7 +48,7 @@
 
   function open(o0) {
     o0 = o0 || {}; var files = [], blobUrl = null;
-    var ov = d.createElement('div'); ov.className = 'vk-ov'; ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(13,20,40,.55);display:flex;align-items:flex-end;justify-content:center';
+    var ov = d.createElement('div'); ov.className = 'gb-ov'; ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(13,20,40,.55);display:flex;align-items:flex-end;justify-content:center';
     ov.innerHTML = '<div style="background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 26px;color:#0F1B3D;font:15px system-ui,sans-serif">'
       + '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🎞️ Gabung klip + QR</b><button type="button" data-x style="width:36px;height:36px;border-radius:50%;border:0;background:#F1F3F7;font-size:18px">✕</button></div>'
       + '<p style="color:#5B6478;font-size:13.5px">Pilih semua klip yang dimuat turun dari Google Flow (boleh pilih sekali gus). App menyusun ikut masa muat turun — Babak 1 dahulu; tekan ✕ untuk buang jika salah. App akan menyambungnya dan menambah kad akhir dengan QR pautan anda.</p>'
