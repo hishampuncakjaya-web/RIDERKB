@@ -62,7 +62,7 @@
       var qr = null; try { if (g.qrcode && o.url) { qr = g.qrcode(0, 'M'); qr.addData(String(o.url)); qr.make(); } } catch (e) { qr = null; }
       var ease = function (p) { p = Math.max(0, Math.min(1, p)); return 1 - Math.pow(1 - p, 3); };
       var cover = function (im, z, dx, dy) { var s = Math.max(W / im.width, H / im.height) * z, w = im.width * s, h = im.height * s; x.drawImage(im, (W - w) / 2 + dx, (H - h) / 2 + dy, w, h); };
-      var SC = o.scenes && o.scenes.length === 3 ? o.scenes : null, TAG = ['', 'MASALAH', 'PENYELESAIAN'];
+      var SC = o.scenes && (o.scenes.length === 3 || o.scenes.length === 5) ? o.scenes : null, NS = SC ? SC.length : 3, TAG = NS === 5 ? ['', 'MASALAH', 'BAYANGKAN', 'KITA SAMA', 'PENYELESAIAN'] : ['', 'MASALAH', 'PENYELESAIAN'];
       var ctaT = SC ? Math.max(2, T * .25) : Math.max(1.6, Math.min(3, T * .3)), bodyT = T - ctaT, seg = bodyT / n;
       var frame = function (t) {
         // latar: gambar (Ken Burns + resap silang) atau gradien jenama
@@ -82,13 +82,13 @@
         x.fillStyle = '#fff'; x.font = '900 34px' + F; x.fillText('MYRIDERKU', 56, 72);
         // tajuk & sub (masuk perlahan) — mod 4 babak: Hook → Masalah → Penyelesaian, setiap satu masuk & keluar
         var fs = V ? 58 : 62, ttl = o.title, sub = o.sub, a, tag = '';
-        if (SC) { var sl = bodyT / 3, si = Math.min(2, Math.floor(Math.min(t, bodyT - .001) / sl)), st2 = t - si * sl; ttl = SC[si]; sub = ''; tag = TAG[si]; a = Math.min(ease(st2 / .45), t < bodyT ? Math.min(1, (sl - st2) / .25 + (si === 2 ? 1 : 0)) : 1); fs = V ? 54 : 58; }
+        if (SC) { var sl = bodyT / NS, si = Math.min(NS - 1, Math.floor(Math.min(t, bodyT - .001) / sl)), st2 = t - si * sl; ttl = SC[si]; sub = ''; tag = TAG[si]; a = Math.min(ease(st2 / .45), t < bodyT ? Math.min(1, (sl - st2) / .25 + (si === NS - 1 ? 1 : 0)) : 1); fs = V ? 54 : 58; }
         else a = ease(t / .7);
         x.save(); x.globalAlpha = t < bodyT ? Math.max(0, a) : Math.max(0, 1 - (t - bodyT) / .4); x.translate(0, (1 - Math.min(1, a)) * 40);
         x.textAlign = 'center'; x.font = '900 ' + fs + 'px' + F;
         var ls = wrap(x, ttl, W - 100); while (ls.length > 3 && fs > 40) { fs -= 6; x.font = '900 ' + fs + 'px' + F; ls = wrap(x, ttl, W - 100); }
         var y0 = H * (V ? .64 : .68) - (ls.length - 1) * fs * .6;
-        if (tag) { x.font = '900 26px' + F; var tw = x.measureText(tag).width + 40; x.fillStyle = tag === 'MASALAH' ? '#F59E0B' : '#22C55E'; x.beginPath(); x.roundRect ? x.roundRect(W / 2 - tw / 2, y0 - fs - 46, tw, 44, 22) : x.rect(W / 2 - tw / 2, y0 - fs - 46, tw, 44); x.fill(); x.fillStyle = '#0F1B3D'; x.fillText(tag, W / 2, y0 - fs - 15); x.font = '900 ' + fs + 'px' + F; }
+        if (tag) { x.font = '900 26px' + F; var tw = x.measureText(tag).width + 40; x.fillStyle = tag === 'MASALAH' || tag === 'BAYANGKAN' ? '#F59E0B' : tag === 'KITA SAMA' ? '#60A5FA' : '#22C55E'; x.beginPath(); x.roundRect ? x.roundRect(W / 2 - tw / 2, y0 - fs - 46, tw, 44, 22) : x.rect(W / 2 - tw / 2, y0 - fs - 46, tw, 44); x.fill(); x.fillStyle = '#0F1B3D'; x.fillText(tag, W / 2, y0 - fs - 15); x.font = '900 ' + fs + 'px' + F; }
         x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 16;
         ls.forEach(function (l, j) { x.fillText(l, W / 2, y0 + j * fs * 1.18); });
         if (sub) { x.font = '700 ' + (V ? 30 : 32) + 'px' + F; x.fillStyle = '#FFD7A8'; wrap(x, sub, W - 120).forEach(function (l, j) { x.fillText(l, W / 2, y0 + ls.length * fs * 1.18 + 18 + j * 40); }); }
@@ -118,16 +118,16 @@
   function open(o0) {
     o0 = o0 || {}; var role = DEF[o0.role] ? o0.role : 'customer', df = DEF[role];
     if (!d.getElementById('vkCss')) { var s = d.createElement('style'); s.id = 'vkCss'; s.textContent = CSS; d.head.appendChild(s); }
-    var st = { imgs: [], ar: '916', dur: 10, url: o0.url || null, mode: o0.skrip || g.MRKSkrip ? 'babak' : 'ringkas', mood: 'ceria' }, blobUrl = null;
+    var st = { imgs: [], ar: '916', dur: 10, url: o0.url || null, mode: o0.mode || (o0.skrip || g.MRKSkrip ? 'babak' : 'ringkas'), mood: 'ceria' }, blobUrl = null;
     var ov = d.createElement('div'); ov.className = 'vk-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = '<div class="vk-s"><div class="vk-h"><b>🎞️ Video Kilat</b><button type="button" class="vk-x" aria-label="Tutup">✕</button></div>'
       + '<p class="vk-p">Siap dalam beberapa saat — terus kongsi ke WhatsApp Status, TikTok atau Reels. Percuma, dijana dalam telefon anda.</p>'
       + '<label class="vk-l">1. Gambar (pilihan, sehingga 5)</label><div class="vk-ph" id="vkPh"></div><input type="file" id="vkF" accept="image/*" multiple hidden>'
       + '<label class="vk-l">2. Format</label><div class="vk-ch" id="vkAr"><button type="button" data-v="916" class="on">📱 9:16 Status/Reels</button><button type="button" data-v="169">🖥️ 16:9 Facebook</button></div>'
-      + '<label class="vk-l">3. Durasi</label><div class="vk-ch" id="vkDu"><button type="button" data-v="5">5s</button><button type="button" data-v="8">8s</button><button type="button" data-v="10" class="on">10s</button><button type="button" data-v="15">15s</button></div>'
+      + '<label class="vk-l">3. Durasi</label><div class="vk-ch" id="vkDu"><button type="button" data-v="5">5s</button><button type="button" data-v="8">8s</button><button type="button" data-v="10" class="on">10s</button><button type="button" data-v="15">15s</button><button type="button" data-v="20">20s</button></div>'
       + '<label class="vk-l">4. Muzik latar (percuma)</label><div class="vk-ch" id="vkMu"><button type="button" data-v="">🔇 Tiada</button><button type="button" data-v="ceria" class="on">😄 Ceria</button><button type="button" data-v="santai">🌙 Santai</button><button type="button" data-v="bertenaga">⚡ Bertenaga</button></div>'
-      + '<label class="vk-l">5. Jenis video</label><div class="vk-ch" id="vkMo"><button type="button" data-v="babak"' + (st.mode === 'babak' ? ' class="on"' : '') + '>🎬 4 Babak (Hook → CTA)</button><button type="button" data-v="ringkas"' + (st.mode === 'ringkas' ? ' class="on"' : '') + '>✨ Ringkas</button></div>'
-      + '<div id="vkBb"><label class="vk-l" for="vkH">🎣 Hook</label><input class="vk-in" id="vkH" maxlength="80"><label class="vk-l" for="vkMs">😩 Masalah</label><input class="vk-in" id="vkMs" maxlength="90"><label class="vk-l" for="vkPy">✅ Penyelesaian</label><input class="vk-in" id="vkPy" maxlength="110"><label class="vk-l" for="vkC">👉 CTA</label><input class="vk-in" id="vkC" maxlength="70">'
+      + '<label class="vk-l">5. Jenis video</label><div class="vk-ch" id="vkMo"><button type="button" data-v="babak"' + (st.mode === 'babak' ? ' class="on"' : '') + '>🎬 4 Babak</button><button type="button" data-v="cerita"' + (st.mode === 'cerita' ? ' class="on"' : '') + '>💬 6 Babak (cerita)</button><button type="button" data-v="ringkas"' + (st.mode === 'ringkas' ? ' class="on"' : '') + '>✨ Ringkas</button></div>'
+      + '<div id="vkBb"><label class="vk-l" for="vkH">🎣 Hook</label><input class="vk-in" id="vkH" maxlength="80"><label class="vk-l" for="vkMs">😩 Masalah</label><input class="vk-in" id="vkMs" maxlength="90"><div id="vkCr"><label class="vk-l" for="vkAg">😣 Bayangkan (Agitate)</label><input class="vk-in" id="vkAg" maxlength="90"><label class="vk-l" for="vkRl">🤝 Kita sama (Relatable)</label><input class="vk-in" id="vkRl" maxlength="90"></div><label class="vk-l" for="vkPy">✅ Penyelesaian</label><input class="vk-in" id="vkPy" maxlength="110"><label class="vk-l" for="vkC">👉 CTA</label><input class="vk-in" id="vkC" maxlength="70">'
       + (g.MRKSkrip ? '<button type="button" class="vk-x" id="vkRn" style="width:auto;padding:0 14px;margin-top:8px;font-weight:800;font-size:13.5px">🎲 Skrip lain (auto)</button>' : '') + '</div>'
       + '<div id="vkRk"><label class="vk-l" for="vkT">Tajuk</label><input class="vk-in" id="vkT" maxlength="60">'
       + '<label class="vk-l" for="vkS">Ayat kecil</label><input class="vk-in" id="vkS" maxlength="80"></div>'
@@ -137,11 +137,11 @@
     var $ = function (id) { return ov.querySelector('#' + id); }, msg = function (t) { $('vkM').textContent = t || ''; };
     $('vkT').value = o0.title || df.t; $('vkS').value = o0.sub || df.s;
     var KAT = { rider: 'rider', vendor: 'makanan', customer: 'app' };
-    var fill = function (sk) { if (!sk) return; $('vkH').value = sk.hook || ''; $('vkMs').value = sk.masalah || ''; $('vkPy').value = sk.sol || ''; $('vkC').value = sk.cta || ''; };
+    var fill = function (sk) { if (!sk) return; $('vkH').value = sk.hook || ''; $('vkMs').value = sk.masalah || ''; $('vkPy').value = sk.sol || ''; $('vkC').value = sk.cta || ''; $('vkAg').value = sk.agit || ''; $('vkRl').value = sk.rel || ''; };
     var auto = function () { if (g.MRKSkrip) fill(g.MRKSkrip.build({ kat: o0.kat || KAT[role], nama: o0.nama || '' }).s); };
     if (o0.skrip) fill(o0.skrip); else auto();
     if ($('vkRn')) $('vkRn').onclick = auto;
-    var modeUi = function () { $('vkBb').style.display = st.mode === 'babak' ? '' : 'none'; $('vkRk').style.display = st.mode === 'babak' ? 'none' : ''; };
+    var modeUi = function () { var bb = st.mode !== 'ringkas'; $('vkBb').style.display = bb ? '' : 'none'; $('vkRk').style.display = bb ? 'none' : ''; $('vkCr').style.display = st.mode === 'cerita' ? '' : 'none'; };
     modeUi();
     var drawPh = function () { var h = ''; for (var i = 0; i < 5; i++) { var im = st.imgs[i]; h += im ? '<div class="on" data-i="' + i + '" style="background-image:url(' + im.u + ')"><i>✕</i></div>' : '<div data-add="1">' + (i === st.imgs.length ? '＋' : '') + '</div>'; } $('vkPh').innerHTML = h; };
     drawPh();
@@ -157,9 +157,9 @@
     $('vkGo').onclick = function () {
       var b = this; b.disabled = true; $('vkOut').innerHTML = ''; msg('Menyediakan…');
       var AC = g.AudioContext || g.webkitAudioContext, ac = null; if (st.mood && AC) { try { ac = new AC(); if (ac.resume) ac.resume(); } catch (e) { ac = null; } }   // dicipta semasa ketikan (syarat pelayar untuk bunyi)
-      var bb = st.mode === 'babak', sc = bb ? [$('vkH').value.trim(), $('vkMs').value.trim(), $('vkPy').value.trim()] : null;
-      if (bb && sc.some(function (v) { return !v; })) { b.disabled = false; try { ac && ac.close(); } catch (e) {} return msg('Lengkapkan Hook, Masalah dan Penyelesaian (atau tekan 🎲 Skrip lain).'); }
-      var dur = bb && st.dur < 8 ? 8 : st.dur;
+      var bb = st.mode !== 'ringkas', cr = st.mode === 'cerita', sc = !bb ? null : cr ? [$('vkH').value.trim(), $('vkMs').value.trim(), $('vkAg').value.trim(), $('vkRl').value.trim(), $('vkPy').value.trim()] : [$('vkH').value.trim(), $('vkMs').value.trim(), $('vkPy').value.trim()];
+      if (bb && sc.some(function (v) { return !v; })) { b.disabled = false; try { ac && ac.close(); } catch (e) {} return msg('Lengkapkan semua babak (atau tekan 🎲 Skrip lain).'); }
+      var dur = cr && st.dur < 15 ? 20 : bb && st.dur < 8 ? 8 : st.dur;   // 6 babak perlu ≥15s supaya sempat dibaca
       Promise.all([urlP, qrP()]).then(function (r) {
         return render({ imgs: st.imgs.map(function (k) { return k.im; }), ar: st.ar, dur: dur, title: $('vkT').value.trim() || df.t, sub: $('vkS').value.trim(), url: r[0], em: df.em, scenes: sc, cta: bb ? $('vkC').value.trim() : '', ac: ac, mood: st.mood }, function (pc) { msg('🎬 Merakam video… ' + pc + '% (jangan tutup skrin)'); });
       }).then(function (blob) {
