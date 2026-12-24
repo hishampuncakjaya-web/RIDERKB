@@ -107,7 +107,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=161"></script><script src="mrk-selesa.js?v=1" defer></script>
+<script src="v81-callables.js?v=162"></script><script src="mrk-selesa.js?v=1" defer></script><script src="mrk-ramal.js?v=1" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -280,6 +280,7 @@ async function home(){
     if(last) h+=`<a class="mk-track" href="customer-shop.html?v=${encodeURIComponent(last.v)}&o=${encodeURIComponent(last.o)}">${SV(IC.track,18)} <b>Pesanan anda sedang berjalan</b><span>Lihat status ›</span></a>`;
     if(!query&&activeCat==='Semua'){
       if(FF.menuKegemaran&&window.MRKFav&&RKB.auth&&RKB.auth.currentUser&&!RKB.auth.currentUser.isAnonymous) h+='<button type="button" class="pk-card" id="fvBtn" onclick="MRKFav.open(function(v,i){location.href=\'customer-shop.html?kedai=\'+encodeURIComponent(v)+\'&p=\'+encodeURIComponent(i)})"><span class="pk-i">❤️</span><span><b>Menu Kegemaran</b><small>Menu yang anda simpan · tahu bila ada Flash Sale</small></span><i>›</i></button>';
+      h+='<div id="pmBox"></div>';
       h+='<div id="bjBox"></div>';   /* 💰 Bajet Saya */
       const RH=roList().filter(x=>shops[x.v]&&shops[x.v].suspended!==true).slice(0,3); roNow=RH;
       if(RH.length) h+=`<div class="mk-h">${SV(IC.again,18)} Pesan semula</div><div class="mk-ros">${RH.map((x,i)=>`<div class="mk-ro"><div><b>${esc(shops[x.v].name)}</b><span>${esc(x.t||'Pesanan lepas')}</span></div><button type="button" class="btn sm" data-ro="${i}" ${shops[x.v].open?'':'disabled'}>${shops[x.v].open?'Pesan semula':'Tutup'}</button></div>`).join('')}</div>`;
@@ -293,6 +294,7 @@ async function home(){
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>';
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
     view(h);
+    if(window.MRKPelan&&document.getElementById('pmBox')&&RKB.auth&&RKB.auth.currentUser&&!RKB.auth.currentUser.isAnonymous){ loadFF().then(()=>{const b=document.getElementById('pmBox'); if(!b||!FF.pelanMakan) return; b.innerHTML='<button type="button" class="pk-card"><span class="pk-i">🗓️</span><span><b>Pelan Makan Mingguan</b><small>Susun menu Isnin–Ahad · peringatan waktu makan</small></span><i>›</i></button>'; b.firstChild.onclick=()=>MRKPelan.open((v,i)=>{location.href='customer-shop.html?kedai='+encodeURIComponent(v)+'&p='+encodeURIComponent(i)});}).catch(()=>{}); }
     if(window.MRKBajet&&document.getElementById('bjBox')){ loadFF().then(()=>MRKBajet.mount(document.getElementById('bjBox'),me,async(v,id)=>{ await openShop(v); if(menu[id]&&uid===v){ cart[id]=1; drawMenu(); toast('💰 Ditambah ke troli. Semak & checkout.') } },!!FF.bajetSaya)).catch(()=>{}); }
     /* ✨ Suasana hidup — data sebenar sahaja */
     if(window.MRKHidup&&!query&&activeCat==='Semua'){ try{

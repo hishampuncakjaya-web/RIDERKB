@@ -1086,6 +1086,10 @@ exports.rajaJemput = onCall({ region: REGION }, require("./raja")(db, requireAut
 /* ✨ Untuk Anda + 💛 Kami Rindu Anda (untuk.js) — suis untukAnda / kamiRindu, lalai MATI. Tiada wang disentuh. */
 const untukM = require("./untuk")(db, requireAuth, isAdmin, { feat, push });
 exports.untukAnda = onCall({ region: REGION }, untukM.api.untukAnda);
+const ramal = require("./ramal")(db, requireAuth, { feat, push });   /* 📈 Ramalan Sibuk · 🗓️ Pelan Makan */
+exports.ramalanSibuk = onCall({ region: REGION }, ramal.ramalanSibuk);
+exports.pelanMakan = onCall({ region: REGION }, ramal.pelanMakan);
+exports.pelanRemind = onSchedule({ schedule: "30 7,11,17 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await ramal.pelanRemind(Date.now()); });
 exports.rinduHarian = onSchedule({ schedule: "47 11 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300 }, async () => { await untukM.rindu(Date.now()); });
 /* 📈 Laporan Mingguan Vendor (laporan.js, suis laporanMingguan) + 🚀 Pusat Pelancaran Bandar (bandar.js, Admin sahaja, baca sahaja). */
 const laporanM = require("./laporan")(db, requireAuth, isAdmin, { feat, push });

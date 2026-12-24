@@ -102,6 +102,8 @@ const FEATURES = [
     needs: 'Paparan sahaja; pilihan disimpan pada peranti.' },
   { k: 'petaKedai', label: '🗺️ Peta Kedai Buka Sekarang (pin kedai sebenar yang buka & berlokasi; tekan → buka kedai)', built: true, def: false,
     needs: 'Peta OpenStreetMap (Leaflet) sedia ada.' },
+  { k: 'ramalanSibuk', label: '📈 Ramalan Sibuk Vendor (sejarah kedai sendiri 8 minggu: jam puncak & item terlaris hari esok; perlu ≥ 20 pesanan)', built: true, def: false, needs: [] },
+  { k: 'pelanMakan', label: '🗓️ Pelan Makan Mingguan (susun menu Isnin–Ahad + peringatan notifikasi 7:30/11:30/17:30; TIADA pesanan/bayaran automatik; menu dipilih dari Menu Kegemaran)', built: true, def: false, needs: 'Hidupkan juga Menu Kegemaran (menuKegemaran).' },
   { k: 'rehatKedai', label: '⏸️ Rehat Sekejap Kedai (15/30/60 min, buka semula automatik, maks 4 kali sehari; pelayan sekat pesanan semasa rehat)', built: true, def: false, needs: [] },
   { k: 'menuKegemaran', label: '❤️ Menu Kegemaran (pelanggan tanda ❤️ item; senarai kegemaran + notifikasi bila item masuk Flash Sale)', built: true, def: false, needs: [] },
   { k: 'kongsiSyif', label: '🛡️ Kongsi Syif Rider (pautan status & lokasi semasa syif untuk keluarga; tamat bila offline/16 j; tiada butiran pelanggan)', built: true, def: false, needs: [] },
