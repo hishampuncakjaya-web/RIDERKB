@@ -12,7 +12,7 @@
     makanan: { l: '🍛 Makanan', v: 'delicious local Malaysian food, steam rising, close-up',
       h: ['Lapar tengah malam, tapi malas nak keluar?', 'Ni rahsia makan sedap tanpa beratur!', 'Korang pernah rasa {N}? Serius, jangan skip!', 'Hujan lebat, perut berbunyi… apa nak buat?'],
       m: ['Kedai jauh, parking susah, beratur pula lama.', 'Nak masak dah penat, order luar mahal caj macam-macam.', 'Teringin makan sedap, tapi tak sempat keluar rumah.'],
-      p: ['Sekarang {N} boleh pesan terus dalam MYRIDERKU — rider tempatan hantar sampai depan pintu.', 'Buka MYRIDERKU, pilih {N}, tekan pesan. Siap! Rider kawasan sendiri yang hantar.', '{N} dah ada dalam MYRIDERKU. Panas-panas sampai rumah.'] },
+      p: ['Sekarang boleh pesan dari {N} terus dalam MYRIDERKU — rider tempatan hantar sampai depan pintu.', 'Buka MYRIDERKU, pilih {N}, tekan pesan. Siap! Rider kawasan sendiri yang hantar.', '{N} dah ada dalam MYRIDERKU. Panas-panas sampai rumah.'] },
     runcit: { l: '🛒 Runcit', v: 'neat local grocery items, fresh produce, everyday household goods',
       h: ['Barang dapur habis waktu nak masak?', 'Stop! Jangan keluar rumah semata-mata nak beli gula.', 'Ni cara paling senang beli barang dapur.'],
       m: ['Nak ke kedai kena bersiap, panas, jalan sesak.', 'Lupa beli satu barang, kena patah balik lagi.', 'Anak kecil di rumah, susah nak keluar.'],
@@ -35,7 +35,7 @@
       p: ['Jadi Rider MYRIDERKU — online bila senang, terima pesanan kawasan sendiri, pendapatan terus ke wallet.', 'Daftar Rider MYRIDERKU, hantar pesanan jiran tetangga, kerja ikut masa sendiri.'] },
     app: { l: '📱 Promosi App', v: 'happy Malaysian family at home receiving a delivery at the door',
       h: ['Semua benda boleh sampai depan rumah?', 'App ni memang menyenangkan hidup!'],
-      m: ['Keluar beli barang makan masa, tenaga & minyak.', 'App lain banyak caj tersembunyi.'],
+      m: ['Keluar beli barang makan masa, tenaga & minyak.'],
       p: ['MYRIDERKU — makanan, barang & penghantaran tempatan dalam satu app. Rider dari kawasan sendiri.', 'Pesan apa saja di MYRIDERKU, sokong peniaga & rider tempatan.'] }
   };
   var CTA = ['Muat turun MYRIDERKU sekarang — pautan di bio!', 'Imbas kod QR / tekan pautan, terus pesan!', 'Cuba hari ni, sokong peniaga tempatan!', 'Jangan tunggu, pesan sekarang di MYRIDERKU!'];
@@ -57,7 +57,7 @@
   var pick = function (arr, key) { var last = -1; try { last = +localStorage.getItem('mrk_sk_' + key); } catch (e) {} var i = Math.floor(Math.random() * arr.length); if (arr.length > 1 && i === last) i = (i + 1) % arr.length; try { localStorage.setItem('mrk_sk_' + key, String(i)); } catch (e) {} return arr[i]; };
 
   function build(o) {
-    var k = K[o.kat] || K.app, nm = (o.nama || '').trim() || (o.kat === 'rider' ? 'Rider MYRIDERKU' : 'MYRIDERKU'), f = function (t) { return t.replace(/\{N\}/g, nm); };
+    var k = K[o.kat] || K.app, nm = (o.nama || '').trim() || (o.kat === 'rider' ? 'Rider MYRIDERKU' : o.kat === 'app' ? 'MYRIDERKU' : 'kedai kami'), f = function (t) { t = t.replace(/\{N\}/g, nm); return t.charAt(0).toUpperCase() + t.slice(1); };
     var s = { hook: f(pick(k.h, o.kat + 'h')), masalah: f(pick(k.m, o.kat + 'm')), sol: f(pick(k.p, o.kat + 'p')), cta: pick(o.kat === 'rider' ? RCTA : CTA, o.kat === 'rider' ? 'rc' : 'c') };
     var dur = o.dur || 12, sc = dur <= 8 ? [2, 2, 2, 2] : [3, 3, 3, 3], t = 0, tm = sc.map(function (x) { var a = t; t += x; return a + '-' + t + 's'; });
     var w = WATAK[o.watak] || WATAK.tiada, gy = GAYA[o.gaya] || GAYA.ugc, lg = LOG[o.log] || LOG.std, who = w[1] ? w[1] : 'no on-screen person (voice-over narrator only)';
@@ -112,7 +112,7 @@
         $('skP').onclick = function () { copy(res.prompt, 'Prompt'); };
         $('skC').onclick = function () { copy(res.kap, 'Kapsyen'); };
         if ($('skS')) $('skS').onclick = function () { navigator.share({ text: res.kap }).catch(function () {}); };
-        if ($('skV')) $('skV').onclick = function () { var r = res; close(); g.MRKVidKilat.open({ role: role, title: r.s.hook, sub: r.s.sol.replace(/\s*—.*$/, '').slice(0, 80), url: st.url }); };
+        if ($('skV')) $('skV').onclick = function () { var r = res; close(); g.MRKVidKilat.open({ role: role, title: r.s.hook, sub: r.s.sol.replace(/\s*—.*$/, '').slice(0, 80), url: st.url, skrip: r.s, kat: st.kat, nama: $('skN').value }); };
         $('skM').textContent = '✅ Siap. Tekan 🎲 untuk versi lain.';
         try { $('skOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
       });

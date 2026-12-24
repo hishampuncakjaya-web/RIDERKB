@@ -22,25 +22,48 @@
     + '.vk-m{margin-top:8px;font-size:13px;color:#55607A;min-height:18px}.vk-v{width:100%;margin-top:12px;border-radius:14px;background:#000;max-height:52vh}'
     + '.vk-a{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.vk-a button,.vk-a a{border:1.5px solid #0F1B3D;background:#fff;color:#0F1B3D;border-radius:12px;padding:12px;font-weight:800;font-size:14px;text-align:center;text-decoration:none}'
     + '.vk-a .pri{background:#0F1B3D;color:#fff}.vk-n{font-size:12px;color:#7A849A;margin-top:10px}';
-  var pickType = function () {
+  var pickType = function (aud) {
     if (!g.MediaRecorder || !MediaRecorder.isTypeSupported) return null;
-    var L = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    var L = aud ? ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'] : ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
     for (var i = 0; i < L.length; i++) if (MediaRecorder.isTypeSupported(L[i])) return L[i];
     return null;
   };
   var loadImg = function (f) { return new Promise(function (ok) { var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { ok({ im: im, u: u }); }; im.onerror = function () { URL.revokeObjectURL(u); ok(null); }; im.src = u; }); };
-  var wrap = function (x, t, maxW) { var w = String(t).split(/\s+/), out = [], l = ''; w.forEach(function (k) { var q = l ? l + ' ' + k : k; if (l && x.measureText(q).width > maxW) { out.push(l); l = k; } else l = q; }); if (l) out.push(l); return out.slice(0, 3); };
+  var wrap = function (x, t, maxW) { var w = String(t).split(/\s+/), out = [], l = ''; w.forEach(function (k) { var q = l ? l + ' ' + k : k; if (l && x.measureText(q).width > maxW) { out.push(l); l = k; } else l = q; }); if (l) out.push(l); return out.slice(0, 4); };
+
+  /* 🎵 Muzik latar dijana dalam telefon (Web Audio) — tiada lagu berlesen, tiada kos. mood: ceria | santai | bertenaga */
+  function music(ac, dest, mood, T) {
+    var M = { ceria: [116, [[60, 64, 67], [67, 71, 74], [69, 72, 76], [65, 69, 72]], 1], santai: [84, [[57, 60, 64], [65, 69, 72], [60, 64, 67], [67, 71, 74]], 0], bertenaga: [128, [[62, 65, 69], [70, 74, 77], [72, 76, 79], [69, 72, 76]], 2] }[mood] || null;
+    if (!M) return;
+    var bpm = M[0], beat = 60 / bpm, t0 = ac.currentTime + .05, mg = ac.createGain(); mg.gain.value = .0001; mg.connect(dest);
+    mg.gain.setValueAtTime(.0001, t0); mg.gain.exponentialRampToValueAtTime(.28, t0 + .4); mg.gain.setValueAtTime(.28, t0 + Math.max(.5, T - .9)); mg.gain.exponentialRampToValueAtTime(.0001, t0 + T);
+    var hz = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+    var tone = function (type, f, at, len, vol) { var o = ac.createOscillator(), gg = ac.createGain(); o.type = type; o.frequency.value = f; gg.gain.setValueAtTime(.0001, at); gg.gain.exponentialRampToValueAtTime(vol, at + .03); gg.gain.exponentialRampToValueAtTime(.0001, at + len); o.connect(gg); gg.connect(mg); o.start(at); o.stop(at + len + .05); };
+    var nb = ac.createBuffer(1, ac.sampleRate * .08, ac.sampleRate), nd = nb.getChannelData(0); for (var i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / nd.length);
+    var hat = function (at) { var s = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain(); s.buffer = nb; f.type = 'highpass'; f.frequency.value = 7000; gg.gain.value = .18; s.connect(f); f.connect(gg); gg.connect(mg); s.start(at); };
+    var kick = function (at) { var o = ac.createOscillator(), gg = ac.createGain(); o.frequency.setValueAtTime(140, at); o.frequency.exponentialRampToValueAtTime(45, at + .18); gg.gain.setValueAtTime(.9, at); gg.gain.exponentialRampToValueAtTime(.0001, at + .22); o.connect(gg); gg.connect(mg); o.start(at); o.stop(at + .25); };
+    for (var b = 0, at = t0; at < t0 + T; b++, at = t0 + b * beat) {
+      var ch = M[1][Math.floor(b / 4) % 4];
+      if (b % 4 === 0) { ch.forEach(function (m) { tone('triangle', hz(m), at, beat * 4, .05); }); tone('sine', hz(ch[0] - 24), at, beat * 2, .22); }
+      if (b % 4 === 2) tone('sine', hz(ch[0] - 24), at, beat * 2, .18);
+      if (M[2] >= 1) { kick(at); hat(at + beat / 2); }
+      if (M[2] >= 2 && b % 2) hat(at + beat / 4);
+      if (M[2] === 0 && b % 2 === 0) tone('sine', hz(ch[(b / 2) % 3] + 12), at, beat * 1.5, .04);
+      else if (M[2] >= 1) tone('square', hz(ch[b % 3] + 12), at + beat / 2, beat * .35, .015);
+    }
+  }
 
   /* Lukis & rakam video. o: {imgs:[Image], ar:'916'|'169', dur:s, title, sub, url, em} → Promise<Blob> */
   function render(o, onProg) {
     return new Promise(function (ok, bad) {
-      var type = pickType(); if (!type) return bad(new Error('Telefon ini tidak menyokong rakaman video. Cuba kemas kini Chrome.'));
+      var withA = !!(o.ac && o.mood && o.ac.createMediaStreamDestination), type = pickType(withA); if (!type) return bad(new Error('Telefon ini tidak menyokong rakaman video. Cuba kemas kini Chrome.'));
       var V = o.ar === '169', W = V ? 1280 : 720, H = V ? 720 : 1280, c = d.createElement('canvas'); c.width = W; c.height = H;
       var x = c.getContext('2d'), F = ' system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', imgs = o.imgs || [], T = o.dur, n = Math.max(1, imgs.length);
       var qr = null; try { if (g.qrcode && o.url) { qr = g.qrcode(0, 'M'); qr.addData(String(o.url)); qr.make(); } } catch (e) { qr = null; }
       var ease = function (p) { p = Math.max(0, Math.min(1, p)); return 1 - Math.pow(1 - p, 3); };
       var cover = function (im, z, dx, dy) { var s = Math.max(W / im.width, H / im.height) * z, w = im.width * s, h = im.height * s; x.drawImage(im, (W - w) / 2 + dx, (H - h) / 2 + dy, w, h); };
-      var ctaT = Math.max(1.6, Math.min(3, T * .3)), bodyT = T - ctaT, seg = bodyT / n;
+      var SC = o.scenes && o.scenes.length === 3 ? o.scenes : null, TAG = ['', 'MASALAH', 'PENYELESAIAN'];
+      var ctaT = SC ? Math.max(2, T * .25) : Math.max(1.6, Math.min(3, T * .3)), bodyT = T - ctaT, seg = bodyT / n;
       var frame = function (t) {
         // latar: gambar (Ken Burns + resap silang) atau gradien jenama
         if (imgs.length) {
@@ -57,27 +80,35 @@
         // jenama di atas
         x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = 'rgba(15,27,61,.55)'; var bw = V ? 290 : 300; x.beginPath(); x.roundRect ? x.roundRect(28, 28, bw, 64, 32) : x.rect(28, 28, bw, 64); x.fill();
         x.fillStyle = '#fff'; x.font = '900 34px' + F; x.fillText('MYRIDERKU', 56, 72);
-        // tajuk & sub (masuk perlahan)
-        var a = ease(t / .7), fs = V ? 58 : 62; x.save(); x.globalAlpha = t < bodyT ? a : Math.max(0, 1 - (t - bodyT) / .4); x.translate(0, (1 - a) * 40);
-        x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '900 ' + fs + 'px' + F; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 16;
-        var ls = wrap(x, o.title, W - 100), y0 = H * (V ? .66 : .7) - (ls.length - 1) * fs * .6;
+        // tajuk & sub (masuk perlahan) — mod 4 babak: Hook → Masalah → Penyelesaian, setiap satu masuk & keluar
+        var fs = V ? 58 : 62, ttl = o.title, sub = o.sub, a, tag = '';
+        if (SC) { var sl = bodyT / 3, si = Math.min(2, Math.floor(Math.min(t, bodyT - .001) / sl)), st2 = t - si * sl; ttl = SC[si]; sub = ''; tag = TAG[si]; a = Math.min(ease(st2 / .45), t < bodyT ? Math.min(1, (sl - st2) / .25 + (si === 2 ? 1 : 0)) : 1); fs = V ? 54 : 58; }
+        else a = ease(t / .7);
+        x.save(); x.globalAlpha = t < bodyT ? Math.max(0, a) : Math.max(0, 1 - (t - bodyT) / .4); x.translate(0, (1 - Math.min(1, a)) * 40);
+        x.textAlign = 'center'; x.font = '900 ' + fs + 'px' + F;
+        var ls = wrap(x, ttl, W - 100); while (ls.length > 3 && fs > 40) { fs -= 6; x.font = '900 ' + fs + 'px' + F; ls = wrap(x, ttl, W - 100); }
+        var y0 = H * (V ? .64 : .68) - (ls.length - 1) * fs * .6;
+        if (tag) { x.font = '900 26px' + F; var tw = x.measureText(tag).width + 40; x.fillStyle = tag === 'MASALAH' ? '#F59E0B' : '#22C55E'; x.beginPath(); x.roundRect ? x.roundRect(W / 2 - tw / 2, y0 - fs - 46, tw, 44, 22) : x.rect(W / 2 - tw / 2, y0 - fs - 46, tw, 44); x.fill(); x.fillStyle = '#0F1B3D'; x.fillText(tag, W / 2, y0 - fs - 15); x.font = '900 ' + fs + 'px' + F; }
+        x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 16;
         ls.forEach(function (l, j) { x.fillText(l, W / 2, y0 + j * fs * 1.18); });
-        x.font = '700 ' + (V ? 30 : 32) + 'px' + F; x.fillStyle = '#FFD7A8'; wrap(x, o.sub, W - 120).forEach(function (l, j) { x.fillText(l, W / 2, y0 + ls.length * fs * 1.18 + 18 + j * 40); });
+        if (sub) { x.font = '700 ' + (V ? 30 : 32) + 'px' + F; x.fillStyle = '#FFD7A8'; wrap(x, sub, W - 120).forEach(function (l, j) { x.fillText(l, W / 2, y0 + ls.length * fs * 1.18 + 18 + j * 40); }); }
         x.restore();
         // CTA: QR / pautan
         if (t >= bodyT) {
           var p = ease((t - bodyT) / .5); x.save(); x.globalAlpha = p; x.fillStyle = 'rgba(15,27,61,.9)'; x.fillRect(0, 0, W, H); x.textAlign = 'center'; x.fillStyle = '#fff';
           var qs = V ? 300 : 360, qy = V ? 120 : H * .26;
           if (qr) { var m = qr.getModuleCount(), cs = qs / (m + 4), qx = W / 2 - qs / 2; x.fillStyle = '#fff'; x.fillRect(qx, qy, qs, qs); x.fillStyle = '#0F1B3D'; for (var r = 0; r < m; r++) for (var cc = 0; cc < m; cc++) if (qr.isDark(r, cc)) x.fillRect(qx + (cc + 2) * cs, qy + (r + 2) * cs, Math.ceil(cs), Math.ceil(cs)); }
-          var ty = qr ? qy + qs + 80 : H * .45; x.fillStyle = '#fff'; x.font = '900 ' + (V ? 54 : 60) + 'px' + F; x.fillText(qr ? 'Imbas & pesan sekarang' : 'Cari MYRIDERKU', W / 2, ty);
+          var ty = qr ? qy + qs + 80 : H * .45; x.fillStyle = '#fff'; x.font = '900 ' + (V ? 54 : 60) + 'px' + F; var ct = o.cta || (qr ? 'Imbas & pesan sekarang' : 'Cari MYRIDERKU'); if (o.cta) { x.font = '900 ' + (V ? 44 : 48) + 'px' + F; var cl = wrap(x, ct, W - 90); cl.forEach(function (l, j) { x.fillText(l, W / 2, ty + j * 58); }); ty += (cl.length - 1) * 58; } else x.fillText(ct, W / 2, ty);
           x.font = '700 30px' + F; x.fillStyle = '#FFD7A8'; x.fillText(o.url ? String(o.url).replace(/^https?:\/\//, '').slice(0, 42) : 'riderkb-fe7e1.web.app', W / 2, ty + 56);
           x.restore();
         }
       };
       var st = c.captureStream ? c.captureStream(30) : null; if (!st) return bad(new Error('Rakaman video tidak disokong pada pelayar ini.'));
-      var rec, chunks = []; try { rec = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: V ? 3500000 : 3000000 }); } catch (e) { return bad(e); }
+      var tracks = st.getVideoTracks(); if (withA) { try { var ds = o.ac.createMediaStreamDestination(); music(o.ac, ds, o.mood, T); tracks = tracks.concat(ds.stream.getAudioTracks()); } catch (e) {} }
+      var ms = new MediaStream(tracks);
+      var rec, chunks = []; try { rec = new MediaRecorder(ms, { mimeType: type, videoBitsPerSecond: V ? 3500000 : 3000000 }); } catch (e) { return bad(e); }
       rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-      rec.onstop = function () { st.getTracks().forEach(function (k) { k.stop(); }); ok(new Blob(chunks, { type: type.split(';')[0] })); };
+      rec.onstop = function () { ms.getTracks().forEach(function (k) { k.stop(); }); try { o.ac && o.ac.close(); } catch (e) {} ok(new Blob(chunks, { type: type.split(';')[0] })); };
       frame(0); rec.start(250);
       var t0 = performance.now(), last = -1;
       (function loop(now) { var t = (now - t0) / 1000; if (t >= T) { frame(T); setTimeout(function () { rec.stop(); }, 120); return; } frame(t); var pc = Math.floor(t / T * 100); if (pc !== last) { last = pc; onProg && onProg(pc); } requestAnimationFrame(loop); })(t0);
@@ -87,34 +118,49 @@
   function open(o0) {
     o0 = o0 || {}; var role = DEF[o0.role] ? o0.role : 'customer', df = DEF[role];
     if (!d.getElementById('vkCss')) { var s = d.createElement('style'); s.id = 'vkCss'; s.textContent = CSS; d.head.appendChild(s); }
-    var st = { imgs: [], ar: '916', dur: 8, url: o0.url || null }, blobUrl = null;
+    var st = { imgs: [], ar: '916', dur: 10, url: o0.url || null, mode: o0.skrip || g.MRKSkrip ? 'babak' : 'ringkas', mood: 'ceria' }, blobUrl = null;
     var ov = d.createElement('div'); ov.className = 'vk-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = '<div class="vk-s"><div class="vk-h"><b>🎞️ Video Kilat</b><button type="button" class="vk-x" aria-label="Tutup">✕</button></div>'
       + '<p class="vk-p">Siap dalam beberapa saat — terus kongsi ke WhatsApp Status, TikTok atau Reels. Percuma, dijana dalam telefon anda.</p>'
       + '<label class="vk-l">1. Gambar (pilihan, sehingga 5)</label><div class="vk-ph" id="vkPh"></div><input type="file" id="vkF" accept="image/*" multiple hidden>'
       + '<label class="vk-l">2. Format</label><div class="vk-ch" id="vkAr"><button type="button" data-v="916" class="on">📱 9:16 Status/Reels</button><button type="button" data-v="169">🖥️ 16:9 Facebook</button></div>'
-      + '<label class="vk-l">3. Durasi</label><div class="vk-ch" id="vkDu"><button type="button" data-v="5">5s</button><button type="button" data-v="8" class="on">8s</button><button type="button" data-v="10">10s</button><button type="button" data-v="15">15s</button></div>'
-      + '<label class="vk-l" for="vkT">Tajuk</label><input class="vk-in" id="vkT" maxlength="60">'
-      + '<label class="vk-l" for="vkS">Ayat kecil</label><input class="vk-in" id="vkS" maxlength="80">'
+      + '<label class="vk-l">3. Durasi</label><div class="vk-ch" id="vkDu"><button type="button" data-v="5">5s</button><button type="button" data-v="8">8s</button><button type="button" data-v="10" class="on">10s</button><button type="button" data-v="15">15s</button></div>'
+      + '<label class="vk-l">4. Muzik latar (percuma)</label><div class="vk-ch" id="vkMu"><button type="button" data-v="">🔇 Tiada</button><button type="button" data-v="ceria" class="on">😄 Ceria</button><button type="button" data-v="santai">🌙 Santai</button><button type="button" data-v="bertenaga">⚡ Bertenaga</button></div>'
+      + '<label class="vk-l">5. Jenis video</label><div class="vk-ch" id="vkMo"><button type="button" data-v="babak"' + (st.mode === 'babak' ? ' class="on"' : '') + '>🎬 4 Babak (Hook → CTA)</button><button type="button" data-v="ringkas"' + (st.mode === 'ringkas' ? ' class="on"' : '') + '>✨ Ringkas</button></div>'
+      + '<div id="vkBb"><label class="vk-l" for="vkH">🎣 Hook</label><input class="vk-in" id="vkH" maxlength="80"><label class="vk-l" for="vkMs">😩 Masalah</label><input class="vk-in" id="vkMs" maxlength="90"><label class="vk-l" for="vkPy">✅ Penyelesaian</label><input class="vk-in" id="vkPy" maxlength="110"><label class="vk-l" for="vkC">👉 CTA</label><input class="vk-in" id="vkC" maxlength="70">'
+      + (g.MRKSkrip ? '<button type="button" class="vk-x" id="vkRn" style="width:auto;padding:0 14px;margin-top:8px;font-weight:800;font-size:13.5px">🎲 Skrip lain (auto)</button>' : '') + '</div>'
+      + '<div id="vkRk"><label class="vk-l" for="vkT">Tajuk</label><input class="vk-in" id="vkT" maxlength="60">'
+      + '<label class="vk-l" for="vkS">Ayat kecil</label><input class="vk-in" id="vkS" maxlength="80"></div>'
       + '<button type="button" class="vk-go" id="vkGo">🎬 Jana Video</button><div class="vk-m" id="vkM" aria-live="polite"></div><div id="vkOut"></div>'
       + '<p class="vk-n">Gunakan gambar milik anda sendiri. Semak video sebelum dikongsi; perkongsian dibuat melalui akaun anda sendiri.</p></div>';
     d.body.appendChild(ov); d.documentElement.style.overflow = 'hidden';
     var $ = function (id) { return ov.querySelector('#' + id); }, msg = function (t) { $('vkM').textContent = t || ''; };
     $('vkT').value = o0.title || df.t; $('vkS').value = o0.sub || df.s;
+    var KAT = { rider: 'rider', vendor: 'makanan', customer: 'app' };
+    var fill = function (sk) { if (!sk) return; $('vkH').value = sk.hook || ''; $('vkMs').value = sk.masalah || ''; $('vkPy').value = sk.sol || ''; $('vkC').value = sk.cta || ''; };
+    var auto = function () { if (g.MRKSkrip) fill(g.MRKSkrip.build({ kat: o0.kat || KAT[role], nama: o0.nama || '' }).s); };
+    if (o0.skrip) fill(o0.skrip); else auto();
+    if ($('vkRn')) $('vkRn').onclick = auto;
+    var modeUi = function () { $('vkBb').style.display = st.mode === 'babak' ? '' : 'none'; $('vkRk').style.display = st.mode === 'babak' ? 'none' : ''; };
+    modeUi();
     var drawPh = function () { var h = ''; for (var i = 0; i < 5; i++) { var im = st.imgs[i]; h += im ? '<div class="on" data-i="' + i + '" style="background-image:url(' + im.u + ')"><i>✕</i></div>' : '<div data-add="1">' + (i === st.imgs.length ? '＋' : '') + '</div>'; } $('vkPh').innerHTML = h; };
     drawPh();
     $('vkPh').onclick = function (e) { var t = e.target.closest('[data-i]'); if (t) { var k = +t.getAttribute('data-i'); URL.revokeObjectURL(st.imgs[k].u); st.imgs.splice(k, 1); drawPh(); return; } if (st.imgs.length < 5) $('vkF').click(); };
     $('vkF').onchange = function () { var fs = [].slice.call(this.files || [], 0, 5 - st.imgs.length); this.value = ''; Promise.all(fs.map(loadImg)).then(function (a) { a.forEach(function (r) { if (r) st.imgs.push(r); }); drawPh(); }); };
     var chips = function (id, key, num) { $(id).onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); }); st[key] = num ? +b.getAttribute('data-v') : b.getAttribute('data-v'); }; };
-    chips('vkAr', 'ar'); chips('vkDu', 'dur', true);
+    chips('vkAr', 'ar'); chips('vkDu', 'dur', true); chips('vkMu', 'mood'); chips('vkMo', 'mode'); $('vkMo').addEventListener('click', modeUi);
     var close = function () { st.imgs.forEach(function (r) { URL.revokeObjectURL(r.u); }); if (blobUrl) URL.revokeObjectURL(blobUrl); ov.remove(); d.documentElement.style.overflow = ''; };
     ov.querySelector('.vk-x').onclick = close; ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     var urlP = st.url ? Promise.resolve(st.url) : (g.MYRIDERKU_V81 && MYRIDERKU_V81.pembimbingDashboard ? MYRIDERKU_V81.pembimbingDashboard().then(function (r) { return r && r.data && r.data.url || null; }).catch(function () { return null; }) : Promise.resolve(null));
     var qrP = function () { if (g.qrcode) return Promise.resolve(); return new Promise(function (ok) { var s = d.createElement('script'); s.src = '/qrcode.js'; s.onload = s.onerror = function () { ok(); }; d.head.appendChild(s); }); };
     $('vkGo').onclick = function () {
       var b = this; b.disabled = true; $('vkOut').innerHTML = ''; msg('Menyediakan…');
+      var AC = g.AudioContext || g.webkitAudioContext, ac = null; if (st.mood && AC) { try { ac = new AC(); if (ac.resume) ac.resume(); } catch (e) { ac = null; } }   // dicipta semasa ketikan (syarat pelayar untuk bunyi)
+      var bb = st.mode === 'babak', sc = bb ? [$('vkH').value.trim(), $('vkMs').value.trim(), $('vkPy').value.trim()] : null;
+      if (bb && sc.some(function (v) { return !v; })) { b.disabled = false; try { ac && ac.close(); } catch (e) {} return msg('Lengkapkan Hook, Masalah dan Penyelesaian (atau tekan 🎲 Skrip lain).'); }
+      var dur = bb && st.dur < 8 ? 8 : st.dur;
       Promise.all([urlP, qrP()]).then(function (r) {
-        return render({ imgs: st.imgs.map(function (k) { return k.im; }), ar: st.ar, dur: st.dur, title: $('vkT').value.trim() || df.t, sub: $('vkS').value.trim(), url: r[0], em: df.em }, function (pc) { msg('🎬 Merakam video… ' + pc + '% (jangan tutup skrin)'); });
+        return render({ imgs: st.imgs.map(function (k) { return k.im; }), ar: st.ar, dur: dur, title: $('vkT').value.trim() || df.t, sub: $('vkS').value.trim(), url: r[0], em: df.em, scenes: sc, cta: bb ? $('vkC').value.trim() : '', ac: ac, mood: st.mood }, function (pc) { msg('🎬 Merakam video… ' + pc + '% (jangan tutup skrin)'); });
       }).then(function (blob) {
         if (blobUrl) URL.revokeObjectURL(blobUrl); blobUrl = URL.createObjectURL(blob);
         var ext = /mp4/.test(blob.type) ? 'mp4' : 'webm', name = 'myriderku-video-' + Date.now() + '.' + ext, file = null;
