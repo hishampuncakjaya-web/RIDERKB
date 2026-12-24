@@ -202,7 +202,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="mrk-wrapped.js?v=1" data-role="rider" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
-<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=26"></script><script src="mrk-laci.js?v=4"></script><script src="mrk-vidkilat.js?v=1"></script>
+<script src="mrk-copy.js?v=1"></script><script src="myriderku-pro.js?v=27"></script><script src="mrk-laci.js?v=4"></script><script src="mrk-vidkilat.js?v=1"></script><script src="mrk-skrip.js?v=1"></script>
 <script src="wallet-history.js?v=5"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>
@@ -409,7 +409,7 @@ function openHist(mode){
     {t:'Kerja', items:[by('Terima Order'),by('Tugas Aktif'),by('Pasar')]},
     {t:'Wang', items:[by('Wallet'),by('Pendapatan'),{label:'Pengeluaran',em:'🏦',href:'pengeluaran.html?as=rider'},{label:'Maklumat Bank',em:'💳',href:'bank.html?as=rider'}]},
     {t:'Prestasi & Ganjaran', items:[by('Prestasi & Ranking'),{label:'Main & Menang',em:'🎮',href:'main.html',show:function(){return ff('checkinGame')}},by('Affiliate'),by('Liga Duta')]},
-    {t:'Alat', items:[by('MYRIDERKU AI'),by('Studio Promosi'),{label:'Video Kilat',em:'🎞️',act:()=>MRKVidKilat.open({role:'rider'}),show:function(){return !!window.MRKVidKilat&&ff('videoKilat')}},{label:'Komuniti',em:'💬',href:'komuniti.html'}]},
+    {t:'Alat', items:[by('MYRIDERKU AI'),by('Studio Promosi'),{label:'Skrip Video AI',em:'🎬',act:function(){MRKSkrip.open({role:'rider'})},show:function(){return !!window.MRKSkrip&&ff('videoKilat')}},{label:'Video Kilat',em:'🎞️',act:()=>MRKVidKilat.open({role:'rider'}),show:function(){return !!window.MRKVidKilat&&ff('videoKilat')}},{label:'Komuniti',em:'💬',href:'komuniti.html'}]},
     {t:'Tetapan', items:[by('Bunyi Notifikasi')]},
     {t:'Akan datang', items:[by('Ride Penumpang')]}
     ].map(sec=>(sec.items=sec.items.filter(Boolean),sec))});
