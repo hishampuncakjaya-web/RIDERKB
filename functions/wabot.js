@@ -8,7 +8,9 @@
 const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 const sidOf = (waId) => crypto.createHash('sha256').update('mrk-wa:' + String(waId)).digest('hex').slice(0, 24);
-const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 200);
+/* kunci akses Meta (EAA…) yang tersalah hantar ke bot tidak disimpan dalam pangkalan data */
+const TOKEN = /\bEAA[A-Za-z0-9]{20,}/g;
+const clean = (s, n) => String(s == null ? '' : s).replace(TOKEN, '[token disembunyikan]').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 200);
 const ORDER = /customer-track\.html\?id=([A-Za-z0-9_-]{4,40})/;
 const COORD = /(?:[?&](?:q|query|ll|destination|daddr|saddr|waypoints)=|@)(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/g;
 const HANDOFF = /\b(admin|aduan|komplen|refund|pulang(kan)? duit|tipu|scam|kecemasan|tolong cepat)\b/i;
@@ -30,7 +32,10 @@ module.exports = (db, deps) => {
     try {
       const r = await fetchF('https://graph.facebook.com/v21.0/' + encodeURIComponent(env.WA_PHONE_NUMBER_ID) + '/messages', { method: 'POST', headers: { Authorization: 'Bearer ' + env.WA_ACCESS_TOKEN, 'Content-Type': 'application/json' },
         body: JSON.stringify({ messaging_product: 'whatsapp', to: String(to), type: 'text', text: { preview_url: true, body: String(text).slice(0, 4000) } }) });
-      return { ok: r.ok, status: r.status };
+      if (r.ok) return { ok: true, status: r.status };
+      let why = 'http ' + r.status;   // simpan sebab sebenar Meta (tanpa token) supaya admin tahu apa perlu dibaiki
+      try { const j = await r.json(), e = j && j.error; if (e) why += ' · (#' + (e.code || '?') + (e.error_subcode ? '/' + e.error_subcode : '') + ') ' + clean((e.error_data && e.error_data.details) || e.message || '', 160); } catch (_) {}
+      return { ok: false, status: r.status, why };
     } catch (e) { return { ok: false, why: 'rangkaian' }; }
   }
   const linkOf = (q) => {

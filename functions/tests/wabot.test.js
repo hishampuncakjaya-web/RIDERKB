@@ -11,7 +11,8 @@ const T = async (n, f) => { try { await f(); results.push(['PASS', n]); } catch 
 const fails = async (p, code) => { try { await p; } catch (e) { if (!code || String(e.code || e.message).includes(code)) return; throw e; } throw new Error('sepatutnya gagal'); };
 let FLAG = false; const SENT = [];
 const env = { WA_APP_SECRET: 'rahsia-ujian', WA_VERIFY_TOKEN: 'sahkan-ujian', WA_ACCESS_TOKEN: 'tok', WA_PHONE_NUMBER_ID: '123' };
-const fetchStub = async (url, o) => { SENT.push(JSON.parse(o.body)); return { ok: true, status: 200 }; };
+let FAIL = null;
+const fetchStub = async (url, o) => { SENT.push(JSON.parse(o.body)); if (FAIL) { const f = FAIL; FAIL = null; return { ok: false, status: 400, json: async () => f }; } return { ok: true, status: 200 }; };
 const ADMIN = (req) => !!(req.auth && req.auth.uid === 'ADM');
 const M = require('../wabot.js')(db, { env, feat: { isOn: async (k) => k === 'waBot' && FLAG }, isAdmin: ADMIN, fetch: fetchStub });
 const res = () => { const r = { code: 0, body: '' }; r.status = (c) => { r.code = c; return r; }; r.send = (b) => { r.body = b; return r; }; return r; };
@@ -110,6 +111,19 @@ const P = '60123456789';
     const metaRaw = Buffer.from(JSON.stringify(body).replace(/[\u007f-\uffff]/g, (c) => '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4)).replace(/\//g, '\\/'));
     const sig = 'sha256=' + crypto.createHmac('sha256', env.WA_APP_SECRET).update(metaRaw).digest('hex');
     const r = res(); await M.hook({ method: 'POST', body: JSON.parse(metaRaw.toString()), headers: { 'x-hub-signature-256': sig } }, r); expect(r.code === 200, r.code + ' ' + r.body);
+  });
+  await T('Token Meta (EAA…) yang tersalah hantar ke bot disembunyikan, tidak disimpan', async () => {
+    const tok = 'EAAXo' + 'Z'.repeat(60);
+    await post(msg('60166666666', { type: 'text', text: { body: 'hai ' + tok } }));
+    const all = JSON.stringify((await db.ref('wa').once('value')).val());
+    expect(!all.includes(tok) && all.includes('[token disembunyikan]'), 'token masih tersimpan');
+  });
+  await T('Meta tolak balasan → sebab sebenar (kod + mesej) disimpan, bukan sekadar http 400', async () => {
+    const q = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === '60166666666');
+    FAIL = { error: { code: 100, error_subcode: 33, message: 'Unsupported post request', error_data: { details: 'Object does not exist or missing permissions' } } };
+    await call('ADM', { op: 'pautan', id: q.id }).catch(() => {});
+    const e = (await db.ref('wa/q/' + q.id + '/err').once('value')).val() || '';
+    expect(/http 400/.test(e) && /#100\/33/.test(e) && /missing permissions/.test(e), e);
   });
   for (const r of results) console.log(r[0] + '  ' + r[1] + (r[2] ? '\n      ' + r[2] : ''));
   console.log('\nJUMLAH BOT WHATSAPP: ' + results.filter((r) => r[0] === 'PASS').length + '/' + results.length + ' PASS');
