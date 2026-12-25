@@ -1022,7 +1022,17 @@ async function afterBatal(id) {   // selepas batal sistem/WhatsApp: tarik tawara
   dispatchApi.clearOffers(String(id)).catch(() => {});
   await Promise.all([push.onOrder(id, { status: "baru" }, o).catch(() => {}), wabot.onOrder(id, { status: "baru" }, o).catch(() => {})]);
 }
-const operasi = require("./operasi")(db, { feat, isAdmin, onBatal: afterBatal });
+const operasi = require("./operasi")(db, { feat, isAdmin, onBatal: afterBatal,
+  amaranAdmin: async (id, o, minit, dibatal) => {   // 🚨 kepada Admin: push + WhatsApp pemilik (percuma dalam tetingkap 24 jam)
+    const ref = String(o.ref || id).slice(0, 30), t = dibatal ? "🚫 " + ref + " dibatal auto (tiada Rider " + minit + " minit). Pelanggan telah dimaklumkan." : "🚨 " + ref + " belum diterima Rider (" + minit + " minit). Tugaskan Rider, lanjutkan atau batal.";
+    await Promise.all([push.toAdmins({ title: dibatal ? "🚫 Pesanan dibatal auto" : "🚨 Pesanan tanpa Rider", body: t, url: "admin-ciri.html#ptrCard", tag: "ptr-" + id }, "ptr").catch(() => {}), wabot.amaran(t + " Admin → Kunci Ciri → Pesanan Tanpa Rider.").catch(() => {})]);
+  },
+  tawarSemula: async (id, o) => {   // 🔁 minit ke-15: tawar semula kepada Rider online + push kepada Rider diluluskan yang offline (≤ 40, dalam 25 km)
+    await dispatchApi.offer(id, o).catch(() => {});
+    const R = (await db.ref("riders").once("value")).val() || {}, P = o.pick || {}, d = (r) => (Number.isFinite(+r.lat) && Number.isFinite(+P.lat) ? Math.hypot((+r.lat - +P.lat) * 111, (+r.lng - +P.lng) * 111 * Math.cos(+P.lat * Math.PI / 180)) : 0);
+    const ids = Object.entries(R).filter(([, r]) => r && r.approved === true && r.suspended !== true && r.online !== true && d(r) <= 25).map(([u]) => u).slice(0, 40);
+    await Promise.all(ids.map((u) => push.toUser(u, ["rider"], { title: "🛵 Ada pesanan menunggu Rider", body: "Pesanan berhampiran belum diterima. Buka app & tekan Online untuk menerimanya.", url: "rider.html", tag: "ptr-" + id }).catch(() => {})));
+  } });
 exports.waktuOperasi = onCall({ region: REGION }, operasi.api);
 exports.featureFlags = onCall({ region: REGION }, async (req) => { await operasi.sapuMalas(); return feat.api.featureFlags(req); });
 /* Komuniti MYRIDERKU (modul berasingan; tiada kaitan dengan tempahan/pembayaran/wallet). */

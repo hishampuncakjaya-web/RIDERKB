@@ -5,11 +5,12 @@
      (WhatsApp jika pesanan dari bot). Hanya pesanan BELUM DIBAYAR ONLINE (Tunai / belum bayar) — pesanan yang sudah dibayar
      online TIDAK disentuh (Admin urus bayaran balik di Kewangan). Pesanan kedai tidak disentuh (aliran kedai sendiri).
    • batal(oid, oleh): logik sama seperti customerCancelOrder (status baru/semakan_admin, tiada Rider) — dipakai arahan BATAL WhatsApp.
-   TIDAK mengubah komisen, wallet, settlement atau harga. Suis: waktuOperasi (lalai MATI), batalTanpaRider (lalai MATI). */
+   TIDAK mengubah komisen, wallet, settlement atau harga. Minit ke-15: amaran Admin (WhatsApp pemilik + push) & tawaran semula kepada Rider. Had batal pilihan Admin 30/60/90 minit (lalai 60),
+   Admin boleh Lanjutkan 30 minit / Batal sekarang (kad 🚨 Pesanan Tanpa Rider). Suis: waktuOperasi (lalai MATI), batalTanpaRider (lalai MATI). */
 'use strict';
 const { HttpsError } = require('firebase-functions/v2/https');
 const MY = 8 * 3600e3, MIN = 60e3;
-const TUNGGU = 30 * MIN;
+const AMARAN = 15 * MIN, HADS = [30, 60, 90];   // amaran Admin + tawaran semula pada minit ke-15; had batal pilihan Admin (lalai 60)
 
 module.exports = (db, deps) => {
   deps = deps || {};
@@ -21,7 +22,8 @@ module.exports = (db, deps) => {
     const c = (await val('settings/operasi')) || {};
     const b = Number.isInteger(c.buka) && c.buka >= 0 && c.buka < 24 ? c.buka : 7;
     const t = Number.isInteger(c.tutup) && c.tutup > b && c.tutup <= 24 ? c.tutup : 19;
-    return { b, t, label: jamTxt(b) + ' – ' + jamTxt(t) };
+    const had = HADS.includes(c.had) ? c.had : 60;
+    return { b, t, had, label: jamTxt(b) + ' – ' + jamTxt(t) };
   }
   /** { on, buka, label } — on:false bila suis MATI (sentiasa buka). */
   async function status() {
@@ -59,19 +61,35 @@ module.exports = (db, deps) => {
     return out;
   }
 
-  /** Sapu pesanan Tempah 'baru' tanpa Rider > 30 minit (dipanggil malas, berdikit ≤ sekali / 5 minit, + cron harian). */
+  /** Sapu pesanan Tempah 'baru' tanpa Rider (dipanggil malas ≤ sekali / 5 minit + cron harian):
+      minit ke-15 → amaran Admin + tawaran semula kepada Rider (sekali); melepasi had (30/60/90, lalai 60; boleh dilanjutkan Admin) → batal + maklum pelanggan. */
   async function sapu(paksa) {
     if (!(feat && await feat.isOn('batalTanpaRider'))) return { off: true };
     const t = nowF();
     if (!paksa) { const g = await db.ref('settings/operasi/sapuAt').transaction((v) => (v && t - v < 5 * MIN ? undefined : t)); if (!g.committed) return { skip: true }; }
+    const { had } = await jam(), HAD = had * MIN;
     const rows = (await db.ref('orders').orderByChild('status').equalTo('baru').limitToFirst(200).once('value')).val() || {};
-    const done = [];
+    const lanjut = (await val('operasi/lanjut')) || {};
+    const done = [], amar = [];
     for (const [id, o] of Object.entries(rows)) {
-      if (!o || o.riderUid || kedai(o) || dibayar(o) || !(Number(o.createdAt) > 0) || t - Number(o.createdAt) < TUNGGU) continue;
-      const r = await batal(id, 'sistem_tiada_rider', (x) => t - Number(x.createdAt) >= TUNGGU);
-      if (r === 'ok') { done.push(id); if (deps.onBatal) await Promise.resolve(deps.onBatal(id)).catch(() => {}); }
+      if (!o || o.riderUid || kedai(o) || !(Number(o.createdAt) > 0)) continue;
+      const umur = t - Number(o.createdAt);
+      if (umur >= AMARAN) {
+        const a = await db.ref('operasi/amaran/' + id).transaction((v) => (v ? undefined : t));
+        if (a.committed) { amar.push(id); const mnt = Math.round(umur / MIN);
+          if (deps.amaranAdmin) await Promise.resolve(deps.amaranAdmin(id, o, mnt)).catch(() => {});
+          if (deps.tawarSemula) await Promise.resolve(deps.tawarSemula(id, o)).catch(() => {}); }
+      }
+      if (dibayar(o)) continue;   // dibayar online: tidak dibatal auto (Admin urus bayaran balik)
+      const hadO = Math.max(HAD, Number(lanjut[id] || 0) - Number(o.createdAt));
+      if (umur < hadO) continue;
+      const r = await batal(id, 'sistem_tiada_rider', (x) => t - Number(x.createdAt) >= hadO);
+      if (r === 'ok') { done.push(id);
+        await db.ref('operasi/log').push({ id, ref: String(o.ref || id).slice(0, 40), at: t, minit: Math.round(umur / MIN), sebab: 'Tiada Rider' });
+        if (deps.onBatal) await Promise.resolve(deps.onBatal(id)).catch(() => {});
+        if (deps.amaranAdmin) await Promise.resolve(deps.amaranAdmin(id, o, Math.round(umur / MIN), true)).catch(() => {}); }
     }
-    return { ok: true, batal: done };
+    return { ok: true, batal: done, amaran: amar };
   }
   const sapuMalas = () => sapu(false).catch(() => null);
 
@@ -87,6 +105,36 @@ module.exports = (db, deps) => {
       return Object.assign({ ok: true }, await jam());
     }
     if (op === 'sapu') return sapu(true);
+    if (op === 'had') {
+      const h = Number(d.had); if (!HADS.includes(h)) throw new HttpsError('invalid-argument', 'Pilih 30, 60 atau 90 minit.');
+      await db.ref('settings/operasi/had').set(h); await db.ref('adminLogs').push({ type: 'had_tanpa_rider', had: h, by: req.auth.uid, at: nowF() });
+      return Object.assign({ ok: true }, await jam());
+    }
+    const oid = String(d.id || '').replace(/[.#$/[\]]/g, '').slice(0, 128);
+    if (op === 'senarai') {   // 🚨 Pesanan Tanpa Rider: menunggu + sejarah batal auto
+      const t = nowF(), { had } = await jam(), lj = (await val('operasi/lanjut')) || {}, am = (await val('operasi/amaran')) || {};
+      const rows = (await db.ref('orders').orderByChild('status').equalTo('baru').limitToFirst(200).once('value')).val() || {};
+      const tunggu = Object.entries(rows).filter(([, o]) => o && !o.riderUid && !kedai(o) && Number(o.createdAt) > 0).map(([id, o]) => {
+        const hadAt = Math.max(Number(o.createdAt) + had * MIN, Number(lj[id] || 0));
+        return { id, ref: String(o.ref || id).slice(0, 40), minit: Math.round((t - Number(o.createdAt)) / MIN), pay: String(o.pay || ''), dibayar: dibayar(o),
+          ambil: String((o.pick && o.pick.addr) || '').slice(0, 80), hantar: String((o.drop && o.drop.addr) || '').slice(0, 80), km: Number(o.km || 0),
+          amaran: !!am[id], batalDalam: dibayar(o) ? null : Math.max(0, Math.round((hadAt - t) / MIN)) };
+      }).sort((a, b) => b.minit - a.minit);
+      const log = Object.values((await db.ref('operasi/log').limitToLast(30).once('value')).val() || {}).sort((a, b) => b.at - a.at);
+      return { ok: true, had, online: await riderOnline(), tunggu, log };
+    }
+    if (op === 'lanjut') {
+      const o = await val('orders/' + oid); if (!o || o.status !== 'baru' || o.riderUid) throw new HttpsError('failed-precondition', 'Pesanan tiada / sudah diterima.');
+      const { had } = await jam(), cur = Math.max(Number(o.createdAt) + had * MIN, Number((await val('operasi/lanjut/' + oid)) || 0), nowF());
+      await db.ref('operasi/lanjut/' + oid).set(cur + 30 * MIN); await db.ref('adminLogs').push({ type: 'lanjut_tanpa_rider', orderId: oid, by: req.auth.uid, at: nowF() });
+      return { ok: true, sehingga: cur + 30 * MIN };
+    }
+    if (op === 'batal') {
+      const r = await batal(oid, 'admin');
+      if (r === 'ok') { await db.ref('operasi/log').push({ id: oid, ref: oid, at: nowF(), sebab: 'Dibatal Admin' }); if (deps.onBatal) await Promise.resolve(deps.onBatal(oid)).catch(() => {}); }
+      if (!['ok', 'already'].includes(r)) throw new HttpsError('failed-precondition', { claimed: 'Rider sudah menerima pesanan ini.', paid: 'Pesanan dibayar online — batal & bayaran balik di Kewangan.', kedai: 'Pesanan kedai — urus di halaman kedai.' }[r] || 'Pesanan tidak ditemui.');
+      return { ok: true };
+    }
     throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.');
   };
 

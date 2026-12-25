@@ -11,12 +11,12 @@ const fails = async (p, code) => { try { await p; } catch (e) { if (!code || Str
 const F = { waBot: true, waPlus: true, waktuOperasi: true, batalTanpaRider: true };
 const feat = { isOn: async (k) => !!F[k] };
 const myt = (h, m) => Date.UTC(2026, 11, 26, h - 8, m || 0);   // jam MYT → epoch
-let NOW = myt(10), BATAL = [];
+let NOW = myt(10), BATAL = [], AM = [], TW = [];
 const SENT = [];
 const fetchStub = async (url, o) => { const b = JSON.parse(o.body); SENT.push(b); return { ok: true, status: 200, json: async () => ({ messages: [{ id: 'x' }] }), text: async () => '' }; };
 const env = { WA_APP_SECRET: 's', WA_VERIFY_TOKEN: 'v', WA_ACCESS_TOKEN: 'tok', WA_PHONE_NUMBER_ID: '123' };
 const isAdmin = (req) => !!(req.auth && req.auth.uid === 'ADM');
-const OP = require('../operasi.js')(db, { feat, isAdmin, now: () => NOW, onBatal: (id) => BATAL.push(id) });
+const OP = require('../operasi.js')(db, { feat, isAdmin, now: () => NOW, onBatal: (id) => BATAL.push(id), amaranAdmin: (id, o, m, b) => AM.push([id, m, !!b]), tawarSemula: (id) => TW.push(id) });
 const WA = require('../wabot.js')(db, { env, feat, isAdmin, fetch: fetchStub, now: () => NOW, operasi: OP, onBatal: (id) => BATAL.push(id) });
 let N = 0;
 const wa = (from, body) => WA.handle({ from, id: 'wamid.' + (++N), type: 'text', text: { body } }, { profile: { name: 'Pelanggan Ujian' } });
@@ -53,16 +53,33 @@ const P = '60123456789';
     expect(await OP.batal('A4', 'customer_wa') === 'kedai' && await st('A4') === 'baru');
     expect(await OP.batal('TIADA', 'customer_wa') === 'not-found');
   });
-  await T('Sapuan auto: > 30 minit tanpa Rider dibatalkan; < 30 minit, dibayar online, ada Rider & kedai tidak disentuh; suis MATI tiada tindakan', async () => {
-    await db.ref('orders').set(null); BATAL = []; NOW = myt(11);
-    await ord('B1'); await ord('B2', { createdAt: NOW - 10 * 60e3 }); await ord('B3', { paymentStatus: 'paid' }); await ord('B4', { riderUid: 'R1' }); await ord('B5', { vendorUid: 'V1' });
+  await T('Sapuan: minit 15 amaran Admin + tawar semula (sekali); lalai had 60 — 40 minit belum batal, 70 minit batal; dibayar/Rider/kedai tidak disentuh; suis MATI tiada tindakan', async () => {
+    await db.ref('orders').set(null); BATAL = []; AM = []; TW = []; NOW = myt(11);
+    await ord('B1', { createdAt: NOW - 70 * 60e3 }); await ord('B2', { createdAt: NOW - 40 * 60e3 }); await ord('B3', { paymentStatus: 'paid', createdAt: NOW - 90 * 60e3 }); await ord('B4', { riderUid: 'R1' }); await ord('B5', { vendorUid: 'V1' }); await ord('B6', { createdAt: NOW - 5 * 60e3 });
     F.batalTanpaRider = false; expect((await OP.sapu(true)).off === true && await st('B1') === 'baru'); F.batalTanpaRider = true;
     const r = await OP.sapu(true);
     expect(r.batal.length === 1 && r.batal[0] === 'B1' && await st('B1') === 'batal', JSON.stringify(r));
     expect((await db.ref('orders/B1/cancelledBy').once('value')).val() === 'sistem_tiada_rider');
-    for (const k of ['B2', 'B3', 'B4', 'B5']) expect(await st(k) === 'baru', k);
+    for (const k of ['B2', 'B3', 'B4', 'B5', 'B6']) expect(await st(k) === 'baru', k);
+    expect(AM.some((a) => a[0] === 'B2' && !a[2]) && AM.some((a) => a[0] === 'B3') && AM.some((a) => a[0] === 'B1' && a[2]) && !AM.some((a) => a[0] === 'B6'), JSON.stringify(AM));
+    expect(TW.includes('B2') && !TW.includes('B6') && !TW.includes('B4'));
+    const n = AM.length; await OP.sapu(true); expect(AM.length === n, 'amaran sekali sahaja');
     expect(BATAL.includes('B1'));
     await db.ref('settings/operasi/sapuAt').set(NOW); expect((await OP.sapu(false)).skip === true);   // berdikit 5 minit
+  });
+  await T('Admin: had 30/60/90 sahaja; senarai menunggu & sejarah; Lanjutkan 30 minit; Batal sekarang; bukan Admin ditolak', async () => {
+    const A = (data) => OP.api({ auth: { uid: 'ADM' }, data });
+    await fails(OP.api({ auth: { uid: 'U1' }, data: { op: 'senarai' } }), 'permission-denied');
+    await fails(A({ op: 'had', had: 45 }), 'invalid-argument');
+    expect((await A({ op: 'had', had: 30 })).had === 30);
+    let L = await A({ op: 'senarai' }); const b2 = L.tunggu.find((x) => x.id === 'B2');
+    expect(b2 && b2.minit === 40 && b2.batalDalam === 0 && b2.amaran && L.log.some((x) => x.id === 'B1'), JSON.stringify(L));
+    expect(L.tunggu.find((x) => x.id === 'B3').batalDalam === null && !L.tunggu.find((x) => x.id === 'B5'), 'B3/B5');
+    await A({ op: 'lanjut', id: 'B2' }); await OP.sapu(true); expect(await st('B2') === 'baru', 'dilanjutkan');
+    NOW += 31 * 60e3; await OP.sapu(true); expect(await st('B2') === 'batal', 'tamat lanjutan');
+    await ord('B7', { createdAt: NOW - 2 * 60e3 }); await A({ op: 'batal', id: 'B7' }); expect(await st('B7') === 'batal' && (await db.ref('orders/B7/cancelledBy').once('value')).val() === 'admin', 'B7');
+    await fails(A({ op: 'batal', id: 'B4' }), 'failed-precondition');
+    await A({ op: 'had', had: 60 });
   });
   await T('Bot: BATAL / CANCLE membatalkan pesanan WhatsApp terakhir; tiada pesanan → dimaklumkan', async () => {
     await db.ref('orders').set(null); NOW = myt(12); SENT.length = 0;

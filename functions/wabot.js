@@ -356,7 +356,7 @@ module.exports = (db, deps) => {
     await db.ref('wa/q/' + w).update({ ord: oid, st: 'app' });
     await db.ref('wa/os/' + q.sid).set(oid);   // pesanan WhatsApp terakhir (arahan BATAL)
     if (op && q.phone && (await val('settings/waBot/mode')) !== 'dengar' && await inWin(q.sid) && (await op.riderOnline()) === 0)   // 🛵 jujur: tiada Rider bertugas sekarang
-      await send(q.phone, '🙏 Tempahan BOSS diterima. Buat masa ini *tiada Rider bertugas*; kami sedang cuba dapatkan Rider untuk BOSS.\nKalau tidak mahu menunggu, taip *BATAL* bila-bila masa — tiada bayaran dikenakan.' + ((await feat.isOn('batalTanpaRider')) ? '\nJika tiada Rider dalam 30 minit, pesanan dibatalkan secara automatik.' : ''));
+      await send(q.phone, '🙏 Tempahan BOSS diterima. Buat masa ini *tiada Rider bertugas*; kami sedang cuba dapatkan Rider untuk BOSS.\nKalau tidak mahu menunggu, taip *BATAL* bila-bila masa — tiada bayaran dikenakan.' + ((await feat.isOn('batalTanpaRider')) ? '\nJika tiada Rider dalam ' + (await op.jam()).had + ' minit, pesanan dibatalkan secara automatik.' : ''));
     return { ok: true };
   }
   /** Pencetus pesanan (sama seperti push): status ke WhatsApp customer + amaran pesanan baharu kepada pemilik. Tiada harga dalam mesej. */
@@ -370,7 +370,7 @@ module.exports = (db, deps) => {
         diterima: '🛵 Rider sudah dijumpai & dalam perjalanan ke lokasi AMBIL.\nJejak secara langsung 👉 ' + trk,
         diambil: '📦 Barang sudah diambil. Rider sedang menghantar ke lokasi anda.\n👉 ' + trk,
         selesai: '✅ Pesanan selesai. Terima kasih BOSS kerana memilih MYRIDERKU 🙏\nSemoga urusan BOSS dipermudahkan, murah rezeki & sihat selalu 🤲\n\n⭐ Sudi bagi penilaian untuk rider? (30 saat je):\n👉 ' + trk + '\n\n🔁 Nak tempah laluan sama lain kali? Taip *ULANG*.',
-        batal: a.cancelledBy === 'sistem_tiada_rider' ? '🚫 Maaf BOSS, tiada Rider tersedia untuk pesanan ini dalam 30 minit, jadi pesanan telah *dibatalkan secara automatik*. Tiada bayaran dikenakan 🙏 Kami mohon maaf atas kesulitan.'
+        batal: a.cancelledBy === 'sistem_tiada_rider' ? '🚫 Maaf BOSS, tiada Rider tersedia untuk pesanan ini, jadi pesanan telah *dibatalkan secara automatik*. Tiada bayaran dikenakan 🙏 Kami mohon maaf atas kesulitan.'
           : '🚫 Pesanan BOSS telah dibatalkan. Maaf atas kesulitan 🙏 Kalau perlu bantuan, balas je mesej ini ya.' };
       const ev = [];
       if (a.status === 'selesai' && b.status !== 'selesai' && await feat.isOn('notisJemput') && (await feat.isOn('jemputDekat') || await feat.isOn('jemputPeniaga'))) {   // 🏪 sekali seminggu bagi setiap pengguna
@@ -390,5 +390,5 @@ module.exports = (db, deps) => {
     return Promise.all(out);
   }
 
-  return { hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder };
+  return { hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder, amaran };
 };
