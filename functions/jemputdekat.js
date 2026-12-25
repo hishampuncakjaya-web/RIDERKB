@@ -120,7 +120,7 @@ module.exports = (db, deps) => {
       return { ok: true, on: true, minggu: w, k: sasar, nama: KAT[sasar].n, em: KAT[sasar].em, vendor: cnt[0][1], sasaran: 3, buat: Math.min(buat, 3), siap: buat >= 3, lencana: buat >= 3 ? '🏅 Peninjau ' + KAT[sasar].n : null };
     }
     if (!(feat && await feat.isOn('jemputDekat'))) return { ok: true, on: false };
-    if (op === 'on') return { ok: true, on: true };
+    if (op === 'on') return { ok: true, on: true, gp: !!(env.GOOGLE_PLACES_KEY && fetchF && await feat.isOn('jemputPlaces')) };   // butang ⚡ hanya bila Google benar-benar tersedia
     if (op === 'cari') {
       const lat = +(+d.lat).toFixed(3), lng = +(+d.lng).toFixed(3);
       if (!(lat > 0.5 && lat < 7.6 && lng > 99.5 && lng < 119.5)) throw new HttpsError('invalid-argument', 'Lokasi mesti di Malaysia.');

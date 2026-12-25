@@ -27,6 +27,8 @@ const call = (uid, data) => M.api({ auth: uid ? { uid } : null, data });
   await T('Suis MATI → on:false; tanpa log masuk ditolak', async () => {
     ON = false; expect((await call('U1', { op: 'on' })).on === false); ON = true;
     await fails(call(null, { op: 'on' }), 'unauthenticated');
+    expect((await call('U1', { op: 'on' })).gp === false);   // tiada kunci Google → butang ⚡ disembunyi
+    PL = true; expect((await call('U1', { op: 'on' })).gp === false); ENV.GOOGLE_PLACES_KEY = 'x'; expect((await call('U1', { op: 'on' })).gp === true); PL = false; delete ENV.GOOGLE_PLACES_KEY;
   });
   await T('Cari: WhatsApp utk 01x, Call talian tetap, email/web, Vendor sedia ada & pendua disembunyi, lokasi dibundarkan', async () => {
     const r = await call('U1', { op: 'cari', lat: 6.120123, lng: 102.240456 });

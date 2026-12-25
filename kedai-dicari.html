@@ -95,7 +95,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       if(!r.on||!r.jemput){ $('msg').textContent='Ciri Jemput Peniaga belum diaktifkan oleh Pasukan MYRIDERKU.'; $('box').classList.add('hide'); return; }
       states=r.states||[]; items=(r.items||[]).filter(function(i){ return i.status==='dicari'||i.status==='dijemput'; });
       $('msg').classList.add('hide'); $('box').classList.remove('hide'); $('sc').classList.remove('hide'); draw();
-      jdCall('on').then(function(x){ if(x&&x.on){ $('jd').classList.remove('hide'); jkInit(); } }).catch(function(){});
+      jdCall('on').then(function(x){ if(x&&x.on){ JGP=!!x.gp; $('jd').classList.remove('hide'); jkInit(); } }).catch(function(){});
       if(r.kawasan) G.css(), G.board(area).then(function(b){ if(!b||!b.on) return; $('bd').classList.remove('hide'); G.drawBoard($('bd'),b); });
     }).catch(function(e){ $('msg').textContent=err(e); });
   }
@@ -219,7 +219,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       if(x.email) b.push('<a class="btn gh" data-j="'+i+'" data-v="em" href="mailto:'+esc(x.email)+'?subject='+encodeURIComponent('Jemputan menyertai MYRIDERKU')+'&body='+encodeURIComponent(jdMsg(x))+'">✉️ Email</a>');
       if(x.web) b.push('<a class="btn gh" href="'+esc(x.web)+'" target="_blank" rel="noopener">🌐 Laman web</a>');
       if(!x.wa&&!x.tel&&!x.email){   // tiada nombor dalam peta → bantu pengguna cari & tampal nombor (tidak disimpan)
-        b.push('<button class="btn" type="button" data-j="'+i+'" data-v="auto">⚡ Dapatkan nombor</button>');
+        if(JGP) b.push('<button class="btn" type="button" data-j="'+i+'" data-v="auto">⚡ Dapatkan nombor</button>');
         b.push('<a class="btn gh" target="_blank" rel="noopener" data-gm="'+i+'" href="https://www.google.com/maps/search/'+encodeURIComponent(x.name)+'/@'+x.la+','+x.lo+',18z">📍 Lihat nombor di Google Maps</a>');
         b.push('<a class="btn gh" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent('"'+x.name+'" nombor telefon')+'">🔎 Cari nombor</a>');
         b.push('<div style="display:flex;gap:6px;width:100%;margin-top:4px"><input id="jdN'+i+'" inputmode="tel" maxlength="15" placeholder="Tampal nombor kedai (cth 0139123456)" style="flex:1;min-width:0"><button class="btn" type="button" data-j="'+i+'" data-v="clip" id="jdC'+i+'" title="Ambil nombor yang disalin dari Google Maps & terus buka WhatsApp">📋 Tampal &amp; WhatsApp</button><button class="btn" type="button" data-j="'+i+'" data-v="wan" style="background:#25D366">🟢 WhatsApp</button></div>');
@@ -234,7 +234,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
         if(!r.on){ $('jd').classList.add('hide'); return; } if(!r.ok){ $('jdO').textContent=r.why||'Tidak berjaya. Cuba lagi.'; return; }
         JD=r.rows||[]; JR=r.rangkaian||[]; jrDraw(); $('jdO').textContent=JD.length?JD.length+' kedai'+(JK&&JKN[JK]?' '+JKN[JK]:'')+' dijumpai (terdekat dahulu). Kedai yang sudah dalam MYRIDERKU tidak dipaparkan.':''; jdDraw(); }).catch(function(e){ b.disabled=false; $('jdO').textContent=err(e); }); },
       function(){ b.disabled=false; $('jdO').textContent='Lokasi tidak dapat diambil. Benarkan akses lokasi & cuba lagi.'; },{enableHighAccuracy:false,timeout:12000,maximumAge:300000}); };
-  var JGM=null; document.addEventListener('visibilitychange',function(){ if(document.visibilityState!=='visible'||JGM===null) return; var c=$('jdC'+JGM); JGM=null; if(!c) return;
+  var JGM=null; window.JGP=false; document.addEventListener('visibilitychange',function(){ if(document.visibilityState!=='visible'||JGM===null) return; var c=$('jdC'+JGM); JGM=null; if(!c) return;
     c.scrollIntoView({behavior:'smooth',block:'center'}); c.style.boxShadow='0 0 0 4px #25D36688'; toast('Sudah salin nombor? Tekan 📋 Tampal & WhatsApp'); setTimeout(function(){ c.style.boxShadow=''; },6000); });
   $('jdL').addEventListener('click',function(e){ var g=e.target.closest('[data-gm]'); if(g) JGM=g.dataset.gm; },true);
   $('jdL').onclick=function(e){ var a=e.target.closest('[data-j]'); if(!a) return; var x=JD[+a.dataset.j]; if(!x) return;
