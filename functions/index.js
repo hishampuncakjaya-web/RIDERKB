@@ -1030,9 +1030,12 @@ const operasi = require("./operasi")(db, { feat, isAdmin, onBatal: afterBatal,
   tawarSemula: async (id, o) => {   // 🔁 minit ke-15: tawar semula kepada Rider online + push kepada Rider diluluskan yang offline (≤ 40, dalam 25 km)
     await dispatchApi.offer(id, o).catch(() => {});
     const R = (await db.ref("riders").once("value")).val() || {}, P = o.pick || {}, d = (r) => (Number.isFinite(+r.lat) && Number.isFinite(+P.lat) ? Math.hypot((+r.lat - +P.lat) * 111, (+r.lng - +P.lng) * 111 * Math.cos(+P.lat * Math.PI / 180)) : 0);
-    const ids = Object.entries(R).filter(([, r]) => r && r.approved === true && r.suspended !== true && r.online !== true && d(r) <= 25).map(([u]) => u).slice(0, 40);
+    const ids = Object.entries(R).filter(([, r]) => r && r.approved === true && r.suspended !== true && d(r) <= 25).map(([u]) => u).slice(0, 60);
     await Promise.all(ids.map((u) => push.toUser(u, ["rider"], { title: "🛵 Ada pesanan menunggu Rider", body: "Pesanan berhampiran belum diterima. Buka app & tekan Online untuk menerimanya.", url: "rider.html", tag: "ptr-" + id }).catch(() => {})));
-  } });
+    const km = Number(o.km || 0);
+    await wabot.amaranRider(ids, "🛵 *Ada pesanan menunggu Rider!*\n" + String(o.ref || id).slice(0, 30) + (km ? " · " + km.toFixed(1) + " km" : "") + "\nBuka app & tekan *Online* untuk terima:").catch(() => {});
+  },
+  bertugas: () => wabot.bertugas() });
 exports.waktuOperasi = onCall({ region: REGION }, operasi.api);
 exports.featureFlags = onCall({ region: REGION }, async (req) => { await operasi.sapuMalas(); return feat.api.featureFlags(req); });
 /* Komuniti MYRIDERKU (modul berasingan; tiada kaitan dengan tempahan/pembayaran/wallet). */
@@ -1115,6 +1118,14 @@ exports.waSambung = onCall({ region: REGION }, wabot.sambung);   /* WhatsApp Plu
 exports.waOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => wabot.onOrder(e.params.id, e.data.before.val(), e.data.after.val()));
 const ingat = require("./ingat")(db, requireAuth, { feat, push });
 exports.peringatan = onCall({ region: REGION }, ingat.api);
+/* 🌅 Peringatan pagi Rider (suis riderBertugas): push kepada semua Rider diluluskan pada awal waktu operasi — taip ON di WhatsApp & tekan Online. */
+exports.riderPagi = onSchedule({ schedule: "53 6 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION }, async () => {
+  if (!(await feat.isOn("riderBertugas"))) return null;
+  const R = (await db.ref("riders").once("value")).val() || {};
+  const ids = Object.keys(R).filter((u) => R[u] && R[u].approved === true && R[u].suspended !== true).slice(0, 500);
+  await Promise.all(ids.map((u) => push.toUser(u, ["rider"], { title: "🌅 Selamat pagi Rider MYRIDERKU!", body: "Taip ON di WhatsApp MYRIDERKU & tekan Online dalam app untuk mula terima job hari ini.", url: "rider.html", tag: "pagi" }).catch(() => {})));
+  return null;
+});
 exports.operasiSapu = onSchedule({ schedule: "31 19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await operasi.sapu(true); });   // 🚫 sapuan harian selepas tutup (sandaran kepada sapuan malas)
 exports.ingatHarian = onSchedule({ schedule: "23 8 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await ingat.daily(Date.now()); });
 const ramal = require("./ramal")(db, requireAuth, { feat, push });   /* 📈 Ramalan Sibuk · 🗓️ Pelan Makan */

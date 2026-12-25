@@ -7,6 +7,7 @@
 'use strict';
 const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
+const waNo = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '6' + d; else if (d.startsWith('1')) d = '60' + d; return /^60\d{8,11}$/.test(d) ? d : ''; };
 const sidOf = (waId) => crypto.createHash('sha256').update('mrk-wa:' + String(waId)).digest('hex').slice(0, 24);
 /* kunci akses Meta (EAA…) yang tersalah hantar ke bot tidak disimpan dalam pangkalan data */
 const TOKEN = /\bEAA[A-Za-z0-9]{20,}/g;
@@ -51,6 +52,20 @@ module.exports = (db, deps) => {
   const inWin = async (sid) => { const li = await val('wa/last/' + sid); return !!li && nowF() - li < W24; };
   const admNo = async () => { const v = String((await val('settings/waBot/adm')) || '').replace(/\D/g, ''); return v ? v.replace(/^0/, '60') : ''; };
   /* Amaran kepada WhatsApp pemilik: percuma hanya jika pemilik mesej bot dalam 24 jam lepas (taip apa-apa sekali sehari) */
+  /** 🛵 Amaran job kepada Rider yang Daftar Masuk (ON) dalam 24 jam & masih dalam tetingkap Meta (percuma). Had 6 / jam setiap Rider. */
+  async function amaranRider(uids, txt) {
+    if (!(await feat.isOn('riderBertugas'))) return 0;
+    const R = (await val('riders')) || {}, B = (await val('wa/rider')) || {}; let n = 0;
+    for (const u of uids) {
+      const b = B[u], r = R[u], no = r && waNo(r.phone);
+      if (!b || !no || !r.approved || r.suspended === true || nowF() - Number(b.at || 0) > W24 || sidOf(no) !== b.sid || !(await inWin(b.sid))) continue;
+      const hr = Math.floor(nowF() / 3600e3), c = await db.ref('wa/rcap/' + u).transaction((v) => (v && v.h === hr ? (v.n >= 6 ? undefined : { h: hr, n: v.n + 1 }) : { h: hr, n: 1 }));
+      if (!c.committed) continue;
+      await send(no, String(txt).slice(0, 800) + '\n' + base + 'rider.html').catch(() => {}); n++;
+    }
+    return n;
+  }
+  const bertugas = async () => { const B = (await val('wa/rider')) || {}; return Object.values(B).filter((b) => b && nowF() - Number(b.at || 0) <= W24).length; };
   async function amaran(txt) {
     if (!(await plus())) return null; const no = await admNo(); if (!no || !(await inWin(sidOf(no)))) return null;
     return send(no, '🔔 *Amaran MYRIDERKU*\n' + String(txt).slice(0, 900));
@@ -97,6 +112,7 @@ module.exports = (db, deps) => {
     const seen = await db.ref('wa/seen/' + String(m.id || '').replace(/[.#$/[\]]/g, '_').slice(0, 120)).transaction((v) => (v ? undefined : t));
     if (!seen.committed) return 'ulang';
     const sid = sidOf(waId); if (await val('wa/blok/' + sid)) return 'disekat';
+    if (op) await op.sapuMalas();   // ⏱️ setiap mesej masuk turut mencetuskan sapuan Pesanan Tanpa Rider (berdikit 2 minit)
     await db.ref('wa/last/' + sid).set(t);   // masa mesej terakhir customer (tetingkap 24 jam Meta untuk balasan admin)
     const mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas'   /* lalai AUTO; 'lokasi' = bot urus mesej LOKASI sahaja (AMBIL → minta HANTAR → pautan); semua teks oleh Meta AI; 'dengar' = rekod sahaja */, reply = async (txt, loc, btn) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
       if (!(mode === 'balas' || (mode === 'lokasi' && loc))) return null;
@@ -209,6 +225,17 @@ module.exports = (db, deps) => {
         await reply('Terima kasih BOSS sudi bantu jemput *' + nm + '* 🤝\nSalin / majukan (forward) mesej di bawah kepada pemilik kedai dari WhatsApp BOSS sendiri 👇', true);
         await send(waId, jemputTeks(nm, base));
         return 'jemput';
+      }
+      /* 🟢 Rider Daftar Masuk Bertugas: ON / OFF dari nombor Rider berdaftar (suis riderBertugas) — membuka tetingkap 24 jam supaya amaran job percuma */
+      const onm = /^\s*(on|off)\s*$/i.exec(raw);
+      if (onm && await feat.isOn('riderBertugas')) {
+        const R = (await val('riders')) || {}, ru = Object.keys(R).find((u) => R[u] && R[u].approved === true && waNo(R[u].phone) === waId);
+        if (ru) {
+          if (R[ru].suspended === true) { await send(waId, 'Akaun Rider anda sedang digantung. Sila hubungi Admin MYRIDERKU 🙏'); return 'rider-gantung'; }
+          if (/on/i.test(onm[1]) && !/off/i.test(onm[1])) { await db.ref('wa/rider/' + ru).set({ sid, at: t });
+            await send(waId, '✅ Anda *BERTUGAS* hari ini. Kami akan WhatsApp anda bila ada pesanan menunggu Rider 🛵\nBuka app & tekan *Online* untuk terima job.\nTaip *OFF* untuk berhenti.'); return 'rider-on'; }
+          await db.ref('wa/rider/' + ru).remove(); await send(waId, '👋 Anda tidak lagi menerima amaran job hari ini. Taip *ON* bila mahu bertugas semula.'); return 'rider-off';
+        }
       }
       /* 🚫 BATAL / CANCEL (termasuk salah ejaan): batal pesanan WhatsApp terakhir — hanya jika belum ada Rider & belum dibayar online */
       if (op && /^\s*(batal(kan)?|cancel+|cancle|cansel|cancal|kensel)\b[\s\S]{0,40}$/i.test(raw)) {
@@ -390,5 +417,5 @@ module.exports = (db, deps) => {
     return Promise.all(out);
   }
 
-  return { hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder, amaran };
+  return { hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder, amaran, amaranRider, bertugas };
 };

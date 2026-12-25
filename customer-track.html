@@ -75,7 +75,7 @@
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=168"></script><script src="mrk-bajet.js?v=2"></script>
+<script src="v81-callables.js?v=169"></script><script src="mrk-bajet.js?v=2"></script>
 <script src="k1-pay.js?v=6"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script src="kongsi-jejak.js?v=3"></script>
@@ -92,7 +92,7 @@ if(!RKB.ok||!id){ $('#msg').textContent=!id?'Pautan jejak tidak sah.':'Jejak lan
 else{
   let map=null, pm=null, dm=null, riderMk=null, o=null, nav=null, prevSt=null, prevArr=null, rateKey='', proofDone=false, stars=0;
   RKB.ensureGuestAuth().then(()=>{
-    RKB.listen(RKB.db.ref('orders/'+id),s=>{ o=s.val();
+    RKB.listen(RKB.db.ref('orders/'+id),s=>{ o=s.val(); window.__ordW=!!(o&&o.status==='baru'&&!o.riderUid);
       if(!o){ $('#main').classList.add('hide'); $('#msg').classList.remove('hide'); $('#msg').textContent='Order tidak dijumpai.'; return }
       $('#msg').classList.add('hide'); $('#main').classList.remove('hide'); render();
     },()=>{ $('#msg').textContent='Tak dapat membaca order. Cuba lagi.'});
@@ -339,4 +339,6 @@ function jnTunjuk(){ try{ const t=+localStorage.getItem('mrk-jn')||0; if(Date.no
     d.querySelector('button').onclick=()=>d.remove(); document.body.appendChild(d); }).catch(()=>{}); }catch(_){} }
 </script>
 <script src="mrk-hidup-app.js?v=6"></script>
+<script>/* ⏱️ Semasa pesanan menunggu Rider, ping pelayan setiap 2 minit → panggil Rider minit ke-5 & batal auto tepat pada masanya (tiada data dihantar) */
+setInterval(function(){ try{ if(document.hidden||!window.__ordW) return; var V=window.MYRIDERKU_V81; if(V&&V.waktuOperasi) V.waktuOperasi('status').catch(function(){}); }catch(_){} },120000);</script>
 </body></html>
