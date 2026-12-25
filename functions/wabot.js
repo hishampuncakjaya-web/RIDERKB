@@ -47,7 +47,7 @@ module.exports = (db, deps) => {
     const seen = await db.ref('wa/seen/' + String(m.id || '').replace(/[.#$/[\]]/g, '_').slice(0, 120)).transaction((v) => (v ? undefined : t));
     if (!seen.committed) return 'ulang';
     const sid = sidOf(waId); if (await val('wa/blok/' + sid)) return 'disekat';
-    const mode = (await val('settings/waBot/mode')) === 'balas' ? 'balas' : 'dengar', reply = async (s) => (mode === 'balas' ? send(waId, s) : null);
+    const mode = (await val('settings/waBot/mode')) === 'dengar' ? 'dengar' : 'balas'   /* lalai AUTO; admin boleh tukar ke dengar */, reply = async (s) => (mode === 'balas' ? send(waId, s) : null);
     const ref = db.ref('wa/s/' + sid); let s = (await val('wa/s/' + sid)) || {};
     if (s.at && t - s.at > 3 * 3600e3) s = {};   // sesi tamat selepas 3 jam
     const name = clean(contact && contact.profile && contact.profile.name, 60);
@@ -59,7 +59,11 @@ module.exports = (db, deps) => {
       if (s.tq) { await db.ref('wa/q/' + s.tq).update({ pk: s.pk, dk: L, teks: null, at: t, name: name || null }); s.q = s.tq; delete s.tq; }
       else { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, pk: s.pk, dk: L, n: '', at: t, st: 'baru' }); s.q = q.key; }
       await ref.set(s);
-      await reply('✔ Lokasi HANTAR diterima.\nTulis barang yang perlu dihantar & cara bayar (Tunai / Online). Admin akan hantar pautan tempahan untuk anda sahkan — caj dipaparkan sebelum anda sahkan.');
+      if (mode === 'balas') {   // AUTO: terus hantar pautan tempahan siap (tiada harga dalam mesej; caj dipaparkan dalam app sebelum customer sahkan)
+        const qv = (await val('wa/q/' + s.q)) || {}, r = await send(waId, '✔ Lokasi AMBIL & HANTAR diterima.\nTekan pautan ini, isi barang, semak caj & tekan Sahkan:\n👉 ' + linkOf(qv) + '\n\nSelepas disahkan, rider dicari secara automatik & anda boleh jejak secara langsung 🛵');
+        await db.ref('wa/q/' + s.q).update(r.ok ? { st: 'dihantar', sentAt: t, auto: true, err: null } : { err: r.why || ('http ' + r.status) });
+        return 'dk-auto';
+      }
       return 'dk';
     };
     const nota = async (id, txt) => db.ref('wa/q/' + id).transaction((q) => { if (!q) return q; q.n = clean((q.n ? q.n + ' | ' : '') + txt, 600); if (/online|fpx|transfer|bank/i.test(txt)) q.pay = 'online'; else if (/tunai|cash/i.test(txt)) q.pay = 'tunai'; if (HANDOFF.test(txt)) q.ho = true; q.at2 = t; return q; });
@@ -129,7 +133,7 @@ module.exports = (db, deps) => {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
     const d = (req && req.data) || {}, op = String(d.op || 'senarai'), id = String(d.id || '').replace(/[.#$/[\]]/g, '').slice(0, 40);
     if (op === 'senarai') {
-      const all = (await val('wa/q')) || {}, mode = (await val('settings/waBot/mode')) || 'dengar';
+      const all = (await val('wa/q')) || {}, mode = (await val('settings/waBot/mode')) === 'dengar' ? 'dengar' : 'balas';
       const rows = Object.entries(all).map(([k, q]) => Object.assign({ id: k, link: (q.pk || q.dk) ? linkOf(q) : null }, q)).sort((a, b) => b.at - a.at).slice(0, 60);
       return { ok: true, rows, mode, on: await on(), ready: !!(env.WA_ACCESS_TOKEN && env.WA_PHONE_NUMBER_ID && env.WA_APP_SECRET && env.WA_VERIFY_TOKEN && !/BELUM|^x$/.test(env.WA_ACCESS_TOKEN)) };
     }

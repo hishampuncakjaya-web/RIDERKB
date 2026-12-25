@@ -36,6 +36,7 @@ const P = '60123456789';
     expect(!(await db.ref('wa').once('value')).exists()); FLAG = true;
   });
   await T('Lokasi AMBIL → HANTAR → nota masuk Peti Masuk (mod dengar: bot tidak membalas)', async () => {
+    await call('ADM', { op: 'mod', v: 'dengar' });
     await post(msg(P, { type: 'location', location: { latitude: 6.125401, longitude: 102.238102, name: 'Pasar Siti Khadijah' } }));
     await post(msg(P, { type: 'location', location: { latitude: 6.13, longitude: 102.25, address: 'Jalan Hospital' } }));
     await post(msg(P, { type: 'text', text: { body: '2 bungkus nasi kerabu, bayar online' } }));
@@ -52,7 +53,7 @@ const P = '60123456789';
     await call('ADM', { op: 'mod', v: 'balas' }); const P2 = '60199999999';
     await post(msg(P2, { type: 'text', text: { body: 'nak hantar barang' } })); expect(SENT.length === 1 && /lokasi AMBIL/.test(SENT[0].text.body) && SENT[0].to === P2);
     await post(msg(P2, { type: 'location', location: { latitude: 3.1, longitude: 101.6 } })); expect(/lokasi HANTAR/.test(SENT[1].text.body));
-    await post(msg(P2, { type: 'location', location: { latitude: 3.2, longitude: 101.7 } })); expect(/barang/.test(SENT[2].text.body));
+    await post(msg(P2, { type: 'location', location: { latitude: 3.2, longitude: 101.7 } })); expect(/customer\.html\?pk=3\.1/.test(SENT[2].text.body), 'auto pautan'); expect((await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === P2).st === 'dihantar');
     expect(!/RM\s?\d/.test(SENT.map((x) => x.text.body).join(' ')), 'bot tidak boleh menyebut harga');
   });
   await T('Aduan / "admin" → ditanda serah kepada admin', async () => {
@@ -80,6 +81,10 @@ const P = '60123456789';
     await post(msg(P5, { type: 'text', text: { body: 'LOKASI AMBIL https://maps.google.com/?q=6.101424,102.206040 HANTAR https://maps.google.com/?q=6.101956,102.207841 Jejak order (live): https://riderkb-fe7e1.web.app/customer-track.html?id=ug8g240pym' } }));
     const rows = (await call('ADM', { op: 'senarai' })).rows.filter((x) => x.phone === P5);
     expect(rows.length === 1 && rows[0].st === 'app' && rows[0].ord === 'ug8g240pym' && !rows[0].pk && !rows[0].link, JSON.stringify(rows));
+  });
+  await T('Lalai (tiada tetapan) = MOD AUTO', async () => {
+    const old = (await db.ref('settings/waBot/mode').once('value')).val(); await db.ref('settings/waBot/mode').remove();
+    expect((await call('ADM', { op: 'senarai' })).mode === 'balas'); await db.ref('settings/waBot/mode').set(old);
   });
   await T('Admin "Hantar pautan" → WhatsApp dihantar dengan pautan tempahan, status dihantar', async () => {
     const q = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === P); SENT.length = 0;
