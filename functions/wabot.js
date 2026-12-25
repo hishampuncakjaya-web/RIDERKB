@@ -1,7 +1,7 @@
 /* 💬 BOT WHATSAPP TEMPAHAN — Fasa 1 (Dis 2026). Suis: waBot (lalai MATI).
    Customer WhatsApp nombor MYRIDERKU → kongsi lokasi AMBIL & HANTAR + barang → masuk "Peti Masuk WhatsApp" di Admin (masuk sistem).
    Admin tekan "Hantar pautan tempahan" → customer terima pautan borang Ambil & Hantar yang sudah terisi (caj dikira formula rasmi dalam app).
-   Mod (settings/waBot/mode): 'dengar' (lalai — sistem hanya mendengar; AI agent/admin yang membalas) atau 'balas' (bot membalas langkah demi langkah).
+   Mod (settings/waBot/mode): 'lokasi' (bot balas lokasi & pautan sahaja; sembang biasa oleh Meta AI — elak balasan bertindih), 'dengar' (lalai — sistem hanya mendengar; AI agent/admin yang membalas) atau 'balas' (bot membalas langkah demi langkah).
    Keselamatan: tandatangan X-Hub-Signature-256 (WA_APP_SECRET) WAJIB untuk POST; idempoten mengikut id mesej; nombor boleh disekat Admin.
    TIADA wang disentuh, tiada pesanan dicipta automatik. Nod pelayan sahaja: wa/s/{sid}, wa/q/{id}, wa/seen/{msgId}, wa/blok/{sid}. */
 'use strict';
@@ -61,8 +61,8 @@ module.exports = (db, deps) => {
     const seen = await db.ref('wa/seen/' + String(m.id || '').replace(/[.#$/[\]]/g, '_').slice(0, 120)).transaction((v) => (v ? undefined : t));
     if (!seen.committed) return 'ulang';
     const sid = sidOf(waId); if (await val('wa/blok/' + sid)) return 'disekat';
-    const mode = (await val('settings/waBot/mode')) === 'dengar' ? 'dengar' : 'balas'   /* lalai AUTO; admin boleh tukar ke dengar */, reply = async (txt) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
-      if (mode !== 'balas') return null;
+    const mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas'   /* lalai AUTO; 'lokasi' = bot urus lokasi & pautan sahaja (sembang oleh Meta AI); 'dengar' = rekod sahaja */, reply = async (txt, loc) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
+      if (!(mode === 'balas' || (mode === 'lokasi' && loc))) return null;
       const r = await send(waId, txt), id = s && (s.q || s.tq);
       if (!r.ok && id) await db.ref('wa/q/' + id).update({ err: r.why || ('http ' + r.status) }).catch(() => {});
       return r;
@@ -73,12 +73,12 @@ module.exports = (db, deps) => {
     /* lokasi (dari butang Lokasi WhatsApp ATAU pautan Google Maps dalam teks) */
     const lokasi = async (L) => {
       if (!(Math.abs(L.lat) <= 90 && Math.abs(L.lng) <= 180) || (L.lat === 0 && L.lng === 0)) return 'abai';
-      if (!s.pk || s.q) { const tq = !s.q && s.tq ? s.tq : null; s = tq ? { pk: L, at: t, tq } : { pk: L, at: t }; await ref.set(s); await reply('✔ Lokasi AMBIL diterima.\nSekarang kongsi lokasi HANTAR (📎 → Lokasi).'); return 'pk'; }
+      if (!s.pk || s.q) { const tq = !s.q && s.tq ? s.tq : null; s = tq ? { pk: L, at: t, tq } : { pk: L, at: t }; await ref.set(s); await reply('✔ Lokasi AMBIL diterima.\nSekarang kongsi lokasi HANTAR (📎 → Lokasi).', true); return 'pk'; }
       s.dk = L; s.at = t;
       if (s.tq) { await db.ref('wa/q/' + s.tq).update({ pk: s.pk, dk: L, teks: null, at: t, name: name || null }); s.q = s.tq; delete s.tq; }
       else { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, pk: s.pk, dk: L, n: '', at: t, st: 'baru' }); s.q = q.key; }
       await ref.set(s);
-      if (mode === 'balas') {   // AUTO: terus hantar pautan tempahan siap (tiada harga dalam mesej; caj dipaparkan dalam app sebelum customer sahkan)
+      if (mode !== 'dengar') {   // AUTO / LOKASI: terus hantar pautan tempahan siap (tiada harga dalam mesej; caj dipaparkan dalam app sebelum customer sahkan)
         const qv = (await val('wa/q/' + s.q)) || {}, r = await send(waId, '✔ Lokasi AMBIL & HANTAR diterima.\nTekan pautan ini, isi barang, semak caj & tekan Sahkan:\n👉 ' + linkOf(qv) + '\n\nSelepas disahkan, rider dicari secara automatik & anda boleh jejak secara langsung 🛵');
         await db.ref('wa/q/' + s.q).update(r.ok ? { st: 'dihantar', sentAt: t, auto: true, err: null } : { err: r.why || ('http ' + r.status) });
         return 'dk-auto';
@@ -171,11 +171,11 @@ module.exports = (db, deps) => {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
     const d = (req && req.data) || {}, op = String(d.op || 'senarai'), id = String(d.id || '').replace(/[.#$/[\]]/g, '').slice(0, 40);
     if (op === 'senarai') {
-      const all = (await val('wa/q')) || {}, mode = (await val('settings/waBot/mode')) === 'dengar' ? 'dengar' : 'balas';
+      const all = (await val('wa/q')) || {}, mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas';
       const rows = Object.entries(all).map(([k, q]) => Object.assign({ id: k, link: (q.pk || q.dk) ? linkOf(q) : null }, q)).sort((a, b) => b.at - a.at).slice(0, 60);
       return { ok: true, rows, mode, on: await on(), ready: !!(env.WA_ACCESS_TOKEN && env.WA_PHONE_NUMBER_ID && env.WA_APP_SECRET && env.WA_VERIFY_TOKEN && !/BELUM|^x$/.test(env.WA_ACCESS_TOKEN)) };
     }
-    if (op === 'mod') { await db.ref('settings/waBot/mode').set(d.v === 'balas' ? 'balas' : 'dengar'); return { ok: true }; }
+    if (op === 'mod') { await db.ref('settings/waBot/mode').set(['balas', 'lokasi'].includes(d.v) ? d.v : 'dengar'); return { ok: true }; }
     const q = id && await val('wa/q/' + id); if (!q) throw new HttpsError('not-found', 'Tiada.');
     if (op === 'pautan') {
       const link = linkOf(q), txt = 'Terima kasih kerana menghubungi MYRIDERKU 😊\nTempahan anda sudah kami sediakan. Tekan pautan ini, semak & tekan Sahkan (caj dipaparkan sebelum anda sahkan' + (q.pay === 'online' ? '; pilih Bayar Online di skrin bayaran' : '') + '):\n👉 ' + link + '\n\nSelepas disahkan, anda boleh jejak rider secara langsung 🛵';

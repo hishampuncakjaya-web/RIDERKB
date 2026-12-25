@@ -71,6 +71,18 @@ const P = '60123456789';
     FAIL = { error: { code: 190, message: 'Invalid OAuth access token' } }; await post(msg(P4, { type: 'text', text: { body: 'macam mana bayar' } }));
     const e4 = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === P4).err || ''; expect(/#190/.test(e4), 'gagal balas direkod: ' + e4);
   });
+  await T('Mod LOKASI SAHAJA: teks senyap (Meta AI jawab), lokasi & pautan tetap dihantar', async () => {
+    FAIL = null; await call('ADM', { op: 'mod', v: 'lokasi' }); const P5 = '60193333333', n0 = SENT.length;
+    await post(msg(P5, { type: 'text', text: { body: 'salam, berapa harga' } }));
+    expect(SENT.length === n0, 'teks tidak dibalas bot');
+    await post(msg(P5, { type: 'location', location: { latitude: 6.12, longitude: 102.24 } }));
+    expect(/Lokasi AMBIL diterima/.test(SENT[SENT.length - 1].text.body), 'ack AMBIL');
+    await post(msg(P5, { type: 'text', text: { body: 'ok' } })); expect(SENT.length === n0 + 1, 'teks selepas AMBIL senyap');
+    await post(msg(P5, { type: 'location', location: { latitude: 6.13, longitude: 102.25 } }));
+    expect(/pk=/.test(SENT[SENT.length - 1].text.body), 'pautan tempahan dihantar');
+    const r = (await call('ADM', { op: 'senarai' })); expect(r.mode === 'lokasi' && r.rows.find((x) => x.phone === P5).st === 'dihantar', 'mode/st');
+    await call('ADM', { op: 'mod', v: 'balas' });
+  });
   await T('Aduan / "admin" → ditanda serah kepada admin', async () => {
     await post(msg('60177777777', { type: 'text', text: { body: 'saya nak buat aduan, nak refund' } }));
     const q = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === '60177777777'); expect(q && q.ho === true, JSON.stringify(q));
