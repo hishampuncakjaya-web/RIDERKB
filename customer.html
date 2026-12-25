@@ -1270,6 +1270,7 @@ try{ const last=localStorage.getItem('rkb-last');
 <script src="mrk-cadangan.js?v=2"></script>
 <script src="mrk-hidup-app.js?v=6"></script>
 <script src="mrk-main-pintu.js?v=1"></script>
+<script src="mrk-ringkas.js?v=1"></script>
 <script>/* 🕖 Waktu Operasi: banner bila di luar waktu (suis waktuOperasi) — maklumat sahaja, backend yang menolak tempahan */
 (function(){ function go(){ if(!window.MYRIDERKU_V81||!MYRIDERKU_V81.waktuOperasi) return; MYRIDERKU_V81.waktuOperasi('status').then(function(r){ var d=r&&r.data; if(!d||!d.on||d.buka||document.getElementById('opTutup')) return;
   var b=document.createElement('div'); b.id='opTutup'; b.style.cssText='margin:10px 14px;padding:12px 14px;border-radius:14px;background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;font-weight:700;font-size:14px;line-height:1.45';
