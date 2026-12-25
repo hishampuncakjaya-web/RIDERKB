@@ -124,6 +124,9 @@ const P = '60123456789';
     SENT.length = 0; await db.ref('wa/ord/X2').set({ q: 'QX', sid, at: NOW });
     await WA.onOrder('X2', { status: 'baru' }, { status: 'batal', cancelledBy: 'sistem_tiada_rider', batalSebab: 'rider_sibuk', ref: 'RKB-X2' });
     expect(SENT.some((b) => /Rider kami semuanya sedang sibuk/.test(b.text.body) && /tempah semula/.test(b.text.body)), JSON.stringify(SENT));
+    SENT.length = 0; await db.ref('wa/ord/X3').set({ q: 'QX', sid, at: NOW });
+    await WA.onOrder('X3', { status: 'baru' }, { status: 'batal', cancelledBy: 'admin', ref: 'RKB-X3' });
+    expect(SENT.some((b) => /mohon maaf sangat-sangat/.test(b.text.body) && /menghargai kepercayaan BOSS/.test(b.text.body) && /tiada sebarang bayaran/.test(b.text.body) && !/terpaksa kami batalkan —/.test(b.text.body)), JSON.stringify(SENT));
   });
   await T('Batal auto simpan sebab: tempahan luar waktu (1 pagi) → luar_waktu; dalam waktu (11 pagi) → rider_sibuk', async () => {
     NOW = myt(14); await ord('S1', { createdAt: myt(1) }); await ord('S2', { createdAt: myt(11) });
