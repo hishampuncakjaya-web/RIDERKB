@@ -138,6 +138,8 @@ const P = '60123456789';
     await call('ADM', { op: 'adm', v: '0177777777' }); const nq = Object.keys((await db.ref('wa/q').once('value')).val()).length;
     n0 = SENT.length; await post(msg('60177777777', { type: 'text', text: { body: 'salam' } }));
     expect(/Amaran Admin aktif/.test(SENT[n0].text.body) && Object.keys((await db.ref('wa/q').once('value')).val()).length === nq, 'pemilik: tiada entri customer');
+    n0 = SENT.length; await post(msg('60177777777', { type: 'text', text: { body: 'Salam' } }));
+    expect(!SENT.slice(n0).some((x) => /Amaran Admin aktif/.test(x.text.body)), 'pengesahan amaran tidak diulang');
     n0 = SENT.length; await M.onOrder('O9', null, { status: 'baru', ref: 'MRK-9' });
     expect(SENT.length === n0 + 1 && SENT[n0].to === '60177777777' && /Pesanan baharu MRK-9/.test(SENT[n0].text.body), 'amaran pesanan baharu');
     PLUS = false; n0 = SENT.length; await M.onOrder('O8', null, { status: 'baru' }); expect(SENT.length === n0, 'suis waPlus MATI: tiada amaran');

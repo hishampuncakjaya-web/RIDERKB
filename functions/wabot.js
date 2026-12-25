@@ -94,9 +94,9 @@ module.exports = (db, deps) => {
       return r;
     };
     const isPlus = await plus();
-    if (isPlus && waId === await admNo()) {   // pemilik buka tetingkap 24 jam untuk amaran — bukan customer, tiada entri Peti Masuk
-      if (mode !== 'dengar') await send(waId, '✔ Amaran Admin aktif untuk 24 jam (pesanan baharu & kes perlu keputusan anda). Mesej semula esok untuk sambung.');
-      return 'adm';
+    if (isPlus && waId === await admNo()) {   // pemilik buka tetingkap 24 jam untuk amaran: pengesahan SEKALI sahaja setiap ~20 jam; mesej lain diproses seperti biasa (pemilik boleh uji sebagai customer)
+      const aa = await db.ref('wa/admAt').transaction((v) => (v && t - v < 20 * 3600e3 ? undefined : t));
+      if (aa.committed) { if (mode !== 'dengar') await send(waId, '✔ Amaran Admin aktif untuk 24 jam (pesanan baharu & kes perlu keputusan anda). Mesej seterusnya dari nombor ini dilayan seperti customer biasa.'); return 'adm'; }
     }
     const ref = db.ref('wa/s/' + sid); let s = (await val('wa/s/' + sid)) || {};
     if (s.at && t - s.at > 3 * 3600e3) s = {};   // sesi tamat selepas 3 jam
