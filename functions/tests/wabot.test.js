@@ -159,10 +159,10 @@ const P = '60123456789';
   await T('Sapaan mesra: jawab salam + nama; peringatan kedua ringkas (tiada ulang langkah penuh)', async () => {
     FAIL = null; await call('ADM', { op: 'mod', v: 'balas' }); const P7 = '60177300003'; let n0 = SENT.length;
     await post(msg(P7, { type: 'text', text: { body: 'salam' } }));
-    expect(/^Waalaikumussalam Pelanggan 😊/.test(SENT[n0].text.body) && /DIAMBIL/.test(SENT[n0].text.body), SENT[n0].text.body);
+    expect(/^Waalaikumussalam abang\/kak Pelanggan 😊/.test(SENT[n0].text.body) && /DIAMBIL/.test(SENT[n0].text.body), SENT[n0].text.body);
     await db.ref('wa/s/' + M.sidOf(P7) + '/nAt').set(1); n0 = SENT.length;
     await post(msg(P7, { type: 'text', text: { body: 'ok jap' } }));
-    expect(SENT.length === n0 + 1 && /Bila anda sedia/.test(SENT[n0].text.body) && !/1️⃣/.test(SENT[n0].text.body), SENT[n0] && SENT[n0].text.body);
+    expect(SENT.length === n0 + 1 && /Bila abang\/kak dah sedia/.test(SENT[n0].text.body) && !/1️⃣/.test(SENT[n0].text.body), SENT[n0] && SENT[n0].text.body);
   });
   await T('Mod LOKASI SAHAJA: teks senyap (Meta AI jawab), lokasi & pautan tetap dihantar', async () => {
     FAIL = null; await call('ADM', { op: 'mod', v: 'lokasi' }); const P5 = '60193333333', n0 = SENT.length;
