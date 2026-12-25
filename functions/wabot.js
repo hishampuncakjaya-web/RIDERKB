@@ -15,6 +15,7 @@ const ORDER = /customer-track\.html\?id=([A-Za-z0-9_-]{4,40})/;
 const COORD = /(?:[?&](?:q|query|ll|destination|daddr|saddr|waypoints)=|@)(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/g;
 /* Balasan bijak (tanpa AI, tanpa harga rekaan): jawab soalan lazim & bimbing customer ke langkah seterusnya */
 const NIAT = [
+  [/\b(jadi|nak jadi|mohon|minta|cari|ada) (kerja|rider|runner|driver)\b|\b(daftar|join|sertai|jawatan|kekosongan|temuduga) ?(rider|runner)?\b|\bkerja (hantar|rider|runner)\b/i, 'Terima kasih atas minat menyertai MYRIDERKU 🛵 Pendaftaran & temuduga Rider dibuat terus dalam app Rider kami:\n👉 https://riderkb-fe7e1.web.app/rider.html\nTekan *Daftar rider baru*, lengkapkan maklumat & pengesahan identiti, kemudian ikuti Akademi Rider. Admin akan menyemak permohonan anda 😊'],
   [/\b(bila|lama|minit|cepat|sampai|rider|tunggu)\b/i, 'Selepas anda tekan Sahkan, rider berdekatan dicari secara automatik & anda boleh jejak perjalanan secara langsung 🛵'],
   [/\b(harga|caj|berapa|kos|tambang|mahal|murah|rm\s?\d+)\b/i, 'Caj dikira automatik oleh sistem ikut jarak & dipaparkan dalam app SEBELUM anda tekan Sahkan. Tiada caj tersembunyi 👍'],
   [/\b(bayar|tunai|cash|online|fpx|transfer|qr)\b/i, 'Boleh bayar Tunai kepada rider atau Bayar Online. Pilih di skrin bayaran dalam app 💳'],
@@ -114,7 +115,7 @@ module.exports = (db, deps) => {
       if (s.q) { const qv = (await val('wa/q/' + s.q)) || {}; if (qv.pk && qv.dk) btn = false; next = qv.pk && qv.dk ? 'Pautan tempahan anda 👉 ' + linkOf(qv) + '\nTekan, tulis barang, semak caj & Sahkan. Untuk tempahan baharu, hantar lokasi AMBIL baharu (📎 → Lokasi).' : 'Untuk tempahan baharu, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL.'; }
       else if (s.pk) next = '✔ Lokasi AMBIL sudah diterima.\n2️⃣ Tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR. Kami terus sediakan pautan tempahan siap 😊';
       else next = 'Mudah sahaja 👇\n1️⃣ Tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami hantar pautan: tulis barang, semak caj & tekan Sahkan ✅';
-      if (n === 4 && s.q) next = '';   // terima kasih selepas pautan dihantar: cukup ucapan sahaja
+      if ((n === 5 && s.q) || n === 0) next = '';   // terima kasih selepas pautan / calon rider: tiada peringatan tempahan
       const r = await reply([n >= 0 ? ans : 'Terima kasih kerana menghubungi MYRIDERKU 🛵', next].filter(Boolean).join('\n\n'), false, btn && !!next);
       if (!r || !r.ok) return;   // gagal hantar: jangan kira sebagai sudah dibalas
       if (n >= 0) { s.li = n; s.liAt = t; } else s.nAt = t;

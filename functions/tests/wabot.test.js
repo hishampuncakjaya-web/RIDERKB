@@ -101,6 +101,11 @@ const P = '60123456789';
     expect(SENT.length === n0 + 1 && /panggilan telefon biasa/.test(SENT[n0].text.body) && /011-3990 0099/.test(SENT[n0].text.body), 'minta telefon');
     await call('ADM', { op: 'tel', v: '' });
   });
+  await T('Calon rider → pautan pendaftaran Rider rasmi (bukan temuduga dalam chat)', async () => {
+    FAIL = null; const n0 = SENT.length; await post(msg('60198888888', { type: 'text', text: { body: 'saya nak jadi rider' } }));
+    expect(SENT.length === n0 + 1 && /rider\.html/.test(SENT[n0].text.body) && /Daftar rider baru/.test(SENT[n0].text.body), 'pautan daftar');
+    const n1 = SENT.length; await post(msg('60198888889', { type: 'text', text: { body: 'bila rider sampai?' } })); expect(!/rider\.html/.test(SENT[n1].text.body), 'soalan masa bukan calon');
+  });
   await T('Mod LOKASI SAHAJA: teks senyap (Meta AI jawab), lokasi & pautan tetap dihantar', async () => {
     FAIL = null; await call('ADM', { op: 'mod', v: 'lokasi' }); const P5 = '60193333333', n0 = SENT.length;
     await post(msg(P5, { type: 'text', text: { body: 'salam, berapa harga' } }));
