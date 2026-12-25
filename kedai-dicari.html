@@ -171,22 +171,22 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
   if(JV&&JV.jemputDekat) jdCall=function(op,d){ return JV.jemputDekat(op,d).then(function(r){return r.data}); };
   /* Skrip jemputan: Hook → Problem → Agitate → Relatable → Solution → CTA. Versi "pelanggan" HANYA jika pengguna sahkan pernah berurusan (tiada dakwaan palsu);
      jika tidak, versi jiran berdekatan. Ayat dipilih ikut kedai supaya mesej tidak sama setiap kali. */
-  function jdMsg(x){ var nm=x.name, h=0, s=String(x.id||nm); for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
-    var p=function(a){ return a[h%a.length]; }, kenal=$('jdK')&&$('jdK').checked;
+  function jdMsg(x){ var nm=x.name, p=function(a){ return a[Math.floor(Math.random()*a.length)]; }, kenal=$('jdK')&&$('jdK').checked;   // rawak setiap kali: mesej sentiasa berbeza
     var mkn=/Restoran|Kafe|Makanan|Medan|roti|Minuman/i.test(x.cat||''), brg=mkn?'makanan':/Farmasi/i.test(x.cat||'')?'ubat & keperluan kesihatan':'barang';
+    var salam=p(['Assalamualaikum','Assalamualaikum & salam sejahtera','Salam']), emo=p(['😊','👋','🙂','😄']);
     var L=kenal?[
-      p(['Assalamualaikum '+nm+' 👋 Saya pelanggan '+nm+', memang '+brg+' kat sini antara pilihan saya 😊','Assalamualaikum 👋 Saya antara pelanggan yang pernah beli '+brg+' di '+nm+' 😊']),
-      p(['Cuma kadang-kadang saya tak sempat datang sendiri — hujan, sibuk kerja atau tak ada kenderaan.','Masalahnya, bila sibuk atau hujan, saya tak dapat singgah ke kedai.']),
-      p(['Akhirnya terpaksa order dari tempat lain yang ada penghantaran, padahal saya lebih suka '+nm+'.','Jadi saya terpaksa cari kedai lain yang boleh hantar, walaupun hati nak beli di '+nm+'.']),
-      p(['Saya yakin ramai pelanggan '+nm+' pun rasa macam saya.','Rasanya bukan saya seorang je yang macam ni.'])
+      p([salam+' '+nm+' '+emo+' Saya pelanggan '+nm+', memang '+brg+' kat sini antara pilihan saya.',salam+' '+emo+' Saya antara pelanggan yang pernah beli '+brg+' di '+nm+'.',salam+' '+nm+' '+emo+' Saya pernah beli di sini & memang puas hati.',salam+' '+emo+' Saya salah seorang pelanggan '+nm+' — '+brg+' kat sini memang kena dengan citarasa saya.']),
+      p(['Cuma kadang-kadang saya tak sempat datang sendiri — hujan, sibuk kerja atau tak ada kenderaan.','Masalahnya, bila sibuk atau hujan, saya tak dapat singgah ke kedai.','Tapi ada hari saya tak larat nak keluar, terutama lepas balik kerja.','Kadang-kadang kenderaan tak ada atau jalan sesak, jadi tak dapat datang.']),
+      p(['Akhirnya terpaksa order dari tempat lain yang ada penghantaran, padahal saya lebih suka '+nm+'.','Jadi saya terpaksa cari kedai lain yang boleh hantar, walaupun hati nak beli di '+nm+'.','Sayang sangat, sebab akhirnya saya beli di tempat lain yang ada servis hantar.','Bila jadi macam tu, terpaksa lupakan je niat nak beli di '+nm+'.']),
+      p(['Saya yakin ramai pelanggan '+nm+' pun rasa macam saya.','Rasanya bukan saya seorang je yang macam ni.','Kawan-kawan saya pun selalu cakap benda yang sama.','Saya pasti ramai lagi pelanggan yang sama nasib.'])
     ]:[
-      p(['Assalamualaikum '+nm+' 👋 Saya tinggal berdekatan & selalu lalu depan kedai ni 😊','Assalamualaikum 👋 Saya orang sekitar kawasan '+nm+' 😊']),
-      p(['Sekarang ramai orang lebih suka order dari rumah berbanding keluar sendiri.','Zaman sekarang, ramai pelanggan sibuk & suka '+brg+' dihantar terus ke rumah.']),
-      p(['Kalau kedai tak ada penghantaran, pelanggan berdekatan pun boleh terlepas ke kedai lain.','Kedai yang tak ada servis hantar selalunya terlepas pelanggan, walaupun lokasinya dekat.']),
-      p(['Saya sendiri pun selalu cari kedai berdekatan yang boleh hantar.','Saya pun selalu macam tu — cari kedai dekat yang boleh hantar.'])
+      p([salam+' '+nm+' '+emo+' Saya tinggal berdekatan & selalu lalu depan kedai ni.',salam+' '+emo+' Saya orang sekitar kawasan '+nm+'.',salam+' '+nm+' '+emo+' Saya penduduk kawasan sini & selalu nampak kedai ni.',salam+' '+emo+' Saya tinggal tak jauh dari '+nm+'.']),
+      p(['Sekarang ramai orang lebih suka order dari rumah berbanding keluar sendiri.','Zaman sekarang, ramai pelanggan sibuk & suka '+brg+' dihantar terus ke rumah.','Ramai jiran saya sekarang lebih selesa order melalui telefon.','Sekarang orang nak semua cepat & senang — order dari rumah je.']),
+      p(['Kalau kedai tak ada penghantaran, pelanggan berdekatan pun boleh terlepas ke kedai lain.','Kedai yang tak ada servis hantar selalunya terlepas pelanggan, walaupun lokasinya dekat.','Sayang kalau pelanggan sekitar sini beli di tempat lain hanya sebab tak ada servis hantar.','Tanpa penghantaran, banyak pesanan pergi ke kedai yang lebih jauh.']),
+      p(['Saya sendiri pun selalu cari kedai berdekatan yang boleh hantar.','Saya pun selalu macam tu — cari kedai dekat yang boleh hantar.','Jujurnya saya pun pernah buat macam tu.','Saya sendiri lebih suka sokong kedai tempatan kalau ada servis hantar.'])
     ];
-    L.push('Sekarang ada *MYRIDERKU* — app penghantaran rider tempatan. Kedai daftar percuma, pelanggan order dalam app, rider ambil di kedai & hantar terus ke pelanggan 🛵');
-    L.push(p(['Kalau '+nm+' sertai, senang saya & pelanggan lain order 😊','Jom sertai, moga lebih ramai pelanggan sampai ke '+nm+' 🤲'])+'\n👉 Daftar percuma: '+location.origin+'/vendor.html?src=jemput (tekan *Daftar vendor baru*)');
+    L.push(p(['Sekarang ada *MYRIDERKU* — app penghantaran rider tempatan. Kedai daftar percuma, pelanggan order dalam app, rider ambil di kedai & hantar terus ke pelanggan 🛵','Ada *MYRIDERKU* — rider tempatan yang ambil pesanan di kedai & hantar ke pelanggan. Pendaftaran kedai percuma 🛵','*MYRIDERKU* boleh bantu: pelanggan order dalam app, rider tempatan ambil & hantar. Kedai daftar percuma je 🛵','Saya guna *MYRIDERKU* — app rider tempatan. Kedai daftar percuma, pesanan masuk terus dalam app, rider uruskan penghantaran 🛵']));
+    L.push(p(['Kalau '+nm+' sertai, senang saya & pelanggan lain order 😊','Jom sertai, moga lebih ramai pelanggan sampai ke '+nm+' 🤲','Harap '+nm+' sudi cuba — semoga murah rezeki 🤲','Saya tunggu '+nm+' ada dalam MYRIDERKU 😊'])+'\n👉 Daftar percuma: '+location.origin+'/vendor.html?src=jemput (tekan *Daftar vendor baru*)');
     return L.join('\n\n'); }
   function jdDraw(){ $('jdL').innerHTML=JD.length?JD.map(function(x,i){ var b=[];
       if(x.wa) b.push('<a class="btn" data-j="'+i+'" data-v="wa" href="https://wa.me/'+esc(x.wa)+'?text='+encodeURIComponent(jdMsg(x))+'" target="_blank" rel="noopener">🟢 WhatsApp</a>');
