@@ -28,6 +28,15 @@ input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10
     <option value="dengar">REKOD SAHAJA — bot senyap; admin tekan Hantar pautan</option>
   </select>
   <label style="margin:10px 0 0">📞 Nombor untuk customer telefon (kes aduan / perlu keputusan pemilik)</label><div style="display:flex;gap:6px"><input id="ptel" inputmode="tel" maxlength="15" placeholder="cth 0123456789 (kosong = admin balas di sini)" style="flex:1"><button class="btn o" id="ptelS" type="button" style="width:auto">Simpan</button></div><div class="mut" style="font-size:12px">Bot minta customer buat <b>panggilan telefon biasa</b> ke nombor ini. Pastikan nombor ini sentiasa diangkat.</div><div class="mut">Guna <b>LOKASI SAHAJA</b> bila Meta AI (Agent response) dihidupkan supaya customer tidak dapat 2 balasan. Customer sahkan sendiri dalam app (caj dipaparkan di sana) → rider dicari automatik.</div></div>
+  <div id="pplus" style="display:none;margin-top:10px;padding:10px;border:1px dashed #cbd5e1;border-radius:10px">
+    <b>🔔 WhatsApp Plus</b> <span id="pplusSt" class="mut"></span>
+    <label style="margin:8px 0 0">Nombor WhatsApp PERIBADI pemilik (amaran pesanan baharu &amp; kes perlu keputusan)</label><div style="display:flex;gap:6px"><input id="padm" inputmode="tel" maxlength="15" placeholder="cth 0123456789 (bukan nombor bot)" style="flex:1"><button class="btn o" id="padmS" type="button" style="width:auto">Simpan</button></div>
+    <div class="mut" style="font-size:12px">Percuma: dari nombor ini, hantar apa-apa mesej kepada WhatsApp MYRIDERKU <b>sekali sehari</b> untuk buka tetingkap 24 jam amaran.</div>
+    <div class="mut" style="font-size:12px;margin-top:6px">Arahan customer: <b>ULANG</b> (laluan sama tempahan lepas) · <b>MENU nama kedai</b> (pautan menu kedai). Status pesanan &amp; minta penilaian dihantar automatik untuk tempahan dari pautan WhatsApp.</div>
+    <div style="margin-top:10px"><b>🔳 QR "Tempah melalui WhatsApp"</b> (poster, kedai, kenderaan rider)</div>
+    <div style="display:flex;gap:6px;margin-top:6px"><input id="qrno" inputmode="tel" maxlength="15" placeholder="Nombor WhatsApp MYRIDERKU (cth 01139900099)" style="flex:1"><input id="qrkd" maxlength="60" placeholder="Nama kedai (pilihan)" style="flex:1"><button class="btn g" id="qrB" type="button" style="width:auto">Jana QR</button></div>
+    <div id="qrOut" style="margin-top:8px;text-align:center"></div>
+  </div>
   <div id="plist" style="margin-top:10px"></div>
 </div>
 <div class="card">
@@ -105,7 +114,8 @@ input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>try{ if(!firebase.apps.some(function(a){return a.name==='[DEFAULT]'})) firebase.initializeApp(window.RKB_CFG.firebase); if(!firebase.apps.some(function(a){return a.name==='admin'})) firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin'; }catch(e){}</script>
-<script src="v81-callables.js?v=167"></script>
+<script src="v81-callables.js?v=168"></script>
+<script src="qrcode.js"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app, E=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -115,9 +125,11 @@ input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10
   function load(){ call('senarai').then(function(r){
     $('pst').innerHTML=(r.on?'<span class="ok">● Suis Bot WhatsApp HIDUP</span>':'<span class="bad">● Suis waBot MATI — hidupkan di Admin → Ciri</span>')+' · '+(r.ready?'<span class="ok">Sambungan Meta lengkap</span>':'<span class="bad">Sambungan Meta belum lengkap (token/rahsia di Vercel)</span>');
     $('pmode').style.display='block'; $('pmod').value=r.mode||'balas'; if(document.activeElement!==$('ptel')) $('ptel').value=r.tel||'';
+    $('pplus').style.display='block'; $('pplusSt').innerHTML=r.plus?'<span class="ok">● HIDUP</span>':'<span class="bad">● MATI — hidupkan suis waPlus di Admin → Ciri</span>'; if(document.activeElement!==$('padm')) $('padm').value=r.adm||''; if(!$('qrno').value) $('qrno').value=r.tel||'';
     $('plist').innerHTML=r.rows.length?r.rows.map(function(q){ var t=new Date(q.at).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
       return '<div class="tp" style="white-space:normal'+(q.ho?';border-color:#D3122A':'')+'"><b>'+E(q.name||'Customer')+' · +'+E(q.phone)+' <span class="mut">'+t+' · '+(ST[q.st]||E(q.st))+'</span></b>'+(q.ho?'<div class="bad">⚠ Minta admin / aduan — balas di bawah</div>':'')+
         (q.ord?'<div>📱 Pesanan app · <a target="_blank" rel="noopener" href="customer-track.html?id='+encodeURIComponent(q.ord)+'">Jejak #'+E(q.ord)+'</a></div>':(q.pk||q.dk)?'<div>📍 Ambil: '+mp(q.pk)+'</div><div>🏠 Hantar: '+mp(q.dk)+'</div>':'<div class="mut">💬 Belum kongsi lokasi — balas / minta lokasi melalui Chat</div>')+'<div>📝 '+E(q.n||'(belum ada nota)')+(q.pay?' · 💳 '+(q.pay==='online'?'Online':'Tunai'):'')+'</div>'+(q.err?'<div class="bad">Gagal hantar: '+E(q.err)+'</div>':'')+
+        (q.med?'<div style="margin-top:6px">'+Object.values(q.med).map(function(m){ return '<button class="btn o" style="width:auto;margin:2px" data-op="media" data-id="'+q.id+'" data-mid="'+E(m.mid)+'">📎 Lihat '+(/pdf/.test(m.mime||'')?'PDF':'gambar')+(m.cap?' · '+E(m.cap):'')+'</button>' }).join('')+'<div id="md-'+q.id+'"></div></div>':'')+
         (function(){ var bl=q.bl?Object.values(q.bl).sort(function(x,y){return x.t-y.t}).slice(-3):[], ok24=q.lastIn&&Date.now()-q.lastIn<24*3600e3-60e3;
           return (bl.length?'<div class="mut" style="margin-top:6px">'+bl.map(function(m){return '↩️ <b>Admin</b> '+new Date(m.t).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+': '+E(m.teks)}).join('<br>')+'</div>':'')+
             (ok24?'<div style="display:flex;gap:6px;margin-top:8px"><textarea id="bt-'+q.id+'" rows="2" maxlength="1000" placeholder="Tulis balasan (dihantar dari nombor rasmi MYRIDERKU)…" style="flex:1"></textarea><button class="btn g" style="width:auto" data-op="balas" data-id="'+q.id+'">💬 Balas</button></div><div class="mut" style="font-size:12px">Boleh dibalas sehingga '+new Date(q.lastIn+24*3600e3).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' (had 24 jam Meta)</div>'
@@ -127,8 +139,21 @@ input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10
   $('plist').onclick=function(e){ var b=e.target.closest('button[data-op]'); if(!b) return; var op=b.dataset.op;
     if(op==='sekat'&&!confirm('Sekat nombor ini? Mesej seterusnya akan diabaikan.')) return; b.disabled=true;
     var dd={id:b.dataset.id}; if(op==='balas'){ var ta=$('bt-'+b.dataset.id); dd.teks=(ta&&ta.value||'').trim(); if(!dd.teks){ alert('Tulis balasan dahulu.'); b.disabled=false; return } }
+    if(op==='media'){ dd.mid=b.dataset.mid; return call('media',dd).then(function(r){ b.disabled=false; if(!r.ok) return alert('Tidak dapat dibuka: '+(r.why||''));
+      var u='data:'+r.mime+';base64,'+r.b64, box=$('md-'+b.dataset.id); box.innerHTML='';
+      if(/^image\//.test(r.mime)){ var im=document.createElement('img'); im.src=u; im.style.cssText='max-width:100%;border-radius:8px;margin-top:6px'; box.appendChild(im) }
+      else { var a=document.createElement('a'); a.href=u; a.download='fail-whatsapp'; a.textContent='⬇ Muat turun fail'; a.className='btn o'; box.appendChild(a) } }).catch(function(x){ alert(x.message); b.disabled=false }) }
     call(op,dd).then(function(r){ if(r&&r.ok===false) alert('Tidak berjaya: '+(r.why||'')+(r.link?'\n\nPautan (hantar manual):\n'+r.link:'')); load() }).catch(function(x){ alert(x.message); b.disabled=false }) };
   $('ptelS').onclick=function(){ call('tel',{v:$('ptel').value}).then(function(){ alert('Disimpan ✔'); load() }).catch(function(x){ alert(x.message) }) };
+  $('padmS').onclick=function(){ call('adm',{v:$('padm').value}).then(function(){ alert('Disimpan ✔'); load() }).catch(function(x){ alert(x.message) }) };
+  $('qrB').onclick=function(){ var no=($('qrno').value||'').replace(/\D/g,'').replace(/^0/,'60'); if(!/^60\d{8,11}$/.test(no)) return alert('Isi nombor WhatsApp MYRIDERKU yang sah.');
+    var kd=($('qrkd').value||'').trim().slice(0,60), msg=kd?'MENU '+kd:'Salam MYRIDERKU, saya nak tempah penghantaran', url='https://wa.me/'+no+'?text='+encodeURIComponent(msg);
+    var q=qrcode(0,'M'); q.addData(url); q.make(); var n=q.getModuleCount(), sc=Math.max(4,Math.floor(560/n)), W=n*sc+80, H=W+150, c=document.createElement('canvas'); c.width=W; c.height=H; var x=c.getContext('2d');
+    x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.fillStyle='#0B1B3F'; x.font='bold 30px sans-serif'; x.textAlign='center'; x.fillText(kd?'Pesan '+kd:'Tempah MYRIDERKU',W/2,48); x.fillStyle='#E8501E'; x.font='bold 22px sans-serif'; x.fillText('melalui WhatsApp 🛵',W/2,82);
+    x.fillStyle='#000'; for(var r=0;r<n;r++) for(var k=0;k<n;k++) if(q.isDark(r,k)) x.fillRect(40+k*sc,100+r*sc,sc,sc);
+    x.fillStyle='#0B1B3F'; x.font='18px sans-serif'; x.fillText('Imbas → WhatsApp dibuka → tekan Hantar',W/2,H-30);
+    var o=$('qrOut'); o.innerHTML=''; var im=document.createElement('img'); im.src=c.toDataURL('image/png'); im.style.cssText='max-width:260px;width:100%;border:1px solid #e2e8f0;border-radius:10px'; o.appendChild(im);
+    var a=document.createElement('a'); a.href=im.src; a.download=kd?'qr-wa-'+kd.replace(/\W+/g,'-')+'.png':'qr-wa-myriderku.png'; a.className='btn g'; a.textContent='⬇ Muat turun poster QR'; a.style.cssText='display:block;margin-top:6px'; o.appendChild(a) };
   $('pmod').onchange=function(){ call('mod',{v:this.value}).then(load) };
   app.auth().onAuthStateChanged(function(u){ if(!u){ $('pst').innerHTML='Sila log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu.'; return } load(); setInterval(function(){ if(!document.hidden) load() },30000) });
 })();

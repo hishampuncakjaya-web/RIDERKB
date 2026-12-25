@@ -1090,6 +1090,8 @@ exports.untukAnda = onCall({ region: REGION }, untukM.api.untukAnda);
 const wabot = require("./wabot")(db, { feat, isAdmin });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
 exports.waHook = onRequest({ region: REGION }, wabot.hook);
 exports.waPeti = onCall({ region: REGION }, wabot.api);
+exports.waSambung = onCall({ region: REGION }, wabot.sambung);   /* WhatsApp Plus: pesanan dari pautan WhatsApp → status dihantar ke WhatsApp customer */
+exports.waOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => wabot.onOrder(e.params.id, e.data.before.val(), e.data.after.val()));
 const ingat = require("./ingat")(db, requireAuth, { feat, push });
 exports.peringatan = onCall({ region: REGION }, ingat.api);
 exports.ingatHarian = onSchedule({ schedule: "23 8 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await ingat.daily(Date.now()); });
@@ -1375,4 +1377,4 @@ exports.productImagesOnMenu = onValueWritten({ ref: "/vmenu/{v}/{id}", instance:
 
 /* Backend Vercel: tiada pencetus RTDB → jalankan pengendali push yang sama selepas setiap fungsi (lib/inline-triggers.js).
    Tidak aktif di Firebase Functions (pencetus sebenar pushOnOrder/pushOnDispatch/pushOnVorder digunakan di sana). */
-require("./lib/inline-triggers").wrapExports(exports, db, { onOrder: push.onOrder, onDispatch: push.onDispatch, onVorder: push.onVorder });
+require("./lib/inline-triggers").wrapExports(exports, db, { onOrder: (id, b, a) => Promise.all([push.onOrder(id, b, a), wabot.onOrder(id, b, a).catch((e) => console.error('waOnOrder', e))]), onDispatch: push.onDispatch, onVorder: push.onVorder });
