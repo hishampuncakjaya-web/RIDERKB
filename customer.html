@@ -758,17 +758,18 @@ function show(n){
   scrollTo({top:0,behavior:'smooth'});
 }
 const phoneOk=v=>{ let d=String(v).replace(/\D/g,''); if(d.startsWith('60')) d='0'+d.slice(2); return /^01\d{8,9}$/.test(d)||/^0[3-9]\d{7,8}$/.test(d) };
-function bad(id,msg){ const el=$('#'+id); el.classList.add('bad'); const m=$('#'+id+'M'); if(m) m.textContent=msg; el.scrollIntoView({block:'center',behavior:'smooth'}); try{ el.focus({preventScroll:true}) }catch(_){} return msg }
+function bad(id,msg){ const el=$('#'+id); { const dt=el.closest('details'); if(dt) dt.open=true; } el.classList.add('bad'); const m=$('#'+id+'M'); if(m) m.textContent=msg; el.scrollIntoView({block:'center',behavior:'smooth'}); try{ el.focus({preventScroll:true}) }catch(_){} return msg }
 ['notes','name','phone'].forEach(id=>$('#'+id).addEventListener('input',()=>{ $('#'+id).classList.remove('bad'); $('#'+id+'M').textContent='' }));
 function valid(){
   if(S.step===0){
-    { const pe=pcErr(); if(pe) return pe; const te=tbErr(); if(te) return te; }
+    if(!window.TL){ const pe=pcErr(); if(pe) return pe; const te=tbErr(); if(te) return te; }
     if(!S.pick){ setMode('pick'); return 'Pilih lokasi ambil dahulu: taip alamat, tekan kawasan panas atau tekan peta.' }
     if(!S.drop){ setMode('drop'); return 'Pilih lokasi hantar pula: taip alamat atau tekan peta.' }
     if(S.km==null) return 'Jarak laluan masih dikira. Tunggu sehingga jarak dipaparkan sebelum meneruskan.';
     if(weatherPending) return 'Semakan cuaca automatik sedang berjalan. Tunggu sebentar sebelum meneruskan.'
   }
   if(S.step===1){
+    if(window.TL){ const pe=pcErr(); if(pe) return pe; const te=tbErr(); if(te) return te; }
     if(!$('#notes').value.trim()) return bad('notes','Tulis sikit apa yang rider perlu buat, supaya order anda tak tersilap.');
     if(tbOn()&&TBX.info.dahulu&&S.pay!=='online') return 'Tolong Belikan: bayar dahulu kepada MYRIDERKU (Transfer / QR / FPX). Baki yang tidak dibelanjakan menjadi kredit anda.';
     if(tbOn()&&!TBX.info.dahulu&&S.pay!=='cash') return 'Tolong Belikan: harga barang dibayar tunai kepada Rider ikut resit. Pilih 💵 Tunai.';
@@ -786,6 +787,37 @@ $('#next').onclick=async()=>{
   if(S.step<LAST) show(S.step+1); else send();
 };
 $('#back').onclick=()=>{ if(postSend){ location.reload(); return } attempt=null; show(S.step-1) };
+
+/* 🪜 SATU LANGKAH, SATU SKRIN (suis tempahLangkah, lalai MATI) — paparan sahaja; harga, caj & semakan pelayan tidak berubah.
+   Langkah 1: laluan & peta sahaja · Langkah 2: servis + HANYA medan servis itu, maklumat hubungan dilipat · Langkah 3: sahkan. */
+function tempahLangkah(){
+  if(window.TL||!secs[1]) return; window.TL=true;
+  if(!document.getElementById('tlSt')) document.head.insertAdjacentHTML('beforeend','<style id="tlSt">.tl-f{margin:12px 0;border:1px solid var(--line,#e5e7eb);border-radius:14px;background:#fff}.tl-f>summary{padding:12px 14px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}.tl-f>summary::-webkit-details-marker{display:none}.tl-f>summary::after{content:"Ubah ›";color:#C2410C;font-size:13px;white-space:nowrap}.tl-f[open]>summary::after{content:"Tutup ˄"}.tl-f>.tl-b{padding:0 14px 12px}.tl-f>summary small{display:block;font-weight:500;color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>');
+  const sv=document.getElementById('svcs'), pc=document.getElementById('pcBox'), tb=document.getElementById('tbBox'), rv=document.getElementById('recv');
+  // 1) Kotak servis dipindah ke langkah Butiran, terus di bawah pilihan servis
+  if(sv&&pc&&tb){ sv.after(tb); sv.after(pc); }
+  // 2) Penerima (pilihan) dilipat
+  if(rv){ const lb=rv.previousElementSibling, f=document.createElement('details'); f.className='tl-f';
+    f.innerHTML='<summary><span>🎁 Penerima lain (pilihan)<small>Isi jika barang untuk orang lain — rider akan hubungi</small></span></summary><div class="tl-b"></div>';
+    (tb||sv).after(f); const b=f.querySelector('.tl-b'); if(lb&&lb.tagName==='LABEL') b.appendChild(lb); b.appendChild(rv); if(rv.value.trim()) f.open=true; }
+  // 3) Maklumat hubungan dilipat jadi satu baris bila sudah diisi
+  const nm=document.getElementById('name'), ph=document.getElementById('phone');
+  if(nm&&ph){ const h=[...secs[1].querySelectorAll('h2')].find(x=>/hubungi/i.test(x.textContent)), f=document.createElement('details'); f.className='tl-f';
+    f.innerHTML='<summary><span>👤 Maklumat hubungan<small id="tlWho"></small></span></summary><div class="tl-b"></div>'; const b=f.querySelector('.tl-b');
+    const start=h||nm.previousElementSibling; start.before(f); let n=start; const stop=secs[1].lastElementChild;
+    while(n){ const nx=n.nextElementSibling; b.appendChild(n); if(n===stop) break; n=nx; }
+    if(h) h.style.display='none';
+    const who=()=>{ const ok=nm.value.trim()&&phoneOk(ph.value); document.getElementById('tlWho').textContent=ok?nm.value.trim()+' · '+ph.value.trim():'Belum diisi — tekan untuk isi'; return ok; };
+    if(!who()) f.open=true; nm.addEventListener('input',who); ph.addEventListener('input',who); setTimeout(who,1500); }
+  // 4) Butang Back telefon = langkah sebelumnya
+  const s0=show; show=function(n){ const pv=S.step; s0(n); try{ if(n>pv) history.pushState({tl:n},''); }catch(_){} };
+  addEventListener('popstate',e=>{ const w=(e.state&&e.state.tl)||0; if(w<S.step&&!postSend) show(w); });
+  // 5) Pautan siap (WhatsApp / kedai): lokasi sudah terisi → terus ke langkah Butiran bila jarak & cuaca siap
+  if(document.body.classList.contains('fokus')&&S.step===0){ let k=0; const t=setInterval(()=>{ if(++k>40||S.step!==0){ clearInterval(t); return; } if(S.pick&&S.drop&&S.km!=null&&!weatherPending&&!geoBusy){ clearInterval(t); show(1); } },500); }
+}
+(function(){ const go=f=>{ if(f&&f.tempahLangkah) tempahLangkah(); };
+  try{ const c=JSON.parse(sessionStorage.getItem('mrk_ff')||'null'); if(c&&Date.now()-c.at<600000){ go(c.f); return; } }catch(_){}
+  (function w(n){ const V=window.MYRIDERKU_V81; if(!V||!V.featureFlags){ if(n<20) setTimeout(()=>w(n+1),300); return; } V.featureFlags().then(r=>{ const f=(r&&r.data&&r.data.flags)||{}; try{ sessionStorage.setItem('mrk_ff',JSON.stringify({at:Date.now(),f})) }catch(_){} go(f); }).catch(()=>{}); })(0); })();
 
 const mapLink=ll=>`https://www.google.com/maps?q=${ll[0].toFixed(6)},${ll[1].toFixed(6)}`;
 function summary(){
@@ -1173,7 +1205,7 @@ $('#saved').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const
 (function(){ let p=null; try{p=JSON.parse(localStorage.getItem('rkb-prev')||'null')}catch(_){} if(!p||!p.pick||!p.drop) return;
   $('#again').innerHTML=`<div class="nb" style="margin:14px 18px 0"><div class="i"><b>🔁 Tempah semula</b><small>${esc(p.service)} · ${esc(String(p.pick.addr).slice(0,38))} ➜ ${esc(String(p.drop.addr).slice(0,38))}</small></div><button type="button" id="againBtn">Guna</button></div>`;
   $('#againBtn').onclick=()=>{ setPoint('pick',[p.pick.lat,p.pick.lng],p.pick.addr); setPoint('drop',[p.drop.lat,p.drop.lng],p.drop.addr); $('#notes').value=p.notes||'';
-    S.service=p.service; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===p.service));
+    S.service=p.service; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===p.service)); syncPC(); syncTB();
     S.vehicle=p.vehicle; $$('.opt').forEach(x=>x.classList.toggle('on',x.dataset.v===p.vehicle));
     S.pay=p.pay; $$('.popt').forEach(x=>x.classList.toggle('on',x.dataset.p===p.pay)); $('#itemEst').value=p.itemEst||''; syncItem(); drawPay(); drawQN(); price(); show(1); $('#again').innerHTML='' };
 })();
@@ -1200,10 +1232,10 @@ drawQN(); drawPay();
 show(0); price(); autoDetect();
 /* dari customer-shop.html: ?pk=lat,lng&pa=alamat kedai&dk=lat,lng&da=alamat hantar&n=nota */
 (function(){ try{ const q=new URLSearchParams(location.search), ll=s=>{ const a=String(s||'').split(',').map(Number); return a.length===2&&isFinite(a[0])&&isFinite(a[1])?a:null }, pk=ll(q.get('pk')), dk=ll(q.get('dk'));
-  if(!pk){ if(q.get('pasar')&&q.get('n')){ $('#notes').value=q.get('n').slice(0,600); S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); } return; }   // Pasar MYRIDERKU: nota barang sahaja
+  if(!pk){ if(q.get('pasar')&&q.get('n')){ $('#notes').value=q.get('n').slice(0,600); S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); syncPC(); syncTB(); } return; }   // Pasar MYRIDERKU: nota barang sahaja
   setPoint('pick',pk,(q.get('pa')||'Kedai').slice(0,200)); if(dk) setPoint('drop',dk,(q.get('da')||'Lokasi hantar').slice(0,200));
   if(q.get('n')&&q.get('src')!=='wa') $('#notes').value=q.get('n').slice(0,600);   // WhatsApp: teks chat bukan senarai barang
-  S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN();
+  S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); syncPC(); syncTB();
   /* HALAMAN TEMPAHAN PANTAS: pautan siap (WhatsApp / kedai) → mod fokus: sorok menu kedai, promosi & pop-up; hanya borang yang sudah terisi */
   document.body.classList.add('fokus');
   if(!document.getElementById('fokusSt')) document.head.insertAdjacentHTML('beforeend','<style id="fokusSt">body.fokus #install,body.fokus #cHome,body.fokus #proGrid,body.fokus #cNear,body.fokus #proKom,body.fokus #shopnote,body.fokus #again,body.fokus #tempahH,body.fokus #proGrid~a[id$="Link"],body.fokus #proGrid~div[id$="Link"]{display:none!important}#preFillNote{margin:12px 16px 10px;background:#ecfdf5;border:1.5px solid #10b981;border-radius:16px;padding:12px 14px;color:#065f46}#preFillNote b{display:block;font-size:17px;margin-bottom:6px}#preFillNote .r{display:flex;gap:6px;margin:3px 0;font-weight:600}#preFillNote .r span:last-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#preFillNote .k{margin-top:8px;font-weight:800;color:#b45309}#preFillNote a{display:inline-block;margin-top:8px;color:#0369a1;font-weight:700;font-size:13px}</style>');
