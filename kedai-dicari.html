@@ -47,6 +47,9 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
     <div class="card" id="msg">Memuatkan…</div>
     <div class="card hide" id="box"><div class="ar" id="ar"></div><div id="list"></div>
       <div class="note">Ganjaran (jika ada) hanya melalui MYRIDERKU Affiliate sedia ada selepas kedai mendaftar menggunakan kod anda dan diluluskan oleh Pasukan Pengesahan. Tiada ganjaran berganda.</div></div>
+    <div class="card hide" id="jd"><b style="font-size:16px">🏪 Jemput kedai berhampiran</b><div class="mut">Kedai di sekitar anda yang belum menyertai MYRIDERKU. Jemput pemiliknya terus dari <b>telefon anda sendiri</b> — WhatsApp, Call atau Email.</div>
+      <button class="btn full" type="button" id="jdGo" style="margin-top:8px">📍 Cari kedai berhampiran saya</button><div id="jdO" class="mut" style="margin-top:6px"></div><div id="jdL"></div>
+      <div class="mut" style="font-size:11px;margin-top:6px">Data kedai: © OpenStreetMap contributors. Jemput secara sopan, sekali sahaja setiap kedai. Had 20 jemputan sehari.</div></div>
     <div class="card hide" id="sc"><b style="font-size:16px">+ Saya jumpa kedai baharu</b><div class="mut">Kedai sebenar yang belum ada di MYRIDERKU? Cadangkan — Pasukan Pengesahan menyemak dahulu sebelum dipaparkan kepada pelanggan.</div>
       <button class="btn gd full" type="button" id="scOpen" style="margin-top:10px">Cadang kedai yang saya jumpa</button>
       <form class="sf hide" id="sf" autocomplete="off" novalidate>
@@ -68,7 +71,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
   firebase.initializeApp(c); if(as!=='customer') firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as==='customer'?'':as; window.MRK_AS=as; document.getElementById('back').href=as+'.html';
 })();
 </script>
-<script src="v81-callables.js?v=167"></script>
+<script src="v81-callables.js?v=168"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="mrk-loc.js?v=1"></script>
 <script src="mrk-grow.js?v=5"></script>
@@ -85,6 +88,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       if(!r.on||!r.jemput){ $('msg').textContent='Ciri Jemput Peniaga belum diaktifkan oleh Pasukan MYRIDERKU.'; $('box').classList.add('hide'); return; }
       states=r.states||[]; items=(r.items||[]).filter(function(i){ return i.status==='dicari'||i.status==='dijemput'; });
       $('msg').classList.add('hide'); $('box').classList.remove('hide'); $('sc').classList.remove('hide'); draw();
+      jdCall('on').then(function(x){ if(x&&x.on) $('jd').classList.remove('hide'); }).catch(function(){});
       if(r.kawasan) G.css(), G.board(area).then(function(b){ if(!b||!b.on) return; $('bd').classList.remove('hide'); G.drawBoard($('bd'),b); });
     }).catch(function(e){ $('msg').textContent=err(e); });
   }
@@ -160,6 +164,29 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       }).catch(function(e){ b.disabled=false; b.textContent='Dapatkan pautan jemputan'; q('#out').innerHTML='<div class="note" style="color:#B10F22">'+esc(err(e))+'</div>'; });
     };
   }
+  /* 🏪 Jemput Kedai Berhampiran (suis jemputDekat): jemputan dihantar dari telefon pengguna sendiri */
+  var JD=[], JV=window.MYRIDERKU_V81;
+  function jdCall(op,d){ var o=d||{}; o.op=op; return app.functions('asia-southeast1').httpsCallable('jemputDekat')(o).then(function(r){return r.data}); }
+  if(JV&&JV.jemputDekat) jdCall=function(op,d){ return JV.jemputDekat(op,d).then(function(r){return r.data}); };
+  function jdMsg(nm){ return 'Assalamualaikum, saya pelanggan yang selalu beli di '+nm+' 😊 Ramai pelanggan sekarang suka tempah melalui app MYRIDERKU (rider tempatan ambil & hantar). Kalau kedai ni sertai, lebih ramai boleh order. Daftar percuma di sini: '+location.origin+'/vendor.html?src=jemput — tekan Daftar vendor baru.'; }
+  function jdDraw(){ $('jdL').innerHTML=JD.length?JD.map(function(x,i){ var b=[];
+      if(x.wa) b.push('<a class="btn" data-j="'+i+'" data-v="wa" href="https://wa.me/'+esc(x.wa)+'?text='+encodeURIComponent(jdMsg(x.name))+'" target="_blank" rel="noopener">🟢 WhatsApp</a>');
+      if(x.tel) b.push('<a class="btn gh" data-j="'+i+'" data-v="tel" href="tel:'+esc(x.tel)+'">📞 Call</a>');
+      if(x.email) b.push('<a class="btn gh" data-j="'+i+'" data-v="em" href="mailto:'+esc(x.email)+'?subject='+encodeURIComponent('Jemputan menyertai MYRIDERKU')+'&body='+encodeURIComponent(jdMsg(x.name))+'">✉️ Email</a>');
+      if(x.web) b.push('<a class="btn gh" href="'+esc(x.web)+'" target="_blank" rel="noopener">🌐 Laman web</a>');
+      if(!b.length) b.push('<button class="btn gh" type="button" data-j="'+i+'" data-v="share">📤 Kongsi jemputan</button>');
+      return '<div class="it" style="display:block"><div class="t"><b>'+esc(x.name)+'</b><small>'+esc(x.cat)+' · '+x.km.toFixed(1)+' km'+(x.n?' · <b>sudah dijemput '+x.n+' orang</b>':'')+'</small></div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">'+b.join('')+'</div></div>'; }).join('')
+      :'<div class="mut" style="padding:8px 0">Tiada kedai baharu dijumpai di sekitar anda dalam peta. Guna “+ Saya jumpa kedai baharu” di bawah untuk mencadangkan kedai.</div>'; }
+  $('jdGo').onclick=function(){ var b=this; if(!navigator.geolocation){ $('jdO').textContent='Lokasi tidak disokong pada peranti ini.'; return; }
+    b.disabled=true; $('jdO').textContent='Mendapatkan lokasi…';
+    navigator.geolocation.getCurrentPosition(function(p){ $('jdO').textContent='Mencari kedai dalam 2 km…';
+      jdCall('cari',{lat:p.coords.latitude,lng:p.coords.longitude}).then(function(r){ b.disabled=false;
+        if(!r.on){ $('jd').classList.add('hide'); return; } if(!r.ok){ $('jdO').textContent=r.why||'Tidak berjaya. Cuba lagi.'; return; }
+        JD=r.rows||[]; $('jdO').textContent=JD.length?JD.length+' kedai dijumpai (terdekat dahulu). Kedai yang sudah dalam MYRIDERKU tidak dipaparkan.':''; jdDraw(); }).catch(function(e){ b.disabled=false; $('jdO').textContent=err(e); }); },
+      function(){ b.disabled=false; $('jdO').textContent='Lokasi tidak dapat diambil. Benarkan akses lokasi & cuba lagi.'; },{enableHighAccuracy:false,timeout:12000,maximumAge:300000}); };
+  $('jdL').onclick=function(e){ var a=e.target.closest('[data-j]'); if(!a) return; var x=JD[+a.dataset.j]; if(!x) return;
+    if(a.dataset.v==='share'){ var t=jdMsg(x.name); if(navigator.share) navigator.share({text:t}).catch(function(){}); else location.href='https://wa.me/?text='+encodeURIComponent(t); }
+    jdCall('jemput',{id:x.id}).then(function(r){ if(r&&r.ok){ x.n=r.n; setTimeout(jdDraw,800); } }).catch(function(er){ toast(err(er)); }); };
   app.auth().onAuthStateChanged(function(u){
     if(u) return load();
     $('msg').innerHTML='Sila log masuk di <a href="'+(ROLE==='customer'?'akaun.html':ROLE+'.html')+'">'+(ROLE==='vendor'?'app Vendor':ROLE==='customer'?'akaun MYRIDERKU anda':'app Rider')+'</a> dahulu.';

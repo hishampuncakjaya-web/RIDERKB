@@ -1,0 +1,55 @@
+/* Ujian 🏪 JEMPUT KEDAI BERHAMPIRAN (jemputdekat.js) — Firebase Emulator (demo-*, Overpass distub, tiada rangkaian). */
+'use strict';
+const PROJECT = 'demo-myriderku', DBHOST = process.env.FIREBASE_DATABASE_EMULATOR_HOST || '127.0.0.1:9000';
+process.env.GCLOUD_PROJECT = PROJECT;
+const admin = require('firebase-admin'); admin.initializeApp({ projectId: PROJECT, databaseURL: `http://${DBHOST}?ns=${PROJECT}` });
+const db = admin.database();
+const results = []; const expect = (c, m) => { if (!c) throw new Error(m || 'gagal'); };
+const T = async (n, f) => { try { await f(); results.push(['PASS', n]); } catch (e) { results.push(['FAIL', n, e.message]); } };
+const fails = async (p, code) => { try { await p; } catch (e) { if (!code || String(e.code || e.message).includes(code)) return; throw e; } throw new Error('sepatutnya gagal'); };
+let ON = true, SENT = null;
+const OSM = { elements: [
+  { type: 'node', id: 1, lat: 6.1201, lon: 102.2401, tags: { name: 'Nasi Kerabu Kak Yah', amenity: 'restaurant', phone: '+60 13-912 3456', email: 'kakyah@contoh.my' } },
+  { type: 'way', id: 2, center: { lat: 6.125, lon: 102.245 }, tags: { name: 'Farmasi Sihat', amenity: 'pharmacy', phone: '09-748 1234', website: 'https://farmasi.contoh.my' } },
+  { type: 'node', id: 3, lat: 6.121, lon: 102.241, tags: { name: 'Kedai Runcit Pak Mat', shop: 'convenience' } },
+  { type: 'node', id: 4, lat: 6.1202, lon: 102.2402, tags: { name: 'Kopitiam Sedia Ada', amenity: 'cafe', phone: '0129998888' } },
+  { type: 'node', id: 5, lat: 6.1203, lon: 102.2403, tags: { name: 'Nasi Kerabu Kak Yah', amenity: 'restaurant' } } ] };
+const fetchStub = async (url, o) => { SENT = { url, body: decodeURIComponent(String(o.body).slice(5)) }; return { ok: true, status: 200, json: async () => OSM }; };
+const M = require('../jemputdekat.js')(db, { feat: { isOn: async (k) => k === 'jemputDekat' && ON }, fetch: fetchStub });
+const call = (uid, data) => M.api({ auth: uid ? { uid } : null, data });
+(async () => {
+  await db.ref().set(null);
+  await db.ref('vshops/V1').set({ name: 'Kopitiam Sedia Ada', lat: 6.12, lng: 102.24 });
+  await T('Suis MATI → on:false; tanpa log masuk ditolak', async () => {
+    ON = false; expect((await call('U1', { op: 'on' })).on === false); ON = true;
+    await fails(call(null, { op: 'on' }), 'unauthenticated');
+  });
+  await T('Cari: WhatsApp utk 01x, Call talian tetap, email/web, Vendor sedia ada & pendua disembunyi, lokasi dibundarkan', async () => {
+    const r = await call('U1', { op: 'cari', lat: 6.120123, lng: 102.240456 });
+    expect(r.ok && r.rows.length === 3, JSON.stringify(r));
+    const k = r.rows.find((x) => x.id === 'n1'), f = r.rows.find((x) => x.id === 'w2'), p = r.rows.find((x) => x.id === 'n3');
+    expect(k.wa === '60139123456' && k.email === 'kakyah@contoh.my', 'WA + email');
+    expect(!f.wa && f.tel === '+6097481234' && f.web, 'talian tetap → Call sahaja');
+    expect(!p.wa && !p.tel && !p.email, 'tiada maklumat → kongsi');
+    expect(!r.rows.some((x) => /Kopitiam/.test(x.name)), 'Vendor sedia ada disembunyikan');
+    expect(/around:2000,6\.12,102\.24\b/.test(SENT.body) && !/6\.120123/.test(SENT.body), 'lokasi dibundarkan sebelum dihantar: ' + SENT.body);
+    expect(!JSON.stringify((await db.ref('jd').once('value')).val() || {}).includes('9123456'), 'nombor kedai tidak disimpan dalam RTDB');
+  });
+  await T('Luar Malaysia ditolak', async () => { await fails(call('U1', { op: 'cari', lat: 40, lng: -70 }), 'invalid-argument'); });
+  await T('Jemput: kiraan naik sekali setiap pengguna; pengguna lain menambah', async () => {
+    let r = await call('U1', { op: 'jemput', id: 'n1' }); expect(r.n === 1 && !r.again);
+    r = await call('U1', { op: 'jemput', id: 'n1' }); expect(r.n === 1 && r.again, 'ulang tidak dikira');
+    r = await call('U2', { op: 'jemput', id: 'n1' }); expect(r.n === 2);
+    const c = await call('U3', { op: 'cari', lat: 6.12, lng: 102.24 }); expect(c.rows.find((x) => x.id === 'n1').n === 2, 'kiraan dipapar');
+    await fails(call('U1', { op: 'jemput', id: 'x<1' }), 'invalid-argument');
+  });
+  await T('Had sehari: carian & jemputan', async () => {
+    for (let i = 0; i < 15; i++) await call('U9', { op: 'cari', lat: 6.12, lng: 102.24 });
+    await fails(call('U9', { op: 'cari', lat: 6.12, lng: 102.24 }), 'resource-exhausted');
+    for (let i = 0; i < 20; i++) await call('U8', { op: 'jemput', id: 'n' + (100 + i) });
+    await fails(call('U8', { op: 'jemput', id: 'n999' }), 'resource-exhausted');
+  });
+  for (const r of results) console.log((r[0] === 'PASS' ? '  PASS  ' : '  FAIL  ') + r[1] + (r[2] ? '\n      ' + r[2] : ''));
+  const p = results.filter((r) => r[0] === 'PASS').length; console.log(`\nJUMLAH JEMPUT KEDAI BERHAMPIRAN: ${p}/${results.length} PASS`);
+  process.exit(p === results.length ? 0 : 1);
+})();

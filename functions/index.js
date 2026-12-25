@@ -1090,6 +1090,7 @@ exports.untukAnda = onCall({ region: REGION }, untukM.api.untukAnda);
 const wabot = require("./wabot")(db, { feat, isAdmin });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
 exports.waHook = onRequest({ region: REGION }, wabot.hook);
 exports.waPeti = onCall({ region: REGION }, wabot.api);
+exports.jemputDekat = onCall({ region: REGION }, require("./jemputdekat")(db, { feat }).api);   /* 🏪 Jemput Kedai Berhampiran (OpenStreetMap, suis jemputDekat, lalai MATI) */
 exports.waSambung = onCall({ region: REGION }, wabot.sambung);   /* WhatsApp Plus: pesanan dari pautan WhatsApp → status dihantar ke WhatsApp customer */
 exports.waOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => wabot.onOrder(e.params.id, e.data.before.val(), e.data.after.val()));
 const ingat = require("./ingat")(db, requireAuth, { feat, push });
