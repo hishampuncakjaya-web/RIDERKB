@@ -104,14 +104,14 @@ input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10
 (function(){
   var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app, E=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   try{ app=firebase.app('admin') }catch(e){ $('pst').textContent='Tidak dapat memuatkan sambungan Admin.'; return }
-  var call=function(op,d){ return V.waPeti(op,d||{}).then(function(r){return r.data}) }, ST={baru:'🆕 Baru',dihantar:'✔ Pautan dihantar',tolak:'✖ Ditolak',selesai:'✔ Selesai',disekat:'⛔ Disekat'};
+  var call=function(op,d){ return V.waPeti(op,d||{}).then(function(r){return r.data}) }, ST={baru:'🆕 Baru',app:'📱 Sudah ditempah dalam app',dihantar:'✔ Pautan dihantar',tolak:'✖ Ditolak',selesai:'✔ Selesai',disekat:'⛔ Disekat'};
   var mp=function(L){ return L?'<a href="https://maps.google.com/?q='+L.lat+','+L.lng+'" target="_blank" rel="noopener">'+E(L.a||(L.lat+', '+L.lng))+'</a>':'—' };
   function load(){ call('senarai').then(function(r){
     $('pst').innerHTML=(r.on?'<span class="ok">● Suis Bot WhatsApp HIDUP</span>':'<span class="bad">● Suis waBot MATI — hidupkan di Admin → Ciri</span>')+' · '+(r.ready?'<span class="ok">Sambungan Meta lengkap</span>':'<span class="bad">Sambungan Meta belum lengkap (token/rahsia di Vercel)</span>');
     $('pmode').style.display='block'; $('pbalas').checked=r.mode==='balas';
     $('plist').innerHTML=r.rows.length?r.rows.map(function(q){ var t=new Date(q.at).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
       return '<div class="tp" style="white-space:normal'+(q.ho?';border-color:#D3122A':'')+'"><b>'+E(q.name||'Customer')+' · +'+E(q.phone)+' <span class="mut">'+t+' · '+(ST[q.st]||E(q.st))+'</span></b>'+(q.ho?'<div class="bad">⚠ Minta admin / aduan — balas sendiri di WhatsApp</div>':'')+
-        '<div>📍 Ambil: '+mp(q.pk)+'</div><div>🏠 Hantar: '+mp(q.dk)+'</div><div>📝 '+E(q.n||'(belum ada nota)')+(q.pay?' · 💳 '+(q.pay==='online'?'Online':'Tunai'):'')+'</div>'+(q.err?'<div class="bad">Gagal hantar: '+E(q.err)+'</div>':'')+
+        (q.ord?'<div>📱 Pesanan app · <a target="_blank" rel="noopener" href="customer-track.html?id='+encodeURIComponent(q.ord)+'">Jejak #'+E(q.ord)+'</a></div>':(q.pk||q.dk)?'<div>📍 Ambil: '+mp(q.pk)+'</div><div>🏠 Hantar: '+mp(q.dk)+'</div>':'<div class="mut">💬 Belum kongsi lokasi — balas / minta lokasi melalui Chat</div>')+<div>📝 '+E(q.n||'(belum ada nota)')+(q.pay?' · 💳 '+(q.pay==='online'?'Online':'Tunai'):'')+'</div>'+(q.err?'<div class="bad">Gagal hantar: '+E(q.err)+'</div>':'')+
         '<div class="row" style="grid-template-columns:repeat(4,1fr)">'+(q.link?'<button class="btn g" data-op="pautan" data-id="'+q.id+'">Hantar pautan</button>':'<span></span>')+'<a class="btn o" target="_blank" rel="noopener" href="https://wa.me/'+E(q.phone)+'">Chat</a><button class="btn o" data-op="selesai" data-id="'+q.id+'">Selesai</button><button class="btn r" data-op="sekat" data-id="'+q.id+'">Sekat</button></div></div>' }).join(''):'<div class="mut">Tiada mesej lagi.</div>';
   }).catch(function(e){ $('pst').textContent=e.message||String(e) }) }
   $('plist').onclick=function(e){ var b=e.target.closest('button[data-op]'); if(!b) return; var op=b.dataset.op;

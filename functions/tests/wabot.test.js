@@ -59,6 +59,28 @@ const P = '60123456789';
     await post(msg('60177777777', { type: 'text', text: { body: 'saya nak buat aduan, nak refund' } }));
     const q = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === '60177777777'); expect(q && q.ho === true, JSON.stringify(q));
   });
+  await T('Teks pertama direkod di Peti Masuk; lokasi kemudian melengkapkan entri SAMA (tiada pendua)', async () => {
+    const P3 = '60133333333';
+    await post(msg(P3, { type: 'text', text: { body: 'boleh hantar kuih ke rumah mak?' } }));
+    let rows = (await call('ADM', { op: 'senarai' })).rows.filter((x) => x.phone === P3); expect(rows.length === 1 && rows[0].teks === true && !rows[0].link && /kuih/.test(rows[0].n), JSON.stringify(rows));
+    await post(msg(P3, { type: 'text', text: { body: 'esok pagi' } }));
+    await post(msg(P3, { type: 'location', location: { latitude: 6.1, longitude: 102.2 } }));
+    await post(msg(P3, { type: 'location', location: { latitude: 6.12, longitude: 102.21 } }));
+    rows = (await call('ADM', { op: 'senarai' })).rows.filter((x) => x.phone === P3);
+    expect(rows.length === 1 && rows[0].pk.lat === 6.1 && rows[0].dk.lat === 6.12 && !rows[0].teks && /esok pagi/.test(rows[0].n) && rows[0].link, JSON.stringify(rows));
+  });
+  await T('Pautan Google Maps dalam teks dibaca sebagai lokasi (satu atau dua pautan)', async () => {
+    const P4 = '60144444444';
+    await post(msg(P4, { type: 'text', text: { body: 'Ambil sini https://maps.google.com/?q=6.101424,102.206040 hantar https://www.google.com/maps/@6.105,102.21,17z tolong bawa 2 kotak' } }));
+    const rows = (await call('ADM', { op: 'senarai' })).rows.filter((x) => x.phone === P4);
+    expect(rows.length === 1 && rows[0].pk.lat === 6.101424 && rows[0].dk.lng === 102.21 && /2 kotak/.test(rows[0].n) && !/https/.test(rows[0].n), JSON.stringify(rows));
+  });
+  await T('Ringkasan pesanan dari app (pautan Jejak) → ditanda "sudah dalam app", tiada tempahan pendua', async () => {
+    const P5 = '60155555555';
+    await post(msg(P5, { type: 'text', text: { body: 'LOKASI AMBIL https://maps.google.com/?q=6.101424,102.206040 HANTAR https://maps.google.com/?q=6.101956,102.207841 Jejak order (live): https://riderkb-fe7e1.web.app/customer-track.html?id=ug8g240pym' } }));
+    const rows = (await call('ADM', { op: 'senarai' })).rows.filter((x) => x.phone === P5);
+    expect(rows.length === 1 && rows[0].st === 'app' && rows[0].ord === 'ug8g240pym' && !rows[0].pk && !rows[0].link, JSON.stringify(rows));
+  });
   await T('Admin "Hantar pautan" → WhatsApp dihantar dengan pautan tempahan, status dihantar', async () => {
     const q = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === P); SENT.length = 0;
     const r = await call('ADM', { op: 'pautan', id: q.id }); expect(r.ok && SENT.length === 1 && SENT[0].to === P && SENT[0].text.body.includes(r.link) && /Bayar Online/.test(SENT[0].text.body));

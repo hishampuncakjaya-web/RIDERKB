@@ -9,6 +9,8 @@ const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 const sidOf = (waId) => crypto.createHash('sha256').update('mrk-wa:' + String(waId)).digest('hex').slice(0, 24);
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 200);
+const ORDER = /customer-track\.html\?id=([A-Za-z0-9_-]{4,40})/;
+const COORD = /(?:[?&](?:q|query|ll|destination|daddr|saddr|waypoints)=|@)(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/g;
 const HANDOFF = /\b(admin|aduan|komplen|refund|pulang(kan)? duit|tipu|scam|kecemasan|tolong cepat)\b/i;
 
 module.exports = (db, deps) => {
@@ -49,23 +51,45 @@ module.exports = (db, deps) => {
     const ref = db.ref('wa/s/' + sid); let s = (await val('wa/s/' + sid)) || {};
     if (s.at && t - s.at > 3 * 3600e3) s = {};   // sesi tamat selepas 3 jam
     const name = clean(contact && contact.profile && contact.profile.name, 60);
-    if (m.type === 'location' && m.location && isFinite(m.location.latitude) && isFinite(m.location.longitude)) {
-      const L = { lat: +(+m.location.latitude).toFixed(6), lng: +(+m.location.longitude).toFixed(6), a: clean(m.location.name || m.location.address || '', 200) };
-      if (Math.abs(L.lat) > 90 || Math.abs(L.lng) > 180) return 'abai';
-      if (!s.pk || s.q) { s = { pk: L, at: t }; await ref.set(s); await reply('✔ Lokasi AMBIL diterima.\nSekarang kongsi lokasi HANTAR (📎 → Lokasi).'); return 'pk'; }
-      s.dk = L; s.at = t; const q = db.ref('wa/q').push();
-      await q.set({ sid, phone: waId, name, pk: s.pk, dk: L, n: '', at: t, st: 'baru' }); s.q = q.key; await ref.set(s);
+    /* lokasi (dari butang Lokasi WhatsApp ATAU pautan Google Maps dalam teks) */
+    const lokasi = async (L) => {
+      if (!(Math.abs(L.lat) <= 90 && Math.abs(L.lng) <= 180) || (L.lat === 0 && L.lng === 0)) return 'abai';
+      if (!s.pk || s.q) { const tq = !s.q && s.tq ? s.tq : null; s = tq ? { pk: L, at: t, tq } : { pk: L, at: t }; await ref.set(s); await reply('✔ Lokasi AMBIL diterima.\nSekarang kongsi lokasi HANTAR (📎 → Lokasi).'); return 'pk'; }
+      s.dk = L; s.at = t;
+      if (s.tq) { await db.ref('wa/q/' + s.tq).update({ pk: s.pk, dk: L, teks: null, at: t, name: name || null }); s.q = s.tq; delete s.tq; }
+      else { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, pk: s.pk, dk: L, n: '', at: t, st: 'baru' }); s.q = q.key; }
+      await ref.set(s);
       await reply('✔ Lokasi HANTAR diterima.\nTulis barang yang perlu dihantar & cara bayar (Tunai / Online). Admin akan hantar pautan tempahan untuk anda sahkan — caj dipaparkan sebelum anda sahkan.');
       return 'dk';
+    };
+    const nota = async (id, txt) => db.ref('wa/q/' + id).transaction((q) => { if (!q) return q; q.n = clean((q.n ? q.n + ' | ' : '') + txt, 600); if (/online|fpx|transfer|bank/i.test(txt)) q.pay = 'online'; else if (/tunai|cash/i.test(txt)) q.pay = 'tunai'; if (HANDOFF.test(txt)) q.ho = true; q.at2 = t; return q; });
+    if (m.type === 'location' && m.location && isFinite(m.location.latitude) && isFinite(m.location.longitude)) {
+      return lokasi({ lat: +(+m.location.latitude).toFixed(6), lng: +(+m.location.longitude).toFixed(6), a: clean(m.location.name || m.location.address || '', 200) });
     }
     if (m.type === 'text' && m.text && m.text.body) {
-      const body = clean(m.text.body, 600);
-      if (s.q) {
-        const qr = db.ref('wa/q/' + s.q); await qr.transaction((q) => { if (!q) return q; q.n = clean((q.n ? q.n + ' | ' : '') + body, 600); if (/online|fpx|transfer|bank/i.test(body)) q.pay = 'online'; else if (/tunai|cash/i.test(body)) q.pay = 'tunai'; if (HANDOFF.test(body)) q.ho = true; q.at2 = t; return q; });
-        if (HANDOFF.test(body)) await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); return 'nota';
+      const body = clean(m.text.body, 600), raw = String(m.text.body).slice(0, 4000);
+      /* 1) Mesej ringkasan pesanan dari app (ada pautan Jejak) → sudah dalam sistem; rekod sahaja, tiada tempahan pendua */
+      const ord = ORDER.exec(raw);
+      if (ord) { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, n: 'Pesanan sudah ditempah dalam app', ord: ord[1], at: t, st: 'app' }); await reply('✔ Pesanan anda sudah diterima dalam sistem MYRIDERKU. Jejak di sini: ' + base + 'customer-track.html?id=' + ord[1]); return 'app'; }
+      /* 2) Pautan Google Maps berkoordinat → dianggap lokasi */
+      const seenC = {}, coords = []; let mm; COORD.lastIndex = 0;
+      while ((mm = COORD.exec(raw)) && coords.length < 2) { const k = mm[1] + ',' + mm[2]; if (seenC[k]) continue; seenC[k] = 1; coords.push({ lat: +(+mm[1]).toFixed(6), lng: +(+mm[2]).toFixed(6), a: '' }); }
+      if (coords.length) {
+        let r = 'abai'; for (const L of coords) r = await lokasi(L);
+        const rest = clean(raw.replace(/https?:\/\/\S+/g, ' ').replace(/\s+/g, ' '), 600);
+        if (rest && s.q) await nota(s.q, rest);
+        else if (rest && s.tq) await nota(s.tq, rest);
+        else if (rest) { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, n: rest, at: t, st: 'baru', teks: true }); s.tq = q.key; await ref.set(s); }
+        return r === 'abai' ? 'abai' : 'pautan-' + r;
       }
-      if (HANDOFF.test(body)) { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, n: body, at: t, st: 'baru', ho: true }); await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); return 'admin'; }
-      if (!s.pk) { await ref.set({ at: t }); await reply('Assalamualaikum & terima kasih menghubungi MYRIDERKU 🛵\nUntuk tempahan ambil & hantar, sila kongsi lokasi AMBIL dahulu (📎 → Lokasi).\nAtau tempah terus dalam app: ' + base + 'customer.html'); return 'sapa'; }
+      if (s.q) { await nota(s.q, body); if (HANDOFF.test(body)) await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); return 'nota'; }
+      /* 3) Teks sebelum lokasi → rekod di Peti Masuk (satu entri setiap sesi) supaya admin nampak semua yang menghubungi */
+      if (s.tq) { await nota(s.tq, body); s.at = t; await ref.set(s); if (HANDOFF.test(body)) await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); return 'teks'; }
+      const q = db.ref('wa/q').push(), ho = HANDOFF.test(body);
+      await q.set(Object.assign({ sid, phone: waId, name, n: body, at: t, st: 'baru', teks: true }, ho ? { ho: true } : {}));
+      s = Object.assign(s.pk ? s : {}, { at: t, tq: q.key }); await ref.set(s);
+      if (ho) { await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); return 'admin'; }
+      if (!s.pk) await reply('Assalamualaikum & terima kasih menghubungi MYRIDERKU 🛵\nUntuk tempahan ambil & hantar, sila kongsi lokasi AMBIL dahulu (📎 → Lokasi).\nAtau tempah terus dalam app: ' + base + 'customer.html');
       return 'teks';
     }
     return 'abai';
