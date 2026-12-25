@@ -36,11 +36,21 @@ module.exports = (db, deps) => {
     const exp = 'sha256=' + crypto.createHmac('sha256', sec).update(raw).digest('hex');
     return exp.length === String(sig).length && crypto.timingSafeEqual(Buffer.from(exp), Buffer.from(String(sig)));
   };
-  async function send(to, text) {   // balasan teks dalam tetingkap 24 jam (dimulakan customer)
+  /* btn: mesej dengan butang "📍 Hantar lokasi" (WhatsApp location_request_message) — customer tekan butang, terus pilih lokasi tanpa cari 📎.
+     Jika butang tidak disokong peranti/akaun, hantar semula sebagai teks biasa (tidak pernah lebih teruk). */
+  async function send(to, text, btn) {
+    if (btn) {
+      const r = await post1(to, { type: 'interactive', interactive: { type: 'location_request_message', body: { text: String(text).slice(0, 1024) }, action: { name: 'send_location' } } });
+      if (r.ok || /#(190|10|200|100\/33)\b|http 40[13]/.test(r.why || '')) return r;   // masalah token/kebenaran: jangan ulang
+      return post1(to, { type: 'text', text: { preview_url: true, body: String(text).slice(0, 4000) } });
+    }
+    return post1(to, { type: 'text', text: { preview_url: true, body: String(text).slice(0, 4000) } });
+  }
+  async function post1(to, msg) {   // balasan dalam tetingkap 24 jam (dimulakan customer)
     if (!fetchF || !env.WA_ACCESS_TOKEN || !env.WA_PHONE_NUMBER_ID || /BELUM|^x$/.test(env.WA_ACCESS_TOKEN)) return { ok: false, why: 'tiada-konfigurasi' };
     try {
       const r = await fetchF('https://graph.facebook.com/v21.0/' + encodeURIComponent(env.WA_PHONE_NUMBER_ID) + '/messages', { method: 'POST', headers: { Authorization: 'Bearer ' + env.WA_ACCESS_TOKEN, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messaging_product: 'whatsapp', to: String(to), type: 'text', text: { preview_url: true, body: String(text).slice(0, 4000) } }) });
+        body: JSON.stringify(Object.assign({ messaging_product: 'whatsapp', to: String(to) }, msg)) });
       if (r.ok) return { ok: true, status: r.status };
       let why = 'http ' + r.status;   // simpan sebab sebenar Meta (tanpa token) supaya admin tahu apa perlu dibaiki
       try { const j = await r.json(), e = j && j.error; if (e) why += ' · (#' + (e.code || '?') + (e.error_subcode ? '/' + e.error_subcode : '') + ') ' + clean((e.error_data && e.error_data.details) || e.message || '', 160); } catch (_) {}
@@ -61,9 +71,9 @@ module.exports = (db, deps) => {
     const seen = await db.ref('wa/seen/' + String(m.id || '').replace(/[.#$/[\]]/g, '_').slice(0, 120)).transaction((v) => (v ? undefined : t));
     if (!seen.committed) return 'ulang';
     const sid = sidOf(waId); if (await val('wa/blok/' + sid)) return 'disekat';
-    const mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas'   /* lalai AUTO; 'lokasi' = bot urus lokasi & pautan sahaja (sembang oleh Meta AI); 'dengar' = rekod sahaja */, reply = async (txt, loc) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
+    const mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas'   /* lalai AUTO; 'lokasi' = bot urus lokasi & pautan sahaja (sembang oleh Meta AI); 'dengar' = rekod sahaja */, reply = async (txt, loc, btn) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
       if (!(mode === 'balas' || (mode === 'lokasi' && loc))) return null;
-      const r = await send(waId, txt), id = s && (s.q || s.tq);
+      const r = await send(waId, txt, btn), id = s && (s.q || s.tq);
       if (!r.ok && id) await db.ref('wa/q/' + id).update({ err: r.why || ('http ' + r.status) }).catch(() => {});
       return r;
     };
@@ -73,7 +83,7 @@ module.exports = (db, deps) => {
     /* lokasi (dari butang Lokasi WhatsApp ATAU pautan Google Maps dalam teks) */
     const lokasi = async (L) => {
       if (!(Math.abs(L.lat) <= 90 && Math.abs(L.lng) <= 180) || (L.lat === 0 && L.lng === 0)) return 'abai';
-      if (!s.pk || s.q) { const tq = !s.q && s.tq ? s.tq : null; s = tq ? { pk: L, at: t, tq } : { pk: L, at: t }; await ref.set(s); await reply('✔ Lokasi AMBIL diterima.\nSekarang kongsi lokasi HANTAR (📎 → Lokasi).', true); return 'pk'; }
+      if (!s.pk || s.q) { const tq = !s.q && s.tq ? s.tq : null; s = tq ? { pk: L, at: t, tq } : { pk: L, at: t }; await ref.set(s); await reply('✔ Lokasi AMBIL diterima.\n\n2️⃣ Sekarang tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR (boleh cari nama tempat atau alih pin di peta).', true, true); return 'pk'; }
       s.dk = L; s.at = t;
       if (s.tq) { await db.ref('wa/q/' + s.tq).update({ pk: s.pk, dk: L, teks: null, at: t, name: name || null }); s.q = s.tq; delete s.tq; }
       else { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, pk: s.pk, dk: L, n: '', at: t, st: 'baru' }); s.q = q.key; }
@@ -91,12 +101,12 @@ module.exports = (db, deps) => {
       const n = NIAT.findIndex((x) => x[0].test(body)), ans = n >= 0 ? NIAT[n][1] : '';
       if (n >= 0 && s.li === n && t - (s.liAt || 0) < 120e3) return;
       if (n < 0 && t - (s.nAt || 0) < 600e3) return;
-      let next;
-      if (s.q) { const qv = (await val('wa/q/' + s.q)) || {}; next = qv.pk && qv.dk ? 'Pautan tempahan anda 👉 ' + linkOf(qv) + '\nTekan, isi barang, semak caj & Sahkan. Untuk tempahan baharu, kongsi lokasi AMBIL baharu (📎 → Lokasi).' : 'Kongsi lokasi AMBIL (📎 → Lokasi) untuk tempahan baharu.'; }
-      else if (s.pk) next = '✔ Lokasi AMBIL sudah diterima. Sekarang kongsi lokasi HANTAR (📎 → Lokasi), kami terus sediakan pautan tempahan siap 😊';
-      else next = 'Kongsi lokasi AMBIL (📎 → Lokasi), kemudian lokasi HANTAR. Kami terus sediakan pautan tempahan siap untuk anda 😊';
+      let next, btn = true;
+      if (s.q) { const qv = (await val('wa/q/' + s.q)) || {}; if (qv.pk && qv.dk) btn = false; next = qv.pk && qv.dk ? 'Pautan tempahan anda 👉 ' + linkOf(qv) + '\nTekan, tulis barang, semak caj & Sahkan. Untuk tempahan baharu, hantar lokasi AMBIL baharu (📎 → Lokasi).' : 'Untuk tempahan baharu, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL.'; }
+      else if (s.pk) next = '✔ Lokasi AMBIL sudah diterima.\n2️⃣ Tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR. Kami terus sediakan pautan tempahan siap 😊';
+      else next = 'Mudah sahaja 👇\n1️⃣ Tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami hantar pautan: tulis barang, semak caj & tekan Sahkan ✅';
       if (n === 4 && s.q) next = '';   // terima kasih selepas pautan dihantar: cukup ucapan sahaja
-      const r = await reply([n >= 0 ? ans : 'Terima kasih kerana menghubungi MYRIDERKU 🛵', next].filter(Boolean).join('\n\n'));
+      const r = await reply([n >= 0 ? ans : 'Terima kasih kerana menghubungi MYRIDERKU 🛵', next].filter(Boolean).join('\n\n'), false, btn && !!next);
       if (!r || !r.ok) return;   // gagal hantar: jangan kira sebagai sudah dibalas
       if (n >= 0) { s.li = n; s.liAt = t; } else s.nAt = t;
       await ref.set(s);
@@ -130,7 +140,7 @@ module.exports = (db, deps) => {
       if (ho) { await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); return 'admin'; }
       if (s.pk) { await pujuk(body); return 'teks'; }
       const ni = NIAT.findIndex((x) => x[0].test(body));
-      await reply('Assalamualaikum & terima kasih menghubungi MYRIDERKU 🛵' + (ni >= 0 ? '\n' + NIAT[ni][1] : '') + '\n\nUntuk tempahan ambil & hantar, sila kongsi lokasi AMBIL dahulu (📎 → Lokasi), kemudian lokasi HANTAR. Kami terus sediakan pautan tempahan siap.\nAtau tempah terus dalam app: ' + base + 'customer.html');
+      await reply('Assalamualaikum 👋 Selamat datang ke *MYRIDERKU* 🛵\nKami ambil & hantar barang, makanan & dokumen di kawasan anda.' + (ni >= 0 ? '\n\n' + NIAT[ni][1] : '') + '\n\n*Tempah dalam 3 langkah mudah:*\n1️⃣ Tekan butang *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL (boleh cari nama kedai/alamat)\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami terus hantar pautan: tulis barang, semak caj & tekan Sahkan ✅', false, true);
       s.nAt = t; if (ni >= 0) { s.li = ni; s.liAt = t; } await ref.set(s);
       return 'teks';
     }

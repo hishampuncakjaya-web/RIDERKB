@@ -12,7 +12,7 @@ const fails = async (p, code) => { try { await p; } catch (e) { if (!code || Str
 let FLAG = false; const SENT = [];
 const env = { WA_APP_SECRET: 'rahsia-ujian', WA_VERIFY_TOKEN: 'sahkan-ujian', WA_ACCESS_TOKEN: 'tok', WA_PHONE_NUMBER_ID: '123' };
 let FAIL = null;
-const fetchStub = async (url, o) => { SENT.push(JSON.parse(o.body)); if (FAIL) { const f = FAIL; FAIL = null; return { ok: false, status: 400, json: async () => f }; } return { ok: true, status: 200 }; };
+const fetchStub = async (url, o) => { const b = JSON.parse(o.body); if (b.interactive) { b.btn = b.interactive.type; b.text = { body: b.interactive.body.text }; } SENT.push(b); if (FAIL) { const f = FAIL; FAIL = null; return { ok: false, status: 400, json: async () => f }; } return { ok: true, status: 200 }; };
 const ADMIN = (req) => !!(req.auth && req.auth.uid === 'ADM');
 const M = require('../wabot.js')(db, { env, feat: { isOn: async (k) => k === 'waBot' && FLAG }, isAdmin: ADMIN, fetch: fetchStub });
 const res = () => { const r = { code: 0, body: '' }; r.status = (c) => { r.code = c; return r; }; r.send = (b) => { r.body = b; return r; }; return r; };
@@ -52,8 +52,8 @@ const P = '60123456789';
   });
   await T('Mod balas: bot menyapa & membimbing langkah demi langkah', async () => {
     await call('ADM', { op: 'mod', v: 'balas' }); const P2 = '60199999999';
-    await post(msg(P2, { type: 'text', text: { body: 'nak hantar barang' } })); expect(SENT.length === 1 && /lokasi AMBIL/.test(SENT[0].text.body) && SENT[0].to === P2);
-    await post(msg(P2, { type: 'location', location: { latitude: 3.1, longitude: 101.6 } })); expect(/lokasi HANTAR/.test(SENT[1].text.body));
+    await post(msg(P2, { type: 'text', text: { body: 'nak hantar barang' } })); expect(SENT.length === 1 && /DIAMBIL/.test(SENT[0].text.body) && SENT[0].btn === 'location_request_message' && SENT[0].to === P2, 'sapaan + butang Hantar lokasi');
+    await post(msg(P2, { type: 'location', location: { latitude: 3.1, longitude: 101.6 } })); expect(/DIHANTAR/.test(SENT[1].text.body) && SENT[1].btn === 'location_request_message', 'minta HANTAR + butang');
     await post(msg(P2, { type: 'location', location: { latitude: 3.2, longitude: 101.7 } })); expect(/customer\.html\?pk=3\.1/.test(SENT[2].text.body), 'auto pautan'); expect((await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === P2).st === 'dihantar');
     expect(!/RM\s?\d/.test(SENT.map((x) => x.text.body).join(' ')), 'bot tidak boleh menyebut harga');
   });
@@ -64,12 +64,17 @@ const P = '60123456789';
     await post(msg(P2, { type: 'text', text: { body: 'berapa harga nya?' } })); expect(SENT.length === n0 + 2 && /dipaparkan dalam app SEBELUM/.test(SENT[n0 + 1].text.body), 'jawapan caj');
     await post(msg(P2, { type: 'text', text: { body: 'boleh bayar online?' } })); expect(SENT.length === n0 + 3 && /Bayar Online/.test(SENT[n0 + 2].text.body), 'jawapan bayar');
     const P3 = '60191111111'; await post(msg(P3, { type: 'text', text: { body: 'berapa caj hantar barang' } })); expect(/Assalamualaikum/.test(SENT[n0 + 3].text.body) && /SEBELUM/.test(SENT[n0 + 3].text.body), 'teks pertama: sapa + jawab');
-    await post(msg(P3, { type: 'location', location: { latitude: 5.1, longitude: 100.1 } })); await post(msg(P3, { type: 'text', text: { body: 'ok' } })); expect(/lokasi HANTAR/.test(SENT[SENT.length - 1].text.body), 'selepas AMBIL: ingatkan HANTAR');
+    await post(msg(P3, { type: 'location', location: { latitude: 5.1, longitude: 100.1 } })); await post(msg(P3, { type: 'text', text: { body: 'ok' } })); expect(/DIHANTAR/.test(SENT[SENT.length - 1].text.body), 'selepas AMBIL: ingatkan HANTAR');
     expect(!/RM\s?\d/.test(SENT.slice(n0).map((x) => x.text.body).join(' ')), 'tiada harga rekaan');
     const P4 = '60192222222'; await post(msg(P4, { type: 'text', text: { body: 'hai' } })); await post(msg(P4, { type: 'text', text: { body: 'boleh terangkan?' } }));
     expect(/Caranya mudah/.test(SENT[SENT.length - 1].text.body), 'terangkan → cara guna');
     FAIL = { error: { code: 190, message: 'Invalid OAuth access token' } }; await post(msg(P4, { type: 'text', text: { body: 'macam mana bayar' } }));
     const e4 = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === P4).err || ''; expect(/#190/.test(e4), 'gagal balas direkod: ' + e4);
+  });
+  await T('Butang Hantar lokasi: jika tidak disokong → hantar semula teks biasa; masalah token tidak diulang', async () => {
+    const P6 = '60194444444', n0 = SENT.length;
+    FAIL = { error: { code: 131009, message: 'Parameter value is not valid' } }; await post(msg(P6, { type: 'text', text: { body: 'hai' } }));
+    expect(SENT.length === n0 + 2 && SENT[n0].btn && !SENT[n0 + 1].btn && /DIAMBIL/.test(SENT[n0 + 1].text.body), 'sandaran teks');
   });
   await T('Mod LOKASI SAHAJA: teks senyap (Meta AI jawab), lokasi & pautan tetap dihantar', async () => {
     FAIL = null; await call('ADM', { op: 'mod', v: 'lokasi' }); const P5 = '60193333333', n0 = SENT.length;
