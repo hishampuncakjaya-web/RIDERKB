@@ -36,6 +36,8 @@ const KAT = {
   servis: { n: 'Servis', em: '🔧', vs: /hardware|perkakasan|automotif|servis|dobi/i, sh: /^(hardware|doityourself|car_repair|car_parts|motorcycle|laundry|dry_cleaning|tyres)$/ }
 };
 const KATK = Object.keys(KAT);
+/* Kedai rangkaian besar: keputusan di ibu pejabat, bukan di kaunter → tidak dipaparkan (tag brand OSM atau nama dikenali) */
+const RANGKAIAN = /^(7[- ]?eleven|mr\.? ?diy|mr\.? ?dollar|kk ?(super ?)?mart|99 ?speed ?mart|myn?ews|family ?mart|watsons|guardian|aeon|giant|mydin|lotus'?s?|tesco|econsave|speedmart|mcdonald'?s?|kfc|pizza hut|domino'?s?|marrybrown|texas chicken|subway|starbucks|tealive|zus|baskin|secret recipe|dunkin|a&w|old ?town|petronas|shell|petron|caltex|bhp|maybank|cimb|bank islam|public bank|rhb|bsn|ambank|hong leong|bank rakyat|agrobank|affin|pos malaysia|celcom|maxis|digi|u ?mobile|unifi|mr\.? ?toy|eco[- ]?shop|daiso|uniqlo|padini|bata|vivo|oppo|samsung|huawei|senheng|courts|harvey norman|hwang ?dbs|pos laju|j&t|ninja ?van|gdex|dhl|shopee|lazada)\b/i;
 const katOsm = (t) => KATK.find((k) => (KAT[k].am && KAT[k].am.test(t.amenity || '')) || KAT[k].sh.test(t.shop || '')) || 'lain';
 const katVs = (c) => KATK.find((k) => KAT[k].vs.test(String(c || ''))) || 'lain';
 const minggu = (t) => { const d = new Date(t + 8 * 3600e3); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
@@ -135,13 +137,14 @@ module.exports = (db, deps) => {
         const t = e.tags || {}, name = clean(t.name, 80); if (!name) continue;
         const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon; if (la == null) continue;
         const key = name.toLowerCase().replace(/[^a-z0-9]/g, ''); if (!key || seen[key]) continue; seen[key] = 1;
+        if (t.brand || t['brand:wikidata'] || RANGKAIAN.test(name)) continue;   // kedai rangkaian besar
         if (vn.some((v) => v && (v === key || (v.length >= 5 && key.includes(v)) || (key.length >= 5 && v.includes(key))))) continue;   // sudah Vendor MYRIDERKU
         const n = nombor([t['contact:whatsapp'], t.phone, t['contact:phone'], t.mobile, t['contact:mobile']].filter(Boolean).join(';'));
         const wa = nombor(t['contact:whatsapp']).wa || n.wa;
         const email = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(t.email || t['contact:email'] || '') ? clean(t.email || t['contact:email'], 100) : '';
         const web = /^https?:\/\//i.test(t.website || t['contact:website'] || '') ? clean(t.website || t['contact:website'], 200) : '';
         const jn = katOsm(t); if (KAT[d.jenis] && jn !== d.jenis) continue;   // tapis kategori (pilihan)
-        rows.push({ id: e.type[0] + e.id, jenis: jn, name, cat: JENIS[t.shop] || JENIS[t.amenity] || (KAT[jn] ? KAT[jn].n : 'Kedai'), km: +km(lat, lng, la, lo).toFixed(2), wa: wa || '', tel: n.tel || '', email, web });
+        rows.push({ id: e.type[0] + e.id, jenis: jn, name, cat: JENIS[t.shop] || JENIS[t.amenity] || (KAT[jn] ? KAT[jn].n : 'Kedai'), km: +km(lat, lng, la, lo).toFixed(2), la: +(+la).toFixed(5), lo: +(+lo).toFixed(5), wa: wa || '', tel: n.tel || '', email, web });
       }
       rows.sort((a, b) => a.km - b.km); const top = rows.slice(0, 60);
       const inv = await Promise.all(top.map((x) => val('jd/osm/' + x.id + '/n')));

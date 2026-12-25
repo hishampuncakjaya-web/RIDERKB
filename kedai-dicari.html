@@ -218,7 +218,11 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       if(x.tel) b.push('<a class="btn gh" data-j="'+i+'" data-v="tel" href="tel:'+esc(x.tel)+'">📞 Call</a>');
       if(x.email) b.push('<a class="btn gh" data-j="'+i+'" data-v="em" href="mailto:'+esc(x.email)+'?subject='+encodeURIComponent('Jemputan menyertai MYRIDERKU')+'&body='+encodeURIComponent(jdMsg(x))+'">✉️ Email</a>');
       if(x.web) b.push('<a class="btn gh" href="'+esc(x.web)+'" target="_blank" rel="noopener">🌐 Laman web</a>');
-      if(!b.length) b.push('<button class="btn gh" type="button" data-j="'+i+'" data-v="share">📤 Kongsi jemputan</button>');
+      if(!x.wa&&!x.tel&&!x.email){   // tiada nombor dalam peta → bantu pengguna cari & tampal nombor (tidak disimpan)
+        b.push('<a class="btn gh" target="_blank" rel="noopener" href="https://www.google.com/maps/search/'+encodeURIComponent(x.name)+'/@'+x.la+','+x.lo+',18z">📍 Lihat nombor di Google Maps</a>');
+        b.push('<a class="btn gh" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent('"'+x.name+'" nombor telefon')+'">🔎 Cari nombor</a>');
+        b.push('<div style="display:flex;gap:6px;width:100%;margin-top:4px"><input id="jdN'+i+'" inputmode="tel" maxlength="15" placeholder="Tampal nombor kedai (cth 0139123456)" style="flex:1;min-width:0"><button class="btn" type="button" data-j="'+i+'" data-v="wan" style="background:#25D366">🟢 WhatsApp</button></div>');
+        b.push('<button class="btn gh" type="button" data-j="'+i+'" data-v="share">📤 Kongsi jemputan</button>'); }
       return '<div class="it" style="display:block"><div class="t"><b>'+esc(x.name)+'</b><small>'+esc(x.cat)+' · '+x.km.toFixed(1)+' km'+(x.n?' · <b>sudah dijemput '+x.n+' orang</b>':'')+'</small></div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">'+b.join('')+'</div></div>'; }).join('')
       :'<div class="mut" style="padding:8px 0">Tiada kedai baharu dijumpai di sekitar anda dalam peta. Guna “+ Saya jumpa kedai baharu” di bawah untuk mencadangkan kedai.</div>'; }
   $('jdK').onchange=function(){ if(JD.length) jdDraw(); };
@@ -230,6 +234,9 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
         JD=r.rows||[]; $('jdO').textContent=JD.length?JD.length+' kedai'+(JK&&JKN[JK]?' '+JKN[JK]:'')+' dijumpai (terdekat dahulu). Kedai yang sudah dalam MYRIDERKU tidak dipaparkan.':''; jdDraw(); }).catch(function(e){ b.disabled=false; $('jdO').textContent=err(e); }); },
       function(){ b.disabled=false; $('jdO').textContent='Lokasi tidak dapat diambil. Benarkan akses lokasi & cuba lagi.'; },{enableHighAccuracy:false,timeout:12000,maximumAge:300000}); };
   $('jdL').onclick=function(e){ var a=e.target.closest('[data-j]'); if(!a) return; var x=JD[+a.dataset.j]; if(!x) return;
+    if(a.dataset.v==='wan'){ var nm=String(($('jdN'+a.dataset.j)||{}).value||'').replace(/\D/g,''); if(nm.charAt(0)==='0') nm='6'+nm;
+      if(!/^601\d{8,9}$/.test(nm)){ toast(/^60\d{8,10}$/.test(nm)?'Nombor talian tetap tiada WhatsApp — tekan Call di Google Maps.':'Masukkan nombor telefon bimbit kedai (01x).'); return; }
+      window.open('https://wa.me/'+nm+'?text='+encodeURIComponent(jdMsg(x)),'_blank'); }
     if(a.dataset.v==='share'){ var t=jdMsg(x); if(navigator.share) navigator.share({text:t}).catch(function(){}); else location.href='https://wa.me/?text='+encodeURIComponent(t); }
     jdCall('jemput',{id:x.id,jenis:x.jenis||''}).then(function(r){ if(r&&r.ok){ x.n=r.n; setTimeout(jdDraw,800); } }).catch(function(er){ toast(err(er)); }); };
   /* 🗂️ Jemput ikut Kategori (suis jemputKategori, lalai MATI): cip kategori · Misi Rider · kedai pelengkap Vendor · ?jenis= dari app Customer */

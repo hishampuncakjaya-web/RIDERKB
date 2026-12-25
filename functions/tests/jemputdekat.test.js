@@ -13,6 +13,8 @@ const OSM = { elements: [
   { type: 'way', id: 2, center: { lat: 6.125, lon: 102.245 }, tags: { name: 'Farmasi Sihat', amenity: 'pharmacy', phone: '09-748 1234', website: 'https://farmasi.contoh.my' } },
   { type: 'node', id: 3, lat: 6.121, lon: 102.241, tags: { name: 'Kedai Runcit Pak Mat', shop: 'convenience' } },
   { type: 'node', id: 4, lat: 6.1202, lon: 102.2402, tags: { name: 'Kopitiam Sedia Ada', amenity: 'cafe', phone: '0129998888' } },
+  { type: 'node', id: 6, lat: 6.1204, lon: 102.2404, tags: { name: '7-Eleven', shop: 'convenience', phone: '0139999999' } },
+  { type: 'node', id: 7, lat: 6.1205, lon: 102.2405, tags: { name: 'Kedai Jenama Besar', shop: 'clothes', brand: 'Jenama' } },
   { type: 'node', id: 5, lat: 6.1203, lon: 102.2403, tags: { name: 'Nasi Kerabu Kak Yah', amenity: 'restaurant' } } ] };
 const fetchStub = async (url, o) => { if (/goo\.gl/.test(url)) return { headers: { get: () => 'https://www.google.com/maps/place/Kedai+Kek+Ana,+Kota+Bharu/@6.12,102.24,17z/data=!3d6.1205!4d102.2406' } }; SENT = { url, body: decodeURIComponent(String(o.body).slice(5)) }; return { ok: true, status: 200, json: async () => OSM }; };
 const M = require('../jemputdekat.js')(db, { feat: { isOn: async (k) => (k === 'jemputDekat' && ON) || (k === 'jemputPeniaga' && PEN) || (k === 'notisJemput' && NOT) || (k === 'jemputKategori' && KATON) }, isAdmin: (r) => !!(r && r.auth && r.auth.uid === 'ADM'), fetch: fetchStub });
@@ -32,6 +34,8 @@ const call = (uid, data) => M.api({ auth: uid ? { uid } : null, data });
     expect(!f.wa && f.tel === '+6097481234' && f.web, 'talian tetap → Call sahaja');
     expect(!p.wa && !p.tel && !p.email, 'tiada maklumat → kongsi');
     expect(!r.rows.some((x) => /Kopitiam/.test(x.name)), 'Vendor sedia ada disembunyikan');
+    expect(!r.rows.some((x) => /7-Eleven|Jenama/.test(x.name)), 'kedai rangkaian besar disembunyikan');
+    expect(p.la === 6.121 && p.lo === 102.241, 'koordinat kedai untuk Google Maps');
     expect(/around:2000,6\.12,102\.24\b/.test(SENT.body) && !/6\.120123/.test(SENT.body), 'lokasi dibundarkan sebelum dihantar: ' + SENT.body);
     expect(!JSON.stringify((await db.ref('jd').once('value')).val() || {}).includes('9123456'), 'nombor kedai tidak disimpan dalam RTDB');
   });
