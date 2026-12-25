@@ -106,6 +106,14 @@ const P = '60123456789';
     expect(SENT.length === n0 + 1 && /rider\.html/.test(SENT[n0].text.body) && /Daftar rider baru/.test(SENT[n0].text.body), 'pautan daftar');
     const n1 = SENT.length; await post(msg('60198888889', { type: 'text', text: { body: 'bila rider sampai?' } })); expect(!/rider\.html/.test(SENT[n1].text.body), 'soalan masa bukan calon');
   });
+  await T('Calon vendor → pendaftaran Vendor rasmi; kerjasama/affiliate → minta telefon pemilik', async () => {
+    FAIL = null; await call('ADM', { op: 'tel', v: '0123456789' });
+    const n0 = SENT.length; await post(msg('60191212121', { type: 'text', text: { body: 'saya nak buka kedai dalam app' } }));
+    expect(SENT.length === n0 + 1 && /vendor\.html/.test(SENT[n0].text.body) && !/Hantar lokasi/.test(SENT[n0].text.body), 'pautan vendor');
+    const n1 = SENT.length; await post(msg('60191313131', { type: 'text', text: { body: 'nak bincang kerjasama iklan' } }));
+    expect(/panggilan telefon biasa/.test(SENT[n1].text.body), 'kerjasama → telefon');
+    await call('ADM', { op: 'tel', v: '' });
+  });
   await T('Mod LOKASI SAHAJA: teks senyap (Meta AI jawab), lokasi & pautan tetap dihantar', async () => {
     FAIL = null; await call('ADM', { op: 'mod', v: 'lokasi' }); const P5 = '60193333333', n0 = SENT.length;
     await post(msg(P5, { type: 'text', text: { body: 'salam, berapa harga' } }));

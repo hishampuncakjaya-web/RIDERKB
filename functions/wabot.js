@@ -15,15 +15,16 @@ const ORDER = /customer-track\.html\?id=([A-Za-z0-9_-]{4,40})/;
 const COORD = /(?:[?&](?:q|query|ll|destination|daddr|saddr|waypoints)=|@)(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/g;
 /* Balasan bijak (tanpa AI, tanpa harga rekaan): jawab soalan lazim & bimbing customer ke langkah seterusnya */
 const NIAT = [
-  [/\b(jadi|nak jadi|mohon|minta|cari|ada) (kerja|rider|runner|driver)\b|\b(daftar|join|sertai|jawatan|kekosongan|temuduga) ?(rider|runner)?\b|\bkerja (hantar|rider|runner)\b/i, 'Terima kasih atas minat menyertai MYRIDERKU 🛵 Pendaftaran & temuduga Rider dibuat terus dalam app Rider kami:\n👉 https://riderkb-fe7e1.web.app/rider.html\nTekan *Daftar rider baru*, lengkapkan maklumat & pengesahan identiti, kemudian ikuti Akademi Rider. Admin akan menyemak permohonan anda 😊'],
+  [/\b(jadi|nak jadi|daftar|mohon|sertai|join|buka) (vendor|kedai|peniaga|seller|merchant)\b|\b(jual|niaga|berniaga) (dalam|di|kat|guna) (app|myriderku)\b|\bvendor\b/i, 'Terima kasih atas minat menyertai MYRIDERKU 🏪 Pendaftaran Vendor dibuat terus dalam app Vendor kami:\n👉 https://riderkb-fe7e1.web.app/vendor.html\nTekan *Daftar vendor baru* & lengkapkan maklumat kedai. Admin akan menyemak & mengaktifkan kedai anda 😊', 'daftar'],
+  [/\b(jadi|nak jadi|mohon|minta|cari|ada) (kerja|rider|runner|driver)\b|\b(daftar|join|sertai|jawatan|kekosongan|temuduga) ?(rider|runner)?\b|\bkerja (hantar|rider|runner)\b/i, 'Terima kasih atas minat menyertai MYRIDERKU 🛵 Pendaftaran & temuduga Rider dibuat terus dalam app Rider kami:\n👉 https://riderkb-fe7e1.web.app/rider.html\nTekan *Daftar rider baru*, lengkapkan maklumat & pengesahan identiti, kemudian ikuti Akademi Rider. Admin akan menyemak permohonan anda 😊', 'daftar'],
   [/\b(bila|lama|minit|cepat|sampai|rider|tunggu)\b/i, 'Selepas anda tekan Sahkan, rider berdekatan dicari secara automatik & anda boleh jejak perjalanan secara langsung 🛵'],
   [/\b(harga|caj|berapa|kos|tambang|mahal|murah|rm\s?\d+)\b/i, 'Caj dikira automatik oleh sistem ikut jarak & dipaparkan dalam app SEBELUM anda tekan Sahkan. Tiada caj tersembunyi 👍'],
   [/\b(bayar|tunai|cash|online|fpx|transfer|qr)\b/i, 'Boleh bayar Tunai kepada rider atau Bayar Online. Pilih di skrin bayaran dalam app 💳'],
   [/\b(kawasan|area|luar|jauh|negeri|liputan)\b/i, 'Masukkan lokasi dalam app, sistem akan semak liputan & caj dengan tepat untuk anda.'],
-  [/\b(terima ?kasih|thanks?|tq|tenkiu)\b/i, 'Sama-sama 😊 MYRIDERKU sentiasa sedia membantu!'],
+  [/\b(terima ?kasih|thanks?|tq|tenkiu)\b/i, 'Sama-sama 😊 MYRIDERKU sentiasa sedia membantu!', 'tk'],
   [/\b(apa|terang|terangkan|macam ?mana|camne|cara|guna|servis|perkhidmatan|info|tolong|bantu)\b/i, 'MYRIDERKU ialah perkhidmatan ambil & hantar barang di kawasan anda 🛵\nCaranya mudah:\n1️⃣ Kongsi lokasi AMBIL (📎 → Lokasi)\n2️⃣ Kongsi lokasi HANTAR\n3️⃣ Tekan pautan yang kami hantar, isi barang & semak caj\n4️⃣ Tekan Sahkan, rider dicari automatik & anda boleh jejak secara langsung'],
 ];
-const HANDOFF = /\b(admin|aduan|komplen|refund|pulang(kan)? duit|tipu|scam|kecemasan|tolong cepat)\b/i;
+const HANDOFF = /\b(admin|aduan|komplen|refund|pulang(kan)? duit|tipu|scam|kecemasan|tolong cepat|kerjasama|tajaan|taja|iklan|affiliate|partner|usahasama|kolaborasi)\b/i;   // perlu keputusan pemilik
 
 module.exports = (db, deps) => {
   deps = deps || {};
@@ -115,7 +116,7 @@ module.exports = (db, deps) => {
       if (s.q) { const qv = (await val('wa/q/' + s.q)) || {}; if (qv.pk && qv.dk) btn = false; next = qv.pk && qv.dk ? 'Pautan tempahan anda 👉 ' + linkOf(qv) + '\nTekan, tulis barang, semak caj & Sahkan. Untuk tempahan baharu, hantar lokasi AMBIL baharu (📎 → Lokasi).' : 'Untuk tempahan baharu, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL.'; }
       else if (s.pk) next = '✔ Lokasi AMBIL sudah diterima.\n2️⃣ Tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR. Kami terus sediakan pautan tempahan siap 😊';
       else next = 'Mudah sahaja 👇\n1️⃣ Tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami hantar pautan: tulis barang, semak caj & tekan Sahkan ✅';
-      if ((n === 5 && s.q) || n === 0) next = '';   // terima kasih selepas pautan / calon rider: tiada peringatan tempahan
+      const tag = n >= 0 ? NIAT[n][2] : ''; if ((tag === 'tk' && s.q) || tag === 'daftar') next = '';   // terima kasih selepas pautan / pendaftaran rider/vendor: tiada peringatan tempahan
       const r = await reply([n >= 0 ? ans : 'Terima kasih kerana menghubungi MYRIDERKU 🛵', next].filter(Boolean).join('\n\n'), false, btn && !!next);
       if (!r || !r.ok) return;   // gagal hantar: jangan kira sebagai sudah dibalas
       if (n >= 0) { s.li = n; s.liAt = t; } else s.nAt = t;
@@ -150,6 +151,7 @@ module.exports = (db, deps) => {
       if (ho) { await reply(await hoTxt()); return 'admin'; }
       if (s.pk) { await pujuk(body); return 'teks'; }
       const ni = NIAT.findIndex((x) => x[0].test(body));
+      if (ni >= 0 && NIAT[ni][2] === 'daftar') { await reply(NIAT[ni][1]); s.li = ni; s.liAt = t; await ref.set(s); return 'teks'; }   // calon rider/vendor: terus pautan pendaftaran, tanpa langkah tempahan
       await reply('Assalamualaikum 👋 Selamat datang ke *MYRIDERKU* 🛵\nKami ambil & hantar barang, makanan & dokumen di kawasan anda.' + (ni >= 0 ? '\n\n' + NIAT[ni][1] : '') + '\n\n*Tempah dalam 3 langkah mudah:*\n1️⃣ Tekan butang *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL (boleh cari nama kedai/alamat)\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami terus hantar pautan: tulis barang, semak caj & tekan Sahkan ✅', false, true);
       s.nAt = t; if (ni >= 0) { s.li = ni; s.liAt = t; } await ref.set(s);
       return 'teks';
