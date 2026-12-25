@@ -52,7 +52,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       <div id="jdMi" class="hide" style="margin-top:8px;padding:10px;border-radius:12px;background:#FFF4E5"></div>
       <div id="jdKp" class="mut hide" style="margin-top:8px;font-size:13px"></div>
       <div id="jdC" class="hide" style="display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px"></div>
-      <button class="btn full" type="button" id="jdGo" style="margin-top:8px">📍 Cari kedai berhampiran saya</button><div id="jdO" class="mut" style="margin-top:6px"></div><div id="jdL"></div>
+      <button class="btn full" type="button" id="jdGo" style="margin-top:8px">📍 Cari kedai berhampiran saya</button><div id="jdO" class="mut" style="margin-top:6px"></div><div id="jdL"></div><div id="jdR"></div>
       <div class="mut" style="font-size:11px;margin-top:6px">Data kedai: © OpenStreetMap contributors. Jemput secara sopan, sekali sahaja setiap kedai. Had 20 jemputan sehari.</div></div>
     <div class="card hide" id="sc"><b style="font-size:16px">+ Saya jumpa kedai baharu</b><div class="mut">Kedai sebenar yang belum ada di MYRIDERKU? Cadangkan — Pasukan Pengesahan menyemak dahulu sebelum dipaparkan kepada pelanggan.</div>
       <button class="btn gd full" type="button" id="scOpen" style="margin-top:10px">Cadang kedai yang saya jumpa</button>
@@ -231,7 +231,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
     navigator.geolocation.getCurrentPosition(function(p){ $('jdO').textContent='Mencari kedai dalam 2 km…';
       JLL={lat:p.coords.latitude,lng:p.coords.longitude}; jdCall('cari',{lat:p.coords.latitude,lng:p.coords.longitude,jenis:JK||''}).then(function(r){ b.disabled=false;
         if(!r.on){ $('jd').classList.add('hide'); return; } if(!r.ok){ $('jdO').textContent=r.why||'Tidak berjaya. Cuba lagi.'; return; }
-        JD=r.rows||[]; $('jdO').textContent=JD.length?JD.length+' kedai'+(JK&&JKN[JK]?' '+JKN[JK]:'')+' dijumpai (terdekat dahulu). Kedai yang sudah dalam MYRIDERKU tidak dipaparkan.':''; jdDraw(); }).catch(function(e){ b.disabled=false; $('jdO').textContent=err(e); }); },
+        JD=r.rows||[]; JR=r.rangkaian||[]; jrDraw(); $('jdO').textContent=JD.length?JD.length+' kedai'+(JK&&JKN[JK]?' '+JKN[JK]:'')+' dijumpai (terdekat dahulu). Kedai yang sudah dalam MYRIDERKU tidak dipaparkan.':''; jdDraw(); }).catch(function(e){ b.disabled=false; $('jdO').textContent=err(e); }); },
       function(){ b.disabled=false; $('jdO').textContent='Lokasi tidak dapat diambil. Benarkan akses lokasi & cuba lagi.'; },{enableHighAccuracy:false,timeout:12000,maximumAge:300000}); };
   $('jdL').onclick=function(e){ var a=e.target.closest('[data-j]'); if(!a) return; var x=JD[+a.dataset.j]; if(!x) return;
     if(a.dataset.v==='wan'){ var nm=String(($('jdN'+a.dataset.j)||{}).value||'').replace(/\D/g,''); if(nm.charAt(0)==='0') nm='6'+nm;
@@ -258,6 +258,15 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       $('jdMi').classList.remove('hide'); var b=$('jdMiB'); if(b) b.onclick=function(){ $('scOpen').click(); $('sJ').value=m.k; $('sc').scrollIntoView({behavior:'smooth'}); };
     }).catch(function(){}); }
   $('jdC').onclick=function(e){ var b=e.target.closest('[data-k]'); if(!b) return; JK=b.dataset.k; jkChips(); if(JLL) $('jdGo').click(); };
+  /* 🏢 Kedai rangkaian besar: order sekarang (rider belikan) + undi "Saya mahu" → bukti permintaan untuk Pasukan MYRIDERKU hubungi ibu pejabat */
+  var JR=[];
+  function jrDraw(){ if(!JR.length){ $('jdR').innerHTML=''; return; }
+    $('jdR').innerHTML='<div style="margin-top:14px;padding-top:10px;border-top:2px solid #eee"><b>🏢 Kedai rangkaian berhampiran</b><div class="mut" style="font-size:12px;margin:2px 0 6px">Kedai rangkaian perlu persetujuan ibu pejabat. Tekan 👍 — Pasukan MYRIDERKU akan menghubungi ibu pejabat mereka dengan bukti permintaan sebenar. Sementara itu, rider boleh belikan untuk anda.</div>'
+      +JR.map(function(x,i){ return '<div class="it"><div class="t"><b>'+esc(x.name)+'</b><small>'+x.km+' km'+(x.n?' · '+x.n+' orang mahu kedai ini':'')+'</small></div><div style="display:flex;flex-direction:column;gap:6px">'
+        +(ROLE==='customer'?'<a class="btn" href="customer.html?pk='+x.la+','+x.lo+'&pa='+encodeURIComponent(x.name)+'">🛵 Order, rider belikan</a>':'')
+        +'<button class="btn '+(x.mine?'gh':'gd')+'" type="button" data-r="'+i+'"'+(x.mine?' disabled':'')+'>'+(x.mine?'✔ Anda sudah undi':'👍 Saya mahu dalam MYRIDERKU')+'</button></div></div>'; }).join('')+'</div>'; }
+  $('jdR').onclick=function(e){ var b=e.target.closest('[data-r]'); if(!b) return; var x=JR[+b.dataset.r]; if(!x) return; b.disabled=true;
+    jdCall('mahu',{b:x.b,brand:x.brand}).then(function(r){ x.n=r.n; x.mine=true; jrDraw(); toast('Terima kasih! Permintaan anda direkod 🙏'); }).catch(function(er){ b.disabled=false; toast(err(er)); }); };
   app.auth().onAuthStateChanged(function(u){
     if(u) return load();
     $('msg').innerHTML='Sila log masuk di <a href="'+(ROLE==='customer'?'akaun.html':ROLE+'.html')+'">'+(ROLE==='vendor'?'app Vendor':ROLE==='customer'?'akaun MYRIDERKU anda':'app Rider')+'</a> dahulu.';

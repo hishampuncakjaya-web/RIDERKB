@@ -132,12 +132,16 @@ module.exports = (db, deps) => {
         if (!r.ok) return { ok: false, why: 'Pelayan peta sibuk (http ' + r.status + '). Cuba sebentar lagi.' };
         j = await r.json();
       } catch (e) { return { ok: false, why: 'Pelayan peta tidak dapat dihubungi. Cuba sebentar lagi.' }; }
-      const vn = await vendorNama(lat, lng), seen = {}, rows = [];
+      const vn = await vendorNama(lat, lng), seen = {}, rows = [], rk = [], rkSeen = {};
       for (const e of (j && j.elements) || []) {
         const t = e.tags || {}, name = clean(t.name, 80); if (!name) continue;
         const la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon; if (la == null) continue;
         const key = name.toLowerCase().replace(/[^a-z0-9]/g, ''); if (!key || seen[key]) continue; seen[key] = 1;
-        if (t.brand || t['brand:wikidata'] || RANGKAIAN.test(name)) continue;   // kedai rangkaian besar
+        if (t.brand || t['brand:wikidata'] || RANGKAIAN.test(name)) {   // kedai rangkaian besar → senarai berasingan (keputusan di ibu pejabat)
+          const br = clean(t.brand || name, 60), sl = br.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40);
+          if (sl && !rkSeen[sl] && rk.length < 15) { rkSeen[sl] = 1; rk.push({ id: e.type[0] + e.id, b: sl, brand: br, name, km: +km(lat, lng, la, lo).toFixed(2), la: +(+la).toFixed(5), lo: +(+lo).toFixed(5) }); }
+          continue;
+        }
         if (vn.some((v) => v && (v === key || (v.length >= 5 && key.includes(v)) || (key.length >= 5 && v.includes(key))))) continue;   // sudah Vendor MYRIDERKU
         const n = nombor([t['contact:whatsapp'], t.phone, t['contact:phone'], t.mobile, t['contact:mobile']].filter(Boolean).join(';'));
         const wa = nombor(t['contact:whatsapp']).wa || n.wa;
@@ -149,7 +153,26 @@ module.exports = (db, deps) => {
       rows.sort((a, b) => a.km - b.km); const top = rows.slice(0, 60);
       const inv = await Promise.all(top.map((x) => val('jd/osm/' + x.id + '/n')));
       top.forEach((x, i) => { x.n = inv[i] || 0; });
-      return { ok: true, on: true, rows: top, sumber: '© OpenStreetMap contributors' };
+      rk.sort((a, b) => a.km - b.km);
+      const rn = await Promise.all(rk.map((x) => Promise.all([val('jd/rk/' + x.b + '/n'), val('jd/rk/' + x.b + '/by/' + uid)])));
+      rk.forEach((x, i) => { x.n = rn[i][0] || 0; x.mine = !!rn[i][1]; });
+      return { ok: true, on: true, rows: top, rangkaian: rk, sumber: '© OpenStreetMap contributors' };
+    }
+    if (op === 'mahu') {   // 👍 "Saya mahu <jenama> dalam MYRIDERKU" — sekali setiap pengguna setiap jenama; bukti permintaan untuk Admin hubungi ibu pejabat
+      const b = String(d.b || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40); if (!b) throw new HttpsError('invalid-argument', 'Jenama tidak sah.');
+      const mine = await val('jd/rk/' + b + '/by/' + uid);
+      if (!mine) {
+        if (!(await had(uid, 'mahu', JEMPUT_SEHARI))) throw new HttpsError('resource-exhausted', 'Had hari ini telah dicapai.');
+        await db.ref('jd/rk/' + b + '/by/' + uid).set(nowF());
+        await db.ref('jd/rk/' + b).update({ nama: clean(d.brand || b, 60), at: nowF() });
+        await db.ref('jd/rk/' + b + '/n').transaction((n) => (n || 0) + 1);
+      }
+      return { ok: true, n: (await val('jd/rk/' + b + '/n')) || 1, again: !!mine };
+    }
+    if (op === 'rangkaianAdmin') {
+      if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+      const all = (await val('jd/rk')) || {};
+      return { ok: true, on: true, rows: Object.entries(all).map(([b, x]) => ({ b, nama: (x && x.nama) || b, n: (x && x.n) || 0, at: (x && x.at) || 0 })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 100) };
     }
     if (op === 'jemput') {   // rekod jemputan (kiraan sahaja) — dipanggil sebelum pengguna membuka WhatsApp/Call/Email sendiri
       const id = String(d.id || ''); if (!/^[nwr]\d{1,14}$/.test(id)) throw new HttpsError('invalid-argument', 'Kedai tidak sah.');
