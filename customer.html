@@ -388,11 +388,11 @@ if(window.MRKHidup){ MRKHidup.grid(document.getElementById('proGrid'));
     var kp=function(){ if(!RKB.ok) return; RKB.db.ref('shops').once('value').then(function(sn){ var C={}; (RKB.CATS||[]).forEach(function(c){C[c.id]=c.e});
       var pr=Object.values(sn.val()||{}).filter(function(s){return s&&s.open&&s.promo&&s.suspended!==true&&s.active!==false}).sort(function(){return Math.random()-.5}).slice(0,3)
         .map(function(s){return {shop:s.name,cat:s.cat,promo:s.promo,e:C[s.cat]||'🏪'}});
-      if(pr.length) MRKHidup.promo({promos:pr,delay:1800,go:function(){location.href='customer-shop.html'}}); }).catch(function(){}); };
+      if(pr.length&&!/[?&]pk=/.test(location.search)) MRKHidup.promo({promos:pr,delay:1800,go:function(){location.href='customer-shop.html'}}); }).catch(function(){}); };
     V.flash('list',{}).then(function(r){ var x=r&&r.data, its=x&&x.enabled?(x.items||[]).filter(function(i){return i&&i.left>0&&i.end>Date.now()}).map(function(i){return Object.assign({},i,{pv:RKB.vPrice(i.p),pv0:RKB.vPrice(i.base)})}):[];
       if(!its.length) return kp();
       MRKHidup.live({flash:its,tile:'Beli di Kedai',strip:document.getElementById('proGrid')});
-      MRKHidup.promo({flash:its,delay:1800,go:function(){location.href='customer-shop.html'}}) },kp); })(0); }
+      if(!/[?&]pk=/.test(location.search)) MRKHidup.promo({flash:its,delay:1800,go:function(){location.href='customer-shop.html'}}) },kp); })(0); }
 if(window.MRPro&&MRPro.fab) MRPro.fab('customer',{bottom:210});   /* MYRIDERKU AI terapung */
 /* Jemput Peniaga untuk Pelanggan: dipaparkan hanya bila suis Admin jemputPeniaga AKTIF (tiada butang hiasan). */
 (function tryInv(n){ const V=window.MYRIDERKU_V81; if(!V||!V.featureFlags){ if(n<20) setTimeout(()=>tryInv(n+1),500); return; }
@@ -1198,11 +1198,22 @@ show(0); price(); autoDetect();
 (function(){ try{ const q=new URLSearchParams(location.search), ll=s=>{ const a=String(s||'').split(',').map(Number); return a.length===2&&isFinite(a[0])&&isFinite(a[1])?a:null }, pk=ll(q.get('pk')), dk=ll(q.get('dk'));
   if(!pk){ if(q.get('pasar')&&q.get('n')){ $('#notes').value=q.get('n').slice(0,600); S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); } return; }   // Pasar MYRIDERKU: nota barang sahaja
   setPoint('pick',pk,(q.get('pa')||'Kedai').slice(0,200)); if(dk) setPoint('drop',dk,(q.get('da')||'Lokasi hantar').slice(0,200));
-  if(q.get('n')) $('#notes').value=q.get('n').slice(0,600);
+  if(q.get('n')&&q.get('src')!=='wa') $('#notes').value=q.get('n').slice(0,600);   // WhatsApp: teks chat bukan senarai barang
   S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN();
-  /* pautan siap (WhatsApp / kedai): terus bawa pelanggan ke borang yang sudah terisi, bukan halaman utama */
-  const st=document.getElementById('steps'); if(st){ if(!document.getElementById('preFillNote')) st.insertAdjacentHTML('afterbegin','<div id="preFillNote" style="margin:0 0 10px;background:#ecfdf5;border:1px solid #10b981;border-radius:14px;padding:10px 12px;color:#065f46;font-weight:700">✔ Lokasi AMBIL'+(dk?' &amp; HANTAR':'')+' sudah diisi. Semak, isi barang &amp; tekan Sahkan.</div>');
-    [400,1200].forEach(ms=>setTimeout(()=>{ try{ st.scrollIntoView({behavior:'smooth',block:'start'}) }catch(_){} },ms)); } }catch(_){} })();
+  /* HALAMAN TEMPAHAN PANTAS: pautan siap (WhatsApp / kedai) → mod fokus: sorok menu kedai, promosi & pop-up; hanya borang yang sudah terisi */
+  document.body.classList.add('fokus');
+  if(!document.getElementById('fokusSt')) document.head.insertAdjacentHTML('beforeend','<style id="fokusSt">body.fokus #install,body.fokus #cHome,body.fokus #proGrid,body.fokus #cNear,body.fokus #proKom,body.fokus #shopnote,body.fokus #again,body.fokus #tempahH{display:none!important}#preFillNote{margin:12px 16px 10px;background:#ecfdf5;border:1.5px solid #10b981;border-radius:16px;padding:12px 14px;color:#065f46}#preFillNote b{display:block;font-size:17px;margin-bottom:6px}#preFillNote .r{display:flex;gap:6px;margin:3px 0;font-weight:600}#preFillNote .r span:last-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#preFillNote .k{margin-top:8px;font-weight:800;color:#b45309}#preFillNote a{display:inline-block;margin-top:8px;color:#0369a1;font-weight:700;font-size:13px}</style>');
+  const st=document.getElementById('steps');
+  if(st&&!document.getElementById('preFillNote')){
+    const bx=document.createElement('div'); bx.id='preFillNote';
+    const row=(ic,lb,v)=>{ const r=document.createElement('div'); r.className='r'; const a=document.createElement('span'); a.textContent=ic+' '+lb+':'; const b=document.createElement('span'); b.textContent=v+' ✔'; r.append(a,b); return r };
+    const h=document.createElement('b'); h.textContent=q.get('src')==='wa'?'🛵 Tempahan anda (dari WhatsApp)':'🛵 Tempahan anda'; bx.appendChild(h);
+    bx.appendChild(row('📍','AMBIL',(q.get('pa')||'Lokasi ambil').slice(0,120)));
+    if(dk) bx.appendChild(row('🏠','HANTAR',(q.get('da')||'Lokasi hantar').slice(0,120)));
+    const k=document.createElement('div'); k.className='k'; k.textContent=dk?'👇 Tinggal 2 langkah: tulis barang apa, semak caj & tekan Sahkan.':'👇 Pilih lokasi HANTAR, tulis barang, semak caj & tekan Sahkan.'; bx.appendChild(k);
+    const x=document.createElement('a'); x.href='#'; x.textContent='Lihat kedai & menu ›'; x.onclick=e=>{ e.preventDefault(); document.body.classList.remove('fokus'); bx.remove(); window.scrollTo({top:0,behavior:'smooth'}) }; bx.appendChild(x);
+    st.parentNode.insertBefore(bx,st);
+    [0,400,1200].forEach(ms=>setTimeout(()=>{ try{ if(document.body.classList.contains('fokus')) window.scrollTo({top:0}) }catch(_){} },ms)); } }catch(_){} })();
 try{ const last=localStorage.getItem('rkb-last');
   if(last&&RKB.ok) RKB.db.ref('orders/'+last+'/status').once('value').then(v=>{const st=v.val(); if(st&&st!=='selesai'&&st!=='batal') $('#install').insertAdjacentHTML('beforebegin',`<a href="customer-track.html?id=${last}" style="display:block;margin:14px 18px 0;background:#0b2a4a;border:1px solid #3b82f6;border-radius:16px;padding:12px 14px;color:#93c5fd;font-weight:800;text-decoration:none;text-align:center">📡 Order aktif anda: ${st} · tekan untuk jejak</a>`)}).catch(()=>{}) }catch(_){}
 </script>

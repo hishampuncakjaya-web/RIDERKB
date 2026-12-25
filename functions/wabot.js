@@ -51,7 +51,7 @@ module.exports = (db, deps) => {
     const p = new URLSearchParams();
     if (q.pk) { p.set('pk', q.pk.lat + ',' + q.pk.lng); p.set('pa', clean(q.pk.a || 'Lokasi ambil', 200)); }
     if (q.dk) { p.set('dk', q.dk.lat + ',' + q.dk.lng); p.set('da', clean(q.dk.a || 'Lokasi hantar', 200)); }
-    if (q.n) p.set('n', clean(q.n, 600)); p.set('src', 'wa');
+    p.set('src', 'wa');   // teks chat TIDAK dimasukkan sebagai nota barang (customer tulis barang sendiri dalam app)
     return base + 'customer.html?' + p.toString();
   };
 
