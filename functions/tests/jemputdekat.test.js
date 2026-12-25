@@ -7,7 +7,7 @@ const db = admin.database();
 const results = []; const expect = (c, m) => { if (!c) throw new Error(m || 'gagal'); };
 const T = async (n, f) => { try { await f(); results.push(['PASS', n]); } catch (e) { results.push(['FAIL', n, e.message]); } };
 const fails = async (p, code) => { try { await p; } catch (e) { if (!code || String(e.code || e.message).includes(code)) return; throw e; } throw new Error('sepatutnya gagal'); };
-let ON = true, PEN = false, NOT = false, KATON = false, SENT = null;
+let ON = true, PEN = false, NOT = false, KATON = false, PL = false, SENT = null;
 const OSM = { elements: [
   { type: 'node', id: 1, lat: 6.1201, lon: 102.2401, tags: { name: 'Nasi Kerabu Kak Yah', amenity: 'restaurant', phone: '+60 13-912 3456', email: 'kakyah@contoh.my' } },
   { type: 'way', id: 2, center: { lat: 6.125, lon: 102.245 }, tags: { name: 'Farmasi Sihat', amenity: 'pharmacy', phone: '09-748 1234', website: 'https://farmasi.contoh.my' } },
@@ -16,8 +16,10 @@ const OSM = { elements: [
   { type: 'node', id: 6, lat: 6.1204, lon: 102.2404, tags: { name: '7-Eleven', shop: 'convenience', phone: '0139999999' } },
   { type: 'node', id: 7, lat: 6.1205, lon: 102.2405, tags: { name: 'Kedai Jenama Besar', shop: 'clothes', brand: 'Jenama' } },
   { type: 'node', id: 5, lat: 6.1203, lon: 102.2403, tags: { name: 'Nasi Kerabu Kak Yah', amenity: 'restaurant' } } ] };
-const fetchStub = async (url, o) => { if (/goo\.gl/.test(url)) return { headers: { get: () => 'https://www.google.com/maps/place/Kedai+Kek+Ana,+Kota+Bharu/@6.12,102.24,17z/data=!3d6.1205!4d102.2406' } }; SENT = { url, body: decodeURIComponent(String(o.body).slice(5)) }; return { ok: true, status: 200, json: async () => OSM }; };
-const M = require('../jemputdekat.js')(db, { feat: { isOn: async (k) => (k === 'jemputDekat' && ON) || (k === 'jemputPeniaga' && PEN) || (k === 'notisJemput' && NOT) || (k === 'jemputKategori' && KATON) }, isAdmin: (r) => !!(r && r.auth && r.auth.uid === 'ADM'), fetch: fetchStub });
+let GP = 0;
+const fetchStub = async (url, o) => { if (/places\.googleapis/.test(url)) { GP++; return { ok: true, json: async () => ({ places: [{ internationalPhoneNumber: '+60 13-555 6677', googleMapsUri: 'https://maps.google.com/?cid=1' }] }) }; } if (/goo\.gl/.test(url)) return { headers: { get: () => 'https://www.google.com/maps/place/Kedai+Kek+Ana,+Kota+Bharu/@6.12,102.24,17z/data=!3d6.1205!4d102.2406' } }; SENT = { url, body: decodeURIComponent(String(o.body).slice(5)) }; return { ok: true, status: 200, json: async () => OSM }; };
+const ENV = {};
+const M = require('../jemputdekat.js')(db, { env: ENV, placesHad: 2, feat: { isOn: async (k) => (k === 'jemputDekat' && ON) || (k === 'jemputPeniaga' && PEN) || (k === 'notisJemput' && NOT) || (k === 'jemputKategori' && KATON) || (k === 'jemputPlaces' && PL) }, isAdmin: (r) => !!(r && r.auth && r.auth.uid === 'ADM'), fetch: fetchStub });
 const call = (uid, data) => M.api({ auth: uid ? { uid } : null, data });
 (async () => {
   await db.ref().set(null);
@@ -84,6 +86,19 @@ const call = (uid, data) => M.api({ auth: uid ? { uid } : null, data });
     await fails(call('U7', { op: 'jurangAdmin' }), 'permission-denied');
     const a = await call('ADM', { op: 'jurangAdmin' }); const fr = a.rows.find((x) => x.k === 'farmasi'); expect(fr.vendor === 1 && fr.jemput >= 1 && fr.jurang === 'SEDERHANA', JSON.stringify(fr));
     KATON = false;
+  });
+  await T('Nombor auto: kongsi pengguna (sah selepas 2 orang) & Google Places (suis + kunci + had keras sebulan, tidak disimpan)', async () => {
+    expect((await call('U1', { op: 'telefon', id: 'n3', name: 'Kedai Runcit Pak Mat', la: 6.121, lo: 102.241 })).why === 'manual', 'suis mati → manual');
+    await call('U1', { op: 'nombor', id: 'n3', tel: '013-777 8888' }); let c = await call('U3', { op: 'cari', lat: 6.12, lng: 102.24 });
+    expect(!c.rows.find((x) => x.id === 'n3').wa, 'seorang sahaja → belum sah');
+    expect((await call('U2', { op: 'nombor', id: 'n3', tel: '0137778888' })).sah === true);
+    c = await call('U3', { op: 'cari', lat: 6.12, lng: 102.24 }); const k = c.rows.find((x) => x.id === 'n3'); expect(k.wa === '60137778888' && k.dari === 'pengguna', JSON.stringify(k));
+    PL = true; ENV.GOOGLE_PLACES_KEY = 'dummy';
+    let g = await call('U1', { op: 'telefon', id: 'n77', name: 'Kedai Baru', la: 6.121, lo: 102.241 }); expect(g.found && g.wa === '60135556677' && g.dari === 'google', JSON.stringify(g));
+    expect(!JSON.stringify((await db.ref('jd').once('value')).val()).includes('5556677'), 'nombor Google tidak disimpan');
+    await call('U1', { op: 'telefon', id: 'n78', name: 'Kedai B', la: 6.121, lo: 102.241 });
+    expect((await call('U1', { op: 'telefon', id: 'n79', name: 'Kedai C', la: 6.121, lo: 102.241 })).why === 'kuota' && GP === 2, 'had keras sebulan');
+    PL = false; delete ENV.GOOGLE_PLACES_KEY;
   });
   for (const r of results) console.log((r[0] === 'PASS' ? '  PASS  ' : '  FAIL  ') + r[1] + (r[2] ? '\n      ' + r[2] : ''));
   const p = results.filter((r) => r[0] === 'PASS').length; console.log(`\nJUMLAH JEMPUT KEDAI BERHAMPIRAN: ${p}/${results.length} PASS`);

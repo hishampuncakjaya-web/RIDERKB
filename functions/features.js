@@ -44,6 +44,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Aktifkan bersama Kedai Dicari.' },
   { k: 'jemputKategori', label: 'Jemput Kedai ikut Kategori (tab kategori, kad kategori kurang kedai, Misi Rider, kedai pelengkap Vendor, peta jurang Admin)', built: true, def: false,
     needs: 'Perlu suis Jemput Kedai Berhampiran HIDUP untuk senarai kedai. Ganjaran misi Rider ialah lencana sahaja.' },
+  { k: 'jemputPlaces', label: 'Nombor kedai AUTO (Google Places) untuk Jemput Kedai', built: true, def: false,
+    needs: 'Perlu GOOGLE_PLACES_KEY dalam Vercel (akaun Google Cloud + kad). Had keras 900 panggilan sebulan (dalam kuota percuma); bila penuh, kembali ke cara manual. Nombor dari Google tidak disimpan.' },
   { k: 'notisJemput', label: 'Notis Jemput Kedai (carian tiada hasil, selepas pesanan selesai, baris JEMPUT dalam WhatsApp terima kasih)', built: true, def: false,
     needs: 'Perlu suis Jemput Kedai Berhampiran atau Jemput Peniaga HIDUP. Baris WhatsApp perlu WhatsApp Plus. Paling kerap sekali seminggu bagi setiap pengguna.' },
   { k: 'jemputPeniaga', label: 'Jemput Peniaga (Rider & Vendor kongsi pautan jemputan)', built: true, def: false,

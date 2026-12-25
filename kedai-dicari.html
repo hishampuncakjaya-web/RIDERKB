@@ -219,6 +219,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       if(x.email) b.push('<a class="btn gh" data-j="'+i+'" data-v="em" href="mailto:'+esc(x.email)+'?subject='+encodeURIComponent('Jemputan menyertai MYRIDERKU')+'&body='+encodeURIComponent(jdMsg(x))+'">✉️ Email</a>');
       if(x.web) b.push('<a class="btn gh" href="'+esc(x.web)+'" target="_blank" rel="noopener">🌐 Laman web</a>');
       if(!x.wa&&!x.tel&&!x.email){   // tiada nombor dalam peta → bantu pengguna cari & tampal nombor (tidak disimpan)
+        b.push('<button class="btn" type="button" data-j="'+i+'" data-v="auto">⚡ Dapatkan nombor</button>');
         b.push('<a class="btn gh" target="_blank" rel="noopener" href="https://www.google.com/maps/search/'+encodeURIComponent(x.name)+'/@'+x.la+','+x.lo+',18z">📍 Lihat nombor di Google Maps</a>');
         b.push('<a class="btn gh" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent('"'+x.name+'" nombor telefon')+'">🔎 Cari nombor</a>');
         b.push('<div style="display:flex;gap:6px;width:100%;margin-top:4px"><input id="jdN'+i+'" inputmode="tel" maxlength="15" placeholder="Tampal nombor kedai (cth 0139123456)" style="flex:1;min-width:0"><button class="btn" type="button" data-j="'+i+'" data-v="wan" style="background:#25D366">🟢 WhatsApp</button></div>');
@@ -234,9 +235,12 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
         JD=r.rows||[]; JR=r.rangkaian||[]; jrDraw(); $('jdO').textContent=JD.length?JD.length+' kedai'+(JK&&JKN[JK]?' '+JKN[JK]:'')+' dijumpai (terdekat dahulu). Kedai yang sudah dalam MYRIDERKU tidak dipaparkan.':''; jdDraw(); }).catch(function(e){ b.disabled=false; $('jdO').textContent=err(e); }); },
       function(){ b.disabled=false; $('jdO').textContent='Lokasi tidak dapat diambil. Benarkan akses lokasi & cuba lagi.'; },{enableHighAccuracy:false,timeout:12000,maximumAge:300000}); };
   $('jdL').onclick=function(e){ var a=e.target.closest('[data-j]'); if(!a) return; var x=JD[+a.dataset.j]; if(!x) return;
+    if(a.dataset.v==='auto'){ a.disabled=true; a.textContent='Mencari nombor…';
+      jdCall('telefon',{id:x.id,name:x.name,la:x.la,lo:x.lo}).then(function(r){ if(r&&r.found){ x.wa=r.wa; x.tel=r.tel; x.dari=r.dari; jdDraw(); toast('Nombor dijumpai ✓'); }
+        else { a.textContent='Nombor tiada — guna Google Maps di bawah'; toast(r&&r.why==='kuota'?'Kuota bulan ini habis. Guna Google Maps & tampal nombor.':'Nombor tidak dijumpai. Cuba Google Maps & tampal nombor.'); } }).catch(function(er){ a.disabled=false; a.textContent='⚡ Dapatkan nombor'; toast(err(er)); }); return; }
     if(a.dataset.v==='wan'){ var nm=String(($('jdN'+a.dataset.j)||{}).value||'').replace(/\D/g,''); if(nm.charAt(0)==='0') nm='6'+nm;
       if(!/^601\d{8,9}$/.test(nm)){ toast(/^60\d{8,10}$/.test(nm)?'Nombor talian tetap tiada WhatsApp — tekan Call di Google Maps.':'Masukkan nombor telefon bimbit kedai (01x).'); return; }
-      window.open('https://wa.me/'+nm+'?text='+encodeURIComponent(jdMsg(x)),'_blank'); }
+      window.open('https://wa.me/'+nm+'?text='+encodeURIComponent(jdMsg(x)),'_blank'); jdCall('nombor',{id:x.id,tel:nm}).catch(function(){}); }
     if(a.dataset.v==='share'){ var t=jdMsg(x); if(navigator.share) navigator.share({text:t}).catch(function(){}); else location.href='https://wa.me/?text='+encodeURIComponent(t); }
     jdCall('jemput',{id:x.id,jenis:x.jenis||''}).then(function(r){ if(r&&r.ok){ x.n=r.n; setTimeout(jdDraw,800); } }).catch(function(er){ toast(err(er)); }); };
   /* 🗂️ Jemput ikut Kategori (suis jemputKategori, lalai MATI): cip kategori · Misi Rider · kedai pelengkap Vendor · ?jenis= dari app Customer */
@@ -264,8 +268,12 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
     $('jdR').innerHTML='<div style="margin-top:14px;padding-top:10px;border-top:2px solid #eee"><b>🏢 Kedai rangkaian berhampiran</b><div class="mut" style="font-size:12px;margin:2px 0 6px">Kedai rangkaian perlu persetujuan ibu pejabat. Tekan 👍 — Pasukan MYRIDERKU akan menghubungi ibu pejabat mereka dengan bukti permintaan sebenar. Sementara itu, rider boleh belikan untuk anda.</div>'
       +JR.map(function(x,i){ return '<div class="it"><div class="t"><b>'+esc(x.name)+'</b><small>'+x.km+' km'+(x.n?' · '+x.n+' orang mahu kedai ini':'')+'</small></div><div style="display:flex;flex-direction:column;gap:6px">'
         +(ROLE==='customer'?'<a class="btn" href="customer.html?pk='+x.la+','+x.lo+'&pa='+encodeURIComponent(x.name)+'">🛵 Order, rider belikan</a>':'')
-        +'<button class="btn '+(x.mine?'gh':'gd')+'" type="button" data-r="'+i+'"'+(x.mine?' disabled':'')+'>'+(x.mine?'✔ Anda sudah undi':'👍 Saya mahu dalam MYRIDERKU')+'</button></div></div>'; }).join('')+'</div>'; }
-  $('jdR').onclick=function(e){ var b=e.target.closest('[data-r]'); if(!b) return; var x=JR[+b.dataset.r]; if(!x) return; b.disabled=true;
+        +'<button class="btn '+(x.mine?'gh':'gd')+'" type="button" data-r="'+i+'"'+(x.mine?' disabled':'')+'>'+(x.mine?'✔ Anda sudah undi':'👍 Saya mahu dalam MYRIDERKU')+'</button>'
+        +'<button class="btn gh" type="button" data-rm="'+i+'">📣 Minta sendiri (e-mel / WhatsApp saya)</button><a class="btn gh" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent('"'+x.brand+'" Malaysia customer service email whatsapp')+'">🔎 Cari hubungan rasmi '+esc(x.brand)+'</a></div></div>'; }).join('')+'</div>'; }
+  $('jdR').onclick=function(e){ var m=e.target.closest('[data-rm]'); if(m){ var y=JR[+m.dataset.rm]; if(!y) return;
+      var t='Assalamualaikum & salam sejahtera, pihak '+y.brand+' 😊\n\nSaya pelanggan '+y.brand+' di kawasan '+(y.name||y.brand)+'. Saya dan ramai pengguna di kawasan kami menggunakan MYRIDERKU — app penghantaran rider tempatan.\n\nKami berharap '+y.brand+' dapat disenaraikan dalam MYRIDERKU supaya kami boleh memesan & rider tempatan menghantar terus ke rumah.\n\nPasukan MYRIDERKU boleh dihubungi di ohmyriderku@gmail.com atau WhatsApp / panggilan 011-3990 0099.\n\nTerima kasih 🙏';
+      if(navigator.share) navigator.share({title:'Permintaan '+y.brand+' dalam MYRIDERKU',text:t}).catch(function(){}); else location.href='mailto:?subject='+encodeURIComponent('Permintaan '+y.brand+' dalam MYRIDERKU')+'&body='+encodeURIComponent(t); return; }
+    var b=e.target.closest('[data-r]'); if(!b) return; var x=JR[+b.dataset.r]; if(!x) return; b.disabled=true;
     jdCall('mahu',{b:x.b,brand:x.brand}).then(function(r){ x.n=r.n; x.mine=true; jrDraw(); toast('Terima kasih! Permintaan anda direkod 🙏'); }).catch(function(er){ b.disabled=false; toast(err(er)); }); };
   app.auth().onAuthStateChanged(function(u){
     if(u) return load();

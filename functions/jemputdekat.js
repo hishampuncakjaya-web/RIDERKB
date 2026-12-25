@@ -44,6 +44,7 @@ const minggu = (t) => { const d = new Date(t + 8 * 3600e3); d.setUTCHours(0, 0, 
 
 module.exports = (db, deps) => {
   deps = deps || {};
+  const env = deps.env || process.env, PLACES_HAD = Number(deps.placesHad) || 900;
   const feat = deps.feat, isAdmin = deps.isAdmin || (() => false), nowF = deps.now || (() => Date.now());
   const fetchF = deps.fetch || (typeof fetch === 'function' ? fetch : null);
   const URL = deps.overpass || 'https://overpass-api.de/api/interpreter';
@@ -151,12 +152,41 @@ module.exports = (db, deps) => {
         rows.push({ id: e.type[0] + e.id, jenis: jn, name, cat: JENIS[t.shop] || JENIS[t.amenity] || (KAT[jn] ? KAT[jn].n : 'Kedai'), km: +km(lat, lng, la, lo).toFixed(2), la: +(+la).toFixed(5), lo: +(+lo).toFixed(5), wa: wa || '', tel: n.tel || '', email, web });
       }
       rows.sort((a, b) => a.km - b.km); const top = rows.slice(0, 60);
-      const inv = await Promise.all(top.map((x) => val('jd/osm/' + x.id + '/n')));
-      top.forEach((x, i) => { x.n = inv[i] || 0; });
+      const inv = await Promise.all(top.map((x) => Promise.all([val('jd/osm/' + x.id + '/n'), x.wa || x.tel ? null : val('jd/osm/' + x.id + '/sah')])));
+      top.forEach((x, i) => { x.n = inv[i][0] || 0; const s = inv[i][1]; if (s) { const nn = nombor(s); x.wa = nn.wa || ''; x.tel = nn.tel || ''; x.dari = 'pengguna'; } });
       rk.sort((a, b) => a.km - b.km);
       const rn = await Promise.all(rk.map((x) => Promise.all([val('jd/rk/' + x.b + '/n'), val('jd/rk/' + x.b + '/by/' + uid)])));
       rk.forEach((x, i) => { x.n = rn[i][0] || 0; x.mine = !!rn[i][1]; });
       return { ok: true, on: true, rows: top, rangkaian: rk, sumber: '© OpenStreetMap contributors' };
+    }
+    if (op === 'nombor') {   // 🤝 nombor PERNIAGAAN yang ditampal pengguna — sah selepas 2 pengguna BERBEZA tampal nombor sama
+      const id = String(d.id || ''); if (!/^[nwr]\d{1,14}$/.test(id)) throw new HttpsError('invalid-argument', 'Kedai tidak sah.');
+      let t = String(d.tel || '').replace(/\D/g, ''); if (t.startsWith('0')) t = '6' + t; if (!/^60\d{8,10}$/.test(t)) throw new HttpsError('invalid-argument', 'Nombor tidak sah.');
+      if (!(await had(uid, 'nombor', 30))) throw new HttpsError('resource-exhausted', 'Had hari ini telah dicapai.');
+      await db.ref('jd/osm/' + id + '/t/' + t + '/' + uid).set(true);
+      const by = (await val('jd/osm/' + id + '/t/' + t)) || {};
+      if (Object.keys(by).length >= 2 && !(await val('jd/osm/' + id + '/sah'))) await db.ref('jd/osm/' + id + '/sah').set(t);
+      return { ok: true, sah: Object.keys(by).length >= 2 };
+    }
+    if (op === 'telefon') {   // ⚡ nombor auto dari Google Places (suis jemputPlaces, lalai MATI; had keras sebulan; keputusan TIDAK disimpan — ikut syarat Google)
+      const id = String(d.id || ''); if (!/^[nwr]\d{1,14}$/.test(id)) throw new HttpsError('invalid-argument', 'Kedai tidak sah.');
+      const sah = await val('jd/osm/' + id + '/sah');
+      if (sah) { const nn = nombor(sah); return Object.assign({ ok: true, found: true, dari: 'pengguna' }, nn); }
+      const key = env.GOOGLE_PLACES_KEY;
+      if (!(feat && await feat.isOn('jemputPlaces')) || !key || !fetchF) return { ok: true, found: false, why: 'manual' };
+      const la = +d.la, lo = +d.lo, nm = clean(d.name, 80); if (!nm || !(la > 0.5 && la < 7.6 && lo > 99.5 && lo < 119.5)) throw new HttpsError('invalid-argument', 'Kedai tidak sah.');
+      if (!(await had(uid, 'telefon', 30))) throw new HttpsError('resource-exhausted', 'Had hari ini telah dicapai.');
+      const bln = hari().slice(0, 7); let penuh = false;
+      await db.ref('jd/gp/' + bln).transaction((n) => { penuh = false; if ((n || 0) >= PLACES_HAD) { penuh = true; return; } return (n || 0) + 1; });
+      if (penuh) return { ok: true, found: false, why: 'kuota' };
+      try {
+        const r = await fetchF('https://places.googleapis.com/v1/places:searchText', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'places.nationalPhoneNumber,places.internationalPhoneNumber,places.googleMapsUri' },
+          body: JSON.stringify({ textQuery: nm, maxResultCount: 1, languageCode: 'ms', locationBias: { circle: { center: { latitude: la, longitude: lo }, radius: 300 } } }) });
+        if (!r.ok) return { ok: true, found: false, why: 'google-' + r.status };
+        const pl = ((await r.json()) || {}).places || [], p0 = pl[0] || {};
+        const nn = nombor(p0.internationalPhoneNumber || p0.nationalPhoneNumber || '');
+        return { ok: true, found: !!(nn.wa || nn.tel), dari: 'google', wa: nn.wa || '', tel: nn.tel || '', maps: /^https:\/\//.test(p0.googleMapsUri || '') ? p0.googleMapsUri : '' };
+      } catch (e) { return { ok: true, found: false, why: 'google-ralat' }; }
     }
     if (op === 'mahu') {   // 👍 "Saya mahu <jenama> dalam MYRIDERKU" — sekali setiap pengguna setiap jenama; bukti permintaan untuk Admin hubungi ibu pejabat
       const b = String(d.b || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40); if (!b) throw new HttpsError('invalid-argument', 'Jenama tidak sah.');
