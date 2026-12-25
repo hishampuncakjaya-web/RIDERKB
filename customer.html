@@ -1199,7 +1199,10 @@ show(0); price(); autoDetect();
   if(!pk){ if(q.get('pasar')&&q.get('n')){ $('#notes').value=q.get('n').slice(0,600); S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); } return; }   // Pasar MYRIDERKU: nota barang sahaja
   setPoint('pick',pk,(q.get('pa')||'Kedai').slice(0,200)); if(dk) setPoint('drop',dk,(q.get('da')||'Lokasi hantar').slice(0,200));
   if(q.get('n')) $('#notes').value=q.get('n').slice(0,600);
-  S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); }catch(_){} })();
+  S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN();
+  /* pautan siap (WhatsApp / kedai): terus bawa pelanggan ke borang yang sudah terisi, bukan halaman utama */
+  const st=document.getElementById('steps'); if(st){ if(!document.getElementById('preFillNote')) st.insertAdjacentHTML('afterbegin','<div id="preFillNote" style="margin:0 0 10px;background:#ecfdf5;border:1px solid #10b981;border-radius:14px;padding:10px 12px;color:#065f46;font-weight:700">✔ Lokasi AMBIL'+(dk?' &amp; HANTAR':'')+' sudah diisi. Semak, isi barang &amp; tekan Sahkan.</div>');
+    [400,1200].forEach(ms=>setTimeout(()=>{ try{ st.scrollIntoView({behavior:'smooth',block:'start'}) }catch(_){} },ms)); } }catch(_){} })();
 try{ const last=localStorage.getItem('rkb-last');
   if(last&&RKB.ok) RKB.db.ref('orders/'+last+'/status').once('value').then(v=>{const st=v.val(); if(st&&st!=='selesai'&&st!=='batal') $('#install').insertAdjacentHTML('beforebegin',`<a href="customer-track.html?id=${last}" style="display:block;margin:14px 18px 0;background:#0b2a4a;border:1px solid #3b82f6;border-radius:16px;padding:12px 14px;color:#93c5fd;font-weight:800;text-decoration:none;text-align:center">📡 Order aktif anda: ${st} · tekan untuk jejak</a>`)}).catch(()=>{}) }catch(_){}
 </script>
