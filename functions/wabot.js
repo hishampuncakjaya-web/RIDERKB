@@ -397,7 +397,10 @@ module.exports = (db, deps) => {
         diterima: '🛵 Rider sudah dijumpai & dalam perjalanan ke lokasi AMBIL.\nJejak secara langsung 👉 ' + trk,
         diambil: '📦 Barang sudah diambil. Rider sedang menghantar ke lokasi anda.\n👉 ' + trk,
         selesai: '✅ Pesanan selesai. Terima kasih BOSS kerana memilih MYRIDERKU 🙏\nSemoga urusan BOSS dipermudahkan, murah rezeki & sihat selalu 🤲\n\n⭐ Sudi bagi penilaian untuk rider? (30 saat je):\n👉 ' + trk + '\n\n🔁 Nak tempah laluan sama lain kali? Taip *ULANG*.',
-        batal: a.cancelledBy === 'sistem_tiada_rider' ? '🚫 Maaf BOSS, tiada Rider tersedia untuk pesanan ini, jadi pesanan telah *dibatalkan secara automatik*. Tiada bayaran dikenakan 🙏 Kami mohon maaf atas kesulitan.'
+        batal: a.cancelledBy === 'sistem_tiada_rider' ? (a.batalSebab === 'luar_waktu'
+            ? 'Assalamualaikum BOSS 🙏\nMohon maaf sangat-sangat, tempahan BOSS dibuat di luar waktu Rider kami bertugas, jadi tiada Rider dapat mengambilnya. Tempahan ini kami batalkan dahulu — *tiada sebarang bayaran dikenakan*.\nMYRIDERKU beroperasi *' + (a.batalJam || '7 pagi – 7 malam') + '* setiap hari. Kami nantikan tempahan BOSS nanti 😊🧡'
+            : 'Assalamualaikum BOSS 🙏\nMohon maaf sangat-sangat, Rider kami semuanya sedang sibuk dan tidak sempat ambil tempahan BOSS kali ini. Supaya BOSS tidak terus menunggu, tempahan ini kami batalkan dahulu — *tiada sebarang bayaran dikenakan*.\nKalau BOSS masih perlukan, boleh cuba tempah semula sebentar lagi ya 😊\n🔁 ' + trk + '\nTerima kasih kerana memilih MYRIDERKU 🧡')
+          : a.cancelledBy === 'admin' ? 'Assalamualaikum BOSS 🙏\nMohon maaf, tempahan BOSS terpaksa kami batalkan — *tiada sebarang bayaran dikenakan*.\nKalau ada apa-apa pertanyaan, balas sahaja mesej ini ya 😊🧡'
           : '🚫 Pesanan BOSS telah dibatalkan. Maaf atas kesulitan 🙏 Kalau perlu bantuan, balas je mesej ini ya.' };
       const ev = [];
       if (a.status === 'selesai' && b.status !== 'selesai' && await feat.isOn('notisJemput') && (await feat.isOn('jemputDekat') || await feat.isOn('jemputPeniaga'))) {   // 🏪 sekali seminggu bagi setiap pengguna

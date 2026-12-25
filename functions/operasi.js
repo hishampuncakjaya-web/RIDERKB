@@ -46,6 +46,7 @@ module.exports = (db, deps) => {
   /** Batal oleh pelanggan (WhatsApp) atau sistem. Pulangkan 'ok' | 'already' | 'claimed' | 'paid' | 'kedai' | 'not-found'. */
   async function batal(oid, oleh, syarat) {
     let out = 'not-found';
+    const J = oleh === 'sistem_tiada_rider' ? await jam() : null, hMyt = (ts) => new Date(Number(ts) + 8 * 3600e3).getUTCHours();
     const tx = await db.ref('orders/' + oid).transaction((o) => {
       if (o === null) { out = 'not-found'; return o; }
       if (o.status === 'batal') { out = 'already'; return; }
@@ -54,6 +55,7 @@ module.exports = (db, deps) => {
       if (dibayar(o)) { out = 'paid'; return; }
       if (syarat && !syarat(o)) { out = 'skip'; return; }
       const t = nowF(); o.status = 'batal'; o.cancelledBy = oleh; o.cancelledAt = t; o.t = Object.assign({}, o.t || {}, { batal: t });
+      if (J) { const h = hMyt(o.createdAt || t); o.batalSebab = h >= J.b && h < J.t ? 'rider_sibuk' : 'luar_waktu'; o.batalJam = J.label; }   // untuk mesej maaf yang lembut & tepat
       out = 'ok'; return o;
     });
     if (out === 'ok' && !tx.committed) out = 'claimed';

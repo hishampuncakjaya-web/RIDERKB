@@ -116,6 +116,17 @@ else{
     $('#sub').textContent=live?'Lokasi rider dikemas kini '+RKB.ago(o.riderLoc.t)+(o.riderLoc.spd!=null?' · '+o.riderLoc.spd+' km/j':''):(o.status==='baru'?'Biasanya rider terima dalam beberapa minit.':o.status==='selesai'?'Lokasi rider tidak lagi dikongsi.':'');
     if(o.payHold&&o.status==='baru'){ $('#headline').textContent=o.payment&&o.payment.status==='proof_submitted'?'Resit diterima — menunggu Pasukan Pengesahan sahkan bayaran ⏳':'Sila bayar dahulu untuk teruskan pesanan 💳'; $('#sub').textContent='Rider dicari sebaik sahaja Pasukan MYRIDERKU mengesahkan bayaran anda.' }
     const over=o.status==='selesai'||o.status==='batal';
+    /* 🙏 Batal kerana tiada Rider / oleh Admin: ayat lembut + 🔁 Tempah semula (alamat sedia diisi) */
+    { let mb=$('#maafBx'); const soft=o.status==='batal'&&(o.cancelledBy==='sistem_tiada_rider'||o.cancelledBy==='admin');
+      if(soft){ const lw=o.batalSebab==='luar_waktu', jm=esc(o.batalJam||'7 pagi – 7 malam');
+        $('#headline').textContent='Mohon maaf sangat-sangat BOSS 🙏';
+        $('#sub').textContent=lw?'Tempahan dibuat di luar waktu Rider kami bertugas, jadi kami batalkan dahulu — tiada sebarang bayaran dikenakan.':o.cancelledBy==='admin'?'Tempahan terpaksa kami batalkan — tiada sebarang bayaran dikenakan.':'Rider kami semuanya sedang sibuk, jadi tempahan dibatalkan dahulu supaya BOSS tidak terus menunggu — tiada sebarang bayaran dikenakan.';
+        if(!mb){ mb=document.createElement('div'); mb.id='maafBx'; mb.className='card'; mb.style.cssText='margin-top:8px;border:2px solid #F59E0B;background:#FFFBEB'; $('#headline').closest('.card').after(mb) }
+        const P=o.pick||{}, D=o.drop||{}, ok=v=>Number.isFinite(+v.lat)&&Number.isFinite(+v.lng);
+        const u='customer.html?'+(ok(P)?'pk='+(+P.lat)+','+(+P.lng)+'&pa='+encodeURIComponent(String(P.addr||'').slice(0,200)):'')+(ok(D)?'&dk='+(+D.lat)+','+(+D.lng)+'&da='+encodeURIComponent(String(D.addr||'').slice(0,200)):'')+(o.notes?'&n='+encodeURIComponent(String(o.notes).slice(0,600)):'');
+        mb.innerHTML=(lw?'<div style="font-weight:700;margin-bottom:8px">🕖 MYRIDERKU beroperasi '+jm+' setiap hari. Kami nantikan tempahan BOSS nanti 😊🧡</div>':'<div style="font-weight:700;margin-bottom:8px">Kalau BOSS masih perlukan, boleh cuba tempah semula sebentar lagi ya 😊🧡</div>')
+          +'<a class="btn" href="'+esc(u)+'" style="display:block;text-align:center;text-decoration:none">🔁 Tempah semula (alamat sama)</a>';
+      } else if(mb) mb.remove(); }
     { let kb=$('#kodBx'); if(!kb){ kb=document.createElement('div'); kb.id='kodBx'; kb.className='card hide'; kb.style.cssText='margin-top:8px;border:2px dashed #E4572E'; $('#headline').closest('.card').after(kb) }
       if(o.status==='diterima'||o.status==='diambil') mrkKod(id,kb,!!o.parcel); else kb.classList.add('hide') }
     /* 📍 Titik Ambil: status parcel & kod ambil untuk dikongsi kepada penerima */

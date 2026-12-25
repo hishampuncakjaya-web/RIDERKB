@@ -119,8 +119,17 @@ const P = '60123456789';
   await T('Mesej batal auto kepada WhatsApp pelanggan jelas (tiada Rider 30 minit, tiada bayaran)', async () => {
     NOW = myt(13); SENT.length = 0; const sid = WA.sidOf('60111222333');
     await db.ref('wa/q/QX').set({ sid, phone: '60111222333', at: NOW }); await db.ref('wa/ord/X1').set({ q: 'QX', sid, at: NOW }); await db.ref('wa/last/' + sid).set(NOW);
-    await WA.onOrder('X1', { status: 'baru' }, { status: 'batal', cancelledBy: 'sistem_tiada_rider', ref: 'RKB-X1' });
-    expect(SENT.some((b) => b.to === '60111222333' && /dibatalkan secara automatik/.test(b.text.body)), JSON.stringify(SENT));
+    await WA.onOrder('X1', { status: 'baru' }, { status: 'batal', cancelledBy: 'sistem_tiada_rider', batalSebab: 'luar_waktu', batalJam: '7 pagi – 7 malam', ref: 'RKB-X1' });
+    expect(SENT.some((b) => b.to === '60111222333' && /^Assalamualaikum BOSS 🙏\nMohon maaf sangat-sangat, tempahan BOSS dibuat di luar waktu Rider kami bertugas/.test(b.text.body) && /tiada sebarang bayaran dikenakan/.test(b.text.body) && /7 pagi – 7 malam\* setiap hari/.test(b.text.body)), JSON.stringify(SENT));
+    SENT.length = 0; await db.ref('wa/ord/X2').set({ q: 'QX', sid, at: NOW });
+    await WA.onOrder('X2', { status: 'baru' }, { status: 'batal', cancelledBy: 'sistem_tiada_rider', batalSebab: 'rider_sibuk', ref: 'RKB-X2' });
+    expect(SENT.some((b) => /Rider kami semuanya sedang sibuk/.test(b.text.body) && /tempah semula/.test(b.text.body)), JSON.stringify(SENT));
+  });
+  await T('Batal auto simpan sebab: tempahan luar waktu (1 pagi) → luar_waktu; dalam waktu (11 pagi) → rider_sibuk', async () => {
+    NOW = myt(14); await ord('S1', { createdAt: myt(1) }); await ord('S2', { createdAt: myt(11) });
+    await OP.batal('S1', 'sistem_tiada_rider'); await OP.batal('S2', 'sistem_tiada_rider');
+    const a = (await db.ref('orders/S1').once('value')).val(), b = (await db.ref('orders/S2').once('value')).val();
+    expect(a.batalSebab === 'luar_waktu' && /7 pagi – 7 malam/.test(a.batalJam) && b.batalSebab === 'rider_sibuk', JSON.stringify([a.batalSebab, b.batalSebab]));
   });
   for (const r of results) console.log(r[0] + '  ' + r[1] + (r[2] ? '\n      ' + r[2] : ''));
   console.log('\nJUMLAH WAKTU OPERASI & BATAL: ' + results.filter((r) => r[0] === 'PASS').length + '/' + results.length + ' PASS');
