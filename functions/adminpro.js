@@ -141,6 +141,11 @@ module.exports = (db, isAdmin, deps) => {
       const kp = Object.keys((await val(db.ref('kpReq').orderByChild('status').equalTo('menunggu'))) || {}).length;
       if (kp) actions.push({ k: 'kp', label: 'Bayaran Iklan / Vendor Pro menunggu semakan', sev: 'warn', n: kp, items: [], href: 'admin-kedaipro.html' });
     } catch (e) { console.warn('pay summary', e.message); }
+    let wa = null;
+    try {   // 💬 Kad WhatsApp di Dashboard: aktiviti hari ini (data sebenar Peti Masuk)
+      const wt = Object.values((await val(db.ref('wa/q').orderByChild('at').startAt(d0))) || {});
+      wa = { today: wt.length, baru: wt.filter((q) => q.st === 'baru').length, dihantar: wt.filter((q) => q.st === 'dihantar').length, app: wt.filter((q) => q.st === 'app').length, ho: wt.filter((q) => q.ho && q.st === 'baru').length, err: wt.filter((q) => q.err && q.st === 'baru').length };
+    } catch (e) { console.warn('wa kpi', e.message); }
     try {   // 💬 WhatsApp customer baharu (Peti Masuk) — terus nampak di loceng & Perlu Tindakan
       const wq = (await val(db.ref('wa/q').orderByChild('st').equalTo('baru'))) || {}, wl = Object.values(wq).sort((a, b) => (b.at || 0) - (a.at || 0));
       if (wl.length) { const ho = wl.filter((q) => q.ho).length; actions.push({ k: 'wa', label: 'WhatsApp customer baharu' + (ho ? ' (' + ho + ' minta admin/aduan)' : ''), sev: ho ? 'crit' : 'warn', n: wl.length, items: wl.slice(0, 3).map((q) => ({ text: (q.name || ('+' + q.phone)) + ' · ' + (q.pk ? 'lokasi ada' : String(q.n || '').slice(0, 40)), at: q.at })), href: 'admin-wa.html' }); }
@@ -158,7 +163,7 @@ module.exports = (db, isAdmin, deps) => {
     recent.sort((a, b) => b.at - a.at);
     return {
       ok: true, at: now, days,
-      kpi: { customers: customersN, riders: ridersApproved, ridersOnline, vendors: vendorsActive, ...k },
+      kpi: { customers: customersN, riders: ridersApproved, ridersOnline, vendors: vendorsActive, wa, ...k },
       actions, series: S, recent: recent.slice(0, 40), online: online.slice(0, 300),
       note: 'Pendapatan = bahagian MYRIDERKU dalam ledger (platform_fare + platform_markup) bagi pesanan selepas formula Pengasas diaktifkan.',
     };

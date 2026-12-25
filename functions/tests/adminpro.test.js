@@ -139,6 +139,13 @@ const A = (r, k) => r.actions.find((x) => x.k === k);
     expect(after === before, 'data berubah!');
   });
 
+  await T('Kad WhatsApp hari ini di Dashboard: kiraan daripada Peti Masuk sebenar', async () => {
+    const nw = Date.now();
+    await db.ref('wa/q').set({ a: { st: 'baru', at: nw, phone: '601', ho: true }, b: { st: 'dihantar', at: nw, phone: '602' }, c: { st: 'app', at: nw, phone: '603' }, d: { st: 'baru', at: nw - 3 * 86400e3, phone: '604' } });
+    const w = (await call('adminOverview', 'A1', {}, ADMIN)).kpi.wa;
+    expect(w && w.today === 3 && w.baru === 1 && w.dihantar === 1 && w.app === 1 && w.ho === 1, JSON.stringify(w));
+    await db.ref('wa').remove();
+  });
   for (const r of results) console.log(r[0], '|', r[1], r[2] ? '\n      → ' + r[2] : '');
   const pass = results.filter((r) => r[0] === 'PASS').length;
   console.log(`JUMLAH ADMIN PRO: ${pass}/${results.length} PASS`);

@@ -324,6 +324,7 @@ function vDashboard(){
   return '<div class="ph"><div><h1>'+hi+', Admin</h1><p>'+new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · dikemas kini '+new Date(D.at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+'</p></div><div style="display:flex;gap:8px"><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button><a class="btn pri" href="#radar">'+I('map')+'Radar Langsung</a></div></div>'+
   '<div class="kpis">'+
     kpi('list','Tempahan hari ini',NUM(k.ordersToday+k.shopToday),'<b>'+NUM(k.ordersToday)+'</b> penghantaran · <b>'+NUM(k.shopToday)+'</b> kedai')+
+    (k.wa?'<a href="admin-wa.html" style="text-decoration:none;color:inherit">'+kpi('msg','WhatsApp hari ini',NUM(k.wa.today),(k.wa.baru?'<b style="color:#f87171">'+NUM(k.wa.baru)+' perlu tindakan</b>'+(k.wa.ho?' · '+k.wa.ho+' minta admin':'')+(k.wa.err?' · '+k.wa.err+' gagal hantar':''):'✔ Tiada tertunggak')+' · <b>'+NUM(k.wa.dihantar)+'</b> pautan dihantar'+(k.wa.app?' · '+k.wa.app+' dalam app':'')+' · Buka Peti Masuk ›',!!k.wa.baru)+'</a>':'')+
     kpi('send','Sedang berjalan',NUM(k.active),'<b>'+NUM(k.waiting)+'</b> menunggu Rider'+(k.cancelledToday?' · '+k.cancelledToday+' batal hari ini':''))+
     kpi('bike','Rider online',NUM(k.ridersOnline),'daripada <b>'+NUM(k.riders)+'</b> Rider diluluskan')+
     kpi('money','Pendapatan MYRIDERKU hari ini',RM(k.revenueTodaySen),'Bulan ini <b>'+RM(k.revenueMonthSen)+'</b>',true)+
