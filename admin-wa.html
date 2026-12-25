@@ -99,6 +99,7 @@ input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script>try{ if(!firebase.apps.some(function(a){return a.name==='[DEFAULT]'})) firebase.initializeApp(window.RKB_CFG.firebase); if(!firebase.apps.some(function(a){return a.name==='admin'})) firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin'; }catch(e){}</script>
 <script src="v81-callables.js?v=167"></script>
 <script>
 (function(){
@@ -111,7 +112,7 @@ input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10
     $('pmode').style.display='block'; $('pbalas').checked=r.mode==='balas';
     $('plist').innerHTML=r.rows.length?r.rows.map(function(q){ var t=new Date(q.at).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
       return '<div class="tp" style="white-space:normal'+(q.ho?';border-color:#D3122A':'')+'"><b>'+E(q.name||'Customer')+' · +'+E(q.phone)+' <span class="mut">'+t+' · '+(ST[q.st]||E(q.st))+'</span></b>'+(q.ho?'<div class="bad">⚠ Minta admin / aduan — balas sendiri di WhatsApp</div>':'')+
-        (q.ord?'<div>📱 Pesanan app · <a target="_blank" rel="noopener" href="customer-track.html?id='+encodeURIComponent(q.ord)+'">Jejak #'+E(q.ord)+'</a></div>':(q.pk||q.dk)?'<div>📍 Ambil: '+mp(q.pk)+'</div><div>🏠 Hantar: '+mp(q.dk)+'</div>':'<div class="mut">💬 Belum kongsi lokasi — balas / minta lokasi melalui Chat</div>')+<div>📝 '+E(q.n||'(belum ada nota)')+(q.pay?' · 💳 '+(q.pay==='online'?'Online':'Tunai'):'')+'</div>'+(q.err?'<div class="bad">Gagal hantar: '+E(q.err)+'</div>':'')+
+        (q.ord?'<div>📱 Pesanan app · <a target="_blank" rel="noopener" href="customer-track.html?id='+encodeURIComponent(q.ord)+'">Jejak #'+E(q.ord)+'</a></div>':(q.pk||q.dk)?'<div>📍 Ambil: '+mp(q.pk)+'</div><div>🏠 Hantar: '+mp(q.dk)+'</div>':'<div class="mut">💬 Belum kongsi lokasi — balas / minta lokasi melalui Chat</div>')+'<div>📝 '+E(q.n||'(belum ada nota)')+(q.pay?' · 💳 '+(q.pay==='online'?'Online':'Tunai'):'')+'</div>'+(q.err?'<div class="bad">Gagal hantar: '+E(q.err)+'</div>':'')+
         '<div class="row" style="grid-template-columns:repeat(4,1fr)">'+(q.link?'<button class="btn g" data-op="pautan" data-id="'+q.id+'">Hantar pautan</button>':'<span></span>')+'<a class="btn o" target="_blank" rel="noopener" href="https://wa.me/'+E(q.phone)+'">Chat</a><button class="btn o" data-op="selesai" data-id="'+q.id+'">Selesai</button><button class="btn r" data-op="sekat" data-id="'+q.id+'">Sekat</button></div></div>' }).join(''):'<div class="mut">Tiada mesej lagi.</div>';
   }).catch(function(e){ $('pst').textContent=e.message||String(e) }) }
   $('plist').onclick=function(e){ var b=e.target.closest('button[data-op]'); if(!b) return; var op=b.dataset.op;

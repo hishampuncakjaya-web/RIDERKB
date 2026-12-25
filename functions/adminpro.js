@@ -141,6 +141,10 @@ module.exports = (db, isAdmin, deps) => {
       const kp = Object.keys((await val(db.ref('kpReq').orderByChild('status').equalTo('menunggu'))) || {}).length;
       if (kp) actions.push({ k: 'kp', label: 'Bayaran Iklan / Vendor Pro menunggu semakan', sev: 'warn', n: kp, items: [], href: 'admin-kedaipro.html' });
     } catch (e) { console.warn('pay summary', e.message); }
+    try {   // 💬 WhatsApp customer baharu (Peti Masuk) — terus nampak di loceng & Perlu Tindakan
+      const wq = (await val(db.ref('wa/q').orderByChild('st').equalTo('baru'))) || {}, wl = Object.values(wq).sort((a, b) => (b.at || 0) - (a.at || 0));
+      if (wl.length) { const ho = wl.filter((q) => q.ho).length; actions.push({ k: 'wa', label: 'WhatsApp customer baharu' + (ho ? ' (' + ho + ' minta admin/aduan)' : ''), sev: ho ? 'crit' : 'warn', n: wl.length, items: wl.slice(0, 3).map((q) => ({ text: (q.name || ('+' + q.phone)) + ' · ' + (q.pk ? 'lokasi ada' : String(q.n || '').slice(0, 40)), at: q.at })), href: 'admin-wa.html' }); }
+    } catch (e) { console.warn('wa summary', e.message); }
     if (deps.claims) {   // Pusat Tuntutan: tiket terbuka (merah jika ada yang lewat SLA)
       try { const cs = await deps.claims(now); if (cs.n) actions.push({ k: 'claim', label: 'Tuntutan pengguna' + (cs.late ? ' (' + cs.late + ' lewat)' : ''), sev: cs.late ? 'crit' : 'warn', n: cs.n, items: top(cs.items), href: 'admin-tuntutan.html' }); } catch (e) { console.warn('claims summary', e.message); }
     }
