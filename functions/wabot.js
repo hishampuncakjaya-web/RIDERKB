@@ -71,6 +71,7 @@ module.exports = (db, deps) => {
     const seen = await db.ref('wa/seen/' + String(m.id || '').replace(/[.#$/[\]]/g, '_').slice(0, 120)).transaction((v) => (v ? undefined : t));
     if (!seen.committed) return 'ulang';
     const sid = sidOf(waId); if (await val('wa/blok/' + sid)) return 'disekat';
+    await db.ref('wa/last/' + sid).set(t);   // masa mesej terakhir customer (tetingkap 24 jam Meta untuk balasan admin)
     const mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas'   /* lalai AUTO; 'lokasi' = bot urus lokasi & pautan sahaja (sembang oleh Meta AI); 'dengar' = rekod sahaja */, reply = async (txt, loc, btn) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
       if (!(mode === 'balas' || (mode === 'lokasi' && loc))) return null;
       const r = await send(waId, txt, btn), id = s && (s.q || s.tq);
@@ -181,8 +182,8 @@ module.exports = (db, deps) => {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
     const d = (req && req.data) || {}, op = String(d.op || 'senarai'), id = String(d.id || '').replace(/[.#$/[\]]/g, '').slice(0, 40);
     if (op === 'senarai') {
-      const all = (await val('wa/q')) || {}, mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas';
-      const rows = Object.entries(all).map(([k, q]) => Object.assign({ id: k, link: (q.pk || q.dk) ? linkOf(q) : null }, q)).sort((a, b) => b.at - a.at).slice(0, 60);
+      const all = (await val('wa/q')) || {}, last = (await val('wa/last')) || {}, mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas';
+      const rows = Object.entries(all).map(([k, q]) => Object.assign({ id: k, link: (q.pk || q.dk) ? linkOf(q) : null, lastIn: last[q.sid] || null }, q)).sort((a, b) => b.at - a.at).slice(0, 60);
       return { ok: true, rows, mode, on: await on(), ready: !!(env.WA_ACCESS_TOKEN && env.WA_PHONE_NUMBER_ID && env.WA_APP_SECRET && env.WA_VERIFY_TOKEN && !/BELUM|^x$/.test(env.WA_ACCESS_TOKEN)) };
     }
     if (op === 'mod') { await db.ref('settings/waBot/mode').set(['balas', 'lokasi'].includes(d.v) ? d.v : 'dengar'); return { ok: true }; }
@@ -191,6 +192,16 @@ module.exports = (db, deps) => {
       const link = linkOf(q), txt = 'Terima kasih kerana menghubungi MYRIDERKU 😊\nTempahan anda sudah kami sediakan. Tekan pautan ini, semak & tekan Sahkan (caj dipaparkan sebelum anda sahkan' + (q.pay === 'online' ? '; pilih Bayar Online di skrin bayaran' : '') + '):\n👉 ' + link + '\n\nSelepas disahkan, anda boleh jejak rider secara langsung 🛵';
       const r = await send(q.phone, txt); await db.ref('wa/q/' + id).update({ st: r.ok ? 'dihantar' : q.st, sentAt: r.ok ? nowF() : null, err: r.ok ? null : (r.why || ('http ' + r.status)) });
       return { ok: r.ok, link, why: r.ok ? null : (r.why || 'Meta menolak (semak token / tetingkap 24 jam)') };
+    }
+    if (op === 'balas') {   // 💬 Admin balas dari nombor rasmi MYRIDERKU (Cloud API), direkod pada entri
+      const teks = clean(d.teks, 1000); if (!teks) throw new HttpsError('invalid-argument', 'Tulis balasan dahulu.');
+      const li = await val('wa/last/' + q.sid);
+      if (!li || nowF() - li > 24 * 3600e3 - 60e3) return { ok: false, why: 'Sudah lebih 24 jam sejak mesej terakhir customer. Meta tidak benarkan balasan bebas; tunggu customer mesej semula atau guna Chat (telefon).' };
+      const r = await send(q.phone, teks);
+      if (!r.ok) { await db.ref('wa/q/' + id).update({ err: r.why || ('http ' + r.status) }); return { ok: false, why: r.why || 'Meta menolak' }; }
+      await db.ref('wa/q/' + id + '/bl').push({ t: nowF(), teks, by: (req.auth && req.auth.uid) || 'admin' });
+      await db.ref('wa/q/' + id).update({ err: null, ho: null });
+      return { ok: true };
     }
     if (op === 'tolak') { await db.ref('wa/q/' + id).update({ st: 'tolak', at3: nowF() }); return { ok: true }; }
     if (op === 'selesai') { await db.ref('wa/q/' + id).update({ st: 'selesai', at3: nowF() }); return { ok: true }; }

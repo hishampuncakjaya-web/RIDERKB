@@ -76,6 +76,16 @@ const P = '60123456789';
     FAIL = { error: { code: 131009, message: 'Parameter value is not valid' } }; await post(msg(P6, { type: 'text', text: { body: 'hai' } }));
     expect(SENT.length === n0 + 2 && SENT[n0].btn && !SENT[n0 + 1].btn && /DIAMBIL/.test(SENT[n0 + 1].text.body), 'sandaran teks');
   });
+  await T('Admin Balas dari nombor rasmi: dihantar, direkod; ditolak selepas 24 jam / teks kosong', async () => {
+    FAIL = null; const P7 = '60195555555'; await post(msg(P7, { type: 'text', text: { body: 'saya nak buat aduan' } }));
+    const row = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === P7); expect(row && row.lastIn, 'lastIn');
+    const n0 = SENT.length, r = await call('ADM', { op: 'balas', id: row.id, teks: 'Baik, saya bantu sekarang.' });
+    expect(r.ok && SENT.length === n0 + 1 && SENT[n0].to === P7 && SENT[n0].text.body === 'Baik, saya bantu sekarang.', 'hantar');
+    const q = (await db.ref('wa/q/' + row.id).once('value')).val(); expect(Object.values(q.bl || {})[0].teks === 'Baik, saya bantu sekarang.' && !q.ho, 'direkod');
+    let e0 = ''; try { await call('ADM', { op: 'balas', id: row.id, teks: '  ' }); } catch (e) { e0 = e.message; } expect(/Tulis/.test(e0), 'kosong ditolak');
+    await db.ref('wa/last/' + row.sid).set(Date.now() - 25 * 3600e3);
+    const r2 = await call('ADM', { op: 'balas', id: row.id, teks: 'hai' }); expect(r2.ok === false && /24 jam/.test(r2.why) && SENT.length === n0 + 1, '24 jam');
+  });
   await T('Mod LOKASI SAHAJA: teks senyap (Meta AI jawab), lokasi & pautan tetap dihantar', async () => {
     FAIL = null; await call('ADM', { op: 'mod', v: 'lokasi' }); const P5 = '60193333333', n0 = SENT.length;
     await post(msg(P5, { type: 'text', text: { body: 'salam, berapa harga' } }));
