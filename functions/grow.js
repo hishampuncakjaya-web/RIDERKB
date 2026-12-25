@@ -126,9 +126,9 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     await tx(db.ref('grow/candKey/' + a + '/' + k), (c) => { cid = c || newId; return cid; });
     const now = Date.now();
     await tx(db.ref('grow/cand/' + cid), (c) => {
-      if (c) { c.updatedAt = now; if (!c.geo && geo) c.geo = geo; if (!c.pc && extra.pc) { c.pc = extra.pc; c.town = extra.town || null; } if (extra.scoutBy && !c.scoutBy) { c.scoutBy = extra.scoutBy; c.scoutN = extra.scoutN; c.scoutRole = extra.scoutRole; } if (extra.tel && !c.tel) c.tel = extra.tel; return c; }
+      if (c) { c.updatedAt = now; if (!c.geo && geo) c.geo = geo; if (!c.pc && extra.pc) { c.pc = extra.pc; c.town = extra.town || null; } if (extra.scoutBy && !c.scoutBy) { c.scoutBy = extra.scoutBy; c.scoutN = extra.scoutN; c.scoutRole = extra.scoutRole; } if (extra.tel && !c.tel) c.tel = extra.tel; if (extra.jenis && !c.jenis) c.jenis = extra.jenis; return c; }
       return { name, nameKey: k, cat: CATS[cat] ? cat : 'lain', area, geo: geo || null, pc: extra.pc || null, town: extra.town || null, src: { orders: 0, misses: 0, supporters: 0, suggest: srcKey === 'suggest' ? 1 : 0, scout: srcKey === 'scout' ? 1 : 0 }, status: 'semakan', by: by || null,
-        scoutBy: extra.scoutBy || null, scoutN: extra.scoutN || null, scoutRole: extra.scoutRole || null, tel: extra.tel || null, createdAt: now, updatedAt: now };
+        scoutBy: extra.scoutBy || null, scoutN: extra.scoutN || null, scoutRole: extra.scoutRole || null, tel: extra.tel || null, jenis: extra.jenis || null, createdAt: now, updatedAt: now };
     });
     return cid;
   }
@@ -310,9 +310,12 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     const lat = Number(d.lat), lng = Number(d.lng);
     const geo = Number.isFinite(lat) && Number.isFinite(lng) && lat > 0.5 && lat < 7.6 && lng > 99.5 && lng < 119.5 ? { lat: Math.round(lat * 200) / 200, lng: Math.round(lng * 200) / 200 } : null;
     const town = clean(d.town, 30).replace(/[^A-Za-z .'-]/g, '').trim() || null;
+    const jenis = /^(makan|runcit|farmasi|fesyen|elektronik|hadiah|servis)$/.test(String(d.jenis || '')) ? String(d.jenis) : null;
     let tel = String(d.tel || '').replace(/\D/g, ''); if (tel.startsWith('0')) tel = '6' + tel; tel = /^60\d{8,10}$/.test(tel) ? tel : null;   // nombor perniagaan (pilihan)
     const sn = role === 'vendor' ? clean(((await val('vshops/' + uid)) || {}).name || v.shop || 'Kedai MYRIDERKU', 30) : short(r.name, 'Rider');
-    const cid = await upsert(name, stateFromPostcode(pc), CATS[d.cat] ? d.cat : 'lain', geo, 'scout', uid, { pc, town, scoutBy: uid, scoutN: sn, scoutRole: role, tel });
+    const cid = await upsert(name, stateFromPostcode(pc), CATS[d.cat] ? d.cat : 'lain', geo, 'scout', uid, { pc, town, scoutBy: uid, scoutN: sn, scoutRole: role, tel, jenis });
+    if (jenis) { const t0 = new Date(Date.now() + 8 * 3600e3); t0.setUTCHours(0, 0, 0, 0); t0.setUTCDate(t0.getUTCDate() - ((t0.getUTCDay() + 6) % 7));
+      await db.ref('jd/misi/' + uid + '/' + t0.toISOString().slice(0, 10) + '/' + jenis + '/' + cid).set(true); }   // kemajuan Misi Kategori (lencana sahaja)
     await log('scout', { cid, by: uid, role }); stat('scout');
     const c = await val('grow/cand/' + cid);
     return { ok: true, id: cid, status: c.status, review: c.status === 'semakan', mine: c.scoutBy === uid };

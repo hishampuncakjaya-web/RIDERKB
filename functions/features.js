@@ -42,6 +42,8 @@ const FEATURES = [
     needs: 'Sudah dibina. Nama hanya dipaparkan selepas Pasukan Pengesahan lulus di Admin › Kedai Dicari.' },
   { k: 'sokongKedai', label: 'Sokong Kedai & Cadang Kedai Baharu (pelanggan)', built: true, def: false,
     needs: 'Sudah dibina. Aktifkan bersama Kedai Dicari.' },
+  { k: 'jemputKategori', label: 'Jemput Kedai ikut Kategori (tab kategori, kad kategori kurang kedai, Misi Rider, kedai pelengkap Vendor, peta jurang Admin)', built: true, def: false,
+    needs: 'Perlu suis Jemput Kedai Berhampiran HIDUP untuk senarai kedai. Ganjaran misi Rider ialah lencana sahaja.' },
   { k: 'notisJemput', label: 'Notis Jemput Kedai (carian tiada hasil, selepas pesanan selesai, baris JEMPUT dalam WhatsApp terima kasih)', built: true, def: false,
     needs: 'Perlu suis Jemput Kedai Berhampiran atau Jemput Peniaga HIDUP. Baris WhatsApp perlu WhatsApp Plus. Paling kerap sekali seminggu bagi setiap pengguna.' },
   { k: 'jemputPeniaga', label: 'Jemput Peniaga (Rider & Vendor kongsi pautan jemputan)', built: true, def: false,

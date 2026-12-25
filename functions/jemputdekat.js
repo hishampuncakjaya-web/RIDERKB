@@ -25,9 +25,24 @@ function nombor(raw) {
 }
 const JENIS = { restaurant: 'Restoran', cafe: 'Kafe', fast_food: 'Makanan segera', food_court: 'Medan selera', bakery: 'Kedai roti', pharmacy: 'Farmasi', convenience: 'Kedai runcit', supermarket: 'Pasar raya', clothes: 'Pakaian', hardware: 'Perkakasan', mobile_phone: 'Telefon', florist: 'Bunga', beverages: 'Minuman', butcher: 'Daging', greengrocer: 'Sayur & buah' };
 
+/* 🗂️ Kategori (suis jemputKategori): padanan tag OSM & kategori Vendor (vshops.cat) → 7 kumpulan mudah */
+const KAT = {
+  makan: { n: 'Makanan', em: '🍛', vs: /makan|minum/i, sh: /^(bakery|beverages|confectionery|pastry|deli|coffee|tea|ice_cream)$/, am: /^(restaurant|cafe|fast_food|food_court|ice_cream)$/ },
+  runcit: { n: 'Runcit', em: '🛒', vs: /runcit|mart|kampung|pertanian/i, sh: /^(convenience|supermarket|grocery|butcher|greengrocer|seafood|general|frozen_food|farm)$/ },
+  farmasi: { n: 'Farmasi', em: '💊', vs: /farmasi|kesihatan/i, sh: /^(chemist|medical_supply|herbalist|nutrition_supplements)$/, am: /^pharmacy$/ },
+  fesyen: { n: 'Fesyen', em: '👗', vs: /fesyen|pakaian|kecantikan/i, sh: /^(clothes|shoes|fabric|tailor|boutique|bag|cosmetics|beauty|hairdresser|jewelry)$/ },
+  elektronik: { n: 'Elektronik', em: '📱', vs: /elektronik|telefon/i, sh: /^(mobile_phone|electronics|computer|appliance)$/ },
+  hadiah: { n: 'Hadiah', em: '🎁', vs: /hadiah|bunga/i, sh: /^(gift|florist|toys|stationery|books)$/ },
+  servis: { n: 'Servis', em: '🔧', vs: /hardware|perkakasan|automotif|servis|dobi/i, sh: /^(hardware|doityourself|car_repair|car_parts|motorcycle|laundry|dry_cleaning|tyres)$/ }
+};
+const KATK = Object.keys(KAT);
+const katOsm = (t) => KATK.find((k) => (KAT[k].am && KAT[k].am.test(t.amenity || '')) || KAT[k].sh.test(t.shop || '')) || 'lain';
+const katVs = (c) => KATK.find((k) => KAT[k].vs.test(String(c || ''))) || 'lain';
+const minggu = (t) => { const d = new Date(t + 8 * 3600e3); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+
 module.exports = (db, deps) => {
   deps = deps || {};
-  const feat = deps.feat, nowF = deps.now || (() => Date.now());
+  const feat = deps.feat, isAdmin = deps.isAdmin || (() => false), nowF = deps.now || (() => Date.now());
   const fetchF = deps.fetch || (typeof fetch === 'function' ? fetch : null);
   const URL = deps.overpass || 'https://overpass-api.de/api/interpreter';
   const val = async (p) => (await db.ref(p).once('value')).val();
@@ -73,6 +88,34 @@ module.exports = (db, deps) => {
       if (!(await had(uid, 'gmap', 30))) throw new HttpsError('resource-exhausted', 'Had hari ini telah dicapai.');
       return Object.assign({ ok: true, on: true }, await gmap(String(d.url || '').trim().slice(0, 600)));
     }
+    /* 🗂️ Ikut kategori (suis jemputKategori, lalai MATI) */
+    if (op === 'kat' || op === 'jurang' || op === 'misi' || op === 'jurangAdmin') {
+      if (!(feat && await feat.isOn('jemputKategori'))) return { ok: true, on: false };
+      const K = KATK.map((k) => ({ k, n: KAT[k].n, em: KAT[k].em }));
+      if (op === 'kat') return { ok: true, on: true, kat: K };
+      const vs = (await val('vshops')) || {}, arch = (await val('settings/vendorArchive')) || {};
+      const aktif = Object.entries(vs).filter(([k, v]) => v && v.name && v.suspended !== true && !arch[k]).map(([, v]) => v);
+      if (op === 'jurangAdmin') {
+        if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+        const cand = (await val('grow/cand')) || {}, osm = (await val('jd/osm')) || {}, rows = {};
+        KATK.concat(['lain']).forEach((k) => { rows[k] = { k, n: KAT[k] ? KAT[k].em + ' ' + KAT[k].n : 'Lain-lain', vendor: 0, scout: 0, jemput: 0, dicari: 0 }; });
+        aktif.forEach((v) => { rows[katVs(v.cat)].vendor++; });
+        Object.values(cand).forEach((c) => { if (!c || c.status === 'ditolak' || c.status === 'dikeluarkan') return; const r = rows[KAT[c.jenis] ? c.jenis : 'lain']; if (c.src && c.src.scout) r.scout++; r.dicari += (c.src && (c.src.misses || 0) + (c.src.orders || 0) + (c.src.supporters || 0)) || 0; });
+        Object.values(osm).forEach((o) => { if (o && o.n) rows[KAT[o.j] ? o.j : 'lain'].jemput++; });
+        const out = Object.values(rows).map((r) => Object.assign(r, { jurang: r.vendor === 0 && (r.jemput + r.scout + r.dicari) > 0 ? 'TINGGI' : r.vendor < 3 ? 'SEDERHANA' : 'RENDAH' }));
+        return { ok: true, on: true, rows: out };
+      }
+      const lat = +d.lat, lng = +d.lng, ada = lat > 0.5 && lat < 7.6 && lng > 99.5 && lng < 119.5;
+      const dekat = (k) => aktif.filter((v) => katVs(v.cat) === k && (!ada || v.lat == null || km(lat, lng, +v.lat, +v.lng) <= 5)).length;
+      if (op === 'jurang') {   // pelanggan tekan kategori → berapa Vendor aktif kategori itu dalam 5 km
+        const k = String(d.jenis || ''); if (!KAT[k]) throw new HttpsError('invalid-argument', 'Kategori tidak sah.');
+        const n = dekat(k); return { ok: true, on: true, k, nama: KAT[k].n, em: KAT[k].em, n, kurang: n < 3 };
+      }
+      /* misi Rider: kategori paling kurang Vendor di kawasan; cari 3 kedai minggu ini (Scout) → lencana sahaja */
+      const cnt = KATK.map((k) => [k, dekat(k)]).sort((a, b) => a[1] - b[1] || KATK.indexOf(a[0]) - KATK.indexOf(b[0]));
+      const w = minggu(nowF()), sasar = cnt[0][0], buat = Object.keys((await val('jd/misi/' + uid + '/' + w + '/' + sasar)) || {}).length;
+      return { ok: true, on: true, minggu: w, k: sasar, nama: KAT[sasar].n, em: KAT[sasar].em, vendor: cnt[0][1], sasaran: 3, buat: Math.min(buat, 3), siap: buat >= 3, lencana: buat >= 3 ? '🏅 Peninjau ' + KAT[sasar].n : null };
+    }
     if (!(feat && await feat.isOn('jemputDekat'))) return { ok: true, on: false };
     if (op === 'on') return { ok: true, on: true };
     if (op === 'cari') {
@@ -97,7 +140,8 @@ module.exports = (db, deps) => {
         const wa = nombor(t['contact:whatsapp']).wa || n.wa;
         const email = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(t.email || t['contact:email'] || '') ? clean(t.email || t['contact:email'], 100) : '';
         const web = /^https?:\/\//i.test(t.website || t['contact:website'] || '') ? clean(t.website || t['contact:website'], 200) : '';
-        rows.push({ id: e.type[0] + e.id, name, cat: JENIS[t.shop] || JENIS[t.amenity] || 'Kedai', km: +km(lat, lng, la, lo).toFixed(2), wa: wa || '', tel: n.tel || '', email, web });
+        const jn = katOsm(t); if (KAT[d.jenis] && jn !== d.jenis) continue;   // tapis kategori (pilihan)
+        rows.push({ id: e.type[0] + e.id, jenis: jn, name, cat: JENIS[t.shop] || JENIS[t.amenity] || (KAT[jn] ? KAT[jn].n : 'Kedai'), km: +km(lat, lng, la, lo).toFixed(2), wa: wa || '', tel: n.tel || '', email, web });
       }
       rows.sort((a, b) => a.km - b.km); const top = rows.slice(0, 60);
       const inv = await Promise.all(top.map((x) => val('jd/osm/' + x.id + '/n')));
@@ -110,6 +154,7 @@ module.exports = (db, deps) => {
       if (!mine) {
         if (!(await had(uid, 'jemput', JEMPUT_SEHARI))) throw new HttpsError('resource-exhausted', 'Had ' + JEMPUT_SEHARI + ' jemputan sehari telah dicapai. Terima kasih atas sokongan anda!');
         await db.ref('jd/osm/' + id + '/by/' + uid).set(nowF());
+        if (KAT[d.jenis]) await db.ref('jd/osm/' + id + '/j').set(d.jenis);   // kategori untuk peta jurang Admin
         await db.ref('jd/osm/' + id + '/n').transaction((n) => (n || 0) + 1);
         await db.ref('jd/kira/' + uid).transaction((n) => (n || 0) + 1);
       }
@@ -117,5 +162,5 @@ module.exports = (db, deps) => {
     }
     throw new HttpsError('invalid-argument', 'Op tidak sah.');
   }
-  return { api, nombor, gmap };
+  return { api, nombor, gmap, KAT, katOsm, katVs, minggu };
 };

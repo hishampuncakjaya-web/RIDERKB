@@ -147,6 +147,14 @@ let FL={on:false,items:[]};
 const fsOk=m=>FL.on&&m&&m.fs&&+m.fs.p>0&&+m.fs.p<+m.p&&+m.fs.end>Date.now()&&+m.fs.qty>=1;
 /* 🏪 Notis Jemput (suis notisJemput, lalai MATI) — disemak sekali bagi setiap sesi */
 let JN=null; function jnCek(){ if(JN!==null) return; JN=false; try{ const V=window.MYRIDERKU_V81; if(V&&V.jemputDekat) V.jemputDekat('notis').then(r=>{ JN=!!(r&&r.on); }).catch(()=>{}); }catch(_){} }
+/* 🗂️ Kategori kurang kedai (suis jemputKategori): bila Vendor aktif kategori itu < 3 dalam 5 km → kad jemput kedai kategori itu */
+const JKC={}; function jkKad(cat,me){ const c=String(cat), k=/makan|minum/i.test(c)?'makan':/runcit|mart|kampung|pertanian/i.test(c)?'runcit':/farmasi|kesihatan/i.test(c)?'farmasi':/fesyen|pakaian|kecantikan/i.test(c)?'fesyen':/elektronik|telefon/i.test(c)?'elektronik':/hadiah|bunga/i.test(c)?'hadiah':/hardware|perkakasan|automotif|servis|dobi/i.test(c)?'servis':''; if(!k) return;
+  const V=window.MYRIDERKU_V81; if(!V||!V.jemputDekat) return; const ck=k+(me?':'+me.lat.toFixed(2):'');
+  (JKC[ck]?Promise.resolve(JKC[ck]):V.jemputDekat('jurang',Object.assign({jenis:k},me?{lat:me.lat,lng:me.lng}:{})).then(r=>(JKC[ck]=r))).then(r=>{
+    if(!r||!r.on||!r.kurang||document.getElementById('jkK')) return; const v=document.getElementById('v'); if(!v) return;
+    const g=v.querySelector('.mk-grid,.card.mut'); const d=document.createElement('div'); d.id='jkK'; d.className='card'; d.style.cssText='text-align:center;border:1.5px dashed #f0a070';
+    d.innerHTML=`<b>${r.em} ${r.n?'Baru '+r.n+' kedai':'Belum ada kedai'} ${r.nama} berhampiran BOSS dalam MYRIDERKU</b><div class="mut" style="margin:4px 0 8px">Tahu kedai ${r.nama} yang bagus di kawasan BOSS? Jom jemput mereka — mesej siap, dihantar dari telefon BOSS sendiri 🤝</div><a class="btn" href="kedai-dicari.html?as=customer&jenis=${k}">🏪 Jemput kedai ${r.nama}</a>`;
+    if(g) g.parentNode.insertBefore(d,g); else v.appendChild(d); }).catch(()=>{}); }
 async function loadFlash(v){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.flash) return; const r=await Promise.race([V.flash('list',v?{v}:{}),new Promise(z=>setTimeout(()=>z(null),3500))]); if(r&&r.data){ FL.on=!!r.data.enabled; if(!v) FL.items=r.data.items||[]; } }catch(_){} }
 const left=t=>{ const s=Math.max(0,Math.floor((t-Date.now())/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?h+'j '+m+'m':m+'m '+(s%60)+'s' };
 setInterval(()=>document.querySelectorAll('[data-fsend]').forEach(e=>{ e.textContent=left(+e.dataset.fsend) }),1000);
@@ -297,6 +305,7 @@ async function home(){
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>'+(query&&JN===true?'<div class="card" id="jnC" style="text-align:center"><b>Kedai yang BOSS cari belum ada? 😔</b><div class="mut" style="margin:4px 0 8px">Jom jemput mereka sertai MYRIDERKU — mesej jemputan siap, hantar dari telefon BOSS sendiri.</div><a class="btn" href="kedai-dicari.html">🏪 Jemput kedai</a></div>':'');
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
     view(h);
+    if(activeCat!=='Semua') jkKad(activeCat,me);
     if(window.MRKHijau&&document.getElementById('thBox')&&RKB.auth&&RKB.auth.currentUser&&!RKB.auth.currentUser.isAnonymous){ loadFF().then(()=>{ if(FF.tanpaPlastik) MRKHijau.mount(document.getElementById('thBox')); }).catch(()=>{}); }
     if(window.MRKPelan&&document.getElementById('pmBox')&&RKB.auth&&RKB.auth.currentUser&&!RKB.auth.currentUser.isAnonymous){ loadFF().then(()=>{const b=document.getElementById('pmBox'); if(!b||!FF.pelanMakan) return; b.innerHTML='<button type="button" class="pk-card"><span class="pk-i">🗓️</span><span><b>Pelan Makan Mingguan</b><small>Susun menu Isnin–Ahad · peringatan waktu makan</small></span><i>›</i></button>'; b.firstChild.onclick=()=>MRKPelan.open((v,i)=>{location.href='customer-shop.html?kedai='+encodeURIComponent(v)+'&p='+encodeURIComponent(i)});}).catch(()=>{}); }
     if(window.MRKBajet&&document.getElementById('bjBox')){ loadFF().then(()=>MRKBajet.mount(document.getElementById('bjBox'),me,async(v,id)=>{ await openShop(v); if(menu[id]&&uid===v){ cart[id]=1; drawMenu(); toast('💰 Ditambah ke troli. Semak & checkout.') } },!!FF.bajetSaya)).catch(()=>{}); }

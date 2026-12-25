@@ -49,6 +49,9 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       <div class="note">Ganjaran (jika ada) hanya melalui MYRIDERKU Affiliate sedia ada selepas kedai mendaftar menggunakan kod anda dan diluluskan oleh Pasukan Pengesahan. Tiada ganjaran berganda.</div></div>
     <div class="card hide" id="jd"><b style="font-size:16px">🏪 Jemput kedai berhampiran</b><div class="mut">Kedai di sekitar anda yang belum menyertai MYRIDERKU. Jemput pemiliknya terus dari <b>telefon anda sendiri</b> — WhatsApp, Call atau Email.</div>
       <label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:14px"><input type="checkbox" id="jdK" style="margin-top:3px"> Saya pernah membeli / berurusan dengan kedai yang saya jemput (mesej ditulis sebagai pelanggan kedai itu)</label>
+      <div id="jdMi" class="hide" style="margin-top:8px;padding:10px;border-radius:12px;background:#FFF4E5"></div>
+      <div id="jdKp" class="mut hide" style="margin-top:8px;font-size:13px"></div>
+      <div id="jdC" class="hide" style="display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px"></div>
       <button class="btn full" type="button" id="jdGo" style="margin-top:8px">📍 Cari kedai berhampiran saya</button><div id="jdO" class="mut" style="margin-top:6px"></div><div id="jdL"></div>
       <div class="mut" style="font-size:11px;margin-top:6px">Data kedai: © OpenStreetMap contributors. Jemput secara sopan, sekali sahaja setiap kedai. Had 20 jemputan sehari.</div></div>
     <div class="card hide" id="sc"><b style="font-size:16px">+ Saya jumpa kedai baharu</b><div class="mut">Kedai sebenar yang belum ada di MYRIDERKU? Cadangkan — Pasukan Pengesahan menyemak dahulu sebelum dipaparkan kepada pelanggan.</div>
@@ -56,6 +59,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       <form class="sf hide" id="sf" autocomplete="off" novalidate>
         <div class="two"><input id="sU" maxlength="600" inputmode="url" placeholder="📍 Tampal pautan Google Maps kedai (pilihan)"><button class="btn gh" type="button" id="sUB">Isi auto</button></div><div class="mut" id="sUO" style="font-size:12px">Google Maps → kedai → Kongsi → Salin pautan. Nama & lokasi diisi automatik.</div>
         <input id="sN" maxlength="60" placeholder="Nama kedai (cth: Nasi Kukus Pak Mat)" required>
+        <select id="sJ" class="hide"><option value="">Kategori kedai (pilihan)</option></select>
         <input id="sTel" inputmode="tel" maxlength="15" placeholder="No. telefon / WhatsApp KEDAI (pilihan, cth papan tanda)">
         <select id="sC"><option value="makan">Makanan / minuman</option><option value="barang">Barang / runcit / pasar</option><option value="lain">Lain-lain</option></select>
         <div class="two"><input id="sP" inputmode="numeric" maxlength="5" pattern="\d{5}" placeholder="Poskod" required><input id="sT" maxlength="30" placeholder="Bandar (pilihan)"></div>
@@ -91,7 +95,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       if(!r.on||!r.jemput){ $('msg').textContent='Ciri Jemput Peniaga belum diaktifkan oleh Pasukan MYRIDERKU.'; $('box').classList.add('hide'); return; }
       states=r.states||[]; items=(r.items||[]).filter(function(i){ return i.status==='dicari'||i.status==='dijemput'; });
       $('msg').classList.add('hide'); $('box').classList.remove('hide'); $('sc').classList.remove('hide'); draw();
-      jdCall('on').then(function(x){ if(x&&x.on) $('jd').classList.remove('hide'); }).catch(function(){});
+      jdCall('on').then(function(x){ if(x&&x.on){ $('jd').classList.remove('hide'); jkInit(); } }).catch(function(){});
       if(r.kawasan) G.css(), G.board(area).then(function(b){ if(!b||!b.on) return; $('bd').classList.remove('hide'); G.drawBoard($('bd'),b); });
     }).catch(function(e){ $('msg').textContent=err(e); });
   }
@@ -146,11 +150,11 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
   $('sf').onsubmit=function(e){
     e.preventDefault(); var b=$('sS'), pc=$('sP').value;
     if(!/^\d{5}$/.test(pc)){ $('sO').className='note bad'; $('sO').textContent='Masukkan poskod 5 angka.'; return; }
-    var x={name:$('sN').value.trim(),cat:$('sC').value,pc:pc,town:$('sT').value.trim(),consent:true,as:ROLE,tel:$('sTel').value.trim()}; if(geo){ x.lat=geo.lat; x.lng=geo.lng; }
+    var x={name:$('sN').value.trim(),cat:$('sC').value,pc:pc,town:$('sT').value.trim(),consent:true,as:ROLE,tel:$('sTel').value.trim(),jenis:$('sJ').value}; if(geo){ x.lat=geo.lat; x.lng=geo.lng; }
     b.disabled=true; b.textContent='Menghantar…';
     G.call('scout',x).then(function(r){
       $('sO').className='note ok'; $('sO').textContent=r.review?'Terima kasih! Cadangan dihantar untuk semakan Pasukan Pengesahan. Nama anda dicatat sebagai penemu kedai ini.':(r.mine?'Kedai ini sudah ada dalam senarai dan anda dicatat sebagai penemunya.':'Kedai ini sudah ada dalam senarai Kedai Dicari — terima kasih!');
-      $('sN').value=''; $('sT').value=''; $('sTel').value=''; $('sU').value=''; $('sK').checked=false; clearPin(); b.textContent='Hantar cadangan';
+      $('sN').value=''; $('sT').value=''; $('sTel').value=''; jkMisi(); $('sU').value=''; $('sK').checked=false; clearPin(); b.textContent='Hantar cadangan';
       load();
     }).catch(function(e){ b.disabled=false; b.textContent='Hantar cadangan'; $('sO').className='note bad'; $('sO').textContent=err(e); });
   };
@@ -194,8 +198,9 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
     bunga:{b:'bunga & hadiah',pr:['Nak hantar bunga untuk majlis atau orang tersayang tapi tak sempat singgah.','Hari istimewa datang tiba-tiba, masa terlalu suntuk.','Tinggal jauh dari penerima, tak dapat hantar sendiri.','Sibuk kerja sampai terlupa nak ambil tempahan bunga.'],ag:['Terlepas momen penting, rasa bersalah.','Akhirnya pilih kedai lain yang ada servis hantar.','Hadiah tak sampai tepat pada waktunya.','Majlis berlangsung tanpa bunga yang dirancang.'],so:['Pelanggan order dalam app, rider tempatan ambil bunga & hantar terus kepada penerima 🛵','Kedai bunga terima pesanan dalam app, rider hantar tepat pada masanya 💐','Hadiah sampai kepada orang tersayang tanpa pelanggan perlu keluar 💐','Rider tempatan uruskan penghantaran dengan cermat 🛵']},
     umum:{b:'barang',pr:['Sekarang ramai orang lebih suka order dari rumah berbanding keluar sendiri.','Kadang-kadang kita sibuk, hujan atau tak ada kenderaan untuk keluar membeli.','Ramai pelanggan sekarang nak semua cepat & senang — order dari telefon je.','Tak semua orang ada masa untuk singgah ke kedai.'],ag:['Kalau kedai tak ada penghantaran, pelanggan berdekatan pun boleh terlepas ke kedai lain.','Akhirnya pelanggan beli di tempat lain yang ada servis hantar.','Sayang kalau pelanggan sekitar beli jauh hanya sebab tak ada servis hantar.','Tanpa penghantaran, banyak pesanan pergi ke kedai yang lebih jauh.'],so:['Pelanggan order dalam app, rider tempatan ambil di kedai & hantar terus ke pelanggan 🛵','Kedai terima pesanan dalam app, rider tempatan uruskan penghantaran 🛵','Pesanan masuk terus dalam app, kedai sediakan barang, rider hantar 🛵','Pelanggan sekitar boleh beli dari kedai ni tanpa keluar rumah 🛵']}
   };
-  function jdJenis(c){ c=c||''; return /Restoran|Kafe|Makanan|Medan|roti|Minuman/i.test(c)?'makan':/Farmasi/i.test(c)?'farmasi':/runcit|Pasar raya|Daging|Sayur/i.test(c)?'runcit':/Pakaian/i.test(c)?'pakaian':/Telefon/i.test(c)?'gajet':/Perkakasan/i.test(c)?'perkakasan':/Bunga/i.test(c)?'bunga':'umum'; }
-  function jdMsg(x){ var nm=x.name, p=function(a){ return a[Math.floor(Math.random()*a.length)]; }, kenal=$('jdK')&&$('jdK').checked, K=JDK[jdJenis(x.cat)], brg=K.b;   // rawak setiap kali
+  var JMAP={makan:'makan',farmasi:'farmasi',runcit:'runcit',fesyen:'pakaian',elektronik:'gajet',servis:'perkakasan',hadiah:'bunga'};
+  function jdJenis(c,j){ if(j&&JMAP[j]) return JMAP[j]; c=c||''; return /Restoran|Kafe|Makanan|Medan|roti|Minuman/i.test(c)?'makan':/Farmasi/i.test(c)?'farmasi':/runcit|Pasar raya|Daging|Sayur/i.test(c)?'runcit':/Pakaian/i.test(c)?'pakaian':/Telefon/i.test(c)?'gajet':/Perkakasan/i.test(c)?'perkakasan':/Bunga/i.test(c)?'bunga':'umum'; }
+  function jdMsg(x){ var nm=x.name, p=function(a){ return a[Math.floor(Math.random()*a.length)]; }, kenal=$('jdK')&&$('jdK').checked, K=JDK[jdJenis(x.cat,x.jenis)], brg=K.b;   // rawak setiap kali
     var salam=p(['Assalamualaikum','Assalamualaikum & salam sejahtera','Salam']), emo=p(['😊','👋','🙂','😄']);
     var L=[kenal
       ? p([salam+' '+nm+' '+emo+' Saya pelanggan '+nm+', memang '+brg+' kat sini antara pilihan saya.',salam+' '+emo+' Saya antara pelanggan yang pernah beli '+brg+' di '+nm+'.',salam+' '+nm+' '+emo+' Saya pernah beli '+brg+' di sini & memang puas hati.',salam+' '+emo+' Saya salah seorang pelanggan '+nm+' — '+brg+' kat sini memang kena dengan citarasa saya.'])
@@ -205,6 +210,8 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
            :p(['Saya sendiri pun pernah alami benda yang sama.','Jiran-jiran saya pun selalu cakap macam tu.','Jujurnya saya pun pernah buat macam tu.','Saya yakin ramai orang sekitar sini rasa sama.']),
       p(['Sekarang ada *MYRIDERKU* — app penghantaran rider tempatan. ','Ada *MYRIDERKU*, rider tempatan kita. ','*MYRIDERKU* boleh bantu. ','Saya kenal *MYRIDERKU* — app rider tempatan. '])+p(K.so)+' Pendaftaran kedai percuma.',
       p(['Kalau '+nm+' sertai, senang saya & pelanggan lain order 😊','Jom sertai, moga lebih ramai pelanggan sampai ke '+nm+' 🤲','Harap '+nm+' sudi cuba — semoga murah rezeki 🤲','Saya tunggu '+nm+' ada dalam MYRIDERKU 😊'])+'\n👉 Daftar percuma: '+location.origin+'/vendor.html?src=jemput (tekan *Daftar vendor baru*)'];
+    if(ROLE==='vendor'&&VN){ L[0]=p([salam+' '+nm+' '+emo+' Saya dari '+VN+', peniaga berdekatan yang sudah menyertai MYRIDERKU.',salam+' '+emo+' Saya pemilik '+VN+' — kita sama-sama berniaga di kawasan ni.',salam+' '+nm+' '+emo+' Saya peniaga '+VN+', jiran perniagaan '+nm+'.']);
+      L[3]=p(['Kedai saya sendiri sudah sertai — pesanan masuk dalam app & rider tempatan uruskan penghantaran.','Saya pilih MYRIDERKU supaya pelanggan sekitar senang order dari kedai tempatan.','Kalau kedai-kedai kawasan ni sama-sama ada dalam app, pelanggan lebih mudah jumpa kita semua.']); }
     return L.join('\n\n'); }
   function jdDraw(){ $('jdL').innerHTML=JD.length?JD.map(function(x,i){ var b=[];
       if(x.wa) b.push('<a class="btn" data-j="'+i+'" data-v="wa" href="https://wa.me/'+esc(x.wa)+'?text='+encodeURIComponent(jdMsg(x))+'" target="_blank" rel="noopener">🟢 WhatsApp</a>');
@@ -218,13 +225,32 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
   $('jdGo').onclick=function(){ var b=this; if(!navigator.geolocation){ $('jdO').textContent='Lokasi tidak disokong pada peranti ini.'; return; }
     b.disabled=true; $('jdO').textContent='Mendapatkan lokasi…';
     navigator.geolocation.getCurrentPosition(function(p){ $('jdO').textContent='Mencari kedai dalam 2 km…';
-      jdCall('cari',{lat:p.coords.latitude,lng:p.coords.longitude}).then(function(r){ b.disabled=false;
+      JLL={lat:p.coords.latitude,lng:p.coords.longitude}; jdCall('cari',{lat:p.coords.latitude,lng:p.coords.longitude,jenis:JK||''}).then(function(r){ b.disabled=false;
         if(!r.on){ $('jd').classList.add('hide'); return; } if(!r.ok){ $('jdO').textContent=r.why||'Tidak berjaya. Cuba lagi.'; return; }
-        JD=r.rows||[]; $('jdO').textContent=JD.length?JD.length+' kedai dijumpai (terdekat dahulu). Kedai yang sudah dalam MYRIDERKU tidak dipaparkan.':''; jdDraw(); }).catch(function(e){ b.disabled=false; $('jdO').textContent=err(e); }); },
+        JD=r.rows||[]; $('jdO').textContent=JD.length?JD.length+' kedai'+(JK&&JKN[JK]?' '+JKN[JK]:'')+' dijumpai (terdekat dahulu). Kedai yang sudah dalam MYRIDERKU tidak dipaparkan.':''; jdDraw(); }).catch(function(e){ b.disabled=false; $('jdO').textContent=err(e); }); },
       function(){ b.disabled=false; $('jdO').textContent='Lokasi tidak dapat diambil. Benarkan akses lokasi & cuba lagi.'; },{enableHighAccuracy:false,timeout:12000,maximumAge:300000}); };
   $('jdL').onclick=function(e){ var a=e.target.closest('[data-j]'); if(!a) return; var x=JD[+a.dataset.j]; if(!x) return;
     if(a.dataset.v==='share'){ var t=jdMsg(x); if(navigator.share) navigator.share({text:t}).catch(function(){}); else location.href='https://wa.me/?text='+encodeURIComponent(t); }
-    jdCall('jemput',{id:x.id}).then(function(r){ if(r&&r.ok){ x.n=r.n; setTimeout(jdDraw,800); } }).catch(function(er){ toast(err(er)); }); };
+    jdCall('jemput',{id:x.id,jenis:x.jenis||''}).then(function(r){ if(r&&r.ok){ x.n=r.n; setTimeout(jdDraw,800); } }).catch(function(er){ toast(err(er)); }); };
+  /* 🗂️ Jemput ikut Kategori (suis jemputKategori, lalai MATI): cip kategori · Misi Rider · kedai pelengkap Vendor · ?jenis= dari app Customer */
+  var JK=(location.search.match(/[?&]jenis=([a-z]+)/)||[])[1]||'', JKN={}, JLL=null, VN='';
+  var PEL={makan:['makan','runcit'],runcit:['makan','farmasi'],farmasi:['runcit','makan'],fesyen:['hadiah','fesyen'],elektronik:['servis','elektronik'],hadiah:['makan','fesyen'],servis:['elektronik','runcit']};
+  var VSK=function(c){ c=String(c||''); return /makan|minum/i.test(c)?'makan':/runcit|mart|kampung|pertanian/i.test(c)?'runcit':/farmasi|kesihatan/i.test(c)?'farmasi':/fesyen|pakaian|kecantikan/i.test(c)?'fesyen':/elektronik|telefon/i.test(c)?'elektronik':/hadiah|bunga/i.test(c)?'hadiah':/hardware|perkakasan|automotif|servis|dobi/i.test(c)?'servis':''; };
+  function jkChips(){ var C=Object.keys(JKN); $('jdC').innerHTML=['<button type="button" class="btn '+(JK?'gh':'')+'" data-k="" style="flex:none;padding:6px 12px">Semua</button>'].concat(C.map(function(k){ return '<button type="button" class="btn '+(JK===k?'':'gh')+'" data-k="'+k+'" style="flex:none;padding:6px 12px">'+JKN[k]+'</button>'; })).join(''); $('jdC').classList.remove('hide');
+    $('jdGo').textContent='📍 Cari kedai '+(JK?JKN[JK].replace(/^\S+ /,'')+' ':'')+'berhampiran saya'; }
+  function jkInit(){ jdCall('kat').then(function(r){ if(!r||!r.on) { JK=''; return; } r.kat.forEach(function(k){ JKN[k.k]=k.em+' '+k.n; });
+      $('sJ').innerHTML='<option value="">Kategori kedai (pilihan)</option>'+r.kat.map(function(k){ return '<option value="'+k.k+'">'+k.em+' '+k.n+'</option>'; }).join(''); $('sJ').classList.remove('hide');
+      if(!JKN[JK]) JK='';
+      if(ROLE==='vendor'){ try{ var u=app.auth().currentUser; app.database().ref('vshops/'+u.uid).once('value').then(function(s){ var v=s.val()||{}; VN=String(v.name||'').slice(0,40); var mk=VSK(v.cat), pl=PEL[mk];
+          if(pl){ if(!JK) JK=pl[0]; jkChips(); $('jdKp').innerHTML='💡 Disyorkan untuk kedai anda: jemput kedai <b>'+pl.map(function(k){ return JKN[k]; }).join('</b> & <b>')+'</b> berhampiran — pelanggan yang sama, saling melengkapi. Mesej ditulis sebagai sesama peniaga.'; $('jdKp').classList.remove('hide'); } }).catch(function(){}); }catch(_){} }
+      jkChips(); if(ROLE==='rider') jkMisi();
+      if(/[?&]jenis=/.test(location.search)&&JK) setTimeout(function(){ $('jd').scrollIntoView({behavior:'smooth'}); },300);
+    }).catch(function(){}); }
+  function jkMisi(){ if(ROLE!=='rider') return; jdCall('misi',JLL||{}).then(function(m){ if(!m||!m.on) return; var bar='<div style="height:8px;background:#fde3c2;border-radius:4px;margin:6px 0"><div style="height:8px;width:'+Math.round(m.buat/m.sasaran*100)+'%;background:#f05a28;border-radius:4px"></div></div>';
+      $('jdMi').innerHTML='<b>🎯 Misi minggu ini: cari '+m.sasaran+' kedai '+m.em+' '+esc(m.nama)+'</b><div class="mut" style="font-size:12px">Kategori ini paling kurang dalam MYRIDERKU di kawasan anda.</div>'+bar+'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+m.buat+'/'+m.sasaran+(m.siap?' ✅ '+esc(m.lencana):'')+'</span>'+(m.siap?'':'<button type="button" class="btn" id="jdMiB" style="padding:6px 12px">+ Tambah kedai '+esc(m.nama)+'</button>')+'</div><div class="mut" style="font-size:11px;margin-top:4px">Ganjaran: lencana sahaja. Kedai mesti sebenar & disemak Admin.</div>';
+      $('jdMi').classList.remove('hide'); var b=$('jdMiB'); if(b) b.onclick=function(){ $('scOpen').click(); $('sJ').value=m.k; $('sc').scrollIntoView({behavior:'smooth'}); };
+    }).catch(function(){}); }
+  $('jdC').onclick=function(e){ var b=e.target.closest('[data-k]'); if(!b) return; JK=b.dataset.k; jkChips(); if(JLL) $('jdGo').click(); };
   app.auth().onAuthStateChanged(function(u){
     if(u) return load();
     $('msg').innerHTML='Sila log masuk di <a href="'+(ROLE==='customer'?'akaun.html':ROLE+'.html')+'">'+(ROLE==='vendor'?'app Vendor':ROLE==='customer'?'akaun MYRIDERKU anda':'app Rider')+'</a> dahulu.';

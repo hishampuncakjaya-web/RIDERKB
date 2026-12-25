@@ -206,12 +206,14 @@ const OLD = Date.now() - 30 * 864e5;
     await fails(G('C1', 'scout', { name: 'Satay Kajang Pak Long', pc: '43000', consent: true }), 'permission-denied');
     await fails(G('R1', 'scout', { name: 'Satay Kajang Pak Long', pc: '99999', consent: true }), 'invalid-argument');
     await fails(G('R1', 'scout', { name: 'No 4 Jalan Rumah', pc: '43000', consent: true }), 'invalid-argument');
-    const r = await G('R1', 'scout', { name: 'Satay Kajang Pak Long', pc: '43000', town: 'Kajang', cat: 'makan', consent: true, lat: 2.99, lng: 101.79, tel: '013-912 3456' });
+    const r = await G('R1', 'scout', { name: 'Satay Kajang Pak Long', pc: '43000', town: 'Kajang', cat: 'makan', consent: true, lat: 2.99, lng: 101.79, tel: '013-912 3456', jenis: 'makan' });
     expect(r.review && r.mine, 'semakan');
     const c = await val('grow/cand/' + r.id); expect(c.area === 'Selangor' && c.pc === '43000' && c.town === 'Kajang' && c.scoutBy === 'R1' && c.scoutN === 'Ahmad H.' && c.src.scout === 1, JSON.stringify(c));
     expect(!(await G(null, 'list')).items.some((x) => x.id === r.id), 'scout semakan kelihatan');
     await A('approve', { id: r.id });
     const it = (await G(null, 'list', { area: 'Selangor' })).items.find((x) => x.id === r.id); expect(it && it.scoutN === 'Ahmad H.' && it.pc === '43000' && it.wa === '60139123456' && it.tel === '+60139123456', JSON.stringify(it));
+    expect((await val('grow/cand/' + r.id + '/jenis')) === 'makan', 'kategori disimpan');
+    const ms = (await val('jd/misi/R1')) || {}; expect(JSON.stringify(ms).includes(r.id), 'kemajuan misi kategori direkod');
     const again = await G('R2', 'scout', { name: 'Satay Kajang Pak Long', pc: '43000', consent: true }); expect(again.id === r.id && !again.mine, 'pendua tidak dicipta');
   });
 

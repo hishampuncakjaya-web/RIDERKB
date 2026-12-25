@@ -7,7 +7,7 @@ const db = admin.database();
 const results = []; const expect = (c, m) => { if (!c) throw new Error(m || 'gagal'); };
 const T = async (n, f) => { try { await f(); results.push(['PASS', n]); } catch (e) { results.push(['FAIL', n, e.message]); } };
 const fails = async (p, code) => { try { await p; } catch (e) { if (!code || String(e.code || e.message).includes(code)) return; throw e; } throw new Error('sepatutnya gagal'); };
-let ON = true, PEN = false, NOT = false, SENT = null;
+let ON = true, PEN = false, NOT = false, KATON = false, SENT = null;
 const OSM = { elements: [
   { type: 'node', id: 1, lat: 6.1201, lon: 102.2401, tags: { name: 'Nasi Kerabu Kak Yah', amenity: 'restaurant', phone: '+60 13-912 3456', email: 'kakyah@contoh.my' } },
   { type: 'way', id: 2, center: { lat: 6.125, lon: 102.245 }, tags: { name: 'Farmasi Sihat', amenity: 'pharmacy', phone: '09-748 1234', website: 'https://farmasi.contoh.my' } },
@@ -15,7 +15,7 @@ const OSM = { elements: [
   { type: 'node', id: 4, lat: 6.1202, lon: 102.2402, tags: { name: 'Kopitiam Sedia Ada', amenity: 'cafe', phone: '0129998888' } },
   { type: 'node', id: 5, lat: 6.1203, lon: 102.2403, tags: { name: 'Nasi Kerabu Kak Yah', amenity: 'restaurant' } } ] };
 const fetchStub = async (url, o) => { if (/goo\.gl/.test(url)) return { headers: { get: () => 'https://www.google.com/maps/place/Kedai+Kek+Ana,+Kota+Bharu/@6.12,102.24,17z/data=!3d6.1205!4d102.2406' } }; SENT = { url, body: decodeURIComponent(String(o.body).slice(5)) }; return { ok: true, status: 200, json: async () => OSM }; };
-const M = require('../jemputdekat.js')(db, { feat: { isOn: async (k) => (k === 'jemputDekat' && ON) || (k === 'jemputPeniaga' && PEN) || (k === 'notisJemput' && NOT) }, fetch: fetchStub });
+const M = require('../jemputdekat.js')(db, { feat: { isOn: async (k) => (k === 'jemputDekat' && ON) || (k === 'jemputPeniaga' && PEN) || (k === 'notisJemput' && NOT) || (k === 'jemputKategori' && KATON) }, isAdmin: (r) => !!(r && r.auth && r.auth.uid === 'ADM'), fetch: fetchStub });
 const call = (uid, data) => M.api({ auth: uid ? { uid } : null, data });
 (async () => {
   await db.ref().set(null);
@@ -58,6 +58,22 @@ const call = (uid, data) => M.api({ auth: uid ? { uid } : null, data });
   await T('Notis: hidup hanya bila notisJemput + (jemputDekat atau jemputPeniaga) hidup', async () => {
     expect((await call('U6', { op: 'notis' })).on === false, 'notisJemput mati');
     NOT = true; expect((await call('U6', { op: 'notis' })).on === true); ON = false; expect((await call('U6', { op: 'notis' })).on === false, 'perlu ciri jemput'); ON = true; NOT = false;
+  });
+  await T('Kategori: suis MATI → on:false; tapis cari ikut kategori; jurang pelanggan; misi Rider; peta jurang Admin', async () => {
+    expect((await call('U7', { op: 'kat' })).on === false, 'suis mati');
+    KATON = true;
+    const k = await call('U7', { op: 'kat' }); expect(k.on && k.kat.length === 7 && k.kat[0].k === 'makan');
+    const f = await call('U7', { op: 'cari', lat: 6.12, lng: 102.24, jenis: 'farmasi' }); expect(f.rows.length === 1 && f.rows[0].id === 'w2' && f.rows[0].jenis === 'farmasi', JSON.stringify(f.rows));
+    await db.ref('vshops/V2').set({ name: 'Farmasi A', cat: 'Kesihatan & Farmasi', lat: 6.121, lng: 102.241 });
+    const j = await call('U7', { op: 'jurang', jenis: 'farmasi', lat: 6.12, lng: 102.24 }); expect(j.n === 1 && j.kurang === true && j.nama === 'Farmasi', JSON.stringify(j));
+    expect((await call('U7', { op: 'jurang', jenis: 'makan', lat: 6.12, lng: 102.24 })).n === 0, 'Vendor tanpa kategori makanan tidak dikira');
+    const m = await call('R7', { op: 'misi', lat: 6.12, lng: 102.24 }); expect(m.on && m.sasaran === 3 && m.buat === 0 && !m.siap && m.k !== 'farmasi', JSON.stringify(m));
+    await db.ref('jd/misi/R7/' + m.minggu + '/' + m.k).set({ a: true, b: true, c: true });
+    const m2 = await call('R7', { op: 'misi', lat: 6.12, lng: 102.24 }); expect(m2.siap && /Peninjau/.test(m2.lencana), JSON.stringify(m2));
+    await call('U7', { op: 'jemput', id: 'w2', jenis: 'farmasi' });
+    await fails(call('U7', { op: 'jurangAdmin' }), 'permission-denied');
+    const a = await call('ADM', { op: 'jurangAdmin' }); const fr = a.rows.find((x) => x.k === 'farmasi'); expect(fr.vendor === 1 && fr.jemput >= 1 && fr.jurang === 'SEDERHANA', JSON.stringify(fr));
+    KATON = false;
   });
   for (const r of results) console.log((r[0] === 'PASS' ? '  PASS  ' : '  FAIL  ') + r[1] + (r[2] ? '\n      ' + r[2] : ''));
   const p = results.filter((r) => r[0] === 'PASS').length; console.log(`\nJUMLAH JEMPUT KEDAI BERHAMPIRAN: ${p}/${results.length} PASS`);
