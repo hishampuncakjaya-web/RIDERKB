@@ -8,7 +8,8 @@
     var V = window.MYRIDERKU_V81; if (!V || !V.featureFlags) return;
     V.featureFlags().then(function (r) {
       var f = r && r.data && r.data.flags; if (!f || !f.wrapped || document.getElementById('mrkWr')) return;
-      if (sessionStorage.getItem('mrkWrX')) return;   // ditutup untuk sesi ini
+      var K = 'mrkWrSeen' + (new Date().getFullYear() - (m === 0 ? 1 : 0));   // dipapar sekali sahaja setiap musim; selepas itu kekal dalam menu Alat
+      try { if (sessionStorage.getItem('mrkWrX') || localStorage.getItem(K)) return; localStorage.setItem(K, '1'); } catch (_) {}
       var y = new Date().getFullYear() - (m === 0 ? 1 : 0);
       /* 🎁 Ikon kecil terapung (tidak menolak kandungan) — cincin berputar + hadiah bergoyang; ✕ sembunyi untuk sesi ini */
       if (!document.getElementById('mrkWrCss')) { var c = document.createElement('style'); c.id = 'mrkWrCss';
