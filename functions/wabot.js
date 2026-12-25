@@ -24,6 +24,10 @@ const NIAT = [
   [/\b(terima ?kasih|thanks?|tq|tenkiu)\b/i, 'Sama-sama 😊 MYRIDERKU sentiasa sedia membantu!', 'tk'],
   [/\b(apa|terang|terangkan|macam ?mana|camne|cara|guna|servis|perkhidmatan|info|tolong|bantu)\b/i, 'MYRIDERKU ialah perkhidmatan ambil & hantar barang di kawasan anda 🛵\nCaranya mudah:\n1️⃣ Kongsi lokasi AMBIL (📎 → Lokasi)\n2️⃣ Kongsi lokasi HANTAR\n3️⃣ Tekan pautan yang kami hantar, isi barang & semak caj\n4️⃣ Tekan Sahkan, rider dicari automatik & anda boleh jejak secara langsung'],
 ];
+/* Sapaan mesra: jawab salam customer & sebut nama panggilan (dari profil WhatsApp, huruf sahaja) */
+const panggil = (name) => { const w = String(name || '').trim().split(/\s+/)[0] || ''; return /^[A-Za-z]{2,15}$/.test(w) ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : ''; };
+const sapa = (body, name) => { const nm = panggil(name); return (/salam|assalam|slm\b/i.test(body) ? 'Waalaikumussalam' : /\b(hai|hi|hello|helo|hey)\b/i.test(body) ? 'Hai' : 'Assalamualaikum') + (nm ? ' ' + nm : '') + ' 😊'; };
+const LANGKAH = 'Nak tempah? Mudah je 👇\n1️⃣ Tekan butang *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL (boleh cari nama kedai/alamat)\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami terus hantar pautan: tulis barang, semak caj & tekan Sahkan ✅';
 const HANDOFF = /\b(admin|aduan|komplen|refund|pulang(kan)? duit|tipu|scam|kecemasan|tolong cepat|kerjasama|tajaan|taja|iklan|affiliate|partner|usahasama|kolaborasi)\b/i;   // perlu keputusan pemilik
 
 module.exports = (db, deps) => {
@@ -129,9 +133,9 @@ module.exports = (db, deps) => {
       let next, btn = true;
       if (s.q) { const qv = Object.assign({ id: s.q }, (await val('wa/q/' + s.q)) || {}); if (qv.pk && qv.dk) btn = false; next = qv.pk && qv.dk ? 'Pautan tempahan anda 👉 ' + linkOf(qv) + '\nTekan, tulis barang, semak caj & Sahkan. Untuk tempahan baharu, hantar lokasi AMBIL baharu (📎 → Lokasi).' : 'Untuk tempahan baharu, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL.'; }
       else if (s.pk) next = '✔ Lokasi AMBIL sudah diterima.\n2️⃣ Tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR. Kami terus sediakan pautan tempahan siap 😊';
-      else next = 'Mudah sahaja 👇\n1️⃣ Tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami hantar pautan: tulis barang, semak caj & tekan Sahkan ✅';
+      else next = s.nAt ? 'Bila anda sedia, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL ya. Kami sentiasa sedia membantu 🙏' : LANGKAH;   // langkah penuh sekali sahaja; selepas itu peringatan ringkas
       const tag = n >= 0 ? NIAT[n][2] : ''; if ((tag === 'tk' && s.q) || tag === 'daftar') next = '';   // terima kasih selepas pautan / pendaftaran rider/vendor: tiada peringatan tempahan
-      const r = await reply([n >= 0 ? ans : 'Terima kasih kerana menghubungi MYRIDERKU 🛵', next].filter(Boolean).join('\n\n'), false, btn && !!next);
+      const r = await reply([n >= 0 ? ans : /salam|assalam|slm\b|\b(hai|hi|hello|helo|hey)\b/i.test(body) ? sapa(body, name) + ' Ada apa yang boleh kami bantu hari ini?' : 'Baik, terima kasih atas mesej anda 😊', next].filter(Boolean).join('\n\n'), false, btn && !!next);
       if (!r || !r.ok) return;   // gagal hantar: jangan kira sebagai sudah dibalas
       if (n >= 0) { s.li = n; s.liAt = t; } else s.nAt = t;
       await ref.set(s);
@@ -201,7 +205,8 @@ module.exports = (db, deps) => {
       if (s.pk) { await pujuk(body); return 'teks'; }
       const ni = NIAT.findIndex((x) => x[0].test(body));
       if (ni >= 0 && NIAT[ni][2] === 'daftar') { await reply(NIAT[ni][1]); s.li = ni; s.liAt = t; await ref.set(s); return 'teks'; }   // calon rider/vendor: terus pautan pendaftaran, tanpa langkah tempahan
-      await reply('Assalamualaikum 👋 Selamat datang ke *MYRIDERKU* 🛵\nKami ambil & hantar barang, makanan & dokumen di kawasan anda.' + (ni >= 0 ? '\n\n' + NIAT[ni][1] : '') + '\n\n*Tempah dalam 3 langkah mudah:*\n1️⃣ Tekan butang *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL (boleh cari nama kedai/alamat)\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami terus hantar pautan: tulis barang, semak caj & tekan Sahkan ✅', false, true);
+      const lama = isPlus && await val('wa/u/' + sid);   // customer pernah tempah melalui WhatsApp
+      await reply(sapa(body, name) + '\nSelamat datang ke *MYRIDERKU* 🛵 Terima kasih sudi hubungi kami. Kami sedia bantu ambil & hantar barang, makanan & dokumen anda.' + (lama ? '\n\nGembira jumpa anda lagi 🤗 Nak laluan sama macam tempahan lepas? Taip *ULANG* je.' : '') + (ni >= 0 ? '\n\n' + NIAT[ni][1] : '') + '\n\n' + LANGKAH, false, true);
       s.nAt = t; if (ni >= 0) { s.li = ni; s.liAt = t; } await ref.set(s);
       return 'teks';
     }
