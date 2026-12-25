@@ -248,7 +248,10 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
         function(){ toast('Benarkan akses papan salin, atau tekan lama kotak & pilih Tampal.'); }); return; }
     if(a.dataset.v==='wan'){ var nm=String(($('jdN'+a.dataset.j)||{}).value||'').replace(/\D/g,''); if(nm.charAt(0)==='0') nm='6'+nm;
       if(!/^601\d{8,9}$/.test(nm)){ toast(/^60\d{8,10}$/.test(nm)?'Nombor talian tetap tiada WhatsApp — tekan Call di Google Maps.':'Masukkan nombor telefon bimbit kedai (01x).'); return; }
-      window.open('https://wa.me/'+nm+'?text='+encodeURIComponent(jdMsg(x)),'_blank'); jdCall('nombor',{id:x.id,tel:nm}).catch(function(){}); }
+      var mm=jdMsg(x); window.open('https://wa.me/'+nm+'?text='+encodeURIComponent(mm),'_blank'); jdCall('nombor',{id:x.id,tel:nm}).catch(function(){});
+      /* Nombor tiada WhatsApp? Sediakan SMS (mesej sama) & Call dari telefon pengguna sendiri */
+      var row=a.parentNode, fb=row.parentNode.querySelector('.jd-fb'); if(!fb){ fb=document.createElement('div'); fb.className='jd-fb'; fb.style.cssText='display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:4px;align-items:center'; row.after(fb); }
+      fb.innerHTML='<span class="mut" style="font-size:12.5px">Tiada WhatsApp?</span><a class="btn gh" href="sms:+'+nm+'?body='+encodeURIComponent(mm)+'">💬 Hantar SMS</a><a class="btn gh" href="tel:+'+nm+'">📞 Call</a>'; }
     if(a.dataset.v==='share'){ var t=jdMsg(x); if(navigator.share) navigator.share({text:t}).catch(function(){}); else location.href='https://wa.me/?text='+encodeURIComponent(t); }
     jdCall('jemput',{id:x.id,jenis:x.jenis||''}).then(function(r){ if(r&&r.ok){ x.n=r.n; setTimeout(jdDraw,800); } }).catch(function(er){ toast(err(er)); }); };
   /* 🗂️ Jemput ikut Kategori (suis jemputKategori, lalai MATI): cip kategori · Misi Rider · kedai pelengkap Vendor · ?jenis= dari app Customer */
