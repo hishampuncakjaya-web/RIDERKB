@@ -80,6 +80,10 @@ module.exports = (db, deps) => {
     };
     const ref = db.ref('wa/s/' + sid); let s = (await val('wa/s/' + sid)) || {};
     if (s.at && t - s.at > 3 * 3600e3) s = {};   // sesi tamat selepas 3 jam
+    {   // entri lama sudah ditutup admin (Selesai/Tolak) atau pautan dihantar >30 minit lalu → mula perbualan baharu (sapaan + butang), bukan ulang pautan lama
+      const oid = s.q || s.tq, ov = oid ? await val('wa/q/' + oid) : null;
+      if (oid && (!ov || ['selesai', 'tolak', 'disekat', 'app'].includes(ov.st) || (s.q && ov.sentAt && t - ov.sentAt > 30 * 60e3))) s = {};
+    }
     const name = clean(contact && contact.profile && contact.profile.name, 60);
     /* lokasi (dari butang Lokasi WhatsApp ATAU pautan Google Maps dalam teks) */
     const lokasi = async (L) => {
@@ -101,7 +105,7 @@ module.exports = (db, deps) => {
       if (mode !== 'balas') return;
       const n = NIAT.findIndex((x) => x[0].test(body)), ans = n >= 0 ? NIAT[n][1] : '';
       if (n >= 0 && s.li === n && t - (s.liAt || 0) < 120e3) return;
-      if (n < 0 && t - (s.nAt || 0) < 600e3) return;
+      if (n < 0 && t - (s.nAt || 0) < 120e3) return;   // peringatan umum paling kerap 2 minit sekali (customer tidak dibiarkan lama tanpa balasan)
       let next, btn = true;
       if (s.q) { const qv = (await val('wa/q/' + s.q)) || {}; if (qv.pk && qv.dk) btn = false; next = qv.pk && qv.dk ? 'Pautan tempahan anda 👉 ' + linkOf(qv) + '\nTekan, tulis barang, semak caj & Sahkan. Untuk tempahan baharu, hantar lokasi AMBIL baharu (📎 → Lokasi).' : 'Untuk tempahan baharu, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL.'; }
       else if (s.pk) next = '✔ Lokasi AMBIL sudah diterima.\n2️⃣ Tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR. Kami terus sediakan pautan tempahan siap 😊';

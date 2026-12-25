@@ -86,6 +86,14 @@ const P = '60123456789';
     await db.ref('wa/last/' + row.sid).set(Date.now() - 25 * 3600e3);
     const r2 = await call('ADM', { op: 'balas', id: row.id, teks: 'hai' }); expect(r2.ok === false && /24 jam/.test(r2.why) && SENT.length === n0 + 1, '24 jam');
   });
+  await T('Entri Selesai / pautan lama → sapaan baharu dengan butang, bukan pautan lama', async () => {
+    FAIL = null; const P8 = '60196666666';
+    await post(msg(P8, { type: 'location', location: { latitude: 6.1, longitude: 102.2 } })); await post(msg(P8, { type: 'location', location: { latitude: 6.11, longitude: 102.21 } }));
+    const row = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === P8); await call('ADM', { op: 'selesai', id: row.id });
+    const n0 = SENT.length; await post(msg(P8, { type: 'text', text: { body: 'hai' } }));
+    expect(SENT.length === n0 + 1 && /Selamat datang/.test(SENT[n0].text.body) && SENT[n0].btn && !/pk=/.test(SENT[n0].text.body), 'sapaan baharu');
+    const rows = (await call('ADM', { op: 'senarai' })).rows.filter((x) => x.phone === P8); expect(rows.length === 2, 'entri baharu dicipta');
+  });
   await T('Mod LOKASI SAHAJA: teks senyap (Meta AI jawab), lokasi & pautan tetap dihantar', async () => {
     FAIL = null; await call('ADM', { op: 'mod', v: 'lokasi' }); const P5 = '60193333333', n0 = SENT.length;
     await post(msg(P5, { type: 'text', text: { body: 'salam, berapa harga' } }));
