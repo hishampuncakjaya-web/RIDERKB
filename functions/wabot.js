@@ -13,6 +13,14 @@ const TOKEN = /\bEAA[A-Za-z0-9]{20,}/g;
 const clean = (s, n) => String(s == null ? '' : s).replace(TOKEN, '[token disembunyikan]').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 200);
 const ORDER = /customer-track\.html\?id=([A-Za-z0-9_-]{4,40})/;
 const COORD = /(?:[?&](?:q|query|ll|destination|daddr|saddr|waypoints)=|@)(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/g;
+/* Balasan bijak (tanpa AI, tanpa harga rekaan): jawab soalan lazim & bimbing customer ke langkah seterusnya */
+const NIAT = [
+  [/\b(bila|lama|minit|cepat|sampai|rider|tunggu)\b/i, 'Selepas anda tekan Sahkan, rider berdekatan dicari secara automatik & anda boleh jejak perjalanan secara langsung 🛵'],
+  [/\b(harga|caj|berapa|kos|tambang|mahal|murah|rm\s?\d+)\b/i, 'Caj dikira automatik oleh sistem ikut jarak & dipaparkan dalam app SEBELUM anda tekan Sahkan. Tiada caj tersembunyi 👍'],
+  [/\b(bayar|tunai|cash|online|fpx|transfer|qr)\b/i, 'Boleh bayar Tunai kepada rider atau Bayar Online. Pilih di skrin bayaran dalam app 💳'],
+  [/\b(kawasan|area|luar|jauh|negeri|liputan)\b/i, 'Masukkan lokasi dalam app, sistem akan semak liputan & caj dengan tepat untuk anda.'],
+  [/\b(terima ?kasih|thanks?|tq|tenkiu)\b/i, 'Sama-sama 😊 MYRIDERKU sentiasa sedia membantu!'],
+];
 const HANDOFF = /\b(admin|aduan|komplen|refund|pulang(kan)? duit|tipu|scam|kecemasan|tolong cepat)\b/i;
 
 module.exports = (db, deps) => {
@@ -71,6 +79,21 @@ module.exports = (db, deps) => {
       }
       return 'dk';
     };
+    /* pujuk: jawab niat + ingatkan langkah seterusnya. Elak spam: niat sama tidak diulang dalam 2 minit; peringatan umum sekali setiap 10 minit */
+    const pujuk = async (body) => {
+      if (mode !== 'balas') return;
+      const n = NIAT.findIndex((x) => x[0].test(body)), ans = n >= 0 ? NIAT[n][1] : '';
+      if (n >= 0 && s.li === n && t - (s.liAt || 0) < 120e3) return;
+      if (n < 0 && t - (s.nAt || 0) < 600e3) return;
+      let next;
+      if (s.q) { const qv = (await val('wa/q/' + s.q)) || {}; next = qv.pk && qv.dk ? 'Pautan tempahan anda 👉 ' + linkOf(qv) + '\nTekan, isi barang, semak caj & Sahkan. Untuk tempahan baharu, kongsi lokasi AMBIL baharu (📎 → Lokasi).' : 'Kongsi lokasi AMBIL (📎 → Lokasi) untuk tempahan baharu.'; }
+      else if (s.pk) next = '✔ Lokasi AMBIL sudah diterima. Sekarang kongsi lokasi HANTAR (📎 → Lokasi), kami terus sediakan pautan tempahan siap 😊';
+      else next = 'Kongsi lokasi AMBIL (📎 → Lokasi), kemudian lokasi HANTAR. Kami terus sediakan pautan tempahan siap untuk anda 😊';
+      if (n === 4 && s.q) next = '';   // terima kasih selepas pautan dihantar: cukup ucapan sahaja
+      await reply([n >= 0 ? (n === 4 ? ans : ans) : 'Terima kasih kerana menghubungi MYRIDERKU 🛵', next].filter(Boolean).join('\n\n'));
+      if (n >= 0) { s.li = n; s.liAt = t; } else s.nAt = t;
+      await ref.set(s);
+    };
     const nota = async (id, txt) => db.ref('wa/q/' + id).transaction((q) => { if (!q) return q; q.n = clean((q.n ? q.n + ' | ' : '') + txt, 600); if (/online|fpx|transfer|bank/i.test(txt)) q.pay = 'online'; else if (/tunai|cash/i.test(txt)) q.pay = 'tunai'; if (HANDOFF.test(txt)) q.ho = true; q.at2 = t; return q; });
     if (m.type === 'location' && m.location && isFinite(m.location.latitude) && isFinite(m.location.longitude)) {
       return lokasi({ lat: +(+m.location.latitude).toFixed(6), lng: +(+m.location.longitude).toFixed(6), a: clean(m.location.name || m.location.address || '', 200) });
@@ -91,14 +114,17 @@ module.exports = (db, deps) => {
         else if (rest) { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, n: rest, at: t, st: 'baru', teks: true }); s.tq = q.key; await ref.set(s); }
         return r === 'abai' ? 'abai' : 'pautan-' + r;
       }
-      if (s.q) { await nota(s.q, body); if (HANDOFF.test(body)) await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); return 'nota'; }
+      if (s.q) { await nota(s.q, body); if (HANDOFF.test(body)) await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); else await pujuk(body); return 'nota'; }
       /* 3) Teks sebelum lokasi → rekod di Peti Masuk (satu entri setiap sesi) supaya admin nampak semua yang menghubungi */
-      if (s.tq) { await nota(s.tq, body); s.at = t; await ref.set(s); if (HANDOFF.test(body)) await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); return 'teks'; }
+      if (s.tq) { await nota(s.tq, body); s.at = t; await ref.set(s); if (HANDOFF.test(body)) await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); else await pujuk(body); return 'teks'; }
       const q = db.ref('wa/q').push(), ho = HANDOFF.test(body);
       await q.set(Object.assign({ sid, phone: waId, name, n: body, at: t, st: 'baru', teks: true }, ho ? { ho: true } : {}));
       s = Object.assign(s.pk ? s : {}, { at: t, tq: q.key }); await ref.set(s);
       if (ho) { await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); return 'admin'; }
-      if (!s.pk) await reply('Assalamualaikum & terima kasih menghubungi MYRIDERKU 🛵\nUntuk tempahan ambil & hantar, sila kongsi lokasi AMBIL dahulu (📎 → Lokasi).\nAtau tempah terus dalam app: ' + base + 'customer.html');
+      if (s.pk) { await pujuk(body); return 'teks'; }
+      const ni = NIAT.findIndex((x) => x[0].test(body));
+      await reply('Assalamualaikum & terima kasih menghubungi MYRIDERKU 🛵' + (ni >= 0 ? '\n' + NIAT[ni][1] : '') + '\n\nUntuk tempahan ambil & hantar, sila kongsi lokasi AMBIL dahulu (📎 → Lokasi), kemudian lokasi HANTAR. Kami terus sediakan pautan tempahan siap.\nAtau tempah terus dalam app: ' + base + 'customer.html');
+      s.nAt = t; if (ni >= 0) { s.li = ni; s.liAt = t; } await ref.set(s);
       return 'teks';
     }
     return 'abai';

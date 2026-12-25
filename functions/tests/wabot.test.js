@@ -57,6 +57,16 @@ const P = '60123456789';
     await post(msg(P2, { type: 'location', location: { latitude: 3.2, longitude: 101.7 } })); expect(/customer\.html\?pk=3\.1/.test(SENT[2].text.body), 'auto pautan'); expect((await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === P2).st === 'dihantar');
     expect(!/RM\s?\d/.test(SENT.map((x) => x.text.body).join(' ')), 'bot tidak boleh menyebut harga');
   });
+  await T('Bot memujuk: sapaan selepas pautan → pautan diulang; soalan harga/bayar dijawab tanpa angka; tiada spam', async () => {
+    const P2 = '60199999999', n0 = SENT.length;
+    await post(msg(P2, { type: 'text', text: { body: 'Salam' } })); expect(SENT.length === n0 + 1 && /customer\.html\?pk=3\.1/.test(SENT[n0].text.body), 'sapaan → pautan');
+    await post(msg(P2, { type: 'text', text: { body: 'salam' } })); expect(SENT.length === n0 + 1, 'sapaan berulang tidak dispam');
+    await post(msg(P2, { type: 'text', text: { body: 'berapa harga nya?' } })); expect(SENT.length === n0 + 2 && /dipaparkan dalam app SEBELUM/.test(SENT[n0 + 1].text.body), 'jawapan caj');
+    await post(msg(P2, { type: 'text', text: { body: 'boleh bayar online?' } })); expect(SENT.length === n0 + 3 && /Bayar Online/.test(SENT[n0 + 2].text.body), 'jawapan bayar');
+    const P3 = '60191111111'; await post(msg(P3, { type: 'text', text: { body: 'berapa caj hantar barang' } })); expect(/Assalamualaikum/.test(SENT[n0 + 3].text.body) && /SEBELUM/.test(SENT[n0 + 3].text.body), 'teks pertama: sapa + jawab');
+    await post(msg(P3, { type: 'location', location: { latitude: 5.1, longitude: 100.1 } })); await post(msg(P3, { type: 'text', text: { body: 'ok' } })); expect(/lokasi HANTAR/.test(SENT[SENT.length - 1].text.body), 'selepas AMBIL: ingatkan HANTAR');
+    expect(!/RM\s?\d/.test(SENT.slice(n0).map((x) => x.text.body).join(' ')), 'tiada harga rekaan');
+  });
   await T('Aduan / "admin" → ditanda serah kepada admin', async () => {
     await post(msg('60177777777', { type: 'text', text: { body: 'saya nak buat aduan, nak refund' } }));
     const q = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === '60177777777'); expect(q && q.ho === true, JSON.stringify(q));
