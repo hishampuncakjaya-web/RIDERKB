@@ -26,7 +26,7 @@ const NIAT = [
 ];
 /* Sapaan mesra: jawab salam customer & sebut nama panggilan (dari profil WhatsApp, huruf sahaja) */
 const panggil = (name) => { const w = String(name || '').trim().split(/\s+/)[0] || ''; return /^[A-Za-z]{2,15}$/.test(w) ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : ''; };
-const sapa = (body, name) => { const nm = panggil(name); return (/salam|assalam|slm\b/i.test(body) ? 'Waalaikumussalam' : /\b(hai|hi|hello|helo|hey)\b/i.test(body) ? 'Hai' : 'Assalamualaikum') + ' abang/kak' + (nm ? ' ' + nm : '') + ' 😊'; };   // jantina tidak diteka dari nama
+const sapa = (body, name) => { const nm = panggil(name); return (/salam|assalam|slm\b/i.test(body) ? 'Waalaikumussalam' : /\b(hai|hi|hello|helo|hey)\b/i.test(body) ? 'Hai' : 'Assalamualaikum') + ' BOSS' + (nm ? ' ' + nm : '') + ' 😊'; };   // panggilan mesra BOSS (tiada teka jantina)
 const LANGKAH = 'Nak tempah? Mudah je 👇\n1️⃣ Tekan butang *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL (boleh cari nama kedai/alamat)\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami terus hantar pautan: tulis barang, semak caj & tekan Sahkan ✅';
 const HANDOFF = /\b(admin|aduan|komplen|refund|pulang(kan)? duit|tipu|scam|kecemasan|tolong cepat|kerjasama|tajaan|taja|iklan|affiliate|partner|usahasama|kolaborasi)\b/i;   // perlu keputusan pemilik
 
@@ -133,9 +133,9 @@ module.exports = (db, deps) => {
       let next, btn = true;
       if (s.q) { const qv = Object.assign({ id: s.q }, (await val('wa/q/' + s.q)) || {}); if (qv.pk && qv.dk) btn = false; next = qv.pk && qv.dk ? 'Pautan tempahan anda 👉 ' + linkOf(qv) + '\nTekan, tulis barang, semak caj & Sahkan. Untuk tempahan baharu, hantar lokasi AMBIL baharu (📎 → Lokasi).' : 'Untuk tempahan baharu, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL.'; }
       else if (s.pk) next = '✔ Lokasi AMBIL sudah diterima.\n2️⃣ Tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR. Kami terus sediakan pautan tempahan siap 😊';
-      else next = s.nAt ? 'Bila abang/kak dah sedia, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL ya. Jangan risau, kami sentiasa sedia membantu 🙏' : LANGKAH;   // langkah penuh sekali sahaja; selepas itu peringatan ringkas
+      else next = s.nAt ? 'Bila BOSS dah sedia, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL ya. Jangan risau, kami sentiasa sedia membantu 🙏' : LANGKAH;   // langkah penuh sekali sahaja; selepas itu peringatan ringkas
       const tag = n >= 0 ? NIAT[n][2] : ''; if ((tag === 'tk' && s.q) || tag === 'daftar') next = '';   // terima kasih selepas pautan / pendaftaran rider/vendor: tiada peringatan tempahan
-      const r = await reply([n >= 0 ? ans : /salam|assalam|slm\b|\b(hai|hi|hello|helo|hey)\b/i.test(body) ? sapa(body, name) + ' Ada apa yang boleh kami bantu hari ni?' : 'Baik abang/kak, terima kasih atas mesej 😊', next].filter(Boolean).join('\n\n'), false, btn && !!next);
+      const r = await reply([n >= 0 ? ans : /salam|assalam|slm\b|\b(hai|hi|hello|helo|hey)\b/i.test(body) ? sapa(body, name) + ' Ada apa yang boleh kami bantu hari ni?' : 'Baik BOSS, terima kasih atas mesej 😊', next].filter(Boolean).join('\n\n'), false, btn && !!next);
       if (!r || !r.ok) return;   // gagal hantar: jangan kira sebagai sudah dibalas
       if (n >= 0) { s.li = n; s.liAt = t; } else s.nAt = t;
       await ref.set(s);
@@ -206,7 +206,7 @@ module.exports = (db, deps) => {
       const ni = NIAT.findIndex((x) => x[0].test(body));
       if (ni >= 0 && NIAT[ni][2] === 'daftar') { await reply(NIAT[ni][1]); s.li = ni; s.liAt = t; await ref.set(s); return 'teks'; }   // calon rider/vendor: terus pautan pendaftaran, tanpa langkah tempahan
       const lama = isPlus && await val('wa/u/' + sid);   // customer pernah tempah melalui WhatsApp
-      await reply(sapa(body, name) + '\nSelamat datang ke *MYRIDERKU* 🛵 Terima kasih sudi hubungi kami. Kami sedia bantu ambil & hantar barang, makanan & dokumen abang/kak.' + (lama ? '\n\nGembira jumpa abang/kak lagi 🤗 Nak laluan sama macam tempahan lepas? Taip *ULANG* je.' : '') + (ni >= 0 ? '\n\n' + NIAT[ni][1] : '') + '\n\n' + LANGKAH, false, true);
+      await reply(sapa(body, name) + '\nSelamat datang ke *MYRIDERKU* 🛵 Terima kasih sudi hubungi kami. Kami sedia bantu ambil & hantar barang, makanan & dokumen BOSS.' + (lama ? '\n\nGembira jumpa BOSS lagi 🤗 Nak laluan sama macam tempahan lepas? Taip *ULANG* je.' : '') + (ni >= 0 ? '\n\n' + NIAT[ni][1] : '') + '\n\n' + LANGKAH, false, true);
       s.nAt = t; if (ni >= 0) { s.li = ni; s.liAt = t; } await ref.set(s);
       return 'teks';
     }
@@ -322,8 +322,8 @@ module.exports = (db, deps) => {
       const trk = base + 'customer-track.html?id=' + encodeURIComponent(id), M = {
         diterima: '🛵 Rider sudah dijumpai & dalam perjalanan ke lokasi AMBIL.\nJejak secara langsung 👉 ' + trk,
         diambil: '📦 Barang sudah diambil. Rider sedang menghantar ke lokasi anda.\n👉 ' + trk,
-        selesai: '✅ Pesanan selesai. Terima kasih abang/kak kerana memilih MYRIDERKU 🙏\nSemoga urusan abang/kak dipermudahkan, murah rezeki & sihat selalu 🤲\n\n⭐ Sudi bagi penilaian untuk rider? (30 saat je):\n👉 ' + trk + '\n\n🔁 Nak tempah laluan sama lain kali? Taip *ULANG*.',
-        batal: '🚫 Pesanan abang/kak telah dibatalkan. Maaf atas kesulitan 🙏 Kalau perlu bantuan, balas je mesej ini ya.' };
+        selesai: '✅ Pesanan selesai. Terima kasih BOSS kerana memilih MYRIDERKU 🙏\nSemoga urusan BOSS dipermudahkan, murah rezeki & sihat selalu 🤲\n\n⭐ Sudi bagi penilaian untuk rider? (30 saat je):\n👉 ' + trk + '\n\n🔁 Nak tempah laluan sama lain kali? Taip *ULANG*.',
+        batal: '🚫 Pesanan BOSS telah dibatalkan. Maaf atas kesulitan 🙏 Kalau perlu bantuan, balas je mesej ini ya.' };
       const ev = [];
       if (a.status !== b.status && M[a.status]) ev.push([a.status, M[a.status]]);
       if (a.arrivedAt && !b.arrivedAt) ev.push(['tiba', '📍 Rider telah tiba di lokasi AMBIL.']);
