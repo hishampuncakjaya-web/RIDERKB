@@ -150,6 +150,15 @@ module.exports = (db, deps) => {
     }
     if (m.type === 'text' && m.text && m.text.body) {
       const body = clean(m.text.body, 600), raw = String(m.text.body).slice(0, 4000);
+      /* 0a) Pengesahan telefon Rider (dari pengesahan.html): padankan kod dengan permohonan KYC → direkod untuk Admin; BUKAN pelanggan (tiada sapaan tempahan) */
+      const kc = /Pengesahan Rider MYRIDERKU\.?\s*Kod saya:\s*(\d{6})/i.exec(raw);
+      if (kc) {
+        const hit = (await db.ref('kyc').orderByChild('phone/code').equalTo(kc[1]).once('value')).val() || {}, uid = Object.keys(hit)[0];
+        const k = uid && hit[uid], num = String((k && k.phone && k.phone.num) || '').replace(/\D/g, ''), sama = !!num && num.slice(-9) === waId.slice(-9);
+        if (uid && k.status !== 'approved') await db.ref('kyc/' + uid + '/phone/wa').set({ at: t, from: waId, sama });
+        if (mode !== 'dengar') await send(waId, uid ? '✔ Kod pengesahan Rider diterima' + (sama ? ' & nombor WhatsApp sepadan dengan akaun anda' : '') + '.\nKembali ke app MYRIDERKU & lengkapkan permohonan. Admin akan menyemak dalam masa terdekat 🛵' : 'Kod pengesahan tidak dijumpai 🙏 Buka app Rider → Pengesahan Identiti → tekan butang WhatsApp sekali lagi untuk kod baharu.');
+        return uid ? 'kyc' : 'kyc-tiada';
+      }
       /* 0) Arahan ringkas WhatsApp Plus: ULANG (laluan terakhir) & MENU <kedai> — dijawab bot dalam mod AUTO & LOKASI */
       if (isPlus && /^\s*ulang\s*[.!]*\s*$/i.test(raw)) {
         const u = await val('wa/u/' + sid);

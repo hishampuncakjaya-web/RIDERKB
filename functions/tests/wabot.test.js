@@ -143,6 +143,17 @@ const P = '60123456789';
     PLUS = false; n0 = SENT.length; await M.onOrder('O8', null, { status: 'baru' }); expect(SENT.length === n0, 'suis waPlus MATI: tiada amaran');
     await call('ADM', { op: 'adm', v: '' });
   });
+  await T('Pengesahan Rider melalui WhatsApp: kod dipadankan dengan KYC, tiada sapaan tempahan / entri Peti Masuk', async () => {
+    FAIL = null; await call('ADM', { op: 'mod', v: 'lokasi' }); await db.ref('kyc/R1').set({ status: 'draft', phone: { code: '959275', at: 1, num: '0177001122' } });
+    const nq = Object.keys((await db.ref('wa/q').once('value')).val() || {}).length, n0 = SENT.length;
+    await post(msg('60177001122', { type: 'text', text: { body: 'Pengesahan Rider MYRIDERKU. Kod saya: 959275. Nama: ALI BIN ABU.' } }));
+    const w = (await db.ref('kyc/R1/phone/wa').once('value')).val();
+    expect(w && w.sama === true && w.from === '60177001122', JSON.stringify(w));
+    expect(SENT.length === n0 + 1 && /Kod pengesahan Rider diterima/.test(SENT[n0].text.body) && !/DIAMBIL/.test(SENT[n0].text.body), 'balasan khas rider');
+    expect(Object.keys((await db.ref('wa/q').once('value')).val() || {}).length === nq, 'tiada entri customer');
+    await post(msg('60177001199', { type: 'text', text: { body: 'Pengesahan Rider MYRIDERKU. Kod saya: 111111. Nama: X.' } }));
+    expect(/tidak dijumpai/.test(SENT[SENT.length - 1].text.body), 'kod salah');
+  });
   await T('Mod LOKASI SAHAJA: teks senyap (Meta AI jawab), lokasi & pautan tetap dihantar', async () => {
     FAIL = null; await call('ADM', { op: 'mod', v: 'lokasi' }); const P5 = '60193333333', n0 = SENT.length;
     await post(msg(P5, { type: 'text', text: { body: 'salam, berapa harga' } }));
