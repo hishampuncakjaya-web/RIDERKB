@@ -35,7 +35,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
       <label style="display:inline-flex;gap:6px;align-items:center;margin-top:8px;margin-right:10px;font-size:13px;font-weight:700">Panggil Rider pada minit <select id="ptrAwal" style="padding:6px;border:1px solid #ddd;border-radius:8px"><option value="5">5</option><option value="10">10</option><option value="15">15</option></select></label>
       <label style="display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;font-weight:700">Had batal auto <select id="ptrHad" style="padding:6px;border:1px solid #ddd;border-radius:8px"><option value="30">30 minit</option><option value="60">60 minit</option><option value="90">90 minit</option></select></label>
       <div id="ptrSt" class="mut" style="margin-top:8px">Memuatkan…</div><div id="ptrL"></div><div id="ptrLog" style="margin-top:10px"></div></div>
-    <div class="card" id="opCard"><h2>🕖 Waktu Operasi MYRIDERKU</h2><div class="mut">Di luar waktu ini, tempahan Rider & pesanan kedai berhantar ditolak dengan mesej jelas, dan bot WhatsApp memaklumkan waktu operasi. Berkuat kuasa bila suis <b>waktuOperasi</b> hidup. Pesanan tanpa Rider 30 minit dibatalkan auto bila suis <b>batalTanpaRider</b> hidup.</div>
+    <div class="card" id="opCard"><h2>🕖 Waktu Operasi MYRIDERKU</h2><div class="mut">Di luar waktu ini, tempahan Rider & pesanan kedai berhantar ditolak dengan mesej jelas, dan bot WhatsApp memaklumkan waktu operasi. Berkuat kuasa bila suis <b>waktuOperasi</b> hidup. Pesanan tanpa Rider dibatalkan auto mengikut had masa di kad 🚨 Pesanan Tanpa Rider (suis <b>batalTanpaRider</b>).</div>
       <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:8px"><label style="font-size:12px;font-weight:700">Buka (jam)<input id="opB" type="number" min="0" max="23" value="7" style="display:block;width:90px;padding:8px;border:1px solid #ddd;border-radius:8px"></label>
       <label style="font-size:12px;font-weight:700">Tutup (jam)<input id="opT" type="number" min="1" max="24" value="19" style="display:block;width:90px;padding:8px;border:1px solid #ddd;border-radius:8px"></label>
       <button class="btn" type="button" id="opSave">Simpan</button></div><div id="opO" class="mut" style="margin-top:6px"></div></div>
@@ -86,19 +86,24 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     var h='', g0=null; L.forEach(function(f){ var g=grp(f); if(TAB==='semua'&&g!==g0){ h+='<div class="ci-h">'+HD[g]+' ('+c[g]+')</div>'; g0=g; } h+=row(f); });
     $('list').innerHTML=h||'<div class="mut">Tiada ciri dalam tapisan ini.</div>';
   }
-  function show(r){ ALL=r.data.features||[]; render(); }
+  function show(r){ ALL=r.data.features||[]; render(); if(typeof pkSync==='function') pkSync(); }
   $('ciTabs').onclick=function(e){ var b=e.target.closest('[data-tab]'); if(!b) return; TAB=b.dataset.tab; render(); };
   $('ciQ').oninput=function(){ QS=this.value.trim(); render(); };
   /* 📦 Pakej Jemput Kedai: aktifkan satu demi satu (backend tetap sahkan setiap ciri & catat log Admin) */
-  $('pkOn').onclick=function(){ var b=this, K=[['jemputPeniaga','Jemput Peniaga'],['jemputDekat','Jemput Kedai Berhampiran'],['jemputKategori','Jemput ikut Kategori'],['notisJemput','Notis Jemput'],['waPlus','WhatsApp Plus'],['jemputPlaces','Nombor Kedai Auto (Google)']];
-    if(prompt('Taip AKTIF untuk menghidupkan semua ciri Jemput Kedai:')!=='AKTIF') return; b.disabled=true; var out=[];
-    (function next(i){ if(i>=K.length){ b.disabled=false; $('pkO').textContent=out.join('\n'); return load(); }
+  var PK=[['jemputPeniaga','Jemput Peniaga'],['jemputDekat','Jemput Kedai Berhampiran'],['jemputKategori','Jemput ikut Kategori'],['notisJemput','Notis Jemput'],['waPlus','WhatsApp Plus'],['jemputPlaces','Nombor Kedai Auto (Google)']];
+  function pkSync(){ var b=$('pkOn'); if(!b||b.dataset.busy) return; var n=PK.filter(function(x){ var f=(ALL||[]).find(function(y){ return y.k===x[0]; }); return !(f&&f.on); }).length;
+    b.disabled=n===0; b.textContent=n===0?'✅ Semua sudah aktif':'⚡ Hidupkan semua ('+n+' belum aktif)'; b.style.opacity=n===0?'.6':''; b.style.cursor=n===0?'default':''; }
+  $('pkOn').onclick=function(){ var b=this, K=PK;
+    if(prompt('Taip AKTIF untuk menghidupkan semua ciri Jemput Kedai:')!=='AKTIF') return; b.disabled=true; b.dataset.busy='1'; b.textContent='⏳ Sedang menghidupkan…'; var out=[];
+    (function next(i){ if(i>=K.length){ delete b.dataset.busy; $('pkO').textContent=out.join('\n'); return load(); }
       var k=K[i][0], f=(ALL||[]).find(function(x){ return x.k===k; });
       if(f&&f.on){ out.push('✔ '+K[i][1]+' — sudah hidup'); return next(i+1); }
       $('pkO').textContent=out.concat(['⏳ '+K[i][1]+'…']).join('\n');
       V.adminFeatureFlags(k,true,'AKTIF').then(function(){ out.push('✅ '+K[i][1]+' — dihidupkan'); },function(e){ out.push('⏭ '+K[i][1]+' — dilangkau: '+String(e.message||e).slice(0,140)); }).then(function(){ next(i+1); }); })(0); };
-  (function(){ var st=function(){ V.waktuOperasi('status').then(function(r){ var d=r.data||{}; if(d.b!=null){ $('opB').value=d.b; $('opT').value=d.t; } $('opO').textContent=d.on?('Suis HIDUP · '+d.label+' · sekarang '+(d.buka?'BUKA':'TUTUP')):'Suis waktuOperasi MATI — MYRIDERKU sentiasa menerima tempahan.'; }).catch(function(){}); };
-    $('opSave').onclick=function(){ var b=+$('opB').value, t=+$('opT').value; $('opO').textContent='…'; V.waktuOperasi('set',{buka:b,tutup:t}).then(function(r){ $('opO').textContent='Disimpan ✓ '+r.data.label; st(); },function(e){ $('opO').textContent=e.message; }); }; setTimeout(st,800); })();
+  (function(){ var st=function(){ V.waktuOperasi('status').then(function(r){ var d=r.data||{}; if(d.b!=null){ $('opB').value=d.b; $('opT').value=d.t; } OPS=[String($('opB').value),String($('opT').value)]; opChk(); $('opO').textContent=d.on?('Suis HIDUP · '+d.label+' · sekarang '+(d.buka?'BUKA':'TUTUP')):'Suis waktuOperasi MATI — MYRIDERKU sentiasa menerima tempahan.'; }).catch(function(){}); };
+    var OPS=['7','19'], opChk=function(){ var sv=$('opSave'), ch=String($('opB').value)!==OPS[0]||String($('opT').value)!==OPS[1]; sv.disabled=!ch; sv.textContent=ch?'Simpan':'✓ Tersimpan'; sv.style.opacity=ch?'':'.6'; };
+    $('opB').oninput=opChk; $('opT').oninput=opChk; opChk();
+    $('opSave').onclick=function(){ var b=+$('opB').value, t=+$('opT').value, sv=this; sv.disabled=true; sv.textContent='⏳ Menyimpan…'; V.waktuOperasi('set',{buka:b,tutup:t}).then(function(r){ $('opO').textContent='Disimpan ✓ '+r.data.label; st(); },function(e){ $('opO').textContent=e.message; opChk(); }); }; setTimeout(st,800); })();
   /* 🚨 Pesanan Tanpa Rider */
   (function(){ var E=function(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
     var go=function(){ V.waktuOperasi('senarai').then(function(r){ var d=r.data||{}; $('ptrHad').value=String(d.had||60); $('ptrAwal').value=String(d.awal||5);
@@ -106,14 +111,15 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
       $('ptrL').innerHTML=(d.tunggu||[]).map(function(x){ return '<div class="sw" style="display:block"><b>#'+E(x.ref)+'</b> · '+x.minit+' minit · '+E(x.pay==='cash'?'Tunai':x.pay)+(x.dibayar?' · <b style="color:#B45309">DIBAYAR ONLINE</b>':'')+(x.amaran?' · 🔔 amaran dihantar':'')
         +'<div class="mut">📍 '+E(x.ambil||'-')+' → 🏁 '+E(x.hantar||'-')+(x.km?' · '+x.km+' km':'')+'</div><div class="mut">'+(x.batalDalam==null?'Tidak dibatal auto — urus bayaran balik di Kewangan jika dibatalkan.':x.batalDalam>0?'Batal auto dalam ±'+x.batalDalam+' minit':'Akan dibatal auto pada semakan seterusnya')+'</div>'
         +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><a class="btn" href="admin.html?tab=order" style="text-decoration:none">🛵 Tugaskan Rider</a><button class="btn" type="button" data-pl="'+E(x.id)+'">⏳ Lanjutkan 30 minit</button><button class="btn" type="button" data-pb="'+E(x.id)+'" style="background:#B91C1C">🚫 Batal sekarang</button></div></div>'; }).join('');
+      $('ptrSt').textContent+=' · dikemas kini '+new Date().toLocaleTimeString('ms-MY');
       $('ptrLog').innerHTML=(d.log||[]).length?'<div class="mut" style="font-weight:700">Sejarah pembatalan</div>'+d.log.map(function(l){ return '<div class="mut">'+new Date(l.at).toLocaleString('ms-MY')+' · #'+E(l.ref)+' · '+E(l.sebab)+(l.minit?' ('+l.minit+' minit)':'')+'</div>'; }).join(''):'';
     },function(e){ $('ptrSt').textContent=e.message; }); };
-    $('ptrRef').onclick=go; setTimeout(go,900);
-    $('ptrAwal').onchange=function(){ V.waktuOperasi('awal',{awal:+this.value}).then(function(){ $('ptrSt').textContent='Disimpan ✓'; go(); },function(e){ $('ptrSt').textContent=e.message; }); };
-    $('ptrHad').onchange=function(){ V.waktuOperasi('had',{had:+this.value}).then(function(){ $('ptrSt').textContent='Had disimpan ✓'; go(); },function(e){ $('ptrSt').textContent=e.message; }); };
+    $('ptrRef').onclick=function(){ var b=this; b.disabled=true; b.textContent='⏳ Memuat…'; go(); setTimeout(function(){ b.disabled=false; b.textContent='⟳ Muat semula'; },1200); }; setTimeout(go,900);
+    $('ptrAwal').onchange=function(){ var v=+this.value; V.waktuOperasi('awal',{awal:v}).then(function(){ go(); setTimeout(function(){ $('ptrSt').textContent='✅ Disimpan: Rider dipanggil pada minit ke-'+v+' · '+$('ptrSt').textContent; },700); },function(e){ $('ptrSt').textContent=e.message; }); };
+    $('ptrHad').onchange=function(){ var v=+this.value; V.waktuOperasi('had',{had:v}).then(function(){ go(); setTimeout(function(){ $('ptrSt').textContent='✅ Disimpan: batal auto selepas '+v+' minit · '+$('ptrSt').textContent; },700); },function(e){ $('ptrSt').textContent=e.message; }); };
     $('ptrL').onclick=function(e){ var l=e.target.closest('[data-pl]'), b=e.target.closest('[data-pb]');
-      if(l){ l.disabled=true; V.waktuOperasi('lanjut',{id:l.dataset.pl}).then(go,function(er){ alert(er.message); l.disabled=false; }); }
-      if(b){ if(!confirm('Batalkan pesanan ini sekarang? Pelanggan akan dimaklumkan (tiada bayaran).')) return; b.disabled=true; V.waktuOperasi('batal',{id:b.dataset.pb}).then(go,function(er){ alert(er.message); b.disabled=false; }); } };
+      if(l){ l.disabled=true; l.textContent='⏳…'; V.waktuOperasi('lanjut',{id:l.dataset.pl}).then(function(){ go(); setTimeout(function(){ $('ptrSt').textContent='✅ Dilanjutkan 30 minit · '+$('ptrSt').textContent; },700); },function(er){ alert(er.message); l.disabled=false; l.textContent='⏳ Lanjutkan 30 minit'; }); }
+      if(b){ if(!confirm('Batalkan pesanan ini sekarang? Pelanggan akan dimaklumkan (tiada bayaran).')) return; b.disabled=true; b.textContent='⏳ Membatalkan…'; V.waktuOperasi('batal',{id:b.dataset.pb}).then(function(){ go(); setTimeout(function(){ $('ptrSt').textContent='✅ Dibatalkan — pelanggan dimaklumkan · '+$('ptrSt').textContent; },700); },function(er){ alert(er.message); b.disabled=false; b.textContent='🚫 Batal sekarang'; }); } };
   })();
   function load(k,on,conf){ $('msg').textContent='…'; return V.adminFeatureFlags(k,on,conf).then(function(r){ show(r); $('msg').textContent=k?'Disimpan ✓':''; },function(e){ $('msg').textContent=e.message; }); }
   $('list').addEventListener('click',function(ev){ var b=ev.target.closest('button[data-sgnow]'); if(!b) return;
