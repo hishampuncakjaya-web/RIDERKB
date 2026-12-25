@@ -45,6 +45,7 @@ module.exports = (db, deps) => {
   const env = deps.env || process.env, feat = deps.feat, isAdmin = deps.isAdmin || (() => false), nowF = deps.now || (() => Date.now());
   const fetchF = deps.fetch || (typeof fetch === 'function' ? fetch : null), base = deps.base || 'https://riderkb-fe7e1.web.app/';
   const on = async () => !!(feat && await feat.isOn('waBot'));
+  const op = deps.operasi || null;   // 🕖 waktu operasi + batal (operasi.js)
   const plus = async () => !!(feat && await feat.isOn('waPlus'));   // WhatsApp Plus (status pesanan, ULANG, MENU, gambar, amaran pemilik) — lalai MATI
   const W24 = 24 * 3600e3 - 60e3;   // tetingkap layanan pelanggan Meta (percuma) — hanya balas dalam 24 jam selepas mesej terakhir customer
   const inWin = async (sid) => { const li = await val('wa/last/' + sid); return !!li && nowF() - li < W24; };
@@ -151,7 +152,15 @@ module.exports = (db, deps) => {
       await ref.set(s);
     };
     const nota = async (id, txt) => db.ref('wa/q/' + id).transaction((q) => { if (!q) return q; q.n = clean((q.n ? q.n + ' | ' : '') + txt, 600); if (/online|fpx|transfer|bank/i.test(txt)) q.pay = 'online'; else if (/tunai|cash/i.test(txt)) q.pay = 'tunai'; if (HANDOFF.test(txt)) q.ho = true; q.at2 = t; return q; });
+    /* 🕖 Di luar waktu operasi: maklumkan sekali setiap 3 jam, tiada tempahan dimulakan */
+    const tutup = async () => {
+      const os = op ? await op.status() : { buka: true }; if (os.buka) return false;
+      const g = await db.ref('wa/tutup/' + sid).transaction((v) => (v && t - v < 3 * 3600e3 ? undefined : t));
+      if (g.committed && mode !== 'dengar') await send(waId, sapa('', name) + ' 🙏\n' + op.tutupMsg(os.label) + '\nMesej BOSS sudah kami terima — hubungi kami semula dalam waktu operasi ya 😊');
+      return true;
+    };
     if (m.type === 'location' && m.location && isFinite(m.location.latitude) && isFinite(m.location.longitude)) {
+      if (await tutup()) return 'tutup';
       return lokasi({ lat: +(+m.location.latitude).toFixed(6), lng: +(+m.location.longitude).toFixed(6), a: clean(m.location.name || m.location.address || '', 200) });
     }
     if (isPlus && ['image', 'document'].includes(m.type) && m[m.type] && m[m.type].id) {   // 📎 gambar/resit: rujukan media sahaja (fail kekal di Meta, tiada Base64 dalam RTDB); Admin lihat di Peti Masuk
@@ -201,6 +210,21 @@ module.exports = (db, deps) => {
         await send(waId, jemputTeks(nm, base));
         return 'jemput';
       }
+      /* 🚫 BATAL / CANCEL (termasuk salah ejaan): batal pesanan WhatsApp terakhir — hanya jika belum ada Rider & belum dibayar online */
+      if (op && /^\s*(batal(kan)?|cancel+|cancle|cansel|cancal|kensel)\b[\s\S]{0,40}$/i.test(raw)) {
+        const oid = await val('wa/os/' + sid), say = (x) => (mode !== 'dengar' ? send(waId, x) : null);
+        if (!oid) { await say('Tiada pesanan aktif dari WhatsApp ini untuk dibatalkan 🙏 Kalau tempahan dibuat dalam app, tekan *Batal* di halaman jejak pesanan.'); return 'batal-tiada'; }
+        await db.ref('wa/ord/' + oid + '/s/batal').set(t);   // mesej batal dihantar di sini (bukan dua kali)
+        const r = await op.batal(oid, 'customer_wa');
+        if (r === 'ok' && deps.onBatal) await Promise.resolve(deps.onBatal(oid)).catch(() => {});
+        await say(r === 'ok' || r === 'already' ? '✔ Baik BOSS, pesanan telah *dibatalkan*. Tiada bayaran dikenakan. Maaf atas kesulitan 🙏 Kami sedia membantu bila-bila masa dalam waktu operasi.'
+          : r === 'claimed' ? 'Pesanan ini sudah diterima Rider & tidak boleh dibatalkan di sini. Sila hubungi Rider melalui halaman jejak pesanan 🙏'
+          : r === 'paid' ? 'Pesanan ini sudah dibayar online. Pasukan MYRIDERKU akan uruskan pembatalan & bayaran balik — kami hubungi BOSS secepat mungkin 🙏'
+          : 'Maaf, pesanan tidak dapat dibatalkan di sini. Pasukan MYRIDERKU akan membantu 🙏');
+        if (r === 'paid' || r === 'not-found' || r === 'kedai') await amaran('Pelanggan minta BATAL pesanan ' + oid + ' melalui WhatsApp (' + r + '). Semak di Admin.');
+        return 'batal-' + r;
+      }
+      if (!/https?:\/\/\S*customer-track/i.test(raw) && await tutup()) return 'tutup';
       /* 1) Mesej ringkasan pesanan dari app (ada pautan Jejak) → sudah dalam sistem; rekod sahaja, tiada tempahan pendua */
       const ord = ORDER.exec(raw);
       if (ord) { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, n: 'Pesanan sudah ditempah dalam app', ord: ord[1], at: t, st: 'app' }); await reply('✔ Pesanan anda sudah diterima dalam sistem MYRIDERKU. Jejak di sini: ' + base + 'customer-track.html?id=' + ord[1]); return 'app'; }
@@ -330,6 +354,9 @@ module.exports = (db, deps) => {
     const tx = await db.ref('wa/ord/' + oid).transaction((v) => (v ? undefined : { q: w, sid: q.sid, at: nowF() }));
     if (!tx.committed) return { ok: true };
     await db.ref('wa/q/' + w).update({ ord: oid, st: 'app' });
+    await db.ref('wa/os/' + q.sid).set(oid);   // pesanan WhatsApp terakhir (arahan BATAL)
+    if (op && q.phone && (await val('settings/waBot/mode')) !== 'dengar' && await inWin(q.sid) && (await op.riderOnline()) === 0)   // 🛵 jujur: tiada Rider bertugas sekarang
+      await send(q.phone, '🙏 Tempahan BOSS diterima. Buat masa ini *tiada Rider bertugas*; kami sedang cuba dapatkan Rider untuk BOSS.\nKalau tidak mahu menunggu, taip *BATAL* bila-bila masa — tiada bayaran dikenakan.' + ((await feat.isOn('batalTanpaRider')) ? '\nJika tiada Rider dalam 30 minit, pesanan dibatalkan secara automatik.' : ''));
     return { ok: true };
   }
   /** Pencetus pesanan (sama seperti push): status ke WhatsApp customer + amaran pesanan baharu kepada pemilik. Tiada harga dalam mesej. */
@@ -343,7 +370,8 @@ module.exports = (db, deps) => {
         diterima: '🛵 Rider sudah dijumpai & dalam perjalanan ke lokasi AMBIL.\nJejak secara langsung 👉 ' + trk,
         diambil: '📦 Barang sudah diambil. Rider sedang menghantar ke lokasi anda.\n👉 ' + trk,
         selesai: '✅ Pesanan selesai. Terima kasih BOSS kerana memilih MYRIDERKU 🙏\nSemoga urusan BOSS dipermudahkan, murah rezeki & sihat selalu 🤲\n\n⭐ Sudi bagi penilaian untuk rider? (30 saat je):\n👉 ' + trk + '\n\n🔁 Nak tempah laluan sama lain kali? Taip *ULANG*.',
-        batal: '🚫 Pesanan BOSS telah dibatalkan. Maaf atas kesulitan 🙏 Kalau perlu bantuan, balas je mesej ini ya.' };
+        batal: a.cancelledBy === 'sistem_tiada_rider' ? '🚫 Maaf BOSS, tiada Rider tersedia untuk pesanan ini dalam 30 minit, jadi pesanan telah *dibatalkan secara automatik*. Tiada bayaran dikenakan 🙏 Kami mohon maaf atas kesulitan.'
+          : '🚫 Pesanan BOSS telah dibatalkan. Maaf atas kesulitan 🙏 Kalau perlu bantuan, balas je mesej ini ya.' };
       const ev = [];
       if (a.status === 'selesai' && b.status !== 'selesai' && await feat.isOn('notisJemput') && (await feat.isOn('jemputDekat') || await feat.isOn('jemputPeniaga'))) {   // 🏪 sekali seminggu bagi setiap pengguna
         const jn = await db.ref('wa/jn/' + L.sid).transaction((v) => (v && Date.now() - v < 7 * 864e5 ? undefined : Date.now()));

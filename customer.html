@@ -328,7 +328,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=168"></script>
+<script src="v81-callables.js?v=169"></script>
 <script src="mrk-wrapped.js?v=3" data-role="customer" defer></script>
 <script src="mrk-fokus.js?v=1"></script><script src="mrk-copy.js?v=1"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=4"></script><script src="mrk-vidkilat.js?v=10"></script><script src="mrk-kesan.js?v=1" data-role="customer"></script><script src="mrk-ingat.js?v=1"></script><script src="mrk-pek.js?v=1"></script><script src="mrk-sebar.js?v=1"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=15"></script><script src="mrk-hidup.js?v=14"></script>
 <script src="mrk-loc.js?v=1"></script>
@@ -954,6 +954,7 @@ async function send(){
     const held=result&&result.data&&result.data.status==='semakan_admin';
     const opened=sendWA(buildMsg());   // WhatsApp dibuka hanya selepas order benar-benar masuk
     afterSend(trackUrl);
+    if(result&&result.data&&result.data.tiadaRider&&!held) $('#reas').textContent='Order diterima ✅ Buat masa ini tiada Rider bertugas — kami sedang cuba dapatkan Rider. Anda boleh batal di halaman jejak bila-bila masa (tiada bayaran).';
     if(held) $('#reas').textContent='Pesanan diterima dan sedang disemak oleh Pasukan Pengesahan. Rider belum ditugaskan sehingga semakan selesai.';
     if(result&&result.data&&result.data.payment) $('#reas').textContent='Order diterima ✅ Sila BAYAR dalam 15 minit dan muat naik resit di halaman jejak (tekan butang di atas). Rider dicari selepas Pasukan Pengesahan sahkan bayaran.';
     if(!opened) note('Order dah masuk ✅. Tekan <a href="'+waUrl(buildMsg())+'" target="_blank" rel="noopener" style="color:#fbbf24;font-weight:800">di sini untuk hantar salinan ke WhatsApp</a> (pilihan).','#0b2a4a');
@@ -1269,5 +1270,11 @@ try{ const last=localStorage.getItem('rkb-last');
 <script src="mrk-cadangan.js?v=2"></script>
 <script src="mrk-hidup-app.js?v=6"></script>
 <script src="mrk-main-pintu.js?v=1"></script>
+<script>/* 🕖 Waktu Operasi: banner bila di luar waktu (suis waktuOperasi) — maklumat sahaja, backend yang menolak tempahan */
+(function(){ function go(){ if(!window.MYRIDERKU_V81||!MYRIDERKU_V81.waktuOperasi) return; MYRIDERKU_V81.waktuOperasi('status').then(function(r){ var d=r&&r.data; if(!d||!d.on||d.buka||document.getElementById('opTutup')) return;
+  var b=document.createElement('div'); b.id='opTutup'; b.style.cssText='margin:10px 14px;padding:12px 14px;border-radius:14px;background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;font-weight:700;font-size:14px;line-height:1.45';
+  b.textContent='🕖 MYRIDERKU beroperasi '+d.label+' setiap hari. Tempahan baharu boleh dibuat semula dalam waktu operasi 🙏';
+  var h=document.querySelector('header'); if(h&&h.parentNode) h.parentNode.insertBefore(b,h.nextSibling); else document.body.prepend(b); }).catch(function(){}); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();</script>
 </body>
 </html>

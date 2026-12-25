@@ -30,6 +30,10 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     <div class="card"><div class="warn"><b>Cara guna:</b> setiap ciri dikawal oleh suis di backend. Ciri baharu kekal <b>TERKUNCI</b> sehingga Tuan menekan <b>Aktifkan</b> dan menaip <code>AKTIF</code>.
       Suis hanya boleh dihidupkan jika keperluan sebenar sudah dipenuhi (contoh: kunci Billplz sudah ada). Ciri yang <b>belum dibina</b> tidak boleh dihidupkan langsung — tiada transaksi sebenar diproses.
       Menghentikan ciri memerlukan <code>HENTI</code>. Setiap perubahan direkod dalam log Admin. Baki wallet dan ledger tidak disentuh.</div></div>
+    <div class="card" id="opCard"><h2>🕖 Waktu Operasi MYRIDERKU</h2><div class="mut">Di luar waktu ini, tempahan Rider & pesanan kedai berhantar ditolak dengan mesej jelas, dan bot WhatsApp memaklumkan waktu operasi. Berkuat kuasa bila suis <b>waktuOperasi</b> hidup. Pesanan tanpa Rider 30 minit dibatalkan auto bila suis <b>batalTanpaRider</b> hidup.</div>
+      <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:8px"><label style="font-size:12px;font-weight:700">Buka (jam)<input id="opB" type="number" min="0" max="23" value="7" style="display:block;width:90px;padding:8px;border:1px solid #ddd;border-radius:8px"></label>
+      <label style="font-size:12px;font-weight:700">Tutup (jam)<input id="opT" type="number" min="1" max="24" value="19" style="display:block;width:90px;padding:8px;border:1px solid #ddd;border-radius:8px"></label>
+      <button class="btn" type="button" id="opSave">Simpan</button></div><div id="opO" class="mut" style="margin-top:6px"></div></div>
     <div class="card" id="pkCard"><h2>📦 Pakej Jemput Kedai — satu tekan</h2><div class="mut">Hidupkan semua ciri Jemput Kedai sekaligus: Jemput Peniaga, Jemput Kedai Berhampiran, ikut Kategori, Notis Jemput, WhatsApp Plus &amp; Nombor Kedai Auto (jika kunci Google sudah dipasang). Ciri yang belum sedia akan dilangkau dengan sebabnya.</div>
       <button class="btn" type="button" id="pkOn" style="margin-top:8px">⚡ Hidupkan semua</button><div id="pkO" class="mut" style="margin-top:8px;white-space:pre-line"></div></div>
     <div class="card"><h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Ciri & status<button type="button" id="ciRef" style="border:1px solid #ddd;background:#fff;border-radius:10px;padding:6px 12px;font:700 13px system-ui;cursor:pointer;color:#4A0B13">⟳ Muat semula</button></h2><div id="ciAt" class="mut" style="font-size:12px;margin:-4px 0 6px"></div><div id="ciSum" class="mut" style="margin-bottom:8px"></div><input id="ciQ" type="search" placeholder="Cari ciri… (cth. baucar, rider, ramadan)" style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:12px;font:inherit;margin-bottom:8px"><div id="ciTabs" class="ci-tabs"></div><div id="list">Memuatkan…</div><div class="mut" id="msg"></div></div>
@@ -48,7 +52,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=167"></script>
+<script src="v81-callables.js?v=169"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -88,6 +92,8 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
       if(f&&f.on){ out.push('✔ '+K[i][1]+' — sudah hidup'); return next(i+1); }
       $('pkO').textContent=out.concat(['⏳ '+K[i][1]+'…']).join('\n');
       V.adminFeatureFlags(k,true,'AKTIF').then(function(){ out.push('✅ '+K[i][1]+' — dihidupkan'); },function(e){ out.push('⏭ '+K[i][1]+' — dilangkau: '+String(e.message||e).slice(0,140)); }).then(function(){ next(i+1); }); })(0); };
+  (function(){ var st=function(){ V.waktuOperasi('status').then(function(r){ var d=r.data||{}; if(d.b!=null){ $('opB').value=d.b; $('opT').value=d.t; } $('opO').textContent=d.on?('Suis HIDUP · '+d.label+' · sekarang '+(d.buka?'BUKA':'TUTUP')):'Suis waktuOperasi MATI — MYRIDERKU sentiasa menerima tempahan.'; }).catch(function(){}); };
+    $('opSave').onclick=function(){ var b=+$('opB').value, t=+$('opT').value; $('opO').textContent='…'; V.waktuOperasi('set',{buka:b,tutup:t}).then(function(r){ $('opO').textContent='Disimpan ✓ '+r.data.label; st(); },function(e){ $('opO').textContent=e.message; }); }; setTimeout(st,800); })();
   function load(k,on,conf){ $('msg').textContent='…'; return V.adminFeatureFlags(k,on,conf).then(function(r){ show(r); $('msg').textContent=k?'Disimpan ✓':''; },function(e){ $('msg').textContent=e.message; }); }
   $('list').addEventListener('click',function(ev){ var b=ev.target.closest('button[data-sgnow]'); if(!b) return;
     if(!confirm('Kira semula lencana Super Gerai untuk semua kedai sekarang (data pesanan 30 hari)?')) return;

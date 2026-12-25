@@ -677,6 +677,7 @@ exports.adminSetCustomerBlocked = onCall({ region: REGION }, async (req) => {
 
 const custGuard = require("./lib/custguard");
 exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
+  await operasi.wajibBuka();   // 🕖 di luar waktu operasi → ditolak dengan mesej jelas
   const uid=requireAuth(req), d=req.data||{}, src=d.order||{}, ci=d.contact||{}, orderId=cleanId(d.orderId);
   const text=(v,n)=>String(v==null?"":v).trim().slice(0,n);
   const point=p=>{const lat=Number(p&&p.lat),lng=Number(p&&p.lng);if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180)throw new HttpsError("invalid-argument","Lokasi tidak sah.");return{lat,lng,addr:text(p.addr,200)};};
@@ -753,7 +754,8 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
     return{ok:true,orderId,ref,price,status:"baru",payment:{status:order.payment.status,amountDue:order.payment.amountDue,payBy:order.payment.payBy}};
   }
   await dispatchApi.offer(orderId,order).catch(e=>console.error("dispatch offer",orderId,e));   // ditunggu: di Vercel kerja selepas jawapan boleh terhenti
-  return{ok:true,orderId,ref,price,status:"baru"};
+  const tiadaRider = (await operasi.riderOnline().catch(() => 1)) === 0;   // 🛵 jujur kepada pelanggan bila tiada Rider bertugas
+  return{ok:true,orderId,ref,price,status:"baru",tiadaRider};
 });
 
 
@@ -1014,7 +1016,15 @@ const feat = require("./features")(db, isAdmin, featChecks);
 const PERF_OFF = "Prestasi & Ranking dihentikan sementara oleh Pasukan MYRIDERKU.";
 exports.perfMe = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfMe(req); });
 exports.perfBoard = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfBoard(req); });
-exports.featureFlags = onCall({ region: REGION }, feat.api.featureFlags);
+/* 🕖 Waktu Operasi & 🚫 Batal Tanpa Rider (operasi.js; suis waktuOperasi & batalTanpaRider, lalai MATI). Sapuan malas berdikit ≤ 5 minit. */
+async function afterBatal(id) {   // selepas batal sistem/WhatsApp: tarik tawaran Rider + notifikasi app & WhatsApp (sekali sahaja setiap status)
+  const o = (await db.ref("orders/" + id).once("value")).val(); if (!o) return;
+  dispatchApi.clearOffers(String(id)).catch(() => {});
+  await Promise.all([push.onOrder(id, { status: "baru" }, o).catch(() => {}), wabot.onOrder(id, { status: "baru" }, o).catch(() => {})]);
+}
+const operasi = require("./operasi")(db, { feat, isAdmin, onBatal: afterBatal });
+exports.waktuOperasi = onCall({ region: REGION }, operasi.api);
+exports.featureFlags = onCall({ region: REGION }, async (req) => { await operasi.sapuMalas(); return feat.api.featureFlags(req); });
 /* Komuniti MYRIDERKU (modul berasingan; tiada kaitan dengan tempahan/pembayaran/wallet). */
 /* Notifikasi push telefon (FCM) — fail-closed sehingga Admin tetapkan kunci Web Push & aktifkan suis pushTelefon. */
 const push = require("./push")(db, isAdmin, feat);
@@ -1087,7 +1097,7 @@ exports.rajaJemput = onCall({ region: REGION }, require("./raja")(db, requireAut
 const untukM = require("./untuk")(db, requireAuth, isAdmin, { feat, push });
 exports.untukAnda = onCall({ region: REGION }, untukM.api.untukAnda);
 /* 📅 Peringatan Penting + 🤲 doa (ingat.js) — suis peringatanPenting, lalai MATI. Tiada wang. */
-const wabot = require("./wabot")(db, { feat, isAdmin });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
+const wabot = require("./wabot")(db, { feat, isAdmin, operasi, onBatal: afterBatal });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
 exports.waHook = onRequest({ region: REGION }, wabot.hook);
 exports.waPeti = onCall({ region: REGION }, wabot.api);
 exports.jemputDekat = onCall({ region: REGION }, require("./jemputdekat")(db, { feat, isAdmin }).api);   /* 🏪 Jemput Kedai Berhampiran (OpenStreetMap, suis jemputDekat, lalai MATI) */
@@ -1095,6 +1105,7 @@ exports.waSambung = onCall({ region: REGION }, wabot.sambung);   /* WhatsApp Plu
 exports.waOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => wabot.onOrder(e.params.id, e.data.before.val(), e.data.after.val()));
 const ingat = require("./ingat")(db, requireAuth, { feat, push });
 exports.peringatan = onCall({ region: REGION }, ingat.api);
+exports.operasiSapu = onSchedule({ schedule: "31 19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await operasi.sapu(true); });   // 🚫 sapuan harian selepas tutup (sandaran kepada sapuan malas)
 exports.ingatHarian = onSchedule({ schedule: "23 8 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await ingat.daily(Date.now()); });
 const ramal = require("./ramal")(db, requireAuth, { feat, push });   /* 📈 Ramalan Sibuk · 🗓️ Pelan Makan */
 exports.ramalanSibuk = onCall({ region: REGION }, ramal.ramalanSibuk);
@@ -1192,7 +1203,7 @@ const sibukApi = require("./sibuk")(db, requireAuth, { feat });
 exports.kedaiSibuk = onCall({ region: REGION }, sibukApi.kedaiSibuk);
 exports.resit = onCall({ region: REGION }, require("./resit")(db, requireAuth, { feat }).resit);
 const mk = require("./marketplace")(db, requireAuth, isAdmin, { feat, sibuk: sibukApi, kualiti, ebaucar: Object.assign({}, ebaucarM, { release: (o, v) => k1.releaseExternal(o, v, "ebaucar") }), beramai, cabutan: { noteAff: (...a) => cabutan.noteAff(...a) }, affVid, flash, voucher, troli, vip, borong: { forOrder: (a) => borong.forOrder(a) }, servis: { forOrder: (a) => servis.forOrder(a) }, hadiah: { forOrder: (a) => hadiah.forOrder(a), noteOrder: (i, o) => hadiah.noteOrder(i, o) }, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) }, katering: { forOrder: (a) => katering.forOrder(a), reserve: (...a) => katering.reserve(...a), release: (...a) => katering.release(...a), orderCancelled: (id) => katering.orderCancelled(id) } });   // jadual: ditakrif selepas grup (suis ciri)
-exports.createMarketplaceOrder = onCall({ region: REGION }, mk.createMarketplaceOrder);
+exports.createMarketplaceOrder = onCall({ region: REGION }, async (req) => { if (req.data && req.data.delivery === true) await operasi.wajibBuka(); return mk.createMarketplaceOrder(req); });   // 🕖 penghantaran ikut waktu operasi; Ambil Sendiri tidak terjejas
 // 🔁 Langganan Kedai: pra-pesanan harian dicipta melalui createMarketplaceOrder yang SAMA (harga/komisen/escrow tidak berubah)
 const langganan = require("./langganan")(db, requireAuth, isAdmin, { feat, push, createOrder: (r) => mk.createMarketplaceOrder(r) });
 exports.langganan = onCall({ region: REGION }, langganan.api.langganan);
