@@ -43,10 +43,36 @@ module.exports = (db, deps) => {
     return out;
   }
 
+  const GHOST = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl|(www\.)?google\.[a-z.]{2,6}|maps\.google\.[a-z.]{2,6})\//i;
+  /** Hurai pautan Google Maps: /place/<nama>/@lat,lng · !3dlat!4dlng · ?q=lat,lng · ?q=<nama>. Pautan pendek diikut (maks 3 lompatan, hos Google sahaja). */
+  async function gmap(url) {
+    if (!GHOST.test(url)) return { found: false, why: 'Tampal pautan Google Maps (maps.app.goo.gl atau google.com/maps).' };
+    let u = url;
+    for (let i = 0; i < 3 && /^https:\/\/(maps\.app\.goo\.gl|goo\.gl)\//i.test(u) && fetchF; i++) {
+      try { const r = await fetchF(u, { method: 'GET', redirect: 'manual' }); const loc = r.headers && r.headers.get && r.headers.get('location'); if (!loc || !GHOST.test(loc)) break; u = loc; } catch (e) { break; }
+    }
+    let s = u; try { s = decodeURIComponent(u); } catch (_) {}
+    let lat = null, lng = null, m;
+    if ((m = /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(s))) { lat = +m[1]; lng = +m[2]; }
+    else if ((m = /@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(s))) { lat = +m[1]; lng = +m[2]; }
+    else if ((m = /[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/.exec(s))) { lat = +m[1]; lng = +m[2]; }
+    let name = '';
+    if ((m = /\/place\/([^/@?]+)/.exec(s))) name = m[1];
+    else if ((m = /[?&](?:q|query)=([^&]+)/.exec(s)) && !/^-?\d+\.\d+,/.test(m[1])) name = m[1];
+    name = clean(name.replace(/\+/g, ' ').split(',')[0], 60);
+    const okL = lat != null && lat > 0.5 && lat < 7.6 && lng > 99.5 && lng < 119.5;
+    if (!name && !okL) return { found: false, why: 'Nama atau lokasi kedai tidak dapat dibaca dari pautan ini. Isi secara manual.' };
+    return { found: true, name, lat: okL ? lat : null, lng: okL ? lng : null };
+  }
   async function api(req) {
     const uid = req && req.auth && req.auth.uid; if (!uid) throw new HttpsError('unauthenticated', 'Log masuk dahulu.');
-    if (!(feat && await feat.isOn('jemputDekat'))) return { ok: true, on: false };
     const d = (req && req.data) || {}, op = String(d.op || 'cari');
+    if (op === 'gmap') {   // 📍 pautan Google Maps yang ditampal pengguna → nama & lokasi kedai (tiada API berbayar; ikut redirect pautan pendek sahaja)
+      if (!(feat && (await feat.isOn('jemputDekat') || await feat.isOn('jemputPeniaga')))) return { ok: true, on: false };
+      if (!(await had(uid, 'gmap', 30))) throw new HttpsError('resource-exhausted', 'Had hari ini telah dicapai.');
+      return Object.assign({ ok: true, on: true }, await gmap(String(d.url || '').trim().slice(0, 600)));
+    }
+    if (!(feat && await feat.isOn('jemputDekat'))) return { ok: true, on: false };
     if (op === 'on') return { ok: true, on: true };
     if (op === 'cari') {
       const lat = +(+d.lat).toFixed(3), lng = +(+d.lng).toFixed(3);
@@ -90,5 +116,5 @@ module.exports = (db, deps) => {
     }
     throw new HttpsError('invalid-argument', 'Op tidak sah.');
   }
-  return { api, nombor };
+  return { api, nombor, gmap };
 };

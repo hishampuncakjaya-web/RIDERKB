@@ -126,9 +126,9 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     await tx(db.ref('grow/candKey/' + a + '/' + k), (c) => { cid = c || newId; return cid; });
     const now = Date.now();
     await tx(db.ref('grow/cand/' + cid), (c) => {
-      if (c) { c.updatedAt = now; if (!c.geo && geo) c.geo = geo; if (!c.pc && extra.pc) { c.pc = extra.pc; c.town = extra.town || null; } if (extra.scoutBy && !c.scoutBy) { c.scoutBy = extra.scoutBy; c.scoutN = extra.scoutN; c.scoutRole = extra.scoutRole; } return c; }
+      if (c) { c.updatedAt = now; if (!c.geo && geo) c.geo = geo; if (!c.pc && extra.pc) { c.pc = extra.pc; c.town = extra.town || null; } if (extra.scoutBy && !c.scoutBy) { c.scoutBy = extra.scoutBy; c.scoutN = extra.scoutN; c.scoutRole = extra.scoutRole; } if (extra.tel && !c.tel) c.tel = extra.tel; return c; }
       return { name, nameKey: k, cat: CATS[cat] ? cat : 'lain', area, geo: geo || null, pc: extra.pc || null, town: extra.town || null, src: { orders: 0, misses: 0, supporters: 0, suggest: srcKey === 'suggest' ? 1 : 0, scout: srcKey === 'scout' ? 1 : 0 }, status: 'semakan', by: by || null,
-        scoutBy: extra.scoutBy || null, scoutN: extra.scoutN || null, scoutRole: extra.scoutRole || null, createdAt: now, updatedAt: now };
+        scoutBy: extra.scoutBy || null, scoutN: extra.scoutN || null, scoutRole: extra.scoutRole || null, tel: extra.tel || null, createdAt: now, updatedAt: now };
     });
     return cid;
   }
@@ -147,7 +147,8 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     return { id, name: c.name, cat: c.cat, catN: CATS[c.cat] || CATS.lain, area: c.area, status: c.status,
       supporters: (s.supporters || 0) >= C.supportShow ? s.supporters : null,   // bawah ambang: tidak dipaparkan
       hot: (s.orders || 0) + (s.misses || 0) + (s.supporters || 0), mine: !!mine, pc: c.pc || null, town: c.town || null,
-      scoutN: c.status !== 'semakan' && c.scoutN ? c.scoutN : null };
+      scoutN: c.status !== 'semakan' && c.scoutN ? c.scoutN : null,
+      wa: c.status !== 'semakan' && /^601\d{8,9}$/.test(c.tel || '') ? c.tel : null, tel: c.status !== 'semakan' && c.tel ? '+' + c.tel : null };   // nombor PERNIAGAAN (dari Scout, disemak Admin) untuk butang jemput
   }
 
   /* ---------- Kedai Dicari: pesanan Tempah selesai (dipanggil selepas Rider tekan Selesai) ---------- */
@@ -309,8 +310,9 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     const lat = Number(d.lat), lng = Number(d.lng);
     const geo = Number.isFinite(lat) && Number.isFinite(lng) && lat > 0.5 && lat < 7.6 && lng > 99.5 && lng < 119.5 ? { lat: Math.round(lat * 200) / 200, lng: Math.round(lng * 200) / 200 } : null;
     const town = clean(d.town, 30).replace(/[^A-Za-z .'-]/g, '').trim() || null;
+    let tel = String(d.tel || '').replace(/\D/g, ''); if (tel.startsWith('0')) tel = '6' + tel; tel = /^60\d{8,10}$/.test(tel) ? tel : null;   // nombor perniagaan (pilihan)
     const sn = role === 'vendor' ? clean(((await val('vshops/' + uid)) || {}).name || v.shop || 'Kedai MYRIDERKU', 30) : short(r.name, 'Rider');
-    const cid = await upsert(name, stateFromPostcode(pc), CATS[d.cat] ? d.cat : 'lain', geo, 'scout', uid, { pc, town, scoutBy: uid, scoutN: sn, scoutRole: role });
+    const cid = await upsert(name, stateFromPostcode(pc), CATS[d.cat] ? d.cat : 'lain', geo, 'scout', uid, { pc, town, scoutBy: uid, scoutN: sn, scoutRole: role, tel });
     await log('scout', { cid, by: uid, role }); stat('scout');
     const c = await val('grow/cand/' + cid);
     return { ok: true, id: cid, status: c.status, review: c.status === 'semakan', mine: c.scoutBy === uid };
@@ -396,7 +398,7 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
       const all = (await val('grow/cand')) || {}, st = d.status ? String(d.status) : null;
       const rows = await Promise.all(Object.entries(all).filter(([, c]) => c && (!st || c.status === st)).map(async ([id, c]) => {
         const v = c.vendorUid ? await val('vendors/' + c.vendorUid) : null;
-        return { id, name: c.name, cat: c.cat, area: c.area, status: c.status, src: c.src || {}, geo: c.geo || null, createdAt: c.createdAt, updatedAt: c.updatedAt, vendorUid: c.vendorUid || null, vendorApproved: !!(v && v.approved === true), mergedInto: c.mergedInto || null, pc: c.pc || null, town: c.town || null, scoutN: c.scoutN || null, scoutRole: c.scoutRole || null, invitedBy: c.invitedBy ? { n: c.invitedBy.n || null, role: c.invitedBy.role || null } : null };
+        return { id, name: c.name, cat: c.cat, area: c.area, status: c.status, src: c.src || {}, geo: c.geo || null, createdAt: c.createdAt, updatedAt: c.updatedAt, vendorUid: c.vendorUid || null, vendorApproved: !!(v && v.approved === true), mergedInto: c.mergedInto || null, pc: c.pc || null, town: c.town || null, scoutN: c.scoutN || null, scoutRole: c.scoutRole || null, tel: c.tel || null, invitedBy: c.invitedBy ? { n: c.invitedBy.n || null, role: c.invitedBy.role || null } : null };
       }));
       rows.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
       return { ok: true, rows: rows.slice(0, 300), states: STATES, cfg: await cfg(), flags: { kedaiDicari: await on('kedaiDicari'), sokongKedai: await on('sokongKedai'), jemputPeniaga: await on('jemputPeniaga'), kadViral: await on('kadViral'), cabaranKawasan: await on('cabaranKawasan'), iklanJejak: await on('iklanJejak') } };

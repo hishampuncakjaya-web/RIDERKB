@@ -7,15 +7,15 @@ const db = admin.database();
 const results = []; const expect = (c, m) => { if (!c) throw new Error(m || 'gagal'); };
 const T = async (n, f) => { try { await f(); results.push(['PASS', n]); } catch (e) { results.push(['FAIL', n, e.message]); } };
 const fails = async (p, code) => { try { await p; } catch (e) { if (!code || String(e.code || e.message).includes(code)) return; throw e; } throw new Error('sepatutnya gagal'); };
-let ON = true, SENT = null;
+let ON = true, PEN = false, SENT = null;
 const OSM = { elements: [
   { type: 'node', id: 1, lat: 6.1201, lon: 102.2401, tags: { name: 'Nasi Kerabu Kak Yah', amenity: 'restaurant', phone: '+60 13-912 3456', email: 'kakyah@contoh.my' } },
   { type: 'way', id: 2, center: { lat: 6.125, lon: 102.245 }, tags: { name: 'Farmasi Sihat', amenity: 'pharmacy', phone: '09-748 1234', website: 'https://farmasi.contoh.my' } },
   { type: 'node', id: 3, lat: 6.121, lon: 102.241, tags: { name: 'Kedai Runcit Pak Mat', shop: 'convenience' } },
   { type: 'node', id: 4, lat: 6.1202, lon: 102.2402, tags: { name: 'Kopitiam Sedia Ada', amenity: 'cafe', phone: '0129998888' } },
   { type: 'node', id: 5, lat: 6.1203, lon: 102.2403, tags: { name: 'Nasi Kerabu Kak Yah', amenity: 'restaurant' } } ] };
-const fetchStub = async (url, o) => { SENT = { url, body: decodeURIComponent(String(o.body).slice(5)) }; return { ok: true, status: 200, json: async () => OSM }; };
-const M = require('../jemputdekat.js')(db, { feat: { isOn: async (k) => k === 'jemputDekat' && ON }, fetch: fetchStub });
+const fetchStub = async (url, o) => { if (/goo\.gl/.test(url)) return { headers: { get: () => 'https://www.google.com/maps/place/Kedai+Kek+Ana,+Kota+Bharu/@6.12,102.24,17z/data=!3d6.1205!4d102.2406' } }; SENT = { url, body: decodeURIComponent(String(o.body).slice(5)) }; return { ok: true, status: 200, json: async () => OSM }; };
+const M = require('../jemputdekat.js')(db, { feat: { isOn: async (k) => (k === 'jemputDekat' && ON) || (k === 'jemputPeniaga' && PEN) }, fetch: fetchStub });
 const call = (uid, data) => M.api({ auth: uid ? { uid } : null, data });
 (async () => {
   await db.ref().set(null);
@@ -48,6 +48,12 @@ const call = (uid, data) => M.api({ auth: uid ? { uid } : null, data });
     await fails(call('U9', { op: 'cari', lat: 6.12, lng: 102.24 }), 'resource-exhausted');
     for (let i = 0; i < 20; i++) await call('U8', { op: 'jemput', id: 'n' + (100 + i) });
     await fails(call('U8', { op: 'jemput', id: 'n999' }), 'resource-exhausted');
+  });
+  await T('Pautan Google Maps: pautan pendek → nama & lokasi; hos bukan Google ditolak; jalan walau suis jemputDekat MATI jika Jemput Peniaga HIDUP', async () => {
+    let r = await call('U5', { op: 'gmap', url: 'https://maps.app.goo.gl/AbC123' });
+    expect(r.found && r.name === 'Kedai Kek Ana' && r.lat === 6.1205 && r.lng === 102.2406, JSON.stringify(r));
+    r = await call('U5', { op: 'gmap', url: 'https://contoh.com/maps/place/X/@6.1,102.2' }); expect(r.found === false);
+    ON = false; PEN = true; r = await call('U5', { op: 'gmap', url: 'https://www.google.com/maps?q=6.1,102.2' }); expect(r.on && r.found && r.lat === 6.1); PEN = false; ON = true;
   });
   for (const r of results) console.log((r[0] === 'PASS' ? '  PASS  ' : '  FAIL  ') + r[1] + (r[2] ? '\n      ' + r[2] : ''));
   const p = results.filter((r) => r[0] === 'PASS').length; console.log(`\nJUMLAH JEMPUT KEDAI BERHAMPIRAN: ${p}/${results.length} PASS`);

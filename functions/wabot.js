@@ -27,6 +27,16 @@ const NIAT = [
 /* Sapaan mesra: jawab salam customer & sebut nama panggilan (dari profil WhatsApp, huruf sahaja) */
 const panggil = (name) => { const w = String(name || '').trim().split(/\s+/)[0] || ''; return /^[A-Za-z]{2,15}$/.test(w) ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : ''; };
 const sapa = (body, name) => { const nm = panggil(name); return (/salam|assalam|slm\b/i.test(body) ? 'Waalaikumussalam' : /\b(hai|hi|hello|helo|hey)\b/i.test(body) ? 'Hai' : 'Assalamualaikum') + ' BOSS' + (nm ? ' ' + nm : '') + ' 😊'; };   // panggilan mesra BOSS (tiada teka jantina)
+const pilih = (a) => a[Math.floor(Math.random() * a.length)];
+/** Skrip jemputan kedai (Hook → Problem → Agitate → Relatable → Solution → CTA), ayat rawak setiap kali. Tiada harga. */
+const jemputTeks = (nm, base) => [
+  pilih(['Assalamualaikum ' + nm + ' 😊 Saya orang sekitar kawasan kedai ni.', 'Assalamualaikum 👋 Saya tinggal berdekatan ' + nm + '.', 'Salam ' + nm + ' 🙂 Saya penduduk kawasan sini & selalu nampak kedai ni.']),
+  pilih(['Sekarang ramai orang lebih suka order dari rumah berbanding keluar sendiri.', 'Kadang-kadang kita sibuk, hujan atau tak ada kenderaan untuk keluar membeli.', 'Ramai pelanggan sekarang nak semua cepat & senang — order dari telefon je.']),
+  pilih(['Kalau kedai tak ada penghantaran, pelanggan berdekatan pun boleh terlepas ke kedai lain.', 'Sayang kalau pelanggan sekitar beli jauh hanya sebab tak ada servis hantar.', 'Tanpa penghantaran, banyak pesanan pergi ke kedai yang lebih jauh.']),
+  pilih(['Saya sendiri pun pernah alami benda yang sama.', 'Jiran-jiran saya pun selalu cakap macam tu.', 'Saya yakin ramai orang sekitar sini rasa sama.']),
+  pilih(['Sekarang ada *MYRIDERKU* — app penghantaran rider tempatan. ', 'Ada *MYRIDERKU*, rider tempatan kita. ', '*MYRIDERKU* boleh bantu. ']) + pilih(['Pelanggan order dalam app, rider tempatan ambil di kedai & hantar terus ke pelanggan 🛵', 'Kedai terima pesanan dalam app, rider tempatan uruskan penghantaran 🛵', 'Pesanan masuk terus dalam app, kedai sediakan barang, rider hantar 🛵']) + ' Pendaftaran kedai percuma.',
+  pilih(['Kalau ' + nm + ' sertai, senang saya & pelanggan lain order 😊', 'Jom sertai, moga lebih ramai pelanggan sampai ke ' + nm + ' 🤲', 'Harap ' + nm + ' sudi cuba — semoga murah rezeki 🤲']) + '\n👉 Daftar percuma: ' + base + 'vendor.html?src=jemput (tekan *Daftar vendor baru*)'
+].join('\n\n');
 const LANGKAH = 'Nak tempah? Mudah je 👇\n1️⃣ Tekan butang *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL (boleh cari nama kedai/alamat)\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami terus hantar pautan: tulis barang, semak caj & tekan Sahkan ✅';
 const HANDOFF = /\b(admin|aduan|komplen|refund|pulang(kan)? duit|tipu|scam|kecemasan|tolong cepat|kerjasama|tajaan|taja|iklan|affiliate|partner|usahasama|kolaborasi)\b/i;   // perlu keputusan pemilik
 
@@ -180,6 +190,16 @@ module.exports = (db, deps) => {
         await reply(hit.length ? '🛍️ ' + hit.map(([k, v]) => '*' + clean(v.name, 60) + '*\n👉 ' + base + 'customer-shop.html?kedai=' + encodeURIComponent(k)).join('\n\n') + '\n\nPilih menu, masuk troli & Sahkan. Rider hantar terus 🛵'
           : 'Maaf, kedai "' + clean(mn[1], 40) + '" tidak dijumpai 🙏 Lihat semua kedai 👉 ' + base + 'customer-shop.html', true);
         return hit.length ? 'menu' : 'menu-tiada';
+      }
+      /* JEMPUT <nama kedai> → mesej jemputan siap (ayat rawak) untuk pengguna majukan sendiri kepada pemilik kedai dari telefon mereka */
+      const jm = /^\s*jemput\s+(.{2,60})$/i.exec(raw.trim());
+      if (isPlus && jm) {
+        const nm = clean(jm[1].trim(), 60), w = nm.toLowerCase(), all = (await val('vshops')) || {}, arch = (await val('settings/vendorArchive')) || {};
+        const ada = Object.entries(all).find(([k, v]) => v && v.name && v.suspended !== true && !arch[k] && String(v.name).toLowerCase() === w);
+        if (ada) { await reply('😊 *' + clean(ada[1].name, 60) + '* sudah ada dalam MYRIDERKU!\n👉 ' + base + 'customer-shop.html?kedai=' + encodeURIComponent(ada[0]), true); return 'jemput-ada'; }
+        await reply('Terima kasih BOSS sudi bantu jemput *' + nm + '* 🤝\nSalin / majukan (forward) mesej di bawah kepada pemilik kedai dari WhatsApp BOSS sendiri 👇', true);
+        await send(waId, jemputTeks(nm, base));
+        return 'jemput';
       }
       /* 1) Mesej ringkasan pesanan dari app (ada pautan Jejak) → sudah dalam sistem; rekod sahaja, tiada tempahan pendua */
       const ord = ORDER.exec(raw);
