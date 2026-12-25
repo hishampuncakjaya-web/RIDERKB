@@ -66,6 +66,10 @@ const P = '60123456789';
     const P3 = '60191111111'; await post(msg(P3, { type: 'text', text: { body: 'berapa caj hantar barang' } })); expect(/Assalamualaikum/.test(SENT[n0 + 3].text.body) && /SEBELUM/.test(SENT[n0 + 3].text.body), 'teks pertama: sapa + jawab');
     await post(msg(P3, { type: 'location', location: { latitude: 5.1, longitude: 100.1 } })); await post(msg(P3, { type: 'text', text: { body: 'ok' } })); expect(/lokasi HANTAR/.test(SENT[SENT.length - 1].text.body), 'selepas AMBIL: ingatkan HANTAR');
     expect(!/RM\s?\d/.test(SENT.slice(n0).map((x) => x.text.body).join(' ')), 'tiada harga rekaan');
+    const P4 = '60192222222'; await post(msg(P4, { type: 'text', text: { body: 'hai' } })); await post(msg(P4, { type: 'text', text: { body: 'boleh terangkan?' } }));
+    expect(/Caranya mudah/.test(SENT[SENT.length - 1].text.body), 'terangkan → cara guna');
+    FAIL = { error: { code: 190, message: 'Invalid OAuth access token' } }; await post(msg(P4, { type: 'text', text: { body: 'macam mana bayar' } }));
+    const e4 = (await call('ADM', { op: 'senarai' })).rows.find((x) => x.phone === P4).err || ''; expect(/#190/.test(e4), 'gagal balas direkod: ' + e4);
   });
   await T('Aduan / "admin" → ditanda serah kepada admin', async () => {
     await post(msg('60177777777', { type: 'text', text: { body: 'saya nak buat aduan, nak refund' } }));

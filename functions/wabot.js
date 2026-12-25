@@ -20,6 +20,7 @@ const NIAT = [
   [/\b(bayar|tunai|cash|online|fpx|transfer|qr)\b/i, 'Boleh bayar Tunai kepada rider atau Bayar Online. Pilih di skrin bayaran dalam app 💳'],
   [/\b(kawasan|area|luar|jauh|negeri|liputan)\b/i, 'Masukkan lokasi dalam app, sistem akan semak liputan & caj dengan tepat untuk anda.'],
   [/\b(terima ?kasih|thanks?|tq|tenkiu)\b/i, 'Sama-sama 😊 MYRIDERKU sentiasa sedia membantu!'],
+  [/\b(apa|terang|terangkan|macam ?mana|camne|cara|guna|servis|perkhidmatan|info|tolong|bantu)\b/i, 'MYRIDERKU ialah perkhidmatan ambil & hantar barang di kawasan anda 🛵\nCaranya mudah:\n1️⃣ Kongsi lokasi AMBIL (📎 → Lokasi)\n2️⃣ Kongsi lokasi HANTAR\n3️⃣ Tekan pautan yang kami hantar, isi barang & semak caj\n4️⃣ Tekan Sahkan, rider dicari automatik & anda boleh jejak secara langsung'],
 ];
 const HANDOFF = /\b(admin|aduan|komplen|refund|pulang(kan)? duit|tipu|scam|kecemasan|tolong cepat)\b/i;
 
@@ -60,7 +61,12 @@ module.exports = (db, deps) => {
     const seen = await db.ref('wa/seen/' + String(m.id || '').replace(/[.#$/[\]]/g, '_').slice(0, 120)).transaction((v) => (v ? undefined : t));
     if (!seen.committed) return 'ulang';
     const sid = sidOf(waId); if (await val('wa/blok/' + sid)) return 'disekat';
-    const mode = (await val('settings/waBot/mode')) === 'dengar' ? 'dengar' : 'balas'   /* lalai AUTO; admin boleh tukar ke dengar */, reply = async (s) => (mode === 'balas' ? send(waId, s) : null);
+    const mode = (await val('settings/waBot/mode')) === 'dengar' ? 'dengar' : 'balas'   /* lalai AUTO; admin boleh tukar ke dengar */, reply = async (txt) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
+      if (mode !== 'balas') return null;
+      const r = await send(waId, txt), id = s && (s.q || s.tq);
+      if (!r.ok && id) await db.ref('wa/q/' + id).update({ err: r.why || ('http ' + r.status) }).catch(() => {});
+      return r;
+    };
     const ref = db.ref('wa/s/' + sid); let s = (await val('wa/s/' + sid)) || {};
     if (s.at && t - s.at > 3 * 3600e3) s = {};   // sesi tamat selepas 3 jam
     const name = clean(contact && contact.profile && contact.profile.name, 60);
@@ -90,7 +96,8 @@ module.exports = (db, deps) => {
       else if (s.pk) next = '✔ Lokasi AMBIL sudah diterima. Sekarang kongsi lokasi HANTAR (📎 → Lokasi), kami terus sediakan pautan tempahan siap 😊';
       else next = 'Kongsi lokasi AMBIL (📎 → Lokasi), kemudian lokasi HANTAR. Kami terus sediakan pautan tempahan siap untuk anda 😊';
       if (n === 4 && s.q) next = '';   // terima kasih selepas pautan dihantar: cukup ucapan sahaja
-      await reply([n >= 0 ? (n === 4 ? ans : ans) : 'Terima kasih kerana menghubungi MYRIDERKU 🛵', next].filter(Boolean).join('\n\n'));
+      const r = await reply([n >= 0 ? ans : 'Terima kasih kerana menghubungi MYRIDERKU 🛵', next].filter(Boolean).join('\n\n'));
+      if (!r || !r.ok) return;   // gagal hantar: jangan kira sebagai sudah dibalas
       if (n >= 0) { s.li = n; s.liAt = t; } else s.nAt = t;
       await ref.set(s);
     };
