@@ -94,13 +94,20 @@ const P = '60123456789';
     expect(SENT.length === n0 + 1 && /Selamat datang/.test(SENT[n0].text.body) && SENT[n0].btn && !/pk=/.test(SENT[n0].text.body), 'sapaan baharu');
     const rows = (await call('ADM', { op: 'senarai' })).rows.filter((x) => x.phone === P8); expect(rows.length === 2, 'entri baharu dicipta');
   });
+  await T('Kes perlu keputusan: bot minta telefon pemilik (nombor dari tetapan); nombor tidak sah ditolak', async () => {
+    FAIL = null; let e0 = ''; try { await call('ADM', { op: 'tel', v: '12ab' }); } catch (e) { e0 = e.message; } expect(/tidak sah/.test(e0), 'tolak');
+    await call('ADM', { op: 'tel', v: '011-3990 0099' }); expect((await call('ADM', { op: 'senarai' })).tel === '01139900099', 'simpan');
+    const n0 = SENT.length; await post(msg('60197777777', { type: 'text', text: { body: 'saya nak refund' } }));
+    expect(SENT.length === n0 + 1 && /panggilan telefon biasa/.test(SENT[n0].text.body) && /011-3990 0099/.test(SENT[n0].text.body), 'minta telefon');
+    await call('ADM', { op: 'tel', v: '' });
+  });
   await T('Mod LOKASI SAHAJA: teks senyap (Meta AI jawab), lokasi & pautan tetap dihantar', async () => {
     FAIL = null; await call('ADM', { op: 'mod', v: 'lokasi' }); const P5 = '60193333333', n0 = SENT.length;
     await post(msg(P5, { type: 'text', text: { body: 'salam, berapa harga' } }));
     expect(SENT.length === n0, 'teks tidak dibalas bot');
     await post(msg(P5, { type: 'location', location: { latitude: 6.12, longitude: 102.24 } }));
-    expect(SENT.length === n0, 'lokasi AMBIL: bot senyap (Meta AI layan)');
-    await post(msg(P5, { type: 'text', text: { body: 'ok' } })); expect(SENT.length === n0, 'teks selepas AMBIL senyap');
+    expect(/Lokasi AMBIL diterima/.test(SENT[SENT.length - 1].text.body), 'ack AMBIL');
+    await post(msg(P5, { type: 'text', text: { body: 'ok' } })); expect(SENT.length === n0 + 1, 'teks selepas AMBIL senyap');
     await post(msg(P5, { type: 'location', location: { latitude: 6.13, longitude: 102.25 } }));
     expect(/pk=/.test(SENT[SENT.length - 1].text.body), 'pautan tempahan dihantar');
     const r = (await call('ADM', { op: 'senarai' })); expect(r.mode === 'lokasi' && r.rows.find((x) => x.phone === P5).st === 'dihantar', 'mode/st');

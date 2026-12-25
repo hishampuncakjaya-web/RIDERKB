@@ -72,7 +72,7 @@ module.exports = (db, deps) => {
     if (!seen.committed) return 'ulang';
     const sid = sidOf(waId); if (await val('wa/blok/' + sid)) return 'disekat';
     await db.ref('wa/last/' + sid).set(t);   // masa mesej terakhir customer (tetingkap 24 jam Meta untuk balasan admin)
-    const mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas'   /* lalai AUTO; 'lokasi' = bot HANYA hantar pautan bila AMBIL & HANTAR lengkap (selainnya Meta AI); 'dengar' = rekod sahaja */, reply = async (txt, loc, btn) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
+    const mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas'   /* lalai AUTO; 'lokasi' = bot urus mesej LOKASI sahaja (AMBIL → minta HANTAR → pautan); semua teks oleh Meta AI; 'dengar' = rekod sahaja */, reply = async (txt, loc, btn) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
       if (!(mode === 'balas' || (mode === 'lokasi' && loc))) return null;
       const r = await send(waId, txt, btn), id = s && (s.q || s.tq);
       if (!r.ok && id) await db.ref('wa/q/' + id).update({ err: r.why || ('http ' + r.status) }).catch(() => {});
@@ -88,7 +88,7 @@ module.exports = (db, deps) => {
     /* lokasi (dari butang Lokasi WhatsApp ATAU pautan Google Maps dalam teks) */
     const lokasi = async (L) => {
       if (!(Math.abs(L.lat) <= 90 && Math.abs(L.lng) <= 180) || (L.lat === 0 && L.lng === 0)) return 'abai';
-      if (!s.pk || s.q) { const tq = !s.q && s.tq ? s.tq : null; s = tq ? { pk: L, at: t, tq } : { pk: L, at: t }; await ref.set(s); await reply('✔ Lokasi AMBIL diterima.\n\n2️⃣ Sekarang tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR (boleh cari nama tempat atau alih pin di peta).', false, true); return 'pk'; }   // mod LOKASI: senyap (Meta AI yang ingatkan HANTAR); bot hanya hantar pautan bila AMBIL & HANTAR lengkap
+      if (!s.pk || s.q) { const tq = !s.q && s.tq ? s.tq : null; s = tq ? { pk: L, at: t, tq } : { pk: L, at: t }; await ref.set(s); await reply('✔ Lokasi AMBIL diterima.\n\n2️⃣ Sekarang tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR (boleh cari nama tempat atau alih pin di peta).', true, true); return 'pk'; }   // semua mesej lokasi diurus bot (mod AUTO & LOKASI)
       s.dk = L; s.at = t;
       if (s.tq) { await db.ref('wa/q/' + s.tq).update({ pk: s.pk, dk: L, teks: null, at: t, name: name || null }); s.q = s.tq; delete s.tq; }
       else { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, pk: s.pk, dk: L, n: '', at: t, st: 'baru' }); s.q = q.key; }
@@ -99,6 +99,10 @@ module.exports = (db, deps) => {
         return 'dk-auto';
       }
       return 'dk';
+    };
+    const hoTxt = async () => {   // kes aduan / perlu keputusan pemilik: minta customer telefon terus (nombor dari tetapan Admin)
+      const tel = String((await val('settings/waBot/tel')) || '').replace(/\D/g, '');
+      return tel ? 'Terima kasih 🙏 Perkara ini perlu keputusan pemilik MYRIDERKU sendiri. Mohon hubungi terus melalui *panggilan telefon biasa* di ' + tel.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2 $3') + '. Admin juga akan membalas di sini secepat mungkin. Kami hargai kesabaran anda 😊' : 'Baik, admin kami akan membalas anda sebentar lagi 🙏';
     };
     /* pujuk: jawab niat + ingatkan langkah seterusnya. Elak spam: niat sama tidak diulang dalam 2 minit; peringatan umum sekali setiap 10 minit */
     const pujuk = async (body) => {
@@ -136,13 +140,13 @@ module.exports = (db, deps) => {
         else if (rest) { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, n: rest, at: t, st: 'baru', teks: true }); s.tq = q.key; await ref.set(s); }
         return r === 'abai' ? 'abai' : 'pautan-' + r;
       }
-      if (s.q) { await nota(s.q, body); if (HANDOFF.test(body)) await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); else await pujuk(body); return 'nota'; }
+      if (s.q) { await nota(s.q, body); if (HANDOFF.test(body)) await reply(await hoTxt()); else await pujuk(body); return 'nota'; }
       /* 3) Teks sebelum lokasi → rekod di Peti Masuk (satu entri setiap sesi) supaya admin nampak semua yang menghubungi */
-      if (s.tq) { await nota(s.tq, body); s.at = t; await ref.set(s); if (HANDOFF.test(body)) await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); else await pujuk(body); return 'teks'; }
+      if (s.tq) { await nota(s.tq, body); s.at = t; await ref.set(s); if (HANDOFF.test(body)) await reply(await hoTxt()); else await pujuk(body); return 'teks'; }
       const q = db.ref('wa/q').push(), ho = HANDOFF.test(body);
       await q.set(Object.assign({ sid, phone: waId, name, n: body, at: t, st: 'baru', teks: true }, ho ? { ho: true } : {}));
       s = Object.assign(s.pk ? s : {}, { at: t, tq: q.key }); await ref.set(s);
-      if (ho) { await reply('Baik, admin kami akan membalas anda sebentar lagi 🙏'); return 'admin'; }
+      if (ho) { await reply(await hoTxt()); return 'admin'; }
       if (s.pk) { await pujuk(body); return 'teks'; }
       const ni = NIAT.findIndex((x) => x[0].test(body));
       await reply('Assalamualaikum 👋 Selamat datang ke *MYRIDERKU* 🛵\nKami ambil & hantar barang, makanan & dokumen di kawasan anda.' + (ni >= 0 ? '\n\n' + NIAT[ni][1] : '') + '\n\n*Tempah dalam 3 langkah mudah:*\n1️⃣ Tekan butang *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL (boleh cari nama kedai/alamat)\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami terus hantar pautan: tulis barang, semak caj & tekan Sahkan ✅', false, true);
@@ -188,7 +192,12 @@ module.exports = (db, deps) => {
     if (op === 'senarai') {
       const all = (await val('wa/q')) || {}, last = (await val('wa/last')) || {}, mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas';
       const rows = Object.entries(all).map(([k, q]) => Object.assign({ id: k, link: (q.pk || q.dk) ? linkOf(q) : null, lastIn: last[q.sid] || null }, q)).sort((a, b) => b.at - a.at).slice(0, 60);
-      return { ok: true, rows, mode, on: await on(), ready: !!(env.WA_ACCESS_TOKEN && env.WA_PHONE_NUMBER_ID && env.WA_APP_SECRET && env.WA_VERIFY_TOKEN && !/BELUM|^x$/.test(env.WA_ACCESS_TOKEN)) };
+      return { ok: true, rows, mode, tel: (await val('settings/waBot/tel')) || '', on: await on(), ready: !!(env.WA_ACCESS_TOKEN && env.WA_PHONE_NUMBER_ID && env.WA_APP_SECRET && env.WA_VERIFY_TOKEN && !/BELUM|^x$/.test(env.WA_ACCESS_TOKEN)) };
+    }
+    if (op === 'tel') {   // nombor telefon pemilik untuk kes perlu keputusan ('' = tiada; bot guna "admin akan membalas")
+      const v = String(d.v || '').replace(/\D/g, '').replace(/^60/, '0');
+      if (v && !/^0\d{8,10}$/.test(v)) throw new HttpsError('invalid-argument', 'Nombor telefon tidak sah (contoh 0123456789).');
+      await db.ref('settings/waBot/tel').set(v || null); return { ok: true };
     }
     if (op === 'mod') { await db.ref('settings/waBot/mode').set(['balas', 'lokasi'].includes(d.v) ? d.v : 'dengar'); return { ok: true }; }
     const q = id && await val('wa/q/' + id); if (!q) throw new HttpsError('not-found', 'Tiada.');

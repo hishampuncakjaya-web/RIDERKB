@@ -24,9 +24,10 @@ input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10
   <div id="pst" class="mut" style="margin-top:8px">Memuatkan…</div>
   <div id="pmode" style="margin-top:8px;display:none"><label style="margin:0">⚡ Mod bot WhatsApp</label><select id="pmod" style="width:auto;max-width:100%">
     <option value="balas">AUTO PENUH — bot jawab soalan, pujuk & hantar pautan tempahan</option>
-    <option value="lokasi">LOKASI SAHAJA — bot hanya hantar pautan bila AMBIL & HANTAR diterima; selainnya Meta AI</option>
+    <option value="lokasi">LOKASI SAHAJA — bot urus mesej lokasi & pautan; semua teks dijawab Meta AI</option>
     <option value="dengar">REKOD SAHAJA — bot senyap; admin tekan Hantar pautan</option>
-  </select><div class="mut">Guna <b>LOKASI SAHAJA</b> bila Meta AI (Agent response) dihidupkan supaya customer tidak dapat 2 balasan. Customer sahkan sendiri dalam app (caj dipaparkan di sana) → rider dicari automatik.</div></div>
+  </select>
+  <label style="margin:10px 0 0">📞 Nombor untuk customer telefon (kes aduan / perlu keputusan pemilik)</label><div style="display:flex;gap:6px"><input id="ptel" inputmode="tel" maxlength="15" placeholder="cth 0123456789 (kosong = admin balas di sini)" style="flex:1"><button class="btn o" id="ptelS" type="button" style="width:auto">Simpan</button></div><div class="mut" style="font-size:12px">Bot minta customer buat <b>panggilan telefon biasa</b> ke nombor ini. Pastikan nombor ini sentiasa diangkat.</div><div class="mut">Guna <b>LOKASI SAHAJA</b> bila Meta AI (Agent response) dihidupkan supaya customer tidak dapat 2 balasan. Customer sahkan sendiri dalam app (caj dipaparkan di sana) → rider dicari automatik.</div></div>
   <div id="plist" style="margin-top:10px"></div>
 </div>
 <div class="card">
@@ -113,7 +114,7 @@ input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10
   var mp=function(L){ return L?'<a href="https://maps.google.com/?q='+L.lat+','+L.lng+'" target="_blank" rel="noopener">'+E(L.a||(L.lat+', '+L.lng))+'</a>':'—' };
   function load(){ call('senarai').then(function(r){
     $('pst').innerHTML=(r.on?'<span class="ok">● Suis Bot WhatsApp HIDUP</span>':'<span class="bad">● Suis waBot MATI — hidupkan di Admin → Ciri</span>')+' · '+(r.ready?'<span class="ok">Sambungan Meta lengkap</span>':'<span class="bad">Sambungan Meta belum lengkap (token/rahsia di Vercel)</span>');
-    $('pmode').style.display='block'; $('pmod').value=r.mode||'balas';
+    $('pmode').style.display='block'; $('pmod').value=r.mode||'balas'; if(document.activeElement!==$('ptel')) $('ptel').value=r.tel||'';
     $('plist').innerHTML=r.rows.length?r.rows.map(function(q){ var t=new Date(q.at).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
       return '<div class="tp" style="white-space:normal'+(q.ho?';border-color:#D3122A':'')+'"><b>'+E(q.name||'Customer')+' · +'+E(q.phone)+' <span class="mut">'+t+' · '+(ST[q.st]||E(q.st))+'</span></b>'+(q.ho?'<div class="bad">⚠ Minta admin / aduan — balas di bawah</div>':'')+
         (q.ord?'<div>📱 Pesanan app · <a target="_blank" rel="noopener" href="customer-track.html?id='+encodeURIComponent(q.ord)+'">Jejak #'+E(q.ord)+'</a></div>':(q.pk||q.dk)?'<div>📍 Ambil: '+mp(q.pk)+'</div><div>🏠 Hantar: '+mp(q.dk)+'</div>':'<div class="mut">💬 Belum kongsi lokasi — balas / minta lokasi melalui Chat</div>')+'<div>📝 '+E(q.n||'(belum ada nota)')+(q.pay?' · 💳 '+(q.pay==='online'?'Online':'Tunai'):'')+'</div>'+(q.err?'<div class="bad">Gagal hantar: '+E(q.err)+'</div>':'')+
@@ -127,6 +128,7 @@ input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10
     if(op==='sekat'&&!confirm('Sekat nombor ini? Mesej seterusnya akan diabaikan.')) return; b.disabled=true;
     var dd={id:b.dataset.id}; if(op==='balas'){ var ta=$('bt-'+b.dataset.id); dd.teks=(ta&&ta.value||'').trim(); if(!dd.teks){ alert('Tulis balasan dahulu.'); b.disabled=false; return } }
     call(op,dd).then(function(r){ if(r&&r.ok===false) alert('Tidak berjaya: '+(r.why||'')+(r.link?'\n\nPautan (hantar manual):\n'+r.link:'')); load() }).catch(function(x){ alert(x.message); b.disabled=false }) };
+  $('ptelS').onclick=function(){ call('tel',{v:$('ptel').value}).then(function(){ alert('Disimpan ✔'); load() }).catch(function(x){ alert(x.message) }) };
   $('pmod').onchange=function(){ call('mod',{v:this.value}).then(load) };
   app.auth().onAuthStateChanged(function(u){ if(!u){ $('pst').innerHTML='Sila log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu.'; return } load(); setInterval(function(){ if(!document.hidden) load() },30000) });
 })();
