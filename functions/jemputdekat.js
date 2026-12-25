@@ -67,6 +67,7 @@ module.exports = (db, deps) => {
   async function api(req) {
     const uid = req && req.auth && req.auth.uid; if (!uid) throw new HttpsError('unauthenticated', 'Log masuk dahulu.');
     const d = (req && req.data) || {}, op = String(d.op || 'cari');
+    if (op === 'notis') return { ok: true, on: !!(feat && await feat.isOn('notisJemput') && (await feat.isOn('jemputDekat') || await feat.isOn('jemputPeniaga'))) };
     if (op === 'gmap') {   // 📍 pautan Google Maps yang ditampal pengguna → nama & lokasi kedai (tiada API berbayar; ikut redirect pautan pendek sahaja)
       if (!(feat && (await feat.isOn('jemputDekat') || await feat.isOn('jemputPeniaga')))) return { ok: true, on: false };
       if (!(await had(uid, 'gmap', 30))) throw new HttpsError('resource-exhausted', 'Had hari ini telah dicapai.');

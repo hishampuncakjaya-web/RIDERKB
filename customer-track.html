@@ -75,7 +75,7 @@
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=167"></script><script src="mrk-bajet.js?v=2"></script>
+<script src="v81-callables.js?v=168"></script><script src="mrk-bajet.js?v=2"></script>
 <script src="k1-pay.js?v=6"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script src="kongsi-jejak.js?v=3"></script>
@@ -150,6 +150,7 @@ else{
     else{ const first=!map; initMap(); setTimeout(()=>{ map.invalidateSize(); if(first||prevSt==null||(prevSt==='selesai'||prevSt==='batal')) map.fitBounds(L.latLngBounds([pm.getLatLng(),dm.getLatLng()]),{padding:[40,40]}) },60); }
     if(!over&&map&&pm){ if(o.status==='diambil'){ if(map.hasLayer(pm)) map.removeLayer(pm) } else if(!map.hasLayer(pm)) pm.addTo(map) }   // pin ambil hilang lepas barang diambil
     if(!over) nav.update(o,live?[o.riderLoc.lat,o.riderLoc.lng]:null);
+    if(o.status==='selesai'&&prevSt!=null&&prevSt!=='selesai') jnTunjuk();
     if(o.status==='selesai'&&prevSt!=='selesai'){ let seen=false; try{seen=localStorage.getItem('rkb-done-'+id)==='1'}catch(_){} if(!seen){ RKB.confetti(); const m=RKB.msgCust(); $('#dT').textContent=m.t; $('#dM').textContent=m.m; $('#done').classList.remove('hide'); try{localStorage.setItem('rkb-done-'+id,'1')}catch(_){} } }
     prevSt=o.status;
     if(live&&!over){
@@ -330,5 +331,12 @@ else{
   }).then(function(){b.disabled=false});};})();
 </script>
 <script>try{ if(window.MRKAkses) MRKAkses.mount(document.querySelector('header.hd')) }catch(_){}</script>
+<script>/* 🏪 Notis Jemput selepas pesanan selesai (suis notisJemput, lalai MATI) — sekali seminggu, boleh ditutup */
+function jnTunjuk(){ try{ const t=+localStorage.getItem('mrk-jn')||0; if(Date.now()-t<7*864e5) return; const V=window.MYRIDERKU_V81; if(!V||!V.jemputDekat) return;
+  V.jemputDekat('notis').then(r=>{ if(!r||!r.on||document.getElementById('jnT')) return; localStorage.setItem('mrk-jn',String(Date.now()));
+    const d=document.createElement('div'); d.id='jnT'; d.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:9999;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.2);padding:12px 40px 12px 14px;font-size:14px';
+    d.innerHTML='<b>Ada kedai kegemaran BOSS yang belum ada dalam MYRIDERKU? 🏪</b><div style="margin:4px 0 8px;color:#555">Jemput mereka — mesej siap, hantar dari telefon BOSS sendiri 🤝</div><a href="kedai-dicari.html" style="display:inline-block;background:#f05a28;color:#fff;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700">Jemput sekarang</a><button type="button" aria-label="Tutup" style="position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px">✕</button>';
+    d.querySelector('button').onclick=()=>d.remove(); document.body.appendChild(d); }).catch(()=>{}); }catch(_){} }
+</script>
 <script src="mrk-hidup-app.js?v=6"></script>
 </body></html>

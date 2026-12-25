@@ -107,7 +107,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
-<script src="v81-callables.js?v=167"></script><script src="mrk-selesa.js?v=1" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=1" defer></script>
+<script src="v81-callables.js?v=168"></script><script src="mrk-selesa.js?v=1" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=1" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -145,6 +145,8 @@ const view=h=>{ $('#v').innerHTML=h; scrollTo({top:0}) };
 /* ⚡ Flash Sale: sama dengan pelayan (flash.activeFs) — hanya bila suis Admin AKTIF; kuota & harga disahkan pelayan. */
 let FL={on:false,items:[]};
 const fsOk=m=>FL.on&&m&&m.fs&&+m.fs.p>0&&+m.fs.p<+m.p&&+m.fs.end>Date.now()&&+m.fs.qty>=1;
+/* 🏪 Notis Jemput (suis notisJemput, lalai MATI) — disemak sekali bagi setiap sesi */
+let JN=null; function jnCek(){ if(JN!==null) return; JN=false; try{ const V=window.MYRIDERKU_V81; if(V&&V.jemputDekat) V.jemputDekat('notis').then(r=>{ JN=!!(r&&r.on); }).catch(()=>{}); }catch(_){} }
 async function loadFlash(v){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.flash) return; const r=await Promise.race([V.flash('list',v?{v}:{}),new Promise(z=>setTimeout(()=>z(null),3500))]); if(r&&r.data){ FL.on=!!r.data.enabled; if(!v) FL.items=r.data.items||[]; } }catch(_){} }
 const left=t=>{ const s=Math.max(0,Math.floor((t-Date.now())/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?h+'j '+m+'m':m+'m '+(s%60)+'s' };
 setInterval(()=>document.querySelectorAll('[data-fsend]').forEach(e=>{ e.textContent=left(+e.dataset.fsend) }),1000);
@@ -291,7 +293,8 @@ async function home(){
     if(promos.length&&!query&&activeCat==='Semua') h+=`<div class="mk-h">Promosi hari ini</div><div class="mk-promos">${promos.map(([u,s])=>`<button class="mk-promo shop" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-pcov')}<b>${esc(String(s.promo).slice(0,40))}</b><span>${esc(RKB.up(s.name))}</span></button>`).join('')}</div>`;
     h+=`<div class="mk-sort"><span class="mk-h" style="margin:0">${open.length} kedai dibuka</span><div>${[['rec','Disyorkan'],['near','Terdekat'],['az','A–Z']].map(([k,l])=>`<button type="button" class="mk-chip ${sort===k?'on':''}" data-sort="${k}">${l}</button>`).join('')}</div></div>`;
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
-    h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>';
+    if(query) jnCek();
+    h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>'+(query&&JN===true?'<div class="card" id="jnC" style="text-align:center"><b>Kedai yang BOSS cari belum ada? 😔</b><div class="mut" style="margin:4px 0 8px">Jom jemput mereka sertai MYRIDERKU — mesej jemputan siap, hantar dari telefon BOSS sendiri.</div><a class="btn" href="kedai-dicari.html">🏪 Jemput kedai</a></div>':'');
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
     view(h);
     if(window.MRKHijau&&document.getElementById('thBox')&&RKB.auth&&RKB.auth.currentUser&&!RKB.auth.currentUser.isAnonymous){ loadFF().then(()=>{ if(FF.tanpaPlastik) MRKHijau.mount(document.getElementById('thBox')); }).catch(()=>{}); }

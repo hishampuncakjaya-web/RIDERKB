@@ -345,6 +345,10 @@ module.exports = (db, deps) => {
         selesai: '✅ Pesanan selesai. Terima kasih BOSS kerana memilih MYRIDERKU 🙏\nSemoga urusan BOSS dipermudahkan, murah rezeki & sihat selalu 🤲\n\n⭐ Sudi bagi penilaian untuk rider? (30 saat je):\n👉 ' + trk + '\n\n🔁 Nak tempah laluan sama lain kali? Taip *ULANG*.',
         batal: '🚫 Pesanan BOSS telah dibatalkan. Maaf atas kesulitan 🙏 Kalau perlu bantuan, balas je mesej ini ya.' };
       const ev = [];
+      if (a.status === 'selesai' && b.status !== 'selesai' && await feat.isOn('notisJemput') && (await feat.isOn('jemputDekat') || await feat.isOn('jemputPeniaga'))) {   // 🏪 sekali seminggu bagi setiap pengguna
+        const jn = await db.ref('wa/jn/' + L.sid).transaction((v) => (v && Date.now() - v < 7 * 864e5 ? undefined : Date.now()));
+        if (jn.committed) M.selesai += '\n\n🏪 Ada kedai kegemaran BOSS yang belum ada dalam MYRIDERKU? Taip *JEMPUT nama kedai* — kami sediakan mesej jemputan untuk BOSS kongsi 🤝';
+      }
       if (a.status !== b.status && M[a.status]) ev.push([a.status, M[a.status]]);
       if (a.arrivedAt && !b.arrivedAt) ev.push(['tiba', '📍 Rider telah tiba di lokasi AMBIL.']);
       if (ev.length) {
