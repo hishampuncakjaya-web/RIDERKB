@@ -72,7 +72,7 @@ module.exports = (db, deps) => {
     if (!seen.committed) return 'ulang';
     const sid = sidOf(waId); if (await val('wa/blok/' + sid)) return 'disekat';
     await db.ref('wa/last/' + sid).set(t);   // masa mesej terakhir customer (tetingkap 24 jam Meta untuk balasan admin)
-    const mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas'   /* lalai AUTO; 'lokasi' = bot urus lokasi & pautan sahaja (sembang oleh Meta AI); 'dengar' = rekod sahaja */, reply = async (txt, loc, btn) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
+    const mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas'   /* lalai AUTO; 'lokasi' = bot HANYA hantar pautan bila AMBIL & HANTAR lengkap (selainnya Meta AI); 'dengar' = rekod sahaja */, reply = async (txt, loc, btn) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
       if (!(mode === 'balas' || (mode === 'lokasi' && loc))) return null;
       const r = await send(waId, txt, btn), id = s && (s.q || s.tq);
       if (!r.ok && id) await db.ref('wa/q/' + id).update({ err: r.why || ('http ' + r.status) }).catch(() => {});
@@ -88,7 +88,7 @@ module.exports = (db, deps) => {
     /* lokasi (dari butang Lokasi WhatsApp ATAU pautan Google Maps dalam teks) */
     const lokasi = async (L) => {
       if (!(Math.abs(L.lat) <= 90 && Math.abs(L.lng) <= 180) || (L.lat === 0 && L.lng === 0)) return 'abai';
-      if (!s.pk || s.q) { const tq = !s.q && s.tq ? s.tq : null; s = tq ? { pk: L, at: t, tq } : { pk: L, at: t }; await ref.set(s); await reply('✔ Lokasi AMBIL diterima.\n\n2️⃣ Sekarang tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR (boleh cari nama tempat atau alih pin di peta).', true, true); return 'pk'; }
+      if (!s.pk || s.q) { const tq = !s.q && s.tq ? s.tq : null; s = tq ? { pk: L, at: t, tq } : { pk: L, at: t }; await ref.set(s); await reply('✔ Lokasi AMBIL diterima.\n\n2️⃣ Sekarang tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR (boleh cari nama tempat atau alih pin di peta).', false, true); return 'pk'; }   // mod LOKASI: senyap (Meta AI yang ingatkan HANTAR); bot hanya hantar pautan bila AMBIL & HANTAR lengkap
       s.dk = L; s.at = t;
       if (s.tq) { await db.ref('wa/q/' + s.tq).update({ pk: s.pk, dk: L, teks: null, at: t, name: name || null }); s.q = s.tq; delete s.tq; }
       else { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, pk: s.pk, dk: L, n: '', at: t, st: 'baru' }); s.q = q.key; }
