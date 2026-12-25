@@ -48,6 +48,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
     <div class="card hide" id="box"><div class="ar" id="ar"></div><div id="list"></div>
       <div class="note">Ganjaran (jika ada) hanya melalui MYRIDERKU Affiliate sedia ada selepas kedai mendaftar menggunakan kod anda dan diluluskan oleh Pasukan Pengesahan. Tiada ganjaran berganda.</div></div>
     <div class="card hide" id="jd"><b style="font-size:16px">🏪 Jemput kedai berhampiran</b><div class="mut">Kedai di sekitar anda yang belum menyertai MYRIDERKU. Jemput pemiliknya terus dari <b>telefon anda sendiri</b> — WhatsApp, Call atau Email.</div>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:14px"><input type="checkbox" id="jdK" style="margin-top:3px"> Saya pernah membeli / berurusan dengan kedai yang saya jemput (mesej ditulis sebagai pelanggan kedai itu)</label>
       <button class="btn full" type="button" id="jdGo" style="margin-top:8px">📍 Cari kedai berhampiran saya</button><div id="jdO" class="mut" style="margin-top:6px"></div><div id="jdL"></div>
       <div class="mut" style="font-size:11px;margin-top:6px">Data kedai: © OpenStreetMap contributors. Jemput secara sopan, sekali sahaja setiap kedai. Had 20 jemputan sehari.</div></div>
     <div class="card hide" id="sc"><b style="font-size:16px">+ Saya jumpa kedai baharu</b><div class="mut">Kedai sebenar yang belum ada di MYRIDERKU? Cadangkan — Pasukan Pengesahan menyemak dahulu sebelum dipaparkan kepada pelanggan.</div>
@@ -168,15 +169,34 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
   var JD=[], JV=window.MYRIDERKU_V81;
   function jdCall(op,d){ var o=d||{}; o.op=op; return app.functions('asia-southeast1').httpsCallable('jemputDekat')(o).then(function(r){return r.data}); }
   if(JV&&JV.jemputDekat) jdCall=function(op,d){ return JV.jemputDekat(op,d).then(function(r){return r.data}); };
-  function jdMsg(nm){ return 'Assalamualaikum, saya pelanggan yang selalu beli di '+nm+' 😊 Ramai pelanggan sekarang suka tempah melalui app MYRIDERKU (rider tempatan ambil & hantar). Kalau kedai ni sertai, lebih ramai boleh order. Daftar percuma di sini: '+location.origin+'/vendor.html?src=jemput — tekan Daftar vendor baru.'; }
+  /* Skrip jemputan: Hook → Problem → Agitate → Relatable → Solution → CTA. Versi "pelanggan" HANYA jika pengguna sahkan pernah berurusan (tiada dakwaan palsu);
+     jika tidak, versi jiran berdekatan. Ayat dipilih ikut kedai supaya mesej tidak sama setiap kali. */
+  function jdMsg(x){ var nm=x.name, h=0, s=String(x.id||nm); for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
+    var p=function(a){ return a[h%a.length]; }, kenal=$('jdK')&&$('jdK').checked;
+    var mkn=/Restoran|Kafe|Makanan|Medan|roti|Minuman/i.test(x.cat||''), brg=mkn?'makanan':/Farmasi/i.test(x.cat||'')?'ubat & keperluan kesihatan':'barang';
+    var L=kenal?[
+      p(['Assalamualaikum '+nm+' 👋 Saya pelanggan '+nm+', memang '+brg+' kat sini antara pilihan saya 😊','Assalamualaikum 👋 Saya antara pelanggan yang pernah beli '+brg+' di '+nm+' 😊']),
+      p(['Cuma kadang-kadang saya tak sempat datang sendiri — hujan, sibuk kerja atau tak ada kenderaan.','Masalahnya, bila sibuk atau hujan, saya tak dapat singgah ke kedai.']),
+      p(['Akhirnya terpaksa order dari tempat lain yang ada penghantaran, padahal saya lebih suka '+nm+'.','Jadi saya terpaksa cari kedai lain yang boleh hantar, walaupun hati nak beli di '+nm+'.']),
+      p(['Saya yakin ramai pelanggan '+nm+' pun rasa macam saya.','Rasanya bukan saya seorang je yang macam ni.'])
+    ]:[
+      p(['Assalamualaikum '+nm+' 👋 Saya tinggal berdekatan & selalu lalu depan kedai ni 😊','Assalamualaikum 👋 Saya orang sekitar kawasan '+nm+' 😊']),
+      p(['Sekarang ramai orang lebih suka order dari rumah berbanding keluar sendiri.','Zaman sekarang, ramai pelanggan sibuk & suka '+brg+' dihantar terus ke rumah.']),
+      p(['Kalau kedai tak ada penghantaran, pelanggan berdekatan pun boleh terlepas ke kedai lain.','Kedai yang tak ada servis hantar selalunya terlepas pelanggan, walaupun lokasinya dekat.']),
+      p(['Saya sendiri pun selalu cari kedai berdekatan yang boleh hantar.','Saya pun selalu macam tu — cari kedai dekat yang boleh hantar.'])
+    ];
+    L.push('Sekarang ada *MYRIDERKU* — app penghantaran rider tempatan. Kedai daftar percuma, pelanggan order dalam app, rider ambil di kedai & hantar terus ke pelanggan 🛵');
+    L.push(p(['Kalau '+nm+' sertai, senang saya & pelanggan lain order 😊','Jom sertai, moga lebih ramai pelanggan sampai ke '+nm+' 🤲'])+'\n👉 Daftar percuma: '+location.origin+'/vendor.html?src=jemput (tekan *Daftar vendor baru*)');
+    return L.join('\n\n'); }
   function jdDraw(){ $('jdL').innerHTML=JD.length?JD.map(function(x,i){ var b=[];
-      if(x.wa) b.push('<a class="btn" data-j="'+i+'" data-v="wa" href="https://wa.me/'+esc(x.wa)+'?text='+encodeURIComponent(jdMsg(x.name))+'" target="_blank" rel="noopener">🟢 WhatsApp</a>');
+      if(x.wa) b.push('<a class="btn" data-j="'+i+'" data-v="wa" href="https://wa.me/'+esc(x.wa)+'?text='+encodeURIComponent(jdMsg(x))+'" target="_blank" rel="noopener">🟢 WhatsApp</a>');
       if(x.tel) b.push('<a class="btn gh" data-j="'+i+'" data-v="tel" href="tel:'+esc(x.tel)+'">📞 Call</a>');
-      if(x.email) b.push('<a class="btn gh" data-j="'+i+'" data-v="em" href="mailto:'+esc(x.email)+'?subject='+encodeURIComponent('Jemputan menyertai MYRIDERKU')+'&body='+encodeURIComponent(jdMsg(x.name))+'">✉️ Email</a>');
+      if(x.email) b.push('<a class="btn gh" data-j="'+i+'" data-v="em" href="mailto:'+esc(x.email)+'?subject='+encodeURIComponent('Jemputan menyertai MYRIDERKU')+'&body='+encodeURIComponent(jdMsg(x))+'">✉️ Email</a>');
       if(x.web) b.push('<a class="btn gh" href="'+esc(x.web)+'" target="_blank" rel="noopener">🌐 Laman web</a>');
       if(!b.length) b.push('<button class="btn gh" type="button" data-j="'+i+'" data-v="share">📤 Kongsi jemputan</button>');
       return '<div class="it" style="display:block"><div class="t"><b>'+esc(x.name)+'</b><small>'+esc(x.cat)+' · '+x.km.toFixed(1)+' km'+(x.n?' · <b>sudah dijemput '+x.n+' orang</b>':'')+'</small></div><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">'+b.join('')+'</div></div>'; }).join('')
       :'<div class="mut" style="padding:8px 0">Tiada kedai baharu dijumpai di sekitar anda dalam peta. Guna “+ Saya jumpa kedai baharu” di bawah untuk mencadangkan kedai.</div>'; }
+  $('jdK').onchange=function(){ if(JD.length) jdDraw(); };
   $('jdGo').onclick=function(){ var b=this; if(!navigator.geolocation){ $('jdO').textContent='Lokasi tidak disokong pada peranti ini.'; return; }
     b.disabled=true; $('jdO').textContent='Mendapatkan lokasi…';
     navigator.geolocation.getCurrentPosition(function(p){ $('jdO').textContent='Mencari kedai dalam 2 km…';
@@ -185,7 +205,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
         JD=r.rows||[]; $('jdO').textContent=JD.length?JD.length+' kedai dijumpai (terdekat dahulu). Kedai yang sudah dalam MYRIDERKU tidak dipaparkan.':''; jdDraw(); }).catch(function(e){ b.disabled=false; $('jdO').textContent=err(e); }); },
       function(){ b.disabled=false; $('jdO').textContent='Lokasi tidak dapat diambil. Benarkan akses lokasi & cuba lagi.'; },{enableHighAccuracy:false,timeout:12000,maximumAge:300000}); };
   $('jdL').onclick=function(e){ var a=e.target.closest('[data-j]'); if(!a) return; var x=JD[+a.dataset.j]; if(!x) return;
-    if(a.dataset.v==='share'){ var t=jdMsg(x.name); if(navigator.share) navigator.share({text:t}).catch(function(){}); else location.href='https://wa.me/?text='+encodeURIComponent(t); }
+    if(a.dataset.v==='share'){ var t=jdMsg(x); if(navigator.share) navigator.share({text:t}).catch(function(){}); else location.href='https://wa.me/?text='+encodeURIComponent(t); }
     jdCall('jemput',{id:x.id}).then(function(r){ if(r&&r.ok){ x.n=r.n; setTimeout(jdDraw,800); } }).catch(function(er){ toast(err(er)); }); };
   app.auth().onAuthStateChanged(function(u){
     if(u) return load();
