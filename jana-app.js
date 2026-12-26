@@ -24,9 +24,9 @@
     if (!S.tab || tabs.indexOf(S.tab) < 0) S.tab = ROLE && d.peranan[ROLE] ? ROLE : tabs[0];
     var h = '<div class="ps-tabs">' + tabs.map(function (t) { return '<button type="button" data-t="' + t + '" class="' + (t === S.tab ? 'on' : '') + '">' + NM[t][0] + ' ' + NM[t][1] + (d.peranan[t] ? ' · ' + d.peranan[t].siap + '/' + d.peranan[t].jumlah : '') + '</button>'; }).join('') + '</div>';
     if (S.tab === 'mula') {
-      h += '<div class="cb-hero"><b>🚀 Laluan pendapatan di MYRIDERKU</b><span>Pilih laluan yang sesuai dengan anda. Semua pendaftaran percuma.</span></div>' +
-        (d.mula.rider ? '<div class="ps-card"><b>🛵 Jadi Rider</b><p class="ps-mut">Ada motor & masa lapang? Hantar pesanan peniaga kawasan anda, ONLINE bila anda mahu. Tip pelanggan sepenuhnya milik anda.</p><a class="ps-btn" style="display:block;text-align:center;text-decoration:none" href="rider.html">Daftar Rider</a></div>' : '') +
-        (d.mula.vendor ? '<div class="ps-card"><b>🏪 Buka kedai (Vendor)</b><p class="ps-mut">Jual makanan, kuih atau barang dari kedai atau rumah. Pesanan tersusun, rider tempatan hantar.</p><a class="ps-btn" style="display:block;text-align:center;text-decoration:none" href="vendor.html">Daftar Vendor</a></div>' : '') +
+      h += '<div class="cb-hero"><b>🚀 Masa & kemahiran anda boleh jadi pendapatan.</b><span>Kos hidup naik, gaji tak cukup, tapi tak tahu nak mula dari mana. Ramai rasa begini. Di MYRIDERKU ada tiga laluan — pilih yang sesuai dengan anda. Semua pendaftaran percuma. 👇</span></div>' +
+        (d.mula.rider ? '<div class="ps-card"><b>🛵 Jadi Rider</b><p class="ps-mut">Ada motor & masa lapang? Daripada masa terbuang, hantar pesanan peniaga kawasan anda — ONLINE bila anda mahu, tiada bos, tiada waktu tetap. Tip pelanggan sepenuhnya milik anda.</p><a class="ps-btn" style="display:block;text-align:center;text-decoration:none" href="rider.html">Daftar Rider</a></div>' : '') +
+        (d.mula.vendor ? '<div class="ps-card"><b>🏪 Buka kedai (Vendor)</b><p class="ps-mut">Masakan sedap tapi pelanggan terhad di sekitar rumah? Jual makanan, kuih atau barang dari kedai atau rumah — pesanan tersusun dalam app, rider tempatan hantar.</p><a class="ps-btn" style="display:block;text-align:center;text-decoration:none" href="vendor.html">Daftar Vendor</a></div>' : '') +
         '<div class="ps-card"><b>🤝 MYRIDERKU Affiliate</b><p class="ps-mut">Tiada modal: kongsi pautan anda, dapat ganjaran bila rakan yang anda jemput menggunakan MYRIDERKU. Lihat tab Affiliate untuk langkahnya.</p></div>';
     } else {
       var r = d.peranan[S.tab], pct = Math.round(r.siap / r.jumlah * 100), nx = r.seterusnya;
@@ -45,7 +45,7 @@
   function load() {
     var a = AUTH();
     if (!a || !a.currentUser || a.currentUser.isAnonymous) {
-      $('#jn').innerHTML = '<div class="cb-hero"><b>📈 Jana Pendapatan bersama MYRIDERKU</b><span>Panduan langkah demi langkah untuk Rider, Vendor dan MYRIDERKU Affiliate.</span></div><div class="ps-card"><p class="ps-mut">Log masuk untuk melihat langkah anda dan apa yang perlu dibuat seterusnya.</p><button class="ps-btn" id="jnLogin" type="button">Log masuk</button></div>';
+      $('#jn').innerHTML = '<div class="cb-hero"><b>📈 Pendapatan tambahan, langkah demi langkah.</b><span>Ramai nak mula tapi keliru dengan langkahnya. Di sini ada panduan jelas untuk Rider, Vendor dan MYRIDERKU Affiliate — semuanya percuma.</span></div><div class="ps-card"><p class="ps-mut">Log masuk untuk melihat langkah anda — kami tunjukkan apa yang perlu dibuat seterusnya, satu demi satu.</p><button class="ps-btn" id="jnLogin" type="button">Log masuk</button></div>';
       var b = $('#jnLogin'); if (b) b.onclick = function () { if (ROLE) location.href = ROLE + '.html'; else if (window.MRAuth) MRAuth.require({ reason: 'Log masuk untuk melihat panduan Jana Pendapatan anda.' }).then(load).catch(function () {}); };
       return;
     }

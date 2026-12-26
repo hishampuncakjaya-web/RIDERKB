@@ -9,7 +9,7 @@
   var dt = function (t) { return new Date(t).toLocaleDateString('ms-MY', { day: '2-digit', month: 'short', year: 'numeric' }); };
   function compress(file) { return new Promise(function (ok, no) { var r = new FileReader(); r.onerror = no; r.onload = function () { var im = new Image(); im.onerror = no; im.onload = function () { var k = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.75)); }; im.src = r.result; }; r.readAsDataURL(file); }); }
   function render(list) {
-    M.innerHTML = '<div class="ps-hero"><b>💡 Kotak Cadangan</b><span>Apa yang kurang? Apa yang perlu ditambah baik? Suara anda dibaca terus oleh Pasukan MYRIDERKU.</span></div>'
+    M.innerHTML = '<div class="ps-hero"><b>💡 Idea anda boleh mengubah MYRIDERKU.</b><span>Pernah rasa "kalau ada ciri ni kan senang"? Jangan simpan seorang — ramai pengguna lain mungkin fikir benda sama. Suara anda dibaca terus oleh Pasukan MYRIDERKU. 👇 Tulis cadangan anda.</span></div>'
       + '<div class="ps-card ps-f"><label>Jenis</label><select id="cJ">' + Object.keys(info.jenis).map(function (k) { return '<option value="' + k + '">' + esc(info.jenis[k]) + '</option>'; }).join('') + '</select>'
       + '<label>Bahagian</label><select id="cM">' + info.modul.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('') + '</select>'
       + '<label>Cadangan / masalah anda</label><textarea id="cT" rows="5" maxlength="1000" placeholder="Cth: Saya cadangkan ada pilihan jadualkan pesanan untuk esok pagi."></textarea>'

@@ -28,7 +28,7 @@ html body.pg-mh{margin:0;min-height:100vh;background:#F6F1EF!important;color:#16
 <script src="mrk-copy.js?v=5"></script>
 </head>
 <body class="pg-mh">
-<main id="mh"><div class="mh-hero"><a href="customer-shop.html">‹ Kedai</a><h1>📋 Menu Harian Taman</h1><p>Kedai yang buka hari ini di kawasan anda — kongsi ke kumpulan WhatsApp taman.</p></div><div class="mh-pad" id="mhB"><div class="mh-mut">Memuatkan…</div></div></main>
+<main id="mh"><div class="mh-hero"><a href="customer-shop.html">‹ Kedai</a><h1>📋 Menu Harian Taman</h1><p>"Hari ni makan apa?" — soalan sama setiap hari dalam group taman. Ini kedai yang buka hari ini di kawasan anda. Kongsi ke kumpulan WhatsApp taman, jiran pun senang pilih.</p></div><div class="mh-pad" id="mhB"><div class="mh-mut">Memuatkan…</div></div></main>
 <div id="mhToast" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -56,7 +56,7 @@ html body.pg-mh{margin:0;min-height:100vh;background:#F6F1EF!important;color:#16
     B.innerHTML=areasHtml(a)+'<div class="mh-mut" style="margin-top:14px">Memuatkan menu…</div>'; bindAreas();
     MYRIDERKU_V81.gerai('menuHarian',{a:a}).then(function(r){
       D=r.data; var h=areasHtml(a);
-      if(!D.shops.length){B.innerHTML=h+'<div class="mh-shop">Tiada kedai yang buka di '+esc(D.area.n)+' sekarang. Cuba lagi nanti.</div>';bindAreas();return}
+      if(!D.shops.length){B.innerHTML=h+'<div class="mh-shop">Tiada kedai yang buka di '+esc(D.area.n)+' sekarang. Cuba lagi nanti — atau jemput kedai kegemaran anda menyertai MYRIDERKU.</div>';bindAreas();return}
       h+='<div style="margin-top:14px;font-weight:900;font-size:18px">'+esc(D.area.n)+' · '+esc(tarikh(D.date))+'</div><div class="mh-mut">'+D.shops.length+' kedai buka · harga semasa di app</div>';
       h+=D.shops.map(function(s){return '<div class="mh-shop"><h3>'+esc(s.n)+(s.super?' <span class="sg">🏅 SUPER GERAI</span>':'')+'</h3><div class="c">'+esc(s.cat)+(s.rating?' · ★ '+s.rating.avg+' ('+s.rating.count+')':'')+'</div>'+s.items.map(function(i){return '<div class="mh-it"><span>'+(i.fs?'⚡ ':'')+esc(i.n)+'</span><b>'+(i.was?'<s>'+rm(i.was)+'</s>':'')+rm(i.cp)+'</b></div>'}).join('')+'<a class="go" href="customer-shop.html?kedai='+encodeURIComponent(s.v)+'">Pesan dari kedai ini ›</a></div>'}).join('');
       h+='<div class="mh-btns"><button class="p" id="mhShare" type="button">📤 Kongsi ke WhatsApp</button><button id="mhDl" type="button">⬇️ Simpan kad</button></div><div class="mh-card"><img id="mhImg" alt="Kad Menu Harian"></div><div class="mh-mut" style="margin-top:8px">Kad memaparkan sehingga 6 kedai. Teks kongsi memuatkan pautan setiap kedai.</div>';

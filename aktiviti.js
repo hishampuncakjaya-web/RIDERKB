@@ -34,7 +34,7 @@
   }
   function draw() {
     var L = ALL.filter(function (o) { return !F || grp(o.status) === F; });
-    if (!L.length) { $('#atList').innerHTML = '<div class="at-empty"><div style="font-size:46px">' + (ALL.length ? '🗂️' : '🛵') + '</div><b>' + (ALL.length ? 'Tiada pesanan dalam kategori ini' : 'Belum ada pesanan') + '</b>' + (ALL.length ? '' : 'Pesanan pertama anda akan muncul di sini.<br><a href="customer.html">＋ Tempah sekarang</a>') + '</div>'; return; }
+    if (!L.length) { $('#atList').innerHTML = '<div class="at-empty"><div style="font-size:46px">' + (ALL.length ? '🗂️' : '🛵') + '</div><b>' + (ALL.length ? 'Tiada pesanan dalam kategori ini' : 'Belum ada pesanan — kedai tempatan sedang menunggu pesanan pertama anda 🛍️') + '</b>' + (ALL.length ? '' : 'Pesanan pertama anda akan muncul di sini.<br><a href="customer.html">＋ Tempah sekarang</a>') + '</div>'; return; }
     var h = '', m = '';
     L.slice(0, N).forEach(function (o) { var b = bulan(o.createdAt); if (b !== m) { m = b; h += '<div class="at-m">' + esc(b) + '</div>'; } h += card(o); });
     if (L.length > N) h += '<button class="at-more" id="atMore" type="button">Tunjuk lagi (' + (L.length - N) + ') ⌄</button>';

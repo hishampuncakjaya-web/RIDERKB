@@ -11,8 +11,8 @@
   var SW = new URLSearchParams(location.search).get('jenis') === 'sewa';
   var S = { tab: (location.hash || '').slice(1) || 'cari', cat: '', geo: null, shop: null, pick: {} };
   function tabs() {
-    return (SW ? '<div class="ps-hero"><b>🎪 Sewa Barang Kenduri</b><span>Khemah, kerusi, meja, periuk besar, pelamin &amp; PA system — pembekal disahkan MYRIDERKU hantar, pasang &amp; ambil semula. Bayar online dengan selamat.</span></div>'
-      : '<div class="ps-hero"><b>🛠️ Servis Rumah</b><span>Tukang, elektrik, aircond, cuci rumah &amp; lagi — penyedia disahkan MYRIDERKU. Tempah masa, bayar online dengan selamat.</span></div>')
+    return (SW ? '<div class="ps-hero"><b>🎪 Kenduri meriah, tuan rumah tak penat.</b><span>Cari khemah, kerusi dan periuk besar dari banyak tempat — telefon sana sini, angkut sendiri, risau tak cukup. Ramai tuan rumah pernah begini. Di sini, pembekal disahkan MYRIDERKU hantar, pasang &amp; ambil semula. Bayar online dengan selamat. 👇 Pilih barang sewaan.</span></div>'
+      : '<div class="ps-hero"><b>🛠️ Rumah rosak? Tukang dipercayai, sekali tekan.</b><span>Paip bocor, aircond tak sejuk — tapi tak tahu tukang mana yang boleh dipercayai, takut kena harga melampau. Kita semua pernah begitu. Di sini, penyedia <b>disahkan</b> MYRIDERKU: tempah masa, bayar online dengan selamat. 👇 Pilih servis.</span></div>')
       + '<div class="ps-tabs" id="svTabs">' + [['cari', '🔎 Cari servis'], ['penyedia', '🧰 Penyedia']].map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div id="svV"></div>';
   }
   function V(h) { $('#svV').innerHTML = h; }
@@ -26,7 +26,7 @@
       var h = '<div class="ps-cats" id="svCats"><button type="button" class="ps-chip' + (S.cat ? '' : ' on') + '" data-c="">Semua</button>' + r.cats.map(function (c) { return '<button type="button" class="ps-chip' + (c === S.cat ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c.replace(/^Sewa: /, '')) + '</button>'; }).join('') + '</div>';
       h += r.list.length ? r.list.map(function (s) {
         return '<div class="ps-row" data-v="' + esc(s.v) + '">' + (s.img ? '<img src="' + esc(s.img) + '" alt="">' : '<div class="sv-ic">🛠️</div>') + '<div style="flex:1;min-width:0"><b>' + esc(s.nama) + '</b><div class="ps-mut">' + esc(s.kat.join(' · ')) + (s.km != null ? ' · ' + s.km + ' km' : '') + '</div></div><div style="text-align:right"><small class="ps-mut">dari</small><br><b style="color:#D3122A">' + rm(s.dari) + '</b></div></div>';
-      }).join('') : '<div class="ps-card ps-mut">Belum ada ' + (SW ? 'pembekal sewa' : 'penyedia') + ' ' + esc((S.cat || (SW ? '' : 'servis')).replace(/^Sewa: /, '')) + ' disahkan di kawasan anda. Kenal tukang yang bagus? Ajak mereka daftar di tab Penyedia.</div>';
+      }).join('') : '<div class="ps-card ps-mut">Belum ada ' + (SW ? 'pembekal sewa' : 'penyedia') + ' ' + esc((S.cat || (SW ? '' : 'servis')).replace(/^Sewa: /, '')) + ' disahkan di kawasan anda buat masa ini. Kenal tukang yang bagus? Ajak mereka daftar di tab Penyedia: mereka dapat pelanggan baharu, jiran anda dapat tukang dipercayai.</div>';
       V('<div class="ps-card">' + h + '</div>' + (g ? '' : '<div class="ps-safe">📍 Benarkan lokasi untuk lihat penyedia paling dekat.</div>'));
     } catch (e) { V(err(e)); }
   }
@@ -117,6 +117,6 @@
   M.addEventListener('change', function (e) { var row = e.target.closest('[data-i]'); if (row && e.target.matches('input')) { var n = Math.max(0, Math.min(+e.target.dataset.mq || 10, Math.round(+e.target.value || 0))); e.target.value = n; S.pick[row.dataset.i] = n; sum(); } });
   (function start(n) {
     if (!window.MYRIDERKU_V81 || !MYRIDERKU_V81.servis) { if (n < 40) return setTimeout(function () { start(n + 1); }, 250); M.innerHTML = err('Sambungan belum sedia. Muat semula.'); return; }
-    A('info').then(function (i) { if (!i.on) { M.innerHTML = '<div class="ps-card"><b>🛠️ Servis Rumah akan datang</b><p class="ps-mut">Penyedia servis disahkan di kawasan anda akan dibuka tidak lama lagi.</p><a href="customer.html">← Kembali</a></div>'; return; } M.innerHTML = tabs(); go(S.tab); }).catch(function (e) { M.innerHTML = err(e); });
+    A('info').then(function (i) { if (!i.on) { M.innerHTML = '<div class="ps-card"><b>🛠️ Servis Rumah akan datang</b><p class="ps-mut">Penyedia servis disahkan di kawasan anda akan dibuka tidak lama lagi — tak perlu lagi cari tukang melalui kenalan atau risau harga. Nantikan!</p><a href="customer.html">← Kembali</a></div>'; return; } M.innerHTML = tabs(); go(S.tab); }).catch(function (e) { M.innerHTML = err(e); });
   })(0);
 })();

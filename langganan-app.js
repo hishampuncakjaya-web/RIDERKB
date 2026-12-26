@@ -11,7 +11,7 @@
     return out;
   }
   function draw(list) {
-    var h = '<div class="cb-hero"><b>🔁 Langganan Kedai</b><span>Pesanan kegemaran dibuat automatik pada hari & masa pilihan anda. Bayaran Tunai semasa terima. Langkau atau henti bila-bila masa.</span></div>';
+    var h = '<div class="cb-hero"><b>🔁 Pesanan kegemaran, sampai tanpa perlu ingat.</b><span>Setiap hari pesan benda sama, kadang-kadang terlupa sampai kedai habis. Ramai rasa begini. Dengan Langganan, pesanan dibuat automatik pada hari & masa pilihan anda. Bayaran Tunai semasa terima. Langkau atau henti bila-bila masa.</span></div>';
     if (!list.length) h += '<div class="ps-card"><p class="ps-mut">Tiada langganan lagi. Di kedai yang menerima pra-pesanan, pilih <b>🗓️ Jadualkan</b> semasa checkout, kemudian tandakan <b>🔁 Jadikan langganan</b>.</p><a class="ps-btn" style="display:block;text-align:center;text-decoration:none" href="customer-shop.html">Cari kedai</a></div>';
     list.forEach(function (s) {
       var lk = s.langkau || [];

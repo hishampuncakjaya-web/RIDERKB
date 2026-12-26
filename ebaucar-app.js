@@ -57,7 +57,7 @@
   function saya() {
     Promise.all([V().ebaucar('info', {}), V().ebaucar('saya', {})]).then(function (x) {
       var info = x[0].data, list = x[1].data.list || [], kd = Q.get('kedai');
-      var h = '<div class="cb-hero"><b>Hadiah yang pasti disukai</b><span>Tak tahu nak hadiahkan apa? Beri E-baucar — penerima pilih sendiri makanan atau barang kegemaran, dihantar terus ke rumah.</span></div>' +
+      var h = '<div class="cb-hero"><b>🎁 Hadiah yang pasti disukai.</b><span>Tak tahu nak hadiahkan apa? Takut hadiah tak kena dengan citarasa, akhirnya tersimpan saja. Kita semua pernah rasa begitu. Beri E-baucar — penerima pilih sendiri makanan atau barang kegemaran, dihantar terus ke rumah. 👇 Beli E-baucar sekarang.</span></div>' +
         '<div class="ps-card bb-f"><b>Langkah 1: Pilih hadiah</b><label>Nilai</label><div class="eb-chips" id="eN">' + info.nilai.map(function (n) { return '<button type="button" data-n="' + n + '" class="' + (n === F.nilai ? 'on' : '') + '">RM' + n + '</button>'; }).join('') + '</div>' +
         '<label>Nama penerima</label><input id="eU" maxlength="40"><label>Daripada (nama anda)</label><input id="eD" maxlength="40"><label>Ucapan</label><input id="eC" maxlength="200" placeholder="Selamat hari jadi!">' +
         (kd ? '<p class="ps-mut">Untuk kedai ini sahaja.</p>' : '<p class="ps-mut">Boleh digunakan di semua kedai MYRIDERKU.</p>') +

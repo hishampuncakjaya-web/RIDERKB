@@ -9,7 +9,7 @@
 
   async function load(fresh) {
     if (!(await wait())) return off('Sambungan belum sedia. Cuba muat semula.');
-    try { if (window.MRAuth) await MRAuth.require({ reason: 'Log masuk untuk melihat mata & tahap VIP anda.' }); } catch (_) { return off('Sila log masuk untuk melihat mata & tahap VIP anda.'); }
+    try { if (window.MRAuth) await MRAuth.require({ reason: 'Setiap pesanan anda sebenarnya mengumpul mata — rugi kalau tak tahu! Log masuk untuk melihat mata & tahap VIP anda.' }); } catch (_) { return off('Sila log masuk untuk melihat mata & tahap VIP anda.'); }
     var r;
     try { r = (await MYRIDERKU_V81.vip('saya', fresh ? { fresh: true } : {})).data; } catch (e) { M.innerHTML = '<div class="vp-card" style="color:#B42318">' + esc(e.message || e) + '</div>'; return; }
     if (!r || !r.on) return off();
@@ -35,7 +35,7 @@
     var out = [];
     await Promise.all(shops.map(async function (v) { try { var L = (await MYRIDERKU_V81.voucher('list', { v: v })).data; (L.items || []).forEach(function (x) { if (x.tier) out.push({ v: v, x: x }); }); } catch (_) {} }));
     box.innerHTML = '<h3>🎟️ Baucar VIP kedai</h3>' + (out.length ? out.map(function (o) { return '<div class="vp-v"><b>' + esc(o.x.code) + '</b><span>' + o.x.pct + '%' + (+o.x.min ? ' · min ' + rm(o.x.min) : '') + ' · VIP ' + esc(o.x.tierN) + '+</span><a href="customer-shop.html?v=' + encodeURIComponent(o.v) + '">Guna →</a></div>'; }).join('')
-      : '<div class="vp-mut">Belum ada baucar VIP di kedai yang anda lawati. Kedai boleh tawarkan baucar khas untuk ahli VIP.</div><p><a href="customer-shop.html">Pergi ke kedai →</a></p>');
+      : '<div class="vp-mut">Belum ada baucar VIP di kedai yang anda lawati. Teruskan memesan dari kedai kegemaran — bila kedai menawarkan baucar khas VIP, ia akan muncul di sini.</div><p><a href="customer-shop.html">Pergi ke kedai →</a></p>');
   }
   load(false);
 })();
