@@ -94,7 +94,14 @@
         C.kump.forEach(function (k) { if (!k.el) return; if (k.el.hidden !== !k.n) k.el.hidden = !k.n; var gs = k.el.querySelector('.lv-gh small'), gt = k.on ? k.on + ' aktif' : ''; if (gs.textContent !== gt) gs.textContent = gt; });
       }, 120);
     }
-    function imbas() { if (!bina()) return; C.baris.forEach(baris); kemas(); }
+    var hashDone = '';
+    function bukaHash() { /* pautan #id ke kad dalam laci → buka laci & skrol */
+      var id = (location.hash || '').slice(1); if (!id || id === hashDone) return;
+      var t = document.getElementById(id), d = t && t.closest('details.lv'); if (!d || !wrap || !wrap.contains(d)) return;
+      hashDone = id; d.open = true; [80, 700, 1800].forEach(function (ms) { setTimeout(function () { var y = t.getBoundingClientRect().top; if (Math.abs(y) > 40) t.scrollIntoView({ block: 'start' }); }, ms); });
+    }
+    function imbas() { if (!bina()) return; C.baris.forEach(baris); kemas(); bukaHash(); }
+    window.addEventListener('hashchange', function () { hashDone = ''; bukaHash(); });
     imbas();
     var mo = new MutationObserver(function () { imbas(); });
     var lihat = function () { var p = C.pane(); if (p) mo.observe(p, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] }); };
