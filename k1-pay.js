@@ -49,7 +49,7 @@
       var p = d.payment || {}, s = p.status || '';
       var fpx = d.fpx || null, fee = fpx && fpx.fee > 0 ? fpx : null;
       var lr = d.lateRefund || null;
-      var key = [s, p.rejectReason || '', p.payBy || 0, d.status, d.billplz ? 1 : 0, fee ? fee.fee : 0, p.billAt || 0, lr ? lr.state : ''].join('|');
+      var key = [s, p.rejectReason || '', p.payBy || 0, d.status, d.billplz ? 1 : 0, fee ? fee.fee : 0, p.billAt || 0, lr ? lr.state : '', p.duitAt || 0].join('|');
       if (key === st.key) return; st.key = key;
       if (o.onChange) try { o.onChange(d); } catch (_) {}
       var ref = String(d.ref || d.orderId), amt = rm(p.amountDue);
@@ -78,6 +78,7 @@
           '<button class="bt go" type="button" data-fpx>' + esc(p.billAt ? '🏦 Sambung bayar FPX / Kad' + (fee ? ' · ' + rm(fee.total) : '') : fpxLbl(fee)) + '</button>' +
           (p.billAt ? '<div class="st wait">Bil FPX anda sudah dibuka. Tekan butang di atas untuk sambung bayar bil yang SAMA (tiada bil kedua). Bil ditutup automatik bila masa tamat.</div>' : '') +
           '<small>Disahkan automatik oleh bank.' + (fee ? ' Caj pemprosesan ditanggung pembayar; Transfer/QR manual di bawah tiada caj ini.' : '') + ' Atau bayar manual di bawah:</small>' : '') +
+        (p.duitAt ? '<div class="st good" style="font-weight:800">💚 Bayaran anda telah dikesan masuk. Pasukan MYRIDERKU sedang membuat pengesahan akhir — tiada tindakan lain diperlukan. Terima kasih BOSS!</div>' : '') +
         (t.qr ? '<img class="qr" src="' + esc(t.qr) + '" alt="DuitNow QR MYRIDERKU">' +
           '<button class="bt go" type="button" data-saveqr>💾 Simpan QR ke galeri</button>' +
           '<div class="st wait" style="font-size:13px"><b>Bayar guna telefon yang sama?</b> Tekan <b>Simpan QR</b>, buka app bank → <b>DuitNow QR / Scan</b> → pilih ikon <b>🖼️ Galeri</b> dan pilih gambar QR tadi. Atau guna <b>Salin no. akaun</b> di bawah.</div>' : '') +

@@ -26,6 +26,24 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
       <div class="mut">Semak penyata bank MYRIDERKU. Sahkan hanya jika wang <b>benar-benar diterima</b>: isi rujukan transaksi bank dan jumlah tepat. Selepas disahkan, pesanan Tempah ditawarkan kepada Rider dan pesanan Kedai muncul kepada Vendor. Pesanan tanpa resit dibatalkan automatik selepas 15 minit (tiada wang bergerak).</div>
       <div id="k1up" class="warn hide" style="margin-top:8px"></div>
       <div style="margin:8px 0"><button class="btn" id="k1r" type="button">↻ Muat semula</button> <span class="mut" id="k1t"></span></div>
+      <div id="k1pad" class="hide" style="border:2px solid #16a34a;border-radius:12px;padding:10px 12px;margin:8px 0;background:#f0fdf4">
+        <b style="font-size:15px">💰 Padankan Bayaran</b> <span class="mut">— nampak notifikasi duit masuk (cth. QRPayBiz)? Taip jumlahnya:</span>
+        <div style="display:flex;gap:6px;margin-top:6px;align-items:center"><input id="padAmt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="cth. 7.00" style="flex:1;min-width:0;padding:9px;font-size:16px;border:1px solid #cbd3dc;border-radius:9px"><button class="btn g" id="padGo" type="button" style="padding:10px 14px">🔍 Cari</button><button class="btn" id="padX" type="button" style="padding:10px 12px">Semua</button></div>
+        <div id="padMsg" style="margin-top:6px;font-weight:700"></div>
+        <details style="margin-top:6px"><summary><b>💚 Duit masuk terkini</b> <span class="mut">(auto dari telefon Admin)</span></summary><div id="padLog" class="mut" style="line-height:1.9;margin-top:4px">—</div></details>
+        <details style="margin-top:4px"><summary><b>⚙️ Tetapan auto-baca notifikasi</b> <span class="mut">(MacroDroid, percuma)</span></summary><div style="margin-top:6px;line-height:1.6">
+          <div id="padKst" class="mut"></div>
+          <button class="btn" id="padKey" type="button">🔑 Jana kunci baharu</button>
+          <div id="padKout" class="hide" style="margin-top:6px;background:#fff;border:1px dashed #16a34a;border-radius:9px;padding:8px;word-break:break-all"></div>
+          <ol style="margin:8px 0 0;padding-left:18px">
+            <li>Pasang <b>MacroDroid</b> dari Play Store di telefon Admin yang menerima notifikasi QRPayBiz.</li>
+            <li>Tambah Macro → <b>Pencetus</b>: <i>Notification Received</i> → pilih app <b>QRPayBiz</b> (atau app bank).</li>
+            <li><b>Tindakan</b>: <i>HTTP Request</i> → kaedah <b>POST</b> → URL dan badan (JSON) seperti dipaparkan selepas tekan <b>Jana kunci</b>.</li>
+            <li>Simpan. Bila duit masuk, Admin terima push <b>💚 Duit masuk dikesan</b> dan pesanan yang padan naik ke atas senarai.</li>
+          </ol>
+          <div class="mut" style="margin-top:6px">🔒 Kunci hanya dipapar sekali. Jana kunci baharu = kunci lama terus tidak sah. Sistem <b>tidak</b> sahkan bayaran secara automatik — Admin tetap tekan <b>Sahkan diterima</b>.</div>
+        </div></details>
+      </div>
       <table><thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Jumlah</th><th>Status</th><th>Resit</th><th>Rujukan bank / Jumlah diterima</th><th></th></tr></thead><tbody id="k1"></tbody></table>
       <details style="margin-top:8px"><summary class="mut">Jejak audit bayaran (30 terkini)</summary><div id="k1a" class="mut" style="line-height:1.7;margin-top:6px"></div></details></div>
     <div class="card" id="rfCard"><h2>💸 Bayaran perlu dipulangkan <span class="mut" id="rfN"></span></h2>
@@ -56,7 +74,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=167"></script>
+<script src="v81-callables.js?v=171"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -169,14 +187,41 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     $('k1').innerHTML=L.map(function(x){ var w=x.status==='proof_submitted'?'menunggu '+x.waitMin+' min':'tamat dalam '+Math.max(0,Math.floor((x.payBy-now)/60000))+' min';
       var dup=x.proof&&x.proof.dupOf?'<div class="off">⚠️ Rujukan sama dengan: '+esc(x.proof.dupOf.join(', '))+'</div>':'';
       var key=esc(x.orderId), v=esc(x.vendorUid||'');
-      return '<tr style="'+(x.overdue?'background:#fde8e8':'')+'"><td><b>#'+esc(x.ref)+'</b><br><span class="mut">'+(x.kind==='kedai'?'🏪 Kedai':'🛵 Tempah')+'</span></td><td>'+esc(x.name)+'</td><td><b>'+rmn(x.amount)+'</b></td>'+
+      var duit=x.duit?'<div style="background:#dcfce7;color:#14532d;border-radius:8px;padding:3px 6px;margin-top:4px;font-weight:800">💚 Duit masuk dikesan '+esc(new Date(x.duit.at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'}))+'</div>':'';
+      var dref=(x.proof&&x.proof.reference)||(x.duit?'QRPAY'+new Date(x.duit.at).toISOString().replace(/\D/g,'').slice(4,12):'');
+      return '<tr data-amtrow="'+(+x.amount||0).toFixed(2)+'" style="'+(x.duit?'background:#f0fdf4':x.overdue?'background:#fde8e8':'')+'"><td><b>#'+esc(x.ref)+'</b><br><span class="mut">'+(x.kind==='kedai'?'🏪 Kedai':'🛵 Tempah')+'</span>'+duit+'</td><td>'+esc(x.name)+'</td><td><b>'+rmn(x.amount)+'</b></td>'+
         '<td>'+(K1S[x.status]||esc(x.status))+'<br><span class="mut">'+esc(w)+'</span>'+(x.rejectReason?'<br><span class="mut">Sebab tolak: '+esc(x.rejectReason)+'</span>':'')+dup+'</td>'+
         '<td>'+(x.status==='proof_submitted'?'<button class="btn" data-k="img" data-id="'+key+'">🖼️ Lihat resit</button><div data-box="'+key+'"></div>':'<span class="mut">—</span>')+'</td>'+
-        '<td><input data-ref="'+key+'" value="'+esc(x.proof&&x.proof.reference||'')+'" placeholder="rujukan dalam penyata bank" style="width:100%;padding:6px"><input data-amt="'+key+'" type="number" step="0.01" value="'+(+x.amount||0).toFixed(2)+'" style="width:100%;padding:6px;margin-top:4px"></td>'+
+        '<td><input data-ref="'+key+'" value="'+esc(dref)+'" placeholder="rujukan dalam penyata bank" style="width:100%;padding:6px"><input data-amt="'+key+'" type="number" step="0.01" value="'+(+x.amount||0).toFixed(2)+'" style="width:100%;padding:6px;margin-top:4px"></td>'+
         '<td><button class="btn g" data-k="ok" data-id="'+key+'" data-v="'+v+'" data-a="'+(+x.amount||0).toFixed(2)+'">Sahkan diterima</button>'+(x.status==='proof_submitted'?'<button class="btn r" data-k="no" data-id="'+key+'" data-v="'+v+'">Tolak resit</button>':'')+'</td></tr>'; }).join('')||'<tr><td colspan="7" class="mut">Tiada bayaran menunggu ✅</td></tr>';
+    try{ padF(); }catch(_){}
     $('k1a').innerHTML=(d.audit||[]).map(function(a){return esc(dt(a.at))+' · '+esc(a.action)+' · '+esc(a.orderId||'')+(a.amount!=null?' · '+rmn(a.amount):'')+(a.note?' · '+esc(a.note):'')}).join('<br>')||'Tiada.';
   }); }
   $('k1r').onclick=function(){ loadK1().catch(err); };
+  /* ---- 💰 Padankan Bayaran (suis padanBayar) ---- */
+  var PADA=null;
+  function padF(){ var rows=[].slice.call(document.querySelectorAll('#k1 tr[data-amtrow]')), m=$('padMsg');
+    if(PADA==null){ rows.forEach(function(r){ r.style.display=''; r.style.outline=''; }); m.textContent=''; return; }
+    var hit=rows.filter(function(r){ var ok=Math.abs(+r.dataset.amtrow-PADA)<0.001; r.style.display=ok?'':'none'; r.style.outline=ok?'3px solid #16a34a':''; return ok; });
+    m.style.color=hit.length===1?'#14532d':hit.length?'#92400e':'#991b1b';
+    m.textContent=hit.length===1?'✅ 1 pesanan padan RM'+PADA.toFixed(2)+' — semak & tekan "Sahkan diterima".':hit.length?'⚠️ '+hit.length+' pesanan sama jumlah RM'+PADA.toFixed(2)+'. Pilih ikut masa / resit / nama.':'❌ Tiada pesanan menunggu RM'+PADA.toFixed(2)+'. Mungkin pesanan sudah tamat, sudah disahkan atau jumlah berbeza.';
+    if(hit[0]) hit[0].scrollIntoView({behavior:'smooth',block:'center'}); }
+  $('padGo').onclick=function(){ var v=+$('padAmt').value; if(!(v>0)) return $('padAmt').focus(); PADA=Math.round(v*100)/100; padF(); };
+  $('padAmt').onkeydown=function(e){ if(e.key==='Enter') $('padGo').onclick(); };
+  $('padX').onclick=function(){ PADA=null; $('padAmt').value=''; padF(); };
+  function padLog(){ return V.padanBayar('log').then(function(r){ var L=(r.data&&r.data.list)||[];
+    $('padLog').innerHTML=L.map(function(e){ return '<a href="#" data-pa="'+(+e.amt).toFixed(2)+'" style="color:inherit">'+esc(new Date(e.at).toLocaleString('ms-MY',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+' · <b>RM'+(+e.amt).toFixed(2)+'</b> · '+(e.n===1?'💚 padan #'+esc(e.refs[0]||''):e.n?'⚠️ '+e.n+' pesanan sama jumlah':'❌ tiada padanan')+'</a>'; }).join('<br>')||'Belum ada notifikasi diterima.'; }); }
+  $('padLog').onclick=function(e){ var a=e.target.closest('[data-pa]'); if(!a) return; e.preventDefault(); $('padAmt').value=a.dataset.pa; $('padGo').onclick(); };
+  function padInfo(i){ $('padKst').textContent=i.adaKunci?'✅ Kunci aktif sejak '+new Date(i.kunciAt).toLocaleString('ms-MY')+'.':'Belum ada kunci. Tekan butang di bawah untuk mula.'; }
+  $('padKey').onclick=function(){ if(!confirm('Jana kunci baharu? Kunci lama (jika ada) terus tidak sah — tetapan MacroDroid perlu dikemas kini.')) return;
+    var b=this; b.disabled=true; V.padanBayar('kunci').then(function(r){ var k=r.data.kunci, url=String((window.RKB_CFG||{}).apiUrl||'').replace(/\/$/,'')+'/api/call?fn=duitMasuk', body='{"data":{"k":"'+k+'","t":"[notification]"}}';
+      $('padKout').classList.remove('hide');
+      $('padKout').innerHTML='<b>URL</b><br><code>'+esc(url)+'</code> <button class="btn" type="button" data-cp="'+esc(url)+'">📋 Salin</button><br><b>Content-Type</b>: application/json<br><b>Badan (Body)</b><br><code>'+esc(body)+'</code> <button class="btn" type="button" data-cp="'+esc(body)+'">📋 Salin</button><div class="mut">Dalam MacroDroid, gantikan <code>[notification]</code> dengan pemboleh ubah <b>[notification]</b> (teks notifikasi).</div>';
+      b.disabled=false; padInfo({adaKunci:true,kunciAt:Date.now()}); },function(x){ b.disabled=false; err(x); }); };
+  $('padKout').onclick=function(e){ var c=e.target.closest('[data-cp]'); if(!c) return; try{ navigator.clipboard.writeText(c.dataset.cp); c.textContent='Disalin ✓'; }catch(_){} };
+  function padStart(){ if(!V.padanBayar) return; V.padanBayar('info').then(function(r){ var i=r.data||{}; if(!i.on) return; $('k1pad').classList.remove('hide'); padInfo(i); padLog().catch(function(){});
+    setInterval(function(){ if(!document.hidden) padLog().catch(function(){}); },30000);
+    if(location.hash==='#k1pad') setTimeout(function(){ $('k1pad').scrollIntoView({block:'start'}); },600); },function(){}); }
   $('k1').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; var id=b.dataset.id, k=b.dataset.k;
     if(k==='img'){ b.disabled=true; V.adminGetPaymentProof(id).then(function(r){ document.querySelector('[data-box="'+CSS.escape(id)+'"]').innerHTML='<a href="'+esc(r.data.img)+'" target="_blank" rel="noopener"><img src="'+esc(r.data.img)+'" alt="Resit" style="max-width:220px;border-radius:8px;margin-top:6px"></a><div class="mut">Dihantar '+esc(dt(r.data.at))+' · pautan tamat 10 minit</div>'; b.disabled=false; },function(x){ b.disabled=false; err(x); }); return; }
     if(k==='ok'){ var ref=document.querySelector('[data-ref="'+CSS.escape(id)+'"]').value.trim(), amt=+document.querySelector('[data-amt="'+CSS.escape(id)+'"]').value;
@@ -197,6 +242,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
     $('gate').classList.add('hide'); $('app').classList.remove('hide');
+    padStart();
     Promise.all([loadK1(),loadPay(),loadFin(),loadLed(),loadRw(),loadAv(),loadWd(),loadBk(),loadRf()]).catch(err);
   });
 })();

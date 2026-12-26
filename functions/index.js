@@ -1397,13 +1397,22 @@ const k1 = K1(db, requireAuth, isAdmin, {
   billplzOn: async () => featChecks.bayaranOnline() && await feat.isOn("bayaranOnline"),
   onExpired: (id) => payments.closeOrderBills(id, "expired")      // bil Billplz pesanan tamat ditutup → tidak boleh dibayar lewat
 });
-exports.customerGetPayment = onCall({ region: REGION, secrets: [...IMG_SECRETS, ...PAY_SECRETS] }, k1.customerGetPayment);
+/* 💰 Padankan Bayaran (suis padanBayar): Admin padankan notifikasi bank dengan pesanan; telefon Admin boleh hantar notifikasi
+   secara auto (duitMasuk). Tidak mengubah status bayaran — pengesahan akhir kekal melalui adminVerifyManualPayment. */
+const padan = require("./padanbayar")(db, { feat, isAdmin, push: (m) => push.toAdmins(m, "k1") });
+exports.padanBayar = onCall({ region: REGION }, padan.api);
+exports.duitMasuk = onCall({ region: REGION }, padan.masuk);
+exports.customerGetPayment = onCall({ region: REGION, secrets: [...IMG_SECRETS, ...PAY_SECRETS] }, async (req) => {
+  const r = await k1.customerGetPayment(req);
+  if (r && r.payment && await feat.isOn("padanBayar").catch(() => false)) r.payment.duitAt = await padan.untukPelanggan(r.orderId).catch(() => null);
+  return r;
+});
 exports.submitPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, async (req) => {
   const r = await k1.submitPaymentProof(req);   // logik bayaran tidak diubah; notifikasi Admin hanya selepas berjaya
   await push.toAdmins({ title: '🧾 Resit bayaran baharu', body: 'Pelanggan menghantar resit pemindahan. Sila sahkan segera.', url: 'admin-kewangan.html', tag: 'adm-k1' }, 'k1');
   return r;
 });
-exports.adminListPendingPayments = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.adminListPendingPayments);
+exports.adminListPendingPayments = onCall({ region: REGION, secrets: IMG_SECRETS }, async (req) => { const r = await k1.adminListPendingPayments(req); if (r && r.list) await padan.perkaya(r.list).catch(() => {}); return r; });
 exports.adminGetPaymentProof = onCall({ region: REGION, secrets: IMG_SECRETS }, k1.adminGetPaymentProof);
 exports.adminVerifyManualPayment = onCall({ region: REGION }, k1.adminVerifyManualPayment);
 exports.adminRejectPaymentProof = onCall({ region: REGION }, k1.adminRejectPaymentProof);

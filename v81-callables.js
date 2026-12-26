@@ -117,6 +117,7 @@ berita:['berita',function(op,d){var o=d||{};o.op=op;return o}],rajaJemput:['raja
     riderSetUi:['riderSetUi',function(ui){return {ui:ui}}],
     waktuOperasi:['waktuOperasi',function(op,d){var o=d||{};o.op=op||'status';return o}],
     tempahJadual:['tempahJadual',function(op,d){var o=d||{};o.op=op||'info';return o}],
+    padanBayar:['padanBayar',function(op,d){var o=d||{};o.op=op||'info';return o}],
     adminRiderOs:['adminRiderOs',function(op,d){var o=d||{};o.op=op||'get';return o}],
     adminFeatureFlags:['adminFeatureFlags',function(k,on,confirm){return k?{set:(function(o){o[k]=!!on;return o})({}),confirm:confirm||''}:{}}],
     adminReviewWithdrawal:['adminReviewWithdrawal',function(id,action,note,reference){return {id:id,action:action,note:note||'',reference:reference||''}}]
