@@ -172,6 +172,22 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       if (op === 'minta') return minta(req);
       if (op === 'jawab') return jawab(req);
       if (op === 'batal') return batal(req);
+      if (op === 'a_penyedia') {   // 👤 Admin: senarai & profil penyedia katering — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
+        requireAuth(req); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+        const want = String(d.uid || '');
+        const stat = (L) => { const c = (st) => L.filter((r) => r.status === st).length; return { n: L.length, minta: c('minta'), terima: c('terima'), dipesan: c('dipesan'), tolak: c('tolak'), batal: c('batal'), tamat: c('tamat'), pax: L.filter((r) => r.status === 'dipesan').reduce((a, r) => a + (+r.pax || 0), 0) }; };
+        if (!want) {
+          const shops = (await val('vshops')) || {}, idx = (await val('pukalV')) || {}, out = [];
+          for (const [v, sh] of Object.entries(shops)) { const cf = cfgOf(sh), n = Object.keys(idx[v] || {}).length; if (!cf.on && !n) continue;
+            out.push({ uid: v, shop: text(sh && sh.name, 60), on: cf.on, min: cf.min, notice: cf.notice, n, open: !!(sh && sh.open), addr: text(sh && sh.addr, 120) }); }
+          return { ok: true, list: out.sort((a, b) => (b.on - a.on) || (b.n - a.n)).slice(0, 200) };
+        }
+        const v = UID(want), [sh, vd] = await Promise.all([val('vshops/' + v), val('vendors/' + v)]), V0 = vd || {}, S0 = sh || {};
+        const L = await listFor('pukalV/' + v, 'v');
+        return { ok: true, uid: v, shop: text(S0.name || V0.shop, 60), pemilik: text(V0.name, 60), phone: text(V0.phone, 20), email: text(V0.email, 120), addr: text(S0.addr, 160),
+          lat: S0.lat == null ? null : +S0.lat, lng: S0.lng == null ? null : +S0.lng, cat: text(S0.cat, 40), open: !!S0.open, vendorOk: V0.approved === true && !V0.suspended && !V0.archived,
+          cfg: cfgOf(S0), stat: stat(L), list: L.map((r) => ({ id: r.id, label: r.label, pax: r.pax, evN: r.evN, status: r.status, est: r.est, delivery: r.delivery, name: r.name || '', createdAt: r.createdAt })) };
+      }
       const uid = requireAuth(req);
       if (op === 'saya') return { on: await on(), list: await listFor('pukalC/' + uid, 'c'), lockH: LOCK_MS / H };
       if (op === 'vendor') {
