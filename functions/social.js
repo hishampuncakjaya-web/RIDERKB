@@ -600,6 +600,29 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
       await log({ target: path, hidden: d.hidden !== false });
       return { ok: true };
     }
+    if (op === 'peserta') {   // 👥 Admin: senarai & profil peserta Komuniti — BACA SAHAJA (tiada tulisan)
+      const S = (x, n) => (x == null || x === '' ? null : clean(x, n || 80) || null);
+      const whoA = async (u) => { const [c, r, v] = await Promise.all(['customers/', 'riders/', 'vendors/'].map((x) => val(x + u))); const C = c || {}, R = r || {}, Vd = v || {};
+        return { name: S(C.name || R.name || Vd.name, 60), phone: S(C.phone || R.phone || Vd.phone, 20), email: S(C.email || R.email || Vd.email, 120), shop: S(Vd.shop, 60), roles: [c && 'Pelanggan', r && 'Rider', v && 'Vendor'].filter(Boolean) }; };
+      const want = String(d.uid || '');
+      if (!want) {
+        const [st, ban] = await Promise.all([val('social/stats'), val('social/banned')]);
+        const ids = Object.keys(st || {}).filter((u) => UID.test(u) && u !== 'admin');
+        const list = ids.map((u) => { const x = st[u] || {}; return { uid: u, posts: +x.posts || 0, likes: +x.likes || 0, events: +x.events || 0, banned: !!(ban || {})[u] }; })
+          .sort((a, b) => (b.posts + b.likes) - (a.posts + a.likes)).slice(0, 150);
+        await Promise.all(list.map(async (a) => { const [w, pr] = await Promise.all([whoA(a.uid), val('social/profiles/' + a.uid + '/area')]); Object.assign(a, w, { area: S(pr, 40) }); }));
+        return { ok: true, total: ids.length, list };
+      }
+      if (!UID.test(want)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+      const [w, prof, st, fc, fol, bdg, ban, mine] = await Promise.all([whoA(want), val('social/profiles/' + want), val('social/stats/' + want), val('social/followerCount/' + want), val('social/follows/' + want), val('social/badges/' + want), val('social/banned/' + want), db.ref('social/byUser/' + want).orderByKey().limitToLast(20).once('value').then((x) => x.val() || {})]);
+      const P = prof || {}, pids = Object.keys(mine).reverse();
+      const posts = (await Promise.all(pids.map(async (pid) => { const x = await val('social/posts/' + pid); return x ? { id: pid, kind: S(x.kind, 20), text: S(x.text, 200), at: +x.at || 0, likes: +x.likes || 0, comments: +x.comments || 0, hidden: !!x.hidden, deleted: !!x.deleted, img: !!x.img } : null; }))).filter(Boolean);
+      const rep = (await db.ref('social/reports').orderByKey().limitToLast(300).once('value')).val() || {}, set = new Set(pids);
+      const laporan = Object.values(rep).filter((r) => r && r.pid && set.has(r.pid)).map((r) => ({ reason: S(r.reason, 80), at: +r.at || 0, status: S(r.status, 20) })).sort((a, b) => b.at - a.at).slice(0, 20);
+      return { ok: true, uid: want, who: w, area: S(P.area, 40), bio: S(P.bio, 200), stat: { posts: +(st || {}).posts || 0, likes: +(st || {}).likes || 0, events: +(st || {}).events || 0, pengikut: +fc || 0, mengikuti: Object.keys(fol || {}).length },
+        lencana: Object.entries(bdg || {}).map(([k, b]) => ({ k, n: S((b || {}).n, 40) || k, at: +(b || {}).at || 0, revoked: !!(b || {}).revoked })).sort((a, b) => b.at - a.at),
+        banned: ban ? { at: +ban.at || 0, reason: S(ban.reason, 200) } : null, posts, laporan };
+    }
     if (op === 'ban') {
       const u = String(d.uid || ''); if (!UID.test(u)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
       await db.ref('social/banned/' + u).set(d.on === false ? null : { at: Date.now(), by, reason: clean(d.reason, 200) });
