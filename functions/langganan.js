@@ -43,7 +43,32 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   api.langganan = async (req) => {
     const d = req.data || {}, op = String(d.op || '');
     if (op === 'on') return { on: await on() };
-    const uid = requireAuth(req); await need();
+    const uid = requireAuth(req);
+    if (op === 'a_peserta') {   // 🔁 Admin: senarai & profil pelanggan Langganan Kedai — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
+      if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+      const T = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001F\u007F<>]/g, ' ').trim().slice(0, n);
+      const who = async (u) => { const [c, r, v] = await Promise.all([val('customers/' + u), val('riders/' + u), val('vendors/' + u)]); const C = c || {}, R = r || {}, V0 = v || {};
+        return { nama: T(C.name || R.name || V0.name, 60) || null, phone: T(C.phone || R.phone || V0.phone, 20) || null, email: T(C.email || R.email || V0.email, 120) || null, disekat: !!(C.status === 'blocked' || C.blocked) }; };
+      const want = String(d.uid || '');
+      if (want) {
+        if (!UIDRE.test(want)) bad('ID tidak sah.');
+        const subs = (await val('langgan/' + want)) || {}, VO = {}, list = [];
+        for (const [sid, x] of Object.entries(subs)) { if (!x || !x.tpl) continue; const v = x.tpl.vendorUid;
+          VO[v] = VO[v] || (await val('vorders/' + v)) || {};
+          const ords = Object.entries(VO[v]).filter(([k, o]) => k.startsWith('LG') && k.endsWith(sid) && o && o.customerUid === want)
+            .map(([k, o]) => ({ id: k, ymd: k.slice(2, 10), status: T(o.status, 30), total: Math.round((+o.total || 0) * 100) / 100 })).sort((a, b) => (a.ymd < b.ymd ? 1 : -1));
+          const ok = ords.filter((o) => o.status === 'selesai');
+          list.push(Object.assign(pub(sid, x), { v, pesanan: ords.slice(0, 20), n: ords.length, selesai: ok.length, batal: ords.filter((o) => /batal|ditolak/.test(o.status)).length, rm: Math.round(ok.reduce((a, o) => a + o.total, 0) * 100) / 100 })); }
+        list.sort((a, b) => b.at - a.at);
+        return { ok: true, on: await on(), uid: want, who: await who(want), list, stat: { n: list.length, aktif: list.filter((x) => x.aktif).length, pesanan: list.reduce((a, x) => a + x.n, 0), selesai: list.reduce((a, x) => a + x.selesai, 0), rm: Math.round(list.reduce((a, x) => a + x.rm, 0) * 100) / 100 } };
+      }
+      const all = (await val('langgan')) || {};
+      const list = await Promise.all(Object.entries(all).filter(([u]) => UIDRE.test(u)).map(async ([u, subs]) => { const S0 = Object.values(subs || {}).filter((x) => x && x.tpl);
+        return Object.assign({ uid: u, n: S0.length, aktif: S0.filter((x) => x.aktif).length, gagal: S0.reduce((a, x) => a + (+x.gagal || 0), 0), kedai: [...new Set(S0.map((x) => T(x.kedai, 40)))].slice(0, 3), last: S0.reduce((a, x) => Math.max(a, +x.at || 0), 0) }, await who(u)); }));
+      list.sort((a, b) => b.aktif - a.aktif || b.last - a.last);
+      return { ok: true, on: await on(), list: list.filter((x) => x.n).slice(0, 200) };
+    }
+    await need();
     const base = 'langgan/' + uid;
     if (op === 'senarai') { const all = (await val(base)) || {}; return { list: Object.entries(all).map(([k, s]) => pub(k, s)).sort((a, b) => b.at - a.at) }; }
     if (op === 'cipta') {
