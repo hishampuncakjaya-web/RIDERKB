@@ -8,6 +8,15 @@
   'use strict';
   try { ['mrk_lite', 'mrk_lite2'].forEach(function (k) { sessionStorage.removeItem(k); }); ['mrk_lite3', 'mrk_lite4', 'mrk_lancar'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
   try { d.documentElement.classList.remove('mrk-lite'); } catch (e) {}
+  // 🚪 Keluar bermaksud keluar: jika pengguna baru memilih keluar (Back dua kali) dan Back membawanya ke halaman MYRIDERKU lain dalam sejarah, teruskan keluar.
+  (function () {
+    var fresh = function () { try { var k = +sessionStorage.getItem('mrkKeluar'); return k && Date.now() - k < 8000; } catch (e) { return false; } };
+    var go = function () { try { sessionStorage.setItem('mrkKeluar', String(Date.now())); } catch (e) {} d.documentElement.style.visibility = 'hidden'; history.back();
+      setTimeout(function () { d.documentElement.style.visibility = ''; try { sessionStorage.removeItem('mrkKeluar'); } catch (e) {} try { g.close(); } catch (e) {} }, 700); };
+    var nt = ''; try { nt = (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) {}
+    if (fresh()) { if (nt === 'back_forward') go(); else try { sessionStorage.removeItem('mrkKeluar'); } catch (e) {} }
+    g.addEventListener('pageshow', function (e) { if (e.persisted && fresh()) go(); });
+  })();
   g.MRKLancar = { lite: function () { return false; }, sebab: function () { return ''; }, set: function () {} };
   var H = d.documentElement, log = [], unlocks = 0;
   var vis = function (el) { if (!el) return false; var s = getComputedStyle(el); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return false; var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };

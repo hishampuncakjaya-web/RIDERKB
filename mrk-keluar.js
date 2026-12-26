@@ -11,13 +11,15 @@
       d.body.appendChild(e); }
     e.textContent = m; e.style.opacity = '1'; clearTimeout(t); t = setTimeout(function () { e.style.opacity = '0'; }, 2200);
   }
+  // Keluar bermaksud keluar: tandakan niat keluar supaya halaman MYRIDERKU lain dalam sejarah (cth. app Rider yang dibuka lebih awal) terus melepasinya — lihat mrk-lancar.js
+  function mark(on) { try { if (on) sessionStorage.setItem('mrkKeluar', String(Date.now())); else sessionStorage.removeItem('mrkKeluar'); } catch (e) {} }
   function arm() { try { if (history.state == null || history.state.mrkRoot) { history.replaceState({ mrkRoot: 1 }, ''); history.pushState({ mrkTop: 1 }, ''); } } catch (e) {} }
   W.addEventListener('popstate', function (e) {
     if (!(e.state && e.state.mrkRoot)) return;
     if (W.MRKKeluar.home && W.MRKKeluar.home()) { try { history.pushState({ mrkTop: 1 }, ''); } catch (x) {} return; }   // halaman boleh kembali ke skrin utama dahulu
-    toast('Tekan Back sekali lagi untuk keluar');
-    setTimeout(function () { try { if (history.state && history.state.mrkRoot) history.pushState({ mrkTop: 1 }, ''); } catch (x) {} }, 2500);
+    toast('Tekan Back sekali lagi untuk keluar'); mark(1);
+    setTimeout(function () { try { if (history.state && history.state.mrkRoot) { mark(0); history.pushState({ mrkTop: 1 }, ''); } } catch (x) {} }, 2500);
   });
-  W.MRKKeluar = { home: null, toast: toast };
+  W.MRKKeluar = { home: null, toast: toast, mark: mark };
   if (d.readyState === 'complete') arm(); else W.addEventListener('load', arm);
 })(window, document);

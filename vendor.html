@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ms"><head>
-<meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta charset="utf-8"><script src="mrk-lancar.js?v=8"></script><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>MYRIDERKU Vendor</title><meta name="theme-color" content="#4A0B13">
 <script src="theme.js?v=mg"></script><script src="mrk-kontras.js?v=3" defer></script>
 <link rel="manifest" href="/v/manifest-vendor.webmanifest">
@@ -91,6 +91,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
 <link rel="stylesheet" href="mrk-kemas.css?v=1">
 <style>html body.lc-on:not(#_x) header.hd:not(#_y) a.hbtn.vq:not(#_r):not(#_z){display:none!important}</style>
 <link rel="stylesheet" href="mrk-fon.css?v=1">
+<script src="mrk-keluar.js?v=2"></script>
 </head><body data-percaya-ft class="role-vendor">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="MYRIDERKU Affiliate"><i aria-hidden="true">🤝</i><span>Affiliate</span></a></div></header>
@@ -530,7 +531,7 @@ function vGo(t,noPush){ if(t===tab){ scrollTo({top:0,behavior:'smooth'}); return
 try{ history.replaceState({vt:tab,root:1},''); history.pushState({vt:tab},''); }catch(_){}
 addEventListener('popstate',e=>{ const s=e.state||{}; if(s.mo||s.afs||s.mrkI||s.jnTip||s.pdk||s.rwOv) return;
   if(s.root){ if(tab!=='order'){ vGo('order',true); try{ history.pushState({vt:'order'},''); }catch(_){} return; }
-    toast('Tekan Back sekali lagi untuk keluar'); setTimeout(()=>{ try{ if(history.state&&history.state.root) history.pushState({vt:tab},''); }catch(_){} },2500); return; }
+    toast('Tekan Back sekali lagi untuk keluar'); window.MRKKeluar&&MRKKeluar.mark(1); setTimeout(()=>{ try{ if(history.state&&history.state.root){ window.MRKKeluar&&MRKKeluar.mark(0); history.pushState({vt:tab},''); } }catch(_){} },2500); return; }
   if(s.vt&&s.vt!==tab&&user&&shop) vGo(s.vt,true); });
 /* PRO V2 — grid menu Vendor (fungsi sedia ada + Prestasi, AI, Kongsi, Wallet; tiada perubahan aliran pesanan) */
 (function(){ if(!window.MRPro) return;
