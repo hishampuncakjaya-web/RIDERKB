@@ -32,12 +32,14 @@ module.exports = (db, requireAuth, isOn, kegemaran) => {
     const ketat = order.vehicle === 'Kereta' && !!(isOn && await isOn('kenderaanKereta'));
     const kend = ketat ? ((await db.ref('kenderaan').once('value')).val() || {}) : {};
     const now = Date.now(), need = Number(order.need || 0);
-    const elig = Object.entries(riders).filter(([u, r]) => r && r.approved === true && r.suspended !== true && r.online === true
+    const rv = +((await db.ref('settings/operasi/radius').once('value')).val()), RAD = [5, 10, 15].includes(rv) ? rv : 15;   // 📏 jarak carian (Admin: 5/10/15 km)
+    const semua = Object.entries(riders).filter(([u, r]) => r && r.approved === true && r.suspended !== true && r.online === true
       && Number.isFinite(+r.lat) && Number.isFinite(+r.lng) && now - Number(r.t || 0) <= FRESH_MS
       && (order.pay !== 'cash' || (+r.wallet || 0) - (+r.walletReserved || 0) >= need)
       && (order.vehicle !== 'Kereta' || (ketat ? kend[u] === 'Kereta' : String(r.vehicle || '').toLowerCase().includes('kereta'))))
       .map(([uid, r]) => [uid, Math.round(hav(order.pick, { lat: +r.lat, lng: +r.lng }) * 10) / 10])
       .filter(([, km]) => km <= 15).sort((a, b) => a[1] - b[1]);
+    const dekat = semua.filter(([, km]) => km <= RAD), elig = dekat.length ? dekat : semua;   // tiada Rider dalam jarak pilihan → besarkan ke 15 km (pelanggan tidak terbiar)
     let list = elig.slice(0, MAX_CANDIDATES), kp = {};
     // 🧺 Hantar Berkumpulan: Rider yang masih di kedai yang sama mendapat tawaran eksklusif dahulu (suis hantarBerkumpulan).
     if (isOn && await isOn('hantarBerkumpulan')) {
