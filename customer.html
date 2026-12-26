@@ -324,7 +324,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=109-mg"></script>
+<script src="common.js?v=110-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
@@ -344,7 +344,12 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
   document.getElementById('locBox').onclick=()=>MRKLoc.pick();
 })();
 </script>
-<script>RKB.installFab('MYRIDERKU');RKB.customerTabs('tempah')</script>
+<script>RKB.installFab('MYRIDERKU');RKB.customerTabs('tempah');
+/* Tab Tempah ditekan semasa di halaman ini → terus ke borang (langkah 1: Ambil → Hantar) */
+window.RKTabSame=function(){ try{ if(typeof show==='function'&&typeof S!=='undefined'&&S.step!==0) show(0); }catch(_){}
+  var c=document.getElementById('rCard'); if(!c) return; c.scrollIntoView({behavior:'smooth',block:'start'});
+  c.style.transition='box-shadow .3s'; c.style.boxShadow='0 0 0 3px #F59E0B'; setTimeout(function(){ c.style.boxShadow=''; },900);
+  var p=document.getElementById('pick'); if(p&&!p.value) setTimeout(function(){ try{ p.focus({preventScroll:true}); }catch(_){} },600); };</script>
 <script>/* PRO V2 — grid menu Pelanggan (pautan ke fungsi sedia ada; Ride & fungsi wallet baharu dikunci) */
 /* ☰ Dis 2026: halaman utama hanya 4 menu utama; selebihnya dalam menu laci (MRKLaci) — semua fungsi kekal, cuma dipindahkan */
 var CI=[

@@ -333,6 +333,10 @@
       var n=document.createElement('nav'); n.id='rkTabs'; n.className='rkt r5'; n.setAttribute('aria-label','Navigasi utama');
       n.innerHTML=t.map(function(x){ var on=x[0]===active; return x[3]?'<a href="'+x[3]+'" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+'><span>'+x[1]+'</span>'+x[2]+'</a>':'<span class="off" title="Belum ada tempahan"><span>'+x[1]+'</span>'+x[2]+'</span>' }).join('');
       h.insertAdjacentElement('afterend',n);
+      /* Tekan tab halaman semasa: jangan muat semula halaman yang sama — terus ke kandungan utama (cth. Tempah → borang tempahan) */
+      var cur=n.querySelector('a.on'); if(cur) cur.addEventListener('click',function(e){ e.preventDefault();
+        if(typeof window.RKTabSame==='function'){ try{ window.RKTabSame(); return; }catch(_){} }
+        window.scrollTo({top:0,behavior:'smooth'}); });
     }
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
   };
