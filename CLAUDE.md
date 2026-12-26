@@ -41,3 +41,9 @@ Contoh rujukan: `mrk-laci-vendor.js`.
 - **Footer ringkas:** Bantuan · Tentang · Terma · Privasi.
 - **Kerja utama pengguna sentiasa di atas:** Menu & Stok untuk Vendor, dan senarai order untuk Rider.
 - **Skrin log masuk dan daftar:** sapaan, diikuti kisah Hook → Problem → Agitate → Relatable → Solution → CTA.
+
+## Nada kasih sayang yang sentiasa berubah (arahan Pengasas)
+- Semua ayat kepada pengguna bernada **kasih sayang**: seperti keluarga dan jiran yang menjaga satu sama lain. Ia tidak menakutkan dan tidak menyalahkan pengguna ("Bukan salah anda 🤍").
+- Urutan tetap **Hook → Problem → Agitate → Relatable → Solution → CTA**. Agitate disampaikan dengan empati, bukan ugutan.
+- **Sentiasa berubah supaya tidak bosan.** Setiap sapaan, skrin kosong dan mesej ralat ada beberapa versi. Versi yang sama tidak diulang berturut-turut. Guna `MRKLembut.pick(kunci, [versi...])` daripada `mrk-lembut.js`.
+- `mrk-lembut.js` melembutkan ralat teknikal (toast/alert), skrin kosong dan sapaan #sambut di semua app. Ayat baharu ditambah di situ (RALAT, KOSONG, SAMBUT), bukan disebar ke banyak fail.
