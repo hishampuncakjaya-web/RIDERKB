@@ -33,3 +33,11 @@ Contoh rujukan: `mrk-laci-vendor.js`.
 - Tiada dakwaan palsu atau tidak disahkan.
 - Tiada angka komisen, markup atau caj platform dalam ayat awam.
 - Tiada butang hiasan yang tidak berfungsi.
+
+## Rasa app antarabangsa (tidak menakutkan)
+- **Gambar dahulu, tulisan kemudian.** Penerangan panjang disimpan dalam laci, guna `mrk-laci-hp.js`.
+- **Nada positif dan mesra.** Tiada blok amaran di skrin utama.
+- **Amaran keselamatan hanya muncul pada saat ia relevan**, contohnya peringatan bayaran semasa membayar.
+- **Footer ringkas:** Bantuan · Tentang · Terma · Privasi.
+- **Kerja utama pengguna sentiasa di atas:** Menu & Stok untuk Vendor, dan senarai order untuk Rider.
+- **Skrin log masuk dan daftar:** sapaan, diikuti kisah Hook → Problem → Agitate → Relatable → Solution → CTA.
