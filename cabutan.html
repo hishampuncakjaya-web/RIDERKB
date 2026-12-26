@@ -55,6 +55,22 @@ html body.pg-pasar pg-servis{margin:0;background:#F6F4F1!important;color:#162033
 .cb-opt{display:block;border:1px solid #E5DAD6;border-radius:12px;padding:10px;margin-top:6px;cursor:pointer}.cb-opt input{width:auto!important;margin-right:6px}
 .cb-tier{display:flex;gap:6px;margin-top:6px}.cb-tier input{flex:1}
 .bz-tp{font-size:11px;color:#6B3FA0;font-weight:700}
+
+html body #cbCd.cb-cd{margin-top:12px;border:0!important;background:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;display:block!important}.cb-cl{display:block;font-size:12.5px;font-weight:700;color:#FFE8E3!important;letter-spacing:.3px;text-transform:uppercase}
+.cb-clk{display:flex;gap:8px;margin-top:6px}.cb-clk div{flex:1;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 4px;text-align:center}
+.cb-clk b{display:block;font-size:28px!important;line-height:1;color:#fff!important;font-variant-numeric:tabular-nums;font-weight:900}.cb-clk small{font-size:11px;color:#FFE8E3!important}
+.cb-hot{display:inline-block;margin-top:8px;background:#F5C451;color:#4A0B13!important;border-radius:999px;padding:3px 10px;font-weight:800;font-size:12.5px;animation:cbP 1s infinite}
+.cb-now{display:block;font-size:18px;color:#fff!important;animation:cbP 1s infinite}@keyframes cbP{50%{opacity:.55}}
+#cbRv{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 30%,#8E0F1F,#2A0509 75%);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
+#cbRv .rv-in{width:100%;max-width:460px;text-align:center}#cbRv .rv-t{font-weight:800;font-size:16px;opacity:.9}#cbRv .rv-s{margin:14px 0 6px;font-size:20px;font-weight:900;color:#F5C451}
+#cbRv .rv-roll{font:900 52px/1.1 ui-monospace,monospace;letter-spacing:6px;margin:6px 0 14px;text-shadow:0 0 18px rgba(245,196,81,.6)}
+#cbRv .rv-l{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto}
+#cbRv .rv-w{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 12px;text-align:left;animation:rvIn .45s ease}
+#cbRv .rv-w span{font-size:12px;opacity:.85}#cbRv .rv-w b{font-size:15px}#cbRv .rv-w i{font-style:normal;font-weight:900;color:#F5C451}
+#cbRv .rv-w.top{background:linear-gradient(135deg,#F5C451,#F0532B);color:#2A0509;border:0}#cbRv .rv-w.top i{color:#2A0509}#cbRv .rv-w.me{outline:3px solid #16a34a}
+#cbRv .rv-f{margin-top:14px}#cbRv .rv-win{font-size:22px;font-weight:900;color:#F5C451}#cbRv .rv-lose{font-size:17px;font-weight:800}#cbRv .rv-f small{opacity:.8}
+#cbRv .rv-x{margin-top:16px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:12px;padding:11px 18px;font-weight:800;font-size:15px}
+#cbRv .rv-cf{position:fixed;inset:0;pointer-events:none}@keyframes rvIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
@@ -76,6 +92,6 @@ html body.pg-pasar pg-servis{margin:0;background:#F6F4F1!important;color:#162033
 <script src="v81-callables.js?v=167"></script>
 <script>RKB.installFab('MYRIDERKU')</script>
 <script>try{if(window.MYRIDERKU_ROLE==='vendor'&&!firebase.apps.some(function(a){return a.name==='vendor'}))firebase.initializeApp(window.RKB_CFG.firebase,'vendor')}catch(e){}</script>
-<script src="cabutan-app.js?v=2"></script>
+<script src="cabutan-app.js?v=3"></script>
 </body>
 </html>
