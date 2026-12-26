@@ -45,7 +45,7 @@ async function customerCancelOrder(db, uid, data) {
     if (o.customerUid !== uid) { outcome = 'not-owner'; return; }
     if (o.marketplace || o.vendorUid || o.vorderId || /^Ambil pesanan kedai/.test(String(o.notes || ''))) { outcome = 'marketplace'; return; }
     if (o.status === 'batal') { outcome = 'already'; return; }
-    if (o.status !== 'baru' && o.status !== 'semakan_admin') { outcome = 'claimed'; return; }
+    if (o.status !== 'baru' && o.status !== 'semakan_admin' && o.status !== 'jadual') { outcome = 'claimed'; return; }
     if (o.riderUid) { outcome = 'claimed'; return; }
     o.status = 'batal'; o.cancelledBy = 'customer'; o.cancelledAt = Date.now();
     o.t = Object.assign({}, o.t || {}, { batal: o.cancelledAt });

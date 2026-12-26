@@ -75,7 +75,7 @@
 <script src="common.js?v=109-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=169"></script><script src="mrk-bajet.js?v=2"></script>
+<script src="v81-callables.js?v=170"></script><script src="mrk-bajet.js?v=2"></script>
 <script src="k1-pay.js?v=6"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script src="kongsi-jejak.js?v=3"></script>
@@ -155,7 +155,28 @@ else{
     if(!over&&o.riderPhone) c.push(`<a class="btn blu sm" href="tel:+${wa}">📞 Call ${rn}</a>`);
     if(!over&&wa) c.push(`<a class="btn grn sm" href="https://wa.me/${wa}?text=${encodeURIComponent('Salam, order #'+o.ref)}">💬 WhatsApp</a>`);
     $('#contact').innerHTML=c.join('');
-    $('#cxl').classList.toggle('hide',o.status!=='baru');
+    $('#cxl').classList.toggle('hide',o.status!=='baru'&&o.status!=='jadual');
+    /* 📅 Tempahan berjadual: masa + Tukar masa (percuma sehingga 30 minit sebelum) */
+    { let jb=$('#tjBx'); if(o.status==='jadual'&&o.jadualAt){
+        const MY=8*3600e3, HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'], lb=ts=>{ const d=new Date(ts+MY),h=d.getUTCHours(),m=d.getUTCMinutes(); return HARI[d.getUTCDay()]+' '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+', '+(h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+' '+(h<12?'pagi':h<14?'tengah hari':h<19?'petang':'malam'); };
+        $('#headline').textContent='📅 Tempahan dijadualkan: '+lb(+o.jadualAt);
+        $('#sub').textContent='Kami mula carikan Rider 30 minit sebelum masa ini dan maklumkan BOSS. Tiada apa-apa perlu dibuat sekarang 😊';
+        if(!jb){ jb=document.createElement('div'); jb.id='tjBx'; jb.className='card'; jb.style.cssText='margin-top:8px;border:2px solid #3B82F6;background:#EFF6FF'; $('#headline').closest('.card').after(jb) }
+        const boleh=+o.jadualAt-Date.now()>=30*60e3;
+        if(jb.dataset.at!==String(o.jadualAt)){ jb.dataset.at=String(o.jadualAt);
+          jb.innerHTML=boleh?'<div style="font-weight:800;margin-bottom:8px">🕒 Tukar masa (percuma)</div><div style="display:flex;gap:8px"><select id="tjD" style="flex:1"></select><select id="tjT" style="flex:1"></select></div><button class="btn full" id="tjS" type="button" style="margin-top:8px" disabled>✓ Masa semasa</button><div id="tjM" style="font-size:13px;margin-top:6px"></div>':'<div style="font-weight:700">⏰ Kurang 30 minit lagi — masa tidak boleh ditukar. Kami sedang bersedia mencari Rider.</div>';
+          if(boleh){ const J={b:7,t:19}, d0=ts=>{ const d=new Date(ts+MY); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-MY; };
+            const slots=day=>{ const a=[],mn=Date.now()+60*60e3; for(let x=day+J.b*36e5;x<day+J.t*36e5;x+=18e5) if(x>=mn||x===+o.jadualAt) a.push(x); return a; };
+            const fT=()=>{ const day=+$('#tjD').value; $('#tjT').innerHTML=slots(day).map(x=>'<option value="'+x+'"'+(x===+o.jadualAt?' selected':'')+'>'+lb(x).split(', ')[1]+'</option>').join(''); chk(); };
+            const fD=()=>{ const t=d0(Date.now()); let h=''; for(let i=0;i<=7;i++){ const day=t+i*864e5; if(!slots(day).length) continue; const d=new Date(day+MY); h+='<option value="'+day+'"'+(day===d0(+o.jadualAt)?' selected':'')+'>'+(i===0?'Hari ini':i===1?'Esok':HARI[d.getUTCDay()])+' '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+'</option>'; } $('#tjD').innerHTML=h; fT(); };
+            const chk=()=>{ const v=+$('#tjT').value, b=$('#tjS'); b.disabled=!v||v===+o.jadualAt; b.textContent=b.disabled?'✓ Masa semasa':'💾 Simpan masa baharu'; };
+            const V=window.MYRIDERKU_V81; if(V&&V.waktuOperasi) V.waktuOperasi('status').then(r=>{ const d=r&&r.data; if(d&&d.on&&d.b!=null){ J.b=+d.b; J.t=+d.t; fD(); } }).catch(()=>{});
+            fD(); $('#tjD').onchange=fT; $('#tjT').onchange=chk;
+            $('#tjS').onclick=async()=>{ const b=$('#tjS'), at=+$('#tjT').value; b.disabled=true; b.textContent='⏳ Menyimpan…'; $('#tjM').textContent='';
+              try{ const r=await MYRIDERKU_V81.tempahJadual('tukar',{id:id,at:at}); $('#tjM').textContent='✅ Masa ditukar ke '+((r&&r.data&&r.data.bila)||lb(at)); }
+              catch(e){ $('#tjM').textContent='⚠️ '+((e&&e.message)||'Tidak dapat menukar masa.'); chk(); } };
+          } }
+      } else if(jb) jb.remove(); }
     $('#map').classList.toggle('hide',over);
     if(over){ if(nav) nav.clear(); if(riderMk&&map){ map.removeLayer(riderMk); riderMk=null } if(map){ const c=map.getContainer(); c.classList.remove('fs'); document.body.style.overflow='' } }
     else{ const first=!map; initMap(); setTimeout(()=>{ map.invalidateSize(); if(first||prevSt==null||(prevSt==='selesai'||prevSt==='batal')) map.fitBounds(L.latLngBounds([pm.getLatLng(),dm.getLatLng()]),{padding:[40,40]}) },60); }
@@ -190,7 +211,7 @@ else{
   }
   $('#dX').onclick=()=>$('#done').classList.add('hide');
   $('#cxlB').onclick=async()=>{
-    if(!o||o.status!=='baru'||!confirm('Batalkan order ini?')) return; const b=$('#cxlB'); b.disabled=true;
+    if(!o||(o.status!=='baru'&&o.status!=='jadual')||!confirm(o.status==='jadual'?'Batalkan tempahan berjadual ini? (tiada bayaran)':'Batalkan order ini?')) return; const b=$('#cxlB'); b.disabled=true;
     try{ await MYRIDERKU_V81.customerCancelOrder(id); notify('MYRIDERKU','Order dibatalkan') }
     catch(e){ notify('MYRIDERKU','Tak dapat batal: rider mungkin baru terima. Guna "Lapor masalah" atau hubungi rider.') }
     b.disabled=false };

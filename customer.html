@@ -328,7 +328,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=169"></script>
+<script src="v81-callables.js?v=170"></script>
 <script src="mrk-wrapped.js?v=3" data-role="customer" defer></script>
 <script src="mrk-fokus.js?v=1"></script><script src="mrk-copy.js?v=1"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=29"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=4"></script><script src="mrk-vidkilat.js?v=10"></script><script src="mrk-kesan.js?v=1" data-role="customer"></script><script src="mrk-ingat.js?v=1"></script><script src="mrk-pek.js?v=1"></script><script src="mrk-sebar.js?v=1"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=15"></script><script src="mrk-hidup.js?v=14"></script>
 <script src="mrk-loc.js?v=1"></script>
@@ -815,7 +815,45 @@ function tempahLangkah(){
   // 5) Pautan siap (WhatsApp / kedai): lokasi sudah terisi → terus ke langkah Butiran bila jarak & cuaca siap
   if(document.body.classList.contains('fokus')&&S.step===0){ let k=0; const t=setInterval(()=>{ if(++k>40||S.step!==0){ clearInterval(t); return; } if(S.pick&&S.drop&&S.km!=null&&!weatherPending&&!geoBusy){ clearInterval(t); show(1); } },500); }
 }
-(function(){ const go=f=>{ if(f&&f.tempahLangkah) tempahLangkah(); };
+/* 📅 TEMPAHAN BERJADUAL (suis tempahJadual, lalai MATI) — pilih ⚡ Sekarang / 📅 Jadualkan di skrin Sahkan. Pelayan menyemak semula
+   slot, waktu operasi & Tunai; harga rasmi tetap daripada pelayan. Caj hujan disemak semasa tempahan diaktifkan (30 minit sebelum). */
+function tempahJadual(){
+  if($('#tjBox')) return;
+  const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'], MY=8*3600e3, MIN=60e3;
+  let J={b:7,t:19}, rainWas=null;
+  const box=document.createElement('div'); box.id='tjBox';
+  box.style.cssText='margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:14px';
+  box.innerHTML='<div style="font-weight:800;margin-bottom:8px">🕒 Bila Rider diperlukan?</div>'+
+    '<div style="display:flex;gap:8px"><button type="button" class="btn" id="tjNow" style="flex:1">⚡ Sekarang</button><button type="button" class="btn back" id="tjLater" style="flex:1">📅 Jadualkan</button></div>'+
+    '<div id="tjPick" style="display:none;margin-top:10px"><div style="display:flex;gap:8px"><select id="tjD" style="flex:1"></select><select id="tjT" style="flex:1"></select></div>'+
+    '<div id="tjNote" style="font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.5"></div></div>';
+  const sum=$('#sum'); sum.parentNode.insertBefore(box,sum);
+  const d0=ts=>{ const d=new Date(ts+MY); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-MY; };   // tengah malam MYT
+  const lbl=ts=>{ const d=new Date(ts+MY),h=d.getUTCHours(),m=d.getUTCMinutes(); return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+' '+(h<12?'pagi':h<14?'tengah hari':h<19?'petang':'malam'); };
+  const slots=day=>{ const out=[],min=Date.now()+60*MIN; for(let x=day+J.b*60*MIN;x<day+J.t*60*MIN;x+=30*MIN) if(x>=min) out.push(x); return out; };
+  const fillD=()=>{ const sel=$('#tjD'),t=d0(Date.now()); sel.innerHTML='';
+    for(let i=0;i<=7;i++){ const day=t+i*864e5; if(!slots(day).length) continue; const d=new Date(day+MY);
+      sel.insertAdjacentHTML('beforeend','<option value="'+day+'">'+(i===0?'Hari ini':i===1?'Esok':HARI[d.getUTCDay()])+' '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+'</option>'); }
+    fillT(); };
+  const fillT=()=>{ const sel=$('#tjT'),day=+$('#tjD').value; sel.innerHTML=''; slots(day).forEach(x=>sel.insertAdjacentHTML('beforeend','<option value="'+x+'">'+lbl(x)+'</option>')); pick(); };
+  const pick=()=>{ const at=+$('#tjT').value; window.TJ_AT=at>0?at:null;
+    $('#tjNote').innerHTML=window.TJ_AT?'✅ Dijadualkan <b>'+$('#tjD').selectedOptions[0].text+', '+lbl(at)+'</b>. Kami mula carikan Rider 30 minit sebelum masa ini. Tukar masa atau batal <b>percuma</b> di halaman jejak.<br>💵 Bayaran Tunai. 🌧️ Jika hujan ketika itu, caj hujan dimaklumkan semasa tempahan diaktifkan.':'Tiada slot tersedia.'; };
+  const mode=later=>{ window.TJ_MODE=!!later; $('#tjPick').style.display=later?'':'none';
+    $('#tjNow').className=later?'btn back':'btn'; $('#tjLater').className=later?'btn':'btn back';
+    const rb=$('#rain');
+    if(later){ if(rainWas===null&&rb){ rainWas=rb.checked; rb.checked=false; }
+      if(S.pay!=='cash'){ const c=document.querySelector('.popt[data-p="cash"]'); if(c) c.click(); }
+      fillD(); }
+    else { window.TJ_AT=null; if(rainWas!==null&&rb){ rb.checked=rainWas; rainWas=null; } }
+    try{ price(); }catch(_){}
+    if(S.step===LAST) $('#next').textContent=later?'📅 Jadualkan Tempahan':'🛵 Cari Rider Sekarang'; };
+  $('#tjNow').onclick=()=>mode(false); $('#tjLater').onclick=()=>mode(true);
+  $('#tjD').onchange=fillT; $('#tjT').onchange=pick;
+  const V=window.MYRIDERKU_V81; if(V&&V.waktuOperasi) V.waktuOperasi('status').then(r=>{ const d=r&&r.data; if(d&&d.on&&d.b!=null){ J={b:+d.b,t:+d.t}; if(window.TJ_MODE) fillD(); }
+    if(d&&d.on&&!d.buka) mode(true); }).catch(()=>{});   // 🕖 di luar waktu operasi: terus ke Jadualkan
+  const sh=show; show=function(n){ const r=sh.apply(this,arguments); if(n===LAST&&window.TJ_MODE) $('#next').textContent='📅 Jadualkan Tempahan'; return r; };
+}
+(function(){ const go=f=>{ if(f&&f.tempahLangkah) tempahLangkah(); if(f&&f.tempahJadual) tempahJadual(); };
   try{ const c=JSON.parse(sessionStorage.getItem('mrk_ff')||'null'); if(c&&Date.now()-c.at<600000){ go(c.f); return; } }catch(_){}
   (function w(n){ const V=window.MYRIDERKU_V81; if(!V||!V.featureFlags){ if(n<20) setTimeout(()=>w(n+1),300); return; } V.featureFlags().then(r=>{ const f=(r&&r.data&&r.data.flags)||{}; try{ sessionStorage.setItem('mrk_ff',JSON.stringify({at:Date.now(),f})) }catch(_){} go(f); }).catch(()=>{}); })(0); })();
 
@@ -929,6 +967,7 @@ async function send(){
   const order={ref,createdAt:firebase.database.ServerValue.TIMESTAMP,status:'baru',...(guestUser?{customerUid:guestUser.uid}:{}),service:S.service,vehicle:S.vehicle,pick:pt(S.pick,'#pick'),drop:pt(S.drop,'#drop'),
     notes:$('#notes').value.trim().slice(0,600),name:$('#name').value.trim().slice(0,60),km:+(S.km??0).toFixed(1),rain:$('#rain').checked,price:calc(),
     pay:S.pay,itemEst:item,need:S.pay==='cash'?minCash+item:0};
+  if(window.TJ_MODE&&window.TJ_AT){ order.jadualAt=window.TJ_AT; order.rain=false; }   // 📅 berjadual
   order.riderPay=RKB.r2(order.price*RKB.shares().rider/100);
   const contact={phone:$('#phone').value.trim().slice(0,20),phoneKey:RKB.phoneKey($('#phone').value)}; if(recv) contact.recv=recv;   // nombor disimpan asing: hanya admin & rider yang ditugaskan boleh baca
   let trackUrl='';
@@ -955,6 +994,7 @@ async function send(){
     route,
     '',
     ...(trackUrl?['📡 *Jejak order (live):*',trackUrl,'']:[]),
+    ...(window.TJ_MODE&&window.TJ_AT?['📅 *DIJADUALKAN:* '+(($('#tjD')&&$('#tjD').selectedOptions[0]?$('#tjD').selectedOptions[0].text:'')+', '+($('#tjT')&&$('#tjT').selectedOptions[0]?$('#tjT').selectedOptions[0].text:'')),'']:[]),
     '📝 *Nota Pesanan:*',
     $('#notes').value.trim()||'Tiada nota tambahan',
     '',
@@ -969,6 +1009,7 @@ async function send(){
   const nx=$('#next'), setBtn=(t,dis)=>{ nx.textContent=t; nx.disabled=!!dis };
   const note=(html,bg)=>{ const old=$('#sendnote'); if(old) old.remove(); $('#sum').insertAdjacentHTML('afterend',`<div id="sendnote" style="margin-top:12px;background:${bg||'#3b1d0a'};border:1px solid #f59e0b;border-radius:14px;padding:12px;font-size:13px;line-height:1.5">${html}</div>`) };
   const finish=()=>{ try{ localStorage.setItem('rkb-lastsend',String(Date.now())); localStorage.setItem('rkb-prev',JSON.stringify({service:S.service,vehicle:S.vehicle,pay:S.pay,notes:order.notes,itemEst:item,pick:order.pick,drop:order.drop})) }catch(_){} };
+  if(window.TJ_MODE&&!window.TJ_AT){ $('#err').textContent='Pilih tarikh & masa untuk tempahan berjadual.'; return; }
   if(!RKB.ok){ $('#err').textContent='Sambungan Firebase belum tersedia. Pesanan tidak dihantar melalui WhatsApp sahaja kerana ia tidak akan direkodkan dalam sistem.'; return; }
   openWaTab();
   sending=true; setBtn('⏳ Menghantar…',true); $('#err').textContent='';
@@ -983,10 +1024,11 @@ async function send(){
     try{localStorage.setItem('rkb-last',id)}catch(_){}
     try{ const wq=new URLSearchParams(location.search); if(wq.get('src')==='wa'&&/^[A-Za-z0-9_-]{6,40}$/.test(wq.get('w')||'')&&MYRIDERKU_V81.waSambung) MYRIDERKU_V81.waSambung(id,wq.get('w')).catch(()=>{}); }catch(_){}   // status pesanan ke WhatsApp (tidak menjejaskan tempahan)
     finish(); sending=false; attempt=null;
-    const held=result&&result.data&&result.data.status==='semakan_admin';
+    const held=result&&result.data&&result.data.status==='semakan_admin', jdl=result&&result.data&&result.data.status==='jadual';
     const opened=sendWA(buildMsg());   // WhatsApp dibuka hanya selepas order benar-benar masuk
     afterSend(trackUrl);
     if(result&&result.data&&result.data.tiadaRider&&!held) $('#reas').textContent='Order diterima ✅ Buat masa ini tiada Rider bertugas — kami sedang cuba dapatkan Rider. Anda boleh batal di halaman jejak bila-bila masa (tiada bayaran).';
+    if(jdl) $('#reas').textContent='📅 Tempahan dijadualkan: '+(result.data.bila||'')+'. Kami mula carikan Rider 30 minit sebelum masa itu. Tukar masa atau batal percuma di halaman jejak.';
     if(held) $('#reas').textContent='Pesanan diterima dan sedang disemak oleh Pasukan Pengesahan. Rider belum ditugaskan sehingga semakan selesai.';
     if(result&&result.data&&result.data.payment) $('#reas').textContent='Order diterima ✅ Sila BAYAR dalam 15 minit dan muat naik resit di halaman jejak (tekan butang di atas). Rider dicari selepas Pasukan Pengesahan sahkan bayaran.';
     if(!opened) note('Order dah masuk ✅. Tekan <a href="'+waUrl(buildMsg())+'" target="_blank" rel="noopener" style="color:#fbbf24;font-weight:800">di sini untuk hantar salinan ke WhatsApp</a> (pilihan).','#0b2a4a');
@@ -1306,7 +1348,8 @@ try{ const last=localStorage.getItem('rkb-last');
 <script>/* 🕖 Waktu Operasi: banner bila di luar waktu (suis waktuOperasi) — maklumat sahaja, backend yang menolak tempahan */
 (function(){ function go(){ if(!window.MYRIDERKU_V81||!MYRIDERKU_V81.waktuOperasi) return; MYRIDERKU_V81.waktuOperasi('status').then(function(r){ var d=r&&r.data; if(!d||!d.on||d.buka||document.getElementById('opTutup')) return;
   var b=document.createElement('div'); b.id='opTutup'; b.style.cssText='margin:10px 14px;padding:12px 14px;border-radius:14px;background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;font-weight:700;font-size:14px;line-height:1.45';
-  b.textContent='🕖 MYRIDERKU beroperasi '+d.label+' setiap hari. Tempahan baharu boleh dibuat semula dalam waktu operasi 🙏';
+  let tj=false; try{ const c=JSON.parse(sessionStorage.getItem('mrk_ff')||'null'); tj=!!(c&&c.f&&c.f.tempahJadual); }catch(_){}
+  b.textContent='🕖 MYRIDERKU beroperasi '+d.label+' setiap hari. '+(tj?'BOSS masih boleh 📅 Jadualkan tempahan untuk waktu operasi — pilih masa di skrin terakhir 🙏':'Tempahan baharu boleh dibuat semula dalam waktu operasi 🙏');
   var h=document.querySelector('header'); if(h&&h.parentNode) h.parentNode.insertBefore(b,h.nextSibling); else document.body.prepend(b); }).catch(function(){}); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();</script>
 </body>

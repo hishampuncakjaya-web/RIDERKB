@@ -51,7 +51,7 @@ module.exports = (db, deps) => {
       if (o === null) { out = 'not-found'; return o; }
       if (o.status === 'batal') { out = 'already'; return; }
       if (kedai(o)) { out = 'kedai'; return; }
-      if (o.riderUid || (o.status !== 'baru' && o.status !== 'semakan_admin')) { out = 'claimed'; return; }
+      if (o.riderUid || (o.status !== 'baru' && o.status !== 'semakan_admin' && o.status !== 'jadual')) { out = 'claimed'; return; }
       if (dibayar(o)) { out = 'paid'; return; }
       if (syarat && !syarat(o)) { out = 'skip'; return; }
       const t = nowF(); o.status = 'batal'; o.cancelledBy = oleh; o.cancelledAt = t; o.t = Object.assign({}, o.t || {}, { batal: t });
@@ -95,7 +95,7 @@ module.exports = (db, deps) => {
     }
     return { ok: true, batal: done, amaran: amar };
   }
-  const sapuMalas = () => sapu(false).catch(() => null);
+  const sapuMalas = async () => { if (deps.sebelum) await Promise.resolve().then(deps.sebelum).catch(() => null); return sapu(false).catch(() => null); };   // 📅 aktifkan tempahan berjadual dahulu
 
   const api = async (req) => {
     const d = (req && req.data) || {}, op = String(d.op || 'status');

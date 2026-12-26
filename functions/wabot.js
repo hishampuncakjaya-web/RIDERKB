@@ -238,6 +238,13 @@ module.exports = (db, deps) => {
         }
       }
       /* 🚫 BATAL / CANCEL (termasuk salah ejaan): batal pesanan WhatsApp terakhir — hanya jika belum ada Rider & belum dibayar online */
+      if (/^\s*(tukar|ubah|anjak|tunda|change)\b[\s\S]{0,80}$/i.test(raw) && /(masa|pukul|pkul|jam|pagi|petang|tengah|hari|slot|\d)/i.test(raw)) {   // 📅 tukar masa tempahan berjadual → pautan
+        const oid = await val('wa/os/' + sid), o = oid ? await val('orders/' + oid) : null;
+        if (o && o.status === 'jadual') {
+          if (mode !== 'dengar') await send(waId, '🕒 Baik BOSS! Untuk tukar masa tempahan *' + String(o.ref || '').slice(0, 30) + '* (kini ' + require('./tempahjadual').label(o.jadualAt) + '), tekan pautan ini & pilih masa baharu — percuma 😊\n👉 ' + base + 'customer-track.html?id=' + encodeURIComponent(oid));
+          return 'tukar-jadual';
+        }
+      }
       if (op && /^\s*(batal(kan)?|cancel+|cancle|cansel|cancal|kensel)\b[\s\S]{0,40}$/i.test(raw)) {
         const oid = await val('wa/os/' + sid), say = (x) => (mode !== 'dengar' ? send(waId, x) : null);
         if (!oid) { await say('Tiada pesanan aktif dari WhatsApp ini untuk dibatalkan 🙏 Kalau tempahan dibuat dalam app, tekan *Batal* di halaman jejak pesanan.'); return 'batal-tiada'; }
@@ -382,11 +389,17 @@ module.exports = (db, deps) => {
     if (!tx.committed) return { ok: true };
     await db.ref('wa/q/' + w).update({ ord: oid, st: 'app' });
     await db.ref('wa/os/' + q.sid).set(oid);   // pesanan WhatsApp terakhir (arahan BATAL)
+    if (o.status === 'jadual' && q.phone && (await val('settings/waBot/mode')) !== 'dengar' && await inWin(q.sid)) {   // 📅 tempahan berjadual
+      await send(q.phone, msgJadual(o, oid)); return { ok: true };
+    }
     if (op && q.phone && (await val('settings/waBot/mode')) !== 'dengar' && await inWin(q.sid) && (await op.riderOnline()) === 0)   // 🛵 jujur: tiada Rider bertugas sekarang
       await send(q.phone, '🙏 Tempahan BOSS diterima. Buat masa ini *tiada Rider bertugas*; kami sedang cuba dapatkan Rider untuk BOSS.\nKalau tidak mahu menunggu, taip *BATAL* bila-bila masa — tiada bayaran dikenakan.' + ((await feat.isOn('batalTanpaRider')) ? '\nJika tiada Rider dalam ' + (await op.jam()).had + ' minit, pesanan dibatalkan secara automatik.' : ''));
     return { ok: true };
   }
   /** Pencetus pesanan (sama seperti push): status ke WhatsApp customer + amaran pesanan baharu kepada pemilik. Tiada harga dalam mesej. */
+  function msgJadual(o, id) {
+    return '📅 Terima kasih BOSS! Tempahan BOSS telah *dijadualkan*:\n🗓️ *' + require('./tempahjadual').label(o.jadualAt) + '*\nKami akan mula carikan Rider 30 minit sebelum masa itu dan maklumkan BOSS di sini 😊\nNak tukar masa atau batal? 👉 ' + base + 'customer-track.html?id=' + encodeURIComponent(id) + '\n(atau taip *BATAL*)';
+  }
   async function onOrder(id, b, a) {
     if (!a || !(await on()) || !(await plus())) return null;
     b = b || {}; const out = [];
@@ -394,6 +407,8 @@ module.exports = (db, deps) => {
     const L = await val('wa/ord/' + id);
     if (L && L.q && (await val('settings/waBot/mode')) !== 'dengar') {
       const trk = base + 'customer-track.html?id=' + encodeURIComponent(id), M = {
+        jadual: msgJadual(a, id),
+        ...(b.status === 'jadual' && a.status === 'baru' ? { baru: '⏰ Tempahan berjadual BOSS kini *aktif* — kami sedang carikan Rider untuk BOSS.' + (a.jadualHujan ? '\n🌧️ Hujan dikesan di lokasi, jadi caj hujan *RM2* telah ditambah (jumlah kini RM' + (Number(a.price) || 0).toFixed(2) + ').' : '') + '\nJejak 👉 ' + trk } : {}),
         diterima: '🛵 Rider sudah dijumpai & dalam perjalanan ke lokasi AMBIL.\nJejak secara langsung 👉 ' + trk,
         diambil: '📦 Barang sudah diambil. Rider sedang menghantar ke lokasi anda.\n👉 ' + trk,
         selesai: '✅ Pesanan selesai. Terima kasih BOSS kerana memilih MYRIDERKU 🙏\nSemoga urusan BOSS dipermudahkan, murah rezeki & sihat selalu 🤲\n\n⭐ Sudi bagi penilaian untuk rider? (30 saat je):\n👉 ' + trk + '\n\n🔁 Nak tempah laluan sama lain kali? Taip *ULANG*.',

@@ -677,7 +677,8 @@ exports.adminSetCustomerBlocked = onCall({ region: REGION }, async (req) => {
 
 const custGuard = require("./lib/custguard");
 exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
-  await operasi.wajibBuka();   // 🕖 di luar waktu operasi → ditolak dengan mesej jelas
+  const jd=await tjd.untukOrder((req.data&&req.data.order)||{});   // 📅 tempahan berjadual (suis tempahJadual): Tunai, slot dalam waktu operasi
+  if(!jd)await operasi.wajibBuka();   // 🕖 di luar waktu operasi → ditolak dengan mesej jelas (tempahan berjadual boleh dibuat bila-bila)
   const uid=requireAuth(req), d=req.data||{}, src=d.order||{}, ci=d.contact||{}, orderId=cleanId(d.orderId);
   const text=(v,n)=>String(v==null?"":v).trim().slice(0,n);
   const point=p=>{const lat=Number(p&&p.lat),lng=Number(p&&p.lng);if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180)throw new HttpsError("invalid-argument","Lokasi tidak sah.");return{lat,lng,addr:text(p.addr,200)};};
@@ -695,7 +696,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const pick=point(src.pick),drop=point(src.drop);if(!pick.addr||!drop.addr)throw new HttpsError("invalid-argument","Alamat ambil dan hantar diperlukan.");
   const pc=await hantar.api.forOrder(src,vehicle,service);   // 📦 Hantar Barang & Dokumen (null bila suis MATI / servis lain)
   const tb=await tolong.forOrder(src,service,pay,uid);   // 🛍️ Tolong Belikan (null bila suis MATI / servis lain): had belanja = itemEst
-  const itemEst=tb?tb.itemEst:(pay==="cash"?money(src.itemEst||0):0),rain=src.rain===true;
+  const itemEst=tb?tb.itemEst:(pay==="cash"?money(src.itemEst||0):0),rain=!jd&&src.rain===true;   // berjadual: caj hujan disemak semasa pengaktifan
   const kv=require("./lib/geo").kmSah(km,pick,drop),kmF=kv.km;   // anti-manipulasi: jarak tambang ≥ garis lurus ambil→hantar (klien tidak boleh pendekkan)
   if(kmF>250)throw new HttpsError("invalid-argument","Jarak terlalu jauh.");
   const fare=fin.deliveryFare(kmF,vehicle),rainFee=rain?2:0;
@@ -707,6 +708,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const order={ref,createdAt:now,status:"baru",customerUid:uid,service,vehicle,pick,drop,notes:text(src.notes,600),name:customer.name,km:Math.round(kmF*10)/10,...(kv.laras?{kmLaras:kv.laras}:{}),rain,rainFee,fare,tip:0,price,pay,itemEst,need,...(pay==="cash"?{escrow:1}:{}),
     riderPay:newFormula?fin.splitDelivery({fare,rainFee}).rm.rider:Math.round(price*80)/100,     // formula baharu hanya selepas formulaStart
     formula:newFormula?fin.FORMULA_VERSION:"legacy-80",...(pc?{parcel:pc.parcel}:{}),...(pc&&pc.titik?{titik:pc.titik}:{}),...(tb?{tb:tb.tb}:{})};
+  if(jd)Object.assign(order,{status:"jadual",jadualAt:jd.jadualAt});   // 📅 tiada tawaran Rider sehingga 30 minit sebelum masa
   if(pay==="online")Object.assign(order,K1.holdFields("tempah",order,now));   // bayar dahulu: tiada tawaran Rider sehingga Pasukan Pengesahan sahkan
   const phoneKey=customer.phone.replace(/[^0-9]/g,"");
   const contact={customerUid:uid,phone:customer.phone,phoneKey,phoneVerified:customer.phoneVerified===true,recv:pc?pc.recv:text(ci.recv,100),...(pc?{recvPhone:pc.recvPhone}:{})};
@@ -738,7 +740,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
     if(orderClaimed){
       try{
         await tx(orderRef, current=>{
-          if(current&&current.customerUid===uid&&current.createdAt===now&&current.status==="baru")return null;
+          if(current&&current.customerUid===uid&&current.createdAt===now&&(current.status==="baru"||current.status==="jadual"))return null;
           return;
         });
       }catch(cleanupError){
@@ -753,6 +755,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
     await k1.enqueue(orderId,"tempah",null,order.payment.payBy);
     return{ok:true,orderId,ref,price,status:"baru",payment:{status:order.payment.status,amountDue:order.payment.amountDue,payBy:order.payment.payBy}};
   }
+  if(jd)return{ok:true,orderId,ref,price,status:"jadual",jadualAt:jd.jadualAt,bila:jd.bila};
   await dispatchApi.offer(orderId,order).catch(e=>console.error("dispatch offer",orderId,e));   // ditunggu: di Vercel kerja selepas jawapan boleh terhenti
   const tiadaRider = (await operasi.riderOnline().catch(() => 1)) === 0;   // 🛵 jujur kepada pelanggan bila tiada Rider bertugas
   return{ok:true,orderId,ref,price,status:"baru",tiadaRider};
@@ -1022,7 +1025,7 @@ async function afterBatal(id) {   // selepas batal sistem/WhatsApp: tarik tawara
   dispatchApi.clearOffers(String(id)).catch(() => {});
   await Promise.all([push.onOrder(id, { status: "baru" }, o).catch(() => {}), wabot.onOrder(id, { status: "baru" }, o).catch(() => {})]);
 }
-const operasi = require("./operasi")(db, { feat, isAdmin, onBatal: afterBatal,
+const operasi = require("./operasi")(db, { feat, isAdmin, onBatal: afterBatal, sebelum: () => tjd.aktifkan(),
   amaranAdmin: async (id, o, minit, dibatal) => {   // 🚨 kepada Admin: push + WhatsApp pemilik (percuma dalam tetingkap 24 jam)
     const ref = String(o.ref || id).slice(0, 30), t = dibatal ? "🚫 " + ref + " dibatal auto (tiada Rider " + minit + " minit). Pelanggan telah dimaklumkan." : "🚨 " + ref + " belum diterima Rider (" + minit + " minit). Tugaskan Rider, lanjutkan atau batal.";
     await Promise.all([push.toAdmins({ title: dibatal ? "🚫 Pesanan dibatal auto" : "🚨 Pesanan tanpa Rider", body: t, url: "admin-ciri.html#ptrCard", tag: "ptr-" + id }, "ptr").catch(() => {}), wabot.amaran(t + " Admin → Kunci Ciri → Pesanan Tanpa Rider.").catch(() => {})]);
@@ -1037,6 +1040,32 @@ const operasi = require("./operasi")(db, { feat, isAdmin, onBatal: afterBatal,
   },
   bertugas: () => wabot.bertugas() });
 exports.waktuOperasi = onCall({ region: REGION }, operasi.api);
+/* 📅 Tempahan Berjadual (tempahjadual.js; suis tempahJadual, lalai MATI). Pengaktifan: sapuan malas (≤ 1 minit) + cron jadualAktif setiap 5 minit. */
+const tjd = require("./tempahjadual")(db, { feat, isAdmin, jam: () => operasi.jam(),
+  kiraHujan: async (o) => {   // caj hujan RM2 — formula sama seperti createCustomerOrder (tiada perubahan formula)
+    const fare = money(o.fare || 0), rainFee = 2, price = Math.round((fare + rainFee) * 100) / 100, itemEst = money(o.itemEst || 0);
+    const riderPay = o.formula === fin.FORMULA_VERSION ? fin.splitDelivery({ fare, rainFee }).rm.rider : Math.round(price * 80) / 100;
+    const p = { rain: true, rainFee, price, riderPay };
+    if (o.pay === "cash") p.need = Math.max(Math.round((fare + rainFee + itemEst) * 100) / 100, Number(o.need || 0));
+    return p;
+  },
+  onAktif: async (id) => {   // kini 'baru': tawaran Rider + notifikasi (cron/sapuan tidak melalui inline-triggers)
+    const o = (await db.ref("orders/" + id).once("value")).val(); if (!o) return;
+    await dispatchApi.offer(id, o).catch((e) => console.error("jadual offer", id, e));
+    await Promise.all([push.onOrder(id, { status: "jadual" }, o).catch(() => {}), wabot.onOrder(id, { status: "jadual" }, o).catch(() => {})]);
+  },
+  ingat: async (id, o, bila) => {   // ⏰ 60 minit sebelum: Admin + Rider bertugas
+    const t = "📅 Tempahan berjadual " + String(o.ref || id).slice(0, 30) + " · " + bila + (o.km ? " · " + Number(o.km).toFixed(1) + " km" : "");
+    const B = (await db.ref("wa/rider").once("value")).val() || {};
+    await Promise.all([push.toAdmins({ title: "📅 Tempahan berjadual 1 jam lagi", body: t, url: "admin-ciri.html#tjCard", tag: "tj-" + id }, "ptr").catch(() => {}),
+      wabot.amaran(t + ". Pastikan ada Rider bertugas.").catch(() => {}),
+      wabot.amaranRider(Object.keys(B), "📅 *Tempahan berjadual 1 jam lagi*\n" + t + "\nPastikan anda *Online* untuk menerimanya:").catch(() => {})]);
+  },
+  onTukar: async (id, bila) => {
+    const o = (await db.ref("orders/" + id).once("value")).val(); if (!o) return;
+    await push.toAdmins({ title: "📅 Masa tempahan ditukar", body: String(o.ref || id).slice(0, 30) + " → " + bila, url: "admin-ciri.html#tjCard", tag: "tj-" + id }, "ptr").catch(() => {});
+  } });
+exports.tempahJadual = onCall({ region: REGION }, tjd.api);
 exports.featureFlags = onCall({ region: REGION }, async (req) => { await operasi.sapuMalas(); return feat.api.featureFlags(req); });
 /* Komuniti MYRIDERKU (modul berasingan; tiada kaitan dengan tempahan/pembayaran/wallet). */
 /* Notifikasi push telefon (FCM) — fail-closed sehingga Admin tetapkan kunci Web Push & aktifkan suis pushTelefon. */
@@ -1119,6 +1148,7 @@ exports.waOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTANC
 const ingat = require("./ingat")(db, requireAuth, { feat, push });
 exports.peringatan = onCall({ region: REGION }, ingat.api);
 /* 🌅 Peringatan pagi Rider (suis riderBertugas): push kepada semua Rider diluluskan pada awal waktu operasi — taip ON di WhatsApp & tekan Online. */
+exports.jadualAktif = onSchedule({ schedule: "*/5 7-19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION }, async () => { await tjd.aktifkan(true); });   // 📅 pengaktifan tempahan berjadual (cron-job.org setiap 5 minit)
 exports.riderPagi = onSchedule({ schedule: "53 6 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION }, async () => {
   if (!(await feat.isOn("riderBertugas"))) return null;
   const R = (await db.ref("riders").once("value")).val() || {};
