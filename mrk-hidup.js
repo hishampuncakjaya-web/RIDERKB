@@ -44,7 +44,7 @@
       + '#mhPop .pl{padding:12px 16px 6px;display:grid;gap:8px;position:relative}#mhPop .pi{display:flex;align-items:center;gap:10px;background:#fff;color:#101828;border-radius:16px;padding:10px 12px;box-shadow:0 6px 14px rgba(0,0,0,.18);opacity:0;animation:mhSl .45s cubic-bezier(.2,.9,.3,1.2) forwards}'
       + '#mhPop .pe{width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#FFF4E5;display:flex;align-items:center;justify-content:center;font-size:22px}#mhPop .pt{flex:1;min-width:0}#mhPop .pt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mhPop .pt small{display:block;color:#C2410C;font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mhPop .pa{color:#C2410C;font-weight:900;font-size:20px}'
       + '@keyframes mhSun{to{transform:rotate(360deg)}}@keyframes mhGf{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-8px) rotate(-8deg)}60%{transform:translateY(0) rotate(6deg)}}@keyframes mhSl{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}'
-      + '#mhPop .go{display:block;margin:8px 18px 20px;border:0;border-radius:99px;background:#FDE047;color:#7A0F1C;font-weight:900;font-size:17px;padding:13px;width:calc(100% - 36px);box-shadow:0 6px 0 #CA8A04;cursor:pointer}'
+      + '#mhPop .shr{display:block;margin:-8px 18px 18px;width:calc(100% - 36px);border:1.5px solid rgba(255,255,255,.75);border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:15px;padding:11px;cursor:pointer}#mhPop .go{display:block;margin:8px 18px 20px;border:0;border-radius:99px;background:#FDE047;color:#7A0F1C;font-weight:900;font-size:17px;padding:13px;width:calc(100% - 36px);box-shadow:0 6px 0 #CA8A04;cursor:pointer}'
       + '#mhPop .go:active{transform:translateY(3px);box-shadow:0 3px 0 #CA8A04}'
       + '#mhPop .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#7A0F1C;font-size:18px;font-weight:900;z-index:2;cursor:pointer}'
       + '#mhPop .sp{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;animation:mhSpark 2.6s linear infinite}'
@@ -139,7 +139,7 @@
       var body = fl.length
         ? '<div class="tp"><span class="tg">MYRIDERKU ⚡ FLASH SALE</span><h2>Harga <em>Jatuh</em><br>Hari Ini!</h2><div class="sb">Stok terhad — berakhir dalam</div><div class="ct">' + cd(end).map(function (x) { return '<b>' + x + '</b>'; }).join('') + '</div></div>'
           + '<div class="its' + (fl.length === 1 ? ' one' : '') + '">' + fl.slice(0, 2).map(function (x) { return '<div class="it"><span class="off">-' + Math.round((1 - x.p / x.base) * 100) + '%</span>' + (x.img ? '<span class="im"><img alt="" src="' + esc(x.img) + '"></span>' : '') + '<b>' + esc(x.n) + '</b><small>' + esc(x.shop) + '</small><s>' + rm(x.pv0) + '</s><div class="p">' + rm(x.pv) + '</div></div>'; }).join('') + '</div>'
-          + '<button class="go" type="button">REBUT SEKARANG ›</button>'
+          + '<button class="go" type="button">REBUT SEKARANG ›</button><button class="shr" type="button">📣 Kongsi kepada kawan &amp; media sosial</button>'
         : '<div class="sun"></div><div class="tp"><div class="gf">🎁</div><span class="tg">MYRIDERKU 🎉 PROMOSI HARI INI</span><h2>Kedai Sekitar <em>Ada Tawaran!</em></h2><div class="sb">Tawaran sebenar daripada kedai yang sedang dibuka</div></div>'
           + '<div class="pl">' + pr.slice(0, 3).map(function (x, i) { return '<div class="pi" style="animation-delay:' + (0.35 + i * 0.15).toFixed(2) + 's"><span class="pe">' + esc(x.e || '🏪') + '</span><span class="pt"><b>' + esc(x.shop) + '</b><small>🎁 ' + esc(String(x.promo).slice(0, 48)) + '</small></span><span class="pa">›</span></div>'; }).join('') + '</div>'
           + '<button class="go" type="button">LIHAT TAWARAN ›</button>';
@@ -148,9 +148,28 @@
       var close = function () { w.remove(); };
       w.onclick = function (e) { if (e.target === w || e.target.closest('.x')) close(); };
       w.querySelector('.go').onclick = function () { close(); if (o.go) o.go(fl.length ? 'flash' : 'promo'); };
+      var sh = w.querySelector('.shr'); if (sh) sh.onclick = function () { close(); kongsiFlash(fl, end, o); };
       if (fl.length) { var t = setInterval(function () { if (!d.body.contains(w)) return clearInterval(t); var b = w.querySelectorAll('.ct b'), c = cd(end); for (var j = 0; j < b.length; j++) b[j].textContent = c[j]; }, 1000); }
     }, o.delay || 1200);
   }
+
+  /* 📣 Kongsi Flash Sale ke semua platform — ayat Hook → Problem → Agitate → Relatable → Solution → CTA (data sebenar sahaja) */
+  function kongsiFlash(fl, end, o) {
+    var x = fl[0] || {}, left = Math.max(0, end - Date.now()), h = Math.floor(left / 36e5), m = Math.floor(left / 6e4) % 60;
+    var pv = x.pv != null ? x.pv : x.p, ctx = { item: x.n, nama: x.shop, harga: pv ? 'RM' + Number(pv).toFixed(2) : '', diskaun: x.base ? Math.round((1 - x.p / x.base) * 100) : 0, masa: h ? h + ' jam ' + m + ' minit' : m + ' minit' };
+    var url = (o && o.url) || (location.origin + '/customer-shop.html' + (x.v ? '?kedai=' + encodeURIComponent(x.v) : ''));
+    if (W.MRPro && MRPro.share && W.MRKCopy) return MRPro.share({ title: '⚡ Kongsi Flash Sale', sheetTitle: 'Kongsi Flash Sale', kind: 'flash', ctx: ctx, url: url });
+    if (!o || !o._ld) {   // muat helaian kongsi (semua platform) hanya bila diperlukan
+      var need = [!W.MRKCopy && 'mrk-copy.js?v=2', !W.MRPro && 'myriderku-pro.js?v=29'].filter(Boolean), n = need.length;
+      var done = function () { if (--n <= 0) kongsiFlash(fl, end, Object.assign({}, o || {}, { _ld: 1 })); };
+      need.forEach(function (src) { var sc = d.createElement('script'); sc.src = src; sc.onload = done; sc.onerror = done; d.head.appendChild(sc); });
+      return;
+    }
+    var t = W.MRKCopy ? MRKCopy.make('flash', ctx).text : ('⚡ Flash Sale ' + (x.n || '') + ' di MYRIDERKU');
+    if (navigator.share) navigator.share({ title: 'MYRIDERKU Flash Sale', text: t, url: url }).catch(function () {});
+    else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + url);
+  }
+  W.MRKKongsiFlash = kongsiFlash;
 
   /* Isyarat hidup daripada Flash Sale SEBENAR: tag pada ikon menu, titik merah tab Kedai, jalur produk berharga + kiraan masa */
   function live(o) {
@@ -162,11 +181,11 @@
     var tab = d.querySelector('#rkTabs a[href^="customer-shop.html"]'); if (tab && !tab.querySelector('.mh-dot')) { tab.style.position = 'relative'; tab.insertAdjacentHTML('beforeend', '<span class="mh-dot" aria-label="Flash Sale aktif"></span>'); }
     if (o.strip && !d.getElementById('mhStrip')) {
       var w = d.createElement('div'); w.id = 'mhStrip'; w.className = 'mh-strip';
-      w.innerHTML = '<div class="hd"><div style="display:flex;align-items:center"><b>⚡ FLASH SALE</b><span class="ct">' + cd(end).map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span></div><a href="' + esc(o.href || 'customer-shop.html') + '">Lihat semua ›</a></div>'
+      w.innerHTML = '<div class="hd"><div style="display:flex;align-items:center"><b>⚡ FLASH SALE</b><span class="ct">' + cd(end).map(function (x) { return '<i>' + x + '</i>'; }).join('') + '</span></div><span style="display:flex;gap:10px;align-items:center"><button type="button" class="mh-ks" aria-label="Kongsi Flash Sale" style="border:0;background:rgba(255,255,255,.18);color:inherit;border-radius:99px;padding:4px 10px;font:800 12px system-ui;cursor:pointer">📣 Kongsi</button><a href="' + esc(o.href || 'customer-shop.html') + '">Lihat semua ›</a></span></div>'
         + '<div class="row">' + fl.slice(0, 12).map(function (x) { var sold = x.qty ? Math.round(100 * (x.qty - x.left) / x.qty) : 0;
           return '<button type="button" class="pc mh-shine" data-v="' + esc(x.v) + '">' + (x.img ? '<span class="im"><img loading="lazy" alt="" src="' + esc(x.img) + '"></span>' : '') + '<span class="off">-' + Math.round((1 - x.p / x.base) * 100) + '%</span><b>' + esc(x.n) + '</b><small>' + esc(x.shop) + '</small><div class="p">' + rm(x.pv) + '</div><s>' + rm(x.pv0) + '</s><div class="bar"><i style="width:' + Math.max(6, sold) + '%"></i></div><div class="lf">' + (x.left <= 5 ? '🔥 Tinggal ' + x.left + '!' : 'Baki ' + x.left) + '</div></button>'; }).join('') + '</div>';
       o.strip.insertAdjacentElement('afterend', w);
-      w.onclick = function (e) { var b = e.target.closest('.pc'); if (b) location.href = (o.href || 'customer-shop.html') + '?kedai=' + encodeURIComponent(b.dataset.v); };
+      w.onclick = function (e) { if (e.target.closest('.mh-ks')) return kongsiFlash(fl, end, o); var b = e.target.closest('.pc'); if (b) location.href = (o.href || 'customer-shop.html') + '?kedai=' + encodeURIComponent(b.dataset.v); };
       var t = setInterval(function () { if (!d.body.contains(w)) return clearInterval(t); if (end <= Date.now()) { w.remove(); return clearInterval(t); } var c = cd(end), ii = w.querySelectorAll('.ct i'); for (var j = 0; j < ii.length; j++) ii[j].textContent = c[j]; }, 1000);
     }
   }

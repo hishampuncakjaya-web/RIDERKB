@@ -1,5 +1,5 @@
 /* MYRIDERKU — ✍️ Enjin Ayat Kongsi (kos sifar, tiada AI/API luar).
-   Formula: HOOK → MASALAH → PENYELESAIAN → CTA. Setiap bahagian dipilih berasingan daripada kolam ayat,
+   Formula: HOOK → MASALAH (Problem) → AGITATE → RELATABLE → PENYELESAIAN (Solution) → CTA. Setiap bahagian dipilih berasingan daripada kolam ayat,
    mengutamakan ayat yang KENA DENGAN SITUASI (waktu MYT, Jumaat, hujung minggu, awal/hujung bulan, Ramadan/berbuka/sahur),
    dan TIDAK MENGULANG ayat yang baru digunakan pada peranti ini (sejarah 10 terakhir setiap bahagian, localStorage).
    Peraturan kandungan: tiada angka rekaan, tiada janji harga/percuma yang tidak benar, tiada kadar komisen atau maklumat dalaman.
@@ -94,14 +94,31 @@
       cta: [['👉 Sokong di sini:'], ['👉 Klik & sokong {nama}:'], ['👉 Kongsi kepada pemilik kedai:']],
     },
   };
+  /* AGITATE (tekan rasa masalah) & RELATABLE (kita pun pernah) — kolam umum, dipakai oleh semua jenis kecuali jenis itu ada kolam sendiri. */
+  var PU = {
+    agitate: [['Akhirnya duit habis, masa pun terbuang.'], ['Lagi lama tunggu, lagi lapar — mood pun ke laut.'], ['Sudahlah penat, kena keluar lagi.'], ['Dah sampai kedai, rupanya dah habis.'],
+      ['Tengah hari terik, berpeluh sebelum sempat makan.', 'tghari'], ['Jam 5 petang, jalan sesak, perut berbunyi.', 'petang'], ['Dah lewat malam, kedai satu-satu tutup.', 'malam'], ['Bazar sesak, juadah kegemaran habis dulu.', 'berbuka'],
+      ['Hujung bulan, setiap ringgit kena kira.', 'sesak']],
+    relatable: [['Kita semua pernah lalui. 😅'], ['Saya pun selalu macam tu.'], ['Kalau anda pun rasa begitu, anda tak keseorangan.'], ['Mak-mak, pelajar, orang kerja — semua pernah rasa.'],
+      ['Lepas kerja, nak rehat je kan? 🙋', 'petang'], ['Hujung minggu sepatutnya untuk keluarga, bukan beratur. 👨‍👩‍👧', 'hujung'], ['Gaji baru masuk pun, tetap nak berjimat. 😄', 'gaji']]
+  };
+  /* ⚡ Flash Sale — hanya data SEBENAR daripada pemanggil: {item} {nama} {harga} (harga pelanggan) {diskaun} {masa} */
+  P.flash = {
+    hook: [['⚡ {item} kini{harga} di MYRIDERKU!'], ['Harga jatuh hari ini: {item} {diskaun} 🔥'], ['FLASH SALE {nama} — {item}{harga} ⚡'], ['Makan tengah hari lebih jimat: {item}{harga} 🍱', 'tghari'],
+      ['Minum petang? {item} sedang Flash Sale ☕', 'petang'], ['Gaji masuk, harga pula turun — {item}{harga} 😄', 'gaji'], ['Jimat hujung bulan: {item} {diskaun} 💡', 'sesak']],
+    masalah: [['Makan di luar makin mahal sekarang.'], ['Nak makan sedap, tapi bajet terhad.'], ['Promosi selalu habis sebelum sempat beli.']],
+    agitate: [['Tunggu esok? Harga ini tamat dalam {masa}, stok pula terhad.'], ['Bila stok habis, harga kembali asal.'], ['Yang lambat, cuma tengok gambar je. 😅']],
+    penyelesaian: [['Pesan di MYRIDERKU — harga Flash Sale terus di troli, rider tempatan hantar.'], ['Tekan, pilih, bayar dalam app. {nama} siapkan, rider tempatan hantar ke pintu.'], ['Sokong {nama} & jimat sekali — semuanya dalam app MYRIDERKU.']],
+    cta: [['👉 Rebut sebelum tamat:'], ['👉 Tempah sekarang:'], ['👉 Lihat Flash Sale:'], ['👉 Kongsi dengan kawan yang suka {item}:']]
+  };
   var H = { masalah: 'masalah', penyelesaian: 'penyelesaian' };
   function hist(k) { try { return JSON.parse(localStorage.getItem('mrk-copy-' + k) || '[]'); } catch (_) { return []; } }
   function save(k, a) { try { localStorage.setItem('mrk-copy-' + k, JSON.stringify(a.slice(-10))); } catch (_) {} }
   function fill(t, c) {
-    return t.replace(/\{nama\}/g, c.nama || 'kedai ini').replace(/\{item\}/g, c.item || 'menu kegemaran').replace(/\{harga\}/g, c.harga ? ' (' + c.harga + ')' : '');
+    return t.replace(/\{diskaun\}/g, c.diskaun ? '(-' + c.diskaun + '%)' : '').replace(/\{masa\}/g, c.masa || 'masa terhad').replace(/\{nama\}/g, c.nama || 'kedai ini').replace(/\{item\}/g, c.item || 'menu kegemaran').replace(/\{harga\}/g, c.harga ? ' (' + c.harga + ')' : '');
   }
   function pick(kind, part, s, c) {
-    var pool = (P[kind] && P[kind][part]) || [], key = kind + '-' + part, h = hist(key);
+    var pool = (P[kind] && P[kind][part]) || PU[part] || [], key = (P[kind] && P[kind][part] ? kind : '_') + '-' + part, h = hist(key);
     var ok = pool.map(function (x, i) { return { t: x[0], tag: x[1], i: i }; }).filter(function (x) { return (!x.tag || s.tags.indexOf(x.tag) >= 0) && (!/\{nama\}/.test(x.t) || c.nama || kind !== 'app'); });
     var fresh = ok.filter(function (x) { return h.indexOf(x.i) < 0; });
     if (!fresh.length) { var last = h[h.length - 1]; h = [last]; fresh = ok.filter(function (x) { return x.i !== last; }); if (!fresh.length) fresh = ok; }   // kitaran baharu, tetapi jangan ulang ayat terakhir
@@ -111,8 +128,9 @@
   }
   function make(kind, ctx) {
     var c = ctx || {}, s = sit(); if (!P[kind]) kind = 'app';
-    var parts = { hook: pick(kind, 'hook', s, c), masalah: pick(kind, 'masalah', s, c), penyelesaian: pick(kind, 'penyelesaian', s, c), cta: pick(kind, 'cta', s, c) };
-    var text = parts.hook + '\n' + parts.masalah + '\n' + parts.penyelesaian + '\n' + parts.cta + (c.kod ? ' (kod jemputan: ' + c.kod + ')' : '') + (c.url ? ' ' + c.url : '');
+    var parts = { hook: pick(kind, 'hook', s, c), masalah: pick(kind, 'masalah', s, c), agitate: pick(kind, 'agitate', s, c), relatable: pick(kind, 'relatable', s, c), penyelesaian: pick(kind, 'penyelesaian', s, c), cta: pick(kind, 'cta', s, c) };
+    /* Hook → Problem → Agitate → Relatable → Solution → CTA */
+    var text = [parts.hook, parts.masalah, parts.agitate, parts.relatable, parts.penyelesaian, parts.cta].filter(Boolean).join('\n') + (c.kod ? ' (kod jemputan: ' + c.kod + ')' : '') + (c.url ? ' ' + c.url : '');
     return { text: text, parts: parts, sit: s, oneLine: (parts.hook + ' ' + parts.penyelesaian + ' ' + parts.cta).trim() };
   }
   /* Hero laman utama mengikut situasi (tiada sejarah: sentiasa sepadan dengan masa semasa, berubah setiap lawatan). */
