@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # MYRIDERKU — Deploy Firebase Hosting SAHAJA (frontend): commit terkini branch kerja (atau commit yang diberi sebagai argumen).
 # TIDAK menyentuh: Realtime Database Rules, data, Functions, API Vercel, Billplz, wallet atau tetapan harga.
-# Aliran selamat: rekod versi LIVE (titik rollback) → bina _site → PRATONTON + ujian → Tuan semak di telefon → terbit → uji LIVE → rollback automatik jika gagal.
+# Aliran selamat: rekod versi LIVE (titik rollback) → bina _site → PRATONTON + ujian → terbit terus jika lulus (--semak: tunggu YA) → uji LIVE → rollback automatik jika gagal.
 # Cara jalan (Google Cloud Shell, log masuk dengan akaun pemilik projek):
 #   curl -fsSLo golive.sh https://raw.githubusercontent.com/hishampuncakjaya-web/RIDERKB/claude/myriderku-customer-app-30q7uj/docs/deploy/golive-hosting.sh && bash golive.sh
 set -Eeuo pipefail
@@ -10,7 +10,8 @@ PROJECT="riderkb-fe7e1"
 SITE="riderkb-fe7e1"
 REPO="https://github.com/hishampuncakjaya-web/RIDERKB.git"
 BRANCH="claude/myriderku-customer-app-30q7uj"
-COMMIT="${1:-}"
+SEMAK=0; COMMIT=""
+for a in "$@"; do case "$a" in --semak) SEMAK=1 ;; *) COMMIT="$a" ;; esac; done
 DIR="$HOME/myriderku-v96"
 say(){ printf '\n▶ %s\n' "$*"; }
 stop(){ printf '\n✖ DIHENTIKAN: %s\n' "$*" >&2; exit 1; }
@@ -55,9 +56,13 @@ echo "   $PURL/customer.html   $PURL/vendor.html"
 echo "   $PURL/rider.html      $PURL/admin-pro.html"
 echo " Buka di telefon dan semak: laci, skrin log masuk, footer."
 echo "════════════════════════════════════════════════════════"
-read -r -p "Taip YA untuk terbitkan ke LIVE (lain-lain = batal): " OK </dev/tty || OK=""
-OK="$(printf '%s' "$OK" | tr '[:lower:]' '[:upper:]' | tr -d '[:space:]')"
-[ "$OK" = "YA" ] || stop "Dibatalkan oleh Tuan. LIVE tidak diubah. Pratonton tamat sendiri dalam 2 hari."
+if [ "$SEMAK" = "1" ]; then
+  read -r -p "Taip YA untuk terbitkan ke LIVE (lain-lain = batal): " OK </dev/tty || OK=""
+  OK="$(printf '%s' "$OK" | tr '[:lower:]' '[:upper:]' | tr -d '[:space:]')"
+  [ "$OK" = "YA" ] || stop "Dibatalkan oleh Tuan. LIVE tidak diubah. Pratonton tamat sendiri dalam 2 hari."
+else
+  echo "Ujian pratonton LULUS — terus terbitkan ke LIVE (guna 'bash golive.sh --semak' jika mahu semak dahulu)."
+fi
 
 say "6/7 Terbitkan Firebase Hosting SAHAJA"
 "${FB[@]}" deploy --only hosting --project "$PROJECT" --config firebase.hosting.deploy.json --message "MYRIDERKU $SWVER ($COMMIT)" --non-interactive || stop "Deploy Hosting gagal. LIVE kekal versi lama. Rules, Functions, API dan Billplz tidak disentuh."
