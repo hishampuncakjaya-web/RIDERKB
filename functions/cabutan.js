@@ -191,6 +191,30 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
         const p = await Promise.all(Object.entries(pulang).filter(([, x]) => x.status === 'menunggu').map(async ([k, x]) => Object.assign({ k }, x, { bankKini: await nm(x.org) })));
         return { ok: true, list, bayar: q, pulang: p, cloud: cfg().ok };
       }
+      if (op === 'a_peserta') {   // 👥 Admin: senarai & profil peserta cabutan — BACA SAHAJA (kiraan sama seperti cabutan; tiada tulisan, tiada perubahan wang)
+        const who = async (u) => { const [c0, r0, v0] = await Promise.all([val('customers/' + u), val('riders/' + u), val('vendors/' + u)]); const C = c0 || {}, R = r0 || {}, V0 = v0 || {};
+          return { nama: s(C.name || R.name || V0.name, 60) || null, phone: s(C.phone || R.phone || V0.phone, 20) || null, email: s(C.email || R.email || V0.email, 120) || null, disekat: !!(C.status === 'blocked' || C.blocked) }; };
+        const u = s(d.uid, 128);
+        if (!u) {
+          const id = s(d.id, 60), c = id && await val('cabutan/' + id); if (!c || !c.mula) throw new HttpsError('not-found', 'Cabutan tidak ditemui.');
+          const [{ per, nama }, fr, mg] = await Promise.all([entries(id, c), val('cabutanPercuma/' + id), val('cabutanMenang/' + id)]), F = fr || {}, M = mg || {};
+          const win = {}; for (const [i, x] of Object.entries(M)) if (x && x.uid) win[x.uid] = { i: +i, rm: x.rm, status: x.status };
+          const list = await Promise.all(Object.entries(per).map(async ([pu, n]) => { const w = await who(pu); return Object.assign({ uid: pu, tiket: n, percuma: !!F[pu], menang: win[pu] || null }, w, { nama: w.nama || s(nama[pu], 60) || null }); }));
+          list.sort((a, b) => (!!b.menang - !!a.menang) || b.tiket - a.tiket);
+          return { ok: true, id, tajuk: c.tajuk, status: c.status, orang: list.length, tiket: list.reduce((a, x) => a + x.tiket, 0), list: list.slice(0, 500) };
+        }
+        if (!/^[A-Za-z0-9_-]{6,128}$/.test(u)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+        const all = (await db.ref('cabutan').orderByChild('at').limitToLast(40).once('value')).val() || {}, mg = (await val('cabutanMenang')) || {}, ikut = [], menang = [];
+        for (const [id, c] of Object.entries(all)) {
+          if (!c || !c.mula || c.status === 'draf' || c.status === 'semak' || c.status === 'batal') continue;
+          const { per } = await entries(id, c); if (per[u]) ikut.push({ id, tajuk: c.tajuk, status: c.status, tiket: per[u], mula: c.mula, tamat: c.tamat, menang: false });
+        }
+        for (const [id, m] of Object.entries(mg)) for (const [i, x] of Object.entries(m || {})) if (x && x.uid === u) {
+          const c = all[id] || (await val('cabutan/' + id)) || {}; menang.push({ id, tajuk: c.tajuk || '-', i: +i, rm: +x.rm || 0, status: x.status, at: x.at || 0, dibayarAt: x.dibayarAt || null });
+          const k = ikut.find((y) => y.id === id); if (k) k.menang = true; }
+        ikut.sort((a, b) => b.mula - a.mula); menang.sort((a, b) => b.at - a.at);
+        return { ok: true, uid: u, who: await who(u), ikut, menang, stat: { ikut: ikut.length, tiket: ikut.reduce((a, x) => a + x.tiket, 0), menang: menang.length, rm: r2(menang.reduce((a, x) => a + x.rm, 0)), dibayar: r2(menang.filter((x) => x.status === 'dibayar').reduce((a, x) => a + x.rm, 0)) } };
+      }
       if (op === 'a_penganjur') {   // 👤 Admin: profil penganjur cabutan — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
         const u = s(d.uid, 128); if (!/^[A-Za-z0-9_-]{6,128}$/.test(u)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
         const [c0, r0, v0, pb, bk, mine] = await Promise.all([val('customers/' + u), val('riders/' + u), val('vendors/' + u), val('pembimbing/' + u), val('bankAccounts/' + u),
