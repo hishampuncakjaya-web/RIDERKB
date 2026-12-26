@@ -11,6 +11,7 @@
     adminListCustomers:['adminListCustomers',function(){return undefined}],
     adminSetCustomerBlocked:['adminSetCustomerBlocked',function(uid,blocked,reason){return {uid:uid,blocked:blocked,reason:reason||''}}],
     adminSetCustomerProfile:['adminSetCustomerProfile',function(d){return d||{}}],
+    fotoProfil:['fotoProfil',function(op,d){var o=d||{};o.op=op||'status';return o}],
     createOrder:['createCustomerOrder',function(p){return p}],
     acceptOrder:['acceptOrder',function(orderId){return {orderId:orderId}}],
     listRiderOrders:['listRiderOrders',function(){return undefined}],

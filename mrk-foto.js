@@ -1,0 +1,140 @@
+/* MYRIDERKU — 📸 Foto Profil (frontend kongsi): foto gaya pasport Rider & logo kedai Vendor, seperti app antarabangsa.
+   • MRKFoto.app('rider'|'vendor')  — dalam app Rider / Vendor: papar foto/logo di header, borang muat naik berpanduan, status semakan.
+   • MRKFoto.jejak(orderId, o, el)  — halaman jejak pelanggan: papar foto Rider yang DILULUSKAN (melalui pelayan).
+   Bergantung pada suis fotoProfil (lalai MATI) — bila MATI, tiada apa dipaparkan. Gambar dimampatkan di peranti (≤ 600px, JPEG),
+   dimuat naik ke Cloudinary oleh pelayan. Tiada Base64 disimpan dalam RTDB. */
+(function () {
+  'use strict';
+  var V = function () { return window.MYRIDERKU_V81; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var css = function () {
+    if (document.getElementById('mfCss')) return;
+    var s = document.createElement('style'); s.id = 'mfCss';
+    s.textContent = 'html body.role-vendor header.hd h1#shopT.mf-ada:before,html body.role-rider .hd h1.mf-ada:before{background-image:var(--mf-img)!important;background-size:cover!important;background-position:center!important}'
+      + 'html body .hd h1.mf-klik{cursor:pointer}'
+      + 'html.mf-r .ros-hd .id{position:relative;padding-left:54px;cursor:pointer;min-height:46px}'
+      + 'html.mf-r .ros-hd .id:before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:var(--mf-img) center/cover no-repeat,#1f2937;border:2px solid #22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.18)}'
+      + '#mfSheet{position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.6);display:flex;align-items:flex-end;justify-content:center}'
+      + '#mfSheet .bx{background:#fff;color:#101828;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 22px}'
+      + '#mfSheet h3{margin:0;font-size:18px;font-weight:800}#mfSheet .mut{color:#667085;font-size:13px;line-height:1.5}'
+      + '#mfSheet .pv{width:148px;height:148px;margin:14px auto;border-radius:50%;background:#F2F4F7 center/cover no-repeat;border:3px solid #E4E7EC;display:flex;align-items:center;justify-content:center;font-size:52px}'
+      + '#mfSheet .pv.sq{border-radius:24px}#mfSheet ul{margin:8px 0;padding-left:18px;font-size:13px;line-height:1.6;color:#344054}'
+      + '#mfSheet .st{padding:9px 12px;border-radius:12px;font-size:13px;font-weight:600;margin:8px 0}'
+      + '#mfSheet .st.w{background:#FFFAEB;color:#B54708}#mfSheet .st.ok{background:#ECFDF3;color:#067647}#mfSheet .st.no{background:#FEF3F2;color:#B42318}'
+      + '#mfSheet .b{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-weight:800;font-size:15px;margin-top:8px;cursor:pointer}'
+      + '#mfSheet .b1{background:linear-gradient(135deg,#DC2626,#F97316);color:#fff}#mfSheet .b2{background:#F2F4F7;color:#101828}#mfSheet .b:disabled{opacity:.55}'
+      + '#mfAjak{position:fixed;left:12px;right:12px;bottom:84px;z-index:9000;background:#fff;color:#101828;border-radius:16px;padding:12px 12px 12px 14px;box-shadow:0 10px 30px rgba(16,24,40,.25);display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.4}'
+      + '#mfAjak b{display:block;font-size:14px}#mfAjak .go{flex:none;border:0;border-radius:12px;background:#DC2626;color:#fff;font-weight:800;padding:9px 12px}#mfAjak .x{flex:none;border:0;background:none;font-size:18px;color:#98A2B3;padding:4px}'
+      + '.mf-jejak{display:flex;align-items:center;gap:12px;margin:0 0 8px}.mf-jejak i{flex:none;width:56px;height:56px;border-radius:50%;background:#F2F4F7 center/cover no-repeat;border:2px solid #22C55E}.mf-jejak small{display:block;color:#667085;font-size:12px}';
+    document.head.appendChild(s);
+  };
+
+  /* Mampat: potong tengah segi empat, ≤ 600px, JPEG; turunkan kualiti sehingga < 250KB data URL */
+  function mampat(file) {
+    return new Promise(function (ok, no) {
+      if (!file || !/^image\//.test(file.type)) return no(new Error('Sila pilih fail gambar.'));
+      var fr = new FileReader();
+      fr.onerror = function () { no(new Error('Gambar tidak dapat dibaca.')); };
+      fr.onload = function () {
+        var im = new Image();
+        im.onerror = function () { no(new Error('Format gambar tidak disokong.')); };
+        im.onload = function () {
+          var s = Math.min(im.width, im.height), n = Math.min(600, s), c = document.createElement('canvas'); c.width = c.height = n;
+          c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, n, n);
+          var q = 0.86, d = c.toDataURL('image/jpeg', q);
+          while (d.length > 250000 && q > 0.4) { q -= 0.08; d = c.toDataURL('image/jpeg', q); }
+          if (d.length > 350000) return no(new Error('Gambar terlalu besar. Cuba gambar lain.'));
+          ok(d);
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  var S = { role: null, st: null };
+  function pasangHeader() {
+    var st = S.st, f = st && st.foto, url = f && f.ok && f.ok.url;
+    var h = S.role === 'vendor' ? document.getElementById('shopT') : document.querySelector('.hd h1');
+    if (h) { h.classList.add('mf-klik'); h.classList.toggle('mf-ada', !!url); if (url) h.style.setProperty('--mf-img', 'url("' + url + '")'); h.title = S.role === 'vendor' ? 'Logo kedai' : 'Foto profil'; }
+    if (S.role === 'rider') { var d = document.documentElement; d.classList.toggle('mf-r', true); d.style.setProperty('--mf-img', url ? 'url("' + url + '")' : 'none'); }
+  }
+  function ajak() {
+    var st = S.st, f = st && st.foto, k = 'mf-ajak-' + S.role;
+    if (document.getElementById('mfAjak')) return;
+    if (f && (f.ok || f.status === 'menunggu')) return;
+    try { if (Date.now() - (+localStorage.getItem(k) || 0) < 864e5) return; } catch (e) {}
+    var R = S.role === 'rider', a = document.createElement('div'); a.id = 'mfAjak';
+    a.innerHTML = '<div style="font-size:26px">' + (R ? '📸' : '🏪') + '</div><div style="flex:1"><b>' + (f && f.status === 'ditolak' ? (R ? 'Foto anda perlu ditukar' : 'Logo perlu ditukar') : (R ? 'Pelanggan lebih yakin bila nampak wajah anda' : 'Kedai berlogo nampak lebih dipercayai'))
+      + '</b>' + (R ? 'Tambah foto gaya pasport — lebih banyak pelanggan berani tempah.' : 'Tambah logo kedai anda — pelanggan lebih mudah kenal.') + '</div><button class="go" type="button">Tambah</button><button class="x" type="button" aria-label="Tutup">✕</button>';
+    a.querySelector('.go').onclick = function () { a.remove(); buka(); };
+    a.querySelector('.x').onclick = function () { a.remove(); try { localStorage.setItem(k, String(Date.now())); } catch (e) {} };
+    document.body.appendChild(a);
+  }
+  function buka() {
+    var R = S.role === 'rider', f = (S.st && S.st.foto) || {}, cur = (f.ok && f.ok.url) || '', pend = f.status === 'menunggu' ? f.url : '';
+    var old = document.getElementById('mfSheet'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'mfSheet';
+    var stat = f.status === 'menunggu' ? '<div class="st w">⏳ Foto baharu sedang disemak Pasukan Pengesahan. ' + (cur ? 'Foto lama masih dipaparkan.' : 'Biasanya dalam 24 jam.') + '</div>'
+      : f.status === 'ditolak' ? '<div class="st no">❌ Foto ditolak: ' + esc(f.sebab || '') + ' Sila hantar foto baharu.</div>'
+      : cur ? '<div class="st ok">✅ ' + (R ? 'Foto diluluskan dan dipaparkan kepada pelanggan.' : 'Logo dipaparkan kepada pelanggan.') + '</div>' : '';
+    w.innerHTML = '<div class="bx"><div style="display:flex;justify-content:space-between;align-items:center"><h3>' + (R ? '📸 Foto Profil Rider' : '🏪 Logo Kedai') + '</h3><button class="b2" data-x style="border:0;border-radius:10px;padding:6px 10px;font-weight:700">✕</button></div>'
+      + '<div class="pv' + (R ? '' : ' sq') + '" id="mfPv" style="' + ((pend || cur) ? 'background-image:url(&quot;' + esc(pend || cur) + '&quot;)' : '') + '">' + ((pend || cur) ? '' : (R ? '🙂' : '🏪')) + '</div>' + stat
+      + (R ? '<div class="mut"><b>Pintu diketuk orang yang tidak dikenali?</b> Ramai pelanggan rasa ragu-ragu. Foto anda yang disahkan membuatkan mereka yakin membuka pintu — dan lebih ramai berani tempah.</div><ul><li>Gaya pasport: wajah penuh, pandang kamera</li><li>Latar belakang kosong & cerah</li><li>Tiada cermin mata gelap, topi atau topeng</li><li>Jangan guna gambar MyKad atau gambar orang lain</li></ul><div class="mut">Foto disemak Pasukan Pengesahan dan dipadankan dengan identiti anda sebelum dipaparkan.</div>'
+        : '<div class="mut">Pelanggan lebih yakin membeli dari kedai yang nampak sebenar. Gunakan logo kedai atau gambar papan tanda kedai anda — jelas dan tidak kabur.</div>')
+      + '<div id="mfMsg" class="mut" style="margin-top:8px"></div><input type="file" accept="image/*" ' + (R ? 'capture="user"' : '') + ' id="mfIn" hidden>'
+      + '<button class="b b1" type="button" id="mfPilih">' + (R ? '📷 Ambil / pilih foto' : '🖼️ Pilih logo') + '</button><button class="b b1" type="button" id="mfHantar" style="display:none">Hantar ' + (R ? 'untuk semakan' : '& paparkan') + '</button></div>';
+    document.body.appendChild(w);
+    var data = null, msg = w.querySelector('#mfMsg'), inp = w.querySelector('#mfIn'), hb = w.querySelector('#mfHantar');
+    w.onclick = function (e) { if (e.target === w || e.target.closest('[data-x]')) w.remove(); };
+    w.querySelector('#mfPilih').onclick = function () { inp.click(); };
+    inp.onchange = function () {
+      msg.textContent = 'Memproses gambar…';
+      mampat(inp.files && inp.files[0]).then(function (d) { data = d; var pv = w.querySelector('#mfPv'); pv.textContent = ''; pv.style.backgroundImage = 'url("' + d + '")'; msg.textContent = 'Semak foto. Jika jelas, tekan Hantar.'; hb.style.display = 'block'; })
+        .catch(function (e) { msg.textContent = e.message; }); inp.value = '';
+    };
+    hb.onclick = function () {
+      if (!data) return; hb.disabled = true; hb.textContent = 'Memuat naik…';
+      V().fotoProfil('hantar', { image: data, role: S.role }).then(function (r) {
+        var x = (r && r.data) || r || {};
+        msg.textContent = x.status === 'lulus' ? '✅ Logo dipaparkan.' : '✅ Dihantar. Pasukan Pengesahan akan menyemak foto anda.';
+        hb.style.display = 'none'; return muat();
+      }).catch(function (e) { hb.disabled = false; hb.textContent = 'Cuba lagi'; msg.textContent = 'Gagal: ' + ((e && e.message) || e); });
+    };
+  }
+  function muat() {
+    return V().fotoProfil('status', {}).then(function (r) {
+      S.st = (r && r.data) || r || {}; if (!S.st.enabled) return;
+      css(); pasangHeader(); ajak();
+    });
+  }
+  function app(role) {
+    S.role = role === 'vendor' ? 'vendor' : 'rider';
+    var tunggu = function (n) {
+      if (V() && V().fotoProfil && window.firebase && firebase.auth && firebase.auth().currentUser) return muat().catch(function () {});
+      if (n > 60) return; setTimeout(function () { tunggu(n + 1); }, 1000);
+    };
+    tunggu(0);
+    document.addEventListener('click', function (e) {
+      if (!S.st || !S.st.enabled) return;
+      var t = e.target.closest && e.target.closest(S.role === 'vendor' ? '#shopT' : '.hd h1, .ros-hd .id');
+      if (t) buka();
+    });
+    var hdr = setInterval(function () { if (S.st && S.st.enabled) pasangHeader(); }, 4000);   // header dilukis semula oleh app
+    window.addEventListener('pagehide', function () { clearInterval(hdr); });
+  }
+  var JJ = {};
+  function jejak(orderId, o, el) {
+    if (!el || !o || !o.riderUid || !V() || !V().fotoProfil) return;
+    var k = orderId + ':' + o.riderUid, box = document.getElementById('mfJejak');
+    var lukis = function (f) {
+      css(); if (!f || !f.url) { if (box) box.remove(); return; }
+      if (!box) { box = document.createElement('div'); box.id = 'mfJejak'; el.parentNode.insertBefore(box, el); }
+      box.className = 'mf-jejak'; box.innerHTML = '<i style="background-image:url(&quot;' + esc(f.url) + '&quot;)"></i><div><b>' + esc(o.riderName || 'Rider') + '</b><small>✅ Foto disahkan Pasukan Pengesahan MYRIDERKU</small></div>';
+    };
+    if (JJ[k] !== undefined) return lukis(JJ[k]);
+    JJ[k] = null;
+    V().fotoProfil('lihat', { orderId: orderId }).then(function (r) { var x = (r && r.data) || r || {}; JJ[k] = x.foto || null; lukis(JJ[k]); }).catch(function () {});
+  }
+  window.MRKFoto = { app: app, jejak: jejak, mampat: mampat };
+})();
