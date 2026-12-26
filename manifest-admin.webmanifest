@@ -4,7 +4,7 @@
   "short_name": "MYRIDERKU Admin",
   "description": "Panel admin: order, rider, vendor dan tetapan",
   "lang": "ms",
-  "start_url": "./a/admin.html",
+  "start_url": "./a/admin-pro.html",
   "scope": "./a/",
   "display": "standalone",
   "orientation": "portrait",
