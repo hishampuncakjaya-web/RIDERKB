@@ -217,6 +217,18 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       if (push && push.toUser) push.toUser(u, null, { title: d.st === 'lulus' ? '✅ Anda kini Ejen Berdaftar di Pasar' : 'Permohonan Ejen Hartanah ditolak', body: d.st === 'lulus' ? 'Iklan hartanah baharu anda akan memaparkan lencana Ejen Berdaftar.' : clean(d.note, 100), url: 'pasar.html', tag: 'ejen' }).catch(() => {});
       return { ok: true };
     }
+    if (d.act === 'penjual') {   // 👤 Admin: profil penjual Pasar — BACA SAHAJA (tiada tulisan)
+      const u = String(d.uid || ''); if (!UIDRE.test(u)) throw new HttpsError('invalid-argument', 'Penjual tidak sah.');
+      const [c, r, v, ej, mine, since] = await Promise.all(['customers/', 'riders/', 'vendors/', 'pasarEjen/', 'pasar/byUser/', 'pasar/since/'].map((x) => val(x + u)));
+      const ids = Object.keys(mine || {}).filter((k) => IDRE.test(k)).slice(0, 100);
+      const items = (await Promise.all(ids.map(async (k) => { const x = await val('pasar/items/' + k); return x ? Object.assign(pub(k, x), { reports: +x.reports || 0, rev: x.rev || null }) : null; }))).filter(Boolean).sort((a, b) => b.at - a.at);
+      const S = (x, n) => (x == null || x === '' ? null : String(x).slice(0, n || 80)), C = c || {}, R = r || {}, Vd = v || {};
+      const cnt = (st) => items.filter((i) => i.st === st).length;
+      return { ok: true, uid: u, name: S(C.name || R.name || Vd.name), phone: S(C.phone || R.phone || Vd.phone, 20), email: S(C.email || R.email || Vd.email, 120), shop: S(Vd.shop, 60),
+        roles: [c && 'Pelanggan', r && 'Rider', v && 'Vendor'].filter(Boolean), blocked: !!(C.status === 'blocked' || R.suspended || Vd.suspended), since: since || null,
+        ejen: ej ? { status: ej.status, ren: ej.ren || null, agensi: ej.agensi || null } : null,
+        stat: { n: items.length, aktif: cnt('aktif'), semak: cnt('semak'), sekat: cnt('sekat'), laporan: items.reduce((a, i) => a + i.reports, 0), views: items.reduce((a, i) => a + (+i.views || 0), 0) }, items: items.slice(0, 30) };
+    }
     if (d.act === 'decide') {
       const id = String(d.id || ''); if (!IDRE.test(id)) throw new HttpsError('invalid-argument', 'Iklan tidak sah.');
       if (!['sekat', 'aktif'].includes(d.st)) throw new HttpsError('invalid-argument', 'Keputusan tidak sah.');
