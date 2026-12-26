@@ -4,7 +4,7 @@
 (function (g) {
   if (!g.MRKLang) return;
   var RAW = [
-'MARKETPLACE=>MARKETPLACE', 'Kedai MYRIDERKU=>MYRIDERKU Shops', 'Pesan terus dari kedai rakan kami=>Order straight from our partner shops', '‹ Utama=>‹ Home',
+'MARKETPLACE=>MARKETPLACE', 'Kedai MYRIDERKU=>MYRIDERKU Shops', 'Pesan terus dari kedai rakan kami=>Order straight from our partner shops', 'Kedai tempatan, rider tempatan — terus ke pintu anda=>Local shops, local riders — straight to your door', '👇 Pilih kedai di bawah & pesan sekarang=>👇 Pick a shop below & order now', '‹ Utama=>‹ Home',
 'MYRIDERKU | Kedai=>MYRIDERKU | Shops', 'MYRIDERKU | Jejak Pesanan=>MYRIDERKU | Track Order', 'JEJAK ORDER=>TRACK ORDER', '＋ Tempah=>＋ Order',
 'Cari kedai, makanan atau servis…=>Search shops, food or services…', 'Cari=>Search', 'Semua=>All', 'Lain-lain=>Others',
 'Makanan & Minuman=>Food & Drinks', 'Runcit & Mini Mart=>Groceries & Mini Mart', 'Kesihatan & Farmasi=>Health & Pharmacy', 'Kecantikan & Penjagaan Diri=>Beauty & Personal Care',

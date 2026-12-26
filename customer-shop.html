@@ -92,7 +92,7 @@ body{padding-bottom:90px}
 <script src="mrk-copy.js?v=5"></script>
 </head><body data-percaya-ft class="role-customer">
 <div class="wrap">
-<header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Pesan terus dari kedai rakan kami</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
+<header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Kedai tempatan, rider tempatan — terus ke pintu anda</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
 <div class="pad"><div id="v"><div class="card mut">Memuatkan…</div></div></div>
 </div>
 <div id="cartbar" class="hide"><button class="btn" id="cartGo" type="button"></button></div>
@@ -117,7 +117,7 @@ body{padding-bottom:90px}
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=6"></script>
 <script src="mrk-waktu.js?v=3"></script><script src="mrk-standby.js?v=1"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-suara.js?v=1"></script><script src="mrk-lang.js?v=5"></script><script src="mrk-lang-app.js?v=1"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-peta.js?v=1"></script><script src="mrk-hidup.js?v=18"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-suara.js?v=1"></script><script src="mrk-lang.js?v=5"></script><script src="mrk-lang-app.js?v=2"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-peta.js?v=1"></script><script src="mrk-hidup.js?v=18"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -286,6 +286,9 @@ async function home(){
     filtered=filtered.slice().sort(cmp);
     const open=filtered.filter(x=>x[1].open), closed=filtered.filter(x=>!x[1].open), promos=E.filter(([u,s])=>s.open&&s.promo).slice(0,8);
     let h=`<div class="mk-search">${SV(IC.search,20)}<input id="bizSearch" placeholder="Cari kedai, makanan atau servis…" value="${esc(query)}" aria-label="Cari"></div>`;
+    if(!query&&activeCat==='Semua'&&!sessionStorage.getItem('mk-hp-x')){ let hx=null; try{ hx=window.MRKCopy&&MRKCopy.hero() }catch(_){}
+      const HL=hx?hx.hl+' '+hx.em:'Pesan dari kedai tempatan, dihantar rider tempatan.', LD=hx?hx.lead:'Keluar beli sendiri makan masa, minyak dan parking. Kita semua pernah begitu. Di sini, pilih kedai berdekatan, bayar, dan rider tempatan hantar ke pintu.';
+      h+=`<div class="mk-hp" style="position:relative;background:linear-gradient(135deg,#FFF4EC,#FDECEE);border:1px solid #F6D5CF;border-radius:18px;padding:13px 40px 13px 14px;margin:2px 0 12px"><b style="display:block;font-size:16px;line-height:1.3;color:#4A0B13">${esc(HL)}</b><div style="font-size:13.5px;line-height:1.5;color:#475467;margin-top:5px">${esc(LD)}</div><div style="font-size:13.5px;font-weight:800;color:#9B0D1B;margin-top:6px">👇 Pilih kedai di bawah & pesan sekarang</div><button type="button" aria-label="Tutup" onclick="sessionStorage.setItem('mk-hp-x','1');this.parentNode.remove()" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.06);font-size:13px;cursor:pointer">✕</button></div>`; }
     h+=`<div class="mk-cats">${cats.map(c=>`<button type="button" class="mk-cat ${c===activeCat?'on':''}" data-cat="${esc(c)}"><span>${SV(IC[c]||IC['Lain-lain'],24)}</span>${esc(c.split(' & ')[0])}</button>`).join('')}</div>`;
     if(last) h+=`<a class="mk-track" href="customer-shop.html?v=${encodeURIComponent(last.v)}&o=${encodeURIComponent(last.o)}">${SV(IC.track,18)} <b>Pesanan anda sedang berjalan</b><span>Lihat status ›</span></a>`;
     if(!query&&activeCat==='Semua'){
@@ -302,7 +305,7 @@ async function home(){
     h+=`<div class="mk-sort"><span class="mk-h" style="margin:0">${open.length} kedai dibuka</span><div>${[['rec','Disyorkan'],['near','Terdekat'],['az','A–Z']].map(([k,l])=>`<button type="button" class="mk-chip ${sort===k?'on':''}" data-sort="${k}">${l}</button>`).join('')}</div></div>`;
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
     if(query) jnCek();
-    h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini.</div>'+(query&&JN===true?'<div class="card" id="jnC" style="text-align:center"><b>Kedai yang BOSS cari belum ada? 😔</b><div class="mut" style="margin:4px 0 8px">Jom jemput mereka sertai MYRIDERKU — mesej jemputan siap, hantar dari telefon BOSS sendiri.</div><a class="btn" href="kedai-dicari.html">🏪 Jemput kedai</a></div>':'');
+    h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini — cuba kata lain atau lihat kategori lain. 🔍</div>'+(query&&JN===true?'<div class="card" id="jnC" style="text-align:center"><b>Kedai yang BOSS cari belum ada? 😔</b><div class="mut" style="margin:4px 0 8px">Jom jemput mereka sertai MYRIDERKU — mesej jemputan siap, hantar dari telefon BOSS sendiri.</div><a class="btn" href="kedai-dicari.html">🏪 Jemput kedai</a></div>':'');
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
     view(h);
     if(activeCat!=='Semua') jkKad(activeCat,me);
