@@ -230,13 +230,31 @@ function renderV(){
   $('#vendors').innerHTML=E.length?E.map(([u,v])=>{
     const ok=v.approved===true,sp=v.approved===false,sh=vshops[u],un=vUnpaid(u);
     return `<article class="admin-rider-card mk-vc"><div class="admin-rider-main"><div class="admin-rider-name">${ok&&sh&&sh.open?'<span class="on-dot"></span>':'<span class="off-dot"></span>'}${esc(UPN(v.shop||v.name||u))}</div><div class="admin-rider-meta">${esc(UPN(v.name||''))}${v.phone?' · '+esc(v.phone):''}${v.email?' · '+esc(LOW(v.email)):''}</div><div class="admin-rider-meta">${ok?'✅ Aktif':sp?'⛔ Digantung':'⏳ Menunggu'}${sh?' · '+(sh.open?'Buka':'Tutup'):' · profil belum lengkap'}${un?' · Bayar vendor '+rm(un.net)+' · Untung platform '+rm(un.plat)+' ('+un.n+' order)':''}</div>${contactBar(v.phone,v.email,v.name||v.shop,u,'vendor')}</div>
-    <div class="admin-rider-actions">${isArk(u)?`<small class="mut" style="align-self:center">🗄 Diarkib ${vArch[u].at?new Date(vArch[u].at).toLocaleDateString('ms-MY'):''}${vArch[u].reason?' · '+esc(vArch[u].reason):''}</small><button class="btn gry sm" data-v="unark" data-u="${esc(u)}">Pulihkan</button>`:(ok?`<button class="btn gry sm" data-v="pay" data-u="${esc(u)}">💸 Bayar vendor</button><button class="btn gry sm" data-v="rev" data-u="${esc(u)}">⏸ Gantung</button>`:`<button class="btn grn sm" data-v="ok" data-u="${esc(u)}">✅ ${sp?'Aktifkan':'Lulus'}</button>`)+`<button class="btn gry sm" data-v="ark" data-u="${esc(u)}">${v.approved===undefined?'Tolak & arkib':'🗄 Arkib'}</button>`}</div></article>`}).join(''):((vq||vf)?'<div class="mut">Tiada vendor sepadan dengan carian.</div>':showArk?'<div class="mut">Tiada vendor diarkib.</div>':'<div class="mut">Belum ada vendor mendaftar.</div>');
+    <div class="admin-rider-actions"><button class="btn gry sm" data-v="shop" data-u="${esc(u)}">🏪 Lihat kedai</button>${isArk(u)?`<small class="mut" style="align-self:center">🗄 Diarkib ${vArch[u].at?new Date(vArch[u].at).toLocaleDateString('ms-MY'):''}${vArch[u].reason?' · '+esc(vArch[u].reason):''}</small><button class="btn gry sm" data-v="unark" data-u="${esc(u)}">Pulihkan</button>`:(ok?`<button class="btn gry sm" data-v="pay" data-u="${esc(u)}">💸 Bayar vendor</button><button class="btn gry sm" data-v="rev" data-u="${esc(u)}">⏸ Gantung</button>`:`<button class="btn grn sm" data-v="ok" data-u="${esc(u)}">✅ ${sp?'Aktifkan':'Lulus'}</button>`)+`<button class="btn gry sm" data-v="ark" data-u="${esc(u)}">${v.approved===undefined?'Tolak & arkib':'🗄 Arkib'}</button>`}</div></article>`}).join(''):((vq||vf)?'<div class="mut">Tiada vendor sepadan dengan carian.</div>':showArk?'<div class="mut">Tiada vendor diarkib.</div>':'<div class="mut">Belum ada vendor mendaftar.</div>');
 }
 ['#vQ','#vF'].forEach(x=>{const el=$(x); if(el) el.addEventListener(x==='#vF'?'change':'input',()=>renderV());});
 ['#rQ','#rF'].forEach(x=>{const el=$(x); if(el) el.addEventListener(x==='#rF'?'change':'input',()=>render());});
+/* 🏪 Admin lihat kedai vendor: profil kedai + semua menu (termasuk yang disembunyikan) — baca sahaja, tiada perubahan data. */
+async function adminShop(u,v){
+  const [sh,mn]=await Promise.all([db.ref('vshops/'+u).once('value'),db.ref('vmenu/'+u).once('value')]); const S=sh.val()||{}, M=mn.val()||{};
+  const im=m=>{ const x=Array.isArray(m.img)?m.img[0]:(m.img&&typeof m.img==='object'?Object.values(m.img)[0]:m.img); return typeof x==='string'?x:(x&&x.url)||'' };
+  const ks=Object.keys(M).filter(k=>M[k]&&typeof M[k]==='object'), rm=n=>'RM'+(+n||0).toFixed(2);
+  const pub=S.approved!==false&&v.approved===true;
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🏪 ${esc(S.name||v.shop||'Kedai')}</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>
+   <div class="mut" style="margin:6px 0">${esc(S.cat||'-')} · ${S.open?'🟢 Buka':'⚪ Tutup'} · ${ks.length} item${S.addr?' · '+esc(S.addr):''}</div>
+   ${S.coverUrl?`<img src="${esc(S.coverUrl)}" alt="" style="width:100%;max-height:160px;object-fit:cover;border-radius:14px;margin:6px 0">`:''}
+   ${pub?`<a class="btn sm" href="customer-shop.html?kedai=${encodeURIComponent(u)}" target="_blank" rel="noopener" style="display:inline-block;margin:6px 0 10px;text-decoration:none">👁 Buka seperti pelanggan</a>`:'<div class="mut" style="margin:6px 0 10px">Kedai belum diluluskan — pelanggan belum nampak kedai ini.</div>'}
+   ${ks.length?ks.map(k=>{const m=M[k],g=im(m);return `<div style="display:flex;gap:10px;align-items:center;border-top:1px solid #EEF0F3;padding:9px 0;${m.on===false?'opacity:.5':''}">${g?`<img src="${esc(g)}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none">`:'<div style="width:56px;height:56px;border-radius:10px;background:#F1F3F6;flex:none;display:flex;align-items:center;justify-content:center">🍽️</div>'}<div style="min-width:0"><b>${esc(m.n||'(tiada nama)')}</b><div class="mut">Harga vendor ${rm(m.p)}${m.c?' · '+esc(m.c):''}${m.on===false?' · disembunyikan':''}${+m.st>=0&&m.st!==''&&m.st!=null?' · stok '+esc(m.st):''}</div>${m.d||m.desc?`<div class="mut" style="font-size:12px">${esc(m.d||m.desc)}</div>`:''}</div></div>`}).join(''):'<div class="mut">Vendor belum memasukkan menu.</div>'}
+  </div>`;
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
+}
+
 $('#vendors').onclick=async e=>{
   const b=e.target.closest('[data-v]'); if(!b) return; const u=b.dataset.u,a=b.dataset.v,v=vendors[u]||{};
   try{
+    if(a==='shop'){ await adminShop(u,v); return }
     if(a==='ok'){ await db.ref('vendors/'+u+'/approved').set(true); toast('Vendor diluluskan ✅') }
     if(a==='ark'){ await archiveVendor(u,v); return }
     if(a==='unark'){ if(!confirm('Pulihkan '+(v.shop||'vendor')+'? Vendor kembali ke status Digantung; tekan Aktifkan untuk membuka semula.'))return;
