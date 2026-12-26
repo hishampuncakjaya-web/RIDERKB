@@ -170,5 +170,76 @@
     var x = (sp.length ? sp : ok)[Math.floor(Math.random() * (sp.length || ok.length))], m = make('app', {});
     return { hl: x[0], em: x[1], lead: [m.parts.masalah, m.parts.agitate, m.parts.relatable, m.parts.penyelesaian].filter(Boolean).join(' '), sit: s };
   }
-  g.MRKCopy = { make: make, hero: hero, sit: sit, kinds: Object.keys(P) };
+
+  /* 🧭 Kad pengenalan halaman (Hook → Problem → Agitate → Relatable → Solution → CTA). Tiada angka rekaan, tiada janji yang tidak benar. */
+  var PX = {
+    komuniti: [['Ada kedai sedap yang orang lain belum tahu? 👀'], ['Rasa nak kongsi kedai kegemaran?']], komuniti_m: [['Kedai tempatan yang bagus selalu tenggelam.'], ['Cerita baik tentang kedai jiran jarang sampai ke orang lain.']],
+    komuniti_a: [['Lama-lama kedai itu tutup, baru kita menyesal.'], ['Akhirnya semua orang beli di tempat sama sahaja.']], komuniti_r: [['Kita semua ada kedai "rahsia" sendiri. 😄'], ['Semua orang suka cadangan dari jiran.']],
+    komuniti_s: [['Kongsi gambar, ulasan dan kegiatan di Komuniti MYRIDERKU — jiran anda boleh terus pesan.'], ['Ikuti kedai kegemaran dan dapat berita menu baharu terus di sini.']],
+    pasar: [['Ada barang terpakai yang tak digunakan lagi? 📦'], ['Cari barang murah berhampiran rumah?']], pasar_m: [['Barang lama memenuhi stor.'], ['Beli baru, harga makin mahal.']],
+    pasar_a: [['Lama-lama rosak, langsung tak bernilai.'], ['Duit habis untuk barang yang jiran pun ada.']], pasar_r: [['Setiap rumah ada barang yang "nanti-nanti" nak jual. 😅'], ['Ramai juga cari barang yang sama.']],
+    pasar_s: [['Iklankan di Pasar MYRIDERKU dan berhubung terus dengan pembeli berhampiran. Rider boleh bantu hantar.'], ['Lihat iklan berhampiran dan sembang terus dengan penjual dalam app.']],
+    beramai: [['Lagi ramai, lagi jimat? 👥'], ['Ajak kawan pesan sekali?']], beramai_m: [['Beli seorang, harga biasa.'], ['Pesan berasingan, masing-masing bayar penghantaran.']],
+    beramai_a: [['Duit yang boleh dijimat, terlepas begitu sahaja.'], ['Akhirnya bajet makan cepat habis.']], beramai_r: [['Di pejabat dan taman, memang selalu pesan beramai. 🙋'], ['Semua orang suka harga kumpulan.']],
+    beramai_s: [['Sertai tawaran Beli Beramai — bila cukup peserta, harga kumpulan terpakai.'], ['Kongsi tawaran kepada rakan supaya kuota cepat penuh.']],
+    borong: [['Nak beli banyak untuk kedai atau majlis? 📦'], ['Cari bekalan terus dari peniaga borong?']], borong_m: [['Harga runcit tak sesuai untuk kuantiti besar.'], ['Pembekal susah dihubungi.']],
+    borong_a: [['Kos naik, untung makin nipis.'], ['Masa habis berulang-alik mencari stok.']], borong_r: [['Peniaga kecil semua pernah lalui. 💼'], ['Ramai usahawan rasa begitu.']],
+    borong_s: [['Lihat peniaga borong di MYRIDERKU dan tempah terus dalam app.'], ['Pilih pembekal berhampiran, Rider boleh bantu hantar.']],
+    servis: [['Aircond tak sejuk? Paip bocor? 🛠️'], ['Perlukan tukang dipercayai?']], servis_m: [['Susah cari tukang yang datang tepat masa.'], ['Tak tahu siapa yang boleh dipercayai.']],
+    servis_a: [['Masalah kecil jadi besar bila dibiarkan.'], ['Lagi lama tunggu, lagi mahal kosnya.']], servis_r: [['Setiap rumah pernah hadapi. 🏠'], ['Kita semua pernah ditinggalkan tukang.']],
+    servis_s: [['Tempah Servis Rumah daripada penyedia yang disemak Pasukan Pengesahan MYRIDERKU.'], ['Pilih servis, pilih slot masa, dan jejak tempahan dalam app.']],
+    ebaucar: [['Nak beri hadiah yang pasti digunakan? 🎁'], ['Ada orang tersayang yang suka makan?']], ebaucar_m: [['Hadiah barang selalu tak kena dengan citarasa.'], ['Hantar hadiah jauh, susah dan lambat.']],
+    ebaucar_a: [['Akhirnya hadiah disimpan, tak pernah digunakan.'], ['Niat baik, tapi tak sampai.']], ebaucar_r: [['Kita semua pernah pening pilih hadiah. 😅'], ['Semua orang suka makanan kegemaran.']],
+    ebaucar_s: [['Beri E-baucar MYRIDERKU — penerima pilih sendiri apa yang mereka mahu.'], ['Hantar E-baucar melalui WhatsApp, penerima tebus dalam app.']],
+    jana: [['Nak pendapatan tambahan? 📈'], ['Tak tahu langkah seterusnya untuk bermula?']], jana_m: [['Ramai berhenti separuh jalan kerana tak tahu caranya.'], ['Maklumat bersepah, tak tahu mula di mana.']],
+    jana_a: [['Peluang berlalu, orang lain yang dapat.'], ['Masa terbuang mencuba tanpa panduan.']], jana_r: [['Setiap orang bermula dari langkah pertama. 🙋'], ['Kita semua perlukan panduan.']],
+    jana_s: [['Ikut senarai langkah di bawah — setiap langkah ditanda siap daripada data akaun anda.'], ['Lihat langkah seterusnya dan tekan butangnya untuk terus bermula.']],
+    langganan: [['Setiap pagi pesan benda sama? 🔁'], ['Penat ulang pesanan setiap hari?']], langganan_m: [['Kena ingat pesan setiap hari.'], ['Kadang-kadang terlupa, akhirnya tak sempat makan.']],
+    langganan_a: [['Pagi yang kelam-kabut jadi lebih kelam-kabut.'], ['Perut lapar, kerja pun terganggu.']], langganan_r: [['Ramai yang makan sarapan sama setiap hari. ☕'], ['Rutin harian memang begitu.']],
+    langganan_s: [['Langgan pesanan tetap — sistem cipta pra-pesanan ikut hari dan masa anda. Boleh langkau atau henti bila-bila masa.'], ['Urus langganan anda di sini: jeda, sambung atau langkau tarikh.']],
+    vip: [['Selalu pesan di MYRIDERKU? 👑'], ['Pelanggan setia patut dihargai.']], vip_m: [['Pesan banyak kali, tapi rasa sama sahaja.'], ['Tak tahu apa ganjaran yang ada.']],
+    vip_a: [['Ganjaran terlepas tanpa disedari.'], ['Kesetiaan tak terasa dihargai.']], vip_r: [['Semua orang suka dihargai. 😊'], ['Kita semua suka ganjaran kecil.']],
+    vip_s: [['Lihat tahap dan ganjaran anda — dikira daripada pesanan selesai sebenar.'], ['Teruskan pesan dari kedai tempatan untuk naik tahap.']],
+    rewards: [['Ada ganjaran menunggu anda? 🎁'], ['Dah semak mata ganjaran hari ini?']], rewards_m: [['Mata terkumpul tapi tak pernah ditebus.'], ['Tak tahu cara tebus ganjaran.']],
+    rewards_a: [['Ganjaran yang sepatutnya milik anda, tak digunakan.'], ['Peluang berjimat terlepas.']], rewards_r: [['Ramai terlupa semak ganjaran. 😅'], ['Kita semua suka jimat.']],
+    rewards_s: [['Semak ganjaran anda di sini dan tebus terus dalam app.'], ['Lihat ganjaran yang boleh ditebus sekarang.']],
+    akademi: [['Nak jadi Rider yang selalu dapat tip? ⭐'], ['Nak kurangkan aduan pelanggan?']], akademi_m: [['Kesilapan kecil semasa ambil dan hantar.'], ['Tak pasti SOP yang betul.']],
+    akademi_a: [['Satu aduan boleh jejaskan reputasi.'], ['Pelanggan tak pesan lagi.']], akademi_r: [['Rider baharu semua pernah keliru. 🛵'], ['Kita semua belajar dari pengalaman.']],
+    akademi_s: [['Lengkapkan Akademi Rider — taklimat SOP dan soalan ringkas, disemak Pasukan Pengesahan.'], ['Baca taklimat, jawab soalan, dan dapatkan status lulus.']],
+    cadangan: [['Ada idea untuk MYRIDERKU? 💡'], ['Ada yang boleh diperbaiki?']], cadangan_m: [['Masalah kecil selalu tak sampai kepada pasukan.'], ['Idea baik selalu disimpan sendiri.']],
+    cadangan_a: [['Masalah sama berulang untuk semua orang.'], ['Peluang memperbaiki terlepas.']], cadangan_r: [['Pengguna paling tahu apa yang perlu. 🙋'], ['Kita semua ada pendapat.']],
+    cadangan_s: [['Hantar cadangan di sini — pasukan MYRIDERKU membaca setiap cadangan.'], ['Tulis cadangan anda, ringkas pun tak apa.']],
+    aktiviti: [['Pesanan anda di mana sekarang? 📋'], ['Nak pesan semula menu semalam?']], aktiviti_m: [['Susah cari rekod pesanan lama.'], ['Terlupa nama menu yang sedap itu.']],
+    aktiviti_a: [['Akhirnya pesan benda lain, tak sesedap dulu.'], ['Masa habis mencari semula.']], aktiviti_r: [['Kita semua ada menu kegemaran. 😋'], ['Ramai yang pesan benda sama berulang kali.']],
+    aktiviti_s: [['Semua pesanan anda tersusun di sini — jejak, lihat resit, atau pesan semula.'], ['Lihat aktiviti terkini dan tekan untuk butiran.']]
+  };
+  function esc0(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function card(kind, o) {
+    o = o || {}; var x;
+    if (PX[kind]) { var i = Math.floor(Math.random() * 2), q = function (a) { return a && a.length ? a[i % a.length][0] : ''; };   // satu cerita yang sama untuk semua bahagian
+      x = { hook: q(PX[kind]), masalah: q(PX[kind + '_m']), agitate: q(PX[kind + '_a']), relatable: q(PX[kind + '_r']), penyelesaian: q(PX[kind + '_s']) }; }
+    else x = make(kind, o.ctx || {}).parts;
+    var href = o.href || '', cta = o.cta || 'Mula sekarang';
+    return '<div class="mrk-hp" data-k="' + esc0(kind) + '"><button type="button" class="mrk-hp-x" aria-label="Tutup">✕</button><b class="mrk-hp-h">' + esc0(x.hook) + '</b>'
+      + '<p>' + esc0([x.masalah, x.agitate, x.relatable].filter(Boolean).join(' ')) + ' <b>' + esc0(x.penyelesaian) + '</b></p>'
+      + (href ? '<a class="mrk-hp-c" href="' + esc0(href) + '">👉 ' + esc0(cta) + '</a>' : '') + '</div>';
+  }
+  function mount() {
+    var els = document.querySelectorAll('[data-hparsc]'); if (!els.length) return;
+    if (!document.getElementById('mrkHpCss')) { var st = document.createElement('style'); st.id = 'mrkHpCss';
+      st.textContent = '.mrk-hp{position:relative;max-width:720px;margin:12px auto;padding:14px 40px 14px 14px;border-radius:16px;background:linear-gradient(135deg,#FFF7F2,#FFF1E8);border:1px solid #FED7AA;color:#7C2D12;font:14px/1.5 Inter,system-ui,sans-serif;box-sizing:border-box}'
+        + '.mrk-hp-h{display:block;font-size:16px;font-weight:900;color:#9A3412;margin-bottom:4px}.mrk-hp p{margin:0}.mrk-hp p b{color:#9A3412}.mrk-hp-c{display:inline-block;margin-top:10px;padding:9px 14px;border-radius:999px;background:linear-gradient(135deg,#DC2626,#F97316);color:#fff!important;font-weight:800;text-decoration:none!important}'
+        + '.mrk-hp-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(154,52,18,.08);color:#9A3412;font-weight:900;cursor:pointer}'
+        + 'body.dark .mrk-hp,html.dark .mrk-hp{background:#2a1d17;border-color:#5b3a2a;color:#fde7d9}body.dark .mrk-hp-h,body.dark .mrk-hp p b{color:#fdba74}@media(max-width:760px){.mrk-hp{margin:12px}}';
+      document.head.appendChild(st); }
+    els.forEach(function (el) {
+      var k = el.getAttribute('data-hparsc'), key = 'mrk-hp-tutup-' + k, t = 0;
+      try { t = +localStorage.getItem(key) || 0; } catch (_) {}
+      if (t && Date.now() - t < 3 * 864e5) { el.style.display = 'none'; return; }   // ditutup: sembunyi 3 hari, supaya paparan tidak berserabut
+      el.innerHTML = card(k, { href: el.getAttribute('data-href') || '', cta: el.getAttribute('data-cta') || '' });
+      el.querySelector('.mrk-hp-x').onclick = function () { try { localStorage.setItem(key, String(Date.now())); } catch (_) {} el.style.display = 'none'; };
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else setTimeout(mount, 0);
+  g.MRKCopy = { make: make, hero: hero, sit: sit, kinds: Object.keys(P), card: card, mount: mount };
 })(window);
