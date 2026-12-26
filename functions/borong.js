@@ -213,6 +213,15 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       }
       const u = s(d.uid, 128), b = VID.test(u) ? await val('borongS/' + u) : null;
       if (!b) throw new HttpsError('not-found', 'Pembekal tidak ditemui.');
+      if (op === 'a_profil') {   // 👤 Admin: profil peniaga borong — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
+        const [v, sh, bm, vo] = await Promise.all([val('vendors/' + u), val('vshops/' + u), val('bmenu/' + u), val('vorders/' + u)]);
+        const V0 = v || {}, S0 = sh || {}, O = Object.values(vo || {}).filter((o) => o && o.borong);
+        const items = Object.entries(bm || {}).filter(([, m]) => m && Array.isArray(m.tiers) && m.tiers.length).map(([k, m]) => Object.assign(itemOut(k, m), { on: m.on !== false, exp: m.exp || null }));
+        const done = O.filter((o) => /selesai|done|delivered|completed/i.test(String(o.status || ''))).length;
+        return { ok: true, uid: u, status: b.status, statusN: ST[b.status] || b.status, nama: b.nama || '', jenis: b.jenis || '', ssm: b.ssm || '', doc: b.doc || null, at: b.at || 0, sebab: b.sebab || null,
+          pemilik: s(V0.name, 60), kedai: s(V0.shop || S0.name, 60), phone: s(V0.phone, 20), email: s(V0.email, 120), addr: s(S0.addr, 160), lat: S0.lat == null ? null : +S0.lat, lng: S0.lng == null ? null : +S0.lng,
+          vendorOk: V0.approved === true && !V0.suspended && !V0.archived, items, pesanan: { n: O.length, selesai: done, batal: O.filter((o) => /batal|cancel/i.test(String(o.status || ''))).length } };
+      }
       const sebab = s(d.sebab, 200);
       if (op === 'a_lulus') { if (b.status === 'lulus') throw new HttpsError('failed-precondition', 'Sudah diluluskan.'); await db.ref('borongS/' + u).update({ status: 'lulus', by, doneAt: now, sebab: null }); }
       else if (op === 'a_tolak' || op === 'a_gantung') { if (sebab.length < 5) throw new HttpsError('invalid-argument', 'Nyatakan sebab.'); await db.ref('borongS/' + u).update({ status: op === 'a_tolak' ? 'tolak' : 'gantung', by, doneAt: now, sebab }); }

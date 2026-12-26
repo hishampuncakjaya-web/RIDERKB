@@ -59,13 +59,31 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
       +(r.doc?'<a href="'+esc(r.doc)+'" target="_blank" rel="noopener"><img class="thumb" src="'+esc(r.doc)+'" alt="Dokumen SSM"></a>':'')+'<div style="flex:1">'
       +'<b>'+esc(r.nama)+'</b><span class="pill">'+esc(r.jenis)+'</span><div class="l">SSM: <b>'+esc(r.ssm)+'</b> · Kedai: '+esc(r.kedai)+' · '+r.produk+' produk · '+dt(r.at)+'</div>'
       +(r.sebab?'<div class="l">Sebab: '+esc(r.sebab)+'</div>':'')
-      +'<div style="margin-top:6px">'+(st!=='lulus'?'<button class="btn" data-a="a_lulus" type="button">✅ Lulus</button>':'')
+      +'<div style="margin-top:6px"><button class="btn" data-p="1" type="button" style="background:#334155">👤 Profil</button>'+(st!=='lulus'?'<button class="btn" data-a="a_lulus" type="button">✅ Lulus</button>':'')
       +(st==='menunggu'?'<button class="btn r" data-a="a_tolak" type="button">Tolak</button>':'')+(st==='lulus'?'<button class="btn r" data-a="a_gantung" type="button">Gantung</button>':'')+'</div>'
       +'<div class="er"></div></div></div></div>'; }).join('');
+  }
+  /* 👤 Profil peniaga borong — baca sahaja (borong a_profil). */
+  function profil(u){
+    var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="mut">Memuatkan…</div></div>';
+    d.onclick=function(e){ if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d);
+    var row=function(k,v){ return '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">'+k+'</span><b style="text-align:right;word-break:break-word">'+v+'</b></div>'; }, R2=function(n){ return 'RM'+(+n||0).toFixed(2); };
+    A('a_profil',{uid:u}).then(function(x){ var ph=String(x.phone||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'', P=x.pesanan||{};
+      d.firstChild.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🏭 '+esc(x.nama)+'</b><button class="btn" data-x="1" type="button" style="background:#64748b">✕ Tutup</button></div>'
+       +'<div class="mut" style="margin:6px 0 8px">'+esc(x.jenis)+' · '+esc(x.statusN)+(x.vendorOk?'':' · ⚠️ akaun Vendor tidak aktif')+(x.sebab?' · Sebab: '+esc(x.sebab):'')+'</div>'
+       +(x.doc?'<a href="'+esc(x.doc)+'" target="_blank" rel="noopener"><img src="'+esc(x.doc)+'" alt="Dokumen SSM" style="max-width:100%;max-height:180px;border-radius:12px;margin-bottom:6px"></a>':'')
+       +row('No. SSM',esc(x.ssm||'-'))+row('Pemilik',esc(x.pemilik||'-'))+row('Kedai Vendor',esc(x.kedai||'-'))+row('Telefon',esc(x.phone||'-'))+row('E-mel',esc(x.email||'-'))
+       +row('Alamat',esc(x.addr||'-')+(x.lat!=null&&x.lng!=null?' <a href="https://www.google.com/maps?q='+(+x.lat)+','+(+x.lng)+'" target="_blank" rel="noopener">📍 Peta</a>':''))+row('Memohon',dt(x.at))
+       +row('Pesanan borong',(P.n||0)+' · '+(P.selesai||0)+' selesai · '+(P.batal||0)+' batal')
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(x.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none;background:#16a34a">💬 WhatsApp</a>':'')+'</div>'
+       +'<b>📦 Produk borong ('+x.items.length+')</b>'+(x.items.length?x.items.map(function(m){ return '<div style="display:flex;gap:10px;border-top:1px solid #EEF0F3;padding:8px 0;'+(m.on?'':'opacity:.5')+'">'+(m.img?'<img src="'+esc(m.img)+'" alt="" loading="lazy" style="width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none">':'')+'<div><b>'+esc(m.n)+'</b><div class="mut">'+esc(m.cat||'')+' · MOQ '+m.moq+' '+esc(m.unit||'')+(m.priv?' · 🔒 harga khas':'')+(m.on?'':' · disembunyikan')+'</div><div class="mut" style="font-size:12px">'+(m.tiers||[]).map(function(t){ return '≥'+t.q+': '+R2(t.p); }).join(' · ')+'</div></div></div>'; }).join(''):'<div class="mut">Belum ada produk.</div>');
+    }).catch(function(e){ d.firstChild.innerHTML='<div class="er">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
   }
   function load(){ $('lst').innerHTML='<div class="mut">Memuatkan…</div>'; return A('a_senarai',{status:st}).then(render).catch(function(e){ $('lst').innerHTML='<div class="card er">'+esc(e.message)+'</div>'; }); }
   $('tabs').onclick=function(e){ var b=e.target.closest('[data-s]'); if(!b) return; st=b.dataset.s; [].forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); }); load(); };
   $('lst').onclick=function(e){
+    var pb=e.target.closest('[data-p]'); if(pb){ profil(pb.closest('[data-id]').dataset.id); return; }
     var b=e.target.closest('[data-a]'); if(!b) return; var row=b.closest('[data-id]'), d={uid:row.dataset.id};
     if(b.dataset.a!=='a_lulus'){ var s=prompt('Sebab (dilihat pembekal):'); if(s==null) return; d.sebab=s; }
     else if(!confirm('Sahkan No. SSM telah disemak?')) return;
