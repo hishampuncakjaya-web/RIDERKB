@@ -66,6 +66,9 @@ body.mini .brand{justify-content:center;padding:18px 0}
 .ch .sub{font-size:12px;color:var(--mut);font-weight:600}.cb{padding:14px 18px 18px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
 .kpi{padding:16px 18px;position:relative;overflow:hidden}
+a.kpiA{display:block;text-decoration:none;color:inherit}a.kpiA .kpi{cursor:pointer;transition:transform .12s}a.kpiA:active .kpi{transform:scale(.98)}.kgo{float:right;font-weight:900;color:var(--mut)}
+.aiB{display:inline-grid;place-items:center;width:22px;height:22px;margin-left:6px;border-radius:50%;background:#2563EB;color:#fff!important;font-size:13px;font-weight:900;vertical-align:middle;cursor:pointer}
+#apI{position:fixed;inset:0;z-index:9999}#apI .apI-b{position:absolute;inset:0;background:rgba(10,14,25,.5)}#apI .apI-s{position:absolute;left:0;right:0;bottom:0;background:var(--panel,#fff);color:var(--ink,#162033);border-radius:20px 20px 0 0;padding:18px 18px 22px;max-width:560px;margin:0 auto;font-size:14.5px;line-height:1.55}#apI .apI-s b{font-size:17px}#apI .apI-s .btn{width:100%;margin-top:8px}
 .kpi .lb{display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:700;font-size:12.5px}
 .kpi .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--chip);color:var(--navy)}[data-theme=dark] .kpi .ic{color:var(--yellow)}
 .kpi .v{font-size:27px;font-weight:800;letter-spacing:-.8px;margin:10px 0 2px;font-variant-numeric:tabular-nums;line-height:1.15}
@@ -309,12 +312,40 @@ function line(el,labels,s,o){
 var C=function(){var dk=document.documentElement.dataset.theme==='dark';return {navy:dk?'#7EA6FF':'#4A0B13',y:'#D3122A',ok:'#0E9F6E',info:'#2563EB',mut:dk?'#3A4A68':'#C9D3E6'}};
 var sl=function(a){return a.slice(-range)}, sum=function(a){return a.reduce(function(s,v){return s+v},0)};
 /* ---------- paparan ---------- */
-function kpi(ic,lb,v,s,hl){return '<div class="card kpi'+(hl?' hl':'')+' fade"><div class="lb"><span class="ic">'+I(ic)+'</span>'+lb+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>'}
+/* Setiap kad KPI boleh ditekan → terus ke modul berkaitan (tiada kad hiasan) */
+var KH={'Tempahan hari ini':'admin.html?tab=order','Sedang berjalan':'#radar','Rider online':'admin.html?tab=rider&f=online','Pendapatan MYRIDERKU hari ini':'admin-kewangan.html','Pelanggan berdaftar':'admin.html?tab=customer','Vendor aktif':'admin.html?tab=vendor','Selesai hari ini':'admin.html?tab=order','Nilai pesanan selesai hari ini':'#analitik','Tempahan 7 hari':'#analitik','Pendapatan 7 hari':'#analitik','Nilai pesanan selesai 7 hari':'#analitik','Pelanggan baharu 7 hari':'admin.html?tab=customer'};
+function kpi(ic,lb,v,s,hl){var h=KH[lb], c='<div class="card kpi'+(hl?' hl':'')+' fade"><div class="lb"><span class="ic">'+I(ic)+'</span>'+lb+'</div><div class="v">'+v+'</div><div class="s">'+s+(h?' <span class="kgo">›</span>':'')+'</div></div>'; return h?'<a class="kpiA" href="'+h+'">'+c+'</a>':c}
+/* ⓘ Perlu Tindakan: apa maksud & apa perlu Admin buat */
+var AI={kyc:['🪪 Pengesahan identiti Rider','Calon Rider sudah hantar MyKad, selfie, lesen dan gambar kenderaan.','Tekan baris ini → semak setiap gambar padan dengan maklumat → tekan <b>Lulus</b>, atau <b>Tolak</b> dengan sebab yang jelas supaya Rider boleh betulkan.'],
+ rider:['🛵 Rider baharu menunggu kelulusan','Rider sudah lulus identiti (dan Akademi) tetapi akaun belum diaktifkan.','Buka tab Rider → tekan <b>✅ Aktifkan rider</b>. Rider terus boleh menerima pesanan.'],
+ vendor:['🏪 Vendor baharu menunggu kelulusan','Peniaga baru mendaftar kedai.','Buka tab Vendor → semak nama kedai, telefon & alamat → tekan <b>Lulus</b>. Jika meragukan, WhatsApp mereka dahulu.'],
+ proof:['🧾 Resit Transfer/QR','Pelanggan sudah bayar melalui Transfer/QR dan muat naik resit. Rider BELUM dicari sehingga Admin sahkan.','Buka app bank → pastikan duit sebenar masuk dengan jumlah yang sama → tekan <b>Sahkan</b>. Jika tiada duit masuk, tekan <b>Tolak</b>. Jangan sahkan berdasarkan gambar resit sahaja.'],
+ bank:['🏦 Maklumat bank','Pengguna menghantar akaun bank untuk terima bayaran / pengeluaran.','Pastikan <b>nama akaun sama dengan nama pengguna</b> → <b>Sahkan</b>. Nama berbeza → <b>Tolak</b> (elak penipuan).'],
+ wd:['💸 Permohonan pengeluaran','Rider/Vendor minta keluarkan baki wallet ke akaun bank.','Pindahkan jumlah tepat ke akaun bank yang disahkan → masukkan no. rujukan → tekan <b>Tanda dibayar</b>.'],
+ wdbad:['⚠️ Pengeluaran ke akaun tidak sah','Bank menolak pindahan (akaun salah/tutup).','Tandakan gagal supaya wang dipulangkan ke wallet pengguna, kemudian minta mereka kemas kini maklumat bank.'],
+ refund:['↩️ Bayaran perlu dipulangkan','Pelanggan sudah bayar tetapi pesanan batal / bayar lewat.','Pindahkan semula wang kepada pelanggan → tanda <b>Dipulangkan</b> dengan no. rujukan.'],
+ wait:['⏱️ Pesanan menunggu Rider > 10 minit','Tiada Rider ambil pesanan ini.','Tugaskan Rider secara manual (Dispatch), atau WhatsApp pelanggan untuk maklumkan / tawar batal.'],
+ cash:['💵 Pelanggan belum bayar tunai','Rider melaporkan pelanggan tidak bayar tunai.','Hubungi pelanggan & Rider, dapatkan penjelasan. Ulangan → sekat akaun pelanggan.'],
+ sos:['🆘 SOS & laporan','Rider/pengguna tekan SOS atau buat laporan.','Baca segera → hubungi pengguna. Kecemasan sebenar → hubungi 999. Tandakan selesai selepas diuruskan.'],
+ selamat:['🛟 Rider belum sahkan selamat sampai','Rider belum tekan "selamat sampai" selepas tugasan.','Hubungi Rider untuk pastikan keadaan selamat.'],
+ fraud:['🚩 Bendera anti-penipuan','Sistem kesan corak mencurigakan (banyak akaun satu telefon, dll).','Semak butiran → jika benar, sekat akaun. Jika tidak, tanda selamat.'],
+ claim:['📮 Tuntutan pengguna','Pengguna membuat tuntutan (barang rosak/hilang dll).','Baca bukti → hubungi kedua-dua pihak → putuskan & catat keputusan.'],
+ stuck:['🧭 Penjaga Tersekat','Ada urusan yang menunggu terlalu lama di mana-mana modul.','Tekan → sistem tunjuk perkara tersekat → selesaikan dari yang kritikal dahulu.'],
+ reward:['🤝 Ganjaran Affiliate','Ganjaran rujukan menunggu kelulusan.','Semak pesanan berkaitan selesai & tidak dipulangkan → <b>Lulus</b>.'],
+ ebc:['🎟️ Resit E-baucar Hadiah','Pembelian E-baucar menunggu pengesahan bayaran.','Semak duit masuk di bank → <b>Sahkan</b>.'],
+ kp:['📣 Bayaran Iklan / Vendor Pro','Vendor membayar untuk iklan atau langganan Pro.','Semak duit masuk → <b>Sahkan</b> supaya iklan/Pro diaktifkan.'],
+ wa:['💬 WhatsApp customer baharu','Mesej WhatsApp baru, ada yang minta cakap dengan Admin atau aduan.','Buka Peti Masuk → balas yang bertanda "minta admin" dahulu.']};
+function aiOpen(k){ var a=AI[k]; if(!a) return; var o=document.getElementById('apI'); if(o) o.remove(); o=document.createElement('div'); o.id='apI';
+  o.innerHTML='<div class="apI-b"></div><div class="apI-s" role="dialog"><b>'+a[0]+'</b><p><u>Apa ini:</u> '+a[1]+'</p><p><u>Apa perlu buat:</u> '+a[2]+'</p><button type="button" class="btn pri" id="apIok">Faham ✓</button></div>';
+  document.body.appendChild(o); try{history.pushState({apI:1},'')}catch(_){}
+  var shut=function(){o.remove();window.removeEventListener('popstate',shut)}; window.addEventListener('popstate',shut);
+  o.onclick=function(e){ if(e.target.id==='apIok'||e.target.className==='apI-b'){ if(history.state&&history.state.apI) history.back(); else shut(); } }; }
+document.addEventListener('click',function(e){ var b=e.target.closest('[data-ai]'); if(!b) return; e.preventDefault(); e.stopPropagation(); aiOpen(b.dataset.ai); },true);
 function trend(a){ var x=sum(a.slice(-7)), y=sum(a.slice(-14,-7)); if(!y) return x?'<span class="up">baharu minggu ini</span>':'tiada perbandingan'; var p=Math.round((x-y)/y*100); return '<span class="'+(p>=0?'up':'dn')+'">'+(p>=0?'▲ ':'▼ ')+Math.abs(p)+'%</span> berbanding 7 hari sebelumnya' }
 function actRows(list,all){
   var L=(D.actions||[]).filter(function(a){return all||a.n>0});
   if(!L.length) return '<div class="empty">'+I('check')+' Semua beres — tiada perkara menunggu tindakan Admin.</div>';
-  return L.map(function(a){ var it=(a.items||[])[0]; return '<a class="act '+a.sev+'" href="'+esc(a.href)+'" data-act="'+a.k+'"><span class="n">'+a.n+'</span><span class="t"><b>'+esc(a.label)+'</b><small>'+(it?esc((it.ref?'#'+it.ref+' · ':'')+(it.text||'')+(it.at?' · '+ago(it.at):'')):a.n?'Buka untuk semak':'Tiada')+'</small></span>'+I('chevR')+'</a>' }).join('');
+  return L.map(function(a){ var it=(a.items||[])[0]; return '<a class="act '+a.sev+'" href="'+esc(a.href)+'" data-act="'+a.k+'"><span class="n">'+a.n+'</span><span class="t"><b>'+esc(a.label)+(AI[a.k]?' <span class="aiB" data-ai="'+a.k+'" role="button" aria-label="Info">ⓘ</span>':'')+'</b><small>'+(it?esc((it.ref?'#'+it.ref+' · ':'')+(it.text||'')+(it.at?' · '+ago(it.at):'')):a.n?'Buka untuk semak':'Tiada')+'</small></span>'+I('chevR')+'</a>' }).join('');
 }
 var FI={order:['list','Tempahan'],shop:['box','Kedai'],user:['users','Pengguna'],report:['alert','Laporan']};
 function feed(rows,max){ if(!rows.length) return '<div class="note" style="padding:6px 0">Tiada aktiviti dalam 48 jam lepas.</div>';
