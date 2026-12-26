@@ -191,6 +191,21 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
         const p = await Promise.all(Object.entries(pulang).filter(([, x]) => x.status === 'menunggu').map(async ([k, x]) => Object.assign({ k }, x, { bankKini: await nm(x.org) })));
         return { ok: true, list, bayar: q, pulang: p, cloud: cfg().ok };
       }
+      if (op === 'a_penganjur') {   // 👤 Admin: profil penganjur cabutan — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
+        const u = s(d.uid, 128); if (!/^[A-Za-z0-9_-]{6,128}$/.test(u)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+        const [c0, r0, v0, pb, bk, mine] = await Promise.all([val('customers/' + u), val('riders/' + u), val('vendors/' + u), val('pembimbing/' + u), val('bankAccounts/' + u),
+          db.ref('cabutan').orderByChild('org').equalTo(u).limitToLast(100).once('value').then((x) => x.val() || {})]);
+        const C = c0 || {}, R = r0 || {}, V0 = v0 || {}, dana = {};
+        await Promise.all(Object.keys(mine).map(async (id) => { dana[id] = (await val('cabutanDana/' + id)) || null; }));
+        const list = Object.entries(mine).map(([id, c]) => ({ id, tajuk: c.tajuk, jenis: c.jenis, status: c.status, jumlah: +c.jumlah || 0, deposit: +c.deposit || 0, caj: +c.caj || 0, mula: c.mula, tamat: c.tamat,
+          peserta: c.keputusan ? c.keputusan.orang : null, tiket: c.keputusan ? c.keputusan.tiket : null, dana: dana[id] })).sort((a, b) => (b.mula || 0) - (a.mula || 0));
+        const sum = (f) => r2(list.reduce((a, x) => a + f(x), 0)), cnt = (st) => list.filter((x) => x.status === st).length;
+        return { ok: true, uid: u, nama: s(C.name || R.name || V0.name, 60) || null, phone: s(C.phone || R.phone || V0.phone, 20) || null, email: s(C.email || R.email || V0.email, 120) || null,
+          kedai: s(V0.shop, 60) || null, peranan: [c0 && 'Pelanggan', r0 && 'Rider', v0 && 'Vendor', pb && pb.code && 'Affiliate'].filter(Boolean), kodAff: (pb && pb.code) || null,
+          disekat: !!(C.status === 'blocked' || R.suspended || V0.suspended), bank: bk ? { status: bk.status, kod: bk.bankCode, acc: bk.accountNo, nama: bk.accountName } : null,
+          stat: { n: list.length, lulus: cnt('lulus'), selesai: cnt('selesai'), batal: cnt('batal'), semak: cnt('semak'), hadiah: sum((x) => x.jumlah), deposit: sum((x) => x.deposit),
+            dibayar: sum((x) => +(x.dana && x.dana.dibayar) || 0), dipulang: sum((x) => +(x.dana && x.dana.dipulang) || 0), peserta: list.reduce((a, x) => a + (+x.peserta || 0), 0) }, list: list.slice(0, 30) };
+      }
       const id = String(d.id || '');
       if (op === 'a_resit') { const r = await val('cabutanResit/' + id); return { ok: true, img: signedImg(r), ruj: r && r.ruj || '' }; }
       if (op === 'a_qr') { const x = await val('cabutanBayar/' + s(d.k, 60)); return { ok: true, img: x && signedImg(x.qr) }; }
