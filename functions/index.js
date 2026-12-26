@@ -1016,6 +1016,9 @@ const perf = require("./perf")(db, requireAuth, isAdmin, { feat: () => feat });
 /* ✅ Bukti Kepercayaan (yakin.js): angka sebenar, lencana disahkan, masa balas — suis buktiPercaya */
 const buktiP = require("./yakin")(db, { feat: () => feat });
 exports.yakin = onCall({ region: REGION, timeoutSeconds: 120 }, buktiP.api.bukti);
+/* 🕌 Waktu Solat (solat.js): data rasmi e-Solat JAKIM, cache mingguan setiap zon — suis waktuSolat */
+const solatM = require("./solat")(db, { feat: () => feat });
+exports.solat = onCall({ region: REGION, timeoutSeconds: 30 }, solatM.api.solat);
 /* Kunci Ciri (suis Admin, dikuatkuasa backend). Semakan kesediaan Billplz dipasang selepas rahsia ditakrifkan di bawah. */
 const featChecks = {};
 const feat = require("./features")(db, isAdmin, featChecks);

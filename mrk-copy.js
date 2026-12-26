@@ -111,11 +111,29 @@
     penyelesaian: [['Pesan di MYRIDERKU — harga Flash Sale terus di troli, rider tempatan hantar.'], ['Tekan, pilih, bayar dalam app. {nama} siapkan, rider tempatan hantar ke pintu.'], ['Sokong {nama} & jimat sekali — semuanya dalam app MYRIDERKU.']],
     cta: [['👉 Rebut sebelum tamat:'], ['👉 Tempah sekarang:'], ['👉 Lihat Flash Sale:'], ['👉 Kongsi dengan kawan yang suka {item}:']]
   };
+  /* 🕌 Waktu Solat — {masa} = waktu Maghrib/solat seterusnya (data JAKIM sebenar daripada pemanggil) */
+  P.solat = {
+    hook: [['Maghrib hari ini {masa} 🕌 — dah ada idea makan malam?'], ['Azan Maghrib {masa}. Juadah dah siap? 🌙'], ['Jumaat ni, lepas solat nak makan apa? 🕌', 'jumaat'], ['Waktu solat rasmi JAKIM kini dalam app MYRIDERKU 🕌']],
+    masalah: [['Balik kerja dekat waktu Maghrib, dapur belum berasap.'], ['Sibuk sampai tak sempat masak sebelum solat.'], ['Nak solat berjemaah, tapi perut keluarga pun kena isi.']],
+    agitate: [['Lepas solat baru keluar beli — kedai dah penuh, jalan pun sesak.'], ['Terkejar-kejar, akhirnya solat lewat dan makan pun lewat.']],
+    relatable: [['Ramai yang alami, terutama ibu bapa yang bekerja. 🙋'], ['Kita semua nak tenang semasa solat, bukan fikir lauk. 😌']],
+    penyelesaian: [['MYRIDERKU paparkan waktu solat rasmi JAKIM — pesan dari kedai berdekatan sebelum waktu, rider tempatan hantar.'], ['Semak waktu solat, pesan makan, dan jejak rider — semuanya dalam satu app MYRIDERKU.']],
+    cta: [['👉 Semak waktu solat & pesan di sini:'], ['👉 Cuba sekarang:'], ['👉 Buka MYRIDERKU:']]
+  };
+  /* 🕌🤲 Sumbang Juadah ke Masjid — {nama} = nama masjid/surau disahkan */
+  P.masjid = {
+    hook: [['Jom sumbang juadah ke {nama} 🤲'], ['Moreh Jumaat di {nama} — anda boleh jadi penyumbangnya 🕌', 'jumaat'], ['Juadah berbuka untuk jemaah {nama} 🌙', 'ram'], ['Sedekah makanan untuk jemaah {nama}, terus dari kedai tempatan 🤲']],
+    masalah: [['Nak bersedekah makanan, tapi tak tahu masjid mana yang perlukan.'], ['Nak sumbang moreh, tapi tak sempat masak & hantar sendiri.'], ['AJK masjid selalu terpaksa cari penaja juadah saat akhir.']],
+    agitate: [['Akhirnya niat baik tertangguh minggu demi minggu.'], ['Bila tak dirancang, ada malam jemaah pulang tanpa juadah.']],
+    relatable: [['Kita semua pernah berniat, cuma tak tahu caranya. 🤲'], ['Ramai yang rasa begitu — sibuk, tapi tetap nak menyumbang.']],
+    penyelesaian: [['Di MYRIDERKU, pilih {nama} (disahkan Pasukan MYRIDERKU), pilih juadah dari kedai tempatan, bayar online — rider hantar & gambar bukti diberi.'], ['Sumbangan anda sampai ke {nama}, kedai tempatan dapat rezeki, rider tempatan dapat upah. Semua orang untung.']],
+    cta: [['👉 Sumbang juadah sekarang:'], ['👉 Jom sertai:'], ['👉 Kongsi & ajak kawan menyumbang:']]
+  };
   var H = { masalah: 'masalah', penyelesaian: 'penyelesaian' };
   function hist(k) { try { return JSON.parse(localStorage.getItem('mrk-copy-' + k) || '[]'); } catch (_) { return []; } }
   function save(k, a) { try { localStorage.setItem('mrk-copy-' + k, JSON.stringify(a.slice(-10))); } catch (_) {} }
   function fill(t, c) {
-    return t.replace(/\{diskaun\}/g, c.diskaun ? '(-' + c.diskaun + '%)' : '').replace(/\{masa\}/g, c.masa || 'masa terhad').replace(/\{nama\}/g, c.nama || 'kedai ini').replace(/\{item\}/g, c.item || 'menu kegemaran').replace(/\{harga\}/g, c.harga ? ' (' + c.harga + ')' : '');
+    return t.replace(/\{diskaun\}/g, c.diskaun ? '(-' + c.diskaun + '%)' : '').replace(/\{masa\}/g, c.masa || 'hari ini').replace(/\{nama\}/g, c.nama || 'kedai ini').replace(/\{item\}/g, c.item || 'menu kegemaran').replace(/\{harga\}/g, c.harga ? ' (' + c.harga + ')' : '');
   }
   function pick(kind, part, s, c) {
     var pool = (P[kind] && P[kind][part]) || PU[part] || [], key = (P[kind] && P[kind][part] ? kind : '_') + '-' + part, h = hist(key);

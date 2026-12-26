@@ -160,7 +160,7 @@
     var url = (o && o.url) || (location.origin + '/customer-shop.html' + (x.v ? '?kedai=' + encodeURIComponent(x.v) : ''));
     if (W.MRPro && MRPro.share && W.MRKCopy) return MRPro.share({ title: '⚡ Kongsi Flash Sale', sheetTitle: 'Kongsi Flash Sale', kind: 'flash', ctx: ctx, url: url });
     if (!o || !o._ld) {   // muat helaian kongsi (semua platform) hanya bila diperlukan
-      var need = [!W.MRKCopy && 'mrk-copy.js?v=2', !W.MRPro && 'myriderku-pro.js?v=29'].filter(Boolean), n = need.length;
+      var need = [!W.MRKCopy && 'mrk-copy.js?v=3', !W.MRPro && 'myriderku-pro.js?v=29'].filter(Boolean), n = need.length;
       var done = function () { if (--n <= 0) kongsiFlash(fl, end, Object.assign({}, o || {}, { _ld: 1 })); };
       need.forEach(function (src) { var sc = d.createElement('script'); sc.src = src; sc.onload = done; sc.onerror = done; d.head.appendChild(sc); });
       return;
