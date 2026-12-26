@@ -204,3 +204,4 @@ html[data-theme="dark"] body.role-vendor:not(#_r){background:#0B111C!important;c
 html body.role-vendor summary.bj-add,html body.role-vendor summary.bj-add *{color:#fff!important;background:#14213d!important;list-style:none}
 html body.role-vendor #cbLink small,html body.role-vendor #cbLink b{color:#fff!important;opacity:1!important}
 html body.role-vendor #cbLink small{color:#FFE8E3!important}
+html body.role-vendor button.bj-add{color:#fff!important;background:#14213d!important}

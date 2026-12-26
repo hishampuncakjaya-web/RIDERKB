@@ -12,7 +12,7 @@
     if (d.getElementById('mrkPcCss')) return;
     var s = d.createElement('style'); s.id = 'mrkPcCss';
     s.textContent = '.pc-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.pc-it{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #E7EAF0;border-radius:14px;padding:10px 11px;font:600 12.5px/1.35 system-ui,Inter,sans-serif;color:#1F2A44;text-align:left}.pc-it b{display:block;font-weight:800;font-size:13px;color:#0F1B33}.pc-it i{font-style:normal;font-size:19px;line-height:1}'
-      + '.pc-ft{margin:28px auto 96px;max-width:720px;padding:16px 14px;border-top:1px solid #E7EAF0;font:600 12.5px/1.6 system-ui,Inter,sans-serif;color:#667085;text-align:center}.pc-ft a{color:#B4121F;text-decoration:none;font-weight:800}.pc-ft .pc-l{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:6px 0}'
+      + '.pc-ft .pc-l{display:flex!important;justify-content:center;gap:18px;flex-wrap:wrap}.pc-ft .pc-l a{color:#667085!important;font-weight:600!important}.pc-ft .pc-c{margin-top:6px;font-size:11.5px;color:#98A2B3}.pc-ft{margin:28px auto 96px;max-width:720px;padding:16px 14px;border-top:1px solid #E7EAF0;font:600 12.5px/1.6 system-ui,Inter,sans-serif;color:#667085;text-align:center}.pc-ft a{color:#B4121F;text-decoration:none;font-weight:800}.pc-ft .pc-l{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:6px 0}'
       + '.pc-num{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 2px}.pc-num div{background:#fff;border:1px solid #E7EAF0;border-radius:14px;padding:10px 12px;text-align:left}.pc-num b{display:block;font:900 20px/1.1 system-ui,Inter,sans-serif;color:#B4121F}.pc-num span{font:600 12px/1.3 system-ui,Inter,sans-serif;color:#475467}.pc-numm{font:600 11px system-ui;color:#98a2b3;margin:2px 0 8px}.pc-sah{display:inline-flex;align-items:center;gap:4px;background:#ECFDF3;color:#067647;border:1px solid #ABEFC6;border-radius:999px;padding:3px 9px;font:800 12px system-ui,Inter,sans-serif;vertical-align:middle}'
       + '.pc-pay{display:flex;gap:8px;align-items:flex-start;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:10px 12px;margin:10px 0;font:600 12.5px/1.45 system-ui,Inter,sans-serif;color:#14532D}';
     d.head.appendChild(s);
@@ -25,10 +25,9 @@
   }
   function footer(host) {
     if (d.querySelector('.pc-ft')) return; css(); var E = en(), f = d.createElement('div'); f.className = 'pc-ft'; f.setAttribute('data-noi18n', '');
-    f.innerHTML = '<div><b style="color:#1F2A44">MYRIDERKU</b> · ' + (E ? 'Malaysia’s local community & delivery platform' : 'Platform komuniti & penghantaran tempatan Malaysia') + '</div>'
-      + '<div class="pc-l"><a href="selamat.html">' + (E ? '🛡️ About & Safety' : '🛡️ Tentang & Keselamatan') + '</a><a href="selamat.html#terma">' + (E ? 'Terms' : 'Terma') + '</a><a href="privasi.html">' + (E ? 'Privacy' : 'Privasi') + '</a><a href="selamat.html#penipuan">' + (E ? 'Account safety tips' : 'Tips keselamatan akaun') + '</a></div>'
-      + '<div>' + (E ? 'Official channels only' : 'Saluran rasmi sahaja') + ': WhatsApp <a href="https://wa.me/' + WA() + '" target="_blank" rel="noopener">' + telFmt() + '</a> · <a href="mailto:ohmyriderku@gmail.com">ohmyriderku@gmail.com</a></div>'
-      + '<div style="margin-top:4px">' + (E ? '🔒 All payments are made securely inside the MYRIDERKU app.' : '🔒 Semua bayaran dibuat dengan selamat di dalam app MYRIDERKU.') + '</div>';
+    /* Gaya app antarabangsa: satu baris kecil yang tenang. Butiran keselamatan ada dalam halaman Tentang & Keselamatan; peringatan bayaran hanya semasa bayar (payNote). */
+    f.innerHTML = '<div class="pc-l"><a href="https://wa.me/' + WA() + '" target="_blank" rel="noopener">' + (E ? 'Help' : 'Bantuan') + '</a><a href="selamat.html">' + (E ? 'About' : 'Tentang') + '</a><a href="selamat.html#terma">' + (E ? 'Terms' : 'Terma') + '</a><a href="privasi.html">' + (E ? 'Privacy' : 'Privasi') + '</a></div>'
+      + '<div class="pc-c">© ' + new Date().getFullYear() + ' MYRIDERKU · ' + (E ? 'Made in Malaysia' : 'Buatan Malaysia') + '</div>';
     (host || d.body).appendChild(f);
   }
   function payNote(el) {

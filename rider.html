@@ -112,6 +112,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
 <div id="gate" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:44px;line-height:1">🛵</div><div class="big" style="font-size:22px;font-weight:900;line-height:1.25;margin:10px 0 8px">Masa lapang anda boleh jadi pendapatan hari ini.</div><div style="text-align:left;color:#475467;line-height:1.55;font-size:14.5px;margin-bottom:12px"><p style="margin:0 0 7px">Tunggu job dalam group WhatsApp — siapa cepat dia dapat, selalu terlepas.</p><p style="margin:0 0 7px">Minyak habis berpusing, tapi job tak kunjung tiba.</p><p style="margin:0 0 9px;color:#667085;font-style:italic">Ramai rider pernah rasa begini. Anda tidak keseorangan.</p><div style="background:#F0FAF4;border:1px solid #CDEBD8;border-radius:14px;padding:10px 12px;color:#14532D"><b>Dengan app MYRIDERKU Rider:</b><ul style="margin:6px 0 0;padding-left:18px"><li>🔔 Job berdekatan berbunyi terus di telefon</li><li>🗺️ Lokasi ambil &amp; hantar jelas, berfungsi semasa bertugas</li><li>💰 Upah &amp; wallet direkod telus, tip 100% milik anda</li></ul></div></div><button id="gInstall" class="btn full hide" style="min-height:54px;font-size:17px;font-weight:900">📲 Pasang &amp; mula terima job</button><div style="font-size:12.5px;color:#667085;margin-top:7px">✓ Percuma &nbsp;✓ Tiada yuran pendaftaran</div><div id="gHelp" class="mut" style="margin-top:12px;line-height:1.7"></div></div></div>
 
 <div id="login" class="pad hide">
+  <div class="smb" id="sambut" data-on="login"><div data-m="login"><b>Selamat kembali 👋</b><p>Pesanan di kawasan anda mungkin sedang menunggu. Log masuk dan mula terima job bila anda bersedia.</p></div><div data-m="reg"><b>Nak pendapatan tambahan ikut masa sendiri? 🛵</b><p>Kos hidup makin naik, tapi pendapatan tak selalu cukup untuk semua keperluan. Ramai yang rasa begini.</p><p>Jadi Rider MYRIDERKU: hantar pesanan di kawasan anda sendiri, dan buka atau tutup kerja bila-bila masa. Isi maklumat di bawah untuk bermula.</p></div></div>
   <div class="card"><form id="lf" onsubmit="return false"><h3 id="ltitle">Log masuk rider</h3>
     <div id="regf" class="hide"><label>Nama</label><input id="rn" autocomplete="name"><label>No. telefon</label><input id="rp" type="tel" placeholder="0123456789" autocomplete="tel"><label>No. plat kenderaan</label><input id="rpl" placeholder="Cth: DAB 1234" autocapitalize="characters" maxlength="12"></div>
     <label>E-mel</label><input id="em" name="username" type="email" autocomplete="username" autocapitalize="none" inputmode="email">
@@ -120,7 +121,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
     <button class="btn full" id="go" type="submit" style="margin-top:8px">Log masuk</button>
     <button class="btn gry full" id="tg" type="button" style="margin-top:8px">Rider baru? Daftar</button>
     <button class="btn gry full" id="fp" type="button" style="margin-top:8px">🔑 Lupa kata laluan?</button>
-    <div class="mut" style="margin-top:10px">Pendaftaran rider baru perlu diluluskan admin.</div></form>
+    <div class="smb-n">🤝 Untuk keselamatan pelanggan dan Rider, Pasukan Pengesahan akan menyemak identiti anda selepas mendaftar. Skrin akan bertukar sendiri sebaik akaun anda diluluskan.</div></form>
   </div>
 </div>
 
@@ -855,4 +856,5 @@ attached.add(c);let last=0,lastTouchGesture=0,old=null,exit=null;
 <script src="mrk-main-pintu.js?v=1"></script>
 <script src="mrk-percaya.js?v=3" defer></script>
 <script src="mrk-foto.js?v=1"></script><script>window.MRKFoto&&MRKFoto.app('rider')</script>
+<script src="mrk-sambut.js?v=1"></script><script src="mrk-laci-hp.js?v=1"></script><script src="mrk-laci-rider.js?v=1"></script>
 </body></html>

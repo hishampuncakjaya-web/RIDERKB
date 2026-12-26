@@ -80,7 +80,7 @@ html body #locLock.unsaved{color:#b45309!important;font-weight:800}
 <link rel="stylesheet" href="myriderku-standard.css?v=1-mg">
 <link rel="stylesheet" href="myriderku-v87-fixes.css?v=87-mg">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
-<link rel="stylesheet" href="vendor-2026.css?v=4-mg2">
+<link rel="stylesheet" href="vendor-2026.css?v=5-mg2">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 html body .v-esc{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5b400;color:#3d2c00!important;font-size:13px;font-weight:700;line-height:1.45}
@@ -95,7 +95,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP VENDOR</span><h1 id="shopT">MYRIDERKU Vendor 🏪</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=vendor" style="text-decoration:none" title="Pengeluaran wallet"><i aria-hidden="true">🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=vendor" style="text-decoration:none" title="Maklumat Bank"><i aria-hidden="true">💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=vendor" style="text-decoration:none" title="MYRIDERKU Affiliate"><i aria-hidden="true">🤝</i><span>Affiliate</span></a></div></header>
 
-<div id="login" class="pad hide"><div class="card"><form id="lf" onsubmit="return false"><h3 id="ltitle">Log masuk vendor</h3>
+<div id="login" class="pad hide"><div class="smb" id="sambut" data-on="login"><div data-m="login"><b>Selamat kembali 👋</b><p>Pelanggan di sekitar anda mungkin sedang mencari kedai seperti anda. Log masuk dan teruskan jualan hari ini.</p></div><div data-m="reg"><b>Jualan kedai anda boleh pergi lebih jauh 🏪</b><p>Ramai peniaga kecil bergantung pada pelanggan yang lalu-lalang sahaja. Bila hari hujan atau sunyi, jualan terus jatuh. Kita semua pernah lalui.</p><p>Di MYRIDERKU, pelanggan sekitar boleh pesan dari kedai anda dan Rider tempatan menghantarnya. Isi maklumat di bawah untuk bermula.</p></div></div><div class="card"><form id="lf" onsubmit="return false"><h3 id="ltitle">Log masuk vendor</h3>
   <div id="regf" class="hide"><label>Nama pemilik</label><input id="rn" autocomplete="name" maxlength="60"><label>No. telefon</label><input id="rp" type="tel" placeholder="0123456789" autocomplete="tel" maxlength="20"><label>Nama kedai</label><input id="rs" maxlength="60"></div>
   <label>E-mel</label><input id="em" name="username" type="email" autocomplete="username" autocapitalize="none" inputmode="email">
   <label>Kata laluan</label><input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Min. 6 aksara">
@@ -103,9 +103,9 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
   <button class="btn full" id="go" type="submit" style="margin-top:8px">Log masuk</button>
   <button class="btn gry full" id="tg" type="button" style="margin-top:8px">Vendor baru? Daftar</button>
   <button class="btn gry full" id="fp" type="button" style="margin-top:8px">🔑 Lupa kata laluan?</button>
-  <div class="mut" style="margin-top:10px">Pendaftaran vendor baru perlu diluluskan admin.</div></form></div></div>
+  <div class="smb-n">🤝 Setiap kedai baharu disemak oleh Pasukan Pengesahan MYRIDERKU supaya pelanggan yakin membeli. Skrin akan bertukar sendiri sebaik kedai anda sedia.</div></form></div></div>
 
-<div id="pend" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:42px">⏳</div><div class="big">Menunggu kelulusan admin</div><div class="mut" style="margin-top:8px">Skrin ni bertukar sendiri sebaik admin meluluskan kedai anda.</div><button class="btn gry full out" style="margin-top:12px">Log keluar</button></div></div>
+<div id="pend" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:42px">🎉</div><div class="big">Hampir siap!</div><div class="mut" style="margin-top:8px">Terima kasih kerana mendaftar. Pasukan Pengesahan sedang menyemak kedai anda supaya pelanggan yakin membeli. Skrin ini akan bertukar sendiri sebaik kedai anda diluluskan.</div><button class="btn gry full out" style="margin-top:12px">Log keluar</button></div></div>
 <div id="susp" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:42px">⛔</div><div class="big">Akaun digantung</div><div class="mut" style="margin:8px 0">Sila hubungi admin.</div><a class="btn grn full" id="waSup" target="_blank" rel="noopener">💬 WhatsApp admin</a><button class="btn gry full out" style="margin-top:8px">Log keluar</button></div></div>
 
 <div id="setup" class="pad hide"><div class="card"><h3 id="stT">Profil kedai</h3>
@@ -1069,5 +1069,6 @@ function imgNudge(){ const el=document.getElementById('imgNudge'); if(!el) retur
 <script src="mrk-main-pintu.js?v=1"></script>
 <script src="mrk-percaya.js?v=3" defer></script>
 <script src="mrk-foto.js?v=1"></script><script>window.MRKFoto&&MRKFoto.app('vendor')</script>
-<script src="mrk-laci-vendor.js?v=1"></script>
+<script src="mrk-laci-hp.js?v=1"></script><script src="mrk-laci-vendor.js?v=2"></script>
+<script src="mrk-sambut.js?v=1"></script>
 </body></html>
