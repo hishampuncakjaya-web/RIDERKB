@@ -28,7 +28,7 @@
     adminRebuildShopRatings:['adminRebuildShopRatings',function(){return {}}],
     chatSend:['chatSend',function(orderId,text){return {orderId:orderId,text:text}}],
     chatFetch:['chatFetch',function(orderId,since){return {orderId:orderId,since:since||0}}],
-    listCustomerOrders:['listCustomerOrders',function(){return undefined}],
+    listCustomerOrders:['listCustomerOrders',function(d){return d||undefined}],
     customerCancelOrder:['customerCancelOrder',function(orderId){return {orderId:orderId}}],
     createMarketplaceOrder:['createMarketplaceOrder',function(p){return p}],
     cancelMarketplaceOrder:['cancelMarketplaceOrder',function(vendorUid,orderId){return {vendorUid:vendorUid,orderId:orderId}}],

@@ -9,6 +9,10 @@
   var V = function () { return window.MYRIDERKU_V81 || null; };
   var P = { name: '', phone: '', address: '', verified: false, complete: false, loaded: false };
   var ADDRK = 'rkb-addr';
+  /* Suis ciri (cache sesi; disegarkan sekali dari pelayan, kemudian menu dilukis semula) */
+  var FF = (function () { try { var c = JSON.parse(sessionStorage.getItem('mrk_ff') || 'null'); return (c && c.f) || {}; } catch (e) { return {}; } })();
+  var ffOn = function (k) { return !!FF[k]; };
+  setTimeout(function () { try { V().featureFlags().then(function (r) { var f = (r && r.data && r.data.flags) || {}; var ch = !!f.aktivitiSaya !== !!FF.aktivitiSaya; FF = f; try { sessionStorage.setItem('mrk_ff', JSON.stringify({ at: Date.now(), f: f })); } catch (e) {} if (ch && $('akMenu').innerHTML) draw(); }).catch(function () {}); } catch (e) {} }, 300);
 
   function ls(k, def) { try { var v = localStorage.getItem(k); return v == null ? def : v; } catch (e) { return def; } }
   function addrGet() { try { return JSON.parse(ls(ADDRK, '{}')) || {}; } catch (e) { return {}; } }
@@ -120,6 +124,7 @@
       ]],
       ['Pesanan & komuniti', [
         { k: 'track', ic: '📦', t: 'Jejak pesanan terakhir', s: last ? 'ID ' + last : 'Belum ada pesanan di telefon ini', href: last ? 'customer-track.html?id=' + encodeURIComponent(last) : '' },
+        ffOn('aktivitiSaya') ? { k: 'akt', ic: '🧾', t: 'Aktiviti & sejarah pesanan', s: 'Semua pesanan: berjalan, selesai & dibatalkan', href: 'aktiviti.html' } : null,
         { k: 'ref', ic: '🤝', t: 'Jemput & Promosi', s: 'Jemput rakan, promosi kedai & lihat ganjaran', href: 'pembimbing.html' },
         { k: 'kom', ic: '💬', t: 'Komuniti', s: 'Suapan, profil & kedai yang diikuti', href: 'komuniti.html' }
       ]],

@@ -16,7 +16,7 @@ async function blockedCheck(db, uid) {
 /** Senarai pesanan milik Customer sahaja (medan selamat; tiada telefon/riderPay/need). Perlu .indexOn customerUid. */
 async function listCustomerOrders(db, uid, data) {
   await blockedCheck(db, uid);
-  const limit = Math.min(50, Math.max(1, Number(data && data.limit) || 20));
+  const limit = Math.min(100, Math.max(1, Number(data && data.limit) || 20));
   const snap = await db.ref('orders').orderByChild('customerUid').equalTo(uid).limitToLast(200).once('value');
   const rows = [];
   snap.forEach(c => {
@@ -27,7 +27,9 @@ async function listCustomerOrders(db, uid, data) {
       service: String(o.service || '').slice(0, 40), vehicle: String(o.vehicle || '').slice(0, 20),
       pickAddr: String(o.pick && o.pick.addr || '').slice(0, 200), dropAddr: String(o.drop && o.drop.addr || '').slice(0, 200),
       km: Number(o.km || 0), price: Number(o.price || 0), pay: String(o.pay || ''), riderName: o.riderName ? String(o.riderName).slice(0, 60) : null,
-      rated: !!(o.rating && o.rating.stars)
+      rated: !!(o.rating && o.rating.stars),
+      pickLL: o.pick && isFinite(o.pick.lat) && isFinite(o.pick.lng) ? [+o.pick.lat, +o.pick.lng] : null,   // 🔁 Tempah semula (lokasi milik pelanggan sendiri)
+      dropLL: o.drop && isFinite(o.drop.lat) && isFinite(o.drop.lng) ? [+o.drop.lat, +o.drop.lng] : null
     });
   });
   rows.sort((a, b) => b.createdAt - a.createdAt);
