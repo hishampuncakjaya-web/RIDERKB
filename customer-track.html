@@ -72,7 +72,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=110-mg"></script>
+<script src="common.js?v=111-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
 <script src="v81-callables.js?v=170"></script><script src="mrk-bajet.js?v=2"></script>
@@ -231,7 +231,7 @@ else{
     if(!payLoaded){ payLoaded=true; RKB.readPublicPayment().then(v=>{ if(v){ payData=v; drawPayC() } }).catch(()=>{}) }
     b.classList.remove('hide');
     const d=payData||{};
-    b.innerHTML='<div class="big">📲 Bayar upah: '+rm(o.price)+'</div>'+((d.acc||d.qr)?'<div style="margin-top:8px;line-height:1.7">'+(d.bank?esc(d.bank)+'<br>':'')+(d.acc?'No. akaun: <b>'+esc(d.acc)+'</b><br>':'')+(d.name?'Nama: '+esc(RKB.up(d.name))+'<br>':'')+'</div>'+(d.acc?'<button class="btn gry sm" id="cpA" type="button" style="margin-top:6px">📋 Salin no. akaun</button>':'')+(d.qr?'<img alt="QR bayaran" src="'+d.qr+'" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">':''):'<div class="mut" style="margin-top:6px">Rider akan beri butiran bayaran. Sila bayar selepas barang sampai.</div>');
+    b.innerHTML='<div class="big">📲 Bayar upah: '+rm(o.price)+'</div>'+((d.acc||d.qr)?'<div style="margin-top:8px;line-height:1.7">'+(d.bank?esc(d.bank)+'<br>':'')+(d.acc?'No. akaun: <b>'+esc(d.acc)+'</b><br>':'')+(d.name?'Nama: '+esc(RKB.up(d.name))+'<br>':'')+'</div>'+(d.acc?'<button class="btn gry sm" id="cpA" type="button" style="margin-top:6px">📋 Salin no. akaun</button>':'')+(d.qr?'<img alt="QR bayaran" src="'+d.qr+'" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">'+'<button type="button" class="mrk-sqr" data-sqr="1">💾 Simpan QR ke galeri</button><div class="mrk-sqrn">Bayar guna telefon yang sama? Simpan QR → buka app bank → <b>DuitNow QR / Scan</b> → ikon <b>🖼️ Galeri</b> → pilih gambar QR.</div>':''):'<div class="mut" style="margin-top:6px">Rider akan beri butiran bayaran. Sila bayar selepas barang sampai.</div>');
     const c=$('#cpA'); if(c) c.onclick=()=>{ try{ navigator.clipboard.writeText(d.acc); c.textContent='✓ Disalin' }catch(_){} };
   }
   /* Kongsi Jejak: pautan bertoken untuk penerima (boleh dibuka tanpa log masuk; data ringkas; tamat bila pesanan tamat) */

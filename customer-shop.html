@@ -104,7 +104,7 @@ body{padding-bottom:90px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=110-mg"></script>
+<script src="common.js?v=111-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="akaun-auth.js?v=3-mg"></script>
 <script src="v81-callables.js?v=168"></script><script src="mrk-selesa.js?v=1" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=1" defer></script>
@@ -857,7 +857,7 @@ function track(u,id){
     if(o.sched&&!fin) h+=`<div class="card jd-trk">🗓️ <b>Pra-pesanan untuk ${esc(jdLbl(+o.sched.at))}</b>${o.sched.kind==='berbuka'?' · 🌙 sebelum berbuka':o.sched.kind==='sahur'?' · 🌙 sahur':''}<div class="mut" style="margin-top:4px">${o.status!=='baru'?'Kedai sedang memproses pesanan anda.':o.preOk?'✅ Disahkan oleh kedai — akan disediakan mengikut masa.':o.payHold?'Bayaran perlu disahkan dahulu.':'Menunggu kedai mengesahkan pra-pesanan.'}</div></div>`;
     h+=`<div class="card">${its}<div class="row"><span><b>${(o.fee!=null||o.small>0)?'Jumlah produk':'Jumlah'}</b></span><span><b>${rm(o.total)}</b></span></div>${o.small>0?`<div class="row"><span>Caj pesanan kecil</span><span>${rm(o.small)}</span></div>`:''}${o.fee!=null?`<div class="row"><span>🛵 Upah rider</span><span>${rm(o.fee)}</span></div>`:''}${(o.fee!=null||o.small>0)?`<div class="row"><span><b>Jumlah bayar</b></span><span><b>${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</b></span></div>`:''}<div class="row"><span>Bayaran</span><span>${o.pay==='cash'?'Tunai':'Transfer / QR'}</span></div>${o.notes?`<div class="row"><span>Catatan</span><span>${esc(o.notes)}</span></div>`:''}${o.addr?`<div class="row"><span>Hantar ke</span><span>${esc(o.addr)}</span></div>`:''}</div>`;
     if(o.payment) h+='<div id="k1slot"></div>';   /* Bayar Dahulu: komponen K1Pay (status daripada pelayan) */
-    else if(o.pay==='online'&&!fin&&payD&&(payD.acc||payD.qr)) h+=`<div class="card"><div class="big">📲 Bayar ${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</div><div style="margin-top:6px;line-height:1.7">${payD.bank?esc(payD.bank)+'<br>':''}${payD.acc?'No. akaun: <b>'+esc(payD.acc)+'</b><br>':''}${payD.name?'Nama: '+esc(RKB.up(payD.name)):''}</div>${payD.qr&&/^data:image\//.test(payD.qr)?`<img alt="QR bayaran" src="${esc(payD.qr)}" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">`:''}</div>`;
+    else if(o.pay==='online'&&!fin&&payD&&(payD.acc||payD.qr)) h+=`<div class="card"><div class="big">📲 Bayar ${rm(r2(o.total+(o.small||0)+(o.fee||0)))}</div><div style="margin-top:6px;line-height:1.7">${payD.bank?esc(payD.bank)+'<br>':''}${payD.acc?'No. akaun: <b>'+esc(payD.acc)+'</b><br>':''}${payD.name?'Nama: '+esc(RKB.up(payD.name)):''}</div>${payD.qr&&/^data:image\//.test(payD.qr)?`<img alt="QR bayaran" src="${esc(payD.qr)}" style="display:block;max-width:240px;width:100%;margin:10px auto 0;border-radius:12px;background:#fff">${'<button type="button" class="mrk-sqr" data-sqr="1">💾 Simpan QR ke galeri</button><div class="mrk-sqrn">Bayar guna telefon yang sama? Simpan QR → buka app bank → <b>DuitNow QR / Scan</b> → ikon <b>🖼️ Galeri</b> → pilih gambar QR.</div>'}`:''}</div>`;
     const auto=o.fee!=null&&o.lat!=null&&o.addr&&sh&&sh.lat!=null;
     if(auto&&['diterima','siap'].includes(o.status)){
       if(!DS[id]) dispatchRider(id,o,sh);

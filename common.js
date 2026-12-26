@@ -395,3 +395,24 @@
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
   };
 })();
+
+/* ===== Simpan QR bayaran ke galeri (pelanggan bayar guna telefon yang sama) =====
+   Butang [data-sqr] mengambil <img> QR terdekat sebelum butang. */
+(function(){
+  if(window.__mrkSqr) return; window.__mrkSqr=1;
+  var st=document.createElement('style'); st.textContent='.mrk-sqr{display:block;width:100%;max-width:280px;margin:10px auto 4px;min-height:46px;border:0;border-radius:12px;background:#D3122A;color:#fff;font-weight:800;font-size:15px;cursor:pointer}.mrk-sqr:disabled{opacity:.7}.mrk-sqrn{font-size:12.5px;line-height:1.45;text-align:center;opacity:.85;margin:0 auto 6px;max-width:320px}';
+  (document.head||document.documentElement).appendChild(st);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-sqr]'); if(!b) return; e.preventDefault();
+    var box=b.parentNode, im=null, n=b.previousElementSibling;
+    while(n&&!im){ im=n.tagName==='IMG'?n:(n.querySelector&&n.querySelector('img')); n=n.previousElementSibling; }
+    if(!im&&box) im=box.querySelector('img'); if(!im||!im.src) return;
+    var url=im.src, nm='QR-MYRIDERKU.png', old=b.textContent; b.disabled=true; b.textContent='⏳ Menyimpan…';
+    var done=function(ok){ b.disabled=false; b.textContent=ok?'✓ QR disimpan — buka app bank → Scan → 🖼️ Galeri':'Tekan lama gambar QR → Simpan imej'; };
+    fetch(url).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(bl){
+      var f=null; try{ f=new File([bl],nm,{type:bl.type||'image/png'}); }catch(_){}
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad/i.test(navigator.userAgent)) return navigator.share({files:[f],title:'QR MYRIDERKU'}).then(function(){done(true)},function(){done(false)});
+      var u=URL.createObjectURL(bl), a=document.createElement('a'); a.href=u; a.download=nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u)},4000); done(true);
+    }).catch(function(){ done(false); });
+  });
+})();
