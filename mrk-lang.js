@@ -8,6 +8,7 @@
     'Utama': 'Home', 'Tentang Kami': 'About Us', 'Perkhidmatan': 'Services', 'Perniagaan': 'Business', 'Rider': 'Rider', 'Bantuan': 'Help',
     'Masuk / Daftar': 'Sign in / Join', 'Platform tempatan untuk seluruh Malaysia': 'The local platform for all of Malaysia',
     'Lihat Kedai Berdekatan': 'See Nearby Shops', 'Kongsi': 'Share',
+    'Tempah terus melalui WhatsApp': 'Book directly via WhatsApp', 'Kongsi lokasi ambil & hantar, kami uruskan selebihnya.': 'Share your pickup & drop-off locations, we handle the rest.',
     'Lihat kedai tanpa perlu daftar. Akaun hanya diperlukan semasa membuat pesanan.': 'Browse shops without signing up. An account is only needed when you order.',
     'Pilih pintu anda': 'Choose your door', 'Saya nak pesan': 'I want to order', 'Beli dari kedai berdekatan & jejak rider': 'Buy from nearby shops & track your rider',
     'Saya ada kedai': 'I have a shop', 'Kedai online anda sendiri': 'Your own online shop', 'Saya nak jadi rider': 'I want to be a rider', 'Pendapatan ikut masa anda': 'Earn on your own schedule',
