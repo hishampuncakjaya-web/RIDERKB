@@ -35,7 +35,7 @@
   <div class="card" id="msg">Memuatkan order…</div>
   <div id="main" class="hide">
     <div class="card"><div class="stp" id="stp"></div></div>
-    <div class="card"><div class="big" id="headline"></div><div class="mut" id="sub" style="margin-top:6px"></div><div id="rinfo" style="margin-top:8px;font-size:13px;line-height:1.6"></div><div class="acts" id="contact"></div><div class="acts" style="margin-top:8px"><button class="btn gry sm hide" id="notif" type="button">🔔 Aktifkan notifikasi</button><button class="btn gry sm" id="rep" type="button">⚠️ Lapor masalah</button></div></div>
+    <div class="card"><div class="big" id="headline"></div><div class="mut" id="sub" style="margin-top:6px"></div><div id="pcSahR" style="margin-top:6px"></div><div id="rinfo" style="margin-top:8px;font-size:13px;line-height:1.6"></div><div class="acts" id="contact"></div><div class="acts" style="margin-top:8px"><button class="btn gry sm hide" id="notif" type="button">🔔 Aktifkan notifikasi</button><button class="btn gry sm" id="rep" type="button">⚠️ Lapor masalah</button></div></div>
     <div class="acts" style="margin:0 0 8px"><button id="shr" class="btn gry full" type="button">🔗 Kongsi jejak kepada penerima</button></div>
     <div class="acts hide" id="cxl" style="margin:8px 0"><button class="btn gry full" id="cxlB" type="button" style="border:1px solid #ef4444">🚫 Batalkan order (rider belum terima)</button></div>
     <div class="card hide" id="conf"></div>
@@ -151,6 +151,7 @@ else{
         +(o.tb.prepaid?tbTuntutH(o,f):'');
       if(tb.dataset.h!==tbH){ tb.dataset.h=tbH; tb.innerHTML=tbH } }   // lukis semula hanya bila berubah (butang kekal boleh ditekan)
     if(o.riderUid&&window.MRChat) MRChat.attach(id,{title:o.riderName||'Rider'});
+    if(o.riderUid&&o.riderUid!==window.__pcR&&window.MRKPercaya){ window.__pcR=o.riderUid; MRKPercaya.lencana(document.getElementById('pcSahR'),'rider',id) }
     const wa=RKB.tel(o.riderPhone||RKB.cfg.waNumber), c=[];
     if(!over&&o.riderPhone) c.push(`<a class="btn blu sm" href="tel:+${wa}">📞 Call ${rn}</a>`);
     if(!over&&wa) c.push(`<a class="btn grn sm" href="https://wa.me/${wa}?text=${encodeURIComponent('Salam, order #'+o.ref)}">💬 WhatsApp</a>`);
@@ -373,5 +374,5 @@ function jnTunjuk(){ try{ const t=+localStorage.getItem('mrk-jn')||0; if(Date.no
 <script src="mrk-hidup-app.js?v=6"></script>
 <script>/* ⏱️ Semasa pesanan menunggu Rider, ping pelayan setiap 2 minit → panggil Rider minit ke-5 & batal auto tepat pada masanya (tiada data dihantar) */
 setInterval(function(){ try{ if(document.hidden||!window.__ordW) return; var V=window.MYRIDERKU_V81; if(V&&V.waktuOperasi) V.waktuOperasi('status').catch(function(){}); }catch(_){} },120000);</script>
-<script src="mrk-percaya.js?v=1" defer></script>
+<script src="mrk-percaya.js?v=2" defer></script>
 </body></html>

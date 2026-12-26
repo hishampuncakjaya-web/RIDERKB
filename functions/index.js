@@ -1013,6 +1013,9 @@ exports.adminRebuildShopRatings = onCall({ region: REGION, timeoutSeconds: 300 }
 
 // PRO V2 — Mata Prestasi, Peringkat & Ranking (data sebenar; tiada wang)
 const perf = require("./perf")(db, requireAuth, isAdmin, { feat: () => feat });
+/* ✅ Bukti Kepercayaan (yakin.js): angka sebenar, lencana disahkan, masa balas — suis buktiPercaya */
+const buktiP = require("./yakin")(db, { feat: () => feat });
+exports.yakin = onCall({ region: REGION, timeoutSeconds: 120 }, buktiP.api.bukti);
 /* Kunci Ciri (suis Admin, dikuatkuasa backend). Semakan kesediaan Billplz dipasang selepas rahsia ditakrifkan di bawah. */
 const featChecks = {};
 const feat = require("./features")(db, isAdmin, featChecks);

@@ -55,6 +55,11 @@ h2{margin:0 0 8px;font-size:17px;color:#4A0B13}ul{margin:6px 0;padding-left:20px
 <a class="btn" href="https://wa.me/601139900099?text=Salam%20MYRIDERKU%2C%20saya%20ingin%20sahkan%20sama%20ada%20mesej%2Fpautan%20ini%20rasmi%3A%20" target="_blank" rel="noopener">💬 Sahkan dengan MYRIDERKU</a>
 <p class="mut" style="margin-top:10px">Penipuan kewangan boleh dilaporkan ke Pusat Respons Scam Kebangsaan (NSRC) di talian <b>997</b>.</p></section>
 
+<section id="jaminan"><h2>✅ Jaminan MYRIDERKU</h2>
+<p>Hanya jaminan yang <b>sedang aktif</b> dipaparkan di bawah. Senarai ini dikemas kini terus daripada sistem.</p>
+<div id="jmL"><p class="mut">Memuatkan…</p></div>
+<div id="pcNum"></div><div id="pcBalas" style="font-weight:700;color:#067647;margin-top:6px"></div>
+</section>
 <section id="lindung"><h2>Bagaimana kami melindungi anda</h2>
 <ul>
 <li>🪪 <b>Rider disahkan</b>: setiap rider perlu lulus pengesahan identiti dan semakan Admin sebelum menerima job.</li>
@@ -78,4 +83,18 @@ h2{margin:0 0 8px;font-size:17px;color:#4A0B13}ul{margin:6px 0;padding-left:20px
 <p class="mut">Pertanyaan: WhatsApp 011-3990 0099 atau Chat Admin dalam app.</p></section>
 </main>
 <script>try{var h=location.hostname;if(h&&h!=='localhost')document.getElementById('dom').textContent=h;}catch(e){}</script>
+<script src="firebase-config.js"></script><script src="mrk-percaya.js?v=2"></script>
+<style>#jmL .it{display:flex;gap:10px;align-items:flex-start;border:1px solid #E7EAF0;border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}#jmL .it>span{font-size:22px}</style>
+<script>
+(function(){ var J={
+ bayaranOnline:['💳','Bayaran online selamat','Bayaran FPX / kad melalui Billplz (gerbang pembayaran berlesen). Jika bil tamat tetapi wang sudah ditolak, ia disenaraikan untuk bayaran balik oleh Pasukan Kewangan.'],
+ jaminanTepat:['⏱️','Jaminan Tepat Masa','Jika kedai lewat menyiapkan pesanan lebih 10 minit, anda menerima Kredit RM2 secara automatik untuk pesanan seterusnya.'],
+ pusatTuntutan:['📋','Pusat Tuntutan rasmi','Barang salah, rosak atau tidak sampai? Buka tiket dalam app dengan gambar bukti. Keputusan bertulis diberi dalam 24–72 jam.'],
+ cegahTuntutan:['📸','Bukti di setiap langkah','Kedai mengambil gambar bungkusan, rider merekod bukti ambil & hantar, dan kod serahan melindungi pelanggan, rider dan kedai.']};
+ function go(){ var el=document.getElementById('jmL'); if(!window.MRKPercaya){ el.innerHTML=''; return; }
+  MRKPercaya.stat().then(function(d){ var j=(d&&d.enabled&&d.jaminan)||{}, h='';
+   Object.keys(J).forEach(function(k){ if(j[k]) h+='<div class="it"><span>'+J[k][0]+'</span><div><b>'+J[k][1]+'</b><br>'+J[k][2]+'</div></div>'; });
+   el.innerHTML=h||'<p class="mut">Hubungi Pasukan Sokongan MYRIDERKU untuk sebarang masalah pesanan: WhatsApp 011-3990 0099 atau Chat Admin dalam app.</p>'; }); }
+ if(document.readyState==='complete') go(); else addEventListener('load',go); })();
+</script>
 </body></html>

@@ -52,7 +52,7 @@
     var draw = function () {
       var h = '<div style="background:#fff;color:#162033;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto">';
       if (step === 1) {
-        h += '<div style="font:900 18px system-ui">💬 Sokongan MYRIDERKU</div><div style="font:600 13px system-ui;color:#667085;margin:4px 0 4px">Pilih topik. Maklumat akaun anda akan diisi automatik supaya Admin boleh bantu dengan cepat.</div>'
+        h += '<div style="font:900 18px system-ui">💬 Sokongan MYRIDERKU</div><div style="font:600 13px system-ui;color:#667085;margin:4px 0 4px">Pilih topik. Maklumat akaun anda akan diisi automatik supaya Admin boleh bantu dengan cepat.</div><div class="sk-bl" style="font:700 12.5px system-ui;color:#067647"></div>'
           + T.map(function (x) { return '<button type="button" data-skt="' + x[0] + '" style="' + B + '"><span style="font-size:20px">' + x[1] + '</span><span>' + esc(x[2]) + '</span><span style="margin-left:auto;color:#98a2b3">›</span></button>'; }).join('');
       } else {
         h += '<div style="font:900 18px system-ui">🧾 Pesanan yang mana?</div><div style="font:600 13px system-ui;color:#667085;margin:4px 0 4px">Pilih pesanan supaya Admin terus nampak rujukannya.</div>'
@@ -60,7 +60,7 @@
           + '<button type="button" data-sko="-1" style="' + B + '"><span>Pesanan lain / tiada dalam senarai</span></button>';
       }
       h += '<button type="button" data-skx="1" style="' + B + ';justify-content:center;background:#f6f8fc">' + (step === 2 && !o.topik ? '‹ Kembali' : 'Tutup') + '</button></div>';
-      w.innerHTML = h;
+      w.innerHTML = h; if (step === 1 && window.MRKPercaya) MRKPercaya.balas(w.querySelector('.sk-bl'));
     };
     var closed = false, onPop = function () { if (closed) return; closed = true; window.removeEventListener('popstate', onPop); w.remove(); };
     var shut = function () { if (closed) return; closed = true; window.removeEventListener('popstate', onPop); w.remove(); history.back(); };
