@@ -1379,6 +1379,7 @@ exports.bankGet = onCall({ region: REGION }, bank.bankGet);
 /* 🎁 Cabutan Bertuah Fasa 1 (cabutan.js): deposit penganjur + caj 10%, cabutan telus, tuntutan ke bank disahkan. Tidak menyentuh wallet/settlement. */
 const cabutan = require("./cabutan")(db, requireAuth, isAdmin, { feat, push, bank: { verifiedBank: (u) => bank.verifiedBank(u) }, cld: cldCreds });
 exports.cabutan = onCall({ region: REGION, secrets: ["CLOUDINARY_API_SECRET"], timeoutSeconds: 120 }, cabutan.api.cabutan);
+exports.cabutIngat = onSchedule({ schedule: "*/5 19-21 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await cabutan.ingatkan(); });   // 🔔 Malam Cabutan: peringatan 1 jam & 5 minit (suis cabutanAcara)
 exports.bankSave = onCall({ region: REGION }, bank.bankSave);
 exports.adminBankList = onCall({ region: REGION }, bank.adminBankList);
 exports.adminBankReview = onCall({ region: REGION }, bank.adminBankReview);

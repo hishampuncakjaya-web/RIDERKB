@@ -102,6 +102,12 @@ const vo = (cust, total, at, st) => ({ customerUid: cust, total, createdAt: at, 
     expect(r.pemenang.length === 3 && new Set(k.pemenang.map((x) => x.h)).size === 3, 'tiga pemenang berbeza');
     expect(r.pemenang.every((x) => /\*\*\*$/.test(x.nama) && x.status === 'tuntut'), 'nama bertopeng');
     const m = await val('cabutanMenang/' + id); expect(Object.values(m).every((x) => x.uid !== 'KEDAI01'), 'penganjur tidak menang');
+    /* 🎟️ tiket bernombor: nombor pemenang berada dalam julat tiket pemenang itu sendiri (dikira daripada senarai peserta awam) */
+    const rng = {}; let o = 0; for (const [h, n] of k.peserta) { rng[h] = [o + 1, o + n]; o += n; }
+    expect(k.pemenang.every((x) => x.no >= rng[x.h][0] && x.no <= rng[x.h][1]), 'no dalam julat ' + JSON.stringify(k.pemenang));
+    expect(r.pemenang.every((x) => x.no >= 1 && x.no <= 8), 'no awam');
+    const sC1 = (await CB('C1', { op: 'lihat', id })).c.saya, hC1 = crypto.createHash('sha256').update(id + ':C1').digest('hex').slice(0, 12);
+    expect(sC1 && sC1.tiket === 5 && sC1.no[0] === rng[hC1][0] && sC1.no[1] === rng[hC1][1], 'julat saya ' + JSON.stringify(sC1));
   });
 
   await T('Tuntut: pemenang sahaja; soalan kemahiran; bank WAJIB disahkan; → arahan bayaran Admin; Admin tanda dibayar → bukti awam "Dibayar" + ruj 4 digit', async () => {
@@ -158,6 +164,33 @@ const vo = (cust, total, at, st) => ({ customerUid: cust, total, createdAt: at, 
     await AD({ op: 'a_batal', id: r.id, sebab: 'Permintaan penganjur' });
     expect((await val('cabutanPulang/' + r.id + '_batal')).rm === 50, 'pulang penuh');
     const s = await CB('KEDAI01', { op: 'saya' }); expect(s.boleh.kedai && s.list.some((x) => x.id === r.id && x.status === 'batal'), 'saya');
+  });
+
+  await T('Malam Cabutan (cabutanAcara): MATI → masa asal; HIDUP → 9:00 malam MYT ≥ tamat+24j; Ingatkan saya; peringatan 1 jam sekali sahaja', async () => {
+    const r = await CB('KEDAI01', BASE({ hadiah: [45], tajuk: 'Cabutan Malam' }));
+    await CB('KEDAI01', { op: 'resit', id: r.id, ruj: 'MBB888' }); await AD({ op: 'a_sahkan', id: r.id, jumlah: 50, ruj: 'MBB888' });
+    const T0 = now - 2 * D; await db.ref('cabutan/' + r.id).update({ mula: T0 - D, tamat: T0 });
+    await fails(CB('C1', { op: 'ingat', id: r.id }), 'failed-precondition', /belum diaktifkan/);
+    let p = (await CB('C1', { op: 'lihat', id: r.id })).c; expect(p.tahap === 'selesai', 'MATI: dicabut seperti biasa (tamat+24j sudah lepas)');
+    const r2 = await CB('KEDAI01', BASE({ hadiah: [45], tajuk: 'Cabutan Malam 2' }));
+    await CB('KEDAI01', { op: 'resit', id: r2.id, ruj: 'MBB889' }); await AD({ op: 'a_sahkan', id: r2.id, jumlah: 50, ruj: 'MBB889' });
+    await flag('cabutanAcara', true);
+    const tam = now - 23 * H; await db.ref('cabutan/' + r2.id).update({ mula: tam - D, tamat: tam });
+    p = (await CB('C1', { op: 'lihat', id: r2.id })).c;
+    const j = new Date(p.cabutPada + 8 * H);
+    expect(p.acara === true && j.getUTCHours() === 21 && j.getUTCMinutes() === 0 && p.cabutPada >= tam + 24 * H && p.cabutPada < tam + 48 * H && p.tahap === 'tunggu', 'jam 9 malam ' + new Date(p.cabutPada).toISOString());
+    expect(p.ingat === false, 'ingat awal');
+    await CB('C1', { op: 'ingat', id: r2.id }); expect((await CB('C1', { op: 'lihat', id: r2.id })).c.ingat === true, 'ingat on');
+    await fails(CB('KEDAI01', { op: 'cabut', id: r2.id }), 'failed-precondition', /Belum tiba/);
+    /* jam disimulasi: modul sebenar dengan now() = 60 minit / 5 minit sebelum 9:00 malam → h1 lalu m5, setiap satu sekali sahaja */
+    const nine = p.cabutPada; let clock = nine - 60 * 6e4; const sent = [];
+    const feat = require('../features.js')(db, () => true, {});
+    const M = require('../cabutan.js')(db, () => 'X', () => false, { feat, now: () => clock, push: { toUser: (u, r, m) => { sent.push([u, m.title]); return Promise.resolve(); } }, bank: {} });
+    await M.ingatkan(); const n1 = sent.length; await M.ingatkan();
+    expect(n1 >= 1 && sent.length === n1 && sent.some(([u, t]) => u === 'C1' && /9:00 malam/.test(t)) && await val('cabutan/' + r2.id + '/ingat/h1'), 'h1 ' + JSON.stringify(sent));
+    clock = nine - 4 * 6e4; await M.ingatkan(); const n2 = sent.length; await M.ingatkan();
+    expect(n2 > n1 && sent.length === n2 && /minit lagi/.test(sent[n2 - 1][1]), 'm5 ' + JSON.stringify(sent.slice(n1)));
+    await flag('cabutanAcara', false);
   });
 
   await flag('cabutanBertuah', false);

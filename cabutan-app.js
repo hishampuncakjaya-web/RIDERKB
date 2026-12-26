@@ -103,9 +103,13 @@
   }
   function drawC() {
     var c = S.c, t = TAHAP[c.tahap] || ['', ''], now = Date.now();
-    var cd = c.tahap === 'akan' ? 'Bermula dalam ' + dur(c.mula - now) : c.tahap === 'aktif' ? 'Tamat dalam ' + dur(c.tamat - now) : c.tahap === 'tunggu' ? 'Dicabut automatik ≈ ' + tgl(c.cabutPada) : 'Dicabut ' + tgl(c.keputusan.at);
+    var cd = c.tahap === 'akan' ? 'Bermula dalam ' + dur(c.mula - now) : c.tahap === 'aktif' ? 'Tamat dalam ' + dur(c.tamat - now) : c.tahap === 'tunggu' ? (c.acara ? '🎉 Malam Cabutan ' : 'Dicabut automatik ≈ ') + tgl(c.cabutPada) : 'Dicabut ' + tgl(c.keputusan.at);
     var h = '<div class="cb-hero"><span class="' + t[1] + '">' + t[0] + '</span><b style="margin-top:8px">' + esc(c.tajuk) + '</b><span>' + (c.jenis === 'kedai' ? '🏪 Cabutan Kedai · ' : '🤝 Cabutan Affiliate · ') + esc(c.orgNama) + '</span>' +
       '<div class="cb-big">' + rm(c.jumlah) + ' <small style="font-size:14px;color:#FFE8E3">hadiah tunai</small></div><div class="cb-pr">' + c.hadiah.map(function (x, i) { return '<span>#' + (i + 1) + ' ' + rm(x) + '</span>'; }).join('') + '</div><div class="cb-cd" id="cbCd">' + cd + '</div></div>';
+    if (c.acara && c.tahap !== 'selesai') h += '<div class="ps-card cb-mc"><b>🎉 Malam Cabutan · ' + tgl(c.cabutPada) + '</b><p class="ps-mut">Semua peserta tonton serentak. Nombor tiket berputar dan berhenti tepat pada tiket pemenang sebenar.</p>' +
+      '<button class="ps-btn' + (c.ingat ? ' g' : '') + '" id="cbIngat" type="button">' + (c.ingat ? '🔔 Peringatan dihidupkan ✓ (tekan untuk matikan)' : '🔔 Ingatkan saya 1 jam & 5 minit sebelum') + '</button></div>';
+    if (c.tahap === 'selesai' && c.keputusan && Date.now() - c.keputusan.at < 30 * 6e4) h += '<div class="ps-card" style="text-align:center"><b class="cb-live">🔴 LANGSUNG · Keputusan baru sahaja dicabut</b></div>';
+    if (c.tahap === 'selesai' && c.saya && c.saya.no) h += '<div class="ps-card"><b>🎟️ Tiket anda</b><div class="cb-big" style="color:#C8102E!important">' + tk(c.saya.no[0], c) + (c.saya.no[1] > c.saya.no[0] ? ' – ' + tk(c.saya.no[1], c) : '') + '</div><span class="ps-mut">' + c.saya.tiket + ' tiket daripada ' + c.keputusan.tiket + ' tiket semua peserta.</span></div>';
     if (c.menang) h += menangBox(c);
     if (c.tahap !== 'selesai') {
       h += '<div class="ps-card"><b>Cara menyertai</b>' +
@@ -131,6 +135,7 @@
     }
   }
 
+  function tk(n, c) { var L = Math.max(4, String((c.keputusan && c.keputusan.tiket) || 0).length); return '#' + String(n).padStart(L, '0'); }
   /* ---------- ⏳ Kiraan detik hidup (paparan sahaja) ---------- */
   var cdTm = 0;
   function detik(c) {
@@ -138,7 +143,7 @@
     var el = $('#cbCd'); if (!el) return;
     var tgt = c.tahap === 'akan' ? c.mula : c.tahap === 'aktif' ? c.tamat : c.tahap === 'tunggu' ? c.cabutPada : 0;
     if (!tgt) return;
-    var lbl = c.tahap === 'akan' ? 'Bermula dalam' : c.tahap === 'aktif' ? 'Penyertaan ditutup dalam' : '🎲 Cabutan dalam';
+    var lbl = c.tahap === 'akan' ? 'Bermula dalam' : c.tahap === 'aktif' ? 'Penyertaan ditutup dalam' : (c.acara ? '🎉 Malam Cabutan bermula dalam' : '🎲 Cabutan dalam');
     var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
     var tick = function () {
       var ms = tgt - Date.now();
@@ -154,7 +159,7 @@
     if (document.getElementById('cbRv')) return;
     var W = c.pemenang.slice().sort(function (a, b) { return b.i - a.i; });   // hadiah kecil dahulu, hadiah utama terakhir
     var ov = document.createElement('div'); ov.id = 'cbRv'; ov.setAttribute('role', 'dialog');
-    ov.innerHTML = '<div class="rv-in"><div class="rv-t">🎁 ' + esc(c.tajuk) + '</div><div class="rv-s" id="rvS">🎲 Sedang mencabut…</div><div class="rv-roll" id="rvR">000000</div><div class="rv-l" id="rvL"></div><div class="rv-f" id="rvF"></div><button type="button" class="rv-x" id="rvX">Langkau ›</button></div>';
+    ov.innerHTML = '<div class="rv-in"><div class="rv-t">🎁 ' + esc(c.tajuk) + '</div><div class="rv-my" id="rvMy"></div><div class="rv-s" id="rvS">🎲 Sedang mencabut…</div><div class="rv-roll" id="rvR">000000</div><div class="rv-l" id="rvL"></div><div class="rv-f" id="rvF"></div><button type="button" class="rv-x" id="rvX">Langkau ›</button></div>';
     document.body.appendChild(ov); document.body.style.overflow = 'hidden';
     var tms = [], iv = 0, done = false;
     try { history.pushState({ cbRv: 1 }, ''); } catch (_) {}
@@ -163,11 +168,16 @@
     window.addEventListener('popstate', onPop);
     var close = function () { if (history.state && history.state.cbRv) history.back(); else shut(); };
     ov.querySelector('#rvX').onclick = function () { if (!done) { finish(true); } else close(); };
-    var roll = function (on) { clearInterval(iv); if (on) iv = setInterval(function () { $('#rvR').textContent = String(Math.floor(Math.random() * 1e6)).padStart(6, '0'); }, 60); };
+    var TOT = (c.keputusan && c.keputusan.tiket) || 0, NUM = TOT > 0 && W.every(function (w) { return w.no; }), LEN = NUM ? Math.max(4, String(TOT).length) : 6;
+    var rnd = function () { return String(NUM ? 1 + Math.floor(Math.random() * TOT) : Math.floor(Math.random() * 1e6)).padStart(LEN, '0'); };
+    var lockS = '';   // digit yang sudah "berhenti" (kiri ke kanan)
+    var roll = function (on) { clearInterval(iv); if (on) iv = setInterval(function () { var r = rnd(); $('#rvR').textContent = (NUM ? '#' : '') + lockS + r.slice(lockS.length); }, 55); };
+    var mine = function (w) { return c.saya && c.saya.no && w.no >= c.saya.no[0] && w.no <= c.saya.no[1]; };
+    if (NUM && c.saya && c.saya.no) $('#rvMy').innerHTML = '🎟️ Tiket anda: <b>' + tk(c.saya.no[0], c) + (c.saya.no[1] > c.saya.no[0] ? ' – ' + tk(c.saya.no[1], c) : '') + '</b>';
     var addW = function (w) {
       var me = c.menang && c.menang.i === w.i;
       var d = document.createElement('div'); d.className = 'rv-w' + (w.i === 0 ? ' top' : '') + (me ? ' me' : '');
-      d.innerHTML = '<span>' + (w.i === 0 ? '🏆' : '🎖️') + ' Hadiah #' + (w.i + 1) + '</span><b>' + esc(w.nama || 'Pemenang') + (me ? ' (ANDA!)' : '') + '</b><i>' + rm(w.rm) + '</i>';
+      d.innerHTML = '<span>' + (w.i === 0 ? '🏆' : '🎖️') + ' Hadiah #' + (w.i + 1) + '</span><b>' + esc(w.nama || 'Pemenang') + (me ? ' (ANDA!)' : '') + (NUM ? ' <small style="opacity:.8">🎟️ ' + tk(w.no, c) + '</small>' : '') + '</b><i>' + rm(w.rm) + '</i>';
       $('#rvL').appendChild(d);
     };
     var finish = function (skip) {
@@ -182,10 +192,14 @@
     var t = ulang ? 600 : 2600;
     roll(true);
     W.forEach(function (w, k) {
-      tms.push(setTimeout(function () { $('#rvS').textContent = (w.i === 0 ? '🥁 Hadiah UTAMA…' : 'Hadiah #' + (w.i + 1) + '…'); roll(true); }, t));
-      t += w.i === 0 ? 3200 : 1800;
-      tms.push(setTimeout(function () { roll(false); $('#rvR').textContent = '🎉'; addW(w); if (navigator.vibrate) try { navigator.vibrate(w.i === 0 ? [80, 60, 160] : 60); } catch (_) {} }, t));
-      t += 900;
+      tms.push(setTimeout(function () { lockS = ''; $('#rvR').className = 'rv-roll'; $('#rvS').textContent = (w.i === 0 ? '🥁 Hadiah UTAMA…' : 'Hadiah #' + (w.i + 1) + '…'); roll(true); }, t));
+      t += w.i === 0 ? 2400 : 1200;
+      if (NUM) {   // 🎰 digit berhenti satu demi satu pada nombor tiket pemenang SEBENAR
+        var tgt = String(w.no).padStart(LEN, '0'), step = ulang ? 250 : (w.i === 0 ? 800 : 400);
+        for (var q = 1; q <= LEN; q++) (function (q) { tms.push(setTimeout(function () { lockS = tgt.slice(0, q); if (navigator.vibrate) try { navigator.vibrate(20); } catch (_) {} }, t)); t += step; })(q);
+      }
+      tms.push(setTimeout(function () { roll(false); $('#rvR').textContent = NUM ? '#' + String(w.no).padStart(LEN, '0') : '🎉'; if (mine(w)) $('#rvR').className = 'rv-roll me'; addW(w); if (navigator.vibrate) try { navigator.vibrate(w.i === 0 ? [80, 60, 160] : 60); } catch (_) {} }, t));
+      t += NUM ? 1500 : 900;
     });
     tms.push(setTimeout(function () { finish(false); }, t + 300));
   }
@@ -269,6 +283,7 @@
     if (t.id === 'cbClaim') { var k = pick('tq'); if (k < 0) return toast('Jawab soalan kemahiran dahulu.'); t.disabled = true;
       img2data(($('#cbQr').files || [])[0]).then(function (qr) { return C('tuntut', { id: ID, jawapan: k, qr: qr, namaPenuh: $('#cbNm').checked }); })
         .then(function () { toast('✅ Tuntutan diterima. Hadiah akan dipindahkan ke akaun bank anda.'); lihat(); }).catch(function (er) { t.disabled = false; toast(err(er)); }); return; }
+    if (t.id === 'cbIngat') { needLogin().then(function () { t.disabled = true; return C('ingat', { id: ID, on: !S.c.ingat }); }).then(function (r) { toast(r.on ? '🔔 Kami akan ingatkan anda sebelum Malam Cabutan' : 'Peringatan dimatikan'); lihat(); }).catch(function (er) { t.disabled = false; toast(err(er)); }); return; }
     if (t.id === 'cbVer') { hashHex(S.c.keputusan.seed).then(function (h) { $('#cbVerR').innerHTML = h === S.c.hash ? '✅ Padan — keputusan tidak diubah selepas cabutan dikunci.' : '❌ Tidak padan.'; }); return; }
     if (t.id === 'cbSh') { if (S.c.tahap === 'selesai') poster(S.c).then(function (f) { shareSheet('menang', S.c, f); }); else shareSheet('cabutan', S.c); return; }
     if (t.id === 'nAdd') { var hh = $('#nH'); if (hh.children.length < 20) { var d = document.createElement('div'); d.className = 'cb-tier'; d.innerHTML = '<input inputmode="decimal" value="50">'; hh.appendChild(d); calc(); } return; }

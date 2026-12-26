@@ -31,6 +31,13 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   const val = async (p) => (await db.ref(p).once('value')).val();
   const now = () => (deps.now ? deps.now() : Date.now());
   const on = () => feat.isOn('cabutanBertuah');
+  /* 🎉 Malam Cabutan (suis cabutanAcara): cabutan pada jam tetap 9:00 malam (MYT) selepas tempoh tunggu 24 jam, supaya semua orang tonton serentak. */
+  const MYT = 8 * 3600e3, JAM = 21;
+  const acara = () => Promise.resolve(feat.isOn('cabutanAcara')).catch(() => false);
+  async function jam(c, ac) {
+    const base = c.tamat + HOLD_MS; if (!(ac === undefined ? await acara() : ac)) return base;
+    const d = new Date(base + MYT); let x = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), JAM) - MYT; if (x < base) x += 864e5; return x;
+  }
   const fetchImpl = (...a) => (process.env.FUNCTIONS_EMULATOR === 'true' && global.__cldFetch ? global.__cldFetch : fetch)(...a);
   const cfg = () => {
     const g = (f) => { try { const v = String((f && f()) || '').trim(); return v === NOT_SET ? '' : v; } catch (_) { return ''; } };
@@ -88,28 +95,29 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     try {
       const c = await val('cabutan/' + id);
       if (!c || c.status !== 'lulus') throw new HttpsError('failed-precondition', 'Cabutan ini tidak boleh dicabut.');
-      if (now() < c.tamat + HOLD_MS) throw new HttpsError('failed-precondition', 'Cabutan dijalankan 24 jam selepas tempoh tamat (menunggu pesanan selesai).');
+      if (now() < await jam(c)) throw new HttpsError('failed-precondition', 'Belum tiba masa cabutan (24 jam selepas tempoh tamat, menunggu pesanan selesai).');
       const seed = await val('cabutanRahsia/' + id);
       const { per, nama } = await entries(id, c);
       const uids = Object.keys(per).sort(), list = uids.map((u) => ({ u, n: per[u] }));
       const peserta = list.map((x) => [sha(id + ':' + x.u).slice(0, 12), x.n]);
+      const st = {}; let off = 0; for (const x of list) { st[x.u] = off; off += x.n; }   // 🎟️ tiket #1.. mengikut susunan senarai peserta awam
       const win = [], pool = list.slice();
       for (let i = 0; i < c.hadiah.length && pool.length; i++) {
         const tot = pool.reduce((a, x) => a + x.n, 0);
         let k = Number(BigInt('0x' + sha(seed + ':' + i)) % BigInt(tot)), j = 0;
         while (k >= pool[j].n) { k -= pool[j].n; j++; }
-        const w = pool.splice(j, 1)[0]; win.push({ i, uid: w.u, rm: c.hadiah[i], tiket: w.n });
+        const w = pool.splice(j, 1)[0]; win.push({ i, uid: w.u, rm: c.hadiah[i], tiket: w.n, no: st[w.u] + k + 1 });
       }
       const t = now(), w = {};
       let tak = 0;
       for (let i = win.length; i < c.hadiah.length; i++) tak = r2(tak + c.hadiah[i]);
       for (const x of win) {
         let nm = nama[x.uid]; if (!nm) { const cu = await val('customers/' + x.uid); nm = (cu && (cu.name || cu.nm)) || ''; }
-        w['cabutanMenang/' + id + '/' + x.i] = { uid: x.uid, rm: x.rm, nama: topeng(nm), status: 'tuntut', tamatTuntut: t + TUNTUT_MS, at: t };
+        w['cabutanMenang/' + id + '/' + x.i] = { uid: x.uid, rm: x.rm, nama: topeng(nm), status: 'tuntut', tamatTuntut: t + TUNTUT_MS, at: t, no: x.no };
       }
       w['cabutan/' + id + '/status'] = 'selesai'; w['cabutan/' + id + '/drawing'] = null;
       w['cabutan/' + id + '/keputusan'] = { at: t, by: by || 'auto', seed, peserta, tiket: list.reduce((a, x) => a + x.n, 0), orang: list.length,
-        pemenang: win.map((x) => ({ i: x.i, h: sha(id + ':' + x.uid).slice(0, 12), rm: x.rm })) };
+        pemenang: win.map((x) => ({ i: x.i, h: sha(id + ':' + x.uid).slice(0, 12), rm: x.rm, no: x.no })) };
       if (tak > 0) { w['cabutanPulang/' + id + '_tak'] = { id, org: c.org, rm: tak, sebab: 'Hadiah tidak berpemenang (peserta tidak mencukupi)', status: 'menunggu', at: t }; }
       await db.ref().update(w);
       await db.ref('cabutanDana/' + id).update({ tiadaPemenang: tak, upAt: t });
@@ -135,12 +143,12 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   function pub(id, c, extra) {
     const t = now();
     return Object.assign({ id, jenis: c.jenis, tajuk: c.tajuk, terma: c.terma || '', orgNama: c.orgNama, v: c.v || null, code: c.code || null, hadiah: c.hadiah,
-      jumlah: c.jumlah, min: c.min, maxE: c.maxE, mula: c.mula, tamat: c.tamat, cabutPada: c.tamat + HOLD_MS, tahap: tahap(c, t), hash: c.hash || null,
+      jumlah: c.jumlah, min: c.min, maxE: c.maxE, mula: c.mula, tamat: c.tamat, cabutPada: c._jam || c.tamat + HOLD_MS, acara: !!c._ac, tahap: tahap(c, t), hash: c.hash || null,
       soalan: c.soalan ? { q: c.soalan.q, p: c.soalan.p } : null, keputusan: c.keputusan || null }, extra || {});
   }
   async function pemenangPub(id) {
     const m = (await val('cabutanMenang/' + id)) || {};
-    return Object.entries(m).map(([i, x]) => ({ i: +i, nama: x.nama, rm: x.rm, status: x.status, dibayarAt: x.dibayarAt || null, ruj: x.ruj4 || null })).sort((a, b) => a.i - b.i);
+    return Object.entries(m).map(([i, x]) => ({ i: +i, nama: x.nama, rm: x.rm, status: x.status, dibayarAt: x.dibayarAt || null, ruj: x.ruj4 || null, no: x.no || null })).sort((a, b) => a.i - b.i);
   }
   async function orgCheck(uid, jenis) {
     if (jenis === 'kedai') {
@@ -241,17 +249,29 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
         .map(([id, c]) => pub(id, c)).sort((a, b) => (a.tahap === 'aktif' ? 0 : a.tahap === 'akan' ? 1 : 2) - (b.tahap === 'aktif' ? 0 : b.tahap === 'akan' ? 1 : 2) || a.tamat - b.tamat).slice(0, 40);
       return { ok: true, list };
     }
+    if (op === 'ingat') {   // 🔔 Ingatkan saya sebelum Malam Cabutan
+      const uid = realUser(req), id = String(d.id || ''), c = await getC(id);
+      if (!(await acara())) throw new HttpsError('failed-precondition', 'Malam Cabutan belum diaktifkan.');
+      if (c.status !== 'lulus') throw new HttpsError('failed-precondition', 'Cabutan ini sudah selesai.');
+      const v = d.on === false ? null : true; await db.ref('cabutanIngat/' + id + '/' + uid).set(v); return { ok: true, on: !!v };
+    }
     if (op === 'lihat') {
       const id = String(d.id || ''); let c = await getC(id);
       if (!['lulus', 'selesai'].includes(c.status)) {
         const uid = req.auth && req.auth.uid; if (!uid || (uid !== c.org && !isAdmin(req))) throw new HttpsError('not-found', 'Cabutan tidak ditemui.');
       }
-      if (c.status === 'lulus' && t >= c.tamat + HOLD_MS) { try { await cabut(id, 'auto'); } catch (e) { if (e.code !== 'aborted') console.error('cabut auto', id, e.message); } c = await getC(id); }   // 🎲 cabutan automatik bila tiba masanya
+      const ac = await acara(); c._ac = ac; c._jam = await jam(c, ac);
+      if (c.status === 'lulus' && t >= c._jam) { try { await cabut(id, 'auto'); } catch (e) { if (e.code !== 'aborted') console.error('cabut auto', id, e.message); } c = await getC(id); c._ac = ac; c._jam = await jam(c, ac); }   // 🎲 cabutan automatik bila tiba masanya
       if (c.status === 'selesai') await luput(id, c);
       const out = pub(id, c, { pemenang: c.status === 'selesai' ? await pemenangPub(id) : [] });
       const uid = req.auth && req.auth.uid;
       if (uid) {
         if (c.status === 'lulus') { const { per } = await entries(id, c); out.saya = { tiket: per[uid] || 0, percuma: !!(await val('cabutanPercuma/' + id + '/' + uid)) }; }
+        if (c.status === 'selesai' && c.keputusan && Array.isArray(c.keputusan.peserta)) {   // 🎟️ julat nombor tiket saya (dikira daripada senarai awam)
+          const h = sha(id + ':' + uid).slice(0, 12); let o = 0;
+          for (const [ph, n] of c.keputusan.peserta) { if (ph === h) { out.saya = { tiket: n, no: [o + 1, o + n] }; break; } o += n; }
+        }
+        if (ac && c.status === 'lulus') out.ingat = !!(await val('cabutanIngat/' + id + '/' + uid));
         const m = (await val('cabutanMenang/' + id)) || {};
         const mine = Object.entries(m).find(([, x]) => x.uid === uid);
         if (mine) out.menang = { i: +mine[0], rm: mine[1].rm, status: mine[1].status, tamatTuntut: mine[1].tamatTuntut };
@@ -339,5 +359,24 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (op === 'cabut') return cabut(id, uid);
     throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
   };
-  return { api, noteAff: api.noteAff, depositOf };
+  /** 🔔 Peringatan Malam Cabutan: ~1 jam dan ~5 minit sebelum. Sekali sahaja setiap peringkat (transaksi). Peserta bertiket + yang tekan Ingatkan saya. */
+  async function ingatkan() {
+    if (!(await on()) || !(await acara()) || !push) return { sent: 0 };
+    const all = (await db.ref('cabutan').orderByChild('status').equalTo('lulus').once('value')).val() || {}, t = now(); let sent = 0;
+    for (const [id, c] of Object.entries(all)) {
+      if (!c || t < c.tamat) continue;
+      const J = await jam(c, true), dt = J - t; if (dt <= 0) continue;
+      const tahap = dt <= 10 * 6e4 ? 'm5' : dt <= 75 * 6e4 ? 'h1' : null; if (!tahap) continue;
+      let go = false; await db.ref('cabutan/' + id + '/ingat/' + tahap).transaction((x) => { if (x) { go = false; return; } go = true; return t; });
+      if (!go) continue;
+      const { per } = await entries(id, c), ing = (await val('cabutanIngat/' + id)) || {};
+      const uids = Array.from(new Set(Object.keys(per).concat(Object.keys(ing)))).slice(0, 2000);
+      const mins = Math.max(1, Math.round(dt / 6e4)), msg = tahap === 'm5'
+        ? { title: '🥁 ' + mins + ' minit lagi! Malam Cabutan bermula', body: c.tajuk + ' — buka sekarang & tonton nombor tiket bertuah didedahkan.' }
+        : { title: '🎉 Malam Cabutan jam 9:00 malam ini', body: c.tajuk + ' — hadiah RM' + (+c.jumlah || 0).toFixed(2) + '. Jangan terlepas detik cabutan!' };
+      for (let i = 0; i < uids.length; i += 50) await Promise.all(uids.slice(i, i + 50).map((u) => push.toUser(u, ['customer'], Object.assign({ url: 'cabutan.html?id=' + id, tag: 'cbi-' + id }, msg)).then(() => { sent++; }).catch(() => {})));
+    }
+    return { sent };
+  }
+  return { api, noteAff: api.noteAff, depositOf, ingatkan };
 };
