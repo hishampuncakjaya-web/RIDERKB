@@ -142,7 +142,7 @@
       var w = d.createElement('div'); w.id = 'mra';
       w.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-labelledby="mraT">'
         + '<div class="mra-hd"><div class="mra-tt" id="mraT" role="heading" aria-level="2"></div><button class="mra-x" type="button" aria-label="Tutup">✕</button></div>'
-        + '<p class="why">' + esc(o.reason || 'Akaun MYRIDERKU menyimpan pesanan, resit dan ganjaran anda dengan selamat, walaupun anda tukar telefon.') + '</p>'
+        + '<p class="why">' + (o.reason ? esc(o.reason) : '<b>Tukar telefon, semua pesanan hilang?</b> Resit, alamat & ganjaran yang dikumpul lesap begitu sahaja — ramai pernah alaminya. Dengan akaun MYRIDERKU, semuanya tersimpan selamat & ikut anda ke mana-mana telefon. <b>Percuma &amp; pantas.</b>') + '</p>'
         + '<div class="seg" role="tablist"><button type="button" data-m="daftar" role="tab">Daftar baharu</button><button type="button" data-m="masuk" role="tab">Log masuk</button></div>'
         + '<button class="g" type="button" id="mraG">' + GLOGO + '<span>Teruskan dengan Google</span></button>'
         + '<div class="or">atau dengan e-mel</div>'
