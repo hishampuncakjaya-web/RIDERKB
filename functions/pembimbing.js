@@ -408,7 +408,8 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
           if (!m || !m.n || m.on === false || m.st === 0 || !(pct >= 1 && pct <= 30)) return;
           const unit = r2((m.pp != null && +m.pp < +m.p) ? +m.pp : +m.p); if (!(unit > 0)) return;
           list.push({ v, shop: String(sh.name || '').slice(0, 60), open: sh.open !== false, pid, n: String(m.n).slice(0, 60), img: (m.img && m.img[0]) || null,
-            price: r2(unit + Math.max(1, r2(unit * 0.10))), earn: Math.round(unit * pct) / 100 });
+            price: r2(unit + Math.max(1, r2(unit * 0.10))), earn: Math.round(unit * pct) / 100, pct,
+            ...(sh.lat != null && sh.lng != null && isFinite(+sh.lat) && isFinite(+sh.lng) ? { lat: Math.round(+sh.lat * 1000) / 1000, lng: Math.round(+sh.lng * 1000) / 1000 } : {}) });   // lokasi kedai (awam, dibundar ~100m) untuk 'Terdekat'
         });
       });
       list.sort((a, b) => b.earn - a.earn);
