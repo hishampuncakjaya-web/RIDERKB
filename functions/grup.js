@@ -83,6 +83,31 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   const api = {};
   api.grup = async (req) => {
     const d = req.data || {}, op = String(d.op || ''), uid = requireAuth(req);
+    if (op === 'a_peserta') {   // 👥 Admin: kumpulan, ahli & profil peserta Pesan Bersama — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
+      if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+      const T = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001F\u007F<>]/g, ' ').trim().slice(0, n);
+      const all = (await db.ref('grup').orderByChild('at').limitToLast(300).once('value')).val() || {}, now = Date.now(), gid = String(d.gid || ''), want = String(d.uid || '');
+      const stOf = (g) => (g.st === 'tutup' ? 'tutup' : g.end > now ? 'buka' : 'tamat');
+      const who = async (u) => { const [c, r, v] = await Promise.all([val('customers/' + u), val('riders/' + u), val('vendors/' + u)]); const C = c || {}, R = r || {}, V0 = v || {};
+        return { nama: T(C.name || R.name || V0.name, 60) || null, phone: T(C.phone || R.phone || V0.phone, 20) || null, email: T(C.email || R.email || V0.email, 120) || null, disekat: !!(C.status === 'blocked' || C.blocked) }; };
+      const menuC = {}, menuOf = (v) => (menuC[v] = menuC[v] || val('vmenu/' + v).then((m) => m || {}));
+      const lines = async (g, x) => { const menu = await menuOf(g.v); return Object.entries((x && x.items) || {}).map(([k, q]) => { const m = menu[k] || {}, base = (m.pp != null && +m.pp < +m.p) ? +m.pp : +m.p; return { n: T(m.n, 60) || k, q: +q || 0, rm: m.p != null ? r2(vPrice(base) * (+q || 0)) : null }; }); };
+      if (gid) {
+        if (!GID.test(gid)) throw new HttpsError('invalid-argument', 'Kumpulan tidak sah.'); const g = all[gid] || (await val('grup/' + gid)); if (!g) throw new HttpsError('not-found', 'Kumpulan tidak ditemui.');
+        const list = await Promise.all(Object.entries(g.m || {}).filter(([u]) => UIDRE.test(u)).map(async ([u, x]) => { const L = await lines(g, x); return Object.assign({ uid: u, ketua: u === g.host, at: +x.at || 0, items: L, unit: L.reduce((a, l) => a + l.q, 0), rm: r2(L.reduce((a, l) => a + (l.rm || 0), 0)) }, await who(u)); }));
+        list.sort((a, b) => b.ketua - a.ketua || a.at - b.at);
+        return { ok: true, gid, shop: T(g.shop, 60), st: stOf(g), at: g.at, end: g.end, list };
+      }
+      if (want) {
+        if (!UIDRE.test(want)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+        const ikut = [];
+        for (const [k, g] of Object.entries(all)) if (g && g.m && g.m[want]) { const L = await lines(g, g.m[want]); ikut.push({ gid: k, shop: T(g.shop, 60), st: stOf(g), ketua: g.host === want, ahli: Object.keys(g.m).length, at: +g.at || 0, items: L, rm: r2(L.reduce((a, l) => a + (l.rm || 0), 0)) }); }
+        ikut.sort((a, b) => b.at - a.at);
+        return { ok: true, uid: want, who: await who(want), stat: { n: ikut.length, ketua: ikut.filter((x) => x.ketua).length, tutup: ikut.filter((x) => x.st === 'tutup').length, kedai: new Set(ikut.map((x) => x.shop)).size }, ikut: ikut.slice(0, 40) };
+      }
+      const list = Object.entries(all).filter(([, g]) => g).map(([k, g]) => ({ gid: k, shop: T(g.shop, 60), ketua: T(g.hn, 30), st: stOf(g), ahli: Object.keys(g.m || {}).length, aktif: Object.values(g.m || {}).filter((x) => Object.keys((x && x.items) || {}).length).length, at: +g.at || 0, end: +g.end || 0 })).sort((a, b) => b.at - a.at);
+      return { ok: true, on: await on(), list };
+    }
     if (!ops[op]) throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
     return ops[op](uid, d, req);
   };
