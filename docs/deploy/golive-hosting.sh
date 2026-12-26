@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
-# MYRIDERKU — Deploy Firebase Hosting SAHAJA (frontend) ke commit v96-384.
+# MYRIDERKU — Deploy Firebase Hosting SAHAJA (frontend): commit terkini branch kerja (atau commit yang diberi sebagai argumen).
 # TIDAK menyentuh: Realtime Database Rules, data, Functions, API Vercel, Billplz, wallet atau tetapan harga.
 # Aliran selamat: rekod versi LIVE (titik rollback) → bina _site → PRATONTON + ujian → Tuan semak di telefon → terbit → uji LIVE → rollback automatik jika gagal.
 # Cara jalan (Google Cloud Shell, log masuk dengan akaun pemilik projek):
-#   curl -fsSLo golive.sh https://raw.githubusercontent.com/hishampuncakjaya-web/RIDERKB/claude/myriderku-customer-app-30q7uj/docs/deploy/golive-hosting-v96-384.sh && bash golive.sh
+#   curl -fsSLo golive.sh https://raw.githubusercontent.com/hishampuncakjaya-web/RIDERKB/claude/myriderku-customer-app-30q7uj/docs/deploy/golive-hosting.sh && bash golive.sh
 set -Eeuo pipefail
 export CLOUDSDK_CORE_DISABLE_PROMPTS=1
 PROJECT="riderkb-fe7e1"
 SITE="riderkb-fe7e1"
 REPO="https://github.com/hishampuncakjaya-web/RIDERKB.git"
 BRANCH="claude/myriderku-customer-app-30q7uj"
-COMMIT="d6951766677ffa0552ba1f4163b16cda6efe4771"
-SWVER="myriderku-v96-384"
-CHANNEL="semak-v96-384"
+COMMIT="${1:-}"
 DIR="$HOME/myriderku-v96"
 say(){ printf '\n▶ %s\n' "$*"; }
 stop(){ printf '\n✖ DIHENTIKAN: %s\n' "$*" >&2; exit 1; }
@@ -24,12 +22,15 @@ if command -v firebase >/dev/null 2>&1; then FB=(firebase); else FB=(npx -y fire
 "${FB[@]}" projects:list >/dev/null 2>&1 || { "${FB[@]}" login --no-localhost || stop "Log masuk Firebase gagal."; }
 TOKEN="$(gcloud auth print-access-token --quiet)"; [ -n "$TOKEN" ] || stop "Token Google tidak diperoleh."
 
-say "2/7 Ambil kod commit $COMMIT"
+say "2/7 Ambil kod terkini"
 if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q origin "$BRANCH"; else git clone -q --branch "$BRANCH" "$REPO" "$DIR"; fi
+[ -n "$COMMIT" ] || COMMIT="$(git -C "$DIR" rev-parse "origin/$BRANCH")"
 git -C "$DIR" checkout -q --detach "$COMMIT" || stop "Commit $COMMIT tidak ditemui."
 cd "$DIR"
+SWVER="$(grep -o "myriderku-v96-[0-9]*" sw.js | head -1)"; [ -n "$SWVER" ] || stop "Versi sw.js tidak dibaca."
+CHANNEL="semak-${SWVER#myriderku-}"
+RBFILE="$HOME/myriderku-rollback-sebelum-${SWVER#myriderku-}.txt"
 [ "$(git rev-parse HEAD)" = "$COMMIT" ] || stop "Commit yang diperiksa tidak sepadan."
-grep -q "$SWVER" sw.js || stop "sw.js bukan $SWVER."
 grep -q '__v93' v81-callables.js || stop "Jambatan V93 tiada."
 grep -q 'myriderku-backend.vercel.app' firebase-config.js || stop "firebase-config.js tidak menunjuk ke API Vercel."
 echo "Commit: $(git rev-parse --short HEAD) · versi app: $SWVER"
@@ -37,7 +38,7 @@ echo "Commit: $(git rev-parse --short HEAD) · versi app: $SWVER"
 say "3/7 Rekod versi Hosting LIVE semasa (titik rollback)"
 PREV="$(curl -fsS -H "Authorization: Bearer $TOKEN" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live" | python3 -c 'import sys,json; print(json.load(sys.stdin)["release"]["version"]["name"])')" || stop "Tidak dapat membaca versi LIVE. Tiada perubahan dibuat."
 echo "Versi LIVE sebelum deploy: $PREV"
-echo "$PREV" > "$HOME/myriderku-rollback-sebelum-v96-384.txt"
+echo "$PREV" > "$RBFILE"
 
 say "4/7 Bina _site (kekalkan fail & konfigurasi Hosting LIVE yang tiada dalam repo)"
 node .github/deploy/build-hosting.mjs
@@ -75,7 +76,7 @@ if node .github/deploy/smoke.mjs "https://$SITE.web.app" && swok; then
   echo
   echo "✅ BERJAYA: Firebase Hosting LIVE kini $SWVER (commit $(git rev-parse --short HEAD))."
   echo "Rules: TIDAK DIUBAH | Functions: TIDAK DIUBAH | API Vercel: TIDAK DIUBAH | Billplz: TIDAK DIUBAH"
-  echo "Jika perlu undur: versi sebelum disimpan dalam ~/myriderku-rollback-sebelum-v96-384.txt"
+  echo "Jika perlu undur: versi sebelum disimpan dalam $RBFILE"
 else
   echo "Ujian LIVE gagal — undur Hosting ke versi sebelum: $PREV" >&2
   curl -fsS -X POST -H "Authorization: Bearer $(gcloud auth print-access-token --quiet)" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live/releases?versionName=$PREV" >/dev/null || stop "Rollback automatik gagal. Versi sebelum: $PREV (Firebase Console → Hosting → Release history → Rollback)."
