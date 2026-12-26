@@ -305,15 +305,26 @@
     if(standalone()) return;
     try{ if(sessionStorage.getItem('rkb_skip_install')==='1') return }catch(e){}
     var hard=(mode===true||mode==='hard');
+    var K=/vendor/i.test(appName)?'v':/rider/i.test(appName)?'r':/admin/i.test(appName)?'a':'c';
+    var C={
+      v:{i:'🏪',h:'Kedai anda boleh terima pesanan walaupun anda sibuk di dapur.',p:'Pesanan melalui WhatsApp mudah terlepas — mesej bertimbun, alamat tak jelas, pelanggan tertunggu.',a:'Satu pesanan terlepas, pelanggan beralih ke kedai lain… dan mungkin tidak kembali.',r:'Ramai peniaga kecil rasa begini — semua kena buat sendiri.',s0:'Dengan app MYRIDERKU Vendor:',s:['🔔 Pesanan baharu berbunyi terus di telefon','🛵 Rider tempatan ambil & hantar untuk anda','📊 Jualan & bayaran direkod kemas'],cta:'Pasang & mula terima pesanan'},
+      r:{i:'🛵',h:'Masa lapang anda boleh jadi pendapatan hari ini.',p:'Tunggu job dalam group WhatsApp — siapa cepat dia dapat, selalu terlepas.',a:'Minyak habis berpusing, tapi job tak kunjung tiba.',r:'Ramai rider pernah rasa begini. Anda tidak keseorangan.',s0:'Dengan app MYRIDERKU Rider:',s:['🔔 Job berdekatan berbunyi terus di telefon','🗺️ Lokasi ambil & hantar jelas','💰 Upah & wallet direkod telus, tip 100% milik anda'],cta:'Pasang & mula terima job'},
+      a:{i:'🛡️',h:'Pasang app MYRIDERKU Admin',p:'Amaran pesanan, bayaran dan tuntutan perlu sampai segera.',a:'Jika terlepas, pelanggan, rider dan kedai yang menunggu.',r:'Semua pasukan sokongan pernah melaluinya.',s0:'Dengan app Admin dipasang:',s:['🔔 Amaran terus di telefon','⚡ Buka lebih pantas dari skrin utama'],cta:'Pasang app Admin'},
+      c:{i:'🛍️',h:'Barang sampai ke pintu, anda kekal selesa di rumah.',p:'Nak beli sesuatu, tapi kena keluar, cari parking dan beratur.',a:'Masa terbuang, badan penat — kadang-kadang kedai dah tutup bila sampai.',r:'Kita semua pernah begitu.',s0:'Dengan app MYRIDERKU:',s:['🏪 Pesan dari kedai tempatan berdekatan','📍 Jejak rider secara langsung','🔔 Notifikasi setiap status pesanan'],cta:'Pasang & pesan sekarang'}
+    }[K];
     var g=document.createElement('div'); g.id='rkGate';
-    g.style.cssText='position:fixed;inset:0;z-index:9000;background:linear-gradient(160deg,#4A0B13,#6B0F1B 62%,#9B0D1B);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
+    g.style.cssText='position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#4A0B13,#6B0F1B 62%,#9B0D1B);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
     var help=ios?'Tekan ikon <b>Kongsi ⬆️</b> di Safari, pilih <b>Tambah ke Skrin Utama</b>, kemudian buka app dari skrin utama.':'Tekan butang <b>Pasang app</b> di bawah. Kalau tak keluar: tekan <b>⋮</b> di Chrome, pilih <b>Pasang app</b> / <b>Tambah ke skrin utama</b>.';
     g.innerHTML='<div style="background:#fff;color:#31171A;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:system-ui,-apple-system,Segoe UI,sans-serif">'
-      +'<div style="font-size:48px">📲</div>'
-      +'<div style="font-size:21px;font-weight:800;margin:6px 0">Pasang app '+appName+'</div>'
-      +'<div style="color:#52665a;line-height:1.6;font-size:14.5px;margin-bottom:14px">Lebih laju, jejak order masa nyata dan terima notifikasi terus dari skrin utama. Percuma, tak guna ruang telefon banyak.</div>'
-      +'<div id="rkgHelp" style="background:#FDECEE;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.55;color:#4A0B13;margin-bottom:14px">'+help+'</div>'
-      +'<button id="rkgGo" type="button" style="display:block;width:100%;min-height:50px;border:0;border-radius:16px;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;font:inherit;font-weight:800;font-size:17px">'+(ios?'Lihat cara pasang':'Pasang app')+'</button>'
+      +'<div style="font-size:44px;line-height:1">'+C.i+'</div>'
+      +'<div style="font-size:22px;font-weight:900;line-height:1.25;margin:10px 0 8px;letter-spacing:-.01em">'+C.h+'</div>'
+      +'<div style="text-align:left;color:#475467;line-height:1.55;font-size:14.5px;margin-bottom:12px">'
+        +'<p style="margin:0 0 7px">'+C.p+'</p><p style="margin:0 0 7px">'+C.a+'</p><p style="margin:0 0 9px;color:#667085;font-style:italic">'+C.r+'</p>'
+        +'<div style="background:#F0FAF4;border:1px solid #CDEBD8;border-radius:14px;padding:10px 12px;color:#14532D"><b>'+C.s0+'</b><ul style="margin:6px 0 0;padding-left:18px">'+C.s.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'
+      +'</div>'
+      +'<button id="rkgGo" type="button" style="display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;font:inherit;font-weight:900;font-size:17px;box-shadow:0 10px 22px rgba(200,16,46,.3)">'+(ios?'Lihat cara pasang':C.cta)+'</button>'
+      +'<div style="font-size:12.5px;color:#667085;margin-top:7px">✓ Percuma &nbsp;✓ Tiada yuran pendaftaran</div>'
+      +'<div id="rkgHelp" style="background:#FDECEE;border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:#4A0B13;margin-top:12px">'+help+'</div>'
       +(hard?'':'<button id="rkgSkip" type="button" style="margin-top:12px;width:100%;background:#fff;border:2px solid #D3122A;border-radius:16px;color:#4A0B13;font:inherit;font-weight:800;font-size:15px;min-height:48px">Teruskan di pelayar ›</button>')
       +'</div>';
     document.body.appendChild(g);
