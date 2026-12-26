@@ -194,3 +194,9 @@ Ujian emulator/staging **bukan** bukti LIVE berfungsi.
 | 3–4 | Berat salah / gagal hantar | **Pihak bersalah.** Berat salah → wallet Vendor. Alamat salah / pelanggan tiada → caj pemulangan ditolak daripada pemulangan wang pelanggan. MYRIDERKU tidak menanggung. |
 | 5 | Selesai automatik | **7 hari selepas "Dihantar"** jika pelanggan tidak menekan "Diterima". |
 | 6 | Modal prabayar & paras amaran | Belum diputuskan — bergantung pada cara bayar penyedia. |
+
+### Keputusan Pengasas — 26 Dis 2026
+- **Cara B dipilih:** Vendor guna akaun kurier sendiri (contohnya EasyParcel). MYRIDERKU tidak keluar modal dan tidak mengambil margin pos. Margin RM1.50 + 5% di atas hanya untuk Cara A pada masa depan.
+- **Telah dibina:** `functions/pos.js`, `mrk-pos.js`, suis `posVendor` (MATI lalai), dan ujian `tests/pos.test.js` (7/7, emulator).
+- **Backend:** di-merge ke `main` (`d293069`) dengan kelulusan Pengasas.
+- **Panduan Vendor:** `docs/PANDUAN_POS_VENDOR.md`.
