@@ -257,7 +257,7 @@ $('#fp').onclick=async()=>{
   try{ await auth.sendPasswordResetEmail(em); $('#lerr').textContent='✅ Pautan tetapan semula dihantar ke '+em+' (semak juga folder Spam).' }
   catch(e){ $('#lerr').textContent=e.code==='auth/invalid-email'?'Format e-mel tak betul.':'Tak dapat hantar. Minta admin bantu.' }
 };
-$('#out').onclick=()=>{ if(hasActive()){ toast('⛔ Tak boleh log keluar semasa ada tugas aktif'); return } stopGps(); detach(); auth.signOut() };
+$('#out').onclick=()=>{ if(hasActive()){ toast('🛵 Selesaikan tugas semasa dahulu ya, pelanggan sedang menunggu. Selepas itu anda boleh log keluar 🤍'); return } stopGps(); detach(); auth.signOut() };
 const hasActive=()=>!!user&&Object.values(orders).some(o=>o.riderUid===user.uid&&(o.status==='diterima'||o.status==='diambil'));
 addEventListener('beforeunload',e=>{ if(hasActive()){ e.preventDefault(); e.returnValue='' } });
 function detach(){ if(ofrRef){ ofrRef.off(); ofrRef=null; OFR={}; }
@@ -323,7 +323,7 @@ function kycNudge(){ if(kycSt!==null||document.getElementById('kycNudge')) retur
     if(k.status==='approved'||k.status==='submitted') return;
     const d=document.createElement('a'); d.id='kycNudge'; d.href='pengesahan.html';
     d.style.cssText='display:block;margin:10px 12px 0;padding:12px 14px;border-radius:14px;background:#fff4e5;color:#7a4a00;font-weight:800;text-decoration:none;border:1px solid #f3d3a1';
-    d.textContent=k.status==='rejected'?'⚠️ Pengesahan identiti perlu dibetulkan. Tekan di sini.':'🪪 Lengkapkan Pengesahan Identiti (MyKad, lesen, kenderaan) untuk kekal aktif. Tekan di sini.';
+    d.textContent=k.status==='rejected'?'🪪 Sedikit lagi! Pengesahan identiti perlu dikemas kini. Tekan di sini 🤍':'🪪 Lengkapkan Pengesahan Identiti (MyKad, lesen, kenderaan) untuk kekal aktif. Tekan di sini.';
     const a=$('#app'); a.insertBefore(d,a.firstChild);
   }).catch(()=>{ kycSt=null; }); }
 
@@ -378,7 +378,7 @@ function renderTabs(){
   $('#earn').innerHTML=tile('Hari ini',e)+tile('7 hari',wk)+tile('Bulan ini',mo);
   $('#onSub').textContent=(me.plate?me.plate+' · ':'')+(rt.length?'Penilaian '+(rt.reduce((s,o)=>s+o.rating.stars,0)/rt.length).toFixed(1)+' / 5 ('+rt.length+')':'Belum ada penilaian');
   const w=walletBalance(), held=walletReserved(), available=walletAvailable();
-  $('#wal').innerHTML='<div class="r26-wl"><small>Wallet Rider</small><b>'+rm(w)+'</b></div><div class="r26-wr"><span>Baki tersedia <b>'+rm(available)+'</b></span>'+(held>0?'<span>Digunakan sementara <b>'+rm(held)+'</b></span>':'')+'</div>'+(available<Math.max(0,+(RKB.cfg.walletMinCash||0))?'<div class="r26-wwarn" style="flex-basis:100%;margin-top:8px;padding:8px 10px;border-radius:12px;background:#fff1f0;color:#b42318;font-weight:800;font-size:13px">⚠️ Baki di bawah paras minimum '+rm(Math.max(0,+(RKB.cfg.walletMinCash||0)))+': job Tunai disekat. Job Online masih boleh diambil dan pendapatannya akan menampung baki. Top up untuk ambil job Tunai.</div>':'')+'<a href="#" id="walHist">Sejarah transaksi</a>';
+  $('#wal').innerHTML='<div class="r26-wl"><small>Wallet Rider</small><b>'+rm(w)+'</b></div><div class="r26-wr"><span>Baki tersedia <b>'+rm(available)+'</b></span>'+(held>0?'<span>Digunakan sementara <b>'+rm(held)+'</b></span>':'')+'</div>'+(available<Math.max(0,+(RKB.cfg.walletMinCash||0))?'<div class="r26-wwarn" style="flex-basis:100%;margin-top:8px;padding:8px 10px;border-radius:12px;background:#fff1f0;color:#b42318;font-weight:800;font-size:13px">💛 Baki di bawah paras minimum '+rm(Math.max(0,+(RKB.cfg.walletMinCash||0)))+': job Tunai disekat. Job Online masih boleh diambil dan pendapatannya akan menampung baki. Top up untuk ambil job Tunai.</div>':'')+'<a href="#" id="walHist">Sejarah transaksi</a>';
   const wh=$('#walHist'); if(wh) wh.onclick=e=>{e.preventDefault();openHist('w')};
   $('#topup').href='https://wa.me/'+RKB.tel(RKB.cfg.waNumber)+'?text='+encodeURIComponent('Salam admin, saya rider '+(me.name||'')+'. Nak top up wallet.');
   if(!$('#topup').dataset.sk){ $('#topup').dataset.sk='1'; $('#topup').addEventListener('click',e=>{ if(!window.MRKSokong) return; e.preventDefault(); MRKSokong.open(riderSk('topup')); }); }
@@ -747,7 +747,7 @@ function push(p){
   Object.keys(orders).forEach(k=>{ if(active(orders[k])&&!finishing.has(k)){ db.ref('orders/'+k+'/riderLoc').set(loc).catch(()=>{}); if(now-lastVendorLocPush>=15000){ lastVendorLocPush=now; MYRIDERKU_V81.riderLocation(k,loc).catch(()=>{}); } } });
 }
 function updOn(){ $('#onTxt').innerHTML=online?'<span class="on-dot"></span>Online · kongsi lokasi':'<span class="off-dot"></span>Offline'; $('#onBtn').textContent=online?'Berhenti':'Mula kongsi lokasi'; $('#onBtn').className='btn sm '+(online?'gry':'grn'); }
-$('#onBtn').onclick=()=>{ askNotif(); if(online&&hasActive()){ toast('⛔ Tak boleh offline semasa ada tugas aktif'); return } if(online) stopGps(); else { manual=true; startGps() } };
+$('#onBtn').onclick=()=>{ askNotif(); if(online&&hasActive()){ toast('🛵 Selesaikan tugas semasa dahulu ya, kemudian anda boleh offline dan berehat 🤍'); return } if(online) stopGps(); else { manual=true; startGps() } };
 updOn();
 
 const allHaz=()=>[...Object.entries(hazAdmin).map(([k,h])=>({id:k,...h})),...hazOsm];

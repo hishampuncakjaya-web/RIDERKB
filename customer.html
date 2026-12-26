@@ -697,7 +697,7 @@ async function route(){
     if(!S.noFit&&!map.getBounds().contains(routeLine.getBounds())) map.fitBounds(routeLine.getBounds(),{padding:[40,40],maxZoom:16});
   }catch(e){
     km=hav(S.pick,S.drop)*1.3; if(id===reqId) S.min=Math.round(km*2.5);
-    if(id===reqId){ S.est=true; $('.fsHint').textContent='⚠️ Laluan jalan tak dapat dimuat, jarak dianggar'; $('#err').textContent='⚠️ Laluan jalan tak dapat dimuat, guna anggaran jarak. Seret pin sedikit untuk cuba lagi.'; }
+    if(id===reqId){ S.est=true; $('.fsHint').textContent='🗺️ Peta jalan sedang perlahan, jarak dianggarkan dahulu'; $('#err').textContent='🗺️ Peta jalan sedang perlahan, jadi kami guna anggaran jarak dahulu. Seret pin sedikit untuk cuba lagi 🤍'; }
   }
   if(id===reqId) document.body.classList.remove('rt');
   S.km=km; price();
@@ -1054,7 +1054,7 @@ async function send(){
       setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='⚠️ '+e.message; note('⚠️ <b>Order belum masuk.</b> '+RKB.esc(e.message)); return;
     }
     const why=code==='TIMEOUT'?'Talian lemah atau tiada internet.':code==='PERMISSION_DENIED'?'Sistem tidak membenarkan tempahan ini. Sila hubungi Pasukan Sokongan MYRIDERKU dengan kod ralat untuk semakan.':'Sambungan bermasalah.';
-    setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='⚠️ Order belum masuk. '+why+' Tekan sekali lagi atau lihat bawah ringkasan.';
+    setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='🙏 Pesanan belum sempat masuk. '+why+' Tak apa, tekan sekali lagi atau lihat bawah ringkasan 🤍';
     note('⚠️ <b>Order belum masuk ke sistem rider.</b> '+why+'<br>Anda boleh <b>tekan sekali lagi</b> untuk cuba semula, atau <a href="#" id="waonly" style="color:#fbbf24;font-weight:800">hantar terus melalui WhatsApp (tanpa jejak live)</a>.');
     const w=$('#waonly'); if(w) w.onclick=ev=>{ ev.preventDefault(); finish(); sendWA(buildMsg()); afterSend(''); };
   });

@@ -814,7 +814,7 @@ async function place(st,s){
     // tulisan tertunda mungkin sudah sampai
     try{ const ex=await Promise.race([RKB.db.ref('vorders/'+uid+'/'+id+'/ref').once('value'),new Promise((_,r)=>setTimeout(r,4000))]); if(ex&&ex.exists()){ try{ localStorage.setItem(SK,JSON.stringify({v:uid,o:id})) }catch(_){} track(uid,id); return } }catch(_){}
     b.disabled=false; refreshFee();
-    err(e&&e.code==='TIMEOUT'?'⚠️ Talian lemah. Semak Jejak pesanan sebelum cuba semula.':e&&e.code==='permission-denied'?'⚠️ Akaun tidak dibenarkan membuat pesanan. Sila hubungi Pasukan Sokongan MYRIDERKU.':e&&e.code==='failed-precondition'?('⚠️ '+(e.message||'Kedai tidak tersedia.')):e&&e.message?('⚠️ '+e.message):'⚠️ Sambungan bermasalah. Tekan sekali lagi.');
+    err(e&&e.code==='TIMEOUT'?'📶 Talian sedang lemah. Semak Jejak pesanan dahulu sebelum cuba semula, supaya tiada pesanan berganda 🤍':e&&e.code==='permission-denied'?'🙏 Maaf, akaun ini belum boleh membuat pesanan buat masa ini. Pasukan Sokongan kami sedia membantu: WhatsApp 011-3990 0099 🤍':e&&e.code==='failed-precondition'?('⚠️ '+(e.message||'Kedai tidak tersedia.')):e&&e.message?('⚠️ '+e.message):'📶 Sambungan tersangkut sekejap. Tekan sekali lagi ya 🤍');
   }
 }
 
@@ -874,7 +874,7 @@ function track(u,id){
     const auto=o.fee!=null&&o.lat!=null&&o.addr&&sh&&sh.lat!=null;
     if(auto&&['diterima','siap'].includes(o.status)){
       if(!DS[id]) dispatchRider(id,o,sh);
-      h+=DS[id]==='ok'?`<div class="card">🛵 <b>Rider sedang dicari / dalam perjalanan.</b> Tiada apa-apa lagi untuk anda buat.<div class="acts"><a class="btn gry" href="customer-track.html?id=${encodeURIComponent(id)}">📡 Jejak rider</a></div></div>`:DS[id]==='fail'?`<div class="card">⚠️ Rider belum berjaya dipanggil.<div class="acts"><button class="btn full" id="rd" type="button">🔁 Cuba panggil rider</button></div></div>`:`<div class="card mut">⏳ Memanggil rider…</div>`;
+      h+=DS[id]==='ok'?`<div class="card">🛵 <b>Rider sedang dicari / dalam perjalanan.</b> Tiada apa-apa lagi untuk anda buat.<div class="acts"><a class="btn gry" href="customer-track.html?id=${encodeURIComponent(id)}">📡 Jejak rider</a></div></div>`:DS[id]==='fail'?`<div class="card">🛵 Rider sekitar sedang sibuk. Kami boleh cuba panggil sekali lagi untuk anda 🤍<div class="acts"><button class="btn full" id="rd" type="button">🔁 Cuba panggil rider</button></div></div>`:`<div class="card mut">⏳ Memanggil rider…</div>`;
     } else if(!auto&&o.addr&&['diterima','siap'].includes(o.status)&&sh&&sh.lat!=null){   /* order lama (tiada upah dalam order): kekal cara lama */
       const p=new URLSearchParams({pk:sh.lat+','+sh.lng,pa:(sh.name+(sh.addr?', '+sh.addr:'')).slice(0,200),da:o.addr,n:('Ambil pesanan kedai '+sh.name+' #'+o.ref+(o.pay==='online'?' (sudah dibayar kepada kedai)':' (bayar kedai: '+rm(o.total)+')')).slice(0,300)}); if(o.lat!=null) p.set('dk',o.lat+','+o.lng);
       h+=`<a class="btn full" style="display:block;text-align:center;text-decoration:none;margin:8px 0" href="customer.html?${p.toString().replace(/\+/g,'%20')}">🛵 Panggil rider hantar</a>`; }
