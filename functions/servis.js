@@ -74,6 +74,25 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
         for (const [u, b] of Object.entries(all)) { const v = (await val('vendors/' + u)) || {}; list.push({ uid: u, nama: b.nama, kat: b.kat || [], doc: b.doc || null, tel: b.tel || '', at: b.at, sebab: b.sebab || null, kedai: s(v.shop || v.name, 60), servis: Object.keys((await val('smenu/' + u)) || {}).length }); }
         return { ok: true, list: list.sort((a, b) => b.at - a.at) };
       }
+      if (op === 'a_penyewa') {   // 👤 Admin: senarai & profil penyewa (pelanggan Sewa Kenduri) — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
+        const want = s(d.uid, 128); if (want && !VID.test(want)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+        const P = (await val('svcS')) || {}, rows = [], ST = (x) => /selesai|done|delivered|completed/i.test(x) ? 'selesai' : /batal|cancel|reject|tolak/i.test(x) ? 'batal' : 'aktif';
+        await Promise.all(Object.keys(P).filter((v) => VID.test(v)).map(async (v) => { const vo = (await val('vorders/' + v)) || {};
+          for (const [id, o] of Object.entries(vo)) if (o && o.servis && o.servis.sewa && o.customerUid && (!want || o.customerUid === want))
+            rows.push({ id, v, uid: o.customerUid, at: +o.createdAt || +o.at || 0, total: r2(+o.total || 0), st: ST(String(o.status || '')), status: s(o.status, 30), slot: s(o.servis.label, 60), alamat: s(o.servis.alamat, 200), penyedia: s(P[v].nama, 60) }); }));
+        const R = (a) => r2(a.reduce((n, x) => n + x.total, 0)), who = async (u) => { const [c, r, vv] = await Promise.all([val('customers/' + u), val('riders/' + u), val('vendors/' + u)]); const C = c || {}, Rr = r || {}, V0 = vv || {};
+          return { name: s(C.name || Rr.name || V0.name, 60) || null, phone: s(C.phone || Rr.phone || V0.phone, 20) || null, email: s(C.email || Rr.email || V0.email, 120) || null, disekat: !!(C.status === 'blocked' || C.blocked) }; };
+        if (!want) {
+          const g = {}; rows.forEach((x) => { const a = g[x.uid] = g[x.uid] || { uid: x.uid, xs: [] }; a.xs.push(x); });
+          const list = Object.values(g).map((a) => ({ uid: a.uid, n: a.xs.length, rm: R(a.xs), selesai: a.xs.filter((x) => x.st === 'selesai').length, batal: a.xs.filter((x) => x.st === 'batal').length, last: Math.max(...a.xs.map((x) => x.at)) }))
+            .sort((a, b) => b.last - a.last).slice(0, 150);
+          await Promise.all(list.map(async (a) => Object.assign(a, await who(a.uid))));
+          return { ok: true, total: Object.keys(g).length, list };
+        }
+        rows.sort((a, b) => b.at - a.at);
+        return { ok: true, uid: want, who: await who(want), n: rows.length, rm: R(rows), selesai: rows.filter((x) => x.st === 'selesai').length, batal: rows.filter((x) => x.st === 'batal').length,
+          penyedia: [...new Set(rows.map((x) => x.penyedia))].length, sejarah: rows.slice(0, 30).map(({ id, at, total, status, slot, alamat, penyedia }) => ({ id, at, total, status, slot, alamat, penyedia })) };
+      }
       const u = s(d.uid, 128), b = VID.test(u) ? await val('svcS/' + u) : null;
       if (!b) throw new HttpsError('not-found', 'Penyedia tidak ditemui.');
       if (op === 'a_profil') {   // 👤 Admin: profil penyedia servis — BACA SAHAJA (tiada tulisan, tiada perubahan wang)

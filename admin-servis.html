@@ -36,6 +36,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     <div class="warn" id="warn"></div>
     <div class="tabs" id="tabs"><button data-s="menunggu" class="on">Menunggu</button><button data-s="lulus">Diluluskan</button><button data-s="gantung">Digantung</button><button data-s="tolak">Ditolak</button></div>
     <div id="lst"></div>
+    <div id="pyW" class="hide"><h3 style="margin:18px 0 6px">🎪 Penyewa (Sewa Kenduri) <span class="mut" id="pyN"></span></h3><input id="pyQ" placeholder="Cari nama / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px"><div id="pyL" class="mut">Memuatkan…</div></div>
   </div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -91,10 +92,30 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     else if(!confirm(M==='titik'?'Sahkan alamat & lokasi kedai telah disemak?':'Sahkan maklumat penyedia telah disemak?')) return;
     b.disabled=true; A(b.dataset.a,d).then(load).catch(function(er){ b.disabled=false; row.querySelector('.er').textContent=er.message; });
   };
+  /* 🎪 Penyewa Sewa Kenduri: senarai + profil — baca sahaja (servis a_penyewa). */
+  var PY=[], RM=function(n){return 'RM'+(+n||0).toFixed(2)}, DT=function(t){ return t?new Date(t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'-'; };
+  function pyDraw(){ var q=($('pyQ').value||'').toLowerCase(), X=PY.filter(function(x){ return [x.name,x.phone].join(' ').toLowerCase().indexOf(q)>=0; });
+    $('pyL').innerHTML=X.length?X.map(function(x){ return '<div class="row" style="cursor:default;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+esc(x.name?String(x.name).toUpperCase():'(tiada nama)')+'</b>'+(x.disekat?' <b style="color:#B42318">⛔</b>':'')+'<div class="l">'+x.n+' tempahan · '+RM(x.rm)+' · '+x.selesai+' selesai · '+x.batal+' batal · terakhir '+DT(x.last)+'</div></div><button class="btn" data-py="'+esc(x.uid)+'" type="button" style="background:#334155">👤 Profil</button></div>'; }).join(''):'<div class="mut">Belum ada penyewa.</div>'; }
+  function pyLoad(){ return A('a_penyewa').then(function(r){ PY=r.list||[]; $('pyN').textContent='('+(r.total||0)+')'; pyDraw(); }).catch(function(e){ $('pyL').textContent='Tidak dapat memuatkan: '+e.message; }); }
+  function pyProfil(u){
+    var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="mut">Memuatkan…</div></div>';
+    d.onclick=function(e){ if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d);
+    var row=function(k,v){ return '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">'+k+'</span><b style="text-align:right;word-break:break-word">'+v+'</b></div>'; };
+    A('a_penyewa',{uid:u}).then(function(x){ var w=x.who||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
+      d.firstChild.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🎪 '+esc(w.name?String(w.name).toUpperCase():'Penyewa')+'</b><button class="btn" data-x="1" type="button" style="background:#334155">✕ Tutup</button></div>'
+       +(w.disekat?'<div class="er" style="margin:6px 0">⛔ Akaun disekat</div>':'')
+       +row('Telefon',esc(w.phone||'-'))+row('E-mel',esc(w.email||'-'))
+       +row('Tempahan sewa',x.n+' · '+x.selesai+' selesai · '+x.batal+' batal')+row('Jumlah dibelanjakan',RM(x.rm))+row('Penyedia berbeza',x.penyedia)
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
+       +'<b>🧾 Sejarah tempahan sewa</b>'+(x.sejarah.length?x.sejarah.map(function(h){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between;gap:8px"><span><b>'+esc(h.penyedia||'-')+'</b> · '+esc(h.status||'-')+'<br>'+esc(h.slot||'-')+'<br><small>'+esc(h.alamat||'')+'</small></span><b>'+RM(h.total)+'</b></div>'; }).join(''):'<div class="mut">-</div>');
+    }).catch(function(e){ d.firstChild.innerHTML='<div class="er">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
+  }
+  $('pyQ').oninput=pyDraw; $('pyL').onclick=function(e){ var b=e.target.closest('[data-py]'); if(b) pyProfil(b.dataset.py); };
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
-    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); if(M==='servis'){ $('pyW').classList.remove('hide'); pyLoad(); }
   });
 })();
 </script>
