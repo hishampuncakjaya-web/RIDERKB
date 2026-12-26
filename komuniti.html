@@ -91,7 +91,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     <div id="stBar" class="stbar hide"></div>
     <button type="button" class="cabB hide" id="cabB"><span style="font-size:26px">🏆</span><span style="flex:1"><b>Cabaran Minggu Ini</b><small id="cabS">Rider Paling Rajin · Kedai Paling Laris · Bintang Komuniti · Affiliate</small></span>›</button>
     <div class="card" id="cmp">
-      <textarea id="cText" maxlength="1000" placeholder="Kongsi sesuatu dengan komuniti MYRIDERKU…"></textarea>
+      <textarea id="cText" maxlength="1000" placeholder="Jumpa kedai sedap? Ada kegiatan setempat? Kongsi dengan jiran anda…"></textarea>
       <div class="chips" id="cKind"></div>
       <img id="cPrev" class="prev hide" alt="Pratonton gambar">
       <div id="cPoll" class="pin hide"><input type="text" maxlength="40" placeholder="Pilihan 1"><input type="text" maxlength="40" placeholder="Pilihan 2"><input type="text" maxlength="40" placeholder="Pilihan 3 (pilihan)"><input type="text" maxlength="40" placeholder="Pilihan 4 (pilihan)"><div class="mut">Undian dibuka 3 hari. Satu undi seorang.</div></div>
@@ -194,7 +194,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     return S('feed',d).then(function(r){
       if(reset) $('feed').innerHTML='';
       if(r.needArea){ $('feed').innerHTML='<div class="card empty">Pilih kawasan anda di <b>Profil</b> untuk melihat komuniti kawasan.</div>'; $('more').classList.add('hide'); return; }
-      if(!r.posts.length&&reset){ $('feed').innerHTML='<div class="card empty"><img src="myriderku-mark-tile.png" alt=""><div>'+esc(r.empty||'Belum ada siaran. Jadilah yang pertama berkongsi!')+'</div></div>'; }
+      if(!r.posts.length&&reset){ $('feed').innerHTML='<div class="card empty"><img src="myriderku-mark-tile.png" alt=""><div>'+esc(r.empty||'Sunyi lagi di sini… Kedai kegemaran, menu sedap atau kegiatan setempat — kongsikan dahulu, jadi suara pertama kawasan anda! ✍️')+'</div></div>'; }
       var w=document.createElement('div'); w.innerHTML=r.posts.map(postHtml).join(''); while(w.firstChild) $('feed').appendChild(w.firstChild);
       next=r.next; $('more').classList.toggle('hide',r.posts.length<20); loadImgs($('feed'));
     },function(e){ $('feed').innerHTML='<div class="card mut">'+esc(e.message)+'</div>'; });
@@ -445,7 +445,10 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
   $('bellB').onclick=function(){ go('notif'); };
 
   app.auth().onAuthStateChanged(function(u){
-    if(!u){ $('msg').innerHTML='Sila log masuk di <a href="'+(AS==='customer'?'customer.html':AS+'.html')+'">app '+esc(ROLE[AS]||'')+'</a> dahulu untuk menyertai komuniti.'; return; }
+    if(!u){ $('msg').classList.remove('mut'); $('msg').style.textAlign='center'; $('msg').innerHTML='<div style="font-size:40px;line-height:1">🤝</div><div style="font:900 19px/1.3 system-ui,sans-serif;margin:8px 0 6px;color:#14213D">Jiran, peniaga & rider kawasan anda — semua di sini.</div>'
+      +'<div class="mut" style="line-height:1.55;text-align:left">Kedai baharu buka, gotong-royong surau, menu istimewa hari ini — semuanya tenggelam dalam group WhatsApp yang bertimbun. Bila tahu, dah terlepas. Kita semua pernah begitu.</div>'
+      +'<div style="margin:10px 0;padding:10px 12px;border-radius:14px;background:#F0FAF4;border:1px solid #CDEBD8;color:#14532D;font-size:14px;line-height:1.5;text-align:left">✅ Komuniti MYRIDERKU: ikuti kedai & rider kegemaran, sertai kegiatan setempat, undi & beri pendapat — percuma dan dimoderasi.</div>'
+      +'<a class="btn full" href="'+(AS==='customer'?'customer.html':AS+'.html')+'">👉 Log masuk & sertai komuniti</a>'; return; }
     S('status').then(function(st){ ST=st;
       if(!st.flags.komuniti){ $('msg').innerHTML='Komuniti MYRIDERKU sedang dihentikan sementara oleh Pasukan MYRIDERKU.'; return; }
       { var qp=new URLSearchParams(location.search).get('p'); if(qp&&/^-?[A-Za-z0-9_-]{6,40}$/.test(qp)) S('one',{id:qp}).then(function(r){ var s=P.sheet('Siaran',postHtml(r.post)); loadImgs(s.bd); postActions(s.bd); },err); }   // pautan dari HOT 24 / kongsi
