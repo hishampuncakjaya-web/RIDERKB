@@ -34,6 +34,33 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   api.beramai = async (req) => {
     const d = req.data || {}, op = String(d.op || ''), t = now();
     if (op === 'on') return { on: await on() };
+    if (op === 'a_peserta') {   // 👥 Admin: tawaran, peserta & profil peserta Beli Beramai — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
+      requireAuth(req); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+      const T = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F<>]/g, ' ').trim().slice(0, n);
+      const who = async (u) => { const [c, r, v] = await Promise.all([val('customers/' + u), val('riders/' + u), val('vendors/' + u)]); const C = c || {}, R = r || {}, V0 = v || {};
+        return { nama: T(C.name || R.name || V0.name, 60) || null, phone: T(C.phone || R.phone || V0.phone, 20) || null, email: T(C.email || R.email || V0.email, 120) || null, disekat: !!(C.status === 'blocked' || C.blocked) }; };
+      const ordSt = async (v, oid) => { if (!oid) return null; const o = await val('vorders/' + v + '/' + oid); return o ? { id: oid, status: T(o.status, 30), total: r2(o.total) } : { id: oid, status: 'tiada', total: 0 }; };
+      const all = (await db.ref('beramai').orderByChild('at').limitToLast(200).once('value')).val() || {};
+      const id = String(d.id || ''), u = String(d.uid || '');
+      if (id) {
+        if (!ID.test(id)) bad('Tawaran tidak sah.'); const b = all[id] || (await val('beramai/' + id)); if (!b) throw new HttpsError('not-found', 'Tawaran tidak ditemui.');
+        const use = (await val('bbUse/' + id)) || {};
+        const list = await Promise.all(Object.entries(b.ahli || {}).filter(([pu]) => UIDRE.test(pu)).map(async ([pu, at]) => Object.assign({ uid: pu, at: +at || 0, pesanan: await ordSt(b.v, use[pu]) }, await who(pu))));
+        list.sort((a, c) => a.at - c.at);
+        return { ok: true, tawaran: pub(id, b, null, t), list };
+      }
+      if (u) {
+        if (!UIDRE.test(u)) bad('ID tidak sah.');
+        const ikut = [];
+        for (const [bid, b] of Object.entries(all)) if (b && (b.ahli || {})[u]) { const x = pub(bid, b, null, t); ikut.push({ id: bid, kedai: x.kedai, nama: x.nama, status: x.status, hargaB: x.hargaB, harga: x.harga, peserta: x.peserta, sasaran: x.sasaran, at: +b.ahli[u] || 0, pesanan: await ordSt(b.v, await val('bbUse/' + bid + '/' + u)) }); }
+        ikut.sort((a, c) => c.at - a.at);
+        const guna = ikut.filter((x) => x.pesanan && x.pesanan.status !== 'tiada');
+        return { ok: true, uid: u, who: await who(u), ikut, stat: { n: ikut.length, capai: ikut.filter((x) => x.status === 'capai' || x.status === 'tamat').length, guna: guna.length, rm: r2(guna.reduce((a, x) => a + (+x.pesanan.total || 0), 0)), kedai: new Set(ikut.map((x) => x.kedai)).size } };
+      }
+      const list = Object.entries(all).map(([bid, b]) => pub(bid, b, null, t)).sort((a, c) => c.end - a.end);
+      await Promise.all(list.map(async (x) => { x.guna = Object.keys((await val('bbUse/' + x.id)) || {}).length; delete x.saya; }));
+      return { ok: true, list };
+    }
     if (!(await on())) pre('Beli Beramai-ramai belum dibuka.');
     const uid = req.auth && req.auth.uid ? req.auth.uid : null;
     if (op === 'lihat') {
