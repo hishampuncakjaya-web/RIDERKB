@@ -164,6 +164,41 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   api.flash = async (req) => {
     const d = req.data || {}, op = String(d.op || '');
     if (op === 'list') return ops.list(null, d);
+    if (op === 'a_peserta') {   // ⚡ Admin: jualan Flash, pembeli & profil pembeli — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
+      requireAuth(req); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+      const T = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001F\u007F<>]/g, ' ').trim().slice(0, n), ID = /^[A-Za-z0-9_-]{1,128}$/;
+      const SOLD = (await val('flashSold')) || {}, want = String(d.uid || ''), sv = String(d.v || ''), si = String(d.item || ''), sf = String(d.fs || '');
+      if ((want && !ID.test(want)) || (sv && !ID.test(sv)) || (si && !ID.test(si)) || (sf && !ID.test(sf))) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+      const shopC = {}, menuC = {}, shopN = async (v) => (shopC[v] = shopC[v] || val('vshops/' + v + '/name').then((x) => T(x, 60) || '-'));
+      const itemN = async (v, it) => (menuC[v + '/' + it] = menuC[v + '/' + it] || val('vmenu/' + v + '/' + it + '/n').then((x) => T(x, 60) || it));
+      const who = async (u) => { const [c, r, vv] = await Promise.all([val('customers/' + u), val('riders/' + u), val('vendors/' + u)]); const C = c || {}, R = r || {}, V0 = vv || {};
+        return { nama: T(C.name || R.name || V0.name, 60) || null, phone: T(C.phone || R.phone || V0.phone, 20) || null, email: T(C.email || R.email || V0.email, 120) || null, disekat: !!(C.status === 'blocked' || C.blocked) }; };
+      const rows = [];   // satu baris setiap pesanan Flash
+      for (const [v, its] of Object.entries(SOLD)) { if (sv && v !== sv) continue;
+        for (const [it, fss] of Object.entries(its || {})) { if (si && it !== si) continue;
+          for (const [f, c] of Object.entries(fss || {})) { if (sf && f !== sf) continue; for (const [oid, q] of Object.entries((c && c.o) || {})) rows.push({ v, it, f, oid, q: +q || 0 }); } } }
+      await Promise.all(rows.map(async (x) => { const o = await val('vorders/' + x.v + '/' + x.oid); x.uid = o && o.customerUid || null; x.status = o ? T(o.status, 30) : 'tiada'; x.total = o ? r2(o.total) : 0; x.at = o ? +o.createdAt || 0 : 0;
+        x.hidup = !!o && !DEAD.includes(o.status); }));
+      const live = (L) => L.filter((x) => x.hidup);
+      if (want) {
+        const L = rows.filter((x) => x.uid === want).sort((a, b) => b.at - a.at).slice(0, 50);
+        await Promise.all(L.map(async (x) => { x.kedai = await shopN(x.v); x.nama = await itemN(x.v, x.it); }));
+        const H = live(L);
+        return { ok: true, uid: want, who: await who(want), stat: { pesanan: H.length, unit: H.reduce((a, x) => a + x.q, 0), rm: r2(H.reduce((a, x) => a + x.total, 0)), batal: L.length - H.length, kedai: new Set(H.map((x) => x.v)).size },
+          list: L.map(({ v, kedai, nama, oid, q, status, total, at }) => ({ v, kedai, nama, oid, q, status, total, at })) };
+      }
+      if (sv && si && sf) {
+        const L = rows.filter((x) => x.uid).sort((a, b) => a.at - b.at);
+        const g = {}; L.forEach((x) => { const a = g[x.uid] = g[x.uid] || { uid: x.uid, pesanan: 0, unit: 0, rm: 0, batal: 0, last: 0 }; if (x.hidup) { a.pesanan++; a.unit += x.q; a.rm = r2(a.rm + x.total); } else a.batal++; a.last = Math.max(a.last, x.at); });
+        const list = Object.values(g).sort((a, b) => b.unit - a.unit || b.last - a.last);
+        await Promise.all(list.map(async (a) => Object.assign(a, await who(a.uid))));
+        return { ok: true, kedai: await shopN(sv), nama: await itemN(sv, si), list };
+      }
+      const g = {}; rows.forEach((x) => { const k = x.v + '|' + x.it + '|' + x.f, a = g[k] = g[k] || { v: x.v, item: x.it, fs: x.f, pesanan: 0, unit: 0, pembeli: new Set(), last: 0 }; if (x.hidup) { a.pesanan++; a.unit += x.q; if (x.uid) a.pembeli.add(x.uid); } a.last = Math.max(a.last, x.at); });
+      const list = Object.values(g).sort((a, b) => b.last - a.last).slice(0, 150);
+      await Promise.all(list.map(async (a) => { a.pembeli = a.pembeli.size; a.kedai = await shopN(a.v); a.nama = await itemN(a.v, a.item); const fs = await val('vmenu/' + a.v + '/' + a.item + '/fs'); a.aktif = !!(fs && fs.id === a.fs && Date.now() < +fs.end); if (a.aktif) Object.assign(a, { p: r2(fs.p), qty: +fs.qty, end: +fs.end }); }));
+      return { ok: true, list };
+    }
     const uid = requireAuth(req);
     if (!ops[op]) throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
     return ops[op](uid, d);
