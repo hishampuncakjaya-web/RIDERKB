@@ -37,6 +37,7 @@ const ord = (id, at, pay, del) => ({ vendorUid: 'V1', orderId: id, delivery: !!d
 const mk = async (uid, o) => { await unlock(); return call('createMarketplaceOrder', uid, o); };
 (async () => {
   await db.ref().set(null);
+  await db.ref('settings/features/waktuOperasi').set({ on: false, by: 'ujian', at: Date.now() });   // 🕖 ujian ini bukan tentang waktu operasi → bebas jam
   await db.ref().update({ 'customers/C1': cust, 'customers/C2': cust, 'vendors/V1': { approved: true, wallet: 100 },
     'vshops/V1': { name: 'Kedai Ujian', open: true, lat: 6.12, lng: 102.23 }, 'vmenu/V1': { m1: { n: 'Kuih Muih', p: 8, on: true }, m2: { n: 'Air Sirap', p: 2, on: true, rb: true } },
     'settings/ramadan': { start: ymd(D0), end: ymd(D0 + 29 * DAY), iftar: ['19:20', '19:22'], imsak: ['05:50', '05:45'] } });

@@ -33,6 +33,7 @@ const ord = (id, pkId, o) => ({ vendorUid: 'V1', orderId: id, delivery: false, s
 const mk = async (uid, o) => { await unlock(); return call('createMarketplaceOrder', uid, o); };
 (async () => {
   await db.ref().set(null);
+  await db.ref('settings/features/waktuOperasi').set({ on: false, by: 'ujian', at: Date.now() });   // 🕖 ujian ini bukan tentang waktu operasi → bebas jam
   await db.ref().update({ 'customers/C1': cust, 'customers/C2': cust, 'vendors/V1': { approved: true, wallet: 100 },
     'vshops/V1': { name: 'Nasi Kenduri Ujian', open: false, lat: 6.12, lng: 102.23, pukal: { on: true, min: 30, notice: 48 } },
     'vmenu/V1': { m1: { n: 'Nasi Minyak', p: 8, on: true, st: 10 }, m2: { n: 'Air Sirap', p: 1.5, on: true }, m3: { n: 'Ayam Masak Merah', p: 6, on: true, fs: { p: 3, qty: 5, end: now + DAY, id: 'f1' } } } });

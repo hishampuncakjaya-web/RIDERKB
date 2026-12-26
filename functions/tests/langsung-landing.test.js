@@ -34,7 +34,7 @@ function rtdb(fixShops, fixMenu) {
   }
   let p = await page();
   await T('Hero ikut waktu MYT + babak animasi (rider, jalan, langit)', async () => {
-    const r = await p.evaluate(() => ({ cls: document.getElementById('utama').className, slot: MRKLangsung.slot(), sc: !!document.querySelector('#utama .lv-scene .lv-rider'), sky: document.querySelector('.lv-sky').textContent }));
+    const r = await p.evaluate(() => ({ cls: document.getElementById('utama').className, slot: MRKLangsung.slot(), sc: !!document.querySelector('#utama .lv-scene .lv-rider'), sky: document.querySelector('.lv-sky').textContent || (document.querySelector('.lv-sky svg') ? 'ikon' : '') }));   // emoji langit boleh ditukar kepada ikon SVG oleh lapisan ikon
     ok(r.cls.includes('t-' + r.slot) && r.sc && r.sky, JSON.stringify(r));
   });
   await T('Buka Sekarang: hanya kedai benar-benar buka (bukan tutup / digantung / luar waktu)', async () => {

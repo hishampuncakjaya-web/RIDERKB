@@ -36,9 +36,10 @@ const ORD = async (cust, v, items, o) => {
 };
 (async () => {
   await db.ref().set(null);
+  await db.ref('settings/features/waktuOperasi').set({ on: false, by: 'ujian', at: Date.now() });   // 🕖 ujian ini bukan tentang waktu operasi → bebas jam
   await db.ref().update({
     'vendors/SUPP01': { name: 'Borong A', shop: 'Pemborong A', approved: true, wallet: 0 }, 'vshops/SUPP01': { name: 'Pemborong A', addr: 'Jalan Industri, Kota Bharu', lat: 6.12, lng: 102.24, open: false },
-    'vendors/SUPP02': { name: 'Borong B', shop: 'Pemborong B', approved: true }, 'vshops/SUPP02': { name: 'Pemborong B', addr: 'Tunjong', lat: 6.05, lng: 102.24, open: true },
+    'vendors/SUPP02': { name: 'Borong B', shop: 'Pemborong B', approved: true }, 'vshops/SUPP02': { name: 'Pemborong B', addr: 'Kota Bharu', lat: 6.115, lng: 102.245, open: true },
     'vendors/KEDAI1': { name: 'Kedai Biasa', shop: 'Kedai Biasa', approved: false },
     'customers/BUY001': { name: 'Pak Ali', phone: '60123456789', profileComplete: true, status: 'active', createdAt: now - 90 * 24 * H },
     'customers/BUY002': { name: 'Mak Som', phone: '60123450000', profileComplete: true, status: 'active', createdAt: now - 90 * 24 * H },
