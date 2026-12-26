@@ -111,16 +111,19 @@ module.exports = (db, isAdmin, pb) => {
     const sp = fin.splitMarketplace({ sub: o.sub || 0, markup: o.markup || 0, small: o.small || 0, vendorMentor: !!vMentor, customerMentor: !!cMentor });
     const s = sp.sen, base = { orderId, formula: sp.version, vendorUid };
     const online = paidOnline(o);
+    const posSen = (o.pos && o.delivery !== true) ? Math.round(Number(o.pos.rm || 0) * 100) : 0;   // 📦 Pos Vendor: di luar formula komisen
     await Promise.all([
       L.postEntry(db, L.entryId(orderId, 'vendor_sale'), { ...base, kind: 'vendor_sale', account: 'vendor:' + vendorUid, amountSen: s.vendor, status: 'recorded',
         ...(online ? { applyTo: { path: 'vendors/' + vendorUid, field: 'wallet' } } : { note: o.escrow === 1 ? (o.delivery === true ? 'COD escrow: dibayar dari wallet Rider semasa serahan (vendor_cod_sale)' : 'Ambil Sendiri tunai: dikutip terus oleh kedai; bahagian MYRIDERKU ditolak (vendor_markup_due)') : 'COD: dibayar terus kepada kedai (tiada kesan wallet)' }) }),
       L.postEntry(db, L.entryId(orderId, 'platform_markup'), { ...base, kind: 'platform_markup', account: 'platform', amountSen: s.platform, status: 'recorded' }),
+      ...(posSen > 0 ? [L.postEntry(db, L.entryId(orderId, 'vendor_postage'), { ...base, kind: 'vendor_postage', account: 'vendor:' + vendorUid, amountSen: posSen, status: 'recorded', note: '📦 Caj pos dibayar pelanggan — 100% kepada Vendor (Vendor bayar kurier sendiri)', ...(online ? { applyTo: { path: 'vendors/' + vendorUid, field: 'wallet' } } : {}) })] : []),
     ]);
     if (vMentor && s.vendorMentor > 0) await pb.recordReward({ mentorUid: vMentor, menteeUid: vendorUid, orderId, kind: 'mentor_mk_vendor_10pct', amountSen: s.vendorMentor, formula: sp.version });
     if (cMentor && s.customerMentor > 0) await pb.recordReward({ mentorUid: cMentor, menteeUid: o.customerUid, orderId, kind: 'mentor_mk_customer_5pct', amountSen: s.customerMentor, formula: sp.version });
-    const settlement = { version: sp.version, at: Date.now(), ...sp.rm, vendorMentorUid: vMentor || null, customerMentorUid: cMentor || null, mode: online ? 'online' : 'cash' };
+    const settlement = { version: sp.version, at: Date.now(), ...sp.rm, ...(posSen > 0 ? { pos: posSen / 100 } : {}), vendorMentorUid: vMentor || null, customerMentorUid: cMentor || null, mode: online ? 'online' : 'cash' };
     await ref.child('settlement').set(settlement);
     if (online && c.autoApplyWallet === true) await L.applyEntry(db, L.entryId(orderId, 'vendor_sale'), 'auto');
+    if (online && c.autoApplyWallet === true && posSen > 0) await L.applyEntry(db, L.entryId(orderId, 'vendor_postage'), 'auto');
     return { settled: true, settlement };
   };
 

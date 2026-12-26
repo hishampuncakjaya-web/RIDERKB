@@ -305,6 +305,7 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
       if (needPack && vendorOrder.delivery === true && !vendorOrder.packPhoto) { outcome = "no-pack"; return; }
     }
     if (action === "cancel" && vendorOrder.status !== "baru" && vendorOrder.paymentStatus === "paid") { outcome = "paid"; return; }
+    if (action === "complete" && vendorOrder.pos) { outcome = "pos"; return; }   // 📦 pesanan pos: selesai oleh pelanggan ("Diterima") atau auto 7 hari
     const now = Date.now();
     vendorOrder.status = next;
     vendorOrder.t = Object.assign({}, vendorOrder.t || {}, { [timeKey]: now });
@@ -324,7 +325,8 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
       "no-pack": "Ambil gambar bungkusan dahulu (bukti keadaan barang sebelum diserahkan kepada Rider).",
       early: "Pra-pesanan ini boleh diterima mulai 60 minit sebelum slot (Rider dipanggil selepas diterima). Tekan \"Sahkan pra-pesanan\" untuk memaklumkan pelanggan.",
       unpaid: "Pelanggan belum membayar (Transfer/QR). Pesanan boleh diterima selepas Pasukan MYRIDERKU mengesahkan bayaran.",
-      paid: PAID_MSG
+      paid: PAID_MSG,
+      pos: "Pesanan pos selesai bila pelanggan tekan \"Diterima\" (atau automatik 7 hari selepas dipos). Masukkan No. Jejak selepas mengepos."
     };
     await vRelease(vLocked);   // terima gagal → lepaskan kunci yang baru dibuat
     throw new HttpsError("failed-precondition", messages[outcome] || "Status tidak dapat dikemas kini.");
@@ -1191,7 +1193,7 @@ exports.riderPagi = onSchedule({ schedule: "53 6 * * *", timeZone: "Asia/Kuala_L
   await Promise.all(ids.map((u) => push.toUser(u, ["rider"], { title: "🌅 Selamat pagi Rider MYRIDERKU!", body: "Taip ON di WhatsApp MYRIDERKU & tekan Online dalam app untuk mula terima job hari ini.", url: "rider.html", tag: "pagi" }).catch(() => {})));
   return null;
 });
-exports.operasiSapu = onSchedule({ schedule: "31 19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await operasi.sapu(true); });   // 🚫 sapuan harian selepas tutup (sandaran kepada sapuan malas)
+exports.operasiSapu = onSchedule({ schedule: "31 19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await operasi.sapu(true); try { await posApi.sapu(); } catch (e) { console.error("posSapu", e); } });   // 🚫 sapuan harian selepas tutup (sandaran kepada sapuan malas)
 exports.ingatHarian = onSchedule({ schedule: "23 8 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await ingat.daily(Date.now()); });
 const ramal = require("./ramal")(db, requireAuth, { feat, push });   /* 📈 Ramalan Sibuk · 🗓️ Pelan Makan */
 exports.ramalanSibuk = onCall({ region: REGION }, ramal.ramalanSibuk);
@@ -1286,9 +1288,11 @@ exports.skorKedai = onSchedule({ schedule: "17 4 * * *", timeZone: "Asia/Kuala_L
 const ebaucarM = require("./ebaucar")(db, requireAuth, isAdmin, { feat, push, cld: cldCreds });
 exports.ebaucar = onCall({ region: REGION }, ebaucarM.api.ebaucar);   // 🎁 E-baucar Hadiah
 const sibukApi = require("./sibuk")(db, requireAuth, { feat });
+const posApi = require("./pos")(db, requireAuth, { feat, push, settle: () => settleApi, cop: () => cop });   // 📦 Pos Vendor ke negeri lain (suis posVendor)
+exports.kedaiPos = onCall({ region: REGION }, posApi.kedaiPos);
 exports.kedaiSibuk = onCall({ region: REGION }, sibukApi.kedaiSibuk);
 exports.resit = onCall({ region: REGION }, require("./resit")(db, requireAuth, { feat }).resit);
-const mk = require("./marketplace")(db, requireAuth, isAdmin, { feat, sibuk: sibukApi, kualiti, ebaucar: Object.assign({}, ebaucarM, { release: (o, v) => k1.releaseExternal(o, v, "ebaucar") }), beramai, cabutan: { noteAff: (...a) => cabutan.noteAff(...a) }, affVid, flash, voucher, troli, vip, borong: { forOrder: (a) => borong.forOrder(a) }, servis: { forOrder: (a) => servis.forOrder(a) }, hadiah: { forOrder: (a) => hadiah.forOrder(a), noteOrder: (i, o) => hadiah.noteOrder(i, o) }, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) }, katering: { forOrder: (a) => katering.forOrder(a), reserve: (...a) => katering.reserve(...a), release: (...a) => katering.release(...a), orderCancelled: (id) => katering.orderCancelled(id) } });   // jadual: ditakrif selepas grup (suis ciri)
+const mk = require("./marketplace")(db, requireAuth, isAdmin, { feat, sibuk: sibukApi, pos: posApi, kualiti, ebaucar: Object.assign({}, ebaucarM, { release: (o, v) => k1.releaseExternal(o, v, "ebaucar") }), beramai, cabutan: { noteAff: (...a) => cabutan.noteAff(...a) }, affVid, flash, voucher, troli, vip, borong: { forOrder: (a) => borong.forOrder(a) }, servis: { forOrder: (a) => servis.forOrder(a) }, hadiah: { forOrder: (a) => hadiah.forOrder(a), noteOrder: (i, o) => hadiah.noteOrder(i, o) }, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) }, katering: { forOrder: (a) => katering.forOrder(a), reserve: (...a) => katering.reserve(...a), release: (...a) => katering.release(...a), orderCancelled: (id) => katering.orderCancelled(id) } });   // jadual: ditakrif selepas grup (suis ciri)
 exports.createMarketplaceOrder = onCall({ region: REGION }, async (req) => { if (req.data && req.data.delivery === true) await operasi.wajibBuka(); return mk.createMarketplaceOrder(req); });   // 🕖 penghantaran ikut waktu operasi; Ambil Sendiri tidak terjejas
 // 🔁 Langganan Kedai: pra-pesanan harian dicipta melalui createMarketplaceOrder yang SAMA (harga/komisen/escrow tidak berubah)
 const langganan = require("./langganan")(db, requireAuth, isAdmin, { feat, push, createOrder: (r) => mk.createMarketplaceOrder(r) });

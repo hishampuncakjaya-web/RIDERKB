@@ -110,7 +110,9 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const priced = sv ? priceCart(sv.menu, src.items, { flash: false, maxQ: sv.maxQ || 10, noStock: true }) : bo ? priceCart(bo.menu, src.items, { flash: false, maxQ: 10000, noStock: true }) : priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn, deal: bbIn, combo: comboOn });
     if (bbIn && !Object.values(priced.items).some((x) => x.bb)) throw new HttpsError('failed-precondition', 'Item Beli Beramai tiada dalam troli.');
     if (vcIn && !priced.vc) throw new HttpsError('failed-precondition', 'Belanja minimum untuk baucar "' + vcIn.code + '" ialah RM' + vcIn.min.toFixed(2) + '.');
-    if (src.total != null && Math.abs(Number(src.total) - priced.total) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
+    const posIn = deps.pos ? await deps.pos.forOrder({ d, shop, pay: ['cash', 'online'].includes(src.pay) ? src.pay : null, delivery }) : null;   // 📦 Pos Vendor (kadar kedai, dikira pelayan)
+    if (posIn && (sv || bo || pk || sched || d.kaunter === true || d.hadiah || d.sumbang)) throw new HttpsError('invalid-argument', 'Pos tidak boleh digabung dengan servis, borong, pukal, pra-pesanan atau hadiah.');
+    if (src.total != null && Math.abs(Number(src.total) - priced.total - (posIn ? posIn.rm : 0)) > 0.011) throw new HttpsError('failed-precondition', 'Harga telah berubah. Sila semak semula troli.');
     // MYRIDERKU Affiliate — Product Affiliate: kadar ditetapkan Vendor bagi setiap produk (vmenu.aff, 1–30%),
     // disnapshot pada masa pesanan (perubahan kadar kemudian tidak menjejaskan pesanan ini). Harga pelanggan TIDAK berubah.
     let paff = null;
@@ -167,6 +169,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       escrow: 1,                                              // Escrow wallet (Pengasas, Dis 2026): penyelesaian tunai melalui wallet
     };
     if (tmIn) { od.markup = r2(od.markup - tmIn.off); od.total = r2(od.total - tmIn.off); od.tmk = { rm: tmIn.off }; }
+    if (posIn) { od.pos = posIn; od.total = r2(od.total + posIn.rm); od.notes = text(od.notes.replace(/^\[AMBIL SENDIRI\] /, '[POS] ').replace(/(\[#U=[^\]]*\]\s?)/, '$1📦 POS ' + posIn.negeri + ' · '), 600); }   // caj pos 100% Vendor (entri ledger vendor_postage)
     if (delivery) Object.assign(od, { addr, lat, lng, km, fee, ...(kmLaras ? { kmLaras } : {}) });
     if (hd) { Object.assign(od, hd.hadiah ? { hadiah: hd.hadiah } : { sumbang: hd.sumbang }); if (hd.addr) od.addr = hd.addr; od.notes = text(od.notes.replace(/(\[#U=[^\]]*\]\s?)/, '$1' + hd.note), 600); }
     if (delivery && nRiders > 1) Object.assign(od, { riders: nRiders, feeEach: r2(fee / nRiders) });
