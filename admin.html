@@ -244,11 +244,41 @@ async function adminShop(u,v){
   d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px">
    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🏪 ${esc(S.name||v.shop||'Kedai')}</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>
    <div class="mut" style="margin:6px 0">${esc(S.cat||'-')} · ${S.open?'🟢 Buka':'⚪ Tutup'} · ${ks.length} item${S.addr?' · '+esc(S.addr):''}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="btn gry sm" data-pin="1" type="button">📍 Ubah pin kedai</button>${S.pinAdmin?`<span class="mut" style="align-self:center">Pin terakhir diubah Admin: ${new Date(S.pinAdmin.at).toLocaleString('ms-MY')}</span>`:''}</div>
    ${S.coverUrl?`<img src="${esc(S.coverUrl)}" alt="" style="width:100%;max-height:160px;object-fit:cover;border-radius:14px;margin:6px 0">`:''}
    ${pub?`<a class="btn sm" href="customer-shop.html?kedai=${encodeURIComponent(u)}" target="_blank" rel="noopener" style="display:inline-block;margin:6px 0 10px;text-decoration:none">👁 Buka seperti pelanggan</a>`:'<div class="mut" style="margin:6px 0 10px">Kedai belum diluluskan — pelanggan belum nampak kedai ini.</div>'}
    ${ks.length?ks.map(k=>{const m=M[k],g=im(m);return `<div style="display:flex;gap:10px;align-items:center;border-top:1px solid #EEF0F3;padding:9px 0;${m.on===false?'opacity:.5':''}">${g?`<img src="${esc(g)}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none">`:'<div style="width:56px;height:56px;border-radius:10px;background:#F1F3F6;flex:none;display:flex;align-items:center;justify-content:center">🍽️</div>'}<div style="min-width:0"><b>${esc(m.n||'(tiada nama)')}</b><div class="mut">Harga vendor ${rm(m.p)}${m.c?' · '+esc(m.c):''}${m.on===false?' · disembunyikan':''}${+m.st>=0&&m.st!==''&&m.st!=null?' · stok '+esc(m.st):''}</div>${m.d||m.desc?`<div class="mut" style="font-size:12px">${esc(m.d||m.desc)}</div>`:''}</div></div>`}).join(''):'<div class="mut">Vendor belum memasukkan menu.</div>'}
   </div>`;
-  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target.closest('[data-pin]')){ d.remove(); adminPin(u,S); return; } if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
+}
+
+/* 📍 Admin ubah pin kedai (vshops/{u}/lat,lng) — Rules sedia ada membenarkan Admin. Lokasi lama direkod dalam vshops/{u}/pinAdmin untuk jejak audit.
+   Tidak mengubah formula harga/komisen; caj penghantaran pesanan BAHARU akan dikira daripada lokasi yang betul. */
+function adminPin(u,S){
+  const lat0=+S.lat, lng0=+S.lng, has=Number.isFinite(lat0)&&Number.isFinite(lng0)&&(lat0||lng0);
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px 20px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">📍 Ubah pin: ${esc(S.name||'Kedai')}</b><button class="btn gry sm" data-x="1" type="button">✕ Batal</button></div>
+   <div class="mut" style="margin:6px 0">Tekan pada peta atau seret pin ke lokasi kedai sebenar. Pin asal ditanda kelabu.</div>
+   <div id="apMap" style="height:min(55vh,420px);border-radius:14px;overflow:hidden;border:1px solid #e5e7eb"></div>
+   <div id="apInfo" class="mut" style="margin:8px 0">${has?'Lokasi asal: '+lat0.toFixed(6)+', '+lng0.toFixed(6):'Kedai ini belum ada lokasi.'}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gry sm" id="apMe" type="button">◎ Lokasi saya sekarang</button><button class="btn sm" id="apSave" type="button" disabled>💾 Simpan pin baharu</button></div></div>`;
+  document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove(); };
+  const m=RKB.baseMap(d.querySelector('#apMap')), start=has?[lat0,lng0]:m.getCenter(); m.setView(start,has?17:13);
+  if(has) L.circleMarker([lat0,lng0],{radius:7,color:'#64748b',fillColor:'#94a3b8',fillOpacity:.8}).addTo(m).bindTooltip('Pin asal');
+  const mk=L.marker(start,{draggable:true}).addTo(m); let nu=null;
+  const km=(a,b)=>{ const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dg=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+  const set=ll=>{ nu=[+(+ll.lat).toFixed(6),+(+ll.lng).toFixed(6)]; mk.setLatLng(nu); d.querySelector('#apSave').disabled=false; const k=has?km([lat0,lng0],nu):0;
+    d.querySelector('#apInfo').innerHTML='Pin baharu: <b>'+nu.join(', ')+'</b>'+(has?' · beralih '+(k<1?Math.round(k*1000)+' m':k.toFixed(2)+' km'):''); };
+  m.on('click',e=>set(e.latlng)); mk.on('dragend',()=>set(mk.getLatLng()));
+  setTimeout(()=>m.invalidateSize(),200);
+  d.querySelector('#apMe').onclick=()=>{ if(!navigator.geolocation) return toast('Peranti tidak menyokong lokasi.'); navigator.geolocation.getCurrentPosition(p=>{ set({lat:p.coords.latitude,lng:p.coords.longitude}); m.setView(nu,17); },()=>toast('Lokasi tidak dapat dikesan. Benarkan akses lokasi.'),{enableHighAccuracy:true,timeout:20000,maximumAge:0}); };
+  d.querySelector('#apSave').onclick=async()=>{ if(!nu) return;
+    if(!confirm('Simpan pin baharu untuk '+(S.name||'kedai ini')+'?\n'+nu.join(', ')+'\n\nPelanggan, Rider dan caj penghantaran pesanan baharu akan guna lokasi ini.')) return;
+    const b=d.querySelector('#apSave'); b.disabled=true; b.textContent='Menyimpan…';
+    try{ await db.ref('vshops/'+u).update({lat:nu[0],lng:nu[1],pinAdmin:{at:Date.now(),lat0:has?lat0:null,lng0:has?lng0:null}}); toast('✅ Pin kedai dikemas kini.'); d.remove(); }
+    catch(e){ b.disabled=false; b.textContent='💾 Simpan pin baharu'; toast('Gagal simpan: '+(e.code||e.message)); } };
 }
 
 $('#vendors').onclick=async e=>{

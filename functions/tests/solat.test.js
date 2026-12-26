@@ -45,7 +45,8 @@ const fakeFetch = async (u) => { hits++; if (gagal) throw new Error('rangkaian')
   await T('JAKIM gagal → fail-closed dengan mesej, tiada data rekaan; tidak cuba semula dalam 10 minit', async () => {
     await db.ref('publik/solat').remove(); gagal = true; hits = 0;
     const r = await M.api.solat({ data: { op: 'hari', zone: 'KTN01' } }); expect(r.enabled && r.ok === false && /JAKIM/.test(r.msg) && !r.hari, JSON.stringify(r));
-    await M.api.solat({ data: { op: 'hari', zone: 'KTN01' } }); expect(hits === 1, 'hits ' + hits); gagal = false;
+    const h1 = hits; expect(h1 >= 1 && h1 <= 3, 'hits ' + h1);   // JAKIM + sandaran waktusolat (1–2 bulan)
+    await M.api.solat({ data: { op: 'hari', zone: 'KTN01' } }); expect(hits === h1, 'cuba semula dalam 10 minit: hits ' + hits); gagal = false;
   });
   for (const r of results) console.log(r[0] + '  ' + r[1] + (r[2] ? '\n      ' + r[2] : ''));
   const p = results.filter(r => r[0] === 'PASS').length; console.log(`JUMLAH SOLAT: ${p}/${results.length} PASS`); process.exit(p === results.length ? 0 : 1);
