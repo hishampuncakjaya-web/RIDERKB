@@ -200,3 +200,7 @@ html body.role-vendor #proKom .mrp-kh small,html body.role-vendor #proKom .mrp-k
 html[data-theme="dark"]:has(body.role-vendor){background:#0B111C!important}
 html body.role-vendor .wrap:not(#_r){background:transparent!important}
 html[data-theme="dark"] body.role-vendor:not(#_r){background:#0B111C!important;color:var(--tx)!important}
+/* Kontras: butang "+ Bina set baharu" (summary) & teks kecil kad Cabutan ditindih tema — paksa boleh dibaca */
+html body.role-vendor summary.bj-add,html body.role-vendor summary.bj-add *{color:#fff!important;background:#14213d!important;list-style:none}
+html body.role-vendor #cbLink small,html body.role-vendor #cbLink b{color:#fff!important;opacity:1!important}
+html body.role-vendor #cbLink small{color:#FFE8E3!important}
