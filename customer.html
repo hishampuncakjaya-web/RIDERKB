@@ -1051,7 +1051,7 @@ async function send(){
     sending=false; trackUrl=''; closeWaTab();
     const code=e&&e.code;
     if(/failed-precondition|permission-denied|resource-exhausted|invalid-argument/.test(String(code||''))&&e.message){   // ditolak pelayan dengan sebab jelas (cth. akaun baharu: satu pesanan tunai)
-      setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='⚠️ '+e.message; note('⚠️ <b>Order belum masuk.</b> '+RKB.esc(e.message)); return;
+      setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='⚠️ '+e.message; note('🙏 <b>Pesanan belum sempat masuk.</b> '+RKB.esc(e.message)); return;
     }
     const why=code==='TIMEOUT'?'Talian lemah atau tiada internet.':code==='PERMISSION_DENIED'?'Sistem tidak membenarkan tempahan ini. Sila hubungi Pasukan Sokongan MYRIDERKU dengan kod ralat untuk semakan.':'Sambungan bermasalah.';
     setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='🙏 Pesanan belum sempat masuk. '+why+' Tak apa, tekan sekali lagi atau lihat bawah ringkasan 🤍';
