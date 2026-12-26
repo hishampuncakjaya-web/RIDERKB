@@ -39,6 +39,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
       <label>Had hidangan sehari<input id="pH" type="number" min="1" max="500" value="30"></label><label><input type="checkbox" id="pO" checked style="width:auto"> Aktif</label>
       <button class="btn" id="pGo" type="button">Simpan</button><div class="er" id="pE"></div></div>
     <div id="lst"></div>
+    <h3 style="margin:18px 0 6px">🤲 Penaja <span class="mut" id="pjN"></span></h3><input id="pjQ" placeholder="Cari nama / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px"><div id="pjL" class="mut">Memuatkan…</div>
   </div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -61,10 +62,31 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     A('a_simpan',{id:$('pI').value,nama:$('pN').value,jenis:$('pJ').value,alamat:$('pA').value,lat:+$('pLa').value,lng:+$('pLn').value,tel:$('pT').value,had:+$('pH').value,on:$('pO').checked})
       .then(function(){ b.disabled=false; $('pI').value=''; $('fT').textContent='Tambah penerima'; ['pN','pA','pLa','pLn','pT'].forEach(function(i){$(i).value=''}); load(); })
       .catch(function(er){ b.disabled=false; $('pE').textContent=er.message; }); };
+  /* 👤 Penaja Sumbang Hidangan: senarai + profil — baca sahaja (sumbang a_penaja). */
+  var PJ=[], R2=function(n){return 'RM'+(+n||0).toFixed(2)}, DT=function(t){ return t?new Date(t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'-'; };
+  function pjDraw(){ var q=($('pjQ').value||'').toLowerCase(), X=PJ.filter(function(x){ return [x.name,x.phone,x.shop].join(' ').toLowerCase().indexOf(q)>=0; });
+    $('pjL').innerHTML=X.length?X.map(function(x){ return '<div class="row" style="cursor:default;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+esc(x.name?String(x.name).toUpperCase():'(tiada nama)')+'</b>'+(x.shop?' · 🏪 '+esc(x.shop):'')+'<div class="l">'+x.n+' hidangan · '+R2(x.rm)+' · '+x.penerima+' penerima · terakhir '+DT(x.last)+'</div></div><button class="btn g" data-pj="'+esc(x.uid)+'" type="button">👤 Profil</button></div>'; }).join(''):'<div class="mut">Belum ada penaja.</div>'; }
+  function pjLoad(){ return A('a_penaja').then(function(r){ PJ=r.list||[]; $('pjN').textContent='('+(r.total||0)+')'; pjDraw(); }).catch(function(e){ $('pjL').textContent='Tidak dapat memuatkan: '+e.message; }); }
+  function pjProfil(u){
+    var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="mut">Memuatkan…</div></div>';
+    d.onclick=function(e){ if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d);
+    var row=function(k,v){ return '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">'+k+'</span><b style="text-align:right;word-break:break-word">'+v+'</b></div>'; };
+    A('a_penaja',{uid:u}).then(function(x){ var w=x.who||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
+      d.firstChild.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🤲 '+esc(w.name?String(w.name).toUpperCase():'Penaja')+'</b><button class="btn" data-x="1" type="button">✕ Tutup</button></div>'
+       +'<div class="mut" style="margin:6px 0 8px">'+esc((w.roles||[]).join(', ')||'-')+'</div>'
+       +row('Telefon',esc(w.phone||'-'))+row('E-mel',esc(w.email||'-'))+(w.shop?row('Kedai Vendor',esc(w.shop)):'')
+       +row('Jumlah tajaan',x.n+' hidangan · '+R2(x.rm))+row('Taja pertama',DT(x.first))+row('Taja terakhir',DT(x.last))
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn g" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
+       +'<b>🏠 Penerima yang ditaja</b>'+(x.penerima.length?x.penerima.map(function(p){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between"><span>'+esc(p.nama)+(p.jenis?' · '+esc(p.jenis):'')+'</span><b>'+p.n+' · '+R2(p.rm)+'</b></div>'; }).join(''):'<div class="mut">-</div>')
+       +'<b style="display:block;margin-top:10px">🧾 Sejarah tajaan</b>'+(x.sejarah.length?x.sejarah.map(function(h){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between"><span>'+esc(h.penerima)+' · '+esc(h.kedai)+'<br><small>'+DT(h.at)+'</small></span><b>'+R2(h.total)+'</b></div>'; }).join(''):'<div class="mut">-</div>');
+    }).catch(function(e){ d.firstChild.innerHTML='<div class="er">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
+  }
+  $('pjQ').oninput=pjDraw; $('pjL').onclick=function(e){ var b=e.target.closest('[data-pj]'); if(b) pjProfil(b.dataset.pj); };
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
-    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); pjLoad();
   });
 })();
 </script>
