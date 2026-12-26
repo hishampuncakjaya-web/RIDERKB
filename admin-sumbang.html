@@ -33,13 +33,13 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
   <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
   <div id="app" class="hide">
     <div class="warn">Daftar <b>penerima yang telah disahkan</b> sahaja (lawat / hubungi dahulu). Pelanggan memilih penerima semasa checkout kedai; Rider menghantar ke lokasi berdaftar. Had sehari mengelak lambakan makanan.</div>
-    <div class="card"><b id="fT">Tambah penerima</b><input type="hidden" id="pI">
+    <style>.lc{margin:12px 0;border:1px solid #EADFD9;border-radius:14px;background:#fff}.lc>summary{cursor:pointer;list-style:none;padding:13px 14px;font:800 15px Inter,system-ui,sans-serif;color:#4A0B13;display:flex;align-items:center;gap:6px}.lc>summary::-webkit-details-marker{display:none}.lc>summary::after{content:"▾";margin-left:auto;transition:transform .2s}.lc[open]>summary::after{transform:rotate(180deg)}.lc>.lc-b{padding:0 14px 14px}.lc .mut{font-weight:500}</style><details class="lc" id="fBox"><summary id="fT">➕ Tambah penerima</summary><div class="lc-b"><input type="hidden" id="pI">
       <label>Nama<input id="pN" maxlength="80"></label><label>Jenis<select id="pJ"></select></label><label>Alamat penuh<input id="pA" maxlength="200"></label>
       <label>Lat<input id="pLa" inputmode="decimal"></label><label>Lng<input id="pLn" inputmode="decimal"></label><label>Telefon wakil (untuk Rider)<input id="pT" type="tel"></label>
       <label>Had hidangan sehari<input id="pH" type="number" min="1" max="500" value="30"></label><label><input type="checkbox" id="pO" checked style="width:auto"> Aktif</label>
-      <button class="btn" id="pGo" type="button">Simpan</button><div class="er" id="pE"></div></div>
-    <div id="lst"></div>
-    <h3 style="margin:18px 0 6px">🤲 Penaja <span class="mut" id="pjN"></span></h3><input id="pjQ" placeholder="Cari nama / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px"><div id="pjL" class="mut">Memuatkan…</div>
+      <button class="btn" id="pGo" type="button">Simpan</button><div class="er" id="pE"></div></div></details>
+    <h3 style="margin:16px 2px 6px">🏠 Penerima berdaftar</h3><div id="lst"></div>
+    <details class="lc"><summary>🤲 Penaja <span class="mut" id="pjN"></span></summary><div class="lc-b"><input id="pjQ" placeholder="Cari nama / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px"><div id="pjL" class="mut">Memuatkan…</div></div></details>
   </div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -57,10 +57,10 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     $('lst').innerHTML=L.length?L.map(function(p){ return '<div class="row" style="cursor:default" data-id="'+esc(p.id)+'"><b>'+esc(p.nama)+'</b> · '+esc(p.jenis)+(p.on===false?' · <b>TIDAK AKTIF</b>':'')+'<div class="l">'+esc(p.alamat)+' · had '+p.had+'/hari</div><div class="l">30 hari: <b>'+p.bil30+'</b> hidangan · RM'+(+p.rm30).toFixed(2)+' · '+p.penderma30+' penderma</div><button class="btn g" data-e="1" type="button">Ubah</button> <button class="btn" data-pr="1" type="button">👤 Profil</button></div>'; }).join(''):'<div class="card mut">Belum ada penerima.</div>';
   }).catch(function(e){ $('lst').innerHTML='<div class="card er">'+esc(e.message)+'</div>'; }); }
   $('lst').onclick=function(e){ var pr=e.target.closest('[data-pr]'); if(pr){ prProfil(pr.closest('[data-id]').dataset.id); return; } var b=e.target.closest('[data-e]'); if(!b) return; var p=L.find(function(x){return x.id===b.closest('[data-id]').dataset.id}); if(!p) return;
-    $('pI').value=p.id; $('pN').value=p.nama; $('pJ').value=p.jenis; $('pA').value=p.alamat; $('pLa').value=p.lat; $('pLn').value=p.lng; $('pT').value=p.tel||''; $('pH').value=p.had; $('pO').checked=p.on!==false; $('fT').textContent='Ubah penerima'; scrollTo(0,0); };
+    $('pI').value=p.id; $('pN').value=p.nama; $('pJ').value=p.jenis; $('pA').value=p.alamat; $('pLa').value=p.lat; $('pLn').value=p.lng; $('pT').value=p.tel||''; $('pH').value=p.had; $('pO').checked=p.on!==false; $('fT').textContent='✏️ Ubah penerima'; $('fBox').open=true; scrollTo(0,0); };
   $('pGo').onclick=function(){ var b=this; b.disabled=true; $('pE').textContent='';
     A('a_simpan',{id:$('pI').value,nama:$('pN').value,jenis:$('pJ').value,alamat:$('pA').value,lat:+$('pLa').value,lng:+$('pLn').value,tel:$('pT').value,had:+$('pH').value,on:$('pO').checked})
-      .then(function(){ b.disabled=false; $('pI').value=''; $('fT').textContent='Tambah penerima'; ['pN','pA','pLa','pLn','pT'].forEach(function(i){$(i).value=''}); load(); })
+      .then(function(){ b.disabled=false; $('pI').value=''; $('fT').textContent='➕ Tambah penerima'; $('fBox').open=false; ['pN','pA','pLa','pLn','pT'].forEach(function(i){$(i).value=''}); load(); })
       .catch(function(er){ b.disabled=false; $('pE').textContent=er.message; }); };
   /* 👤 Penaja Sumbang Hidangan: senarai + profil — baca sahaja (sumbang a_penaja). */
   var PJ=[], R2=function(n){return 'RM'+(+n||0).toFixed(2)}, DT=function(t){ return t?new Date(t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'-'; };
