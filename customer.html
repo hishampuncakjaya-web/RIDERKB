@@ -25,6 +25,7 @@
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:150px}
 .wrap{max-width:480px;margin:0 auto}
 header{background:linear-gradient(135deg,#D3122A,#f97316);padding:22px 18px 24px;border-radius:0 0 28px 28px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.loc-chip{display:inline-flex!important;align-items:center;gap:7px;font:700 12.5px/1 system-ui,Inter,sans-serif!important;letter-spacing:.2px!important;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35)!important;padding:8px 12px 8px 10px!important;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .15s}.loc-chip:active{background:rgba(255,255,255,.22)}.loc-chip .dot{width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25);flex:0 0 auto}.loc-chip svg{opacity:.85;flex:0 0 auto}#locTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
 .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;border:1px solid rgba(255,255,255,.5);padding:5px 12px;border-radius:99px;margin-bottom:8px;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 h1{margin:0;font-size:27px;font-weight:900;letter-spacing:-.5px}
 .sub{font-size:13px;opacity:.9;margin-top:3px}
@@ -178,11 +179,10 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <div class="wrap">
 <header>
   <div>
-    <span class="tag" id="locTag">📍 MYRIDERKU MALAYSIA</span>
+    <button type="button" class="tag loc-chip" id="locTag" aria-label="Lokasi anda — tekan untuk tukar"><span class="dot"></span><span id="locTxt">MYRIDERKU MALAYSIA</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <h1><img src="myriderku-logo-w.png" alt="MYRIDERKU" style="height:30px;max-width:100%;width:auto;display:block;margin:6px 0 4px"></h1>
     <div class="sub">Pantas • Amanah • Jimat</div>
   </div>
-  <button type="button" class="rider" id="locBox" aria-label="Lokasi anda — tekan untuk tukar" style="font:inherit;border:0;cursor:pointer;color:inherit"><b><span class="dot"></span><span id="locCity">Pilih lokasi</span></b><span id="locSub">Tekan untuk tetapkan</span><small style="display:block;opacity:.8;margin-top:3px;text-decoration:underline">Tukar lokasi</small></button>
 </header>
 
 <div id="install">
@@ -336,12 +336,12 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script>
 /* Kepala halaman: lokasi dinamik (GPS atau pilihan manual). Tiada lokasi tetap. */
 (function(){ if(!window.MRKLoc) return;
-  const T=document.getElementById('locTag'), C=document.getElementById('locCity'), U=document.getElementById('locSub'), F=document.getElementById('locFoot');
-  function draw(v){ const l=MRKLoc.label(v); C.textContent=l.main; U.textContent=l.sub;
-    T.textContent=v&&(v.city||v.state)?'📍 '+String(v.city||v.district||v.state).toUpperCase():'📍 MYRIDERKU MALAYSIA';
+  const T=document.getElementById('locTxt'), F=document.getElementById('locFoot');
+  function draw(v){
+    T.textContent=v&&(v.city||v.state)?[v.city||v.district,v.state].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', '):'Tetapkan lokasi anda';
     if(F) F.textContent=v&&(v.city||v.state)?'Lokasi anda: '+[v.city,v.district,v.state].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ')+'. Rider & kedai berdekatan dipaparkan bila tersedia di kawasan anda.':'MYRIDERKU — platform penghantaran & kedai tempatan Malaysia.'; }
   draw(MRKLoc.get()); MRKLoc.onChange(v=>{ draw(v); try{ drawHot() }catch(_){} try{ if(v&&!S.pick&&!S.drop&&!userView) map.setView([v.lat,v.lng],13) }catch(_){} });
-  document.getElementById('locBox').onclick=()=>MRKLoc.pick();
+  document.getElementById('locTag').onclick=()=>MRKLoc.pick();
 })();
 </script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('tempah');
