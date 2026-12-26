@@ -69,6 +69,7 @@ function compute(data, cfg, now) {
     if (!o.riderUid) continue;
     const s = R[o.riderUid] || (R[o.riderUid] = blank());
     if (o.customerUid && o.customerUid === o.riderUid) { s.excluded++; continue; }
+    if (cfg.adil && ((o.marketplace && o.marketplace.vendorUid) || o.vendorUid) && ((o.marketplace && o.marketplace.vendorUid) || o.vendorUid) === o.riderUid) { s.excluded++; continue; }   // ⚖️ Rider hantar pesanan kedai miliknya sendiri: tidak dikira (suis adilSendiri)
     if (o.status === 'selesai') {
       const t = Number((o.t || {}).selesai || o.completedAt || o.updatedAt || o.createdAt || 0);
       credit(R, o.riderUid, o.customerUid, t, o.rating ? Math.round(Number(o.rating.stars)) : 0);
@@ -126,14 +127,15 @@ function board(stats, role, period, people, minRank) {
   return rows.map((r, i) => Object.assign({ rank: i + 1 }, r));
 }
 
-module.exports = (db, requireAuth, isAdmin) => {
-  async function cfg() { return Object.assign({}, DEFAULTS, (await db.ref('settings/perf').once('value')).val() || {}); }
+module.exports = (db, requireAuth, isAdmin, deps) => {
+  const featOf = () => (deps && typeof deps.feat === 'function' ? deps.feat() : deps && deps.feat) || null;
+  async function cfg() { const f = featOf(); const adil = !!(f && await f.isOn('adilSendiri').catch(() => false)); return Object.assign({}, DEFAULTS, (await db.ref('settings/perf').once('value')).val() || {}, { adil }); }
   async function stats(force) {
-    const c = (await db.ref('perf/cache').once('value')).val();
-    if (!force && c && Date.now() - Number(c.at || 0) < CACHE_MS && c.v === VERSION) return c;
-    const [o, d, v, conf] = await Promise.all([db.ref('orders').once('value'), db.ref('dispatch').once('value'), db.ref('vorders').once('value'), cfg()]);
+    const [c, conf] = await Promise.all([db.ref('perf/cache').once('value').then((x) => x.val()), cfg()]);
+    if (!force && c && Date.now() - Number(c.at || 0) < CACHE_MS && c.v === VERSION && !!c.adil === conf.adil) return c;
+    const [o, d, v] = await Promise.all([db.ref('orders').once('value'), db.ref('dispatch').once('value'), db.ref('vorders').once('value')]);
     const s = compute({ orders: o.val(), dispatch: d.val(), vorders: v.val() }, conf, Date.now());
-    await db.ref('perf/cache').set(JSON.parse(JSON.stringify(s)));
+    s.adil = conf.adil; await db.ref('perf/cache').set(JSON.parse(JSON.stringify(s)));
     return s;
   }
   async function people(role) {

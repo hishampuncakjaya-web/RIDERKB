@@ -96,8 +96,9 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
 
   /** 🛵 Masa penghantaran ke-5 yang layak (pelanggan bukan penjemput & bukan rider). */
   async function qualRider(r, by) {
+    const adil = !!(feat && await feat.isOn('adilSendiri').catch(() => false));   // ⚖️ pesanan kedai milik Rider sendiri tidak dikira
     const L = (await db.ref('orders').orderByChild('riderUid').equalTo(r).once('value')).val() || {};
-    const ts = Object.values(L).filter((o) => o && o.status === 'selesai' && o.riderUid === r && o.customerUid && String(o.customerUid) !== by && String(o.customerUid) !== r)
+    const ts = Object.values(L).filter((o) => o && o.status === 'selesai' && o.riderUid === r && o.customerUid && String(o.customerUid) !== by && String(o.customerUid) !== r && !(adil && ((o.marketplace && o.marketplace.vendorUid) || o.vendorUid) === r))
       .map((o) => Number((o.t && o.t.selesai) || o.createdAt || 0)).filter(Boolean).sort((a, b) => a - b);
     return ts.length >= NEED_R ? ts[NEED_R - 1] : 0;
   }

@@ -9,8 +9,9 @@ const { tx } = require('./lib/tx');
 const UID = /^[A-Za-z0-9_-]{1,128}$/, ID = /^[A-Za-z0-9_-]{6,128}$/;
 const IMG = /^data:image\/(jpeg|webp|png);base64,([A-Za-z0-9+/=]+)$/;
 
-module.exports = (db, requireAuth, isAdmin) => {
+module.exports = (db, requireAuth, isAdmin, deps) => {
   const api = {};
+  const adilOn = async () => { const f = deps && (typeof deps.feat === 'function' ? deps.feat() : deps.feat); return !!(f && await f.isOn('adilSendiri').catch(() => false)); };
   api.vendorSetCover = async (req) => {
     const uid = requireAuth(req), d = req.data || {};
     const target = isAdmin(req) && d.vendorUid ? String(d.vendorUid) : uid;
@@ -52,6 +53,7 @@ module.exports = (db, requireAuth, isAdmin) => {
     const o = (await ref.once('value')).val();
     if (!o || o.customerUid !== uid) throw new HttpsError('permission-denied', 'Hanya pelanggan pesanan ini boleh menilai.');
     if (o.status !== 'selesai') throw new HttpsError('failed-precondition', 'Penilaian dibuka selepas pesanan selesai.');
+    if (uid === vendorUid && await adilOn()) throw new HttpsError('failed-precondition', 'Penilaian untuk kedai sendiri tidak dikira, supaya ulasan kekal adil untuk semua pelanggan.');   // ⚖️ suis adilSendiri
     let fresh = false; const at = Date.now();
     await tx(ref.child('rating'), (cur) => { if (cur) { fresh = false; return; } fresh = true; return { stars, t: at, ...(text ? { c: text } : {}), by: 'server' }; });
     if (!fresh) throw new HttpsError('already-exists', 'Pesanan ini sudah dinilai.');
@@ -64,12 +66,13 @@ module.exports = (db, requireAuth, isAdmin) => {
   };
   api.adminRebuildShopRatings = async (req) => {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
-    const all = (await db.ref('vorders').once('value')).val() || {};
+    const all = (await db.ref('vorders').once('value')).val() || {}, adil = await adilOn();
     const out = {};
     for (const [v, orders] of Object.entries(all)) {
       let sum = 0, count = 0; const reviews = [];
       for (const o of Object.values(orders || {})) {
         const s = o && o.rating && Math.round(Number(o.rating.stars));
+        if (adil && o.customerUid === v) continue;   // ⚖️ penilaian kedai sendiri tidak dikira
         if (s >= 1 && s <= 5) { sum += s; count++; if (o.rating.c) reviews.push({ n: short(o.name), s, c: String(o.rating.c).replace(/[<>]/g, ' ').slice(0, 140), at: Number(o.rating.t) || 0 }); }
       }
       if (count) {

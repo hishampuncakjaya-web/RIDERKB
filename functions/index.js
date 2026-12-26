@@ -993,7 +993,7 @@ const chat = require("./chat")(db, requireAuth, isAdmin);
 exports.chatSend = onCall({ region: REGION }, chat.chatSend);
 exports.chatFetch = onCall({ region: REGION }, chat.chatFetch);
 
-const shops = require("./shops")(db, requireAuth, isAdmin);
+const shops = require("./shops")(db, requireAuth, isAdmin, { feat: () => feat });
 exports.vendorSetCover = onCall({ region: REGION }, shops.vendorSetCover);
 exports.shopCover = onRequest({ region: REGION }, shops.shopCover);
 /* Enjin Pertumbuhan Auto (seo.js): halaman kedai SEO + pratonton pautan, sitemap auto, siaran Telegram harian (fail-closed). */
@@ -1012,7 +1012,7 @@ exports.rateOrder = onCall({ region: REGION }, shops.rateOrder);
 exports.adminRebuildShopRatings = onCall({ region: REGION, timeoutSeconds: 300 }, shops.adminRebuildShopRatings);
 
 // PRO V2 — Mata Prestasi, Peringkat & Ranking (data sebenar; tiada wang)
-const perf = require("./perf")(db, requireAuth, isAdmin);
+const perf = require("./perf")(db, requireAuth, isAdmin, { feat: () => feat });
 /* Kunci Ciri (suis Admin, dikuatkuasa backend). Semakan kesediaan Billplz dipasang selepas rahsia ditakrifkan di bawah. */
 const featChecks = {};
 const feat = require("./features")(db, isAdmin, featChecks);
