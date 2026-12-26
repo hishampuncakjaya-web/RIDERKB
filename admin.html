@@ -48,7 +48,7 @@
 </div>
 
 <div id="app" class="pad hide">
-  <div class="k29" id="stats"></div>
+  <style>.k29on{outline:3px solid #F59E0B;transform:scale(.97);transition:transform .15s}</style><div class="k29" id="stats"></div>
   <div id="late" class="hide" style="background:#3b1d0a;border:2px solid #f59e0b;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:14px;line-height:1.5;cursor:pointer"></div>
   <div class="card hide" id="repCard" style="margin-top:0"><h3>🆘 Laporan &amp; SOS <span id="repN" class="mut"></span></h3><div id="reps"></div></div>
   <div class="tabs" id="mtabs" style="padding:0 0 10px"></div>
@@ -311,10 +311,14 @@ function stats(L){
   const onN=Object.values(riders).filter(isOn).length;
   const waitN=Object.values(riders).filter(r=>r&&(r.approved===undefined||r.approved===null)&&r.suspended!==true&&r.archived!==true).length;   /* sama dengan Admin Pro & tapisan "Menunggu kelulusan" */
   const K=(lb,v,ic,tone,go,big)=>`<${go?'button type="button" data-k29="'+go+'"':'div'} class="k29c t-${tone}${big?' k29w':''}"><span class="k29i"><svg viewBox="0 0 24 24" aria-hidden="true">${SI[ic]}</svg></span><span class="k29t"><b>${v}</b><small>${lb}</small></span>${go?'<i class="k29a" aria-hidden="true">›</i>':''}</${go?'button':'div'}>`;
-  $('#stats').innerHTML=`<div class="k29h">Operasi hari ini</div><div class="k29g">${K('Order hari ini',T.length,'box','r','order')}${K('Baru',L.filter(o=>o.status==='baru').length,'bell','g','order')}${K('Aktif',L.filter(isAct).length,'bike','b','order')}${K('Selesai',D.length,'done','ok','order')}</div>`
+  $('#stats').innerHTML=`<div class="k29h">Operasi hari ini</div><div class="k29g">${K('Order hari ini',T.length,'box','r','order:semua')}${K('Baru',L.filter(o=>o.status==='baru').length,'bell','g','order:baru')}${K('Aktif',L.filter(isAct).length,'bike','b','order:aktif')}${K('Selesai',D.length,'done','ok','order:selesai')}</div>`
    +`<div class="k29h">Kewangan hari ini</div><div class="k29m">${K('Upah dikutip',rm(D.reduce((a,o)=>a+(+o.price||0),0)),'cash','g')}${K('Bahagian rider',rm(D.reduce((a,o)=>a+RKB.riderPay(o),0)),'wallet','r')}${K('Dana Operasi',rm(D.reduce((a,o)=>a+RKB.platCut(o),0)),'bank','b')}</div>`
    +`<div class="k29h">Rider</div><div class="k29g">${K('Rider online',onN,'live',onN?'ok':'m','peta')}${K('Menunggu kelulusan',waitN,'wait',waitN?'g':'m','rider:wait')}</div>`;
-  $('#stats').onclick=e=>{const b=e.target.closest('[data-k29]'); if(!b) return; const [t,f]=b.dataset.k29.split(':'); if(f){const el=$(t==='rider'?'#rF':'#vF'); if(el){ el.value=f; el.dispatchEvent(new Event('change')); }} const tb=document.querySelector('[data-t="'+t+'"],[data-tab-btn="'+t+'"]'); if(tb) tb.click(); else if(typeof setTab==='function') setTab(t); window.scrollTo({top:0,behavior:'smooth'}); };
+  $('#stats').onclick=e=>{const b=e.target.closest('[data-k29]'); if(!b) return; const [t,f]=b.dataset.k29.split(':');   /* kad → tab berkaitan + tapisan + skrol ke senarai (perubahan nampak jelas) */
+    if(t==='order'){ filter=f||'semua'; q=''; const qi=$('#q'); if(qi) qi.value=''; goTab('order'); render(); }
+    else { if(f){const el=$(t==='rider'?'#rF':'#vF'); if(el){ el.value=f; el.dispatchEvent(new Event('change')); }} goTab(t); }
+    b.classList.add('k29on'); setTimeout(()=>b.classList.remove('k29on'),600);
+    setTimeout(()=>{ const tg=t==='order'?$('#flt'):document.querySelector('[data-tab="'+t+'"]'); if(tg) tg.scrollIntoView({behavior:'smooth',block:'start'}); },80); };
   return per;
 }
 setInterval(()=>{ if(started) render() },15000);
