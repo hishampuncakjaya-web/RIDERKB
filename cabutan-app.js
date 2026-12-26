@@ -90,9 +90,9 @@
   /* ---------- Senarai ---------- */
   function senarai() {
     C('senarai').then(function (r) {
-      $('#cb').innerHTML = '<div class="cb-hero"><b>🎁 Cabutan Bertuah MYRIDERKU</b><span>Belanja macam biasa di kedai tempatan — setiap pesanan yang selesai = 1 penyertaan. Harga tidak dinaikkan, dan setiap akaun boleh menuntut 1 penyertaan percuma.</span></div>' +
+      $('#cb').innerHTML = '<div class="cb-hero"><b>🎁 Belanja macam biasa, berpeluang menang hadiah.</b><span>Setiap bulan kita berbelanja, tapi tiada apa yang kembali selain resit. Sayang, kan? Kita semua pernah terfikir begitu. Di MYRIDERKU, setiap pesanan selesai di kedai tempatan = 1 penyertaan. <b>Harga tidak dinaikkan</b>, dan setiap akaun boleh menuntut <b>1 penyertaan percuma</b> tanpa membeli. 👇 Pilih cabutan di bawah.</span></div>' +
         (r.list.length ? r.list.map(function (c) { var t = TAHAP[c.tahap] || ['', '']; return '<a class="ps-card" style="display:block;text-decoration:none;color:inherit" href="cabutan.html?id=' + esc(c.id) + (c.code ? '&cab=' + esc(c.code) : '') + '"><span class="' + t[1] + '">' + t[0] + '</span><b style="display:block;margin-top:6px;font-size:16px">' + esc(c.tajuk) + '</b><span class="ps-mut">' + (c.jenis === 'kedai' ? '🏪 ' : '🤝 ') + esc(c.orgNama) + ' · ' + c.hadiah.length + ' pemenang · tamat ' + tgl(c.tamat) + '</span><div class="cb-big" style="color:#C8102E!important;font-size:22px">' + rm(c.jumlah) + '</div></a>'; }).join('')
-          : '<div class="ps-card ps-mut">Tiada cabutan aktif sekarang. Peniaga dan MYRIDERKU Affiliate boleh menganjurkan cabutan sendiri.</div>') +
+          : '<div class="ps-card ps-mut">Tiada cabutan aktif sekarang — nantikan yang seterusnya! 🎁 Anda peniaga atau MYRIDERKU Affiliate? Anjurkan cabutan sendiri untuk menarik lebih ramai pelanggan.</div>') +
         '<a class="ps-btn g" style="display:block;text-align:center;text-decoration:none" href="cabutan.html?urus=1">🎯 Anjurkan cabutan sendiri (Affiliate)</a><a class="ps-btn g" style="display:block;text-align:center;text-decoration:none" href="cabutan.html?urus=1&as=vendor">🏪 Anjurkan Cabutan Kedai (Vendor)</a>';
     }).catch(function (e) { $('#cb').innerHTML = '<div class="ps-card">' + esc(err(e)) + '</div>'; });
   }
@@ -239,7 +239,7 @@
   var ST = { draf: ['📝 Draf — bayar deposit', 'cb-wait'], semak: ['⏳ Deposit sedang disahkan', 'cb-wait'], lulus: ['✅ Diluluskan', 'cb-ok'], selesai: ['🏆 Selesai', 'cb-ok'], batal: ['Dibatalkan', 'cb-wait'], ditolak: ['Ditolak', 'cb-wait'] };
   function drawUrus() {
     var s = S.saya, jenis = VEND ? 'kedai' : 'affiliate', boleh = s.boleh[jenis], b = S.info.bayar;
-    var h = '<div class="cb-hero"><b>🎯 Anjurkan Cabutan Bertuah</b><span>' + (VEND ? 'Tarik lebih ramai pelanggan ke kedai anda: setiap pesanan selesai = 1 penyertaan.' : 'Galakkan pembelian melalui pautan anda: setiap pesanan selesai melalui pautan cabutan = 1 penyertaan.') + '</span></div>' +
+    var h = '<div class="cb-hero"><b>🎯 Anjurkan Cabutan Bertuah</b><span>' + (VEND ? 'Kedai sunyi walaupun produk sedap? Promosi biasa makin kurang dilihat, pelanggan lalu tanpa singgah. Ramai peniaga rasa begini. Anjurkan cabutan: setiap pesanan selesai = 1 penyertaan — pelanggan ada sebab untuk kembali.' : 'Kongsi pautan tapi kurang yang membeli? Ramai affiliate rasa begini. Anjurkan cabutan: setiap pesanan selesai melalui pautan cabutan anda = 1 penyertaan — kawan ada sebab untuk mencuba.') + '</span></div>' +
       '<div class="ps-card"><b>📘 Panduan: jana lebih pendapatan dengan cabutan</b>' +
       '<div class="cb-step"><i>1</i><div><b>Tetapkan hadiah yang menarik tetapi berpatutan.</b> Contoh: 3 pemenang (RM500, RM300, RM100). Deposit = jumlah hadiah + caj pengurusan ' + S.info.cajPct + '% daripada deposit.</div></div>' +
       '<div class="cb-step"><i>2</i><div><b>Pilih belanja minimum</b> sedikit lebih tinggi daripada purata pesanan (contoh RM20–RM30) supaya pelanggan menambah item.</div></div>' +
