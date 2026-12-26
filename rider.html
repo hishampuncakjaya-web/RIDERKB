@@ -489,6 +489,9 @@ function riderEarningsRows(o){
   const x=riderExtras(o);
   return `${x.bonus>0?`<div class="row"><span>Bonus</span><b>${rm(x.bonus)}</b></div>`:''}${x.tip>0?`<div class="row"><span>Tip pelanggan</span><b>${rm(x.tip)}</b></div>`:''}${x.bonus>0||x.tip>0?`<div class="row" style="font-weight:800;color:#801523"><span>Jumlah pendapatan</span><b>${rm(x.total)}</b></div>`:''}`;
 }
+/* 🧾 Senarai barang pesanan kedai (nama & bilangan sahaja, tiada harga) supaya tiada barang tertinggal. */
+const mkList=o=>{ const a=Object.values(o.mkItems||{}).filter(x=>x&&x.n); if(!a.length) return ''; const n=a.reduce((t,x)=>t+(+x.q||0),0);
+  return `<div style="margin:8px 0;padding:11px;border-radius:12px;background:#FFF8E6;border:1px solid #F5DFA0;color:#3a2a12"><b>🧾 ${n} barang untuk dibawa</b>${a.map(x=>`<div style="display:flex;gap:10px;padding:3px 0;font-weight:700"><span style="min-width:34px">${+x.q||0} ×</span><span>${esc(x.n)}</span></div>`).join('')}${o.marketplace&&o.marketplace.parts>1?'<small>Senarai keseluruhan pesanan — dikongsi beberapa rider.</small>':'<small>Kira dahulu sebelum tinggalkan kedai 🤍</small>'}</div>`; };
 const RST={baru:'Baru',diterima:'Ke kedai',diambil:'Dalam penghantaran',selesai:'Selesai',batal:'Dibatalkan'};
 function card(o){
   const ok=eligible(o), C=contacts[o.k]||{}, ph=RKB.phoneOf(o,C), rv=C.recv||o.recv||'';
@@ -503,6 +506,7 @@ function card(o){
   <div class="row"><span>Ambil</span><span>${esc(o.pick.addr)}</span></div>
   <div class="row"><span>Hantar</span><span>${esc(o.drop.addr)}</span></div>
   <div class="row"><span>Nota</span><span>${esc(o.notes||'-')}</span></div>
+  ${mine(o)&&o.status!=='selesai'?mkList(o):''}
   <div class="row"><span>Pelanggan</span><span>${o.name?esc(RKB.up(o.name))+'<br>':''}${o.status==='selesai'?'nombor disembunyikan':(ph?`<a href="tel:+${esc(RKB.tel(ph))}">${esc(String(ph).replace(/^\+?60/,'0'))}</a>`:'nombor dipaparkan selepas anda terima')}${rv&&o.status!=='selesai'?'<br>Penerima: '+esc(rv)+(C.recvPhone?` · <a href="tel:+${esc(RKB.tel(C.recvPhone))}">${esc(String(C.recvPhone).replace(/^60/,'0'))}</a>`:''):''}</span></div>${o.parcel?`<div class="row"><span>Barang</span><span>📦 ${esc(o.parcel.jenisN)} · nilai diisytihar RM${(+o.parcel.nilai||0).toFixed(2)}<br><small>Semak bungkusan & ambil gambar semasa ambil. Jangan buka bungkusan.</small></span></div>`:''}
   ${o.tb?`<div class="row tb-row"><span>🛍️ Tolong Belikan</span><span><b>${esc(o.tb.kedai)}</b><br>${(o.tb.list||[]).map(x=>'• '+esc(x.n)+(x.q?' ('+esc(x.q)+')':'')).join('<br>')}<br><b>Had belanja RM${(+o.tb.had).toFixed(2)}</b> · Jika tiada: ${esc(o.tb.gantiN)}${o.tb.prepaid?`<br>🛡️ <b>Pelanggan sudah bayar kepada MYRIDERKU.</b> Beli guna wang anda ≤ had, hantar resit — dibayar balik ke wallet selepas pelanggan sahkan (atau automatik 30 minit). Jangan kutip wang barang.`:''}${o.tb.resit?`<br>🧾 Resit dihantar: <b>RM${(+o.tb.resit.rm).toFixed(2)}</b>`:''}${o.tb.tuntut?`<br>💰 Bayaran balik barang: <b>${o.tb.tuntut.state==='dibayar'?'RM'+(+o.tb.tuntut.rider).toFixed(2)+' masuk wallet ✓':o.tb.tuntut.state==='adu'?'dibekukan — pelanggan lapor masalah, Pasukan menyemak':'menunggu pengesahan pelanggan'}</b>`:''}</span></div>`:''}
   <div class="row"><span>Bayaran</span><span>${payTxt(o)}</span></div>

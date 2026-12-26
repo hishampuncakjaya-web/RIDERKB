@@ -324,6 +324,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const parts = (o.pay !== 'cash' && +o.riders > 1) ? Math.min(5, Math.round(+o.riders)) : 1;   // 🍱 pukal: beberapa rider (bayar online sahaja)
     const order = {
       ref: 'RKB-' + orderId.slice(0, 4).toUpperCase(), createdAt: Date.now(), status: 'baru', customerUid: o.customerUid,
+      mkItems: Object.values(o.items || {}).slice(0, 40).map((x) => ({ n: text(x.n, 60), q: +x.q || 0 })),   // 🧾 senarai barang untuk Rider (nama & bilangan sahaja, TIADA harga)
       service: o.borong ? 'Bungkusan / Pos' : 'Tapau Makanan', vehicle: veh, marketplace: Object.assign({ vendorUid, ref: o.ref }, parts > 1 ? { oid: orderId, part: 1, parts } : {}),
       pick: { lat: +sh.lat, lng: +sh.lng, addr: text(sh.name + (sh.addr ? ', ' + sh.addr : ''), 200) },
       drop: { lat: +o.lat, lng: +o.lng, addr: text(o.addr, 200) },
