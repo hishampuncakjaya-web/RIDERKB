@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# MYRIDERKU — Deploy Firebase Hosting SAHAJA (frontend) ke commit v96-384.
+# TIDAK menyentuh: Realtime Database Rules, data, Functions, API Vercel, Billplz, wallet atau tetapan harga.
+# Aliran selamat: rekod versi LIVE (titik rollback) → bina _site → PRATONTON + ujian → Tuan semak di telefon → terbit → uji LIVE → rollback automatik jika gagal.
+# Cara jalan (Google Cloud Shell, log masuk dengan akaun pemilik projek):
+#   curl -fsSLo golive.sh https://raw.githubusercontent.com/hishampuncakjaya-web/RIDERKB/claude/myriderku-customer-app-30q7uj/docs/deploy/golive-hosting-v96-384.sh && bash golive.sh
+set -Eeuo pipefail
+export CLOUDSDK_CORE_DISABLE_PROMPTS=1
+PROJECT="riderkb-fe7e1"
+SITE="riderkb-fe7e1"
+REPO="https://github.com/hishampuncakjaya-web/RIDERKB.git"
+BRANCH="claude/myriderku-customer-app-30q7uj"
+COMMIT="d6951766677ffa0552ba1f4163b16cda6efe4771"
+SWVER="myriderku-v96-384"
+CHANNEL="semak-v96-384"
+DIR="$HOME/myriderku-v96"
+say(){ printf '\n▶ %s\n' "$*"; }
+stop(){ printf '\n✖ DIHENTIKAN: %s\n' "$*" >&2; exit 1; }
+
+say "1/7 Semak akses Google Cloud & Firebase"
+gcloud config set project "$PROJECT" >/dev/null
+gcloud projects describe "$PROJECT" >/dev/null 2>&1 || stop "Akaun Google ini tiada akses kepada projek $PROJECT. Log masuk dengan akaun pemilik projek."
+if command -v firebase >/dev/null 2>&1; then FB=(firebase); else FB=(npx -y firebase-tools@14); fi
+"${FB[@]}" projects:list >/dev/null 2>&1 || { "${FB[@]}" login --no-localhost || stop "Log masuk Firebase gagal."; }
+TOKEN="$(gcloud auth print-access-token --quiet)"; [ -n "$TOKEN" ] || stop "Token Google tidak diperoleh."
+
+say "2/7 Ambil kod commit $COMMIT"
+if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q origin "$BRANCH"; else git clone -q --branch "$BRANCH" "$REPO" "$DIR"; fi
+git -C "$DIR" checkout -q --detach "$COMMIT" || stop "Commit $COMMIT tidak ditemui."
+cd "$DIR"
+[ "$(git rev-parse HEAD)" = "$COMMIT" ] || stop "Commit yang diperiksa tidak sepadan."
+grep -q "$SWVER" sw.js || stop "sw.js bukan $SWVER."
+grep -q '__v93' v81-callables.js || stop "Jambatan V93 tiada."
+grep -q 'myriderku-backend.vercel.app' firebase-config.js || stop "firebase-config.js tidak menunjuk ke API Vercel."
+echo "Commit: $(git rev-parse --short HEAD) · versi app: $SWVER"
+
+say "3/7 Rekod versi Hosting LIVE semasa (titik rollback)"
+PREV="$(curl -fsS -H "Authorization: Bearer $TOKEN" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live" | python3 -c 'import sys,json; print(json.load(sys.stdin)["release"]["version"]["name"])')" || stop "Tidak dapat membaca versi LIVE. Tiada perubahan dibuat."
+echo "Versi LIVE sebelum deploy: $PREV"
+echo "$PREV" > "$HOME/myriderku-rollback-sebelum-v96-384.txt"
+
+say "4/7 Bina _site (kekalkan fail & konfigurasi Hosting LIVE yang tiada dalam repo)"
+node .github/deploy/build-hosting.mjs
+
+say "5/7 Deploy PRATONTON (LIVE belum berubah) & ujian automatik"
+PJSON="$("${FB[@]}" hosting:channel:deploy "$CHANNEL" --expires 2d --project "$PROJECT" --config firebase.hosting.deploy.json --json)"
+PURL="$(printf '%s' "$PJSON" | python3 -c 'import sys,json; d=json.load(sys.stdin)["result"]; print(next(iter(d.values()))["url"])')" || stop "URL pratonton tidak diperoleh. LIVE tidak berubah."
+node .github/deploy/smoke.mjs "$PURL" || stop "Ujian pratonton gagal. LIVE TIDAK diubah."
+echo
+echo "════════════════════════════════════════════════════════"
+echo " PRATONTON SIAP (LIVE belum berubah):"
+echo "   $PURL/index.html"
+echo "   $PURL/customer.html   $PURL/vendor.html"
+echo "   $PURL/rider.html      $PURL/admin-pro.html"
+echo " Buka di telefon dan semak: laci, skrin log masuk, footer."
+echo "════════════════════════════════════════════════════════"
+read -r -p "Taip YA untuk terbitkan ke LIVE (lain-lain = batal): " OK </dev/tty || OK=""
+[ "$OK" = "YA" ] || stop "Dibatalkan oleh Tuan. LIVE tidak diubah. Pratonton tamat sendiri dalam 2 hari."
+
+say "6/7 Terbitkan Firebase Hosting SAHAJA"
+"${FB[@]}" deploy --only hosting --project "$PROJECT" --config firebase.hosting.deploy.json --message "MYRIDERKU $SWVER ($COMMIT)" --non-interactive || stop "Deploy Hosting gagal. LIVE kekal versi lama. Rules, Functions, API dan Billplz tidak disentuh."
+
+say "7/7 Uji LIVE"
+if node .github/deploy/smoke.mjs "https://$SITE.web.app" && curl -fsS "https://$SITE.web.app/sw.js" | grep -q "$SWVER"; then
+  echo
+  echo "✅ BERJAYA: Firebase Hosting LIVE kini $SWVER (commit $(git rev-parse --short HEAD))."
+  echo "Rules: TIDAK DIUBAH | Functions: TIDAK DIUBAH | API Vercel: TIDAK DIUBAH | Billplz: TIDAK DIUBAH"
+  echo "Jika perlu undur: versi sebelum disimpan dalam ~/myriderku-rollback-sebelum-v96-384.txt"
+else
+  echo "Ujian LIVE gagal — undur Hosting ke versi sebelum: $PREV" >&2
+  curl -fsS -X POST -H "Authorization: Bearer $(gcloud auth print-access-token --quiet)" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live/releases?versionName=$PREV" >/dev/null || stop "Rollback automatik gagal. Versi sebelum: $PREV (Firebase Console → Hosting → Release history → Rollback)."
+  stop "Ujian LIVE gagal; Hosting sudah diundurkan ke versi sebelum."
+fi
