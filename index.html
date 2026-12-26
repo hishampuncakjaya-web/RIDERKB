@@ -95,7 +95,10 @@ a{color:inherit}img{max-width:100%;display:block}
 .doorh{font-size:13px;font-weight:800;color:var(--mut);margin:0 0 8px;text-transform:uppercase;letter-spacing:.6px}
 .why{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .wc{border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff}
-.wc .ic{background:var(--gl);border:0;margin-bottom:10px}
+.wc .ic{background:var(--gl);border:0;flex:none}
+.wc>summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}.wc>summary::-webkit-details-marker{display:none}
+.wc-tx{flex:1;min-width:0}.wc-tx b{margin:0!important}.wc-tx small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}.wc[open] .wc-tx small{display:none}
+.wc-ch{flex:none;color:#98A2B3;font-size:22px;transition:transform .2s}.wc[open] .wc-ch{transform:rotate(90deg)}.wc[open]>summary{margin-bottom:12px}.why{align-items:start}
 .wc b{display:block;font-size:17px;margin-bottom:8px;color:#4A0B13}
 .wc ul{margin:0;padding:0;list-style:none;display:grid;gap:7px}.wc li{font-size:14.5px;line-height:1.4;padding-left:20px;position:relative;color:#2d3748}
 .wc li::before{content:'';position:absolute;left:2px;top:6px;width:9px;height:5px;border-left:2.5px solid var(--g);border-bottom:2.5px solid var(--g);transform:rotate(-45deg)}
@@ -182,16 +185,20 @@ a{color:inherit}img{max-width:100%;display:block}
 #ciri .ct-h h3{margin:0 0 4px}#ciri .ct-h p{margin:0 0 12px;color:var(--mut)}
 .ct-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}.ct-tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:700 13px Inter,system-ui;cursor:pointer;color:var(--ink)}
 .ct-tabs button.on{background:var(--g);border-color:var(--g);color:#fff}
-.ct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.ct-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 2px rgba(13,27,46,.04)}
-.ct-t{display:flex;align-items:center;gap:8px;font:800 13px Inter,system-ui;color:var(--gd);text-transform:uppercase;letter-spacing:.02em}.ct-i{font-size:22px}
-.ct-hook{font:900 19px/1.25 Inter,system-ui;color:var(--ink)}.ct-m{color:var(--mut);font-size:14px}.ct-s{font-size:14px;color:var(--ink);font-weight:600}
+.ct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}
+.ct-card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(13,27,46,.04);overflow:hidden}
+.ct-sum{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}.ct-sum::-webkit-details-marker{display:none}
+.ct-sum .ct-i{flex:none;width:42px;height:42px;border-radius:13px;background:#FFF1EC;display:flex;align-items:center;justify-content:center}.ct-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ct-ch{flex:none;color:#98A2B3;font-size:22px;transition:transform .2s}.ct-card[open] .ct-ch{transform:rotate(90deg)}
+.ct-body{display:flex;flex-direction:column;gap:8px;padding:0 16px 16px}.ct-body .ct-m{background:#FFF7F2;border-left:3px solid #F97316;border-radius:10px;padding:9px 11px}
+.ct-t{display:flex;align-items:center;gap:8px;font:800 12px Inter,system-ui;color:var(--gd);text-transform:uppercase;letter-spacing:.02em}.ct-i{font-size:22px}
+.ct-hook{font:800 16px/1.3 Inter,system-ui;color:var(--ink)}.ct-m{color:var(--mut);font-size:14px}.ct-s{font-size:14px;color:var(--ink);font-weight:600}
 .ct-a{display:flex;gap:8px;margin-top:auto;padding-top:4px}.ct-cta{flex:1;text-align:center;background:var(--g);color:#fff;border-radius:12px;padding:11px;font:800 14px Inter,system-ui;text-decoration:none}
 .ct-sh{border:1px solid var(--line);background:#fff;border-radius:12px;width:46px;font-size:18px;cursor:pointer}
 .ct-more{margin-top:12px;border:0;background:var(--gl);color:var(--gd);border-radius:12px;padding:11px 16px;font:800 14px Inter,system-ui;cursor:pointer}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
-<script src="mrk-copy.js?v=6"></script><script src="mrk-percaya.js?v=3" defer></script><script src="mrk-lang.js?v=5"></script><script src="firebase-config.js"></script><script src="mrk-ciri.js?v=7"></script><script src="mrk-waktu.js?v=1"></script><script src="mrk-langsung.js?v=1"></script>
+<script src="mrk-copy.js?v=6"></script><script src="mrk-percaya.js?v=3" defer></script><script src="mrk-lang.js?v=6"></script><script src="firebase-config.js"></script><script src="mrk-ciri.js?v=8"></script><script src="mrk-waktu.js?v=1"></script><script src="mrk-langsung.js?v=1"></script>
 <link rel="stylesheet" href="mrk-fon.css?v=1">
 </head>
 <body>
@@ -245,9 +252,9 @@ a{color:inherit}img{max-width:100%;display:block}
 <section class="sec" id="tentang"><div class="wrap">
  <h3>Kenapa orang pilih MYRIDERKU?</h3><p class="sub">Penat keluar beli sendiri. Kedai sedap tapi tiada siapa tahu. Rider menunggu job yang tak menentu. Kita semua pernah lalui. MYRIDERKU menyatukan pelanggan, peniaga dan rider tempatan dalam satu platform — semua pihak untung.</p>
  <div class="why">
-  <div class="wc"><span class="ic"><svg><use href="#i-cart"/></svg></span><b>Untuk Pelanggan</b><ul><li>Kedai tempatan berdekatan dalam satu app</li><li>Jejak rider anda secara langsung di peta</li><li>Bayar online atau tunai</li></ul><a class="lnk" href="customer-shop.html">Lihat kedai →</a></div>
-  <div class="wc"><span class="ic"><svg><use href="#i-shop"/></svg></span><b>Untuk Peniaga</b><ul><li>Kedai online anda sendiri, siap dengan menu</li><li>Pautan &amp; kod QR promosi untuk dikongsi</li><li>Rider tempatan menghantar pesanan anda</li></ul><a class="lnk" href="vendor.html">Buka kedai →</a></div>
-  <div class="wc"><span class="ic"><svg><use href="#i-moto"/></svg></span><b>Untuk Rider</b><ul><li>Pilih masa kerja anda sendiri</li><li>Semua tip pelanggan milik anda</li><li>Pendapatan terus ke Wallet dalam app</li></ul><a class="lnk" href="rider.html">Jadi rider →</a></div>
+  <details class="wc"><summary><span class="ic"><svg><use href="#i-cart"/></svg></span><span class="wc-tx"><b>Untuk Pelanggan</b><small>Penat keluar beli sendiri?</small></span><span class="wc-ch" aria-hidden="true">›</span></summary><ul><li>Kedai tempatan berdekatan dalam satu app</li><li>Jejak rider anda secara langsung di peta</li><li>Bayar online atau tunai</li></ul><a class="lnk" href="customer-shop.html">Lihat kedai →</a></details>
+  <details class="wc"><summary><span class="ic"><svg><use href="#i-shop"/></svg></span><span class="wc-tx"><b>Untuk Peniaga</b><small>Kedai sedap tapi tiada siapa tahu?</small></span><span class="wc-ch" aria-hidden="true">›</span></summary><ul><li>Kedai online anda sendiri, siap dengan menu</li><li>Pautan &amp; kod QR promosi untuk dikongsi</li><li>Rider tempatan menghantar pesanan anda</li></ul><a class="lnk" href="vendor.html">Buka kedai →</a></details>
+  <details class="wc"><summary><span class="ic"><svg><use href="#i-moto"/></svg></span><span class="wc-tx"><b>Untuk Rider</b><small>Job tak menentu setiap hari?</small></span><span class="wc-ch" aria-hidden="true">›</span></summary><ul><li>Pilih masa kerja anda sendiri</li><li>Semua tip pelanggan milik anda</li><li>Pendapatan terus ke Wallet dalam app</li></ul><a class="lnk" href="rider.html">Jadi rider →</a></details>
  </div>
 </div></section>
 
@@ -332,6 +339,7 @@ a{color:inherit}img{max-width:100%;display:block}
  var H={wa:'https://wa.me/?text='+e(M),fb:'https://www.facebook.com/sharer/sharer.php?u='+e(U),tg:'https://t.me/share/url?url='+e(U)+'&text='+e(T)};
  document.querySelectorAll('[data-sh]').forEach(function(a){var k=a.getAttribute('data-sh');if(H[k])a.href=H[k];else a.addEventListener('click',function(){var sp=a.querySelector('span'),done=function(){sp.textContent='Pautan disalin';setTimeout(function(){sp.textContent='Salin pautan'},2000)};if(navigator.clipboard)navigator.clipboard.writeText(U).then(done,function(){prompt('Salin pautan ini:',U)});else prompt('Salin pautan ini:',U)})});
  document.querySelectorAll('[data-share]').forEach(function(b){b.addEventListener('click',function(){if(navigator.share)navigator.share({title:'MYRIDERKU',text:T,url:U}).catch(function(){});else{var k=document.getElementById('kongsi');k.scrollIntoView({behavior:'smooth'})}})});
+ try{ if(matchMedia('(min-width:901px)').matches) document.querySelectorAll('details.wc').forEach(function(d){d.open=true}); }catch(_){}   /* skrin lebar: laci peranan terbuka */
  var p=document.getElementById('pasang');
  document.querySelectorAll('a[href="#pasang"]').forEach(function(a){a.addEventListener('click',function(){p.open=true})});
  var L=[].slice.call(document.querySelectorAll('.nav a[href^="#"]'));if(!('IntersectionObserver' in window))return;

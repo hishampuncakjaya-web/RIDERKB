@@ -17,7 +17,7 @@
     'Untuk Pelanggan': 'For Customers', 'Kedai tempatan berdekatan dalam satu app': 'Nearby local shops in one app', 'Jejak rider anda secara langsung di peta': 'Track your rider live on the map',
     'Bayar online atau tunai': 'Pay online or cash', 'Lihat kedai →': 'See shops →', 'Untuk Peniaga': 'For Businesses', 'Kedai online anda sendiri, siap dengan menu': 'Your own online shop, complete with a menu',
     'Pautan & kod QR promosi untuk dikongsi': 'Promo links & QR codes to share', 'Rider tempatan menghantar pesanan anda': 'Local riders deliver your orders', 'Buka kedai →': 'Open a shop →',
-    'Untuk Rider': 'For Riders', 'Pilih masa kerja anda sendiri': 'Choose your own working hours', 'Semua tip pelanggan milik anda': 'All customer tips are yours',
+    'Untuk Rider': 'For Riders', 'Penat keluar beli sendiri?': 'Tired of going out to buy it yourself?', 'Kedai sedap tapi tiada siapa tahu?': 'Great shop, but nobody knows about it?', 'Job tak menentu setiap hari?': 'Jobs unpredictable every day?', 'Pilih masa kerja anda sendiri': 'Choose your own working hours', 'Semua tip pelanggan milik anda': 'All customer tips are yours',
     'Pendapatan terus ke Wallet dalam app': 'Earnings go straight to your in-app Wallet', 'Jadi rider →': 'Become a rider →',
     'Pelbagai Kategori Perniagaan': 'Many Business Categories', 'Bukan sekadar makanan. Pelbagai jenis perniagaan boleh menyertai MYRIDERKU.': 'Not just food. All kinds of businesses can join MYRIDERKU.',
     'Lihat Semua Kedai →': 'See All Shops →', 'Makanan & Minuman': 'Food & Drinks', 'Runcit & Mini Mart': 'Grocery & Mini Mart', 'Kecantikan & Penjagaan Diri': 'Beauty & Personal Care',

@@ -193,9 +193,10 @@
           + '<div class="ct-tabs" role="tablist">' + roles.map(function (r) { return '<button type="button" role="tab" aria-selected="' + (r[0] === cur) + '" class="' + (r[0] === cur ? 'on' : '') + '" data-ctr="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div>'
           + '<div class="ct-grid">' + show.map(function (c, i) {
             var x = tx(c);
-            return '<article class="ct-card" id="ct-' + esc(c[0]) + '"><div class="ct-t"><span class="ct-i">' + c[2] + '</span>' + esc(x[0]) + '</div><div class="ct-hook">' + esc(hook(c, i)) + '</div>'
-              + (x[2] ? '<div class="ct-m">😩 ' + esc(x[2]) + '</div>' : '') + '<div class="ct-s">✅ ' + esc(x[3]) + '</div>'
-              + '<div class="ct-a"><a class="ct-cta" href="' + esc(link(c)) + '">' + esc(x[4]) + ' →</a><button type="button" class="ct-sh" data-cts="' + esc(c[0]) + '" aria-label="' + (isEN() ? 'Share ' : 'Kongsi ') + esc(x[0]) + '">📤</button></div></article>';
+            /* Laci: tertutup = ikon + tajuk + Hook; dibuka = Masalah → Relatable → Penyelesaian → CTA */
+            return '<details class="ct-card" id="ct-' + esc(c[0]) + '"><summary class="ct-sum"><span class="ct-i">' + c[2] + '</span><span class="ct-tx"><span class="ct-t">' + esc(x[0]) + '</span><span class="ct-hook">' + esc(hook(c, i)) + '</span></span><span class="ct-ch" aria-hidden="true">›</span></summary><div class="ct-body">'
+              + (x[2] ? '<div class="ct-m">😩 ' + esc(x[2]) + ' ' + (isEN() ? 'Many of us have been there.' : 'Ramai yang rasa begini.') + '</div>' : '') + '<div class="ct-s">✅ ' + esc(x[3]) + '</div>'
+              + '<div class="ct-a"><a class="ct-cta" href="' + esc(link(c)) + '">' + esc(x[4]) + ' →</a><button type="button" class="ct-sh" data-cts="' + esc(c[0]) + '" aria-label="' + (isEN() ? 'Share ' : 'Kongsi ') + esc(x[0]) + '">📤</button></div></div></details>';
           }).join('') + '</div>'
           + (L.length > 6 && !all ? '<button type="button" class="ct-more" data-ctm="1">' + esc(u.all.replace('{n}', L.length)) + '</button>' : '');
       };
@@ -209,7 +210,7 @@
         else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { s.textContent = '✓'; }, function () {});
       };
       var sec = box.closest ? box.closest('section') : null; if (sec) sec.hidden = false; box.hidden = false; draw();
-      ticker(on, function (c) { cur = c[1]; all = true; draw(); var el = document.getElementById('ct-' + c[0]); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      ticker(on, function (c) { cur = c[1]; all = true; draw(); var el = document.getElementById('ct-' + c[0]); if (el) el.open = true; if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     });
   }
   g.MRKCiri = { CIRI: CIRI, DALAMAN: DALAMAN, EN: EN, mount: mount };
