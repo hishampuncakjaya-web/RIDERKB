@@ -83,7 +83,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     }
     rm += rmB;
     for (const [id, x] of Object.entries(outs)) {
-      if (!/^pulang_/.test(id)) { const o = await val('orders/' + id); if (!o || ['batal', 'ditolak'].includes(o.status)) continue; }
+      if (!/^pulang_/.test(id)) { const o = await val(x.v ? 'vorders/' + x.v + '/' + x.o : 'orders/' + id); if (!o || ['batal', 'ditolak'].includes(o.status)) continue; }
       rm -= +x.rm || 0; log.push({ id, rm: -x.rm, at: x.at, t: /^pulang_/.test(id) ? 'Pulang ke bank · ' + (x.state === 'selesai' ? 'selesai' : 'diproses') : 'Digunakan' });
     }
     return { rm: Math.max(0, r2(rm)), log: log.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 30) };
@@ -103,6 +103,21 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       await db.ref('tbKredit/' + uid + '/out/' + orderId).set({ rm: r2(rm), at: Date.now() });
     });
   }
+
+  /** 🪙 Beli Guna Baki (suis beliGunaBaki): tolak kredit SEDIA ADA untuk pesanan kedai yang SUDAH wujud. Kunci per vendor+pesanan.
+      Pesanan batal/ditolak/tamat tempoh → kredit bebas semula (lihat baki()). Baki bayaran tidak boleh tinggal antara RM0 dan RM1. */
+  async function gunaKedai(uid, vendorUid, orderId, due) {
+    if (!(due > 0) || !(await feat.isOn('beliGunaBaki'))) return 0;
+    let use = 0;
+    await kunci(uid, async () => {
+      use = r2(Math.min((await baki(uid)).rm, due));
+      if (use < due && due - use < 1) use = r2(due - 1);
+      if (!(use > 0)) { use = 0; return; }
+      await db.ref('tbKredit/' + uid + '/out/mk_' + vendorUid + '_' + orderId).set({ rm: use, at: Date.now(), v: vendorUid, o: orderId });
+    });
+    return use;
+  }
+  const lepasKedai = (uid, vendorUid, orderId) => db.ref('tbKredit/' + uid + '/out/mk_' + vendorUid + '_' + orderId).remove();
 
   /** Rider tanda Selesai (pesanan bayar dahulu): mula tempoh pengesahan pelanggan 30 minit. */
   async function onSelesai(orderId) {
@@ -247,5 +262,5 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     }
     throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
   };
-  return { api, forOrder, noteShop, SVC, guna, onSelesai, proses, baki };
+  return { api, forOrder, noteShop, SVC, guna, gunaKedai, lepasKedai, onSelesai, proses, baki };
 };

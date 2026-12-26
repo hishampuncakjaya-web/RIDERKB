@@ -224,13 +224,36 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (deps.cabutan && d.cab) await deps.cabutan.noteAff(orderId, d.cab, vendorUid, uid);   // 🎁 Cabutan Affiliate: rekod pautan sahaja (tiada kesan kewangan)
     if (paff) await db.ref('paffOrders/' + orderId).set({ uid: paff.uid, code: paff.code, sen: paff.sen, vendorUid, self: paff.self || null, vd: paff.vd || null, at: now });
     await custGuard.record(db, uid, orderId, 'm', pay, vendorUid);
+    /* 🪙 Beli Guna Baki: selepas pesanan wujud. Harga, markup & bahagian Vendor tidak berubah — hanya amaun perlu dibayar berkurang. */
+    if (d.gunaBaki === true && od.payHold && deps.baki && !ebIn && !sv && !bo && !pk && !hd) {
+      const due = od.payment.amountDue;
+      let kredit = 0;
+      try { kredit = await deps.baki.guna(uid, vendorUid, orderId, due); } catch (e) { console.error('gunaBaki', orderId, e.message); }
+      if (kredit > 0) {
+        let set = false;
+        await tx(db.ref('vorders/' + vendorUid + '/' + orderId), (o) => {
+          set = false;
+          if (o === null) return null;
+          if (!o.payHold || o.paymentStatus === 'paid' || o.kredit || !o.payment || o.payment.amountDue !== due) return;
+          o.kredit = kredit; o.payment = Object.assign({}, o.payment, { amountDue: r2(due - kredit) }); set = true; return o;
+        });
+        if (!set) await deps.baki.lepas(uid, vendorUid, orderId);
+        else {
+          od.kredit = kredit; od.payment.amountDue = r2(due - kredit);
+          if (od.payment.amountDue <= 0) {
+            const rel = await deps.baki.release(orderId, vendorUid);
+            if (rel && rel.out === 'ok') return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0, kredit, payment: { status: 'verified_kredit', amountDue: 0 } };
+          }
+        }
+      }
+    }
     if (od.payHold && ebIn) {
       const rel = await deps.ebaucar.release(orderId, vendorUid);
       if (rel && rel.out === 'ok') { await deps.ebaucar.paid(ebIn.kod, orderId, od.payment.amountDue); return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0, ebaucar: true, payment: { status: 'verified_ebaucar', amountDue: od.payment.amountDue } }; }
     }
     if (od.payHold) {
       await db.ref('payQueue/' + orderId).set({ kind: 'kedai', vendorUid, at: now, payBy: od.payment.payBy });
-      return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0, payment: { status: od.payment.status, amountDue: od.payment.amountDue, payBy: od.payment.payBy } };
+      return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0, ...(od.kredit ? { kredit: od.kredit } : {}), payment: { status: od.payment.status, amountDue: od.payment.amountDue, payBy: od.payment.payBy } };
     }
     return { ok: true, orderId, ref: od.ref, total: od.total, fee: od.fee || 0 };
   };

@@ -68,7 +68,7 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
       if (o.pay !== 'online') throw new HttpsError('failed-precondition', 'Pesanan ini bukan bayaran dalam talian.');
       if (o.paymentStatus === 'paid') throw new HttpsError('already-exists', 'Pesanan ini telah dibayar.');
       if (['batal', 'ditolak'].includes(o.status)) throw new HttpsError('failed-precondition', 'Pesanan telah dibatalkan.');
-      return { sen: fin.toSen(r2(o.total + (o.small || 0) + (o.fee || 0))), ref: { orderId: id, vendorUid: v }, label: 'Pesanan kedai ' + (o.ref || id) };
+      return { sen: fin.toSen(r2(o.total + (o.small || 0) + (o.fee || 0) - (+o.kredit || 0))), ref: { orderId: id, vendorUid: v }, label: 'Pesanan kedai ' + (o.ref || id) };
     }
     if (d.purpose === 'topup') {
       const role = d.role === 'vendor' ? 'vendor' : 'rider';

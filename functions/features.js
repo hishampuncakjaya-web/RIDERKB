@@ -173,6 +173,8 @@ const FEATURES = [
     needs: 'Tambang, upah, komisen & wallet tidak berubah. Rider perlu hidupkan lokasi untuk nampak pesanan baharu. Admin masih nampak semua pesanan.' },
   { k: 'posVendor', label: '📦 Pos ke Negeri Lain (Vendor pos sendiri guna akaun kurier seperti EasyParcel; pelanggan bayar online caj pos kedai; selesai bila pelanggan tekan Diterima atau auto 7 hari)', built: true, def: false,
     needs: 'Formula komisen tidak berubah. Caj pos 100% kepada Vendor (entri ledger vendor_postage). Bayaran online sahaja. MYRIDERKU tidak keluar modal.' },
+  { k: 'beliGunaBaki', label: '🪙 Beli Guna Baki (pelanggan guna kredit sedia ada daripada Tolong Belikan untuk pesanan kedai, bayar online; tiada tambah nilai, tiada pindahan)', built: true, def: false,
+    needs: 'Harga, markup, komisen & bahagian Vendor tidak berubah. Kredit ialah wang yang sudah dibayar pelanggan kepada MYRIDERKU. Kredit kekal jika pesanan batal.' },
   { k: 'hantarBerkumpulan', label: '🧺 Hantar Berkumpulan (job baharu dari kedai yang sama ditawarkan dahulu kepada Rider yang masih di kedai; lencongan pelanggan maks 2 km; maks 2 job aktif seorang)', built: true, def: false,
     needs: 'Tambang, upah setiap job, komisen & wallet tidak berubah. Bila HIDUP, Rider dihadkan 2 job aktif pada satu masa.' },
   { k: 'skorPercaya', label: '🛡️ Skor Kepercayaan Pelanggan (Rider lapor dengan bukti; Admin sahkan; akaun berisiko bayar online sahaja buat sementara; lencana Pelanggan dipercayai untuk Rider)', built: true, def: false,
@@ -242,7 +244,6 @@ const FEATURES = [
     needs: 'Sudah dibina. Dikira dari pesanan selesai sebenar; kad boleh dikongsi ke WhatsApp. Tiada wang atau kadar komisen dipaparkan.' },
   { k: 'pindahWang', label: 'Pindah Wang', built: false, needs: 'Belum dibina — perlu polisi, keselamatan & kelulusan Pengasas.' },
   { k: 'modalPusingan', label: 'Modal Pusingan', built: false, needs: 'Belum dibina — perlu polisi kewangan & keperluan undang-undang.' },
-  { k: 'beliGunaBaki', label: 'Beli Guna Baki Wallet', built: false, needs: 'Belum dibina — perlu rekonsiliasi ledger & kelulusan Pengasas.' },
   { k: 'ridePenumpang', label: 'Ride Penumpang', built: false, needs: 'Belum dibina — menunggu keputusan D5.' },
   { k: 'iklanBerbayar', label: 'Iklan Berbayar', built: false, needs: 'Sudah diganti oleh 📣 Iklan Kedai, ⭐ Iklan Tonjol Pasar dan Iklan Jejak — hidupkan suis-suis tersebut.' }
 ];
