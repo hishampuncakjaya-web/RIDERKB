@@ -17,7 +17,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
 .sw{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px}
 .sw h3{margin:0 0 3px;font-size:14.5px;color:var(--navy)}.pill{display:inline-block;font:800 11px system-ui;border-radius:20px;padding:3px 9px;margin-left:6px;vertical-align:middle}
 .p-on{background:#e3f6ea;color:#11683a}.p-off{background:#fde8e8;color:var(--red)}.p-soon{background:#fff3cf;color:#7a5b00}.p-lock{background:#eceff5;color:#5f6b7f}
-.ci-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}.ci-tab{flex:0 0 auto;border:1px solid #E5D9D6;background:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-weight:700;font-size:13px}.ci-tab.on{background:#C8102E;color:#fff;border-color:#C8102E}.ci-tab b{margin-left:4px}.ci-h{font-weight:900;font-size:14px;margin:14px 0 6px;color:#7A1020}.pill.p-new{background:#FFF4D6;color:#8A5A00}.sw .ds{font-size:13px;color:#374151;margin:4px 0 2px}
+.ci-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}.ci-tab{flex:0 0 auto;border:1px solid #E5D9D6;background:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-weight:700;font-size:13px}.ci-tab.on{background:#C8102E;color:#fff;border-color:#C8102E}.ci-tab b{margin-left:4px}.ci-h{font-weight:900;font-size:14px;margin:14px 0 6px;color:#7A1020}.pill.p-new{background:#FFF4D6;color:#8A5A00}.sw .ds{font-size:13px;color:#374151;margin:4px 0 2px}.ci-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}.ci-cat{flex:0 0 auto;border:1px solid #D9DEE8;background:#F6F8FC;border-radius:12px;padding:7px 11px;font:inherit;font-weight:700;font-size:12.5px;color:#1F2A44}.ci-cat.on{background:#1F2A44;color:#fff;border-color:#1F2A44}.ci-cat b{margin-left:4px;opacity:.75}.ci-h{display:flex;justify-content:space-between;align-items:center;background:#FFF6F4;border:1px solid #F2D9D3;border-radius:12px;padding:9px 12px;cursor:pointer;user-select:none}.ci-h small{font-weight:700;color:#6B7280}.ci-h .chev{transition:transform .2s}.ci-h.tutup .chev{transform:rotate(-90deg)}
 </style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-console-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-info.js?v=2" defer></script>
@@ -79,22 +79,42 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     return '<div class="sw" data-row="'+esc(f.k)+'"><div><h3>'+esc(nm)+pill+'</h3>'+(ds?'<div class="ds">'+esc(ds)+'</div>':'')+'<div class="mut">'+esc(f.needs)+(f.at?' · Diubah '+esc(dt(f.at)):'')+'</div></div><div'+(f.k==='superGerai'&&f.on?' style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"':'')+'>'+btn+(f.k==='superGerai'&&f.on?'<button class="btn" data-sgnow="1" type="button" style="margin-top:6px">🔄 Kira sekarang</button>':'')+(f.k==='modRamadan'?'<button class="btn" data-ramset="1" type="button" style="margin-top:6px;display:block">⚙️ Tetapan Ramadan</button>':'')+'</div></div>';
   }
   /* Paparan mudah: ringkasan, tab tapis & carian — Admin tidak perlu mencari ciri satu persatu. */
-  var ALL=[], TAB='semua', QS='';
+  var ALL=[], TAB='semua', QS='', CAT='semua', TUTUP={};
+  var KAT=[['wang','💰 Wang & Bayaran'],['pelanggan','🛍️ Pelanggan & Tempahan'],['rider','🛵 Rider'],['kedai','🏪 Vendor & Kedai'],['pasar','🛒 Pasar'],['tumbuh','🚀 Jemput & Pertumbuhan'],['ganjaran','🎁 Ganjaran & Acara'],['komuniti','👥 Komuniti & Sosial'],['sistem','⚙️ Sistem, Keselamatan & WhatsApp'],['lain','📦 Lain-lain']];
+  var CN={}; KAT.forEach(function(k){ CN[k[0]]=k[1]; TUTUP[k[0]]=true; });   // lalai: semua kategori tertutup — Admin nampak 9 tajuk dahulu
+  var KM={wang:'bayaranOnline pengeluaran topup padanBayar ebaucarHadiah pindahWang modalPusingan beliGunaBaki iklanBerbayar tolongBayarDahulu',
+    pelanggan:'troliTertinggal pesanBersama pesananBerulang tambahSekali menuHarian profilRumah cadanganKonteks jadualPesanan modRamadan tempahanPukal anggaranSampai modMudahAkses petaKedai pelanMakan menuKegemaran petunjukLokasi appDwibahasa cariSuara resitRasmi bajetSaya riderKegemaran untukAnda kamiRindu bilaBuka hantarHadiah sumbangHidangan aktivitiSaya tempahJadual tempahLangkah homeRingkas homeFokus waktuOperasi batalTanpaRider hantarBarang tolongBelikan servisRumah titikAmbil ridePenumpang beliBeramai',
+    rider:'riderOS riderBertugas panduanOnline petaPermintaan zonSibuk jagaMotor peringatanPenting selamatPulang kongsiSyif riderAktif riderStandby kenderaanKereta hantarBerkumpulan perjalananRider prestasi nilaiRiderVendor',
+    kedai:'flashSale baucarKedai superGerai skorKualiti lencanaPantas pesananDibaca jawapanKedai tanpaPlastik akademiVendor penandaAras ramalanSibuk rehatKedai masaSedia posterHarian lencanaKedai hadPesanan tagMakanan setCombo waktuNiaga laporanMingguan siaranKedai langgananKedai iklanKedai vendorPro videoKilat pesanKaunter jaminanTepat cegahTuntutan kadCop',
+    pasar:'pasar iklanPasar pasarBorong',
+    tumbuh:'kedaiDicari sokongKedai jemputKategori jemputPlaces notisJemput jemputPeniaga kadViral cabaranKawasan iklanJejak hot24 kadQr jemputDekat rajaJemput rajaJemputRider janaPendapatan',
+    ganjaran:'cabutanBertuah cabutanAcara misiHarian checkinGame ganjaranVip wrapped',
+    komuniti:'komuniti ikutiKedai pasukan lencana gambarKomuniti stori ulasanPesanan cabaran undian komunitiKawasan kegiatanSosial beritaKawasan kotakCadangan sebarGembira',
+    sistem:'pushTelefon pusatTuntutan penjagaTersekat skorPercaya waPlus waBot appHidup adilSendiri'};
+  var K2C={}; Object.keys(KM).forEach(function(c){ KM[c].split(' ').forEach(function(k){ K2C[k]=c; }); });
+  var katOf=function(k){ return K2C[k]||'lain'; };
   var grp=function(f){ return !f.built?'akan':f.on?'aktif':f.ready?'belum':'syarat'; };
   function render(){
     var c={semua:ALL.length,belum:0,aktif:0,syarat:0,akan:0}; ALL.forEach(function(f){ c[grp(f)]++; });
     var tabs=[['belum','⏸️ Belum aktif'],['aktif','✅ Aktif'],['syarat','⚠️ Perlu tetapan'],['akan','🔒 Akan datang'],['semua','Semua']];
+    if(!$('ciCats')){ var cc=document.createElement('div'); cc.id='ciCats'; cc.className='ci-cats'; $('ciTabs').parentNode.insertBefore(cc,$('ciTabs').nextSibling); cc.onclick=function(e){ var b=e.target.closest('[data-cat]'); if(!b) return; CAT=b.dataset.cat; render(); }; }
     $('ciTabs').innerHTML=tabs.map(function(t){ return '<button type="button" class="ci-tab'+(TAB===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+' <b>'+c[t[0]]+'</b></button>'; }).join('');
     $('ciSum').innerHTML='<b class="on">'+c.aktif+'</b> aktif · <b class="off">'+c.belum+'</b> sedia tetapi belum aktif · '+c.syarat+' perlu tetapan · '+c.akan+' akan datang';
-    var q=QS.toLowerCase(), L=ALL.filter(function(f){ return (TAB==='semua'||grp(f)===TAB)&&(!q||(f.label+' '+f.needs+' '+f.k).toLowerCase().indexOf(q)>=0); });
-    var ORD={belum:0,syarat:1,aktif:2,akan:3}, HD={belum:'⏸️ Sedia — belum diaktifkan',syarat:'⚠️ Perlu tetapan dahulu',aktif:'✅ Sedang aktif',akan:'🔒 Akan datang'};
-    L.sort(function(a,b){ return (ORD[grp(a)]-ORD[grp(b)])||(!!a.at-!!b.at)||String(a.label).localeCompare(String(b.label)); });   // belum aktif di atas; belum pernah diaktifkan dahulu
-    var h='', g0=null; L.forEach(function(f){ var g=grp(f); if(TAB==='semua'&&g!==g0){ h+='<div class="ci-h">'+HD[g]+' ('+c[g]+')</div>'; g0=g; } h+=row(f); });
+    var q=QS.toLowerCase(), L0=ALL.filter(function(f){ return (TAB==='semua'||grp(f)===TAB)&&(!q||(f.label+' '+f.needs+' '+f.k+' '+CN[katOf(f.k)]).toLowerCase().indexOf(q)>=0); });
+    /* 🗂️ Susun ikut kategori: Admin terus ke kumpulan yang dicari (Wang, Rider, Kedai, Pelanggan…) */
+    var cn={}; L0.forEach(function(f){ var k=katOf(f.k); cn[k]=(cn[k]||0)+1; });
+    if(CAT!=='semua'&&!cn[CAT]) CAT='semua';
+    $('ciCats').innerHTML='<button type="button" class="ci-cat'+(CAT==='semua'?' on':'')+'" data-cat="semua">🗂️ Semua kategori <b>'+L0.length+'</b></button>'+KAT.filter(function(k){ return cn[k[0]]; }).map(function(k){ return '<button type="button" class="ci-cat'+(CAT===k[0]?' on':'')+'" data-cat="'+k[0]+'">'+k[1]+' <b>'+cn[k[0]]+'</b></button>'; }).join('');
+    var L=L0.filter(function(f){ return CAT==='semua'||katOf(f.k)===CAT; });
+    var ORD={belum:0,syarat:1,aktif:2,akan:3}, KO={}; KAT.forEach(function(k,i){ KO[k[0]]=i; });
+    L.sort(function(a,b){ return (KO[katOf(a.k)]-KO[katOf(b.k)])||(ORD[grp(a)]-ORD[grp(b)])||String(a.label).replace(/^[^A-Za-z]+/,'').localeCompare(String(b.label).replace(/^[^A-Za-z]+/,'')); });
+    var h='', g0=null; L.forEach(function(f){ var g=katOf(f.k); if(g!==g0){ if(g0!==null) h+='</div>'; var on=L.filter(function(x){ return katOf(x.k)===g&&x.on; }).length, n=cn[g]; var tt=!q&&CAT==='semua'&&TUTUP[g]; h+='<div class="ci-h'+(tt?' tutup':'')+'" data-kh="'+g+'"><span>'+CN[g]+'</span><small>'+on+'/'+n+' aktif <span class="chev">▾</span></small></div><div data-kb="'+g+'"'+(tt?' hidden':'')+'>'; g0=g; } h+=row(f); }); if(g0!==null) h+='</div>';
     $('list').innerHTML=h||'<div class="mut">Tiada ciri dalam tapisan ini.</div>';
   }
   function show(r){ ALL=r.data.features||[]; render(); if(typeof pkSync==='function') pkSync(); }
   $('ciTabs').onclick=function(e){ var b=e.target.closest('[data-tab]'); if(!b) return; TAB=b.dataset.tab; render(); };
   $('ciQ').oninput=function(){ QS=this.value.trim(); render(); };
+  $('list').addEventListener('click',function(e){ var hd=e.target.closest('[data-kh]'); if(!hd) return; var g=hd.dataset.kh, bd=document.querySelector('[data-kb="'+g+'"]'); TUTUP[g]=!TUTUP[g]; hd.classList.toggle('tutup',TUTUP[g]); if(bd) bd.hidden=TUTUP[g]; });
   /* 📦 Pakej Jemput Kedai: aktifkan satu demi satu (backend tetap sahkan setiap ciri & catat log Admin) */
   var PK=[['jemputPeniaga','Jemput Peniaga'],['jemputDekat','Jemput Kedai Berhampiran'],['jemputKategori','Jemput ikut Kategori'],['notisJemput','Notis Jemput'],['waPlus','WhatsApp Plus'],['jemputPlaces','Nombor Kedai Auto (Google)']];
   function pkSync(){ var b=$('pkOn'); if(!b||b.dataset.busy) return; var n=PK.filter(function(x){ var f=(ALL||[]).find(function(y){ return y.k===x[0]; }); return !(f&&f.on); }).length;
