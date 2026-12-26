@@ -450,7 +450,10 @@ const itemNote=o=>(+o.itemEst&&!o.marketplace)?` + harga barang ikut resit (≈ 
 const payTxt=o=>o.pay==='online'?'Online/Transfer (tiada kutipan)':'Tunai · kutip '+rm(cashDue(o))+itemNote(o);
 const cashOpen=o=>!!(o.cashIssue&&!o.cashIssue.resolvedAt);
 function cashBox(o){
-  if(o.pay!=='cash'||!['diterima','diambil'].includes(o.status)) return '';
+  if(!['diterima','diambil'].includes(o.status)) return '';
+  /* Online yang sudah dibayar: tiada apa-apa untuk dikutip. */
+  if(o.pay==='online'&&(o.marketplace||(o.paymentStatus==='paid'&&(!(+o.itemEst)||(o.tb&&o.tb.prepaid))))) return `<div class="mrk-cash" style="background:#E8F7EE;border-color:#A6E4BE;color:#10482A"><small>✅ PELANGGAN SUDAH BAYAR ONLINE</small><b>Kutip RM0.00</b><span>Serahkan barang sahaja — jangan terima tunai untuk pesanan ini 🤍</span></div>`;
+  if(o.pay!=='cash') return '';
   const mk=o.marketplace&&+o.itemEst>0;
   return `<div class="mrk-cash${cashOpen(o)?' bad':''}"><small>${cashOpen(o)?'⚠️ Dilaporkan: pelanggan belum bayar · Admin dimaklumkan':'💵 KUTIP TUNAI DARIPADA PELANGGAN'}</small><b>${rm(cashDue(o))}</b>`+
     `<span>${mk?'Produk '+rm(o.itemEst)+' + upah '+rm(RKB.r2(cashDue(o)-(+o.itemEst||0))):'Tambang'+(+o.rainFee?' (termasuk caj hujan '+rm(o.rainFee)+')':'')+(+o.tip?' + tip '+rm(o.tip):'')}${itemNote(o)}</span>`+

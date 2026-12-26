@@ -175,6 +175,16 @@ let contacts={}; const PH=o=>RKB.phoneOf(o,contacts[o.k]);
 
 let vendorLiveOrders={};
 const VLIVE_STATUS={baru:['Menunggu Vendor','#f59e0b'],diterima:['Diterima Vendor','#3b82f6'],siap:['Sedia Diambil','#16a34a'],selesai:['Selesai','#64748b'],ditolak:['Ditolak','#dc2626'],batal:['Dibatalkan','#dc2626']};
+/* Pecahan wang pesanan kedai — Admin sahaja. */
+function adminWang(o){
+ const n=v=>+v||0, f=v=>'RM'+(Math.round(v*100)/100).toFixed(2), fee=o.delivery===true?n(o.fee):0, pos=o.pos&&o.delivery!==true?n(o.pos.rm):0, sub=o.sub!=null?n(o.sub):null;
+ const t=['Pelanggan bayar '+f(n(o.total)+n(o.small)+fee)+(o.pay==='cash'?' (tunai)':' (online)')];
+ if(sub!=null) t.push('Kedai terima '+f(sub+pos)+(pos?' (pos '+f(pos)+')':''));
+ if(o.delivery===true) t.push('Upah hantar '+f(fee)+' (dibahagi ikut formula)');
+ if(sub!=null) t.push('Markup + caj kecil '+f(n(o.markup)+n(o.small)));
+ if(n(o.kredit)) t.push('🪙 Kredit '+f(n(o.kredit)));
+ return t.join(' · ');
+}
 function renderVendorLive(){
  const all=[];Object.entries(vendorLiveOrders||{}).forEach(([uid,os])=>Object.entries(os||{}).forEach(([id,o])=>{if(o&&typeof o==='object')all.push({uid,id,...o})}));
  all.sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0));
@@ -183,7 +193,7 @@ function renderVendorLive(){
  const counts={baru:0,diterima:0,siap:0,selesai:0,masalah:0};all.forEach(o=>{if(counts[o.status]!==undefined)counts[o.status]++;if(['ditolak','batal'].includes(o.status))counts.masalah++});
  const stat=$('#vLiveStats'),list=$('#vLiveList');if(!stat||!list)return;
  stat.innerHTML=[['Aktif',active.length,'#0ea5e9'],['Menunggu Vendor',counts.baru,'#f59e0b'],['Sedang Disediakan',counts.diterima,'#3b82f6'],['Sedia Diambil',counts.siap,'#16a34a'],['Selesai',counts.selesai,'#94a3b8'],['Ditolak / Batal',counts.masalah,'#ef4444']].map(x=>`<div style="padding:9px;border-radius:10px;background:#ffffff12;border:1px solid #ffffff20"><div style="font-size:22px;font-weight:800;color:${x[2]}">${x[1]}</div><div style="font-size:11px;opacity:.9">${x[0]}</div></div>`).join('');
- const shown=all.slice(0,30);list.innerHTML=shown.length?shown.map(o=>{const st=VLIVE_STATUS[o.status]||[String(o.status||'Tidak diketahui'),'#64748b'];const vendor=(vendors[o.uid]&&(vendors[o.uid].shop||vendors[o.uid].name))||o.shop||'Vendor';const when=o.createdAt?new Date(+o.createdAt).toLocaleString('ms-MY'):'Masa tidak direkod';return `<div style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:9px 10px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff18"><div style="min-width:0"><b>${esc(o.ref||o.id)}</b> · ${esc(vendor)}<div style="font-size:11px;opacity:.8;margin-top:3px">${esc(o.name||'Pelanggan')} · ${when}${o.reason?' · Sebab: '+esc(o.reason):''}</div>${o.pos?`<div style="font-size:11px;margin-top:3px;color:#FDBA74;font-weight:700">📦 POS ke ${esc(o.pos.negeri||'')} ${esc(o.pos.poskod||'')} · ${o.pos.awb?esc(o.pos.kurier||'')+' '+esc(o.pos.awb)+(o.pos.dipos?' · dipos '+new Date(+o.pos.dipos).toLocaleDateString('ms-MY'):''):'belum ada No. Jejak'}${o.pos.terima?' · ✅ '+(o.pos.terima.by==='auto7'?'auto 7 hari':'Diterima pelanggan'):''}</div>`:''}</div><span style="white-space:nowrap;padding:5px 8px;border-radius:99px;background:${st[1]}22;color:${st[1]};font-size:11px;font-weight:800">${st[0]}</span></div>`}).join(''):'<div style="font-size:13px;opacity:.8">Belum ada pesanan marketplace vendor.</div>';
+ const shown=all.slice(0,30);list.innerHTML=shown.length?shown.map(o=>{const st=VLIVE_STATUS[o.status]||[String(o.status||'Tidak diketahui'),'#64748b'];const vendor=(vendors[o.uid]&&(vendors[o.uid].shop||vendors[o.uid].name))||o.shop||'Vendor';const when=o.createdAt?new Date(+o.createdAt).toLocaleString('ms-MY'):'Masa tidak direkod';return `<div style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:9px 10px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff18"><div style="min-width:0"><b>${esc(o.ref||o.id)}</b> · ${esc(vendor)}<div style="font-size:11px;opacity:.8;margin-top:3px">${esc(o.name||'Pelanggan')} · ${when}${o.reason?' · Sebab: '+esc(o.reason):''}</div><div style="font-size:11px;margin-top:3px;font-weight:700">${adminWang(o)}</div>${o.pos?`<div style="font-size:11px;margin-top:3px;color:#FDBA74;font-weight:700">📦 POS ke ${esc(o.pos.negeri||'')} ${esc(o.pos.poskod||'')} · ${o.pos.awb?esc(o.pos.kurier||'')+' '+esc(o.pos.awb)+(o.pos.dipos?' · dipos '+new Date(+o.pos.dipos).toLocaleDateString('ms-MY'):''):'belum ada No. Jejak'}${o.pos.terima?' · ✅ '+(o.pos.terima.by==='auto7'?'auto 7 hari':'Diterima pelanggan'):''}</div>`:''}</div><span style="white-space:nowrap;padding:5px 8px;border-radius:99px;background:${st[1]}22;color:${st[1]};font-size:11px;font-weight:800">${st[0]}</span></div>`}).join(''):'<div style="font-size:13px;opacity:.8">Belum ada pesanan marketplace vendor.</div>';
  const up=$('#vLiveUpdated');if(up)up.textContent='Dikemas kini '+new Date().toLocaleTimeString('ms-MY');
 }
 
