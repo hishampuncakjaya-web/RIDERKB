@@ -11,7 +11,7 @@
   var link = function (id) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'beramai.html?id=' + encodeURIComponent(id); };
   var ST = { buka: '⏳ Mengumpul peserta', capai: '🎉 Sasaran tercapai — harga dibuka', tamat: 'Tamat', gagal: 'Sasaran tidak tercapai', batal: 'Dibatalkan' };
   function shareText(d) {
-    return d.baki > 0 ? '👥 Jom beli sama-sama! ' + d.nama + ' di ' + d.kedai + ' turun dari ' + RM(d.harga) + ' ke ' + RM(d.hargaB) + ' kalau ' + d.sasaran + ' orang sertai. Tinggal ' + d.baki + ' orang lagi — sertai percuma (tiada bayaran): '
+    return d.baki > 0 ? '👥 Jom beli sama-sama, jimat sama-sama!\nTeringin ' + d.nama + ' tapi rasa harga tinggi sikit? Beli seorang memang tak dapat potongan.\nKita semua suka barang sedap, tapi bajet kena jaga juga 😅\nDi ' + d.kedai + ', harga turun dari ' + RM(d.harga) + ' ke ' + RM(d.hargaB) + ' kalau ' + d.sasaran + ' orang sertai. Tinggal ' + d.baki + ' orang lagi!\n👉 Sertai percuma (tiada bayaran jika tak cukup orang): '
       : '🎉 Harga beramai dah dibuka! ' + d.nama + ' di ' + d.kedai + ' cuma ' + RM(d.hargaB) + ' (asal ' + RM(d.harga) + '). Sertai & pesan sebelum tamat: ';
   }
   function deal(d) {
@@ -37,7 +37,7 @@
     Promise.all([V().beramai('saya', {}), DB().ref('vmenu/' + u.uid).once('value')]).then(function (x) {
       var list = x[0].data.list || [], menu = x[1].val() || {};
       var opts = Object.keys(menu).filter(function (k) { return menu[k] && menu[k].on !== false && menu[k].p > 0; }).map(function (k) { return '<option value="' + esc(k) + '">' + esc(menu[k].n) + ' · ' + RM(menu[k].p) + '</option>'; }).join('');
-      var h = '<div class="cb-hero"><b>👥 Beli Beramai-ramai</b><span>Pelanggan sertai percuma & kongsi pautan. Bila sasaran tercapai, peserta pesan pada harga beramai — banyak pesanan sekaligus. Diskaun ditanggung kedai.</span></div>' +
+      var h = '<div class="cb-hero"><b>👥 Satu tawaran, berpuluh pesanan.</b><span>Promosi biasa jarang dikongsi, dan pesanan masuk satu-satu sahaja. Ramai peniaga rasa begitu. Dengan Beli Beramai-ramai, pelanggan sertai percuma &amp; <b>kongsi sendiri</b> kepada kawan — bila sasaran tercapai, peserta pesan pada harga beramai sekaligus. Diskaun ditanggung kedai. 👇 Buka tawaran pertama anda.</span></div>' +
         '<div class="ps-card bb-f"><b>Tawaran baharu</b><label>Item</label><select id="bI">' + opts + '</select><label>Diskaun (%)</label><input id="bP" type="number" min="5" max="50" value="20"><label>Sasaran peserta</label><input id="bT" type="number" min="3" max="100" value="10"><label>Tempoh (jam)</label><input id="bJ" type="number" min="6" max="72" value="24"><label>Had kuantiti seorang</label><input id="bQ" type="number" min="1" max="5" value="2">' +
         '<button class="ps-btn" id="bGo" type="button" style="margin-top:12px">Buka tawaran</button><p class="ps-mut" id="bE"></p></div>';
       list.forEach(function (d) { h += '<div class="ps-card"><b>' + esc(d.nama) + '</b> · ' + RM(d.hargaB) + ' <span class="bb-old">' + RM(d.harga) + '</span><p class="ps-mut">' + esc(ST[d.status]) + ' · ' + d.peserta + '/' + d.sasaran + ' peserta</p><a href="beramai.html?id=' + encodeURIComponent(d.id) + '" data-id="' + esc(d.id) + '">Lihat & kongsi ›</a></div>'; });
@@ -53,7 +53,7 @@
     var a = AUTH(), off = a.onAuthStateChanged(function (u) {
       off();
       if (Q.get('urus')) { if (!u || u.isAnonymous) { $('#bb').innerHTML = '<div class="ps-card">Log masuk di app Vendor dahulu.</div>'; return; } return urus(u); }
-      var id = Q.get('id'); if (!id) { $('#bb').innerHTML = '<div class="ps-card">Tawaran tidak dinyatakan.</div>'; return; }
+      var id = Q.get('id'); if (!id) { $('#bb').innerHTML = '<div class="cb-hero"><b>👥 Beli sama-sama, jimat sama-sama.</b><span>Beli seorang selalunya harga penuh. Bila ramai sertai, kedai beri harga beramai — dan tiada bayaran jika sasaran tak tercapai. Tawaran dibuka oleh kedai; pautannya dikongsi oleh pelanggan.</span></div><div class="ps-card">Pautan tawaran ini tidak lengkap. Minta pautan penuh daripada kawan yang berkongsi, atau lihat kedai berdekatan.<a class="ps-btn" href="customer-shop.html" style="display:block;text-align:center;margin-top:10px;text-decoration:none">🛍️ Lihat kedai berdekatan</a></div>'; return; }
       V().beramai('lihat', { id: id }).then(function (r) { deal(r.data); }).catch(function (e) { $('#bb').innerHTML = '<div class="ps-card">' + esc(e.message || 'Ralat') + '</div>'; });
     });
   }
