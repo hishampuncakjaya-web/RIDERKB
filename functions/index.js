@@ -653,6 +653,29 @@ exports.adminListCustomers = onCall({ region: REGION }, async (req) => {
   })).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
 });
 
+/* ✏️ Admin ubah maklumat Pelanggan bagi pihak pelanggan (ramai tidak biasa mengedit). Nama, telefon & alamat SAHAJA —
+   status sekatan, wallet, pesanan & bayaran tidak disentuh. Telefon disahkan OTP yang ditukar → phoneVerified dibuang (elak pintas anti-penipuan).
+   Nilai lama direkod dalam customers/{uid}/editAdmin untuk jejak audit. */
+exports.adminSetCustomerProfile = onCall({ region: REGION }, async (req) => {
+  if (!isAdmin(req)) throw new HttpsError("permission-denied", "Akses Admin sahaja.");
+  const d = req.data || {}, uid = String(d.uid || "");
+  if (!/^[A-Za-z0-9_-]{6,128}$/.test(uid)) throw new HttpsError("invalid-argument", "ID pengguna tidak sah.");
+  const ref = db.ref("customers/" + uid), p = (await ref.once("value")).val();
+  if (!p) throw new HttpsError("not-found", "Akaun Customer tidak ditemui.");
+  const upd = {}, lama = {}, LB = { name: "nama", phone: "telefon", address: "alamat" };
+  if (d.name != null) { const v = String(d.name).trim().replace(/\s+/g, " ").slice(0, 100); if (v.length < 3) throw new HttpsError("invalid-argument", "Nama terlalu pendek (min 3 huruf)."); if (v !== (p.name || "")) upd.name = v; }
+  if (d.address != null) { const v = String(d.address).trim().slice(0, 300); if (v && v.length < 8) throw new HttpsError("invalid-argument", "Alamat terlalu pendek (min 8 aksara)."); if (v !== (p.address || "")) upd.address = v || null; }
+  if (d.phone != null && String(d.phone).trim()) { const v = normalizeMsisdn(d.phone); if (v !== (p.phone || "")) { upd.phone = v; if (p.phoneVerified === true) { upd.phoneVerified = null; lama.phoneVerified = true; } } }
+  const ks = Object.keys(upd).filter((k) => LB[k]);
+  if (!ks.length) return { ok: true, changed: [] };
+  for (const k of ks) lama[k] = p[k] == null ? null : String(p[k]).slice(0, 300);
+  upd.updatedAt = Date.now();
+  if (upd.name && (upd.address || p.address)) upd.profileComplete = true;
+  upd.editAdmin = { at: Date.now(), by: req.auth.uid, fields: ks.map((k) => LB[k]).join(", "), lama };
+  await ref.update(upd);
+  return { ok: true, changed: ks, phone: upd.phone || p.phone || "", phoneUnverified: lama.phoneVerified === true };
+});
+
 exports.adminSetCustomerBlocked = onCall({ region: REGION }, async (req) => {
   if (!isAdmin(req)) throw new HttpsError("permission-denied", "Akses Admin sahaja.");
   const uid = String(req.data && req.data.uid || "");

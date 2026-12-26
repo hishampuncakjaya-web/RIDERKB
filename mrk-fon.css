@@ -1,0 +1,9 @@
+/* MYRIDERKU — 🔤 Fon seragam (satu keluarga fon untuk semua halaman).
+   Sebelum ini tema "ceria" meminta Fredoka (tidak pernah dimuatkan → telefon guna fon sistem) untuk tajuk/butang/harga,
+   manakala teks biasa guna Inter → dua fon bercampur. Fail ini dimuat TERAKHIR di setiap halaman dan menetapkan Inter
+   untuk semua teks (:not(#mrk-fon) menaikkan keutamaan supaya mengatasi gaya lama yang guna !important). Emoji kekal berwarna (fon emoji dalam senarai sandaran); kod/monospace tidak disentuh. */
+:root{--mrk-fon:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+html body:not(#mrk-fon),html body *:not(#mrk-fon):not(code):not(pre):not(kbd):not(samp):not(svg):not(svg *){font-family:var(--mrk-fon)!important}
+html body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"cv11","ss01"}
+/* Nombor harga & kiraan sejajar (lebar digit sama) */
+html body :is(.price,.p,.rm,.harga,.amt,.total,.stat b,.kpi .v,s){font-variant-numeric:tabular-nums}

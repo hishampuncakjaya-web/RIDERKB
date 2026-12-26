@@ -34,6 +34,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-admin-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-install.js?v=5" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
 <link rel="stylesheet" href="myriderku-2029.css?v=1">
+<link rel="stylesheet" href="mrk-fon.css?v=1">
 </head><body class="role-admin">
 <div class="wrap wide">
 <header class="hd"><div><span class="tag">ADMIN</span><h1>Alat Kerja Admin 🧰</h1><div class="sm" id="who"></div></div><div class="hdNav" style="display:flex;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%"><button class="hbtn" type="button" onclick="MRKSound.open()" title="Bunyi notifikasi">🔔 Bunyi</button><a class="hbtn" href="admin-pro.html" style="text-decoration:none;background:#D3122A;color:#fff">‹ Dashboard</a><a class="hbtn" href="admin-kewangan.html" style="text-decoration:none">💰 Kewangan</a><a class="hbtn" href="admin-ai.html" style="text-decoration:none">🤖 AI &amp; Prestasi</a><a class="hbtn" href="admin-ciri.html" style="text-decoration:none">🔐 Kunci Ciri</a><a class="hbtn" href="admin-komuniti.html" style="text-decoration:none">💬 Komuniti</a><a class="hbtn" href="admin-hebahan.html" style="text-decoration:none">📣 Hebahan</a><a class="hbtn" href="admin-sokongan.html" style="text-decoration:none">💬 Chat</a><button class="hbtn" id="thB" type="button"></button><button class="hbtn hide" id="out">Log keluar</button></div></header>
@@ -158,7 +159,7 @@
 <script src="common.js?v=113-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=172"></script>
+<script src="v81-callables.js?v=173"></script>
 <script src="mrk-copy.js?v=6"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=30"></script><script src="mrk-pencapaian.js?v=2"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>RKB.gateInstall('MYRIDERKU Admin')</script>
@@ -891,6 +892,36 @@ document.querySelector("#customerReload")?.addEventListener("click",loadCustomer
 document.querySelector("#customerSearch")?.addEventListener("input",renderCustomerAccounts);
 document.querySelector("#customerFilter")?.addEventListener("change",renderCustomerAccounts);
 /* 👤 Admin lihat profil Customer — baca sahaja: data akaun + sejarah pesanan (hantar barang & kedai). Tiada perubahan data. */
+/* ✏️ Admin ubah maklumat Pelanggan (nama, telefon, alamat) — melalui pelayan (adminSetCustomerProfile; Rules customers .write:false).
+   Status sekatan, pesanan & bayaran tidak disentuh. Nilai lama direkod di pelayan (editAdmin). */
+function customerEdit(x){
+  const inp=(id,lab,val,mx,t,ph)=>`<label style="display:block;margin:10px 0 2px;font-weight:700;font-size:13px">${lab}</label><input id="${id}" ${t?'type="'+t+'"':''} maxlength="${mx}" placeholder="${ph||''}" value="${customerEsc(val==null?'':val)}" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px;box-sizing:border-box">`;
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px 22px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">✏️ Ubah Pelanggan</b><button class="btn gry sm" data-x="1" type="button">✕ Tutup</button></div>
+   <div class="mut" style="margin:6px 0">Bantu pelanggan yang tidak biasa mengedit. Status akaun, pesanan dan bayaran tidak diubah di sini.</div>
+   ${inp('ceN','Nama penuh',x.name,100,'','Nama pelanggan')}${inp('ceP','No. telefon',x.phone,20,'tel','0123456789')}
+   <div class="mut" style="margin-top:4px">Jika nombor yang sudah disahkan OTP ditukar, pelanggan perlu sahkan semula nombor baharu.</div>
+   <label style="display:block;margin:10px 0 2px;font-weight:700;font-size:13px">Alamat</label><textarea id="ceA" maxlength="300" rows="3" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px;box-sizing:border-box">${customerEsc(x.address||'')}</textarea>
+   <div id="ceErr" style="color:#B42318;margin:8px 0"></div>
+   <button class="btn" id="ceSave" type="button" style="width:100%">💾 Simpan perubahan</button></div>`;
+  document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove(); };
+  d.querySelector('#ceSave').onclick=async()=>{
+    const q=id=>d.querySelector(id), err=q('#ceErr'), b=q('#ceSave'); err.textContent='';
+    const nv={name:q('#ceN').value.trim().replace(/\s+/g,' '),phone:q('#ceP').value.trim(),address:q('#ceA').value.trim()};
+    if(nv.name.length<3){ err.textContent='Nama terlalu pendek (min 3 huruf).'; return; }
+    if(nv.address&&nv.address.length<8){ err.textContent='Alamat terlalu pendek (min 8 aksara).'; return; }
+    const dg=s=>String(s||'').replace(/\D/g,'').replace(/^0/,'60'), LB={name:'nama',phone:'telefon',address:'alamat'};
+    const ch=Object.keys(nv).filter(k=>k==='phone'?(nv.phone&&dg(nv.phone)!==dg(x.phone)):nv[k]!==(x[k]||''));
+    if(!ch.length){ toast('Tiada perubahan.'); return; }
+    if(!confirm('Simpan perubahan untuk pelanggan ini?\n\n• '+ch.map(k=>LB[k]+': '+(x[k]||'-')+' → '+(nv[k]||'-')).join('\n• '))) return;
+    b.disabled=true; b.textContent='Menyimpan…';
+    try{ const r=await MYRIDERKU_V81.adminSetCustomerProfile(Object.assign({uid:x.uid},nv)); const R=(r&&r.data)||r||{};
+      toast('✅ Maklumat pelanggan disimpan.'+(R.phoneUnverified?' Nombor baharu perlu disahkan semula oleh pelanggan.':'')); d.remove(); try{ await loadCustomerAccounts(); }catch(_){} }
+    catch(e){ b.disabled=false; b.textContent='💾 Simpan perubahan'; err.textContent='Gagal simpan: '+(e.message||e.code); }
+  };
+}
 async function customerProfile(uid){
   const x=customerAccounts.find(c=>c.uid===uid)||{uid}, dt=t=>t?new Date(t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'-';
   const row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:9px 0"><span class="mut">${k}</span><b style="text-align:right;word-break:break-word">${v}</b></div>`;
@@ -900,9 +931,9 @@ async function customerProfile(uid){
    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👤 ${customerEsc(x.name?UPN(x.name):'Profil belum lengkap')}</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>
    <div class="mut" style="margin:6px 0 8px">${x.status==='blocked'?'⛔ Disekat'+(x.blockReason?' · '+customerEsc(x.blockReason):''):'✅ Aktif'} · ${x.profileComplete?'Profil lengkap':'Profil belum lengkap'}</div>
    ${row('Telefon',customerEsc(x.phone||'-'))}${row('Alamat',customerEsc(x.address||'Belum diisi'))}${row('Mendaftar',dt(x.createdAt))}${x.blockedAt?row('Disekat pada',dt(x.blockedAt)):''}${row('UID','<small>'+customerEsc(uid)+'</small>')}
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn sm" href="tel:${customerEsc(x.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn gry sm" data-ced="1" type="button">✏️ Ubah maklumat</button>${ph?`<a class="btn sm" href="tel:${customerEsc(x.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>
    <b>🧾 Sejarah pesanan</b><div id="cpOrd" class="mut" style="margin-top:6px">Memuatkan…</div></div>`;
-  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target.closest('[data-ced]')){ d.remove(); customerEdit(x); return; } if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
   try{
     const L=[]; Object.entries(orders||{}).forEach(([k,o])=>{ if(o&&o.customerUid===uid) L.push({t:o.createdAt||o.t||0,jenis:'🛵 Hantar barang',st:o.status||'-',rm:+o.price||+o.total||0}) });
     const vs=(await db.ref('vorders').once('value')).val()||{};

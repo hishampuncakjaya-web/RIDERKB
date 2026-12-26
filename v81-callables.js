@@ -10,6 +10,7 @@
     saveCustomerProfile:['saveCustomerProfile',function(name,address,phone){return {name:name,address:address,phone:phone||''}}],
     adminListCustomers:['adminListCustomers',function(){return undefined}],
     adminSetCustomerBlocked:['adminSetCustomerBlocked',function(uid,blocked,reason){return {uid:uid,blocked:blocked,reason:reason||''}}],
+    adminSetCustomerProfile:['adminSetCustomerProfile',function(d){return d||{}}],
     createOrder:['createCustomerOrder',function(p){return p}],
     acceptOrder:['acceptOrder',function(orderId){return {orderId:orderId}}],
     listRiderOrders:['listRiderOrders',function(){return undefined}],
