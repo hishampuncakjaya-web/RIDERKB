@@ -13,7 +13,7 @@
   var CATS = [];
 
   function tabs() {
-    return '<div class="ps-hero"><b>🏭 Pasar Borong Tempatan</b><span>Beli stok kedai secara pukal terus daripada pemborong &amp; pengilang disahkan di kawasan anda. Lebih banyak, lebih murah.</span></div>'
+    return '<div class="ps-hero"><b>🏭 Stok kedai, terus dari sumber.</b><span>Ulang-alik ke kedai borong makan masa dan minyak, harga pula berbeza-beza ikut siapa yang ditanya — untung kedai makin nipis. Ramai peniaga kecil rasa begini. Di Pasar Borong, beli stok secara pukal terus daripada pemborong &amp; pengilang <b>disahkan</b> di kawasan anda, atau minta sebut harga daripada beberapa pembekal sekaligus. 👇 Mula cari stok anda.</span></div>'
       + '<div class="ps-tabs" id="boTabs">' + [['beli', '🛒 Beli stok'], ['rfq', '📝 Minta Sebut Harga'], ['pembekal', '🏭 Pembekal']].map(function (t) { return '<button type="button" data-t="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div><div id="boV"></div>';
   }
   function V(h) { $('#boV').innerHTML = h; }
@@ -29,7 +29,7 @@
       h += r.list.length ? r.list.map(function (s) {
         return '<div class="ps-row" data-v="' + esc(s.v) + '">' + (s.img ? '<img src="' + esc(s.img) + '" alt="">' : '<div style="width:48px;height:48px;border-radius:10px;background:#F3ECE9;display:grid;place-items:center">🏭</div>')
           + '<div><b>' + esc(s.n) + '</b> <span class="ps-st">✔ Disahkan</span><div class="ps-mut">' + esc(s.jenis) + (s.area ? ' · ' + esc(s.area) : '') + ' · ' + s.produk + ' produk · dari ' + rm(cust(s.dari)) + '</div></div><span>›</span></div>';
-      }).join('') : '<div class="ps-card ps-mut">Belum ada pembekal untuk pilihan ini. Cuba <b>Minta Sebut Harga</b> — pembekal akan menghubungi anda dengan harga.</div>';
+      }).join('') : '<div class="ps-card ps-mut">Belum ada pembekal untuk pilihan ini — jangan putus asa! Tekan <b>Minta Sebut Harga</b>: nyatakan barang &amp; kuantiti, pembekal yang sesuai akan menghubungi anda dengan harga.</div>';
       V(h);
       $('#boA').onchange = function () { S.area = this.value; beli(); }; $('#boC').onchange = function () { S.cat = this.value; beli(); };
     } catch (e) { V(err(e)); }
@@ -113,7 +113,7 @@
               + (q.status === 'buka' ? '<button type="button" class="ps-chip on" data-acc="' + esc(x.v) + '">Terima</button>' : x.status === 'diterima' ? '<button type="button" class="ps-chip on" data-shop="' + esc(x.v) + '">Pesan ›</button>' : '') + '</div>';
           }).join('') : '<div class="ps-mut">Menunggu sebut harga daripada pembekal…</div>')
           + (q.status === 'buka' ? '<button type="button" class="ps-chip" data-close="1">Tutup permintaan</button>' : '') + '</div>';
-      }).join('') : '<div class="ps-card ps-mut">Tiada permintaan lagi.</div>');
+      }).join('') : '<div class="ps-card ps-mut">Belum ada permintaan sebut harga. Cari stok tapi tak jumpa? Hantar satu permintaan — biar pembekal yang datang kepada anda.</div>');
       V(h);
       $('#qGo').onclick = async function () {
         this.disabled = true;
@@ -199,7 +199,7 @@
     try {
       await RKB.ensureGuestAuth();
       S.info = await B('info');
-      if (!S.info.on) { M.innerHTML = '<div class="ps-hero"><b>🏭 Pasar Borong Tempatan</b><span>Akan dibuka tidak lama lagi.</span></div>'; return; }
+      if (!S.info.on) { M.innerHTML = '<div class="ps-hero"><b>🏭 Pasar Borong Tempatan</b><span>Akan dibuka tidak lama lagi — tak lama lagi, stok kedai boleh dipesan terus dari pemborong disahkan di kawasan anda, tanpa ulang-alik. Nantikan!</span></div>'; return; }
       M.innerHTML = tabs(); go(S.tab);
     } catch (e) { M.innerHTML = err(e); }
   })();
