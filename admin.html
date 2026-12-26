@@ -519,13 +519,35 @@ function renderCustomerAccounts(){
     </div>
     <div style="font-size:13px;margin-top:6px">☎ ${customerEsc(x.phone)}<br>Alamat: ${customerEsc(x.address||"Belum diisi")}<br><small class="mut">UID: ${customerEsc(x.uid)}</small></div>${contactBar(x.phone,x.email,x.name,x.uid,'customer')}
     ${x.status==="blocked"?`<div style="font-size:12px;color:#dc2626;margin-top:5px">Sebab: ${customerEsc(x.blockReason||"—")}</div>`:""}
-    <div class="acts" style="margin-top:9px">${x.status==="blocked"?`<button class="btn sm" data-customer-unblock="${customerEsc(x.uid)}">Unblock</button>`:`<button class="btn gry sm" data-customer-block="${customerEsc(x.uid)}">Block Customer</button>`}</div>
+    <div class="acts" style="margin-top:9px"><button class="btn gry sm" type="button" data-customer-prof="${customerEsc(x.uid)}">👤 Profil</button>${x.status==="blocked"?`<button class="btn sm" data-customer-unblock="${customerEsc(x.uid)}">Unblock</button>`:`<button class="btn gry sm" data-customer-block="${customerEsc(x.uid)}">Block Customer</button>`}</div>
   </div>`).join("");
 }
 document.querySelector("#customerReload")?.addEventListener("click",loadCustomerAccounts);
 document.querySelector("#customerSearch")?.addEventListener("input",renderCustomerAccounts);
 document.querySelector("#customerFilter")?.addEventListener("change",renderCustomerAccounts);
+/* 👤 Admin lihat profil Customer — baca sahaja: data akaun + sejarah pesanan (hantar barang & kedai). Tiada perubahan data. */
+async function customerProfile(uid){
+  const x=customerAccounts.find(c=>c.uid===uid)||{uid}, dt=t=>t?new Date(t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'-';
+  const row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:9px 0"><span class="mut">${k}</span><b style="text-align:right;word-break:break-word">${v}</b></div>`;
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  const ph=String(x.phone||'').replace(/\D/g,''), wa=ph?(ph.startsWith('0')?'6'+ph:ph):'';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👤 ${customerEsc(x.name?UPN(x.name):'Profil belum lengkap')}</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>
+   <div class="mut" style="margin:6px 0 8px">${x.status==='blocked'?'⛔ Disekat'+(x.blockReason?' · '+customerEsc(x.blockReason):''):'✅ Aktif'} · ${x.profileComplete?'Profil lengkap':'Profil belum lengkap'}</div>
+   ${row('Telefon',customerEsc(x.phone||'-'))}${row('Alamat',customerEsc(x.address||'Belum diisi'))}${row('Mendaftar',dt(x.createdAt))}${x.blockedAt?row('Disekat pada',dt(x.blockedAt)):''}${row('UID','<small>'+customerEsc(uid)+'</small>')}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn sm" href="tel:${customerEsc(x.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>
+   <b>🧾 Sejarah pesanan</b><div id="cpOrd" class="mut" style="margin-top:6px">Memuatkan…</div></div>`;
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
+  try{
+    const L=[]; Object.entries(orders||{}).forEach(([k,o])=>{ if(o&&o.customerUid===uid) L.push({t:o.createdAt||o.t||0,jenis:'🛵 Hantar barang',st:o.status||'-',rm:+o.price||+o.total||0}) });
+    const vs=(await db.ref('vorders').once('value')).val()||{};
+    Object.entries(vs).forEach(([vu,os])=>Object.values(os||{}).forEach(o=>{ if(o&&o.customerUid===uid) L.push({t:o.createdAt||o.t||0,jenis:'🏪 '+((vshops[vu]&&vshops[vu].name)||(vendors[vu]&&vendors[vu].shop)||'Kedai'),st:o.status||'-',rm:+o.total||0}) }));
+    L.sort((a,b)=>b.t-a.t); const sel=L.filter(o=>/selesai|done|delivered|completed/i.test(o.st)).length, bt=L.filter(o=>/batal|cancel/i.test(o.st)).length;
+    d.querySelector('#cpOrd').innerHTML=L.length?`<div style="margin-bottom:6px">${L.length} pesanan · ${sel} selesai · ${bt} batal</div>`+L.slice(0,15).map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #EEF0F3;padding:7px 0;color:#0f172a"><span>${customerEsc(o.jenis)}<br><small class="mut">${dt(o.t)} · ${customerEsc(o.st)}</small></span><b>${o.rm?rm(o.rm):''}</b></div>`).join('')+(L.length>15?'<div class="mut" style="margin-top:6px">15 terkini dipaparkan.</div>':''):'Belum ada pesanan.';
+  }catch(e){ d.querySelector('#cpOrd').textContent='Tidak dapat memuatkan sejarah pesanan: '+(e.message||e) }
+}
 document.querySelector("#customerList")?.addEventListener("click",async e=>{
+  const pf=e.target.closest("[data-customer-prof]"); if(pf){ customerProfile(pf.dataset.customerProf); return }
   const b=e.target.closest("[data-customer-block],[data-customer-unblock]");if(!b)return;
   const uid=b.dataset.customerBlock||b.dataset.customerUnblock, blocked=!!b.dataset.customerBlock;
   let reason="";
