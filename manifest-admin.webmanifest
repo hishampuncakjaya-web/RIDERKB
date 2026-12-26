@@ -29,5 +29,46 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Alat Kerja Admin",
+      "short_name": "Admin",
+      "description": "Pesanan, Rider, Vendor & Pelanggan",
+      "url": "./a/admin.html",
+      "icons": [
+        {
+          "src": "icon-admin-v5-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Suis Ciri",
+      "short_name": "Ciri",
+      "description": "Hidup/matikan ciri app",
+      "url": "./a/admin-ciri.html",
+      "icons": [
+        {
+          "src": "icon-admin-v5-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Kewangan",
+      "short_name": "Kewangan",
+      "description": "Ledger, bayaran & pengeluaran",
+      "url": "./a/admin-kewangan.html",
+      "icons": [
+        {
+          "src": "icon-admin-v5-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

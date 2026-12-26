@@ -45,6 +45,7 @@ for (const d of Object.keys(APPS)) {
       const m = JSON.parse(fs.readFileSync(path.join('_site', f), 'utf8'));
       const own = APPS[d] === f;
       for (const k of ['start_url', 'scope']) m[k] = String(m[k]).replace(/^\.\/([crva])\//, (x, g) => own ? './' : '../' + g + '/');
+      for (const sc of m.shortcuts || []) sc.url = String(sc.url).replace(/^\.\/([crva])\//, (x, g) => own ? './' : '../' + g + '/');   /* pintasan app ikut folder app */
       fs.writeFileSync(to, JSON.stringify(m, null, 2));
     } else fs.copyFileSync(path.join('_site', f), to);
   }
