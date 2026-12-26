@@ -780,7 +780,7 @@ function paintMenu(){
   $('#mlist').innerHTML=E.length?E.map(([id,m])=>{
     const out=m.st===0,pr=m.pp!=null&&m.pp<m.p?`<s class="mut">${rm(m.p)}</s> <b>${rm(m.pp)}</b> <span class="v26-chip c-promo">Promo</span>`:`<b>${rm(m.p)}</b>`;
     return `<div class="mi v26-mi ${m.on&&!out?'':'off'}">${m.img&&m.img[0]?`<img class="v26-th" src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy">`:`<span class="v26-th v26-th0" aria-hidden="true">${esc(String(m.n||'?').trim().charAt(0).toUpperCase())}</span>`}<div class="v26-mb" style="min-width:0"><div class="nm">${esc(m.n)}</div><div class="v26-pr">${pr}</div>${VFL.items[id]?`<div class="fs-tag">⚡ Flash ${rm(VFL.items[id].p)} · terjual ${VFL.items[id].sold}/${VFL.items[id].qty}</div>`:''}<div class="v26-chips">${+m.aff>0?`<span class="v26-chip c-promo">🤝 Affiliate ${+m.aff}%</span>`:''}<span class="v26-chip ${out?'c-bad':m.st>0&&m.st<=3?'c-warn':''}">${m.st===-1?'Stok tiada had':out?'HABIS':'Stok: '+esc(m.st)}</span>${m.c?`<span class="v26-chip">${esc(m.c)}</span>`:''}${m.on?'':'<span class="v26-chip">Disembunyi</span>'}</div>
-    <div class="acts" style="margin-top:6px">${m.st===-1?'':`<button class="btn gry qb" data-m="dec" data-id="${esc(id)}" aria-label="Kurang stok">−</button><button class="btn gry qb" data-m="inc" data-id="${esc(id)}" aria-label="Tambah stok">+</button>`}<button class="btn gry sm" data-m="edit" data-id="${esc(id)}">Edit</button>${VFL.on?(VFL.items[id]?`<button class="btn gry sm" data-m="fsstop" data-id="${esc(id)}">⏹ Henti Flash</button>`:`<button class="btn sm" data-m="flash" data-id="${esc(id)}">⚡ Flash</button>`):''}<button class="btn gry sm" data-m="del" data-id="${esc(id)}" aria-label="Padam produk">Padam</button></div></div>
+    <div class="acts" style="margin-top:6px">${m.st===-1?'':`<button class="btn gry qb" data-m="dec" data-id="${esc(id)}" aria-label="Kurang stok">−</button><button class="btn gry qb" data-m="inc" data-id="${esc(id)}" aria-label="Tambah stok">+</button>`}<button class="btn gry sm" data-m="edit" data-id="${esc(id)}">Edit</button>${VFL.on?(VFL.items[id]?`<button class="btn gry sm" data-m="fsstop" data-id="${esc(id)}">⏹ Henti Flash</button>`:`<button class="btn sm" data-m="flash" data-id="${esc(id)}">⚡ Flash</button>`):''}<button class="btn gry sm" data-m="aff" data-id="${esc(id)}" aria-label="Tetapan Affiliate">🤝 ${+m.aff>0?'Affiliate '+(+m.aff)+'%':'Affiliate'}</button><button class="btn gry sm" data-m="del" data-id="${esc(id)}" aria-label="Padam produk">Padam</button></div></div>
     <button class="tg ${m.on?'on':''}" data-m="tog" data-id="${esc(id)}" aria-label="Sedia / tidak sedia"></button></div>`}).join(''):'<div class="mut">Belum ada produk. Tekan + Tambah produk.</div>';
 }
 $('#mlist').onclick=async e=>{
@@ -791,11 +791,35 @@ $('#mlist').onclick=async e=>{
     if(b.dataset.m==='dec')await adj(id,-1);
     if(b.dataset.m==='edit')itemModal(id);
     if(b.dataset.m==='flash')flashSheet(id);
+    if(b.dataset.m==='aff')affSheet(id);
     if(b.dataset.m==='fsstop'&&confirm('Hentikan Flash Sale "'+m.n+'"?')){ await MYRIDERKU_V81.flash('stop',{item:id}); toast('Flash Sale dihentikan'); loadVFlash(); }
     if(b.dataset.m==='del'&&confirm('Padam "'+m.n+'"?'))await ref.remove();
   }catch(err){toast('Gagal: '+(err.code||err.message))}
 };
 $('#addI').onclick=()=>itemModal(null);
+/* 🤝 Affiliate pantas: tetapkan komisen terus dari kad produk (tanpa buka borang Edit). Harga pelanggan tidak berubah. */
+function affSheet(id){
+  const m=menu[id]; if(!m) return; let cur=+m.aff||0;
+  const w=document.createElement('div'); w.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  const base=+(m.pp!=null&&+m.pp<+m.p?m.pp:m.p)||0;
+  const draw=()=>{ const k=Math.round(base*cur)/100;
+    w.innerHTML=`<div style="background:#fff;color:#162033;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto">
+    <div style="font:900 17px system-ui">🤝 MYRIDERKU Affiliate</div><div class="mut" style="margin:4px 0 10px">${esc(m.n)} · harga anda ${rm(base)}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${[0,5,10,15,20,25,30].map(x=>`<button type="button" data-af="${x}" style="padding:12px 4px;border-radius:12px;border:2px solid ${cur===x?'#C8102E':'#e3e7ef'};background:${cur===x?'#fff1ee':'#fff'};font:800 14px system-ui;color:#162033">${x?x+'%':'Tiada'}</button>`).join('')}</div>
+    <div style="margin:12px 0;padding:12px;border-radius:12px;background:#f6f8fc;font:600 13.5px/1.5 system-ui">${cur?`Setiap jualan melalui pautan Affiliate: anda terima <b>${rm(base-k)}</b>, Affiliate dapat <b>${rm(k)}</b>.<br>Jualan biasa (bukan melalui Affiliate): anda terima penuh <b>${rm(base)}</b>.`:'Produk ini tidak dipromosikan oleh Affiliate. Pilih kadar untuk membolehkan Affiliate berkongsi produk ini dan membawa pelanggan baharu.'}<div class="mut" style="margin-top:6px">Komisen hanya dibayar bila jualan selesai & diluluskan Pasukan Pengesahan. Harga pelanggan tidak berubah. Pesanan lama tidak terjejas.</div></div>
+    <button type="button" data-afs="1" class="btn full">Simpan untuk produk ini</button>
+    ${Object.keys(menu).length>1?`<button type="button" data-afa="1" class="btn gry full" style="margin-top:8px">Guna ${cur?cur+'%':'Tiada'} untuk semua ${Object.keys(menu).length} produk</button>`:''}
+    <button type="button" data-afx="1" class="btn gry full" style="margin-top:8px">Batal</button></div>`; };
+  const close=()=>{ window.removeEventListener('popstate',close); w.remove(); };
+  const done=()=>{ history.back(); };
+  w.onclick=async e=>{ const b=e.target.closest('[data-af]'); if(b){ cur=+b.dataset.af; draw(); return }
+    if(e.target===w||e.target.closest('[data-afx]')) return done();
+    const one=e.target.closest('[data-afs]'), all=e.target.closest('[data-afa]'); if(!one&&!all) return;
+    if(all&&!confirm('Tetapkan komisen Affiliate '+(cur?cur+'%':'Tiada')+' untuk SEMUA produk?')) return;
+    try{ const v=cur||null, up={}; (all?Object.keys(menu):[id]).forEach(k=>{ up[k+'/aff']=v });
+      await db.ref('vmenu/'+user.uid).update(up); toast(all?'Kadar Affiliate dikemas kini untuk semua produk ✓':'Affiliate disimpan ✓'); done(); }catch(er){ toast('Gagal: '+(er.code||er.message)) } };
+  draw(); document.body.appendChild(w); history.pushState({afs:1},''); setTimeout(()=>window.addEventListener('popstate',close),0);
+}
 /* ---------- Gambar produk: Cloudinary Free (signed upload melalui backend) ----------
    API Secret hanya di backend. Pelayar: semak jenis & saiz → mampat (≤1600px, WebP bila disokong) → minta tandatangan
    sekali guna → muat naik terus ke Cloudinary dengan kemajuan → backend sahkan & simpan URL HTTPS pada produk.
