@@ -2,7 +2,7 @@
 <html lang="ms"><head>
 <meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>MYRIDERKU Vendor</title><meta name="theme-color" content="#4A0B13">
-<script src="theme.js?v=mg"></script><script src="mrk-kontras.js?v=1" defer></script>
+<script src="theme.js?v=mg"></script><script src="mrk-kontras.js?v=2" defer></script>
 <link rel="manifest" href="/v/manifest-vendor.webmanifest">
 <link rel="icon" type="image/png" href="icon-vendor-v5-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-vendor-v5.png">
@@ -559,7 +559,7 @@ $('.nav').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;tab=b.da
     const by=l=>{const x=CI.find(y=>y.label===l); return x?Object.assign({em:EM[x.ic]||'•'},x):null};
     const ff=k=>{try{const c=JSON.parse(sessionStorage.getItem('mrk_ff')||'null');return !!(c&&c.f&&c.f[k])}catch(e){return false}};
     MRKLaci.mount({host:document.querySelector('header.hd > div'),title:'MYRIDERKU',sub:'Menu Kedai',sections:[
-    {t:'Kedai', items:[by('Promosi'),by('Kongsi Kedai'),by('Menu Harian'),by('QR Ulasan'),by('Ulasan'),by('Pasar'),{label:'Jemput Kedai',em:'🏪',href:'kedai-dicari.html?as=vendor',show:function(){return ff('jemputPeniaga')}}]},
+    {t:'Kedai', items:[by('Promosi'),by('Kongsi Kedai'),by('Menu Harian'),by('QR Ulasan'),by('Ulasan'),by('Pasar'),{label:'QR Jemput',em:'📱',act:function(){ window.MRKQRJemput&&MRKQRJemput.open('v'); },show:function(){return ff('jemputPeniaga')}},{label:'Jemput Kedai',em:'🏪',href:'kedai-dicari.html?as=vendor',show:function(){return ff('jemputPeniaga')}}]},
     {t:'Wang', items:[by('Wallet'),{label:'Pengeluaran',em:'🏦',href:'pengeluaran.html?as=vendor'},{label:'Maklumat Bank',em:'💳',href:'bank.html?as=vendor'}]},
     {t:'Prestasi & Ganjaran', items:[by('Prestasi'),{label:'Main & Menang',em:'🎮',href:'main.html',show:function(){return ff('checkinGame')}},by('Affiliate'),by('Liga Duta'),{label:'Kad Pencapaian',em:'🎨',act:function(){MRKKesan.card()},show:function(){return !!window.MRKKesan&&ff('sebarGembira')}}]},
     {t:'Alat', items:[by('MYRIDERKU AI'),by('Studio Promosi'),{label:'Terima kasih penyebar',em:'💌',act:function(){MRKKesan.thanks()},show:function(){return !!window.MRKKesan&&ff('sebarGembira')}},{label:'Wrapped',em:'🎁',href:'wrapped.html?r=vendor',show:function(){var m=new Date().getMonth();return ff('wrapped')&&(m===11||m===0)}},{label:'Pek Kongsi',em:'📲',act:function(){MRKPek.open('vendor',{nama:(shop&&shop.name)||'',url:shopUrl()})},show:function(){return !!window.MRKPek&&ff('sebarGembira')}},{label:'Peringatan Penting',em:'📅',act:function(){MRKIngat.open('vendor')},show:function(){return !!window.MRKIngat&&ff('peringatanPenting')}},{label:'Sebar Sekarang',em:'📣',act:function(){MRKSebar.go('vendor',{nama:(shop&&shop.name)||'',url:shopUrl()})},show:function(){return !!window.MRKSebar&&ff('videoKilat')}},{label:'Skrip Video AI',em:'🎬',act:function(){MRKSkrip.open({role:'vendor',uid:user&&user.uid,nama:(shop&&shop.name)||'',url:shopUrl()})},show:function(){return !!window.MRKSkrip&&ff('videoKilat')}},{label:'Video Kilat',em:'🎞️',act:()=>MRKVidKilat.open({role:'vendor',nama:(shop&&shop.name)||'',title:((shop&&shop.name)||'Kedai kami')+' kini di MYRIDERKU',url:shopUrl()}),show:function(){return !!window.MRKVidKilat&&ff('videoKilat')}},{label:'Komuniti',em:'💬',href:'komuniti.html'}]},
@@ -1071,4 +1071,5 @@ function imgNudge(){ const el=document.getElementById('imgNudge'); if(!el) retur
 <script src="mrk-foto.js?v=3"></script><script>window.MRKFoto&&MRKFoto.app('vendor')</script>
 <script src="mrk-laci-hp.js?v=5"></script><script src="mrk-laci-vendor.js?v=3"></script>
 <script src="mrk-sambut.js?v=1"></script>
-<script src="mrk-lembut.js?v=1"></script></body></html>
+<script src="mrk-lembut.js?v=1"></script><script src="mrk-qrjemput.js?v=1" defer></script>
+</body></html>

@@ -22,7 +22,7 @@
   }
   function own(e) {
     for (var i = 0, s = ''; i < e.childNodes.length; i++) if (e.childNodes[i].nodeType === 3) s += e.childNodes[i].textContent;
-    return s.trim().length > 1;
+    return s.trim().length > 0;   // termasuk angka satu digit (cth "0" pada kad statistik)
   }
   function run() {
     busy = true;

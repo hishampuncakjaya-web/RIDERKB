@@ -2,7 +2,7 @@
 <html lang="ms"><head>
 <meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MYRIDERKU Rider</title><meta name="theme-color" content="#4A0B13">
-<script src="theme.js?v=mg"></script><script src="mrk-kontras.js?v=1" defer></script>
+<script src="theme.js?v=mg"></script><script src="mrk-kontras.js?v=2" defer></script>
 <link rel="manifest" href="/r/manifest-rider.webmanifest">
 <link rel="icon" type="image/png" href="icon-rider-v5-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-rider-v5.png">
@@ -415,7 +415,7 @@ function openHist(mode){
     const by=l=>{const x=CI.find(y=>y.label===l); return x?Object.assign({em:EM[x.ic]||'•'},x):null};
     const ff=k=>{try{const c=JSON.parse(sessionStorage.getItem('mrk_ff')||'null');return !!(c&&c.f&&c.f[k])}catch(e){return false}};
     MRKLaci.mount({host:document.querySelector('header.hd > div'),title:'MYRIDERKU',sub:'Menu Rider',sections:[
-    {t:'Kerja', items:[by('Terima Order'),by('Tugas Aktif'),by('Pasar'),{label:'Jemput Kedai',em:'🏪',href:'kedai-dicari.html?as=rider',show:function(){return ff('jemputPeniaga')}}]},
+    {t:'Kerja', items:[by('Terima Order'),by('Tugas Aktif'),by('Pasar'),{label:'QR Jemput',em:'📱',act:function(){ window.MRKQRJemput&&MRKQRJemput.open('v'); },show:function(){return ff('jemputPeniaga')}},{label:'Jemput Kedai',em:'🏪',href:'kedai-dicari.html?as=rider',show:function(){return ff('jemputPeniaga')}}]},
     {t:'Wang', items:[by('Wallet'),by('Pendapatan'),{label:'Pengeluaran',em:'🏦',href:'pengeluaran.html?as=rider'},{label:'Maklumat Bank',em:'💳',href:'bank.html?as=rider'}]},
     {t:'Prestasi & Ganjaran', items:[by('Prestasi & Ranking'),{label:'Main & Menang',em:'🎮',href:'main.html',show:function(){return ff('checkinGame')}},by('Affiliate'),by('Liga Duta'),{label:'Kad Pencapaian',em:'🎨',act:function(){MRKKesan.card()},show:function(){return !!window.MRKKesan&&ff('sebarGembira')}}]},
     {t:'Alat', items:[{label:'Sokongan Admin',em:'💬',act:function(){window.mrkRiderSokong&&window.mrkRiderSokong()}},by('MYRIDERKU AI'),by('Studio Promosi'),{label:'Wrapped',em:'🎁',href:'wrapped.html?r=rider',show:function(){var m=new Date().getMonth();return ff('wrapped')&&(m===11||m===0)}},{label:'Pek Kongsi',em:'📲',act:function(){MRKPek.open('rider')},show:function(){return !!window.MRKPek&&ff('sebarGembira')}},{label:'Peringatan Penting',em:'📅',act:function(){MRKIngat.open('rider')},show:function(){return !!window.MRKIngat&&ff('peringatanPenting')}},{label:'Sebar Sekarang',em:'📣',act:function(){MRKSebar.go('rider')},show:function(){return !!window.MRKSebar&&ff('videoKilat')}},{label:'Skrip Video AI',em:'🎬',act:function(){MRKSkrip.open({role:'rider'})},show:function(){return !!window.MRKSkrip&&ff('videoKilat')}},{label:'Video Kilat',em:'🎞️',act:()=>MRKVidKilat.open({role:'rider'}),show:function(){return !!window.MRKVidKilat&&ff('videoKilat')}},{label:'Komuniti',em:'💬',href:'komuniti.html'}]},
@@ -857,4 +857,5 @@ attached.add(c);let last=0,lastTouchGesture=0,old=null,exit=null;
 <script src="mrk-percaya.js?v=3" defer></script>
 <script src="mrk-foto.js?v=3"></script><script>window.MRKFoto&&MRKFoto.app('rider')</script>
 <script src="mrk-sambut.js?v=1"></script><script src="mrk-laci-hp.js?v=5"></script><script src="mrk-laci-rider.js?v=1"></script>
-<script src="mrk-lembut.js?v=1"></script></body></html>
+<script src="mrk-lembut.js?v=1"></script><script src="mrk-qrjemput.js?v=1" defer></script>
+</body></html>
