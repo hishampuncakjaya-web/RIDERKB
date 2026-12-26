@@ -217,7 +217,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="mrk-wrapped.js?v=3" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=3"></script><script src="mrk-standby.js?v=1"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-selesa.js?v=1" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=1" defer></script><script src="mrk-pencapaian.js?v=2"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-sokong.js?v=1"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-selesa.js?v=1" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=1" defer></script><script src="mrk-pencapaian.js?v=2"></script>
 <script>(function(){try{firebase.auth().onAuthStateChanged(function(u){if(!u||!window.MRKLencana)return;setTimeout(function(){MRKLencana.vendor(document.getElementById("lenSlot"),(typeof shop!=="undefined"&&shop&&shop.name)||"");if(window.MRKSedia)MRKSedia.vendor(document.getElementById("lenSlot"));if(window.MRKRehat)MRKRehat.vendor(document.getElementById("lenSlot"));if(window.MRKRamal)MRKRamal.vendor(document.getElementById("lenSlot"));if(window.MRKAras)MRKAras.vendor(document.getElementById("lenSlot"));if(window.MRKAkademiV)MRKAkademiV.vendor(document.getElementById("lenSlot"));if(window.MRKFaq)MRKFaq.vendor(document.getElementById("lenSlot"))},1500);var V=window.MYRIDERKU_V81;if(V&&V.featureFlags)V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};window.VFF=Object.assign(window.VFF||{},f);if(f.posterHarian&&!document.getElementById("psBtn")){var sl=document.getElementById("lenSlot"),pb=document.createElement("button");pb.id="psBtn";pb.type="button";pb.className="mpc-go";pb.style.margin="10px 0";pb.textContent="📣 Poster Status Hari Ini";pb.onclick=function(){MRKPoster.open((typeof shop!=="undefined"&&shop&&shop.name)||"",(typeof menu!=="undefined"&&menu)||{},u.uid)};sl.appendChild(pb)}if(f.nilaiRiderVendor&&typeof paintOrders==="function")try{paintOrders()}catch(_){}}).catch(function(){})})}catch(_){}})();</script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
@@ -257,6 +257,11 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide')
 const show=id=>['login','pend','susp','setup','app'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));
 const waLink=(m)=>'https://wa.me/'+(R.cfg.waNumber||'')+(m?'?text='+encodeURIComponent(m):'');
 $('#waAdm').href=waLink('Salam admin, saya vendor MYRIDERKU.');$('#waSup').href=waLink('Salam admin, akaun vendor saya digantung.');
+/* 🆘 Sokongan Pintar: pilih topik & pesanan → WhatsApp diisi automatik (nama, kedai, telefon, ID, rujukan pesanan) */
+const skInfo=(topik)=>({role:'vendor',wa:R.cfg.waNumber,topik,name:me&&me.name||'',shop:shop&&shop.name||(me&&me.shop)||'',phone:me&&me.phone||'',id:user&&user.uid||'',
+  orders:(ORDERS||[]).slice(0,6).map(o=>({id:o.id,ref:o.ref||('KDI-'+String(o.id).slice(0,4).toUpperCase()),status:o.status,at:o.createdAt,label:(o.total!=null?'RM'+(+o.total).toFixed(2):'')}))});
+$('#waAdm').addEventListener('click',e=>{ if(!window.MRKSokong) return; e.preventDefault(); MRKSokong.open(skInfo()); });
+$('#waSup').addEventListener('click',e=>{ if(!window.MRKSokong) return; e.preventDefault(); MRKSokong.open(skInfo('akaun')); });
 $('#thB').textContent=RKB_THEME.label();$('#thB').onclick=()=>{RKB_THEME.cycle();$('#thB').textContent=RKB_THEME.label()};
 const ST_L={baru:'Baru',diterima:'Disediakan',siap:'Siap',selesai:'Selesai',ditolak:'Ditolak',batal:'Dibatalkan'};
 
