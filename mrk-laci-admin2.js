@@ -79,6 +79,55 @@
       R(byT(/Balasan Pantas/), 't', '⚡', 'Balasan Pantas', 'Jawab soalan biasa dalam satu tekan', 'Soalan yang sama ditanya setiap hari. Salin jawapan siap ke WhatsApp Business.'),
       R(byT(/Arahan untuk AI agent/), 't', '🤖', 'Arahan AI Agent WhatsApp', 'Sediakan AI agent untuk WhatsApp', 'Arahan siap untuk AI agent WhatsApp supaya jawapannya ikut polisi MYRIDERKU.')] }
   };
+  /* Laci bahagian panel butiran (#det) — Akademi Rider & Pengesahan Identiti.
+     Panel dijana semula setiap kali calon dibuka; tajuk h3 ditukar jadi laci (nod asal dipindah, butang kekal berfungsi).
+     Bahagian keputusan (Senarai semak, Tolak, Keputusan) tidak dipadankan → kekal terbuka seperti biasa. */
+  var SEK = {
+    'admin-akademi': [
+      { re: /^Skor automatik/, buka: 1, hook: 'Purata skor rubrik yang sama untuk semua calon' },
+      { re: /^Rumusan AI/, hook: 'Ringkasan AI · panduan sahaja, keputusan oleh Admin' },
+      { re: /^Jawapan calon/, buka: 1, hook: 'Tekan setiap soalan untuk baca alasan calon', qa: 1 }],
+    'admin-pengesahan': [
+      { re: /^Akaun/, hook: 'Akaun berganda atau rangkaian sama?', bukaJika: function (b) { return /[1-9]\d* akaun lain/.test(b.textContent); } },
+      { re: /^Maklumat identiti/, buka: 1, hook: 'Nama, MyKad & lesen' },
+      { re: /^Dokumen/, buka: 1, hook: 'Gambar MyKad, lesen & selfie' },
+      { re: /^Semakan$/, hook: 'Keputusan semakan lepas' },
+      { re: /^Jejak audit/, hook: 'Siapa buat apa, dan bila' }]
+  };
+  if (SEK[pg]) {
+    var st = document.createElement('style');
+    st.textContent = '.lvs{border:1px solid #EAECF0;border-radius:14px;margin:10px 0;background:#fff;overflow:hidden}.lvs>summary{list-style:none;display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 14px;cursor:pointer}.lvs>summary::-webkit-details-marker{display:none}'
+      + '.lvs-t{font-weight:800;font-size:15px;color:#101828}.lvs>summary small{grid-column:1;color:#667085;font-size:12.5px}.lvs[open]>summary small{display:none}.lvs-c{grid-column:2;grid-row:1/span 2;align-self:center;color:#98A2B3;font-size:20px;transition:transform .2s}.lvs[open]>summary .lvs-c{transform:rotate(90deg)}'
+      + '.lvs-b{padding:0 14px 12px}.lvq>summary{list-style:none;cursor:pointer}.lvq>summary::-webkit-details-marker{display:none}.lvq>summary b::after{content:" ›";color:#98A2B3}.lvq[open]>summary b::after{content:" ⌄"}';
+    document.head.appendChild(st);
+    var tukar = function () {
+      var det = document.getElementById('det'); if (!det) return;
+      var kids = Array.prototype.slice.call(det.children), cur = null, rule = null;
+      if (!kids.some(function (k) { return k.tagName === 'H3'; })) return;
+      kids.forEach(function (k) {
+        if (k.tagName === 'H3') {
+          var t = (k.textContent || '').trim(); rule = SEK[pg].filter(function (x) { return x.re.test(t); })[0];
+          if (!rule) { cur = null; return; }
+          var d = document.createElement('details'); d.className = 'lvs'; d._r = rule;
+          var sm = document.createElement('summary'); sm.innerHTML = '<span class="lvs-t"></span><small></small><span class="lvs-c">›</span>';
+          while (k.firstChild) sm.firstChild.appendChild(k.firstChild); sm.querySelector('small').textContent = rule.hook || '';
+          var b = document.createElement('div'); b.className = 'lvs-b'; d.appendChild(sm); d.appendChild(b); k.replaceWith(d); cur = b; return;
+        }
+        if (cur) cur.appendChild(k);
+      });
+      det.querySelectorAll('details.lvs').forEach(function (d) {
+        var r = d._r; if (!r || d._siap) return; d._siap = 1; d.open = !!(r.buka || (r.bukaJika && r.bukaJika(d)));
+        if (r.qa) d.querySelectorAll(':scope > .lvs-b > .qa').forEach(function (q) { /* soalan: tertutup = soalan + pilihan; dibuka = alasan & rubrik */
+          var b = q.querySelector(':scope > b'); if (!b) return; var pick = b.nextElementSibling;
+          var dq = document.createElement('details'); dq.className = 'lvq'; var s2 = document.createElement('summary');
+          var lv = q.querySelector(':scope > .lv'); if (lv) s2.appendChild(lv); s2.appendChild(b); if (pick) s2.appendChild(pick);
+          dq.appendChild(s2); while (q.firstChild) dq.appendChild(q.firstChild); q.appendChild(dq);
+        });
+      });
+    };
+    var mula = function () { var det = document.getElementById('det'); if (!det) return; tukar(); new MutationObserver(tukar).observe(det, { childList: true }); };
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', mula) : mula();
+  }
   var c = CFG[pg]; if (!c) return;
   MRKLaciHP.pasang({ id: 'ad-' + pg, pane: P, letak: function (w, p) { p.append(w); }, kump: c.kump, baris: c.baris });
 })();
