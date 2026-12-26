@@ -603,8 +603,8 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     const pg=await cg.newPage(); watch(pg); pg.setDefaultTimeout(30000); await pg.setViewportSize({width:390,height:844}); const step=t=>console.log('[gambar] '+t);
     const login=async()=>{ await pg.goto('http://127.0.0.1:8088/vendor.html'); await pg.waitForFunction(()=>window.RKB&&RKB.auth,null,{timeout:30000}); await pg.evaluate(()=>RKB.auth.signInWithEmailAndPassword('vendor.gambar@example.test','Rahsia123!')); await pg.waitForSelector('#addI',{state:'attached',timeout:30000}); await pg.waitForFunction(()=>!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); await pg.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important}'}); await pg.click('.nav button[data-n="menu"]'); };   // animasi berterusan menghalang klik 'stabil' Playwright
     await login(); step('log masuk'); try{ await pg.click('#addI',{timeout:15000}); }catch(e){ if(SHOTS) await pg.screenshot({path:SHOTS+'/gambar-debug.png'}); throw new Error('addI: '+e.message.split('\n').slice(0,6).join(' / ')); } await pg.waitForSelector('.modal #mi',{state:'attached'});
-    await pg.setInputFiles('#mi',{name:'besar.jpg',mimeType:'image/jpeg',buffer:Buffer.alloc(6*1024*1024,1)});
-    ok(/melebihi 5MB/.test(await pg.textContent('#merr')),'5MB: '+await pg.textContent('#merr'));
+    await pg.setInputFiles('#mi',{name:'besar.jpg',mimeType:'image/jpeg',buffer:Buffer.alloc(26*1024*1024,1)});
+    ok(/melebihi 25MB/.test(await pg.textContent('#merr')),'25MB: '+await pg.textContent('#merr'));
     await pg.setInputFiles('#mi',{name:'anim.gif',mimeType:'image/gif',buffer:Buffer.from('GIF89a')});
     ok(/Format tidak disokong/.test(await pg.textContent('#merr')),'format: '+await pg.textContent('#merr'));
     await pg.fill('#mn','Burger Ujian'); await pg.fill('#mp','7');

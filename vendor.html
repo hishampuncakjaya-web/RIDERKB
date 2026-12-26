@@ -846,7 +846,7 @@ function affSheet(id){
    API Secret hanya di backend. Pelayar: semak jenis & saiz → mampat (≤1600px, WebP bila disokong) → minta tandatangan
    sekali guna → muat naik terus ke Cloudinary dengan kemajuan → backend sahkan & simpan URL HTTPS pada produk.
    Tiada Base64 disimpan dalam RTDB. Cuba semula guna ID produk & muat naik yang sama (tiada produk/gambar berganda). */
-const IMG_TYPES=/^image\/(jpeg|png|webp)$/, IMG_MAX=5*1024*1024;
+const IMG_TYPES=/^image\/(jpeg|png|webp)$/, IMG_MAX=5*1024*1024, IMG_RAW_MAX=25*1024*1024;   // gambar kamera besar dibenarkan: dikecilkan automatik sebelum dimuat naik (hasil ≤5MB)
 async function compressProductImage(file){
   const img=await new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(new Error('Fail ini bukan gambar yang sah.'))};im.src=u});
   const scale=Math.min(1,1600/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
@@ -904,7 +904,7 @@ function itemModal(id){
   <label for="ms">Stok (kosong = tiada had)</label><input id="ms" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="9999" step="1" value="${m.st===-1?'':esc(m.st)}">
   <label for="mi">Gambar produk (maksimum 3)</label>
   <input id="mi" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-  <div class="mut" id="imgHelp">Pilih gambar dari galeri (JPG, PNG atau WebP, maksimum 5MB setiap fail). Gambar dikecilkan sebelum dimuat naik.</div>
+  <div class="mut" id="imgHelp">Pilih gambar dari galeri atau kamera (JPG, PNG atau WebP). Gambar besar dikecilkan secara automatik sebelum dimuat naik.</div>
   <div id="imgPreview" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"></div>
   <button class="btn gry sm" id="imgClear" type="button">Kosongkan gambar pilihan</button>
   <label for="mc">Kategori (pilihan)</label><input id="mc" maxlength="30" enterkeyhint="next" value="${esc(m.c||'')}">
@@ -926,7 +926,7 @@ function itemModal(id){
   d.querySelector('#mi').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';er.textContent='';
     if(keep.length+picks.length+files.length>3){er.textContent='Maksimum 3 gambar setiap produk. Buang gambar lain dahulu.';return}
     const bad=files.find(f=>!IMG_TYPES.test(f.type));if(bad){er.textContent='Format tidak disokong ('+(bad.type||bad.name)+'). Gunakan JPG, PNG atau WebP.';return}
-    const big=files.find(f=>f.size>IMG_MAX);if(big){er.textContent='"'+big.name+'" melebihi 5MB. Pilih gambar lebih kecil.';return}
+    const big=files.find(f=>f.size>IMG_RAW_MAX);if(big){er.textContent='"'+big.name+'" terlalu besar (melebihi 25MB). Pilih gambar lain atau ambil gambar semula.';return}
     files.forEach(f=>{ if(!picks.some(p=>p.file.name===f.name&&p.file.size===f.size&&p.file.lastModified===f.lastModified)) picks.push({file:f,url:URL.createObjectURL(f),st:'baru',pct:0}) });   // elak gambar sama dipilih dua kali
     stat.textContent=picks.length?picks.length+' gambar berjaya dipilih. Tekan Simpan untuk memuat naik.':'';renderImages()});
   d.querySelector('#imgPreview').addEventListener('click',e=>{const k=e.target.closest('[data-rmkeep]'),p=e.target.closest('[data-rmpick]');
