@@ -24,6 +24,10 @@ body.mini{--sb:76px}
 .brand b{color:#fff;font-size:14.5px;letter-spacing:.2px;display:block;line-height:1.15}.brand small{color:#D3122A;font-size:10.5px;font-weight:700;letter-spacing:1.4px}
 .nav{flex:1;overflow-y:auto;padding:10px 10px 18px;scrollbar-width:thin;scrollbar-color:#24375c transparent}
 .grp{font-size:10.5px;font-weight:800;letter-spacing:1.3px;color:#7F8FAD;padding:14px 12px 6px;white-space:nowrap}
+.ng-h{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;background:none;border:0;color:inherit;text-align:left;cursor:pointer;padding:0 12px 0 0;border-radius:10px;font:inherit}.ng-h:hover{background:rgba(255,255,255,.04)}
+.ng-h .grp{padding:12px 12px 2px}.ng-h small{grid-column:1;padding:0 12px 8px;font-size:11.5px;color:#8E9BB5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ng-h small.ng-n{color:#FBBF24;font-weight:700}
+.ng-c{grid-column:2;grid-row:1/span 2;color:#7F8FAD;font-size:18px;transition:transform .2s}.ng:not(.tutup) .ng-c{transform:rotate(90deg)}.ng.tutup .ng-b{display:none}.ng:not(.tutup) .ng-h small{display:none}
+body.mini .ng-h{display:none}body.mini .ng-b{display:block!important}
 .it{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;color:#C9D3E6;font-weight:600;font-size:13.5px;white-space:nowrap;cursor:pointer;position:relative;margin:1px 0;border:0;background:none;width:100%;text-align:left}
 .it:hover{background:rgba(255,255,255,.06);color:#fff}
 .it.on{background:rgba(211,18,42,.13);color:#fff}.it.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--yellow)}
@@ -217,6 +221,8 @@ msg:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',undo:'M3 7v6
 check:'M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3',chevR:'M9 18l6-6-6-6',sidebar:'M3 3h18v18H3zM9 3v18'};
 var I=function(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24"><path d="'+P[n]+'"/></svg>'};
 /* ---------- navigasi (7 kategori). null = belum dibina → AKAN DATANG (dikunci, tiada fungsi palsu) ---------- */
+var NGH={'COMMAND CENTRE':'Apa yang sedang berlaku sekarang?','PENGURUSAN PENGGUNA':'Siapa perlu disahkan atau dibantu?','PENGURUSAN OPERASI':'Ada tempahan atau aduan tersekat?','KEWANGAN':'Duit masuk dan keluar seimbang?','MARKETPLACE':'Kedai dan produk berjalan lancar?','ANALYTICS & REPORTS':'Minggu ini naik atau turun?','SYSTEM CONTROL':'Ciri dan tetapan mana yang aktif?'};
+var NGB=(function(){try{return JSON.parse(localStorage.getItem('mrk-admin-ng')||'["COMMAND CENTRE"]')}catch(_){return ['COMMAND CENTRE']}})();
 var NAV=[
  ['COMMAND CENTRE',[['dashboard','grid','Dashboard Utama','#dashboard'],['tindakan','bell','Perlu Tindakan','#tindakan'],['radar','map','Radar Langsung','#radar'],['aktiviti','activity','Aktiviti Sistem','#aktiviti']]],
  ['PENGURUSAN PENGGUNA',[['customer','users','Pelanggan','admin.html?tab=customer'],['rider','bike','Rider','admin.html?tab=rider'],['vendor','store','Vendor','admin.html?tab=vendor'],['kyc','shield','Pengesahan Identiti Rider','admin-pengesahan.html'],['akademi','star','Akademi Rider','admin-akademi.html'],['verify','shield','Pengesahan Akaun Bank','admin-kewangan.html#bkCard'],['komuniti','msg','Komuniti & Moderasi','admin-komuniti.html'],['pasar','store','Pasar MYRIDERKU','admin-pasar.html'],['bandar','map','Pusat Pelancaran Bandar','admin-bandar.html'],['ulasan','star','Pelekat QR Ulasan Google','ulasan.html'],['menuharian','share','Menu Harian Taman','menu-harian.html'],['kawasan','map','Halaman Kawasan (Google)','https://myriderku-backend.vercel.app/k'],['ci','chart','Command Intelligence (KPI)','admin-grow.html#ciCard'],['grow','search','Kedai Dicari','admin-grow.html'],['hebahan','msg','Hebahan','admin-hebahan.html'],['wa','msg','Pesanan WhatsApp','admin-wa.html'],['sokongan','msg','Chat Sokongan','admin-sokongan.html']]],
@@ -234,11 +240,16 @@ function drawNav(){
   var badge={tindakan:D?D.actions.reduce(function(s,a){return s+a.n},0):0}, crit={}, go={}, gn={};
   var aim=function(k,a){ if(a.href&&a.n>(gn[k]||0)){ gn[k]=a.n; go[k]=a.href } };   /* menu bernombor → terus ke perkara yang perlu diurus */
   (D?D.actions:[]).forEach(function(a){ if(!a.n) return; var k=MAP[a.k]; if(k){ badge[k]=(badge[k]||0)+a.n; aim(k,a); if(a.sev==='crit') crit[k]=1 } if(FIN.indexOf(a.k)>=0&&k!=='kewangan'){ badge.kewangan=(badge.kewangan||0)+a.n; aim('kewangan',a); if(a.sev==='crit') crit.kewangan=1 } if(a.sev==='crit') crit.tindakan=1 });
-  $('nav').innerHTML=NAV.map(function(g){return '<div class="grp">'+g[0]+'</div>'+g[1].map(function(x){
+  $('nav').innerHTML=NAV.map(function(g){ var nb=0,ada=0; g[1].forEach(function(x){ if(badge[x[0]]) nb+=badge[x[0]]; if(x[0]===cur) ada=1 });
+    var buka=ada||NGB.indexOf(g[0])>=0, hk=nb?nb+' perlu tindakan':(NGH[g[0]]||'');
+    return '<div class="ng'+(buka?'':' tutup')+'" data-g="'+esc(g[0])+'"><button type="button" class="ng-h" aria-expanded="'+(buka?'true':'false')+'"><span class="grp">'+g[0]+'</span><small class="'+(nb?'ng-n':'')+'">'+esc(hk)+'</small><span class="ng-c">›</span></button><div class="ng-b">'+g[1].map(function(x){
     if(!x[3]) return '<div class="it soon" title="'+esc(x[2])+' — akan datang, belum diaktifkan">'+I(x[1])+'<span>'+esc(x[2])+'</span><span class="pill">AKAN DATANG</span></div>';
     var ext=x[3].charAt(0)!=='#', b=badge[x[0]], hr=(b&&go[x[0]])||x[3];
-    return '<a class="it'+(!ext&&cur===x[0]?' on':'')+'" href="'+esc(hr)+'" data-k="'+x[0]+'" title="'+esc(x[2])+'">'+I(x[1])+'<span>'+esc(x[2])+'</span>'+(b?'<span class="bdg'+(crit[x[0]]?'':' w')+'" title="'+b+' perlu tindakan">'+b+'</span>':ext?I('chevR','ex'):'')+'</a>'}).join('')}).join('');
+    return '<a class="it'+(!ext&&cur===x[0]?' on':'')+'" href="'+esc(hr)+'" data-k="'+x[0]+'" title="'+esc(x[2])+'">'+I(x[1])+'<span>'+esc(x[2])+'</span>'+(b?'<span class="bdg'+(crit[x[0]]?'':' w')+'" title="'+b+' perlu tindakan">'+b+'</span>':ext?I('chevR','ex'):'')+'</a>'}).join('')+'</div></div>'}).join('');
 }
+/* Laci menu sisi: Hook kumpulan bila tertutup, status bila ada tindakan; kumpulan halaman semasa sentiasa terbuka; pilihan diingat */
+$('nav').addEventListener('click',function(e){ var h=e.target.closest('.ng-h'); if(!h) return; var n=h.parentNode, g=n.dataset.g, t=n.classList.toggle('tutup'); h.setAttribute('aria-expanded',t?'false':'true');
+  NGB=NGB.filter(function(x){return x!==g}); if(!t) NGB.push(g); try{localStorage.setItem('mrk-admin-ng',JSON.stringify(NGB))}catch(_){} });
 /* ---------- tema, menu, carian ---------- */
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('mrk-admin-theme',t)}catch(_){}$('thm').innerHTML=I(t==='dark'?'sun':'moon');if(D&&cur==='dashboard')drawCharts();if(D&&cur==='analitik')drawAnalytics()}
 $('thm').onclick=function(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')};
