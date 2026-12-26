@@ -19,7 +19,7 @@
     var i = S.info, t = i && i.today;
     var cd = t ? (t.iftarAt > Date.now() ? '🌙 Berbuka ≈ ' + esc(t.iftar) + ' · lagi ' + dur(t.iftarAt - Date.now()) : '🌙 Selamat berbuka!') :
       i && i.startsAt ? '🌙 Ramadan bermula dalam ' + Math.max(1, Math.ceil((i.startsAt - Date.now()) / 864e5)) + ' hari' : '';
-    return '<div class="bz-hero"><b>🏮 Bazar Ramadan Online</b><span>Juadah dari kedai & gerai bazar berhampiran. Pra-pesan ikut slot berbuka — ambil sendiri atau Rider hantar.</span>' +
+    return '<div class="bz-hero"><b>🏮 Juadah kegemaran, tanpa bersesak di bazar.</b><span>Bazar sesak, parking jauh, dan juadah kegemaran selalu habis sebelum sempat sampai — penat berpuasa jadi berganda. Kita semua pernah begitu. Di sini, pra-pesan dari gerai & kedai berhampiran ikut slot berbuka — ambil sendiri atau Rider hantar. 👇 Pilih juadah anda.</span>' +
       (cd ? '<div class="bz-cd" id="bzCd">' + cd + (t ? ' · hari ke-' + t.day : '') + '</div>' : '') + '</div>';
   }
   function draw() {
@@ -39,7 +39,7 @@
         return '<a class="ps-it" style="text-decoration:none" href="customer-shop.html?kedai=' + encodeURIComponent(x.v) + '&p=' + encodeURIComponent(x.k) + '">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<div class="ph" style="display:grid;place-items:center;font-size:40px">🍢</div>') +
           '<div><b>' + rm(x.cp) + '</b><span>' + esc(x.n) + '</span><small>' + esc(x.shop) + (x.km != null ? ' · ' + x.km.toFixed(1) + ' km' : '') + (x.open ? '' : ' · 🗓️ pra-pesan') + '</small>' +
           (x.tapak ? '<div class="bz-tp" style="padding:2px 0 0">🏮 ' + esc(x.tapak) + (x.lot ? ' · Lot ' + esc(x.lot) : '') + '</div>' : '') + '</div></a>';
-      }).join('') + '</div>' : '<div class="ps-card ps-mut">' + (S.items.length ? 'Tiada juadah sepadan dengan tapisan.' : 'Belum ada juadah Bazar Ramadan. Peniaga: tanda menu sebagai "🌙 Juadah Berbuka" di app Vendor.') + '</div>') +
+      }).join('') + '</div>' : '<div class="ps-card ps-mut">' + (S.items.length ? 'Tiada juadah sepadan dengan tapisan.' : 'Juadah belum dimasukkan lagi — nantikan! 🌙 Anda peniaga? Pelanggan sedang mencari juadah berbuka di kawasan anda: tanda menu sebagai "🌙 Juadah Berbuka" di app Vendor dan jadi yang pertama dilihat.') + '</div>') +
       '<div class="ps-mut" style="margin-top:12px;font-size:11.5px">' + esc((S.info && S.info.note) || '') + ' Kategori ialah anggaran berdasarkan nama juadah.</div>';
   }
   document.addEventListener('click', function (e) {
@@ -55,7 +55,7 @@
     Promise.all([V().jadual('info', {}), V().jadual('bazar', { penuh: true }), V().featureFlags ? V().featureFlags().catch(function () { return null; }) : null]).then(function (r) {
       S.info = r[0].data; window.MRK_RAM = !!S.info.today; S.items = (r[1].data.items || []).map(function (x) { x.kat = katOf(x.n); x.km = null; return x; });
       S.ff = (r[2] && r[2].data && r[2].data.flags) || {};
-      if (!S.info.ram) { $('#bz').innerHTML = hero() + '<div class="ps-card ps-mut">Bazar Ramadan belum dibuka. Ia akan dibuka apabila Mod Ramadan diaktifkan.</div>'; return; }
+      if (!S.info.ram) { $('#bz').innerHTML = hero() + '<div class="ps-card ps-mut">🌙 Bazar Ramadan Online akan dibuka bila tiba Ramadan. Tahun ini, tak perlu lagi beratur panjang atau pulang dengan tangan kosong — pra-pesan juadah dari gerai berhampiran terus dari telefon. Nantikan!</div>'; return; }
       draw();
       setInterval(function () { var t = S.info.today, el = $('#bzCd'); if (el && t) el.innerHTML = (t.iftarAt > Date.now() ? '🌙 Berbuka ≈ ' + esc(t.iftar) + ' · lagi ' + dur(t.iftarAt - Date.now()) : '🌙 Selamat berbuka!') + ' · hari ke-' + t.day; }, 30000);
     }).catch(function (e) { $('#bz').innerHTML = '<div class="ps-card ps-mut">' + esc(e.message || 'Ralat memuatkan Bazar.') + '</div>'; });
