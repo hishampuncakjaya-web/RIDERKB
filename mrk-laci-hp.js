@@ -40,7 +40,7 @@
       P = C.pane(); if (!P) return false; if (wrap && P.contains(wrap)) return true;
       wrap = document.createElement('div'); wrap.className = 'lv-wrap'; wrap.dataset.lv = C.id;
       C.kump.forEach(function (k) {
-        var s = document.createElement('section'); s.className = 'lv-g'; s.dataset.g = k.k; s.hidden = true;
+        var s = document.createElement('div'); s.className = 'lv-g'; s.dataset.g = k.k; s.hidden = true;
         s.innerHTML = '<div class="lv-gh"><b>' + k.ik + ' ' + k.t + '</b><small></small></div><div class="lv-box"></div>';
         k.el = s; wrap.appendChild(s);
       });
@@ -73,7 +73,7 @@
       box.insertBefore(d, sel);
     }
     function nampak(o) {
-      var el = o.el; if (!el || !el.isConnected || el.classList.contains('hide')) return false;
+      var el = o.el; if (!el || !el.isConnected || el.hidden || el.classList.contains('hide') || el.style.display === 'none') return false;
       if (o.r.pautan) return true;
       return !!el.innerHTML.trim() && el.style.display !== 'none';
     }
