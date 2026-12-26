@@ -229,6 +229,29 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
         ejen: ej ? { status: ej.status, ren: ej.ren || null, agensi: ej.agensi || null } : null,
         stat: { n: items.length, aktif: cnt('aktif'), semak: cnt('semak'), sekat: cnt('sekat'), laporan: items.reduce((a, i) => a + i.reports, 0), views: items.reduce((a, i) => a + (+i.views || 0), 0) }, items: items.slice(0, 30) };
     }
+    if (d.act === 'pembeli') {   // 👥 Admin: senarai & profil pembeli Pasar (yang menghubungi penjual) — BACA SAHAJA; kandungan mesej peribadi TIDAK dipaparkan
+      const S = (x, n) => (x == null || x === '' ? null : String(x).replace(/[\u0000-\u001F\u007F<>]/g, ' ').slice(0, n || 80));
+      const whoA = async (u) => { const [c, r, v] = await Promise.all(['customers/', 'riders/', 'vendors/'].map((x) => val(x + u))); const C = c || {}, R = r || {}, Vd = v || {};
+        return { name: S(C.name || R.name || Vd.name, 60), phone: S(C.phone || R.phone || Vd.phone, 20), email: S(C.email || R.email || Vd.email, 120), roles: [c && 'Pelanggan', r && 'Rider', v && 'Vendor'].filter(Boolean), blocked: !!(C.status === 'blocked' || R.suspended || Vd.suspended) }; };
+      const TH = (await val('pasar/threads')) || {}, rows = Object.entries(TH).filter(([, t]) => t && UIDRE.test(String(t.buyer || '')));
+      const want = String(d.uid || '');
+      if (!want) {
+        const g = {}; rows.forEach(([, t]) => { const a = g[t.buyer] = g[t.buyer] || { uid: t.buyer, n: 0, sellers: new Set(), last: 0 }; a.n++; a.sellers.add(t.seller); a.last = Math.max(a.last, +t.at || 0); });
+        const list = Object.values(g).map((a) => ({ uid: a.uid, n: a.n, penjual: a.sellers.size, last: a.last })).sort((a, b) => b.last - a.last).slice(0, 150);
+        await Promise.all(list.map(async (a) => Object.assign(a, await whoA(a.uid))));
+        return { ok: true, total: Object.keys(g).length, list };
+      }
+      if (!UIDRE.test(want)) throw new HttpsError('invalid-argument', 'Pembeli tidak sah.');
+      const mine = rows.filter(([, t]) => t.buyer === want).sort((a, b) => (+b[1].at || 0) - (+a[1].at || 0)).slice(0, 40), nm = {};
+      const sellerName = async (u) => { if (!(u in nm)) nm[u] = short((await whoA(u)).name || '') || '-'; return nm[u]; };
+      const sembang = await Promise.all(mine.map(async ([tid, t]) => { const [it, m] = await Promise.all([val('pasar/items/' + t.item), val('pasar/msgs/' + tid)]); const ms = Object.values(m || {});
+        return { item: t.item, t: S(t.t, 60), img: S(t.img, 300), harga: it ? +it.p || 0 : null, st: it ? it.st : 'dipadam', penjual: await sellerName(t.seller), seller: t.seller, mesej: ms.length, dariPembeli: ms.filter((x) => x && x.from === want).length, at: +t.at || 0 }; }));
+      const RP = (await val('pasar/reports')) || {}, lapor = [];
+      for (const [id, byU] of Object.entries(RP)) if (byU && byU[want]) lapor.push({ id, at: +byU[want].at || 0, why: S(byU[want].why, 80) });
+      await Promise.all(lapor.map(async (l) => { l.t = S(await val('pasar/items/' + l.id + '/t'), 60) || '(iklan dipadam)'; }));
+      lapor.sort((a, b) => b.at - a.at);
+      return { ok: true, uid: want, who: await whoA(want), stat: { sembang: mine.length, penjual: new Set(mine.map(([, t]) => t.seller)).size, lapor: lapor.length }, sembang, lapor: lapor.slice(0, 20) };
+    }
     if (d.act === 'decide') {
       const id = String(d.id || ''); if (!IDRE.test(id)) throw new HttpsError('invalid-argument', 'Iklan tidak sah.');
       if (!['sekat', 'aktif'].includes(d.st)) throw new HttpsError('invalid-argument', 'Keputusan tidak sah.');
