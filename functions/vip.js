@@ -70,6 +70,36 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       return { ok: true, on: true, pts: st.pts, n: st.n, tier: st.tier, tierN: TIERS[i][1], e: TIERS[i][2], perks: PERKS[st.tier], next,
         tiers: TIERS.map(([k, n, e]) => ({ k, n, e, min: k === 'gangsa' ? 0 : c[k] })) };
     }
+    if (op === 'a_ahli') {   // 👑 Admin: senarai & profil ahli VIP — BACA SAHAJA (dikira daripada pesanan sebenar; tiada tulisan, cache tidak diubah)
+      if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+      const T = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001F\u007F<>]/g, ' ').trim().slice(0, n), c = await cfg(), want = String(d.uid || '');
+      const who = async (u) => { const [a, r, v] = await Promise.all([val('customers/' + u), val('riders/' + u), val('vendors/' + u)]); const C = a || {}, R = r || {}, V0 = v || {};
+        return { nama: T(C.name || R.name || V0.name, 60) || null, phone: T(C.phone || R.phone || V0.phone, 20) || null, email: T(C.email || R.email || V0.email, 120) || null, disekat: !!(C.status === 'blocked' || C.blocked) }; };
+      const tn = (k) => { const t = TIERS[RANK[k]]; return { tier: k, tierN: t[1], e: t[2] }; };
+      if (!want) {   // senarai daripada cache vip/{uid} (dikemas kini setiap kali pelanggan membuka halaman VIP / membuat pesanan)
+        const all = (await val('vip')) || {}, list = Object.entries(all).filter(([u, x]) => /^[A-Za-z0-9_-]{1,128}$/.test(u) && x && +x.pts > 0)
+          .map(([u, x]) => Object.assign({ uid: u, pts: +x.pts || 0, n: +x.n || 0, at: +x.at || 0 }, tn(tierFor(+x.pts || 0, c))))
+          .filter((x) => d.semua === true || x.tier !== 'gangsa').sort((a, b) => b.pts - a.pts).slice(0, 200);
+        await Promise.all(list.map(async (x) => Object.assign(x, await who(x.uid))));
+        const kira = {}; TIERS.forEach(([k]) => { kira[k] = 0; }); Object.values(all).forEach((x) => { if (x) kira[tierFor(+x.pts || 0, c)]++; });
+        return { ok: true, on: await on(), ambang: { perak: c.perak, emas: c.emas, platinum: c.platinum }, kira, list };
+      }
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(want)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+      const idx = (await val('custOrders/' + want)) || {}, since = Date.now() - YEAR, rows = [];
+      const ids = Object.entries(idx).filter(([, x]) => x && +x.at >= since).sort((a, b) => b[1].at - a[1].at).slice(0, MAXN);
+      await Promise.all(ids.map(async ([id, x]) => {   // peraturan sama seperti compute(): hanya pesanan SELESAI, bukan refund
+        if (x.k === 'm') { const v = x.v || (await val('mkIndex/' + id + '/vendorUid')); if (!v) return; const o = await val('vorders/' + v + '/' + id);
+          if (o && o.customerUid === want) rows.push({ id, jenis: 'Kedai', kedai: T(o.shopName || o.vendorName, 60) || null, v, rm: +o.total || 0, status: T(o.status, 30), kira: o.status === 'selesai' && !o.refunded, at: +o.createdAt || +x.at || 0 }); }
+        else { const o = await val('orders/' + id);
+          if (o && o.customerUid === want && !o.marketplace) rows.push({ id, jenis: 'Rider', kedai: null, rm: +o.price || 0, status: T(o.status, 30), kira: o.status === 'selesai' && !o.refunded, at: +o.createdAt || +x.at || 0 }); }
+      }));
+      await Promise.all(rows.filter((x) => x.v && !x.kedai).map(async (x) => { x.kedai = T(await val('vshops/' + x.v + '/name'), 60) || '-'; }));
+      rows.sort((a, b) => b.at - a.at);
+      const K = rows.filter((x) => x.kira), pts = K.reduce((a, x) => a + Math.floor(x.rm), 0), tier = tierFor(pts, c), i = RANK[tier], cache = await val('vip/' + want);
+      const next = TIERS[i + 1] ? { k: TIERS[i + 1][0], n: TIERS[i + 1][1], e: TIERS[i + 1][2], min: c[TIERS[i + 1][0]], baki: Math.max(0, c[TIERS[i + 1][0]] - pts) } : null;
+      return { ok: true, uid: want, who: await who(want), pts, n: K.length, ...tn(tier), next, cache: cache ? { pts: +cache.pts || 0, at: +cache.at || 0 } : null,
+        batal: rows.filter((x) => !x.kira && /batal|ditolak|refund/i.test(x.status)).length, perks: PERKS[tier], list: rows.slice(0, 30).map(({ id, jenis, kedai, rm, status, kira, at }) => ({ id, jenis, kedai, rm: Math.round(rm * 100) / 100, status, kira, at })) };
+    }
     if (op === 'a_set') {
       if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
       const p = Math.round(+d.perak), e = Math.round(+d.emas), pl = Math.round(+d.platinum);

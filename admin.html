@@ -118,7 +118,7 @@
           <div class="acts" style="margin-top:0"><div style="flex:1 1 45%"><label style="margin-top:0" for="sFeeRm">Caj tetap (RM, 0–10)</label><input id="sFeeRm" type="number" step="0.01" min="0" max="10" inputmode="decimal" placeholder="0.00"></div>
           <div style="flex:1 1 45%"><label style="margin-top:0" for="sFeePct">Caj peratus (% , 0–5)</label><input id="sFeePct" type="number" step="0.01" min="0" max="5" inputmode="decimal" placeholder="0"></div></div>
           <div class="mut" id="sFeeEx" style="margin-top:6px"></div></div>
-        <div class="card"><h3>🔐 Akaun Pelanggan</h3>
+        <div class="card"><h3>🔐 Akaun Pelanggan <button class="btn gry sm" id="vipAll" type="button" style="float:right">👑 Ahli VIP</button></h3>
           <div class="mut" style="margin-bottom:6px">Pelanggan boleh melihat kedai, menu &amp; harga tanpa akaun. Semasa tempah atau checkout kedai, mereka wajib daftar / log masuk (E-mel atau Google, percuma). Sesi tetamu dihubungkan kepada akaun — pesanan &amp; profil tidak hilang. Matikan hanya jika log masuk bermasalah.</div>
           <label style="display:flex;gap:10px;align-items:center;margin-top:0"><input type="checkbox" id="sAcct" style="width:auto;min-height:0"> Wajib akaun untuk transaksi Pelanggan</label></div>
         <div class="card"><h3>💼 Dana Operasi & markup (Admin)</h3>
@@ -379,6 +379,28 @@ async function fsProf(u){ const d=katSheet();
      +'<b>🧾 Sejarah pembelian Flash</b>'+((x.list||[]).length?x.list.map(o=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>${esc(o.nama)}</b> × ${o.q} · ${esc(o.kedai)}<br>pesanan ${esc(o.status)} · ${fsRM(o.total)} · ${fsDT(o.at)}</div>`).join(''):'<div class="mut">-</div>');
   }catch(e){ d.firstChild.innerHTML=katHead('⚡ Pembeli')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
 $('#fsAll').onclick=fsList;
+/* 👑 Ahli VIP: senarai & profil — baca sahaja (vip a_ahli; mata dikira daripada pesanan sebenar yang selesai). */
+async function vipList(semua){ const d=katSheet();
+  try{ const r=(await MYRIDERKU_V81.vip('a_ahli',{semua:!!semua})).data||{}, L=r.list||[], k=r.kira||{}, a=r.ambang||{};
+    const draw=q=>L.filter(x=>[x.nama,x.phone].join(' ').toLowerCase().includes(q)).map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${x.e} ${esc(String(x.nama||'(tiada nama)').toUpperCase())}</b>${x.disekat?' <b style="color:#B42318">⛔</b>':''}<div class="mut">${esc(x.tierN)} · ${x.pts} mata · ${x.n} pesanan selesai · ${esc(x.phone||'-')}</div></div><button class="btn gry sm" data-vp="${esc(x.uid)}" type="button">👤 Profil</button></div>`).join('')||'<div class="mut" style="margin-top:8px">Belum ada ahli'+(semua?'':' Perak ke atas')+'.</div>';
+    d.firstChild.innerHTML=katHead('👑 Ahli VIP ('+L.length+')')
+     +`<div class="mut" style="margin:6px 0">${r.on?'● Ganjaran & VIP AKTIF':'○ Ganjaran & VIP belum dibuka (suis MATI) — tahap tetap dikira'} · 💎 ${k.platinum||0} · 🥇 ${k.emas||0} · 🥈 ${k.perak||0} · 🥉 ${k.gangsa||0}<br>Ambang: Perak ${a.perak} · Emas ${a.emas} · Platinum ${a.platinum} mata (1 mata = RM1 belanja selesai, 365 hari)</div>`
+     +`<label class="mut" style="display:block;margin:4px 0"><input type="checkbox" id="vipSemua" ${semua?'checked':''} style="width:auto"> Tunjuk Gangsa juga</label><input id="vipQ" placeholder="Cari nama / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:8px 0"><div id="vipL">${draw('')}</div>`;
+    d.querySelector('#vipQ').oninput=e=>{ d.querySelector('#vipL').innerHTML=draw(String(e.target.value||'').toLowerCase()); };
+    d.querySelector('#vipSemua').onchange=e=>{ d.remove(); vipList(e.target.checked); };
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-vp]'); if(b){ d.remove(); vipProf(b.dataset.vp); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('👑 Ahli VIP')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function vipProf(u){ const d=katSheet();
+  try{ const x=(await MYRIDERKU_V81.vip('a_ahli',{uid:u})).data||{}, w=x.who||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'', dt=t=>t?new Date(t).toLocaleString('ms-MY'):'-';
+    d.firstChild.innerHTML=katHead(x.e+' '+esc(String(w.nama||'Ahli').toUpperCase()))+(w.disekat?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
+     +bbRow('Tahap',x.e+' '+esc(x.tierN))+bbRow('Mata (365 hari)',x.pts+' mata')+bbRow('Pesanan selesai dikira',x.n)+bbRow('Batal / ditolak / refund',x.batal||0)
+     +bbRow('Tahap seterusnya',x.next?x.next.e+' '+esc(x.next.n)+' · lagi '+x.next.baki+' mata':'Tahap tertinggi')
+     +bbRow('Telefon',esc(w.phone||'-'))+bbRow('E-mel',esc(w.email||'-'))
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(w.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
+     +((x.perks||[]).length?'<b>🎁 Faedah tahap ini</b><div class="mut" style="margin:4px 0 10px">'+x.perks.map(p=>'• '+esc(p)).join('<br>')+'</div>':'')
+     +'<b>🧾 Pesanan 365 hari (30 terkini)</b>'+((x.list||[]).length?x.list.map(o=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between;gap:8px"><span>${o.jenis==='Kedai'?'🏪 '+esc(o.kedai||'-'):'🛵 Rider'} · ${esc(o.status)}${o.kira?'':' <i>(tidak dikira)</i>'}<br><small>${dt(o.at)}</small></span><b>RM${(+o.rm).toFixed(2)}</b></div>`).join(''):'<div class="mut">-</div>');
+  }catch(e){ d.firstChild.innerHTML=katHead('👑 Ahli VIP')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#vipAll').onclick=()=>vipList(false);
 $('#vArk').onchange=e=>{ showArk=e.target.checked; renderV() };
 /* Arkib vendor: sembunyi & tutup kedai TANPA memadam data. Disekat jika ada pesanan berjalan atau jualan belum dibayar.
    Penanda yang vendor tidak boleh ubah (Rules): vendors/{u}.approved=false & suspended=true, vshops/{u}.suspended=true;
