@@ -26,9 +26,9 @@
   function footer(host) {
     if (d.querySelector('.pc-ft')) return; css(); var E = en(), f = d.createElement('div'); f.className = 'pc-ft'; f.setAttribute('data-noi18n', '');
     f.innerHTML = '<div><b style="color:#1F2A44">MYRIDERKU</b> · ' + (E ? 'Malaysia’s local community & delivery platform' : 'Platform komuniti & penghantaran tempatan Malaysia') + '</div>'
-      + '<div class="pc-l"><a href="selamat.html">' + (E ? '🛡️ About & Safety' : '🛡️ Tentang & Keselamatan') + '</a><a href="selamat.html#terma">' + (E ? 'Terms' : 'Terma') + '</a><a href="privasi.html">' + (E ? 'Privacy' : 'Privasi') + '</a><a href="selamat.html#penipuan">' + (E ? 'Spot a scam' : 'Kenal penipuan') + '</a></div>'
+      + '<div class="pc-l"><a href="selamat.html">' + (E ? '🛡️ About & Safety' : '🛡️ Tentang & Keselamatan') + '</a><a href="selamat.html#terma">' + (E ? 'Terms' : 'Terma') + '</a><a href="privasi.html">' + (E ? 'Privacy' : 'Privasi') + '</a><a href="selamat.html#penipuan">' + (E ? 'Account safety tips' : 'Tips keselamatan akaun') + '</a></div>'
       + '<div>' + (E ? 'Official channels only' : 'Saluran rasmi sahaja') + ': WhatsApp <a href="https://wa.me/' + WA() + '" target="_blank" rel="noopener">' + telFmt() + '</a> · <a href="mailto:ohmyriderku@gmail.com">ohmyriderku@gmail.com</a></div>'
-      + '<div style="margin-top:4px">' + (E ? 'MYRIDERKU never asks you to pay into a personal account.' : 'MYRIDERKU tidak pernah meminta bayaran ke akaun peribadi.') + '</div>';
+      + '<div style="margin-top:4px">' + (E ? '🔒 All payments are made securely inside the MYRIDERKU app.' : '🔒 Semua bayaran dibuat dengan selamat di dalam app MYRIDERKU.') + '</div>';
     (host || d.body).appendChild(f);
   }
   function payNote(el) {
