@@ -67,6 +67,34 @@
   });
 
   /* ── Tab Lagi: Tetapan kekal terbuka di bawah ── */
+  /* Tab Order: pesanan kekal di atas; alat tambahan (#lenSlot) disusun dalam laci di bawahnya. */
+  MRKLaciHP.pasang({
+    id: 'v-order', pane: pane('order'),
+    letak: function (w, P) { var s = $('#lenSlot'); if (s && s.parentNode) s.parentNode.insertBefore(w, s.nextSibling); else P.appendChild(w); },
+    kump: [{ k: 'dapur', ik: '🍳', t: 'Dapur & Prestasi' }, { k: 'pelanggan', ik: '💬', t: 'Bantu Pelanggan' }, { k: 'maju', ik: '🚀', t: 'Majukan Kedai' }],
+    baris: [
+      { q: function () { return $('#rhC'); }, k: 'dapur', ik: '⏸️', t: 'Rehat Sekejap', hook: 'Perlu rehat sekejap tanpa tutup kedai?',
+        par: 'Bila dapur sibuk atau anda perlu keluar sebentar, pesanan yang terus masuk boleh buat pelanggan menunggu lama. Ramai peniaga pernah alami. Rehatkan kedai beberapa minit, dan kedai buka semula sendiri.',
+        st: function (e) { return /sedang rehat/i.test(txt(e)) ? { t: 'Sedang rehat', on: true } : { t: 'Kedai sedang buka' }; } },
+      { q: function () { return $('#mpcSd'); }, k: 'dapur', ik: '⏱️', t: 'Masa Sedia Kedai', hook: 'Berapa cepat pesanan anda siap?',
+        par: 'Pelanggan dan rider menunggu bila pesanan lambat siap, dan pelanggan mungkin tidak kembali. Ramai peniaga tidak sedar purata masa mereka. Lihat purata masa sedia sebenar kedai anda di sini.',
+        st: function (e) { var m = txt(e).match(/Purata anda:\s*([^⚡]+?min)/i); return m ? { t: 'Purata ' + m[1] } : { t: 'Lihat purata' }; } },
+      { q: function () { return $('#rsC'); }, k: 'dapur', ik: '📈', t: 'Ramalan Sibuk', hook: 'Hari mana kedai paling sibuk?',
+        par: 'Stok habis pada hari sibuk, atau berlebihan pada hari lengang, terus mengurangkan untung. Ramai peniaga hanya meneka. Ramalan ini dibina daripada pesanan sebenar kedai anda.' },
+      { q: function () { return $('#jpC'); }, k: 'pelanggan', ik: '💬', t: 'Jawapan Pantas', hook: 'Penat jawab soalan yang sama berulang kali?',
+        par: 'Soalan seperti "halal ke?" atau "buka pukul berapa?" makan masa anda, dan pelanggan pula menunggu jawapan. Ramai peniaga lalui ini setiap hari. Jawab sekali di sini, dan jawapan terus dipaparkan di halaman kedai.',
+        st: function (e) { var n = e.querySelectorAll('.jp-r').length; return n ? { t: n + ' soalan dijawab', on: true } : { t: 'Belum ada jawapan' }; } },
+      { q: function () { return $('#mpcRv'); }, k: 'pelanggan', ik: '⭐', t: 'Penilaian Vendor', hook: 'Bagaimana rider dan pelanggan menilai kedai anda?',
+        par: 'Tanpa penilaian, sukar tahu apa yang perlu dibaiki. Ramai peniaga hanya tahu bila pelanggan berhenti datang. Lihat penilaian sebenar di sini.' },
+      { q: function () { return $('#mpcLen'); }, k: 'maju', ik: '🏆', t: 'Pencapaian Kedai', hook: 'Sejauh mana kedai anda sudah maju?',
+        par: 'Usaha harian mudah rasa tidak nampak hasil. Ramai peniaga rasa begitu. Pencapaian ini menunjukkan kemajuan sebenar kedai anda.' },
+      { q: function () { return $('#parC'); }, k: 'maju', ik: '📊', t: 'Penanda Aras Kedai', hook: 'Kedai anda di tahap mana berbanding purata?',
+        par: 'Tanpa perbandingan, sukar tahu sama ada prestasi kedai baik atau perlu dibaiki. Ramai peniaga meneka sahaja. Penanda aras ini guna data sebenar tanpa mendedahkan kedai lain.' },
+      { q: function () { return $('#akvC'); }, k: 'maju', ik: '🎓', t: 'Akademi Vendor', hook: 'Nak belajar cara tambah jualan?',
+        par: 'Belajar sendiri melalui cuba-cuba memakan masa dan modal. Ramai peniaga bermula begitu. Modul ringkas ini membantu anda langkah demi langkah.' }
+    ]
+  });
+
   MRKLaciHP.pasang({
     id: 'v-lagi', pane: pane('more'),
     letak: function (w, P) { P.prepend(w); },

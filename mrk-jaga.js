@@ -43,17 +43,26 @@
       V().jawapanKedai('saya').then(function (r) {
         var x = data(r); if (!x.enabled) { c.remove(); return; }
         var L = (x.senarai || []).slice(); if (!L.length) L = x.cadangan.slice(0, 3).map(function (q) { return { q: q, a: '' }; });
+        var ubah = !(x.senarai || []).length;   /* tiada jawapan lagi → terus buka borang */
+        var I = 'width:100%;box-sizing:border-box;border:1px solid #E2E8F0;border-radius:10px;padding:9px 10px;font:inherit;font-size:14px';
         var draw = function () {
-          c.innerHTML = '<b style="font-size:16px">💬 Jawapan Pantas</b><div style="font-size:13px;opacity:.8;margin:2px 0 8px">Soalan lazim pelanggan dijawab terus di halaman kedai — kurang chat berulang. Maks 8.</div>'
-            + L.map(function (f, i) { return '<div style="background:#fff;border:1px solid #FDE68A;border-radius:12px;padding:8px;margin-bottom:6px"><input data-fq="' + i + '" maxlength="80" value="' + esc(f.q) + '" placeholder="Soalan" style="width:100%;border:0;font-weight:700;padding:4px 0"><textarea data-fa="' + i + '" maxlength="300" rows="2" placeholder="Jawapan anda" style="width:100%;border:1px solid #E2E8F0;border-radius:8px;padding:6px">' + esc(f.a) + '</textarea><button type="button" data-fx="' + i + '" style="border:0;background:none;color:#B91C1C;font-size:13px">Buang</button></div>'; }).join('')
-            + '<div style="display:flex;gap:8px;margin-top:6px">' + (L.length < 8 ? '<button type="button" class="mpc-chip" data-fadd>＋ Tambah soalan</button>' : '') + '<button type="button" class="mpc-go" data-fsave style="margin:0;flex:1">💾 Simpan</button></div>';
+          var ada = L.filter(function (f) { return f.q && f.a; });
+          if (!ubah) {
+            c.innerHTML = '<div style="font-size:13px;opacity:.8;margin:0 0 8px">Dipaparkan di halaman kedai anda.</div>'
+              + ada.map(function (f) { return '<div class="jp-r" style="padding:9px 0;border-bottom:1px solid #F1F5F9"><div style="font-weight:700;font-size:14px">' + esc(f.q) + '</div><div style="font-size:13.5px;color:#475569;margin-top:2px">' + esc(f.a) + '</div></div>'; }).join('')
+              + '<button type="button" class="mpc-chip" data-fedit style="margin-top:10px">✏️ Ubah jawapan</button>';
+            return;
+          }
+          c.innerHTML = '<div style="font-size:13px;opacity:.8;margin:0 0 8px">Jawab soalan lazim sekali. Maksimum 8 soalan.</div>'
+            + L.map(function (f, i) { return '<div style="background:#fff;border:1px solid #EEF0F4;border-radius:12px;padding:10px;margin-bottom:8px"><input data-fq="' + i + '" maxlength="80" value="' + esc(f.q) + '" placeholder="Soalan" style="' + I + ';font-weight:700;margin-bottom:6px"><textarea data-fa="' + i + '" maxlength="300" rows="2" placeholder="Jawapan anda" style="' + I + ';resize:vertical">' + esc(f.a) + '</textarea><div style="text-align:right"><button type="button" data-fx="' + i + '" style="border:0;background:none;color:#B91C1C;font-size:12.5px;padding:6px 0 0">Buang</button></div></div>'; }).join('')
+            + '<div style="display:flex;gap:8px;margin-top:6px">' + (L.length < 8 ? '<button type="button" class="mpc-chip" data-fadd>＋ Soalan</button>' : '') + '<button type="button" class="mpc-go" data-fsave style="margin:0;flex:1">Simpan</button></div>';
         };
         var sync = function () { L.forEach(function (f, i) { var q = c.querySelector('[data-fq="' + i + '"]'), a = c.querySelector('[data-fa="' + i + '"]'); if (q) f.q = q.value; if (a) f.a = a.value; }); };
         c.onclick = function (e) {
-          var b = e.target.closest('[data-fx],[data-fadd],[data-fsave]'); if (!b) return; sync();
+          var b = e.target.closest('[data-fx],[data-fadd],[data-fsave],[data-fedit]'); if (!b) return; if (b.hasAttribute('data-fedit')) { ubah = true; return draw(); } sync();
           if (b.dataset.fx != null) { L.splice(+b.dataset.fx, 1); return draw(); }
           if (b.hasAttribute('data-fadd')) { var used = L.map(function (f) { return f.q; }), s = x.cadangan.filter(function (q) { return used.indexOf(q) < 0; })[0] || ''; L.push({ q: s, a: '' }); return draw(); }
-          V().jawapanKedai('simpan', { senarai: L }).then(function (r2) { L = (data(r2).senarai || []).slice(); if (!L.length) L.push({ q: '', a: '' }); draw(); toast('💬 Jawapan Pantas disimpan'); }).catch(function (e2) { toast(msg(e2)); });
+          V().jawapanKedai('simpan', { senarai: L }).then(function (r2) { L = (data(r2).senarai || []).slice(); ubah = !L.length; if (!L.length) L.push({ q: '', a: '' }); draw(); toast('💬 Jawapan Pantas disimpan'); }).catch(function (e2) { toast(msg(e2)); });
         };
         draw(); if (!c.parentNode) box.appendChild(c);
       }).catch(function () {});

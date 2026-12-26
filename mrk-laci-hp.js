@@ -84,7 +84,7 @@
         C.kump.forEach(function (k) { k.n = 0; k.on = 0; });
         D.forEach(function (o) {
           if (!o) return; var v = nampak(o); if (o.d.hidden !== !v) o.d.hidden = !v; if (!v) return; o.k.n++;
-          if (!o.r.pautan && !o.r.kekalH) { var c = o.el.classList.contains('card') ? o.el : (o.el.querySelector('.card') || o.el), h = c.querySelector(':scope > h3, :scope > h2, :scope > .big:first-child, :scope > .kp-h'); if (h && !h.classList.contains('lv-h')) h.classList.add('lv-h'); }
+          if (!o.r.pautan && !o.r.kekalH) { var c = o.el.classList.contains('card') ? o.el : (o.el.querySelector('.card') || o.el), h = c.querySelector(':scope > h3, :scope > h2, :scope > .big:first-child, :scope > .kp-h') || (c.classList.contains('mpc-card') ? c.querySelector(':scope > b:first-child') : null); if (h && !h.classList.contains('lv-h')) h.classList.add('lv-h'); }
           var s = {}; try { s = (o.r.st && o.r.st(o.el)) || {}; } catch (e) {}
           var sm = o.d.querySelector('.lv-tx small'), nt = s.on ? s.t : (o.r.hook || s.t || ''); if (sm.textContent !== nt) sm.textContent = nt;
           var b = o.d.querySelector('.lv-on');
