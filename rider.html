@@ -101,7 +101,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
 .mrk-box .mrk-amt{font-size:40px;font-weight:900;color:#7A0B1A;line-height:1.1}
 .mrk-box p{margin:0 0 4px;color:#475569;font-size:14px}
 </style>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-jana-tip.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-jana-tip.js?v=1" defer></script><script src="mrk-journey.js?v=1" defer></script><script src="mrk-install.js?v=4" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
 <style>html body.lc-on:not(#_x) header.hd:not(#_y) a.hbtn.vq:not(#_r):not(#_z){display:none!important}</style>
 </head><body class="role-rider">
@@ -123,7 +123,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
   </div>
 </div>
 
-<div id="pend" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:42px" id="pendI">🪪</div><div class="big" id="pendT">Lengkapkan Pengesahan Identiti</div><div class="mut" style="margin-top:8px" id="pendM">Setiap Rider MYRIDERKU wajib mengesahkan identiti dengan maklumat asli (MyKad, lesen, kenderaan) sebelum menerima pesanan. Skrin ni akan bertukar sendiri sebaik admin meluluskan.</div><div id="pendL" style="text-align:left;margin-top:12px"></div><a class="btn" id="pendB" href="pengesahan.html" style="display:block;margin-top:14px;text-decoration:none">Mula pengesahan identiti</a><a class="btn" id="pendA" href="akademi.html" style="display:block;margin-top:10px;text-decoration:none;background:#4A0B13">🎓 Akademi Rider (10 minit)</a><div class="mut" style="margin-top:6px;font-size:12.5px">Lengkapkan kedua-dua: Pengesahan Identiti dan Akademi Rider (taklimat SOP + 4 situasi KBAT).</div></div></div>
+<div id="pend" class="pad hide"><div class="card" style="text-align:center"><div style="font-size:42px" id="pendI">🪪</div><div class="big" id="pendT">Lengkapkan Pengesahan Identiti</div><div class="mut" style="margin-top:8px" id="pendM">Setiap Rider MYRIDERKU wajib mengesahkan identiti dengan maklumat asli (MyKad, lesen, kenderaan) sebelum menerima pesanan. Skrin ni akan bertukar sendiri sebaik admin meluluskan.</div><div id="pendJ" style="text-align:left;margin-top:12px"></div><div id="pendL" style="text-align:left;margin-top:12px"></div><a class="btn" id="pendB" href="pengesahan.html" style="display:block;margin-top:14px;text-decoration:none">Mula pengesahan identiti</a><a class="btn" id="pendA" href="akademi.html" style="display:block;margin-top:10px;text-decoration:none;background:#4A0B13">🎓 Akademi Rider (10 minit)</a><div class="mut" style="margin-top:6px;font-size:12.5px">Lengkapkan kedua-dua: Pengesahan Identiti dan Akademi Rider (taklimat SOP + 4 situasi KBAT).</div></div></div>
 
 <div id="app" class="hide">
   <div id="dutybar" class="hide" style="position:sticky;top:0;z-index:2600;margin:10px 16px 0;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.5;background:#7f1d1d;border:2px solid #ef4444"></div>
@@ -284,7 +284,7 @@ auth.onAuthStateChanged(u=>{
       $('#pend').classList.add('hide'); $('#app').classList.remove('hide');
       if(!ordersRef){ listen(); listenHaz(); }
       if(!gpsAuto){ gpsAuto=true; manual=true; startGps(); }   // lokasi dikongsi automatik supaya dapat order terdekat
-      render(); kycNudge();
+      render(); kycNudge(); try{ if(window.MRKJourney) MRKJourney.lulus(u.uid,me); }catch(_){}
     } else {
       $('#app').classList.add('hide'); $('#pend').classList.remove('hide');
       if(ordersRef){ordersRef.off();ordersRef=null} stopGps(); gpsAuto=false;
@@ -308,6 +308,7 @@ function kycPend(){ MYRIDERKU_V81.kyc('me').then(r=>{ const k=r.data||{}; kycSt=
       +ALL.map(x=>'<div style="padding:4px 0;font-size:14px">'+(T.indexOf(x)<0?'✅ ':'⬜ <b>')+x+(T.indexOf(x)<0?'':'</b>')+'</div>').join('')
       +'<div class="mut" style="margin-top:8px;font-size:12.5px">Sediakan MyKad, lesen dan kenderaan anda. Ambil gambar di tempat terang. Selepas semua ✅, tekan <b>Hantar</b> di akhir halaman pengesahan. Pasukan MYRIDERKU akan semak dan aktifkan akaun anda.</div>'; }
   else $('#pendL').innerHTML='';
+  try{ if(window.MRKJourney) MRKJourney.pend(k.status||'none'); }catch(_){}
  }).catch(()=>{}); }
 /* Rider lama (diluluskan sebelum pengesahan diwajibkan): peringatan lembut, akaun TIDAK dikunci. */
 function kycNudge(){ if(kycSt!==null||document.getElementById('kycNudge')) return; kycSt='?';
