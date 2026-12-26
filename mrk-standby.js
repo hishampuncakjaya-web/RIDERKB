@@ -33,7 +33,7 @@
       var x = r && r.data; if (!x || !x.enabled || x.n == null) { el.innerHTML = ''; return; }
       el.innerHTML = x.n > 0
         ? '<div style="margin:8px 0;padding:9px 12px;border-radius:12px;background:#ECFDF3;border:1px solid #ABEFC6;color:#067647;font-weight:800;font-size:13px">🛵 ' + x.n + ' rider sedia berhampiran' + (o.vendor ? ' kedai anda' : '') + ' sekarang</div>'
-        : '<div style="margin:8px 0;padding:9px 12px;border-radius:12px;background:#FFFAEB;border:1px solid #FEDF89;color:#93370D;font-weight:700;font-size:13px">⚠️ Belum ada rider yang tekan "Sedia" berhampiran' + (o.vendor ? ' kedai anda. Pesanan penghantaran mungkin lambat mendapat rider.' : '. Penghantaran mungkin lambat — pertimbangkan <b>Ambil Sendiri</b>.') + '</div>';
+        : '<div style="margin:8px 0;padding:9px 12px;border-radius:12px;background:#F5F8FF;border:1px solid #D1E0FF;color:#1D2939;font-weight:600;font-size:13px">' + (window.MRKLembut ? MRKLembut.pick('sb' + (o.vendor ? 'v' : 'c'), o.vendor ? ['🛵 Rider sekitar kedai anda sedang berehat. Kami panggil mereka sebaik pesanan masuk 🤍', '🌙 Kawasan anda agak tenang sekarang. Pesanan tetap diterima, cuma rider mungkin ambil sedikit masa.', '🤍 Belum ada rider bersedia berdekatan. Jangan risau, kami terus mencari bila ada pesanan.'] : ['🛵 Rider sekitar sedang berehat. Pesanan mungkin ambil sedikit masa, atau pilih <b>Ambil Sendiri</b> 🤍', '🤍 Kawasan anda agak tenang sekarang. Kami tetap carikan rider, atau anda boleh pilih <b>Ambil Sendiri</b>.']) : (o.vendor ? '🛵 Rider sekitar kedai anda sedang berehat. Kami panggil mereka sebaik pesanan masuk 🤍' : '🛵 Rider sekitar sedang berehat. Pesanan mungkin ambil sedikit masa, atau pilih <b>Ambil Sendiri</b> 🤍')) + '</div>';
     }, function () {});
   }
 
