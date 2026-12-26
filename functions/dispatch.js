@@ -32,7 +32,7 @@ module.exports = (db, requireAuth, isOn, kegemaran) => {
     const ketat = order.vehicle === 'Kereta' && !!(isOn && await isOn('kenderaanKereta'));
     const kend = ketat ? ((await db.ref('kenderaan').once('value')).val() || {}) : {};
     const now = Date.now(), need = Number(order.need || 0);
-    const rv = +((await db.ref('settings/operasi/radius').once('value')).val()), RAD = [5, 10, 15].includes(rv) ? rv : 15;   // 📏 jarak carian (Admin: 5/10/15 km)
+    const rv = +((await db.ref('settings/operasi/radius').once('value')).val()), RAD = [3, 5, 7, 10, 15].includes(rv) ? rv : 15;   // 📏 jarak carian (Admin: 3/5/7/10/15 km)
     const semua = Object.entries(riders).filter(([u, r]) => r && r.approved === true && r.suspended !== true && r.online === true
       && Number.isFinite(+r.lat) && Number.isFinite(+r.lng) && now - Number(r.t || 0) <= FRESH_MS
       && (order.pay !== 'cash' || (+r.wallet || 0) - (+r.walletReserved || 0) >= need)

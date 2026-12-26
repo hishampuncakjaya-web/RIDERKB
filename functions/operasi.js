@@ -115,7 +115,7 @@ module.exports = (db, deps) => {
       return Object.assign({ ok: true }, await jam());
     }
     if (op === 'radius') {   // 📏 jarak carian Rider pertama (tiada Rider dalam jarak → dibesarkan ke 15 km)
-      const r = Number(d.radius); if (![5, 10, 15].includes(r)) throw new HttpsError('invalid-argument', 'Pilih 5, 10 atau 15 km.');
+      const r = Number(d.radius); if (![3, 5, 7, 10, 15].includes(r)) throw new HttpsError('invalid-argument', 'Pilih 3, 5, 7, 10 atau 15 km.');
       await db.ref('settings/operasi/radius').set(r); await db.ref('adminLogs').push({ type: 'radius_rider', radius: r, by: req.auth.uid, at: nowF() });
       return { ok: true, radius: r };
     }
@@ -135,7 +135,7 @@ module.exports = (db, deps) => {
           amaran: !!am[id], batalDalam: dibayar(o) ? null : Math.max(0, Math.round((hadAt - t) / MIN)) };
       }).sort((a, b) => b.minit - a.minit);
       const log = Object.values((await db.ref('operasi/log').limitToLast(30).once('value')).val() || {}).sort((a, b) => b.at - a.at);
-      return { ok: true, had, awal: (await jam()).awal, radius: [5, 10, 15].includes(+(await val('settings/operasi/radius'))) ? +(await val('settings/operasi/radius')) : 15, online: await riderOnline(), bertugas: deps.bertugas ? await deps.bertugas() : null, tunggu, log };
+      return { ok: true, had, awal: (await jam()).awal, radius: [3, 5, 7, 10, 15].includes(+(await val('settings/operasi/radius'))) ? +(await val('settings/operasi/radius')) : 15, online: await riderOnline(), bertugas: deps.bertugas ? await deps.bertugas() : null, tunggu, log };
     }
     if (op === 'lanjut') {
       const o = await val('orders/' + oid); if (!o || o.status !== 'baru' || o.riderUid) throw new HttpsError('failed-precondition', 'Pesanan tiada / sudah diterima.');
