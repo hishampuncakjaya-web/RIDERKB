@@ -55,13 +55,23 @@ echo "   $PURL/rider.html      $PURL/admin-pro.html"
 echo " Buka di telefon dan semak: laci, skrin log masuk, footer."
 echo "════════════════════════════════════════════════════════"
 read -r -p "Taip YA untuk terbitkan ke LIVE (lain-lain = batal): " OK </dev/tty || OK=""
+OK="$(printf '%s' "$OK" | tr '[:lower:]' '[:upper:]' | tr -d '[:space:]')"
 [ "$OK" = "YA" ] || stop "Dibatalkan oleh Tuan. LIVE tidak diubah. Pratonton tamat sendiri dalam 2 hari."
 
 say "6/7 Terbitkan Firebase Hosting SAHAJA"
 "${FB[@]}" deploy --only hosting --project "$PROJECT" --config firebase.hosting.deploy.json --message "MYRIDERKU $SWVER ($COMMIT)" --non-interactive || stop "Deploy Hosting gagal. LIVE kekal versi lama. Rules, Functions, API dan Billplz tidak disentuh."
 
 say "7/7 Uji LIVE"
-if node .github/deploy/smoke.mjs "https://$SITE.web.app" && curl -fsS "https://$SITE.web.app/sw.js" | grep -q "$SWVER"; then
+swok(){ # CDN mungkin masih menyerahkan sw.js lama beberapa saat selepas terbit: cuba semula dengan pautan anti-cache
+  local i body
+  for i in 1 2 3 4 5 6 7 8; do
+    body="$(curl -sS -H 'Cache-Control: no-cache' "https://$SITE.web.app/sw.js?semak=$(date +%s)$i" 2>&1 || true)"
+    if printf '%s' "$body" | grep -q "$SWVER"; then echo "sw.js LIVE: $SWVER ✔ (cubaan $i)"; return 0; fi
+    echo "sw.js belum $SWVER (cubaan $i/8): $(printf '%s' "$body" | head -c 80 | tr '\n' ' ')"; sleep 15
+  done
+  return 1
+}
+if node .github/deploy/smoke.mjs "https://$SITE.web.app" && swok; then
   echo
   echo "✅ BERJAYA: Firebase Hosting LIVE kini $SWVER (commit $(git rev-parse --short HEAD))."
   echo "Rules: TIDAK DIUBAH | Functions: TIDAK DIUBAH | API Vercel: TIDAK DIUBAH | Billplz: TIDAK DIUBAH"
