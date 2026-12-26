@@ -47,3 +47,9 @@ Contoh rujukan: `mrk-laci-vendor.js`.
 - Urutan tetap **Hook → Problem → Agitate → Relatable → Solution → CTA**. Agitate disampaikan dengan empati, bukan ugutan.
 - **Sentiasa berubah supaya tidak bosan.** Setiap sapaan, skrin kosong dan mesej ralat ada beberapa versi. Versi yang sama tidak diulang berturut-turut. Guna `MRKLembut.pick(kunci, [versi...])` daripada `mrk-lembut.js`.
 - `mrk-lembut.js` melembutkan ralat teknikal (toast/alert), skrin kosong dan sapaan #sambut di semua app. Ayat baharu ditambah di situ (RALAT, KOSONG, SAMBUT), bukan disebar ke banyak fail.
+
+## Kelulusan umum Pengasas (26 Dis 2026)
+"Saya luluskan kesemuanya cadangan awak asal kan tidak merugikan sesiapa pun dan menguntungkan myriderku."
+- **Boleh terus dibuat tanpa tanya lagi:** penambahbaikan paparan/teks (nada kasih sayang, Hook → Problem → Agitate → Relatable → Solution → CTA), SEO, siaran mingguan Google Business Profile yang jujur (tiada harga, tiada nombor telefon dalam teks, tiada dakwaan belum disahkan), pembaikan pepijat frontend, dokumen.
+- **Masih WAJIB minta kelulusan khusus setiap kali** (kelulusan umum TIDAK meliputi): apa-apa melibatkan wang (komisen, caj, wallet, settlement, aliran bayaran, harga), Firebase Rules / database LIVE, merge backend ke `main`, memadam data atau kandungan awam, dan apa-apa yang boleh merugikan pengguna, rider, vendor atau MYRIDERKU.
+- Deploy frontend tetap dijalankan oleh Pengasas sendiri (`docs/deploy/golive-hosting.sh`).
