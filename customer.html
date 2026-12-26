@@ -174,7 +174,7 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}) },{once:true}); setTimeout(function(){ navigator.serviceWorker.register('sw.js').catch(function(){}) },3000); }</script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
 </head>
-<body class="role-customer">
+<body data-percaya-ft class="role-customer">
 <div class="wrap">
 <header>
   <div>
@@ -285,7 +285,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
     <button class="opt" data-v="Kereta">🚗 Kereta (+RM<span id="carAmt">10</span>)</button>
   </div>
   <h2>Bayaran</h2>
-  <div class="opts"><button class="popt on" data-p="cash" type="button">💵 Tunai (bayar rider)</button><button class="popt" data-p="online" type="button">📲 Transfer / QR</button></div>
+  <div class="opts"><button class="popt on" data-p="cash" type="button">💵 Tunai (bayar rider)</button><button class="popt" data-p="online" type="button">📲 Transfer / QR</button></div><div id="pcPay"></div>
   <div id="payInfo" class="pinfo" style="display:none"></div>
   <div id="itemBox"><label>Anggaran harga barang (RM) <span style="color:var(--mut);font-weight:400">· rider akan talangkan dahulu</span></label><input id="itemEst" type="number" inputmode="decimal" min="0" placeholder="Cth: 25"></div>
   <h2>Siapa rider boleh hubungi?</h2>
@@ -1365,5 +1365,6 @@ var f=function(){var ms=tg-Date.now();if(ms<=0){el.textContent='🎲 Keputusan h
   b.textContent='🕖 MYRIDERKU beroperasi '+d.label+' setiap hari. '+(tj?'BOSS masih boleh 📅 Jadualkan tempahan untuk waktu operasi — pilih masa di skrin terakhir 🙏':'Tempahan baharu boleh dibuat semula dalam waktu operasi 🙏');
   var h=document.querySelector('header'); if(h&&h.parentNode) h.parentNode.insertBefore(b,h.nextSibling); else document.body.prepend(b); }).catch(function(){}); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();</script>
+<script src="mrk-percaya.js?v=1" defer></script>
 </body>
 </html>
