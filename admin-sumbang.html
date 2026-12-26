@@ -54,9 +54,9 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var A=function(op,d){ return V.sumbang(op,d||{}).then(function(r){return r.data}); };
   function load(){ return A('a_senarai').then(function(r){ L=r.list; $('pJ').innerHTML=r.jenis.map(function(j){return '<option>'+esc(j)+'</option>'}).join('');
-    $('lst').innerHTML=L.length?L.map(function(p){ return '<div class="row" style="cursor:default" data-id="'+esc(p.id)+'"><b>'+esc(p.nama)+'</b> · '+esc(p.jenis)+(p.on===false?' · <b>TIDAK AKTIF</b>':'')+'<div class="l">'+esc(p.alamat)+' · had '+p.had+'/hari</div><div class="l">30 hari: <b>'+p.bil30+'</b> hidangan · RM'+(+p.rm30).toFixed(2)+' · '+p.penderma30+' penderma</div><button class="btn g" data-e="1" type="button">Ubah</button></div>'; }).join(''):'<div class="card mut">Belum ada penerima.</div>';
+    $('lst').innerHTML=L.length?L.map(function(p){ return '<div class="row" style="cursor:default" data-id="'+esc(p.id)+'"><b>'+esc(p.nama)+'</b> · '+esc(p.jenis)+(p.on===false?' · <b>TIDAK AKTIF</b>':'')+'<div class="l">'+esc(p.alamat)+' · had '+p.had+'/hari</div><div class="l">30 hari: <b>'+p.bil30+'</b> hidangan · RM'+(+p.rm30).toFixed(2)+' · '+p.penderma30+' penderma</div><button class="btn g" data-e="1" type="button">Ubah</button> <button class="btn" data-pr="1" type="button">👤 Profil</button></div>'; }).join(''):'<div class="card mut">Belum ada penerima.</div>';
   }).catch(function(e){ $('lst').innerHTML='<div class="card er">'+esc(e.message)+'</div>'; }); }
-  $('lst').onclick=function(e){ var b=e.target.closest('[data-e]'); if(!b) return; var p=L.find(function(x){return x.id===b.closest('[data-id]').dataset.id}); if(!p) return;
+  $('lst').onclick=function(e){ var pr=e.target.closest('[data-pr]'); if(pr){ prProfil(pr.closest('[data-id]').dataset.id); return; } var b=e.target.closest('[data-e]'); if(!b) return; var p=L.find(function(x){return x.id===b.closest('[data-id]').dataset.id}); if(!p) return;
     $('pI').value=p.id; $('pN').value=p.nama; $('pJ').value=p.jenis; $('pA').value=p.alamat; $('pLa').value=p.lat; $('pLn').value=p.lng; $('pT').value=p.tel||''; $('pH').value=p.had; $('pO').checked=p.on!==false; $('fT').textContent='Ubah penerima'; scrollTo(0,0); };
   $('pGo').onclick=function(){ var b=this; b.disabled=true; $('pE').textContent='';
     A('a_simpan',{id:$('pI').value,nama:$('pN').value,jenis:$('pJ').value,alamat:$('pA').value,lat:+$('pLa').value,lng:+$('pLn').value,tel:$('pT').value,had:+$('pH').value,on:$('pO').checked})
@@ -67,6 +67,25 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
   function pjDraw(){ var q=($('pjQ').value||'').toLowerCase(), X=PJ.filter(function(x){ return [x.name,x.phone,x.shop].join(' ').toLowerCase().indexOf(q)>=0; });
     $('pjL').innerHTML=X.length?X.map(function(x){ return '<div class="row" style="cursor:default;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+esc(x.name?String(x.name).toUpperCase():'(tiada nama)')+'</b>'+(x.shop?' · 🏪 '+esc(x.shop):'')+'<div class="l">'+x.n+' hidangan · '+R2(x.rm)+' · '+x.penerima+' penerima · terakhir '+DT(x.last)+'</div></div><button class="btn g" data-pj="'+esc(x.uid)+'" type="button">👤 Profil</button></div>'; }).join(''):'<div class="mut">Belum ada penaja.</div>'; }
   function pjLoad(){ return A('a_penaja').then(function(r){ PJ=r.list||[]; $('pjN').textContent='('+(r.total||0)+')'; pjDraw(); }).catch(function(e){ $('pjL').textContent='Tidak dapat memuatkan: '+e.message; }); }
+  /* 🏠 Profil penerima — baca sahaja (sumbang a_penerima). */
+  function prProfil(id){
+    var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="mut">Memuatkan…</div></div>';
+    d.onclick=function(e){ if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d);
+    var row=function(k,v){ return '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">'+k+'</span><b style="text-align:right;word-break:break-word">'+v+'</b></div>'; };
+    var li=function(a,b){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between;gap:8px"><span>'+a+'</span><b>'+b+'</b></div>'; }, YMD=function(y){ return y.slice(6,8)+'/'+y.slice(4,6)+'/'+y.slice(0,4); };
+    A('a_penerima',{id:id}).then(function(x){ var p=x.p, ph=String(p.tel||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
+      d.firstChild.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🏠 '+esc(p.nama)+'</b><button class="btn" data-x="1" type="button">✕ Tutup</button></div>'
+       +'<div class="mut" style="margin:6px 0 8px">'+esc(p.jenis)+' · '+(p.on?'● Aktif':'○ Tidak aktif')+'</div>'
+       +row('Alamat',esc(p.alamat||'-'))+row('Telefon',esc(p.tel||'-'))+row('Had sehari',p.had+' hidangan')+row('Hari ini',x.hariIni+' / '+p.had)
+       +row('Jumlah diterima',x.n+' hidangan · '+R2(x.rm))+row('Penderma berbeza',x.penderma)+row('Pertama',DT(x.first))+row('Terakhir',DT(x.last))
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(p.tel)+'" style="text-decoration:none">📞 Panggil</a><a class="btn g" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+(p.lat&&p.lng?'<a class="btn" href="https://www.google.com/maps?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener" style="text-decoration:none">📍 Peta</a>':'')+'</div>'
+       +'<b>🤲 Penaja teratas</b>'+(x.penaja.length?x.penaja.map(function(a){ return li(esc(String(a.nama).toUpperCase()),a.n+' · '+R2(a.rm)); }).join(''):'<div class="mut">-</div>')
+       +'<b style="display:block;margin-top:10px">🏪 Kedai yang menyediakan</b>'+(x.kedai.length?x.kedai.map(function(k){ return li(esc(k.k),k.n+' hidangan'); }).join(''):'<div class="mut">-</div>')
+       +'<b style="display:block;margin-top:10px">📅 Hidangan setiap hari (14 hari terkini)</b>'+(x.hari.length?x.hari.map(function(h){ return li(YMD(h.ymd),h.n+' / '+p.had); }).join(''):'<div class="mut">-</div>')
+       +'<b style="display:block;margin-top:10px">🧾 Sejarah tajaan (30 terkini)</b>'+(x.sejarah.length?x.sejarah.map(function(h){ return li(esc(String(h.nama).toUpperCase())+' · '+esc(h.kedai)+'<br><small>'+DT(h.at)+'</small>',R2(h.total)); }).join(''):'<div class="mut">-</div>');
+    }).catch(function(e){ d.firstChild.innerHTML='<div class="er">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
+  }
   function pjProfil(u){
     var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
     d.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="mut">Memuatkan…</div></div>';

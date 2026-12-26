@@ -93,6 +93,22 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
         return { ok: true, uid: want, who: await who(want), n: rows.length, rm: R2(rows.reduce((a, x) => a + x.total, 0)), first: rows.length ? rows[rows.length - 1].at : 0, last: rows.length ? rows[0].at : 0,
           penerima: Object.values(by).sort((a, b) => b.rm - a.rm), sejarah: rows.slice(0, 30).map((x) => ({ at: x.at, total: x.total, penerima: (P[x.pid] && P[x.pid].nama) || '-', kedai: shops[x.v] || '-' })) };
       }
+      if (op === 'a_penerima') {   // 🏠 Admin: profil penerima Sumbang Hidangan — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
+        const id = s(d.id, 40); if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+        const p = await val('sumbangP/' + id); if (!p) throw new HttpsError('not-found', 'Penerima tidak ditemui.');
+        const [L, N] = await Promise.all([val('sumbangLog/' + id), val('sumbangN/' + id)]), R2 = (n) => Math.round(n * 100) / 100;
+        const rows = Object.entries(L || {}).filter(([, x]) => x && x.uid).map(([oid, x]) => ({ oid, uid: x.uid, at: +x.at || 0, total: +x.total || 0, v: x.v || null })).sort((a, b) => b.at - a.at);
+        const nm = {}, nmOf = async (u) => { if (!(u in nm)) { const [c, r, v] = await Promise.all(['customers/', 'riders/', 'vendors/'].map((k) => val(k + u + '/name'))); nm[u] = s(c || r || v, 60) || '(tiada nama)'; } return nm[u]; };
+        const shops = {}; for (const v of new Set(rows.map((x) => x.v).filter(Boolean))) shops[v] = s(((await val('vshops/' + v + '/name')) || ''), 60) || '-';
+        const g = {}; rows.forEach((x) => { const a = g[x.uid] = g[x.uid] || { uid: x.uid, n: 0, rm: 0, last: 0 }; a.n++; a.rm = R2(a.rm + x.total); a.last = Math.max(a.last, x.at); });
+        const penaja = Object.values(g).sort((a, b) => b.rm - a.rm || b.n - a.n).slice(0, 30); await Promise.all(penaja.map(async (a) => { a.nama = await nmOf(a.uid); }));
+        const kd = {}; rows.forEach((x) => { const k = shops[x.v] || '-'; kd[k] = (kd[k] || 0) + 1; });
+        const hari = Object.entries(N || {}).filter(([k]) => /^20\d{6}$/.test(k)).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 14).map(([k, n]) => ({ ymd: k, n: +n || 0 }));
+        const sej = rows.slice(0, 30); await Promise.all(sej.map(async (x) => { x.nama = await nmOf(x.uid); }));
+        return { ok: true, id, p: { nama: s(p.nama, 80), jenis: s(p.jenis, 40), alamat: s(p.alamat, 200), tel: s(p.tel, 20) || null, had: +p.had || 0, on: p.on !== false, lat: +p.lat || null, lng: +p.lng || null, at: +p.at || 0 },
+          n: rows.length, rm: R2(rows.reduce((a, x) => a + x.total, 0)), penderma: Object.keys(g).length, hariIni: +((N || {})[day(now)]) || 0, first: rows.length ? rows[rows.length - 1].at : 0, last: rows.length ? rows[0].at : 0,
+          penaja, kedai: Object.entries(kd).map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n).slice(0, 10), hari, sejarah: sej.map((x) => ({ at: x.at, total: x.total, nama: x.nama, kedai: shops[x.v] || '-' })) };
+      }
       if (op === 'a_simpan') {
         const nama = s(d.nama, 80), alamat = s(d.alamat, 200), lat = +d.lat, lng = +d.lng, had = Math.round(+d.had || 30);
         if (nama.length < 3 || alamat.length < 8) throw new HttpsError('invalid-argument', 'Nama dan alamat penuh diperlukan.');
