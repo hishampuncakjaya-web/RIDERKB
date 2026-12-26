@@ -757,9 +757,41 @@ function riderProfile(u){
    ${ok?row('Wallet Rider',rm(r.wallet||0)+((+r.walletReserved||0)>0?' <span class="mut">(tempahan COD '+rm(r.walletReserved)+')</span>':'')):''}
    ${row('Order (data dimuatkan)',P?P.n+' order · '+rm(P.s):'0')}
    ${r.lat&&r.lng?row('Lokasi terakhir',`<a href="https://www.google.com/maps?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">📍 Buka peta</a>`):''}
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${ph?`<a class="btn sm" href="tel:${esc(r.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}<a class="btn gry sm" href="admin-pengesahan.html" style="text-decoration:none">🪪 Dokumen pengesahan</a></div>
+   ${r.editAdmin?`<div class="mut" style="margin-top:8px">✏️ Terakhir diubah Admin: ${dt(r.editAdmin.at)} (${esc(r.editAdmin.fields||'')})</div>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn gry sm" data-ed="1" type="button">✏️ Ubah maklumat</button>${ph?`<a class="btn sm" href="tel:${esc(r.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}<a class="btn gry sm" href="admin-pengesahan.html" style="text-decoration:none">🪪 Dokumen pengesahan</a></div>
   </div>`;
-  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target.closest('[data-ed]')){ d.remove(); riderEdit(u); return; } if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
+}
+/* ✏️ Admin ubah maklumat Rider bagi pihak Rider — hanya medan yang Rider sendiri boleh ubah (nama, telefon, no. plat).
+   Wallet, kelulusan, KYC & e-mel log masuk TIDAK disentuh. Nilai lama direkod dalam riders/{u}/editAdmin untuk jejak audit. */
+async function riderEdit(u){
+  const r=(await db.ref('riders/'+u).once('value')).val()||{};
+  const inp=(id,lab,val,mx,t,ph)=>`<label style="display:block;margin:10px 0 2px;font-weight:700;font-size:13px">${lab}</label><input id="${id}" ${t?'type="'+t+'"':''} maxlength="${mx}" placeholder="${ph||''}" value="${esc(val==null?'':val)}" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px;box-sizing:border-box">`;
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px 22px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">✏️ Ubah Rider: ${esc(UPN(r.name||'Rider'))}</b><button class="btn gry sm" data-x="1" type="button">✕ Tutup</button></div>
+   <div class="mut" style="margin:6px 0">Bantu Rider yang tidak biasa mengedit. Wallet, kelulusan dan pengesahan identiti tidak diubah di sini.</div>
+   ${inp('reN','Nama penuh',r.name,60,'','Ikut nama dalam MyKad')}${r.kycAt?'<div class="mut" style="margin-top:4px">⚠️ Identiti sudah disahkan — pastikan nama masih sama seperti dalam MyKad.</div>':''}
+   ${inp('reP','No. telefon',r.phone,20,'tel','0123456789')}${inp('rePl','No. plat kenderaan',r.plate,12,'','ABC1234')}
+   <div class="mut" style="margin-top:8px">E-mel log masuk: ${esc(r.email?LOW(r.email):'-')} (tidak boleh diubah di sini kerana ia akaun log masuk)</div>
+   <div id="reErr" style="color:#B42318;margin:8px 0"></div>
+   <button class="btn" id="reSave" type="button" style="width:100%">💾 Simpan perubahan</button></div>`;
+  document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove(); };
+  d.querySelector('#reSave').onclick=async()=>{
+    const q=id=>d.querySelector(id), err=q('#reErr'), b=q('#reSave'); err.textContent='';
+    const nv={ name:q('#reN').value.trim().replace(/\s+/g,' ').slice(0,60), phone:q('#reP').value.replace(/[^\d+]/g,'').slice(0,20), plate:q('#rePl').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12) };
+    if(!nv.name){ err.textContent='Nama wajib diisi.'; return; }
+    if(nv.phone && !/^\+?\d{9,15}$/.test(nv.phone)){ err.textContent='No. telefon tidak sah (9–15 digit).'; return; }
+    const LB={name:'nama',phone:'telefon',plate:'no. plat'}, up={}, lama={}, ch=[];
+    for(const k of Object.keys(nv)) if(nv[k]!==String(r[k]==null?'':r[k])){ up['riders/'+u+'/'+k]=nv[k]; lama[k]=r[k]==null?null:String(r[k]).slice(0,60); ch.push(LB[k]+': '+(r[k]||'-')+' → '+(nv[k]||'-')); }
+    if(!ch.length){ toast('Tiada perubahan.'); return; }
+    if(!confirm('Simpan perubahan untuk Rider ini?\n\n• '+ch.join('\n• '))) return;
+    up['riders/'+u+'/editAdmin']={at:Date.now(),fields:Object.keys(lama).map(k=>LB[k]).join(', '),lama};
+    b.disabled=true; b.textContent='Menyimpan…';
+    try{ await db.ref().update(up); Object.assign(riders[u]||{},nv); toast('✅ Maklumat Rider disimpan.'); d.remove(); }
+    catch(e){ b.disabled=false; b.textContent='💾 Simpan perubahan'; err.textContent='Gagal simpan: '+(e.code||e.message); }
+  };
 }
 $('#riders').onclick=async e=>{
   const b=e.target.closest('[data-r]'); if(!b) return; const u=b.dataset.u, a=b.dataset.r;
