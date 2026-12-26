@@ -16,4 +16,5 @@
 </main><div class="foot">MYRIDERKU · Pantas • Amanah • Jimat</div></div><script>
 const samples={all:['platform','store','delivery','vip'],platform:['platform'],store:['store'],delivery:['delivery'],vip:['vip']};document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));const keep=samples[b.dataset.tab];document.querySelectorAll('#vouchers .voucher').forEach((v,i)=>{const type=['platform','store','delivery'][i];v.style.display=(b.dataset.tab==='all'||keep.includes(type))?'block':'none'});if(b.dataset.tab==='vip'){document.querySelectorAll('#vouchers .voucher').forEach(v=>v.style.display='none');document.getElementById('vouchers').insertAdjacentHTML('beforeend','<div class="card voucher"><strong>VIP VOUCHERS</strong><small>Voucher ahli akan dipaparkan mengikut tahap Bronze, Silver, Gold atau Diamond apabila sistem ganjaran diaktifkan.</small></div>')}}));
 </script><script src="mrk-main-pintu.js?v=1"></script>
-<script src="mrk-copy.js?v=6"></script></body></html>
+<script src="mrk-copy.js?v=6"></script><script src="mrk-lembut.js?v=1" defer></script>
+</body></html>

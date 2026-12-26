@@ -122,4 +122,5 @@ $('#fix').onclick=repair;$('#rerun').onclick=run;
 $('#copy').onclick=function(){var t=$('#rep').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('#copy').textContent='✅ Disalin'}).catch(function(){var r=document.createRange();r.selectNode($('#rep'));getSelection().removeAllRanges();getSelection().addRange(r);$('#copy').textContent='Tekan lama & salin'})};
 if(/[?&]auto=1/.test(location.search))repair();else run();
 })();
-</script></body></html>
+</script><script src="mrk-lembut.js?v=1" defer></script>
+</body></html>

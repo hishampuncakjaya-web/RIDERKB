@@ -299,7 +299,7 @@ else{
     const box=$('#conf'); if(o.status!=='selesai'){ box.classList.add('hide'); return }
     box.classList.remove('hide');
     const key=o.conf?o.conf.v:'-'; if(key===confKey) return; confKey=key;
-    if(o.conf){ box.innerHTML=o.conf.v==='ok'?'<div class="big">✅ Terima kasih, anda dah sahkan barang diterima.</div>':'<div class="big">⚠️ Laporan anda dah sampai kepada admin.</div><div class="mut" style="margin-top:6px">Kami akan hubungi anda secepat mungkin.</div>'; return }
+    if(o.conf){ box.innerHTML=o.conf.v==='ok'?'<div class="big">✅ Terima kasih, anda dah sahkan barang diterima.</div>':'<div class="big">🤍 Laporan anda sudah sampai kepada Admin. Kami semak secepat mungkin.</div><div class="mut" style="margin-top:6px">Kami akan hubungi anda secepat mungkin.</div>'; return }
     box.innerHTML='<div class="big">Barang dah sampai pada anda?</div><div class="mut" style="margin:6px 0 10px">Kalau tiada masalah, anda tak perlu buat apa-apa pun. Order auto-disahkan selepas '+(+(RKB.cfg.confAutoMin||30))+' minit.</div><div class="acts"><button class="btn grn" id="cOk" type="button">✅ Dah terima</button><button class="btn gry" id="cNo" type="button" style="border:1px solid #ef4444">⚠️ Belum terima</button></div><div class="mut" id="cErr" style="margin-top:6px"></div>';
     const err=m=>{ const e=$('#cErr'); if(e) e.textContent=m };
     const receiptCall=()=>MYRIDERKU_V81.customerReceipt;
