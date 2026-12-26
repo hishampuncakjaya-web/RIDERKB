@@ -91,7 +91,7 @@ body{padding-bottom:90px}
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
 <script src="mrk-copy.js?v=6"></script>
 <link rel="stylesheet" href="mrk-fon.css?v=1">
-</head><body data-percaya-ft class="role-customer">
+<script src="mrk-keluar.js?v=1"></script></head><body data-percaya-ft class="role-customer">
 <div class="wrap">
 <header class="hd"><div><span class="tag">MARKETPLACE</span><h1 id="ttl">Kedai MYRIDERKU</h1><div class="sm" id="sub">Kedai tempatan, rider tempatan — terus ke pintu anda</div></div><a class="hbtn" href="customer.html">‹ Utama</a></header>
 <div class="pad"><div id="v"><div class="card mut">Memuatkan…</div></div></div>
@@ -936,4 +936,11 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
 <script src="mrk-hidup-app.js?v=6"></script>
 <script src="mrk-percaya.js?v=3" defer></script>
 <script src="mrk-lembut.js?v=1"></script><script src="mrk-qrjemput.js?v=1" defer></script>
+<script>/* 🧭 Back seperti app: menu kedai → Back → senarai kedai → "Tekan Back sekali lagi untuk keluar" */
+(function(){ if(typeof openShop!=='function'||typeof home!=='function') return; var o=openShop, inShop=false;
+  openShop=function(u){ if(!inShop&&shops&&shops[u]){ inShop=true; try{ history.pushState({csShop:u},''); }catch(_){} } return o.apply(this,arguments); };
+  var h0=home; home=async function(){ inShop=false; return h0.apply(this,arguments); };
+  addEventListener('popstate',function(e){ var s=e.state||{}; if(s.mrkRoot||s.csShop) return; if(inShop){ home(); try{ scrollTo({top:0,behavior:'instant'}); }catch(_){} } });
+  if(window.MRKKeluar) MRKKeluar.home=function(){ if(inShop){ home(); return true; } return false; };
+})();</script>
 </body></html>

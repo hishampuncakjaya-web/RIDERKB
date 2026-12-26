@@ -105,7 +105,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
 <style>html body.lc-on:not(#_x) header.hd:not(#_y) a.hbtn.vq:not(#_r):not(#_z){display:none!important}</style>
 <link rel="stylesheet" href="mrk-fon.css?v=1">
-</head><body data-percaya-ft class="role-rider">
+<script src="mrk-keluar.js?v=1"></script></head><body data-percaya-ft class="role-rider">
 <div class="wrap">
 <header class="hd"><div><span class="tag">APP RIDER</span><h1>MYRIDERKU Rider</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:6px"><a class="hbtn vq" href="pengeluaran.html?as=rider" style="text-decoration:none" title="Pengeluaran wallet"><i>🏦</i><span>Pengeluaran</span></a><a class="hbtn vq" href="bank.html?as=rider" style="text-decoration:none" title="Maklumat Bank" aria-label="Maklumat Bank"><i>💳</i><span>Bank</span></a><a class="hbtn vq" href="pembimbing.html?as=rider" style="text-decoration:none" title="Affiliate"><i>🤝</i><span>Affiliate</span></a><button class="hbtn vq hide" id="out"><span>Log keluar</span></button></div></header>
 
@@ -394,7 +394,7 @@ function openHist(mode){
 }
 /* PRO V2 — grid menu Rider (aliran tugas sedia ada tidak diubah) */
 (function(){ if(!window.MRPro) return;
-  const jobs=t=>{tab=t;render();setTimeout(()=>{const l=$('#tabs');l&&l.scrollIntoView({behavior:'smooth'})},50)};
+  const jobs=t=>{if(t!==tab){tab=t;render();try{history.pushState({rt:t},'')}catch(_){}}setTimeout(()=>{const l=$('#tabs');l&&l.scrollIntoView({behavior:'smooth'})},50)};
   /* ☰ Dis 2026: halaman utama hanya 4 menu utama; selebihnya dalam menu laci (semua fungsi kekal) */
   const CI=[
     {label:'Terima Order',ic:'bike',act:()=>jobs('baru')},
@@ -435,7 +435,11 @@ function openHist(mode){
   if(MRPro.community) MRPro.community($('#proKom'),'rider');
   if(MRPro.fab) MRPro.fab('rider',{bottom:100});   /* MYRIDERKU AI terapung */
 })();
-$('#tabs').onclick=e=>{ askNotif();const b=e.target.closest('.tab'); if(b){tab=b.dataset.t;render()}};
+$('#tabs').onclick=e=>{ askNotif();const b=e.target.closest('.tab'); if(b) rGo(b.dataset.t)};
+/* 🧭 Back seperti app: Back → tab sebelumnya → Baru → "Tekan Back sekali lagi untuk keluar" (mrk-keluar.js) */
+function rGo(t,noPush){ if(t===tab) return; tab=t; render(); if(!noPush) try{ history.pushState({rt:t},''); }catch(_){} }
+addEventListener('popstate',e=>{ const s=e.state||{}; if(s.mrkRoot) return; if(s.rt){ if(s.rt!==tab) rGo(s.rt,true); } else if(s.mrkTop&&tab!=='baru') rGo('baru',true); });
+window.MRKKeluar&&(MRKKeluar.home=()=>{ if(tab!=='baru'){ rGo('baru',true); return true; } return false; });
 /* Jumlah tunai WAJIB dikutip daripada pelanggan (nilai pelayan cashDue; sandaran: tambang + hujan + tip [+ produk kedai]). */
 const cashDue=o=>o&&o.pay==='cash'?(o.cashDue!=null?+o.cashDue:RKB.r2((+o.price||0)+(+o.tip||0)+(o.marketplace?(+o.itemEst||0):0))):0;
 const itemNote=o=>(+o.itemEst&&!o.marketplace)?` + harga barang ikut resit (≈ ${rm(o.itemEst)})`:'';
