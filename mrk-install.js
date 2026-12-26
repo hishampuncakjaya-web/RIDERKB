@@ -9,6 +9,10 @@
   var f = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   var dm = location.pathname.match(/\/([crva])\/[^\/]*$/);
   var APP = dm ? dm[1] : /^rider/.test(f) ? 'r' : /^vendor/.test(f) ? 'v' : /^admin/.test(f) ? 'a' : 'c';
+  /* HPARSC ringkas dalam helaian cara pasang */
+  var HP = { c: ['Nak beli sesuatu, tapi kena keluar, cari parking dan beratur?', 'Masa terbuang, badan penat — kadang-kadang kedai dah tutup bila sampai. Kita semua pernah begitu.', 'Dengan app MYRIDERKU: pesan dari kedai tempatan, jejak rider secara langsung dan terima notifikasi setiap status.'],
+    r: ['Tunggu job dalam group WhatsApp — siapa cepat dia dapat?', 'Minyak habis berpusing, job tak kunjung tiba. Ramai rider pernah rasa begini.', 'Dengan app MYRIDERKU Rider: job berdekatan berbunyi terus di telefon, upah & wallet direkod telus.'],
+    v: ['Pesanan WhatsApp bertimbun dan mudah terlepas?', 'Satu pesanan terlepas, pelanggan beralih ke kedai lain. Ramai peniaga kecil rasa begini.', 'Dengan app MYRIDERKU Vendor: pesanan berbunyi terus di telefon, rider tempatan hantar, jualan direkod kemas.'] };
   var M = { c: ['Customer', 'customer', 'Tempah & beli dari kedai berdekatan'], r: ['Rider', 'rider', 'Terima order terus ke telefon'], v: ['Vendor', 'vendor', 'Urus kedai & pesanan di mana-mana'], a: ['Admin', 'admin', 'Pantau operasi masa nyata'] }[APP];
   var KEY = 'mrk_inst_' + APP, MINI = 'mrk_inst_mini_' + APP;
   var dip = window.__dip || null;
@@ -80,7 +84,7 @@
   function help() {
     css();
     var h = d.createElement('div'); h.id = 'mrkInH';
-    h.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-label="Cara pasang app"><div class="mh"><img src="' + ICON + '" alt=""><div><b class="t">Pasang MYRIDERKU ' + M[0] + '</b><br><span style="color:#667085;font-size:13.5px">' + M[2] + '</span></div></div>'
+    h.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-label="Cara pasang app"><div class="mh"><img src="' + ICON + '" alt=""><div><b class="t">Pasang MYRIDERKU ' + M[0] + '</b><br><span style="color:#667085;font-size:13.5px">' + M[2] + '</span></div></div>' + (HP[APP] ? '<div style="background:#F5F6F8;border-radius:14px;padding:10px 12px;margin:4px 0 12px;font-size:13.5px;line-height:1.5;color:#344054"><b>' + HP[APP][0] + '</b><br>' + HP[APP][1] + '<div style="margin-top:6px;color:#14532D;font-weight:700">✅ ' + HP[APP][2] + '</div><div style="margin-top:6px;font-weight:800;color:#9B0D1B">👇 Pasang percuma — ikut langkah di bawah:</div></div>' : '')
       + (ios ? iosSteps() : inapp ? '<ol><li>Pautan ini dibuka dalam app lain. Tekan <b>⋮</b> dan pilih <b>Buka dalam Chrome</b>.</li><li>Di Chrome, tekan <b>⋮</b> → <b>Pasang app</b>.</li></ol>'
             : !mob ? (/Safari/.test(ua) && !/Chrome|Edg/.test(ua) ? '<ol><li>Di Safari Mac, pilih menu <b>Fail</b> → <b>Tambah ke Dock</b>.</li><li>Tekan <b>Tambah</b>.</li></ol>'
               : '<ol><li>Tekan ikon <b>Pasang</b> (⊕) di hujung kanan bar alamat Chrome/Edge.</li><li>Atau menu <b>⋮</b> → <b>Pasang MYRIDERKU</b> → <b>Pasang</b>.</li></ol>')
