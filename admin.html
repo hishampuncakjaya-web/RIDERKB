@@ -49,7 +49,7 @@
 
 <div id="app" class="pad hide">
   <a href="admin-pro.html" id="toDash" style="display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#4A0B13;color:#fff;text-decoration:none;font-weight:800"><span style="font-size:20px">‹</span><span>Dashboard Admin<small style="display:block;font-weight:500;opacity:.8">Ringkasan hari ini, Perlu Tindakan &amp; semua modul</small></span></a>
-  <style>.k29on{outline:3px solid #F59E0B;transform:scale(.97);transition:transform .15s}</style><div class="k29" id="stats" hidden></div><!-- ringkasan kini di Dashboard (admin-pro.html); fungsi stats() dikekalkan -->
+  <style>.k29on{outline:3px solid #F59E0B;transform:scale(.97);transition:transform .15s}</style><div class="k29" id="stats" hidden style="display:none!important"></div><!-- ringkasan kini di Dashboard (admin-pro.html); fungsi stats() dikekalkan -->
   <div id="late" class="hide" style="background:#3b1d0a;border:2px solid #f59e0b;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:14px;line-height:1.5;cursor:pointer"></div>
   <div class="card hide" id="repCard" style="margin-top:0"><h3>🆘 Laporan &amp; SOS <span id="repN" class="mut"></span></h3><div id="reps"></div></div>
   <div class="tabs" id="mtabs" style="padding:0 0 10px"></div>
@@ -351,7 +351,7 @@ function render(){
   const s=q.toLowerCase();
   const V=L.filter(o=>(filter==='semua'||(filter==='aktif'?isAct(o):o.status===filter))&&(!s||[o.ref,o.name,PH(o),o.riderName].join(' ').toLowerCase().includes(s)));
   const ropts=Object.entries(riders).filter(([u,r])=>r.approved===true).map(([u,r])=>`<option value="${u}">${esc(r.name||u)}</option>`).join('');
-  $('#list').innerHTML=V.length?V.map(o=>`<details class="card order-compact"><summary class="order-summary"><b>#${esc(o.ref)}</b><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap"><span>${(()=>{ const c=RKB.confState(o); if(!c) return ''; const far=(o.doneDist!=null&&o.doneDist>(+RKB.cfg.dropRadiusM||300))||o.doneGps===false; return '<span class="badge '+(c.k==='issue'?'b-batal':'b-'+(c.k==='ok'?'selesai':'diterima'))+'">'+esc(c.t)+'</span> '+(far?'<span class="badge b-batal">📍 '+(o.doneGps===false?'tiada GPS masa selesai':'selesai '+o.doneDist+' m dari lokasi hantar')+'</span> ':'') })()}${o.status==='baru'&&o.pay==='cash'&&(+o.need||0)>maxW?'<span class="badge b-batal">⚠️ tiada rider layak (perlu '+rm(o.need)+')</span> ':''}${isAct(o)&&(!o.riderLoc||Date.now()-o.riderLoc.t>60000)&&!(riders[o.riderUid]&&nowS()-(riders[o.riderUid].t||0)<60000)?'<span class="badge b-batal">⚠️ rider tiada isyarat</span> ':''}<span class="badge b-${o.status}">${o.status}</span></span></div>
+  $('#list').innerHTML=V.length?V.map(o=>`<details class="card order-compact"${openK===o.k?' open':''} data-ok="${o.k}"><summary class="order-summary"><span class="osL"><b>#${esc(o.ref)}</b><small>${new Date(o.createdAt).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})} · ${esc(o.service||'')} · ${rm(o.price)}</small><small class="osR">${esc(String((o.pick||{}).addr||'').slice(0,26))} → ${esc(String((o.drop||{}).addr||'').slice(0,26))}</small></span><span class="osS"><span class="badge b-${esc(o.status)}">${esc(o.status)}</span><span class="osX" aria-hidden="true">›</span><span class="osC">✕ Tutup</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap"><span>${(()=>{ const c=RKB.confState(o); if(!c) return ''; const far=(o.doneDist!=null&&o.doneDist>(+RKB.cfg.dropRadiusM||300))||o.doneGps===false; return '<span class="badge '+(c.k==='issue'?'b-batal':'b-'+(c.k==='ok'?'selesai':'diterima'))+'">'+esc(c.t)+'</span> '+(far?'<span class="badge b-batal">📍 '+(o.doneGps===false?'tiada GPS masa selesai':'selesai '+o.doneDist+' m dari lokasi hantar')+'</span> ':'') })()}${o.status==='baru'&&o.pay==='cash'&&(+o.need||0)>maxW?'<span class="badge b-batal">⚠️ tiada rider layak (perlu '+rm(o.need)+')</span> ':''}${isAct(o)&&(!o.riderLoc||Date.now()-o.riderLoc.t>60000)&&!(riders[o.riderUid]&&nowS()-(riders[o.riderUid].t||0)<60000)?'<span class="badge b-batal">⚠️ rider tiada isyarat</span> ':''}<span class="badge b-${o.status}">${o.status}</span></span></div>
     <div class="mut" style="margin:4px 0 8px">${new Date(o.createdAt).toLocaleString('ms-MY')} · ${esc(o.service)} · ${esc(o.vehicle)} · ${(+o.km||0).toFixed(1)} KM · <b>${rm(o.price)}</b> <span class="mut">(Rider ${rm(RKB.riderPay(o))} · Dana Operasi ${rm(RKB.platCut(o))})</span></div>
     <div class="row"><span>Ambil</span><span>${esc(o.pick.addr)}</span></div>
     <div class="row"><span>Hantar</span><span>${esc(o.drop.addr)}</span></div>
@@ -361,9 +361,9 @@ function render(){
     <div class="acts">
       <select data-k="${o.k}" data-a="assign" style="flex:1 1 140px"><option value="">Tugaskan rider…</option>${ropts}</select>
       <select data-k="${o.k}" data-a="status" style="flex:1 1 120px">${['baru','diterima','diambil','selesai','batal'].map(x=>`<option ${x===o.status?'selected':''}>${x}</option>`).join('')}</select>
-      <a class="btn gry sm" target="_blank" href="customer-track.html?id=${o.k}">📡 Jejak</a>
-      <a class="btn gry sm" target="_blank" href="https://wa.me/${RKB.tel(PH(o))}">💬 WA</a>
-      <button class="btn gry sm" data-a="del" data-k="${o.k}">🗑️</button>
+      <a class="btn sm osB" target="_blank" href="customer-track.html?id=${o.k}">📡 Jejak</a>
+      <a class="btn sm osB osW" target="_blank" href="https://wa.me/${RKB.tel(PH(o))}">💬 WhatsApp</a>
+      <button class="btn sm osB osD" data-a="del" data-k="${o.k}">🗑️ Padam</button>
     </div></div></details>`).join(''):'<div class="card mut" style="text-align:center">Tiada order.</div>';
   const rq=(($('#rQ')||{}).value||'').trim().toLowerCase(), rf=($('#rF')||{}).value||'';
   const RA=Object.entries(riders), R=RA.filter(([u,r])=>(!rq||[r.name,r.phone,r.plate,r.email].join(' ').toLowerCase().includes(rq)||String(r.phone||'').replace(/\D/g,'').includes(rq.replace(/\D/g,'')||'¤'))
@@ -398,16 +398,38 @@ $('#riders').onclick=async e=>{
 };
 $('#flt').onclick=e=>{const b=e.target.closest('[data-f]'); if(b){filter=b.dataset.f;render()}};
 $('#q').oninput=e=>{q=e.target.value;render()};
+/* Pop up order: tekan baris -> lembaran dari bawah; kekal terbuka walaupun senarai dikemas kini */
+let openK=null;
+(function(){ const st=document.createElement('style'); st.textContent=`#list .order-compact>.order-summary{align-items:center}
+.osL{display:flex;flex-direction:column;gap:3px;min-width:0}.osL small{font-weight:600;color:#6b7280;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.osL .osR{font-weight:500}
+.osS{display:flex;align-items:center;gap:8px;flex:none}.osX{font-size:24px;color:#9ca3af;line-height:1}.osC{display:none;font-weight:800;font-size:13px;color:#831625}
+#list .order-compact[open]{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:9001;max-height:88vh;overflow:auto!important;margin:0!important;border-radius:22px 22px 0 0!important;box-shadow:0 -10px 40px rgba(0,0,0,.25)!important;animation:osUp .22s ease}
+#list .order-compact[open]>.order-summary{position:sticky;top:0;z-index:2}
+#list .order-compact[open] .osX{display:none}#list .order-compact[open] .osC{display:inline}
+#list .order-compact[open] .order-details{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+html body #list .order-compact .acts .btn.osB{flex:1 1 30%;justify-content:center;background:#fff!important;background-image:none!important;color:#172b45!important;border:1.5px solid #d1d5db!important;box-shadow:none!important;opacity:1!important}html body #list .order-compact .acts .btn.osB.osW{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}html body #list .order-compact .acts .btn.osB.osD{color:#b91c1c!important;border-color:#fca5a5!important}
+#osBg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9000;display:none}#osBg.on{display:block}
+@keyframes osUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}`; document.head.appendChild(st);
+  const bg=document.createElement('div'); bg.id='osBg'; document.body.appendChild(bg);
+  const close0=()=>{ const d=document.querySelector('#list .order-compact[open]'); if(d) d.open=false; openK=null; bg.classList.remove('on'); document.body.style.overflow=''; };
+  /* Butang Back telefon: tutup pop up dahulu, bukan keluar halaman */
+  const shut=()=>{ if(history.state&&history.state.osPop) history.back(); else close0(); };
+  window.addEventListener('popstate',()=>{ if(openK) close0(); });
+  bg.onclick=shut; document.addEventListener('keydown',e=>{ if(e.key==='Escape') shut(); });
+  $('#list').addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('.order-compact')) return;
+    if(d.open){ document.querySelectorAll('#list .order-compact[open]').forEach(x=>{ if(x!==d) x.open=false }); openK=d.dataset.ok; bg.classList.add('on'); document.body.style.overflow='hidden'; if(!(history.state&&history.state.osPop)) history.pushState({osPop:1},''); }
+    else if(openK===d.dataset.ok && !document.querySelector('#list .order-compact[open]')){ if(history.state&&history.state.osPop) history.back(); else close0(); } },true);
+  window.osShut=shut; })();
 $('#list').onchange=async e=>{
   const t=e.target, k=t.dataset.k, a=t.dataset.a; if(!a) return;
   try{
     if(a==='status'){ const up={status:t.value}; up['t/'+t.value]=Date.now(); await db.ref('orders/'+k).update(up) }
-    if(a==='assign'&&t.value){ const r=riders[t.value]; const up={riderUid:t.value,riderName:r.name||'',riderPhone:r.phone||'',riderPlate:r.plate||''}; if(orders[k].status==='baru'){up.status='diterima';up['t/diterima']=Date.now()} await db.ref('orders/'+k).update(up); toast('Rider ditugaskan ✅') }
+    if(a==='assign'&&t.value){ const r=riders[t.value]; const up={riderUid:t.value,riderName:r.name||'',riderPhone:r.phone||'',riderPlate:r.plate||''}; if(orders[k].status==='baru'){up.status='diterima';up['t/diterima']=Date.now()} await db.ref('orders/'+k).update(up); toast('Rider ditugaskan ✅'); try{osShut()}catch(_){} }
   }catch(err){ toast('Gagal: '+err.code) }
 };
 $('#list').onclick=async e=>{
   const b=e.target.closest('button[data-a="del"]'); if(!b) return;
-  if(confirm('Padam order ini selamanya?')) try{ { const k=b.dataset.k; await db.ref().update({['orders/'+k]:null,['orderContacts/'+k]:null,['proofs/'+k]:null,['proofs/'+k+'p']:null,['proofsP/'+k]:null}) } }catch(err){ toast('Gagal padam (hanya admin): '+err.code) }
+  if(confirm('Padam order ini selamanya?')) try{ { const k=b.dataset.k; await db.ref().update({['orders/'+k]:null,['orderContacts/'+k]:null,['proofs/'+k]:null,['proofs/'+k+'p']:null,['proofsP/'+k]:null}); try{osShut()}catch(_){} toast('Order dipadam') } }catch(err){ toast('Gagal padam (hanya admin): '+err.code) }
 };
 $('#csv').onclick=()=>{
   const rows=[['Ref','Masa','Status','Servis','Kenderaan','Ambil','Hantar','KM','RM','Upah rider','Dana Operasi','Pelanggan','Telefon','Rider']];
