@@ -29,6 +29,43 @@
     document.head.appendChild(s);
   };
 
+
+  /* 🎨 Cadangan reka logo percuma ikut jenis perniagaan (pautan luar; akaun vendor sendiri; MYRIDERKU tidak mengenakan caj) */
+  var AIK = {
+    'Makanan & Minuman': ['food restaurant', 'a bowl of food with spoon and fork', 'warm red and orange'],
+    'Runcit & Mini Mart': ['grocery store', 'a shopping basket', 'green and white'],
+    'Pasar Basah': ['fresh market', 'fresh fish and vegetables', 'green and ocean blue'],
+    'Fesyen & Pakaian': ['fashion boutique', 'a clothes hanger', 'black and gold'],
+    'Kecantikan & Penjagaan Diri': ['beauty salon', 'a leaf and soft sparkle', 'soft pink and gold'],
+    'Kesihatan & Farmasi': ['pharmacy', 'a simple plus sign', 'green and white'],
+    'Elektronik & Telefon': ['phone electronics shop', 'a smartphone', 'blue and grey'],
+    'Hardware & Perkakasan': ['hardware store', 'a hammer and wrench', 'orange and dark grey'],
+    'Automotif & Alat Ganti': ['auto parts workshop', 'a gear and car', 'red and black'],
+    'Pertanian & Hasil Kampung': ['farm produce', 'a leaf and rising sun', 'green and earthy brown'],
+    'Hadiah & Bunga': ['flower gift shop', 'a flower bouquet', 'pink and purple'],
+    'Dobi & Cucian': ['laundry', 'a washing machine with bubbles', 'blue and white'],
+    'Rumah & Perabot': ['home furniture store', 'a simple sofa', 'brown and beige'],
+    'Servis & Pembaikan': ['repair service', 'a wrench', 'blue and orange'],
+    'Tempahan & Katering': ['catering', 'a covered food tray', 'red and gold']
+  };
+  function aiTip() {
+    var s = null; try { s = (typeof shop !== 'undefined' && shop) || null; } catch (e) {}
+    var nm = String((s && s.name) || '').trim().slice(0, 40) || 'Kedai Saya', cat = (s && s.cat) || '';
+    var k = AIK[cat] || ['local shop', 'a simple shop front', 'red and white'];
+    var prompt = 'Simple modern flat logo for a ' + k[0] + ' called "' + nm + '". Icon: ' + k[1] + '. Colours: ' + k[2] + '. Bold readable shop name, clean white background, no small text, centred, square 1:1, high resolution.';
+    var q = encodeURIComponent(k[0] + ' logo');
+    return '<div style="margin:6px 0 2px;padding:10px;border:1px solid #E4E7EC;border-radius:12px;background:#fff">'
+      + '<div style="font-size:12.5px;color:#475467;margin-bottom:6px">Untuk <b style="color:#101828">' + esc(nm) + '</b>' + (cat ? ' · ' + esc(cat) : '') + '</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
+      + '<a href="https://www.canva.com/search/templates?q=' + q + '" target="_blank" rel="noopener" style="' + AB + '">🎨 Templat Canva</a>'
+      + '<a href="https://designer.microsoft.com/" target="_blank" rel="noopener" style="' + AB + '">✨ Microsoft Designer</a>'
+      + '<a href="https://www.adobe.com/express/create/logo" target="_blank" rel="noopener" style="' + AB + '">🅰️ Adobe Express</a>'
+      + '<button type="button" id="mfAiCp" style="' + AB + ';background:#101828;color:#fff;border-color:#101828">📋 Salin arahan AI</button></div>'
+      + '<textarea id="mfAiP" readonly rows="3" style="width:100%;margin-top:6px;font-size:12px;line-height:1.45;font-family:inherit;border:1px solid #E4E7EC;border-radius:10px;padding:8px;color:#344054;background:#F9FAFB;resize:none">' + esc(prompt) + '</textarea>'
+      + '<div style="font-size:12px;color:#475467;line-height:1.5;margin-top:4px"><b>Saiz terbaik:</b> segi empat sama 1:1, sekurang-kurangnya 800 × 800 px, PNG atau JPG. Nama kedai besar & jelas kerana logo dipaparkan kecil dalam senarai. '
+      + 'Tampal arahan di alat AI, pilih reka bentuk yang anda suka, muat turun, kemudian tekan <b>Pilih logo</b> di bawah. Pelan percuma biasanya ada had harian.</div></div>';
+  }
+  var AB = 'display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;padding:6px 8px;border:1px solid #D0D5DD;border-radius:10px;background:#fff;color:#101828;font-weight:700;font-size:12.5px;text-decoration:none;cursor:pointer';
   /* Mampat: potong tengah segi empat, ≤ 600px, JPEG; turunkan kualiti sehingga < 250KB data URL */
   function mampat(file) {
     return new Promise(function (ok, no) {
@@ -81,13 +118,15 @@
     w.innerHTML = '<div class="bx"><div style="display:flex;justify-content:space-between;align-items:center"><h3>' + (R ? '📸 Foto Profil Rider' : '🏪 Logo Kedai') + '</h3><button class="b2" data-x style="border:0;border-radius:10px;padding:6px 10px;font-weight:700">✕</button></div>'
       + '<div class="pv' + (R ? '' : ' sq') + '" id="mfPv" style="' + ((pend || cur) ? 'background-image:url(&quot;' + esc(pend || cur) + '&quot;)' : '') + '">' + ((pend || cur) ? '' : (R ? '🙂' : '🏪')) + '</div>' + stat
       + (R ? '<div class="mut"><b>Pintu diketuk orang yang tidak dikenali?</b> Ramai pelanggan rasa ragu-ragu. Foto anda yang disahkan membuatkan mereka yakin membuka pintu — dan lebih ramai berani tempah.</div><ul><li>Gaya pasport: wajah penuh, pandang kamera</li><li>Latar belakang kosong & cerah</li><li>Tiada cermin mata gelap, topi atau topeng</li><li>Jangan guna gambar MyKad atau gambar orang lain</li></ul><div class="mut">Foto disemak Pasukan Pengesahan dan dipadankan dengan identiti anda sebelum dipaparkan.</div>'
-        : '<div class="mut"><b>Kedai anda nampak macam mana di mata pelanggan? 🏪</b> Kedai tanpa logo mudah dilangkau bila pelanggan menatal senarai, walaupun masakan anda sedap. Ramai peniaga baru bermula begini, dan itu tidak mengapa 🤍 Pilihan terbaik ialah <b>gambar sebenar</b>: logo kedai atau papan tanda anda, jelas dan tidak kabur.</div>' + '<details class="mf-tip" style="margin-top:8px;border:1px solid #EEF0F4;border-radius:12px;padding:8px 12px;background:#FAFBFC"><summary style="cursor:pointer;font-weight:700;font-size:14px">💡 Belum ada logo? Ini cadangan kami</summary>' + '<ol style="margin:8px 0 4px;padding-left:20px;font-size:13.5px;line-height:1.55">' + '<li><b>Percuma, paling dipercayai:</b> ambil gambar papan tanda atau hadapan kedai anda, waktu siang, dari depan.</li>' + '<li><b>Percuma:</b> gambar menu paling laris anda, dekat dan terang.</li>' + '<li><b>Percuma:</b> reka logo ringkas sendiri dengan app reka bentuk percuma (contohnya <a href="https://www.canva.com/" target="_blank" rel="noopener">Canva</a>) menggunakan akaun anda sendiri.</li>' + '<li><b>Berbayar, pilihan anda:</b> pereka grafik atau perkhidmatan AI berbayar menggunakan akaun anda sendiri. MYRIDERKU tidak mengenakan sebarang caj; terpulang sepenuhnya kepada anda.</li></ol>' + '<div class="mut" style="font-size:12.5px">Elakkan logo jenama lain atau gambar dari internet supaya kedai anda kekal selamat daripada isu hak cipta.</div></details>')
+        : '<div class="mut"><b>Kedai anda nampak macam mana di mata pelanggan? 🏪</b> Kedai tanpa logo mudah dilangkau bila pelanggan menatal senarai, walaupun masakan anda sedap. Ramai peniaga baru bermula begini, dan itu tidak mengapa 🤍 Pilihan terbaik ialah <b>gambar sebenar</b>: logo kedai atau papan tanda anda, jelas dan tidak kabur.</div>' + '<details class="mf-tip" style="margin-top:8px;border:1px solid #EEF0F4;border-radius:12px;padding:8px 12px;background:#FAFBFC"><summary style="cursor:pointer;font-weight:700;font-size:14px">💡 Belum ada logo? Ini cadangan kami</summary>' + '<ol style="margin:8px 0 4px;padding-left:20px;font-size:13.5px;line-height:1.55">' + '<li><b>Percuma, paling dipercayai:</b> ambil gambar papan tanda atau hadapan kedai anda, waktu siang, dari depan.</li>' + '<li><b>Percuma:</b> gambar menu paling laris anda, dekat dan terang.</li>' + '<li><b>Percuma dengan AI / templat:</b> reka logo ikut jenis kedai anda, guna akaun anda sendiri.' + aiTip() + '</li>' + '<li><b>Berbayar, pilihan anda:</b> pereka grafik atau perkhidmatan AI berbayar menggunakan akaun anda sendiri. MYRIDERKU tidak mengenakan sebarang caj; terpulang sepenuhnya kepada anda.</li></ol>' + '<div class="mut" style="font-size:12.5px">Elakkan logo jenama lain atau gambar dari internet supaya kedai anda kekal selamat daripada isu hak cipta.</div></details>')
       + '<div id="mfMsg" class="mut" style="margin-top:8px"></div><input type="file" accept="image/*" ' + (R ? 'capture="user"' : '') + ' id="mfIn" hidden>'
       + '<button class="b b1" type="button" id="mfPilih">' + (R ? '📷 Ambil / pilih foto' : '🖼️ Pilih logo') + '</button><button class="b b1" type="button" id="mfHantar" style="display:none">Hantar ' + (R ? 'untuk semakan' : '& paparkan') + '</button></div>';
     document.body.appendChild(w);
     var data = null, msg = w.querySelector('#mfMsg'), inp = w.querySelector('#mfIn'), hb = w.querySelector('#mfHantar');
     w.onclick = function (e) { if (e.target === w || e.target.closest('[data-x]')) w.remove(); };
     w.querySelector('#mfPilih').onclick = function () { inp.click(); };
+    var cp = w.querySelector('#mfAiCp'); if (cp) cp.onclick = function () { var t = w.querySelector('#mfAiP'); var done = function () { cp.textContent = '✓ Disalin'; setTimeout(function () { cp.textContent = '📋 Salin arahan AI'; }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, function () { t.select(); document.execCommand('copy'); done(); }); else { t.select(); document.execCommand('copy'); done(); } };
     inp.onchange = function () {
       msg.textContent = 'Memproses gambar…';
       mampat(inp.files && inp.files[0]).then(function (d) { data = d; var pv = w.querySelector('#mfPv'); pv.textContent = ''; pv.style.backgroundImage = 'url("' + d + '")'; msg.textContent = 'Semak foto. Jika jelas, tekan Hantar.'; hb.style.display = 'block'; })
