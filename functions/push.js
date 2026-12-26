@@ -92,7 +92,7 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     const out = [];
     if (isNew && a.status && !a.marketplace) out.push(toAdmins({ title: '🆕 Pesanan baharu', body: 'Pesanan ' + String(a.ref || id).slice(0, 30) + (a.price ? ' · RM' + (Number(a.price) || 0).toFixed(2) : '') + '. Pantau di Admin.', url: 'admin.html', tag: 'adm-ord-' + id }, 'order'));
     if (a.status !== b.status) {
-      const M = { diterima: ['🛵 Rider dalam perjalanan', 'Pesanan anda telah diterima oleh Rider.'], diambil: ['📦 Barang telah diambil', 'Rider sedang menghantar pesanan anda.'], selesai: ['✅ Pesanan selesai', 'Terima kasih kerana menggunakan MYRIDERKU. Nilaikan Rider anda!'], batal: ['🚫 Pesanan dibatalkan', 'Pesanan anda telah dibatalkan.'] };
+      const LB = require('./lembut'), M = { diterima: LB.m('r_diterima'), diambil: LB.m('r_diambil'), selesai: LB.m('r_selesai'), batal: LB.m('r_batal') };   // 🤍 nada kasih sayang, berubah setiap kali
       if (a.status === 'jadual') M.jadual = ['📅 Tempahan dijadualkan', 'Untuk ' + require('./tempahjadual').label(a.jadualAt) + '. Kami mula carikan Rider 30 minit sebelum masa itu.'];
       if (a.status === 'baru' && b.status === 'jadual') M.baru = ['⏰ Tempahan berjadual kini aktif', 'Kami sedang carikan Rider untuk anda.' + (a.jadualHujan ? ' Hujan dikesan: caj hujan RM2 ditambah (jumlah RM' + (Number(a.price) || 0).toFixed(2) + ').' : '')];
       if (a.status === 'batal' && (a.cancelledBy === 'sistem_tiada_rider' || a.cancelledBy === 'admin')) M.batal = ['🙏 Mohon maaf BOSS', a.batalSebab === 'luar_waktu' ? 'Tempahan dibuat di luar waktu Rider bertugas, jadi kami batalkan dahulu — tiada sebarang bayaran dikenakan. MYRIDERKU beroperasi ' + (a.batalJam || '7 pagi – 7 malam') + ' setiap hari 🧡' : a.cancelledBy === 'admin' ? 'Kami mohon maaf sangat-sangat, tempahan kali ini terpaksa kami batalkan — tiada sebarang bayaran dikenakan. Terima kasih atas kepercayaan BOSS, kami sentiasa sedia membantu 🧡' : 'Rider kami sedang sibuk, jadi tempahan dibatalkan dahulu — tiada sebarang bayaran dikenakan. Boleh tempah semula sebentar lagi 🧡'];
@@ -106,7 +106,7 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
   async function onDispatch(id, b, a) {
     const before = (b && b.candidates) || {}, after = (a && a.candidates) || {};
     const fresh = Object.keys(after).filter((u) => !before[u]).slice(0, 50);
-    return Promise.all(fresh.map((u) => toUser(u, ['rider'], { title: '🔔 Tawaran pesanan baharu', body: 'Ada pesanan berhampiran anda (' + (Number(after[u]) ? Number(after[u]).toFixed(1) + ' km' : 'dekat') + '). Buka app untuk terima.', url: 'rider.html', tag: 'offer-' + id, acts: [{ t: '👀 Lihat tawaran', u: 'rider.html' }] })));
+    return Promise.all(fresh.map((u) => toUser(u, ['rider'], { title: require('./lembut').m('rider_tawaran'), body: 'Ada pesanan berhampiran anda (' + (Number(after[u]) ? Number(after[u]).toFixed(1) + ' km' : 'dekat') + '). Buka app untuk terima.', url: 'rider.html', tag: 'offer-' + id, acts: [{ t: '👀 Lihat tawaran', u: 'rider.html' }] })));
   }
   async function onVorder(vendorUid, id, b, a) {
     if (!a) return null;
@@ -115,11 +115,11 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     if (!b.status && a.status === 'baru') {
       out.push(toUser(vendorUid, ['vendor'], a.sched && +a.sched.at > 0
         ? { title: '🗓️ Pra-pesanan baharu', body: 'Untuk ' + require('./jadual').label(+a.sched.at) + '. Sahkan pra-pesanan; butang Terima dibuka 60 minit sebelum slot.', url: 'vendor.html', tag }
-        : { title: '🧾 Pesanan baharu', body: 'Kedai anda menerima pesanan baharu' + (a.total ? ' · RM' + (Number(a.total) || 0).toFixed(2) : '') + '. Sila sahkan segera.', url: 'vendor.html', tag, acts: [{ t: '🧾 Lihat pesanan', u: 'vendor.html' }] }));
+        : { title: require('./lembut').m('vendor_baru'), body: 'Kedai anda menerima pesanan baharu' + (a.total ? ' · RM' + (Number(a.total) || 0).toFixed(2) : '') + '. Sila sahkan segera.', url: 'vendor.html', tag, acts: [{ t: '🧾 Lihat pesanan', u: 'vendor.html' }] }));
       out.push(toAdmins({ title: '🛍️ Pesanan kedai baharu', body: 'Satu pesanan kedai baharu diterima. Pantau di Admin.', url: 'admin.html', tag: 'adm-' + tag }, 'vorder'));
     }
     if (a.status !== b.status && b.status) {
-      const M = { diterima: ['👨‍🍳 Kedai sedang menyediakan', 'Pesanan anda diterima oleh kedai.'], siap: ['✅ Pesanan siap', 'Pesanan anda sudah siap.'], ditolak: ['❌ Pesanan ditolak', 'Maaf, kedai tidak dapat menerima pesanan anda.'], selesai: ['🎉 Pesanan selesai', 'Terima kasih! Nilaikan kedai anda.'], batal: ['🚫 Pesanan dibatalkan', 'Pesanan kedai anda telah dibatalkan.'] };
+      const LB = require('./lembut'), M = { diterima: LB.m('k_diterima'), siap: LB.m('k_siap'), ditolak: LB.m('k_ditolak'), selesai: LB.m('k_selesai'), batal: LB.m('k_batal') };   // 🤍 nada kasih sayang, berubah setiap kali
       if (M[a.status] && a.customerUid) {
         let sh = null; try { sh = (await db.ref('vshops/' + vendorUid).once('value')).val(); } catch (_) {}
         const u2 = 'customer-shop.html?v=' + encodeURIComponent(vendorUid) + '&o=' + encodeURIComponent(id);
