@@ -168,7 +168,7 @@
   function hero() {
     var s = sit(), ok = HERO.filter(function (x) { return !x[2] || s.tags.indexOf(x[2]) >= 0; }), sp = ok.filter(function (x) { return x[2]; });
     var x = (sp.length ? sp : ok)[Math.floor(Math.random() * (sp.length || ok.length))], m = make('app', {});
-    return { hl: x[0], em: x[1], lead: m.parts.masalah + ' ' + m.parts.penyelesaian, sit: s };
+    return { hl: x[0], em: x[1], lead: [m.parts.masalah, m.parts.agitate, m.parts.relatable, m.parts.penyelesaian].filter(Boolean).join(' '), sit: s };
   }
   g.MRKCopy = { make: make, hero: hero, sit: sit, kinds: Object.keys(P) };
 })(window);

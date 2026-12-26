@@ -13,7 +13,7 @@
     'Pilih pintu anda': 'Choose your door', 'Saya nak pesan': 'I want to order', 'Beli dari kedai berdekatan & jejak rider': 'Buy from nearby shops & track your rider',
     'Saya ada kedai': 'I have a shop', 'Kedai online anda sendiri': 'Your own online shop', 'Saya nak jadi rider': 'I want to be a rider', 'Pendapatan ikut masa anda': 'Earn on your own schedule',
     'Kenapa orang pilih MYRIDERKU?': 'Why people choose MYRIDERKU',
-    'Satu platform yang memberi manfaat kepada semua yang terlibat: pelanggan, peniaga dan rider tempatan.': 'One platform that benefits everyone involved: customers, local businesses and local riders.',
+    'Penat keluar beli sendiri. Kedai sedap tapi tiada siapa tahu. Rider menunggu job yang tak menentu. Kita semua pernah lalui. MYRIDERKU menyatukan pelanggan, peniaga dan rider tempatan dalam satu platform — semua pihak untung.': 'Tired of going out to buy things yourself. Great shops nobody knows about. Riders waiting for jobs that never come. We have all been there. MYRIDERKU brings customers, local businesses and local riders together on one platform — everyone wins.',
     'Untuk Pelanggan': 'For Customers', 'Kedai tempatan berdekatan dalam satu app': 'Nearby local shops in one app', 'Jejak rider anda secara langsung di peta': 'Track your rider live on the map',
     'Bayar online atau tunai': 'Pay online or cash', 'Lihat kedai →': 'See shops →', 'Untuk Peniaga': 'For Businesses', 'Kedai online anda sendiri, siap dengan menu': 'Your own online shop, complete with a menu',
     'Pautan & kod QR promosi untuk dikongsi': 'Promo links & QR codes to share', 'Rider tempatan menghantar pesanan anda': 'Local riders deliver your orders', 'Buka kedai →': 'Open a shop →',
@@ -31,7 +31,7 @@
     'Kelebihan Menggunakan MYRIDERKU': 'Why Use MYRIDERKU', 'Menyokong pelbagai jenis perniagaan tempatan.': 'Supports all kinds of local businesses.',
     'Mudah digunakan oleh semua.': 'Easy for everyone to use.', 'Peluang pendapatan untuk rider.': 'Earning opportunities for riders.',
     'Urusan pesanan, pembayaran dan penghantaran dalam satu platform.': 'Orders, payments and delivery in one platform.',
-    'Masuk atau Daftar': 'Sign in or Join', 'Pilih peranan anda. Akaun Vendor dan Rider baharu perlu diluluskan oleh Pasukan MYRIDERKU.': 'Choose your role. New Vendor and Rider accounts are approved by the MYRIDERKU Team.',
+    'Masuk atau Daftar': 'Sign in or Join', '👉 Jangan tunggu esok — pilih peranan anda dan mula hari ini. Pendaftaran percuma; akaun Vendor dan Rider disahkan Pasukan MYRIDERKU demi keselamatan semua.': '👉 Don\'t wait for tomorrow — choose your role and start today. Registration is free; Vendor and Rider accounts are verified by the MYRIDERKU Team for everyone\'s safety.',
     'Pelanggan': 'Customer', 'Buat tempahan & beli produk': 'Order & buy products', 'Vendor': 'Vendor', 'Jual produk & urus pesanan': 'Sell products & manage orders', 'Terima tugasan & hantar': 'Accept jobs & deliver',
     'Kenal seseorang yang perlukan MYRIDERKU?': 'Know someone who needs MYRIDERKU?',
     'Kongsikan dengan keluarga, rakan, kumpulan WhatsApp dan komuniti anda. Setiap kongsian membantu peniaga dan rider tempatan berkembang.': 'Share it with your family, friends, WhatsApp groups and community. Every share helps local businesses and riders grow.',
@@ -52,7 +52,7 @@
     'Daftar Sekarang': 'Join Now', 'Lihat Kedai': 'See Shops', '© MYRIDERKU · Platform komuniti & penghantaran tempatan Malaysia.': '© MYRIDERKU · Malaysia’s local community & delivery platform.',
     'Komuniti': 'Community', 'Jejak pesanan': 'Track order', 'Admin': 'Admin',
     'Pesan dari kedai tempatan.': 'Order from local shops.', 'Dihantar rider tempatan.': 'Delivered by local riders.',
-    'Makanan, barang runcit, servis dan pelbagai keperluan daripada peniaga di kawasan anda. Mudah, cepat, dan wang kekal dalam komuniti kita.': 'Food, groceries, services and everyday needs from businesses in your area. Simple, fast, and the money stays in our community.',
+    'Keluar beli sendiri makan masa, minyak dan parking — kadang-kadang kedai dah tutup bila sampai. Kita semua pernah begitu. Di MYRIDERKU, pesan dari peniaga di kawasan anda dan rider tempatan hantar ke pintu.': 'Going out to buy things costs time, fuel and parking — sometimes the shop is closed when you arrive. We have all been there. On MYRIDERKU, order from businesses in your area and a local rider delivers to your door.',
     /* atribut */
     'MYRIDERKU — Utama': 'MYRIDERKU — Home', 'Menu utama': 'Main menu', 'Pelanggan menggunakan telefon': 'Customer using a phone', 'Peniaga di hadapan kedai': 'Business owner in front of a shop',
     'Rider MYRIDERKU': 'MYRIDERKU rider', 'Kongsi MYRIDERKU': 'Share MYRIDERKU'
@@ -68,10 +68,10 @@
     ['Late-night cravings?', 'Some nearby shops are still open.', 'malam'], ['No time for breakfast?', 'Order from a morning shop nearby.', 'pagi'],
     ['Blessed Friday.', 'Treat your family from local shops.', 'jumaat'], ['Weekend? Just relax.', 'Let a local rider do the delivery.', 'hujung'],
     ['Iftar treats, without the crowds.', 'Pre-order from the bazaar & nearby shops.', 'berbuka'], ['Order from local shops.', 'Delivered by local riders.']];
-  var LEAD = ['Busy day, no time to queue? Pick a nearby shop, pay, and track your rider live on MYRIDERKU.',
-    'Want to support small local businesses? Every order on MYRIDERKU goes to shops and riders in your own area.',
-    'Tired of searching everywhere? Food, groceries and services from nearby shops — all in one app.',
-    'Prices you can see before you pay, a rider you can track live, and shops right in your neighbourhood.'];
+  var LEAD = ['Going out to buy things costs time, fuel and parking — sometimes the shop is closed when you arrive. We have all been there. On MYRIDERKU, pick a nearby shop, pay, and track your rider live.',
+    'Great local shops often go unnoticed, and the money ends up leaving our community. Many of us want to help but don\'t know how. Every order on MYRIDERKU goes to shops and riders in your own area.',
+    'Searching everywhere for food, groceries and services wastes your evening. It happens to all of us. MYRIDERKU puts nearby shops in one app, with a local rider at your door.',
+    'Unclear prices and no idea where your order is? That worry is real. On MYRIDERKU you see the price before you pay and track your rider live.'];
 
   function q() { var m = /[?&]lang=(en|ms)\b/.exec(location.search); return m && m[1]; }
   function lang() {

@@ -65,7 +65,7 @@
       if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: t, url: url }).catch(function () {}); else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + url);
     };
     if (g.MRPro && g.MRKCopy) return go();
-    var need = [!g.MRKCopy && 'mrk-copy.js?v=4', !g.MRPro && 'myriderku-pro.js?v=30'].filter(Boolean), n = need.length;
+    var need = [!g.MRKCopy && 'mrk-copy.js?v=5', !g.MRPro && 'myriderku-pro.js?v=30'].filter(Boolean), n = need.length;
     need.forEach(function (src) { var sc = d.createElement('script'); sc.src = src; sc.onload = sc.onerror = function () { if (--n <= 0) go(); }; d.head.appendChild(sc); });
   }
   var FF = null;
