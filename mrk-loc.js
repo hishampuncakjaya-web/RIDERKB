@@ -37,7 +37,7 @@
     return new Promise(function (ok) {
       navigator.geolocation.getCurrentPosition(function (p) {
         var ll = { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) };
-        if (!force && cur && cur.src === 'manual') { busy = false; ok(cur); return; }
+        if (!force && cur && cur.src === 'manual' && Date.now() - (cur.at || 0) < 6 * 36e5) { busy = false; ok(cur); return; }   // pilihan manual dihormati 6 jam, kemudian GPS automatik semula
         if (!force && cur && cur.src === 'gps' && cur.city && km(cur, ll) < 3) { busy = false; ok(cur); return; }
         reverse(ll.lat, ll.lng, 'gps').then(function (v) { busy = false; save(v); ok(v); })
           .catch(function () { busy = false; if (!cur || cur.src !== 'manual') save({ city: '', district: '', state: '', lat: ll.lat, lng: ll.lng, src: 'gps', at: Date.now() }); ok(cur); });
@@ -87,5 +87,16 @@
     });
     setTimeout(function () { var s = w.querySelector(cur ? '#mlCity' : '#mlState'); if (s) s.focus(); }, 50);
   }
+  /* 📍 AUTO: kesan lokasi sendiri setiap kali app dibuka — senyap jika kebenaran GPS sudah diberi; minta sekali jika belum ada lokasi langsung. */
+  function auto() {
+    if (!navigator.geolocation) return;
+    var go = function () { detect(false); };
+    try {
+      if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r.state === 'granted' || (r.state === 'prompt' && !cur)) go(); }, function () { if (!cur) go(); });
+      else if (!cur) go();
+    } catch (_) { if (!cur) go(); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(auto, 600); }); else setTimeout(auto, 600);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && (!cur || Date.now() - (cur.at || 0) > 15 * 60e3)) auto(); });
   g.MRKLoc = { get: function () { return cur; }, onChange: function (f) { subs.push(f); }, detect: detect, pick: pick, label: label, bias: bias, STATES: STATES };
 })(window);

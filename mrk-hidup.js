@@ -48,10 +48,10 @@
       + '#mhPop .go:active{transform:translateY(3px);box-shadow:0 3px 0 #CA8A04}'
       + '#mhPop .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#7A0F1C;font-size:18px;font-weight:900;z-index:2;cursor:pointer}'
       + '#mhPop .sp{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;animation:mhSpark 2.6s linear infinite}'
-      + '#mhBub{position:fixed;left:12px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#DC2626,#F59E0B);color:#fff;border:0;border-radius:99px;padding:9px 14px 9px 11px;font-weight:800;font-size:13px;box-shadow:0 10px 24px rgba(220,38,38,.35);animation:mhBob 2.4s ease-in-out infinite;cursor:pointer}'
+      + '#mhBub{position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);transition:padding .25s,gap .25s;z-index:900;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#DC2626,#F59E0B);color:#fff;border:0;border-radius:99px;padding:9px 14px 9px 11px;font-weight:800;font-size:13px;box-shadow:0 10px 24px rgba(220,38,38,.35);animation:mhBob 2.4s ease-in-out 3;cursor:pointer}#mhBub.min{padding:9px;gap:0}#mhBub.min b,#mhBub.min span,#mhBub.min .c{display:none}'
       + '#mhBub i{font-style:normal;font-size:18px}#mhBub span{font-variant-numeric:tabular-nums}#mhBub .c{margin-left:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.25);display:inline-flex;align-items:center;justify-content:center;font-size:11px}'
       + '@keyframes mhTag{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}'
-      + '.mh-tag{position:absolute;top:-7px;right:-4px;z-index:2;background:linear-gradient(135deg,#DC2626,#F97316);color:#fff;font-size:10px;font-weight:900;letter-spacing:.03em;border-radius:99px;padding:2px 7px;border:2px solid #fff;animation:mhTag 1.3s ease-in-out infinite;white-space:nowrap}'
+      + '.mh-tag{position:absolute;top:4px;right:4px;font-size:9px!important;padding:1px 6px!important;border-width:1.5px!important;z-index:2;background:linear-gradient(135deg,#DC2626,#F97316);color:#fff;font-size:10px;font-weight:900;letter-spacing:.03em;border-radius:99px;padding:2px 7px;border:2px solid #fff;animation:mhTag 1.3s ease-in-out infinite;white-space:nowrap}'
       + '.mh-dot{position:absolute;top:3px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#DC2626;border:2px solid #fff;animation:mhPulse 1.6s infinite}'
       + '.mh-strip{margin:14px 16px 4px;border-radius:18px;background:#fff;border:1px solid #F3D3D3;box-shadow:0 6px 18px rgba(122,15,28,.08);overflow:hidden}'
       + '.mh-strip .hd{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;background:linear-gradient(90deg,#7A0F1C,#C2410C);color:#fff}'
@@ -123,8 +123,8 @@
     var bubKey = 'mh-bub-' + new Date().toDateString();
     if (fl.length && !d.getElementById('mhBub') && !sessionStorage.getItem(bubKey)) {
       var bb = d.createElement('button'); bb.id = 'mhBub'; bb.type = 'button';
-      bb.innerHTML = '<i>⚡</i>Flash Sale <span>' + cd(end).join(':') + '</span><b class="c" aria-label="Tutup">✕</b>';
-      d.body.appendChild(bb);
+      bb.innerHTML = '<i>⚡</i><b>Flash Sale</b> <span>' + cd(end).join(':') + '</span><b class="c" aria-label="Tutup">✕</b>';
+      d.body.appendChild(bb); setTimeout(function () { bb.classList.add('min'); bb.setAttribute('aria-label', 'Flash Sale'); }, 6000);
       var tk = setInterval(function () { if (!d.body.contains(bb)) return clearInterval(tk); if (end <= Date.now()) { bb.remove(); return clearInterval(tk); } bb.querySelector('span').textContent = cd(end).join(':'); }, 1000);
       bb.onclick = function (e) { if (e.target.closest('.c')) { sessionStorage.setItem(bubKey, '1'); bb.remove(); return; } if (o.go) o.go('flash'); };
     }
@@ -160,7 +160,7 @@
     var url = (o && o.url) || (location.origin + '/customer-shop.html' + (x.v ? '?kedai=' + encodeURIComponent(x.v) : ''));
     if (W.MRPro && MRPro.share && W.MRKCopy) return MRPro.share({ title: '⚡ Kongsi Flash Sale', sheetTitle: 'Kongsi Flash Sale', kind: 'flash', ctx: ctx, url: url });
     if (!o || !o._ld) {   // muat helaian kongsi (semua platform) hanya bila diperlukan
-      var need = [!W.MRKCopy && 'mrk-copy.js?v=4', !W.MRPro && 'myriderku-pro.js?v=29'].filter(Boolean), n = need.length;
+      var need = [!W.MRKCopy && 'mrk-copy.js?v=4', !W.MRPro && 'myriderku-pro.js?v=30'].filter(Boolean), n = need.length;
       var done = function () { if (--n <= 0) kongsiFlash(fl, end, Object.assign({}, o || {}, { _ld: 1 })); };
       need.forEach(function (src) { var sc = d.createElement('script'); sc.src = src; sc.onload = done; sc.onerror = done; d.head.appendChild(sc); });
       return;
