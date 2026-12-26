@@ -172,6 +172,24 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       if (op === 'minta') return minta(req);
       if (op === 'jawab') return jawab(req);
       if (op === 'batal') return batal(req);
+      if (op === 'a_pelanggan') {   // 👤 Admin: senarai & profil pelanggan katering (Tempahan Pukal) — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
+        requireAuth(req); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+        const want = String(d.uid || ''), idx = want ? { [UID(want)]: (await val('pukalC/' + want)) || {} } : ((await val('pukalC')) || {});
+        const who = async (u) => { const [c, r, vv] = await Promise.all([val('customers/' + u), val('riders/' + u), val('vendors/' + u)]); const C = c || {}, R = r || {}, V0 = vv || {};
+          return { name: text(C.name || R.name || V0.name, 60) || null, phone: text(C.phone || R.phone || V0.phone, 20) || null, email: text(C.email || R.email || V0.email, 120) || null, disekat: !!(C.status === 'blocked' || C.blocked) }; };
+        const sum = (L) => { const c = (st) => L.filter((r) => r.status === st).length, paid = L.filter((r) => r.status === 'dipesan');
+          return { n: L.length, minta: c('minta'), terima: c('terima'), dipesan: paid.length, tolak: c('tolak'), batal: c('batal'), tamat: c('tamat'), pax: paid.reduce((a, r) => a + (+r.pax || 0), 0),
+            rm: Math.round(paid.reduce((a, r) => a + (+r.est || 0), 0) * 100) / 100, last: L.reduce((a, r) => Math.max(a, +r.createdAt || 0), 0), kedai: new Set(L.map((r) => r.v)).size }; };
+        if (!want) {
+          const list = (await Promise.all(Object.keys(idx).filter((u) => /^[A-Za-z0-9_-]{1,128}$/.test(u)).map(async (u) => {
+            const L = await listFor('pukalC/' + u, 'v'); if (!L.length) return null; const w = await who(u), x = sum(L); return Object.assign({ uid: u }, w, { name: w.name || text(L[0].name, 60) || null, phone: w.phone || text(L[0].phone, 20) || null }, x);
+          }))).filter(Boolean).sort((a, b) => b.last - a.last).slice(0, 150);
+          return { ok: true, total: list.length, list };
+        }
+        const L = await listFor('pukalC/' + want, 'v'), w = await who(want);
+        return { ok: true, uid: want, who: Object.assign(w, { name: w.name || (L[0] && text(L[0].name, 60)) || null, phone: w.phone || (L[0] && text(L[0].phone, 20)) || null }), stat: sum(L),
+          list: L.map((r) => ({ id: r.id, shop: r.shop, label: r.label, pax: r.pax, evN: r.evN, status: r.status, est: r.est, delivery: r.delivery, note: r.note, createdAt: r.createdAt })) };
+      }
       if (op === 'a_penyedia') {   // 👤 Admin: senarai & profil penyedia katering — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
         requireAuth(req); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
         const want = String(d.uid || '');
