@@ -18,7 +18,7 @@
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 60 ? Math.max(1, m) + ' min' : m < 1440 ? Math.round(m / 60) + ' jam' : Math.round(m / 1440) + ' hari'; }
   function member() { return window.MRAuth ? MRAuth.require({ reason: 'Log masuk untuk menjual atau menghubungi penjual di Pasar.' }) : Promise.resolve(firebase.auth().currentUser); }
   function head() {
-    return '<div class="ps-hero"><b>Pasar MYRIDERKU</b><span>Jual-beli barang dengan jiran sekitar anda. Chat dalam app, hantar dengan Rider MYRIDERKU.</span></div>' +
+    return '<div class="ps-hero"><b>Barang lama masih elok? Jadikan duit. 💰</b><span>Barang terperap di stor makan ruang, jual online pula risau berurusan dengan orang jauh — kita semua pernah begitu. Di Pasar MYRIDERKU, jual-beli dengan jiran sekitar, chat dalam app, dan Rider MYRIDERKU boleh hantar.</span></div>' +
       '<div class="ps-tabs">' + [['beli', '🛒 Beli'], ['jual', '➕ Jual barang'], ['mine', '📦 Iklan saya'], ['inbox', '💬 Mesej' + (S.unread ? ' <span class="ps-badge">' + S.unread + '</span>' : '')]].map(function (t) {
         return '<button type="button" data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
@@ -43,7 +43,7 @@
     call('list', d).then(function (r) {
       if (!r.enabled) return off();
       var el = $('#psList'); if (!el) return;
-      if (!r.items.length) { el.innerHTML = '<div class="ps-card">Belum ada barang' + (S.q || S.cat ? ' untuk carian ini' : '') + '. Jadilah yang pertama — tekan <b>➕ Jual barang</b>.</div>'; return; }
+      if (!r.items.length) { el.innerHTML = '<div class="ps-card">' + (S.q || S.cat ? 'Belum ada barang untuk carian ini — cuba kata lain atau kategori lain. 🔍' : '<b>Pasar kawasan anda masih kosong… peluang anda!</b><br>Iklan pertama paling menonjol. Ada barang tak guna di rumah? <b>👉 Tekan ➕ Jual barang</b> — percuma.') + '</div>'; return; }
       el.className = 'ps-grid';
       el.innerHTML = r.items.map(function (x) {
         return '<button type="button" class="ps-it" data-id="' + esc(x.id) + '">' + (x.img[0] ? '<img loading="lazy" src="' + esc(x.img[0]) + '" alt="' + esc(x.t) + '">' : '<span class="ph"></span>') +
@@ -79,7 +79,7 @@
   function jual() {
     member().then(function () {
       imgs = [];
-      box.innerHTML = head() + '<div class="ps-card ps-f"><b>Iklankan barang anda</b><div class="ps-mut">Percuma. Iklan aktif 30 hari.</div>' +
+      box.innerHTML = head() + '<div class="ps-card ps-f"><b>Iklankan barang anda</b><div class="ps-mut">Ambil gambar, tulis harga, siap. Pembeli sekitar anda chat terus dalam app — tak perlu dedah nombor telefon. Percuma, iklan aktif 30 hari.</div>' +
         '<label>Gambar sebenar (1–3)</label><input id="fImg" type="file" accept="image/*" multiple><div class="ps-thumbs" id="fTh"></div>' +
         '<label>Tajuk</label><input id="fT" maxlength="70" placeholder="cth. Kipas berdiri KDK, elok">' +
         '<label>Harga (RM)</label><input id="fP" type="number" inputmode="decimal" min="1" max="20000" step="0.5">' +
@@ -138,7 +138,7 @@
       box.innerHTML = head() + '<div id="psMine" class="ps-card ps-mut">Memuatkan…</div>';
       return (S.tj === undefined ? tjLoad() : Promise.resolve()).then(function () { return call('mine'); }).then(function (r) {
         var el = $('#psMine');
-        if (!r.items.length) { el.innerHTML = 'Anda belum ada iklan. <button class="ps-btn" type="button" data-tab="jual">➕ Jual barang</button>'; return; }
+        if (!r.items.length) { el.innerHTML = 'Belum ada iklan. Barang yang terperap hari ini boleh jadi duit esok — mula dengan satu iklan percuma. <button class="ps-btn" type="button" data-tab="jual">➕ Jual barang</button>'; return; }
         var L = { aktif: 'Aktif', terjual: 'Terjual', tarik: 'Ditarik', semak: 'Disemak Pasukan Pengesahan', sekat: 'Disekat' };
         el.className = 'ps-card';
         el.innerHTML = r.items.map(function (x) {
