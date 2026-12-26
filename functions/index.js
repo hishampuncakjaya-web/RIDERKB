@@ -26,7 +26,7 @@ const WA_VERIFY_TOKEN = defineSecret("WA_VERIFY_TOKEN");
 const WA_OTP_PEPPER = defineSecret("WA_OTP_PEPPER");
 const fin = require("./lib/finance");
 const K1 = require("./k1pay");
-const { canSee } = require("./dispatch");
+const { canSee, dalamHad, HAD_KM } = require("./dispatch");
 
 function requireAuth(req) {
   if (!req.auth) throw new HttpsError("unauthenticated", "Sila log masuk.");
@@ -69,7 +69,8 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
     "unpaid": "Bayaran pesanan ini belum disahkan oleh Pasukan Pengesahan.",
     "not-offered": "Pesanan ini sedang ditawarkan kepada Rider terdekat. Cuba lagi dalam 1 minit.",
     "vehicle": "Pesanan ini memerlukan Kereta. Hanya pemandu Kereta yang disahkan boleh menerimanya.",
-    "penuh": "Anda sudah ada 2 job aktif. Selesaikan satu dahulu sebelum menerima job baharu."
+    "penuh": "Anda sudah ada 2 job aktif. Selesaikan satu dahulu sebelum menerima job baharu.",
+    "jauh": "Pesanan ini lebih " + HAD_KM + " km dari lokasi anda. Hidupkan lokasi dan pilih pesanan berdekatan supaya pelanggan tidak menunggu lama 🤍"
   };
   const fail = (k) => { throw new HttpsError("failed-precondition", messages[k] || "Pesanan tidak dapat diterima."); };
   /* FASA 1 Rider OS (diluluskan Pengasas): transaksi SEMPIT. Dahulu satu transaksi pada akar (/) memuat turun SELURUH RTDB
@@ -85,6 +86,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
   if (o0.customerUid && o0.customerUid === uid) fail("self-order");   // anti-pakatan: Rider tidak boleh menerima pesanan akaun sendiri
   if (o0.payHold) fail("unpaid");
   if (!canSee(d0, uid, Date.now())) fail("not-offered");
+  if (await feat.isOn("hadJarakRider") && !dalamHad(o0, r0)) fail("jauh");   /* 📏 had jarak Rider 15 km (suis hadJarakRider) */
   if (o0.vehicle === "Kereta" && await feat.isOn("kenderaanKereta") && (await db.ref("kenderaan/" + uid).get()).val() !== "Kereta") fail("vehicle");   /* 🚗 job Kereta: pemandu Kereta disahkan sahaja */
   if (await feat.isOn("hantarBerkumpulan") && await require("./kumpul").penuh(db, uid)) fail("penuh");   /* 🧺 maks 2 job aktif (adil kepada pelanggan) */
   const need = o0.pay === "cash" ? money(o0.need || 0) : 0;
@@ -804,6 +806,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
   const mineSnap = await db.ref("orders").orderByChild("riderUid").equalTo(uid).once("value");
   const all = Object.assign({}, ordersSnap.val() || {}, mineSnap.val() || {});
   const disp = dispSnap.val() || {}, nowL = Date.now();
+  const hadOn = await feat.isOn("hadJarakRider"); let jauh = 0;
   const result = {};
   for (const [id, o] of Object.entries(all)) {
     if (!o || typeof o !== "object") continue;
@@ -812,6 +815,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
     if (!available && !assigned) continue;
     if (available && o.payHold) continue;                              // Transfer/QR belum disahkan
     if (available && !canSee(disp[id], uid, nowL)) continue;          // tempoh eksklusif Rider terdekat
+    if (available && hadOn && !dalamHad(o, rider)) { jauh++; continue; }   // 📏 had jarak Rider (suis hadJarakRider)
     result[id] = {
       ref: String(o.ref || id).slice(0, 40),
       createdAt: Number(o.createdAt || 0),
@@ -848,7 +852,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       vendorCheck: o.marketplace && o.vendorCheck ? { done: Number(o.vendorCheck.done || 0), total: Number(o.vendorCheck.total || 0) } : null
     };
   }
-  return { orders: result, serverTime: Date.now() };
+  return Object.assign({ orders: result, serverTime: Date.now() }, hadOn ? { hadKm: HAD_KM, jauh, perluLokasi: !(Number.isFinite(+rider.lat) && Number.isFinite(+rider.lng)) } : {});
 });
 
 function normalizeMsisdn(raw) {

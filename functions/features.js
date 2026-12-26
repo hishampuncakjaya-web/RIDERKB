@@ -169,6 +169,8 @@ const FEATURES = [
     needs: 'Diskaun set ditanggung Vendor. Set lebih mahal daripada jumlah komponen ditolak pelayan.' },
   { k: 'riderKegemaran', label: '❤️ Rider Kegemaran (pelanggan tanda Rider selepas pesanan selesai; tawaran pertama kepada Rider kegemaran ≤ 5 km)', built: true, def: false,
     needs: 'Tambang, upah, komisen & wallet tidak berubah. Tempoh eksklusif 60 saat, kemudian dibuka kepada semua.' },
+  { k: 'hadJarakRider', label: '📏 Had Jarak Rider 15 km (pesanan baharu hanya dipaparkan dan boleh diterima oleh Rider dalam 15 km dari lokasi ambil — sedia untuk seluruh Malaysia)', built: true, def: false,
+    needs: 'Tambang, upah, komisen & wallet tidak berubah. Rider perlu hidupkan lokasi untuk nampak pesanan baharu. Admin masih nampak semua pesanan.' },
   { k: 'hantarBerkumpulan', label: '🧺 Hantar Berkumpulan (job baharu dari kedai yang sama ditawarkan dahulu kepada Rider yang masih di kedai; lencongan pelanggan maks 2 km; maks 2 job aktif seorang)', built: true, def: false,
     needs: 'Tambang, upah setiap job, komisen & wallet tidak berubah. Bila HIDUP, Rider dihadkan 2 job aktif pada satu masa.' },
   { k: 'skorPercaya', label: '🛡️ Skor Kepercayaan Pelanggan (Rider lapor dengan bukti; Admin sahkan; akaun berisiko bayar online sahaja buat sementara; lencana Pelanggan dipercayai untuk Rider)', built: true, def: false,

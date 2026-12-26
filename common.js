@@ -33,7 +33,10 @@
   const mkIcon=c=>L.divIcon({className:'',html:`<div class="mk" style="background:${c}"></div>`,iconSize:[26,26],iconAnchor:[13,26]});
   const riderIcon=label=>L.divIcon({className:'',html:'<div class="rdr"><span>🛵</span></div>'+(label?`<div class="rlbl">${esc(label)}</div>`:''),iconSize:[38,38],iconAnchor:[19,19]});
   function baseMap(el){
-    const m=L.map(el,{zoomControl:true}).setView([6.1254,102.2381],13);
+    let c0=null; try{ const q=JSON.parse(localStorage.getItem('mrk_lastLL')||'null'); if(q&&isFinite(q[0])&&isFinite(q[1])) c0=q; }catch(_){}
+    const m=L.map(el,{zoomControl:true}).setView(c0||[4.2,108.0],c0?13:5);   /* 🇲🇾 buka di lokasi terakhir pengguna; tiada → peta Malaysia */
+    if(!c0&&navigator.geolocation) navigator.geolocation.getCurrentPosition(p=>{ const ll=[p.coords.latitude,p.coords.longitude]; try{ localStorage.setItem('mrk_lastLL',JSON.stringify(ll)); }catch(_){} try{ if(m.getZoom()<=6) m.setView(ll,13); }catch(_){} },()=>{},{timeout:8000,maximumAge:600000});
+    m.on('moveend',()=>{ try{ if(m.getZoom()>=11){ const c=m.getCenter(); localStorage.setItem('mrk_lastLL',JSON.stringify([+c.lat.toFixed(4),+c.lng.toFixed(4)])); } }catch(_){} });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
     const FS=L.Control.extend({options:{position:'topright'},onAdd(){
       const b=L.DomUtil.create('button','fsb'); b.type='button'; b.textContent='⛶ Skrin penuh';

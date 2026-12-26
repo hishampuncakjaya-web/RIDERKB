@@ -338,6 +338,7 @@ async function refreshRiderOrders(){
   try{
     const res=await MYRIDERKU_V81.listRiderOrders();
     const incoming=(res&&res.data&&res.data.orders)||{};
+    window.__hadJ=(res&&res.data&&res.data.hadKm)?{hadKm:res.data.hadKm,perluLokasi:!!res.data.perluLokasi}:null;   // 📏 had jarak Rider (suis hadJarakRider)
     const prev=new Set(Object.keys(orders).filter(k=>orders[k].status==='baru'));
     const was=orders;
     orders=incoming;
@@ -546,7 +547,7 @@ function render(){
   if(tab==='baru') L.sort((a,b)=>((OFR[b.k]&&(OFR[b.k].kumpul||OFR[b.k].fav)?1:0)-(OFR[a.k]&&(OFR[a.k].kumpul||OFR[a.k].fav)?1:0))||(eligible(b)-eligible(a))||(b.createdAt-a.createdAt));
   pcLoad(L);
   let shownHdr=false;
-  $('#list').innerHTML=L.length?L.map(o=>{ let h=''; if(tab==='baru'&&!eligible(o)&&!shownHdr){ shownHdr=true; h='<div class="mut r26-sec">Tak layak (nilai job melebihi wallet anda)</div>' } return h+card(o) }).join(''):`<div class="card mut r26-empty"><b>${tab==='baru'?'Tiada order baru':tab==='aktif'?'Tiada tugas aktif':'Belum ada order selesai'}</b>${tab==='baru'?'Senarai ini dikemas kini sendiri setiap beberapa saat.':''}</div>`;
+  $('#list').innerHTML=L.length?L.map(o=>{ let h=''; if(tab==='baru'&&!eligible(o)&&!shownHdr){ shownHdr=true; h='<div class="mut r26-sec">Tak layak (nilai job melebihi wallet anda)</div>' } return h+card(o) }).join(''):`<div class="card mut r26-empty"><b>${tab==='baru'?'Tiada order baru':tab==='aktif'?'Tiada tugas aktif':'Belum ada order selesai'}</b>${tab==='baru'?(window.__hadJ&&window.__hadJ.perluLokasi?'📍 Hidupkan lokasi telefon supaya pesanan dalam '+window.__hadJ.hadKm+' km dari anda dipaparkan.':'Senarai ini dikemas kini sendiri setiap beberapa saat.'+(window.__hadJ&&window.__hadJ.hadKm?' Anda nampak pesanan dalam '+window.__hadJ.hadKm+' km dari lokasi anda.':'')):''}</div>`;
   const a=list().filter(active); a.forEach(o=>ensureContact(o.k));
   if(!a.length){ sel=null } else if(!sel||!a.find(o=>o.k===sel)){ sel=a[0].k }
   updMap(); dutyUpdate(); ocSync(L);

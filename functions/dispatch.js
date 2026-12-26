@@ -12,6 +12,16 @@ const kumpul = require('./kumpul');
 const EXCLUSIVE_MS = 60000, FRESH_MS = 180000, MAX_CANDIDATES = 5;
 const hav = (a, b) => { const R = 6371, t = (x) => x * Math.PI / 180, dLa = t(b.lat - a.lat), dLo = t(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 
+/** 📏 Had jarak Rider (suis hadJarakRider, diluluskan Pengasas: 15 km). Pesanan 'baru' hanya dipaparkan / boleh diterima oleh
+    Rider yang lokasi terakhirnya ≤ HAD_KM dari lokasi ambil. Pesanan tanpa koordinat ambil → tidak dihadkan (data lama). */
+const HAD_KM = 15;
+function dalamHad(order, rider) {
+  const p = order && order.pick;
+  if (!p || !Number.isFinite(+p.lat) || !Number.isFinite(+p.lng) || (+p.lat === 0 && +p.lng === 0)) return true;
+  if (!rider || !Number.isFinite(+rider.lat) || !Number.isFinite(+rider.lng)) return false;
+  return hav({ lat: +p.lat, lng: +p.lng }, { lat: +rider.lat, lng: +rider.lng }) <= HAD_KM;
+}
+
 /** Peraturan eksklusif (fungsi tulen; digunakan juga dalam transaksi acceptOrder). */
 function canSee(dispatch, uid, now) {
   if (!dispatch || dispatch.open) return true;
@@ -85,4 +95,6 @@ module.exports = (db, requireAuth, isOn, kegemaran) => {
   return api;
 };
 module.exports.canSee = canSee;
+module.exports.dalamHad = dalamHad;
+module.exports.HAD_KM = HAD_KM;
 module.exports.EXCLUSIVE_MS = EXCLUSIVE_MS;

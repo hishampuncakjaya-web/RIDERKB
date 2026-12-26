@@ -435,8 +435,14 @@ const HOT = [['Pasar Siti Khadijah','Pasar Siti Khadijah, Kota Bharu'],['HUSM','
 /* ---- UI asas ---- */
 $('#svcs').innerHTML = SERVICES.map((s,i)=>`<button class="svc ${i?'':'on'}" data-s="${s[1]}"><span class="e">${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></button>`).join('');
 /* Kawasan panas tempatan hanya dipaparkan bila lokasi sebenar pengguna berada dalam kawasan itu; pengguna lain tidak nampak senarai ini. */
+/* 🇲🇾 Di luar kawasan itu: tempat pantas = alamat sendiri (Rumah, Pejabat, alamat terkini) — berfungsi di mana-mana negeri. */
+let MINE=[];
 function drawHot(){ const L0=window.MRKLoc&&MRKLoc.get(), near=!!(L0&&L0.lat>=5.8&&L0.lat<=6.5&&L0.lng>=101.9&&L0.lng<=102.6);
-  $('#chips').innerHTML = near?HOT.map((h,i)=>`<button class="chip" data-i="${i}">${h[0]}</button>`).join(''):''; $('#chips').style.display=near?'':'none'; }
+  MINE=[]; if(!near){ try{ const J=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(_){ return d; } }, a=J('rkb-addr',{})||{}, seen=new Set(), add=(l,r)=>{ if(!r||!r.addr||!isFinite(+r.lat)||!isFinite(+r.lng)) return; const k=String(r.addr).toLowerCase(); if(seen.has(k)||MINE.length>=5) return; seen.add(k); MINE.push([l,r.addr,+r.lat,+r.lng]); };
+    add('🏠 Rumah',a.home); add('🏢 Pejabat',a.work); let pv=null; try{ pv=JSON.parse(localStorage.getItem('rkb-prev')||'null'); }catch(_){}
+    [].concat(J('rkb-addr-recent',[])||[],pv&&pv.pick?[pv.pick]:[],pv&&pv.drop?[pv.drop]:[]).forEach(r=>add('🕘 '+String(r&&r.addr||'').split(',')[0].slice(0,22),r)); }catch(_){} }
+  const html = near?HOT.map((h,i)=>`<button class="chip" data-i="${i}">${h[0]}</button>`).join(''):MINE.map((h,i)=>`<button class="chip" data-m="${i}">${String(h[0]).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</button>`).join('');
+  $('#chips').innerHTML = html; $('#chips').style.display=html?'':'none'; }
 drawHot();
 const syncItem=()=>{ $('#itemBox').style.display=(BUY.includes(S.service)&&S.pay==='cash')?'':'none' };
 const QN={'Tapau Makanan':['Nasi bungkus','Mi / kuey teow','Kuih / snek','Kurang pedas','Tanpa sambal','Air: '],
@@ -631,6 +637,7 @@ $('#rcSw').onclick=()=>{
   });
 });
 $('#chips').addEventListener('click',async e=>{ const c=e.target.closest('.chip'); if(!c) return;
+  if(c.dataset.m!=null){ const m=MINE[c.dataset.m]; if(m) setPoint(S.mode,[m[2],m[3]],m[1]); return; }
   const h=HOT[c.dataset.i], w=S.mode, ll=await geocode(h[1]);
   if(!ll){$('#err').textContent='Kawasan tak jumpa, tekan peta.';return}
   setPoint(w,ll,h[0]);
