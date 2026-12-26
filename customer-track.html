@@ -88,12 +88,20 @@ RKB.installFab('MYRIDERKU');RKB.customerTabs('jejak')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,ST}=RKB;
 const id=new URLSearchParams(location.search).get('id');
-if(!RKB.ok||!id){ $('#msg').textContent=!id?'Pautan jejak tidak sah.':'Jejak langsung belum diaktifkan (Firebase belum disetup).'; }
+/* 📍 Skrin tiada / tidak jumpa pesanan — formula HPARSC + jalan keluar sebenar */
+function noOrd(t){ const m=$('#msg'); if(!m) return; let l=''; try{ l=localStorage.getItem('rkb-last')||'' }catch(_){}
+  m.innerHTML='<div style="font-size:40px;line-height:1">📍</div><div class="big" style="margin:8px 0 6px">'+t+'</div>'
+   +'<div class="mut" style="line-height:1.55">Tertanya-tanya di mana pesanan anda? Tiada siapa suka menunggu tanpa khabar — risau barang tak sampai, nak hubungi rider pun tak tahu caranya. Kita semua pernah rasa begitu.</div>'
+   +'<div style="margin:10px 0;padding:10px 12px;border-radius:14px;background:#F0FAF4;border:1px solid #CDEBD8;color:#14532D;font-size:14px;line-height:1.5">✅ Di MYRIDERKU, setiap pesanan ada <b>pautan jejak langsung</b>: lihat rider di peta, status setiap langkah dan gambar bukti hantar.</div>'
+   +(l&&l!==id?'<a class="btn full" href="customer-track.html?id='+encodeURIComponent(l)+'">📍 Jejak pesanan terakhir saya</a>':'')
+   +'<div class="acts" style="margin-top:8px"><a class="btn '+(l&&l!==id?'gry':'')+'" href="customer-shop.html">🛍️ Pesan dari kedai</a><a class="btn gry" href="customer.html">🛵 Hantar barang</a></div>';
+  m.style.textAlign='center'; }
+if(!RKB.ok||!id){ if(!id) noOrd('Pautan jejak tidak lengkap'); else $('#msg').textContent='Jejak langsung belum diaktifkan (Firebase belum disetup).'; }
 else{
   let map=null, pm=null, dm=null, riderMk=null, o=null, nav=null, prevSt=null, prevArr=null, rateKey='', proofDone=false, stars=0;
   RKB.ensureGuestAuth().then(()=>{
     RKB.listen(RKB.db.ref('orders/'+id),s=>{ o=s.val(); window.__ordW=!!(o&&o.status==='baru'&&!o.riderUid);
-      if(!o){ $('#main').classList.add('hide'); $('#msg').classList.remove('hide'); $('#msg').textContent='Order tidak dijumpai.'; return }
+      if(!o){ $('#main').classList.add('hide'); $('#msg').classList.remove('hide'); noOrd('Pesanan ini tidak dijumpai'); return }
       $('#msg').classList.add('hide'); $('#main').classList.remove('hide'); render();
     },()=>{ $('#msg').textContent='Tak dapat membaca order. Cuba lagi.'});
   }).catch(()=>{ $('#msg').textContent='Sesi penjejakan tidak dapat disahkan. Sila semak internet dan cuba lagi.'; });
