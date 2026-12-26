@@ -110,12 +110,41 @@
   /* ---------- 🏷️ Tag Makanan (pengakuan Vendor) ---------- */
   var TAGS = [['h', '☪️', 'Halal'], ['p', '🌶️', 'Pedas'], ['v', '🥬', 'Vegetarian'], ['k', '🥜', 'Tanpa kacang'], ['c', '🧒', 'Sesuai kanak-kanak']];
   var tagsOf = function (m) { var t = (m && m.tg) || {}; return TAGS.filter(function (x) { return t[x[0]] === true; }); };
-  var chips = function (m) { css(); return tagsOf(m).map(function (x) { return '<span class="bj-tag" title="' + x[2] + ' (pengakuan kedai)">' + x[1] + ' ' + x[2] + '</span>'; }).join(''); };
+  /* 🌶️ Tahap pedas: Vendor tetapkan tahap asal (1–3) & sama ada pelanggan boleh pilih. Tiada kesan pada harga. */
+  var PL = ['', 'Sedikit pedas', 'Pedas sederhana', 'Sangat pedas'];
+  var PC = ['Tidak pedas', 'Kurang pedas', 'Biasa', 'Lebih pedas'];
+  var lvl = function (m) { var t = (m && m.tg) || {}, n = Math.round(+t.pl || 0); return t.p === true ? (n >= 1 && n <= 3 ? n : 0) : 0; };
+  var boleh = function (m) { return !!(m && m.tg && m.tg.pc === true); };
+  var chips = function (m) { css(); return tagsOf(m).map(function (x) {
+      var lab = x[1] + ' ' + x[2];
+      if (x[0] === 'p') { var n = lvl(m); lab = n ? '🌶️'.repeat(n) + ' ' + PL[n] : lab; if (boleh(m)) lab += ' · boleh pilih tahap'; }
+      return '<span class="bj-tag" title="' + x[2] + ' (pengakuan kedai)">' + lab + '</span>'; }).join(''); };
+  var CB = 'display:inline-flex;align-items:center;gap:8px;border:1px solid #e3e7ef;border-radius:999px;padding:9px 14px;font:700 13px system-ui;cursor:pointer;background:#fff;width:auto;margin:0';
+  var BX = 'width:18px;height:18px;min-height:0;margin:0;padding:0;flex:0 0 18px;accent-color:#C8102E';
   var tagForm = function (m) {
-    return '<div style="margin:10px 0"><b style="font:800 13px system-ui">🏷️ Tag makanan</b> <span class="mut" style="font-size:12px">(pengakuan anda sendiri — pastikan benar)</span><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">'
-      + TAGS.map(function (x) { return '<label style="border:1px solid #e3e7ef;border-radius:999px;padding:6px 10px;font:700 12px system-ui"><input type="checkbox" data-tg="' + x[0] + '"' + ((m && m.tg && m.tg[x[0]] === true) ? ' checked' : '') + '> ' + x[1] + ' ' + x[2] + '</label>'; }).join('') + '</div></div>';
+    var t = (m && m.tg) || {}, n = lvl(m) || 2;
+    return '<div style="margin:10px 0" data-tgbox="1"><b style="font:800 13px system-ui">🏷️ Tag makanan</b> <span class="mut" style="font-size:12px">(pengakuan anda sendiri — pastikan benar)</span><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'
+      + TAGS.map(function (x) { return '<label style="' + CB + '"><input type="checkbox" style="' + BX + '" data-tg="' + x[0] + '"' + (t[x[0]] === true ? ' checked' : '') + ' onchange="if(this.dataset.tg===\'p\'){var b=this.closest(\'[data-tgbox]\').querySelector(\'[data-pdbox]\');if(b)b.hidden=!this.checked}"><span>' + x[1] + ' ' + x[2] + '</span></label>'; }).join('')
+      + '</div><div data-pdbox="1"' + (t.p === true ? '' : ' hidden') + ' style="margin-top:10px;padding:10px 12px;border:1px dashed #f3b6a8;border-radius:12px;background:#fff8f5">'
+      + '<div style="font:800 13px system-ui;margin-bottom:6px">🌶️ Tahap pedas asal</div><div style="display:flex;flex-wrap:wrap;gap:8px">'
+      + [1, 2, 3].map(function (i) { return '<label style="' + CB + '"><input type="radio" name="tgpl" style="' + BX + '" data-tgpl="' + i + '"' + (n === i ? ' checked' : '') + '><span>' + '🌶️'.repeat(i) + ' ' + PL[i] + '</span></label>'; }).join('')
+      + '</div><label style="' + CB + ';margin-top:8px;border-radius:12px"><input type="checkbox" style="' + BX + '" data-tgpc="1"' + (t.pc === true ? ' checked' : '') + '><span>Pelanggan boleh pilih tahap (Tidak / Kurang / Biasa / Lebih pedas)</span></label></div></div>';
   };
-  var tagRead = function (root) { var o = {}, n = 0; root.querySelectorAll('[data-tg]').forEach(function (i) { if (i.checked) { o[i.dataset.tg] = true; n++; } }); return n ? o : null; };
+  var tagRead = function (root) { var o = {}, n = 0; root.querySelectorAll('[data-tg]').forEach(function (i) { if (i.checked) { o[i.dataset.tg] = true; n++; } });
+    if (o.p) { var r = root.querySelector('[data-tgpl]:checked'); o.pl = r ? +r.dataset.tgpl : 2; var c = root.querySelector('[data-tgpc]'); if (c && c.checked) o.pc = true; }
+    return n ? o : null; };
+  /* Pelanggan pilih tahap pedas (helaian bawah). cb(i) dengan i = indeks PC. */
+  var pilihPedas = function (nama, cur, cb) {
+    var w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+    w.innerHTML = '<div style="background:#fff;color:#162033;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))"><div style="font:900 17px system-ui">🌶️ Tahap pedas</div><div style="font:600 13px system-ui;color:#667085;margin:4px 0 12px">' + String(nama || '').replace(/[<>&]/g, '') + '</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+      + PC.map(function (l, i) { return '<button type="button" data-pci="' + i + '" style="padding:14px 10px;border-radius:14px;border:2px solid ' + (cur === i ? '#C8102E' : '#e3e7ef') + ';background:' + (cur === i ? '#fff1ee' : '#fff') + ';font:800 14px system-ui;color:#162033">' + (i ? '🌶️'.repeat(i) : '🚫') + '<br>' + l + '</button>'; }).join('')
+      + '</div><button type="button" data-pcx="1" style="margin-top:12px;width:100%;padding:12px;border-radius:12px;border:1px solid #e3e7ef;background:#fff;font:700 14px system-ui">Ikut biasa kedai</button></div>';
+    var done = false, onPop = function () { if (done) return; done = true; window.removeEventListener('popstate', onPop); w.remove(); cb(cur == null ? 2 : cur); };
+    var close = function (i) { if (done) return; done = true; window.removeEventListener('popstate', onPop); w.remove(); history.back(); cb(i); };
+    w.onclick = function (e) { var b = e.target.closest('[data-pci]'); if (b) return close(+b.dataset.pci);
+      if (e.target === w || e.target.closest('[data-pcx]')) close(2); };
+    document.body.appendChild(w); history.pushState({pdk: 1}, ''); setTimeout(function () { window.addEventListener('popstate', onPop); }, 0);
+  };
 
   /* ---------- 🚦 Had Pesanan Kedai (Vendor) ---------- */
   function had(box) {
@@ -129,5 +158,5 @@
     V().kedaiSibuk('saya', {}).then(function (r) { if (r.data && r.data.enabled) draw(r.data); }).catch(function () {});
   }
 
-  window.MRKBajet = { mount: mount, favBtn: favBtn, vendor: vendor, TAGS: TAGS, tagsOf: tagsOf, chips: chips, tagForm: tagForm, tagRead: tagRead, had: had };
+  window.MRKBajet = { mount: mount, favBtn: favBtn, vendor: vendor, TAGS: TAGS, tagsOf: tagsOf, chips: chips, PL: PL, PC: PC, lvl: lvl, boleh: boleh, pilihPedas: pilihPedas, tagForm: tagForm, tagRead: tagRead, had: had };
 })();
