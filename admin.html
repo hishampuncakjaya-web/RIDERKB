@@ -244,14 +244,78 @@ async function adminShop(u,v){
   d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px">
    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🏪 ${esc(S.name||v.shop||'Kedai')}</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>
    <div class="mut" style="margin:6px 0">${esc(S.cat||'-')} · ${S.open?'🟢 Buka':'⚪ Tutup'} · ${ks.length} item${S.addr?' · '+esc(S.addr):''}</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="btn gry sm" data-pin="1" type="button">📍 Ubah pin kedai</button>${S.pinAdmin?`<span class="mut" style="align-self:center">Pin terakhir diubah Admin: ${new Date(S.pinAdmin.at).toLocaleString('ms-MY')}</span>`:''}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="btn gry sm" data-ed="1" type="button">✏️ Ubah maklumat & menu</button><button class="btn gry sm" data-pin="1" type="button">📍 Ubah pin kedai</button>${S.pinAdmin?`<span class="mut" style="align-self:center">Pin terakhir diubah Admin: ${new Date(S.pinAdmin.at).toLocaleString('ms-MY')}</span>`:''}</div>
    ${S.coverUrl?`<img src="${esc(S.coverUrl)}" alt="" style="width:100%;max-height:160px;object-fit:cover;border-radius:14px;margin:6px 0">`:''}
    ${pub?`<a class="btn sm" href="customer-shop.html?kedai=${encodeURIComponent(u)}" target="_blank" rel="noopener" style="display:inline-block;margin:6px 0 10px;text-decoration:none">👁 Buka seperti pelanggan</a>`:'<div class="mut" style="margin:6px 0 10px">Kedai belum diluluskan — pelanggan belum nampak kedai ini.</div>'}
    ${ks.length?ks.map(k=>{const m=M[k],g=im(m);return `<div style="display:flex;gap:10px;align-items:center;border-top:1px solid #EEF0F3;padding:9px 0;${m.on===false?'opacity:.5':''}">${g?`<img src="${esc(g)}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none">`:'<div style="width:56px;height:56px;border-radius:10px;background:#F1F3F6;flex:none;display:flex;align-items:center;justify-content:center">🍽️</div>'}<div style="min-width:0"><b>${esc(m.n||'(tiada nama)')}</b><div class="mut">Harga vendor ${rm(m.p)}${m.c?' · '+esc(m.c):''}${m.on===false?' · disembunyikan':''}${+m.st>=0&&m.st!==''&&m.st!=null?' · stok '+esc(m.st):''}</div>${m.d||m.desc?`<div class="mut" style="font-size:12px">${esc(m.d||m.desc)}</div>`:''}</div></div>`}).join(''):'<div class="mut">Vendor belum memasukkan menu.</div>'}
   </div>`;
-  d.onclick=e=>{ if(e.target.closest('[data-pin]')){ d.remove(); adminPin(u,S); return; } if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target.closest('[data-ed]')){ d.remove(); adminEdit(u,v); return; } if(e.target.closest('[data-pin]')){ d.remove(); adminPin(u,S); return; } if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
 }
 
+/* ✏️ Admin ubah maklumat Vendor & menu bagi pihak Vendor (ramai pengguna tidak biasa mengedit).
+   Menulis hanya medan yang Vendor sendiri boleh ubah di app Vendor (vendors/{u}: name, phone, shop; vshops/{u}: profil; vmenu/{u}/{id}: n, d, c, st, on).
+   HARGA (p, pp) TIDAK diubah di sini — urusan wang perlu kelulusan Pengasas. Bank, wallet, kelulusan & KYC tidak disentuh. Jejak audit: vshops/{u}/editAdmin. */
+const VCATS=['Makanan & Minuman','Runcit & Mini Mart','Pasar Basah','Fesyen & Pakaian','Kecantikan & Penjagaan Diri','Kesihatan & Farmasi','Elektronik & Telefon','Hardware & Perkakasan','Automotif & Alat Ganti','Pertanian & Hasil Kampung','Hadiah & Bunga','Dobi & Cucian','Rumah & Perabot','Servis & Pembaikan','Tempahan & Katering','Lain-lain'];
+async function adminEdit(u,v){
+  const [sh,mn,vv]=await Promise.all([db.ref('vshops/'+u).once('value'),db.ref('vmenu/'+u).once('value'),db.ref('vendors/'+u).once('value')]);
+  const S=sh.val()||{}, M=mn.val()||{}, V0=vv.val()||v||{}, ks=Object.keys(M).filter(k=>M[k]&&typeof M[k]==='object');
+  const inp=(id,lab,val,mx,t)=>`<label style="display:block;margin:8px 0 2px;font-weight:700;font-size:13px">${lab}</label><input id="${id}" ${t?'type="'+t+'"':''} maxlength="${mx}" value="${esc(val==null?'':val)}" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px;box-sizing:border-box">`;
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px 22px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">✏️ Ubah: ${esc(S.name||V0.shop||'Kedai')}</b><button class="btn gry sm" data-x="1" type="button">✕ Tutup</button></div>
+   <div class="mut" style="margin:6px 0 4px">Bantu Vendor yang tidak biasa mengedit. Harga, bank dan kelulusan tidak diubah di sini.</div>
+   <details class="mk-mod" open><summary>👤 Pemilik</summary><div style="padding:0 12px 12px">${inp('aeVn','Nama pemilik',V0.name,60)}${inp('aeVp','Telefon',V0.phone,20,'tel')}<div class="mut" style="margin-top:6px">E-mel log masuk: ${esc(V0.email||'-')} (tidak boleh diubah di sini kerana ia akaun log masuk)</div></div></details>
+   <details class="mk-mod" open><summary>🏪 Profil kedai</summary><div style="padding:0 12px 12px">${inp('aeSn','Nama kedai',S.name||V0.shop,60)}
+     <label style="display:block;margin:8px 0 2px;font-weight:700;font-size:13px">Jenis perniagaan</label><select id="aeSb" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px">${[['kedai','Kedai fizikal'],['rumah','Perniagaan dari rumah'],['individu','Penyedia servis / individu']].map(([k,l])=>`<option value="${k}" ${S.businessType===k?'selected':''}>${l}</option>`).join('')}</select>
+     <label style="display:block;margin:8px 0 2px;font-weight:700;font-size:13px">Kategori</label><select id="aeSc" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px">${VCATS.map(c=>`<option ${S.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+     ${inp('aeSa','Alamat',S.addr,200)}${inp('aeSd','Penerangan ringkas',S.desc,160)}${inp('aeSp','Promosi (teks)',S.promo,80)}
+     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="aeSo" ${S.open?'checked':''} style="width:auto"> Kedai BUKA sekarang</label>
+     <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="aeSr" ${S.pre?'checked':''} style="width:auto"> Terima pra-pesanan</label></div></details>
+   <details class="mk-mod"><summary>🍽️ Menu (${ks.length} item)</summary><div style="padding:0 12px 12px">${ks.length?ks.map(k=>{const m=M[k];return `<div data-mi="${esc(k)}" style="border-top:1px solid #EEF0F3;padding:10px 0">
+       <input data-f="n" maxlength="60" value="${esc(m.n||'')}" placeholder="Nama item" style="width:100%;padding:8px;border:1px solid #d5dde6;border-radius:8px;font-weight:700;box-sizing:border-box">
+       <input data-f="d" maxlength="120" value="${esc(m.d||'')}" placeholder="Penerangan (pilihan)" style="width:100%;margin-top:6px;padding:8px;border:1px solid #d5dde6;border-radius:8px;box-sizing:border-box">
+       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><input data-f="c" maxlength="30" value="${esc(m.c||'')}" placeholder="Kategori menu" style="flex:1 1 120px;padding:8px;border:1px solid #d5dde6;border-radius:8px">
+         <select data-f="st" style="padding:8px;border:1px solid #d5dde6;border-radius:8px"><option value="-1" ${m.st===-1?'selected':''}>Stok tiada had</option><option value="0" ${m.st===0?'selected':''}>HABIS</option>${m.st>0?`<option value="${+m.st}" selected>Stok: ${+m.st}</option>`:''}<option value="set">Tetapkan stok…</option></select>
+         <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-f="on" ${m.on!==false?'checked':''} style="width:auto"> Aktif</label></div>
+       <div class="mut" style="margin-top:4px">Harga Vendor: RM${(+m.p||0).toFixed(2)}${m.pp!=null?' · promosi RM'+(+m.pp).toFixed(2):''} (tidak diubah di sini)</div></div>`}).join(''):'<div class="mut">Tiada item menu.</div>'}</div></details>
+   <div id="aeErr" style="color:#B42318;margin:8px 0"></div>
+   <button class="btn" id="aeSave" type="button" style="width:100%">💾 Simpan semua perubahan</button></div>`;
+  document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove(); };
+  d.querySelectorAll('select[data-f="st"]').forEach(sel=>sel.onchange=()=>{ if(sel.value!=='set') return; const n=Math.round(+prompt('Bilangan stok (1–9999):','10')); if(!(n>=1&&n<=9999)){ sel.value='-1'; return; } let o=[...sel.options].find(x=>x.value===String(n)); if(!o){ o=new Option('Stok: '+n,String(n)); sel.insertBefore(o,sel.lastElementChild); } sel.value=String(n); });
+  d.querySelector('#aeSave').onclick=async()=>{
+    const q=id=>d.querySelector(id), err=q('#aeErr'), b=q('#aeSave'); err.textContent='';
+    const sn=q('#aeSn').value.trim(); if(!sn){ err.textContent='Nama kedai wajib diisi.'; return; }
+    const up={}, ch=[], set=(path,nv,ov,lab)=>{ if(String(nv==null?'':nv)!==String(ov==null?'':ov)){ up[path]=nv; ch.push(lab); } };
+    set('vendors/'+u+'/name',q('#aeVn').value.trim().slice(0,60),V0.name,'nama pemilik');
+    set('vendors/'+u+'/phone',q('#aeVp').value.replace(/[^\d+]/g,'').slice(0,20),V0.phone,'telefon');
+    set('vendors/'+u+'/shop',sn.slice(0,60),V0.shop,'nama kedai (akaun)');
+    set('vshops/'+u+'/name',sn.slice(0,60),S.name,'nama kedai');
+    set('vshops/'+u+'/businessType',q('#aeSb').value,S.businessType,'jenis perniagaan');
+    set('vshops/'+u+'/cat',q('#aeSc').value,S.cat,'kategori');
+    set('vshops/'+u+'/addr',q('#aeSa').value.trim().slice(0,200),S.addr,'alamat');
+    set('vshops/'+u+'/desc',q('#aeSd').value.trim().slice(0,160),S.desc,'penerangan');
+    set('vshops/'+u+'/promo',q('#aeSp').value.trim().slice(0,80),S.promo,'promosi');
+    set('vshops/'+u+'/open',q('#aeSo').checked,!!S.open,'buka/tutup');
+    if(q('#aeSr').checked!==!!S.pre){ up['vshops/'+u+'/pre']=q('#aeSr').checked?true:null; ch.push('pra-pesanan'); }
+    let bad='';
+    d.querySelectorAll('[data-mi]').forEach(row=>{ const k=row.dataset.mi, m=M[k], g=f=>row.querySelector('[data-f="'+f+'"]');
+      const n=g('n').value.trim(); if(!n){ bad='Nama item menu tidak boleh kosong.'; return; }
+      const nm=m.n||'item';
+      set('vmenu/'+u+'/'+k+'/n',n.slice(0,60),m.n,'menu "'+nm+'": nama');
+      const dv=g('d').value.trim().slice(0,120); if(dv!==(m.d||'')){ up['vmenu/'+u+'/'+k+'/d']=dv||null; ch.push('menu "'+nm+'": penerangan'); }
+      const cv=g('c').value.trim().slice(0,30); if(cv!==(m.c||'')){ up['vmenu/'+u+'/'+k+'/c']=cv||null; ch.push('menu "'+nm+'": kategori'); }
+      const st=+g('st').value; if(Number.isFinite(st)&&st!==+m.st){ up['vmenu/'+u+'/'+k+'/st']=st; ch.push('menu "'+nm+'": stok'); }
+      const on=g('on').checked; if(on!==(m.on!==false)){ up['vmenu/'+u+'/'+k+'/on']=on; ch.push('menu "'+nm+'": aktif'); } });
+    if(bad){ err.textContent=bad; return; }
+    if(!ch.length){ toast('Tiada perubahan.'); return; }
+    if(!confirm('Simpan '+ch.length+' perubahan untuk '+sn+'?\n\n• '+ch.slice(0,12).join('\n• ')+(ch.length>12?'\n…':''))) return;
+    up['vshops/'+u+'/editAdmin']={at:Date.now(),fields:ch.slice(0,40).join(', ').slice(0,600)};
+    b.disabled=true; b.textContent='Menyimpan…';
+    try{ await db.ref().update(up); toast('✅ '+ch.length+' perubahan disimpan.'); d.remove(); }
+    catch(e){ b.disabled=false; b.textContent='💾 Simpan semua perubahan'; err.textContent=(!(+S.lat||+S.lng)&&/PERMISSION/i.test(e.code||e.message))?'Kedai ini belum ada pin lokasi. Tetapkan pin dahulu (📍 Ubah pin kedai), kemudian cuba semula.':'Gagal simpan: '+(e.code||e.message); }
+  };
+}
 /* 📍 Admin ubah pin kedai (vshops/{u}/lat,lng) — Rules sedia ada membenarkan Admin. Lokasi lama direkod dalam vshops/{u}/pinAdmin untuk jejak audit.
    Tidak mengubah formula harga/komisen; caj penghantaran pesanan BAHARU akan dikira daripada lokasi yang betul. */
 function adminPin(u,S){

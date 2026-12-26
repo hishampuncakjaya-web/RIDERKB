@@ -51,6 +51,7 @@ const mkOrder = (id, pay) => ({ vendorUid: 'V1', orderId: id, delivery: false, o
 
 (async () => {
   await db.ref().set(null);
+  await db.ref('settings/features/waktuOperasi').set({ on: false, by: 'ujian', at: Date.now() });   // 🕖 lalai kini HIDUP; ujian ini bukan tentang waktu operasi → bebas jam
   await db.ref().update({
     'settings/finance': { formulaStart: now - 1000 },
     'customers/C1': { phone: '60123456789', phoneVerified: true, profileComplete: true, name: 'Aiman Ujian', address: 'Jalan Ujian 1', status: 'active', createdAt: now },

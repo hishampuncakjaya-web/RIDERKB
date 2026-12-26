@@ -43,6 +43,7 @@ const BOOK = async (cust, v, items, o) => {
 };
 (async () => {
   await db.ref().set(null);
+  await db.ref('settings/features/waktuOperasi').set({ on: false, by: 'ujian', at: Date.now() });   // 🕖 lalai kini HIDUP; ujian ini bukan tentang waktu operasi → bebas jam
   await db.ref().update({
     'customers/CUST01': { phone: '60123456789', phoneVerified: false, profileComplete: true, name: 'Aiman', address: 'Jalan Ujian 1', status: 'active', createdAt: now - 90 * 24 * H },
     'custOrders/CUST01/estX': { k: 'o', at: now - 9 * 864e5, pay: 'cash' }, 'orders/estX': { customerUid: 'CUST01', status: 'selesai' },

@@ -37,6 +37,7 @@ const ORDER = async (cust, o) => {
 };
 (async () => {
   await db.ref().set(null);
+  await db.ref('settings/features/waktuOperasi').set({ on: false, by: 'ujian', at: Date.now() });   // 🕖 lalai kini HIDUP; ujian ini bukan tentang waktu operasi → bebas jam
   await db.ref().update({
     'publicConfig/walletMinCash': 10, 'settings/finance': { formulaStart: now - 864e5 },
     'customers/C1': { phone: '60123456789', phoneVerified: true, profileComplete: true, name: 'Aiman Ujian', address: 'Jalan Ujian 1', status: 'active', createdAt: now - 90 * 864e5 },

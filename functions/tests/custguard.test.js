@@ -31,6 +31,7 @@ const cust = (phone) => ({ phone, phoneVerified: false, profileComplete: true, n
 
 (async () => {
   await db.ref().set(null);
+  await db.ref('settings/features/waktuOperasi').set({ on: false, by: 'ujian', at: Date.now() });   // 🕖 lalai kini HIDUP; ujian ini bukan tentang waktu operasi → bebas jam
   await db.ref().update({
     'settings/finance': { formulaStart: now - 1000 },
     'customers/ANON1': cust('60123456789'), 'customers/NEW1': cust('60123456789'), 'customers/NEW2': cust('60123456789'), 'customers/OLD1': cust('60123456789'),

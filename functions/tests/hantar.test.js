@@ -30,6 +30,7 @@ const tempah = (id, extra, veh, svc) => ({ orderId: id, contact: { phone: '01234
 const CO = async (id, extra, veh, svc, uid) => { await unlock(); return call('createCustomerOrder', uid || 'CUST01', tempah(id, extra, veh, svc)); };
 (async () => {
   await db.ref().set(null);
+  await db.ref('settings/features/waktuOperasi').set({ on: false, by: 'ujian', at: Date.now() });   // 🕖 lalai kini HIDUP; ujian ini bukan tentang waktu operasi → bebas jam
   await db.ref().update({
     'customers/CUST01': { phone: '60123456789', phoneVerified: false, profileComplete: true, name: 'Penjual Online', address: 'Jalan Ujian 1', status: 'active', createdAt: now - 90 * 24 * H },
     'customers/CUST02': { phone: '60123450000', phoneVerified: false, profileComplete: true, name: 'Lain', address: 'Jalan 2', status: 'active', createdAt: now - 90 * 24 * H },

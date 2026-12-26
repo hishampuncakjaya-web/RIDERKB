@@ -6,7 +6,7 @@
      online TIDAK disentuh (Admin urus bayaran balik di Kewangan). Pesanan kedai tidak disentuh (aliran kedai sendiri).
    • batal(oid, oleh): logik sama seperti customerCancelOrder (status baru/semakan_admin, tiada Rider) — dipakai arahan BATAL WhatsApp.
    TIDAK mengubah komisen, wallet, settlement atau harga. Minit ke-15: amaran Admin (WhatsApp pemilik + push) & tawaran semula kepada Rider. Had batal pilihan Admin 30/60/90 minit (lalai 60),
-   Admin boleh Lanjutkan 30 minit / Batal sekarang (kad 🚨 Pesanan Tanpa Rider). Suis: waktuOperasi (lalai MATI), batalTanpaRider (lalai MATI). */
+   Admin boleh Lanjutkan 30 minit / Batal sekarang (kad 🚨 Pesanan Tanpa Rider). Suis: waktuOperasi (lalai HIDUP — arahan Pengasas), batalTanpaRider (lalai MATI). */
 'use strict';
 const { HttpsError } = require('firebase-functions/v2/https');
 const MY = 8 * 3600e3, MIN = 60e3;

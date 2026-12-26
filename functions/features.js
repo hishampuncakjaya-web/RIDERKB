@@ -44,7 +44,7 @@ const FEATURES = [
     needs: 'Sudah dibina. Aktifkan bersama Kedai Dicari.' },
   { k: 'jemputKategori', label: 'Jemput Kedai ikut Kategori (tab kategori, kad kategori kurang kedai, Misi Rider, kedai pelengkap Vendor, peta jurang Admin)', built: true, def: false,
     needs: 'Perlu suis Jemput Kedai Berhampiran HIDUP untuk senarai kedai. Ganjaran misi Rider ialah lencana sahaja.' },
-  { k: 'waktuOperasi', label: '🕖 Waktu Operasi MYRIDERKU (lalai 7 pagi – 7 malam; di luar waktu tempahan & penghantaran ditolak dengan mesej jelas, bot WhatsApp maklumkan waktu operasi)', built: true, def: false, needs: 'Tiada' },
+  { k: 'waktuOperasi', label: '🕖 Waktu Operasi MYRIDERKU (lalai 7 pagi – 7 malam; di luar waktu tempahan & penghantaran ditolak dengan mesej jelas, bot WhatsApp maklumkan waktu operasi). LALAI HIDUP atas arahan Pengasas — kekal 7 pagi – 7 malam selagi Admin tidak mengubah waktu/suis', built: true, def: true, needs: 'Tiada' },
   { k: 'batalTanpaRider', label: '🚫 Pesanan Tanpa Rider (minit ke-5 (pilih 5/10/15): panggil semua Rider berhampiran melalui notifikasi telefon; minit ke-15: amaran Admin; tiada Rider dalam had 30/60/90 minit, lalai 60 → dibatalkan & pelanggan dimaklumkan; pesanan dibayar online tidak disentuh)', built: true, def: false, needs: 'Tiada' },
   { k: 'riderBertugas', label: '🟢 Rider Daftar Masuk Bertugas (Rider taip ON/OFF di WhatsApp; pesanan menunggu → WhatsApp percuma kepada Rider bertugas, had 6/jam; peringatan pagi 6:53 kepada semua Rider)', built: true, def: false, needs: 'Bot WhatsApp (waBot)' },
   { k: 'jemputPlaces', label: 'Nombor kedai AUTO (Google Places) untuk Jemput Kedai', built: true, def: false,
