@@ -58,7 +58,7 @@
     x.fillStyle = '#FFE1D8'; x.font = '600 34px ' + F; x.fillText('Penghantaran & kedai tempatan Kelantan', 80, 1235); x.fillStyle = '#FFD166'; x.font = '800 36px ' + F; x.fillText('riderkb-fe7e1.web.app', 80, 1290);
     c.toBlob(function (b) {
       if (!b) return; var url = URL.createObjectURL(b), img = $('#wrImg'); if (img) img.src = url;
-      var f = new File([b], 'myriderku-wrapped-' + d.year + '.png', { type: 'image/png' }), txt = 'MYRIDERKU Wrapped ' + d.year + ' saya 💛 ' + location.origin + '/';
+      var f = new File([b], 'myriderku-wrapped-' + d.year + '.png', { type: 'image/png' }), txt = 'Setahun bersama kedai & rider tempatan — ini MYRIDERKU Wrapped ' + d.year + ' saya 💛\nRamai tak sedar berapa banyak sokongan kita beri kepada peniaga sekitar. Bila tengok, rasa bangga!\nDi MYRIDERKU, setiap pesanan menyokong kedai & rider kawasan sendiri.\n👉 Jom cuba & tengok Wrapped anda tahun depan: ' + location.origin + '/';
       $('#wrShare').onclick = function () {
         if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: txt }).catch(function () {});
         else { open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); toast('Simpan kad dahulu, kemudian lampirkan di WhatsApp.'); }
@@ -72,12 +72,12 @@
     var go = function () {
       V.wrapped({ role: ROLE }).then(function (r) {
         var d = r && r.data || {};
-        if (!d.enabled) return msg('<div class="wr-k">MYRIDERKU Wrapped</div><div class="wr-h">Belum dibuka</div><div class="wr-p">Wrapped akan dibuka tidak lama lagi. Nantikan!</div>');
-        if (!d.enough) return msg('<div class="wr-k">MYRIDERKU Wrapped ' + d.year + '</div><div class="wr-h">Belum cukup cerita 🙂</div><div class="wr-p">Wrapped dikira daripada pesanan yang selesai tahun ini. Buat pesanan pertama anda dan kembali lagi!</div><div class="wr-nav"><a class="wr-btn p" style="text-align:center;text-decoration:none" href="' + (ROLE === 'customer' ? 'customer-shop.html' : BACK) + '">Mula sekarang</a></div>');
+        if (!d.enabled) return msg('<div class="wr-k">MYRIDERKU Wrapped</div><div class="wr-h">Hampir siap… ✨</div><div class="wr-p">Kisah setahun anda bersama kedai & rider tempatan sedang dirangkum. Teruskan berbelanja di kedai kawasan anda — setiap pesanan menjadi sebahagian cerita Wrapped anda nanti.</div>');
+        if (!d.enough) return msg('<div class="wr-k">MYRIDERKU Wrapped ' + d.year + '</div><div class="wr-h">Cerita anda baru nak bermula 🙂</div><div class="wr-p">Wrapped dikira daripada pesanan yang selesai tahun ini — dan kisah anda belum cukup panjang untuk diceritakan. Rugi kalau tahun ini berlalu tanpa kenangan! Setiap pesanan dari kedai tempatan menambah satu bab. 👇 Mula bab pertama sekarang.</div><div class="wr-nav"><a class="wr-btn p" style="text-align:center;text-decoration:none" href="' + (ROLE === 'customer' ? 'customer-shop.html' : BACK) + '">Mula sekarang</a></div>');
         D = d; S = slides(d); cur = 0; draw();
       }).catch(function (e) { msg('<div class="wr-h">Tidak dapat memuatkan</div><div class="wr-p">' + esc(e && e.message || e) + '</div>'); });
     };
-    if (window.MRAuth && ROLE === 'customer') MRAuth.require({ reason: 'Log masuk untuk melihat Wrapped anda.' }).then(go).catch(function () { msg('<div class="wr-h">Log masuk diperlukan</div><div class="wr-p">Wrapped adalah peribadi — log masuk untuk melihatnya.</div>'); });
+    if (window.MRAuth && ROLE === 'customer') MRAuth.require({ reason: 'Log masuk untuk melihat Wrapped anda.' }).then(go).catch(function () { msg('<div class="wr-h">Kisah setahun anda sedang menunggu ✨</div><div class="wr-p">Kedai kegemaran, rider yang paling kerap menghantar, jumlah pesanan selesai — semuanya dirangkum dalam Wrapped peribadi anda. Hanya anda yang boleh melihatnya: log masuk untuk membuka.</div>'); });
     else if (firebase.auth().currentUser) go(); else msg('<div class="wr-h">Log masuk diperlukan</div><div class="wr-p">Buka Wrapped dari app anda selepas log masuk.</div><div class="wr-nav"><a class="wr-btn p" style="text-align:center;text-decoration:none" href="' + BACK + '">Buka app</a></div>');
   }
   var once = firebase.auth().onAuthStateChanged(function () { once(); start(); });
