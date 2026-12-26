@@ -1288,6 +1288,7 @@ exports.affiliateProducts = onCall({ region: REGION }, pb.affiliateProducts);
 exports.pembimbingDashboard = onCall({ region: REGION }, pb.pembimbingDashboard);
 exports.refClick = onRequest({ region: REGION }, pb.refClick);
 exports.adminListRewards = onCall({ region: REGION }, pb.adminListRewards);
+exports.adminAffiliates = onCall({ region: REGION }, pb.adminAffiliates);
 exports.adminReviewReward = onCall({ region: REGION }, pb.adminReviewReward);
 exports.adminResolveFlag = onCall({ region: REGION }, pb.adminResolveFlag);
 /* Enjin Pertumbuhan P0: Kedai Dicari, Sokong Kedai, Jemput Peniaga (grow/* pelayan sahaja; tiada wang disentuh). */

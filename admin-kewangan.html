@@ -58,6 +58,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
       <div class="warn" style="margin-top:10px">Formula Pengasas (Rider 79% · MYRIDERKU 19% · Affiliate 2% jika layak, atau 79/21/0; marketplace 10% + 5% daripada bahagian MYRIDERKU) <b>hanya berkuat kuasa bagi pesanan yang dicipta selepas tarikh aktif</b>. Sebelum diaktifkan, pesanan kekal menggunakan kiraan LIVE semasa (rider 80%) tanpa potongan ledger. <b>autoApplyWallet</b> = wallet rider/vendor berubah serta-merta; jika mati, entri ledger direkod dan Admin menggunakannya secara manual.</div>
       <div style="margin-top:8px"><button class="btn r" id="actF" type="button">Aktifkan formula Pengasas (mulai sekarang)</button><button class="btn" id="togA" type="button">Tukar autoApplyWallet</button><button class="btn" id="togR" type="button">Tukar wallet Rider auto</button></div><div id="finMsg" class="mut" style="margin-top:8px;font-size:13.5px;font-weight:700"></div></div>
     <div class="card"><h2>Ringkasan ledger (30 hari)</h2><div id="led" class="kv"></div><div style="margin-top:8px"><button class="btn g" id="rec" type="button">Rekonsiliasi bayaran Billplz tertunggak</button> <span class="mut" id="recMsg"></span></div></div>
+    <div class="card" id="afCard"><h2>👥 Senarai MYRIDERKU Affiliate <span class="mut" id="afN"></span></h2><input id="afQ" placeholder="Cari nama / kod / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px"><div id="af" class="mut">Memuatkan…</div></div>
     <div class="card" id="rwCard"><h2>Ganjaran Affiliate menunggu kelulusan</h2><table><thead><tr><th>Masa</th><th>Affiliate</th><th>Jenis</th><th>Pesanan</th><th>Jumlah</th><th></th></tr></thead><tbody id="rw"></tbody></table></div>
     <div class="card" id="avCard"><h2>🎬 Video Affiliate menunggu semakan <span class="mut" id="avN"></span></h2><div class="mut" style="margin:-4px 0 10px">Buka video dan semak sebelum lulus. Pastikan ia tentang kedai/produk yang dinyatakan, tidak mengelirukan, tiada kandungan tidak sopan, dan tidak menyalin logo atau nama syarikat lain. Video yang diluluskan dipaparkan di halaman kedai sebagai pautan.</div><div id="av"></div>
       <div style="margin-top:8px"><button class="btn g" id="avOk" type="button">Lihat yang diluluskan</button></div></div>
@@ -75,7 +76,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=171"></script>
+<script src="v81-callables.js?v=172"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -145,6 +146,30 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
   $('avOk').onclick=function(){ avSt=avSt==='pending'?'approved':'pending'; this.textContent=avSt==='pending'?'Lihat yang diluluskan':'Lihat yang menunggu semakan'; loadAv().catch(err); };
   $('av').onclick=function(e){ var b=e.target.closest('[data-av]'); if(!b) return; var ok=b.dataset.a==='1', note=ok?'':(prompt('Sebab (akan dilihat oleh Affiliate):')||''); if(!ok&&!note) return;
     b.disabled=true; V.affVideo('adminReview',{id:b.dataset.av,approve:ok,note:note}).then(function(){ return loadAv(); }).catch(err); };
+  /* 👥 Affiliate: senarai + profil — baca sahaja (adminAffiliates). */
+  var AF=[], R2=function(n){return 'RM'+(+n||0).toFixed(2)};
+  function afDraw(){ var q=($('afQ').value||'').toLowerCase(), L=AF.filter(function(x){ return [x.name,x.shop,x.code,x.phone,x.email].join(' ').toLowerCase().indexOf(q)>=0; });
+    $('af').innerHTML=L.length?L.map(function(x){ return '<div class="kv" style="border-top:1px solid #e5e7eb;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+esc(x.name?String(x.name).toUpperCase():'(tiada nama)')+'</b>'+(x.shop?' · 🏪 '+esc(x.shop):'')+(x.blocked?' · ⛔':'')+(x.held?' · ⚠️ ditahan':'')+'<div class="mut">Kod '+esc(x.code)+' · '+x.signups+' daftar · '+x.clicks+' klik · menunggu '+R2(x.pending)+' · dibayar '+R2(x.paid)+'</div></div><button class="btn" data-af="'+esc(x.uid)+'" type="button">👤 Profil</button></div>'; }).join(''):'Tiada Affiliate sepadan.'; }
+  function loadAf(){ return V.adminAffiliates({}).then(function(r){ var d=r.data||{}; AF=d.list||[]; $('afN').textContent='('+(d.total||0)+(d.total>AF.length?', '+AF.length+' teratas dipaparkan':'')+')'; afDraw(); }).catch(function(e){ $('af').textContent='Tidak dapat memuatkan: '+((e&&e.message)||e); }); }
+  function afProfile(u){
+    var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="mut">Memuatkan…</div></div>';
+    d.onclick=function(e){ if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d);
+    var row=function(k,v){ return '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">'+k+'</span><b style="text-align:right;word-break:break-word">'+v+'</b></div>'; };
+    var DT=function(t){ return t?new Date(t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'-'; };
+    var RL={customer:'Pelanggan',rider:'Rider',vendor:'Vendor'}, ST={pending:'⏳ menunggu',approved:'✅ lulus',applied:'💰 dibayar',paid:'💰 dibayar',rejected:'✗ ditolak',reversed:'↩ dibalikkan',registered:'didaftar',active:'aktif'};
+    V.adminAffiliates({uid:u}).then(function(r){ var x=r.data||{}, w=x.who||{}, e=x.earnings||{}, s=x.stats||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
+      d.firstChild.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👤 '+esc(w.name?String(w.name).toUpperCase():'Affiliate')+'</b><button class="btn" data-x="1" type="button">✕ Tutup</button></div>'+
+        '<div class="mut" style="margin:6px 0 8px">Kod <b>'+esc(x.code||'-')+'</b> · '+esc((w.roles||[]).map(function(k){return RL[k]||k}).join(', ')||'-')+(w.blocked?' · ⛔ Disekat':'')+(x.hold?' · ⚠️ Ganjaran ditahan ('+esc((x.hold.flags||[]).join(', '))+')':'')+'</div>'+
+        row('Telefon',esc(w.phone||'-'))+row('E-mel',esc(w.email||'-'))+(w.shop?row('Kedai',esc(w.shop)):'')+row('Affiliate sejak',DT(x.created))+
+        row('Klik pautan',s.clicks||0)+row('Didaftar / aktif',(s.signups||0)+' / '+(s.active||0))+row('Imbasan QR (kedai · pelanggan · rider)',(x.qr||{}).v+' · '+(x.qr||{}).c+' · '+(x.qr||{}).r)+
+        row('Ganjaran menunggu',R2(e.pending))+row('Diluluskan',R2(e.approved))+row('Dibayar',R2(e.paid))+row('Ditolak / dibalikkan',R2(e.rejected)+' / '+R2(e.reversed))+row('Wallet Affiliate',R2(x.wallet))+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'+
+        '<b>Rujukan terkini</b>'+((x.referrals||[]).length?(x.referrals||[]).slice(0,20).map(function(f){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0">'+esc(RL[f.role]||f.role||'-')+' · '+esc(ST[f.status]||f.status||'-')+' · '+DT(f.at)+(f.flagged?' · ⚠️ ditanda':'')+'</div>'; }).join(''):'<div class="mut">Belum ada.</div>')+
+        '<b style="display:block;margin-top:10px">Ganjaran terkini</b>'+((x.rewards||[]).length?(x.rewards||[]).slice(0,20).map(function(g){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between"><span>'+esc(ST[g.status]||g.status)+' · '+DT(g.at)+'</span><b>'+R2(g.amount)+'</b></div>'; }).join(''):'<div class="mut">Belum ada.</div>');
+    }).catch(function(e){ d.firstChild.innerHTML='<div>Tidak dapat memuatkan profil: '+esc((e&&e.message)||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
+  }
+  $('afQ').oninput=afDraw; $('af').onclick=function(e){ var b=e.target.closest('[data-af]'); if(b) afProfile(b.dataset.af); };
   function loadRw(){ return V.adminListRewards({status:'pending'}).then(function(r){ var d=r.data;
     $('rw').innerHTML=(d.rewards||[]).map(function(x){return '<tr><td>'+esc(dt(x.at))+'</td><td>'+esc(String(x.account).slice(7,15))+'…</td><td>'+esc(RWK[x.kind]||x.kind)+(x.kind==='product_aff'?'<br><span class="mut">dibiayai kedai'+(x.self?' · <b>beli sendiri</b>':'')+'</span>':'')+'</td><td>'+esc(x.orderId)+'</td><td>'+rm(x.amountSen)+'</td><td><button class="btn" data-a="1" data-id="'+esc(x.id)+'">Lulus</button><button class="btn r" data-a="0" data-id="'+esc(x.id)+'">Tolak</button></td></tr>'}).join('')||'<tr><td colspan="6" class="mut">Tiada ganjaran menunggu.</td></tr>';
     drawFlags(d.fraudFlags||[], d.people||{}); }); }
@@ -279,7 +304,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
     $('gate').classList.add('hide'); $('app').classList.remove('hide');
     padStart();
-    Promise.all([loadK1(),loadPay(),loadFin(),loadLed(),loadRw(),loadAv(),loadWd(),loadBk(),loadRf()]).catch(err);
+    Promise.all([loadK1(),loadPay(),loadFin(),loadLed(),loadRw(),loadAf(),loadAv(),loadWd(),loadBk(),loadRf()]).catch(err);
   });
 })();
 </script>

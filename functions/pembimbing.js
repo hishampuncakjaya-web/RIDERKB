@@ -419,5 +419,34 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
   };
 
   api.ensure = ensure;
+  /** 👤 Admin: senarai & profil MYRIDERKU Affiliate — BACA SAHAJA (tiada tulisan, tiada perubahan wang). */
+  api.adminAffiliates = async (req) => {
+    if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+    const u = String((req.data || {}).uid || '');
+    const sen = (rw, st) => Object.values(rw || {}).filter((r) => st.includes(r.status)).reduce((a, r) => a + (Number(r.amountSen) || 0), 0) / 100;
+    if (!u) {
+      const all = (await db.ref('pembimbing').once('value')).val() || {};
+      const rows = Object.entries(all).filter(([, p]) => p && p.code).map(([id, p]) => ({
+        uid: id, code: p.code, role: p.role || null, status: p.status || 'active', created: Number(p.createdAt) || 0, held: !!p.hold,
+        clicks: Number(p.stats && p.stats.clicks) || 0, signups: Number(p.stats && p.stats.signups) || 0, wallet: Number(p.wallet) || 0,
+        pending: sen(p.rewards, ['pending', 'approved']), paid: sen(p.rewards, ['applied', 'paid']),
+      })).sort((a, b) => (b.signups - a.signups) || (b.paid + b.pending - a.paid - a.pending) || (b.created - a.created));
+      const top = rows.slice(0, 150);
+      await Promise.all(top.map(async (r) => { try { const x = await person(r.uid); r.name = x.name; r.shop = x.shop; r.phone = x.phone; r.email = x.email; r.roles = x.roles; r.blocked = x.blocked; } catch (_) {} }));
+      return { total: rows.length, list: top };
+    }
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(u)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+    const [p, refs, who] = await Promise.all([db.ref('pembimbing/' + u).once('value').then((x) => x.val() || {}), db.ref('referrals/' + u).once('value').then((x) => x.val() || {}), person(u)]);
+    const qr = p.code ? ((await db.ref('qrScan/' + p.code).once('value')).val() || {}) : {};
+    const rw = Object.entries(p.rewards || {}).map(([id, r]) => ({ id, kind: r.kind, status: r.status, amount: (Number(r.amountSen) || 0) / 100, at: r.at || 0 })).sort((a, b) => b.at - a.at);
+    const rl = Object.values(refs).map((r) => ({ role: r.role || null, status: r.status || null, at: r.at || 0, flagged: !!r.flags })).sort((a, b) => b.at - a.at);
+    return {
+      who, code: p.code || null, status: p.status || null, created: Number(p.createdAt) || 0, hold: p.hold || null, wallet: Number(p.wallet) || 0,
+      stats: { clicks: Number(p.stats && p.stats.clicks) || 0, signups: rl.length, active: rl.filter((r) => r.status === 'active').length },
+      earnings: { pending: sen(p.rewards, ['pending']), approved: sen(p.rewards, ['approved']), paid: sen(p.rewards, ['applied', 'paid']), rejected: sen(p.rewards, ['rejected']), reversed: sen(p.rewards, ['reversed']) },
+      qr: { v: +qr.v || 0, c: +qr.c || 0, r: +qr.r || 0 }, rewards: rw.slice(0, 30), referrals: rl.slice(0, 50),
+    };
+  };
+
   return api;
 };

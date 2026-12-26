@@ -58,6 +58,7 @@
     adminRejectPaymentProof:['adminRejectPaymentProof',function(orderId,reason,vendorUid){var d={orderId:orderId,reason:reason};if(vendorUid)d.vendorUid=vendorUid;return d}],
     adminSavePaymentSettings:['adminSavePaymentSettings',function(d){return d}],
     adminListRewards:['adminListRewards',function(p){return p||{}}],
+    adminAffiliates:['adminAffiliates',function(p){return p||{}}],
     adminReviewReward:['adminReviewReward',function(entryId,approve,note){return {entryId:entryId,approve:!!approve,note:note||''}}],
     adminResolveFlag:['adminResolveFlag',function(flagId,release){return {flagId:flagId,release:!!release}}],
     adminApplyLedger:['adminApplyLedger',function(p){return p}],
