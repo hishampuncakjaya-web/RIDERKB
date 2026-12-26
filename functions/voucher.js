@@ -119,6 +119,34 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   api.voucher = async (req) => {
     const d = req.data || {}, op = String(d.op || '');
     if (op === 'list') return ops.list(null, d);
+    if (op === 'a_pengguna') {   // 🎟️ Admin: senarai & profil pengguna baucar (Baucar Kedai + E-baucar Hadiah) — BACA SAHAJA (tiada tulisan, tiada perubahan wang)
+      requireAuth(req); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+      const T = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001F\u007F<>]/g, ' ').trim().slice(0, n);
+      const want = String(d.uid || ''); if (want && !UIDRE.test(want)) throw new HttpsError('invalid-argument', 'ID tidak sah.');
+      const [VU, VV, EBU, EBC, SH] = await Promise.all(['vcUse', 'vvouch', 'ebcU', 'ebc', 'vshops'].map((k) => val(k))).then((a) => a.map((x) => x || {}));
+      const shopN = (v) => T(SH[v] && SH[v].name, 60) || '-';
+      const kedai = [];   // Baucar Kedai: satu baris setiap kegunaan
+      for (const [v, codes] of Object.entries(VU)) for (const [c, x] of Object.entries(codes || {})) for (const [u, oid] of Object.entries((x && x.by) || {})) if (!want || u === want) {
+        const vc = (VV[v] || {})[c] || {}; kedai.push({ uid: u, v, kedai: shopN(v), kod: c, pct: +vc.pct || 0, oid: String(oid) }); }
+      const eb = [];   // E-baucar Hadiah: pembeli & penerima
+      for (const [u, ks] of Object.entries(EBU)) if (!want || u === want) for (const [k, peranan] of Object.entries(ks || {})) { const e = EBC[k]; if (!e) continue;
+        const guna = Object.entries(e.guna || {}); eb.push({ uid: u, kod: k, peranan: e.penerima === u ? 'penerima' : 'pembeli', nilai: r2(e.nilai), status: e.status === 'aktif' && e.tamat && Date.now() > e.tamat ? 'tamat' : T(e.status, 20), kedai: e.kedai ? T(e.kedai, 60) : 'Semua kedai', untuk: T(e.untuk, 40), dari: T(e.dariNama, 40), at: +e.at || 0, tamat: e.tamat || null, guna: guna.length, rmGuna: r2(guna.reduce((a, [, g]) => a + (+(g && g.rm) || 0), 0)) }); }
+      const who = async (u) => { const [c, r, vv] = await Promise.all([val('customers/' + u), val('riders/' + u), val('vendors/' + u)]); const C = c || {}, R = r || {}, V0 = vv || {};
+        return { nama: T(C.name || R.name || V0.name, 60) || null, phone: T(C.phone || R.phone || V0.phone, 20) || null, email: T(C.email || R.email || V0.email, 120) || null, disekat: !!(C.status === 'blocked' || C.blocked) }; };
+      if (!want) {
+        const g = {}; const G = (u) => (g[u] = g[u] || { uid: u, kedai: 0, beli: 0, terima: 0, rmBeli: 0 });
+        kedai.forEach((x) => G(x.uid).kedai++); eb.forEach((x) => { const a = G(x.uid); if (x.peranan === 'penerima') a.terima++; else { a.beli++; a.rmBeli = r2(a.rmBeli + x.nilai); } });
+        const list = Object.values(g).sort((a, b) => (b.kedai + b.beli + b.terima) - (a.kedai + a.beli + a.terima)).slice(0, 150);
+        await Promise.all(list.map(async (a) => Object.assign(a, await who(a.uid))));
+        return { ok: true, total: Object.keys(g).length, list };
+      }
+      await Promise.all(kedai.map(async (x) => { const o = await val('vorders/' + x.v + '/' + x.oid); x.status = o ? T(o.status, 30) : 'tiada'; x.total = o ? r2(o.total) : 0; x.at = o ? +o.createdAt || 0 : 0; }));
+      kedai.sort((a, b) => b.at - a.at); eb.sort((a, b) => b.at - a.at);
+      const hidup = kedai.filter((x) => x.status !== 'tiada' && !DEAD.includes(x.status));
+      return { ok: true, uid: want, who: await who(want), kedai: kedai.slice(0, 50), ebaucar: eb.slice(0, 50),
+        stat: { kedai: hidup.length, rmKedai: r2(hidup.reduce((a, x) => a + x.total, 0)), beli: eb.filter((x) => x.peranan === 'pembeli').length, rmBeli: r2(eb.filter((x) => x.peranan === 'pembeli').reduce((a, x) => a + x.nilai, 0)),
+          terima: eb.filter((x) => x.peranan === 'penerima').length, rmGuna: r2(eb.filter((x) => x.peranan === 'penerima').reduce((a, x) => a + x.rmGuna, 0)) } };
+    }
     const uid = requireAuth(req);
     if (!ops[op]) throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
     return ops[op](uid, d);
