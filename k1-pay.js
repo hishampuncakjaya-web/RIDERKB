@@ -78,11 +78,13 @@
           '<button class="bt go" type="button" data-fpx>' + esc(p.billAt ? '🏦 Sambung bayar FPX / Kad' + (fee ? ' · ' + rm(fee.total) : '') : fpxLbl(fee)) + '</button>' +
           (p.billAt ? '<div class="st wait">Bil FPX anda sudah dibuka. Tekan butang di atas untuk sambung bayar bil yang SAMA (tiada bil kedua). Bil ditutup automatik bila masa tamat.</div>' : '') +
           '<small>Disahkan automatik oleh bank.' + (fee ? ' Caj pemprosesan ditanggung pembayar; Transfer/QR manual di bawah tiada caj ini.' : '') + ' Atau bayar manual di bawah:</small>' : '') +
-        (t.qr ? '<img class="qr" src="' + esc(t.qr) + '" alt="DuitNow QR MYRIDERKU">' : '') +
+        (t.qr ? '<img class="qr" src="' + esc(t.qr) + '" alt="DuitNow QR MYRIDERKU">' +
+          '<button class="bt go" type="button" data-saveqr>💾 Simpan QR ke galeri</button>' +
+          '<div class="st wait" style="font-size:13px"><b>Bayar guna telefon yang sama?</b> Tekan <b>Simpan QR</b>, buka app bank → <b>DuitNow QR / Scan</b> → pilih ikon <b>🖼️ Galeri</b> dan pilih gambar QR tadi. Atau guna <b>Salin no. akaun</b> di bawah.</div>' : '') +
         ((t.bank || t.acc) ? '<div style="text-align:center"><b>' + esc(t.bank) + '</b><br>No. akaun: <b>' + esc(t.acc) + '</b><br>' + esc(t.name) + '</div>' : '') +
         (!t.qr && !t.acc ? '<div class="st bad">Maklumat akaun bayaran belum ditetapkan oleh Pasukan MYRIDERKU. Hubungi Pasukan Sokongan MYRIDERKU melalui WhatsApp.</div>' : '') +
         (t.acc ? '<button class="bt" type="button" data-copy>📋 Salin no. akaun</button>' : '') +
-        '<ol><li>Buka app bank anda (DuitNow QR atau pindahan ke akaun di atas).</li><li>Masukkan jumlah tepat <b>' + esc(amt) + '</b>.</li>' +
+        '<ol><li>Buka app bank anda (DuitNow QR atau pindahan ke akaun di atas).</li><li>Masukkan jumlah tepat <b>' + esc(amt) + '</b> <button class="bt" type="button" data-copyamt style="display:inline-block;width:auto;padding:4px 10px;margin:0 0 0 4px">📋 Salin</button></li>' +
         '<li>Di ruang rujukan, tulis nombor pesanan <b class="ref">' + esc(ref) + '</b>.</li><li>Tangkap layar resit dan muat naik di bawah.</li></ol>' +
         (d.uploadReady ? '' : '<div class="st wait">Muat naik resit belum diaktifkan. Selepas bayar, hantar resit kepada Pasukan MYRIDERKU melalui WhatsApp dengan nombor pesanan <b>#' + esc(ref) + '</b>.</div>') +
         '<div' + (d.uploadReady ? '' : ' hidden') + '><button class="bt" type="button" data-pick>📷 Pilih gambar resit</button><input type="file" accept="image/*" data-file hidden>' +
@@ -90,6 +92,19 @@
         '<label><small>No. rujukan transaksi bank (jika ada)</small><input type="text" data-refin maxlength="60" placeholder="cth. MBB123456789" autocomplete="off"></label>' +
         '<button class="bt go" type="button" data-send disabled>Hantar resit untuk disemak</button></div>' +
         '<div class="msg" data-msg></div></div>';
+      var ca = q('data-copyamt'); if (ca) ca.onclick = function () { try { navigator.clipboard.writeText(String(amt).replace(/[^\d.]/g, '')); ca.textContent = 'Disalin ✓'; } catch (_) {} };
+      var sq = q('data-saveqr'); if (sq) sq.onclick = function () {
+        var nm = 'QR-MYRIDERKU-' + String(ref || 'bayar').replace(/[^\w-]/g, '') + '.png', old = sq.textContent; sq.disabled = true; sq.textContent = '⏳ Menyimpan…';
+        var fin = function (ok) { sq.disabled = false; sq.textContent = ok ? '✓ QR disimpan — buka app bank → Scan → 🖼️ Galeri' : old; };
+        var dl = function (u) { var a = document.createElement('a'); a.href = u; a.download = nm; document.body.appendChild(a); a.click(); a.remove(); };
+        fetch(t.qr).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+          var f = null; try { f = new File([b], nm, { type: b.type || 'image/png' }); } catch (_) {}
+          if (f && navigator.canShare && navigator.canShare({ files: [f] }) && /iPhone|iPad/i.test(navigator.userAgent)) {
+            return navigator.share({ files: [f], title: 'QR MYRIDERKU' }).then(function () { fin(true); }, function () { fin(false); });   /* iPhone: Kongsi → Simpan Imej */
+          }
+          var u = URL.createObjectURL(b); dl(u); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); fin(true);
+        }).catch(function () { try { window.open(t.qr, '_blank'); } catch (_) {} sq.disabled = false; sq.textContent = 'Tekan lama gambar QR → Simpan imej'; });
+      };
       var cp = q('data-copy'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(String(t.acc).replace(/\s/g, '')); cp.textContent = 'Disalin ✓'; } catch (_) {} };
       var fx = q('data-fpx'); if (fx) fx.onclick = function () {
         fx.disabled = true; fx.textContent = 'Membuka Billplz…'; msg('');
