@@ -82,6 +82,30 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     const d = req.data || {}, op = String(d.op || 'saya');
     if (op === 'on') return { on: await feat.isOn('janaPendapatan') };   // kad pautan dalam app (tiada data peribadi)
     const uid = requireAuth(req);
+    if (op === 'a_peserta') {   // 📈 Admin: senarai & profil kemajuan Jana Pendapatan — BACA SAHAJA (dikira sama seperti 'saya'; tiada tulisan)
+      if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
+      const T = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001F\u007F<>]/g, ' ').trim().slice(0, n), ID = /^[A-Za-z0-9_-]{1,128}$/;
+      const prog = async (u) => {
+        const [r, v, p, b, c] = await Promise.all([val('riders/' + u), val('vendors/' + u), val('pembimbing/' + u), val('bankAccounts/' + u + '/status'), val('customers/' + u)]);
+        const bank = b === 'verified', P = {}, tk = [];
+        if (r) tk.push(rider(u, r, bank).then((x) => { P.rider = x; }));
+        if (v) tk.push(vendor(u, v, bank).then((x) => { P.vendor = x; }));
+        if (p) tk.push(affiliate(u, p, bank).then((x) => { P.affiliate = x; }));
+        await Promise.all(tk);
+        const C = c || {}, R = r || {}, V0 = v || {};
+        return { uid: u, nama: T(R.name || V0.name || C.name, 60) || null, kedai: T(V0.shop, 60) || null, phone: T(R.phone || V0.phone || C.phone, 20) || null, email: T(R.email || V0.email || C.email, 120) || null, bank, peranan: P };
+      };
+      const want = String(d.uid || '');
+      if (want) { if (!ID.test(want)) throw new HttpsError('invalid-argument', 'ID tidak sah.'); return Object.assign({ ok: true, on: await feat.isOn('janaPendapatan') }, await prog(want)); }
+      const [rs, vs, ps] = await Promise.all(['riders', 'vendors', 'pembimbing'].map((k) => db.ref(k).once('value').then((x) => x.val() || {})));
+      const ids = [...new Set([...Object.keys(rs), ...Object.keys(vs), ...Object.keys(ps)])].filter((u) => ID.test(u)).slice(0, 200);
+      const list = await Promise.all(ids.map(async (u) => { const x = await prog(u), ring = {};
+        for (const [k, q] of Object.entries(x.peranan)) ring[k] = { siap: q.siap, jumlah: q.jumlah, seterusnya: q.seterusnya ? q.seterusnya.t : null };
+        const tot = Object.values(ring).reduce((a, q) => [a[0] + q.siap, a[1] + q.jumlah], [0, 0]);
+        return { uid: u, nama: x.nama, kedai: x.kedai, phone: x.phone, bank: x.bank, peranan: ring, pct: tot[1] ? Math.round(tot[0] * 100 / tot[1]) : 0 }; }));
+      list.sort((a, b) => a.pct - b.pct);
+      return { ok: true, on: await feat.isOn('janaPendapatan'), total: ids.length, list };
+    }
     if (op !== 'saya') throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
     if (!(await feat.isOn('janaPendapatan'))) throw new HttpsError('failed-precondition', 'Jana Pendapatan belum dibuka.');
     const [r, v, p, b, cu] = await Promise.all([val('riders/' + uid), val('vendors/' + uid), val('pembimbing/' + uid), val('bankAccounts/' + uid + '/status'), val('customers/' + uid + '/name')]);
