@@ -300,6 +300,10 @@
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dip=window.__dip=e; var b=document.getElementById('rkgGo'); if(b) b.style.display='block'; });
   function standalone(){ try{ return ['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches})||navigator.standalone===true }catch(e){ return false } }
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+
+/* Pelayar Android bukan Chrome (pelayar bawaan telefon, Opera, UC, Mi, HeyTap, dalam-app) tidak menyokong Pasang app → buka halaman yang sama dalam Chrome. */
+window.RKB_notChrome=function(){ var u=navigator.userAgent; if(!/Android/i.test(u)) return false; if(/SamsungBrowser|EdgA/i.test(u)) return false; return !/Chrome\/\d+/.test(u)||/OPR|OPX|UCBrowser|MiuiBrowser|HeyTapBrowser|OppoBrowser|VivoBrowser|HuaweiBrowser|YaBrowser|Phoenix|; wv\)|FBAN|FBAV|Instagram|Line\//i.test(u)||/Version\/[\d.]+ Chrome/.test(u); };
+window.RKB_openChrome=function(){ var l=location; location.href='intent://'+l.host+l.pathname+l.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(l.href)+';end'; };
   R.gateInstall=function(appName){
     var mode=R.cfg.customerInstall; if(mode===false||mode==='off') return;
     if(standalone()) return;
@@ -322,14 +326,15 @@
         +'<p style="margin:0 0 7px">'+C.p+'</p><p style="margin:0 0 7px">'+C.a+'</p><p style="margin:0 0 9px;color:#667085;font-style:italic">'+C.r+'</p>'
         +'<div style="background:#F0FAF4;border:1px solid #CDEBD8;border-radius:14px;padding:10px 12px;color:#14532D"><b>'+C.s0+'</b><ul style="margin:6px 0 0;padding-left:18px">'+C.s.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'
       +'</div>'
-      +'<button id="rkgGo" type="button" style="display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;font:inherit;font-weight:900;font-size:17px;box-shadow:0 10px 22px rgba(200,16,46,.3)">'+(ios?'Lihat cara pasang':C.cta)+'</button>'
+      +'<button id="rkgGo" type="button" style="display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;font:inherit;font-weight:900;font-size:17px;box-shadow:0 10px 22px rgba(200,16,46,.3)">'+(ios?'Lihat cara pasang':window.RKB_notChrome()?'🌐 Buka dalam Chrome untuk pasang':C.cta)+'</button>'
       +'<div style="font-size:12.5px;color:#667085;margin-top:7px">✓ Percuma &nbsp;✓ Tiada yuran pendaftaran</div>'
       +'<div id="rkgHelp" style="background:#FDECEE;border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:#4A0B13;margin-top:12px">'+help+'</div>'
       +(hard?'':'<button id="rkgSkip" type="button" style="margin-top:12px;width:100%;background:#fff;border:2px solid #D3122A;border-radius:16px;color:#4A0B13;font:inherit;font-weight:800;font-size:15px;min-height:48px">Teruskan di pelayar ›</button>')
       +'</div>';
     document.body.appendChild(g);
     var go=g.querySelector('#rkgGo');
-    go.onclick=function(){ dip=dip||window.__dip; if(!dip){ if(window.MRKInstall) MRKInstall.open(); else g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #D3122A'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
+    if(!ios&&window.RKB_notChrome()) g.querySelector('#rkgHelp').innerHTML='Pelayar ini tidak menyokong pemasangan app. Tekan butang di atas untuk buka dalam <b>Google Chrome</b>, kemudian tekan <b>Pasang</b>. Tiada Chrome? Pasang <b>Google Chrome</b> dari Play Store dahulu.';
+    go.onclick=function(){ if(!ios&&window.RKB_notChrome()){ window.RKB_openChrome(); return; } dip=dip||window.__dip; if(!dip){ if(window.MRKInstall) MRKInstall.open(); else g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #D3122A'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
     var sk=g.querySelector('#rkgSkip'); if(sk) sk.onclick=function(){ try{ sessionStorage.setItem('rkb_skip_install','1') }catch(e){} g.remove() };
     window.addEventListener('appinstalled',function(){ g.querySelector('#rkgHelp').innerHTML='✅ Dah dipasang! Tutup halaman ini dan buka app dari skrin utama.'; go.style.display='none'; if(sk) sk.style.display='none' });
   };

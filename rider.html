@@ -191,7 +191,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=112-mg"></script>
+<script src="common.js?v=113-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script src="map-controls.js?v=90"></script>
@@ -213,7 +213,8 @@ function showGate(){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent), b=$('#gInstall');
   $('#gHelp').innerHTML=ios?'Tekan ikon <b>Kongsi ⬆️</b> di Safari, pilih <b>Tambah ke Skrin Utama</b>, kemudian buka app <b>MYRIDERKU</b> dari skrin utama.':'Kalau butang tak keluar: tekan <b>⋮</b> di Chrome, pilih <b>Pasang app</b> (atau <b>Tambah ke skrin utama</b>), kemudian buka app <b>MYRIDERKU</b> dari skrin utama.';
   if(!ios) b.classList.remove('hide');   /* butang sentiasa ada; tanpa isyarat Chrome → panduan langkah demi langkah */
-  b.onclick=async()=>{ if(!window.__dip){ if(window.MRKInstall) MRKInstall.open(); else $('#gHelp').style.outline='2px solid #D3122A'; return } const p=window.__dip; p.prompt(); try{await p.userChoice}catch(e){} window.__dip=null };
+  if(!ios&&window.RKB_notChrome&&RKB_notChrome()){ b.classList.remove('hide'); b.textContent='🌐 Buka dalam Chrome untuk pasang'; $('#gHelp').innerHTML='Pelayar ini tidak menyokong pemasangan app. Tekan butang di atas untuk buka dalam <b>Google Chrome</b>, kemudian tekan <b>Pasang</b>. Tiada Chrome? Pasang <b>Google Chrome</b> dari Play Store dahulu.'; }
+  b.onclick=async()=>{ if(!ios&&window.RKB_notChrome&&RKB_notChrome()){ RKB_openChrome(); return } if(!window.__dip){ if(window.MRKInstall) MRKInstall.open(); else $('#gHelp').style.outline='2px solid #D3122A'; return } const p=window.__dip; p.prompt(); try{await p.userChoice}catch(e){} window.__dip=null };
   addEventListener('appinstalled',()=>{ $('#gHelp').innerHTML='✅ Dah dipasang! Tutup halaman ni dan buka app <b>MYRIDERKU</b> dari skrin utama.'; b.classList.add('hide') });
 }
 const mustInstall=(RKB.cfg.riderMustInstall!==false)&&!window.__standalone;
