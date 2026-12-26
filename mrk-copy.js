@@ -129,6 +129,15 @@
     penyelesaian: [['Di MYRIDERKU, pilih {nama} (disahkan Pasukan MYRIDERKU), pilih juadah dari kedai tempatan, bayar online — rider hantar & gambar bukti diberi.'], ['Sumbangan anda sampai ke {nama}, kedai tempatan dapat rezeki, rider tempatan dapat upah. Semua orang untung.']],
     cta: [['👉 Sumbang juadah sekarang:'], ['👉 Jom sertai:'], ['👉 Kongsi & ajak kawan menyumbang:']]
   };
+  /* 🤲 Sumbang Hidangan — {nama} = penerima disahkan (pilihan) */
+  P.sumbang = {
+    hook: [['Sehidang makanan boleh jadi senyuman seseorang hari ini 🤲'], ['Jom taja hidangan untuk {nama} 🤲'], ['Jumaat berkat — jom sedekah makanan 🕌', 'jumaat'], ['Gaji masuk? Jom kongsi rezeki sehidang 🤲', 'gaji'], ['Juadah berbuka untuk yang memerlukan 🌙', 'ram']],
+    masalah: [['Ramai mahu bersedekah makanan, tapi tak pasti siapa yang benar-benar memerlukan.'], ['Risau sumbangan tak sampai kepada orang yang sepatutnya.'], ['Nak sedekah, tapi tak sempat masak & hantar sendiri.']],
+    agitate: [['Akhirnya niat ditangguh — sedangkan ada yang menunggu hari ini.'], ['Setiap hari yang berlalu, ada anak yatim & keluarga asnaf yang makan seadanya.']],
+    relatable: [['Kita semua pernah berniat, cuma tak tahu caranya. 🤲'], ['Saya pun pernah rasa begitu — nak bantu, tapi takut tersilap.']],
+    penyelesaian: [['Di MYRIDERKU, sesiapa sahaja boleh menaja: pilih penerima yang disahkan, pilih hidangan dari kedai tempatan, bayar online — rider hantar & gambar bukti diberi.'], ['Satu sumbangan, tiga manfaat: penerima dapat makan, kedai tempatan dapat rezeki, rider tempatan dapat upah.']],
+    cta: [['👉 Taja sehidang sekarang:'], ['👉 Jom sertai:'], ['👉 Kongsi & ajak kawan menaja:']]
+  };
   var H = { masalah: 'masalah', penyelesaian: 'penyelesaian' };
   function hist(k) { try { return JSON.parse(localStorage.getItem('mrk-copy-' + k) || '[]'); } catch (_) { return []; } }
   function save(k, a) { try { localStorage.setItem('mrk-copy-' + k, JSON.stringify(a.slice(-10))); } catch (_) {} }
@@ -137,7 +146,7 @@
   }
   function pick(kind, part, s, c) {
     var pool = (P[kind] && P[kind][part]) || PU[part] || [], key = (P[kind] && P[kind][part] ? kind : '_') + '-' + part, h = hist(key);
-    var ok = pool.map(function (x, i) { return { t: x[0], tag: x[1], i: i }; }).filter(function (x) { return (!x.tag || s.tags.indexOf(x.tag) >= 0) && (!/\{nama\}/.test(x.t) || c.nama || kind !== 'app'); });
+    var ok = pool.map(function (x, i) { return { t: x[0], tag: x[1], i: i }; }).filter(function (x) { return (!x.tag || s.tags.indexOf(x.tag) >= 0) && (!/\{nama\}/.test(x.t) || c.nama || (kind !== 'app' && kind !== 'sumbang')); });
     var fresh = ok.filter(function (x) { return h.indexOf(x.i) < 0; });
     if (!fresh.length) { var last = h[h.length - 1]; h = [last]; fresh = ok.filter(function (x) { return x.i !== last; }); if (!fresh.length) fresh = ok; }   // kitaran baharu, tetapi jangan ulang ayat terakhir
     var sit1 = fresh.filter(function (x) { return x.tag; }), src = sit1.length && Math.random() < 0.75 ? sit1 : fresh;   // utamakan ayat situasi

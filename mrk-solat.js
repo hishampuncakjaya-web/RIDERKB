@@ -23,6 +23,15 @@
     ['Terengganu', [['TRG01', 'Kuala Terengganu, Marang, Kuala Nerus'], ['TRG02', 'Besut, Setiu'], ['TRG03', 'Hulu Terengganu'], ['TRG04', 'Dungun, Kemaman']]],
     ['Wilayah Persekutuan', [['WLY01', 'Kuala Lumpur, Putrajaya'], ['WLY02', 'Labuan']]]];
   var NM = [['imsak', 'Imsak'], ['subuh', 'Subuh'], ['syuruk', 'Syuruk'], ['zohor', 'Zohor'], ['asar', 'Asar'], ['maghrib', 'Maghrib'], ['isyak', 'Isyak']];
+  /* 📍 Kesan zon automatik: bandar utama setiap zon JAKIM → zon paling hampir. Zon khas puncak gunung (KDH07, PRK07, SBH06, SWK09) tidak dipilih automatik. */
+  var PT = 'JHR01:2.45,104.52|JHR02:1.493,103.741;1.738,103.9;2.431,103.84;1.663,103.601|JHR03:2.025,103.333;1.487,103.39|JHR04:1.855,102.933;2.044,102.569;2.515,102.816;2.267,102.545|KDH01:6.125,100.368;6.268,100.422;6.17,100.52|KDH02:5.647,100.488;5.8,100.38;5.99,100.47|KDH03:6.25,100.61;5.81,100.73|KDH04:5.677,100.917|KDH05:5.365,100.562;5.21,100.49|KDH06:6.326,99.843|KTN01:6.125,102.238;6.05,102.14;5.76,102.22;5.53,102.2;5.8,102.15;5.83,102.4;6.05,102.4;6.2,102.17;6.03,102.29|KTN02:4.88,101.97;5.7,101.84;4.6,101.47|MLK01:2.19,102.25;2.38,102.21;2.31,102.43|NGS01:2.47,102.23;2.81,102.4|NGS02:2.94,102.07;2.74,102.25;2.59,102.09|NGS03:2.726,101.942;2.52,101.8;2.82,101.8|PHG01:2.79,104.16|PHG02:3.808,103.326;3.49,103.39;3.05,103.08|PHG03:3.45,102.42;3.94,102.36;3.59,102.77;3.25,102.45;3.73,102.55|PHG04:3.52,101.91;3.79,101.86;4.18,102.05|PHG05:3.33,101.86;3.35,101.83|PHG06:4.47,101.38;3.42,101.79;3.71,101.74|PLS01:6.441,100.199;6.43,100.27;6.66,100.32|PNG01:5.414,100.329;5.4,100.37;5.36,100.46;5.17,100.48|PRK01:4.2,101.26;3.83,101.4;3.68,101.52|PRK02:4.598,101.09;4.77,100.94;4.47,101.04;4.31,101.15;4.82,101.07|PRK03:5.43,101.13;5.1,100.97;5.7,100.99|PRK04:5.55,101.35|PRK05:4.03,101.02;4.23,100.63;4.22,100.7;4.36,100.98;3.99,100.78;4.47,100.91|PRK06:4.85,100.74;5.13,100.49;5.01,100.54;5.22,100.69|SBH01:5.839,118.117|SBH02:5.89,117.56;5.63,117.13|SBH03:5.03,118.33;4.48,118.61;4.69,118.25|SBH04:4.24,117.89;4.42,117.48|SBH05:6.88,116.84;6.49,116.75;6.71,117.03|SBH07:5.98,116.074;5.95,116.66;6.35,116.43;6.18,116.23;5.73,115.93|SBH08:5.34,116.16;5.67,116.36;5.04,116.44|SBH09:5.35,115.75;5.08,115.55;5.12,115.95;5.57,115.6|SWK01:4.75,115.01;4.85,115.41|SWK02:4.4,113.991;4.18,114.32;3.81,113.77|SWK03:3.17,113.04;2.88,112.85;2.7,113.78|SWK04:2.288,111.83;2.9,112.09;2.01,112.93;2.1,112.15|SWK05:2.13,111.52;2.16,111.63;2.02,111.92;2.53,111.43|SWK06:1.24,111.46;1.41,111.53;1.74,111.34;1.04,111.83|SWK07:1.17,110.57;1.46,110.49;1.38,110.75|SWK08:1.554,110.359;1.42,110.15;1.67,109.85|SGR01:3.073,101.518;3.107,101.607;3.25,101.65;2.99,101.79;2.69,101.74;3.56,101.66;3.32,101.58|SGR02:3.34,101.25;3.68,100.99;3.42,101.17|SGR03:3.045,101.446;2.81,101.5;3.0,101.39|TRG01:5.33,103.137;5.21,103.21|TRG02:5.74,102.49;5.52,102.74|TRG03:5.07,103.01|TRG04:4.76,103.42;4.23,103.42|WLY01:3.139,101.687;2.926,101.696|WLY02:5.28,115.24';
+  function zonDari(lat, lng) { var best = null, bd = 1e9; PT.split('|').forEach(function (z) { var p = z.split(':'); p[1].split(';').forEach(function (c) { var q = c.split(','), dy = lat - q[0], dx = (lng - q[1]) * Math.cos(lat * Math.PI / 180), dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = p[0]; } }); }); return Math.sqrt(bd) * 111 < 150 ? best : null; }
+  function kesan(cb) {
+    if (!navigator.geolocation) return cb(null);
+    navigator.geolocation.getCurrentPosition(function (p) { cb(zonDari(p.coords.latitude, p.coords.longitude)); }, function () { cb(null); }, { timeout: 8000, maximumAge: 18e5, enableHighAccuracy: false });
+  }
+  var manual = function () { try { return localStorage.getItem('mrk_zon_m') === '1'; } catch (e) { return false; } };
+  var simpan = function (z, m) { try { localStorage.setItem('mrk_zon', z); if (m) localStorage.setItem('mrk_zon_m', '1'); else localStorage.removeItem('mrk_zon_m'); } catch (e) {} };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var V = function () { return g.MYRIDERKU_V81; };
   var zon = function () { try { return localStorage.getItem('mrk_zon') || ''; } catch (e) { return ''; } };
@@ -51,12 +60,12 @@
   }
   function share(kind, ctx, url) {
     var go = function () {
-      if (g.MRPro && MRPro.share) return MRPro.share({ title: kind === 'masjid' ? '🤲 Kongsi Sumbang Juadah' : '🕌 Kongsi Waktu Solat', kind: kind, ctx: ctx, url: url });
+      if (g.MRPro && MRPro.share) return MRPro.share({ title: kind === 'masjid' ? '🤲 Kongsi Sumbang Juadah' : kind === 'sumbang' ? '🤲 Kongsi Sumbang Hidangan' : '🕌 Kongsi Waktu Solat', kind: kind, ctx: ctx, url: url });
       var t = g.MRKCopy ? MRKCopy.make(kind, ctx).text : 'MYRIDERKU';
       if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: t, url: url }).catch(function () {}); else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + url);
     };
     if (g.MRPro && g.MRKCopy) return go();
-    var need = [!g.MRKCopy && 'mrk-copy.js?v=3', !g.MRPro && 'myriderku-pro.js?v=29'].filter(Boolean), n = need.length;
+    var need = [!g.MRKCopy && 'mrk-copy.js?v=4', !g.MRPro && 'myriderku-pro.js?v=29'].filter(Boolean), n = need.length;
     need.forEach(function (src) { var sc = d.createElement('script'); sc.src = src; sc.onload = sc.onerror = function () { if (--n <= 0) go(); }; d.head.appendChild(sc); });
   }
   var FF = null;
@@ -68,10 +77,12 @@
 
   /* ---------- Pilih zon ---------- */
   function pilihZon(cb) {
-    var h = '<h3>🕌 Pilih zon waktu solat</h3><div class="mut" style="font:600 13px system-ui;color:#667085">Zon rasmi JAKIM. Pilihan disimpan dalam telefon ini sahaja.</div>';
+    var h = '<h3>🕌 Zon waktu solat</h3><button type="button" class="zo" data-auto style="text-align:center;background:#1F6F6A;color:#fff;border:0;font-weight:800">📍 Kesan automatik ikut lokasi saya</button><div class="mut" style="font:600 13px system-ui;color:#667085;margin-top:6px">Atau pilih sendiri zon rasmi JAKIM:</div>';
     Z.forEach(function (n) { h += '<div class="st">' + esc(n[0]) + '</div>' + n[1].map(function (z) { return '<button type="button" class="zo" data-z="' + z[0] + '"><b>' + z[0] + '</b>' + esc(z[1]) + '</button>'; }).join(''); });
     var s = sheet(h + '<button type="button" data-x class="zo" style="text-align:center;margin-top:12px">Tutup</button>');
-    s.el.addEventListener('click', function (e) { var b = e.target.closest('[data-z]'); if (!b) return; try { localStorage.setItem('mrk_zon', b.dataset.z); } catch (_) {} s.close(); setTimeout(function () { cb && cb(b.dataset.z); }, 350); });
+    s.el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-auto]')) { var a = e.target.closest('[data-auto]'); a.textContent = 'Mengesan lokasi…'; kesan(function (z) { if (!z) { a.textContent = '⚠️ Lokasi tidak dapat dikesan — benarkan akses lokasi atau pilih di bawah'; return; } simpan(z, false); s.close(); setTimeout(function () { cb && cb(z); }, 350); }); return; }
+      var b = e.target.closest('[data-z]'); if (!b) return; simpan(b.dataset.z, true); s.close(); setTimeout(function () { cb && cb(b.dataset.z); }, 350); });
   }
 
   /* ---------- Kad Waktu Solat ---------- */
@@ -79,13 +90,22 @@
     if (!el || !V() || !V().solat) return;
     css();
     var z = zon();
-    if (!z) {
+    if (!z || (!manual() && !el.__sk)) {
+      return flags().then(function (f) { if (!f.waktuSolat) return; el.__sk = 1;
+        kesan(function (az) { if (az) { if (az !== z) simpan(az, false); card(el); } else if (z) card(el); else tanya(el); }); });
+    }
+    if (!z) { tanya(el); return; }
+    return papar(el, z);
+  }
+  function tanya(el) {
+    {
       flags().then(function (f) { if (!f.waktuSolat) return;
-        el.innerHTML = '<div class="sl-c"><div class="sl-h"><div><small>🕌 Waktu Solat · e-Solat JAKIM</small><div class="sl-n">Semak waktu solat kawasan anda</div></div></div><div class="sl-a"><button type="button" data-zz>📍 Pilih zon saya</button></div></div>';
+        el.innerHTML = '<div class="sl-c"><div class="sl-h"><div><small>🕌 Waktu Solat · e-Solat JAKIM</small><div class="sl-n">Lokasi tidak dapat dikesan</div><small>Benarkan akses lokasi untuk waktu solat automatik, atau pilih zon.</small></div></div><div class="sl-a"><button type="button" data-zz>📍 Pilih zon</button></div></div>';
         el.querySelector('[data-zz]').onclick = function () { pilihZon(function () { card(el); }); };
       }).catch(function () {});
-      return;
     }
+  }
+  function papar(el, z) {
     V().solat('hari', { zone: z }).then(function (r) {
       var x = r.data || {}; if (!x.enabled) { el.innerHTML = ''; return; }
       if (!x.ok) { el.innerHTML = '<div class="sl-c"><div class="sl-h"><div><small>🕌 Waktu Solat · ' + esc(z) + '</small><div class="sl-n" style="font-size:15px">' + esc(x.msg || 'Tidak dapat dimuatkan.') + '</div></div><button type="button" class="sl-z" data-zz>Tukar zon</button></div></div>'; el.querySelector('[data-zz]').onclick = function () { pilihZon(function () { card(el); }); }; return; }
@@ -95,7 +115,7 @@
         var nxT = nx ? w[nx[0]] : (x.esok && x.esok.subuh), nxN = nx ? nx[1] : 'Subuh (esok)', left = nx ? mins(nxT) - now : (24 * 60 - now) + mins(nxT || '00:00');
         var hh = Math.floor(left / 60), mm = Math.floor(left % 60);
         var fri = new Date(Date.now() + 8 * 36e5).getUTCDay() === 5;
-        el.innerHTML = '<div class="sl-c"><div class="sl-h"><div><small>🕌 ' + esc(zLabel(z).split(', ').slice(0, 2).join(', ')) + (w.hijri ? ' · ' + esc(w.hijri) + ' H' : '') + '</small><div class="sl-n">' + esc(nxN) + ' <em>' + esc(h12(nxT || '')) + '</em></div><small>dalam ' + (hh ? hh + ' jam ' : '') + mm + ' minit</small></div><button type="button" class="sl-z" data-zz>' + esc(z) + ' ▾</button></div>'
+        el.innerHTML = '<div class="sl-c"><div class="sl-h"><div><small>🕌 ' + esc(zLabel(z).split(', ').slice(0, 2).join(', ')) + (w.hijri ? ' · ' + esc(w.hijri) + ' H' : '') + (manual() ? '' : ' · 📍 auto') + '</small><div class="sl-n">' + esc(nxN) + ' <em>' + esc(h12(nxT || '')) + '</em></div><small>dalam ' + (hh ? hh + ' jam ' : '') + mm + ' minit</small></div><button type="button" class="sl-z" data-zz>' + esc(z) + ' ▾</button></div>'
           + '<div class="sl-r">' + list.map(function (p) { return '<div class="' + (nx && nx[0] === p[0] ? 'on' : '') + '">' + p[1] + '<b>' + esc(w[p[0]]) + '</b></div>'; }).join('') + '</div>'
           + '<div class="sl-s">Imsak ' + esc(w.imsak || '-') + ' · Sumber: ' + esc(x.sumber) + '</div>'
           + '<div class="sl-a"><a href="customer-shop.html">' + (nx && (nx[0] === 'maghrib' || nx[0] === 'asar') ? '🍽️ Pesan sebelum Maghrib' : '🍽️ Pesan dari kedai') + '</a>'
@@ -113,25 +133,39 @@
   var TJ = null;
   function tj(el) { var b = el.querySelector('[data-tj]'); if (!b || !TJ) return; b.innerHTML = '<a class="sl-t" href="customer-shop.html?kedai=' + encodeURIComponent(TJ.k) + '"><span><i>Ditaja</i>' + esc(TJ.n) + (TJ.cat ? ' · ' + esc(TJ.cat) : '') + '</span><span>›</span></a>'; }
 
-  /* ---------- Sumbang Juadah ke Masjid ---------- */
-  function masjid() {
-    var s = sheet('<h3>🕌🤲 Sumbang Juadah ke Masjid</h3>'
-      + '<div class="sl-hp"><p><b>Nak bersedekah juadah untuk jemaah?</b></p><p>Ramai berniat menyumbang moreh atau juadah berbuka, tetapi tak tahu masjid mana yang perlukan dan tak sempat masak sendiri.</p>'
-      + '<p>Akhirnya niat baik tertangguh minggu demi minggu. Kita semua pernah begitu. 🤲</p><p>Di MYRIDERKU, pilih surau/masjid yang <b>disahkan Pasukan MYRIDERKU</b>, pilih juadah dari kedai tempatan dan bayar online. Rider menghantar dan <b>gambar bukti</b> diberikan kepada anda.</p><p><b>👇 Pilih masjid di bawah.</b></p></div>'
-      + '<div data-l><div style="padding:14px 0;color:#667085;font:600 13px system-ui">Memuatkan senarai…</div></div><button type="button" data-x class="zo" style="text-align:center;margin-top:12px">Tutup</button>');
-    var load = function (c) {
-      V().sumbang('senarai', c || {}).then(function (r) {
-        var L = (((r && r.data) || {}).list || []).filter(function (p) { return /surau|masjid/i.test(p.jenis || ''); }), box = s.el.querySelector('[data-l]');
-        if (!box) return;
-        box.innerHTML = L.length ? L.map(function (p) {
-          return '<div class="sl-m"><b>🕌 ' + esc(p.nama) + '</b><div class="mt">' + esc(p.alamat || '') + (p.km != null ? ' · ' + p.km + ' km' : '') + '<br>Boleh terima lagi hari ini: <b>' + (+p.baki || 0) + '</b> hidangan</div>'
-            + '<div class="bt">' + (p.baki > 0 ? '<a class="p" href="customer-shop.html?sumbang=1&sbp=' + encodeURIComponent(p.id) + '">🤲 Sumbang juadah</a>' : '<button type="button" class="p" disabled style="opacity:.5">Penuh hari ini</button>') + '<button type="button" class="k" data-k="' + esc(p.id) + '" data-n="' + esc(p.nama) + '">📣 Kongsi</button></div></div>';
-        }).join('') : '<div class="sl-hp" style="background:#FFF8E6">Belum ada surau/masjid berdaftar berdekatan. AJK masjid boleh hubungi Pasukan MYRIDERKU melalui WhatsApp rasmi <b>011-3990 0099</b> untuk didaftarkan & disahkan.</div>';
-      }).catch(function (e) { var box = s.el.querySelector('[data-l]'); if (box) box.textContent = (e && e.message) || 'Tidak dapat dimuatkan.'; });
+  /* ---------- 🤲 Sumbang Hidangan (terbuka kepada SEMUA penaja) + 🕌 Masjid ---------- */
+  var JN = [['semua', 'Semua', /./], ['masjid', '🕌 Masjid & surau', /surau|masjid/i], ['yatim', '👧 Anak yatim', /yatim/i], ['tahfiz', '📖 Tahfiz', /tahfiz/i], ['asnaf', '🤝 Asnaf', /asnaf/i], ['tua', '👵 Orang tua', /orang tua/i]];
+  function sumbang(opt) {
+    opt = opt || {}; var J = opt.masjid ? 'masjid' : 'semua', L = [];
+    var hp = opt.masjid
+      ? '<p><b>Nak bersedekah juadah untuk jemaah?</b></p><p>Ramai berniat menyumbang moreh atau juadah berbuka, tetapi tak tahu masjid mana yang perlukan dan tak sempat masak sendiri.</p><p>Akhirnya niat baik tertangguh minggu demi minggu. Kita semua pernah begitu. 🤲</p><p>Di MYRIDERKU, pilih surau/masjid yang <b>disahkan Pasukan MYRIDERKU</b>, pilih juadah dari kedai tempatan dan bayar online. Rider menghantar dan <b>gambar bukti</b> diberikan kepada anda.</p><p><b>👇 Pilih penerima di bawah.</b></p>'
+      : '<p><b>Sehidang makanan boleh jadi senyuman seseorang hari ini. 🤲</b></p><p>Ramai mahu bersedekah makanan, tetapi tak pasti siapa yang benar-benar memerlukan — dan risau sumbangan tidak sampai.</p><p>Akhirnya niat ditangguh, sedangkan ada anak yatim, pelajar tahfiz dan keluarga asnaf yang menunggu. Kita semua pernah rasa begini.</p><p>Di MYRIDERKU, <b>sesiapa sahaja boleh menaja</b>: pilih penerima yang <b>disahkan Pasukan MYRIDERKU</b>, pilih hidangan dari kedai tempatan, bayar online. Rider menghantar dan <b>gambar bukti</b> diberikan kepada anda. Kedai dapat rezeki, rider dapat upah.</p><p><b>👇 Pilih penerima & taja sekarang.</b></p>';
+    var s = sheet('<h3>' + (opt.masjid ? '🕌🤲 Sumbang Juadah ke Masjid' : '🤲 Sumbang Hidangan') + '</h3><div class="sl-hp">' + hp + '</div>'
+      + '<div data-f style="display:flex;gap:6px;overflow-x:auto;margin:10px 0 2px;padding-bottom:4px"></div>'
+      + '<div data-l><div style="padding:14px 0;color:#667085;font:600 13px system-ui">Memuatkan senarai…</div></div>'
+      + '<button type="button" class="zo" data-sa style="text-align:center;background:#EEF4F3;border:0;font-weight:800;margin-top:10px">📣 Ajak kawan menaja</button><button type="button" data-x class="zo" style="text-align:center;margin-top:8px">Tutup</button>');
+    var draw = function () {
+      var f = s.el.querySelector('[data-f]'), box = s.el.querySelector('[data-l]'); if (!box) return;
+      var ada = JN.filter(function (j) { return j[0] === 'semua' || L.some(function (p) { return j[2].test(p.jenis || ''); }); });
+      f.innerHTML = ada.length > 2 ? ada.map(function (j) { return '<button type="button" data-j="' + j[0] + '" style="flex:0 0 auto;border:1px solid ' + (J === j[0] ? '#1F6F6A' : '#E7EAF0') + ';background:' + (J === j[0] ? '#1F6F6A' : '#fff') + ';color:' + (J === j[0] ? '#fff' : '#14213d') + ';border-radius:99px;padding:6px 11px;font:700 12.5px system-ui;cursor:pointer">' + j[1] + '</button>'; }).join('') : '';
+      var re = (JN.filter(function (j) { return j[0] === J; })[0] || JN[0])[2], V2 = L.filter(function (p) { return re.test(p.jenis || ''); });
+      box.innerHTML = V2.length ? V2.map(function (p) {
+        return '<div class="sl-m"><b>' + (/surau|masjid/i.test(p.jenis) ? '🕌 ' : '🤲 ') + esc(p.nama) + '</b><div class="mt">' + esc(p.jenis || '') + ' · ' + esc(p.alamat || '') + (p.km != null ? ' · ' + p.km + ' km' : '') + '<br>Boleh terima lagi hari ini: <b>' + (+p.baki || 0) + '</b> hidangan</div>'
+          + '<div class="bt">' + (p.baki > 0 ? '<a class="p" href="customer-shop.html?sumbang=1&sbp=' + encodeURIComponent(p.id) + '">🤲 Taja hidangan</a>' : '<button type="button" class="p" disabled style="opacity:.5">Penuh hari ini</button>') + '<button type="button" class="k" data-k="' + esc(p.id) + '" data-n="' + esc(p.nama) + '" data-m="' + (/surau|masjid/i.test(p.jenis) ? 1 : 0) + '">📣 Kongsi</button></div></div>';
+      }).join('') : '<div class="sl-hp" style="background:#FFF8E6">Belum ada penerima berdaftar berdekatan' + (J === 'masjid' ? ' (surau/masjid)' : '') + '. Wakil rumah anak yatim, tahfiz, surau/masjid atau persatuan boleh hubungi Pasukan MYRIDERKU melalui WhatsApp rasmi <b>011-3990 0099</b> untuk didaftarkan & disahkan.</div>';
     };
-    s.el.addEventListener('click', function (e) { var k = e.target.closest('[data-k]'); if (k) share('masjid', { nama: k.dataset.n }, location.origin + '/customer-shop.html?sumbang=1&sbp=' + encodeURIComponent(k.dataset.k)); });
+    var load = function (c) {
+      V().sumbang('senarai', c || {}).then(function (r) { L = ((r && r.data) || {}).list || []; draw(); })
+        .catch(function (e) { var box = s.el.querySelector('[data-l]'); if (box) box.textContent = (e && e.message) || 'Tidak dapat dimuatkan.'; });
+    };
+    s.el.addEventListener('click', function (e) {
+      var j = e.target.closest('[data-j]'); if (j) { J = j.dataset.j; draw(); return; }
+      var k = e.target.closest('[data-k]'); if (k) return share(k.dataset.m === '1' ? 'masjid' : 'sumbang', { nama: k.dataset.n }, location.origin + '/customer-shop.html?sumbang=1&sbp=' + encodeURIComponent(k.dataset.k));
+      if (e.target.closest('[data-sa]')) share(opt.masjid ? 'masjid' : 'sumbang', { nama: opt.masjid ? 'masjid berdekatan' : '' }, location.origin + '/customer.html?' + (opt.masjid ? 'masjid=1' : 'sumbang=1'));
+    });
     if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { load({ lat: p.coords.latitude, lng: p.coords.longitude }); }, function () { load({}); }, { timeout: 6000, maximumAge: 6e5 }); else load({});
   }
+  function masjid() { sumbang({ masjid: true }); }
 
-  g.MRKSolat = { card: card, masjid: masjid, pilihZon: pilihZon, ZON: Z };
+  g.MRKSolat = { card: card, masjid: masjid, sumbang: sumbang, pilihZon: pilihZon, ZON: Z };
 })(window);
