@@ -69,7 +69,9 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
   var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var dt=function(t){return t?new Date(t).toLocaleString('ms-MY'):''};
+  var GANTI={iklanBerbayar:[['iklanKedai','📣 Iklan Kedai'],['iklanPasar','⭐ Tonjol Pasar'],['iklanJejak','Iklan Jejak']]};
   function row(f){
+    if(GANTI[f.k]) return '<div class="sw" data-row="'+esc(f.k)+'"><div><h3>'+esc(f.label)+'<span class="pill p-on">DIGANTI</span></h3><div class="mut">Sudah diganti oleh ciri iklan yang telah dibina. Tekan untuk pergi ke suis:</div></div><div style="display:flex;flex-direction:column;gap:6px">'+GANTI[f.k].map(function(x){return '<button class="btn g" type="button" data-goto="'+x[0]+'">'+esc(x[1])+' ›</button>'}).join('')+'</div></div>';
     var pill = !f.built ? '<span class="pill p-soon">AKAN DATANG</span>' : f.on ? '<span class="pill p-on">AKTIF</span>' : (f.ready ? '<span class="pill p-off">DIMATIKAN</span>' : '<span class="pill p-lock">BELUM SEDIA</span>');
     var btn = !f.built ? '<button class="btn" disabled type="button">🔒 Terkunci</button>'
       : f.on ? '<button class="btn g" data-k="'+esc(f.k)+'" data-on="0" type="button">Hentikan</button>'
@@ -93,7 +95,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     sistem:'pushTelefon pusatTuntutan penjagaTersekat skorPercaya waPlus waBot appHidup adilSendiri buktiPercaya'};
   var K2C={}; Object.keys(KM).forEach(function(c){ KM[c].split(' ').forEach(function(k){ K2C[k]=c; }); });
   var katOf=function(k){ return K2C[k]||'lain'; };
-  var grp=function(f){ return !f.built?'akan':f.on?'aktif':f.ready?'belum':'syarat'; };
+  var grp=function(f){ return GANTI[f.k]?'aktif':!f.built?'akan':f.on?'aktif':f.ready?'belum':'syarat'; };
   function render(){
     var c={semua:ALL.length,belum:0,aktif:0,syarat:0,akan:0}; ALL.forEach(function(f){ c[grp(f)]++; });
     var tabs=[['belum','⏸️ Belum aktif'],['aktif','✅ Aktif'],['syarat','⚠️ Perlu tetapan'],['akan','🔒 Akan datang'],['semua','Semua']];
@@ -112,6 +114,8 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     $('list').innerHTML=h||'<div class="mut">Tiada ciri dalam tapisan ini.</div>';
   }
   function show(r){ ALL=r.data.features||[]; render(); if(typeof pkSync==='function') pkSync(); }
+  $('list').addEventListener('click',function(e){ var g=e.target.closest('[data-goto]'); if(!g) return; var k=g.dataset.goto; TAB='semua'; QS=''; CAT=katOf(k); TUTUP[CAT]=false; try{ var qi=document.querySelector('#ciQ,#q,input[type=search]'); if(qi) qi.value=''; }catch(_){} render();
+    setTimeout(function(){ var r=document.querySelector('[data-row="'+k+'"]'); if(r){ r.scrollIntoView({behavior:'smooth',block:'center'}); r.style.outline='3px solid #F59E0B'; setTimeout(function(){ r.style.outline=''; },2500); } },60); });
   $('ciTabs').onclick=function(e){ var b=e.target.closest('[data-tab]'); if(!b) return; TAB=b.dataset.tab; render(); };
   $('ciQ').oninput=function(){ QS=this.value.trim(); render(); };
   $('list').addEventListener('click',function(e){ var hd=e.target.closest('[data-kh]'); if(!hd) return; var g=hd.dataset.kh, bd=document.querySelector('[data-kb="'+g+'"]'); TUTUP[g]=!TUTUP[g]; hd.classList.toggle('tutup',TUTUP[g]); if(bd) bd.hidden=TUTUP[g]; });

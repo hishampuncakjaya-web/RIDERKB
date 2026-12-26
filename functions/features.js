@@ -238,7 +238,7 @@ const FEATURES = [
   { k: 'modalPusingan', label: 'Modal Pusingan', built: false, needs: 'Belum dibina — perlu polisi kewangan & keperluan undang-undang.' },
   { k: 'beliGunaBaki', label: 'Beli Guna Baki Wallet', built: false, needs: 'Belum dibina — perlu rekonsiliasi ledger & kelulusan Pengasas.' },
   { k: 'ridePenumpang', label: 'Ride Penumpang', built: false, needs: 'Belum dibina — menunggu keputusan D5.' },
-  { k: 'iklanBerbayar', label: 'Iklan Berbayar', built: false, needs: 'Belum dibina — perlu polisi harga iklan.' }
+  { k: 'iklanBerbayar', label: 'Iklan Berbayar', built: false, needs: 'Sudah diganti oleh 📣 Iklan Kedai, ⭐ Iklan Tonjol Pasar dan Iklan Jejak — hidupkan suis-suis tersebut.' }
 ];
 const BY = Object.fromEntries(FEATURES.map((f) => [f.k, f]));
 
