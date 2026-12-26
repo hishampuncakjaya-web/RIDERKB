@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Pusat Tuntutan</title>
+<style>
+:root{--red:#D3122A;--gold:#E9B949;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#ebe3df;--bg:#F6F2EE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.mut{color:var(--mut);font-size:12px}.hide{display:none!important}
+.btn{border:0;border-radius:9px;padding:8px 12px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px}.btn.r{background:var(--red)}.btn.w{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.4}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:700 12.5px system-ui;color:var(--navy);cursor:pointer}.tabs button.on{background:var(--navy);color:#fff}
+.lay{display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}@media(max-width:820px){.lay{grid-template-columns:1fr}}
+.row{padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}.row.on{border-color:var(--navy);box-shadow:0 0 0 2px #4A0B1322}.row.late{border-left:4px solid var(--red)}
+.row b{font-size:13.5px}.row .l{font-size:12.5px;color:var(--mut);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-block;font:800 10.5px system-ui;border-radius:20px;padding:2px 8px;margin-left:4px;background:#EEF1F6;color:var(--navy)}.pill.late{background:#FEE4E2;color:#B42318}
+.m{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:8px 0;white-space:pre-wrap}.m.admin{border-color:var(--red)}.m small{display:block;color:var(--mut);font-size:11px}
+.im{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.im img{width:90px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:14px system-ui}textarea{min-height:90px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:13px}.kv span{color:var(--mut)}.er{color:var(--red);font-size:12.5px;margin-top:6px}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="myriderku-console-2027.css?v=1">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>📋 Pusat Tuntutan</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="warn">Tempoh jawapan: <b>24 jam</b> untuk jawapan pertama, <b>72 jam</b> untuk keputusan. Tiket lewat ditanda merah. Menutup tiket <b>wajib</b> keputusan bertulis.
+      <b>Tiada wang bergerak dari halaman ini</b> — refund dibuat di <a href="admin-kewangan.html#rfCard">Bayaran Dipulangkan</a>, pelarasan melalui aliran kewangan sedia ada; pilih "Tindakan" untuk rekod sahaja.</div>
+    <div class="lay">
+      <div><div class="tabs" id="tabs"><button data-s="buka" class="on">Terbuka</button><button data-s="selesai">Selesai</button><button data-s="ditolak">Ditolak</button><button data-s="semua">Semua</button></div><div id="sum" class="mut"></div><div id="lst"></div></div>
+      <div class="card" id="det"><div class="mut">Pilih tiket di sebelah kiri.</div></div>
+    </div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=174"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin');
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var A=function(op,d){ return V.tuntutan(op,d||{}).then(function(r){return r.data}); };
+  var RL={rider:'Rider',vendor:'Vendor',customer:'Customer'}, st='buka', cur=null;
+  var REM={tiada:'Tiada tindakan kewangan',refund_manual:'Bayaran dipulangkan (oleh Admin)',pelarasan_manual:'Pelarasan baki (oleh Admin)',amaran:'Amaran kepada pihak terlibat'};
+  function dt(t){ try{ return new Date(t).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(_){ return ''; } }
+  function imgs(a){ return a&&a.length?'<div class="im">'+a.map(function(u){ return '<a href="'+esc(u)+'" target="_blank" rel="noopener"><img alt="Bukti" src="'+esc(u)+'"></a>'; }).join('')+'</div>':''; }
+  function loadList(){
+    return A('a_senarai',{status:st}).then(function(r){
+      $('sum').textContent=r.list.length+' tiket'+(r.late?' · '+r.late+' lewat SLA':'');
+      $('lst').innerHTML=r.list.length?r.list.map(function(c){ return '<div class="row'+(c.late?' late':'')+(cur===c.id?' on':'')+'" data-id="'+esc(c.id)+'"><b>'+esc(c.no)+' · '+esc(RL[c.role]||c.role)+'</b><span class="pill">'+esc(c.statusN)+'</span>'+(c.late?'<span class="pill late">LEWAT</span>':'')
+        +'<div class="l">'+esc(c.catN)+(c.ref?' · #'+esc(c.ref):'')+' · '+esc(dt(c.createdAt))+'</div><div class="l">'+esc(c.text)+'</div></div>'; }).join(''):'<div class="card mut">Tiada tiket.</div>';
+    }).catch(function(e){ $('lst').innerHTML='<div class="card er">'+esc(e.message)+'</div>'; });
+  }
+  function openT(id){
+    cur=id; $('det').innerHTML='<div class="mut">Memuatkan…</div>';
+    A('a_lihat',{id:id}).then(function(r){
+      var c=r.c, u=r.user, x=c.ctx||{}, open=['baru','semak','perlu_info'].indexOf(c.status)>=0, B=r.bukti, F=r.fault||{};
+      var shot=function(lbl,src,at){ return '<div style="text-align:center;font-size:11.5px">'+(src?'<a href="'+esc(src)+'" target="_blank" rel="noopener"><img alt="'+esc(lbl)+'" src="'+esc(src)+'"></a>':'<div style="width:90px;height:90px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--mut)">'+(at?'✓':'tiada')+'</div>')+'<div>'+esc(lbl)+(at?' · '+esc(dt(at)):'')+'</div></div>'; };
+      var bk=B?'<label>Bukti pesanan</label><div class="im">'+shot('Bungkusan (Kedai)',B.siap,B.siapAt)+shot('Ambil (Rider)',B.ambil,B.ambilAt)+shot('Hantar (Rider)',B.hantar,B.hantarAt)+'</div>'
+        +'<div class="mut" style="font-size:12.5px;margin-top:4px">'+(B.kodAt?'🔐 Kod serahan pelanggan disahkan '+esc(dt(B.kodAt)):'Kod serahan: tidak digunakan')+(B.selesaiAt?' · Selesai '+esc(dt(B.selesaiAt)):'')+'</div>':'';
+      $('det').innerHTML='<h2>'+esc(c.no)+' · '+esc(c.catN)+' <span class="pill'+(c.late?' late':'')+'">'+esc(c.statusN)+(c.late?' · LEWAT':'')+'</span></h2>'
+        +'<div class="kv"><span>Pengguna</span><b>'+esc(u.name||'—')+' ('+esc(RL[c.role])+') · '+u.claims+' tiket · '+u.ok+' diterima · '+u.no+' ditolak'+(u.frequent?' <span class="pill late">KERAP DITOLAK</span>':'')+'</b><span>Telefon</span><b>'+esc(u.phone||'—')+'</b>'
+        +(c.orderId?'<span>Pesanan</span><b>#'+esc(x.ref||c.orderId)+' · '+esc(x.kind==='kedai'?'Pesanan kedai':'Penghantaran')+' · status '+esc(x.status)+' · '+esc(x.pay||'')+'</b>':'')
+        +(x.parcel?'<span>Hantar Barang</span><b>📦 '+esc(x.parcel.jenisN)+' · nilai diisytihar <b>RM'+(+x.parcel.nilai).toFixed(2)+'</b> (had tuntutan barang)'+(x.parcel.sah?' · pengirim sahkan bukan barang larangan':'')+'</b>':'')
+        +'<span>Dihantar</span><b>'+esc(dt(c.createdAt))+'</b>'+(c.dueAt?'<span>Tarikh akhir SLA</span><b>'+esc(dt(c.dueAt))+'</b>':'')
+        +(F.rider?'<span>Rekod Rider</span><b>'+F.rider.n+' kecuaian terbukti</b>':'')+(F.kedai?'<span>Rekod Kedai</span><b>'+F.kedai.n+' kecuaian terbukti</b>':'')
+        +'</div>'+bk
+        +'<div class="m"><small>Pengguna · '+esc(dt(c.createdAt))+'</small>'+esc(c.text)+imgs(c.imgs)+'</div>'
+        +c.m.map(function(m){ return '<div class="m '+(m.from==='admin'?'admin':'')+'"><small>'+(m.from==='admin'?'Admin':'Pengguna')+' · '+esc(dt(m.at))+'</small>'+esc(m.text)+imgs(m.imgs)+'</div>'; }).join('')
+        +(c.decision?'<div class="warn"><b>Keputusan:</b> '+esc(c.decision)+(c.liableN?'<br>Pihak bertanggungjawab: '+esc(c.liableN):'')+(c.remedyN?'<br>Tindakan: '+esc(c.remedyN):'')+'</div>':'')
+        +(open?'<label for="aS">Tindakan</label><select id="aS"><option value="semak">Sedang disemak (jawab pengguna)</option><option value="perlu_info">Minta maklumat tambahan</option><option value="selesai">Tutup — tuntutan diterima</option><option value="ditolak">Tutup — tuntutan ditolak</option></select>'
+          +'<div id="aLw" class="hide"><label for="aL">Pihak bertanggungjawab (ikut bukti — wajib jika diterima)</label><select id="aL"><option value="">— pilih —</option>'+Object.keys(r.liable||{}).map(function(k){ return '<option value="'+k+'">'+esc(r.liable[k])+'</option>'; }).join('')+'</select></div>'
+          +'<div id="aRw" class="hide"><label for="aR">Tindakan kewangan (rekod sahaja)</label><select id="aR">'+Object.keys(REM).map(function(k){ return '<option value="'+k+'">'+esc(REM[k])+'</option>'; }).join('')+'</select></div>'
+          +'<label for="aT">Mesej / keputusan bertulis kepada pengguna</label><textarea id="aT" maxlength="1000"></textarea><button class="btn" id="aGo" type="button">Hantar</button><div class="er" id="aE"></div>':'');
+      if(open){
+        $('aS').onchange=function(){ var cl=['selesai','ditolak'].indexOf(this.value)<0; $('aRw').classList.toggle('hide',cl); $('aLw').classList.toggle('hide',cl); };
+        $('aGo').onclick=function(){ var b=this; b.disabled=true; $('aE').textContent='';
+          A('a_jawab',{id:id,status:$('aS').value,text:$('aT').value,remedy:$('aR').value,liable:$('aL').value}).then(function(){ openT(id); loadList(); }).catch(function(e){ $('aE').textContent=e.message; b.disabled=false; }); };
+      }
+    }).catch(function(e){ $('det').innerHTML='<div class="er">'+esc(e.message)+'</div>'; });
+  }
+  $('tabs').onclick=function(e){ var b=e.target.closest('[data-s]'); if(!b) return; st=b.dataset.s; [].forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); }); loadList(); };
+  $('lst').onclick=function(e){ var r=e.target.closest('[data-id]'); if(r){ openT(r.dataset.id); [].forEach.call(this.children,function(x){ x.classList.toggle('on',x===r); }); } };
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); loadList();
+    var id=new URLSearchParams(location.search).get('id'); if(id) openT(id);
+  });
+})();
+</script>
+<script src="mrk-laci-hp.js?v=5"></script><script src="mrk-laci-admin2.js?v=2"></script>
+</body></html>

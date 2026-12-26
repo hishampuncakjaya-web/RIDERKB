@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#D3122A"><title>Komuniti MYRIDERKU</title>
+<style>
+:root{--red:#D3122A;--gold:#D3122A;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#e6e9f0;--bg:#f4f5f9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit}a{color:var(--navy)}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#4A0B13,#22050A);color:#fff;padding:12px 14px 10px;border-bottom:3px solid #D3122A}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.top a.bk{color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.top h1{margin:6px 0 0;font-size:20px;letter-spacing:.2px}.top small{opacity:.9;font-size:12px}
+.bell{position:relative;background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:12px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer}
+.dot{position:absolute;top:4px;right:4px;background:var(--gold);color:#1b1300;font:800 10px system-ui;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.wrap{max-width:640px;margin:auto;padding:12px}
+.seg{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}.seg button{flex:none;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.mut{color:var(--mut);font-size:12.5px}.hide{display:none!important}
+textarea,input[type=text],input[type=datetime-local],select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:70px}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-weight:800;color:#fff;background:var(--red);cursor:pointer}.btn.n{background:var(--navy)}.btn.g{background:var(--gold);color:#1b1300}.btn.o{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.5}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--navy)}.chip.on{background:#fff3cf;border-color:var(--gold)}
+.cmp-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.prev{max-width:100%;border-radius:12px;margin-top:8px;display:block;max-height:260px}
+.post .hd{display:flex;gap:10px;align-items:center}.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.av.rider{background:var(--red)}.av.vendor{background:var(--navy)}.av.customer{background:#6F2F38}.av.admin{background:var(--gold);color:#1b1300}
+.nm{font-weight:800;color:var(--navy);cursor:pointer;background:none;border:0;padding:0;text-align:left}.tag{display:inline-block;font:800 10.5px system-ui;border-radius:99px;padding:2px 7px;margin-left:4px;background:#e3e8f2!important;color:#24324f!important;opacity:1!important;vertical-align:middle}
+.tag.promo{background:#fde8e8!important;color:#9B0D1B!important}.tag.tips{background:#e1ecff!important;color:#173f8a!important}.tag.kegiatan{background:#F3EADF!important;color:#5A0D17!important}.tag.pengumuman{background:#fff0c2!important;color:#5c4400!important}.tag.ulasan{background:#efe2ff!important;color:#561a8c!important}
+.txt{white-space:pre-wrap;word-wrap:break-word;margin:10px 0 6px;line-height:1.5}
+.pimg{width:100%;border-radius:12px;background:#eef1f6;min-height:120px;display:block;object-fit:cover;max-height:420px}
+.acts{display:flex;gap:4px;margin-top:8px;border-top:1px solid var(--line);padding-top:6px}.acts button{flex:1;background:none;border:0;border-radius:10px;padding:8px 4px;color:#3b4a66;font-weight:700;display:flex;gap:6px;align-items:center;justify-content:center;cursor:pointer}
+.acts button.on{color:var(--red)}.acts button:hover{background:#f4f5f9}
+.cmts{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}.cm{background:#f4f5f9;border-radius:12px;padding:7px 10px;margin-bottom:6px;font-size:14px}.cm b{color:var(--navy);font-size:13px}.cm.rp{margin-left:22px;background:#f8f9fc;border-left:3px solid var(--gold)}.cma{display:flex;gap:12px;margin-top:3px}.cma button{background:none;border:0;padding:2px 0;font-size:12px;font-weight:700;color:var(--mut);cursor:pointer;min-height:28px}.cma button:hover{color:var(--red)}.reto{font-size:12px;color:var(--mut);margin:4px 0;display:flex;gap:8px;align-items:center}.reto button{background:none;border:0;color:var(--red);font-weight:700;cursor:pointer}.msg .rpt{background:none;border:0;color:var(--mut);font-size:11px;cursor:pointer;padding:0 0 0 6px}.bdg em{display:block;font-style:normal;font-size:10.5px;color:#8a7640;margin-top:3px}
+.cin{display:flex;gap:6px}.cin input{flex:1}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:30}
+.nav button{background:none;border:0;color:#6b7690;font:700 11px system-ui;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:12px;cursor:pointer;position:relative}
+.nav button.on{color:var(--red)}.nav .dot{top:-2px;right:2px;background:var(--red);color:#fff}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:10px 0}.stat div{background:#f6f7fb;border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:20px;color:var(--navy)}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.bdg div{border:1px solid #efd27f;background:linear-gradient(135deg,#fffaf0,#fff3cf);border-radius:12px;padding:9px}.bdg b{display:block;color:#5b4300;font-size:13.5px}.bdg span{font-size:11.5px;color:#6b5a2a}
+.mem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.mem:last-child{border:0}.mem .grow{flex:1;min-width:0}
+.ev h3{margin:0 0 4px;font-size:16px;color:var(--navy)}.notice{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px;font-size:12.5px;line-height:1.5}
+.ni{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.ni.unr{background:#fffaf0}.ni .ic{width:36px;height:36px;border-radius:50%;background:#fde8e8;color:var(--red);display:grid;place-items:center;flex:none}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}.empty img{width:90px;opacity:.9}
+.chat{max-height:320px;overflow:auto;background:#f6f7fb;border-radius:12px;padding:8px;margin:8px 0}.msg{max-width:82%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 9px;margin:5px 0;font-size:14px}.msg.me{margin-left:auto;background:#fde8e8;border-color:#f6c9c9}.msg small{display:block;color:var(--mut);font-size:11px}
+.stbar{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.stbar::-webkit-scrollbar{display:none}
+.st{flex:none;width:68px;text-align:center;background:none;border:0;cursor:pointer;padding:0}.st .ring{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(var(--red),var(--gold),var(--red));margin:0 auto}.st.seen .ring{background:#cfd5e1}
+.st .ring div{width:100%;height:100%;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px}.st small{display:block;font-size:11px;font-weight:700;color:var(--navy);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st.add .ring{background:#e3e8f2}.st.add .ring div{background:#fff;color:var(--red);font-size:30px}
+.stv{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}.stv .bars{display:flex;gap:4px;padding:10px 10px 0}.stv .bars i{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:3px;overflow:hidden}.stv .bars i b{display:block;height:100%;width:0;background:#fff}
+.stv .hd{display:flex;align-items:center;gap:10px;color:#fff;padding:10px 12px}.stv .hd .grow{flex:1}.stv .hd button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 10px;font-weight:700;cursor:pointer}
+.stv .bd{flex:1;display:grid;place-items:center;position:relative;overflow:hidden}.stv .bd img{max-width:100%;max-height:100%;object-fit:contain}.stv .bd .tx{position:absolute;left:16px;right:16px;bottom:12%;color:#fff;font:800 22px system-ui;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.6);white-space:pre-wrap}
+.stv .bd .tx.only{position:static;font-size:28px;padding:24px}.stv .nav2{position:absolute;inset:0;display:flex}.stv .nav2 div{flex:1}.stv .ft{color:#cfd5e1;font-size:13px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:10px}
+.bg0{background:linear-gradient(135deg,#D3122A,#8f0000)}.bg1{background:linear-gradient(135deg,#4A0B13,#24427e)}.bg2{background:linear-gradient(135deg,#D3122A,#9c7a12)}.bg3{background:linear-gradient(135deg,#5A0D17,#9A2F3D)}.bg4{background:linear-gradient(135deg,#5b2a86,#a454d6)}.bg5{background:linear-gradient(135deg,#222,#555)}
+.bgs{display:flex;gap:8px;margin:8px 0}.bgs button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}.bgs button.on{box-shadow:0 0 0 3px var(--navy)}
+.cabB{display:flex;align-items:center;gap:10px;text-decoration:none;background:linear-gradient(135deg,#4A0B13,#22050A);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px;border:1px solid #D3122A;cursor:pointer;width:100%;font:inherit;text-align:left}.cabB b{color:#ffe9a8}.cabB small{display:block;color:#cfd5e1}
+.rev{background:#fffaf0;border:1px solid #efd27f;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:13.5px}.rev .s{color:#c99a06;font-size:18px;letter-spacing:1px}
+.poll{margin:8px 0}.poll button{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;font-weight:700;color:var(--navy);position:relative;overflow:hidden}
+.poll button i{position:absolute;left:0;top:0;bottom:0;background:#fde8e8;z-index:0}.poll button span{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px}.poll button.my{border-color:var(--red)}.poll button:disabled{cursor:default}
+.pin{display:grid;gap:6px;margin-top:8px}.board{margin-bottom:12px}.board h3{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:16px;color:var(--navy)}.rk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.rk:last-child{border:0}.rk .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#eef1f6;color:var(--navy);flex:none}.rk .n.g1{background:#D3122A;color:#1b1300}.rk .n.g2{background:#c9ced8}.rk .n.g3{background:#d9a06b;color:#3b1d00}.rk .grow{flex:1;min-width:0}.rk b.v{color:var(--red)}
+.meb{background:#fff3cf;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.starp{display:flex;gap:6px;font-size:34px;margin:8px 0}.starp button{background:none;border:0;cursor:pointer;color:#d5d9e2;padding:0;line-height:1}.starp button.on{color:#D3122A}
+</style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<style id="komFix">
+/* Lapisan jenama global (v93) direka untuk kepala gelap & butang utama; dalam Komuniti (kad putih) ia menjadikan label tidak kelihatan dan semua butang merah. Pulihkan kontras di sini sahaja. */
+html body .post .hd .tag,html body .hd .tag{border:0!important;background:#e3e8f2!important;color:#24324f!important}
+html body .post .hd .tag.promo{background:#fde8e8!important;color:#9B0D1B!important}html body .post .hd .tag.tips{background:#e1ecff!important;color:#173f8a!important}
+html body .post .hd .tag.kegiatan{background:#F3EADF!important;color:#5A0D17!important}html body .post .hd .tag.pengumuman{background:#fff0c2!important;color:#5c4400!important}
+html body .post .hd .tag.ulasan{background:#efe2ff!important;color:#561a8c!important}
+html body:not(.role-admin) .btn.o:not(.gry):not(.blu):not(.back):not(.wa){background:#fff!important;color:#4A0B13!important;border:1.5px solid #d9dee8!important;box-shadow:none!important}
+html body:not(.role-admin) .btn.n:not(.gry):not(.blu):not(.back):not(.wa){background:#4A0B13!important;box-shadow:none!important}
+html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){background:#D3122A!important;color:#1b1300!important;box-shadow:none!important}
+/* Kotak siaran: alat (Gambar · Undian · Ulas pesanan) sebaris sama saiz, butang Siar penuh lebar */
+.cmp-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;align-items:stretch}
+.cmp-row>.btn,.cmp-row>label.btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 6px;font-size:13px;line-height:1.2;text-align:center;white-space:normal;min-width:0}
+.cmp-row>#cArea,.cmp-row>#cPost,.cmp-row>[data-imgoff]{grid-column:1/-1}
+.cmp-row>#cPost{padding:12px;font-size:15px}
+/* Gambar siaran yang tiada lagi (tamat tempoh simpanan / gagal dimuat) */
+.needp{display:grid;gap:8px}.needp b{color:var(--navy);font-size:15.5px}.needp .mut{font-size:13.5px;line-height:1.5}.needp .btn{text-align:center;text-decoration:none;display:block}
+.cpf label{display:grid;gap:4px;font-weight:700;font-size:13px;color:var(--navy)}.cpf input,.cpf textarea{font:inherit;font-size:16px;font-weight:400;padding:11px 12px;border:1.5px solid #cfd6e4;border-radius:12px;background:#fff;color:#111;width:100%;box-sizing:border-box}.cpf input:focus,.cpf textarea:focus{outline:none;border-color:#c8102e}.cpf .cpM{min-height:1em}
+.pimg-x{display:flex;align-items:center;justify-content:center;gap:8px;min-height:84px;border-radius:12px;background:#f1f3f8;border:1px dashed #cfd5e1;color:#5f6b7f;font-size:13px;text-align:center;padding:12px}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-install.js?v=5" defer></script>
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body data-percaya-ft class="pg-komuniti">
+<header class="top"><div class="row"><a class="bk" id="back" href="customer.html">‹ Kembali</a><button class="bell" id="bellB" type="button" aria-label="Notifikasi"><span id="bellI"></span><span class="dot hide" id="bellN">0</span></button></div>
+  <h1>Komuniti MYRIDERKU</h1><small id="who">Memuatkan…</small></header>
+<div data-hparsc="komuniti" data-href="#mrkMain" data-cta="Lihat suapan"></div><main class="wrap" id="mrkMain">
+  <div id="msg" class="card mut">Memuatkan komuniti…</div>
+  <section id="v-feed" class="hide">
+    <div class="seg" id="feedTabs"><button data-t="semua" class="on" type="button">Semua</button><button data-t="ikuti" type="button">Diikuti</button><button data-t="kawasan" type="button" class="hide" id="tabArea">Kawasan</button></div>
+    <div id="stBar" class="stbar hide"></div>
+    <button type="button" class="cabB hide" id="cabB"><span style="font-size:26px">🏆</span><span style="flex:1"><b>Cabaran Minggu Ini</b><small id="cabS">Rider Paling Rajin · Kedai Paling Laris · Bintang Komuniti · Affiliate</small></span>›</button>
+    <div class="card" id="cmp">
+      <textarea id="cText" maxlength="1000" placeholder="Jumpa kedai sedap? Ada kegiatan setempat? Kongsi dengan jiran anda…"></textarea>
+      <div class="chips" id="cKind"></div>
+      <img id="cPrev" class="prev hide" alt="Pratonton gambar">
+      <div id="cPoll" class="pin hide"><input type="text" maxlength="40" placeholder="Pilihan 1"><input type="text" maxlength="40" placeholder="Pilihan 2"><input type="text" maxlength="40" placeholder="Pilihan 3 (pilihan)"><input type="text" maxlength="40" placeholder="Pilihan 4 (pilihan)"><div class="mut">Undian dibuka 3 hari. Satu undi seorang.</div></div>
+      <div class="cmp-row"><label class="btn o" style="display:flex;gap:6px;align-items:center"><span id="imgI"></span> Gambar<input id="cImg" type="file" accept="image/*" class="hide"></label>
+        <button class="btn o hide" id="cPollB" type="button">📊 Undian</button><button class="btn o hide" id="cRevB" type="button">⭐ Ulas pesanan</button>
+        <select id="cArea" class="hide" style="width:auto;flex:1"></select>
+        <button class="btn" id="cPost" type="button">Siar</button></div>
+      <div class="mut" style="margin-top:6px">Gunakan gambar sebenar. Siaran ditapis automatik (kata kesat, nombor telefon, pautan luar) dan boleh dilaporkan.</div>
+    </div>
+    <div id="feed"></div><div style="text-align:center"><button class="btn o hide" id="more" type="button">Muat lagi</button></div>
+  </section>
+  <section id="v-ev" class="hide">
+    <div class="notice"><b>Kegiatan Sosial MYRIDERKU</b> untuk gotong-royong, bantuan dan aktiviti kemasyarakatan. Penyertaan secara sukarela. <b>Tiada kutipan wang atau derma</b> melalui app.</div>
+    <div class="card" style="margin-top:10px"><b>Anjurkan kegiatan</b>
+      <input type="text" id="eTitle" maxlength="80" placeholder="Tajuk (cth. Gotong-royong surau)" style="margin-top:8px">
+      <textarea id="eDesc" maxlength="600" placeholder="Penerangan ringkas" style="margin-top:8px"></textarea>
+      <input type="text" id="ePlace" maxlength="120" placeholder="Tempat" style="margin-top:8px">
+      <div class="cmp-row" style="margin-top:8px"><select id="eArea" style="flex:1"></select><input type="datetime-local" id="eAt" style="flex:1"></div>
+      <button class="btn n" id="eBtn" type="button" style="margin-top:8px">Terbitkan kegiatan</button></div>
+    <div id="evs"></div>
+  </section>
+  <section id="v-cab" class="hide"><div id="cab"></div></section>
+  <section id="v-team" class="hide"><div id="team"></div></section>
+  <section id="v-notif" class="hide"><div class="card" id="pushBox"><b>📲 Notifikasi telefon</b><div class="mut" id="pushMsg" style="margin:6px 0">Menyemak…</div><button class="btn hide" id="pushOn" type="button">🔔 Hidupkan notifikasi telefon</button><button class="btn o hide" id="pushOff" type="button">Matikan pada peranti ini</button></div><div class="card"><b>Notifikasi aktiviti</b><div id="notifs"></div></div></section>
+  <section id="v-prof" class="hide"><div id="prof"></div></section>
+</main>
+<nav class="nav" id="nav">
+  <button data-v="feed" class="on" type="button"><span data-i="feed"></span>Suapan</button>
+  <button data-v="ev" id="navEv" class="hide" type="button"><span data-i="cal"></span>Kegiatan</button>
+  <button data-v="team" id="navTeam" type="button"><span data-i="users"></span>Pasukan</button>
+  <button data-v="notif" type="button"><span data-i="bell"></span>Notifikasi<span class="dot hide" id="navN">0</span></button>
+  <button data-v="prof" type="button"><span data-i="user"></span>Profil</button>
+</nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function(){ /* ?as=rider|vendor guna sesi app berkenaan; lalai = Customer */
+  var as=(/[?&]as=(rider|vendor)\b/.exec(location.search)||[])[1]||null, c=window.RKB_CFG.firebase;
+  firebase.initializeApp(c); if(as){ firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as; }
+  window.__as=as||'customer';
+})();
+</script>
+<script src="v81-callables.js?v=174"></script>
+<script src="mrk-copy.js?v=6"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=30"></script>
+<script>
+(function(){
+  var AS=window.__as, app=window.MYRIDERKU_ROLE?firebase.app(window.MYRIDERKU_ROLE):firebase.app(), V=window.MYRIDERKU_V81, P=window.MRPro;
+  var $=function(i){return document.getElementById(i)}, esc=P.esc, I=P.icon, toast=P.toast;
+  var S=function(op,d){ d=d||{}; d.as=AS; return V.social(op,d).then(function(r){return r.data}); };
+  var err=function(e){ toast(e&&e.message?e.message:'Ralat sambungan.'); };
+  var ST=null, tab='semua', next=null, kind='umum', img='', view='feed', mediaCache={};
+  var ROLE={rider:'Rider',vendor:'Kedai',customer:'Pelanggan',admin:'MYRIDERKU'};
+  var NT={ulasan:'mengulas kedai anda',balas:'membalas komen anda',menu:'menambah menu baharu',promosi:'ada promosi baharu',lencana:'— lencana baharu untuk anda',suka:'menyukai siaran anda',komen:'mengulas siaran anda',kedai:'kedai yang anda ikuti membuat siaran',ikut:'mula mengikuti kedai anda',tahniah:'mengucapkan tahniah',sertai:'menyertai kegiatan anda',umum:'pengumuman kawasan anda'};
+  var NI={ulasan:'star',balas:'cmt',menu:'store',promosi:'tag',lencana:'trophy',suka:'heart',komen:'cmt',kedai:'store',ikut:'users',tahniah:'trophy',sertai:'cal',umum:'bell'};
+  $('back').href=AS==='customer'?'customer.html':AS+'.html';
+  document.querySelectorAll('[data-i]').forEach(function(x){ x.innerHTML=I(x.dataset.i,22); });
+  $('bellI').innerHTML=I('bell',22); $('imgI').innerHTML=I('img',18);
+  var ago=function(t){ var s=Math.max(1,Math.round((Date.now()-t)/1000)); if(s<60) return 'baru'; if(s<3600) return Math.floor(s/60)+' min'; if(s<86400) return Math.floor(s/3600)+' jam'; if(s<604800) return Math.floor(s/86400)+' hari'; return new Date(t).toLocaleDateString('ms-MY'); };
+  var ini=function(n){ return esc(String(n||'?').trim().charAt(0).toUpperCase()); };
+  function setUnread(n){ [$('bellN'),$('navN')].forEach(function(e){ e.textContent=n>9?'9+':n; e.classList.toggle('hide',!n); }); }
+
+  /* ---------- Suapan ---------- */
+  function kinds(){ var k=[['umum','Umum'],['tips','Tips'],['ulasan','Pengalaman']]; if(ST.me.role==='vendor') k.splice(1,0,['promo','Promosi']);
+    $('cKind').innerHTML=k.map(function(x){return '<button type="button" class="chip'+(x[0]===kind?' on':'')+'" data-k="'+x[0]+'">'+x[1]+'</button>'}).join(''); }
+  $('cKind').onclick=function(e){ var b=e.target.closest('[data-k]'); if(!b) return; kind=b.dataset.k; kinds(); };
+  $('cImg').onchange=function(){ var f=this.files&&this.files[0]; if(!f) return; compress(f).then(function(d){ img=d; $('cPrev').src=d; $('cPrev').classList.remove('hide'); }).catch(function(){ toast('Gambar tidak dapat diproses.'); }); };
+  function compress(file){ return new Promise(function(ok,no){ var r=new FileReader(); r.onerror=no; r.onload=function(){ var im=new Image(); im.onerror=no; im.onload=function(){
+    var max=1080, q=0.78, out=''; for(var i=0;i<6;i++){ var sc=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height); out=c.toDataURL('image/jpeg',q); if(out.length<340000) return ok(out); max=Math.round(max*0.8); q=Math.max(0.5,q-0.07); } no(new Error('besar')); }; im.src=r.result; }; r.readAsDataURL(file); }); }
+  var pollOn=false;
+  $('cPollB').onclick=function(){ pollOn=!pollOn; $('cPoll').classList.toggle('hide',!pollOn); this.classList.toggle('n',pollOn); this.classList.toggle('o',!pollOn); if(pollOn&&!$('cText').value) $('cText').placeholder='Tulis soalan undian anda…'; };
+  $('cRevB').onclick=function(){ reviewPick(); };
+  $('cPost').onclick=function(){ var t=$('cText').value.trim(); if(t.length<2) return toast('Tulis sesuatu dahulu.'); var b=this;
+    var d={text:t,kind:kind}; if(img) d.img=img;
+    if(pollOn){ var o=[].map.call($('cPoll').querySelectorAll('input'),function(x){return x.value.trim()}).filter(Boolean); if(o.length<2) return toast('Undian perlu sekurang-kurangnya 2 pilihan.'); d.poll=o; }
+    b.disabled=true; if(!$('cArea').classList.contains('hide')&&$('cArea').value) d.area=$('cArea').value;
+    S('post',d).then(function(r){ $('cText').value=''; img=''; $('cPrev').classList.add('hide'); $('cImg').value=''; if(pollOn){ $('cPoll').querySelectorAll('input').forEach(function(x){x.value=''}); $('cPollB').click(); } toast(r.notified?'Disiarkan ✓ · '+r.notified+' pengikut dimaklumkan':'Disiarkan ✓'); load(true); },err).then(function(){ b.disabled=false; }); };
+  function postHtml(p){
+    var pf=p.r==='admin'?'<b class="nm">'+esc(p.n)+'</b>':'<button class="nm" type="button" data-prof="'+esc(p.uid)+'">'+esc(p.n)+'</button>';
+    return '<article class="card post" data-id="'+esc(p.id)+'"><div class="hd"><div class="av '+esc(p.r)+'">'+ini(p.n)+'</div><div style="flex:1;min-width:0">'+pf+'<span class="tag">'+esc(ROLE[p.r]||'')+'</span>'+(p.kind!=='umum'?'<span class="tag '+esc(p.kind)+'">'+esc(ST.kinds[p.kind]||p.kind)+'</span>':'')
+      +'<div class="mut">'+ago(p.at)+(p.area?' · '+esc(p.area):'')+'</div></div><button class="nm" type="button" data-more="1" aria-label="Lagi">'+I('more',20)+'</button></div>'
+      +(p.rev?'<div class="rev"><span class="s">'+'★★★★★'.slice(0,p.rev.stars)+'<span style="color:#d5d9e2">'+'★★★★★'.slice(0,5-p.rev.stars)+'</span></span> · Pesanan sebenar di <b>'+esc(p.rev.sn)+'</b>'+(p.rev.shop?' · <a href="customer-shop.html?kedai='+encodeURIComponent(p.rev.shop)+'">Lawat kedai</a>':'')+'</div>':'')
+      +'<div class="txt">'+esc(p.text)+'</div>'+(p.img?'<img class="pimg" data-img="'+esc(p.id)+'" alt="Gambar siaran">':'')+pollHtml(p)
+      +(p.ev&&ST.flags.kegiatanSosial?'<button class="btn n" type="button" data-ev="'+esc(p.ev)+'" style="margin-top:6px">Lihat & sertai kegiatan</button>':'')
+      +'<div class="acts"><button type="button" data-like="1" class="'+(p.liked?'on':'')+'">'+I('heart',18)+' <span>'+p.likes+'</span></button><button type="button" data-cm="1">'+I('cmt',18)+' <span>'+p.comments+'</span></button><button type="button" data-sh="1">'+I('share',18)+' Kongsi</button></div><div class="cmts hide"></div></article>';
+  }
+  function pollHtml(p){ if(!p.poll) return ''; var q=p.poll, tot=q.c.reduce(function(a,b){return a+b},0), closed=q.end&&Date.now()>q.end, voted=q.my!=null&&q.my!==undefined, show=voted||closed;
+    return '<div class="poll" data-poll="1">'+q.o.map(function(o,i){ var pc=tot?Math.round(q.c[i]*100/tot):0; return '<button type="button" data-pv="'+i+'"'+(show||!ST.me.role?' disabled':'')+' class="'+(q.my===i?'my':'')+'">'+(show?'<i style="width:'+pc+'%"></i>':'')+'<span><span>'+(q.my===i?'✓ ':'')+esc(o)+'</span>'+(show?'<b>'+pc+'%</b>':'')+'</span></button>'; }).join('')
+      +'<div class="mut">'+tot+' undi'+(closed?' · Undian ditutup':q.end?' · Tamat '+new Date(q.end).toLocaleDateString('ms-MY',{day:'numeric',month:'short'}):'')+'</div></div>'; }
+  function loadImgs(root){ root.querySelectorAll('img[data-img]:not([src])').forEach(function(im){ var id=im.dataset.img;
+    var gone=function(){ if(!im.parentNode) return; var x=document.createElement('div'); x.className='pimg-x'; x.textContent='📷 Gambar tidak lagi tersedia'; im.replaceWith(x); };
+    im.onerror=gone;
+    (mediaCache[id]?Promise.resolve(mediaCache[id]):S('media',{id:id}).then(function(r){ mediaCache[id]=r.img; return r.img; })).then(function(d){ if(d) im.src=d; else gone(); }).catch(gone); }); }
+  function load(reset){
+    if(reset){ next=null; $('feed').innerHTML='<div class="card mut">Memuatkan…</div>'; }
+    var d={tab:tab}; if(next&&!reset) d.before=next;
+    return S('feed',d).then(function(r){
+      if(reset) $('feed').innerHTML='';
+      if(r.needArea){ $('feed').innerHTML='<div class="card empty">Pilih kawasan anda di <b>Profil</b> untuk melihat komuniti kawasan.</div>'; $('more').classList.add('hide'); return; }
+      if(!r.posts.length&&reset){ $('feed').innerHTML='<div class="card empty"><img src="myriderku-mark-tile.png" alt=""><div>'+esc(r.empty||'Sunyi lagi di sini… Kedai kegemaran, menu sedap atau kegiatan setempat — kongsikan dahulu, jadi suara pertama kawasan anda! ✍️')+'</div></div>'; }
+      var w=document.createElement('div'); w.innerHTML=r.posts.map(postHtml).join(''); while(w.firstChild) $('feed').appendChild(w.firstChild);
+      next=r.next; $('more').classList.toggle('hide',r.posts.length<20); loadImgs($('feed'));
+    },function(e){ $('feed').innerHTML='<div class="card mut">'+esc(e.message)+'</div>'; });
+  }
+  $('more').onclick=function(){ load(false); };
+  $('feedTabs').onclick=function(e){ var b=e.target.closest('[data-t]'); if(!b) return; tab=b.dataset.t; this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)}); load(true); };
+  function postActions(root){ root.addEventListener('click',function(e){
+    var art=e.target.closest('.post'); var pr=e.target.closest('[data-prof]'); if(pr){ openProfile(pr.dataset.prof); return; }
+    var evb=e.target.closest('[data-ev]'); if(evb){ go('ev'); return; }
+    if(!art) return; var id=art.dataset.id;
+    var pv=e.target.closest('[data-pv]'); if(pv){ if(pv.disabled) return; S('pollVote',{id:id,opt:+pv.dataset.pv}).then(function(){ return S('one',{id:id}); }).then(function(r){ var w=art.querySelector('[data-poll]'); w.outerHTML=pollHtml(r.post); toast('Undian anda direkod ✓'); },err); return; }
+    if(e.target.closest('[data-like]')){ var b=e.target.closest('[data-like]'); S('like',{id:id}).then(function(r){ b.classList.toggle('on',r.liked); b.querySelector('span').textContent=r.likes; },err); }
+    else if(e.target.closest('[data-cm]')){ var box=art.querySelector('.cmts'); if(!box.classList.contains('hide')){ box.classList.add('hide'); return; } box.classList.remove('hide'); comments(id,box,art); }
+    else if(e.target.closest('[data-sh]')){ var tx=(art.querySelector('.txt').textContent||'').trim(), nm=(art.querySelector('.nm')||{}).textContent||'', st=art.querySelector('.rev .s'), pi=art.querySelector('img.pimg');
+      P.shareCard({kicker:st?'Pengalaman pesanan sebenar':'Komuniti MYRIDERKU', title:tx.split('\n')[0].slice(0,90), body:tx.split('\n').slice(1).join(' ')||(st?(art.querySelector('.rev').textContent||'').replace(/★/g,'').trim():''), foot:'— '+nm.trim(), stars:st?(st.textContent.match(/★/g)||[]).length-(st.querySelector('span')?st.querySelector('span').textContent.length:0):0, img:pi&&pi.src||null, shareText:tx.slice(0,160)+' — di Komuniti MYRIDERKU'}); }
+    else if(e.target.closest('[data-more]')){ more(id,art); }
+  }); }
+  function comments(id,box,art){ box.innerHTML='<div class="mut">Memuatkan…</div>'; S('comments',{id:id}).then(function(r){
+    var pOwn=art.querySelector('[data-prof]')&&art.querySelector('[data-prof]').dataset.prof===ST.me.uid, can=!!ST.me.role&&!ST.me.banned;
+    var top=r.comments.filter(function(c){return !c.re}), kids={}; r.comments.forEach(function(c){ if(c.re) (kids[c.re]=kids[c.re]||[]).push(c); });
+    r.comments.forEach(function(c){ if(c.re&&!r.comments.some(function(x){return x.id===c.re})) top.push(c); });   // balasan kepada komen yang dipadam
+    var one=function(c,rp){ return '<div class="cm'+(rp?' rp':'')+'" data-cid="'+esc(c.id)+'" data-n="'+esc(c.n)+'"><b>'+esc(c.n)+'</b> <span class="mut">'+ago(c.at)+'</span>'+(rp&&c.reN?'<div class="mut" style="font-size:11.5px">↩ '+esc(c.reN)+'</div>':'')+'<div>'+esc(c.text)+'</div><div class="cma">'
+      +(can?'<button type="button" data-crep="1">Balas</button>':'')+(c.mine||pOwn?'<button type="button" data-cdel="1">Padam</button>':'')+(!c.mine?'<button type="button" data-crpt="1">Lapor</button>':'')+'</div></div>'; };
+    box.innerHTML=(r.comments.length?top.map(function(c){ return one(c,!!c.re)+(kids[c.id]||[]).map(function(k){return one(k,true)}).join(''); }).join(''):'<div class="mut" style="margin-bottom:6px">Belum ada komen. Jadi yang pertama!</div>')
+      +(can?'<div class="reto hide"><span></span><button type="button">Batal</button></div><div class="cin"><input type="text" maxlength="300" placeholder="Tulis komen…"><button class="btn" type="button">Hantar</button></div>':'');
+    if(!can) return;
+    var inp=box.querySelector('.cin input'), rt=box.querySelector('.reto'), reTo=null;
+    var setRe=function(cid,n){ reTo=cid; rt.classList.toggle('hide',!cid); rt.querySelector('span').textContent=cid?'Membalas '+n:''; inp.placeholder=cid?'Tulis balasan…':'Tulis komen…'; if(cid) inp.focus(); };
+    rt.querySelector('button').onclick=function(){ setRe(null); };
+    box.querySelectorAll('.cm').forEach(function(el){ var cid=el.dataset.cid;
+      var b1=el.querySelector('[data-crep]'), b2=el.querySelector('[data-cdel]'), b3=el.querySelector('[data-crpt]');
+      if(b1) b1.onclick=function(){ setRe(cid,el.dataset.n); };
+      if(b2) b2.onclick=function(){ if(!confirm('Padam komen ini?')) return; S('commentDel',{id:id,cid:cid}).then(function(){ var n=art.querySelector('[data-cm] span'); n.textContent=Math.max(0,(+n.textContent||0)-1); comments(id,box,art); toast('Komen dipadam.'); },err); };
+      if(b3) b3.onclick=function(){ S('report',{id:id,cid:cid,reason:'tidak-sesuai'}).then(function(x){ toast(x.already?'Anda sudah melaporkan komen ini.':'Terima kasih. Laporan dihantar.'); if(x.hidden) el.remove(); },err); }; });
+    box.querySelector('.cin button').onclick=function(){ var t=inp.value.trim(); if(!t) return; var d={id:id,text:t}; if(reTo) d.re=reTo; var b=this; b.disabled=true;
+      S('comment',d).then(function(){ var n=art.querySelector('[data-cm] span'); n.textContent=(+n.textContent||0)+1; comments(id,box,art); },err).then(function(){ b.disabled=false; }); };
+  },function(e){ box.innerHTML='<div class="mut">'+esc(e.message)+'</div>'; }); }
+  function more(id,art){ var mine=art.querySelector('[data-prof]')&&art.querySelector('[data-prof]').dataset.prof===ST.me.uid;
+    var s=P.sheet('Pilihan siaran',(mine?'<button class="btn" type="button" data-a="del" style="width:100%;margin-bottom:8px">Padam siaran saya</button>':'')
+      +'<b>Laporkan siaran ini</b><div class="chips">'+[['kesat','Kesat / menghina'],['spam','Spam'],['palsu','Palsu / menipu'],['tidak-sesuai','Tidak sesuai'],['privasi','Dedah maklumat peribadi'],['lain','Lain-lain']].map(function(x){return '<button class="chip" type="button" data-r="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="mut">Laporan dihantar kepada Pasukan MYRIDERKU secara sulit.</div>');
+    s.bd.onclick=function(e){ var r=e.target.closest('[data-r]'), dl=e.target.closest('[data-a="del"]');
+      if(dl){ if(!confirm('Padam siaran ini?')) return; S('del',{id:id}).then(function(){ art.remove(); s.close(); toast('Dipadam.'); },err); }
+      if(r) S('report',{id:id,reason:r.dataset.r}).then(function(x){ s.close(); toast(x.already?'Anda sudah melaporkan siaran ini.':'Terima kasih. Laporan dihantar.'); if(x.hidden) art.remove(); },err); }; }
+  postActions($('feed'));
+
+  /* ---------- Profil ---------- */
+  function profHtml(r,own){
+    var p=r.profile, s=r.stats;
+    var tiles=[['Siaran',s.posts],['Suka diterima',s.likes]]; if(s.followers!=null) tiles.push(['Pengikut',s.followers]);
+    if(s.done){ if(s.done.rider) tiles.push(['Penghantaran',s.done.rider]); if(s.done.vendor) tiles.push(['Pesanan kedai',s.done.vendor]); if(s.done.customer) tiles.push(['Pesanan selesai',s.done.customer]); }
+    if(s.events) tiles.push(['Kegiatan',s.events]); if(s.team) tiles.push(['Ahli dibimbing',s.team]);
+    var h='<div class="card"><div class="hd post" style="display:flex;gap:12px;align-items:center"><div class="av '+esc(p.role)+'" style="width:60px;height:60px;font-size:24px">'+ini(p.n)+'</div><div><div style="font-weight:800;font-size:18px;color:var(--navy)">'+esc(p.n)+'</div><div class="mut">'+esc(p.roles.map(function(x){return ROLE[x]}).join(' · '))+(p.area?' · '+esc(p.area):'')+(s.tier?' · Peringkat '+esc(s.tier):'')+'</div></div></div>'
+      +(p.bio?'<div class="txt">'+esc(p.bio)+'</div>':'')+'<div class="stat">'+tiles.map(function(t){return '<div><b>'+t[1]+'</b><span class="mut">'+t[0]+'</span></div>'}).join('')+'</div>';
+    if(!own&&p.roles.indexOf('vendor')>=0) h+='<div class="cmp-row"><button class="btn" type="button" id="pFol">Ikuti kedai</button><a class="btn n" style="text-decoration:none" href="customer-shop.html?kedai='+encodeURIComponent(p.uid)+'">Lawat kedai</a></div>';
+    h+='</div>';
+    if(r.badges) h+='<div class="card"><b>Lencana pencapaian</b><div class="mut" style="margin:4px 0 8px">Diberi automatik daripada rekod sebenar dan disimpan bersama tarikh. Pengiktirafan sahaja — tiada nilai wang.</div>'+(r.badges.length?'<div class="bdg">'+r.badges.map(function(b){return '<div><b>🏅 '+esc(b.n)+'</b><span>'+esc(b.d)+'</span>'+(b.at?'<em>Diterima '+esc(new Date(b.at).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}))+'</em>':'')+(own?'<button type="button" class="chip" data-bsh="'+esc(b.n)+'" data-bd="'+esc(b.d)+'" data-bat="'+(+b.at||'')+'" style="margin-top:6px">Kongsi</button>':'')+'</div>'}).join('')+'</div>':'<div class="mut">Belum ada lencana. Teruskan aktiviti anda!</div>')+'</div>';
+    if(own){ h+='<div class="card"><b>Edit profil komuniti</b><textarea id="pBio" maxlength="160" placeholder="Bio ringkas (cth. Rider sepenuh masa di kawasan saya)" style="margin-top:8px">'+esc(p.bio)+'</textarea>'
+      +(ST.flags.komunitiKawasan?'<select id="pArea" style="margin-top:8px"><option value="">— Pilih kawasan —</option>'+ST.areas.map(function(a){return '<option'+(a===p.area?' selected':'')+'>'+esc(a)+'</option>'}).join('')+'</select>':'')
+      +'<button class="btn n" id="pSave" type="button" style="margin-top:8px">Simpan</button><div class="mut" style="margin-top:6px">Nombor telefon dan alamat anda tidak dipaparkan dalam komuniti.</div></div>';
+      if(ST.flags.ikutiKedai&&p.roles.indexOf('vendor')>=0) h+='<div class="card" id="pFollowers"><b>Pengikut kedai saya</b><div class="mut">Memuatkan…</div></div>';
+      if(ST.flags.ikutiKedai) h+='<div class="card" id="pFollowing"><b>Kedai yang anda ikuti</b><div class="mut">Memuatkan…</div></div>'; }
+    h+='<div class="card"><b>Siaran terkini</b></div><div class="plist">'+(r.posts.length?r.posts.map(postHtml).join(''):'<div class="card empty">Belum ada siaran.</div>')+'</div>';
+    return h;
+  }
+  /* Tiada profil sah (Pelanggan belum simpan maklumat / akaun belum diluluskan): terangkan langkah sebenar, bukan "Profil tidak ditemui". */
+  function needProf(){ var c=AS==='customer';
+    if(c) return '<div class="needp cpf"><b>Lengkapkan maklumat Pelanggan</b>'
+      +'<div class="mut">Isi sekali di sini. Maklumat ini juga digunakan untuk tempahan dalam app Pelanggan. Anda masih boleh membaca suapan.</div>'
+      +'<label>Nama penuh<input class="cpN" autocomplete="name" maxlength="100" placeholder="Nama anda"></label>'
+      +'<label>No. telefon<input class="cpP" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Contoh: 0123456789"></label>'
+      +'<label>Alamat penuh<textarea class="cpA" rows="3" maxlength="300" autocomplete="street-address" placeholder="No. rumah, jalan, taman/kampung, poskod dan bandar"></textarea></label>'
+      +'<button type="button" class="btn" data-cps="1">Simpan &amp; mula berkongsi</button><div class="cpM mut" aria-live="polite"></div></div>';
+    return '<div class="needp"><b>Akaun '+esc(ROLE[AS]||'')+' belum diluluskan</b>'
+      +'<div class="mut">Komuniti dibuka selepas Pasukan MYRIDERKU meluluskan akaun anda. Anda masih boleh membaca suapan.</div>'
+      +'<a class="btn" href="'+esc(AS)+'.html">Buka app '+esc(ROLE[AS]||'')+'</a></div>'; }
+  /* Isi borang Pelanggan dengan maklumat sedia ada (server dahulu, kemudian yang disimpan di telefon oleh app Pelanggan). */
+  function cpFill(root){ var f=root&&root.querySelector('.cpf'); if(!f) return;
+    try{ var l=JSON.parse(localStorage.getItem('rkb')||'null'); if(l){ if(l.n) f.querySelector('.cpN').value=l.n; if(l.p) f.querySelector('.cpP').value=l.p; } }catch(_){}
+    if(V.getCustomerSession) V.getCustomerSession().then(function(r){ var p=r&&r.data||{}; if(p.name) f.querySelector('.cpN').value=p.name; if(p.phone) f.querySelector('.cpP').value='0'+String(p.phone).replace(/^60/,''); if(p.address) f.querySelector('.cpA').value=p.address; }).catch(function(){}); }
+  document.addEventListener('input',function(e){ var f=e.target.closest&&e.target.closest('.cpf'); if(f&&!f.querySelector('[data-cps]').disabled) f.querySelector('.cpM').textContent=''; });
+  document.addEventListener('click',function(e){ var b=e.target.closest('[data-cps]'); if(!b) return; var f=b.closest('.cpf'), m=f.querySelector('.cpM');
+    var n=f.querySelector('.cpN').value.trim(), ph=f.querySelector('.cpP').value.trim(), ad=f.querySelector('.cpA').value.trim();
+    if(n.length<3){ m.textContent='Masukkan nama penuh (sekurang-kurangnya 3 huruf).'; f.querySelector('.cpN').focus(); return; }
+    if(ph.replace(/\D/g,'').length<9){ m.textContent='Masukkan nombor telefon yang sah, contoh 0123456789.'; f.querySelector('.cpP').focus(); return; }
+    if(ad.length<8){ m.textContent='Masukkan alamat penuh.'; f.querySelector('.cpA').focus(); return; }
+    b.disabled=true; m.textContent='Menyimpan…';
+    V.saveCustomerProfile(n,ad,ph).then(function(){ try{ localStorage.setItem('rkb',JSON.stringify({n:n,p:ph})); }catch(_){}
+      m.textContent='Disimpan ✓ Membuka Komuniti…'; toast('Maklumat Pelanggan disimpan ✓'); setTimeout(function(){ location.reload(); },900);
+    },function(x){ b.disabled=false; m.textContent=(x&&x.message)||'Tidak dapat disimpan. Semak internet dan cuba lagi.'; }); });
+  function myProfile(){ if(ST&&ST.me&&!ST.me.role&&!ST.me.banned){ $('prof').innerHTML='<div class="card">'+needProf()+'</div>'; cpFill($('prof')); return; } $('prof').innerHTML='<div class="card mut">Memuatkan…</div>'; S('profile',{}).then(function(r){ $('prof').innerHTML=profHtml(r,true); loadImgs($('prof'));
+    $('pSave').onclick=function(){ var d={bio:$('pBio').value}; if($('pArea')) d.area=$('pArea').value; S('profileSave',d).then(function(){ toast('Profil disimpan ✓'); if(d.area!=null) ST.me.area=d.area; },err); };
+    if($('pFollowers')) S('followers',{}).then(function(f){ $('pFollowers').innerHTML='<b>Pengikut kedai saya</b><div class="stat"><div><b>'+f.count+'</b><span class="mut">Pengikut</span></div><div><b>'+f.newWeek+'</b><span class="mut">Baru minggu ini</span></div></div>'
+      +(f.followers.length?f.followers.map(function(x){return '<div class="mem"><div class="av customer">'+ini(x.n)+'</div><div class="grow"><b>'+esc(x.n)+'</b><div class="mut">Mengikuti sejak '+ago(x.at)+'</div></div></div>'}).join(''):'<div class="mut">Belum ada pengikut. Kongsi kedai anda dan buat siaran promosi.</div>')
+      +'<div class="mut" style="margin-top:6px">Pengikut menerima notifikasi automatik bila anda menambah menu baharu, meletakkan harga promosi atau mengemas kini promosi kedai (maks 6 sehari).</div>'; },function(e){ $('pFollowers').innerHTML='<b>Pengikut kedai saya</b><div class="mut">'+esc(e.message)+'</div>'; });
+    if($('pFollowing')) S('following',{}).then(function(f){ $('pFollowing').innerHTML='<b>Kedai yang anda ikuti</b>'+(f.shops.length?f.shops.map(function(x){return '<div class="mem"><div class="av vendor">'+ini(x.n)+'</div><div class="grow"><b>'+esc(x.n)+'</b></div><a class="btn o" style="text-decoration:none" href="customer-shop.html?kedai='+encodeURIComponent(x.uid)+'">Lawat</a></div>'}).join(''):'<div class="mut">Belum mengikuti mana-mana kedai. Tekan "Ikuti" di halaman kedai.</div>'); },function(){}); },function(e){ $('prof').innerHTML='<div class="card mut">'+esc(e.message)+'</div>'; }); }
+  postActions($('prof'));
+  $('prof').addEventListener('click',function(e){ var b=e.target.closest('[data-bsh]'); if(!b) return; P.shareCard({kicker:'🏅 Lencana pencapaian MYRIDERKU', title:b.dataset.bsh, body:b.dataset.bd+'. Diiktiraf berdasarkan rekod sebenar di MYRIDERKU.', foot:'— '+(ST.me.n||''), role:ST.me.role?ROLE[ST.me.role]+' MYRIDERKU':'', date:+b.dataset.bat?new Date(+b.dataset.bat).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}):'', shareText:'Saya menerima lencana "'+b.dataset.bsh+'" di MYRIDERKU!'}); });
+  function openProfile(uid){ if(uid===ST.me.uid){ go('prof'); return; } var s=P.sheet('Profil','<div class="mut">Memuatkan…</div>');
+    S('profile',{uid:uid}).then(function(r){ s.bd.innerHTML=profHtml(r,false); loadImgs(s.bd); postActions(s.bd);
+      var fb=s.bd.querySelector('#pFol'); if(fb){ if(!ST.flags.ikutiKedai) fb.remove(); else S('followState',{shop:uid}).then(function(x){ var st=x.following; var paint=function(){ fb.textContent=st?'✓ Diikuti':'Ikuti kedai'; fb.className='btn'+(st?' o':''); }; paint();
+        fb.onclick=function(){ S('follow',{shop:uid,on:!st}).then(function(y){ st=y.following; paint(); toast(st?'Anda mengikuti kedai ini ✓':'Berhenti mengikuti.'); },err); }; }); }
+    },function(e){ s.bd.innerHTML='<div class="mut">'+esc(e.message)+'</div>'; }); }
+
+  /* ---------- Notifikasi ---------- */
+  function notifs(){ $('notifs').innerHTML='<div class="mut">Memuatkan…</div>'; S('notifs').then(function(r){
+    $('notifs').innerHTML=r.items.length?r.items.map(function(n){ return '<div class="ni'+(n.read?'':' unr')+'" data-pid="'+esc(n.pid||'')+'" data-from="'+esc(n.from||'')+'" data-t="'+esc(n.t)+'" data-shop="'+esc(n.shop||'')+'"><div class="ic">'+I(NI[n.t]||'bell',18)+'</div><div><b>'+esc(n.fromN)+'</b> '+esc(NT[n.t]||'')+(n.text?'<div class="mut">“'+esc(n.text)+'”</div>':'')+'<div class="mut">'+ago(n.at)+'</div></div></div>'; }).join(''):'<div class="empty">Tiada notifikasi lagi.</div>';
+    if(r.items.some(function(x){return !x.read})) S('notifsRead').then(function(){ setUnread(0); });
+  },function(e){ $('notifs').innerHTML='<div class="mut">'+esc(e.message)+'</div>'; }); }
+  $('notifs').onclick=function(e){ var n=e.target.closest('.ni'); if(!n) return;
+    if(n.dataset.shop){ location.href='customer-shop.html?kedai='+encodeURIComponent(n.dataset.shop); return; }
+    if(n.dataset.t==='lencana'){ go('prof'); return; }
+    if(n.dataset.pid){ S('one',{id:n.dataset.pid}).then(function(r){ var s=P.sheet('Siaran',postHtml(r.post)); loadImgs(s.bd); postActions(s.bd); },err); }
+    else if(n.dataset.t==='sertai') go('ev'); else if(n.dataset.from) openProfile(n.dataset.from); };
+
+  /* ---------- Notifikasi push telefon (FCM melalui backend) ---------- */
+  var PK=null;
+  function pushSupported(){ return 'serviceWorker' in navigator&&'Notification' in window&&'PushManager' in window&&firebase.messaging&&(!firebase.messaging.isSupported||firebase.messaging.isSupported()); }
+  function pushTok(){ return navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; }).then(function(sw){ return firebase.messaging().getToken({vapidKey:PK,serviceWorkerRegistration:sw}); }); }
+  function pushUi(){
+    var m=$('pushMsg'), on=$('pushOn'), off=$('pushOff'); on.classList.add('hide'); off.classList.add('hide');
+    if(!pushSupported()){ m.innerHTML='Peranti/pelayar ini belum menyokong notifikasi push. Pada iPhone: pasang MYRIDERKU ke <b>Skrin Utama</b> (iOS 16.4 ke atas), kemudian buka dari ikon app.'; return; }
+    V.pushConfig().then(function(r){ var d=r.data||{};
+      if(!d.active){ m.textContent='Notifikasi telefon belum diaktifkan oleh Pasukan MYRIDERKU. Notifikasi dalam app tetap berfungsi.'; return; }
+      PK=(window.RKB_CFG&&RKB_CFG.vapidKey)||d.vapidKey;
+      if(Notification.permission==='denied'){ m.textContent='Notifikasi disekat untuk laman ini. Benarkan semula dalam tetapan pelayar/telefon (Notifikasi › MYRIDERKU).'; return; }
+      if(Notification.permission==='granted'&&localStorage.getItem('mrk_push_'+AS)==='1'){ m.textContent='✓ Notifikasi telefon aktif pada peranti ini. Anda akan dimaklumkan walaupun app ditutup.'; off.classList.remove('hide');
+        pushTok().then(function(t){ if(t) return V.pushRegister(AS,t); }).catch(function(){}); return; }
+      m.textContent='Terima makluman pesanan, tawaran dan aktiviti komuniti terus ke telefon walaupun app ditutup.'; on.classList.remove('hide');
+    },function(){ m.textContent='Tidak dapat menyemak status notifikasi.'; });
+  }
+  $('pushOn').onclick=function(){ var b=this; b.disabled=true;
+    Notification.requestPermission().then(function(p){ if(p!=='granted') throw new Error('Kebenaran notifikasi tidak diberi.'); return pushTok(); })
+      .then(function(t){ if(!t) throw new Error('Token peranti tidak diperoleh.'); return V.pushRegister(AS,t); })
+      .then(function(){ localStorage.setItem('mrk_push_'+AS,'1'); toast('Notifikasi telefon diaktifkan ✓'); pushUi(); },err).then(function(){ b.disabled=false; }); };
+  $('pushOff').onclick=function(){ pushTok().then(function(t){ return t&&V.pushUnregister(t); }).catch(function(){}).then(function(){ localStorage.removeItem('mrk_push_'+AS); toast('Notifikasi telefon dimatikan pada peranti ini.'); pushUi(); }); };
+
+  /* ---------- Pasukan Affiliate ---------- */
+  var room=null;
+  function team(){ $('team').innerHTML='<div class="card mut">Memuatkan…</div>'; S('team').then(function(r){ room=room||(r.members.length||!r.mentor?ST.me.uid:r.mentor.uid);
+    var h='<div class="card" style="border:2px solid var(--gold)"><b>Pasukan Affiliate saya</b><div class="mut">Bimbing rakan, raikan kejayaan mereka dan bina komuniti bersama.</div><div class="stat"><div><b>'+r.members.length+'</b><span class="mut">Ahli</span></div><div><b>'+r.active+'</b><span class="mut">Aktif</span></div><div><b>'+r.newWeek+'</b><span class="mut">Baru minggu ini</span></div></div>'
+      +'<div class="cmp-row"><button class="btn" type="button" id="tInv">Jemput rakan</button><span class="mut">'+(r.code?'Kod: <b>'+esc(r.code)+'</b>':'')+'</span></div></div>';
+    if(r.mentor) h+='<div class="card"><b>Affiliate saya</b><div class="mem"><div class="av '+esc(r.mentor.role)+'">'+ini(r.mentor.n)+'</div><div class="grow"><button class="nm" type="button" data-prof="'+esc(r.mentor.uid)+'">'+esc(r.mentor.n)+'</button><div class="mut">'+esc(ROLE[r.mentor.role]||'')+(r.mentor.tier?' · '+esc(r.mentor.tier):'')+'</div></div><button class="btn g" type="button" data-cg="'+esc(r.mentor.uid)+'">Terima kasih</button></div></div>';
+    h+='<div class="card"><b>Ahli pasukan</b>'+(r.members.length?r.members.map(function(m){ return '<div class="mem"><div class="av '+esc(m.role)+'">'+ini(m.n)+'</div><div class="grow"><button class="nm" type="button" data-prof="'+esc(m.uid)+'">'+esc(m.n)+'</button><div class="mut">'+esc(ROLE[m.role]||'')+' · '+(m.status==='active'?'Aktif':'Baru mendaftar')+(m.done?' · '+m.done+' selesai':'')+(m.tier?' · '+esc(m.tier):'')+'</div></div><button class="btn g" type="button" data-cg="'+esc(m.uid)+'">Tahniah</button></div>'; }).join(''):'<div class="mut" style="margin-top:6px">Belum ada ahli. Kongsi pautan jemputan anda untuk mula membina pasukan.</div>')+'</div>';
+    var rooms=[]; if(r.members.length) rooms.push([ST.me.uid,'Pasukan saya']); if(r.mentor) rooms.push([r.mentor.uid,'Pasukan '+r.mentor.n]);
+    if(rooms.length) h+='<div class="card"><b>Chat pasukan</b><div class="seg" id="tRooms" style="margin-top:8px">'+rooms.map(function(x){return '<button type="button" data-room="'+esc(x[0])+'" class="'+(x[0]===room?'on':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div><div class="chat" id="tChat"></div><div class="cin"><input type="text" id="tIn" maxlength="400" placeholder="Mesej kepada pasukan…"><button class="btn" type="button" id="tSend">Hantar</button></div></div>';
+    $('team').innerHTML=h;
+    $('tInv').onclick=function(){ P.shareReferral(); };
+    $('team').querySelectorAll('[data-cg]').forEach(function(b){ b.onclick=function(){ S('congrats',{member:b.dataset.cg}).then(function(){ toast('Ucapan dihantar ✓'); b.disabled=true; },err); }; });
+    if(rooms.length){ $('tRooms').onclick=function(e){ var b=e.target.closest('[data-room]'); if(!b) return; room=b.dataset.room; this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)}); chat(); };
+      $('tSend').onclick=function(){ var t=$('tIn').value.trim(); if(!t) return; S('teamSend',{room:room,text:t}).then(function(){ $('tIn').value=''; chat(); },err); }; chat(); }
+  },function(e){ $('team').innerHTML='<div class="card mut">'+esc(e.message)+'</div>'; }); }
+  function chat(){ S('teamChat',{room:room}).then(function(r){ var c=$('tChat'); if(!c) return; c.innerHTML=r.msgs.length?r.msgs.map(function(m){return '<div class="msg'+(m.mine?' me':'')+'"><small>'+esc(m.n)+(m.lead?' · Affiliate':'')+' · '+ago(m.at)+(m.mine?'':'<button type="button" class="rpt" data-tr="'+esc(m.id)+'" title="Laporkan mesej">Lapor</button>')+'</small>'+esc(m.text)+'</div>'}).join(''):'<div class="mut">Belum ada mesej. Mulakan perbualan!</div>'; c.scrollTop=c.scrollHeight; },err); }
+  $('team').addEventListener('click',function(e){ var pr=e.target.closest('[data-prof]'); if(pr) openProfile(pr.dataset.prof);
+    var tr=e.target.closest('[data-tr]'); if(tr){ if(!confirm('Laporkan mesej ini kepada Pasukan MYRIDERKU?')) return; S('teamReport',{room:room,mid:tr.dataset.tr,reason:'tidak-sesuai'}).then(function(x){ toast(x.already?'Anda sudah melaporkan mesej ini.':'Terima kasih. Laporan dihantar secara sulit.'); if(x.hidden) chat(); },err); } });
+
+  /* ---------- Kegiatan ---------- */
+  function events(){ $('evs').innerHTML='<div class="card mut">Memuatkan…</div>'; S('events',{}).then(function(r){
+    $('evs').innerHTML=r.events.length?r.events.map(function(e){ var dt=new Date(e.at); return '<div class="card ev"><h3>'+esc(e.title)+'</h3><div class="mut">🗓 '+esc(dt.toLocaleString('ms-MY',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+' · 📍 '+esc(e.place)+' · '+esc(e.area)+'</div>'+(e.desc?'<div class="txt">'+esc(e.desc)+'</div>':'')+'<div class="cmp-row"><span class="mut">Dianjurkan oleh '+esc(e.n)+' · <b>'+e.going+'</b> akan hadir</span>'+(e.mine?'<span class="tag kegiatan">Anjuran anda</span>':'<button class="btn'+(e.me?' o':'')+'" type="button" data-join="'+esc(e.id)+'" data-on="'+(e.me?'0':'1')+'">'+(e.me?'✓ Akan hadir':'Saya sertai')+'</button>')+'</div></div>'; }).join(''):'<div class="card empty">Belum ada kegiatan akan datang. Anjurkan yang pertama!</div>';
+  },function(e){ $('evs').innerHTML='<div class="card mut">'+esc(e.message)+'</div>'; }); }
+  $('evs').onclick=function(e){ var b=e.target.closest('[data-join]'); if(!b) return; S('eventJoin',{id:b.dataset.join,on:b.dataset.on==='1'}).then(function(r){ toast(r.going?'Anda akan menyertai kegiatan ini ✓':'Penyertaan dibatalkan.'); events(); },err); };
+  $('eBtn').onclick=function(){ var at=$('eAt').value?new Date($('eAt').value).getTime():0; var b=this; b.disabled=true;
+    S('eventCreate',{title:$('eTitle').value,desc:$('eDesc').value,place:$('ePlace').value,area:$('eArea').value,at:at}).then(function(){ ['eTitle','eDesc','ePlace','eAt'].forEach(function(k){$(k).value=''}); toast('Kegiatan diterbitkan ✓'); events(); },err).then(function(){ b.disabled=false; }); };
+
+  /* ---------- Stori 24 jam ---------- */
+  var SG=[], seen={}; try{ seen=JSON.parse(localStorage.getItem('mrk_stseen')||'{}'); }catch(e){}
+  function stories(){ if(!ST||!ST.flags.stori){ $('stBar').classList.add('hide'); return; }
+    S('stories').then(function(r){ SG=r.groups; var can=ST.me.role&&!ST.me.banned, mine=SG.filter(function(g){return g.mine})[0];
+      var h=can&&!mine?'<button type="button" class="st add" data-sadd="1"><div class="ring"><div>+</div></div><small>Stori anda</small></button>':'';
+      h+=SG.map(function(g,i){ var all=g.items.every(function(x){return seen[x.id]}); return '<button type="button" class="st'+(all&&!g.mine?' seen':'')+'" data-sg="'+i+'"><div class="ring"><div class="av '+esc(g.r)+'" style="width:100%;height:100%">'+ini(g.n)+'</div></div><small>'+(g.mine?'Stori saya':esc(g.n))+'</small></button>'; }).join('');
+      if(can&&mine) h+='<button type="button" class="st add" data-sadd="1"><div class="ring"><div>+</div></div><small>Tambah</small></button>';
+      $('stBar').innerHTML=h||''; $('stBar').classList.toggle('hide',!h);
+    },function(){ $('stBar').classList.add('hide'); }); }
+  $('stBar').onclick=function(e){ if(e.target.closest('[data-sadd]')) return storyCompose(); var b=e.target.closest('[data-sg]'); if(b) viewStories(+b.dataset.sg,0); };
+  /* Gambar Komuniti dihentikan sementara (suis gambarKomuniti) sehingga simpanan Cloudinary siap — teks tetap berfungsi. */
+  function imgOff(){ return !(ST&&ST.flags&&ST.flags.gambarKomuniti); }
+  var IMG_OFF='Muat naik gambar dihentikan sementara. Siaran teks masih boleh dihantar.';
+  function noImg(inp){ if(!inp||!imgOff()) return; var l=inp.closest('label'); if(l){ var m=document.createElement('span'); m.className='mut'; m.setAttribute('data-imgoff',''); m.style.cssText='font-size:12px;flex:1'; m.textContent=IMG_OFF; l.replaceWith(m); } }
+  function storyCompose(){ var bg=0, sim='';
+    var s=P.sheet('Stori baharu (hilang selepas 24 jam)','<div class="mrp-c"><textarea id="sTx" maxlength="200" placeholder="Apa berlaku hari ini? (cth. menu istimewa, keadaan jalan)" style="width:100%;min-height:80px"></textarea>'
+      +'<div class="bgs">'+[0,1,2,3,4,5].map(function(i){return '<button type="button" class="bg'+i+(i===0?' on':'')+'" data-bg="'+i+'" aria-label="Warna '+(i+1)+'"></button>'}).join('')+'</div>'
+      +'<img id="sPv" class="prev hide" alt=""><div class="cmp-row" style="margin-top:8px"><label class="btn o">🖼 Gambar<input id="sIm" type="file" accept="image/*" class="hide"></label><button class="btn" id="sGo" type="button">Siar stori</button></div>'
+      +'<div class="mut" style="margin-top:6px">Gunakan gambar sebenar. Stori ditapis automatik dan boleh dilaporkan. Maks 5 sehari.</div></div>');
+    var q=function(x){return s.bd.querySelector(x)};
+    s.bd.querySelector('.bgs').onclick=function(e){ var b=e.target.closest('[data-bg]'); if(!b) return; bg=+b.dataset.bg; this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)}); };
+    noImg(q('#sIm'));
+    q('#sIm').onchange=function(){ var f=this.files&&this.files[0]; if(!f) return; compress(f).then(function(d){ sim=d; q('#sPv').src=d; q('#sPv').classList.remove('hide'); }).catch(function(){ toast('Gambar tidak dapat diproses.'); }); };
+    q('#sGo').onclick=function(){ var t=q('#sTx').value.trim(); if(!t&&!sim) return toast('Tulis sesuatu atau pilih gambar.'); var b=this; b.disabled=true;
+      var d={text:t,bg:bg}; if(sim) d.img=sim; S('storyPost',d).then(function(){ s.close(); toast('Stori disiarkan ✓ (24 jam)'); stories(); },err).then(function(){ b.disabled=false; }); }; }
+  var stT=null;
+  function viewStories(gi,ii){ var g=SG[gi]; if(!g) return closeSt(); var it=g.items[ii]; if(!it) return viewStories(gi+1,0);
+    var el=$('stV'); if(!el){ el=document.createElement('div'); el.id='stV'; el.className='stv'; document.body.appendChild(el); }
+    seen[it.id]=1; try{ localStorage.setItem('mrk_stseen',JSON.stringify(seen)); }catch(e){}
+    if(!g.mine) S('storyView',{id:it.id}).catch(function(){});
+    el.innerHTML='<div class="bars">'+g.items.map(function(x,j){return '<i><b style="width:'+(j<ii?100:0)+'%"></b></i>'}).join('')+'</div>'
+      +'<div class="hd"><div class="av '+esc(g.r)+'">'+ini(g.n)+'</div><div class="grow"><b>'+esc(g.n)+'</b><div style="font-size:12px;opacity:.8">'+ago(it.at)+'</div></div>'
+      +(g.mine?'<button type="button" data-sdel="1">Padam</button>':'<button type="button" data-srep="1">Lapor</button>')+'<button type="button" data-sx="1" aria-label="Tutup">✕</button></div>'
+      +'<div class="bd '+(it.img?'':'bg'+it.bg)+'">'+(it.img?'<img alt="Stori" data-simg="1">':'')+(it.text?'<div class="tx'+(it.img?'':' only')+'">'+esc(it.text)+'</div>':'')+'<div class="nav2"><div data-sp="1"></div><div data-sn="1"></div></div></div>'
+      +'<div class="ft"><span>'+(g.mine?'👁 '+(it.views||0)+' tontonan':'Stori hilang selepas 24 jam')+'</span><span>'+(ii+1)+'/'+g.items.length+'</span></div>';
+    if(it.img) S('storyMedia',{id:it.id}).then(function(r){ var im=el.querySelector('[data-simg]'); if(im&&r.img) im.src=r.img; }).catch(function(){});
+    var bar=el.querySelectorAll('.bars b')[ii]; clearTimeout(stT); var t0=Date.now(), D=6000;
+    (function tick(){ var p=Math.min(1,(Date.now()-t0)/D); if(bar) bar.style.width=(p*100)+'%'; if(p>=1) return viewStories(gi,ii+1); stT=setTimeout(tick,60); })();
+    el.onclick=function(e){
+      if(e.target.closest('[data-sx]')) return closeSt();
+      if(e.target.closest('[data-sp]')) return ii>0?viewStories(gi,ii-1):viewStories(Math.max(0,gi-1),0);
+      if(e.target.closest('[data-sn]')) return viewStories(gi,ii+1);
+      if(e.target.closest('[data-sdel]')){ clearTimeout(stT); if(!confirm('Padam stori ini?')) return viewStories(gi,ii); S('storyDel',{id:it.id}).then(function(){ toast('Stori dipadam.'); closeSt(); },err); }
+      if(e.target.closest('[data-srep]')){ clearTimeout(stT); if(!confirm('Laporkan stori ini kepada Pasukan MYRIDERKU?')) return viewStories(gi,ii); S('storyReport',{id:it.id,reason:'tidak-sesuai'}).then(function(x){ toast(x.already?'Anda sudah melaporkan stori ini.':'Terima kasih. Laporan dihantar.'); closeSt(); },err); }
+    }; }
+  function closeSt(){ clearTimeout(stT); var el=$('stV'); if(el) el.remove(); stories(); }
+
+  /* ---------- Ulasan pesanan bergambar ---------- */
+  function reviewPick(){ var s=P.sheet('Ulas pesanan anda','<div class="mrp-c mrp-note">Memuatkan pesanan selesai…</div>');
+    S('reviewable').then(function(r){ s.bd.innerHTML=r.orders.length?'<div class="mrp-c"><div class="mut" style="margin-bottom:6px">Pesanan selesai dalam 14 hari yang belum diulas:</div>'+r.orders.map(function(o,i){ return '<div class="mem"><div class="av '+(o.kind==='kedai'?'vendor':'rider')+'">'+(o.kind==='kedai'?'🏪':'🛵')+'</div><div class="grow"><b>'+esc(o.n)+'</b><div class="mut">'+esc(o.svc||'Pesanan kedai')+' · '+ago(o.at)+' · '+esc(o.ref)+'</div></div><button class="btn" type="button" data-ro="'+i+'">Ulas</button></div>'; }).join('')+'</div>'
+      :'<div class="mrp-c empty">Tiada pesanan selesai untuk diulas buat masa ini. Selepas pesanan anda selesai, kongsi pengalaman anda di sini.</div>';
+      s.bd.onclick=function(e){ var b=e.target.closest('[data-ro]'); if(!b) return; s.close(); reviewForm(r.orders[+b.dataset.ro]); };
+    },function(e){ s.bd.innerHTML='<div class="mrp-c mrp-note">'+esc(e.message)+'</div>'; }); }
+  function reviewForm(o){ var stars=0, rim='';
+    var s=P.sheet('Kongsi pengalaman','<div class="mrp-c"><b>'+esc(o.n)+'</b>'+(o.at?'<div class="mut">'+ago(o.at)+'</div>':'')+'<div class="starp" id="rS">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-st="'+i+'" aria-label="'+i+' bintang">★</button>'}).join('')+'</div>'
+      +'<textarea id="rTx" maxlength="600" placeholder="Bagaimana makanan/servis? Rider sopan? Cepat sampai?" style="width:100%;min-height:90px"></textarea><img id="rPv" class="prev hide" alt="">'
+      +'<div class="cmp-row" style="margin-top:8px"><label class="btn o">📷 Gambar sebenar<input id="rIm" type="file" accept="image/*" class="hide"></label><button class="btn" id="rGo" type="button">Siar ulasan</button></div>'
+      +'<div class="mut" style="margin-top:6px">Ulasan disiarkan dalam Suapan Komuniti sebagai pengalaman pesanan sebenar. Satu ulasan bagi setiap pesanan.</div></div>');
+    var q=function(x){return s.bd.querySelector(x)};
+    q('#rS').onclick=function(e){ var b=e.target.closest('[data-st]'); if(!b) return; stars=+b.dataset.st; this.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',+x.dataset.st<=stars); }); };
+    noImg(q('#rIm'));
+    q('#rIm').onchange=function(){ var f=this.files&&this.files[0]; if(!f) return; compress(f).then(function(d){ rim=d; q('#rPv').src=d; q('#rPv').classList.remove('hide'); }).catch(function(){ toast('Gambar tidak dapat diproses.'); }); };
+    q('#rGo').onclick=function(){ if(!stars) return toast('Pilih bilangan bintang.'); var t=q('#rTx').value.trim(); if(t.length<5) return toast('Ceritakan sedikit pengalaman anda.'); var b=this; b.disabled=true;
+      var d={orderId:o.id,stars:stars,text:t}; if(rim) d.img=rim;
+      S('review',d).then(function(){ s.close(); toast('Terima kasih! Ulasan anda disiarkan ✓'); if(view==='feed') load(true); else go('feed'); },err).then(function(){ b.disabled=false; }); }; }
+
+  /* ---------- Cabaran mingguan ---------- */
+  $('cabB').onclick=function(){ go('cab'); };
+  function challenges(){ $('cab').innerHTML='<div class="card mut">Memuatkan cabaran…</div>'; S('challenges').then(function(r){
+    var d=function(t){return new Date(t).toLocaleDateString('ms-MY',{day:'numeric',month:'short',timeZone:'Asia/Kuala_Lumpur'})};
+    var h='<div class="card" style="border:2px solid var(--gold)"><b style="font-size:17px;color:var(--navy)">🏆 Cabaran Minggu Ini</b><div class="mut">'+d(r.ws)+' – '+d(r.we-1)+' · Juara diumumkan setiap Ahad 11:55 malam dan menerima <b>lencana Juara Mingguan</b>. Pengiktirafan sahaja — tiada wang.</div><div class="mut" style="margin-top:4px">Dikemas kini '+ago(r.at)+'. Dikira daripada rekod sebenar (pesanan selesai, suka daripada orang lain, rujukan langsung).</div></div>';
+    if(r.last&&r.last.length) h+='<div class="card"><b>Juara minggu lepas</b>'+r.last.map(function(w){return '<div class="rk"><div class="n g1">1</div><div class="grow"><b>'+esc(w.name)+'</b><div class="mut">'+esc(w.n)+'</div></div><b class="v">'+w.v+' '+esc(w.u)+'</b></div>'}).join('')+'</div>';
+    h+=r.boards.map(function(b){ return '<div class="card board"><h3>'+I(b.ic,20)+' '+esc(b.n)+'</h3>'+(b.top.length?b.top.map(function(x,i){ return '<div class="rk"><div class="n'+(i<3?' g'+(i+1):'')+'">'+(i+1)+'</div><div class="grow"><button class="nm" type="button" data-prof="'+esc(x.uid)+'">'+esc(x.n)+'</button><div class="mut">'+esc(ROLE[x.r]||'')+'</div></div><b class="v">'+x.v+'</b></div>'; }).join(''):'<div class="mut">Belum ada peserta minggu ini. Jadilah yang pertama!</div>')
+      +(b.me?'<div class="meb"><span>Kedudukan anda: <b>#'+b.me.rank+'</b> daripada '+b.me.of+' · '+b.me.v+' '+esc(b.u)+'</span><button class="chip" type="button" data-csh="'+esc(b.n)+'" data-cr="'+b.me.rank+'" data-cv="'+b.me.v+' '+esc(b.u)+'">Kongsi</button></div>':'')+'<div class="mut" style="margin-top:4px">Unit: '+esc(b.u)+'</div></div>'; }).join('');
+    $('cab').innerHTML=h;
+  },function(e){ $('cab').innerHTML='<div class="card mut">'+esc(e.message)+'</div>'; }); }
+  $('cab').addEventListener('click',function(e){ var pr=e.target.closest('[data-prof]'); if(pr) return openProfile(pr.dataset.prof);
+    var b=e.target.closest('[data-csh]'); if(b) P.shareCard({kicker:'🏆 Cabaran Mingguan MYRIDERKU', title:b.dataset.csh+': #'+b.dataset.cr, body:'Minggu ini: '+b.dataset.cv+'. Jom sertai komuniti MYRIDERKU!', foot:'— '+(ST.me.n||''), role:ST.me.role?ROLE[ST.me.role]+' MYRIDERKU':'', shareText:'Saya di kedudukan #'+b.dataset.cr+' '+b.dataset.csh+' di MYRIDERKU!'}); });
+
+  /* ---------- Navigasi ---------- */
+  function go(v){ view=v; ['feed','ev','team','notif','prof','cab'].forEach(function(k){ $('v-'+k).classList.toggle('hide',k!==v); });
+    document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===v); }); window.scrollTo(0,0);
+    if(v==='feed'){ load(true); stories(); } if(v==='cab') challenges(); if(v==='notif'){ notifs(); pushUi(); } if(v==='prof') myProfile(); if(v==='team') team(); if(v==='ev') events(); }
+  $('nav').onclick=function(e){ var b=e.target.closest('[data-v]'); if(b) go(b.dataset.v); };
+  $('bellB').onclick=function(){ go('notif'); };
+
+  app.auth().onAuthStateChanged(function(u){
+    if(!u){ $('msg').classList.remove('mut'); $('msg').style.textAlign='center'; $('msg').innerHTML='<div style="font-size:40px;line-height:1">🤝</div><div style="font:900 19px/1.3 system-ui,sans-serif;margin:8px 0 6px;color:#14213D">Jiran, peniaga & rider kawasan anda — semua di sini.</div>'
+      +'<div class="mut" style="line-height:1.55;text-align:left">Kedai baharu buka, gotong-royong surau, menu istimewa hari ini — semuanya tenggelam dalam group WhatsApp yang bertimbun. Bila tahu, dah terlepas. Kita semua pernah begitu.</div>'
+      +'<div style="margin:10px 0;padding:10px 12px;border-radius:14px;background:#F0FAF4;border:1px solid #CDEBD8;color:#14532D;font-size:14px;line-height:1.5;text-align:left">✅ Komuniti MYRIDERKU: ikuti kedai & rider kegemaran, sertai kegiatan setempat, undi & beri pendapat — percuma dan dimoderasi.</div>'
+      +'<a class="btn full" href="'+(AS==='customer'?'customer.html':AS+'.html')+'">👉 Log masuk & sertai komuniti</a>'; return; }
+    S('status').then(function(st){ ST=st;
+      if(!st.flags.komuniti){ $('msg').innerHTML='Komuniti MYRIDERKU sedang dihentikan sementara oleh Pasukan MYRIDERKU.'; return; }
+      { var qp=new URLSearchParams(location.search).get('p'); if(qp&&/^-?[A-Za-z0-9_-]{6,40}$/.test(qp)) S('one',{id:qp}).then(function(r){ var s=P.sheet('Siaran',postHtml(r.post)); loadImgs(s.bd); postActions(s.bd); },err); }   // pautan dari HOT 24 / kongsi
+      $('msg').classList.add('hide'); $('who').textContent=st.me.role?(st.me.n+' · '+ROLE[st.me.role]):'Lengkapkan profil anda untuk mula berkongsi';
+      try{
+      if(st.me.banned) $('cmp').innerHTML='<div class="mut">Akaun anda digantung daripada aktiviti komuniti. Hubungi Pasukan Sokongan MYRIDERKU.</div>';
+      else if(!st.me.role){ $('cmp').innerHTML=needProf(); cpFill($('cmp')); }
+      else kinds();
+      setUnread(st.unread);
+      if(st.flags.komunitiKawasan){ $('tabArea').classList.remove('hide'); $('cArea').classList.remove('hide'); $('cArea').innerHTML='<option value="">Semua kawasan</option>'+st.areas.map(function(a){return '<option'+(a===st.me.area?' selected':'')+'>'+esc(a)+'</option>'}).join(''); }
+      if(st.flags.kegiatanSosial){ $('navEv').classList.remove('hide'); $('eArea').innerHTML=st.areas.map(function(a){return '<option'+(a===st.me.area?' selected':'')+'>'+esc(a)+'</option>'}).join(''); }
+      if(!st.flags.pasukan) $('navTeam').classList.add('hide');
+      noImg($('cImg'));
+      if(ST.flags.undian&&st.me.role&&!st.me.banned) $('cPollB').classList.remove('hide');
+      if(ST.flags.ulasanPesanan&&st.me.roles.indexOf('customer')>=0&&!st.me.banned) $('cRevB').classList.remove('hide');
+      if(ST.flags.cabaran) $('cabB').classList.remove('hide');
+      }catch(err){ try{ console.error(err); }catch(_){} }
+      var start=(/[?&]v=(feed|ev|team|notif|prof|cab)\b/.exec(location.search)||[])[1]||'feed'; go(start);
+      var rv=(/[?&]review=([A-Za-z0-9_-]{6,128})/.exec(location.search)||[])[1]; if(rv&&ST.flags.ulasanPesanan) reviewForm({id:rv,n:'pesanan anda',kind:'',at:0});
+      setInterval(function(){ if(document.hidden) return; S('status').then(function(x){ setUnread(x.unread); }).catch(function(){}); },60000);
+    },function(e){ $('msg').textContent=e.message; });
+  });
+})();
+</script>
+<script src="mrk-percaya.js?v=3" defer></script>
+<script src="mrk-lembut.js?v=1"></script></body></html>

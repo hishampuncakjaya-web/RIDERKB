@@ -60,7 +60,8 @@
   let _ac=null;
   function _ctx(){ try{ const A=window.AudioContext||window.webkitAudioContext; if(!A) return null; if(!_ac) _ac=new A(); if(_ac.state==='suspended') _ac.resume(); return _ac }catch(e){ return null } }
   ['touchstart','click','keydown'].forEach(ev=>addEventListener(ev,()=>{ const c=_ctx(); if(c&&c.state==='running'){ try{ const o=c.createOscillator(),g=c.createGain(); g.gain.value=0.0001; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+.01) }catch(e){} } },{passive:true}));
-  function beep(){
+  function beep(info){
+    if(window.MRKSound) return MRKSound.play(info);   /* bunyi pilihan pengguna (mrk-sound.js) */
     const c=_ctx();
     if(c){ try{ [0,.22,.44,.66].forEach((d,i)=>{ const o=c.createOscillator(),g=c.createGain(); o.type='square'; o.frequency.value=i%2?1100:800; o.connect(g); g.connect(c.destination); const t=c.currentTime+d; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.6,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+.2); o.start(t); o.stop(t+.22) }) }catch(e){} }
     try{navigator.vibrate&&navigator.vibrate([300,120,300,120,300])}catch(e){}
@@ -167,7 +168,8 @@
   const phoneKey=p=>String(p||'').replace(/\D/g,'').slice(-10);
   const report=o=>db?db.ref('reports').push(Object.assign({t:firebase.database.ServerValue.TIMESTAMP},o)):Promise.reject(new Error('nodb'));   // masa pelayan: tak terjejas jam telefon salah
   function compressImg(file,max,q){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onerror=rej; fr.onload=()=>{ const im=new Image(); im.onerror=rej; im.onload=()=>{ const k=Math.min(1,max/Math.max(im.width,im.height)), cv=document.createElement('canvas'); cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0,cv.width,cv.height); res(cv.toDataURL('image/jpeg',q)) }; im.src=fr.result }; fr.readAsDataURL(file) }) }
-  const kb=()=>{ try{ return localStorage.getItem('rkb-loghat')!=='0' }catch(e){ return true } };
+  /* Loghat tempatan = PILIHAN pengguna sahaja (lalai MATI: Bahasa Melayu biasa untuk semua). MYRIDERKU untuk semua, bukan satu negeri. */
+  const kb=()=>{ try{ return localStorage.getItem('rkb-loghat')==='1' }catch(e){ return false } };
   const say=(bm,k)=>kb()?k:bm;
   const toggleLoghat=()=>{ try{ localStorage.setItem('rkb-loghat',kb()?'0':'1') }catch(e){} return kb() };
   const confetti=()=>{ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return; const E=['🎉','✨','🌙','💛','🛵']; for(let i=0;i<26;i++){ const s=document.createElement('span'); s.className='cf'; s.textContent=E[i%E.length]; s.style.left=(Math.random()*96)+'vw'; s.style.animationDelay=(Math.random()*0.8)+'s'; s.style.fontSize=(16+Math.random()*16)+'px'; document.body.appendChild(s); setTimeout(()=>s.remove(),4200) } };
@@ -181,7 +183,7 @@
   const readPublicPayment=()=>readPublicConfig().then(v=>v.payment||null);
   const riderPay=o=>o&&o.riderPay!=null?+o.riderPay:r2((+(o&&o.price)||0)*_sh.rider/100);          // bahagian rider (apa yang rider nampak)
   const platCut=o=>r2((+(o&&o.price)||0)-riderPay(o));                                              // untung platform daripada upah (admin sahaja)
-  const vMarkup=b=>{const base=r2(Math.max(0,+b||0));return base<10?1:Math.max(1,r2(base*0.10))};   // POLISI: <RM10 = RM1.00/unit; >=RM10 = 10%/unit, minimum RM1.00
+  const vMarkup=b=>{const base=r2(Math.max(0,+b||0));return Math.max(1,r2(base*0.10))};   // POLISI RASMI: MAX(RM1.00, harga Vendor × 10%) seunit — sama dengan functions/marketplace.js (pelayan menentukan jumlah)
   const vPrice=b=>r2(Math.max(0,+b||0)+vMarkup(b)); // Polisi rasmi: markup MYRIDERKU atas harga vendor (lihat vMarkup); vendor kekal terima harga asal
   // akaun admin tersangkut di halaman rider/vendor: tunjuk mesej jelas (bukan skrin kosong)
   const adminGuard=(u,role)=>{
@@ -197,11 +199,32 @@
   async function ensureGuestAuth(){
     if(!auth) throw new Error('Firebase Authentication tidak tersedia.');
     if(auth.currentUser) return auth.currentUser;
-    const result=await auth.signInAnonymously();
+    /* Tunggu sesi tersimpan dipulihkan dahulu. Tanpa ini, sesi tetamu baharu dibuka sebelum akaun
+       Pelanggan (E-mel/Google) sempat dipulihkan — pelanggan terkeluar dan UID bertukar. */
+    const restored=await new Promise(res=>{ const off=auth.onAuthStateChanged(u=>{ off(); res(u) }) });
+    if(restored) return restored;
+    if(auth.currentUser) return auth.currentUser;
+    if(!ensureGuestAuth._p) ensureGuestAuth._p=auth.signInAnonymously().finally(()=>{ ensureGuestAuth._p=null });   // elak dua sesi tetamu serentak
+    const result=await ensureGuestAuth._p;
     if(!result || !result.user) throw new Error('Sesi pelanggan tidak dapat disahkan.');
     return result.user;
   }
-  window.RKB={ensureGuestAuth,adminGuard,r2,loadShares,readPublicConfig,readPublicPayment,riderPay,platCut,vMarkup,vPrice,shares:()=>_sh,confState,phoneOf,kb,say,toggleLoghat,confetti,phoneKey,report,compressImg,cfg,ok:!!db,db,auth,ST,esc,rm,ago,hm,tel,f6,gmNav,gmFull,newId,getRoute,mkIcon,riderIcon,baseMap,flowLine,glide,beep,hav,makeNav,osmCams,hazIcon,msgRider,msgCust,CATS};
+  /* Nama dipaparkan dalam HURUF BESAR (paparan sahaja — data asal tidak diubah). */
+  const up=x=>String(x==null?'':x).trim().toLocaleUpperCase('ms-MY');
+  /* Dengar nod RTDB dengan cubaan semula. Selepas app dibuka semula, permintaan kadang-kadang dihantar sebelum sesi log masuk
+     dipulihkan sepenuhnya → ditolak (permission-denied) dan pendengar terhenti selamanya. Cuba semula 4 kali (token disegarkan). */
+  function listen(ref,cb,onFail){
+    let n=0, live=true, cur=null;
+    const go=()=>{ if(!live) return; cur=ref; ref.on('value',cb,async err=>{
+      if(!live) return;
+      if(n<4){ const wait=[700,1500,3000,5000][n++]; try{ if(auth&&auth.currentUser) await auth.currentUser.getIdToken(true) }catch(_){}
+        setTimeout(go,wait); return; }
+      if(onFail) onFail(err);
+    }); };
+    go();
+    return ()=>{ live=false; try{ if(cur) cur.off('value',cb) }catch(_){} };
+  }
+  window.RKB={listen,ensureGuestAuth,adminGuard,r2,loadShares,readPublicConfig,readPublicPayment,riderPay,platCut,vMarkup,vPrice,shares:()=>_sh,confState,phoneOf,kb,say,toggleLoghat,confetti,phoneKey,report,compressImg,cfg,ok:!!db,db,auth,ST,esc,rm,ago,hm,tel,f6,gmNav,gmFull,newId,getRoute,mkIcon,riderIcon,baseMap,flowLine,glide,beep,hav,makeNav,osmCams,hazIcon,msgRider,msgCust,CATS,up};
 })();
 
 /* ===== Pasang app (banner) =====
@@ -217,7 +240,7 @@
     var b=document.createElement('div');
     var nv=document.querySelector('.nav'),off=nv?(nv.offsetHeight+14):10; b.style.cssText='position:fixed;left:10px;right:10px;bottom:calc('+off+'px + env(safe-area-inset-bottom));z-index:2500;background:#111827;color:#fff;border-radius:16px;padding:12px 14px;display:none;align-items:center;gap:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14px;line-height:1.4';
     var t=document.createElement('div'); t.style.flex='1'; t.innerHTML='📲 <b>Pasang app '+appName+'</b><br><span style="opacity:.8;font-size:12px">'+(ios?'Tekan ikon Kongsi, kemudian "Tambah ke Skrin Utama".':'Terus dari skrin utama, tanpa buka pelayar.')+'</span>';
-    var go=document.createElement('button'); go.type='button'; go.textContent='Pasang'; go.style.cssText='background:#22c55e;color:#04210f;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;min-height:44px;display:'+(ios?'none':'block');
+    var go=document.createElement('button'); go.type='button'; go.textContent='Pasang'; go.style.cssText='background:#22c55e;color:#210408;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;min-height:44px;display:'+(ios?'none':'block');
     var x=document.createElement('button'); x.type='button'; x.textContent='✕'; x.setAttribute('aria-label','Tutup'); x.style.cssText='background:none;border:0;color:#fff;font-size:20px;min-width:36px;min-height:44px';
     b.appendChild(t); b.appendChild(go); b.appendChild(x); document.body.appendChild(b);
     function hide(days){ b.style.display='none'; try{ localStorage.setItem('rkb_ib_'+appName,String(Date.now()+days*864e5)) }catch(e){} }
@@ -233,38 +256,40 @@
 
 
 /* ===== Push sebenar (FCM): notifikasi sampai walaupun app ditutup =====
-   Perlu: vapidKey dalam firebase-config.js + Cloud Functions (folder functions/) sudah di-deploy. */
+   V96: token didaftarkan MELALUI BACKEND (pushRegister) — bukan tulis terus ke RTDB. Kunci awam Web Push diambil daripada
+   firebase-config.js (vapidKey) atau ditetapkan Admin (pushConfig). Tiada kunci / suis MATI = push tidak diaktifkan. */
 (function(){
   var R=window.RKB; if(!R||!R.ok) return;
-  var cur=null, wait=false;
+  var cur=null, wait=false, keyP=null, last=null;
   function ok(){ return 'serviceWorker' in navigator&&'Notification' in window&&'PushManager' in window&&window.firebase&&firebase.messaging&&(!firebase.messaging.isSupported||firebase.messaging.isSupported()) }
-  async function reg(role,user){
-    try{
-      if(!ok()) return;
-      var sw=await navigator.serviceWorker.ready;
-      var tok=await firebase.messaging().getToken({vapidKey:R.cfg.vapidKey,serviceWorkerRegistration:sw});
-      if(!tok) return;
-      cur={role:role,uid:user.uid,token:tok};
-      await R.db.ref('fcmTokens/'+role+'/'+user.uid+'/'+tok).set(Date.now());
-    }catch(e){ console.warn('push',e) }
+  function V(){ return window.MYRIDERKU_V81 }
+  function key(){
+    if(keyP) return keyP; var v=V();
+    if(!v||!v.pushConfig) return Promise.resolve('');
+    keyP=v.pushConfig().then(function(r){ var d=r.data||{}; return d.active?(R.cfg.vapidKey||d.vapidKey||''):'' },function(){ return '' });
+    return keyP;
   }
-  // pelanggan (tanpa log masuk): token dikaitkan dengan id order, dibuang bila order selesai/batal oleh Cloud Function
+  async function token(){ var k=await key(); if(!k||!ok()) return null; var sw=await navigator.serviceWorker.ready; return firebase.messaging().getToken({vapidKey:k,serviceWorkerRegistration:sw}) }
+  function ask(fn){
+    if(Notification.permission==='granted') return fn();
+    if(Notification.permission==='default'&&!wait){ wait=true; var h=function(){ removeEventListener('click',h,true); var pr=window.__mrkAskP=Notification.requestPermission(); pr.then(function(p){ wait=false; window.__mrkAskP=null; if(p==='granted') fn() }) }; addEventListener('click',h,true) }
+  }
+  // pelanggan menjejak pesanan: token dikaitkan dengan id pesanan; dibuang oleh backend bila pesanan tamat
   R.pushCustomer=function(id){
-    if(!id||!R.cfg.vapidKey||!('Notification' in window)||!ok()) return;
-    var go=async function(){ try{ var sw=await navigator.serviceWorker.ready; var tok=await firebase.messaging().getToken({vapidKey:R.cfg.vapidKey,serviceWorkerRegistration:sw}); if(tok) await R.db.ref('fcmTokens/customer/'+id+'/'+tok).set(Date.now()) }catch(e){ console.warn('push',e) } };
-    if(Notification.permission==='granted') return go();
-    if(Notification.permission==='default'){ var h=function(){ removeEventListener('click',h); Notification.requestPermission().then(function(p){ if(p==='granted') go() }) }; addEventListener('click',h) }
+    if(!id||!('Notification' in window)||!ok()) return;
+    key().then(function(k){ if(k) ask(async function(){ try{ var t=await token(); if(t) await V().pushOrder(id,t) }catch(e){ console.warn('push',e) } }) });
   };
+  R.pushRetry=function(){ if(last) { var l=last; cur=null; R.pushInit(l[0],l[1]) } };
   R.pushInit=function(role,user){
-    if(!user||!R.cfg.vapidKey||!('Notification' in window)) return;
+    last=[role,user];
+    if(!user||!('Notification' in window)) return;
     if(cur&&cur.uid===user.uid&&cur.role===role) return;
-    if(Notification.permission==='granted') return reg(role,user);
-    if(Notification.permission==='default'&&!wait){ wait=true; var h=function(){ removeEventListener('click',h); Notification.requestPermission().then(function(p){ wait=false; if(p==='granted') reg(role,user) }) }; addEventListener('click',h) }
+    key().then(function(k){ if(k) ask(async function(){ try{ var t=await token(); if(!t) return; await V().pushRegister(role,t); cur={role:role,uid:user.uid,token:t} }catch(e){ console.warn('push',e) } }) });
   };
   // buang token sebelum log keluar supaya telefon ini tak terima push akaun lama
   if(!R.auth) return;   // halaman pelanggan tak muat modul auth
   var os=R.auth.signOut.bind(R.auth);
-  R.auth.signOut=async function(){ try{ if(cur){ await R.db.ref('fcmTokens/'+cur.role+'/'+cur.uid+'/'+cur.token).remove(); try{ await firebase.messaging().deleteToken() }catch(e){} cur=null } }catch(e){} return os() };
+  R.auth.signOut=async function(){ try{ if(cur){ await V().pushUnregister(cur.token); try{ await firebase.messaging().deleteToken() }catch(e){} cur=null } }catch(e){} return os() };
 })();
 
 
@@ -275,25 +300,41 @@
   window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dip=window.__dip=e; var b=document.getElementById('rkgGo'); if(b) b.style.display='block'; });
   function standalone(){ try{ return ['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches})||navigator.standalone===true }catch(e){ return false } }
   var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+
+/* Pelayar Android bukan Chrome (pelayar bawaan telefon, Opera, UC, Mi, HeyTap, dalam-app) tidak menyokong Pasang app → buka halaman yang sama dalam Chrome. */
+window.RKB_notChrome=function(){ var u=navigator.userAgent; if(!/Android/i.test(u)) return false; if(/SamsungBrowser|EdgA/i.test(u)) return false; return !/Chrome\/\d+/.test(u)||/OPR|OPX|UCBrowser|MiuiBrowser|HeyTapBrowser|OppoBrowser|VivoBrowser|HuaweiBrowser|YaBrowser|Phoenix|; wv\)|FBAN|FBAV|Instagram|Line\//i.test(u)||/Version\/[\d.]+ Chrome/.test(u); };
+window.RKB_openChrome=function(){ var l=location; location.href='intent://'+l.host+l.pathname+l.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(l.href)+';end'; };
   R.gateInstall=function(appName){
     var mode=R.cfg.customerInstall; if(mode===false||mode==='off') return;
     if(standalone()) return;
     try{ if(sessionStorage.getItem('rkb_skip_install')==='1') return }catch(e){}
     var hard=(mode===true||mode==='hard');
+    var K=/vendor/i.test(appName)?'v':/rider/i.test(appName)?'r':/admin/i.test(appName)?'a':'c';
+    var C={
+      v:{i:'🏪',h:'Kedai anda boleh terima pesanan walaupun anda sibuk di dapur.',p:'Pesanan melalui WhatsApp mudah terlepas — mesej bertimbun, alamat tak jelas, pelanggan tertunggu.',a:'Satu pesanan terlepas, pelanggan beralih ke kedai lain… dan mungkin tidak kembali.',r:'Ramai peniaga kecil rasa begini — semua kena buat sendiri.',s0:'Dengan app MYRIDERKU Vendor:',s:['🔔 Pesanan baharu berbunyi terus di telefon','🛵 Rider tempatan ambil & hantar untuk anda','📊 Jualan & bayaran direkod kemas'],cta:'Pasang & mula terima pesanan'},
+      r:{i:'🛵',h:'Masa lapang anda boleh jadi pendapatan hari ini.',p:'Tunggu job dalam group WhatsApp — siapa cepat dia dapat, selalu terlepas.',a:'Minyak habis berpusing, tapi job tak kunjung tiba.',r:'Ramai rider pernah rasa begini. Anda tidak keseorangan.',s0:'Dengan app MYRIDERKU Rider:',s:['🔔 Job berdekatan berbunyi terus di telefon','🗺️ Lokasi ambil & hantar jelas','💰 Upah & wallet direkod telus, tip 100% milik anda'],cta:'Pasang & mula terima job'},
+      a:{i:'🛡️',h:'Pasang app MYRIDERKU Admin',p:'Amaran pesanan, bayaran dan tuntutan perlu sampai segera.',a:'Jika terlepas, pelanggan, rider dan kedai yang menunggu.',r:'Semua pasukan sokongan pernah melaluinya.',s0:'Dengan app Admin dipasang:',s:['🔔 Amaran terus di telefon','⚡ Buka lebih pantas dari skrin utama'],cta:'Pasang app Admin'},
+      c:{i:'🛍️',h:'Barang sampai ke pintu, anda kekal selesa di rumah.',p:'Nak beli sesuatu, tapi kena keluar, cari parking dan beratur.',a:'Masa terbuang, badan penat — kadang-kadang kedai dah tutup bila sampai.',r:'Kita semua pernah begitu.',s0:'Dengan app MYRIDERKU:',s:['🏪 Pesan dari kedai tempatan berdekatan','📍 Jejak rider secara langsung','🔔 Notifikasi setiap status pesanan'],cta:'Pasang & pesan sekarang'}
+    }[K];
     var g=document.createElement('div'); g.id='rkGate';
-    g.style.cssText='position:fixed;inset:0;z-index:9000;background:linear-gradient(160deg,#075b35,#168447 70%,#54ad62);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
+    g.style.cssText='position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#4A0B13,#6B0F1B 62%,#9B0D1B);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
     var help=ios?'Tekan ikon <b>Kongsi ⬆️</b> di Safari, pilih <b>Tambah ke Skrin Utama</b>, kemudian buka app dari skrin utama.':'Tekan butang <b>Pasang app</b> di bawah. Kalau tak keluar: tekan <b>⋮</b> di Chrome, pilih <b>Pasang app</b> / <b>Tambah ke skrin utama</b>.';
-    g.innerHTML='<div style="background:#fff;color:#173126;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:system-ui,-apple-system,Segoe UI,sans-serif">'
-      +'<div style="font-size:48px">📲</div>'
-      +'<div style="font-size:21px;font-weight:800;margin:6px 0">Pasang app '+appName+'</div>'
-      +'<div style="color:#52665a;line-height:1.6;font-size:14.5px;margin-bottom:14px">Lebih laju, jejak order masa nyata dan terima notifikasi terus dari skrin utama. Percuma, tak guna ruang telefon banyak.</div>'
-      +'<div id="rkgHelp" style="background:#eaf6ec;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.55;color:#075b35;margin-bottom:14px">'+help+'</div>'
-      +'<button id="rkgGo" type="button" style="display:'+(ios?'none':'block')+';width:100%;min-height:50px;border:0;border-radius:16px;background:linear-gradient(135deg,#1b9852,#08713e);color:#fff;font:inherit;font-weight:800;font-size:17px">Pasang app</button>'
-      +(hard?'':'<button id="rkgSkip" type="button" style="margin-top:12px;width:100%;background:#fff;border:2px solid #168447;border-radius:16px;color:#075b35;font:inherit;font-weight:800;font-size:15px;min-height:48px">Teruskan di pelayar ›</button>')
+    g.innerHTML='<div style="background:#fff;color:#31171A;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:system-ui,-apple-system,Segoe UI,sans-serif">'
+      +'<div style="font-size:44px;line-height:1">'+C.i+'</div>'
+      +'<div style="font-size:22px;font-weight:900;line-height:1.25;margin:10px 0 8px;letter-spacing:-.01em">'+C.h+'</div>'
+      +'<div style="text-align:left;color:#475467;line-height:1.55;font-size:14.5px;margin-bottom:12px">'
+        +'<p style="margin:0 0 7px">'+C.p+'</p><p style="margin:0 0 7px">'+C.a+'</p><p style="margin:0 0 9px;color:#667085;font-style:italic">'+C.r+'</p>'
+        +'<div style="background:#F0FAF4;border:1px solid #CDEBD8;border-radius:14px;padding:10px 12px;color:#14532D"><b>'+C.s0+'</b><ul style="margin:6px 0 0;padding-left:18px">'+C.s.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'
+      +'</div>'
+      +'<button id="rkgGo" type="button" style="display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;font:inherit;font-weight:900;font-size:17px;box-shadow:0 10px 22px rgba(200,16,46,.3)">'+(ios?'Lihat cara pasang':window.RKB_notChrome()?'🌐 Buka dalam Chrome untuk pasang':C.cta)+'</button>'
+      +'<div style="font-size:12.5px;color:#667085;margin-top:7px">✓ Percuma &nbsp;✓ Tiada yuran pendaftaran</div>'
+      +'<div id="rkgHelp" style="background:#FDECEE;border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:#4A0B13;margin-top:12px">'+help+'</div>'
+      +(hard?'':'<button id="rkgSkip" type="button" style="margin-top:12px;width:100%;background:#fff;border:2px solid #D3122A;border-radius:16px;color:#4A0B13;font:inherit;font-weight:800;font-size:15px;min-height:48px">Teruskan di pelayar ›</button>')
       +'</div>';
     document.body.appendChild(g);
-    var go=g.querySelector('#rkgGo'); if(!ios) go.style.display='block';
-    go.onclick=function(){ if(!dip){ g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #168447'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
+    var go=g.querySelector('#rkgGo');
+    if(!ios&&window.RKB_notChrome()) g.querySelector('#rkgHelp').innerHTML='Pelayar ini tidak menyokong pemasangan app. Tekan butang di atas untuk buka dalam <b>Google Chrome</b>, kemudian tekan <b>Pasang</b>. Tiada Chrome? Pasang <b>Google Chrome</b> dari Play Store dahulu.';
+    go.onclick=function(){ if(!ios&&window.RKB_notChrome()){ window.RKB_openChrome(); return; } dip=dip||window.__dip; if(!dip){ if(window.MRKInstall) MRKInstall.open(); else g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #D3122A'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
     var sk=g.querySelector('#rkgSkip'); if(sk) sk.onclick=function(){ try{ sessionStorage.setItem('rkb_skip_install','1') }catch(e){} g.remove() };
     window.addEventListener('appinstalled',function(){ g.querySelector('#rkgHelp').innerHTML='✅ Dah dipasang! Tutup halaman ini dan buka app dari skrin utama.'; go.style.display='none'; if(sk) sk.style.display='none' });
   };
@@ -302,11 +343,92 @@
       if(document.getElementById('rkTabs')) return;
       var h=document.querySelector('.hd')||document.querySelector('header'); if(!h) return;
       var last=''; try{ last=localStorage.getItem('rkb-last')||'' }catch(e){}
-      var t=[['tempah','🛵','Tempah','customer.html'],['kedai','🏪','Kedai','customer-shop.html'],['jejak','📍','Jejak',last?('customer-track.html?id='+encodeURIComponent(last)):'']];
-      var n=document.createElement('nav'); n.id='rkTabs'; n.className='rkt'; n.setAttribute('aria-label','Navigasi utama');
+      var I=function(d){return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px">'+d+'</svg>'};
+      var t=[['tempah',I('<rect x="2" y="7" width="13" height="10" rx="1.5"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>'),'Tempah','customer.html'],['kedai',I('<path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/>'),'Kedai','customer-shop.html'],['jejak',I('<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>'),'Jejak',last?('customer-track.html?id='+encodeURIComponent(last)):''],['komuniti',I('<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),'Komuniti','komuniti.html'],['akaun',I('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),'Profil','akaun.html']];
+      if(!document.getElementById('rktS')){ var st=document.createElement('style'); st.id='rktS'; st.textContent='html body .rkt.r5{gap:4px;padding:6px 6px}html body .rkt.r5 a,html body .rkt.r5 .off{flex-direction:column;gap:1px;min-height:50px;font-size:11.5px;padding:3px 2px;border-radius:12px;min-width:0}html body .rkt.r5 a>span,html body .rkt.r5 .off>span{line-height:1}'; document.head.appendChild(st); }
+      var n=document.createElement('nav'); n.id='rkTabs'; n.className='rkt r5'; n.setAttribute('aria-label','Navigasi utama');
       n.innerHTML=t.map(function(x){ var on=x[0]===active; return x[3]?'<a href="'+x[3]+'" class="'+(on?'on':'')+'"'+(on?' aria-current="page"':'')+'><span>'+x[1]+'</span>'+x[2]+'</a>':'<span class="off" title="Belum ada tempahan"><span>'+x[1]+'</span>'+x[2]+'</span>' }).join('');
       h.insertAdjacentElement('afterend',n);
+      /* Tekan tab halaman semasa: jangan muat semula halaman yang sama — terus ke kandungan utama (cth. Tempah → borang tempahan) */
+      var cur=n.querySelector('a.on'); if(cur) cur.addEventListener('click',function(e){ e.preventDefault();
+        if(typeof window.RKTabSame==='function'){ try{ window.RKTabSame(); return; }catch(_){} }
+        window.scrollTo({top:0,behavior:'smooth'}); });
     }
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
   };
+})();
+
+/* ===== Butang terapung "Pasang app" (Pelanggan) — TIDAK memaksa =====
+   Pelanggan boleh terus guna di pelayar. Butang kecil di penjuru bawah; tekan → tawaran pasang asli (Android/Chrome)
+   atau arahan ringkas (iPhone / Chrome tanpa tawaran). ✕ menyembunyikan selama 7 hari. Tiada butang bila app sudah dipasang. */
+(function(){
+  var R=window.RKB; if(!R) return;
+  var dip=window.__dip||null;
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); dip=window.__dip=e; });
+  function standalone(){ try{ return ['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches})||navigator.standalone===true }catch(e){ return false } }
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream, KEY='rkb_fab_x2'; /* x2: dipaparkan semula selepas app dipindah ke folder sendiri (c/ r/ v/ a/) */
+  var UA=navigator.userAgent, crios=/CriOS/i.test(UA), inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//i.test(UA);
+  var SHR='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  R.installFab=function(appName){
+    return; /* diganti mrk-install.js (butang terapung bersatu untuk semua app) */
+    if(standalone()) return;
+    try{ if(+localStorage.getItem(KEY)>Date.now()) return }catch(e){}
+    function build(){
+      if(document.getElementById('rkFab')) return;
+      var st=document.createElement('style'); st.id='rkFabS';
+      st.textContent='#rkFab{position:fixed;right:14px;bottom:calc(var(--fabb,16px) + env(safe-area-inset-bottom));z-index:2400;display:flex;align-items:center;gap:2px;background:#4A0B13;color:#fff;border-radius:999px;box-shadow:0 6px 18px rgba(74,11,19,.28);font:600 13.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;transition:bottom .2s,opacity .2s}'
+        +'#rkFab button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;min-height:44px}'
+        +'#rkFab .go{display:flex;align-items:center;gap:7px;padding:0 6px 0 14px}#rkFab .go svg{width:18px;height:18px}'
+        +'#rkFab .x{width:34px;padding:0 10px 0 4px;opacity:.7;font-size:15px}'
+        +'#rkFabH{position:fixed;inset:0;z-index:9500;background:rgba(5,12,24,.55);display:flex;align-items:flex-end;justify-content:center}'
+        +'#rkFabH .sh{background:#fff;color:#101828;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}'
+        +'#rkFabH b.t{display:block;font-size:17px;margin-bottom:6px}#rkFabH ol{margin:10px 0 14px;padding-left:20px;color:#344054}#rkFabH li{margin:4px 0}'
+        +'#rkFabH .ok{width:100%;min-height:46px;border:0;border-radius:10px;background:#4A0B13;color:#fff;font:inherit;font-weight:600}';
+      document.head.appendChild(st);
+      var f=document.createElement('div'); f.id='rkFab'; f.setAttribute('role','group'); f.setAttribute('aria-label','Pasang app');
+      f.innerHTML='<button class="go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Pasang app</button><button class="x" type="button" aria-label="Sembunyikan butang pasang app">✕</button>';
+      document.body.appendChild(f);
+      function gone(){ f.remove(); clearInterval(tm); }
+      f.querySelector('.x').onclick=function(){ try{ localStorage.setItem(KEY,String(Date.now()+7*864e5)) }catch(e){} gone(); };
+      f.querySelector('.go').onclick=function(){
+        if(dip){ var d=dip; d.prompt(); (d.userChoice||Promise.resolve()).then(function(c){ dip=window.__dip=null; if(c&&c.outcome==='accepted') gone(); }).catch(function(){}); return; }
+        var h=document.createElement('div'); h.id='rkFabH';
+        h.innerHTML='<div class="sh" role="dialog" aria-modal="true" aria-label="Cara pasang app"><b class="t">Pasang '+appName+' di telefon</b>Buka terus dari skrin utama, lebih laju dan boleh terima notifikasi order.'
+          +(ios&&inapp?'<ol><li>Anda sedang membuka pautan dalam app lain (WhatsApp/Facebook/Instagram). Tekan <b>⋯</b> atau ikon kompas, pilih <b>Buka dalam Safari</b>.</li><li>Di Safari, tekan ikon <b>Kongsi</b> '+SHR+' di bawah skrin.</li><li>Pilih <b>Tambah ke Skrin Utama</b>, kemudian <b>Tambah</b>.</li></ol>'
+           :ios?'<ol><li>Tekan ikon <b>Kongsi</b> '+SHR+' '+(crios?'di atas, sebelah alamat (Chrome)':'di bawah skrin (Safari)')+'.</li><li>Skrol ke bawah, pilih <b>Tambah ke Skrin Utama</b>.</li><li>Tekan <b>Tambah</b>. Ikon MYRIDERKU muncul di skrin utama.</li></ol><small style="color:#667085">Notifikasi pesanan di iPhone berfungsi selepas app ditambah ke Skrin Utama (iOS 16.4 ke atas).</small>'
+               :'<ol><li>Tekan menu <b>⋮</b> di penjuru atas Chrome.</li><li>Pilih <b>Pasang app</b> atau <b>Tambah ke skrin utama</b>.</li></ol>')
+          +'<button class="ok" type="button">Faham</button></div>';
+        h.onclick=function(e){ if(e.target===h||e.target.classList.contains('ok')) h.remove(); };
+        document.body.appendChild(h);
+      };
+      window.addEventListener('appinstalled',gone);
+      // Elak menutup bar/butang tetap di bawah skrin (cth butang Tempah atau navigasi bawah)
+      function place(){ var y=innerHeight-4, el=document.elementFromPoint(innerWidth/2,y), off=16;
+        for(var e=el;e&&e!==document.body;e=e.parentElement){ if(e===f) break; var p=getComputedStyle(e).position; if(p==='fixed'||p==='sticky'){ var r=e.getBoundingClientRect(); if(r.bottom>=innerHeight-6&&r.height<innerHeight*.5){ off=Math.round(innerHeight-r.top+12); } break; } }
+        f.style.setProperty('--fabb',off+'px'); }
+      place(); var tm=setInterval(place,1200); addEventListener('resize',place);
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
+  };
+})();
+
+/* ===== Simpan QR bayaran ke galeri (pelanggan bayar guna telefon yang sama) =====
+   Butang [data-sqr] mengambil <img> QR terdekat sebelum butang. */
+(function(){
+  if(window.__mrkSqr) return; window.__mrkSqr=1;
+  var st=document.createElement('style'); st.textContent='.mrk-sqr{display:block;width:100%;max-width:280px;margin:10px auto 4px;min-height:46px;border:0;border-radius:12px;background:#D3122A;color:#fff;font-weight:800;font-size:15px;cursor:pointer}.mrk-sqr:disabled{opacity:.7}.mrk-sqrn{font-size:12.5px;line-height:1.45;text-align:center;opacity:.85;margin:0 auto 6px;max-width:320px}';
+  (document.head||document.documentElement).appendChild(st);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-sqr]'); if(!b) return; e.preventDefault();
+    var box=b.parentNode, im=null, n=b.previousElementSibling;
+    while(n&&!im){ im=n.tagName==='IMG'?n:(n.querySelector&&n.querySelector('img')); n=n.previousElementSibling; }
+    if(!im&&box) im=box.querySelector('img'); if(!im||!im.src) return;
+    var url=im.src, nm='QR-MYRIDERKU.png', old=b.textContent; b.disabled=true; b.textContent='⏳ Menyimpan…';
+    var done=function(ok){ b.disabled=false; b.textContent=ok?'✓ QR disimpan — buka app bank → Scan → 🖼️ Galeri':'Tekan lama gambar QR → Simpan imej'; };
+    fetch(url).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(bl){
+      var f=null; try{ f=new File([bl],nm,{type:bl.type||'image/png'}); }catch(_){}
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad/i.test(navigator.userAgent)) return navigator.share({files:[f],title:'QR MYRIDERKU'}).then(function(){done(true)},function(){done(false)});
+      var u=URL.createObjectURL(bl), a=document.createElement('a'); a.href=u; a.download=nm; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u)},4000); done(true);
+    }).catch(function(){ done(false); });
+  });
 })();

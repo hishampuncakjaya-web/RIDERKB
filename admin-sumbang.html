@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Sumbang Hidangan &amp; Titik Ambil</title>
+<style>
+:root{--red:#D3122A;--gold:#E9B949;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#ebe3df;--bg:#F6F2EE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.mut{color:var(--mut);font-size:12px}.hide{display:none!important}
+.btn{border:0;border-radius:9px;padding:8px 12px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px}.btn.r{background:var(--red)}.btn.w{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.4}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:700 12.5px system-ui;color:var(--navy);cursor:pointer}.tabs button.on{background:var(--navy);color:#fff}
+.sev-crit{border-left:4px solid var(--red)}.sev-warn{border-left:4px solid #F79009}.sev-info{border-left:4px solid #98A2B3}.grp{font:800 13px system-ui;margin:14px 0 6px;color:var(--navy)}.lk{display:inline-block;margin-right:10px;font-weight:700;font-size:12.5px;color:var(--red);background:none;border:0;cursor:pointer;padding:0;text-decoration:none}
+.lay{display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}@media(max-width:820px){.sev-crit{border-left:4px solid var(--red)}.sev-warn{border-left:4px solid #F79009}.sev-info{border-left:4px solid #98A2B3}.grp{font:800 13px system-ui;margin:14px 0 6px;color:var(--navy)}.lk{display:inline-block;margin-right:10px;font-weight:700;font-size:12.5px;color:var(--red);background:none;border:0;cursor:pointer;padding:0;text-decoration:none}
+.lay{grid-template-columns:1fr}}
+.row{padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}.row.on{border-color:var(--navy);box-shadow:0 0 0 2px #4A0B1322}.row.late{border-left:4px solid var(--red)}
+.row b{font-size:13.5px}.row .l{font-size:12.5px;color:var(--mut);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-block;font:800 10.5px system-ui;border-radius:20px;padding:2px 8px;margin-left:4px;background:#EEF1F6;color:var(--navy)}.pill.late{background:#FEE4E2;color:#B42318}
+.m{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:8px 0;white-space:pre-wrap}.m.admin{border-color:var(--red)}.m small{display:block;color:var(--mut);font-size:11px}
+.im{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.im img{width:90px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:14px system-ui}textarea{min-height:90px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:13px}.kv span{color:var(--mut)}.er{color:var(--red);font-size:12.5px;margin-top:6px}
+.thumb{width:70px;height:70px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.grid3 input{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px}
+.kpi{font:800 22px system-ui;color:var(--navy)}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="myriderku-console-2027.css?v=1">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>🤲 Sumbang Hidangan</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="warn">Daftar <b>penerima yang telah disahkan</b> sahaja (lawat / hubungi dahulu). Pelanggan memilih penerima semasa checkout kedai; Rider menghantar ke lokasi berdaftar. Had sehari mengelak lambakan makanan.</div>
+    <style>.lc{margin:12px 0;border:1px solid #EADFD9;border-radius:14px;background:#fff}.lc>summary{cursor:pointer;list-style:none;padding:13px 14px;font:800 15px Inter,system-ui,sans-serif;color:#4A0B13;display:flex;align-items:center;gap:6px}.lc>summary::-webkit-details-marker{display:none}.lc>summary::after{content:"▾";margin-left:auto;transition:transform .2s}.lc[open]>summary::after{transform:rotate(180deg)}.lc>.lc-b{padding:0 14px 14px}.lc .mut{font-weight:500}</style><details class="lc" id="fBox"><summary id="fT">➕ Tambah penerima</summary><div class="lc-b"><input type="hidden" id="pI">
+      <label>Nama<input id="pN" maxlength="80"></label><label>Jenis<select id="pJ"></select></label><label>Alamat penuh<input id="pA" maxlength="200"></label>
+      <label>Lat<input id="pLa" inputmode="decimal"></label><label>Lng<input id="pLn" inputmode="decimal"></label><label>Telefon wakil (untuk Rider)<input id="pT" type="tel"></label>
+      <label>Had hidangan sehari<input id="pH" type="number" min="1" max="500" value="30"></label><label><input type="checkbox" id="pO" checked style="width:auto"> Aktif</label>
+      <button class="btn" id="pGo" type="button">Simpan</button><div class="er" id="pE"></div></div></details>
+    <h3 style="margin:16px 2px 6px">🏠 Penerima berdaftar</h3><div id="lst"></div>
+    <details class="lc"><summary>🤲 Penaja <span class="mut" id="pjN"></span></summary><div class="lc-b"><input id="pjQ" placeholder="Cari nama / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px"><div id="pjL" class="mut">Memuatkan…</div></div></details>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=174"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin'), L=[];
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var A=function(op,d){ return V.sumbang(op,d||{}).then(function(r){return r.data}); };
+  function load(){ return A('a_senarai').then(function(r){ L=r.list; $('pJ').innerHTML=r.jenis.map(function(j){return '<option>'+esc(j)+'</option>'}).join('');
+    $('lst').innerHTML=L.length?L.map(function(p){ return '<div class="row" style="cursor:default" data-id="'+esc(p.id)+'"><b>'+esc(p.nama)+'</b> · '+esc(p.jenis)+(p.on===false?' · <b>TIDAK AKTIF</b>':'')+'<div class="l">'+esc(p.alamat)+' · had '+p.had+'/hari</div><div class="l">30 hari: <b>'+p.bil30+'</b> hidangan · RM'+(+p.rm30).toFixed(2)+' · '+p.penderma30+' penderma</div><button class="btn g" data-e="1" type="button">Ubah</button> <button class="btn" data-pr="1" type="button">👤 Profil</button></div>'; }).join(''):'<div class="card mut">Belum ada penerima.</div>';
+  }).catch(function(e){ $('lst').innerHTML='<div class="card er">'+esc(e.message)+'</div>'; }); }
+  $('lst').onclick=function(e){ var pr=e.target.closest('[data-pr]'); if(pr){ prProfil(pr.closest('[data-id]').dataset.id); return; } var b=e.target.closest('[data-e]'); if(!b) return; var p=L.find(function(x){return x.id===b.closest('[data-id]').dataset.id}); if(!p) return;
+    $('pI').value=p.id; $('pN').value=p.nama; $('pJ').value=p.jenis; $('pA').value=p.alamat; $('pLa').value=p.lat; $('pLn').value=p.lng; $('pT').value=p.tel||''; $('pH').value=p.had; $('pO').checked=p.on!==false; $('fT').textContent='✏️ Ubah penerima'; $('fBox').open=true; scrollTo(0,0); };
+  $('pGo').onclick=function(){ var b=this; b.disabled=true; $('pE').textContent='';
+    A('a_simpan',{id:$('pI').value,nama:$('pN').value,jenis:$('pJ').value,alamat:$('pA').value,lat:+$('pLa').value,lng:+$('pLn').value,tel:$('pT').value,had:+$('pH').value,on:$('pO').checked})
+      .then(function(){ b.disabled=false; $('pI').value=''; $('fT').textContent='➕ Tambah penerima'; $('fBox').open=false; ['pN','pA','pLa','pLn','pT'].forEach(function(i){$(i).value=''}); load(); })
+      .catch(function(er){ b.disabled=false; $('pE').textContent=er.message; }); };
+  /* 👤 Penaja Sumbang Hidangan: senarai + profil — baca sahaja (sumbang a_penaja). */
+  var PJ=[], R2=function(n){return 'RM'+(+n||0).toFixed(2)}, DT=function(t){ return t?new Date(t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'-'; };
+  function pjDraw(){ var q=($('pjQ').value||'').toLowerCase(), X=PJ.filter(function(x){ return [x.name,x.phone,x.shop].join(' ').toLowerCase().indexOf(q)>=0; });
+    $('pjL').innerHTML=X.length?X.map(function(x){ return '<div class="row" style="cursor:default;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+esc(x.name?String(x.name).toUpperCase():'(tiada nama)')+'</b>'+(x.shop?' · 🏪 '+esc(x.shop):'')+'<div class="l">'+x.n+' hidangan · '+R2(x.rm)+' · '+x.penerima+' penerima · terakhir '+DT(x.last)+'</div></div><button class="btn g" data-pj="'+esc(x.uid)+'" type="button">👤 Profil</button></div>'; }).join(''):'<div class="mut">Belum ada penaja.</div>'; }
+  function pjLoad(){ return A('a_penaja').then(function(r){ PJ=r.list||[]; $('pjN').textContent='('+(r.total||0)+')'; pjDraw(); }).catch(function(e){ $('pjL').textContent='Tidak dapat memuatkan: '+e.message; }); }
+  /* 🏠 Profil penerima — baca sahaja (sumbang a_penerima). */
+  function prProfil(id){
+    var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="mut">Memuatkan…</div></div>';
+    d.onclick=function(e){ if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d);
+    var row=function(k,v){ return '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">'+k+'</span><b style="text-align:right;word-break:break-word">'+v+'</b></div>'; };
+    var li=function(a,b){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between;gap:8px"><span>'+a+'</span><b>'+b+'</b></div>'; }, YMD=function(y){ return y.slice(6,8)+'/'+y.slice(4,6)+'/'+y.slice(0,4); };
+    A('a_penerima',{id:id}).then(function(x){ var p=x.p, ph=String(p.tel||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
+      d.firstChild.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🏠 '+esc(p.nama)+'</b><button class="btn" data-x="1" type="button">✕ Tutup</button></div>'
+       +'<div class="mut" style="margin:6px 0 8px">'+esc(p.jenis)+' · '+(p.on?'● Aktif':'○ Tidak aktif')+'</div>'
+       +row('Alamat',esc(p.alamat||'-'))+row('Telefon',esc(p.tel||'-'))+row('Had sehari',p.had+' hidangan')+row('Hari ini',x.hariIni+' / '+p.had)
+       +row('Jumlah diterima',x.n+' hidangan · '+R2(x.rm))+row('Penderma berbeza',x.penderma)+row('Pertama',DT(x.first))+row('Terakhir',DT(x.last))
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(p.tel)+'" style="text-decoration:none">📞 Panggil</a><a class="btn g" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+(p.lat&&p.lng?'<a class="btn" href="https://www.google.com/maps?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener" style="text-decoration:none">📍 Peta</a>':'')+'</div>'
+       +'<b>🤲 Penaja teratas</b>'+(x.penaja.length?x.penaja.map(function(a){ return li(esc(String(a.nama).toUpperCase()),a.n+' · '+R2(a.rm)); }).join(''):'<div class="mut">-</div>')
+       +'<b style="display:block;margin-top:10px">🏪 Kedai yang menyediakan</b>'+(x.kedai.length?x.kedai.map(function(k){ return li(esc(k.k),k.n+' hidangan'); }).join(''):'<div class="mut">-</div>')
+       +'<b style="display:block;margin-top:10px">📅 Hidangan setiap hari (14 hari terkini)</b>'+(x.hari.length?x.hari.map(function(h){ return li(YMD(h.ymd),h.n+' / '+p.had); }).join(''):'<div class="mut">-</div>')
+       +'<b style="display:block;margin-top:10px">🧾 Sejarah tajaan (30 terkini)</b>'+(x.sejarah.length?x.sejarah.map(function(h){ return li(esc(String(h.nama).toUpperCase())+' · '+esc(h.kedai)+'<br><small>'+DT(h.at)+'</small>',R2(h.total)); }).join(''):'<div class="mut">-</div>');
+    }).catch(function(e){ d.firstChild.innerHTML='<div class="er">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
+  }
+  function pjProfil(u){
+    var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="mut">Memuatkan…</div></div>';
+    d.onclick=function(e){ if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d);
+    var row=function(k,v){ return '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">'+k+'</span><b style="text-align:right;word-break:break-word">'+v+'</b></div>'; };
+    A('a_penaja',{uid:u}).then(function(x){ var w=x.who||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
+      d.firstChild.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🤲 '+esc(w.name?String(w.name).toUpperCase():'Penaja')+'</b><button class="btn" data-x="1" type="button">✕ Tutup</button></div>'
+       +'<div class="mut" style="margin:6px 0 8px">'+esc((w.roles||[]).join(', ')||'-')+'</div>'
+       +row('Telefon',esc(w.phone||'-'))+row('E-mel',esc(w.email||'-'))+(w.shop?row('Kedai Vendor',esc(w.shop)):'')
+       +row('Jumlah tajaan',x.n+' hidangan · '+R2(x.rm))+row('Taja pertama',DT(x.first))+row('Taja terakhir',DT(x.last))
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn g" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
+       +'<b>🏠 Penerima yang ditaja</b>'+(x.penerima.length?x.penerima.map(function(p){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between"><span>'+esc(p.nama)+(p.jenis?' · '+esc(p.jenis):'')+'</span><b>'+p.n+' · '+R2(p.rm)+'</b></div>'; }).join(''):'<div class="mut">-</div>')
+       +'<b style="display:block;margin-top:10px">🧾 Sejarah tajaan</b>'+(x.sejarah.length?x.sejarah.map(function(h){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between"><span>'+esc(h.penerima)+' · '+esc(h.kedai)+'<br><small>'+DT(h.at)+'</small></span><b>'+R2(h.total)+'</b></div>'; }).join(''):'<div class="mut">-</div>');
+    }).catch(function(e){ d.firstChild.innerHTML='<div class="er">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
+  }
+  $('pjQ').oninput=pjDraw; $('pjL').onclick=function(e){ var b=e.target.closest('[data-pj]'); if(b) pjProfil(b.dataset.pj); };
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); pjLoad();
+  });
+})();
+</script>
+<script src="mrk-laci-hp.js?v=5"></script><script src="mrk-laci-admin2.js?v=2"></script>
+</body></html>

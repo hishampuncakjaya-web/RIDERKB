@@ -1,0 +1,310 @@
+/* 🎬 Skrip Video AI (Dis 2026) — PERCUMA & AUTO. Struktur Hook → Masalah → Penyelesaian → CTA.
+   Disusun dengan templat DALAM telefon (tiada panggilan AI, kos sifar kepada MYRIDERKU).
+   Hasil: (1) prompt video lengkap untuk Google Flow / Gemini / Meta AI (akaun pengguna sendiri),
+          (2) skrip dialog Bahasa Melayu, (3) kapsyen + hashtag, (4) terus jadi Video Kilat.
+   Tiada harga, tiada dakwaan palsu. Suis Admin: videoKilat. API: MRKSkrip.open({role, nama, kat}) */
+(function (g, d) {
+  'use strict';
+  if (g.MRKSkrip) return;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  /* Bank ayat ikut kategori. {N} = nama produk/kedai. Setiap jana memilih gabungan berbeza (tidak berulang berturut). */
+  var K = {
+    makanan: { l: '🍛 Makanan', v: 'delicious local Malaysian food, steam rising, close-up',
+      a: ['Dah lapar, anak merengek, nak keluar pula hujan lebat…', 'Sampai kedai, makanan dah habis. Penat je pergi.'], r: ['Kita semua pernah lalui malam macam ni, kan?', 'Ramai je yang sama — kerja penat, nak makan sedap.'], h: ['Lapar tengah malam, tapi malas nak keluar?', 'Ni rahsia makan sedap tanpa beratur!', 'Korang pernah rasa {N}? Serius, jangan skip!', 'Hujan lebat, perut berbunyi… apa nak buat?'],
+      m: ['Kedai jauh, parking susah, beratur pula lama.', 'Nak masak dah penat, order luar mahal caj macam-macam.', 'Teringin makan sedap, tapi tak sempat keluar rumah.'],
+      p: ['Sekarang boleh pesan {N} terus dalam MYRIDERKU — rider tempatan hantar sampai depan pintu.', 'Buka MYRIDERKU, pilih {N}, tekan pesan. Siap! Rider kawasan sendiri yang hantar.', '{N} dah ada dalam MYRIDERKU. Panas-panas sampai rumah.'] },
+    runcit: { l: '🛒 Runcit', v: 'neat local grocery items, fresh produce, everyday household goods',
+      a: ['Masakan dah separuh jalan, bahan pula tak cukup.', 'Kena berhenti masak, bersiap, redah jalan sesak.'], r: ['Mesti korang pernah kena juga, kan?', 'Semua mak-mak faham situasi ni.'], h: ['Barang dapur habis waktu nak masak?', 'Stop! Jangan keluar rumah semata-mata nak beli gula.', 'Ni cara paling senang beli barang dapur.'],
+      m: ['Nak ke kedai kena bersiap, panas, jalan sesak.', 'Lupa beli satu barang, kena patah balik lagi.', 'Anak kecil di rumah, susah nak keluar.'],
+      p: ['{N} kini dalam MYRIDERKU — senaraikan barang, rider tempatan belikan & hantar.', 'Pesan {N} melalui MYRIDERKU, terus sampai ke rumah.'] },
+    fesyen: { l: '👕 Fesyen', v: 'stylish modest Malaysian fashion, outfit try-on, mirror shot',
+      a: ['Majlis dah dekat, baju masih belum ada.', 'Dah beli, sampai lambat pula — tak sempat pakai.'], r: ['Ramai yang alami benda sama setiap musim raya.', 'Korang pun pernah, kan?'], h: ['Outfit raya / kenduri belum ada lagi?', 'Ni pilihan baju yang ramai tanya!', 'Nak nampak kemas tapi bajet terhad?'],
+      m: ['Pusing mall penat, saiz pula tak ada.', 'Beli online jauh, lama sampai.'],
+      p: ['{N} ada dalam MYRIDERKU — kedai tempatan, sampai lebih cepat.', 'Dapatkan {N} melalui MYRIDERKU, rider tempatan hantar terus.'] },
+    kecantikan: { l: '💄 Kecantikan', v: 'clean skincare and beauty products on a vanity, soft light',
+      a: ['Dah habis stok, rutin pula tergendala.', 'Nak keluar beli, masa pula tak ada.'], r: ['Ramai yang sibuk macam kita.', 'Kita semua nak yang mudah, kan?'], h: ['Rutin penjagaan diri korang macam mana?', 'Barang penjagaan diri habis, nak keluar malas?'],
+      m: ['Kedai jauh, kena cari parking, beratur.', 'Nak cepat tapi tak sempat singgah.'],
+      p: ['{N} kini dalam MYRIDERKU — pesan dan rider tempatan hantar terus.', 'Dapatkan {N} melalui MYRIDERKU, senang dan cepat.'] },
+    servis: { l: '📦 Hantar Barang', v: 'friendly local service worker, tools, helpful neighbourhood vibe',
+      a: ['Barang penting, tapi tak tahu siapa boleh dipercayai.', 'Lewat sikit, urusan terus tergendala.'], r: ['Ramai pernah lalui saat cemas macam ni.', 'Kita semua pernah, kan?'], h: ['Ada barang nak dihantar segera?', 'Dokumen tertinggal, hari ni juga kena sampai?'],
+      m: ['Nak hantar sendiri, kerja tak boleh tinggal.', 'Cari orang boleh dipercayai, susah.'],
+      p: ['Guna MYRIDERKU — rider tempatan ambil & hantar, boleh jejak sepanjang jalan.', '{N} melalui MYRIDERKU: tempah, jejak, siap.'] },
+    rider: { l: '🛵 Jadi Rider', v: 'Malaysian delivery rider on motorcycle, helmet, sunny local town street',
+      a: ['Bil masuk tiap bulan, simpanan makin nipis.', 'Nak cari kerja kedua, masa pula tak mengizinkan.'], r: ['Ramai dalam situasi sama, jangan rasa seorang.', 'Korang pun rasa benda yang sama, kan?'], h: ['Nak duit tambahan ikut masa sendiri?', 'Ada motor? Ni peluang jana pendapatan!', 'Kerja part-time yang ramai tak tahu.'],
+      m: ['Kos hidup naik, gaji tak cukup.', 'Nak kerja tapi masa tak tetap.'],
+      p: ['Jadi Rider MYRIDERKU — online bila senang, terima pesanan kawasan sendiri, pendapatan terus ke wallet.', 'Daftar Rider MYRIDERKU, hantar pesanan jiran tetangga, kerja ikut masa sendiri.'] },
+    app: { l: '📱 Kenali MYRIDERKU', v: 'happy Malaysian family at home receiving a delivery at the door',
+      a: ['Satu barang, satu perjalanan — masa habis di jalan.', 'Penat balik kerja, masih kena keluar lagi.'], r: ['Ramai keluarga lalui rutin yang sama.', 'Kita semua nak hidup lebih mudah, kan?'], h: ['Semua benda boleh sampai depan rumah?', 'App ni memang menyenangkan hidup!'],
+      m: ['Keluar beli barang makan masa, tenaga & minyak.'],
+      p: ['MYRIDERKU — makanan, barang & penghantaran tempatan dalam satu app. Rider dari kawasan sendiri.', 'Pesan apa saja di MYRIDERKU, sokong peniaga & rider tempatan.'] },
+    vendor: { l: '🏪 Buka Kedai', v: 'a home-based Malaysian seller preparing and neatly packing orders in a tidy home kitchen',
+      a: ['Stok tinggal, tenaga habis, jualan pula tak bergerak.', 'Pelanggan nak beli, tapi tiada siapa nak hantar.'], r: ['Ramai peniaga rumah lalui benda yang sama.', 'Korang pun pernah rasa macam ni, kan?'],
+      h: ['Masak sedap, tapi pelanggan sikit?', 'Ada produk sendiri? Jom jual lebih jauh!', 'Peniaga rumah, ni untuk korang!'],
+      m: ['Nak buka kedai fizikal, sewa mahal.', 'Jual dalam grup je, pelanggan tak bertambah.'],
+      p: ['Buka kedai di MYRIDERKU — senaraikan produk, rider tempatan hantar ke pelanggan sekitar.', 'Daftar kedai di MYRIDERKU, terima pesanan dan rider kawasan sendiri yang hantar.'] },
+    pasar: { l: '🏮 Pasar', v: 'colourful local Malaysian market goods and small-shop products, lively neighbourhood feel',
+      a: ['Pusing satu kedai ke satu kedai, penat dan buang masa.', 'Barang yang dicari tak jumpa, balik tangan kosong.'], r: ['Ramai yang suka barang kedai tempatan macam kita.', 'Kita semua nak cari dengan mudah, kan?'],
+      h: ['Nak cari barang kedai sekitar dalam satu tempat?', 'Ni cara paling senang jelajah kedai tempatan!'],
+      m: ['Kedai bersepah, tak tahu mana nak pergi.', 'Nak sokong kedai tempatan, tapi tak tahu di mana.'],
+      p: ['Buka Pasar MYRIDERKU — kedai sekitar dalam satu tempat, rider tempatan hantar.', '{N} di Pasar MYRIDERKU — pilih, pesan, sampai ke rumah.'] }
+  };
+  var VCTA = ['Daftar kedai di MYRIDERKU — pautan di bio!', 'Tekan pautan, buka kedai anda hari ni!'];
+  var CTA = ['Muat turun MYRIDERKU sekarang — pautan di bio!', 'Imbas kod QR / tekan pautan, terus pesan!', 'Cuba hari ni, sokong peniaga tempatan!', 'Jangan tunggu, pesan sekarang di MYRIDERKU!'];
+  var RCTA = ['Daftar jadi Rider MYRIDERKU — pautan di bio!', 'Tekan pautan, daftar Rider hari ni!'];
+  /* ➕ Stok ayat tambahan (Dis 2026) — lebih banyak gabungan supaya pengguna tidak bosan. Peraturan: tiada harga, tiada janji pendapatan, tiada kutuk pesaing. */
+  var X = {
+    makanan: { h: ['Malam-malam teringin sesuatu yang panas?', 'Siapa sini kaki makan? Angkat tangan!', 'Tengah kerja, perut dah berbunyi?', 'Baru balik kerja, dapur pun malas nak buka?', 'Hujung minggu, nak makan sedap tanpa bersiap?', 'Ni untuk korang yang selalu lapar waktu pelik!', 'Tak sempat masak hari ni? Tenang.', 'Bau dia je dah buat lapar…', 'Anak-anak minta makan sedap malam ni?', 'Rindu masakan kampung?'],
+      m: ['Nak keluar, kena bersiap, cari parking lagi.', 'Kedai kegemaran jauh dari rumah.', 'Hujan, jalan sesak, perut pula lapar.', 'Penat kerja seharian, tak larat nak memasak.', 'Nak makan, tapi anak kecil tak boleh ditinggal.', 'Beratur panjang waktu puncak, buang masa.', 'Tak tahu kedai mana sedap di kawasan sendiri.', 'Waktu rehat singkat, kerja pula tak boleh tinggal.'],
+      a: ['Perut makin lapar, mood pun makin hilang.', 'Akhirnya makan mi segera lagi untuk kali ketiga minggu ni.', 'Bila dah sampai, kedai pula dah tutup.', 'Masa rehat habis, makan pun tak sempat.', 'Anak-anak dah mula meragam sebab lapar.', 'Penat beratur, makanan pula dah sejuk.'],
+      r: ['Siapa pernah? Komen "saya"!', 'Kita semua pernah jadi macam ni.', 'Normal la, semua orang sibuk sekarang.', 'Tak payah malu, ramai je macam ni.', 'Ni kisah hampir semua orang yang bekerja.', 'Mak ayah mesti faham sangat situasi ni.'],
+      p: ['Tekan je dalam MYRIDERKU, {N} sampai depan pintu.', '{N} boleh dipesan dalam MYRIDERKU — rider kawasan sendiri yang hantar.', 'Duduk rumah, buka MYRIDERKU, pilih {N}. Senang.', 'Dengan MYRIDERKU, {N} datang kepada anda.', 'Pesan {N} di MYRIDERKU sambil berehat di rumah.', 'MYRIDERKU hubungkan anda dengan {N} dan rider tempatan.', 'Tak perlu keluar — {N} ada dalam MYRIDERKU.', 'Sokong peniaga tempatan, pesan {N} di MYRIDERKU.'] },
+    runcit: { h: ['Garam habis tengah masak?', 'Siapa selalu lupa beli telur?', 'Nak masak, tapi peti sejuk kosong?', 'Barang dapur boleh sampai rumah?', 'Mak-mak sibuk, ni untuk korang!', 'Stok rumah dah tinggal sikit?', 'Nak tambah barang dapur minggu ni?', 'Tak sempat ke kedai hari ni?'],
+      m: ['Kedai runcit dekat, tapi tak sempat pergi.', 'Bawa anak ke kedai, satu hal pula.', 'Barang berat, susah nak angkat seorang.', 'Tiada kenderaan nak ke kedai.', 'Hujan lebat, tak boleh keluar.', 'Kerja sampai malam, kedai dah nak tutup.'],
+      a: ['Akhirnya masak tak jadi, makan luar lagi.', 'Pergi kedai untuk satu barang, masa sejam hilang.', 'Penat angkat barang, masa pula habis.', 'Anak dah lapar, bahan masih belum cukup.', 'Esok pagi nak masak sarapan, tapi bahan tak ada.'],
+      r: ['Rumah mana yang tak pernah?', 'Kita semua pernah lupa satu barang penting.', 'Ramai suri rumah lalui benda yang sama setiap minggu.', 'Ni rutin biasa keluarga sibuk.', 'Mesti ada yang tengah senyum baca ni.'],
+      p: ['Pesan barang dapur di MYRIDERKU, rider tempatan hantar terus.', 'Dalam MYRIDERKU, {N} sampai tanpa perlu keluar rumah.', 'Buka MYRIDERKU, pilih barang, siap — rider jiran sendiri yang hantar.', 'MYRIDERKU bawa kedai runcit ke depan pintu.', 'Sokong kedai runcit tempatan melalui MYRIDERKU.', 'Senaraikan, pesan, terima — semua dalam MYRIDERKU.'] },
+    fesyen: { h: ['Nak gaya baru minggu ni?', 'Ni antara pilihan yang ramai cari!', 'Majlis hujung minggu, dah ada baju?', 'Siapa suka gaya simple tapi kemas?', 'Tudung baru untuk mood baru?', 'Outfit kerja dah bosan?', 'Nak hadiah untuk orang tersayang?', 'Gaya sopan pun boleh nampak bergaya!'],
+      m: ['Nak beli, tapi takut saiz tak kena.', 'Kedai fesyen jauh, masa terhad.', 'Tunggu barang lama sampai.', 'Cari dari kedai ke kedai, penat.', 'Tak sempat keluar sebab kerja.'],
+      a: ['Hari majlis dah esok, masih tiada pilihan.', 'Akhirnya pakai baju sama lagi.', 'Penat pusing, balik tangan kosong.', 'Barang sampai lepas majlis dah habis.', 'Masa habis, mood pun hilang.'],
+      r: ['Ramai yang pernah panik sebelum majlis.', 'Kita semua nak nampak kemas, kan?', 'Mesti korang pun pernah kena.', 'Normal la, setiap musim perayaan memang macam ni.', 'Siapa pernah? Jujur!'],
+      p: ['{N} dari kedai tempatan, kini dalam MYRIDERKU.', 'Pesan {N} di MYRIDERKU, rider tempatan hantar.', 'Gaya baru tanpa keluar rumah — {N} di MYRIDERKU.', 'MYRIDERKU hubungkan anda dengan kedai fesyen sekitar.', 'Sokong butik tempatan, dapatkan {N} di MYRIDERKU.'] },
+    kecantikan: { h: ['Rutin malam dah lengkap?', 'Ni antara barang wajib dalam beg!', 'Siapa suka penjagaan diri yang simple?', 'Self-care tak semestinya susah!', 'Barang penjagaan diri dah tinggal sikit?', 'Nak hadiah untuk diri sendiri?', 'Rutin pagi tergendala?'],
+      m: ['Nak beli, tapi kedai jauh.', 'Sibuk kerja, tak sempat singgah.', 'Lupa beli sampai stok habis.', 'Kedai dah tutup waktu balik kerja.', 'Nak keluar sekejap pun susah.'],
+      a: ['Rutin tergendala berhari-hari.', 'Akhirnya terlupa terus.', 'Tunggu hujung minggu, masih tak sempat.', 'Masa untuk diri sendiri makin kurang.'],
+      r: ['Ramai wanita bekerja faham situasi ni.', 'Kita semua perlukan masa untuk diri sendiri.', 'Mesti ada yang rasa sama.', 'Jangan risau, bukan korang seorang.'],
+      p: ['Pesan {N} di MYRIDERKU, sampai tanpa perlu keluar.', '{N} ada di MYRIDERKU — rider tempatan hantar.', 'Rutin tak tergendala dengan MYRIDERKU.', 'Dapatkan {N} dari kedai tempatan melalui MYRIDERKU.', 'MYRIDERKU, cara mudah sokong kedai kecantikan tempatan.'] },
+    servis: { h: ['Nak hantar barang hari ni juga?', 'Kunci tertinggal di rumah kawan?', 'Ada hadiah nak dihantar segera?', 'Barang tertinggal, orang tunggu di sana?', 'Nak hantar makanan untuk mak ayah?', 'Dokumen perlu sampai cepat?', 'Ada urusan, tapi tak boleh keluar?'],
+      m: ['Nak hantar sendiri, jauh dan makan masa.', 'Kawan pula sibuk, tak boleh tolong.', 'Tiada kenderaan sendiri.', 'Jadual penuh dengan kerja.', 'Nak pastikan barang selamat sampai, risau.'],
+      a: ['Urusan tergendala sebab satu barang.', 'Orang di sana dah lama menunggu.', 'Terpaksa ambil cuti semata-mata nak hantar barang.', 'Masa habis di jalan, kerja pula bertimbun.'],
+      r: ['Semua orang pernah lalui saat macam ni.', 'Ramai yang sibuk macam kita.', 'Mesti korang pun pernah, kan?', 'Ni masalah biasa orang bekerja.'],
+      p: ['Tempah hantar barang di MYRIDERKU — rider tempatan ambil dan hantar.', 'Dengan MYRIDERKU, barang dihantar dan boleh dijejak.', 'MYRIDERKU: tempah, jejak, siap.', 'Rider kawasan sendiri, urusan selesai dengan MYRIDERKU.', 'Kongsi pautan jejak kepada penerima melalui MYRIDERKU.'] },
+    rider: { h: ['Ada masa terluang? Jom guna sebaik-baiknya!', 'Suka menunggang? Ni peluang untuk korang!', 'Nak kerja ikut masa sendiri?', 'Ni kerja sambilan yang dekat dengan rumah!', 'Ada motor dan masa lapang?', 'Nak bantu komuniti sambil jana pendapatan?', 'Pelajar, suri rumah, pekerja — semua boleh cuba!'],
+      m: ['Kerja tetap tak fleksibel.', 'Nak tambah pendapatan, tapi tak tahu mula di mana.', 'Masa lapang banyak, tapi tak dimanfaatkan.', 'Kerja jauh dari rumah, kos minyak tinggi.', 'Nak kerja, tapi perlu jaga keluarga juga.'],
+      a: ['Bulan demi bulan, simpanan tak bertambah.', 'Masa berlalu, peluang terlepas.', 'Rasa tertekan setiap kali bil sampai.', 'Nak bantu keluarga, tapi pilihan terhad.'],
+      r: ['Ramai anak muda rasa benda yang sama.', 'Kita semua nak lebih ruang dalam hidup.', 'Bukan korang seorang, ramai sedang cari peluang.', 'Ramai ketua keluarga lalui fasa ni.'],
+      p: ['Daftar Rider MYRIDERKU — pilih masa sendiri, hantar di kawasan sendiri.', 'Dengan MYRIDERKU, korang yang tentukan bila nak online.', 'Rider MYRIDERKU hantar pesanan jiran tetangga, dekat dengan rumah.', 'Jadi sebahagian Rider tempatan MYRIDERKU.', 'Online bila lapang, rehat bila perlu — itulah Rider MYRIDERKU.'] },
+    app: { h: ['Satu app untuk macam-macam urusan?', 'Ni app tempatan yang ramai baru tahu!', 'Nak hidup lebih senang minggu ni?', 'Dah kenal MYRIDERKU?', 'Penat ke sana ke mari?', 'Makanan, barang, hantar — semua dalam satu?', 'Sokong peniaga tempatan dengan satu tekan!'],
+      m: ['Keluar rumah untuk setiap urusan kecil.', 'Masa hujung minggu habis dengan urusan.', 'Kedai sekitar sukar dicari dalam talian.', 'Nak sokong kedai tempatan, tapi tak tahu caranya.', 'Setiap urusan perlu pergi tempat berbeza.'],
+      a: ['Masa bersama keluarga makin kurang.', 'Minyak, masa dan tenaga habis di jalan.', 'Hujung minggu berlalu tanpa rehat.', 'Urusan kecil jadi besar.'],
+      r: ['Semua keluarga moden lalui benda yang sama.', 'Kita semua nak lebih masa untuk keluarga.', 'Mesti korang pun penat, kan?', 'Ramai yang tengah cari cara lebih mudah.'],
+      p: ['MYRIDERKU — kedai tempatan, rider tempatan, dalam satu app.', 'Dengan MYRIDERKU, urusan selesai dari rumah.', 'Muat turun MYRIDERKU, sokong ekonomi kawasan sendiri.', 'Makan, belanja, hantar barang — semua di MYRIDERKU.', 'MYRIDERKU: rider jiran sendiri, kedai jiran sendiri.'] },
+    vendor: { h: ['Air tangan sedap, tapi siapa tahu?', 'Nak kedai sendiri tanpa sewa premis?', 'Jual dari rumah? Ni untuk korang!', 'Produk bagus perlu lebih ramai pembeli!', 'Pandai masak? Jom berniaga!', 'Nak perniagaan kecil berkembang?', 'Ada resipi keluarga yang istimewa?'],
+      m: ['Promosi sendiri, tapi capaian terhad.', 'Pelanggan jauh, tiada cara nak hantar.', 'Urus pesanan melalui chat, berselerak.', 'Hantar sendiri, masa memasak pula terganggu.', 'Kedai tak muncul bila orang cari.'],
+      a: ['Bahan dah dibeli, jualan pula perlahan.', 'Penat promosi, pesanan masih sikit.', 'Pesanan tercicir dalam chat.', 'Semangat mula pudar bila jualan tak bergerak.'],
+      r: ['Semua usahawan kecil pernah lalui fasa ni.', 'Jangan putus asa, ramai bermula macam ni.', 'Kita semua mula dari kecil.', 'Ramai peniaga dapur rumah faham perasaan ni.'],
+      p: ['Di MYRIDERKU, kedai anda ada senarai produk sendiri dan pesanan tersusun.', 'Rider tempatan MYRIDERKU uruskan penghantaran, anda fokus berniaga.', 'Buka kedai di MYRIDERKU, capai pelanggan sekitar.', 'MYRIDERKU bantu peniaga tempatan dikenali di kawasan sendiri.', 'Pesanan masuk dalam app, rider tempatan hantar — itulah MYRIDERKU.'] },
+    pasar: { h: ['Suka jelajah kedai tempatan?', 'Barang unik kawasan sendiri, ada di sini!', 'Nak cari hadiah dari kedai tempatan?', 'Satu tempat untuk banyak kedai sekitar?', 'Jom jalan-jalan pasar tanpa keluar rumah!'],
+      m: ['Nak cari barang, kena pergi banyak kedai.', 'Tak tahu kedai tempatan jual apa.', 'Waktu kedai buka tak sama dengan masa lapang.', 'Kedai kecil sukar dijumpai dalam talian.'],
+      a: ['Hujung minggu habis pusing kedai.', 'Akhirnya beli dari jauh, tunggu lama.', 'Kedai tempatan terlepas peluang, kita pun terlepas barang bagus.'],
+      r: ['Ramai yang sayang kedai tempatan.', 'Kita semua nak sokong jiran berniaga.', 'Mesti korang pun pernah cari tak jumpa.'],
+      p: ['Pasar MYRIDERKU kumpulkan kedai sekitar dalam satu tempat.', 'Jelajah, pilih dan pesan di Pasar MYRIDERKU.', 'Sokong kedai jiran melalui Pasar MYRIDERKU.', 'Pasar MYRIDERKU — kedai tempatan, rider tempatan.'] }
+  };
+  Object.keys(X).forEach(function (k) { ['h', 'm', 'a', 'r', 'p'].forEach(function (s2) { K[k][s2] = K[k][s2].concat(X[k][s2]); }); });
+  CTA = CTA.concat(['Tekan pautan di bawah, cuba sekarang!', 'Imbas QR dan pesan hari ni!', 'Kongsi dengan kawan yang perlukan ni!', 'Simpan video ni, cuba nanti!', 'Komen "nak" kalau nak cuba!', 'Sokong tempatan — pesan di MYRIDERKU!', 'Pautan ada di bio, jom cuba!']);
+  RCTA = RCTA.concat(['Daftar Rider MYRIDERKU sekarang!', 'Jom sertai Rider MYRIDERKU di kawasan anda!', 'Imbas QR, daftar Rider hari ni!', 'Pautan pendaftaran Rider ada di bawah!']);
+  VCTA = VCTA.concat(['Imbas QR, daftar kedai di MYRIDERKU!', 'Jom jadi peniaga MYRIDERKU!', 'Pautan daftar kedai ada di bawah!']);
+  /* 🌏 Kapsyen & teks video pelbagai bahasa (BM lalai). Varian: makanan / rider / vendor, lain-lain guna 'gen'. */
+  var LB = {
+    en: { nm: 'our shop', sp: 'English with a friendly Malaysian accent', ln: 'now on MYRIDERKU. Local riders deliver to your door.', tg: '#SupportLocal #LocalDelivery #Malaysia',
+      gen: { h: ['Need something delivered today?', 'This makes life so much easier!', 'Still going out for every little thing?'], m: ['Traffic, parking, long queues — every single time.', 'No time to go out after a long day.', 'The shop is far and the weather is bad.'],
+        a: ['Your whole evening disappears on the road.', 'By the time you get there, it\'s sold out.', 'Tired, hungry and still stuck in traffic.'], r: ['We\'ve all been there, right?', 'Busy families everywhere feel the same.', 'Comment "me" if this is you!'],
+        p: ['Order {N} on MYRIDERKU — a local rider brings it to your door.', 'Open MYRIDERKU, pick {N}, done. Delivered by riders from your own area.', '{N} is now on MYRIDERKU. Support local shops from home.'], c: ['Tap the link and try MYRIDERKU today!', 'Scan the QR and order now!', 'Support local — download MYRIDERKU!'] },
+      makanan: { h: ['Hungry but too tired to go out?', 'Craving something tasty tonight?', 'Rainy night, empty stomach?'], m: ['Long queues, no parking, food gets cold.', 'Too tired to cook after work.', 'Your favourite stall is too far away.'],
+        a: ['The kids are hungry and it\'s pouring outside.', 'Instant noodles again, for the third time this week.'], r: ['Every working parent knows this feeling.', 'Who else? Be honest!'], p: ['Order {N} on MYRIDERKU — delivered hot to your door by a local rider.', 'Get {N} on MYRIDERKU without leaving home.'] },
+      rider: { h: ['Got a motorbike and some free time?', 'Want to work on your own schedule?'], m: ['Fixed hours don\'t fit your life.', 'You want extra income but don\'t know where to start.'], a: ['The bills keep coming every month.', 'Time passes and chances slip away.'],
+        r: ['Many young Malaysians feel the same.', 'You\'re not alone in this.'], p: ['Become a MYRIDERKU Rider — go online when you\'re free and deliver in your own area.', 'Join MYRIDERKU as a Rider and help your neighbours get their orders.'], c: ['Tap the link to register as a Rider!', 'Scan the QR and sign up today!'] },
+      vendor: { h: ['Great cooking, but few customers?', 'Selling from home? This is for you!'], m: ['Renting a shop is expensive.', 'Customers want to buy, but no one can deliver.'], a: ['Stock is waiting and sales are slow.', 'Orders get lost in chat messages.'],
+        r: ['Every small business starts here.', 'Home sellers everywhere know this feeling.'], p: ['Open your shop on MYRIDERKU — list your products and local riders deliver.', 'Get orders in one app and let MYRIDERKU riders handle delivery.'], c: ['Tap the link and open your shop today!', 'Scan the QR to register your shop!'] } },
+    zh: { nm: '我们的店', sp: 'Malaysian Mandarin Chinese', ln: '现已上架 MYRIDERKU，本地骑士送到家。', tg: '#支持本地 #本地外送 #马来西亚',
+      gen: { h: ['今天有东西要送吗？', '这个让生活方便多了！', '还在为小事到处跑吗？'], m: ['塞车、找停车位、排长龙，每次都这样。', '下班后累到不想出门。', '店太远，天气又不好。'],
+        a: ['整个晚上都浪费在路上。', '到了才发现已经卖完了。', '又累又饿，还卡在车阵里。'], r: ['大家都经历过，对吧？', '忙碌的家庭都有同感。', '是你的话，留言“我”！'],
+        p: ['在 MYRIDERKU 订 {N}，本地骑士送到家门口。', '打开 MYRIDERKU，选 {N}，搞定！由你附近的骑士配送。', '{N} 已经在 MYRIDERKU 上了，在家也能支持本地商家。'], c: ['点击链接，今天就试试 MYRIDERKU！', '扫描二维码，马上下单！', '支持本地，下载 MYRIDERKU！'] },
+      makanan: { h: ['肚子饿但懒得出门？', '今晚想吃点好吃的？', '下雨天，肚子饿？'], m: ['排长龙、没停车位、食物都冷了。', '下班太累不想煮饭。', '喜欢的摊位太远了。'],
+        a: ['孩子饿了，外面又下大雨。', '这个星期第三次吃泡面了。'], r: ['每个上班族父母都懂这种感觉。', '还有谁？老实说！'], p: ['在 MYRIDERKU 订 {N}，本地骑士热腾腾送到家。', '不用出门，在 MYRIDERKU 就能吃到 {N}。'] },
+      rider: { h: ['有摩托车又有空闲时间？', '想按自己的时间工作吗？'], m: ['固定工作时间不适合你。', '想增加收入却不知道从哪里开始。'], a: ['每个月账单不停来。', '时间过去，机会也溜走了。'],
+        r: ['很多年轻人都有同样的感受。', '你并不孤单。'], p: ['成为 MYRIDERKU 骑士——有空就上线，在自己的地区送货。', '加入 MYRIDERKU 骑士，帮邻居送订单。'], c: ['点击链接注册成为骑士！', '扫描二维码，今天就报名！'] },
+      vendor: { h: ['手艺很好，但顾客不多？', '在家做生意？这个适合你！'], m: ['租店面太贵了。', '顾客想买，却没人帮忙送。'], a: ['货在等，生意却很慢。', '订单在聊天记录里弄丢了。'],
+        r: ['每个小生意都是这样开始的。', '在家做生意的人都懂。'], p: ['在 MYRIDERKU 开店——上架产品，本地骑士帮你送。', '订单集中在一个应用里，送货交给 MYRIDERKU 骑士。'], c: ['点击链接，今天就开店！', '扫描二维码注册你的店！'] } },
+    ta: { nm: 'எங்கள் கடை', sp: 'Malaysian Tamil', ln: 'இப்போது MYRIDERKU-வில். உள்ளூர் ரைடர்கள் வீட்டுக்கே டெலிவரி செய்வார்கள்.', tg: '#உள்ளூரைஆதரிப்போம் #மலேசியா',
+      gen: { h: ['இன்று ஏதாவது அனுப்ப வேண்டுமா?', 'இது வாழ்க்கையை மிகவும் எளிதாக்குகிறது!', 'சின்ன வேலைக்கும் வெளியே போகிறீர்களா?'], m: ['போக்குவரத்து நெரிசல், பார்க்கிங், நீண்ட வரிசை.', 'வேலை முடிந்து வெளியே போக நேரமில்லை.', 'கடை தூரம், வானிலையும் சரியில்லை.'],
+        a: ['மாலை முழுவதும் சாலையிலேயே போய்விடுகிறது.', 'அங்கே போனால் எல்லாம் தீர்ந்துவிட்டது.', 'களைப்பு, பசி, இன்னும் நெரிசலில்.'], r: ['நம் எல்லோருக்கும் இது நடந்திருக்கிறது, இல்லையா?', 'பிஸியான குடும்பங்கள் எல்லோரும் இதை உணர்கிறார்கள்.', 'உங்களுக்கும் இப்படியா? "நான்" என்று கமெண்ட் செய்யுங்கள்!'],
+        p: ['MYRIDERKU-வில் {N} ஆர்டர் செய்யுங்கள் — உள்ளூர் ரைடர் உங்கள் வீட்டு வாசலுக்கே கொண்டு வருவார்.', 'MYRIDERKU-ஐ திறந்து, {N} தேர்ந்தெடுங்கள், முடிந்தது!', '{N} இப்போது MYRIDERKU-வில். வீட்டிலிருந்தே உள்ளூர் கடைகளை ஆதரியுங்கள்.'], c: ['இணைப்பைத் தட்டி இன்றே MYRIDERKU-ஐ முயற்சிக்கவும்!', 'QR-ஐ ஸ்கேன் செய்து இப்போதே ஆர்டர் செய்யுங்கள்!', 'உள்ளூரை ஆதரியுங்கள் — MYRIDERKU-ஐ பதிவிறக்குங்கள்!'] },
+      makanan: { h: ['பசிக்கிறது, ஆனால் வெளியே போக சோம்பலா?', 'இன்று இரவு சுவையாக ஏதாவது சாப்பிட ஆசையா?'], m: ['நீண்ட வரிசை, பார்க்கிங் இல்லை, உணவு ஆறிவிடுகிறது.', 'வேலை முடிந்து சமைக்க களைப்பாக இருக்கிறது.'],
+        a: ['குழந்தைகளுக்கு பசி, வெளியே கனமழை.'], r: ['வேலை செய்யும் எல்லா பெற்றோருக்கும் இது தெரியும்.'], p: ['MYRIDERKU-வில் {N} ஆர்டர் செய்யுங்கள் — சூடாக உங்கள் வீட்டுக்கே.', 'வீட்டை விட்டு வெளியே போகாமல் MYRIDERKU-வில் {N} பெறுங்கள்.'] },
+      rider: { h: ['மோட்டார் சைக்கிளும் ஓய்வு நேரமும் இருக்கிறதா?', 'உங்கள் நேரத்தில் வேலை செய்ய விருப்பமா?'], m: ['நிலையான வேலை நேரம் உங்களுக்கு பொருந்தவில்லை.', 'கூடுதல் வருமானம் வேண்டும், எங்கே தொடங்குவது தெரியவில்லை.'], a: ['ஒவ்வொரு மாதமும் பில்கள் வந்துகொண்டே இருக்கின்றன.'],
+        r: ['பல இளைஞர்களும் இப்படித்தான் உணர்கிறார்கள்.'], p: ['MYRIDERKU ரைடராகுங்கள் — நேரம் இருக்கும்போது ஆன்லைனில் வந்து உங்கள் பகுதியில் டெலிவரி செய்யுங்கள்.'], c: ['ரைடராக பதிவு செய்ய இணைப்பைத் தட்டுங்கள்!', 'QR-ஐ ஸ்கேன் செய்து இன்றே பதிவு செய்யுங்கள்!'] },
+      vendor: { h: ['சமையல் அருமை, ஆனால் வாடிக்கையாளர்கள் குறைவா?', 'வீட்டிலிருந்து விற்கிறீர்களா? இது உங்களுக்காக!'], m: ['கடை வாடகை மிக அதிகம்.', 'வாடிக்கையாளர்கள் வாங்க விரும்புகிறார்கள், ஆனால் டெலிவரி செய்ய யாருமில்லை.'], a: ['பொருட்கள் காத்திருக்கின்றன, விற்பனை மெதுவாக உள்ளது.'],
+        r: ['ஒவ்வொரு சிறு வணிகமும் இப்படித்தான் தொடங்குகிறது.'], p: ['MYRIDERKU-வில் உங்கள் கடையைத் திறங்கள் — பொருட்களைப் பட்டியலிடுங்கள், உள்ளூர் ரைடர்கள் டெலிவரி செய்வார்கள்.'], c: ['இணைப்பைத் தட்டி இன்றே கடையைத் திறங்கள்!', 'QR-ஐ ஸ்கேன் செய்து கடையைப் பதிவு செய்யுங்கள்!'] } }
+  };
+  var BHS = { ms: ['🇲🇾 BM'], en: ['🇬🇧 English'], zh: ['🇨🇳 中文'], ta: ['🇮🇳 தமிழ்'] };
+  var GAYA = { ugc: ['UGC', 'authentic UGC smartphone selfie style, handheld, natural lighting, real home/street setting'], iklan: ['Iklan', 'polished commercial ad style, cinematic lighting, smooth camera moves, shallow depth of field'], pov: ['POV', 'first-person POV smartphone shots, hands visible, immersive'] };
+  var WATAK = { rawak: ['🎲 Rawak', 'R'], perempuan: ['Muslimah', 'P'], lelaki: ['Muslimin', 'L'], tiada: ['Tiada', null] };
+  /* 👗 Watak sentiasa bertukar (tiada ulangan berturut), sopan & Islamik: aurat ditutup, pakaian longgar, kemas & sedap mata memandang */
+  var MUSLIMAH = ['a cheerful Malay Muslim woman in her mid-20s, soft dusty-pink bawal hijab neatly pinned, loose cream baju kurung moden, light natural makeup',
+    'a warm Malay Muslim mother in her 30s, navy blue shawl hijab covering the chest, loose long-sleeved maxi dress, gentle smile',
+    'a confident young Muslimah professional in her late 20s, beige instant hijab, loose long cardigan over a long-sleeved blouse and wide trousers',
+    'a friendly Muslimah university student, sage-green bawal hijab, loose long-sleeved tunic and long skirt, minimal makeup',
+    'an elegant Malay Muslim woman in her 30s, maroon chiffon shawl hijab, loose kebaya-style long dress with long sleeves',
+    'a sweet Muslimah in her early 20s, lilac square hijab, oversized long-sleeved knit top and loose palazzo pants',
+    'a cheerful Muslimah home-cook in her 40s, black tudung sarung, loose batik long-sleeved blouse, apron in the kitchen',
+    'a stylish Muslimah in her late 20s, white satin shawl hijab, loose emerald long jubah with long sleeves'];
+  var MUSLIMIN = ['a friendly Malay Muslim man in his late 20s, neat short beard, white kopiah, loose long-sleeved light-blue baju Melayu',
+    'a smart young Muslim man in his 20s, neat haircut, long-sleeved navy polo, loose chino trousers, polite smile',
+    'a cheerful Malay Muslim father in his 30s, trimmed beard, long-sleeved batik shirt, songkok optional, warm expression',
+    'a young Muslim man in his early 20s, clean-shaven, loose long-sleeved grey kurta, friendly and energetic',
+    'a calm Malay Muslim man in his 30s, neat beard, black kopiah, long-sleeved maroon jubah, gentle smile',
+    'a Malay Muslim delivery rider in his 20s, plain red riding jacket with long sleeves, plain red helmet in hand, neat appearance'];
+  var persona = function (w) { if (!w) return 'no on-screen person (voice-over narrator only)'; var g2 = w === 'R' ? (Math.random() < .55 ? 'P' : 'L') : w; return g2 === 'P' ? pick(MUSLIMAH, 'wp') : pick(MUSLIMIN, 'wl'); };
+  var LOG = { std: ['Standard', 'standard Malaysian Malay'], utara: ['Utara', 'Northern Malaysian (Kedah/Penang) Malay dialect'], kel: ['Kelantan', 'Kelantanese Malay dialect'], ns: ['N. Sembilan', 'Negeri Sembilan Malay dialect'] };
+  var CSS = '.sk-ov{position:fixed;inset:0;z-index:2147480100;background:rgba(15,27,61,.55);display:flex;align-items:flex-end;justify-content:center}'
+    + '.sk-s{background:#fff;color:#0F1B3D;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'
+    + '.sk-h{display:flex;align-items:center;justify-content:space-between}.sk-h b{font-size:19px}.sk-x{border:0;background:#F1F3F7;width:38px;height:38px;border-radius:12px;font-size:18px;color:#0F1B3D}'
+    + '.sk-p{margin:4px 0 10px;color:#55607A;font-size:13.5px}.sk-l{display:block;font-weight:800;font-size:13px;margin:12px 0 6px}'
+    + '.sk-ch{display:flex;gap:6px;flex-wrap:wrap}.sk-ch button{border:1.5px solid #D9DEE8;background:#fff;color:#0F1B3D;border-radius:999px;padding:7px 12px;font-weight:700;font-size:13.5px}.sk-ch button.on{background:#0F1B3D;border-color:#0F1B3D;color:#fff}'
+    + '.sk-in{width:100%;box-sizing:border-box;border:1.5px solid #D9DEE8;border-radius:12px;padding:10px 12px;font:inherit;color:#0F1B3D;background:#fff}'
+    + '.sk-go{width:100%;margin-top:14px;border:0;border-radius:14px;padding:15px;font:800 16px system-ui;color:#fff;background:linear-gradient(135deg,#E8333F,#B3122A)}'
+    + '.sk-c{margin-top:12px;border:1.5px solid #E3E7EF;border-radius:14px;padding:12px}.sk-c h4{margin:0 0 6px;font-size:14px}.sk-t{white-space:pre-wrap;font-size:13.5px;line-height:1.5;color:#1d2945;max-height:240px;overflow:auto}'
+    + '.sk-a{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sk-a button,.sk-a a{border:1.5px solid #0F1B3D;background:#fff;color:#0F1B3D;border-radius:12px;padding:11px;font-weight:800;font-size:13.5px;text-align:center;text-decoration:none}.sk-a .pri{background:#0F1B3D;color:#fff}'
+    + '.sk-n{font-size:12px;color:#7A849A;margin-top:10px}.sk-m{font-size:13px;color:#178a4c;min-height:18px;margin-top:6px}';
+  /* pilih tanpa ulang item yang sama berturut-turut (ingatan ringan dalam localStorage) */
+  var pick = function (arr, key) { var last = -1; try { last = +localStorage.getItem('mrk_sk_' + key); } catch (e) {} var i = Math.floor(Math.random() * arr.length); if (arr.length > 1 && i === last) i = (i + 1) % arr.length; try { localStorage.setItem('mrk_sk_' + key, String(i)); } catch (e) {} return arr[i]; };
+
+  /* teka kategori dari nama produk (untuk produk Affiliate / Vendor yang dipilih) */
+  var guessKat = function (n) { n = String(n || '').toLowerCase();
+    if (/serum|krim|cream|skin|lip|bedak|losyen|minyak wangi|perfume|sabun muka|toner|mekap/.test(n)) return 'kecantikan';
+    if (/baju|tudung|kasut|seluar|kurung|kemeja|t-?shirt|jubah|beg|selendang|shawl/.test(n)) return 'fesyen';
+    if (/beras|gula|telur|tepung|minyak masak|susu tin|sabun|syampu|pampers|lampin|roti gardenia|barang/.test(n)) return 'runcit';
+    return 'makanan'; };
+  var camel = function (t) { var w = String(t || '').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 4); var h = w.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1).toLowerCase(); }).join(''); return h.length >= 3 && h.length <= 30 ? '#' + h : ''; };
+  var ROLETAG = { customer: '#MYRIDERKUAffiliate', rider: '#RiderMYRIDERKU', vendor: '#KedaiDiMYRIDERKU' };
+
+  function build(o) {
+    var k = K[o.kat] || K.app, nm = (o.nama || '').trim() || (o.kat === 'rider' ? 'Rider MYRIDERKU' : /^(app|vendor|pasar)$/.test(o.kat) ? 'MYRIDERKU' : 'kedai kami'), f = function (t) { t = t.replace(/\{N\}/g, nm); return t.charAt(0).toUpperCase() + t.slice(1); };
+    var s = { hook: f(pick(k.h, o.kat + 'h')), masalah: f(pick(k.m, o.kat + 'm')), sol: f(pick(k.p, o.kat + 'p')), cta: o.kat === 'rider' ? pick(RCTA, 'rc') : o.kat === 'vendor' ? pick(VCTA, 'vc') : pick(CTA, 'c'), agit: f(pick(k.a, o.kat + 'a')), rel: f(pick(k.r, o.kat + 'r')) };
+    var LL = o.lang && LB[o.lang]; if (LL) { var vv = LL[o.kat] || {}, pl = function (k2) { return (vv[k2] || LL.gen[k2]).concat(vv[k2] ? [] : []); };
+      if (!o.nama || !String(o.nama).trim()) nm = /^(app|vendor|pasar|rider)$/.test(o.kat) ? 'MYRIDERKU' : LL.nm;
+      var fL = function (t) { return t.replace(/\{N\}/g, nm); }; s = { hook: fL(pick(pl('h'), o.lang + o.kat + 'h')), masalah: fL(pick(pl('m'), o.lang + o.kat + 'm')), sol: fL(pick(pl('p'), o.lang + o.kat + 'p')), cta: pick(vv.c || LL.gen.c, o.lang + o.kat + 'c'), agit: fL(pick(pl('a'), o.lang + o.kat + 'a')), rel: fL(pick(pl('r'), o.lang + o.kat + 'r')) }; }
+    var dur = o.dur || 12, sc = dur <= 8 ? [2, 2, 2, 2] : [3, 3, 3, 3], t = 0, tm = sc.map(function (x) { var a = t; t += x; return a + '-' + t + 's'; });
+    var w = WATAK[o.watak] || WATAK.tiada, gy = GAYA[o.gaya] || GAYA.ugc, lg = LL ? [0, LL.sp] : (LOG[o.log] || LOG.std), who = !w[1] ? persona(null) : persona(w[1]) + '. Modest Islamic appearance: aurat fully covered, loose non-transparent clothing, polite gestures, no physical contact between men and women';
+    var prompt = 'Create a vertical 9:16 video, about ' + t + ' seconds, ' + gy[1] + ', set in Malaysia.\n'
+      + 'Subject: ' + nm + ' — ' + k.v + '.\n'
+      + 'Character: ' + who + '. Keep the same character and look in every scene.\n'
+      + 'Spoken language: ' + lg[1] + ', warm and natural tone, lip-sync if a person speaks.\n\n'
+      + 'Scene 1 (' + tm[0] + ') HOOK — grab attention instantly, close-up, expressive reaction. Line: "' + s.hook + '"\n'
+      + 'Scene 2 (' + tm[1] + ') PROBLEM — show the everyday frustration realistically. Line: "' + s.masalah + '"\n'
+      + 'Scene 3 (' + tm[2] + ') SOLUTION — show ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'the product/service clearly, then a local delivery rider arriving at the door') + '. Line: "' + s.sol + '"\n'
+      + 'Scene 4 (' + tm[3] + ') CALL TO ACTION — person smiles at camera holding a smartphone. Line: "' + s.cta + '"\n\n'
+      + 'Rules: no prices, no discount claims, no logos or brand names drawn on clothing, bags or signs (the official MYRIDERKU logo is added afterwards), delivery rider wears a plain red jacket, no on-screen text or subtitles, no medical or income guarantees, family-friendly, Islamic-modest clothing, halal-friendly setting.'
+      + (o.gambar ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : '');
+    var skrip = '🎣 HOOK: ' + s.hook + '\n😩 MASALAH: ' + s.masalah + '\n😣 BAYANGKAN*: ' + s.agit + '\n🤝 KITA SAMA*: ' + s.rel + '\n✅ PENYELESAIAN: ' + s.sol + '\n👉 CTA: ' + s.cta + '\n\n* Untuk video percuma 6 babak sahaja (Google Flow guna 4 babak).';
+    var tag = { makanan: '#MakanSedap #FoodMalaysia', runcit: '#BarangDapur #KedaiRuncit', fesyen: '#FesyenMuslimah #OOTDMalaysia', kecantikan: '#Skincare #CantikSelalu', servis: '#HantarBarang #Servis', rider: '#KerjaPartTime #RiderMalaysia', app: '#AppMalaysia #SokongLokal', vendor: '#NiagaDariRumah #UsahawanTempatan', pasar: '#PasarTempatan #KedaiSekitar' }[o.kat] || '';
+    /* Kapsyen berkisar MYRIDERKU sahaja: produk/kedai + pautan MYRIDERKU pengguna. Tiada harga, tiada platform lain. */
+    var prod = (o.nama || '').trim(), line = prod && !/^(rider|app|vendor)$/.test(o.kat) ? '\n\n📍 ' + prod + (o.shop && o.shop !== prod ? ' — ' + o.shop : '') + (LL ? ', ' + LL.ln : ', kini di MYRIDERKU. Rider tempatan hantar terus ke rumah.') : '';
+    var tags = ['#MYRIDERKU', ROLETAG[o.role] || '', camel(prod), o.shop ? camel(o.shop) : '', LL ? '' : tag, LL ? LL.tg : '#PenghantaranTempatan #SokongPeniagaTempatan'].filter(Boolean).join(' ').split(' ').filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' ');
+    var kap = s.hook + line + '\n\n' + s.sol + '\n\n' + s.cta + (o.url ? '\n👉 ' + o.url : '') + '\n\n' + tags;
+    /* Google Flow (Veo) menjana 8 saat setiap klip → 2 klip × 8s, setiap klip 2 ayat sahaja supaya tidak tergesa-gesa */
+    var head = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
+      + 'Character: ' + who + '. Same character, same outfit and same setting as the other clip.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly and clearly, lip-sync if a person speaks.\n\n';
+    var rules = '\n\nRules: no prices, no discount claims, no logos or brand names drawn on clothing, bags or signs (the official MYRIDERKU logo is added afterwards), delivery rider wears a plain red jacket, no on-screen text or subtitles, no medical or income guarantees, family-friendly, Islamic-modest clothing, halal-friendly setting.';
+    var p1 = head + 'Clip 1 of 2.\n0-4s HOOK — close-up, expressive reaction to camera. Line: "' + s.hook + '"\n4-8s PROBLEM — show the everyday frustration realistically. Line: "' + s.masalah + '"' + rules;
+    var p2 = head + 'Clip 2 of 2 (continues clip 1).\n0-5s SOLUTION — ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'show the product clearly, then a local delivery rider arriving at the door') + '. Line: "' + s.sol + '"\n5-8s CALL TO ACTION — smiles at camera holding a smartphone. Line: "' + s.cta + '"' + rules
+      + (o.gambar ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : '');
+    /* 4 prompt — 1 babak = 1 klip 8 saat (had Flow), 1 ayat sahaja, watak & tempat sama untuk semua klip */
+    var head4 = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
+      + 'Character: ' + who + '. IMPORTANT: exactly the same character, outfit, hairstyle/hijab and location in all 4 clips of this series.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly, lip-sync if a person speaks. Say the line once only.\n\n';
+    var sol4 = o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : o.kat === 'vendor' ? 'a home seller neatly packs an order and hands it to a local delivery rider with a smile' : 'show the product clearly and attractively, then a local delivery rider hands it over at the door';
+    var P4 = [['HOOK', 'close-up, expressive surprised reaction straight to camera, grab attention in the first second', s.hook],
+      ['PROBLEM', 'show the everyday frustration realistically, slightly tired expression', s.masalah],
+      ['SOLUTION', sol4, s.sol], ['CALL TO ACTION', 'smiles at camera holding a smartphone showing an app, friendly and confident', s.cta]].map(function (x, i) {
+      return head4 + 'Clip ' + (i + 1) + ' of 4 — ' + x[0] + ': ' + x[1] + '. Line: "' + x[2] + '"' + rules + (o.gambar && i >= 2 ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : ''); });
+    return { s: s, prompt: prompt, p1: p1, p2: p2, p4: P4, skrip: skrip, kap: kap };
+  }
+
+  function open(o0) {
+    o0 = o0 || {}; var role = o0.role || 'customer';
+    if (!d.getElementById('skCss')) { var st0 = d.createElement('style'); st0.id = 'skCss'; st0.textContent = CSS; d.head.appendChild(st0); }
+    var st = { kat: o0.kat || (role === 'rider' ? 'rider' : role === 'vendor' ? 'makanan' : 'app'), gaya: 'ugc', watak: 'rawak', log: 'std', lang: o0.lang || (function () { try { return localStorage.getItem('mrk_sk_lang') || 'ms'; } catch (e) { return 'ms'; } })(), dur: 12, gambar: role === 'vendor', url: o0.url || null }, res = null;
+    var chips = function (id, obj, cur) { return '<div class="sk-ch" id="' + id + '">' + Object.keys(obj).map(function (k) { return '<button type="button" data-v="' + k + '"' + (k === cur ? ' class="on"' : '') + '>' + esc(obj[k].l || obj[k][0]) + '</button>'; }).join('') + '</div>'; };
+    var ov = d.createElement('div'); ov.className = 'sk-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="sk-s"><div class="sk-h"><b>🎬 Skrip Video AI</b><button type="button" class="sk-x" aria-label="Tutup">✕</button></div>'
+      + '<p class="sk-p">Percuma & automatik: Hook → Masalah → Penyelesaian → CTA. Tekan satu butang, dapat prompt video, skrip dan kapsyen.</p>'
+      + '<button type="button" class="sk-x" id="skPp" style="width:100%;height:auto;padding:12px;font-weight:800;font-size:14px;margin-top:4px">🛍️ Pilih produk ' + (role === 'vendor' ? 'kedai saya' : 'Affiliate saya') + '</button><div id="skPl"></div>'
+      + '<label class="sk-l" for="skN">Nama produk / kedai (pilihan)</label><input class="sk-in" id="skN" maxlength="50" placeholder="Contoh: Nasi Lemak Mak Long">'
+      + '<label class="sk-l">🎯 Topik video (semua cara jana pendapatan melalui MYRIDERKU)</label>' + chips('skK', K, st.kat)
+      + (g.MRKSebar ? '<div id="skId" style="margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#FFF7E6;border:1.5px solid #FCD34D;font-size:13.5px"><b>💡 Idea hari ini:</b> ' + esc(g.MRKSebar.idea(role).t) + ' <button type="button" id="skIg" style="margin-left:6px;border:0;background:#0F1B3D;color:#fff;border-radius:99px;padding:5px 12px;font-weight:800;font-size:12.5px">Guna</button></div>' : '')
+      + '<label class="sk-l">🌏 Bahasa kapsyen & video</label>' + chips('skB', BHS, st.lang)
+      + '<label class="sk-l">Gaya video</label>' + chips('skG', GAYA, st.gaya)
+      + '<label class="sk-l">Watak</label>' + chips('skW', WATAK, st.watak)
+      + '<label class="sk-l">Loghat</label>' + chips('skL', LOG, st.log)
+      + '<button type="button" class="sk-go" id="skGo">✨ Jana Skrip Automatik</button><div class="sk-m" id="skM" aria-live="polite"></div><div id="skOut"></div>'
+      + '<p class="sk-n">Prompt boleh ditampal ke Google Flow, Gemini atau Meta AI menggunakan akaun anda sendiri (ikut kuota & polisi platform itu). Video AI boleh tersilap — semak sebelum dikongsi.</p></div>';
+    d.body.appendChild(ov); d.documentElement.style.overflow = 'hidden';
+    var $ = function (id) { return ov.querySelector('#' + id); };
+    $('skN').value = o0.nama || '';
+    /* Pilih produk sebenar (affiliateProducts sedia ada). Vendor: produk kedai sendiri sahaja. Harga TIDAK dipaparkan. */
+    var PR = null, setChip = function (id, v) { [].forEach.call($(id).children, function (c) { c.classList.toggle('on', c.getAttribute('data-v') === v); }); };
+    var codeP = g.MYRIDERKU_V81 && MYRIDERKU_V81.pembimbingDashboard ? MYRIDERKU_V81.pembimbingDashboard().then(function (r) { return r && r.data && r.data.code || null; }).catch(function () { return null; }) : Promise.resolve(null);
+    var drawPr = function (q) { var L = PR.filter(function (x) { return !q || (x.n + ' ' + x.shop).toLowerCase().indexOf(q) >= 0; }).slice(0, 40);
+      $('skPl').innerHTML = (PR.length > 6 ? '<input class="sk-in" id="skPq" placeholder="Cari produk…" style="margin-top:8px">' : '') + '<div id="skPr" style="max-height:220px;overflow:auto;margin-top:6px">' + (L.length ? L.map(function (x) { return '<button type="button" data-pi="' + PR.indexOf(x) + '" style="display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid #EEF1F6;background:#fff;padding:8px 2px;color:#0F1B3D">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy" style="width:42px;height:42px;object-fit:cover;border-radius:10px">' : '<span style="width:42px;height:42px;border-radius:10px;background:#F1F3F7;display:inline-block"></span>') + '<span><b style="display:block;font-size:14px">' + esc(x.n) + '</b><small style="color:#7A849A">' + esc(x.shop) + '</small></span></button>'; }).join('') : '<div class="sk-n">Tiada produk ditemui.</div>') + '</div>';
+      if ($('skPq')) { $('skPq').value = q || ''; $('skPq').oninput = function () { var v = this.value; drawPr(v.toLowerCase()); var e = $('skPq'); e.focus(); e.setSelectionRange(v.length, v.length); }; } };
+    $('skPp').onclick = function () { var V = g.MYRIDERKU_V81; if (!V || typeof V.affiliateProducts !== 'function') { $('skPl').innerHTML = '<div class="sk-n">Log masuk untuk memilih produk.</div>'; return; }
+      $('skPl').innerHTML = '<div class="sk-n">Memuatkan produk…</div>';
+      V.affiliateProducts().then(function (r) { PR = ((r && r.data && r.data.products) || []).filter(function (x) { return role !== 'vendor' || !o0.uid || x.v === o0.uid; }); drawPr(''); }, function () { $('skPl').innerHTML = '<div class="sk-n">Tidak dapat memuatkan produk. Cuba lagi.</div>'; }); };
+    var pick = function (x, url) {
+      $('skN').value = x.n; st.shop = x.shop; st.img = x.img || null; st.gambar = !!x.img; st.kat = guessKat(x.n); setChip('skK', st.kat);
+      $('skPl').innerHTML = '<div class="sk-m">✔ Dipilih: ' + esc(x.n) + ' (' + esc(x.shop) + ')</div>';
+      return (url ? Promise.resolve(url) : codeP.then(function (code) { return location.origin + '/customer-shop.html?kedai=' + encodeURIComponent(x.v) + '&p=' + encodeURIComponent(x.pid) + (code ? '&aff=' + encodeURIComponent(code) + '&ref=' + encodeURIComponent(code) : ''); })).then(function (u) { st.url = u; });
+    };
+    $('skPl').addEventListener('click', function (e) { var b = e.target.closest('[data-pi]'); if (!b) return; pick(PR[+b.getAttribute('data-pi')]); });
+    [['skK', 'kat'], ['skG', 'gaya'], ['skW', 'watak'], ['skL', 'log'], ['skB', 'lang']].forEach(function (p) { $(p[0]).onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); }); st[p[1]] = b.getAttribute('data-v'); if (p[1] === 'lang') try { localStorage.setItem('mrk_sk_lang', st.lang); } catch (e2) {} }; });
+    var close = function () { ov.remove(); d.documentElement.style.overflow = ''; };
+    ov.querySelector('.sk-x').onclick = close; ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    var copy = function (t, m) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('skM').textContent = '✔ ' + m + ' disalin'; }).catch(function () { var ta = d.createElement('textarea'); ta.value = t; d.body.appendChild(ta); ta.select(); try { d.execCommand('copy'); $('skM').textContent = '✔ ' + m + ' disalin'; } catch (e) {} ta.remove(); }); };
+    var urlP = st.url ? Promise.resolve(st.url) : (g.MYRIDERKU_V81 && MYRIDERKU_V81.pembimbingDashboard ? MYRIDERKU_V81.pembimbingDashboard().then(function (r) { return r && r.data && r.data.url || null; }).catch(function () { return null; }) : Promise.resolve(null));
+    var gen = function () {
+      urlP.then(function (u0) { var u = st.url || u0;
+        res = build({ lang: st.lang, kat: st.kat, gaya: st.gaya, watak: st.watak, log: st.log, dur: st.dur, nama: $('skN').value, shop: st.shop, role: role, gambar: st.gambar, url: u });
+
+        /* 📤 Kongsi ke media sosial pengguna — pautan MYRIDERKU mereka sendiri disertakan. TikTok/Instagram/Threads tiada pautan kongsi web untuk video: kapsyen disalin dahulu, kemudian app dibuka. */
+        var su = encodeURIComponent(u || location.origin), stx = encodeURIComponent(res.kap);
+        var SOC = [['WhatsApp', '#25D366', 'https://wa.me/?text=' + stx], ['Facebook', '#1877F2', 'https://www.facebook.com/sharer/sharer.php?u=' + su], ['Telegram', '#229ED9', 'https://t.me/share/url?url=' + su + '&text=' + encodeURIComponent(res.kap.replace(u || '', ''))], ['X', '#0F1419', 'https://x.com/intent/post?text=' + stx], ['Threads', '#000', 'https://www.threads.net/intent/post?text=' + stx], ['TikTok', '#010101', 'https://www.tiktok.com/upload', 1], ['Instagram', '#E1306C', 'https://www.instagram.com/', 1], ['YouTube', '#FF0000', 'https://studio.youtube.com/', 1]];
+        var chooser = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent('https://labs.google/fx/tools/flow');
+        $('skOut').innerHTML = '<div class="sk-c"><h4>📝 Skrip (Hook → Masalah → Penyelesaian → CTA)</h4><div class="sk-t">' + esc(res.skrip) + '</div><div class="sk-a"><button type="button" id="skR" style="grid-column:1/-1">🎲 Variasi lain</button></div></div>'
+          + (g.MRKVidKilat ? '<div class="sk-c" style="border-color:#22C55E"><h4>🆓 Versi 1 — Percuma (dijana dalam telefon)</h4><div class="sk-n" style="margin:0 0 6px">Pilih 4 babak atau 💬 6 babak (Hook → Masalah → Bayangkan → Kita sama → Penyelesaian → CTA) + muzik. Tiada had, tiada akaun diperlukan.</div><div class="sk-a"><button type="button" class="pri" id="skV" style="grid-column:1/-1">🎞️ Jana Video Percuma</button></div></div>' : '')
+          + '<div class="sk-c" style="border-color:#3B82F6"><h4>🌐 Versi 2 — Video realistik di Google Flow (akaun Google anda)</h4>'
+          + '<div class="sk-n" style="margin:0 0 6px">4 babak = 4 klip (Flow jana 8 saat setiap klip). Untuk setiap babak: tekan butang → prompt <b>disalin</b> & Flow <b>dibuka</b> → tekan lama ruang taip, <b>Tampal</b>, tekan <b>→</b> → muat turun video. Selepas 4 klip, tekan <b>🎞️ Gabung</b> — app susun ikut urutan & tambah kad akhir QR anda.</div>'
+          + res.p4.map(function (p4, i) { return '<div class="sk-t" style="max-height:none;display:flex;gap:10px;align-items:center;padding:10px"><span style="flex:1"><b>' + ['🎣 Babak 1 — Hook', '😩 Babak 2 — Masalah', '✅ Babak 3 — Penyelesaian', '👉 Babak 4 — CTA'][i] + '</b><br><small>“' + esc([res.s.hook, res.s.masalah, res.s.sol, res.s.cta][i]) + '”</small></span>'
+            + '<a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener" data-fp="' + i + '" style="flex:0 0 auto;padding:10px 12px;border-radius:12px;background:#1D4ED8;color:#fff;font-weight:800;text-decoration:none;font-size:13px">📋 Salin &amp; buka Flow</a></div>'; }).join('')
+          + '<div class="sk-a">' + (g.MRKGabung ? '<button type="button" id="skJn" class="pri" style="grid-column:1/-1">🎞️ Gabung 4 klip + QR</button>' : '')
+          + '<a href="' + esc(chooser) + '" target="_blank" rel="noopener">🔄 Tukar / tambah akaun Google</a>' + (/^(https:\/\/|data:image\/)/.test(st.img || '') ? '<button type="button" id="skIm">💾 Simpan gambar produk</button>' : '<span></span>') + '</div>'
+          + '<div class="sk-n">Log masuk & log keluar dibuat terus di laman Google — MYRIDERKU tidak menyimpan atau melihat akaun Google anda. Kuota & polisi ditentukan oleh Google.</div></div>'
+          + '<div class="sk-c"><h4>#️⃣ Kapsyen + hashtag (berkisar MYRIDERKU)</h4><div class="sk-t">' + esc(res.kap) + '</div><div class="sk-a"><button type="button" id="skC">📋 Salin kapsyen</button>' + (navigator.share ? '<button type="button" id="skS">↗ Kongsi (app lain)</button>' : '<span></span>') + '</div>'
+          + '<h4 style="margin:12px 0 6px">📤 Siarkan ke media sosial anda</h4><div id="skSo" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' + SOC.map(function (x, i) { return '<a href="' + esc(x[2]) + '" target="_blank" rel="noopener" data-so="' + i + '" style="background:' + x[1] + ';color:#fff;border-radius:12px;padding:10px 4px;text-align:center;font:800 12px system-ui;text-decoration:none">' + esc(x[0]) + '</a>'; }).join('') + '</div>'
+          + '<div class="sk-n">TikTok, Instagram & YouTube: kapsyen disalin automatik — tampal semasa muat naik video anda. Siaran dibuat melalui akaun anda sendiri, ikut polisi setiap platform.</div></div>';
+        $('skR').onclick = gen;
+        /* 💾 Simpan gambar produk ke telefon (untuk dimuat naik ke Flow) — tidak membuka halaman baharu */
+        if ($('skIm')) $('skIm').onclick = function () { var b = this; b.disabled = true; $('skM').textContent = 'Menyediakan gambar…';
+          fetch(st.img).then(function (r) { if (!r.ok) throw new Error('x'); return r.blob(); }).then(function (bl) {
+            var ext = /png/.test(bl.type) ? 'png' : /webp/.test(bl.type) ? 'webp' : 'jpg', nm = 'myriderku-produk.' + ext, f = typeof File === 'function' ? new File([bl], nm, { type: bl.type || 'image/jpeg' }) : null;
+            if (f && navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).then(function () { $('skM').textContent = '✔ Pilih "Simpan" / galeri, kemudian muat naik ke Flow.'; }, function () {});
+            var u = URL.createObjectURL(bl), a2 = d.createElement('a'); a2.href = u; a2.download = nm; d.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); $('skM').textContent = '✔ Gambar dimuat turun — muat naik ke Flow.';
+          }).catch(function () { $('skM').textContent = 'Gambar tidak dapat disimpan. Tekan lama pada gambar produk di kedai untuk simpan.'; }).then(function () { b.disabled = false; }); };
+        $('skSo').onclick = function (e) { var a2 = e.target.closest('[data-so]'); if (!a2) return; var x = SOC[+a2.getAttribute('data-so')]; if (x[3]) copy(res.kap, 'Kapsyen'); };
+        [].forEach.call($('skOut').querySelectorAll('[data-fp]'), function (a2) { a2.addEventListener('click', function () { var i = +a2.getAttribute('data-fp'); copy(res.p4[i], 'Prompt Babak ' + (i + 1)); a2.textContent = '✓ Disalin — tampal di Flow'; a2.style.background = '#16A34A'; }); });
+        if ($('skJn')) $('skJn').onclick = function () { g.MRKGabung.open({ url: st.url || u, cta: res.s.cta, kap: res.kap }); };
+        $('skC').onclick = function () { copy(res.kap, 'Kapsyen'); };
+        if ($('skS')) $('skS').onclick = function () { navigator.share({ text: res.kap }).catch(function () {}); };
+        if ($('skV')) $('skV').onclick = function () { var r = res; close(); g.MRKVidKilat.open({ role: role, title: r.s.hook, sub: r.s.sol.replace(/\s*—.*$/, '').slice(0, 80), url: st.url, skrip: r.s, kap: r.kap, lang: st.lang, mode: /^(rider|vendor|app)$/.test(st.kat) ? 'cerita' : 'babak', kat: st.kat, nama: $('skN').value, imgUrl: st.img }); };
+        $('skM').textContent = '✅ Siap. Tekan 🎲 untuk versi lain.';
+        try { $('skOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      });
+    };
+    $('skGo').onclick = gen;
+    if ($('skIg')) $('skIg').onclick = function () { var id = g.MRKSebar.idea(role); st.kat = id.kat; [].forEach.call($('skK').children, function (c) { c.classList.toggle('on', c.getAttribute('data-v') === id.kat); }); gen(); };
+    /* ⚡ Auto: produk dihantar terus (cth. dari senarai Affiliate) → dipilih & skrip dijana serta-merta, pengguna hanya tekan Video / Flow / Kongsi */
+    if (o0.prod) pick(o0.prod, o0.url || null).then(function () { if (o0.auto !== false) gen(); });
+    else if (o0.auto) gen();
+    else if (role !== 'rider' && g.MYRIDERKU_V81 && MYRIDERKU_V81.affiliateProducts) $('skPp').click();   // senarai produk dimuat sendiri — pengguna hanya pilih
+  }
+  g.MRKSkrip = { open: open, build: build };
+})(window, document);

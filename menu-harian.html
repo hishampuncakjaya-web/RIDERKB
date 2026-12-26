@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',pasar:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MYRIDERKU | Menu Harian Taman</title>
+<meta name="theme-color" content="#2A0A12">
+<script src="theme.js?v=mg"></script>
+<link rel="icon" type="image/png" href="icon-customer-v5-192.png">
+<link rel="stylesheet" href="theme.css?v=mg-mg2">
+<style>
+html body.pg-mh{margin:0;min-height:100vh;background:#F6F1EF!important;color:#162033!important;font:15px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#mh{max-width:560px;margin:0 auto;padding:0 0 40px}#mh *{box-sizing:border-box}
+.mh-hero{background:linear-gradient(150deg,#D3122A,#7A0A16 60%,#2A0A12);color:#fff;padding:18px 16px 22px;border-radius:0 0 26px 26px}
+.mh-hero a{color:#FFD6C9!important;text-decoration:none;font-weight:700;font-size:13px}.mh-hero h1{margin:10px 0 4px;font-size:24px;color:#fff!important}.mh-hero p{margin:0;color:#FFE1D8!important;font-size:14px;line-height:1.5}
+.mh-pad{padding:14px}
+.mh-areas{display:flex;flex-wrap:wrap;gap:8px}.mh-areas button{border:1px solid #E8DCD8;background:#fff;border-radius:999px;padding:9px 13px;font:inherit;font-weight:800;color:#5B2A2A;cursor:pointer}.mh-areas button.on{background:#D3122A;color:#fff;border-color:#D3122A}.mh-areas small{opacity:.7;font-weight:700}
+.mh-shop{background:#fff;border-radius:18px;padding:13px 14px;margin-top:10px;box-shadow:0 4px 14px rgba(60,10,20,.06)}
+.mh-shop h3{margin:0 0 2px;font-size:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mh-shop .c{font-size:12.5px;color:#8A7A78}
+.sg{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#FFD166,#F0A02B);color:#4A2600;font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px;letter-spacing:.2px}
+.mh-it{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed #F0E4E0;font-size:14px}.mh-it:first-of-type{border-top:0}.mh-it b{color:#D3122A;white-space:nowrap}.mh-it s{color:#A99;font-size:12px;margin-right:4px}
+.mh-shop .go{display:inline-block;margin-top:8px;font-weight:800;color:#D3122A!important;text-decoration:none;font-size:13.5px}
+.mh-btns{display:flex;gap:8px;margin-top:12px}.mh-btns button{flex:1;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:900;cursor:pointer;background:#EFE6E3;color:#5B2A2A}.mh-btns button.p{background:linear-gradient(135deg,#D3122A,#F0532B);color:#fff}
+.mh-card{margin-top:12px;background:#fff;border-radius:18px;padding:10px}.mh-card img{width:100%;display:block;border-radius:12px}
+.mh-mut{color:#8A7A78;font-size:13px;line-height:1.5}
+#mhToast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#162033;color:#fff;padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:9999;max-width:90vw}
+</style>
+<script src="mrk-copy.js?v=6"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head>
+<body class="pg-mh">
+<main id="mh"><div class="mh-hero"><a href="customer-shop.html">‹ Kedai</a><h1>📋 Menu Harian Taman</h1><p>"Hari ni makan apa?" — soalan sama setiap hari dalam group taman. Ini kedai yang buka hari ini di kawasan anda. Kongsi ke kumpulan WhatsApp taman, jiran pun senang pilih.</p></div><div class="mh-pad" id="mhB"><div class="mh-mut">Memuatkan…</div></div></main>
+<div id="mhToast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js?v=113-mg"></script>
+<script src="v81-callables.js?v=174"></script>
+<script>
+/* Kad Menu Harian Taman — data sebenar dari callable gerai('menuHarian'): kedai BUKA + harga pelanggan semasa. Tiada data rekaan. */
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)}, B=$('#mhB'), Q=new URLSearchParams(location.search), AREAS=[], D=null;
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var rm=function(n){return 'RM'+Number(n).toFixed(2)};
+  function toast(t){var e=$('#mhToast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2600)}
+  var shopUrl=function(v){return new URL('customer-shop.html?kedai='+encodeURIComponent(v),location.href).href};
+  var tarikh=function(iso){var d=new Date(iso+'T00:00:00');return d.toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long'})};
+  function areasHtml(cur){return '<div class="mh-mut" style="font-weight:800;margin-bottom:8px">Pilih kawasan</div><div class="mh-areas">'+AREAS.map(function(a){return '<button type="button" data-a="'+esc(a.k)+'" class="'+(a.k===cur?'on':'')+'">'+esc(a.n)+' <small>'+a.open+' buka</small></button>'}).join('')+'</div>'}
+  function bindAreas(){B.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){load(b.dataset.a)}})}
+  function load(a){
+    try{localStorage.setItem('mhArea',a)}catch(_){}
+    history.replaceState(null,'','?a='+encodeURIComponent(a));
+    B.innerHTML=areasHtml(a)+'<div class="mh-mut" style="margin-top:14px">Memuatkan menu…</div>'; bindAreas();
+    MYRIDERKU_V81.gerai('menuHarian',{a:a}).then(function(r){
+      D=r.data; var h=areasHtml(a);
+      if(!D.shops.length){B.innerHTML=h+'<div class="mh-shop">Tiada kedai yang buka di '+esc(D.area.n)+' sekarang. Cuba lagi nanti — atau jemput kedai kegemaran anda menyertai MYRIDERKU.</div>';bindAreas();return}
+      h+='<div style="margin-top:14px;font-weight:900;font-size:18px">'+esc(D.area.n)+' · '+esc(tarikh(D.date))+'</div><div class="mh-mut">'+D.shops.length+' kedai buka · harga semasa di app</div>';
+      h+=D.shops.map(function(s){return '<div class="mh-shop"><h3>'+esc(s.n)+(s.super?' <span class="sg">🏅 SUPER GERAI</span>':'')+'</h3><div class="c">'+esc(s.cat)+(s.rating?' · ★ '+s.rating.avg+' ('+s.rating.count+')':'')+'</div>'+s.items.map(function(i){return '<div class="mh-it"><span>'+(i.fs?'⚡ ':'')+esc(i.n)+'</span><b>'+(i.was?'<s>'+rm(i.was)+'</s>':'')+rm(i.cp)+'</b></div>'}).join('')+'<a class="go" href="customer-shop.html?kedai='+encodeURIComponent(s.v)+'">Pesan dari kedai ini ›</a></div>'}).join('');
+      h+='<div class="mh-btns"><button class="p" id="mhShare" type="button">📤 Kongsi ke WhatsApp</button><button id="mhDl" type="button">⬇️ Simpan kad</button></div><div class="mh-card"><img id="mhImg" alt="Kad Menu Harian"></div><div class="mh-mut" style="margin-top:8px">Kad memaparkan sehingga 6 kedai. Teks kongsi memuatkan pautan setiap kedai.</div>';
+      B.innerHTML=h; bindAreas(); card(D);
+    }).catch(function(e){B.innerHTML=areasHtml(a)+'<div class="mh-shop">'+esc(e&&e.message||e)+'</div>';bindAreas()});
+  }
+  function shareText(d){
+    var mc=window.MRKCopy?MRKCopy.make('menu',{nama:d.area.n}).parts:null;
+    var t=(mc?mc.hook+'\n\n':'')+'📋 *MENU HARI INI · '+d.area.n.toUpperCase()+'*\n'+tarikh(d.date)+'\n';
+    d.shops.slice(0,8).forEach(function(s){t+='\n🏪 *'+s.n+'*'+(s.super?' 🏅':'')+'\n'+s.items.map(function(i){return '• '+i.n+' — '+rm(i.cp)}).join('\n')+'\n👉 '+shopUrl(s.v)+'\n'});
+    return t+'\n'+(mc?mc.masalah+' '+mc.penyelesaian:'Pesan & hantar oleh rider tempatan MYRIDERKU 🛵');
+  }
+  function card(d){
+    var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d'),F='Inter,system-ui,sans-serif';
+    var g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#D3122A');g.addColorStop(.55,'#7A0A16');g.addColorStop(1,'#2A0A12');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+    x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(980,90,230,0,7);x.fill();
+    x.fillStyle='#FFE1D8';x.font='800 34px '+F;x.fillText('MYRIDERKU · MENU HARI INI',70,105);
+    x.fillStyle='#fff';x.font='900 76px '+F;x.fillText(d.area.n.length>18?d.area.n.slice(0,17)+'…':d.area.n,70,195);
+    x.fillStyle='#FFD166';x.font='700 36px '+F;x.fillText(tarikh(d.date),70,250);
+    var y=300,list=d.shops.slice(0,6),cut=function(s,n){return s.length>n?s.slice(0,n-1)+'…':s};
+    list.forEach(function(s){
+      x.fillStyle='rgba(255,255,255,.12)';var hgt=62+s.items.slice(0,2).length*44;x.beginPath();if(x.roundRect)x.roundRect(60,y,960,hgt,24);else x.rect(60,y,960,hgt);x.fill();
+      x.fillStyle='#fff';x.font='800 38px '+F;x.fillText(cut(s.n,30),88,y+48);
+      if(s.super){x.fillStyle='#FFD166';x.font='900 26px '+F;x.fillText('🏅 SUPER GERAI',760,y+46)}
+      s.items.slice(0,2).forEach(function(i,k){x.fillStyle='#FFEDE8';x.font='600 32px '+F;x.fillText((i.fs?'⚡ ':'')+cut(i.n,32),100,y+94+k*44);x.fillStyle='#FFD166';x.font='800 32px '+F;var p=rm(i.cp),w=x.measureText(p).width;x.fillText(p,990-w,y+94+k*44)});
+      y+=hgt+16;
+    });
+    if(d.shops.length>6){x.fillStyle='#FFE1D8';x.font='700 30px '+F;x.fillText('+ '+(d.shops.length-6)+' kedai lagi dalam app',70,y+30)}
+    x.fillStyle='rgba(255,255,255,.18)';x.fillRect(70,1210,940,2);
+    x.fillStyle='#fff';x.font='800 36px '+F;x.fillText('Pesan di MYRIDERKU 🛵 rider tempatan',70,1265);x.fillStyle='#FFD166';x.font='700 30px '+F;x.fillText(location.host||'riderkb-fe7e1.web.app',70,1310);
+    c.toBlob(function(b){
+      if(!b)return;var url=URL.createObjectURL(b);$('#mhImg').src=url;
+      var f=new File([b],'menu-harian-'+d.area.k+'-'+d.date+'.png',{type:'image/png'}),txt=shareText(d);
+      $('#mhShare').onclick=function(){
+        if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:txt}).catch(function(){});
+        else{open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');toast('Teks dibuka di WhatsApp. Simpan kad untuk dilampirkan.')}
+      };
+      $('#mhDl').onclick=function(){var a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
+    },'image/png');
+  }
+  MYRIDERKU_V81.gerai('menuHarian',{}).then(function(r){
+    AREAS=r.data.areas||[];
+    if(!AREAS.length){B.innerHTML='<div class="mh-shop">Belum ada kedai yang buka di mana-mana kawasan sekarang.</div>';return}
+    var want=Q.get('a')||(function(){try{return localStorage.getItem('mhArea')}catch(_){return null}})();
+    if(want&&AREAS.some(function(a){return a.k===want}))load(want);else{B.innerHTML=areasHtml('');bindAreas()}
+  }).catch(function(e){B.innerHTML='<div class="mh-shop">'+esc(e&&e.message||e)+'</div>'});
+})();
+</script>
+<script src="mrk-lembut.js?v=1" defer></script>
+</body>
+</html>

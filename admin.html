@@ -1,37 +1,43 @@
 <!doctype html>
 <html lang="ms"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MYRIDERKU Admin</title><meta name="theme-color" content="#182E4A">
-<script src="theme.js"></script>
-<link rel="manifest" href="manifest-admin.webmanifest">
-<link rel="icon" type="image/png" href="icon-admin-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-admin.png">
+<meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MYRIDERKU Admin</title><meta name="theme-color" content="#4A0B13">
+<script src="theme.js?v=mg"></script>
+<link rel="manifest" href="/a/manifest-admin.webmanifest">
+<link rel="icon" type="image/png" href="icon-admin-v5-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-admin-v5.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MYRIDERKU Admin">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="myriderku-brand.css">
-<link rel="stylesheet" href="myriderku-ui.css">
-<link rel="stylesheet" href="myriderku-ceria.css">
-<link rel="stylesheet" href="myriderku-v37.css?v=38">
-<link rel="stylesheet" href="myriderku-v38-design.css?v=39">
-<link rel="stylesheet" href="myriderku-v41-fixes.css?v=41">
-<link rel="stylesheet" href="myriderku-admin-v42.css?v=42">
-<link rel="stylesheet" href="myriderku-v43-complete.css?v=44">
-<link rel="stylesheet" href="myriderku-v52-fixes.css?v=52">
-<link rel="stylesheet" href="myriderku-mascot-v2.css?v=2">
-<link rel="stylesheet" href="myriderku-admin-radar-v65.css?v=65">
-<link rel="stylesheet" href="myriderku-v66-premium-ui.css?v=66">
-<link rel="stylesheet" href="myriderku-v72-premium-polish.css?v=72">
-<link rel="stylesheet" href="myriderku-v73-ceria-multipage.css?v=73">
-<link rel="stylesheet" href="myriderku-v75-role-redesign.css?v=75">
-<link rel="stylesheet" href="health-check.css?v=78">
-<link rel="stylesheet" href="myriderku-standard.css?v=1">
-<link rel="stylesheet" href="myriderku-v87-fixes.css?v=87">
+<link rel="stylesheet" href="app.css?v=mg-mg2">
+<link rel="stylesheet" href="theme.css?v=mg-mg2">
+<link rel="stylesheet" href="myriderku-brand.css?v=mg-mg2">
+<link rel="stylesheet" href="myriderku-ui.css?v=mg">
+<link rel="stylesheet" href="myriderku-ceria.css?v=mg">
+<link rel="stylesheet" href="myriderku-v37.css?v=38-mg">
+<link rel="stylesheet" href="myriderku-v38-design.css?v=39-mg">
+<link rel="stylesheet" href="myriderku-v41-fixes.css?v=41-mg">
+<link rel="stylesheet" href="myriderku-admin-v42.css?v=42-mg">
+<link rel="stylesheet" href="myriderku-v43-complete.css?v=44-mg">
+<link rel="stylesheet" href="myriderku-v52-fixes.css?v=52-mg">
+<link rel="stylesheet" href="myriderku-mascot-v2.css?v=2-mg2">
+<link rel="stylesheet" href="myriderku-admin-radar-v65.css?v=65-mg">
+<link rel="stylesheet" href="myriderku-v66-premium-ui.css?v=66-mg">
+<link rel="stylesheet" href="myriderku-v72-premium-polish.css?v=72-mg">
+<link rel="stylesheet" href="myriderku-v73-ceria-multipage.css?v=73-mg2">
+<link rel="stylesheet" href="myriderku-v75-role-redesign.css?v=75-mg2">
+<link rel="stylesheet" href="health-check.css?v=78-mg2">
+<link rel="stylesheet" href="myriderku-standard.css?v=1-mg">
+<link rel="stylesheet" href="myriderku-v87-fixes.css?v=87-mg">
+<link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-admin-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-install.js?v=5" defer></script>
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="stylesheet" href="myriderku-2029.css?v=1">
+<link rel="stylesheet" href="mrk-fon.css?v=1">
 </head><body class="role-admin">
 <div class="wrap wide">
-<header class="hd"><div><span class="tag">ADMIN</span><h1>MYRIDERKU Admin 🧑‍💼</h1><div class="sm" id="who"></div></div><div style="display:flex;gap:8px"><button class="hbtn" id="thB" type="button"></button><button class="hbtn hide" id="out">Log keluar</button></div></header>
+<header class="hd"><div><span class="tag">ADMIN</span><h1>Alat Kerja Admin 🧰</h1><div class="sm" id="who"></div></div><div class="hdNav" style="display:flex;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%"><button class="hbtn" type="button" onclick="MRKSound.open()" title="Bunyi notifikasi">🔔 Bunyi</button><a class="hbtn" href="admin-pro.html" style="text-decoration:none;background:#D3122A;color:#fff">‹ Dashboard</a><a class="hbtn" href="admin-kewangan.html" style="text-decoration:none">💰 Kewangan</a><a class="hbtn" href="admin-ai.html" style="text-decoration:none">🤖 AI &amp; Prestasi</a><a class="hbtn" href="admin-ciri.html" style="text-decoration:none">🔐 Kunci Ciri</a><a class="hbtn" href="admin-komuniti.html" style="text-decoration:none">💬 Komuniti</a><a class="hbtn" href="admin-hebahan.html" style="text-decoration:none">📣 Hebahan</a><a class="hbtn" href="admin-sokongan.html" style="text-decoration:none">💬 Chat</a><button class="hbtn" id="thB" type="button"></button><button class="hbtn hide" id="out">Log keluar</button></div></header>
 
 <div id="login" class="pad hide" style="max-width:520px;margin:0 auto">
   <div class="card"><form id="lf" onsubmit="return false"><h3>Log masuk admin</h3>
@@ -43,7 +49,8 @@
 </div>
 
 <div id="app" class="pad hide">
-  <div class="stats" id="stats"></div>
+  <a href="admin-pro.html" id="toDash" style="display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#4A0B13;color:#fff;text-decoration:none;font-weight:800"><span style="font-size:20px">‹</span><span>Dashboard Admin<small style="display:block;font-weight:500;opacity:.8">Ringkasan hari ini, Perlu Tindakan &amp; semua modul</small></span></a>
+  <style>.k29on{outline:3px solid #F59E0B;transform:scale(.97);transition:transform .15s}</style><div class="k29" id="stats" hidden style="display:none!important"></div><!-- ringkasan kini di Dashboard (admin-pro.html); fungsi stats() dikekalkan -->
   <div id="late" class="hide" style="background:#3b1d0a;border:2px solid #f59e0b;border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:14px;line-height:1.5;cursor:pointer"></div>
   <div class="card hide" id="repCard" style="margin-top:0"><h3>🆘 Laporan &amp; SOS <span id="repN" class="mut"></span></h3><div id="reps"></div></div>
   <div class="tabs" id="mtabs" style="padding:0 0 10px"></div>
@@ -56,8 +63,8 @@
         <div class="radar-map-wrap"><div id="map" class="map" style="height:min(66vh,620px);min-height:390px"></div><button id="radarMyLocation" class="radar-my-location" type="button" aria-label="Lokasi saya">◎ Lokasi saya</button><div class="radar-live-pill"><i></i> LIVE GPS</div><div class="radar-map-legend"><span>🟢 Online</span><span>🟡 Bertugas</span><span>🔴 Ambil / hantar</span><span>⚪ Isyarat lama</span></div></div>
         <div class="mut" style="margin-top:9px">Label Rider memaparkan nama, kelajuan GPS dan umur isyarat. Kelajuan tidak dipaparkan jika data tiada atau sudah lapuk.</div><div id="rChips" class="radar-rider-list"></div>
       </div></div>
-      <div data-tab="vendor" class="hide"><div class="card" style="margin-top:0"><h3>Vendor <button class="btn gry sm" id="vCalc" type="button" style="float:right">↻ Kira bayaran</button></h3><div class="mut" id="vInfo">Tekan "Kira bayaran" untuk muat jualan belum dibayar.</div><div id="vendors"></div></div></div>
-      <div data-tab="rider" class="hide"><div class="card" style="margin-top:0"><h3>Rider</h3><div id="riders"></div></div></div>
+      <div data-tab="vendor" class="hide"><div class="card" style="margin-top:0"><h3>Vendor <button class="btn gry sm" id="vCalc" type="button" style="float:right">↻ Kira bayaran</button></h3><details class="mk-mod"><summary>📊 Profil peserta modul <small>(10 · 4 kategori)</small></summary><div class="mk-grp"><div class="mk-gt">🍱 Katering</div><div class="mk-mod-g"><button class="mk-mb" id="katAll" type="button">🍱 Penyedia Katering</button><button class="mk-mb" id="katCus" type="button">🍱 Pelanggan Katering</button></div></div><div class="mk-grp"><div class="mk-gt">🏷️ Promosi & Jualan</div><div class="mk-mod-g"><button class="mk-mb" id="fsAll" type="button">⚡ Flash Sale</button><button class="mk-mb" id="vcAll" type="button">🎟️ Pengguna Baucar</button><button class="mk-mb" id="bbAll" type="button">👥 Beli Beramai</button><button class="mk-mb" id="grAll" type="button">🧺 Pesan Bersama</button></div></div><div class="mk-grp"><div class="mk-gt">🗓️ Program Kedai</div><div class="mk-mod-g"><button class="mk-mb" id="bzAll" type="button">🏮 Peserta Bazar</button><button class="mk-mb" id="lgAll" type="button">🔁 Peserta Langganan</button><button class="mk-mb" id="svAll" type="button">🛠️ Peserta Servis</button></div></div><div class="mk-grp"><div class="mk-gt">📈 Pertumbuhan</div><div class="mk-mod-g"><button class="mk-mb" id="jnAll" type="button">📈 Peserta Jana</button></div></div></details><style>.mk-mod{margin:10px 0 12px;border:1px solid #EADFD9;border-radius:14px;background:#FFFAF7}.mk-mod>summary{cursor:pointer;list-style:none;padding:12px 14px;font:800 14px Inter,system-ui,sans-serif;color:#4A0B13;display:flex;align-items:center;gap:6px}.mk-mod>summary::-webkit-details-marker{display:none}.mk-mod>summary::after{content:"▾";margin-left:auto;transition:transform .2s}.mk-mod[open]>summary::after{transform:rotate(180deg)}.mk-mod small{color:#7A6A66;font-weight:600}.mk-grp{padding:0 12px 10px}.mk-gt{font:800 11.5px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#7A6A66;margin:4px 2px 6px}body.dark .mk-gt{color:#9ca3af}.mk-grp .mk-mod-g{padding:0!important}.mk-mod-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:0 12px 12px}html body .card .mk-mod button.mk-mb,html body .card .mk-mod button.mk-mb *{color:#1F2937!important;-webkit-text-fill-color:#1F2937!important}html body.dark .card .mk-mod button.mk-mb,html body.dark .card .mk-mod button.mk-mb *{color:#f3f4f6!important;-webkit-text-fill-color:#f3f4f6!important}.mk-mb{min-height:44px;padding:8px 10px;border:1px solid #E3D9D4;border-radius:12px;background:#fff;color:#1F2937!important;font:700 13px/1.25 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;white-space:normal}.mk-mb:active{background:#FDECEE}body.dark .mk-mod{background:#1b1f27;border-color:#333}body.dark .mk-mod>summary{color:#f3f4f6}body.dark .mk-mb{background:#232834;border-color:#3a4150;color:#f3f4f6!important}</style><div class="mut" id="vInfo">Tekan "Kira bayaran" untuk muat jualan belum dibayar.</div><style>.mk-fl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}.mk-fl input{flex:1 1 200px;min-height:44px;border:1px solid #d5dde6;border-radius:12px;padding:0 12px;font:15px Inter,system-ui,sans-serif}.mk-fl select{flex:0 1 190px;min-height:44px;border:1px solid #d5dde6;border-radius:12px;padding:0 10px;font:14px Inter,system-ui,sans-serif;background:#fff}.mk-fl .n{font-size:12.5px;color:#5f6b7f;font-weight:600;flex-basis:100%}.mk-cts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mk-ct{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 12px;border-radius:999px;font:700 13px/1 Inter,system-ui,sans-serif;text-decoration:none!important;border:1px solid #e3d9d4;background:#fff;color:#4A0B13!important}.mk-ct.wa{background:#E8F8EE;border-color:#BDE8CC;color:#0B6B33!important}.mk-ct.call{background:#FDECEE;border-color:#F5C6CC;color:#9B0D1B!important}.mk-ct.ch{background:#4A0B13;border-color:#4A0B13;color:#fff!important}.mk-vc{margin-bottom:12px}.admin-rider-name{letter-spacing:.01em}html body.role-admin #vCalc:not(#_a){background:#eef3f7!important;color:#203a54!important;border:1px solid #ccd7e1!important;box-shadow:none!important;text-shadow:none!important;opacity:1!important}html body.role-admin #vendors .btn.gry:not(#_a){background:#eef3f7!important;color:#203a54!important;border:1px solid #ccd7e1!important;box-shadow:none!important;text-shadow:none!important}html body #vArkL:not(#_a){display:inline-flex!important;align-items:center;gap:8px;margin:10px 0 4px;font-size:13.5px;font-weight:600;color:#475467;cursor:pointer;width:auto!important}html body #vArk:not(#_a){width:18px!important;height:18px!important;min-height:0!important;flex:none;margin:0!important;padding:0!important;box-shadow:none!important}</style><div class="mk-fl"><input id="vQ" type="search" placeholder="Cari kedai, pemilik, telefon atau e-mel" autocomplete="off"><select id="vF"><option value="">Semua vendor</option><option value="open">Kedai buka</option><option value="wait">Menunggu kelulusan</option><option value="ok">Aktif</option><option value="off">Digantung</option><option value="pay">Ada bayaran tertunggak</option></select><span class="n" id="vN"></span></div><label id="vArkL"><input type="checkbox" id="vArk">Tunjuk vendor diarkib (<span id="vArkN">0</span>)</label><div id="vendors"></div></div></div>
+      <div data-tab="rider" class="hide"><div class="card" style="margin-top:0"><h3>Rider</h3><button class="btn gry sm hide" id="fpBtn" type="button" style="margin:0 0 8px">📸 Foto profil menunggu semakan <b id="fpN">0</b></button><div class="mk-fl"><input id="rQ" type="search" placeholder="Cari nama, telefon, no. plat atau e-mel" autocomplete="off"><select id="rF"><option value="">Semua rider</option><option value="online">Online sekarang</option><option value="wait">Menunggu kelulusan</option><option value="ok">Diluluskan</option><option value="off">Digantung</option></select><span class="n" id="rN"></span><div id="rFun" style="margin:8px 0 4px"></div></div><div id="riders"></div></div></div>
       <div data-tab="kedai" class="hide">
       <div class="card" style="margin-top:0"><h3>📷 Kamera laju / AES / speed trap</h3>
         <div class="mut" style="margin-bottom:8px">Rider akan diberi amaran bila hampir lokasi ini. Tekan butang, kemudian tekan lokasi di peta.</div>
@@ -107,10 +114,18 @@
           <label>Gambar QR (pilihan)</label><input id="sQrF" type="file" accept="image/*">
           <img id="sQrP" alt="" style="display:none;max-width:180px;margin-top:8px;border-radius:10px;background:#fff">
           <div class="acts"><button class="btn gry sm hide" id="sQrX" type="button">🗑️ Buang QR</button></div></div>
+        <div class="card"><h3>🏦 Caj pemprosesan FPX / Kad (Billplz)</h3>
+          <div class="mut" style="margin-bottom:6px">Ditanggung PEMBAYAR untuk semua bayaran Billplz (pesanan, kedai, topup). Dipapar sebagai baris berasingan sebelum bayar. Tidak masuk komisen Rider/MYRIDERKU/Affiliate atau bahagian Vendor. Tunai dan Transfer/QR manual tiada caj. Isi mengikut kadar sebenar dalam akaun Billplz MYRIDERKU. 0 = tiada caj.</div>
+          <div class="acts" style="margin-top:0"><div style="flex:1 1 45%"><label style="margin-top:0" for="sFeeRm">Caj tetap (RM, 0–10)</label><input id="sFeeRm" type="number" step="0.01" min="0" max="10" inputmode="decimal" placeholder="0.00"></div>
+          <div style="flex:1 1 45%"><label style="margin-top:0" for="sFeePct">Caj peratus (% , 0–5)</label><input id="sFeePct" type="number" step="0.01" min="0" max="5" inputmode="decimal" placeholder="0"></div></div>
+          <div class="mut" id="sFeeEx" style="margin-top:6px"></div></div>
+        <div class="card"><h3>🔐 Akaun Pelanggan <button class="btn gry sm" id="vipAll" type="button" style="float:right">👑 Ahli VIP</button></h3>
+          <div class="mut" style="margin-bottom:6px">Pelanggan boleh melihat kedai, menu &amp; harga tanpa akaun. Semasa tempah atau checkout kedai, mereka wajib daftar / log masuk (E-mel atau Google, percuma). Sesi tetamu dihubungkan kepada akaun — pesanan &amp; profil tidak hilang. Matikan hanya jika log masuk bermasalah.</div>
+          <label style="display:flex;gap:10px;align-items:center;margin-top:0"><input type="checkbox" id="sAcct" style="width:auto;min-height:0"> Wajib akaun untuk transaksi Pelanggan</label></div>
         <div class="card"><h3>💼 Dana Operasi & markup (Admin)</h3>
           <div class="mut" style="margin-bottom:6px">Rider melihat pendapatan bersih mereka. Dana Operasi ialah bahagian MYRIDERKU daripada upah penghantaran. Vendor menerima harga asal; markup produk dikira berasingan.</div>
           <div class="acts" style="margin-top:0"><div style="flex:1 1 45%"><label style="margin-top:0">Dana Operasi (% upah)</label><input id="sDana" type="number" step="1" min="0" max="50" inputmode="numeric"></div>
-          <div style="flex:1 1 45%"><label style="margin-top:0">Markup harga vendor (%)</label><input id="sMark" type="number" step="1" min="0" max="50" inputmode="numeric"></div></div>
+          <div style="flex:1 1 45%"><label style="margin-top:0" for="sMark">Markup marketplace (tetap)</label><input id="sMark" type="number" value="10" disabled aria-describedby="sMarkNote"><div class="mut" id="sMarkNote" style="font-size:12px">Polisi rasmi: MAX(RM1.00, 10% harga Vendor) seunit. Dikira oleh pelayan; tidak boleh diubah di sini.</div></div></div>
           <label style="display:flex;gap:10px;align-items:flex-start;margin-top:10px"><input id="sAuto" type="checkbox" style="width:22px;height:22px;flex:0 0 auto"><span>Wallet automatik selepas order selesai <span class="mut">(perlu Cloud Functions). Tunai: rekod Dana Operasi. Online: kredit pendapatan rider.</span></span></label>
           <div class="mut" style="margin-top:6px">Ubah nilai ini pada waktu sunyi. Pelanggan yang skrinnya dibuka sebelum perubahan perlu muat semula.</div></div>
         <div class="acts"><button class="btn full" id="sSave" type="button">💾 Simpan tetapan</button></div>
@@ -141,10 +156,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=91"></script>
-<script src="map-controls.js?v=88"></script>
-<script src="v81-callables.js?v=91"></script>
-<script>RKB.gateInstall('KB Admin')</script>
+<script src="common.js?v=113-mg"></script>
+<script src="mrk-sound.js?v=3"></script>
+<script src="map-controls.js?v=90"></script>
+<script src="v81-callables.js?v=174"></script>
+<script src="mrk-copy.js?v=6"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=30"></script><script src="mrk-pencapaian.js?v=2"></script>
+<script src="mrk-alert.js?v=5"></script>
+<script>RKB.gateInstall('MYRIDERKU Admin')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm}=RKB;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.add('hide'),3000)}
@@ -167,7 +185,7 @@ function renderVendorLive(){
  const up=$('#vLiveUpdated');if(up)up.textContent='Dikemas kini '+new Date().toLocaleTimeString('ms-MY');
 }
 
-let vendors={}, vshops={}, vcalc=null, reps={}, orders={}, riders={}, filter='semua', q='', map=null, rm_={}, om={}, first=true, started=false;
+let vendors={}, vshops={}, vArch={}, showArk=false, vcalc=null, reps={}, orders={}, riders={}, filter='semua', q='', map=null, rm_={}, om={}, first=true, started=false;
 $('#go').onclick=async()=>{ $('#lerr').textContent=''; try{ await auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value) }catch(e){ const m={'auth/invalid-credential':'E-mel atau kata laluan salah.','auth/user-not-found':'Akaun Admin belum didaftarkan dalam Firebase Authentication.','auth/wrong-password':'Kata laluan salah.','auth/too-many-requests':'Terlalu banyak cubaan. Cuba lagi kemudian.','auth/network-request-failed':'Sambungan internet bermasalah.','auth/invalid-email':'Format e-mel tidak sah.'}; $('#lerr').textContent=(m[e&&e.code]||'Log masuk gagal: '+(e&&e.code||'ralat tidak diketahui')); } };
 $('#out').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(u=>{
@@ -183,7 +201,7 @@ auth.onAuthStateChanged(u=>{
     $('#verDone').onclick=async()=>{ try{ await u.reload(); await auth.currentUser.getIdToken(true) }catch(e){} location.reload() };
   }
   RKB.pushInit('admin',u);
-  if(!started){ started=true; listen(); initMap(); goTab(curTab); }
+  if(!started){ started=true; listenSettings(); listen(); initMap(); goTab(curTab); loadKyc(); setInterval(()=>{ if(!document.hidden) loadKyc(); },60000); }
 });
 /* ---- Vendor ---- */
 const VDONE=o=>(o.t&&+o.t.selesai)||+o.createdAt||0;
@@ -192,17 +210,152 @@ function vUnpaid(u){ // order selesai selepas bayaran terakhir -> {net (bayar ve
   let g=0,tot=0,n=0,upto=0; Object.values(vcalc.ord[u]||{}).forEach(o=>{ if(o.status!=='selesai')return; const t=VDONE(o); if(t>last){ const sub=o.sub!=null?+o.sub:Object.values(o.items||{}).reduce((a,i)=>a+(+i.p||0)*(+i.q||0),0); g+=sub; tot+=+o.total||0; n++; upto=Math.max(upto,t) } });
   return {net:Math.round(g*100)/100,plat:Math.round((tot-g)*100)/100,n,upto};
 }
+/* Paparan sahaja (data asal tidak diubah): nama HURUF BESAR, e-mel huruf kecil, butang hubungi terus */
+const UPN=x=>String(x==null?'':x).trim().toLocaleUpperCase('ms-MY');
+const LOW=x=>String(x==null?'':x).trim().toLowerCase();
+function contactBar(phone,email,name,uid,role){
+  const t=RKB.tel(phone), h=[];
+  if(uid&&role) h.push(`<a class="mk-ct ch" href="admin-sokongan.html?uid=${encodeURIComponent(uid)}&role=${role}">💬 Chat app</a>`);
+  if(t){ h.push(`<a class="mk-ct call" href="tel:+${t}" aria-label="Panggil ${esc(UPN(name))}">📞 Panggil</a>`);
+    h.push(`<a class="mk-ct wa" target="_blank" rel="noopener" href="https://wa.me/${t}?text=${encodeURIComponent('Salam '+String(name||'').trim()+', ini Admin MYRIDERKU.')}">💬 WhatsApp</a>`); }
+  if(email) h.push(`<a class="mk-ct em" href="mailto:${esc(LOW(email))}?subject=${encodeURIComponent('MYRIDERKU')}">✉️ E-mel</a>`);
+  return h.length?`<div class="mk-cts">${h.join('')}</div>`:'';
+}
 function renderV(){
-  const E=Object.entries(vendors).sort((a,b)=>(a[1].approved===true)-(b[1].approved===true)||String(a[1].shop||'').localeCompare(String(b[1].shop||'')));
+  const isArk=u=>!!vArch[u]; $('#vArkN').textContent=Object.keys(vendors).filter(isArk).length;
+  const vq=(($('#vQ')||{}).value||'').trim().toLowerCase(), vf=($('#vF')||{}).value||'';
+  const E0=Object.entries(vendors).filter(([u])=>showArk?isArk(u):!isArk(u));
+  const E=E0.filter(([u,v])=>(!vq||[v.shop,v.name,v.phone,v.email].join(' ').toLowerCase().includes(vq)||String(v.phone||'').replace(/\D/g,'').includes(vq.replace(/\D/g,'')||'¤'))
+    &&(!vf||(vf==='open'?v.approved===true&&vshops[u]&&vshops[u].open:vf==='wait'?v.approved===undefined||v.approved===null:vf==='ok'?v.approved===true:vf==='off'?v.approved===false:!!vUnpaid(u)))).sort((a,b)=>(a[1].approved===true)-(b[1].approved===true)||String(a[1].shop||'').localeCompare(String(b[1].shop||'')));
+  if($('#vN')) $('#vN').textContent=(vq||vf)?E.length+' daripada '+E0.length+' vendor':E0.length+' vendor';
   $('#vendors').innerHTML=E.length?E.map(([u,v])=>{
     const ok=v.approved===true,sp=v.approved===false,sh=vshops[u],un=vUnpaid(u);
-    return `<div class="row" style="align-items:center"><span>${ok&&sh&&sh.open?'<span class="on-dot"></span>':'<span class="off-dot"></span>'}${esc(v.shop||v.name||u)}<br><small class="mut">${esc(v.name||'')} · ${esc(v.phone||'')} · ${esc(v.email||'')}</small><br><small>${ok?'✅ Aktif':sp?'⛔ Digantung':'⏳ Menunggu'}${sh?' · '+(sh.open?'Buka':'Tutup'):' · profil belum lengkap'}${un?' · Bayar vendor '+rm(un.net)+' · Untung platform '+rm(un.plat)+' ('+un.n+' order)':''}</small></span>
-    <span class="acts" style="justify-content:flex-end">${ok?`<button class="btn gry sm" data-v="pay" data-u="${esc(u)}">💸</button><button class="btn gry sm" data-v="rev" data-u="${esc(u)}">Gantung</button>`:`<button class="btn grn sm" data-v="ok" data-u="${esc(u)}">✅ ${sp?'Aktifkan':'Lulus'}</button>`}</span></div>`}).join(''):'<div class="mut">Belum ada vendor mendaftar.</div>';
+    return `<article class="admin-rider-card mk-vc"><div class="admin-rider-main"><div class="admin-rider-name">${ok&&sh&&sh.open?'<span class="on-dot"></span>':'<span class="off-dot"></span>'}${esc(UPN(v.shop||v.name||u))}</div><div class="admin-rider-meta">${esc(UPN(v.name||''))}${v.phone?' · '+esc(v.phone):''}${v.email?' · '+esc(LOW(v.email)):''}</div><div class="admin-rider-meta">${ok?'✅ Aktif':sp?'⛔ Digantung':'⏳ Menunggu'}${sh?' · '+(sh.open?'Buka':'Tutup'):' · profil belum lengkap'}${un?' · Bayar vendor '+rm(un.net)+' · Untung platform '+rm(un.plat)+' ('+un.n+' order)':''}</div>${contactBar(v.phone,v.email,v.name||v.shop,u,'vendor')}</div>
+    <div class="admin-rider-actions"><button class="btn gry sm" data-v="shop" data-u="${esc(u)}">🏪 Lihat kedai</button><button class="btn gry sm" data-v="kat" data-u="${esc(u)}">🍱 Katering</button>${isArk(u)?`<small class="mut" style="align-self:center">🗄 Diarkib ${vArch[u].at?new Date(vArch[u].at).toLocaleDateString('ms-MY'):''}${vArch[u].reason?' · '+esc(vArch[u].reason):''}</small><button class="btn gry sm" data-v="unark" data-u="${esc(u)}">Pulihkan</button>`:(ok?`<button class="btn gry sm" data-v="pay" data-u="${esc(u)}">💸 Bayar vendor</button><button class="btn gry sm" data-v="rev" data-u="${esc(u)}">⏸ Gantung</button>`:`<button class="btn grn sm" data-v="ok" data-u="${esc(u)}">✅ ${sp?'Aktifkan':'Lulus'}</button>`)+`<button class="btn gry sm" data-v="ark" data-u="${esc(u)}">${v.approved===undefined?'Tolak & arkib':'🗄 Arkib'}</button>`}</div></article>`}).join(''):((vq||vf)?'<div class="mut">Tiada vendor sepadan dengan carian.</div>':showArk?'<div class="mut">Tiada vendor diarkib.</div>':'<div class="mut">Belum ada vendor mendaftar.</div>');
 }
+['#vQ','#vF'].forEach(x=>{const el=$(x); if(el) el.addEventListener(x==='#vF'?'change':'input',()=>renderV());});
+['#rQ','#rF'].forEach(x=>{const el=$(x); if(el) el.addEventListener(x==='#rF'?'change':'input',()=>render());});
+/* 🏪 Admin lihat kedai vendor: profil kedai + semua menu (termasuk yang disembunyikan) — baca sahaja, tiada perubahan data. */
+async function adminShop(u,v){
+  const [sh,mn]=await Promise.all([db.ref('vshops/'+u).once('value'),db.ref('vmenu/'+u).once('value')]); const S=sh.val()||{}, M=mn.val()||{};
+  const im=m=>{ const x=Array.isArray(m.img)?m.img[0]:(m.img&&typeof m.img==='object'?Object.values(m.img)[0]:m.img); return typeof x==='string'?x:(x&&x.url)||'' };
+  const ks=Object.keys(M).filter(k=>M[k]&&typeof M[k]==='object'), rm=n=>'RM'+(+n||0).toFixed(2);
+  const pub=S.approved!==false&&v.approved===true;
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🏪 ${esc(S.name||v.shop||'Kedai')}</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>
+   <div class="mut" style="margin:6px 0">${esc(S.cat||'-')} · ${S.open?'🟢 Buka':'⚪ Tutup'} · ${ks.length} item${S.addr?' · '+esc(S.addr):''}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="btn gry sm" data-ed="1" type="button">✏️ Ubah maklumat & menu</button><button class="btn gry sm" data-pin="1" type="button">📍 Ubah pin kedai</button>${S.pinAdmin?`<span class="mut" style="align-self:center">Pin terakhir diubah Admin: ${new Date(S.pinAdmin.at).toLocaleString('ms-MY')}</span>`:''}</div>
+   ${S.coverUrl?`<img src="${esc(S.coverUrl)}" alt="" style="width:100%;max-height:160px;object-fit:cover;border-radius:14px;margin:6px 0">`:''}
+   ${pub?`<a class="btn sm" href="customer-shop.html?kedai=${encodeURIComponent(u)}" target="_blank" rel="noopener" style="display:inline-block;margin:6px 0 10px;text-decoration:none">👁 Buka seperti pelanggan</a>`:'<div class="mut" style="margin:6px 0 10px">Kedai belum diluluskan — pelanggan belum nampak kedai ini.</div>'}
+   ${ks.length?ks.map(k=>{const m=M[k],g=im(m);return `<div style="display:flex;gap:10px;align-items:center;border-top:1px solid #EEF0F3;padding:9px 0;${m.on===false?'opacity:.5':''}">${g?`<img src="${esc(g)}" alt="" loading="lazy" style="width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none">`:'<div style="width:56px;height:56px;border-radius:10px;background:#F1F3F6;flex:none;display:flex;align-items:center;justify-content:center">🍽️</div>'}<div style="min-width:0"><b>${esc(m.n||'(tiada nama)')}</b><div class="mut">Harga vendor ${rm(m.p)}${m.c?' · '+esc(m.c):''}${m.on===false?' · disembunyikan':''}${+m.st>=0&&m.st!==''&&m.st!=null?' · stok '+esc(m.st):''}</div>${m.d||m.desc?`<div class="mut" style="font-size:12px">${esc(m.d||m.desc)}</div>`:''}</div></div>`}).join(''):'<div class="mut">Vendor belum memasukkan menu.</div>'}
+  </div>`;
+  d.onclick=e=>{ if(e.target.closest('[data-ed]')){ d.remove(); adminEdit(u,v); return; } if(e.target.closest('[data-pin]')){ d.remove(); adminPin(u,S); return; } if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
+}
+
+/* ✏️ Admin ubah maklumat Vendor & menu bagi pihak Vendor (ramai pengguna tidak biasa mengedit).
+   Menulis hanya medan yang Vendor sendiri boleh ubah di app Vendor (vendors/{u}: name, phone, shop; vshops/{u}: profil; vmenu/{u}/{id}: n, d, c, st, on).
+   HARGA (p, pp) TIDAK diubah di sini — urusan wang perlu kelulusan Pengasas. Bank, wallet, kelulusan & KYC tidak disentuh. Jejak audit: vshops/{u}/editAdmin. */
+const VCATS=['Makanan & Minuman','Runcit & Mini Mart','Pasar Basah','Fesyen & Pakaian','Kecantikan & Penjagaan Diri','Kesihatan & Farmasi','Elektronik & Telefon','Hardware & Perkakasan','Automotif & Alat Ganti','Pertanian & Hasil Kampung','Hadiah & Bunga','Dobi & Cucian','Rumah & Perabot','Servis & Pembaikan','Tempahan & Katering','Lain-lain'];
+async function adminEdit(u,v){
+  const [sh,mn,vv]=await Promise.all([db.ref('vshops/'+u).once('value'),db.ref('vmenu/'+u).once('value'),db.ref('vendors/'+u).once('value')]);
+  const S=sh.val()||{}, M=mn.val()||{}, V0=vv.val()||v||{}, ks=Object.keys(M).filter(k=>M[k]&&typeof M[k]==='object');
+  const inp=(id,lab,val,mx,t)=>`<label style="display:block;margin:8px 0 2px;font-weight:700;font-size:13px">${lab}</label><input id="${id}" ${t?'type="'+t+'"':''} maxlength="${mx}" value="${esc(val==null?'':val)}" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px;box-sizing:border-box">`;
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px 22px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">✏️ Ubah: ${esc(S.name||V0.shop||'Kedai')}</b><button class="btn gry sm" data-x="1" type="button">✕ Tutup</button></div>
+   <div class="mut" style="margin:6px 0 4px">Bantu Vendor yang tidak biasa mengedit. Harga, bank dan kelulusan tidak diubah di sini.</div>
+   <details class="mk-mod" open><summary>👤 Pemilik</summary><div style="padding:0 12px 12px">${inp('aeVn','Nama pemilik',V0.name,60)}${inp('aeVp','Telefon',V0.phone,20,'tel')}<div class="mut" style="margin-top:6px">E-mel log masuk: ${esc(V0.email||'-')} (tidak boleh diubah di sini kerana ia akaun log masuk)</div></div></details>
+   <details class="mk-mod" open><summary>🏪 Profil kedai</summary><div style="padding:0 12px 12px">${inp('aeSn','Nama kedai',S.name||V0.shop,60)}
+     <label style="display:block;margin:8px 0 2px;font-weight:700;font-size:13px">Jenis perniagaan</label><select id="aeSb" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px">${[['kedai','Kedai fizikal'],['rumah','Perniagaan dari rumah'],['individu','Penyedia servis / individu']].map(([k,l])=>`<option value="${k}" ${S.businessType===k?'selected':''}>${l}</option>`).join('')}</select>
+     <label style="display:block;margin:8px 0 2px;font-weight:700;font-size:13px">Kategori</label><select id="aeSc" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px">${VCATS.map(c=>`<option ${S.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+     ${inp('aeSa','Alamat',S.addr,200)}${inp('aeSd','Penerangan ringkas',S.desc,160)}${inp('aeSp','Promosi (teks)',S.promo,80)}
+     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="aeSo" ${S.open?'checked':''} style="width:auto"> Kedai BUKA sekarang</label>
+     <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="aeSr" ${S.pre?'checked':''} style="width:auto"> Terima pra-pesanan</label></div></details>
+   <details class="mk-mod"><summary>🍽️ Menu (${ks.length} item)</summary><div style="padding:0 12px 12px">${ks.length?ks.map(k=>{const m=M[k];return `<div data-mi="${esc(k)}" style="border-top:1px solid #EEF0F3;padding:10px 0">
+       <input data-f="n" maxlength="60" value="${esc(m.n||'')}" placeholder="Nama item" style="width:100%;padding:8px;border:1px solid #d5dde6;border-radius:8px;font-weight:700;box-sizing:border-box">
+       <input data-f="d" maxlength="120" value="${esc(m.d||'')}" placeholder="Penerangan (pilihan)" style="width:100%;margin-top:6px;padding:8px;border:1px solid #d5dde6;border-radius:8px;box-sizing:border-box">
+       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><input data-f="c" maxlength="30" value="${esc(m.c||'')}" placeholder="Kategori menu" style="flex:1 1 120px;padding:8px;border:1px solid #d5dde6;border-radius:8px">
+         <select data-f="st" style="padding:8px;border:1px solid #d5dde6;border-radius:8px"><option value="-1" ${m.st===-1?'selected':''}>Stok tiada had</option><option value="0" ${m.st===0?'selected':''}>HABIS</option>${m.st>0?`<option value="${+m.st}" selected>Stok: ${+m.st}</option>`:''}<option value="set">Tetapkan stok…</option></select>
+         <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-f="on" ${m.on!==false?'checked':''} style="width:auto"> Aktif</label></div>
+       <div class="mut" style="margin-top:4px">Harga Vendor: RM${(+m.p||0).toFixed(2)}${m.pp!=null?' · promosi RM'+(+m.pp).toFixed(2):''} (tidak diubah di sini)</div></div>`}).join(''):'<div class="mut">Tiada item menu.</div>'}</div></details>
+   <div id="aeErr" style="color:#B42318;margin:8px 0"></div>
+   <button class="btn" id="aeSave" type="button" style="width:100%">💾 Simpan semua perubahan</button></div>`;
+  document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove(); };
+  d.querySelectorAll('select[data-f="st"]').forEach(sel=>sel.onchange=()=>{ if(sel.value!=='set') return; const n=Math.round(+prompt('Bilangan stok (1–9999):','10')); if(!(n>=1&&n<=9999)){ sel.value='-1'; return; } let o=[...sel.options].find(x=>x.value===String(n)); if(!o){ o=new Option('Stok: '+n,String(n)); sel.insertBefore(o,sel.lastElementChild); } sel.value=String(n); });
+  d.querySelector('#aeSave').onclick=async()=>{
+    const q=id=>d.querySelector(id), err=q('#aeErr'), b=q('#aeSave'); err.textContent='';
+    const sn=q('#aeSn').value.trim(); if(!sn){ err.textContent='Nama kedai wajib diisi.'; return; }
+    const up={}, ch=[], set=(path,nv,ov,lab)=>{ if(String(nv==null?'':nv)!==String(ov==null?'':ov)){ up[path]=nv; ch.push(lab); } };
+    set('vendors/'+u+'/name',q('#aeVn').value.trim().slice(0,60),V0.name,'nama pemilik');
+    set('vendors/'+u+'/phone',q('#aeVp').value.replace(/[^\d+]/g,'').slice(0,20),V0.phone,'telefon');
+    set('vendors/'+u+'/shop',sn.slice(0,60),V0.shop,'nama kedai (akaun)');
+    set('vshops/'+u+'/name',sn.slice(0,60),S.name,'nama kedai');
+    set('vshops/'+u+'/businessType',q('#aeSb').value,S.businessType,'jenis perniagaan');
+    set('vshops/'+u+'/cat',q('#aeSc').value,S.cat,'kategori');
+    set('vshops/'+u+'/addr',q('#aeSa').value.trim().slice(0,200),S.addr,'alamat');
+    set('vshops/'+u+'/desc',q('#aeSd').value.trim().slice(0,160),S.desc,'penerangan');
+    set('vshops/'+u+'/promo',q('#aeSp').value.trim().slice(0,80),S.promo,'promosi');
+    set('vshops/'+u+'/open',q('#aeSo').checked,!!S.open,'buka/tutup');
+    if(q('#aeSr').checked!==!!S.pre){ up['vshops/'+u+'/pre']=q('#aeSr').checked?true:null; ch.push('pra-pesanan'); }
+    let bad='';
+    d.querySelectorAll('[data-mi]').forEach(row=>{ const k=row.dataset.mi, m=M[k], g=f=>row.querySelector('[data-f="'+f+'"]');
+      const n=g('n').value.trim(); if(!n){ bad='Nama item menu tidak boleh kosong.'; return; }
+      const nm=m.n||'item';
+      set('vmenu/'+u+'/'+k+'/n',n.slice(0,60),m.n,'menu "'+nm+'": nama');
+      const dv=g('d').value.trim().slice(0,120); if(dv!==(m.d||'')){ up['vmenu/'+u+'/'+k+'/d']=dv||null; ch.push('menu "'+nm+'": penerangan'); }
+      const cv=g('c').value.trim().slice(0,30); if(cv!==(m.c||'')){ up['vmenu/'+u+'/'+k+'/c']=cv||null; ch.push('menu "'+nm+'": kategori'); }
+      const st=+g('st').value; if(Number.isFinite(st)&&st!==+m.st){ up['vmenu/'+u+'/'+k+'/st']=st; ch.push('menu "'+nm+'": stok'); }
+      const on=g('on').checked; if(on!==(m.on!==false)){ up['vmenu/'+u+'/'+k+'/on']=on; ch.push('menu "'+nm+'": aktif'); } });
+    if(bad){ err.textContent=bad; return; }
+    if(!ch.length){ toast('Tiada perubahan.'); return; }
+    if(!confirm('Simpan '+ch.length+' perubahan untuk '+sn+'?\n\n• '+ch.slice(0,12).join('\n• ')+(ch.length>12?'\n…':''))) return;
+    up['vshops/'+u+'/editAdmin']={at:Date.now(),fields:ch.slice(0,40).join(', ').slice(0,600)};
+    b.disabled=true; b.textContent='Menyimpan…';
+    try{ await db.ref().update(up); toast('✅ '+ch.length+' perubahan disimpan.'); d.remove(); }
+    catch(e){ b.disabled=false; b.textContent='💾 Simpan semua perubahan'; err.textContent=(!(+S.lat||+S.lng)&&/PERMISSION/i.test(e.code||e.message))?'Kedai ini belum ada pin lokasi. Tetapkan pin dahulu (📍 Ubah pin kedai), kemudian cuba semula.':'Gagal simpan: '+(e.code||e.message); }
+  };
+}
+/* 📍 Admin ubah pin kedai (vshops/{u}/lat,lng) — Rules sedia ada membenarkan Admin. Lokasi lama direkod dalam vshops/{u}/pinAdmin untuk jejak audit.
+   Tidak mengubah formula harga/komisen; caj penghantaran pesanan BAHARU akan dikira daripada lokasi yang betul. */
+function adminPin(u,S){
+  const lat0=+S.lat, lng0=+S.lng, has=Number.isFinite(lat0)&&Number.isFinite(lng0)&&(lat0||lng0);
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px 20px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">📍 Ubah pin: ${esc(S.name||'Kedai')}</b><button class="btn gry sm" data-x="1" type="button">✕ Batal</button></div>
+   <div class="mut" style="margin:6px 0">Tekan pada peta atau seret pin ke lokasi kedai sebenar. Pin asal ditanda kelabu.</div>
+   <div id="apMap" style="height:min(55vh,420px);border-radius:14px;overflow:hidden;border:1px solid #e5e7eb"></div>
+   <div id="apInfo" class="mut" style="margin:8px 0">${has?'Lokasi asal: '+lat0.toFixed(6)+', '+lng0.toFixed(6):'Kedai ini belum ada lokasi.'}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gry sm" id="apMe" type="button">◎ Lokasi saya sekarang</button><button class="btn sm" id="apSave" type="button" disabled>💾 Simpan pin baharu</button></div></div>`;
+  document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove(); };
+  const m=RKB.baseMap(d.querySelector('#apMap')), start=has?[lat0,lng0]:m.getCenter(); m.setView(start,has?17:13);
+  if(has) L.circleMarker([lat0,lng0],{radius:7,color:'#64748b',fillColor:'#94a3b8',fillOpacity:.8}).addTo(m).bindTooltip('Pin asal');
+  const mk=L.marker(start,{draggable:true}).addTo(m); let nu=null;
+  const km=(a,b)=>{ const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dg=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dg/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+  const set=ll=>{ nu=[+(+ll.lat).toFixed(6),+(+ll.lng).toFixed(6)]; mk.setLatLng(nu); d.querySelector('#apSave').disabled=false; const k=has?km([lat0,lng0],nu):0;
+    d.querySelector('#apInfo').innerHTML='Pin baharu: <b>'+nu.join(', ')+'</b>'+(has?' · beralih '+(k<1?Math.round(k*1000)+' m':k.toFixed(2)+' km'):''); };
+  m.on('click',e=>set(e.latlng)); mk.on('dragend',()=>set(mk.getLatLng()));
+  setTimeout(()=>m.invalidateSize(),200);
+  d.querySelector('#apMe').onclick=()=>{ if(!navigator.geolocation) return toast('Peranti tidak menyokong lokasi.'); navigator.geolocation.getCurrentPosition(p=>{ set({lat:p.coords.latitude,lng:p.coords.longitude}); m.setView(nu,17); },()=>toast('Lokasi tidak dapat dikesan. Benarkan akses lokasi.'),{enableHighAccuracy:true,timeout:20000,maximumAge:0}); };
+  d.querySelector('#apSave').onclick=async()=>{ if(!nu) return;
+    if(!confirm('Simpan pin baharu untuk '+(S.name||'kedai ini')+'?\n'+nu.join(', ')+'\n\nPelanggan, Rider dan caj penghantaran pesanan baharu akan guna lokasi ini.')) return;
+    const b=d.querySelector('#apSave'); b.disabled=true; b.textContent='Menyimpan…';
+    try{ await db.ref('vshops/'+u).update({lat:nu[0],lng:nu[1],pinAdmin:{at:Date.now(),lat0:has?lat0:null,lng0:has?lng0:null}}); toast('✅ Pin kedai dikemas kini.'); d.remove(); }
+    catch(e){ b.disabled=false; b.textContent='💾 Simpan pin baharu'; toast('Gagal simpan: '+(e.code||e.message)); } };
+}
+
 $('#vendors').onclick=async e=>{
   const b=e.target.closest('[data-v]'); if(!b) return; const u=b.dataset.u,a=b.dataset.v,v=vendors[u]||{};
   try{
+    if(a==='shop'){ await adminShop(u,v); return }
+    if(a==='kat'){ katProf(u); return }
     if(a==='ok'){ await db.ref('vendors/'+u+'/approved').set(true); toast('Vendor diluluskan ✅') }
+    if(a==='ark'){ await archiveVendor(u,v); return }
+    if(a==='unark'){ if(!confirm('Pulihkan '+(v.shop||'vendor')+'? Vendor kembali ke status Digantung; tekan Aktifkan untuk membuka semula.'))return;
+      await db.ref().update({['vendors/'+u+'/suspended']:null,['vendors/'+u+'/archived']:null,['vendors/'+u+'/archivedAt']:null,['vendors/'+u+'/approved']:false,
+        ['vshops/'+u+'/suspended']:null,['settings/vendorArchive/'+u]:null}); toast('Vendor dipulihkan (Digantung)'); return }
     if(a==='rev'){ if(!confirm('Gantung '+(v.shop||'vendor')+'? Kedai akan ditutup serta-merta.'))return;
       const up={['vendors/'+u+'/approved']:false}; if(vshops[u]) up['vshops/'+u+'/open']=false; await db.ref().update(up); toast('Vendor digantung') }
     if(a==='pay'){ if(!vcalc){toast('Tekan ↻ Kira bayaran dahulu');return} const un=vUnpaid(u); if(!un||!un.n){toast('Tiada jualan belum dibayar');return}
@@ -218,18 +371,286 @@ async function loadVcalc(){
   catch(err){ $('#vInfo').textContent='Gagal muat: '+(err.code||err.message) }
 }
 $('#vCalc').onclick=loadVcalc;
+/* 🍱 Penyedia katering (Tempahan Pukal): senarai & profil — baca sahaja (katering a_penyedia). */
+/* Keadaan kosong gaya Hook → Problem → Agitate → Relatable → Solution → CTA (CTA = pautan sebenar ke Kunci Ciri). */
+function hpE(h,p,a,r,so){ const e=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); return '<div style="margin-top:10px;padding:12px;border:1px dashed #E3D9D4;border-radius:12px;background:#FFFAF7;line-height:1.5"><b style="display:block;margin-bottom:4px">'+e(h)+'</b><div class="mut">'+e(p)+' '+e(a)+' '+e(r)+'</div><div style="margin-top:6px"><b>'+e(so)+'</b></div><a href="admin-ciri.html" style="display:inline-block;margin-top:8px;font-weight:800;color:#9B0D1B">👉 Semak suis ciri di Kunci Ciri</a></div>'; }
+function katSheet(){ const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML='<div style="background:var(--card,#fff);color:inherit;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="mut">Memuatkan…</div></div>';
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d); return d; }
+const KST={minta:'Permintaan baharu',terima:'Diterima (menunggu bayaran)',dipesan:'Dibayar / dipesan',tolak:'Ditolak',batal:'Batal',tamat:'Tamat tanpa bayaran'};
+const katHead=t=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">${t}</b><button class="btn gry sm" data-x="1" type="button">✕ Tutup</button></div>`;
+async function katList(){ const d=katSheet();
+  try{ const r=(await MYRIDERKU_V81.katering('a_penyedia',{})).data||{}, L=r.list||[];
+    d.firstChild.innerHTML=katHead('🍱 Penyedia Katering ('+L.length+')')+(L.length?L.map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(String(x.shop||'(tiada nama)').toUpperCase())}</b> ${x.on?'<span style="color:#027A48">● Aktif</span>':'<span class="mut">○ Tidak aktif</span>'}<div class="mut">min ${x.min} pax · notis ${x.notice} jam · ${x.n} permintaan${x.addr?' · '+esc(x.addr):''}</div></div><button class="btn gry sm" data-kp="${esc(x.uid)}" type="button">👤 Profil</button></div>`).join(''):hpE('🍱 Belum ada penyedia katering.','Tiada kedai yang membuka Tempahan Pukal.','Pelanggan yang perlukan makanan untuk majlis terpaksa mencari di luar MYRIDERKU.','Kenduri, mesyuarat dan majlis berlaku setiap minggu.','Jemput Vendor yang biasa ambil tempahan besar membuka Tempahan Pukal.'));
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-kp]'); if(b){ d.remove(); katProf(b.dataset.kp); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('🍱 Penyedia Katering')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function katProf(u){ const d=katSheet(), row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">${k}</span><b style="text-align:right;word-break:break-word">${v}</b></div>`;
+  try{ const x=(await MYRIDERKU_V81.katering('a_penyedia',{uid:u})).data||{}, c=x.cfg||{}, s=x.stat||{}, ph=String(x.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'';
+    d.firstChild.innerHTML=katHead('🍱 '+esc(String(x.shop||'Penyedia').toUpperCase()))
+     +`<div class="mut" style="margin:6px 0 8px">${c.on?'<b style="color:#027A48">● Tempahan Pukal aktif</b>':'○ Tempahan Pukal tidak aktif'} · ${x.vendorOk?'✅ Vendor diluluskan':'⚠️ Vendor belum lulus / digantung'} · ${x.open?'Kedai buka':'Kedai tutup'}</div>`
+     +row('Pemilik',esc(x.pemilik||'-'))+row('Telefon',esc(x.phone||'-'))+row('E-mel',esc(x.email||'-'))+row('Kategori',esc(x.cat||'-'))+row('Alamat',esc(x.addr||'-'))
+     +row('Minimum pax',c.min||'-')+row('Notis awal',(c.notice||'-')+' jam')
+     +row('Permintaan',(s.n||0)+' · '+(s.minta||0)+' baharu · '+(s.terima||0)+' diterima · '+(s.dipesan||0)+' dibayar · '+(s.tolak||0)+' ditolak · '+(s.batal||0)+' batal · '+(s.tamat||0)+' tamat')
+     +row('Jumlah pax dibayar',s.pax||0)
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(x.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}${x.lat!=null&&x.lng!=null?`<a class="btn gry sm" href="https://www.google.com/maps?q=${+x.lat},${+x.lng}" target="_blank" rel="noopener" style="text-decoration:none">📍 Peta</a>`:''}</div>`
+     +'<b>🧾 Permintaan terkini</b>'+((x.list||[]).length?x.list.map(r=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>${esc(r.evN)}</b> · ${r.pax} pax · ${esc(KST[r.status]||r.status)}<br>${esc(r.label)}${r.name?' · '+esc(r.name):''}${r.delivery?' · 🛵 hantar':' · ambil sendiri'}${r.est!=null?' · anggaran RM'+(+r.est).toFixed(2):''}</div>`).join(''):'<div class="mut">-</div>');
+  }catch(e){ d.firstChild.innerHTML=katHead('🍱 Katering')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#katAll').onclick=katList;
+/* 🍱 Pelanggan katering (Tempahan Pukal): senarai & profil — baca sahaja (katering a_pelanggan). */
+const katStat=s=>(s.n||0)+' permintaan · '+(s.dipesan||0)+' dibayar · '+(s.minta||0)+' baharu · '+(s.terima||0)+' diterima · '+(s.tolak||0)+' ditolak · '+(s.batal||0)+' batal · '+(s.tamat||0)+' tamat';
+async function katCusList(){ const d=katSheet();
+  try{ const r=(await MYRIDERKU_V81.katering('a_pelanggan',{})).data||{}, L=r.list||[];
+    const draw=q=>L.filter(x=>[x.name,x.phone].join(' ').toLowerCase().includes(q)).map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(String(x.name||'(tiada nama)').toUpperCase())}</b>${x.disekat?' <b style="color:#B42318">⛔</b>':''}<div class="mut">${x.n} permintaan · ${x.dipesan} dibayar · ${x.pax} pax · ${x.kedai} kedai · terakhir ${x.last?new Date(x.last).toLocaleDateString('ms-MY'):'-'}</div></div><button class="btn gry sm" data-kc="${esc(x.uid)}" type="button">👤 Profil</button></div>`).join('')||hpE('🍱 Belum ada pelanggan katering.','Belum ada tempahan Tempahan Pukal.','Penyedia yang sudah bersedia tidak menerima tempahan.','Pelanggan selalunya tidak tahu MYRIDERKU menerima tempahan majlis.','Hebahkan Tempahan Pukal melalui Hebahan Admin.');
+    d.firstChild.innerHTML=katHead('🍱 Pelanggan Katering ('+L.length+')')+'<input id="kcQ" placeholder="Cari nama / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:8px 0"><div id="kcL">'+draw('')+'</div>';
+    d.querySelector('#kcQ').oninput=e=>{ d.querySelector('#kcL').innerHTML=draw(String(e.target.value||'').toLowerCase()); };
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-kc]'); if(b){ d.remove(); katCusProf(b.dataset.kc); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('🍱 Pelanggan Katering')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function katCusProf(u){ const d=katSheet(), row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">${k}</span><b style="text-align:right;word-break:break-word">${v}</b></div>`;
+  try{ const x=(await MYRIDERKU_V81.katering('a_pelanggan',{uid:u})).data||{}, w=x.who||{}, s=x.stat||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'';
+    d.firstChild.innerHTML=katHead('🍱 '+esc(String(w.name||'Pelanggan').toUpperCase()))+(w.disekat?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
+     +row('Telefon',esc(w.phone||'-'))+row('E-mel',esc(w.email||'-'))+row('Permintaan',katStat(s))+row('Jumlah pax dibayar',s.pax||0)+row('Anggaran nilai dibayar','RM'+(+s.rm||0).toFixed(2))+row('Kedai berbeza',s.kedai||0)
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(w.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
+     +'<b>🧾 Sejarah permintaan</b>'+((x.list||[]).length?x.list.map(r=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>${esc(r.shop||'-')}</b> · ${esc(r.evN)} · ${r.pax} pax · ${esc(KST[r.status]||r.status)}<br>${esc(r.label)}${r.delivery?' · 🛵 hantar':' · ambil sendiri'}${r.est!=null?' · anggaran RM'+(+r.est).toFixed(2):''}${r.note?'<br><small>'+esc(r.note)+'</small>':''}</div>`).join(''):'<div class="mut">-</div>');
+  }catch(e){ d.firstChild.innerHTML=katHead('🍱 Pelanggan Katering')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#katCus').onclick=katCusList;
+/* 👥 Beli Beramai: tawaran → peserta → profil — baca sahaja (beramai a_peserta). */
+const BST={buka:'🟢 Dibuka',capai:'🎉 Sasaran tercapai',tamat:'Tamat (tercapai)',gagal:'Tamat (tidak capai)',batal:'Dibatalkan'};
+const bbRow=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">${k}</span><b style="text-align:right;word-break:break-word">${v}</b></div>`;
+const bbOrd=p=>p?(p.status==='tiada'?'pesanan '+esc(p.id)+' (tiada)':'🛒 '+esc(p.status)+' · RM'+(+p.total||0).toFixed(2)):'belum pesan';
+async function bbList(){ const d=katSheet();
+  try{ const L=((await MYRIDERKU_V81.beramai('a_peserta',{})).data||{}).list||[];
+    d.firstChild.innerHTML=katHead('👥 Beli Beramai ('+L.length+')')+(L.length?L.map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(x.nama)}</b> · ${esc(x.kedai)}<div class="mut">${BST[x.status]||esc(x.status)} · ${x.peserta}/${x.sasaran} peserta · ${x.guna} sudah pesan · RM${(+x.hargaB).toFixed(2)} (asal RM${(+x.harga).toFixed(2)}) · tamat ${new Date(x.end).toLocaleString('ms-MY')}</div></div><button class="btn gry sm" data-bb="${esc(x.id)}" type="button">👥 Peserta</button></div>`).join(''):hpE('👥 Belum ada tawaran Beli Beramai.','Tiada kedai yang membuka Beli Beramai.','Pelanggan tiada sebab untuk mengajak rakan memesan bersama.','Pembelian berkumpulan biasa berlaku di pejabat dan kawasan perumahan.','Galakkan Vendor membuka tawaran Beli Beramai.'));
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-bb]'); if(b){ d.remove(); bbPeserta(b.dataset.bb); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('👥 Beli Beramai')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function bbPeserta(id){ const d=katSheet();
+  try{ const r=(await MYRIDERKU_V81.beramai('a_peserta',{id})).data||{}, x=r.tawaran||{}, L=r.list||[];
+    d.firstChild.innerHTML=katHead('👥 '+esc(x.nama||'Peserta'))+`<div class="mut" style="margin:6px 0">${esc(x.kedai)} · ${BST[x.status]||esc(x.status)} · ${x.peserta}/${x.sasaran} peserta</div>`
+     +(L.length?L.map(p=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(String(p.nama||'(tiada nama)').toUpperCase())}</b>${p.disekat?' <b style="color:#B42318">⛔</b>':''}<div class="mut">sertai ${new Date(p.at).toLocaleString('ms-MY')} · ${bbOrd(p.pesanan)} · ${esc(p.phone||'-')}</div></div><button class="btn gry sm" data-bp="${esc(p.uid)}" type="button">👤 Profil</button></div>`).join(''):'<div class="mut">Belum ada peserta.</div>');
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-bp]'); if(b){ d.remove(); bbProf(b.dataset.bp); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('👥 Peserta')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function bbProf(u){ const d=katSheet();
+  try{ const x=(await MYRIDERKU_V81.beramai('a_peserta',{uid:u})).data||{}, w=x.who||{}, s=x.stat||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'';
+    d.firstChild.innerHTML=katHead('👤 '+esc(String(w.nama||'Peserta').toUpperCase()))+(w.disekat?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
+     +bbRow('Telefon',esc(w.phone||'-'))+bbRow('E-mel',esc(w.email||'-'))+bbRow('Tawaran disertai',(s.n||0)+' · '+(s.capai||0)+' capai sasaran')+bbRow('Sudah pesan',(s.guna||0)+' · RM'+(+s.rm||0).toFixed(2))+bbRow('Kedai berbeza',s.kedai||0)
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(w.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
+     +'<b>🧾 Tawaran disertai (200 terkini)</b>'+((x.ikut||[]).length?x.ikut.map(c=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>${esc(c.nama)}</b> · ${esc(c.kedai)} · ${BST[c.status]||esc(c.status)}<br>${c.peserta}/${c.sasaran} peserta · RM${(+c.hargaB).toFixed(2)} · ${bbOrd(c.pesanan)} · sertai ${new Date(c.at).toLocaleString('ms-MY')}</div>`).join(''):'<div class="mut">-</div>');
+  }catch(e){ d.firstChild.innerHTML=katHead('👤 Peserta')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#bbAll').onclick=bbList;
+/* 🎟️ Pengguna baucar (Baucar Kedai + E-baucar Hadiah): senarai & profil — baca sahaja (voucher a_pengguna). */
+async function vcList(){ const d=katSheet();
+  try{ const r=(await MYRIDERKU_V81.voucher('a_pengguna',{})).data||{}, L=r.list||[];
+    const draw=q=>L.filter(x=>[x.nama,x.phone].join(' ').toLowerCase().includes(q)).map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(String(x.nama||'(tiada nama)').toUpperCase())}</b>${x.disekat?' <b style="color:#B42318">⛔</b>':''}<div class="mut">🎟️ ${x.kedai} guna Baucar Kedai · 🎁 ${x.beli} E-baucar dibeli (RM${(+x.rmBeli).toFixed(2)}) · ${x.terima} diterima · ${esc(x.phone||'-')}</div></div><button class="btn gry sm" data-vc="${esc(x.uid)}" type="button">👤 Profil</button></div>`).join('')||hpE('🎟️ Belum ada pengguna baucar.','Baucar belum ditebus oleh pelanggan.','Promosi yang tidak digunakan tidak membawa pesanan.','Pelanggan suka penjimatan, tetapi perlu tahu baucar itu wujud.','Galakkan Vendor mencipta Baucar Kedai dan berkongsi kodnya.');
+    d.firstChild.innerHTML=katHead('🎟️ Pengguna Baucar ('+(r.total||0)+')')+'<input id="vcQ" placeholder="Cari nama / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:8px 0"><div id="vcL">'+draw('')+'</div>';
+    d.querySelector('#vcQ').oninput=e=>{ d.querySelector('#vcL').innerHTML=draw(String(e.target.value||'').toLowerCase()); };
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-vc]'); if(b){ d.remove(); vcProf(b.dataset.vc); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('🎟️ Pengguna Baucar')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+const EBS={draf:'Draf (belum bayar)',semak:'Menunggu pengesahan',aktif:'Aktif',habis:'Habis digunakan',tamat:'Tamat tempoh'};
+async function vcProf(u){ const d=katSheet();
+  try{ const x=(await MYRIDERKU_V81.voucher('a_pengguna',{uid:u})).data||{}, w=x.who||{}, s=x.stat||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'', dt=t=>t?new Date(t).toLocaleString('ms-MY'):'-';
+    d.firstChild.innerHTML=katHead('🎟️ '+esc(String(w.nama||'Pengguna').toUpperCase()))+(w.disekat?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
+     +bbRow('Telefon',esc(w.phone||'-'))+bbRow('E-mel',esc(w.email||'-'))+bbRow('Baucar Kedai digunakan',(s.kedai||0)+' pesanan · RM'+(+s.rmKedai||0).toFixed(2))
+     +bbRow('E-baucar dibeli',(s.beli||0)+' · RM'+(+s.rmBeli||0).toFixed(2))+bbRow('E-baucar diterima',(s.terima||0)+' · RM'+(+s.rmGuna||0).toFixed(2)+' digunakan')
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(w.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
+     +'<b>🎟️ Baucar Kedai</b>'+((x.kedai||[]).length?x.kedai.map(k=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>${esc(k.kod)}</b>${k.pct?' ('+k.pct+'%)':''} · ${esc(k.kedai)}<br>pesanan ${esc(k.status)}${k.total?' · RM'+(+k.total).toFixed(2):''} · ${dt(k.at)}</div>`).join(''):'<div class="mut">-</div>')
+     +'<b style="display:block;margin-top:10px">🎁 E-baucar Hadiah</b>'+((x.ebaucar||[]).length?x.ebaucar.map(e=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>${e.peranan==='penerima'?'📥 Diterima':'📤 Dibeli'}</b> · RM${(+e.nilai).toFixed(2)} · ${esc(EBS[e.status]||e.status)} · ${esc(e.kedai)}<br>dari ${esc(e.dari||'-')} untuk ${esc(e.untuk||'-')} · ${e.guna} kegunaan (RM${(+e.rmGuna).toFixed(2)}) · ${dt(e.at)}</div>`).join(''):'<div class="mut">-</div>');
+  }catch(e){ d.firstChild.innerHTML=katHead('🎟️ Pengguna Baucar')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#vcAll').onclick=vcList;
+/* ⚡ Flash Sale: jualan → pembeli → profil — baca sahaja (flash a_peserta). */
+const fsRM=n=>'RM'+(+n||0).toFixed(2), fsDT=t=>t?new Date(t).toLocaleString('ms-MY'):'-';
+async function fsList(){ const d=katSheet();
+  try{ const L=((await MYRIDERKU_V81.flash('a_peserta',{})).data||{}).list||[];
+    d.firstChild.innerHTML=katHead('⚡ Flash Sale ('+L.length+')')+(L.length?L.map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(x.nama)}</b> · ${esc(x.kedai)} ${x.aktif?'<span style="color:#027A48">● Aktif</span>':'<span class="mut">○ Tamat</span>'}<div class="mut">${x.pesanan} pesanan · ${x.unit}${x.aktif?'/'+x.qty:''} unit · ${x.pembeli} pembeli${x.aktif?' · '+fsRM(x.p)+' · tamat '+fsDT(x.end):''} · terakhir ${fsDT(x.last)}</div></div><button class="btn gry sm" data-fs="${esc(x.v)}|${esc(x.item)}|${esc(x.fs)}" type="button">👥 Pembeli</button></div>`).join(''):hpE('⚡ Belum ada jualan Flash Sale.','Tiada kedai yang menjalankan Flash Sale lagi.','Tanpa tawaran masa terhad, pelanggan tiada sebab untuk memesan hari ini.','Ramai pelanggan menunggu "harga istimewa" sebelum membeli.','Galakkan Vendor menanda item Flash Sale di app Vendor.'));
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-fs]'); if(b){ const [v,item,fs]=b.dataset.fs.split('|'); d.remove(); fsPembeli(v,item,fs); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('⚡ Flash Sale')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function fsPembeli(v,item,fs){ const d=katSheet();
+  try{ const r=(await MYRIDERKU_V81.flash('a_peserta',{v,item,fs})).data||{}, L=r.list||[];
+    d.firstChild.innerHTML=katHead('⚡ '+esc(r.nama||'Pembeli'))+`<div class="mut" style="margin:6px 0">${esc(r.kedai||'')} · ${L.length} pembeli</div>`
+     +(L.length?L.map(p=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(String(p.nama||'(tiada nama)').toUpperCase())}</b>${p.disekat?' <b style="color:#B42318">⛔</b>':''}<div class="mut">${p.pesanan} pesanan · ${p.unit} unit · ${fsRM(p.rm)}${p.batal?' · '+p.batal+' batal':''} · ${esc(p.phone||'-')}</div></div><button class="btn gry sm" data-fp="${esc(p.uid)}" type="button">👤 Profil</button></div>`).join(''):'<div class="mut">Belum ada pembeli.</div>');
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-fp]'); if(b){ d.remove(); fsProf(b.dataset.fp); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('⚡ Pembeli')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function fsProf(u){ const d=katSheet();
+  try{ const x=(await MYRIDERKU_V81.flash('a_peserta',{uid:u})).data||{}, w=x.who||{}, s=x.stat||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'';
+    d.firstChild.innerHTML=katHead('⚡ '+esc(String(w.nama||'Pembeli').toUpperCase()))+(w.disekat?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
+     +bbRow('Telefon',esc(w.phone||'-'))+bbRow('E-mel',esc(w.email||'-'))+bbRow('Pesanan Flash',(s.pesanan||0)+' · '+(s.unit||0)+' unit · '+fsRM(s.rm))+bbRow('Batal / ditolak',s.batal||0)+bbRow('Kedai berbeza',s.kedai||0)
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(w.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
+     +'<b>🧾 Sejarah pembelian Flash</b>'+((x.list||[]).length?x.list.map(o=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>${esc(o.nama)}</b> × ${o.q} · ${esc(o.kedai)}<br>pesanan ${esc(o.status)} · ${fsRM(o.total)} · ${fsDT(o.at)}</div>`).join(''):'<div class="mut">-</div>');
+  }catch(e){ d.firstChild.innerHTML=katHead('⚡ Pembeli')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#fsAll').onclick=fsList;
+/* 👑 Ahli VIP: senarai & profil — baca sahaja (vip a_ahli; mata dikira daripada pesanan sebenar yang selesai). */
+async function vipList(semua){ const d=katSheet();
+  try{ const r=(await MYRIDERKU_V81.vip('a_ahli',{semua:!!semua})).data||{}, L=r.list||[], k=r.kira||{}, a=r.ambang||{};
+    const draw=q=>L.filter(x=>[x.nama,x.phone].join(' ').toLowerCase().includes(q)).map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${x.e} ${esc(String(x.nama||'(tiada nama)').toUpperCase())}</b>${x.disekat?' <b style="color:#B42318">⛔</b>':''}<div class="mut">${esc(x.tierN)} · ${x.pts} mata · ${x.n} pesanan selesai · ${esc(x.phone||'-')}</div></div><button class="btn gry sm" data-vp="${esc(x.uid)}" type="button">👤 Profil</button></div>`).join('')||'<div class="mut" style="margin-top:8px">Belum ada ahli'+(semua?'':' Perak ke atas')+'.</div>';
+    d.firstChild.innerHTML=katHead('👑 Ahli VIP ('+L.length+')')
+     +`<div class="mut" style="margin:6px 0">${r.on?'● Ganjaran & VIP AKTIF':'○ Ganjaran & VIP belum dibuka (suis MATI) — tahap tetap dikira'} · 💎 ${k.platinum||0} · 🥇 ${k.emas||0} · 🥈 ${k.perak||0} · 🥉 ${k.gangsa||0}<br>Ambang: Perak ${a.perak} · Emas ${a.emas} · Platinum ${a.platinum} mata (1 mata = RM1 belanja selesai, 365 hari)</div>`
+     +`<label class="mut" style="display:block;margin:4px 0"><input type="checkbox" id="vipSemua" ${semua?'checked':''} style="width:auto"> Tunjuk Gangsa juga</label><input id="vipQ" placeholder="Cari nama / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:8px 0"><div id="vipL">${draw('')}</div>`;
+    d.querySelector('#vipQ').oninput=e=>{ d.querySelector('#vipL').innerHTML=draw(String(e.target.value||'').toLowerCase()); };
+    d.querySelector('#vipSemua').onchange=e=>{ d.remove(); vipList(e.target.checked); };
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-vp]'); if(b){ d.remove(); vipProf(b.dataset.vp); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('👑 Ahli VIP')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function vipProf(u){ const d=katSheet();
+  try{ const x=(await MYRIDERKU_V81.vip('a_ahli',{uid:u})).data||{}, w=x.who||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'', dt=t=>t?new Date(t).toLocaleString('ms-MY'):'-';
+    d.firstChild.innerHTML=katHead(x.e+' '+esc(String(w.nama||'Ahli').toUpperCase()))+(w.disekat?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
+     +bbRow('Tahap',x.e+' '+esc(x.tierN))+bbRow('Mata (365 hari)',x.pts+' mata')+bbRow('Pesanan selesai dikira',x.n)+bbRow('Batal / ditolak / refund',x.batal||0)
+     +bbRow('Tahap seterusnya',x.next?x.next.e+' '+esc(x.next.n)+' · lagi '+x.next.baki+' mata':'Tahap tertinggi')
+     +bbRow('Telefon',esc(w.phone||'-'))+bbRow('E-mel',esc(w.email||'-'))
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(w.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
+     +((x.perks||[]).length?'<b>🎁 Faedah tahap ini</b><div class="mut" style="margin:4px 0 10px">'+x.perks.map(p=>'• '+esc(p)).join('<br>')+'</div>':'')
+     +'<b>🧾 Pesanan 365 hari (30 terkini)</b>'+((x.list||[]).length?x.list.map(o=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between;gap:8px"><span>${o.jenis==='Kedai'?'🏪 '+esc(o.kedai||'-'):'🛵 Rider'} · ${esc(o.status)}${o.kira?'':' <i>(tidak dikira)</i>'}<br><small>${dt(o.at)}</small></span><b>RM${(+o.rm).toFixed(2)}</b></div>`).join(''):'<div class="mut">-</div>');
+  }catch(e){ d.firstChild.innerHTML=katHead('👑 Ahli VIP')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#vipAll').onclick=()=>vipList(false);
+/* 🧺 Pesan Bersama (beli bersama): kumpulan → ahli → profil — baca sahaja (grup a_peserta). */
+const GST={buka:'🟢 Dibuka',tutup:'✅ Ditutup & dipesan ketua',tamat:'⌛ Tamat (tidak ditutup)'};
+const grItems=L=>(L||[]).map(l=>esc(l.n)+' × '+l.q+(l.rm!=null?' (RM'+(+l.rm).toFixed(2)+')':'')).join(', ')||'tiada item';
+async function grList(){ const d=katSheet();
+  try{ const r=(await MYRIDERKU_V81.grup('a_peserta',{})).data||{}, L=r.list||[];
+    d.firstChild.innerHTML=katHead('🧺 Pesan Bersama ('+L.length+')')+`<div class="mut" style="margin:6px 0">${r.on?'● Pesan Bersama AKTIF':'○ Pesan Bersama belum dibuka (suis MATI)'} · 300 kumpulan terkini</div>`
+     +(L.length?L.map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(x.shop)}</b> · ketua ${esc(x.ketua||'-')}<div class="mut">${GST[x.st]||esc(x.st)} · ${x.ahli} ahli · ${x.aktif} ada item · ${fsDT(x.at)}</div></div><button class="btn gry sm" data-gr="${esc(x.gid)}" type="button">👥 Ahli</button></div>`).join(''):'<div class="mut">Belum ada kumpulan Pesan Bersama.</div>');
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-gr]'); if(b){ d.remove(); grAhli(b.dataset.gr); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('🧺 Pesan Bersama')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function grAhli(gid){ const d=katSheet();
+  try{ const r=(await MYRIDERKU_V81.grup('a_peserta',{gid})).data||{}, L=r.list||[];
+    d.firstChild.innerHTML=katHead('🧺 '+esc(r.shop||'Kumpulan'))+`<div class="mut" style="margin:6px 0">${GST[r.st]||esc(r.st)} · ${L.length} ahli · dibuka ${fsDT(r.at)}</div>`
+     +(L.length?L.map(p=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${p.ketua?'👑 ':''}${esc(String(p.nama||'(tiada nama)').toUpperCase())}</b>${p.disekat?' <b style="color:#B42318">⛔</b>':''}<div class="mut">${grItems(p.items)} · anggaran RM${(+p.rm).toFixed(2)} · ${esc(p.phone||'-')}</div></div><button class="btn gry sm" data-gp="${esc(p.uid)}" type="button">👤 Profil</button></div>`).join(''):'<div class="mut">Tiada ahli.</div>');
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-gp]'); if(b){ d.remove(); grProf(b.dataset.gp); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('🧺 Ahli')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function grProf(u){ const d=katSheet();
+  try{ const x=(await MYRIDERKU_V81.grup('a_peserta',{uid:u})).data||{}, w=x.who||{}, s=x.stat||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'';
+    d.firstChild.innerHTML=katHead('🧺 '+esc(String(w.nama||'Peserta').toUpperCase()))+(w.disekat?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
+     +bbRow('Telefon',esc(w.phone||'-'))+bbRow('E-mel',esc(w.email||'-'))+bbRow('Kumpulan disertai',(s.n||0)+' · '+(s.ketua||0)+' sebagai ketua')+bbRow('Ditutup & dipesan',s.tutup||0)+bbRow('Kedai berbeza',s.kedai||0)
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(w.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
+     +'<b>🧾 Kumpulan disertai</b>'+((x.ikut||[]).length?x.ikut.map(g=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>${g.ketua?'👑 Ketua · ':''}${esc(g.shop)}</b> · ${GST[g.st]||esc(g.st)} · ${g.ahli} ahli<br>${grItems(g.items)} · anggaran RM${(+g.rm).toFixed(2)} · ${fsDT(g.at)}</div>`).join(''):'<div class="mut">-</div>');
+  }catch(e){ d.firstChild.innerHTML=katHead('🧺 Peserta')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#grAll').onclick=grList;
+/* 🏮 Peserta Bazar Ramadan: kedai yang menanda "Juadah Berbuka" / daftar gerai — baca sahaja terus dari vshops, vmenu, vorders (tiada backend baharu). */
+let BZ=null;
+async function bzLoad(){ const [sh,mn,vo]=await Promise.all(['vshops','vmenu','vorders'].map(k=>db.ref(k).once('value').then(x=>x.val()||{}))); const out=[];
+  for(const [v,S] of Object.entries(sh)){ const M=mn[v]||{}, jd=Object.entries(M).filter(([,m])=>m&&m.rb===true); const bz=S&&S.bz&&S.bz.on!==false&&S.bz.tapak?S.bz:null; if(!jd.length&&!bz) continue;
+    const ids=new Set(jd.map(([k])=>k)), O=Object.entries(vo[v]||{}).map(([id,o])=>[id,o]).filter(([,o])=>o&&Object.values(o.items||{}).some(i=>ids.has(i.id)));
+    const ok=O.filter(([,o])=>o.status==='selesai'), unit=ok.reduce((a,[,o])=>a+Object.values(o.items||{}).filter(i=>ids.has(i.id)).reduce((b,i)=>b+(+i.q||0),0),0);
+    out.push({v,S,M,jd,bz,O,ok:ok.length,unit,batal:O.filter(([,o])=>/batal|ditolak/.test(o.status||'')).length,buyers:new Set(O.map(([,o])=>o.customerUid).filter(Boolean)).size,last:O.reduce((a,[,o])=>Math.max(a,+o.createdAt||0),0)}); }
+  return out.sort((a,b)=>b.ok-a.ok||b.jd.length-a.jd.length); }
+async function bzList(){ const d=katSheet();
+  try{ BZ=await bzLoad();
+    const draw=q=>BZ.filter(x=>[x.S.name,x.bz&&x.bz.tapak].join(' ').toLowerCase().includes(q)).map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(String(x.S.name||'(tiada nama)').toUpperCase())}</b> ${x.S.open?'<span style="color:#027A48">● Buka</span>':x.S.pre?'<span class="mut">◐ Pra-pesanan</span>':'<span class="mut">○ Tutup</span>'}<div class="mut">${x.bz?'📍 '+esc(x.bz.tapak)+(x.bz.lot?' · Lot '+esc(x.bz.lot):'')+' · ':''}${x.jd.length} juadah · ${x.ok} pesanan selesai · ${x.unit} unit · ${x.buyers} pembeli</div></div><button class="btn gry sm" data-bz="${esc(x.v)}" type="button">👤 Profil</button></div>`).join('')||hpE('🏮 Bazar masih sunyi.','Belum ada kedai yang menanda Juadah Berbuka atau mendaftar gerai.','Tanpa peserta, pelanggan mencari juadah di tempat lain.','Ramai peniaga kuih memang berniaga setiap petang Ramadan.','Ingatkan Vendor menanda item "Juadah Berbuka" di app Vendor.');
+    d.firstChild.innerHTML=katHead('🏮 Peserta Bazar ('+BZ.length+')')+'<div class="mut" style="margin:6px 0">Kedai yang menanda "Juadah Berbuka" atau mendaftar gerai di tapak bazar.</div><input id="bzQ" placeholder="Cari kedai / tapak bazar" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:8px 0"><div id="bzL">'+draw('')+'</div>';
+    d.querySelector('#bzQ').oninput=e=>{ d.querySelector('#bzL').innerHTML=draw(String(e.target.value||'').toLowerCase()); };
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-bz]'); if(b){ d.remove(); bzProf(b.dataset.bz); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('🏮 Peserta Bazar')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function bzProf(u){ const d=katSheet();
+  try{ const x=(BZ||await bzLoad()).find(z=>z.v===u); if(!x) throw new Error('Kedai ini bukan peserta bazar.');
+    const V0=vendors[u]||{}, S=x.S, ph=String(V0.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'', ids=new Set(x.jd.map(([k])=>k)), cnt={}, by={};
+    x.O.filter(([,o])=>o.status==='selesai').forEach(([,o])=>{ Object.values(o.items||{}).forEach(i=>{ if(ids.has(i.id)) cnt[i.id]=(cnt[i.id]||0)+(+i.q||0); }); if(o.customerUid){ const b=by[o.customerUid]=by[o.customerUid]||{n:0,nama:o.name||''}; b.n++; } });
+    const top=Object.entries(by).sort((a,b)=>b[1].n-a[1].n).slice(0,10);
+    d.firstChild.innerHTML=katHead('🏮 '+esc(String(S.name||V0.shop||'Kedai').toUpperCase()))
+     +`<div class="mut" style="margin:6px 0 8px">${V0.approved===true&&!V0.suspended?'✅ Vendor diluluskan':'⚠️ Vendor belum lulus / digantung'} · ${S.open?'Kedai buka':S.pre?'Pra-pesanan sahaja':'Kedai tutup'}</div>`
+     +bbRow('Gerai bazar',x.bz?esc(x.bz.tapak)+(x.bz.lot?' · Lot '+esc(x.bz.lot):''):'Tiada (jual dari kedai)')+bbRow('Pemilik',esc(V0.name||'-'))+bbRow('Telefon',esc(V0.phone||'-'))+bbRow('E-mel',esc(V0.email||'-'))+bbRow('Alamat',esc(S.addr||'-'))
+     +bbRow('Pesanan juadah',x.ok+' selesai · '+x.batal+' batal/ditolak · '+x.unit+' unit')+bbRow('Pembeli berbeza',x.buyers)+bbRow('Pesanan terakhir',x.last?new Date(x.last).toLocaleString('ms-MY'):'-')
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(V0.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}${S.lat!=null&&S.lng!=null?`<a class="btn gry sm" href="https://www.google.com/maps?q=${+S.lat},${+S.lng}" target="_blank" rel="noopener" style="text-decoration:none">📍 Peta</a>`:''}<button class="btn gry sm" data-v="shop" data-u="${esc(u)}" type="button">🏪 Lihat kedai</button></div>`
+     +'<b>🍡 Juadah Berbuka</b>'+(x.jd.length?x.jd.map(([k,m])=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between;gap:8px;${m.on===false||m.st===0?'opacity:.55':''}"><span><b>${esc(m.n||k)}</b>${m.on===false?' · dimatikan':m.st===0?' · habis':''}<br><small>harga Vendor RM${(+m.p||0).toFixed(2)}</small></span><b>${cnt[k]||0} terjual</b></div>`).join(''):'<div class="mut">Tiada juadah ditanda (gerai sahaja).</div>')
+     +'<b style="display:block;margin-top:10px">👥 Pembeli juadah teratas</b>'+(top.length?top.map(([cu,b])=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between"><span>${esc(String(b.nama||'(tiada nama)').toUpperCase())}</span><b>${b.n} pesanan</b></div>`).join(''):'<div class="mut">-</div>');
+    d.firstChild.onclick=async e=>{ const b=e.target.closest('[data-v="shop"]'); if(b){ d.remove(); await adminShop(u,vendors[u]||{}); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('🏮 Peserta Bazar')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#bzAll').onclick=bzList;
+/* 📈 Jana Pendapatan: kemajuan langkah setiap Rider/Vendor/Affiliate — baca sahaja (jana a_peserta; dikira daripada data sebenar). */
+const JNR={rider:'🛵 Rider',vendor:'🏪 Vendor',affiliate:'🤝 Affiliate'};
+async function jnList(){ const d=katSheet();
+  try{ const r=(await MYRIDERKU_V81.jana('a_peserta',{})).data||{}, L=r.list||[];
+    const draw=q=>L.filter(x=>[x.nama,x.kedai,x.phone].join(' ').toLowerCase().includes(q)).map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(String(x.nama||'(tiada nama)').toUpperCase())}</b>${x.kedai?' · 🏪 '+esc(x.kedai):''} · <b>${x.pct}%</b><div class="mut">${Object.entries(x.peranan).map(([k,q])=>JNR[k]+' '+q.siap+'/'+q.jumlah+(q.seterusnya?' → '+esc(q.seterusnya):' ✅')).join('<br>')||'-'}</div></div><button class="btn gry sm" data-jn="${esc(x.uid)}" type="button">👤 Profil</button></div>`).join('')||hpE('📈 Belum ada peserta.','Tiada Rider, Vendor atau Affiliate berdaftar lagi.','Tanpa peserta, tiada kemajuan untuk dipantau.','Setiap rakan niaga bermula dengan langkah pertama.','Jemput Rider dan Vendor mendaftar.');
+    d.firstChild.innerHTML=katHead('📈 Peserta Jana ('+(r.total||0)+')')+`<div class="mut" style="margin:6px 0">${r.on?'● Jana Pendapatan AKTIF':'○ Jana Pendapatan belum dibuka (suis MATI) — kemajuan tetap dikira'} · disusun dari yang paling perlu bantuan</div><input id="jnQ" placeholder="Cari nama / kedai / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:8px 0"><div id="jnL">${draw('')}</div>`;
+    d.querySelector('#jnQ').oninput=e=>{ d.querySelector('#jnL').innerHTML=draw(String(e.target.value||'').toLowerCase()); };
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-jn]'); if(b){ d.remove(); jnProf(b.dataset.jn); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('📈 Peserta Jana')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function jnProf(u){ const d=katSheet();
+  try{ const x=(await MYRIDERKU_V81.jana('a_peserta',{uid:u})).data||{}, ph=String(x.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'';
+    d.firstChild.innerHTML=katHead('📈 '+esc(String(x.nama||'Peserta').toUpperCase()))
+     +bbRow('Telefon',esc(x.phone||'-'))+bbRow('E-mel',esc(x.email||'-'))+(x.kedai?bbRow('Kedai',esc(x.kedai)):'')+bbRow('Maklumat Bank',x.bank?'✅ Disahkan':'⚠️ Belum disahkan')
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(x.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
+     +(Object.entries(x.peranan||{}).map(([k,q])=>`<b style="display:block;margin-top:10px">${JNR[k]} · ${q.siap}/${q.jumlah} langkah</b>`+q.langkah.map(l=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0">${l.done?'✅':'⬜'} <b>${esc(l.t)}</b><br><small>${esc(l.d)}</small></div>`).join('')).join('')||'<div class="mut">Tiada peranan Rider, Vendor atau Affiliate.</div>');
+  }catch(e){ d.firstChild.innerHTML=katHead('📈 Peserta Jana')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#jnAll').onclick=jnList;
+/* 🔁 Langganan Kedai: senarai & profil pelanggan yang melanggan — baca sahaja (langganan a_peserta). */
+const HARIN=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+async function lgList(){ const d=katSheet();
+  try{ const r=(await MYRIDERKU_V81.langganan('a_peserta',{})).data||{}, L=r.list||[];
+    const draw=q=>L.filter(x=>[x.nama,x.phone,x.kedai.join(' ')].join(' ').toLowerCase().includes(q)).map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(String(x.nama||'(tiada nama)').toUpperCase())}</b>${x.disekat?' <b style="color:#B42318">⛔</b>':''}<div class="mut">${x.aktif}/${x.n} langganan aktif · ${esc(x.kedai.join(', '))}${x.gagal?' · <b style="color:#B42318">'+x.gagal+' gagal</b>':''} · ${esc(x.phone||'-')}</div></div><button class="btn gry sm" data-lg="${esc(x.uid)}" type="button">👤 Profil</button></div>`).join('')||hpE('🔁 Belum ada pelanggan yang melanggan.','Langganan Kedai belum digunakan.','Pelanggan tetap terpaksa memesan semula setiap hari.','Ramai yang makan sarapan di kedai sama setiap pagi.','Pastikan kedai menerima pra-pesanan supaya pelanggan boleh melanggan.');
+    d.firstChild.innerHTML=katHead('🔁 Peserta Langganan ('+L.length+')')+`<div class="mut" style="margin:6px 0">${r.on?'● Langganan Kedai AKTIF':'○ Langganan Kedai belum dibuka (suis MATI)'}</div><input id="lgQ" placeholder="Cari nama / telefon / kedai" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:8px 0"><div id="lgL">${draw('')}</div>`;
+    d.querySelector('#lgQ').oninput=e=>{ d.querySelector('#lgL').innerHTML=draw(String(e.target.value||'').toLowerCase()); };
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-lg]'); if(b){ d.remove(); lgProf(b.dataset.lg); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('🔁 Peserta Langganan')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function lgProf(u){ const d=katSheet();
+  try{ const x=(await MYRIDERKU_V81.langganan('a_peserta',{uid:u})).data||{}, w=x.who||{}, s=x.stat||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'', ymd=y=>y?y.slice(6,8)+'/'+y.slice(4,6)+'/'+y.slice(0,4):'-';
+    d.firstChild.innerHTML=katHead('🔁 '+esc(String(w.nama||'Pelanggan').toUpperCase()))+(w.disekat?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
+     +bbRow('Telefon',esc(w.phone||'-'))+bbRow('E-mel',esc(w.email||'-'))+bbRow('Langganan',(s.aktif||0)+' aktif daripada '+(s.n||0))+bbRow('Pesanan dicipta',(s.pesanan||0)+' · '+(s.selesai||0)+' selesai')+bbRow('Jumlah selesai','RM'+(+s.rm||0).toFixed(2))
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(w.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
+     +((x.list||[]).map(l=>`<div style="border-top:2px solid #EEF0F3;padding:8px 0;margin-top:6px"><b>${l.aktif?'🟢':'⏸️'} ${esc(l.kedai)}</b> · ${esc(l.hari.map(h=>HARIN[h].slice(0,3)).join(', '))} · ${esc(l.masa)}<div class="mut">${esc(l.item)}<br>${l.n} pesanan · ${l.selesai} selesai · ${l.batal} batal · RM${(+l.rm).toFixed(2)}${l.gagal?' · <b style="color:#B42318">'+l.gagal+' gagal berturut</b>':''}${l.nota?'<br>⚠️ '+esc(l.nota):''}${l.langkau.length?'<br>Langkau: '+l.langkau.map(ymd).join(', '):''}</div>`
+        +(l.pesanan.length?l.pesanan.map(o=>`<div class="mut" style="padding:3px 0 3px 10px;display:flex;justify-content:space-between"><span>${ymd(o.ymd)} · ${esc(o.status)}</span><b>RM${(+o.total).toFixed(2)}</b></div>`).join(''):'<div class="mut" style="padding-left:10px">Belum ada pesanan dicipta.</div>')+'</div>').join('')||'<div class="mut">Tiada langganan.</div>');
+  }catch(e){ d.firstChild.innerHTML=katHead('🔁 Peserta Langganan')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#lgAll').onclick=lgList;
+/* 🛠️ Peserta Servis Rumah: pelanggan yang menempah servis (bukan Sewa Kenduri) — baca sahaja terus dari vorders & vshops (tiada backend baharu). */
+let SV=null;
+async function svLoad(){ const [vo,sh]=await Promise.all(['vorders','vshops'].map(k=>db.ref(k).once('value').then(x=>x.val()||{}))); const g={};
+  for(const [v,os] of Object.entries(vo)) for(const [id,o] of Object.entries(os||{})){ if(!o||!o.servis||o.servis.sewa||!o.customerUid) continue;
+    const a=g[o.customerUid]=g[o.customerUid]||{uid:o.customerUid,nama:o.name||'',phone:o.phone||'',xs:[]};
+    a.xs.push({id,v,kedai:(sh[v]&&sh[v].name)||'-',status:String(o.status||''),total:+o.total||0,at:+o.createdAt||0,slot:o.servis.label||'',alamat:o.servis.alamat||'',items:Object.values(o.items||{}).map(i=>(+i.q||1)+'× '+(i.n||'servis')).join(', ')}); }
+  return Object.values(g).map(a=>{ a.xs.sort((x,y)=>y.at-x.at); const ok=a.xs.filter(x=>x.status==='selesai'); return Object.assign(a,{n:a.xs.length,selesai:ok.length,batal:a.xs.filter(x=>/batal|ditolak/.test(x.status)).length,rm:Math.round(ok.reduce((t,x)=>t+x.total,0)*100)/100,last:a.xs[0].at,pen:new Set(a.xs.map(x=>x.v)).size}); }).sort((a,b)=>b.last-a.last); }
+async function svList(){ const d=katSheet();
+  try{ SV=await svLoad();
+    const draw=q=>SV.filter(x=>[x.nama,x.phone].join(' ').toLowerCase().includes(q)).map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(String(x.nama||'(tiada nama)').toUpperCase())}</b><div class="mut">${x.n} tempahan · ${x.selesai} selesai · ${x.batal} batal · RM${x.rm.toFixed(2)} · terakhir ${fsDT(x.last)}</div></div><button class="btn gry sm" data-sv="${esc(x.uid)}" type="button">👤 Profil</button></div>`).join('')||hpE('🛠️ Belum ada tempahan Servis Rumah.','Belum ada pelanggan yang menempah servis.','Penyedia servis yang diluluskan tidak menerima kerja.','Ramai memerlukan servis aircond, paip dan elektrik di rumah.','Semak penyedia di Admin Servis dan hebahkan servis yang tersedia.');
+    d.firstChild.innerHTML=katHead('🛠️ Peserta Servis ('+SV.length+')')+'<div class="mut" style="margin:6px 0">Pelanggan yang menempah Servis Rumah (Sewa Kenduri di halaman Admin Servis).</div><input id="svQ" placeholder="Cari nama / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin:8px 0"><div id="svL">'+draw('')+'</div>';
+    d.querySelector('#svQ').oninput=e=>{ d.querySelector('#svL').innerHTML=draw(String(e.target.value||'').toLowerCase()); };
+    d.firstChild.onclick=e=>{ const b=e.target.closest('[data-sv]'); if(b){ d.remove(); svProf(b.dataset.sv); } };
+  }catch(e){ d.firstChild.innerHTML=katHead('🛠️ Peserta Servis')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+async function svProf(u){ const d=katSheet();
+  try{ const x=(SV||await svLoad()).find(z=>z.uid===u); if(!x) throw new Error('Tiada tempahan servis untuk pengguna ini.');
+    const c=(await db.ref('customers/'+u).once('value')).val()||{}, phone=c.phone||x.phone, ph=String(phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'';
+    d.firstChild.innerHTML=katHead('🛠️ '+esc(String(c.name||x.nama||'Pelanggan').toUpperCase()))+(c.status==='blocked'?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
+     +bbRow('Telefon',esc(phone||'-'))+bbRow('E-mel',esc(c.email||'-'))+bbRow('Tempahan servis',x.n+' · '+x.selesai+' selesai · '+x.batal+' batal')+bbRow('Jumlah selesai','RM'+x.rm.toFixed(2))+bbRow('Penyedia berbeza',x.pen)
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
+     +'<b>🧾 Sejarah tempahan servis (30 terkini)</b>'+x.xs.slice(0,30).map(o=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between;gap:8px"><span><b>${esc(o.kedai)}</b> · ${esc(o.status)}<br>${esc(o.items)}<br>${esc(o.slot)}${o.alamat?'<br><small>'+esc(o.alamat)+'</small>':''}</span><b>RM${o.total.toFixed(2)}</b></div>`).join('');
+  }catch(e){ d.firstChild.innerHTML=katHead('🛠️ Peserta Servis')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+$('#svAll').onclick=svList;
+$('#vArk').onchange=e=>{ showArk=e.target.checked; renderV() };
+/* Arkib vendor: sembunyi & tutup kedai TANPA memadam data. Disekat jika ada pesanan berjalan atau jualan belum dibayar.
+   Penanda yang vendor tidak boleh ubah (Rules): vendors/{u}.approved=false & suspended=true, vshops/{u}.suspended=true;
+   rekod arkib di settings/vendorArchive/{u} (Admin sahaja). Pesanan, bayaran, wallet & ulasan kekal. */
+async function archiveVendor(u,v){
+  const name=v.shop||v.name||'vendor';
+  const [os,ps]=await Promise.all([db.ref('vorders/'+u).once('value'),db.ref('vpayouts/'+u).once('value')]);
+  const ord=os.val()||{}, pay=ps.val()||{};
+  const open=Object.values(ord).filter(o=>o&&!['selesai','ditolak','batal'].includes(o.status));
+  if(open.length){ alert('Tidak boleh arkib '+name+': masih ada '+open.length+' pesanan sedang berjalan. Selesaikan atau batalkan dahulu.'); return }
+  const last=Math.max(0,...Object.values(pay).map(p=>+p.upto||0)); let due=0,n=0;
+  Object.values(ord).forEach(o=>{ if(o.status!=='selesai')return; if(VDONE(o)>last){ due+=o.sub!=null?+o.sub:Object.values(o.items||{}).reduce((a,i)=>a+(+i.p||0)*(+i.q||0),0); n++ } });
+  if(n){ alert('Tidak boleh arkib '+name+': ada '+n+' jualan belum dibayar kepada vendor (RM'+(Math.round(due*100)/100).toFixed(2)+'). Rekod bayaran (💸) dahulu.'); return }
+  const reason=prompt('Arkib '+name+'?\nKedai ditutup & disembunyikan daripada pelanggan, vendor tidak boleh log masuk ke portal. Data TIDAK dipadam dan boleh dipulihkan.\n\nSebab (pilihan):','');
+  if(reason===null) return;
+  const r=String(reason).trim().slice(0,120), now=firebase.database.ServerValue.TIMESTAMP;
+  const up={['vendors/'+u+'/approved']:false,['vendors/'+u+'/suspended']:true,['vendors/'+u+'/archived']:true,['vendors/'+u+'/archivedAt']:now,
+    ['settings/vendorArchive/'+u]:{at:now,shop:String(name).slice(0,80),reason:r||null,by:(firebase.auth().currentUser||{}).uid||null}};
+  if(vshops[u]){ up['vshops/'+u+'/open']=false; up['vshops/'+u+'/suspended']=true; }
+  await db.ref().update(up); toast('Vendor diarkib 🗄');
+}
 function listen(){
-  db.ref('vendors').on('value',s=>{ const nw=s.val()||{}, n=Object.values(nw).filter(v=>v.approved===undefined).length, o=Object.values(vendors).filter(v=>v.approved===undefined).length; if(started&&n>o&&Object.keys(vendors).length+1>0&&listen._v){RKB.beep();toast('🆕 Vendor baru menunggu kelulusan')} listen._v=true; vendors=nw; renderV(); try{ if(typeof render==='function') render() }catch(_){} },e=>toast('Ralat vendor: '+e.code));
+  db.ref('vendors').on('value',s=>{ const nw=s.val()||{}, n=Object.values(nw).filter(v=>v.approved===undefined).length, o=Object.values(vendors).filter(v=>v.approved===undefined).length; if(started&&n>o&&Object.keys(vendors).length+1>0&&listen._v){RKB.beep({kind:'reg',title:'📝 Vendor baharu',body:'Menunggu kelulusan',tag:'a-reg'});toast('🆕 Vendor baru menunggu kelulusan')} listen._v=true; vendors=nw; renderV(); try{ if(typeof render==='function') render() }catch(_){} },e=>toast('Ralat vendor: '+e.code));
   db.ref('vshops').on('value',s=>{ vshops=s.val()||{}; renderV() },()=>{});
+  db.ref('settings/vendorArchive').on('value',s=>{ vArch=s.val()||{}; renderV() },()=>{});
   db.ref('orderContacts').on('value',s=>{ contacts=s.val()||{}; render() },e=>toast('Ralat nombor pelanggan: '+e.code));
   db.ref('orders').orderByChild('createdAt').limitToLast(300).on('value',s=>{
-    const prev=Object.keys(orders).length; orders=s.val()||{};
-    if(!first&&Object.keys(orders).length>prev){ RKB.beep(); toast('🆕 Order baru!') } first=false; render();
+    const prev=Object.keys(orders).length, had=orders; orders=s.val()||{};
+    if(!first&&Object.keys(orders).length>prev){ RKB.beep({kind:'order',title:'🆕 Order baru',body:'Pesanan baharu masuk ke konsol Admin',tag:'a-order'}); toast('🆕 Order baru!') }
+    /* Pop up skrin penuh bagi setiap pesanan baharu yang tiba semasa konsol dibuka */
+    if(!first&&window.MRKAlert) Object.entries(orders).forEach(([k,o])=>{ if(had[k]||!o||o.status!=='baru') return;
+      MRKAlert.show({id:'a-'+k,tone:'new',icon:'🆕',kicker:'Pesanan baharu',title:'#'+(o.ref||k),sub:(o.service||(o.marketplace?'Pesanan kedai':'Penghantaran'))+(o.km?' · '+o.km+' km':''),
+        chips:[o.pay==='cash'?'💵 Tunai':'💳 Online',o.vehicle||''],amount:o.price!=null?RKB.rm(o.price):'',
+        rows:[['Ambil',String((o.pick&&o.pick.addr)||'-').slice(0,60)],['Hantar',String((o.drop&&o.drop.addr)||'-').slice(0,60)]],
+        note:'MYRIDERKU sedang mencari Rider terdekat secara automatik. Pantau jika tiada Rider menerima dalam beberapa minit.',close:'OK'}); });
+    first=false; render();
   },e=>toast('Ralat baca order: '+e.code));
-  let rpFirst=true; db.ref('reports').limitToLast(50).on('value',s=>{ const nw=s.val()||{}; const n=Object.keys(nw).filter(k=>!reps[k]).length; reps=nw; if(!rpFirst&&n){ RKB.beep(); const sos=Object.values(nw).some(x=>x.type==='sos'); toast((sos?'🆘 SOS rider! ':'⚠️ Laporan baru. ')+'Semak panel Laporan') } rpFirst=false; drawReps() },e=>toast('Ralat baca laporan: '+e.code));
-  let pc=null; db.ref('riders').on('value',s=>{ riders=s.val()||{}; const n=Object.values(riders).filter(r=>r.approved!==true).length; if(pc!==null&&n>pc){RKB.beep();toast('🆕 Rider baru menunggu kelulusan')} pc=n; render() });
+  let rpFirst=true; db.ref('reports').limitToLast(50).on('value',s=>{ const nw=s.val()||{}; const n=Object.keys(nw).filter(k=>!reps[k]).length, reps0=reps; reps=nw; if(!rpFirst&&n&&window.MRKAlert) Object.entries(nw).forEach(([k,x])=>{ if(reps0[k]||!x||x.type!=='sos') return; MRKAlert.show({id:'sos-'+k,tone:'bad',icon:'🆘',kicker:'SOS Rider',title:'Rider memerlukan bantuan segera',sub:[x.from,x.name,x.ref?'#'+x.ref:''].filter(Boolean).join(' · ')+(x.msg?' — '+String(x.msg).slice(0,140):''),primary:{label:'Buka panel Laporan',fn:()=>{ const e=document.getElementById('repCard'); if(e) e.scrollIntoView({behavior:'smooth'}); }},close:'Tutup'}); }); if(!rpFirst&&n){ RKB.beep({kind:'sos',title:'🆘 Laporan / SOS Rider',body:n+' laporan baharu',tag:'a-sos'}); const sos=Object.values(nw).some(x=>x.type==='sos'); toast((sos?'🆘 SOS rider! ':'⚠️ Laporan baru. ')+'Semak panel Laporan') } rpFirst=false; drawReps() },e=>toast('Ralat baca laporan: '+e.code));
+  let pc=null; db.ref('riders').on('value',s=>{ riders=s.val()||{}; const n=Object.values(riders).filter(r=>r.approved!==true).length; if(pc!==null&&n>pc){RKB.beep({kind:'reg',title:'📝 Rider baharu',body:'Menunggu kelulusan',tag:'a-reg'});toast('🆕 Rider baru menunggu kelulusan')} pc=n; render() });
+  // dipanggil selepas Admin log masuk (sebelum ini dijalankan semasa muat halaman → PERMISSION_DENIED kerana belum log masuk)
+  db.ref('vorders').on('value',s=>{ vendorLiveOrders=s.val()||{}; renderVendorLive(); },e=>{ const el=$('#vLiveList');if(el)el.textContent='Tidak dapat memuatkan pesanan vendor: '+e.code; });
 }
-db.ref('vorders').on('value',s=>{ vendorLiveOrders=s.val()||{}; renderVendorLive(); },e=>{ const el=$('#vLiveList');if(el)el.textContent='Tidak dapat memuatkan pesanan vendor: '+e.code; });
   const list=()=>Object.entries(orders).filter(([k,o])=>o&&o.pick&&o.drop&&o.pick.lat!=null&&o.drop.lat!=null).map(([k,o])=>({k,...o})).sort((a,b)=>b.createdAt-a.createdAt);
 const isAct=o=>o.status==='diterima'||o.status==='diambil';
 let srvOff=0; RKB.db.ref('.info/serverTimeOffset').on('value',s=>{ srvOff=s.val()||0 });
@@ -238,8 +659,19 @@ const isOn=r=>r.online&&r.t&&nowS()-r.t<120000;
 setInterval(()=>{ if(started) render() },15000);
 function stats(L){
   const today=new Date().setHours(0,0,0,0), T=L.filter(o=>o.createdAt>=today), D=T.filter(o=>o.status==='selesai');
-  const per={}; D.forEach(o=>{const n=o.riderName||'-'; per[n]=per[n]||{n:0,s:0}; per[n].n++; per[n].s+=RKB.riderPay(o)});
-  $('#stats').innerHTML=[['Order hari ini',T.length],['Baru',L.filter(o=>o.status==='baru').length],['Aktif',L.filter(isAct).length],['Selesai hari ini',D.length],['Upah dikutip hari ini',rm(D.reduce((a,o)=>a+(+o.price||0),0))],['Bahagian rider',rm(D.reduce((a,o)=>a+RKB.riderPay(o),0))],['Dana Operasi',rm(D.reduce((a,o)=>a+RKB.platCut(o),0))],['Rider online',Object.values(riders).filter(isOn).length],['Rider menunggu',Object.values(riders).filter(r=>r.approved!==true).length]].map(x=>`<div class="stat"><b>${x[1]}</b><small>${x[0]}</small></div>`).join('');
+  const per={}; D.forEach(o=>{const n=o.riderName||'-'; per[n]=per[n]||{n:0,s:0}; per[n].n++; per[n].s+=RKB.riderPay(o)}); window.__rPer=per;
+  const SI={box:'<path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5V17l9 4.5 9-4.5V7.5M12 12v9.5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>',bike:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h5l3-6h3M9 8h4l2 3"/>',done:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/>',cash:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="8" width="17" height="11" rx="2.5"/><path d="M16 13.5h2"/>',bank:'<path d="M3 9.5 12 4l9 5.5zM5 10v7M9.5 10v7M14.5 10v7M19 10v7M3.5 20h17"/>',live:'<circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',wait:'<path d="M7 3.5h10M7 20.5h10M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5M16 3.5c0 4.5-8 4.5-8 8.5s8 4 8 8.5"/>'};
+  const onN=Object.values(riders).filter(isOn).length;
+  const waitN=Object.values(riders).filter(r=>r&&(r.approved===undefined||r.approved===null)&&r.suspended!==true&&r.archived!==true).length;   /* sama dengan Admin Pro & tapisan "Menunggu kelulusan" */
+  const K=(lb,v,ic,tone,go,big)=>`<${go?'button type="button" data-k29="'+go+'"':'div'} class="k29c t-${tone}${big?' k29w':''}"><span class="k29i"><svg viewBox="0 0 24 24" aria-hidden="true">${SI[ic]}</svg></span><span class="k29t"><b>${v}</b><small>${lb}</small></span>${go?'<i class="k29a" aria-hidden="true">›</i>':''}</${go?'button':'div'}>`;
+  $('#stats').innerHTML=`<div class="k29h">Operasi hari ini</div><div class="k29g">${K('Order hari ini',T.length,'box','r','order:semua')}${K('Baru',L.filter(o=>o.status==='baru').length,'bell','g','order:baru')}${K('Aktif',L.filter(isAct).length,'bike','b','order:aktif')}${K('Selesai',D.length,'done','ok','order:selesai')}</div>`
+   +`<div class="k29h">Kewangan hari ini</div><div class="k29m">${K('Upah dikutip',rm(D.reduce((a,o)=>a+(+o.price||0),0)),'cash','g')}${K('Bahagian rider',rm(D.reduce((a,o)=>a+RKB.riderPay(o),0)),'wallet','r')}${K('Dana Operasi',rm(D.reduce((a,o)=>a+RKB.platCut(o),0)),'bank','b')}</div>`
+   +`<div class="k29h">Rider</div><div class="k29g">${K('Rider online',onN,'live',onN?'ok':'m','peta')}${K('Menunggu kelulusan',waitN,'wait',waitN?'g':'m','rider:wait')}</div>`;
+  $('#stats').onclick=e=>{const b=e.target.closest('[data-k29]'); if(!b) return; const [t,f]=b.dataset.k29.split(':');   /* kad → tab berkaitan + tapisan + skrol ke senarai (perubahan nampak jelas) */
+    if(t==='order'){ filter=f||'semua'; q=''; const qi=$('#q'); if(qi) qi.value=''; goTab('order'); render(); }
+    else { if(f){const el=$(t==='rider'?'#rF':'#vF'); if(el){ el.value=f; el.dispatchEvent(new Event('change')); }} goTab(t); }
+    b.classList.add('k29on'); setTimeout(()=>b.classList.remove('k29on'),600);
+    setTimeout(()=>{ const tg=t==='order'?$('#flt'):document.querySelector('[data-tab="'+t+'"]'); if(tg) tg.scrollIntoView({behavior:'smooth',block:'start'}); },80); };
   return per;
 }
 setInterval(()=>{ if(started) render() },15000);
@@ -248,6 +680,36 @@ function drawReps(){
   $('#reps').innerHTML=R.length?R.map(([k,r])=>{ const wa=RKB.tel(r.phone); return `<div class="row" style="align-items:flex-start"><span>${r.type==='sos'?'🆘':'⚠️'} <b>${esc(r.from||'')}</b> ${esc(r.name||'')}<br><small class="mut">${RKB.hm(r.t)} · ${r.ref?'#'+esc(r.ref):''}</small><br>${esc(r.msg||'')}</span><span>${wa?`<a class="btn grn sm" target="_blank" href="https://wa.me/${wa}">💬</a> `:''}${r.loc?`<a class="btn gry sm" target="_blank" href="https://www.google.com/maps?q=${r.loc.lat},${r.loc.lng}">🗺️</a> `:''}<button class="btn gry sm" data-rp="${k}">✅ Selesai</button></span></div>` }).join(''):'<div class="mut">Tiada laporan.</div>';
 }
 $('#reps').onclick=async e=>{ const b=e.target.closest('[data-rp]'); if(!b) return; try{ await db.ref('reports/'+b.dataset.rp).remove() }catch(err){ toast('Gagal: '+err.code) } };
+/* Pengesahan Identiti Rider: Rider BAHARU hanya diluluskan melalui semakan identiti (admin-pengesahan.html).
+   Rider lama yang digantung boleh diaktifkan semula. Status dibaca dari backend (kyc/* pelayan sahaja). */
+let KYC={};
+const KYC_L={submitted:'🪪 Identiti: menunggu semakan',approved:'🪪 Identiti disahkan',rejected:'🪪 Identiti ditolak',draft:'🪪 Identiti: belum dihantar'};
+let AKD={}; const AKD_L={draft:'🎓 Akademi: sedang menjawab',submitted:'🎓 Akademi: menunggu semakan',passed:'🎓 Akademi: lulus',rejected:'🎓 Akademi: cuba semula'};
+function kycChip(u){ return esc(KYC_L[KYC[u]]||'🪪 Identiti: belum mula')+' · '+esc(AKD_L[AKD[u]]||'🎓 Akademi: belum mula'); }
+/* Perjalanan pendaftaran Rider: di mana setiap calon tersekat (paparan sahaja) */
+let rStg='';
+const STG={id0:['🪪 Belum mula identiti','Rider belum buka borang pengesahan. Tekan Ingatkan Rider / WhatsApp.'],id1:['✏️ Identiti separuh siap','Rider sudah mula tetapi belum tekan Hantar.'],idx:['⚠️ Identiti ditolak','Rider perlu betulkan & hantar semula.'],id2:['⏳ Identiti menunggu semakan ANDA','Semak di Pengesahan.'],ak0:['🎓 Akademi belum siap','Identiti lulus; Rider perlu jawab Akademi.'],akx:['🔁 Akademi cuba semula','Rider perlu cuba Akademi sekali lagi.'],ak2:['⏳ Akademi menunggu semakan ANDA','Semak di Akademi.'],siap:['✅ Sedia diaktifkan','Semua lulus — tekan Aktifkan rider.']};
+function stg(u,r){ if(r.approved===true) return 'aktif'; if(r.approved===false) return 'gantung'; const k=KYC[u], a=AKD[u];
+  if(k==='approved') return a==='passed'?'siap':a==='submitted'?'ak2':a==='rejected'?'akx':'ak0';
+  return k==='submitted'?'id2':k==='rejected'?'idx':k==='draft'?'id1':'id0'; }
+function stgBar(u,r){ const g=stg(u,r); if(!STG[g]) return '';
+  const n={id0:1,id1:1,idx:1,id2:2,ak0:3,akx:3,ak2:4,siap:5}[g], L=['Daftar','Identiti','Semakan','Akademi','Lulus','Aktif'];
+  return '<div style="flex:1 1 100%;margin:2px 0 6px"><div style="display:flex;gap:3px">'+L.map((x,i)=>'<span style="flex:1;text-align:center;font-size:10.5px;font-weight:700;padding:4px 0;border-radius:6px;'+(i<n?'background:#16a34a;color:#fff':i===n?'background:#F59E0B;color:#2A0509':'background:#eef0f3;color:#8a94a6')+'">'+x+'</span>').join('')+'</div>'
+    +'<div style="font-size:12.5px;margin-top:5px"><b>📍 Tersekat di: '+esc(STG[g][0])+'</b> <span class="mut">— '+esc(STG[g][1])+'</span>'+(r.reg?' <span class="mut">· daftar '+Math.max(0,Math.floor((Date.now()-r.reg)/864e5))+' hari lalu</span>':'')+'</div></div>'; }
+function stgFun(){ const el=$('#rFun'); if(!el) return; const c={}; Object.entries(riders).forEach(([u,r])=>{ if(!r||r.archived===true) return; const g=stg(u,r); c[g]=(c[g]||0)+1; });
+  const ks=['id0','id1','idx','id2','ak0','akx','ak2','siap'].filter(k=>c[k]);
+  el.innerHTML=ks.length?'<div class="mut" style="font-size:12px;font-weight:800;margin-bottom:4px">📊 PERJALANAN PENDAFTARAN — tekan untuk tapis</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+ks.map(k=>'<button type="button" data-stg="'+k+'" style="border:1.5px solid '+(rStg===k?'#D3122A':'#e2e5ea')+';background:'+(rStg===k?'#FDECEE':'#fff')+';border-radius:999px;padding:6px 10px;font-weight:700;font-size:12.5px;color:#172b45">'+STG[k][0]+' <b>'+c[k]+'</b></button>').join('')+(rStg?'<button type="button" data-stg="" style="border:0;background:none;color:#D3122A;font-weight:800;font-size:12.5px">✕ Semua</button>':'')+'</div>':''; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-stg]'); if(!b) return; rStg=b.dataset.stg; render(); });
+function kycBtn(u,r){ return stgBar(u,r)+kycBtn0(u,r); }
+function kycBtn0(u,r){ const uid=esc(u), st=KYC[u];
+  if(st==='submitted') return `<a class="btn grn sm" href="admin-pengesahan.html?uid=${uid}">🪪 Semak identiti & lulus</a>`+(AKD[u]==='submitted'?`<a class="btn sm" href="admin-akademi.html?uid=${uid}">🎓 Semak Akademi</a>`:'');
+  if(st==='approved') return AKD[u]==='passed'?`<button class="btn grn sm" data-r="ok" data-u="${uid}">✅ Aktifkan rider</button>`:`<span class="mut" style="align-self:center">⏳ Identiti disahkan · wajib lulus Akademi Rider sebelum aktif</span>`+(AKD[u]==='submitted'?`<a class="btn sm" href="admin-akademi.html?uid=${uid}">🎓 Semak Akademi</a>`:`<button class="btn sm" data-kr="${uid}" type="button">📩 Ingatkan Rider</button>`);
+  if(r.approved===false) return `<button class="btn grn sm" data-r="ok" data-u="${uid}">▶ Aktifkan semula</button><a class="btn gry sm" href="admin-pengesahan.html">🪪 Pengesahan</a>`;
+  return `<span class="mut" style="align-self:center">Menunggu Rider hantar pengesahan identiti</span><button class="btn sm" data-kr="${uid}" type="button">📩 Ingatkan Rider</button>`; }
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-kr]'); if(!b) return; b.disabled=true;
+  try{ const r=await MYRIDERKU_V81.kyc('adminRemind',{uid:b.dataset.kr}); const d=r.data||{}; toast(d.sent?'Notifikasi panduan dihantar ke telefon Rider'+(d.todo&&d.todo.length?' (tinggal '+d.todo.length+' langkah)':''):'Tidak dihantar: '+(d.reason||'-')); }
+  catch(err){ toast('Gagal: '+(err.message||err.code)); } b.disabled=false; });
+function loadKyc(){ try{ MYRIDERKU_V81.akademi('adminList',{status:'all'}).then(r=>{ AKD=(r.data&&r.data.statusMap)||{}; try{ render() }catch(e){} }).catch(()=>{}); }catch(e){} try{ MYRIDERKU_V81.kyc('adminList',{status:'submitted'}).then(r=>{ KYC=(r.data&&r.data.statusMap)||{}; const n=(r.data&&r.data.list||[]).length; window.__kycN=n; try{ render() }catch(e){} }).catch(()=>{}); }catch(e){} }
 function render(){
   if(!started) return;
   const L=list(), per=stats(L);
@@ -256,7 +718,7 @@ function render(){
   const s=q.toLowerCase();
   const V=L.filter(o=>(filter==='semua'||(filter==='aktif'?isAct(o):o.status===filter))&&(!s||[o.ref,o.name,PH(o),o.riderName].join(' ').toLowerCase().includes(s)));
   const ropts=Object.entries(riders).filter(([u,r])=>r.approved===true).map(([u,r])=>`<option value="${u}">${esc(r.name||u)}</option>`).join('');
-  $('#list').innerHTML=V.length?V.map(o=>`<details class="card order-compact"><summary class="order-summary"><b>#${esc(o.ref)}</b><span class="order-summary-hint">Lihat info <span aria-hidden="true">⌄</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap"><span>${(()=>{ const c=RKB.confState(o); if(!c) return ''; const far=(o.doneDist!=null&&o.doneDist>(+RKB.cfg.dropRadiusM||300))||o.doneGps===false; return '<span class="badge '+(c.k==='issue'?'b-batal':'b-'+(c.k==='ok'?'selesai':'diterima'))+'">'+esc(c.t)+'</span> '+(far?'<span class="badge b-batal">📍 '+(o.doneGps===false?'tiada GPS masa selesai':'selesai '+o.doneDist+' m dari lokasi hantar')+'</span> ':'') })()}${o.status==='baru'&&o.pay==='cash'&&(+o.need||0)>maxW?'<span class="badge b-batal">⚠️ tiada rider layak (perlu '+rm(o.need)+')</span> ':''}${isAct(o)&&(!o.riderLoc||Date.now()-o.riderLoc.t>60000)&&!(riders[o.riderUid]&&nowS()-(riders[o.riderUid].t||0)<60000)?'<span class="badge b-batal">⚠️ rider tiada isyarat</span> ':''}<span class="badge b-${o.status}">${o.status}</span></span></div>
+  $('#list').innerHTML=V.length?V.map(o=>`<details class="card order-compact"${openK===o.k?' open':''} data-ok="${o.k}"><summary class="order-summary"><span class="osL"><b>#${esc(o.ref)}</b><small>${new Date(o.createdAt).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})} · ${esc(o.service||'')} · ${rm(o.price)}</small><small class="osR">${esc(String((o.pick||{}).addr||'').slice(0,26))} → ${esc(String((o.drop||{}).addr||'').slice(0,26))}</small></span><span class="osS"><span class="badge b-${esc(o.status)}">${esc(o.status)}</span><span class="osX" aria-hidden="true">›</span><span class="osC">✕ Tutup</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap"><span>${(()=>{ const c=RKB.confState(o); if(!c) return ''; const far=(o.doneDist!=null&&o.doneDist>(+RKB.cfg.dropRadiusM||300))||o.doneGps===false; return '<span class="badge '+(c.k==='issue'?'b-batal':'b-'+(c.k==='ok'?'selesai':'diterima'))+'">'+esc(c.t)+'</span> '+(far?'<span class="badge b-batal">📍 '+(o.doneGps===false?'tiada GPS masa selesai':'selesai '+o.doneDist+' m dari lokasi hantar')+'</span> ':'') })()}${o.status==='baru'&&o.pay==='cash'&&(+o.need||0)>maxW?'<span class="badge b-batal">⚠️ tiada rider layak (perlu '+rm(o.need)+')</span> ':''}${isAct(o)&&(!o.riderLoc||Date.now()-o.riderLoc.t>60000)&&!(riders[o.riderUid]&&nowS()-(riders[o.riderUid].t||0)<60000)?'<span class="badge b-batal">⚠️ rider tiada isyarat</span> ':''}<span class="badge b-${o.status}">${o.status}</span></span></div>
     <div class="mut" style="margin:4px 0 8px">${new Date(o.createdAt).toLocaleString('ms-MY')} · ${esc(o.service)} · ${esc(o.vehicle)} · ${(+o.km||0).toFixed(1)} KM · <b>${rm(o.price)}</b> <span class="mut">(Rider ${rm(RKB.riderPay(o))} · Dana Operasi ${rm(RKB.platCut(o))})</span></div>
     <div class="row"><span>Ambil</span><span>${esc(o.pick.addr)}</span></div>
     <div class="row"><span>Hantar</span><span>${esc(o.drop.addr)}</span></div>
@@ -266,19 +728,107 @@ function render(){
     <div class="acts">
       <select data-k="${o.k}" data-a="assign" style="flex:1 1 140px"><option value="">Tugaskan rider…</option>${ropts}</select>
       <select data-k="${o.k}" data-a="status" style="flex:1 1 120px">${['baru','diterima','diambil','selesai','batal'].map(x=>`<option ${x===o.status?'selected':''}>${x}</option>`).join('')}</select>
-      <a class="btn gry sm" target="_blank" href="customer-track.html?id=${o.k}">📡 Jejak</a>
-      <a class="btn gry sm" target="_blank" href="https://wa.me/${RKB.tel(PH(o))}">💬 WA</a>
-      <button class="btn gry sm" data-a="del" data-k="${o.k}">🗑️</button>
+      <a class="btn sm osB" target="_blank" href="customer-track.html?id=${o.k}">📡 Jejak</a>
+      <a class="btn sm osB osW" target="_blank" href="https://wa.me/${RKB.tel(PH(o))}">💬 WhatsApp</a>
+      <button class="btn sm osB osD" data-a="del" data-k="${o.k}">🗑️ Padam</button>
     </div></div></details>`).join(''):'<div class="card mut" style="text-align:center">Tiada order.</div>';
-  const R=Object.entries(riders).sort((a,b)=>(a[1].approved===true)-(b[1].approved===true)||(a[1].name||'').localeCompare(b[1].name||''));
-  $('#riders').innerHTML=R.length?R.map(([u,r])=>{const ok=r.approved===true;const uid=esc(u);return `<article class="admin-rider-card"><div class="admin-rider-main"><div class="admin-rider-name">${ok&&isOn(r)?'<span class="on-dot"></span>':'<span class="off-dot"></span>'}${esc(r.name||u)}</div><div class="admin-rider-meta">${esc(r.phone||'')}${r.plate?' · 🛵 '+esc(r.plate):''} · ${ok?'✅ Lulus':'⏳ Menunggu'}${r.email?' · '+esc(r.email):''}${ok&&isOn(r)&&r.spd!=null?' · '+r.spd+' km/j':''}</div>${ok?`<div class="admin-rider-wallet">💰 Wallet Rider <strong>${rm(r.wallet||0)}</strong>${(+r.walletReserved||0)>0?`<div class="mut">Tempahan COD: ${rm(r.walletReserved)} · Tersedia: ${rm(Math.max(0,(+r.wallet||0)-(+r.walletReserved||0)))}</div>`:''}</div>`:''}${ok&&per[r.name]?`<div class="admin-rider-orders">📦 ${per[r.name].n} order · ${rm(per[r.name].s)}</div>`:''}</div><div class="admin-rider-actions">${ok?`<button class="btn grn sm" data-r="top" data-u="${uid}">＋ Wallet</button><button class="btn gry sm" data-r="ded" data-u="${uid}">－ Tolak</button><button class="btn gry sm" data-r="rev" data-u="${uid}">⏸ Gantung</button>`:`<button class="btn grn sm" data-r="ok" data-u="${uid}">✅ Lulus rider</button>`}<button class="btn gry sm" data-r="pw" data-u="${uid}">🔑 Reset kata laluan</button><button class="btn danger sm" data-r="del" data-u="${uid}">🗑️ Padam</button></div></article>`}).join(''):'<div class="mut">Belum ada rider mendaftar.</div>';
+  const rq=(($('#rQ')||{}).value||'').trim().toLowerCase(), rf=($('#rF')||{}).value||'';
+  const RA=Object.entries(riders), R=RA.filter(([u,r])=>(!rq||[r.name,r.phone,r.plate,r.email].join(' ').toLowerCase().includes(rq)||String(r.phone||'').replace(/\D/g,'').includes(rq.replace(/\D/g,'')||'¤'))
+    &&(!rStg||stg(u,r)===rStg)&&(!rf||(rf==='online'?r.approved===true&&isOn(r):rf==='wait'?r.approved===undefined||r.approved===null:rf==='ok'?r.approved===true:r.approved===false)))
+    .sort((a,b)=>(a[1].approved===true)-(b[1].approved===true)||(a[1].name||'').localeCompare(b[1].name||''));
+  try{ stgFun() }catch(_){}
+  if($('#rN')) $('#rN').textContent=(rq||rf)?R.length+' daripada '+RA.length+' rider':RA.length+' rider';
+  $('#riders').innerHTML=R.length?R.map(([u,r])=>{const ok=r.approved===true;const uid=esc(u);return `<article class="admin-rider-card"><div class="admin-rider-main"><div class="admin-rider-name">${ok&&isOn(r)?'<span class="on-dot"></span>':'<span class="off-dot"></span>'}${esc(UPN(r.name||u))}</div><div class="admin-rider-meta">${esc(r.phone||'')}${r.plate?' · 🛵 '+esc(r.plate):''} · ${ok?'✅ Lulus':(r.approved===false?'⏸ Digantung':'⏳ Menunggu')} · ${kycChip(u)}${ok&&r.kycAt&&Date.now()-r.kycAt<14*864e5?' · 🆕 Percubaan hari '+(Math.floor((Date.now()-r.kycAt)/864e5)+1)+'/14':''}${r.email?' · '+esc(LOW(r.email)):''}${ok&&isOn(r)&&r.spd!=null?' · '+r.spd+' km/j':''}</div>${ok?`<div class="admin-rider-wallet">💰 Wallet Rider <strong>${rm(r.wallet||0)}</strong>${(+r.walletReserved||0)>0?`<div class="mut">Tempahan COD: ${rm(r.walletReserved)} · Tersedia: ${rm(Math.max(0,(+r.wallet||0)-(+r.walletReserved||0)))}</div>`:''}</div>`:''}${ok&&per[r.name]?`<div class="admin-rider-orders">📦 ${per[r.name].n} order · ${rm(per[r.name].s)}</div>`:''}${contactBar(r.phone,r.email,r.name,u,'rider')}</div><div class="admin-rider-actions"><button class="btn gry sm" type="button" data-r="prof" data-u="${uid}">👤 Profil</button>${ok?`<button class="btn grn sm" data-r="top" data-u="${uid}">＋ Wallet</button><button class="btn gry sm" data-r="ded" data-u="${uid}">－ Tolak</button><button class="btn gry sm" data-r="rev" data-u="${uid}">⏸ Gantung</button>`:kycBtn(u,r)}<button class="btn gry sm" type="button" data-r="nrv" data-u="${uid}">⭐ Nilai Vendor</button><button class="btn gry sm" data-r="pw" data-u="${uid}">🔑 Reset kata laluan</button><button class="btn danger sm" data-r="del" data-u="${uid}">🗑️ Padam</button></div></article>`}).join(''):((rq||rf)?'<div class="mut">Tiada rider sepadan dengan carian.</div>':'<div class="mut">Belum ada rider mendaftar.</div>');
   try{ updMap(L) }catch(err){ console.error('updMap',err) }
   const late=lateCheck(L), wait=Object.values(riders).filter(r=>r.approved!==true).length;
   lastBadges={order:L.filter(o=>o.status==='baru').length,rider:wait,vendor:Object.values(vendors).filter(v=>v.approved===undefined).length,peta:Object.keys(reps).length};
   drawTabs(lastBadges);
 }
+/* 👤 Admin lihat profil Rider — data sedia ada sahaja, baca sahaja, tiada perubahan data. */
+function riderProfile(u){
+  const r=riders[u]||{}, ok=r.approved===true, P=(window.__rPer||{})[r.name], dt=t=>t?new Date(t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'-';
+  const row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:9px 0"><span class="mut">${k}</span><b style="text-align:right;word-break:break-word">${v}</b></div>`;
+  const ph=String(r.phone||'').replace(/\D/g,''), wa=ph?(ph.startsWith('0')?'6'+ph:ph):'';
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👤 ${esc(UPN(r.name||'Rider'))}</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>
+   <div class="mut" style="margin:6px 0 8px">${ok?(isOn(r)?'🟢 Online':'⚪ Offline'):(r.approved===false?'⏸ Digantung':'⏳ Menunggu kelulusan')} · ${kycChip(u)}</div>
+   ${row('Telefon',esc(r.phone||'-'))}${row('E-mel',esc(r.email?LOW(r.email):'-'))}${row('No. plat',esc(r.plate||'-'))}
+   ${row('Mendaftar',dt(r.reg))}${row('Identiti disahkan',dt(r.kycAt))}${row('Terakhir aktif',dt(r.t))}
+   ${ok?row('Wallet Rider',rm(r.wallet||0)+((+r.walletReserved||0)>0?' <span class="mut">(tempahan COD '+rm(r.walletReserved)+')</span>':'')):''}
+   ${row('Order (data dimuatkan)',P?P.n+' order · '+rm(P.s):'0')}
+   ${r.lat&&r.lng?row('Lokasi terakhir',`<a href="https://www.google.com/maps?q=${+r.lat},${+r.lng}" target="_blank" rel="noopener">📍 Buka peta</a>`):''}
+   <div id="fpProf"></div>
+   ${r.editAdmin?`<div class="mut" style="margin-top:8px">✏️ Terakhir diubah Admin: ${dt(r.editAdmin.at)} (${esc(r.editAdmin.fields||'')})</div>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn gry sm" data-ed="1" type="button">✏️ Ubah maklumat</button>${ph?`<a class="btn sm" href="tel:${esc(r.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}<a class="btn gry sm" href="admin-pengesahan.html" style="text-decoration:none">🪪 Dokumen pengesahan</a></div>
+  </div>`;
+  d.onclick=e=>{ if(e.target.closest('[data-ed]')){ d.remove(); riderEdit(u); return; } if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
+  fpProfil(u,d.querySelector('#fpProf'));
+}
+/* 📸 Foto Profil Rider (fotoProfil; suis lalai MATI): Admin bandingkan dengan selfie KYC (admin-pengesahan) → Lulus / Tolak. */
+function fpProfil(u,el){
+  const V=window.MYRIDERKU_V81; if(!el||!V||!V.fotoProfil) return;
+  db.ref('riders/'+u+'/foto').once('value').then(s=>{ const ok=s.val();
+    V.fotoProfil('senarai',{}).then(r=>{ const x=(r&&r.data)||r||{}, p=(x.senarai||[]).find(y=>y.uid===u);
+      const img=(src,lab)=>`<div style="text-align:center"><img src="${esc(src)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #E4E7EC"><div class="mut" style="font-size:12px">${lab}</div></div>`;
+      if(!ok&&!p){ el.innerHTML='<div class="mut" style="margin-top:8px">📸 Tiada foto profil lagi.</div>'; return; }
+      el.innerHTML=`<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px">${ok?img(ok,'Dipaparkan'):''}${p?img(p.url,'⏳ Menunggu semakan'):''}</div>`
+        +(p?`<div class="mut" style="margin:6px 0">Bandingkan dengan selfie KYC (🪪 Dokumen pengesahan) sebelum meluluskan.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn grn sm" data-fp="1" type="button">✅ Lulus foto</button><button class="btn gry sm" data-fp="0" type="button" style="color:#B42318!important">❌ Tolak</button></div>`:'')
+        +(ok?'<button class="btn gry sm" data-fpx="1" type="button" style="margin-top:6px">🗑 Buang foto</button>':'');
+      el.onclick=async e=>{ const b=e.target.closest('[data-fp],[data-fpx]'); if(!b) return;
+        try{
+          if(b.dataset.fpx){ if(!confirm('Buang foto profil Rider ini?')) return; await V.fotoProfil('buang',{uid:u}); }
+          else if(b.dataset.fp==='1'){ await V.fotoProfil('putus',{uid:u,lulus:true}); }
+          else { const sb=prompt('Sebab ditolak (Rider akan nampak):','Wajah tidak jelas / tidak padan dengan identiti. Sila ambil foto gaya pasport.'); if(sb===null) return; await V.fotoProfil('putus',{uid:u,lulus:false,sebab:sb}); }
+          toast('✅ Dikemas kini.'); fpProfil(u,el); fpKira();
+        }catch(err){ toast('Gagal: '+(err.message||err)); } };
+    }).catch(()=>{ el.innerHTML=ok?`<img src="${esc(ok)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin-top:10px">`:''; });
+  });
+}
+function fpKira(){ const V=window.MYRIDERKU_V81; if(!V||!V.fotoProfil) return;
+  V.fotoProfil('senarai',{}).then(r=>{ const x=(r&&r.data)||r||{}, b=$('#fpBtn'); if(!b) return; $('#fpN').textContent=x.jumlah||0; b.classList.toggle('hide',!x.jumlah);
+    b.onclick=()=>{ const L=x.senarai||[]; const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+      d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">📸 Foto menunggu semakan (${L.length})</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>`
+        +L.map(y=>`<div style="display:flex;gap:12px;align-items:center;border-top:1px solid #EEF0F3;padding:10px 0"><img src="${esc(y.url)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover"><div style="flex:1"><b>${esc(UPN(y.nama||'Rider'))}</b><div class="mut" style="font-size:12px">${new Date(y.at).toLocaleString('ms-MY')}</div></div><button class="btn sm" data-fu="${esc(y.uid)}" type="button">Semak</button></div>`).join('')+'</div>';
+      d.onclick=e=>{ const f=e.target.closest('[data-fu]'); if(f){ d.remove(); riderProfile(f.dataset.fu); return; } if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d); };
+  }).catch(()=>{});
+}
+setTimeout(fpKira,3000);
+/* ✏️ Admin ubah maklumat Rider bagi pihak Rider — hanya medan yang Rider sendiri boleh ubah (nama, telefon, no. plat).
+   Wallet, kelulusan, KYC & e-mel log masuk TIDAK disentuh. Nilai lama direkod dalam riders/{u}/editAdmin untuk jejak audit. */
+async function riderEdit(u){
+  const r=(await db.ref('riders/'+u).once('value')).val()||{};
+  const inp=(id,lab,val,mx,t,ph)=>`<label style="display:block;margin:10px 0 2px;font-weight:700;font-size:13px">${lab}</label><input id="${id}" ${t?'type="'+t+'"':''} maxlength="${mx}" placeholder="${ph||''}" value="${esc(val==null?'':val)}" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px;box-sizing:border-box">`;
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px 22px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">✏️ Ubah Rider: ${esc(UPN(r.name||'Rider'))}</b><button class="btn gry sm" data-x="1" type="button">✕ Tutup</button></div>
+   <div class="mut" style="margin:6px 0">Bantu Rider yang tidak biasa mengedit. Wallet, kelulusan dan pengesahan identiti tidak diubah di sini.</div>
+   ${inp('reN','Nama penuh',r.name,60,'','Ikut nama dalam MyKad')}${r.kycAt?'<div class="mut" style="margin-top:4px">⚠️ Identiti sudah disahkan — pastikan nama masih sama seperti dalam MyKad.</div>':''}
+   ${inp('reP','No. telefon',r.phone,20,'tel','0123456789')}${inp('rePl','No. plat kenderaan',r.plate,12,'','ABC1234')}
+   <div class="mut" style="margin-top:8px">E-mel log masuk: ${esc(r.email?LOW(r.email):'-')} (tidak boleh diubah di sini kerana ia akaun log masuk)</div>
+   <div id="reErr" style="color:#B42318;margin:8px 0"></div>
+   <button class="btn" id="reSave" type="button" style="width:100%">💾 Simpan perubahan</button></div>`;
+  document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove(); };
+  d.querySelector('#reSave').onclick=async()=>{
+    const q=id=>d.querySelector(id), err=q('#reErr'), b=q('#reSave'); err.textContent='';
+    const nv={ name:q('#reN').value.trim().replace(/\s+/g,' ').slice(0,60), phone:q('#reP').value.replace(/[^\d+]/g,'').slice(0,20), plate:q('#rePl').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12) };
+    if(!nv.name){ err.textContent='Nama wajib diisi.'; return; }
+    if(nv.phone && !/^\+?\d{9,15}$/.test(nv.phone)){ err.textContent='No. telefon tidak sah (9–15 digit).'; return; }
+    const LB={name:'nama',phone:'telefon',plate:'no. plat'}, up={}, lama={}, ch=[];
+    for(const k of Object.keys(nv)) if(nv[k]!==String(r[k]==null?'':r[k])){ up['riders/'+u+'/'+k]=nv[k]; lama[k]=r[k]==null?null:String(r[k]).slice(0,60); ch.push(LB[k]+': '+(r[k]||'-')+' → '+(nv[k]||'-')); }
+    if(!ch.length){ toast('Tiada perubahan.'); return; }
+    if(!confirm('Simpan perubahan untuk Rider ini?\n\n• '+ch.join('\n• '))) return;
+    up['riders/'+u+'/editAdmin']={at:Date.now(),fields:Object.keys(lama).map(k=>LB[k]).join(', '),lama};
+    b.disabled=true; b.textContent='Menyimpan…';
+    try{ await db.ref().update(up); Object.assign(riders[u]||{},nv); toast('✅ Maklumat Rider disimpan.'); d.remove(); }
+    catch(e){ b.disabled=false; b.textContent='💾 Simpan perubahan'; err.textContent='Gagal simpan: '+(e.code||e.message); }
+  };
+}
 $('#riders').onclick=async e=>{
   const b=e.target.closest('[data-r]'); if(!b) return; const u=b.dataset.u, a=b.dataset.r;
+  if(a==='prof'){ riderProfile(u); return }
+  if(a==='nrv'){ const c=b.closest('article'); let x=c.querySelector('.nrv-box'); if(!x){ x=document.createElement('div'); x.className='nrv-box'; x.style.cssText='margin-top:8px;padding:10px;border-radius:12px;background:#FFF8F4'; c.appendChild(x) } if(window.MRKNilai) MRKNilai.admin(u,x); return }
   try{
     if(a==='ok'){ await db.ref('riders/'+u+'/approved').set(true); toast('Rider diluluskan ✅') }
     if(a==='rev'){ await db.ref('riders/'+u+'/approved').set(false); toast('Rider digantung') }
@@ -298,16 +848,38 @@ $('#riders').onclick=async e=>{
 };
 $('#flt').onclick=e=>{const b=e.target.closest('[data-f]'); if(b){filter=b.dataset.f;render()}};
 $('#q').oninput=e=>{q=e.target.value;render()};
+/* Pop up order: tekan baris -> lembaran dari bawah; kekal terbuka walaupun senarai dikemas kini */
+let openK=null;
+(function(){ const st=document.createElement('style'); st.textContent=`#list .order-compact>.order-summary{align-items:center}
+.osL{display:flex;flex-direction:column;gap:3px;min-width:0}.osL small{font-weight:600;color:#6b7280;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.osL .osR{font-weight:500}
+.osS{display:flex;align-items:center;gap:8px;flex:none}.osX{font-size:24px;color:#9ca3af;line-height:1}.osC{display:none;font-weight:800;font-size:13px;color:#831625}
+#list .order-compact[open]{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:9001;max-height:88vh;overflow:auto!important;margin:0!important;border-radius:22px 22px 0 0!important;box-shadow:0 -10px 40px rgba(0,0,0,.25)!important;animation:osUp .22s ease}
+#list .order-compact[open]>.order-summary{position:sticky;top:0;z-index:2}
+#list .order-compact[open] .osX{display:none}#list .order-compact[open] .osC{display:inline}
+#list .order-compact[open] .order-details{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+html body #list .order-compact .acts .btn.osB{flex:1 1 30%;justify-content:center;background:#fff!important;background-image:none!important;color:#172b45!important;border:1.5px solid #d1d5db!important;box-shadow:none!important;opacity:1!important}html body #list .order-compact .acts .btn.osB.osW{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}html body #list .order-compact .acts .btn.osB.osD{color:#b91c1c!important;border-color:#fca5a5!important}
+#osBg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9000;display:none}#osBg.on{display:block}
+@keyframes osUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}`; document.head.appendChild(st);
+  const bg=document.createElement('div'); bg.id='osBg'; document.body.appendChild(bg);
+  const close0=()=>{ const d=document.querySelector('#list .order-compact[open]'); if(d) d.open=false; openK=null; bg.classList.remove('on'); document.body.style.overflow=''; };
+  /* Butang Back telefon: tutup pop up dahulu, bukan keluar halaman */
+  const shut=()=>{ if(history.state&&history.state.osPop) history.back(); else close0(); };
+  window.addEventListener('popstate',()=>{ if(openK) close0(); });
+  bg.onclick=shut; document.addEventListener('keydown',e=>{ if(e.key==='Escape') shut(); });
+  $('#list').addEventListener('toggle',e=>{ const d=e.target; if(!d.matches||!d.matches('.order-compact')) return;
+    if(d.open){ document.querySelectorAll('#list .order-compact[open]').forEach(x=>{ if(x!==d) x.open=false }); openK=d.dataset.ok; bg.classList.add('on'); document.body.style.overflow='hidden'; if(!(history.state&&history.state.osPop)) history.pushState({osPop:1},''); }
+    else if(openK===d.dataset.ok && !document.querySelector('#list .order-compact[open]')){ if(history.state&&history.state.osPop) history.back(); else close0(); } },true);
+  window.osShut=shut; })();
 $('#list').onchange=async e=>{
   const t=e.target, k=t.dataset.k, a=t.dataset.a; if(!a) return;
   try{
     if(a==='status'){ const up={status:t.value}; up['t/'+t.value]=Date.now(); await db.ref('orders/'+k).update(up) }
-    if(a==='assign'&&t.value){ const r=riders[t.value]; const up={riderUid:t.value,riderName:r.name||'',riderPhone:r.phone||'',riderPlate:r.plate||''}; if(orders[k].status==='baru'){up.status='diterima';up['t/diterima']=Date.now()} await db.ref('orders/'+k).update(up); toast('Rider ditugaskan ✅') }
+    if(a==='assign'&&t.value){ const r=riders[t.value]; const up={riderUid:t.value,riderName:r.name||'',riderPhone:r.phone||'',riderPlate:r.plate||''}; if(orders[k].status==='baru'){up.status='diterima';up['t/diterima']=Date.now()} await db.ref('orders/'+k).update(up); toast('Rider ditugaskan ✅'); try{osShut()}catch(_){} }
   }catch(err){ toast('Gagal: '+err.code) }
 };
 $('#list').onclick=async e=>{
   const b=e.target.closest('button[data-a="del"]'); if(!b) return;
-  if(confirm('Padam order ini selamanya?')) try{ { const k=b.dataset.k; await db.ref().update({['orders/'+k]:null,['orderContacts/'+k]:null,['proofs/'+k]:null,['proofs/'+k+'p']:null,['proofsP/'+k]:null}) } }catch(err){ toast('Gagal padam (hanya admin): '+err.code) }
+  if(confirm('Padam order ini selamanya?')) try{ { const k=b.dataset.k; await db.ref().update({['orders/'+k]:null,['orderContacts/'+k]:null,['proofs/'+k]:null,['proofs/'+k+'p']:null,['proofsP/'+k]:null}); try{osShut()}catch(_){} toast('Order dipadam') } }catch(err){ toast('Gagal padam (hanya admin): '+err.code) }
 };
 $('#csv').onclick=()=>{
   const rows=[['Ref','Masa','Status','Servis','Kenderaan','Ambil','Hantar','KM','RM','Upah rider','Dana Operasi','Pelanggan','Telefon','Rider']];
@@ -339,18 +911,70 @@ function renderCustomerAccounts(){
   if(!rows.length){box.textContent="Tiada Customer sepadan.";return;}
   box.innerHTML=rows.map(x=>`<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:var(--card)">
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
-      <b>${customerEsc(x.name||"Profil belum lengkap")}</b>
+      <b>${customerEsc(x.name?UPN(x.name):"Profil belum lengkap")}</b>
       <span style="font-size:12px;font-weight:700;color:${x.status==="blocked"?"#dc2626":"#16a34a"}">${x.status==="blocked"?"DISEKAT":"AKTIF"}</span>
     </div>
-    <div style="font-size:13px;margin-top:6px">☎ ${customerEsc(x.phone)}<br>Alamat: ${customerEsc(x.address||"Belum diisi")}<br><small class="mut">UID: ${customerEsc(x.uid)}</small></div>
+    <div style="font-size:13px;margin-top:6px">☎ ${customerEsc(x.phone)}<br>Alamat: ${customerEsc(x.address||"Belum diisi")}<br><small class="mut">UID: ${customerEsc(x.uid)}</small></div>${contactBar(x.phone,x.email,x.name,x.uid,'customer')}
     ${x.status==="blocked"?`<div style="font-size:12px;color:#dc2626;margin-top:5px">Sebab: ${customerEsc(x.blockReason||"—")}</div>`:""}
-    <div class="acts" style="margin-top:9px">${x.status==="blocked"?`<button class="btn sm" data-customer-unblock="${customerEsc(x.uid)}">Unblock</button>`:`<button class="btn gry sm" data-customer-block="${customerEsc(x.uid)}">Block Customer</button>`}</div>
+    <div class="acts" style="margin-top:9px"><button class="btn gry sm" type="button" data-customer-prof="${customerEsc(x.uid)}">👤 Profil</button>${x.status==="blocked"?`<button class="btn sm" data-customer-unblock="${customerEsc(x.uid)}">Unblock</button>`:`<button class="btn gry sm" data-customer-block="${customerEsc(x.uid)}">Block Customer</button>`}</div>
   </div>`).join("");
 }
 document.querySelector("#customerReload")?.addEventListener("click",loadCustomerAccounts);
 document.querySelector("#customerSearch")?.addEventListener("input",renderCustomerAccounts);
 document.querySelector("#customerFilter")?.addEventListener("change",renderCustomerAccounts);
+/* 👤 Admin lihat profil Customer — baca sahaja: data akaun + sejarah pesanan (hantar barang & kedai). Tiada perubahan data. */
+/* ✏️ Admin ubah maklumat Pelanggan (nama, telefon, alamat) — melalui pelayan (adminSetCustomerProfile; Rules customers .write:false).
+   Status sekatan, pesanan & bayaran tidak disentuh. Nilai lama direkod di pelayan (editAdmin). */
+function customerEdit(x){
+  const inp=(id,lab,val,mx,t,ph)=>`<label style="display:block;margin:10px 0 2px;font-weight:700;font-size:13px">${lab}</label><input id="${id}" ${t?'type="'+t+'"':''} maxlength="${mx}" placeholder="${ph||''}" value="${customerEsc(val==null?'':val)}" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px;box-sizing:border-box">`;
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px 22px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">✏️ Ubah Pelanggan</b><button class="btn gry sm" data-x="1" type="button">✕ Tutup</button></div>
+   <div class="mut" style="margin:6px 0">Bantu pelanggan yang tidak biasa mengedit. Status akaun, pesanan dan bayaran tidak diubah di sini.</div>
+   ${inp('ceN','Nama penuh',x.name,100,'','Nama pelanggan')}${inp('ceP','No. telefon',x.phone,20,'tel','0123456789')}
+   <div class="mut" style="margin-top:4px">Jika nombor yang sudah disahkan OTP ditukar, pelanggan perlu sahkan semula nombor baharu.</div>
+   <label style="display:block;margin:10px 0 2px;font-weight:700;font-size:13px">Alamat</label><textarea id="ceA" maxlength="300" rows="3" style="width:100%;padding:10px;border:1px solid #d5dde6;border-radius:10px;box-sizing:border-box">${customerEsc(x.address||'')}</textarea>
+   <div id="ceErr" style="color:#B42318;margin:8px 0"></div>
+   <button class="btn" id="ceSave" type="button" style="width:100%">💾 Simpan perubahan</button></div>`;
+  document.body.appendChild(d);
+  d.onclick=e=>{ if(e.target===d||e.target.closest('[data-x]')) d.remove(); };
+  d.querySelector('#ceSave').onclick=async()=>{
+    const q=id=>d.querySelector(id), err=q('#ceErr'), b=q('#ceSave'); err.textContent='';
+    const nv={name:q('#ceN').value.trim().replace(/\s+/g,' '),phone:q('#ceP').value.trim(),address:q('#ceA').value.trim()};
+    if(nv.name.length<3){ err.textContent='Nama terlalu pendek (min 3 huruf).'; return; }
+    if(nv.address&&nv.address.length<8){ err.textContent='Alamat terlalu pendek (min 8 aksara).'; return; }
+    const dg=s=>String(s||'').replace(/\D/g,'').replace(/^0/,'60'), LB={name:'nama',phone:'telefon',address:'alamat'};
+    const ch=Object.keys(nv).filter(k=>k==='phone'?(nv.phone&&dg(nv.phone)!==dg(x.phone)):nv[k]!==(x[k]||''));
+    if(!ch.length){ toast('Tiada perubahan.'); return; }
+    if(!confirm('Simpan perubahan untuk pelanggan ini?\n\n• '+ch.map(k=>LB[k]+': '+(x[k]||'-')+' → '+(nv[k]||'-')).join('\n• '))) return;
+    b.disabled=true; b.textContent='Menyimpan…';
+    try{ const r=await MYRIDERKU_V81.adminSetCustomerProfile(Object.assign({uid:x.uid},nv)); const R=(r&&r.data)||r||{};
+      toast('✅ Maklumat pelanggan disimpan.'+(R.phoneUnverified?' Nombor baharu perlu disahkan semula oleh pelanggan.':'')); d.remove(); try{ await loadCustomerAccounts(); }catch(_){} }
+    catch(e){ b.disabled=false; b.textContent='💾 Simpan perubahan'; err.textContent='Gagal simpan: '+(e.message||e.code); }
+  };
+}
+async function customerProfile(uid){
+  const x=customerAccounts.find(c=>c.uid===uid)||{uid}, dt=t=>t?new Date(t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'-';
+  const row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:9px 0"><span class="mut">${k}</span><b style="text-align:right;word-break:break-word">${v}</b></div>`;
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  const ph=String(x.phone||'').replace(/\D/g,''), wa=ph?(ph.startsWith('0')?'6'+ph:ph):'';
+  d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px">
+   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👤 ${customerEsc(x.name?UPN(x.name):'Profil belum lengkap')}</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>
+   <div class="mut" style="margin:6px 0 8px">${x.status==='blocked'?'⛔ Disekat'+(x.blockReason?' · '+customerEsc(x.blockReason):''):'✅ Aktif'} · ${x.profileComplete?'Profil lengkap':'Profil belum lengkap'}</div>
+   ${row('Telefon',customerEsc(x.phone||'-'))}${row('Alamat',customerEsc(x.address||'Belum diisi'))}${row('Mendaftar',dt(x.createdAt))}${x.blockedAt?row('Disekat pada',dt(x.blockedAt)):''}${row('UID','<small>'+customerEsc(uid)+'</small>')}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn gry sm" data-ced="1" type="button">✏️ Ubah maklumat</button>${ph?`<a class="btn sm" href="tel:${customerEsc(x.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>
+   <b>🧾 Sejarah pesanan</b><div id="cpOrd" class="mut" style="margin-top:6px">Memuatkan…</div></div>`;
+  d.onclick=e=>{ if(e.target.closest('[data-ced]')){ d.remove(); customerEdit(x); return; } if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
+  try{
+    const L=[]; Object.entries(orders||{}).forEach(([k,o])=>{ if(o&&o.customerUid===uid) L.push({t:o.createdAt||o.t||0,jenis:'🛵 Hantar barang',st:o.status||'-',rm:+o.price||+o.total||0}) });
+    const vs=(await db.ref('vorders').once('value')).val()||{};
+    Object.entries(vs).forEach(([vu,os])=>Object.values(os||{}).forEach(o=>{ if(o&&o.customerUid===uid) L.push({t:o.createdAt||o.t||0,jenis:'🏪 '+((vshops[vu]&&vshops[vu].name)||(vendors[vu]&&vendors[vu].shop)||'Kedai'),st:o.status||'-',rm:+o.total||0}) }));
+    L.sort((a,b)=>b.t-a.t); const sel=L.filter(o=>/selesai|done|delivered|completed/i.test(o.st)).length, bt=L.filter(o=>/batal|cancel/i.test(o.st)).length;
+    d.querySelector('#cpOrd').innerHTML=L.length?`<div style="margin-bottom:6px">${L.length} pesanan · ${sel} selesai · ${bt} batal</div>`+L.slice(0,15).map(o=>`<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #EEF0F3;padding:7px 0;color:#0f172a"><span>${customerEsc(o.jenis)}<br><small class="mut">${dt(o.t)} · ${customerEsc(o.st)}</small></span><b>${o.rm?rm(o.rm):''}</b></div>`).join('')+(L.length>15?'<div class="mut" style="margin-top:6px">15 terkini dipaparkan.</div>':''):'Belum ada pesanan.';
+  }catch(e){ d.querySelector('#cpOrd').textContent='Tidak dapat memuatkan sejarah pesanan: '+(e.message||e) }
+}
 document.querySelector("#customerList")?.addEventListener("click",async e=>{
+  const pf=e.target.closest("[data-customer-prof]"); if(pf){ customerProfile(pf.dataset.customerProf); return }
   const b=e.target.closest("[data-customer-block],[data-customer-unblock]");if(!b)return;
   const uid=b.dataset.customerBlock||b.dataset.customerUnblock, blocked=!!b.dataset.customerBlock;
   let reason="";
@@ -365,9 +989,10 @@ document.querySelector("#customerList")?.addEventListener("click",async e=>{
 const TABS=[['order','📋 Order'],['peta','🗺️ Peta'],['rider','🛵 Rider'],['vendor','🏪 Vendor'],['kedai','⭐ Kedai & Kamera'],['customer','👤 Customer'],['tetapan','⚙️ Tetapan']];
 let curTab='order', retTab=null;
 try{ const t=sessionStorage.getItem('rkb-atab'); if(TABS.some(x=>x[0]===t)) curTab=t }catch(_){}
+try{ const sp=new URLSearchParams(location.search), q=sp.get('tab'), f=sp.get('f'); if(TABS.some(x=>x[0]===q)) curTab=q; if(f&&/^[a-z]{1,12}$/.test(f)){ const el=document.querySelector(q==='vendor'?'#vF':q==='rider'?'#rF':'#none'); if(el&&[...el.options].some(o=>o.value===f)) el.value=f; } }catch(_){}   /* pautan terus dari Admin Pro (f=wait → tapis Menunggu kelulusan) */   /* pautan terus dari Admin Pro */
 function drawTabs(badges){
   badges=badges||{};
-  $('#mtabs').innerHTML=TABS.map(t=>`<button class="tab ${curTab===t[0]?'on':''}" data-t="${t[0]}" type="button">${t[1]}${badges[t[0]]?' <span style="background:#fff;color:#16a34a;border-radius:99px;padding:1px 7px;font-size:11.5px;margin-left:3px">'+badges[t[0]]+'</span>':''}</button>`).join('');
+  $('#mtabs').innerHTML=TABS.map(t=>`<button class="tab ${curTab===t[0]?'on':''}" data-t="${t[0]}" type="button">${t[1]}${badges[t[0]]?' <span class="tbadge">'+badges[t[0]]+'</span>':''}</button>`).join('');
 }
 function goTab(t){
   curTab=t; try{ sessionStorage.setItem('rkb-atab',t) }catch(_){}
@@ -387,7 +1012,7 @@ function lateCheck(L){
   const box=$('#late'); box.classList.toggle('hide',!late.length);
   if(late.length){
     box.innerHTML='⏰ <b>'+late.length+' order belum ada rider lebih '+alertMin+' minit</b><br><small>'+late.slice(0,4).map(o=>'#'+esc(o.ref)+' ('+Math.round((nowS()-o.createdAt)/60000)+' min)').join(' · ')+(late.length>4?' …':'')+' · tekan untuk tugaskan rider</small>';
-    const fresh=late.filter(o=>!alerted.has(o.k)); if(fresh.length){ fresh.forEach(o=>alerted.add(o.k)); RKB.beep() }
+    const fresh=late.filter(o=>!alerted.has(o.k)); if(fresh.length){ fresh.forEach(o=>alerted.add(o.k)); RKB.beep({kind:'late',title:'⏰ Pesanan belum ada Rider',body:fresh.length+' pesanan menunggu lebih '+alertMin+' minit',tag:'a-late'}) }
   }
   return late.length;
 }
@@ -398,30 +1023,47 @@ let SET={}, qrData='';
 const nv=(id,d)=>{ const v=$('#'+id).value.trim(); return v!==''&&isFinite(+v)&&+v>=0?+v:d };
 function fillSet(){
   const p=SET.pricing||{}, f=(id,v,d)=>{ if(document.activeElement!==$('#'+id)) $('#'+id).value=(v!=null?v:d) };
-  f('sBase',p.base,5); f('sFree',p.freeKm,5); f('sPer',p.perKm,1); f('sCar',p.car,10); f('sRain',p.rain,2); f('sAlert',SET.alertMin,5); if(document.activeElement!==$('#sAuto')) $('#sAuto').checked=SET.autoWallet===true; f('sDana',SET.platformShare!=null?SET.platformShare:(SET.riderShare!=null?100-SET.riderShare:(RKB.cfg.platformShare!=null?RKB.cfg.platformShare:100-(RKB.cfg.riderShare||80)))); f('sMark',SET.vendorMarkup,RKB.cfg.vendorMarkup!=null?RKB.cfg.vendorMarkup:10); if(SET.platformShare!=null) RKB.shares().rider=100-(+SET.platformShare); else if(SET.riderShare!=null) RKB.shares().rider=+SET.riderShare; if(SET.vendorMarkup!=null) RKB.shares().mark=+SET.vendorMarkup;
+  f('sBase',p.base,5); f('sFree',p.freeKm,5); f('sPer',p.perKm,1); f('sCar',p.car,10); f('sRain',p.rain,2); f('sAlert',SET.alertMin,5); if(document.activeElement!==$('#sAuto')) $('#sAuto').checked=SET.autoWallet===true; f('sDana',SET.platformShare!=null?SET.platformShare:(SET.riderShare!=null?100-SET.riderShare:(RKB.cfg.platformShare!=null?RKB.cfg.platformShare:100-(RKB.cfg.riderShare||80)))); $('#sMark').value=10; if(SET.platformShare!=null) RKB.shares().rider=100-(+SET.platformShare); else if(SET.riderShare!=null) RKB.shares().rider=+SET.riderShare; if(SET.vendorMarkup!=null) RKB.shares().mark=+SET.vendorMarkup;
   f('sWa',SET.wa,RKB.cfg.waNumber||''); const y=SET.pay||{}; f('sBank',y.bank,''); f('sAcc',y.acc,''); f('sName',y.name,'');
+  const pp=SET.payments||{}; f('sFeeRm',pp.onlineFeeRm,0); f('sFeePct',pp.onlineFeePct,0); feeEx();
+  if(document.activeElement!==$('#sAcct')) $('#sAcct').checked=SET.customerAccount!==false;
   qrData=y.qr||''; $('#sQrP').style.display=qrData?'block':'none'; if(qrData) $('#sQrP').src=qrData; $('#sQrX').classList.toggle('hide',!qrData);
   alertMin=+SET.alertMin>0?+SET.alertMin:5;
 }
 /* V60: salinan awam (allowlist) untuk customer: harga + butiran bayaran sahaja */
 const publicOf=o=>{ const c={pricing:o.pricing||{},payout:{platformShare:o.platformShare!=null?+o.platformShare:20}}; if(o.pay){ const y={}; ['bank','acc','name','qr'].forEach(k=>{ if(o.pay[k]) y[k]=o.pay[k] }); if(Object.keys(y).length) c.payment=y } return c };
 let _pcSynced=false;
-db.ref('settings').on('value',sn=>{ SET=sn.val()||{}; fillSet(); render();
-  if(!_pcSynced&&SET.pricing){ _pcSynced=true; db.ref('publicConfig').once('value').then(x=>{ if(!x.exists()) return db.ref('publicConfig').set(publicOf(SET)) }).catch(()=>{}) } },e=>toast('Ralat tetapan: '+e.code));
+/* Didengar SELEPAS log masuk Admin: jika didaftar sebelum log masuk, RTDB menolak (permission_denied) dan borang kekal kosong. */
+let SET_OK=false;
+function listenSettings(){ db.ref('settings').on('value',sn=>{ SET=sn.val()||{}; SET_OK=true; fillSet(); render();
+  if(!_pcSynced&&SET.pricing){ _pcSynced=true; db.ref('publicConfig').once('value').then(x=>{ if(!x.exists()) return db.ref('publicConfig').set(publicOf(SET)) }).catch(()=>{}) } },e=>toast('Ralat tetapan: '+e.code)); }
 $('#sQrF').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; try{ qrData=await RKB.compressImg(f,600,.8); $('#sQrP').src=qrData; $('#sQrP').style.display='block'; $('#sQrX').classList.remove('hide'); toast('QR dimuat. Tekan Simpan tetapan.') }catch(_){ toast('Gambar tak dapat dibaca') } };
 $('#sQrX').onclick=()=>{ qrData=''; $('#sQrP').style.display='none'; $('#sQrX').classList.add('hide'); $('#sQrF').value='' };
+function feeEx(){ const a=+$('#sFeeRm').value||0,b=+$('#sFeePct').value||0,base=20,fee=Math.round(Math.round(a*100)+base*100*b/100)/100; $('#sFeeEx').textContent=(a||b)?('Contoh: pesanan RM'+base.toFixed(2)+' → caj FPX RM'+fee.toFixed(2)+', pembayar bayar RM'+(base+fee).toFixed(2)+'.'):'Tiada caj FPX dikenakan sekarang.'; }
+$('#sFeeRm').oninput=feeEx; $('#sFeePct').oninput=feeEx;
 $('#sSave').onclick=async()=>{
+  if(!SET_OK) return toast('Tetapan semasa belum dimuat. Muat semula halaman dahulu — elak menimpa harga sebenar dengan nilai lalai.');
   const wa=$('#sWa').value.replace(/\D/g,''); if(wa&&!/^60\d{8,11}$/.test(wa)) return toast('Nombor WhatsApp mesti bermula 60, cth 601139900099');
   const danaShare=Math.round(nv('sDana',20));
-  const o={pricing:{base:nv('sBase',5),freeKm:nv('sFree',5),perKm:nv('sPer',1),car:nv('sCar',10),rain:nv('sRain',2)},alertMin:Math.max(1,Math.round(nv('sAlert',5))),platformShare:danaShare,riderShare:100-danaShare,vendorMarkup:Math.round(nv('sMark',10)),autoWallet:$('#sAuto').checked};
+  const o={pricing:{base:nv('sBase',5),freeKm:nv('sFree',5),perKm:nv('sPer',1),car:nv('sCar',10),rain:nv('sRain',2)},alertMin:Math.max(1,Math.round(nv('sAlert',5))),platformShare:danaShare,riderShare:100-danaShare,vendorMarkup:10,autoWallet:$('#sAuto').checked};
   if(!(o.platformShare>=0&&o.platformShare<=50)) return toast('Dana Operasi mesti 0 hingga 50%');
   if(!(o.vendorMarkup>=0&&o.vendorMarkup<=50)) return toast('Markup vendor mesti 0 hingga 50%');
   if(wa) o.wa=wa;
   const pay={bank:$('#sBank').value.trim().slice(0,60),acc:$('#sAcc').value.trim().slice(0,40),name:$('#sName').value.trim().slice(0,80)}; if(qrData) pay.qr=qrData;
   if(pay.bank||pay.acc||pay.name||pay.qr) o.pay=pay;
   if(o.pricing.base>200||o.pricing.car>200||o.pricing.rain>200||o.pricing.perKm>50) return toast('Nilai harga nampak terlalu tinggi, semak semula');
+  const feeRm=Math.round(nv('sFeeRm',0)*100)/100, feePct=Math.round(nv('sFeePct',0)*100)/100;
+  if(!(feeRm>=0&&feeRm<=10)) return toast('Caj FPX tetap mesti RM0 hingga RM10');
+  if(!(feePct>=0&&feePct<=5)) return toast('Caj FPX peratus mesti 0 hingga 5%');
+  /* Kemas kini ikut laluan: JANGAN ganti seluruh nod settings/publicConfig — nod lain (features, finance, ai, payments, riderOS, walletMinCash…) mesti kekal. */
+  const pub=publicOf(o), upd={};
+  Object.keys(o).forEach(k=>{ upd['settings/'+k]=o[k] });
+  if(!o.wa) upd['settings/wa']=null; if(!o.pay) upd['settings/pay']=null;
+  const acct=$('#sAcct').checked; upd['settings/customerAccount']=acct; upd['publicConfig/customerAccount']=acct;
+  upd['settings/payments/onlineFeeRm']=feeRm; upd['settings/payments/onlineFeePct']=feePct;
+  upd['publicConfig/pricing']=pub.pricing; upd['publicConfig/payout/platformShare']=pub.payout.platformShare; upd['publicConfig/payment']=pub.payment||null;
   $('#sSave').disabled=true;
-  try{ await db.ref().update({settings:o,publicConfig:publicOf(o)}); $('#sInfo').textContent='✅ Disimpan '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+'. Customer terus guna harga baharu.'; toast('Tetapan disimpan ✅') }
+  try{ await db.ref().update(upd); $('#sInfo').textContent='✅ Disimpan '+new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+'. Customer terus guna harga baharu.'; toast('Tetapan disimpan ✅') }
   catch(err){ toast(err.code==='PERMISSION_DENIED'?'Tiada kebenaran. Tampal rules terkini (nod settings) di Firebase.':'Gagal: '+err.code) }
   $('#sSave').disabled=false;
 };
@@ -480,7 +1122,7 @@ function updMap(LST){
   if(!map) return; const keep=new Set();
   LST.filter(o=>o.status==='baru'||isAct(o)).forEach(o=>{
     ['p','d'].forEach(w=>{ if(w==='p'&&o.status==='diambil') return; const key=o.k+w, pt=w==='p'?o.pick:o.drop; keep.add(key);
-      if(!om[key]) om[key]=L.marker([pt.lat,pt.lng],{icon:RKB.mkIcon(w==='p'?'#10b981':'#e11d48')}).addTo(map).bindPopup(`#${esc(o.ref)} ${w==='p'?'Ambil':'Hantar'}`); });
+      if(!om[key]) om[key]=L.marker([pt.lat,pt.lng],{icon:RKB.mkIcon(w==='p'?'#10b981':'#D3122A')}).addTo(map).bindPopup(`#${esc(o.ref)} ${w==='p'?'Ambil':'Hantar'}`); });
   });
   Object.keys(om).forEach(k=>{ if(!keep.has(k)){ map.removeLayer(om[k]); delete om[k] } });
   const rk=new Set(), actU=new Set(LST.filter(isAct).map(o=>o.riderUid).filter(Boolean));
@@ -546,10 +1188,26 @@ async function loadRadarWeather(){
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 <script src="myriderku-standard.js?v=1"></script>
-<script src="health-check.js?v=78"></script>
+<script src="health-check.js?v=81"></script>
 <style>
 .leaflet-container.myr-map-fs{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;border-radius:0!important;background:#fff}
 .myr-map-fs-exit{position:absolute;top:12px;right:12px;z-index:10000;border:0;border-radius:12px;padding:10px 13px;background:#111827;color:#fff;font-weight:700;box-shadow:0 2px 10px #0003}
+
+/* V97: butang skrin penuh peta Radar — teks dipaksa putih oleh '.card button{color:#fff!important}' lalu nampak kosong */
+html body.role-admin .leaflet-container .fsb{background:#fff!important;color:#0d1b2e!important;border:1px solid #d5dbe4!important}
+html body.role-admin .leaflet-container.fs .fsb{background:#D3122A!important;color:#fff!important;border-color:#D3122A!important}
+/* V98: kawalan peta Radar tidak lagi bertindih di penjuru kanan atas (sebelum ini nampak sebagai kotak putih kosong).
+   Kiri atas: zum (+/−) dan LIVE GPS. Kanan atas: Skrin penuh, kemudian Lokasi saya di bawahnya. Legenda di atas kredit peta. */
+html body.role-admin #radarCard .radar-live-pill{top:12px!important;right:auto!important;left:58px!important}
+html body.role-admin #radarCard button.radar-my-location{top:60px!important;right:12px!important;background:#fff!important;color:#0f2a3d!important;-webkit-text-fill-color:#0f2a3d!important;border:1px solid #b6c8d8!important}
+html body.role-admin #radarCard .leaflet-container .fsb{color:#0d1b2e!important;-webkit-text-fill-color:#0d1b2e!important}
+html body.role-admin #radarCard .radar-map-legend{bottom:26px!important}
+/* V98: tab Admin satu baris boleh ditatal di telefon (sebelum ini 3 baris besar) */
+@media (max-width:700px){
+  html body.role-admin #mtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:8px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  html body.role-admin #mtabs::-webkit-scrollbar{display:none}
+  html body.role-admin #mtabs .tab{flex:none!important;white-space:nowrap!important;padding:9px 14px!important;font-size:14px!important;min-height:0!important;scroll-snap-align:start}
+}
 </style>
 <script>
 (()=>{
@@ -573,4 +1231,5 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
  new MutationObserver(()=>scan()).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
-</body></html>
+<script src="mrk-hidup-app.js?v=6"></script><script src="mrk-laci-hp.js?v=5"></script><script src="mrk-laci-admin.js?v=1"></script>
+<script src="mrk-lembut.js?v=1"></script></body></html>

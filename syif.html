@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ms"><head>
+<meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MYRIDERKU | Syif Rider</title><meta name="theme-color" content="#4A0B13">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#F4F6FA;color:#101828}
+.top{background:linear-gradient(135deg,#7A0A16,#C8102E);color:#fff;padding:22px 18px 46px;text-align:center}
+.top b{font-size:20px}.box{max-width:480px;margin:-30px auto 20px;padding:0 14px}
+.c{background:#fff;border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(16,24,40,.08);margin-bottom:12px;text-align:center}
+.st{font-size:44px;margin:6px 0}.nm{font-size:22px;font-weight:800}.mut{color:#667085;font-size:14px}
+.go{display:block;background:#0F1B3D;color:#fff;text-decoration:none;border-radius:14px;padding:14px;font-weight:700;margin-top:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#22C55E;margin-right:6px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+</style><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body>
+<div class="top"><b>🛡️ Syif Rider MYRIDERKU</b><div style="opacity:.85;font-size:14px;margin-top:4px">Status dikemas kini setiap 30 saat</div></div>
+<div class="box"><div class="c" id="c" aria-live="polite">Memuat…</div>
+<p class="mut" style="text-align:center">Pautan ini hanya menunjukkan status dan lokasi Rider semasa syif. Butiran pelanggan dan alamat penghantaran tidak dikongsi. Pautan tamat secara automatik.</p></div>
+<script src="firebase-config.js"></script>
+<script>
+(function(){
+  var cfg=window.RKB_CFG||{}, ab=String(cfg.apiUrl||'https://myriderku-backend.vercel.app').replace(/\/$/,''), t=new URLSearchParams(location.search).get('t')||'', c=document.getElementById('c');
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]})};
+  var ST={online:['🟢','Online · menunggu tugasan'],hantar:['🛵','Dalam penghantaran'],offline:['⚪','Offline']};
+  var tm=function(x){return new Date(x).toLocaleTimeString('ms-MY',{hour:'numeric',minute:'2-digit'})};
+  function load(){
+    fetch(ab+'/api/call?fn=kongsiSyif',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({data:{op:'lihat',t:t}})}).then(function(r){return r.json()}).then(function(j){
+      var x=j&&(j.result||j.data); if(!x||j.error){ c.innerHTML='<div class="st">👋</div><b>'+esc((j&&j.error&&j.error.message)||'Pautan tidak sah atau sudah tamat.')+'</b>'; return; }
+      if(x.enabled===false){ c.innerHTML='<b>Ciri ini belum dibuka.</b>'; return; }
+      var s=ST[x.st]||ST.offline;
+      c.innerHTML='<div class="nm">'+esc(x.nama)+'</div><div class="st">'+s[0]+'</div><div style="font-weight:700;font-size:18px">'+(x.st!=='offline'?'<span class="dot"></span>':'')+s[1]+'</div>'
+        +'<div class="mut" style="margin-top:6px">'+(x.kemas?'Lokasi dikemas kini '+tm(x.kemas)+' · ':'')+'Syif dikongsi sejak '+tm(x.mula)+'</div>'
+        +(x.lok?'<a class="go" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+x.lok[0]+'&mlon='+x.lok[1]+'#map=16/'+x.lok[0]+'/'+x.lok[1]+'">📍 Lihat lokasi di peta</a>':'<div class="mut" style="margin-top:10px">Lokasi tidak dipaparkan semasa offline.</div>');
+      setTimeout(load,30000);
+    }).catch(function(){ c.textContent='Tiada sambungan. Mencuba semula…'; setTimeout(load,30000); });
+  }
+  if(!/^[a-f0-9]{32}$/.test(t)) c.innerHTML='<b>Pautan tidak sah.</b>'; else load();
+})();
+</script><script src="mrk-lembut.js?v=1" defer></script>
+</body></html>

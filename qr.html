@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4A0B13"><title>MYRIDERKU</title>
+<meta property="og:title" content="MYRIDERKU — pesan, hantar & niaga di kawasan anda"><meta property="og:description" content="Kedai tempatan, rider tempatan. Imbas & sertai.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap">
+<script>try{var q=/[?&]ref=([A-Za-z0-9]{4,16})/.exec(location.search);if(q)localStorage.setItem('mrk_ref',q[1].toUpperCase())}catch(e){}</script>
+<style>
+:root{--or:#D3122A;--or2:#9B0D1B;--mr:#4A0B13;--gold:#E9B949;--ink:#101828;--mut:#5b6678;--line:#ebe3df;--bg:#F6F2EE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:560px;margin:auto;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.hero{background:linear-gradient(135deg,var(--mr),var(--or2));color:#fff;padding:calc(22px + env(safe-area-inset-top)) 20px 40px;position:relative;overflow:hidden}
+.hero.c{background:linear-gradient(135deg,var(--or),#F97316)}.hero.r{background:linear-gradient(135deg,#101828,#344054)}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:.05em;color:var(--gold);font-size:14px}
+.lg{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;font-weight:800}
+.ic{font-size:56px;margin:14px 0 4px;animation:b 2.4s ease-in-out infinite}@keyframes b{50%{transform:translateY(-6px) rotate(-4deg)}}
+h1{margin:0 0 8px;font-size:30px;line-height:1.15;font-weight:900}.hero p{margin:0;opacity:.92}
+.c0{padding:0 14px;margin-top:-22px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 8px 20px rgba(74,11,19,.06)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.lv div{background:#FBF3EC;border-radius:14px;padding:12px 8px;text-align:center;font-size:12px;color:var(--mut)}
+.lv b{display:block;font-size:28px;color:var(--or2);line-height:1.1}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16A34A;margin-right:6px;animation:p 1.2s infinite}@keyframes p{50%{opacity:.3}}
+.pb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pb div{border-radius:14px;padding:12px;font-size:13.5px}.pb .x{background:#FEF3F2;color:#912018}.pb .y{background:#ECFDF3;color:#05603A}.pb b{display:block;margin-bottom:4px}
+ol{margin:6px 0 0;padding-left:20px}li{margin:6px 0}
+.cta{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.cta a{display:flex;align-items:center;justify-content:center;max-width:532px;margin:auto;min-height:58px;border-radius:16px;font-weight:900;font-size:18px;color:#fff;text-decoration:none;background:linear-gradient(135deg,var(--or),#F97316);box-shadow:0 10px 24px rgba(211,18,42,.35);animation:g 2.2s infinite}
+@keyframes g{50%{transform:scale(1.02)}}.small{font-size:12px;color:var(--mut);text-align:center}.loc{border:0;background:none;color:var(--or2);font:inherit;font-weight:800;text-decoration:underline;padding:0;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body>
+<div class="wrap">
+  <div class="hero" id="hero"><div class="top"><span class="brand">MYRIDERKU</span><button class="lg" id="lg" type="button">EN</button></div>
+    <div class="ic" id="ic"></div><h1 id="h1"></h1><p id="hp"></p></div>
+  <div class="c0">
+    <div class="card hide" id="live" style="display:none"><div style="font-weight:800;margin-bottom:8px"><span class="dot"></span><span id="lvT"></span></div><div class="lv" id="lv"></div><button class="loc" id="loc" type="button"></button></div>
+    <div class="card"><div class="pb"><div class="x"><b id="pxT"></b><span id="px"></span></div><div class="y"><b id="pyT"></b><span id="py"></span></div></div></div>
+    <div class="card"><b id="stT"></b><ol id="st"></ol></div>
+    <div class="small" id="by"></div>
+  </div>
+</div>
+<div class="cta"><a id="go" href="index.html"></a></div>
+<script src="firebase-config.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, Q=new URLSearchParams(location.search), t=({v:'v',c:'c',r:'r'})[Q.get('t')]||'c';
+  var ref=(Q.get('ref')||localStorage.getItem('mrk_ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16), rq=ref?'?ref='+encodeURIComponent(ref):'';
+  var L={ms:{
+    v:{ic:'🏪',h:'Kedai anda boleh terima pesanan dari rumah pelanggan — mulai hari ini.',p:'Pelanggan boleh memesan dari kedai berdekatan melalui MYRIDERKU — jadilah sebahagian daripadanya.',px:['Tanpa MYRIDERKU','Pelanggan yang malas keluar membeli di tempat lain. Tiada rider sendiri untuk menghantar.'],py:['Dengan MYRIDERKU','Kedai anda dalam app, rider tempatan menghantar, wang jualan direkod dalam akaun kedai anda.'],st:['Daftar kedai — 3 minit, percuma','Masukkan menu & gambar produk','Buka kedai — terima pesanan pertama'],go:'Daftar kedai saya →',href:'vendor.html'},
+    c:{ic:'🍔',h:'Lapar? Malas keluar?',p:'Kedai tempatan kegemaran anda — dihantar terus ke pintu.',px:['Masalah','Panas, hujan, sesak, cari parking — semata-mata nak beli makan.'],py:['Penyelesaian','Pilih kedai berdekatan, tekan pesan, rider tempatan hantar. Anda sokong peniaga & rider kawasan sendiri.'],st:['Buka MYRIDERKU','Pilih kedai yang sedang buka berdekatan','Pesan — jejak rider sampai ke pintu'],go:'Lihat kedai & pesan →',href:'customer-shop.html'},
+    r:{ic:'🛵',h:'Ada motor? Jana pendapatan ikut masa anda.',p:'Hantar pesanan kedai tempatan di kawasan anda sendiri.',px:['Masalah','Kerja tetap tak cukup, masa terluang terbuang.'],py:['Penyelesaian','Tekan "Sedia" bila lapang, ambil pesanan berdekatan, upah setiap penghantaran direkod dalam app.'],st:['Daftar rider & lengkapkan pengesahan identiti','Tunggu kelulusan','Tekan Sedia — mula terima pesanan'],go:'Daftar jadi rider →',href:'rider.html'},
+    live:'Sedang berlaku di MYRIDERKU',kedai:'kedai bersama MYRIDERKU',buka:'kedai buka sekarang',dekat:'kedai buka dalam 10 km',rider:'rider sedia berhampiran',loc:'📍 Lihat berapa kedai buka dekat saya',st:'Mula dalam 3 langkah',by:'Dijemput dengan kod '},
+   en:{
+    v:{ic:'🏪',h:'Your shop can take orders from customers at home — starting today.',p:'Customers can order from nearby shops through MYRIDERKU — be part of it.',px:['Without MYRIDERKU','Customers who stay home buy elsewhere. No rider of your own to deliver.'],py:['With MYRIDERKU','Your shop in the app, local riders deliver, sales recorded in your shop account.'],st:['Register your shop — 3 minutes, free','Add your menu & product photos','Open — receive your first order'],go:'Register my shop →',href:'vendor.html'},
+    c:{ic:'🍔',h:'Hungry? Don\'t feel like going out?',p:'Your favourite local shops — delivered to your door.',px:['The problem','Heat, rain, traffic, parking — just to buy food.'],py:['The fix','Pick a nearby shop, order, a local rider delivers. You support local sellers & riders.'],st:['Open MYRIDERKU','Choose a nearby shop that is open','Order — track the rider to your door'],go:'See shops & order →',href:'customer-shop.html'},
+    r:{ic:'🛵',h:'Got a motorbike? Earn on your own time.',p:'Deliver orders from local shops in your own area.',px:['The problem','Not enough from a fixed job, spare time wasted.'],py:['The fix','Tap "Ready" when free, take nearby orders, every delivery fee recorded in the app.'],st:['Register & complete identity verification','Wait for approval','Tap Ready — start receiving orders'],go:'Become a rider →',href:'rider.html'},
+    live:'Happening now on MYRIDERKU',kedai:'shops on MYRIDERKU',buka:'shops open now',dekat:'open within 10 km',rider:'riders ready nearby',loc:'📍 See how many shops are open near me',st:'Start in 3 steps',by:'Invited with code '}};
+  /* 🎲 Ayat bertukar setiap kali dibuka (semua benar, tiada janji rekaan) */
+  var VH={ms:{v:[['Kedai anda boleh terima pesanan dari rumah pelanggan — mulai hari ini.','Pelanggan boleh memesan dari kedai berdekatan melalui MYRIDERKU — jadilah sebahagian daripadanya.'],['Pelanggan malas keluar? Biar kedai anda yang datang kepada mereka.','Rider tempatan menghantar pesanan kedai anda.'],['Jualan tak perlu tunggu pelanggan singgah.','Buka kedai dalam app — pelanggan pesan dari rumah.']],
+    c:[['Lapar? Malas keluar?','Kedai tempatan kegemaran anda — dihantar terus ke pintu.'],['Hujan, panas, sesak? Tak perlu keluar.','Pesan dari kedai berdekatan, rider tempatan hantar.'],['Makan sedap tanpa cari parking.','Pilih kedai, pesan, jejak rider sampai ke pintu.'],['Sokong kedai kawasan sendiri.','Setiap pesanan membantu peniaga & rider tempatan.']],
+    r:[['Ada motor? Jana pendapatan ikut masa anda.','Hantar pesanan kedai tempatan di kawasan anda sendiri.'],['Masa lapang? Jadikan pendapatan.','Tekan Sedia bila lapang, rehat bila mahu.'],['Kenal jalan kawasan sendiri?','Jadi rider tempatan MYRIDERKU.']]},
+   en:{v:[['Your shop can take orders from customers at home — starting today.','Customers can order from nearby shops through MYRIDERKU — be part of it.'],['Customers don\'t want to go out? Let your shop come to them.','Local riders deliver your shop\'s orders.'],['Sales don\'t have to wait for walk-ins.','Open your shop in the app — customers order from home.']],
+    c:[['Hungry? Don\'t feel like going out?','Your favourite local shops — delivered to your door.'],['Rain, heat, traffic? Stay in.','Order from nearby shops, a local rider delivers.'],['Great food, no parking hunt.','Pick a shop, order, track the rider to your door.'],['Support your own neighbourhood.','Every order helps local sellers & riders.']],
+    r:[['Got a motorbike? Earn on your own time.','Deliver orders from local shops in your own area.'],['Free time? Turn it into income.','Tap Ready when free, rest when you want.'],['Know your area\'s roads?','Become a local MYRIDERKU rider.']]}};
+  var vk=Math.floor(Math.random()*12);
+  var lang=(navigator.language||'').toLowerCase().indexOf('ms')===0||(navigator.language||'').toLowerCase().indexOf('id')===0?'ms':(localStorage.getItem('mrk_lang')||'ms'), N=null;
+  function paint(){ var A=L[lang], D=A[t]; document.documentElement.lang=lang; $('lg').textContent=lang==='ms'?'EN':'BM'; $('hero').className='hero '+t;
+    $('ic').textContent=D.ic; var hv=VH[lang][t][vk%VH[lang][t].length]; $('h1').textContent=hv[0]; $('hp').textContent=hv[1]; $('pxT').textContent=D.px[0]; $('px').textContent=D.px[1]; $('pyT').textContent=D.py[0]; $('py').textContent=D.py[1];
+    $('stT').textContent=A.st; $('st').innerHTML=D.st.map(function(s){return '<li>'+s.replace(/[<>&]/g,'')+'</li>'}).join(''); $('go').textContent=D.go; $('go').href=D.href+rq; $('by').textContent=ref?A.by+ref:''; $('loc').textContent=A.loc; live(); }
+  function live(){ if(!N) return; var A=L[lang], c=[];
+    if(N.dekat!=null) c.push([N.dekat,A.dekat]); else c.push([N.buka,A.buka]);
+    if(N.rider!=null&&N.rider>0) c.push([N.rider,A.rider]); c.push([N.kedai,A.kedai]);
+    $('lvT').textContent=A.live; $('lv').innerHTML=c.map(function(x){return '<div><b>'+(+x[0]||0)+'</b>'+x[1]+'</div>'}).join(''); $('live').style.display=N.kedai?'':'none'; $('loc').style.display=N.dekat!=null?'none':''; }
+  var cfg=window.RKB_CFG||{}, ab=String(cfg.apiUrl||'').replace(/\/$/,'');
+  function get(p){ if(!ab) return; fetch(ab+'/api/call?fn=kadQr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:Object.assign({ref:ref},p||{})})}).then(function(r){return r.json()}).then(function(j){ var x=j&&(j.result||j.data); if(x&&x.enabled){ N=x; live(); } }).catch(function(){}); }
+  $('lg').onclick=function(){ lang=lang==='ms'?'en':'ms'; try{localStorage.setItem('mrk_lang',lang)}catch(_){} paint(); };
+  $('loc').onclick=function(){ if(!navigator.geolocation) return; this.textContent='…'; navigator.geolocation.getCurrentPosition(function(p){ get({lat:p.coords.latitude,lng:p.coords.longitude}); },function(){ $('loc').style.display='none'; },{timeout:8000}); };
+  paint(); get();
+})();
+</script>
+</body></html>

@@ -7,7 +7,7 @@
     d.setAttribute('data-theme',mode()==='dark'?'dark':'light');
     d.setAttribute('data-style',style());
     var m=document.querySelector('meta[name=theme-color]');
-    if(m)m.content='#15945b';
+    if(m)m.content='#941526';
   }
   apply();
   window.RKB_THEME={

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MYRIDERKU — Cadangan Identiti Baharu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B1B3D;--navy2:#132A5C;--ink:#0F172A;--mut:#64748B;--line:#E2E8F0;--bg:#F6F8FB;--y:#F5C518;--y2:#FFD84D;--g:#12B76A;--r:#F04438;--b:#2E6BFF}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 24px 60px}
+h1{font-size:34px;letter-spacing:-.03em;margin:0 0 6px;font-weight:800}h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:44px 0 16px;font-weight:700}
+p.lead{color:var(--mut);margin:0;font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px}
+.row{display:flex;gap:20px;flex-wrap:wrap}.row>*{flex:1 1 260px}
+.logo{display:flex;align-items:center;gap:14px}.logo b{font-size:30px;font-weight:800;letter-spacing:-.035em}.logo b i{font-style:normal;color:var(--y)}
+.dark{background:var(--navy);color:#fff;border-color:var(--navy)}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;text-align:center}
+.icons figure{margin:0}.icons figcaption{font-size:13px;font-weight:600;margin-top:10px;color:var(--ink)}.icons small{display:block;color:var(--mut);font-weight:500}
+.ic{width:100%;aspect-ratio:1;border-radius:24%;display:grid;place-items:center;box-shadow:0 10px 30px rgba(11,27,61,.18)}
+.ic svg{width:62%}.ic2{width:100%;display:block;border-radius:23%;box-shadow:0 10px 30px rgba(11,27,61,.18)}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.sw div{border-radius:14px;height:86px;padding:10px;font-size:12px;font-weight:600;display:flex;flex-direction:column;justify-content:flex-end}
+.type div{margin:6px 0}.t1{font-size:40px;font-weight:800;letter-spacing:-.035em}.t2{font-size:22px;font-weight:700;letter-spacing:-.02em}.t3{font-size:15px;color:#334155}.t4{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.old,.new{border-radius:16px;padding:18px;border:1px solid var(--line);background:#fff}
+.old h3,.new h3{margin:0 0 12px;font-size:13px;color:var(--mut);font-weight:700}
+.tile{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px;font-weight:600;font-size:14px}
+.tile .em{font-size:24px}.tile .ii{width:40px;height:40px;border-radius:12px;background:#F1F5F9;display:grid;place-items:center;color:var(--navy)}
+.tile .ii svg{width:20px;height:20px}.tile small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.btn{border:0;border-radius:12px;padding:13px 20px;font:600 14px Inter;cursor:pointer}
+.bp{background:var(--navy);color:#fff}.by{background:var(--y);color:var(--navy)}.bg{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.phone{width:320px;border-radius:38px;background:#fff;border:10px solid #0B0F1A;overflow:hidden;box-shadow:0 30px 60px rgba(11,27,61,.25);margin:0 auto}
+.ph-top{background:var(--navy);color:#fff;padding:22px 18px 70px}
+.ph-top .hi{font-size:12px;opacity:.7}.ph-top .nm{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.ph-search{margin:-48px 16px 0;background:#fff;border-radius:14px;padding:14px;box-shadow:0 8px 24px rgba(11,27,61,.12);display:flex;gap:10px;align-items:center;color:var(--mut);font-size:13px}
+.ph-search svg{width:18px}
+.svc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:18px 16px 6px;text-align:center;font-size:11px;font-weight:600}
+.svc div span{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 6px;border-radius:16px;background:#F1F5F9;color:var(--navy)}
+.svc svg{width:24px}.svc div:first-child span{background:var(--y)}
+.ph-card{margin:12px 16px;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.ph-card b{font-size:14px}.ph-card small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.pill{font-size:11px;font-weight:700;padding:5px 9px;border-radius:99px;background:#ECFDF3;color:#067647}
+.ph-nav{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:10px 0 14px;font-size:10px;font-weight:600;color:var(--mut);margin-top:16px}
+.ph-nav div{text-align:center}.ph-nav svg{width:22px;display:block;margin:0 auto 3px}.ph-nav .on{color:var(--navy)}
+ul.pr{margin:0;padding-left:18px;color:#334155;font-size:14px;line-height:1.7}
+@media (max-width:720px){.icons{grid-template-columns:repeat(2,1fr)}.sw{grid-template-columns:repeat(3,1fr)}.cmp{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="mark" viewBox="0 0 100 100"><path d="M18 76V34l27 28 25-26" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="26" r="10" fill="var(--dot,#F5C518)"/></symbol>
+</defs></svg>
+
+<h1>Identiti baharu MYRIDERKU</h1>
+<p class="lead">Cadangan reka bentuk untuk kelulusan Tuan. Ini dokumen reka bentuk sahaja, belum dipasang pada app.</p>
+
+<h2>1 · Logo</h2>
+<div class="row">
+ <div class="card"><div class="logo"><svg width="54" height="54" style="color:#0B1B3D"><use href="#mark"/></svg><b>MYRIDER<i>KU</i></b></div>
+ <p class="lead" style="margin-top:16px">Huruf <b>M</b> yang bergerak sebagai satu laluan dan berakhir di <b>titik destinasi</b> kuning: penghantaran dari mula hingga sampai.</p></div>
+ <div class="card dark"><div class="logo"><svg width="54" height="54" style="color:#fff"><use href="#mark"/></svg><b>MYRIDER<i>KU</i></b></div>
+ <p class="lead" style="margin-top:16px;color:#AFC0DD">Versi gelap. Satu logo sahaja untuk semua: tiada maskot, tiada kesan kilat atau emas.</p></div>
+</div>
+
+<h2>2 · Ikon app (skrin utama telefon)</h2>
+<div class="card"><div class="icons">
+ <figure><svg viewBox="0 0 100 100" class="ic2"><rect width="100" height="100" rx="23" fill="#F5C518"/>
+<g transform="translate(32 9) scale(1.5)" fill="none" stroke="#0B1B3D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></g>
+<text x="50" y="62" text-anchor="middle" font-family="Inter" font-weight="800" font-size="13" letter-spacing="-.3" fill="#0B1B3D">MYRIDER<tspan fill="#FFFFFF">KU</tspan></text>
+<rect x="17.2" y="70" width="65.6" height="17" rx="8.5" fill="#0B1B3D"/>
+<text x="50" y="82.2" text-anchor="middle" font-family="Inter" font-weight="800" font-size="8.6" letter-spacing=".5" fill="#F5C518">CUSTOMER</text></svg><figcaption>MYRIDERKU Customer<small>Tempah &amp; beli</small></figcaption></figure>
+ <figure><svg viewBox="0 0 100 100" class="ic2"><rect width="100" height="100" rx="23" fill="#0B1B3D"/>
+<g transform="translate(32 9) scale(1.5)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="7" height="5.5" rx="1"/><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M3.5 14.5h8.5l2.5-5"/><path d="M13.5 5h3l2 12.5"/><path d="M8 17.5h8"/></g>
+<text x="50" y="62" text-anchor="middle" font-family="Inter" font-weight="800" font-size="13" letter-spacing="-.3" fill="#FFFFFF">MYRIDER<tspan fill="#F5C518">KU</tspan></text>
+<rect x="26.5" y="70" width="47.0" height="17" rx="8.5" fill="#F5C518"/>
+<text x="50" y="82.2" text-anchor="middle" font-family="Inter" font-weight="800" font-size="8.6" letter-spacing=".5" fill="#0B1B3D">RIDER</text></svg><figcaption>MYRIDERKU Rider<small>Ambil &amp; hantar</small></figcaption></figure>
+ <figure><svg viewBox="0 0 100 100" class="ic2"><rect width="100" height="100" rx="23" fill="#0E7A55"/>
+<g transform="translate(32 9) scale(1.5)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.6-5h12.8L20 9"/><path d="M4 9h16v1.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 10.5z"/><path d="M5.5 13v7h13v-7"/><path d="M10 20v-4h4v4"/></g>
+<text x="50" y="62" text-anchor="middle" font-family="Inter" font-weight="800" font-size="13" letter-spacing="-.3" fill="#FFFFFF">MYRIDER<tspan fill="#F5C518">KU</tspan></text>
+<rect x="23.4" y="70" width="53.2" height="17" rx="8.5" fill="#FFFFFF"/>
+<text x="50" y="82.2" text-anchor="middle" font-family="Inter" font-weight="800" font-size="8.6" letter-spacing=".5" fill="#0E7A55">VENDOR</text></svg><figcaption>MYRIDERKU Vendor<small>Urus jualan</small></figcaption></figure>
+ <figure><svg viewBox="0 0 100 100" class="ic2"><rect width="100" height="100" rx="23" fill="#111827"/>
+<g transform="translate(32 9) scale(1.5)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7.5 12.5l3-3 2.5 2 3.5-4"/></g>
+<text x="50" y="62" text-anchor="middle" font-family="Inter" font-weight="800" font-size="13" letter-spacing="-.3" fill="#FFFFFF">MYRIDER<tspan fill="#F5C518">KU</tspan></text>
+<rect x="26.5" y="70" width="47.0" height="17" rx="8.5" fill="#F5C518"/>
+<text x="50" y="82.2" text-anchor="middle" font-family="Inter" font-weight="800" font-size="8.6" letter-spacing=".5" fill="#111827">ADMIN</text></svg><figcaption>MYRIDERKU Admin<small>Kawalan</small></figcaption></figure>
+</div><p class="lead" style="margin-top:18px">Setiap ikon ada <b>nama MYRIDERKU</b>, <b>nama app</b> (CUSTOMER, RIDER, VENDOR, ADMIN), <b>simbol fungsi</b> dan <b>warna</b> sendiri. Nama penuh juga dipaparkan oleh telefon di bawah ikon.</p></div>
+
+<h2>3 · Warna</h2>
+<div class="card"><div class="sw">
+ <div style="background:#0B1B3D;color:#fff">Navy<br>#0B1B3D</div><div style="background:#F5C518">Kuning<br>#F5C518</div>
+ <div style="background:#F6F8FB;border:1px solid #E2E8F0">Latar<br>#F6F8FB</div><div style="background:#0F172A;color:#fff">Teks<br>#0F172A</div>
+ <div style="background:#12B76A;color:#fff">Berjaya<br>#12B76A</div><div style="background:#F04438;color:#fff">Amaran<br>#F04438</div>
+</div><p class="lead" style="margin-top:14px">Navy dan kuning dikekalkan (sama seperti Admin Pro). Warna lain hanya untuk status, bukan hiasan.</p></div>
+
+<h2>4 · Tulisan</h2>
+<div class="card type"><div class="t4">Fon Inter · percuma · digunakan jenama teknologi global</div>
+<div class="t1">Hantar apa sahaja.</div><div class="t2">Rider terdekat dalam 2 minit</div><div class="t3">Teks biasa jelas dan mudah dibaca pada skrin kecil, dengan saiz dan jarak yang seragam di semua app.</div></div>
+
+<h2>5 · Ikon menggantikan emoji</h2>
+<div class="cmp">
+ <div class="old"><h3>SEKARANG</h3>
+  <div class="tile"><span class="em">📦</span>Hantar Barang</div><div class="tile"><span class="em">🛒</span>Kedai</div><div class="tile"><span class="em">💰</span>Wallet</div></div>
+ <div class="new"><h3>BAHARU</h3>
+  <div class="tile"><span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><div>Hantar Barang<small>Dokumen, bungkusan, barang</small></div></div>
+  <div class="tile"><span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v7h14v-7"/></svg></span><div>Kedai<small>Makanan dan barangan</small></div></div>
+  <div class="tile"><span class="ii"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.2"/></svg></span><div>Wallet<small>Baki dan sejarah</small></div></div></div>
+</div>
+
+<h2>6 · Butang</h2>
+<div class="card"><div class="btns"><button class="btn bp">Teruskan</button><button class="btn by">Tempah sekarang</button><button class="btn bg">Batal</button></div></div>
+
+<h2>7 · Contoh skrin Pelanggan</h2>
+<div class="phone">
+ <div class="ph-top"><div class="logo" style="gap:8px"><svg width="26" height="26" style="color:#fff"><use href="#mark"/></svg><b style="font-size:16px">MYRIDER<i>KU</i></b></div>
+ <div style="margin-top:22px" class="hi">Selamat petang</div><div class="nm">Nak hantar apa hari ini?</div></div>
+ <div class="ph-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cari kedai atau alamat</div>
+ <div class="svc">
+  <div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/></svg></span>Hantar</div>
+  <div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-18 0z"/><path d="M5 13v7h14v-7"/></svg></span>Kedai</div>
+  <div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>Jejak</div>
+  <div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></span>Wallet</div>
+ </div>
+ <div class="ph-card"><div><b>Pesanan terakhir</b><small>Contoh paparan sahaja</small></div><span class="pill">Selesai</span></div>
+ <div class="ph-nav"><div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg>Utama</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Pesanan</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Sembang</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Akaun</div></div>
+</div>
+
+<h2>Pelan pelaksanaan (selepas kelulusan)</h2>
+<div class="card"><ul class="pr">
+ <li><b>Fasa 1:</b> logo, ikon app 4 peranan, favicon, skrin pembuka, laman utama.</li>
+ <li><b>Fasa 2:</b> app Pelanggan dan Kedai (emoji ditukar ke ikon, susun atur, tulisan).</li>
+ <li><b>Fasa 3:</b> app Rider dan Vendor.</li>
+ <li><b>Fasa 4:</b> Admin klasik diseragamkan dengan Admin Pro.</li>
+ <li>Fungsi, data, aliran bayaran, komisen dan wallet <b>tidak diubah</b>. Semuanya percuma (tiada lesen berbayar).</li>
+</ul></div>
+</div></body></html>

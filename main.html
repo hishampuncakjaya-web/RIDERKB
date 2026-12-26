@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#C8102E">
+<title>Main & Menang · MYRIDERKU</title>
+<meta property="og:title" content="⚔️ Saya cabar anda di MYRIDERKU!"><meta property="og:description" content="Check-in harian, game 30 saat & Liga Mingguan. Boleh kalahkan skor saya?"><meta property="og:image" content="https://riderkb-fe7e1.web.app/home-c.jpg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+:root{--r:#C8102E;--o:#F97316;--n:#0F1B3D;--mut:#5b6479;--bg:#FFF8F4;--line:#F1E4DE}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--n);font:15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+.hd{background:linear-gradient(135deg,#E8333F,#9E0B1C 55%,#0F1B3D);color:#fff;padding:16px 16px 26px;border-radius:0 0 26px 26px}
+.hd a{color:#fff;text-decoration:none;font-weight:700}.hd h1{margin:10px 0 2px;font-size:24px}.hd p{margin:0;opacity:.9;font-size:13.5px}
+.w{max-width:560px;margin:-14px auto 0;padding:0 14px 40px}
+.c{background:#fff;border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 6px 18px rgba(15,27,61,.07)}
+.c h2{margin:0 0 8px;font-size:17px}.mut{color:var(--mut);font-size:13px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:800 15px system-ui;color:#fff;background:linear-gradient(135deg,#E8333F,#9E0B1C);cursor:pointer}
+.btn:disabled{opacity:.5}.btn.g{background:#F2F4F8;color:var(--n)}.btn.sm{display:inline-block;width:auto;padding:9px 14px;font-size:13.5px}
+.fire{font-size:42px;line-height:1}.streak{display:flex;align-items:center;gap:12px;margin-bottom:10px}.streak b{font-size:28px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}.cal i{aspect-ratio:1;border-radius:8px;background:#F4EEEB;display:grid;place-items:center;font-style:normal;font-size:12px}
+.cal i.on{background:linear-gradient(135deg,#FFB020,#E8333F);color:#fff}.cal i.td{outline:2px solid var(--r)}
+.bd{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bd span{background:#FFF1EE;border-radius:999px;padding:4px 10px;font:700 12.5px system-ui}.bd span.off{opacity:.35}
+.gm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.gm button{border:0;border-radius:18px;padding:14px 6px;background:linear-gradient(160deg,#FFF4E5,#FFE1E6);font:800 13px system-ui;color:var(--n);cursor:pointer}
+.gm button em{display:block;font-style:normal;font-size:30px;margin-bottom:4px}.gm small{display:block;font-weight:600;color:var(--mut);margin-top:3px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.tabs button{border:0;border-radius:999px;padding:8px 13px;background:#F2F4F8;font:700 13px system-ui;white-space:nowrap;color:var(--n)}.tabs button.on{background:var(--n);color:#fff}
+.lb{list-style:none;margin:0;padding:0}.lb li{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}.lb li:last-child{border:0}
+.lb .rk{width:30px;text-align:center;font-weight:900}.lb .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .pt{font-weight:800}.lb li.my{background:#FFF1EE;border-radius:12px}
+.inp{width:100%;border:1.5px solid #E3E7EF;border-radius:12px;padding:12px;font:15px system-ui;margin:6px 0}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.ban{background:linear-gradient(135deg,#0F1B3D,#2A0A22);color:#fff;border-radius:20px;padding:16px;margin-top:14px}.ban b{font-size:17px}
+/* Pentas permainan */
+.st{position:fixed;inset:0;z-index:50;background:#0F1B3D;color:#fff;display:flex;flex-direction:column;user-select:none;touch-action:manipulation}
+.st .bar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font:800 18px system-ui}
+.st .ar{flex:1;position:relative;overflow:hidden}
+.st .x{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:50%;width:38px;height:38px;font-size:18px}
+.big{position:absolute;inset:0;display:grid;place-items:center;font:900 64px system-ui;text-align:center}
+.tapb{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;border:0;font:900 26px system-ui;color:#fff;background:radial-gradient(circle at 35% 30%,#FF6B6B,#C8102E);box-shadow:0 12px 40px rgba(232,51,63,.6)}
+.tapb:active{transform:scale(.93)}
+.fall{position:absolute;font-size:38px;transform:translateX(-50%);will-change:top}
+.me{position:absolute;bottom:22px;font-size:52px;transform:translateX(-50%);transition:left .12s}
+.lanes{position:absolute;inset:0;display:flex}.lanes div{flex:1;border-right:1px dashed rgba(255,255,255,.12)}
+.q{padding:18px;text-align:center}.q .em{font-size:56px;margin:20px 0}.q button{display:block;width:100%;margin:8px 0;padding:15px;border:0;border-radius:14px;font:800 16px system-ui;background:#fff;color:var(--n)}
+.q button.ok{background:#22C55E;color:#fff}.q button.no{background:#EF4444;color:#fff}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pop{position:absolute;font:900 22px system-ui;color:#FFD166;pointer-events:none;animation:pp .7s forwards}@keyframes pp{to{transform:translateY(-50px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+</style><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head>
+<body>
+<div class="hd"><a href="customer.html" id="back">‹ Kembali</a><h1>🎮 Main & Menang</h1><p>Check-in setiap hari, main game 30 saat, naik Liga Mingguan & cabar kawan.</p></div>
+<div class="w" id="app"><div class="c mut">Memuat…</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js?v=113-mg"></script>
+<script src="akaun-auth.js?v=4-mg"></script>
+<script src="v81-callables.js?v=174"></script>
+<script src="mrk-copy.js?v=6"></script><script src="mrk-vidfix.js?v=1"></script><script src="myriderku-pro.js?v=30"></script>
+<script src="mrk-main.js?v=3"></script>
+<script src="mrk-hidup-app.js?v=6"></script>
+<script src="mrk-lembut.js?v=1" defer></script>
+</body></html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Cabutan Bertuah &amp; Titik Ambil</title>
+<style>
+:root{--red:#D3122A;--gold:#E9B949;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#ebe3df;--bg:#F6F2EE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.mut{color:var(--mut);font-size:12px}.hide{display:none!important}
+.btn{border:0;border-radius:9px;padding:8px 12px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px}.btn.r{background:var(--red)}.btn.w{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.4}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:700 12.5px system-ui;color:var(--navy);cursor:pointer}.tabs button.on{background:var(--navy);color:#fff}
+.sev-crit{border-left:4px solid var(--red)}.sev-warn{border-left:4px solid #F79009}.sev-info{border-left:4px solid #98A2B3}.grp{font:800 13px system-ui;margin:14px 0 6px;color:var(--navy)}.lk{display:inline-block;margin-right:10px;font-weight:700;font-size:12.5px;color:var(--red);background:none;border:0;cursor:pointer;padding:0;text-decoration:none}
+.lay{display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}@media(max-width:820px){.sev-crit{border-left:4px solid var(--red)}.sev-warn{border-left:4px solid #F79009}.sev-info{border-left:4px solid #98A2B3}.grp{font:800 13px system-ui;margin:14px 0 6px;color:var(--navy)}.lk{display:inline-block;margin-right:10px;font-weight:700;font-size:12.5px;color:var(--red);background:none;border:0;cursor:pointer;padding:0;text-decoration:none}
+.lay{grid-template-columns:1fr}}
+.row{padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}.row.on{border-color:var(--navy);box-shadow:0 0 0 2px #4A0B1322}.row.late{border-left:4px solid var(--red)}
+.row b{font-size:13.5px}.row .l{font-size:12.5px;color:var(--mut);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-block;font:800 10.5px system-ui;border-radius:20px;padding:2px 8px;margin-left:4px;background:#EEF1F6;color:var(--navy)}.pill.late{background:#FEE4E2;color:#B42318}
+.m{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:8px 0;white-space:pre-wrap}.m.admin{border-color:var(--red)}.m small{display:block;color:var(--mut);font-size:11px}
+.im{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.im img{width:90px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:14px system-ui}textarea{min-height:90px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:13px}.kv span{color:var(--mut)}.er{color:var(--red);font-size:12.5px;margin-top:6px}
+.thumb{width:70px;height:70px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.grid3 input{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px}
+.kpi{font:800 22px system-ui;color:var(--navy)}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="myriderku-console-2027.css?v=1">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>🎁 Cabutan Bertuah</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="warn">Deposit penganjur disimpan dalam akaun rasmi MYRIDERKU dan direkod dalam lejar <b>Dana Cabutan</b> (bukan wallet). Sahkan deposit hanya selepas wang <b>benar-benar masuk</b> ke penyata bank (jumlah tepat). Pindahan hadiah & pemulangan dibuat secara manual — tanda "Sudah dibayar" dengan rujukan bank selepas pindahan berjaya.</div>
+    <div id="sum" class="grid3"></div>
+    <div class="card"><b>🧾 Deposit menunggu pengesahan</b><div id="dep"></div></div>
+    <div class="card" id="ebCard"><b>🎁 E-baucar Hadiah menunggu pengesahan</b><div id="eb"></div></div>
+    <div class="card"><b>💸 Hadiah perlu dipindahkan kepada pemenang</b><div id="bay"></div></div>
+    <div class="card"><b>↩️ Pemulangan kepada penganjur</b><div id="pul"></div></div>
+    <div class="card"><b>📋 Semua cabutan</b><div id="all"></div></div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=174"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin'), D=null;
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var rm=function(n){return 'RM'+(+n||0).toFixed(2)}, tgl=function(t){return t?new Date(t).toLocaleString('ms-MY'):'-'};
+  var A=function(op,d){ return V.cabutan(op,d||{}).then(function(r){return r.data}); };
+  var BK={MBBEMYKL:'Maybank',BIMBMYKL:'Bank Islam',BKRMMYKL:'Bank Rakyat',CIBBMYKL:'CIMB',PBBEMYKL:'Public Bank',RHBBMYKL:'RHB',HLBBMYKL:'Hong Leong',ARBKMYKL:'AmBank',BSNAMYK1:'BSN',BMMBMYKL:'Muamalat'};
+  var bank=function(b){ return b?esc(BK[b.kod||b.bank]||b.kod||b.bank)+' · <b>'+esc(b.acc)+'</b> · '+esc(b.nama)+(b.status&&b.status!=='verified'?' <b style="color:#B42318">('+esc(b.status)+')</b>':''):'<b style="color:#B42318">Tiada Maklumat Bank disahkan</b>'; };
+  var ST={draf:'Draf',semak:'Semak deposit',lulus:'Diluluskan',selesai:'Selesai',batal:'Batal'};
+  /* 👤 Profil penganjur cabutan — baca sahaja (cabutan a_penganjur). */
+  function penganjur(u){
+    var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="l">Memuatkan…</div></div>';
+    d.onclick=function(e){ if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d);
+    var row=function(k,v){ return '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="l">'+k+'</span><b style="text-align:right;word-break:break-word">'+v+'</b></div>'; };
+    A('a_penganjur',{uid:u}).then(function(x){ var s=x.stat||{}, ph=String(x.phone||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
+      d.firstChild.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👤 '+esc(x.nama?String(x.nama).toUpperCase():'Penganjur')+'</b><button class="btn" data-x="1" type="button">✕ Tutup</button></div>'
+       +'<div class="l" style="margin:6px 0 8px">'+esc(x.peranan.join(', ')||'-')+(x.kodAff?' · kod '+esc(x.kodAff):'')+(x.disekat?' · <b style="color:#B42318">⛔ Akaun disekat</b>':'')+'</div>'
+       +row('Telefon',esc(x.phone||'-'))+row('E-mel',esc(x.email||'-'))+(x.kedai?row('Kedai Vendor',esc(x.kedai)):'')+row('Bank',bank(x.bank))
+       +row('Cabutan',(s.n||0)+' · '+(s.lulus||0)+' aktif · '+(s.selesai||0)+' selesai · '+(s.semak||0)+' semak · '+(s.batal||0)+' batal')
+       +row('Jumlah hadiah ditawarkan',rm(s.hadiah))+row('Jumlah deposit',rm(s.deposit))+row('Hadiah dibayar / dipulang',rm(s.dibayar)+' / '+rm(s.dipulang))+row('Jumlah peserta',s.peserta||0)
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(x.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
+       +'<b>🎁 Cabutan dianjurkan</b>'+(x.list.length?x.list.map(function(c){ return '<div class="l" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>'+esc(c.tajuk)+'</b> · '+esc(ST[c.status]||c.status)+'<br>'+tgl(c.mula)+' → '+tgl(c.tamat)+' · hadiah '+rm(c.jumlah)+(c.peserta!=null?' · '+c.peserta+' peserta':'')+'</div>'; }).join(''):'<div class="l">-</div>');
+    }).catch(function(e){ d.firstChild.innerHTML='<div class="l">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
+  }
+  /* 👥 Peserta cabutan: senarai + profil — baca sahaja (cabutan a_peserta). */
+  function sheet(){ var d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+    d.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="l">Memuatkan… (dikira daripada pesanan sebenar)</div></div>';
+    d.onclick=function(e){ if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d); return d; }
+  var hd=function(t){ return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">'+t+'</b><button class="btn" data-x="1" type="button">✕ Tutup</button></div>'; };
+  var MS={tuntut:'Menunggu tuntutan',menunggu:'Menunggu bayaran',dibayar:'Dibayar',luput:'Luput'};
+  function peserta(id,win){ var d=sheet();
+    A('a_peserta',{id:id}).then(function(x){ if(win){ x.list=x.list.filter(function(p){return p.menang}).sort(function(a,b){return a.menang.i-b.menang.i}); }
+      d.firstChild.innerHTML=hd((win?'🏆 Pemenang: ':'👥 Peserta: ')+esc(x.tajuk))+'<div class="l" style="margin:6px 0">'+x.orang+' peserta · '+x.tiket+' penyertaan · '+esc(ST[x.status]||x.status)+(x.status==='lulus'?' · kiraan semasa (berubah sehingga cabutan)':'')+'</div>'
+       +(x.list.length?x.list.map(function(p){ return '<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+esc(p.nama?String(p.nama).toUpperCase():'(tiada nama)')+'</b>'+(p.menang?' 🏆 hadiah #'+(p.menang.i+1)+' '+rm(p.menang.rm):'')+(p.disekat?' <b style="color:#B42318">⛔</b>':'')+'<div class="l">'+p.tiket+' penyertaan'+(p.percuma?' (termasuk 1 percuma)':'')+' · '+esc(p.phone||'-')+'</div></div><button class="btn" data-pp="'+esc(p.uid)+'" type="button">👤 Profil</button></div>'; }).join(''):'<div class="l">'+(win?'Tiada pemenang.':'Belum ada peserta.')+'</div>');
+      d.firstChild.onclick=function(e){ var b=e.target.closest('[data-pp]'); if(b){ d.remove(); pesertaProfil(b.dataset.pp); } };
+    }).catch(function(e){ d.firstChild.innerHTML=hd('👥 Peserta')+'<div class="l">'+esc(e.message||e)+'</div>'; }); }
+  function pesertaProfil(u){ var d=sheet(), row=function(k,v){ return '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="l">'+k+'</span><b style="text-align:right;word-break:break-word">'+v+'</b></div>'; };
+    A('a_peserta',{uid:u}).then(function(x){ var w=x.who||{}, s=x.stat||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
+      d.firstChild.innerHTML=hd('👤 '+esc(w.nama?String(w.nama).toUpperCase():'Peserta'))+(w.disekat?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
+       +row('Telefon',esc(w.phone||'-'))+row('E-mel',esc(w.email||'-'))+row('Cabutan disertai',(s.ikut||0)+' · '+(s.tiket||0)+' penyertaan')+row('Menang',(s.menang||0)+' kali · '+rm(s.rm))+row('Hadiah sudah dibayar',rm(s.dibayar))
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
+       +'<b>🏆 Kemenangan</b>'+(x.menang.length?x.menang.map(function(m){ return '<div class="l" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>'+esc(m.tajuk)+'</b> · hadiah #'+(m.i+1)+' · <b>'+rm(m.rm)+'</b> · '+esc(MS[m.status]||m.status)+'<br>'+tgl(m.at)+(m.dibayarAt?' · dibayar '+tgl(m.dibayarAt):'')+'</div>'; }).join(''):'<div class="l">-</div>')
+       +'<b style="display:block;margin-top:10px">🎟️ Cabutan disertai (40 terkini)</b>'+(x.ikut.length?x.ikut.map(function(c){ return '<div class="l" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>'+esc(c.tajuk)+'</b> · '+esc(ST[c.status]||c.status)+' · '+c.tiket+' penyertaan'+(c.menang?' · 🏆':'')+'<br>'+tgl(c.mula)+' → '+tgl(c.tamat)+'</div>'; }).join(''):'<div class="l">-</div>');
+    }).catch(function(e){ d.firstChild.innerHTML=hd('👤 Peserta')+'<div class="l">'+esc(e.message||e)+'</div>'; }); }
+  document.addEventListener('click',function(e){ var b=e.target.closest('[data-ps]'); if(b){ e.stopPropagation(); peserta(b.dataset.ps,!!b.dataset.win); return; } var q=e.target.closest('[data-pp]'); if(q&&!q.closest('[style*="position:fixed"]')){ e.stopPropagation(); pesertaProfil(q.dataset.pp); } },true);
+  document.addEventListener('click',function(e){ var b=e.target.closest('[data-org]'); if(b){ e.stopPropagation(); penganjur(b.dataset.org); } },true);
+  function load(){ return A('a_senarai').then(function(r){ D=r;
+    var L=r.list, sum=function(f){return L.filter(f).length};
+    $('sum').innerHTML=[['Semak deposit',sum(function(c){return c.status==='semak'})],['Aktif / akan datang',sum(function(c){return c.status==='lulus'})],['Hadiah perlu bayar',r.bayar.length],['Pemulangan',r.pulang.length]].map(function(k){return '<div class="card"><div class="kpi">'+k[1]+'</div>'+k[0]+'</div>'}).join('');
+    var dep=L.filter(function(c){return c.status==='semak'});
+    $('dep').innerHTML=dep.length?dep.map(function(c){ return '<div class="row" style="cursor:default" data-id="'+esc(c.id)+'"><b>'+esc(c.tajuk)+'</b> · '+(c.jenis==='kedai'?'🏪 ':'🤝 ')+esc(c.orgNama)+'<div class="l">Deposit perlu diterima: <b>'+rm(c.deposit)+'</b> (hadiah '+rm(c.jumlah)+' + caj '+rm(c.caj)+') · ruj penganjur: <b>'+esc(c.ruj)+'</b> · '+tgl(c.resitAt)+'</div><div class="l">'+tgl(c.mula)+' → '+tgl(c.tamat)+' · min '+rm(c.min)+'/penyertaan · '+c.hadiah.length+' pemenang</div>'+
+      '<button class="btn" data-org="'+esc(c.org)+'" type="button">👤 Penganjur</button> <button class="btn" data-a="resit" type="button">Lihat resit</button><div class="im" data-im></div><div class="grid3"><input data-f="ruj" placeholder="Rujukan dalam penyata bank"><input data-f="jum" inputmode="decimal" placeholder="Jumlah diterima (RM)"></div><button class="btn" data-a="sah" type="button">✅ Sahkan deposit</button> <button class="btn" data-a="tolak" type="button">Tolak</button> <button class="btn" data-a="batal" type="button">Batal</button></div>'; }).join(''):'<div class="l">Tiada.</div>';
+    $('bay').innerHTML=r.bayar.length?r.bayar.map(function(x){ return '<div class="row" style="cursor:default" data-k="'+esc(x.k)+'" data-t="bayar"><b>'+rm(x.rm)+'</b> · '+esc(x.tajuk)+' · hadiah #'+(x.i+1)+' <button class="btn" data-pp="'+esc(x.uid)+'" type="button">🏆 Profil pemenang</button><div class="l">Bank semasa tuntutan: '+bank(x.bank)+'</div><div class="l">Bank kini: '+bank(x.bankKini)+'</div>'+(x.qr?'<button class="btn" data-a="qr" type="button">Lihat DuitNow QR</button><div class="im" data-im></div>':'')+'<div class="l">Dituntut '+tgl(x.at)+'</div><input data-f="ruj" placeholder="Rujukan pindahan bank"> <button class="btn" data-a="bayar" type="button">Sudah dibayar</button></div>'; }).join(''):'<div class="l">Tiada.</div>';
+    $('pul').innerHTML=r.pulang.length?r.pulang.map(function(x){ return '<div class="row" style="cursor:default" data-k="'+esc(x.k)+'" data-t="pulang"><b>'+rm(x.rm)+'</b> · '+esc(x.sebab)+'<div class="l">Bank penganjur: '+bank(x.bankKini)+'</div><input data-f="ruj" placeholder="Rujukan pindahan bank"> <button class="btn" data-a="pulang" type="button">Sudah dipulangkan</button></div>'; }).join(''):'<div class="l">Tiada.</div>';
+    $('all').innerHTML=L.length?L.map(function(c){ var d=c.dana||{}; return '<div class="row" style="cursor:default" data-id="'+esc(c.id)+'"><b>'+esc(c.tajuk)+'</b> · '+esc(ST[c.status]||c.status)+' · '+esc(c.orgNama)+'<div class="l">'+tgl(c.mula)+' → '+tgl(c.tamat)+' · deposit '+rm(c.deposit)+' · caj '+rm(c.caj)+(c.dana?' · dibayar '+rm(d.dibayar)+' · dipulang '+rm(d.dipulang):'')+(c.keputusan?' · '+c.keputusan.orang+' peserta / '+c.keputusan.tiket+' penyertaan':'')+'</div><button class="btn" data-org="'+esc(c.org)+'" type="button">👤 Penganjur</button> <button class="btn" data-ps="'+esc(c.id)+'" type="button">👥 Peserta</button>'+(c.status==='selesai'?' <button class="btn" data-ps="'+esc(c.id)+'" data-win="1" type="button">🏆 Pemenang</button>':'')+' <a class="btn" href="cabutan.html?id='+esc(c.id)+'" target="_blank" rel="noopener">Halaman awam</a>'+(c.status==='lulus'?' <button class="btn" data-a="cabut" type="button">Cabut sekarang</button> <button class="btn" data-a="batal" type="button">Batal</button>':'')+'</div>'; }).join(''):'<div class="l">Tiada cabutan.</div>';
+  }).catch(function(e){ $('all').innerHTML='<div class="er">'+esc(e.message)+'</div>'; }); }
+  /* 🎁 E-baucar Hadiah: pembayaran pembeli (nilai + caj 5%) disahkan di sini — jumlah mesti tepat */
+  var EA=function(op,d){ return V.ebaucar(op,d||{}).then(function(r){return r.data}); };
+  function loadEb(){ if(!V.ebaucar) return; EA('on').then(function(r){ if(!r.on){ $('ebCard').style.display='none'; return null; } return EA('a_senarai'); }).then(function(r){ if(!r) return;
+    $('eb').innerHTML=r.list.length?r.list.map(function(x){ return '<div class="row" style="cursor:default" data-eb="'+esc(x.kod)+'"><b>'+rm(x.bayar)+'</b> · '+esc(x.dari)+' → '+esc(x.untuk)+(x.kedai?' · 🏪 '+esc(x.kedai):' · semua kedai')+'<div class="l">Nilai '+rm(x.nilai)+' + caj '+rm(x.caj)+' · ruj pembeli: <b>'+esc(x.ruj)+'</b> · '+tgl(x.at)+'</div><button class="btn" data-e="resit" type="button">Lihat resit</button><div class="im" data-im></div><div class="grid3"><input data-f="ruj" placeholder="Rujukan dalam penyata bank"><input data-f="jum" inputmode="decimal" placeholder="Jumlah diterima (RM)"></div><button class="btn" data-e="sah" type="button">✅ Sahkan bayaran</button> <button class="btn" data-e="tolak" type="button">Tolak</button></div>'; }).join(''):'<div class="l">Tiada.</div>';
+  }).catch(function(e){ $('eb').innerHTML='<div class="er">'+esc(e.message)+'</div>'; }); }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-e]'); if(!b) return; var row=b.closest('[data-eb]'), k=row.dataset.eb, f=function(n){return row.querySelector('[data-f="'+n+'"]').value}, a=b.dataset.e;
+    var done=function(p){ b.disabled=true; p.then(loadEb).catch(function(er){ b.disabled=false; alert(er.message); }); };
+    if(a==='resit') return EA('a_resit',{kod:k}).then(function(r){ row.querySelector('[data-im]').innerHTML=r.img?'<a href="'+esc(r.img)+'" target="_blank" rel="noopener"><img src="'+esc(r.img)+'" alt="resit"></a>':'<span class="l">Tiada gambar. Semak berdasarkan rujukan & penyata bank.</span>'; }).catch(function(er){ alert(er.message); });
+    if(a==='sah') return done(EA('a_sahkan',{kod:k,ruj:f('ruj'),jumlah:+f('jum')}));
+    if(a==='tolak'){ var s=prompt('Sebab resit ditolak (dihantar kepada pembeli):'); if(s) done(EA('a_tolak',{kod:k,nota:s})); }
+  });
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-a]'); if(!b) return; var row=b.closest('.row'), id=row&&row.dataset.id, k=row&&row.dataset.k, f=function(n){var i=row.querySelector('[data-f="'+n+'"]');return i?i.value:''}, a=b.dataset.a;
+    var done=function(p){ b.disabled=true; p.then(load).catch(function(er){ b.disabled=false; alert(er.message); }); };
+    if(a==='resit'||a==='qr') return (a==='resit'?A('a_resit',{id:id}):A('a_qr',{k:k})).then(function(r){ row.querySelector('[data-im]').innerHTML=r.img?'<a href="'+esc(r.img)+'" target="_blank" rel="noopener"><img src="'+esc(r.img)+'" alt="gambar"></a>':'<span class="l">Tiada gambar (Cloudinary belum ditetapkan atau tidak dimuat naik). Semak berdasarkan rujukan & penyata bank.</span>'; }).catch(function(er){ alert(er.message); });
+    if(a==='sah') return done(A('a_sahkan',{id:id,ruj:f('ruj'),jumlah:+f('jum')}));
+    if(a==='tolak'){ var s=prompt('Sebab resit ditolak (dihantar kepada penganjur):'); if(s) done(A('a_tolak',{id:id,sebab:s})); return; }
+    if(a==='batal'){ var s2=prompt('Sebab pembatalan (deposit akan disenaraikan untuk dipulangkan):'); if(s2) done(A('a_batal',{id:id,sebab:s2})); return; }
+    if(a==='cabut'){ if(confirm('Jalankan cabutan sekarang? (hanya dibenarkan 24 jam selepas tamat)')) done(A('a_cabut',{id:id})); return; }
+    if(a==='bayar'||a==='pulang'){ if(confirm('Sahkan wang telah dipindahkan?')) done(A(a==='bayar'?'a_bayar':'a_pulang',{k:k,ruj:f('ruj')})); }
+  });
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load(); loadEb();
+  });
+})();
+</script>
+<script src="mrk-laci-hp.js?v=5"></script><script src="mrk-laci-admin2.js?v=2"></script>
+</body></html>

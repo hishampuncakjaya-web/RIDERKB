@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU · Pengesahan Identiti Rider</title>
+<style>
+:root{--red:#D3122A;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#e6e9f0;--bg:#f6f7fb;--ok:#11643a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:600px;margin:auto;padding-bottom:60px}.hero{background:var(--navy);color:#fff;padding:18px;border-bottom:3px solid var(--red);border-radius:0 0 20px 20px}
+.hero a{color:#fff;text-decoration:none;font-weight:700}.hero h1{margin:8px 0 4px;font-size:23px}.hero p{margin:0;color:#e7cfd3;font-size:13px;line-height:1.5}.c{padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}.card h2{margin:0 0 2px;font-size:17px;display:flex;align-items:center;gap:8px}
+.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#eef1f6;color:var(--navy);font-size:13px;font-weight:900;flex:none}.n.ok{background:var(--ok);color:#fff}
+.mut{color:var(--mut);font-size:12.5px;line-height:1.5}label{display:block;font-weight:700;font-size:13px;margin:12px 0 4px}
+input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;padding:12px;border:1px solid #d5dce6;border-radius:12px;font:inherit;background:#fff}
+.cls{display:flex;flex-wrap:wrap;gap:6px}.cls label{margin:0;font-weight:700;border:1.5px solid #d5dce6;border-radius:999px;padding:7px 12px;display:flex;gap:6px;align-items:center;cursor:pointer}.cls input{margin:0}
+.btn{width:100%;margin-top:14px;border:0;border-radius:12px;padding:13px;font:800 15px system-ui;color:#fff;background:var(--red);cursor:pointer}.btn:disabled{opacity:.5}.btn.gh{background:#fff;color:var(--navy);border:1.5px solid #d5dce6}.btn.wa{background:#128C4A}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.doc{border:1.5px dashed #c9d1dd;border-radius:14px;padding:12px;text-align:center;cursor:pointer;position:relative;min-height:118px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.doc.ok{border-style:solid;border-color:var(--ok);background:#effaf3}.doc b{font-size:13px}.doc .ic{font-size:28px}.doc input{position:absolute;inset:0;opacity:0;cursor:pointer}.doc .st{font-size:12px;font-weight:800;color:var(--mut)}.doc.ok .st{color:var(--ok)}
+.banner{border-radius:14px;padding:14px;margin-bottom:12px;font-weight:700;line-height:1.5}.b-none{background:#fff4e5;color:#7a4a00}.b-sub{background:#eaf2ff;color:#123a7a}.b-ok{background:#e3f6ea;color:var(--ok)}.b-no{background:#fde3e6;color:#9b0d1b}
+.hide{display:none}.msg{margin-top:8px;font-size:13px;font-weight:700}.msg.err{color:#9b0d1b}.msg.ok{color:var(--ok)}.code{font:900 26px ui-monospace,monospace;letter-spacing:4px;color:var(--navy)}
+.pdpa{background:#f8f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.55;color:#334}.pdpa ul{margin:6px 0 0 18px;padding:0}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:13.5px;margin-top:12px}.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+</style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body class="pg-sub">
+<div class="wrap"><header class="hero"><a href="rider.html">‹ Kembali ke app Rider</a><h1>🪪 Pengesahan Identiti Rider</h1>
+<p>Untuk keselamatan pelanggan, peniaga dan Rider sendiri, setiap Rider MYRIDERKU wajib mengesahkan identiti dengan maklumat asli sebelum menerima pesanan.</p></header>
+<main class="c">
+  <div id="msg" class="card mut">Memuatkan…</div>
+  <div id="app" class="hide">
+    <div id="ban" class="banner"></div>
+
+    <div class="card" id="s1"><h2><span class="n" data-n="1">1</span>Maklumat diri</h2>
+      <div class="mut">Mesti sama seperti dalam MyKad anda.</div>
+      <label for="fn">Nama penuh (ikut MyKad)</label><input id="fn" type="text" autocomplete="name" maxlength="80" style="text-transform:uppercase">
+      <label for="ic">No. MyKad</label><input id="ic" type="tel" inputmode="numeric" maxlength="14" placeholder="900101-03-1234">
+      <div class="mut" id="icNote">No. MyKad penuh tidak disimpan. Hanya 4 digit terakhir disimpan untuk rujukan, dan satu kod tersulit untuk mengesan MyKad yang sama didaftar dua kali.</div>
+    </div>
+
+    <div class="card" id="s2"><h2><span class="n" data-n="2">2</span>Lesen & kenderaan</h2>
+      <label>Kelas lesen memandu (pilih semua yang ada)</label><div class="cls" id="cls"></div>
+      <label for="lx">Tarikh tamat lesen</label><input id="lx" type="date">
+      <label for="jk">Jenis kenderaan</label><select id="jk" style="width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:12px;font:inherit;background:#fff"><option value="">— Pilih —</option><option value="Motor">🛵 Motor (lesen B/B1/B2)</option><option value="Kereta">🚗 Kereta (lesen D/DA) — boleh terima job Kereta & job biasa</option></select>
+      <label for="pl">No. plat kenderaan</label><input id="pl" type="text" maxlength="12" placeholder="DAB 1234" style="text-transform:uppercase">
+      <label for="vh">Jenama, model & warna kenderaan</label><input id="vh" type="text" maxlength="60" placeholder="Honda Wave 125 hitam">
+    </div>
+
+    <div class="card" id="s3"><h2><span class="n" data-n="3">3</span>Waris / kontak kecemasan</h2>
+      <div class="mut">Dihubungi hanya jika berlaku kecemasan semasa anda bertugas.</div>
+      <label for="en">Nama</label><input id="en" type="text" maxlength="60">
+      <label for="er">Hubungan</label><input id="er" type="text" maxlength="30" placeholder="Isteri / Ibu / Abang">
+      <label for="ep">No. telefon</label><input id="ep" type="tel" inputmode="tel" maxlength="15" placeholder="0123456789">
+      <button class="btn gh" id="save1" type="button">Simpan maklumat</button><div class="msg" id="m1"></div>
+    </div>
+
+    <div class="card" id="s4"><h2><span class="n" data-n="4">4</span>Gambar dokumen</h2>
+      <div class="mut">Ambil gambar terang, tidak kabur dan semua sudut kelihatan. Gambar disimpan secara <b>peribadi</b>: hanya Pasukan MYRIDERKU boleh melihatnya untuk semakan.</div>
+      <div class="docs" id="docs"></div><div class="msg" id="m2"></div>
+    </div>
+
+    <div class="card" id="s5"><h2><span class="n" data-n="5">5</span>Sahkan nombor telefon</h2>
+      <div class="mut">Tekan butang di bawah. WhatsApp akan dibuka dengan kod pengesahan. Tekan <b>Hantar</b> dalam WhatsApp dari nombor telefon anda sendiri (<span id="myPh"></span>).</div>
+      <div id="codeBox" class="hide" style="margin-top:10px">Kod anda: <span class="code" id="code"></span></div>
+      <button class="btn wa" id="wa" type="button">💬 Sahkan melalui WhatsApp</button><div class="msg" id="m3"></div>
+    </div>
+
+    <div class="card" id="s6"><h2><span class="n">6</span>Media sosial <span class="mut" style="font-weight:700">(pilihan)</span></h2>
+      <div class="mut">Tidak wajib. Jika diisi, ia membantu Pasukan Pengesahan mengenali anda dengan lebih cepat.</div>
+      <label for="fb">Facebook</label><input id="fb" type="url" placeholder="https://www.facebook.com/nama.anda">
+      <label for="tt">TikTok</label><input id="tt" type="text" placeholder="@nama_anda">
+      <label for="ig">Instagram</label><input id="ig" type="text" placeholder="@nama_anda">
+      <button class="btn gh" id="save2" type="button">Simpan media sosial</button><div class="msg" id="m4"></div>
+    </div>
+
+    <div class="card" id="s7"><h2><span class="n">7</span>Persetujuan & hantar</h2>
+      <div class="pdpa"><b>Notis Privasi Pengesahan Identiti</b>
+        <ul>
+          <li>Maklumat dan gambar ini digunakan <b>hanya</b> untuk mengesahkan identiti, kelayakan memandu dan keselamatan perkhidmatan MYRIDERKU.</li>
+          <li>Gambar dokumen disimpan secara peribadi dan hanya boleh dilihat oleh Pasukan MYRIDERKU melalui pautan sementara.</li>
+          <li>No. MyKad penuh tidak disimpan. Maklumat tidak dijual atau dikongsi kepada pihak lain, kecuali jika diwajibkan oleh undang-undang.</li>
+          <li>Jika permohonan ditolak dan tidak dihantar semula dalam 30 hari, gambar dokumen dipadam secara automatik.</li>
+          <li>Untuk mengelakkan penipuan dan akaun berganda, kami merekod ID peranti aplikasi, model telefon dan kod rangkaian yang disulitkan (alamat IP tidak disimpan).</li>
+        <li>Anda boleh meminta untuk melihat, membetulkan atau memadam maklumat anda dengan menghubungi Pasukan Sokongan MYRIDERKU.</li>
+        </ul></div>
+      <label class="chk"><input type="checkbox" id="cs"> Saya mengesahkan semua maklumat dan dokumen adalah asli dan milik saya, dan saya bersetuju dengan notis privasi di atas.</label>
+      <button class="btn" id="go" type="button">Hantar untuk semakan Pasukan Pengesahan</button><div class="msg" id="m5"></div>
+    </div>
+  </div>
+</main></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>(function(){ var c=window.RKB_CFG.firebase; firebase.initializeApp(c); firebase.initializeApp(c,'rider'); window.MYRIDERKU_ROLE='rider'; })();</script>
+<script src="v81-callables.js?v=174"></script>
+<script>
+(function(){
+  var app=firebase.app('rider'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, S=null, busy=false;
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var DOCI={ic:'🪪',selfie:'🤳',license:'🚦',vehicle:'🏍️'}, CAP={ic:'environment',selfie:'user',license:'environment',vehicle:'environment'};
+  var TIP={ic:'Bahagian depan, semua tulisan jelas',selfie:'Wajah anda + MyKad dipegang di sebelah wajah',license:'Lesen fizikal atau MyJPJ, tarikh tamat jelas',vehicle:'Seluruh kenderaan, no. plat jelas dibaca'};
+  var WA=String((window.RKB_CFG&&RKB_CFG.waNumber)||'601139900099').replace(/\D/g,'');
+  function say(id,t,ok){ var m=$(id); m.textContent=t||''; m.className='msg'+(t?(ok?' ok':' err'):''); }
+  function msgOf(e){ return (e&&e.message)||'Tidak berjaya. Cuba lagi.'; }
+  function locked(){ return S&&(S.status==='submitted'||S.status==='approved'); }
+  function draw(){
+    var s=S, st=s.status, b=$('ban');
+    var T={none:['b-none','Lengkapkan semua langkah di bawah dan hantar untuk semakan. Akaun Rider anda diaktifkan selepas Pasukan Pengesahan mengesahkan identiti anda.'],
+      draft:['b-none','Teruskan melengkapkan semua langkah, kemudian tekan "Hantar untuk semakan Pasukan Pengesahan".'],
+      submitted:['b-sub','⏳ Dokumen anda sedang disemak oleh Pasukan Pengesahan. Kami akan maklumkan keputusan. Pasukan Pengesahan mungkin menghubungi anda melalui WhatsApp.'],
+      approved:['b-ok','✅ Identiti anda telah disahkan. Terima kasih!'],
+      rejected:['b-no','Permohonan perlu dibetulkan: '+(s.rejectReason||'')+' — Betulkan bahagian berkaitan dan hantar semula.']}[st]||['b-none',''];
+    if(s.legacy&&st==='none') T=['b-none','Akaun Rider anda sudah aktif. Sila lengkapkan pengesahan identiti untuk kekal aktif dan menepati syarat keselamatan MYRIDERKU.'];
+    b.className='banner '+T[0]; b.textContent=T[1];
+    $('fn').value=$('fn').value||s.fullName||''; $('ic').placeholder=s.icLast4?'Disimpan: ••••••••'+s.icLast4+' (isi semula hanya jika mahu tukar)':'900101-03-1234';
+    $('cls').innerHTML=(s.licClasses||[]).map(function(c){ return '<label><input type="checkbox" value="'+esc(c)+'"'+((s.licenseClass||[]).indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>'; }).join('');
+    $('lx').value=$('lx').value||s.licenseExpiry||''; $('pl').value=$('pl').value||s.plate||''; $('vh').value=$('vh').value||s.vehicle||''; $('jk').value=$('jk').value||s.jenis||'';
+    jkFill(s);
+    var e=s.emergency||{}; $('en').value=$('en').value||e.name||''; $('er').value=$('er').value||e.rel||''; $('ep').value=$('ep').value||e.phone||'';
+    var so=s.social||{}; $('fb').value=$('fb').value||so.fb||''; $('tt').value=$('tt').value||so.tiktok||''; $('ig').value=$('ig').value||so.ig||'';
+    $('docs').innerHTML=Object.keys(s.kinds||{}).map(function(k){ var ok=s.docs&&s.docs[k];
+      return '<div class="doc'+(ok?' ok':'')+'" data-k="'+k+'"><span class="ic">'+DOCI[k]+'</span><b>'+esc(s.kinds[k])+'</b><span class="mut">'+esc(TIP[k])+'</span><span class="st">'+(ok?'✓ Dimuat naik':'Tekan untuk ambil gambar')+'</span>'+
+        (locked()?'':'<input type="file" accept="image/*" capture="'+CAP[k]+'" data-k="'+k+'" aria-label="'+esc(s.kinds[k])+'">')+'</div>'; }).join('');
+    if(s.phone&&s.phone.code){ $('codeBox').classList.remove('hide'); $('code').textContent=s.phone.code; }
+    var done={1:!!(s.fullName&&s.icLast4),2:!!((s.licenseClass||[]).length&&s.licenseExpiry&&s.plate&&s.vehicle&&s.jenis),3:!!(s.emergency&&s.emergency.phone),4:Object.keys(s.docs||{}).every(function(k){return s.docs[k]}),5:!!(s.phone&&s.phone.code)};
+    document.querySelectorAll('.n[data-n]').forEach(function(n){ var ok=done[n.dataset.n]; n.className='n'+(ok?' ok':''); n.textContent=ok?'✓':n.dataset.n; });
+    if(s.consentAt) $('cs').checked=true;
+    var lock=locked(); document.querySelectorAll('#app input,#app button').forEach(function(x){ x.disabled=lock; });
+    $('s7').classList.toggle('hide',lock);
+    if(s.uploadReady===false) say('m2','Muat naik dokumen belum diaktifkan oleh Pasukan MYRIDERKU. Sila hubungi Pasukan Sokongan MYRIDERKU.');
+  }
+  /* 🚗 Rider sudah disahkan: mohon jenis kenderaan (Kereta perlu disahkan Pasukan Pengesahan) */
+  function jkFill(s){
+    var bx=$('jkBox'); if(!bx){ bx=document.createElement('div'); bx.id='jkBox'; bx.className='card'; $('app').insertBefore(bx,$('app').firstChild); }
+    if(!(s.status==='approved'||s.legacy)){ bx.style.display='none'; return; } bx.style.display='';
+    var cur=s.jenisSah||'Motor', m=s.jenisMinta;
+    bx.innerHTML='<b>🚗 Jenis kenderaan disahkan: '+(cur==='Kereta'?'🚗 Kereta':'🛵 Motor')+'</b>'
+      +(m?'<div class="mut" style="margin-top:6px">⏳ Permohonan Kereta ('+esc(m.plate)+' · '+esc(m.model)+') sedang disemak Pasukan Pengesahan.</div>'
+      :cur==='Kereta'?'<div class="mut" style="margin-top:6px">Anda boleh menerima job Kereta dan job biasa.</div><button class="btn gry" type="button" id="jkM" style="margin-top:8px">Tukar ke Motor</button>'
+      :'<div class="mut" style="margin-top:6px">Ada kereta? Mohon untuk menerima job Kereta (bungkusan besar) juga. Lesen kelas D/DA diperlukan.</div><input id="jkP" placeholder="No. plat kereta (cth DAB 1234)" maxlength="12" style="margin-top:8px;text-transform:uppercase"><input id="jkV" placeholder="Jenama, model & warna (cth Perodua Myvi putih)" maxlength="60" style="margin-top:6px"><button class="btn" type="button" id="jkK" style="margin-top:8px">Mohon pengesahan Kereta</button>')
+      +'<div class="mut" id="jkMsg" style="margin-top:6px"></div>';
+    var go=function(d){ V.kyc('jenisMinta',d).then(function(r){ S=r.data; jkFill(S); },function(e){ $('jkMsg').textContent=msgOf(e); }); };
+    if($('jkK')) $('jkK').onclick=function(){ go({jenis:'Kereta',plate:$('jkP').value,model:$('jkV').value}); };
+    if($('jkM')) $('jkM').onclick=function(){ if(confirm('Tukar ke Motor? Anda tidak lagi menerima job Kereta.')) go({jenis:'Motor'}); };
+  }
+  function load(){ return V.kyc('me').then(function(r){ S=r.data; $('msg').classList.add('hide'); $('app').classList.remove('hide'); draw(); }); }
+  function fields(){
+    var d={}, v=function(i){return $(i).value.trim()};
+    if(v('fn')) d.fullName=v('fn'); if(v('ic')) d.ic=v('ic');
+    var cls=[].slice.call(document.querySelectorAll('#cls input:checked')).map(function(x){return x.value}); if(cls.length) d.licenseClass=cls;
+    if(v('lx')) d.licenseExpiry=v('lx'); if(v('pl')) d.plate=v('pl'); if(v('vh')) d.vehicle=v('vh'); if(v('jk')) d.jenis=v('jk');
+    if(v('en')||v('ep')||v('er')) d.emergency={name:v('en'),rel:v('er'),phone:v('ep')};
+    return d;
+  }
+  function saveFields(id){ var d=fields(); d.op='save'; say(id,'Menyimpan…',true);
+    return V.kyc('save',d).then(function(r){ S=r.data; $('ic').value=''; draw(); say(id,'Disimpan ✓',true); return true; },function(e){ say(id,msgOf(e)); return false; }); }
+  $('save1').onclick=function(){ saveFields('m1'); };
+  $('save2').onclick=function(){ say('m4','Menyimpan…',true);
+    V.kyc('save',{social:{fb:$('fb').value.trim(),tiktok:$('tt').value.trim(),ig:$('ig').value.trim()}}).then(function(r){ S=r.data; draw(); say('m4','Disimpan ✓',true); },function(e){ say('m4',msgOf(e)); }); };
+  function shrink(file){ return new Promise(function(res,rej){ var fr=new FileReader(); fr.onerror=rej; fr.onload=function(){ var im=new Image(); im.onerror=function(){ rej(new Error('Fail ini bukan gambar.')); };
+    im.onload=function(){ var k=Math.min(1,1600/Math.max(im.width,im.height)), cv=document.createElement('canvas'); cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k);
+      cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); var q=.85, out=cv.toDataURL('image/jpeg',q); while(out.length>1300000&&q>.4){ q-=.15; out=cv.toDataURL('image/jpeg',q); } res(out); }; im.src=fr.result; }; fr.readAsDataURL(file); }); }
+  $('docs').onchange=function(e){ var inp=e.target.closest('input[type=file]'); if(!inp||!inp.files||!inp.files[0]||busy) return; var k=inp.dataset.k, f=inp.files[0];
+    if(f.size>15*1024*1024){ say('m2','Gambar terlalu besar.'); return; }
+    busy=true; var box=inp.closest('.doc'); box.querySelector('.st').textContent='Memuat naik…'; say('m2','');
+    shrink(f).then(function(img){ return V.kyc('upload',{kind:k,image:img}); }).then(function(r){ S=r.data; draw(); say('m2','Gambar dimuat naik ✓',true); },function(er){ box.querySelector('.st').textContent='Gagal — cuba lagi'; say('m2',msgOf(er)); })
+      .then(function(){ busy=false; }); };
+  $('wa').onclick=function(){ say('m3','Menjana kod…',true);
+    V.kyc('phoneCode').then(function(r){ var d=r.data; $('codeBox').classList.remove('hide'); $('code').textContent=d.code; say('m3','Selepas tekan Hantar dalam WhatsApp, kembali ke halaman ini dan teruskan.',true);
+      S.phone={code:d.code}; draw();
+      location.href='https://wa.me/'+WA+'?text='+encodeURIComponent('Pengesahan Rider MYRIDERKU. Kod saya: '+d.code+'. Nama: '+(S.fullName||'')+'.'); },function(e){ say('m3',msgOf(e)); }); };
+  $('go').onclick=function(){
+    if(!$('cs').checked){ say('m5','Sila tandakan persetujuan dahulu.'); return; }
+    $('go').disabled=true; say('m5','Menyimpan & menghantar…',true);
+    var d=fields(), p=Object.keys(d).length?V.kyc('save',Object.assign({op:'save'},d)).then(function(r){ S=r.data; $('ic').value=''; }):Promise.resolve();
+    p.then(function(){ return V.kyc('submit',{consent:true}); }).then(function(r){ S=r.data; draw(); say('m5',''); scrollTo({top:0,behavior:'smooth'}); },function(e){ say('m5',msgOf(e)); $('go').disabled=false; }); };
+  app.auth().onAuthStateChanged(function(u){
+    if(!u){ $('msg').innerHTML='Sila log masuk di <a href="rider.html">app Rider</a> dahulu.'; return; }
+    app.database().ref('riders/'+u.uid+'/phone').once('value').then(function(s){ $('myPh').textContent=s.val()||'nombor anda'; }).catch(function(){});
+    load().catch(function(e){ $('msg').textContent=msgOf(e); });
+  });
+})();
+</script>
+<script src="mrk-lembut.js?v=1" defer></script>
+</body></html>

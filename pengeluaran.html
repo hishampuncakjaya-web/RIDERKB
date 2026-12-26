@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU · Pengeluaran Wallet</title>
+<style>
+:root{--red:#D3122A;--gold:#D3122A;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#e6e9f0;--bg:#f6f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:560px;margin:auto;padding-bottom:40px}.hero{background:var(--navy);color:#fff;padding:18px;border-bottom:3px solid var(--gold);border-radius:0 0 20px 20px}
+.hero a{color:#fff;text-decoration:none;font-weight:700}.hero h1{margin:8px 0 2px;font-size:23px}.c{padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}.mut{color:var(--mut);font-size:12px}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;font:inherit}
+.btn{width:100%;margin-top:14px;border:0;border-radius:12px;padding:13px;font:800 15px system-ui;color:#fff;background:var(--red);cursor:pointer}.btn:disabled{opacity:.5}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}.hide{display:none}.big{font-size:28px;font-weight:900;color:var(--navy)}
+</style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body class="pg-sub">
+<div class="wrap"><header class="hero"><a id="back" href="customer.html">‹ Kembali</a><h1>Pengeluaran Wallet</h1><div class="mut" style="color:#cbd5e1" id="sub"></div></header>
+<main class="c">
+  <div id="msg" class="card mut">Memuatkan…</div>
+  <div id="app" class="hide">
+    <div class="card"><div class="mut">BAKI WALLET</div><div class="big" id="bal">RM0.00</div><div class="mut" id="balNote"></div></div>
+    <div class="card"><b>Mohon pengeluaran</b>
+      <label for="amt">Amaun (RM)</label><input id="amt" type="number" min="1" step="0.01" inputmode="decimal">
+      <label>Dibayar ke akaun bank</label><div id="bankBox" class="mut">Memuatkan maklumat bank…</div>
+      <div class="mut" style="margin-top:8px">Caj pemindahan (jika ada) ditanggung pemohon dan ditolak daripada amaun. Amaun ditahan serta-merta dan dipulangkan jika permohonan ditolak. Bayaran diproses selepas kelulusan Pasukan Pengesahan.</div>
+      <button class="btn" id="go" type="button">Hantar permohonan</button><div class="mut" id="res" style="margin-top:8px"></div></div>
+    <div class="card"><b>Sejarah pengeluaran</b><table><thead><tr><th>Tarikh</th><th>Amaun</th><th>Bersih</th><th>Status</th></tr></thead><tbody id="hist"></tbody></table></div>
+  </div>
+</main></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function(){ /* ?as=rider|vendor|mentor ; mentor guna sesi app Customer lalai, atau ?as=mentor&app=rider|vendor */
+  var q=location.search, as=(/[?&]as=(rider|vendor|mentor)\b/.exec(q)||[])[1]||'rider', ap=as==='mentor'?((/[?&]app=(rider|vendor)\b/.exec(q)||[])[1]||null):as, c=window.RKB_CFG.firebase;
+  firebase.initializeApp(c); if(ap){ firebase.initializeApp(c,ap); window.MYRIDERKU_ROLE=ap; }
+  window.__as=as; window.__ap=ap;
+})();
+</script>
+<script src="v81-callables.js?v=174"></script>
+<script>
+(function(){
+  var as=window.__as, ap=window.__ap, app=ap?firebase.app(ap):firebase.app(), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
+  var rm=function(n){return 'RM'+(+n||0).toFixed(2)}, esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var NODE={rider:'riders/',vendor:'vendors/',mentor:'pembimbing/'}[as], ST={requested:'Menunggu',approved:'Diluluskan',paid:'Dibayar',rejected:'Ditolak'};
+  $('back').href=as==='mentor'?(ap?'pembimbing.html?as='+ap:'pembimbing.html'):as+'.html'; $('sub').textContent={rider:'Akaun Rider',vendor:'Akaun Vendor',mentor:'Wallet Affiliate'}[as];
+  var BANK=null, BST={pending:'⏳ Sedang disemak oleh Pasukan Pengesahan',verified:'✅ Disahkan',rejected:'❌ Ditolak'};
+  function loadBank(){ var href='bank.html?as='+as+(as==='mentor'&&ap?'&app='+ap:'')+'&from=pengeluaran';
+    V.bankGet().then(function(r){ BANK=r.data||{}; var b=BANK;
+      $('bankBox').innerHTML=!b.has?'Belum ada maklumat bank. <a href="'+esc(href)+'"><b>Isi Maklumat Bank</b></a> sebelum membuat pengeluaran.'
+        :'<b>'+esc(b.bankName)+' '+esc(b.account)+'</b> · '+esc(b.accountName)+'<br>'+esc(BST[b.status]||b.status)+(b.note?' — '+esc(b.note):'')+' · <a href="'+esc(href)+'">Kemas kini</a>';
+      $('go').disabled=b.status!=='verified'; })
+     .catch(function(e){ $('bankBox').textContent=(e&&e.message)||'Maklumat bank tidak dapat dimuatkan.'; }); }
+  function load(u){
+    loadBank();
+    db.ref(NODE+u.uid).once('value').then(function(s){ var n=s.val()||{}; $('msg').classList.add('hide'); $('app').classList.remove('hide');
+      $('bal').textContent=rm(n.wallet); $('balNote').textContent=(+n.walletReserved>0?'Ditahan untuk COD aktif: '+rm(n.walletReserved)+'. ':'')+(as==='rider'?'Baki minimum COD dikekalkan.':''); })
+     .catch(function(){ $('msg').textContent='Tidak dapat membaca akaun.'; });
+    db.ref('withdrawals').orderByChild('uid').equalTo(u.uid).limitToLast(50).once('value').then(function(s){ var v=s.val()||{};
+      $('hist').innerHTML=Object.keys(v).reverse().map(function(k){var w=v[k];return '<tr><td>'+new Date(w.createdAt).toLocaleDateString('ms-MY')+'</td><td>'+rm(w.amountSen/100)+'</td><td>'+rm(w.netSen/100)+'</td><td>'+esc(ST[w.status]||w.status)+'</td></tr>'}).join('')||'<tr><td colspan="4" class="mut">Tiada rekod.</td></tr>'; })
+     .catch(function(){ $('hist').innerHTML='<tr><td colspan="4" class="mut">Sejarah tidak tersedia.</td></tr>'; });
+  }
+  $('go').onclick=function(){ var p={role:as,amount:+$('amt').value};
+    if(!BANK||BANK.status!=='verified'){ $('res').textContent='Maklumat Bank perlu disahkan oleh Pasukan Pengesahan dahulu.'; return; }
+    if(!confirm('Mohon pengeluaran '+rm(p.amount)+' ke '+BANK.bankName+' '+BANK.account+'?')) return; $('go').disabled=true; $('res').textContent='Menghantar…';
+    V.withdrawRequest(p).then(function(r){ var d=r.data; $('res').textContent='Permohonan diterima. Bersih '+rm(d.net)+' (caj '+rm(d.fee)+').'; load(app.auth().currentUser); })
+     .catch(function(e){ $('res').textContent=(e&&e.message)||'Tidak berjaya.'; }).then(function(){ $('go').disabled=!(BANK&&BANK.status==='verified'); }); };
+  app.auth().onAuthStateChanged(function(u){ if(u) return load(u); $('msg').innerHTML='Sila log masuk dahulu di <a href="'+esc(ap?ap+'.html':'customer.html')+'">app</a>.'; });
+})();
+</script>
+<script src="mrk-lembut.js?v=1" defer></script>
+</body></html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',pasar:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MYRIDERKU | Peta Permintaan Rider</title>
+<meta name="theme-color" content="#0F1E3D">
+<script src="theme.js?v=mg"></script>
+<link rel="icon" type="image/png" href="icon-rider-v5-192.png">
+<link rel="stylesheet" href="theme.css?v=mg-mg2">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+html body.pg-pt{margin:0;min-height:100vh;background:#F2F4F8!important;color:#162033!important;font:15px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#pt{max-width:600px;margin:0 auto;padding:0 0 40px}#pt *{box-sizing:border-box}
+.pt-hero{background:linear-gradient(150deg,#1E3A8A,#0F1E3D 65%,#2A0A12);color:#fff;padding:18px 16px 22px;border-radius:0 0 26px 26px}
+.pt-hero a{color:#C7D7FF!important;text-decoration:none;font-weight:700;font-size:13px}.pt-hero h1{margin:10px 0 4px;font-size:24px;color:#fff!important}.pt-hero p{margin:0;color:#DCE6FF!important;font-size:14px;line-height:1.45}
+.pt-pad{padding:14px}
+.pt-me{background:#fff;border-radius:16px;padding:12px 14px;font-size:14px;box-shadow:0 4px 14px rgba(15,30,61,.06);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.pt-me button{border:0;background:#EEF2FF;color:#1E3A8A;font:inherit;font-weight:800;border-radius:10px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+#ptMap{height:300px;border-radius:18px;margin-top:12px;overflow:hidden;background:#E5E9F2;box-shadow:0 4px 14px rgba(15,30,61,.08)}
+.pt-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:#55627A;margin:8px 2px 0}
+.pt-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.pt-a{background:#fff;border-radius:18px;padding:13px 14px;margin-top:10px;box-shadow:0 4px 14px rgba(15,30,61,.06);border-left:5px solid #CBD2DF}
+.pt-a.panas{border-left-color:#DC2626}.pt-a.sibuk{border-left-color:#F59E0B}.pt-a.tenang{border-left-color:#16A34A}
+.pt-a h3{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pt-lv{font-size:12px;font-weight:900;border-radius:999px;padding:3px 9px;white-space:nowrap;background:#EEF0F4;color:#55627A}
+.pt-lv.panas{background:#FEE2E2;color:#B91C1C}.pt-lv.sibuk{background:#FEF3C7;color:#92400E}.pt-lv.tenang{background:#DCFCE7;color:#166534}
+.pt-n{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.pt-n div{background:#F5F7FB;border-radius:12px;padding:8px 6px;text-align:center}
+.pt-n b{display:block;font-size:19px}.pt-n span{font-size:11.5px;color:#6B7690}
+.pt-h{font-size:13px;color:#55627A;margin-top:8px;line-height:1.5}.pt-h b{color:#162033}
+.pt-go{display:inline-block;margin-top:8px;font-weight:800;color:#1E3A8A!important;text-decoration:none;font-size:13.5px}
+.pt-mut{color:#6B7690;font-size:12.5px;line-height:1.5;margin-top:12px}
+.pt-me-mk{width:16px;height:16px;border-radius:50%;background:#1E3A8A;border:3px solid #fff;box-shadow:0 0 0 2px #1E3A8A}
+</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head>
+<body class="pg-pt">
+<main id="pt"><div class="pt-hero"><a href="rider.html">‹ App Rider</a><h1>🗺️ Peta Permintaan</h1><p>Tunggu job di tempat sunyi membazir masa dan minyak. Ini kawasan yang sedang perlukan rider, dikira daripada pesanan sebenar — dikemas kini setiap minit.</p></div>
+<div class="pt-pad" id="ptB"><div class="pt-mut">Memuatkan…</div></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js?v=113-mg"></script>
+<script src="v81-callables.js?v=174"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* Peta Permintaan Rider — data agregat sebenar dari callable petaRider (tiada alamat/nama). Tiada harga surge. */
+(function(){
+  'use strict';
+  var $=function(s){return document.querySelector(s)}, B=$('#ptB'), map=null, layer=null, timer=null, first=true;
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var COL={panas:'#DC2626',sibuk:'#F59E0B',tenang:'#16A34A',sunyi:'#9AA3B5'};
+  var jam=function(h){var x=((h+11)%12)+1;return x+(h<12?' pagi':h<14?' tengah hari':h<19?' petang':' malam')};
+  var bil=function(n){return n>=1?('~'+(Math.round(n*10)/10)):n>0?'kurang 1':'0'};
+  function render(d){
+    var me=d.me, mine=me&&me.area, h='';
+    h+='<div class="pt-me"><span>'+(me?(me.online&&me.fresh?'🟢 Anda online':'⚪ Anda offline / lokasi lama')+(mine?' · berhampiran <b>'+esc((d.areas.find(function(a){return a.k===mine})||{}).n||'')+'</b>':''):'Hidupkan <b>online</b> & lokasi di app Rider untuk melihat jarak anda.')+'</span><button type="button" id="ptRef">🔄 Muat semula</button></div>';
+    h+='<div id="ptMap"></div><div class="pt-leg"><span><i style="background:#DC2626"></i>Perlukan rider</span><span><i style="background:#F59E0B"></i>Sibuk</span><span><i style="background:#16A34A"></i>Tenang</span><span><i style="background:#9AA3B5"></i>Sunyi</span></div>';
+    h+=d.areas.map(function(a){
+      var tips=[];
+      tips.push('Biasanya <b>'+bil(a.usual)+'</b> hantaran sejam pada waktu ini');
+      if(a.soon) tips.push('⏫ Dijangka lebih sibuk dalam sejam');
+      if(a.peakHour!=null) tips.push('Waktu paling sibuk: <b>'+jam(a.peakHour)+'</b>');
+      return '<div class="pt-a '+a.lv+'" data-k="'+esc(a.k)+'"><h3><span>'+esc(a.n)+(a.k===mine?' <small style="color:#1E3A8A">· anda di sini</small>':'')+'</span><span class="pt-lv '+a.lv+'">'+esc(a.lvN)+'</span></h3>'
+        +'<div class="pt-n"><div><b>'+a.waiting+'</b><span>Menunggu rider</span></div><div><b>'+a.active+'</b><span>Sedang dihantar</span></div><div><b>'+a.riders+'</b><span>Rider online</span></div></div>'
+        +'<div class="pt-h">'+tips.join(' · ')+(a.km!=null?' · <b>'+a.km+' km</b> dari anda':'')+'</div>'
+        +'<a class="pt-go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+a.lat+','+a.lng+'">🧭 Navigasi ke kawasan</a></div>';
+    }).join('');
+    h+='<div class="pt-mut">ℹ️ '+esc(d.note)+' Dikira pada '+new Date(d.at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+'.</div>';
+    B.innerHTML=h; $('#ptRef').onclick=function(){load()};
+    drawMap(d);
+  }
+  function drawMap(d){
+    if(!window.L) { $('#ptMap').style.display='none'; return; }
+    if(map){ map.remove(); map=null; }
+    map=L.map('ptMap',{zoomControl:true,attributionControl:true});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);
+    var pts=[];
+    d.areas.forEach(function(a){
+      var c=L.circle([a.lat,a.lng],{radius:(a.r||3)*1000,color:COL[a.lv],weight:2,fillColor:COL[a.lv],fillOpacity:a.lv==='sunyi'?0.12:0.28}).addTo(map);
+      c.bindTooltip(a.n+' · '+a.lvN+(a.waiting?' · '+a.waiting+' menunggu':''),{direction:'top'});
+      c.on('click',function(){ var el=document.querySelector('.pt-a[data-k="'+a.k+'"]'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); });
+      pts.push([a.lat,a.lng]);
+    });
+    if(d.me){ L.marker([d.me.lat,d.me.lng],{icon:L.divIcon({className:'',html:'<div class="pt-me-mk"></div>',iconSize:[16,16]})}).addTo(map).bindTooltip('Anda'); pts.push([d.me.lat,d.me.lng]); }
+    if(pts.length) map.fitBounds(pts,{padding:[30,30],maxZoom:13}); else map.setView([6.12,102.24],11);
+  }
+  function load(){
+    return MYRIDERKU_V81.petaRider({}).then(function(r){ render(r.data); first=false; },function(e){
+      B.innerHTML='<div class="pt-a"><b>'+esc(e.message||'Tidak dapat memuatkan peta.')+'</b><div class="pt-mut"><a class="pt-go" href="rider.html">‹ Kembali ke App Rider</a></div></div>'; clearInterval(timer); });
+  }
+  function start(){ load().then(function(){ clearInterval(timer); timer=setInterval(function(){ if(!document.hidden) load(); },60000); }); }
+  var done=false;
+  RKB.auth.onAuthStateChanged(function(u){ if(done) return; if(!u||u.isAnonymous){ B.innerHTML='<div class="pt-a"><b>Log masuk di App Rider dahulu.</b><div class="pt-mut"><a class="pt-go" href="rider.html">‹ Ke App Rider</a></div></div>'; return; } done=true; start(); });
+})();
+</script>
+</body>
+</html>

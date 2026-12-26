@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin-
+Disallow: /a/
+Disallow: /pengeluaran.html
+Disallow: /bayaran.html
+Disallow: /bank.html
+Disallow: /resit.html
+
+Sitemap: https://riderkb-fe7e1.web.app/sitemap.xml

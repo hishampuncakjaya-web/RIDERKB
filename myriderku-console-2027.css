@@ -1,0 +1,47 @@
+/* MYRIDERKU Konsol Admin 2027 — gaya bersama untuk Kewangan, AI & Prestasi, Kunci Ciri, Komuniti. Visual sahaja. */
+body.mrk-console{--ink:#1F1A1C;--mut:#7A6A6E;--line:#EDE3DE;--bg:#F6F2EE;--navy:#4A0B13;background:#F6F2EE!important;color:#1F1A1C;font:14.5px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body.mrk-console header{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,#4A0B13 0%,#22050A 100%)!important;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 18px 12px!important;border-bottom:2px solid #E9B949!important;box-shadow:0 8px 24px rgba(34,5,10,.18);gap:12px;flex-wrap:wrap}
+body.mrk-console header a{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700;color:#fff}
+body.mrk-console header a:hover{background:rgba(255,255,255,.18)}
+body.mrk-console header b,body.mrk-console header strong,body.mrk-console header span{font-weight:800;letter-spacing:.1px}
+body.mrk-console main{max-width:1100px;padding:18px 16px 40px!important}
+body.mrk-console .card{background:#fff!important;border:1px solid var(--line)!important;border-radius:20px!important;padding:18px!important;margin-bottom:16px!important;box-shadow:0 1px 2px rgba(34,5,10,.04),0 10px 28px rgba(34,5,10,.06)}
+body.mrk-console h2{font-size:17px!important;font-weight:800!important;letter-spacing:-.2px;color:#22050A!important;margin:0 0 12px!important;line-height:1.3}
+body.mrk-console h2 img{width:30px!important;height:30px!important;border-radius:9px;background:#FDECEE;padding:4px}
+body.mrk-console .mut{color:var(--mut)!important;font-size:13px!important;line-height:1.55}
+body.mrk-console .warn{background:#FFF9EC!important;border:1px solid #F1DDA6!important;border-left:4px solid #E9B949!important;border-radius:14px!important;padding:12px 14px!important;font-size:13px!important;line-height:1.65!important;color:#3D2E1F}
+body.mrk-console code{background:#F5EEEA!important;color:#6B0F1B;border-radius:6px;padding:1px 6px;font-size:12.5px}
+/* Butang */
+body.mrk-console .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:12px!important;padding:9px 15px!important;font:700 13.5px Inter,system-ui,sans-serif!important;background:linear-gradient(135deg,#6B0F1B,#4A0B13)!important;color:#fff!important;box-shadow:0 4px 12px rgba(74,11,19,.18);transition:transform .12s,box-shadow .12s;margin:3px!important}
+body.mrk-console .btn:active{transform:scale(.97)}
+body.mrk-console .btn.r{background:linear-gradient(135deg,#E8333F,#B10F22)!important;box-shadow:0 4px 12px rgba(211,18,42,.25)}
+body.mrk-console .btn.g{background:linear-gradient(135deg,#F2CB6B,#E9B949)!important;color:#22050A!important;box-shadow:0 4px 12px rgba(233,185,73,.3)}
+body.mrk-console .btn:disabled{opacity:.45;box-shadow:none}
+/* Borang */
+body.mrk-console input:not([type=checkbox]):not([type=radio]),body.mrk-console select,body.mrk-console textarea{width:100%;min-height:44px;padding:10px 12px!important;border:1px solid #E2D6D1!important;border-radius:12px!important;background:#fff;font:14.5px Inter,system-ui,sans-serif!important;color:#1F1A1C;transition:border-color .15s,box-shadow .15s}
+body.mrk-console input:focus,body.mrk-console select:focus,body.mrk-console textarea:focus{outline:0;border-color:#D3122A!important;box-shadow:0 0 0 3px rgba(211,18,42,.14)}
+body.mrk-console .fm{gap:14px!important}
+body.mrk-console .fm label,body.mrk-console label{font-size:12.5px;font-weight:700;color:#5A4A4E}
+body.mrk-console input[type=checkbox],body.mrk-console input[type=radio]{accent-color:#D3122A;width:18px;height:18px;vertical-align:-3px}
+/* Kad nilai */
+body.mrk-console .kv{gap:10px!important}
+body.mrk-console .kv div{background:#FBF8F6;border:1px solid var(--line)!important;border-radius:14px!important;padding:12px 14px!important}
+body.mrk-console .kv b{font-size:20px!important;font-weight:800;color:#22050A!important;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+/* Jadual */
+body.mrk-console table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:14px;font-size:13.5px!important}
+body.mrk-console table>thead,body.mrk-console table>tbody{display:table;width:100%;border-collapse:collapse}
+body.mrk-console th{background:#FAF6F3;color:#7A6A6E;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;padding:10px!important;border-bottom:1px solid var(--line)!important}
+body.mrk-console td{padding:10px!important;border-bottom:1px solid #F3ECE8!important}
+body.mrk-console tr:last-child td{border-bottom:0!important}
+body.mrk-console tbody tr:hover td{background:#FFFBF9}
+/* Suis ciri, item, pil */
+body.mrk-console .sw{background:#fff;border:1px solid var(--line)!important;border-radius:16px!important;padding:14px 16px!important;margin-bottom:10px!important}
+body.mrk-console .sw h3{font-size:15px!important;font-weight:800;color:#22050A!important}
+body.mrk-console .it{border:1px solid var(--line)!important;border-radius:16px!important;padding:12px 14px!important;background:#fff}
+body.mrk-console .pill{font:800 11px Inter,system-ui,sans-serif!important;padding:4px 10px!important;letter-spacing:.2px}
+body.mrk-console .p-lock{background:#F3ECE8!important;color:#7A6A6E!important}
+body.mrk-console .p-soon{background:#FBF1D9!important;color:#8A6200!important}
+body.mrk-console details>summary{cursor:pointer;font-weight:700;color:#4A0B13}
+@media(max-width:520px){body.mrk-console main{padding:14px 12px 32px!important}body.mrk-console .card{padding:15px!important;border-radius:18px!important}}
+body.mrk-console main a:not(.btn){color:#B10F22;font-weight:700;text-decoration-thickness:1.5px;text-underline-offset:2px}
+body.mrk-console #gate{background:#FFF7F2!important;border-style:dashed!important;color:#5A4A4E}

@@ -1,0 +1,22 @@
+✅ STATIK: 228 kunci t('…') literal wujud dalam BM
+✅ STATIK: liputan en (273 kunci BM)
+✅ STATIK: liputan zh (273 kunci BM)
+✅ STATIK: liputan ta (273 kunci BM)
+✅ STATIK: placeholder {n}/{s}/{d} sama dalam semua bahasa
+✅ STATIK: tiada teks BM berkod keras yang kelihatan di luar t() (kecuali senarai dibenarkan)
+✅ RUNTIME ms: html lang, teks login, ralat log masuk & FAQ ikut bahasa
+✅ RUNTIME en: html lang, teks login, ralat log masuk & FAQ ikut bahasa
+✅ RUNTIME zh: html lang, teks login, ralat log masuk & FAQ ikut bahasa
+✅ RUNTIME ta: html lang, teks login, ralat log masuk & FAQ ikut bahasa
+✅ FALLBACK en: kunci dipadam semasa runtime → teks BM (bukan nama kunci)
+✅ FALLBACK zh: kunci dipadam semasa runtime → teks BM (bukan nama kunci)
+✅ FALLBACK ta: kunci dipadam semasa runtime → teks BM (bukan nama kunci)
+✅ FALLBACK: kunci tiada dalam semua bahasa → nama kunci (tiada ranap)
+✅ FALLBACK: myr.lang="xx" → BM
+✅ FALLBACK: myr.lang="__proto__" → BM
+✅ FALLBACK: myr.lang="constructor" → BM
+✅ FALLBACK: myr.lang=123 → BM
+✅ FALLBACK: myr.lang=null → BM
+✅ RUNTIME: tukar bahasa melalui butang login berkuat kuasa serta-merta & disimpan
+
+20/20 PASS

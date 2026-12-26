@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Akademi Rider</title>
+<style>
+:root{--red:#D3122A;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#e3e7ef;--bg:#f4f6fa;--ok:#11643a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--red);gap:10px}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy)}h3{margin:14px 0 6px;font-size:14px;color:var(--navy)}
+.mut{color:var(--mut);font-size:12px}.hide{display:none}
+.btn{border:0;border-radius:9px;padding:9px 13px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px;text-decoration:none;display:inline-block}.btn.r{background:var(--red)}.btn.g{background:var(--ok)}.btn.w{background:#fff;color:var(--navy);border:1.5px solid #d5dce6}.btn:disabled{opacity:.4}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1.5px solid #d5dce6;background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;color:var(--navy)}.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff}.row:hover{border-color:var(--navy)}.row .g{flex:1;min-width:0}.row b{font-size:15px}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;background:#eef1f6;color:#334;margin:0 4px 2px 0}.chip.bad{background:#fde3e6;color:#9b0d1b}.chip.ok{background:#e3f6ea;color:var(--ok)}.chip.w{background:#fff4e5;color:#7a4a00}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.kv{border:1px solid var(--line);border-radius:10px;padding:9px 11px;line-height:1.5}.kv span{display:block;font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.03em}.kv b{font-size:14px;word-break:break-word}
+.imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.imgs figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f8f9fc}.imgs img{width:100%;height:230px;object-fit:contain;background:#111;display:block;cursor:zoom-in}.imgs figcaption{padding:7px 9px;font-weight:800;font-size:12.5px}.imgs .none{height:230px;display:grid;place-items:center;color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-weight:700}.chk input{width:22px;height:22px;flex:none}
+.warn{background:#fde3e6;border:1px solid #f3b8c0;border-radius:10px;padding:10px 12px;color:#7a0d18;font-weight:700;line-height:1.5;margin:8px 0}
+textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;padding:10px;font:inherit}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:50}#zoom img{max-width:96vw;max-height:94vh}
+.dim{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0}.dim b{color:var(--navy)}.qa{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;line-height:1.5}.qa .lv{font-size:11px;font-weight:800;color:var(--red)}.why{background:#f8f9fc;border-radius:8px;padding:8px;margin-top:4px;font-style:italic}
+</style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-console-2027.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>🎓 Akademi Rider</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="card"><h2>Calon</h2>
+      <div class="tabs" id="tabs"><button data-s="submitted" class="on">Menunggu semakan</button><button data-s="passed">Lulus</button><button data-s="rejected">Perlu cuba semula</button></div>
+      <div id="list" class="mut">Memuatkan…</div>
+      <div class="mut" style="margin-top:8px">Skor & cadangan hanya panduan. Keputusan akhir dibuat oleh Admin. Tiada penilaian personaliti/psikologi.</div>
+    </div>
+    <div class="card hide" id="det"></div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=174"></script>
+<script>
+(function(){
+  var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, cur='submitted', D=null;
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var dt=function(t){return t?new Date(t).toLocaleString('ms-MY'):'—'}, err=function(e){alert((e&&e.message)||'Ralat')};
+  var RC={'Disyorkan':'ok','Semak teliti':'w','Tidak disyorkan':'bad'};
+  function load(){ $('list').textContent='Memuatkan…';
+    V.akademi('adminList',{status:cur}).then(function(r){ var L=r.data.list||[];
+      $('list').innerHTML=L.length?L.map(function(x){ return '<div class="row" data-u="'+esc(x.uid)+'"><div class="g"><b>'+esc(x.name||'Calon')+'</b><div class="mut">'+dt(x.submittedAt)+' · cubaan '+x.tries+'</div></div>'
+        +(x.avg!=null?'<span class="chip">'+x.avg+'/5</span>':'')+(x.rec?'<span class="chip '+(RC[x.rec]||'')+'">'+esc(x.rec)+'</span>':'')+(x.flags?'<span class="chip bad">⚑ '+x.flags+'</span>':'')+'</div>'; }).join(''):'<div class="mut">Tiada calon.</div>';
+    },err); }
+  function open(uid){ V.akademi('adminGet',{uid:uid}).then(function(r){ var d=D=r.data, s=d.score||{dims:{},flags:[]}, a=d.ai;
+    var h='<h2>'+esc(d.name||'Calon')+' <span class="chip">'+esc(d.status)+'</span></h2><div class="mut">Dihantar '+dt(d.submittedAt)+' · cubaan '+d.tries+'</div>';
+    h+='<h3>Skor automatik (rubrik sama untuk semua calon)</h3>'+Object.keys(d.dims).map(function(k){ var v=s.dims[k]; return '<div class="dim"><span>'+esc(d.dims[k])+'</span><b>'+(v!=null?'★'.repeat(v)+'☆'.repeat(5-v):'—')+'</b></div>'; }).join('')
+      +'<div style="margin-top:8px"><b>Purata '+(s.avg||'-')+'/5</b> · <span class="chip '+(RC[s.rec]||'')+'">'+esc(s.rec||'-')+'</span></div>'
+      +((s.flags||[]).length?'<div class="warn">⚑ '+s.flags.map(esc).join('<br>⚑ ')+'</div>':'');
+    h+=a?'<h3>Rumusan AI (panduan sahaja)</h3><div class="qa">'+esc(a.ringkasan)+(a.kekuatan&&a.kekuatan.length?'<br><b>Kekuatan:</b> '+a.kekuatan.map(esc).join('; '):'')+(a.perhatian&&a.perhatian.length?'<br><b>Perhatian:</b> '+a.perhatian.map(esc).join('; '):'')+(a.bukti&&a.bukti.length?'<br><b>Bukti:</b> “'+a.bukti.map(esc).join('”, “')+'”':'')+'</div>':'<div class="mut" style="margin-top:8px">Rumusan AI tidak tersedia (AI tidak aktif) — semak jawapan di bawah.</div>';
+    h+='<h3>Jawapan calon</h3>'+d.items.map(function(q,i){ return '<div class="qa"><div class="lv">'+esc(q.lv)+'</div><b>'+(i+1)+'. '+esc(q.q)+'</b><div>➜ '+esc(q.pick||'-')+'</div><div class="why">'+esc(q.why)+'</div><div style="margin-top:8px"><b>Bagaimana jika:</b> '+esc(q.fuQ)+'</div><div>➜ '+esc(q.fuPick||'-')+'</div><div class="why">'+esc(q.fuWhy)+'</div></div>'; }).join('');
+    if(d.status==='submitted') h+='<h3>Keputusan</h3><textarea id="nt" placeholder="Maklum balas kepada calon (wajib jika minta cuba semula)"></textarea><div><button class="btn g" id="ok" type="button">✅ Lulus</button><button class="btn r" id="no" type="button">↺ Minta cuba semula</button></div>';
+    else if(d.note) h+='<div class="mut">Nota: '+esc(d.note)+'</div>';
+    $('det').innerHTML=h; $('det').classList.remove('hide'); $('det').scrollIntoView({behavior:'smooth'});
+    if($('ok')){ $('ok').onclick=function(){ decide(true); }; $('no').onclick=function(){ decide(false); }; }
+  },err); }
+  function decide(pass){ V.akademi('adminDecide',{uid:D.uid,pass:pass,note:$('nt').value}).then(function(){ $('det').classList.add('hide'); load(); },err); }
+  $('tabs').onclick=function(e){ var b=e.target.closest('[data-s]'); if(!b) return; cur=b.getAttribute('data-s'); Array.prototype.forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); }); load(); };
+  $('list').onclick=function(e){ var r=e.target.closest('[data-u]'); if(r) open(r.getAttribute('data-u')); };
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+    var q=/[?&]uid=([A-Za-z0-9_-]{1,128})/.exec(location.search); if(q) open(q[1]);
+  });
+})();
+</script>
+<script src="mrk-laci-hp.js?v=5"></script><script src="mrk-laci-admin2.js?v=2"></script>
+</body></html>

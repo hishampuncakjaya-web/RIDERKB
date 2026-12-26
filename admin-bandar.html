@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Pusat Pelancaran Bandar</title>
+<style>
+:root{--red:#D3122A;--gold:#D3122A;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#e3e7ef;--bg:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:900px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy);display:flex;align-items:center;gap:8px}h2 img{width:34px;height:34px}
+.mut{color:var(--mut);font-size:12px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}
+.btn{border:0;border-radius:9px;padding:9px 13px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px}.btn.r{background:var(--red)}.btn.g{background:var(--gold);color:#1b1300}.btn:disabled{opacity:.4}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}.kv div{border:1px solid var(--line);border-radius:10px;padding:9px}.kv b{display:block;font-size:16px;color:var(--navy);word-break:break-all}
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.fm label{font-size:12px;font-weight:700;color:var(--mut)}.fm input,.fm select{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;font:inherit;margin-top:3px}
+.warn{background:#fff7e0;border:1px solid #efd27f;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6}.on{color:#11683a;font-weight:800}.off{color:var(--red);font-weight:800}.hide{display:none}
+.roles label{margin-right:14px;font-weight:700}
+code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
+.sw{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:9px}
+.sw h3{margin:0 0 3px;font-size:14.5px;color:var(--navy)}.pill{display:inline-block;font:800 11px system-ui;border-radius:20px;padding:3px 9px;margin-left:6px;vertical-align:middle}
+.p-on{background:#e3f6ea;color:#11683a}.p-off{background:#fde8e8;color:var(--red)}.p-soon{background:#fff3cf;color:#7a5b00}.p-lock{background:#eceff5;color:#5f6b7f}
+</style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-console-2027.css?v=1"><script src="mrk-icons.js?v=1" defer></script>
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>🚀 Pusat Pelancaran Bandar</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="card"><div class="warn"><b>Cara baca:</b> data sebenar 30 hari setiap kawasan. <b>🟢 SEDIA</b> = ≥10 kedai, ≥3 rider aktif, ≥30 pesanan. <b>🟡 HAMPIR</b> = ada asas (≥3 kedai / rider / ≥5 permintaan Kedai Dicari). <b>🔴 BELUM</b> = belum ada asas.
+      Kawasan baharu ditambah di Tetapan (settings/kawasan). Halaman ini baca sahaja — tiada data diubah.</div></div>
+    <div class="card"><h2>Ringkasan <span id="at" class="mut"></span></h2><div class="kv" id="sum"></div>
+      <div style="margin-top:8px"><button class="btn" id="re" type="button">↻ Kira semula</button></div><div class="mut" id="msg"></div></div>
+    <div class="card"><h2>Kawasan</h2><div id="list">Memuatkan…</div></div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=174"></script>
+<script>
+(function(){
+  var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var ST={sedia:['🟢 SEDIA','p-on'],hampir:['🟡 HAMPIR','p-soon'],belum:['🔴 BELUM','p-off']};
+  function load(op){ $('msg').textContent='Mengira…'; return V.bandar(op||'papan',{}).then(function(r){ var x=r.data; $('msg').textContent='';
+      $('at').textContent='· dikira '+new Date(x.at).toLocaleString('ms-MY');
+      $('sum').innerHTML='<div>🟢 Sedia<b>'+x.jumlah.sedia+'</b></div><div>🟡 Hampir<b>'+x.jumlah.hampir+'</b></div><div>🔴 Belum<b>'+x.jumlah.belum+'</b></div><div>📍 Pesanan luar kawasan (30h)<b>'+x.luar.pesanan+'</b>'+(x.luar.pusat?'<span class="mut">pusat anggaran '+x.luar.pusat.lat+', '+x.luar.pusat.lng+'</span>':'')+'</div>';
+      $('list').innerHTML=x.rows.map(function(a){ var s=ST[a.st]||ST.belum; return '<div class="sw" data-k="'+esc(a.k)+'"><div><h3>'+esc(a.n)+' <span class="pill '+s[1]+'">'+s[0]+'</span></h3>'+
+        '<div class="mut">🏪 '+a.kedai+' kedai ('+a.buka+' buka) · 📦 '+a.pesanan+' pesanan · 🛵 '+a.rider+' rider · 👥 '+a.pelanggan+' pelanggan · 🔎 '+a.minta+' kedai dicari'+(a.sokong?' ('+a.sokong+' sokongan)':'')+'</div>'+
+        (a.next.length?'<div style="margin-top:5px;font-size:12.5px">➡️ '+a.next.map(esc).join(' · ')+'</div>':'<div class="on" style="margin-top:5px;font-size:12.5px">✅ Sedia untuk promosi besar-besaran</div>')+'</div></div>'; }).join('')||'<div class="mut">Tiada kawasan.</div>';
+    },function(e){ $('msg').textContent=e.message; }); }
+  $('re').onclick=function(){ load('segar'); };
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+  });
+})();
+</script>
+<script src="mrk-laci-hp.js?v=5"></script><script src="mrk-laci-admin2.js?v=2"></script>
+</body></html>

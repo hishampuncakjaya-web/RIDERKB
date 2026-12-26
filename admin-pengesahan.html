@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Pengesahan Identiti Rider</title>
+<style>
+:root{--red:#D3122A;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#e3e7ef;--bg:#f4f6fa;--ok:#11643a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--red);gap:10px}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy)}h3{margin:14px 0 6px;font-size:14px;color:var(--navy)}
+.mut{color:var(--mut);font-size:12px}.hide{display:none}
+.btn{border:0;border-radius:9px;padding:9px 13px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px;text-decoration:none;display:inline-block}.btn.r{background:var(--red)}.btn.g{background:var(--ok)}.btn.w{background:#fff;color:var(--navy);border:1.5px solid #d5dce6}.btn:disabled{opacity:.4}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1.5px solid #d5dce6;background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;color:var(--navy)}.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff}.row:hover{border-color:var(--navy)}.row .g{flex:1;min-width:0}.row b{font-size:15px}
+.chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;background:#eef1f6;color:#334;margin:0 4px 2px 0}.chip.bad{background:#fde3e6;color:#9b0d1b}.chip.ok{background:#e3f6ea;color:var(--ok)}.chip.w{background:#fff4e5;color:#7a4a00}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.kv{border:1px solid var(--line);border-radius:10px;padding:9px 11px;line-height:1.5}.kv span{display:block;font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.03em}.kv b{font-size:14px;word-break:break-word}
+.imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.imgs figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#f8f9fc}.imgs img{width:100%;height:230px;object-fit:contain;background:#111;display:block;cursor:zoom-in}.imgs figcaption{padding:7px 9px;font-weight:800;font-size:12.5px}.imgs .none{height:230px;display:grid;place-items:center;color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-weight:700}.chk input{width:22px;height:22px;flex:none}
+.warn{background:#fde3e6;border:1px solid #f3b8c0;border-radius:10px;padding:10px 12px;color:#7a0d18;font-weight:700;line-height:1.5;margin:8px 0}
+textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;padding:10px;font:inherit}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:50}#zoom img{max-width:96vw;max-height:94vh}
+</style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>Pengesahan Identiti Rider</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="card" id="listCard"><h2>Permohonan</h2>
+      <div class="tabs" id="tabs"><button data-s="submitted" class="on">Menunggu semakan <span id="nq"></span></button><button data-s="rejected">Ditolak</button><button data-s="approved">Diluluskan</button><button data-s="jenis">🚗 Mohon Kereta <span id="nj"></span></button></div>
+      <div id="list" class="mut">Memuatkan…</div>
+      <div class="mut" id="cldNote"></div>
+    </div>
+    <div class="card hide" id="det"></div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=174"></script>
+<script>
+(function(){
+  var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, cur='submitted', D=null;
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var dt=function(t){return t?new Date(t).toLocaleString('ms-MY'):'—'}, err=function(e){alert((e&&e.message)||'Ralat')};
+  var ST={submitted:['Menunggu semakan','w'],approved:['Diluluskan','ok'],rejected:['Ditolak','bad'],draft:['Draf',''],none:['Belum mula','']};
+  function waNo(p){ p=String(p||'').replace(/\D/g,''); if(!p) return ''; if(p.charAt(0)==='0') p='6'+p; return p; }
+  /* 🚗 Permohonan Kereta (rider sedia ada) — semak lesen D/DA & gambar kenderaan sebelum lulus */
+  function loadJenis(){ return V.kyc('adminJenis',{list:true}).then(function(r){ var L=r.data.list||[]; $('nj').textContent=L.length?'('+L.length+')':'';
+      if(cur!=='jenis') return; $('list').innerHTML=L.length?L.map(function(x){ var m=x.minta||{}; return '<div class="card" style="margin:8px 0"><b>'+esc(x.fullName||x.name)+'</b> · kini '+esc(x.kini)+'<div class="mut">Mohon 🚗 Kereta · '+esc(m.plate)+' · '+esc(m.model)+' · lesen: '+esc((x.lic||[]).join(', '))+'</div>'
+        +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-jok="'+esc(x.uid)+'" type="button">✅ Lulus</button><button class="btn gry" data-jno="'+esc(x.uid)+'" type="button">Tolak</button></div></div>'; }).join(''):'<div class="mut">Tiada permohonan.</div>'; },err); }
+  document.addEventListener('click',function(e){ var a=e.target.closest('[data-jok],[data-jno]'); if(!a) return; var ok=!!a.dataset.jok, u=a.dataset.jok||a.dataset.jno;
+    if(!confirm(ok?'Luluskan Kereta? Pastikan lesen D/DA sah dan plat sepadan.':'Tolak permohonan ini?')) return; a.disabled=true; V.kyc('adminJenis',{uid:u,ok:ok}).then(loadJenis,err); });
+  function load(){ if(cur==='jenis') return loadJenis(); loadJenis(); $('list').textContent='Memuatkan…';
+    return V.kyc('adminList',{status:cur}).then(function(r){ var d=r.data;
+      if(cur==='submitted') $('nq').textContent=d.list.length?'('+d.list.length+')':'';
+      $('cldNote').textContent=d.uploadReady?'':'⚠️ Cloudinary belum ditetapkan: Rider tidak boleh memuat naik dokumen dan gambar tidak boleh dipaparkan.';
+      $('list').innerHTML=d.list.map(function(x){ return '<div class="row" data-u="'+esc(x.uid)+'"><div class="g"><b>'+esc(x.fullName||x.name||'(tiada nama)')+'</b> '+(x.dup?'<span class="chip bad">MyKad pendua</span>':'')+(x.submits>1?'<span class="chip">Hantar ke-'+(+x.submits)+'</span>':'')+
+        '<div class="mut">Akaun: '+esc(x.name)+' · '+esc(x.phone)+(x.plate?' · 🏍️ '+esc(x.plate):'')+'</div><div class="mut">'+(cur==='submitted'?'Dihantar '+esc(dt(x.submittedAt)):'Disemak '+esc(dt(x.reviewedAt)))+(x.rejectReason?' · Sebab: '+esc(x.rejectReason):'')+'</div></div><span class="btn w">Semak ›</span></div>'; }).join('')||'<div class="mut">Tiada permohonan dalam senarai ini.</div>';
+    }).catch(function(e){ $('list').textContent=(e&&e.message)||'Ralat'; }); }
+  $('tabs').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; cur=b.dataset.s; [].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x===b)}); $('det').classList.add('hide'); load(); };
+  $('list').onclick=function(e){ var r=e.target.closest('[data-u]'); if(r) open(r.dataset.u); };
+  function kv(l,v){ return '<div class="kv"><span>'+esc(l)+'</span><b>'+(v||'<span class="mut">—</span>')+'</b></div>'; }
+  function open(uid){ $('det').classList.remove('hide'); $('det').innerHTML='Memuatkan…'; $('det').scrollIntoView({behavior:'smooth'});
+    V.kyc('adminGet',{uid:uid}).then(function(r){ D=r.data; draw(); },function(e){ $('det').textContent=(e&&e.message)||'Ralat'; }); }
+  function draw(){ var d=D, a=d.account, s=ST[d.status]||[d.status,''], so=d.social||{}, em=d.emergency||{}, w=waNo(a.phone), editable=d.status==='submitted';
+    var lic=(d.licenseClass||[]).join(', ')+(d.licenseExpiry?' · tamat '+esc(d.licenseExpiry):'');
+    var expSoon=d.licenseExpiry&&(Date.parse(d.licenseExpiry)-Date.now()<60*864e5);
+    var soc=[so.fb&&['Facebook',so.fb],so.tiktok&&['TikTok',so.tiktok],so.ig&&['Instagram',so.ig]].filter(Boolean).map(function(x){ var u=/^https:/.test(x[1])?x[1]:(x[0]==='TikTok'?'https://www.tiktok.com/'+x[1]:'https://www.instagram.com/'+x[1].replace(/^@/,'')); return '<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+esc(x[0])+': '+esc(x[1])+'</a>'; }).join('<br>');
+    var h='<h2>'+esc(d.fullName||a.name)+' <span class="chip '+s[1]+'">'+esc(s[0])+'</span></h2>';
+    if(d.dups&&d.dups.length) h+='<div class="warn">⚠️ MyKad ini sudah digunakan oleh akaun lain: '+d.dups.map(function(x){return esc(x.name||x.uid)+' ('+esc(x.phone)+', '+(x.status?esc((ST[x.status]||[x.status])[0]):'—')+(x.suspended?', digantung':'')+')'}).join('; ')+'. Semak sama ada orang yang sama menukar akaun, atau cubaan menyamar.</div>';
+    var n=d.net||{}, RLs={rider:'Rider',vendor:'Vendor',customer:'Pelanggan'};
+    if(n.sameDeviceCount) h+='<div class="warn" id="netWarn">⚠️ Telefon Rider ini pernah digunakan oleh '+(+n.sameDeviceCount)+' akaun lain: '+(n.sameDevice||[]).map(function(x){return esc(x.name||('ID '+x.uid.slice(0,6)+'…'))+(x.roles&&x.roles.length?' ('+esc(x.roles.map(function(r){return RLs[r]||r}).join('/'))+')':'')}).join(', ')+'. Tanya Rider: akaun siapa? Ahli keluarga berkongsi telefon adalah biasa, tetapi akaun kedua untuk orang yang sudah disekat tidak dibenarkan.</div>';
+    if(d.kycAt&&Date.now()-d.kycAt<14*864e5) h+='<div class="mut" style="margin:6px 0">🆕 Dalam tempoh percubaan: hari '+(Math.floor((Date.now()-d.kycAt)/864e5)+1)+' daripada 14 selepas diluluskan.</div>';
+    if(d.rejectReason) h+='<div class="warn" style="background:#fff4e5;border-color:#f3d3a1;color:#7a4a00">Sebab ditolak sebelum ini: '+esc(d.rejectReason)+'</div>';
+    h+='<h3>Akaun</h3><div class="grid">'+kv('Nama akaun',esc(a.name))+kv('Telefon akaun',esc(a.phone))+kv('E-mel',esc(a.email))+kv('Didaftar',esc(dt(a.reg)))+kv('Telefon (model)',esc((n.devices||[]).map(function(x){return x.ua}).filter(Boolean).slice(0,3).join(' · '))||'<span class="mut">belum direkod</span>')+kv('Rangkaian internet sama',n.sameIpCount?(+n.sameIpCount)+' akaun lain <span class="mut">(rangkaian telco/WiFi dikongsi adalah biasa — bukan bukti)</span>':'Tiada')+'</div>';
+    h+='<div style="margin-top:8px">'+(w?'<a class="btn w" target="_blank" rel="noopener" href="https://wa.me/'+w+'">💬 WhatsApp</a><a class="btn w" href="tel:'+esc(a.phone)+'">📞 Telefon / video call</a>':'')+'</div>';
+    h+='<h3>Maklumat identiti</h3><div class="grid">'+kv('Nama penuh (MyKad)',esc(d.fullName))+kv('MyKad (4 digit akhir)',d.icLast4?'••••••••'+esc(d.icLast4):'')+kv('Tahun lahir',d.dobYear?esc(d.dobYear)+' (umur ~'+(new Date().getFullYear()-d.dobYear)+')':'')+
+      kv('Nama pemegang akaun bank',d.bankName?esc(d.bankName)+' <span class="chip">'+esc(d.bankStatus)+'</span>':'')+kv('Lesen',esc(lic)+(expSoon?' <span class="chip bad">hampir tamat</span>':''))+kv('No. plat',esc(d.plate))+kv('Kenderaan',esc(d.vehicle))+kv('Jenis kenderaan',d.jenis?(d.jenis==='Kereta'?'🚗 Kereta':'🛵 Motor'):'<span class="chip bad">belum dipilih</span>')+
+      kv('Waris / kecemasan',em.name?esc(em.name)+' ('+esc(em.rel)+')<br>'+esc(em.phone):'')+kv('Kod WhatsApp',d.phone&&d.phone.code?'<span style="font:900 18px ui-monospace,monospace;letter-spacing:2px">'+esc(d.phone.code)+'</span><br>'+(d.phone.wa?'<span style="color:#15803d;font-weight:700">✔ Diterima bot WhatsApp '+new Date(d.phone.wa.at).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' daripada +'+esc(d.phone.wa.from)+(d.phone.wa.sama?' (sepadan dengan akaun)':'</span><br><span style="color:#b91c1c;font-weight:700">⚠ Nombor WhatsApp BERBEZA daripada akaun')+'</span><br>':'')+'<span class="mut">Padankan dengan mesej WhatsApp daripada '+esc(a.phone)+'</span>':'')+
+      kv('Media sosial (pilihan)',soc)+kv('Persetujuan privasi',esc(dt(d.consentAt)))+kv('Dihantar',esc(dt(d.submittedAt))+(d.submits>1?' (kali ke-'+(+d.submits)+')':''))+'</div>';
+    h+='<h3>Dokumen <span class="mut">(pautan sementara, tamat '+esc(new Date(d.expiresAt).toLocaleTimeString('ms-MY'))+')</span></h3><div class="imgs">'+Object.keys(d.kinds).map(function(k){ var im=d.imgs[k];
+      return '<figure>'+(im?'<img src="'+esc(im.url)+'" alt="'+esc(d.kinds[k])+'" data-z="1" referrerpolicy="no-referrer">':'<div class="none">Tiada gambar</div>')+'<figcaption>'+esc(d.kinds[k])+'</figcaption></figure>'; }).join('')+'</div>';
+    if(editable){
+      h+='<h3>Senarai semak (wajib semua sebelum lulus)</h3>'+Object.keys(d.checkList).map(function(k){ return '<label class="chk"><input type="checkbox" data-c="'+k+'"'+(d.checks&&d.checks[k]?' checked':'')+'> '+esc(d.checkList[k])+'</label>'; }).join('');
+      if(d.dups&&d.dups.length) h+='<label class="chk"><input type="checkbox" id="dupOk"> Saya sudah menyemak MyKad pendua dan pasti ini orang yang sama / sah</label>';
+      h+='<div style="margin-top:12px"><button class="btn g" id="ok">✅ Lulus & aktifkan Rider</button></div>';
+      h+='<h3>Tolak</h3><textarea id="why" placeholder="Sebab (Rider akan nampak). Cth: Gambar selfie kabur, sila ambil semula di tempat terang."></textarea><button class="btn r" id="no">Tolak & minta betulkan</button>';
+    } else if(d.checks&&Object.keys(d.checks).length){ h+='<h3>Semakan</h3>'+Object.keys(d.checkList).map(function(k){ return '<div class="mut">'+(d.checks[k]?'✅':'⬜')+' '+esc(d.checkList[k])+'</div>'; }).join(''); }
+    h+='<h3>Jejak audit</h3>'+(d.audit||[]).map(function(x){ return '<div class="mut">'+esc(dt(x.at))+' · '+esc(x.action)+(x.note?' · '+esc(x.note):'')+'</div>'; }).join('');
+    $('det').innerHTML=h;
+  }
+  $('det').onclick=function(e){
+    if(e.target.dataset.z){ var z=document.createElement('div'); z.id='zoom'; z.innerHTML='<img src="'+esc(e.target.src)+'" referrerpolicy="no-referrer">'; z.onclick=function(){ z.remove(); }; document.body.appendChild(z); return; }
+    var id=e.target.id; if(id!=='ok'&&id!=='no') return;
+    var checks={}; [].forEach.call(document.querySelectorAll('#det [data-c]'),function(x){ checks[x.dataset.c]=x.checked; });
+    var p={uid:D.uid,approve:id==='ok',checks:checks};
+    if(id==='ok'){ var miss=Object.keys(checks).filter(function(k){return !checks[k]}); if(miss.length){ alert('Tandakan semua semakan dahulu.'); return; }
+      if($('dupOk')) p.dupOk=$('dupOk').checked; if(!confirm('Luluskan dan aktifkan Rider ini?')) return; }
+    else { p.reason=$('why').value.trim(); if(p.reason.length<5){ alert('Tulis sebab penolakan supaya Rider tahu apa yang perlu dibetulkan.'); return; } }
+    e.target.disabled=true;
+    V.kyc('adminDecide',p).then(function(){ $('det').classList.add('hide'); load(); },function(x){ e.target.disabled=false; err(x); });
+  };
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); load();
+    var q=/[?&]uid=([A-Za-z0-9_-]{1,128})/.exec(location.search); if(q) open(q[1]);
+  });
+})();
+</script>
+<script src="mrk-laci-hp.js?v=5"></script><script src="mrk-laci-admin2.js?v=2"></script>
+</body></html>

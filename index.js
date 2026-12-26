@@ -342,7 +342,7 @@ exports.getCustomerSession = onCall({ region: REGION }, async (req) => {
   const uid = requireAuth(req);
   const snap = await db.ref("customers/" + uid).once("value");
   const p = snap.val() || {};
-  if (p.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Admin.");
+  if (p.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Pasukan MYRIDERKU.");
   return { uid, phone: p.phone || "", verified: p.phoneVerified === true,
     profileComplete: p.profileComplete === true, status: p.status || "active",
     name: p.name || "", address: p.address || "" };
@@ -382,7 +382,7 @@ exports.adminSetCustomerBlocked = onCall({ region: REGION }, async (req) => {
   if (!p || !p.phoneVerified) throw new HttpsError("not-found", "Akaun Customer tidak ditemui.");
   await ref.update(blocked ? {
     status:"blocked", blockedAt:Date.now(), blockedBy:req.auth.uid,
-    blockReason:reason || "Disekat oleh Admin"
+    blockReason:reason || "Disekat oleh Pasukan MYRIDERKU"
   } : {
     status:"active", unblockedAt:Date.now(), unblockedBy:req.auth.uid,
     blockReason:null, blockedAt:null, blockedBy:null
@@ -402,7 +402,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   if(!phone||!Number.isFinite(km)||km<=0||km>250||!["Motor","Kereta"].includes(vehicle)||!["cash","online"].includes(pay)||!service)throw new HttpsError("invalid-argument","Maklumat tempahan tidak lengkap atau tidak sah.");
   const verifiedSnap = await db.ref("customers/" + uid).once("value");
   const customer = verifiedSnap.val() || {};
-  if (customer.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Admin.");
+  if (customer.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Pasukan MYRIDERKU.");
   if (customer.phoneVerified !== true || customer.profileComplete !== true || !customer.phone || normalizeMsisdn(phone) !== customer.phone) {
     throw new HttpsError("failed-precondition", "Lengkapkan login OTP, nama penuh dan alamat sebelum membuat tempahan.");
   }
@@ -489,7 +489,7 @@ exports.startWhatsAppOtp = onCall({
   const existingUid = (await db.ref("customerPhoneIndex/" + phone).once("value")).val();
   if (existingUid) {
     const existingProfile = (await db.ref("customers/" + existingUid).once("value")).val() || {};
-    if (existingProfile.status === "blocked") throw new HttpsError("permission-denied", "Nombor ini disekat oleh Admin MYRIDERKU.");
+    if (existingProfile.status === "blocked") throw new HttpsError("permission-denied", "Nombor ini disekat oleh Pasukan MYRIDERKU.");
   }
   const phoneCooldownRef = db.ref("privatePhoneOtpPhoneIndex/" + phone);
   const phoneCooldown = await phoneCooldownRef.transaction(v => {
@@ -593,7 +593,7 @@ exports.verifyWhatsAppOtp = onCall({
   const customerRef = db.ref("customers/" + customerUid);
   const existing = (await customerRef.once("value")).val() || {};
   if (existing.status === "blocked") {
-    throw new HttpsError("permission-denied", "Nombor ini disekat oleh Admin MYRIDERKU. Hubungi Admin untuk semakan.");
+    throw new HttpsError("permission-denied", "Nombor ini disekat oleh Pasukan MYRIDERKU. Hubungi Pasukan Sokongan MYRIDERKU untuk semakan.");
   }
   if (existing.phone && existing.phone !== phone) {
     throw new HttpsError("failed-precondition", "Akaun ini telah dipautkan kepada nombor telefon lain.");

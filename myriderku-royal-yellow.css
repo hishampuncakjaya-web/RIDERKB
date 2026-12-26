@@ -8,11 +8,11 @@
 
 :root {
   --royal-gold: #f5c542;
-  --royal-yellow: #ffd84d;
-  --royal-green: #14532d;
-  --royal-dark: #0b140f;
-  --royal-card: #17251b;
-  --royal-line: #536b36;
+  --royal-yellow: #E8333F;
+  --royal-green: #53141C;
+  --royal-dark: #140B0C;
+  --royal-card: #251719;
+  --royal-line: #6B363D;
 }
 
 /* HEADER */
@@ -23,8 +23,8 @@ body.role-admin header {
   background:
     linear-gradient(
       135deg,
-      #123b25,
-      #166534 55%,
+      #3B1217,
+      #651621 55%,
       #a87913
     ) !important;
   border-bottom: 3px solid var(--royal-gold);
@@ -61,7 +61,7 @@ header h1,
     #eabf36,
     #a87913
   ) !important;
-  color: #17200f !important;
+  color: #200F11 !important;
   font-weight: 900;
   border: 1px solid #ffe58a;
   box-shadow: 0 5px 15px #0003;

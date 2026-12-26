@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Pesanan WhatsApp</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+:root{--red:#D3122A;--gold:#E9B949;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#ebe3df;--bg:#F6F2EE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:760px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 8px;font-size:16px;color:var(--navy)}
+.mut{color:var(--mut);font-size:12.5px}label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10px 0 4px}
+input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10px;font:inherit;background:#fff}textarea{resize:vertical}
+.ok{color:#11683a;font-weight:700;font-size:12.5px}.bad{color:var(--red);font-weight:700;font-size:12.5px}
+.btn{border:0;border-radius:10px;padding:11px 14px;font:800 14px system-ui;color:#fff;background:var(--navy);cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn.r{background:var(--red)}.btn.g{background:#16A34A}.btn.o{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.tp{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;white-space:pre-wrap;font-size:13.5px}
+.tp b{display:block;margin-bottom:4px;color:var(--navy)}.warn{background:#FBF3EC;border:1px solid #efd27f;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6}
+</style><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body>
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>💬 Pesanan WhatsApp</b></header>
+<main>
+<div class="card" id="peti">
+  <h2>📥 Peti Masuk WhatsApp (automatik)</h2>
+  <div class="mut">Customer WhatsApp nombor MYRIDERKU &amp; kongsi lokasi → terus masuk senarai ini (lokasi tepat, tanpa salin). Tekan <b>Hantar pautan</b> → customer terima pautan tempahan siap → semak caj &amp; Sahkan sendiri.</div>
+  <div id="pst" class="mut" style="margin-top:8px">Memuatkan…</div>
+  <div id="pmode" style="margin-top:8px;display:none"><label style="margin:0">⚡ Mod bot WhatsApp</label><select id="pmod" style="width:auto;max-width:100%">
+    <option value="balas">AUTO PENUH — bot jawab soalan, pujuk & hantar pautan tempahan</option>
+    <option value="lokasi">LOKASI SAHAJA — bot urus mesej lokasi & pautan; semua teks dijawab Meta AI</option>
+    <option value="dengar">REKOD SAHAJA — bot senyap; admin tekan Hantar pautan</option>
+  </select>
+  <label style="margin:10px 0 0">📞 Nombor untuk customer telefon (kes aduan / perlu keputusan pemilik)</label><div style="display:flex;gap:6px"><input id="ptel" inputmode="tel" maxlength="15" placeholder="cth 0123456789 (kosong = admin balas di sini)" style="flex:1"><button class="btn o" id="ptelS" type="button" style="width:auto">Simpan</button></div><div class="mut" style="font-size:12px">Bot minta customer buat <b>panggilan telefon biasa</b> ke nombor ini. Pastikan nombor ini sentiasa diangkat.</div><div class="mut">Guna <b>LOKASI SAHAJA</b> bila Meta AI (Agent response) dihidupkan supaya customer tidak dapat 2 balasan. Customer sahkan sendiri dalam app (caj dipaparkan di sana) → rider dicari automatik.</div></div>
+  <div id="pplus" style="display:none;margin-top:10px;padding:10px;border:1px dashed #cbd5e1;border-radius:10px">
+    <b>🔔 WhatsApp Plus</b> <span id="pplusSt" class="mut"></span>
+    <label style="margin:8px 0 0">Nombor WhatsApp PERIBADI pemilik (amaran pesanan baharu &amp; kes perlu keputusan)</label><div style="display:flex;gap:6px"><input id="padm" inputmode="tel" maxlength="15" placeholder="cth 0123456789 (bukan nombor bot)" style="flex:1"><button class="btn o" id="padmS" type="button" style="width:auto">Simpan</button></div>
+    <div class="mut" style="font-size:12px">Percuma: dari nombor ini, hantar apa-apa mesej kepada WhatsApp MYRIDERKU <b>sekali sehari</b> untuk buka tetingkap 24 jam amaran.</div>
+    <div class="mut" style="font-size:12px;margin-top:6px">Arahan customer: <b>ULANG</b> (laluan sama tempahan lepas) · <b>MENU nama kedai</b> (pautan menu kedai). Status pesanan &amp; minta penilaian dihantar automatik untuk tempahan dari pautan WhatsApp.</div>
+    <div style="margin-top:10px"><b>🔳 QR "Tempah melalui WhatsApp"</b> (poster, kedai, kenderaan rider)</div>
+    <div style="display:flex;gap:6px;margin-top:6px"><input id="qrno" inputmode="tel" maxlength="15" placeholder="Nombor WhatsApp MYRIDERKU (cth 01139900099)" style="flex:1"><input id="qrkd" maxlength="60" placeholder="Nama kedai (pilihan)" style="flex:1"><button class="btn g" id="qrB" type="button" style="width:auto">Jana QR</button></div>
+    <div id="qrOut" style="margin-top:8px;text-align:center"></div>
+  </div>
+  <div id="plist" style="margin-top:10px"></div>
+</div>
+<div class="card">
+  <h2>🔗 Pautan Hantar Siap</h2>
+  <div class="mut">Pelanggan kongsi lokasi melalui WhatsApp? Tampal di sini → dapat satu pautan. Pelanggan tekan pautan → borang <b>Ambil &amp; Hantar</b> sudah terisi → mereka log masuk &amp; tekan Sahkan. Caj dikira oleh formula rasmi dalam app (tiada harga ditulis di sini). Pesanan direkod biasa — rider, wallet &amp; anti-penipuan kekal sama.</div>
+  <label for="pk">📍 Lokasi AMBIL (pautan Google Maps / koordinat / alamat)</label>
+  <input id="pk" placeholder="cth. https://maps.google.com/?q=6.1254,102.2381 atau 6.1254, 102.2381">
+  <div id="pkM" class="mut"></div>
+  <label for="pa">Nama / alamat tempat ambil (pilihan)</label><input id="pa" maxlength="200" placeholder="cth. Kedai Keropok, Jalan Pantai">
+  <label for="dk">🏠 Lokasi HANTAR</label>
+  <input id="dk" placeholder="pautan Google Maps / koordinat">
+  <div id="dkM" class="mut"></div>
+  <label for="da">Nama / alamat penerima (pilihan)</label><input id="da" maxlength="200" placeholder="cth. Rumah, Taman Sri">
+  <label for="n">📝 Barang / nota untuk rider</label><textarea id="n" rows="3" maxlength="600" placeholder="cth. 2 bungkus keropok, bayar di kedai. Hubungi penerima bila sampai."></textarea>
+  <label for="ph">No. WhatsApp pelanggan (pilihan — untuk buka chat terus; tidak disimpan)</label><input id="ph" inputmode="tel" placeholder="cth. 0123456789">
+  <label>Mesej kepada pelanggan</label><textarea id="msg" rows="6"></textarea>
+  <div class="row"><button class="btn o" type="button" id="cp">📋 Salin mesej</button><a class="btn g" id="wa" target="_blank" rel="noopener">WhatsApp pelanggan</a></div>
+  <div class="row"><a class="btn r" id="op" target="_blank" rel="noopener">👁️ Semak pautan</a><button class="btn o" type="button" id="clr">🧹 Kosongkan</button></div>
+  <p id="st" class="ok"></p>
+  <div class="warn">💡 <b>Pautan pendek</b> (maps.app.goo.gl) tidak boleh dibaca terus. Buka pautan itu → tekan lama pada pin dalam Google Maps → salin koordinat (cth. <i>6.12540, 102.23810</i>) → tampal di sini. Jika tiada lokasi, biarkan kosong — pelanggan boleh pilih sendiri pada peta.</div>
+</div>
+
+<div class="card">
+  <h2>⚡ Balasan Pantas (tampal dalam WhatsApp Business)</h2>
+  <div class="mut">WhatsApp Business → Alat Perniagaan → <b>Quick replies</b> / <b>Greeting message</b>. Tekan teks untuk salin.</div>
+  <div id="tpl" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <h2>🤖 Arahan untuk AI agent WhatsApp</h2>
+  <div class="mut">Jika anda guna AI agent dalam WhatsApp Business, tampal arahan ini dalam tetapan agent supaya ia tidak berjanji perkara yang tidak pasti.</div>
+  <div class="tp" id="ai" style="margin-top:8px;cursor:pointer"></div>
+</div>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, BASE=location.origin+location.pathname.replace(/[^/]*$/,''), APP=BASE+'customer.html';
+  /* Baca koordinat daripada: "lat,lng", ?q=/query=/ll=/center=, @lat,lng, !3dLAT!4dLNG, geo:lat,lng */
+  function ll(s){ s=String(s||'').trim(); if(!s) return null; var m;
+    try{ s=decodeURIComponent(s) }catch(e){}
+    var pats=[/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /[?&](?:q|query|ll|center|destination|daddr|saddr)=(?:loc:)?(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/, /@(-?\d+\.\d+),(-?\d+\.\d+)/, /geo:(-?\d+\.\d+),(-?\d+\.\d+)/, /^\s*(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})\s*$/];
+    for(var i=0;i<pats.length;i++){ m=pats[i].exec(s); if(m){ var a=+m[1], b=+m[2]; if(isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180) return [+a.toFixed(6),+b.toFixed(6)]; } }
+    return null; }
+  var short=function(s){ return /goo\.gl|maps\.app/.test(s) };
+  function link(){ var p=ll($('pk').value), d=ll($('dk').value), q=new URLSearchParams();
+    if(p){ q.set('pk',p.join(',')); q.set('pa',($('pa').value.trim()||'Lokasi ambil').slice(0,200)); }
+    if(d){ q.set('dk',d.join(',')); q.set('da',($('da').value.trim()||'Lokasi hantar').slice(0,200)); }
+    if($('n').value.trim()) q.set('n',$('n').value.trim().slice(0,600));
+    if(!p && $('n').value.trim()) q.set('pasar','1');
+    var s=q.toString(); return s?APP+'?'+s:APP; }
+  function note(id,v){ var el=$(id+'M'), p=ll(v); el.className=p?'ok':v?'bad':'mut'; el.textContent=p?'✔ Koordinat dibaca: '+p.join(', '):v?(short(v)?'⚠️ Pautan pendek — salin koordinat dari Google Maps (lihat tip di bawah), atau biarkan pelanggan pilih sendiri.':'⚠️ Lokasi tidak dibaca — pelanggan boleh pilih sendiri pada peta.'):''; }
+  var edited=false;
+  function build(){ note('pk',$('pk').value); note('dk',$('dk').value); var L=link();
+    if(!edited) $('msg').value='Terima kasih kerana menghubungi MYRIDERKU 😊\nUntuk pesanan lebih pantas & boleh jejak rider secara langsung, sila tekan pautan ini — lokasi '+(ll($('pk').value)||ll($('dk').value)?'sudah kami isikan':'boleh dipilih pada peta')+', anda hanya perlu semak & tekan Sahkan:\n👉 '+L+'\n\nCaj penghantaran dipaparkan dalam app sebelum anda sahkan. Terima kasih! 🛵';
+    var ph=$('ph').value.replace(/\D/g,''); if(ph.charAt(0)==='0') ph='6'+ph; $('wa').href='https://wa.me/'+(/^60\d{8,11}$/.test(ph)?ph:'')+'?text='+encodeURIComponent($('msg').value); $('op').href=L; }
+  ['pk','pa','dk','da','n','ph'].forEach(function(i){ $(i).addEventListener('input',build) });
+  $('msg').addEventListener('input',function(){ edited=true; build() });
+  var copy=function(t,m){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ $('st').textContent=m||'✔ Disalin.' },function(){ $('st').textContent='Salin manual: tekan lama pada teks.' }) };
+  $('cp').onclick=function(){ copy($('msg').value,'✔ Mesej disalin — tampal dalam WhatsApp pelanggan.') };
+  $('clr').onclick=function(){ ['pk','pa','dk','da','n','ph'].forEach(function(i){ $(i).value='' }); edited=false; build(); $('st').textContent='' };
+  build();
+  var T=[['Greeting message','Assalamualaikum & terima kasih menghubungi MYRIDERKU 🛵\nTempah terus dalam app — lebih pantas, caj jelas sebelum sahkan & boleh jejak rider:\n👉 '+APP],
+    ['/tempah','Untuk tempahan ambil & hantar, tekan pautan ini dan pilih lokasi ambil & hantar pada peta. Caj dipaparkan sebelum anda sahkan 😊\n👉 '+APP],
+    ['/kedai','Nak beli makanan atau barang dari kedai? Pilih kedai & menu terus di sini, rider tempatan hantar:\n👉 '+BASE+'customer-shop.html'],
+    ['/lokasi','Boleh kongsi lokasi AMBIL dan lokasi HANTAR (📎 → Lokasi) serta barang yang perlu dihantar? Kami sediakan pautan tempahan siap untuk anda tekan 👍'],
+    ['/jejak','Selepas tempahan dibuat dalam app, anda boleh jejak rider secara langsung di menu Jejak Pesanan. Anda juga boleh kongsi pautan jejak kepada penerima 📡']];
+  $('tpl').innerHTML=T.map(function(x,i){ return '<div class="tp" data-i="'+i+'" style="cursor:pointer"><b>'+x[0]+'</b>'+x[1].replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>' }).join('');
+  $('tpl').onclick=function(e){ var t=e.target.closest('[data-i]'); if(t) copy(T[+t.dataset.i][1],'✔ "'+T[+t.dataset.i][0]+'" disalin.') };
+  var AI='Anda pembantu MYRIDERKU (perkhidmatan penghantaran tempatan). Peraturan:\n1. Jawab dengan sopan dalam Bahasa Melayu.\n2. JANGAN sebut harga, caj atau anggaran tambang — beritahu caj dipaparkan dalam app sebelum pelanggan sahkan.\n3. JANGAN janji masa, slot atau rider tertentu.\n4. Untuk tempahan, minta pelanggan kongsi lokasi ambil & hantar serta butiran barang, kemudian hantar pautan tempahan: '+APP+'\n5. Untuk beli dari kedai, hantar: '+BASE+'customer-shop.html\n6. Jika aduan, bayaran, refund atau kecemasan — katakan admin manusia akan membalas, dan jangan buat keputusan sendiri.\n7. Jangan minta kata laluan, OTP atau maklumat bank.';
+  $('ai').textContent=AI; $('ai').onclick=function(){ copy(AI,'✔ Arahan AI disalin.') };
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>try{ if(!firebase.apps.some(function(a){return a.name==='[DEFAULT]'})) firebase.initializeApp(window.RKB_CFG.firebase); if(!firebase.apps.some(function(a){return a.name==='admin'})) firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin'; }catch(e){}</script>
+<script src="v81-callables.js?v=174"></script>
+<script src="qrcode.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app, E=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  try{ app=firebase.app('admin') }catch(e){ $('pst').textContent='Tidak dapat memuatkan sambungan Admin.'; return }
+  var call=function(op,d){ return V.waPeti(op,d||{}).then(function(r){return r.data}) }, ST={baru:'🆕 Baru',app:'📱 Sudah ditempah dalam app',dihantar:'✔ Pautan dihantar',tolak:'✖ Ditolak',selesai:'✔ Selesai',disekat:'⛔ Disekat'};
+  var mp=function(L){ return L?'<a href="https://maps.google.com/?q='+L.lat+','+L.lng+'" target="_blank" rel="noopener">'+E(L.a||(L.lat+', '+L.lng))+'</a>':'—' };
+  /* Android: buka terus app WhatsApp Business (com.whatsapp.w4b) — wa.me biasa dibuka oleh WhatsApp peribadi; jika tiada app Business, jatuh ke wa.me */
+  function waBiz(ph){ ph=String(ph||'').replace(/\D/g,''); var w='https://wa.me/'+ph; return /Android/i.test(navigator.userAgent)?'intent://send/?phone='+ph+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url='+encodeURIComponent(w)+';end':w }
+  function load(){ call('senarai').then(function(r){
+    $('pst').innerHTML=(r.on?'<span class="ok">● Suis Bot WhatsApp HIDUP</span>':'<span class="bad">● Suis waBot MATI — hidupkan di Admin → Ciri</span>')+' · '+(r.ready?'<span class="ok">Sambungan Meta lengkap</span>':'<span class="bad">Sambungan Meta belum lengkap (token/rahsia di Vercel)</span>');
+    $('pmode').style.display='block'; $('pmod').value=r.mode||'balas'; if(document.activeElement!==$('ptel')) $('ptel').value=r.tel||'';
+    $('pplus').style.display='block'; $('pplusSt').innerHTML=r.plus?'<span class="ok">● HIDUP</span>':'<span class="bad">● MATI — hidupkan suis waPlus di Admin → Ciri</span>'; if(document.activeElement!==$('padm')) $('padm').value=r.adm||''; if(!$('qrno').value) $('qrno').value=r.tel||'';
+    $('plist').innerHTML=r.rows.length?r.rows.map(function(q){ var t=new Date(q.at).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+      return '<div class="tp" style="white-space:normal'+(q.ho?';border-color:#D3122A':'')+'"><b>'+E(q.name||'Customer')+' · +'+E(q.phone)+' <span class="mut">'+t+' · '+(ST[q.st]||E(q.st))+'</span></b>'+(q.ho?'<div class="bad">⚠ Minta admin / aduan — balas di bawah</div>':'')+
+        (q.ord?'<div>📱 Pesanan app · <a target="_blank" rel="noopener" href="customer-track.html?id='+encodeURIComponent(q.ord)+'">Jejak #'+E(q.ord)+'</a></div>':(q.pk||q.dk)?'<div>📍 Ambil: '+mp(q.pk)+'</div><div>🏠 Hantar: '+mp(q.dk)+'</div>':'<div class="mut">💬 Belum kongsi lokasi — balas / minta lokasi melalui Chat</div>')+'<div>📝 '+E(q.n||'(belum ada nota)')+(q.pay?' · 💳 '+(q.pay==='online'?'Online':'Tunai'):'')+'</div>'+(q.err?'<div class="bad">Gagal hantar: '+E(q.err)+'</div>':'')+
+        (q.med?'<div style="margin-top:6px">'+Object.values(q.med).map(function(m){ return '<button class="btn o" style="width:auto;margin:2px" data-op="media" data-id="'+q.id+'" data-mid="'+E(m.mid)+'">📎 Lihat '+(/pdf/.test(m.mime||'')?'PDF':'gambar')+(m.cap?' · '+E(m.cap):'')+'</button>' }).join('')+'<div id="md-'+q.id+'"></div></div>':'')+
+        (function(){ var bl=q.bl?Object.values(q.bl).sort(function(x,y){return x.t-y.t}).slice(-3):[], ok24=q.lastIn&&Date.now()-q.lastIn<24*3600e3-60e3;
+          return (bl.length?'<div class="mut" style="margin-top:6px">'+bl.map(function(m){return '↩️ <b>Admin</b> '+new Date(m.t).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+': '+E(m.teks)}).join('<br>')+'</div>':'')+
+            (ok24?'<div style="display:flex;gap:6px;margin-top:8px"><textarea id="bt-'+q.id+'" rows="2" maxlength="1000" placeholder="Tulis balasan (dihantar dari nombor rasmi MYRIDERKU)…" style="flex:1"></textarea><button class="btn g" style="width:auto" data-op="balas" data-id="'+q.id+'">💬 Balas</button></div><div class="mut" style="font-size:12px">Boleh dibalas sehingga '+new Date(q.lastIn+24*3600e3).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' (had 24 jam Meta)</div>'
+              :'<div class="mut" style="font-size:12px;margin-top:6px">💬 Balas dari nombor rasmi tidak tersedia: lebih 24 jam sejak mesej terakhir customer.</div>') })()+
+        '<div class="row" style="grid-template-columns:repeat(4,1fr)">'+(q.link?'<button class="btn g" data-op="pautan" data-id="'+q.id+'">Hantar pautan</button>':'<span></span>')+'<a class="btn o" target="_blank" rel="noopener" href="'+waBiz(q.phone)+'">Chat (WA Business)</a><button class="btn o" data-op="selesai" data-id="'+q.id+'">Selesai</button><button class="btn r" data-op="sekat" data-id="'+q.id+'">Sekat</button></div></div>' }).join(''):'<div class="mut">Tiada mesej lagi.</div>';
+  }).catch(function(e){ $('pst').textContent=e.message||String(e) }) }
+  $('plist').onclick=function(e){ var b=e.target.closest('button[data-op]'); if(!b) return; var op=b.dataset.op;
+    if(op==='sekat'&&!confirm('Sekat nombor ini? Mesej seterusnya akan diabaikan.')) return; b.disabled=true;
+    var dd={id:b.dataset.id}; if(op==='balas'){ var ta=$('bt-'+b.dataset.id); dd.teks=(ta&&ta.value||'').trim(); if(!dd.teks){ alert('Tulis balasan dahulu.'); b.disabled=false; return } }
+    if(op==='media'){ dd.mid=b.dataset.mid; return call('media',dd).then(function(r){ b.disabled=false; if(!r.ok) return alert('Tidak dapat dibuka: '+(r.why||''));
+      var u='data:'+r.mime+';base64,'+r.b64, box=$('md-'+b.dataset.id); box.innerHTML='';
+      if(/^image\//.test(r.mime)){ var im=document.createElement('img'); im.src=u; im.style.cssText='max-width:100%;border-radius:8px;margin-top:6px'; box.appendChild(im) }
+      else { var a=document.createElement('a'); a.href=u; a.download='fail-whatsapp'; a.textContent='⬇ Muat turun fail'; a.className='btn o'; box.appendChild(a) } }).catch(function(x){ alert(x.message); b.disabled=false }) }
+    call(op,dd).then(function(r){ if(r&&r.ok===false) alert('Tidak berjaya: '+(r.why||'')+(r.link?'\n\nPautan (hantar manual):\n'+r.link:'')); load() }).catch(function(x){ alert(x.message); b.disabled=false }) };
+  $('ptelS').onclick=function(){ call('tel',{v:$('ptel').value}).then(function(){ alert('Disimpan ✔'); load() }).catch(function(x){ alert(x.message) }) };
+  $('padmS').onclick=function(){ call('adm',{v:$('padm').value}).then(function(){ alert('Disimpan ✔'); load() }).catch(function(x){ alert(x.message) }) };
+  $('qrB').onclick=function(){ var no=($('qrno').value||'').replace(/\D/g,'').replace(/^0/,'60'); if(!/^60\d{8,11}$/.test(no)) return alert('Isi nombor WhatsApp MYRIDERKU yang sah.');
+    var kd=($('qrkd').value||'').trim().slice(0,60), msg=kd?'MENU '+kd:'Salam MYRIDERKU, saya nak tempah penghantaran', url='https://wa.me/'+no+'?text='+encodeURIComponent(msg);
+    var q=qrcode(0,'M'); q.addData(url); q.make(); var n=q.getModuleCount(), sc=Math.max(4,Math.floor(560/n)), W=n*sc+80, H=W+150, c=document.createElement('canvas'); c.width=W; c.height=H; var x=c.getContext('2d');
+    x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.fillStyle='#0B1B3F'; x.font='bold 30px sans-serif'; x.textAlign='center'; x.fillText(kd?'Pesan '+kd:'Tempah MYRIDERKU',W/2,48); x.fillStyle='#E8501E'; x.font='bold 22px sans-serif'; x.fillText('melalui WhatsApp 🛵',W/2,82);
+    x.fillStyle='#000'; for(var r=0;r<n;r++) for(var k=0;k<n;k++) if(q.isDark(r,k)) x.fillRect(40+k*sc,100+r*sc,sc,sc);
+    x.fillStyle='#0B1B3F'; x.font='18px sans-serif'; x.fillText('Imbas → WhatsApp dibuka → tekan Hantar',W/2,H-30);
+    var o=$('qrOut'); o.innerHTML=''; var im=document.createElement('img'); im.src=c.toDataURL('image/png'); im.style.cssText='max-width:260px;width:100%;border:1px solid #e2e8f0;border-radius:10px'; o.appendChild(im);
+    var a=document.createElement('a'); a.href=im.src; a.download=kd?'qr-wa-'+kd.replace(/\W+/g,'-')+'.png':'qr-wa-myriderku.png'; a.className='btn g'; a.textContent='⬇ Muat turun poster QR'; a.style.cssText='display:block;margin-top:6px'; o.appendChild(a) };
+  $('pmod').onchange=function(){ call('mod',{v:this.value}).then(load) };
+  app.auth().onAuthStateChanged(function(u){ if(!u){ $('pst').innerHTML='Sila log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu.'; return } load(); setInterval(function(){ if(!document.hidden) load() },30000) });
+})();
+</script>
+<script src="mrk-laci-hp.js?v=5"></script><script src="mrk-laci-admin2.js?v=2"></script>
+</body></html>

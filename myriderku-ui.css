@@ -1,5 +1,5 @@
 /* MYRIDERKU V33 UI: lapisan rupa baharu (CSS sahaja). Dimuat selepas myriderku-brand.css */
-:root{--ui-r:22px;--ui-sh:0 12px 32px rgba(10,60,32,.10);--ui-lime:#c8f26b}
+:root{--ui-r:22px;--ui-sh:0 12px 32px rgba(60,10,17,.10);--ui-lime:#c8f26b}
 body{-webkit-font-smoothing:antialiased}
 @keyframes uiUp{from{opacity:0}to{opacity:1}}
 @keyframes uiPulse{0%,100%{box-shadow:0 0 0 0 rgba(200,242,107,.55)}60%{box-shadow:0 0 0 10px rgba(200,242,107,0)}}
@@ -22,30 +22,30 @@ body:not(.role-admin) .card,body:not(.role-admin) .sum{border-radius:var(--ui-r)
 .card h3{font-size:16px}
 /* Pelanggan: langkah, servis, harga, CTA */
 .steps{gap:0}
-.steps .on,.steps .active{box-shadow:0 0 0 5px rgba(22,132,71,.15)}
+.steps .on,.steps .active{box-shadow:0 0 0 5px rgba(132,22,37,.15)}
 body:not(.role-admin) .svc{border-radius:20px;padding:14px 10px;font-weight:800;transition:transform .15s,box-shadow .15s,border-color .15s}
-body:not(.role-admin) .svc.on{box-shadow:0 10px 24px rgba(22,132,71,.22)}
-body:not(.role-admin) .price{border-radius:22px;background:linear-gradient(135deg,#eaf8ee,#d8f1df);border:1px solid #bfe3c9;box-shadow:var(--ui-sh)}
-body:not(.role-admin) .price b{font-size:34px;letter-spacing:-.03em;color:#0d7a40}
+body:not(.role-admin) .svc.on{box-shadow:0 10px 24px rgba(132,22,37,.22)}
+body:not(.role-admin) .price{border-radius:22px;background:linear-gradient(135deg,#F8F1EA,#F1E5D8);border:1px solid #E3BFC4;box-shadow:var(--ui-sh)}
+body:not(.role-admin) .price b{font-size:34px;letter-spacing:-.03em;color:#7A0D1C}
 body:not(.role-admin) .bar{backdrop-filter:blur(10px)}
-body:not(.role-admin) .bar .btn,body:not(.role-admin) .btn.full{font-size:17px;padding:16px;border-radius:18px;box-shadow:0 12px 26px rgba(14,125,65,.32)}
-body:not(.role-admin) h2{font-weight:900;letter-spacing:-.02em;color:#0b5f33}
-body:not(.role-admin) .nb{border-radius:22px;border:1px solid #cfe9d4;background:linear-gradient(120deg,#fff,#f0f9f1 60%,#e6f6c8);box-shadow:var(--ui-sh)}
+body:not(.role-admin) .bar .btn,body:not(.role-admin) .btn.full{font-size:17px;padding:16px;border-radius:18px;box-shadow:0 12px 26px rgba(125,14,29,.32)}
+body:not(.role-admin) h2{font-weight:900;letter-spacing:-.02em;color:#5F0B16}
+body:not(.role-admin) .nb{border-radius:22px;border:1px solid #E9CFD2;background:linear-gradient(120deg,#fff,#F9F5F0 60%,#F6C8CE);box-shadow:var(--ui-sh)}
 body:not(.role-admin) .nb b{font-size:16px}
-body:not(.role-admin) input:focus,body:not(.role-admin) textarea:focus,body:not(.role-admin) select:focus{outline:3px solid rgba(22,132,71,.25);border-color:#168447}
+body:not(.role-admin) input:focus,body:not(.role-admin) textarea:focus,body:not(.role-admin) select:focus{outline:3px solid rgba(132,22,37,.25);border-color:#841625}
 /* Rider: kad status kemas */
-.ridercard{display:block!important;padding:16px!important;background:linear-gradient(150deg,#ffffff,#f1f9f2)!important}
+.ridercard{display:block!important;padding:16px!important;background:linear-gradient(150deg,#ffffff,#F9F5F1)!important}
 .ridercard #onTxt{font-size:20px;display:flex;align-items:center;gap:8px}
-.ridercard #earn,.ridercard #wal{margin-top:6px;line-height:1.55;padding:8px 12px;border-radius:14px;background:#eef7ef;border:1px solid #dcebdf}
+.ridercard #earn,.ridercard #wal{margin-top:6px;line-height:1.55;padding:8px 12px;border-radius:14px;background:#F7F3EE;border:1px solid #EBE4DC}
 .ridercard #wal{background:#fff8e1;border-color:#f3e2a6}
-.ridercard #prof,.ridercard #topup{display:inline-block!important;margin:10px 14px 0 0;color:#0d7a40!important}
+.ridercard #prof,.ridercard #topup{display:inline-block!important;margin:10px 14px 0 0;color:#7A0D1C!important}
 .ridercard .acts{margin-top:12px}
 .ridercard #onBtn{flex:1 1 100%;font-size:17px;padding:15px;border-radius:16px}
 .ridercard .acts .btn.gry{flex:1 1 calc(50% - 4px);margin:0!important}
 .tab{border-radius:99px;font-weight:800}
 /* Admin: kad statistik berwarna dengan ikon */
 body.role-admin .stats{grid-template-columns:repeat(2,1fr);gap:12px}
-body.role-admin .stat{position:relative;padding:16px 12px 14px;border-radius:20px;overflow:hidden;text-align:left;border-left:4px solid var(--ac,#a8dc58)}
+body.role-admin .stat{position:relative;padding:16px 12px 14px;border-radius:20px;overflow:hidden;text-align:left;border-left:4px solid var(--ac,#DCB458)}
 body.role-admin .stat::before{content:var(--ic,"📊");display:block;font-size:22px;margin-bottom:6px}
 body.role-admin .stat b{font-size:26px;letter-spacing:-.02em;color:#fff}
 body.role-admin .stat small{font-size:12.5px}
@@ -53,18 +53,18 @@ body.role-admin .stat small{font-size:12.5px}
 #stats .stat:nth-child(2){--ic:"🆕";--ac:#f59e0b}
 #stats .stat:nth-child(3){--ic:"🛵";--ac:#a78bfa}
 #stats .stat:nth-child(4){--ic:"✅";--ac:#34d399}
-#stats .stat:nth-child(5){--ic:"💵";--ac:#a8dc58}
-#stats .stat:nth-child(6){--ic:"🤝";--ac:#2dd4bf}
+#stats .stat:nth-child(5){--ic:"💵";--ac:#DCB458}
+#stats .stat:nth-child(6){--ic:"🤝";--ac:#D42D43}
 #stats .stat:nth-child(7){--ic:"🏦";--ac:#fbbf24}
 #stats .stat:nth-child(8){--ic:"🟢";--ac:#4ade80}
 #stats .stat:nth-child(9){--ic:"⏳";--ac:#fb7185}
-body.role-admin .tab{background:#122219;border:1px solid #294333}
+body.role-admin .tab{background:#221214;border:1px solid #43292C}
 @media(prefers-reduced-motion:reduce){.card,.stat,.svc{animation:none}}
 
 /* ===== V36: tab navigasi seragam (Tempah / Kedai / Jejak) ===== */
-.rkt{display:flex;gap:6px;padding:8px 10px;position:sticky;top:0;z-index:60;background:var(--bg,#f3f7f3);border-bottom:1px solid var(--line,#e1ebe2)}
-.rkt a,.rkt .off{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:14px;font-size:14px;font-weight:700;text-decoration:none;color:var(--mut,#52665a);background:var(--card,#fff);border:1px solid var(--line,#e1ebe2)}
-.rkt a.on{background:#168447;color:#fff;border-color:#168447}
+.rkt{display:flex;gap:6px;padding:8px 10px;position:sticky;top:0;z-index:60;background:var(--bg,#f3f7f3);border-bottom:1px solid var(--line,#EBE6E1)}
+.rkt a,.rkt .off{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:14px;font-size:14px;font-weight:700;text-decoration:none;color:var(--mut,#52665a);background:var(--card,#fff);border:1px solid var(--line,#EBE6E1)}
+.rkt a.on{background:#841625;color:#fff;border-color:#841625}
 .rkt .off{opacity:.5}
 .rkt span span{font-size:16px}
 @media(prefers-reduced-motion:reduce){html[data-style="ceria"] *{animation:none!important}}

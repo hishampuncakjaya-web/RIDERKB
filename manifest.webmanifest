@@ -1,30 +1,30 @@
 {
-  "id": "./customer.html",
-  "name": "MYRIDERKU",
-  "short_name": "MYRIDERKU",
-  "description": "Tempah runner Kota Bharu: tapau, pos, beli barang, ambil & hantar",
+  "id": "/customer.html",
+  "name": "MYRIDERKU Customer",
+  "short_name": "MYRIDERKU Customer",
+  "description": "Tempah runner di kawasan anda: tapau, pos, beli barang, ambil & hantar",
   "lang": "ms",
-  "start_url": "./customer.html",
-  "scope": "./customer",
+  "start_url": "./c/customer.html",
+  "scope": "./c/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F7F5EE",
-  "theme_color": "#e53946",
+  "background_color": "#FFFFFF",
+  "theme_color": "#4A0B13",
   "icons": [
     {
-      "src": "icon-customer-192.png",
+      "src": "icon-customer-v5-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-customer-512.png",
+      "src": "icon-customer-v5-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-customer-maskable-512.png",
+      "src": "icon-customer-v5-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

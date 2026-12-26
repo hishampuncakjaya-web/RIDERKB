@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=7"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Hebahan</title>
+<style>
+:root{--red:#D3122A;--gold:#E9B949;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#ebe3df;--bg:#F6F2EE}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--gold)}
+header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.mut{color:var(--mut);font-size:12px}.hide{display:none!important}
+.btn{border:0;border-radius:9px;padding:8px 12px;font:700 13px system-ui;color:#fff;background:var(--navy);cursor:pointer;margin:2px}.btn.r{background:var(--red)}.btn.g{background:var(--gold);color:#22050A}.btn.ok{background:#12B76A}.btn:disabled{opacity:.4}
+.warn{background:#FBF3EC;border:1px solid #efd27f;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.6}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:700 12.5px system-ui;color:var(--navy);cursor:pointer}.tabs button.on{background:var(--navy);color:#fff}
+.it{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.it b{font-size:14.5px}.src{font-size:12px;color:var(--mut)}.pill{display:inline-block;font:800 11px system-ui;border-radius:20px;padding:2px 8px;margin-left:6px;background:#FDECEE;color:#9B0D1B}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.kv label{font-size:12px;font-weight:700;color:var(--mut)}.kv input{width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.mt{width:100%;border-collapse:collapse;font-size:13px}.mt th,.mt td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.mt th{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}.mt td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.fn{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 12px}.fn div{border:1px solid var(--line);border-radius:12px;padding:8px 10px}.fn b{display:block;font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums}.fn span{font-size:11.5px;color:var(--mut)}
+.fl span{display:inline-block;margin-right:12px;font-weight:700}.on{color:#11683a}.off{color:var(--red)}
+.aud{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.aud button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font:700 13px system-ui;color:var(--navy);cursor:pointer}.aud button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.aud small{opacity:.75;font-weight:600}
+.f label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 4px}.f input,.f textarea,.f select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:15px system-ui;box-sizing:border-box}.f textarea{min-height:110px;resize:vertical}
+.pv{border-radius:16px;padding:14px;background:linear-gradient(135deg,#4A0B13,#22050A);color:#fff;margin-top:12px}.pv .k{font:800 11px system-ui;letter-spacing:.08em;color:#E9B949}.pv h4{margin:6px 0 4px;font-size:16px;color:#fff}.pv p{margin:0;font-size:13.5px;white-space:pre-line;opacity:.9}
+.hs{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}.hs b{font-size:14.5px}.hs .m{font-size:12px;color:var(--mut);margin-top:4px}.ok{color:#11683a;font-weight:700}
+</style>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="myriderku-console-2027.css?v=1">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+</head><body class="mrk-console">
+<header><a href="admin-pro.html">‹ Admin Pro</a><b>📣 Hebahan</b></header>
+<main>
+  <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
+  <div id="app" class="hide">
+    <div class="card"><h2>Hantar hebahan baharu</h2>
+      <div class="warn">Hebahan muncul sebagai kad di atas app penerima sehingga mereka tekan <b>Faham</b> (aktif 14 hari). Pilih <b>Hantar notifikasi push</b> untuk juga menghantar ke telefon yang membenarkan notifikasi. Had <span id="perDay">10</span> hebahan sehari · hari ini: <b id="today">0</b>.</div>
+      <div class="f">
+        <label>Penerima</label><div class="aud" id="aud"></div>
+        <label for="hT">Tajuk (3–60 aksara)</label><input id="hT" maxlength="60" placeholder="cth: Cuti Umum — waktu operasi">
+        <label for="hB">Mesej (5–500 aksara)</label><textarea id="hB" maxlength="500" placeholder="Tulis mesej yang jelas dan sopan."></textarea>
+        <label for="hU">Butang "Buka" (pilihan)</label><select id="hU"><option value="">— Tiada butang —</option><option value="customer-shop.html">Laman Kedai (Customer)</option><option value="komuniti.html">Komuniti</option><option value="pembimbing.html">MYRIDERKU Affiliate</option><option value="rider.html">App Rider</option><option value="vendor.html">App Vendor</option><option value="kedai-dicari.html?as=rider">Jemput Peniaga (Rider)</option><option value="kedai-dicari.html?as=vendor">Jemput Peniaga (Vendor)</option></select>
+        <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="hP" style="width:20px;height:20px"> Hantar notifikasi push juga</label>
+      </div>
+      <div class="pv" id="pv"><div class="k">📣 HEBAHAN ADMIN MYRIDERKU</div><h4 id="pvT">Tajuk</h4><p id="pvB">Mesej</p></div>
+      <button class="btn r" id="send" type="button" style="margin-top:12px;min-height:44px;padding:0 18px">Hantar hebahan</button> <span id="msg" class="mut"></span>
+    </div>
+    <div class="card"><h2>Sejarah hebahan</h2><div class="mut" style="margin-bottom:8px">"Dilihat" = pengguna sebenar yang membuka app dan nampak hebahan. "Ditutup" = menekan Faham.</div><div id="hist" class="mut">Memuatkan…</div></div>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
+<script src="v81-callables.js?v=174"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin');
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var H=function(op,d){ return V.adminHebahan(op,d||{}).then(function(r){return r.data}); };
+  var AUD=[['rider','Rider'],['vendor','Vendor'],['customer','Customer'],['semua','Semua']], aud='rider', counts={};
+  var AN={rider:'Rider',vendor:'Vendor',customer:'Customer',semua:'Semua pengguna'};
+  function drawAud(){ $('aud').innerHTML=AUD.map(function(a){ return '<button type="button" data-a="'+a[0]+'" class="'+(a[0]===aud?'on':'')+'">'+a[1]+(counts[a[0]]!=null?' <small>('+counts[a[0]]+')</small>':'')+'</button>'; }).join(''); }
+  function pv(){ $('pvT').textContent=$('hT').value.trim()||'Tajuk'; $('pvB').textContent=$('hB').value.trim()||'Mesej'; }
+  $('hT').oninput=pv; $('hB').oninput=pv;
+  $('aud').onclick=function(e){ var b=e.target.closest('[data-a]'); if(!b) return; aud=b.dataset.a; drawAud(); };
+  function dt(t){ return t?new Date(t).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'; }
+  function loadCount(){ return H('count').then(function(d){ counts=d.counts||{}; $('perDay').textContent=d.perDay; $('today').textContent=d.sentToday; drawAud(); }); }
+  function loadHist(){ return H('list').then(function(d){
+    var R=d.rows||[];
+    $('hist').innerHTML=R.length?R.map(function(m){ var act=m.active&&(Date.now()-m.at)<14*864e5;
+      return '<div class="hs"><b>'+esc(m.title)+'</b> <span class="pill">'+esc(AN[m.aud]||m.aud)+'</span>'+(act?' <span class="ok">· AKTIF</span>':' <span class="mut">· '+(m.withdrawnAt?'ditarik balik':'tamat')+'</span>')
+        +'<div style="font-size:13px;margin-top:4px;white-space:pre-line">'+esc(m.body)+'</div>'
+        +'<div class="m">'+dt(m.at)+' · Sasaran '+(m.target||0)+' · Dilihat '+(m.viewN||0)+' · Ditutup '+(m.closeN||0)+(m.push?' · Push dihantar '+(m.pushed||0):'')+'</div>'
+        +(act?'<button class="btn" data-w="'+esc(m.id)+'" type="button" style="margin-top:6px">Tarik balik</button>':'')+'</div>'; }).join(''):'<div class="mut">Belum ada hebahan.</div>';
+  }).catch(function(e){ $('hist').textContent=e.message; }); }
+  $('hist').onclick=function(e){ var b=e.target.closest('[data-w]'); if(!b) return; if(!confirm('Tarik balik hebahan ini? Ia tidak lagi dipaparkan dalam app.')) return; b.disabled=true; H('withdraw',{id:b.dataset.w}).then(loadHist,function(x){ b.disabled=false; alert(x.message); }); };
+  $('send').onclick=function(){
+    var t=$('hT').value.trim(), m=$('hB').value.trim(), n=counts[aud];
+    if(t.length<3||m.length<5){ $('msg').textContent='Isi tajuk (≥3) dan mesej (≥5 aksara).'; return; }
+    if(!confirm('Hantar hebahan kepada '+AN[aud]+(n!=null?' ('+n+' akaun)':'')+($('hP').checked?' + notifikasi push':'')+'?\n\n'+t)) return;
+    var b=this; b.disabled=true; $('msg').textContent='Menghantar…';
+    H('send',{aud:aud,title:t,body:m,url:$('hU').value||'',push:$('hP').checked,confirm:true}).then(function(r){
+      $('msg').innerHTML='<span class="ok">✅ Dihantar kepada '+r.target+' akaun'+($('hP').checked?' · push berjaya '+r.pushed:'')+'.</span>';
+      $('hT').value=''; $('hB').value=''; $('hP').checked=false; pv(); loadHist(); loadCount();
+    }).catch(function(x){ $('msg').textContent=x.message; }).then(function(){ b.disabled=false; });
+  };
+  app.auth().onAuthStateChanged(function(u){
+    var admins=(window.RKB_CFG.admins||[]);
+    if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
+    $('gate').classList.add('hide'); $('app').classList.remove('hide'); drawAud(); loadCount(); loadHist();
+  });
+})();
+</script>
+<script src="mrk-laci-hp.js?v=5"></script><script src="mrk-laci-admin2.js?v=2"></script>
+</body></html>
