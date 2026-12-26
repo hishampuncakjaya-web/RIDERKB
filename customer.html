@@ -500,7 +500,11 @@ function pcErr(){ if(!(HB.on&&S.service==='Bungkusan / Pos')) return '';
   if(!$('#pcS').checked) return bad('pcS','Sila sahkan barang bukan barang larangan.');
   return '' }
 
-$$('.popt').forEach(b=>b.onclick=()=>{S.pay=b.dataset.p;$$('.popt').forEach(x=>x.classList.toggle('on',x===b));syncItem();drawPay()});
+$$('.popt').forEach(b=>b.onclick=()=>{S.pay=b.dataset.p;$$('.popt').forEach(x=>x.classList.toggle('on',x===b));syncItem();drawPay();payLbl()});
+/* Label ikut cara bayar: Transfer/QR = bayar dahulu, Rider dicari SELEPAS bayaran disahkan Pasukan MYRIDERKU (backend payHold). */
+function payLbl(){ const on=S.pay==='online', sm=document.querySelector('.price small'); if(sm) sm.textContent=on?'Jumlah upah · bayar dahulu (Transfer / QR)':'Anggaran upah · bayar lepas sampai';
+  if(S.step!==LAST) return; const nx=$('#next'); if(on&&!(window.TJ_MODE==='jadual')){ nx.textContent='💳 Hantar & Bayar'; $('#reas').textContent='Rider dicari selepas bayaran anda disahkan oleh Pasukan MYRIDERKU ✅'; }
+  else if(!/Jadualkan/.test(nx.textContent)){ nx.textContent='🛵 Cari Rider Sekarang'; $('#reas').textContent='Lepas ni anda boleh jejak rider secara live 📍'; } }
 let PAY=null, FPX_ON=false;
 /* Suis Bayaran Online (Billplz) dari Admin: jika hidup, beritahu awal bahawa FPX/Kad ada di halaman jejak (sama seperti Kedai). */
 try{ if(window.MYRIDERKU_V81&&MYRIDERKU_V81.featureFlags) setTimeout(()=>MYRIDERKU_V81.featureFlags().then(r=>{ FPX_ON=!!(r&&r.data&&r.data.flags&&r.data.flags.bayaranOnline); const ob=document.querySelector('.popt[data-p="online"]'); if(ob&&FPX_ON) ob.textContent='🏦 FPX / Kad / QR'; drawPay() }).catch(()=>{}),1200) }catch(_){}
@@ -760,6 +764,7 @@ function show(n){
   $('#err').textContent=''; $('#reas').textContent=n===LAST?'Lepas ni anda boleh jejak rider secara live 📍':'';
   if(n===0) setTimeout(()=>{ map.invalidateSize(); if(S.pick&&S.drop) fit() },60);
   if(n===LAST) summary();
+  try{ payLbl(); }catch(_){}
   scrollTo({top:0,behavior:'smooth'});
 }
 const phoneOk=v=>{ let d=String(v).replace(/\D/g,''); if(d.startsWith('60')) d='0'+d.slice(2); return /^01\d{8,9}$/.test(d)||/^0[3-9]\d{7,8}$/.test(d) };
@@ -851,7 +856,7 @@ function tempahJadual(){
       fillD(); }
     else { window.TJ_AT=null; if(rainWas!==null&&rb){ rb.checked=rainWas; rainWas=null; } }
     try{ price(); }catch(_){}
-    if(S.step===LAST) $('#next').textContent=later?'📅 Jadualkan Tempahan':'🛵 Cari Rider Sekarang'; };
+    if(S.step===LAST){ $('#next').textContent=later?'📅 Jadualkan Tempahan':'🛵 Cari Rider Sekarang'; if(!later) try{ payLbl(); }catch(_){} } };
   $('#tjNow').onclick=()=>mode(false); $('#tjLater').onclick=()=>mode(true);
   $('#tjD').onchange=fillT; $('#tjT').onchange=pick;
   const V=window.MYRIDERKU_V81; if(V&&V.waktuOperasi) V.waktuOperasi('status').then(r=>{ const d=r&&r.data; if(d&&d.on&&d.b!=null){ J={b:+d.b,t:+d.t}; if(window.TJ_MODE) fillD(); }
