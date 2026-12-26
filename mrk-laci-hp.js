@@ -14,7 +14,7 @@
   function css() {
     if (document.getElementById('lvCss')) return;
     var s = document.createElement('style'); s.id = 'lvCss';
-    s.textContent = '.lv-g{margin:14px 0 0}.lv-gh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 4px 6px}.lv-gh b{font-size:15px;font-weight:800;color:#101828}.lv-gh small{color:#667085;font-size:12px}'
+    s.textContent = '.lv-g{margin:14px 0 0}.lv-gh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 4px 6px}.lv-gh b{font-size:15px;font-weight:800;color:#101828}.lv-gh small{color:#667085;font-size:12px}html[data-theme="dark"] .lv-gh b{color:#F2F4F7}html[data-theme="dark"] .lv-gh small{color:#98A2B3}'
       + '.lv-box{background:#fff;border:1px solid #EAECF0;border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04)}'
       + '.lv-box>.lv{display:block;border-top:1px solid #F2F4F7}.lv-box>.lv:first-child{border-top:0}.lv[hidden]{display:none!important}'
       + '.lv>summary,.lv-a>.lv-s{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit}.lv>summary::-webkit-details-marker{display:none}'

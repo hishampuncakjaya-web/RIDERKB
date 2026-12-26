@@ -14,7 +14,10 @@
   function bgOf(e) {
     for (var n = e; n && n.nodeType === 1; n = n.parentElement) {
       var s = getComputedStyle(n);
-      if (s.backgroundImage && s.backgroundImage !== 'none') return null;   // gambar/gradien: biar
+      if (s.backgroundImage && s.backgroundImage !== 'none') {   // gradien: guna warna pertama; gambar sebenar: biar
+        if (/url\(/.test(s.backgroundImage) || !/gradient/.test(s.backgroundImage)) return null;
+        var g = lum((s.backgroundImage.match(/rgba?\([^)]*\)/) || [])[0]); if (g && g.a > 0.5) return g.l; continue;
+      }
       var c = lum(s.backgroundColor); if (c && c.a > 0.5) return c.l;
     }
     var h = lum(getComputedStyle(d.documentElement).backgroundColor);
