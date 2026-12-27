@@ -1,6 +1,6 @@
 # MYRIDERKU
 
-> MYRIDERKU ialah aplikasi tempatan Malaysia yang menghubungkan pelanggan, peniaga kecil (Vendor) dan rider kejiranan. Pelanggan boleh memesan makanan, barang runcit dan barangan kedai tempatan, atau meminta rider menghantar barang. Kawasan yang kini aktif dan disahkan: Kelantan (Kota Bharu dan sekitarnya). Waktu operasi: 7 pagi hingga 7 malam setiap hari.
+> MYRIDERKU ialah aplikasi tempatan Malaysia yang menghubungkan pelanggan, peniaga kecil (Vendor) dan rider kejiranan. Pelanggan boleh memesan makanan, barang runcit dan barangan kedai tempatan, atau meminta rider menghantar barang. Platform tempatan untuk seluruh Malaysia; ketersediaan kedai dan rider bergantung pada kawasan. Pangkalan: Kota Bharu, Kelantan. Waktu operasi: 7 pagi hingga 7 malam setiap hari.
 
 MYRIDERKU berfungsi terus dari pelayar Chrome sebagai app web (PWA) tanpa Play Store. Pendaftaran peniaga dan rider adalah percuma; akaun disahkan oleh Pasukan MYRIDERKU sebelum aktif. Bayaran pesanan boleh dibuat secara tunai atau dalam talian. Rider menerima 100% tip.
 
