@@ -65,3 +65,16 @@ test('Threads: balasan & pos ≤ 500 aksara, utas 5 bahagian', () => {
     });
   }
 });
+test('X: semua pos & balasan ≤ 280 (kiraan X), bebenang 5 bahagian', () => {
+  const { JENIS, MESSENGER, KAPSYEN, POSX, buat } = g.MRKFbKomen, muka = t => (t.match(/myriderku\.com\/([\w-]+\.html)/g) || []).forEach(u => A.ok(fs.existsSync(R + '/' + u.split('/')[1]), u));
+  const kira = t => { let n = 0; for (const c of t.replace(/(https:\/\/)?myriderku\.com(\/[\w.-]*\w)?/g, 'x'.repeat(23))) { const p = c.codePointAt(0); n += p <= 0x10FF || (p >= 0x2000 && p <= 0x200D) || (p >= 0x2010 && p <= 0x201F) || (p >= 0x2032 && p <= 0x2037) ? 1 : 2; } return n; };
+  A.deepEqual(Object.keys(POSX), Object.keys(KAPSYEN));
+  for (let i = 0; i < 40; i++) {
+    Object.keys(JENIS).forEach(k => { const t = buat(k, 'Nama Yang Sangat Panjang Sekali Betul Betul Panjang Lagi Tambah Lagi', 'a'); A.ok(kira(t) <= 280, k + kira(t)); muka(t); });
+    Object.keys(MESSENGER).forEach(k => A.doesNotMatch(buat(k, '', 'f'), /undefined/));
+    Object.keys(KAPSYEN).forEach(k => {
+      const t = buat(k, 'Ali', 'j'), u = buat(k, '', 'o').split(/\n\n(?=\[\d\/5\])/); A.ok(kira(t) <= 280, k + kira(t) + t); A.match(t, /ramai|kita semua/i, t); A.match(t, /👉 https:\/\/\S+$/, t); muka(t);
+      A.equal(u.length, 5); u.forEach(x => A.ok(kira(x) <= 280)); A.doesNotMatch(t + u.join(), /undefined|Hai Ali|komisen|RM\s?\d/);
+    });
+  }
+});
