@@ -78,3 +78,12 @@ test('X: semua pos & balasan ≤ 280 (kiraan X), bebenang 5 bahagian', () => {
     });
   }
 });
+test('LinkedIn: komen, mesej, pos profesional & nota jemputan ≤ 200 aksara', () => {
+  const { JENIS, MESSENGER, LINKEDIN, NOTA, buat } = g.MRKFbKomen, muka = t => (t.match(/myriderku\.com\/([\w-]+\.html)/g) || []).forEach(u => A.ok(fs.existsSync(R + '/' + u.split('/')[1]), u));
+  for (const x of Object.values(NOTA)) for (const t of x.a) { A.ok(t.length <= 200, t.length + t); A.match(t, /ramai/i); A.match(t, /berhubung/); }
+  for (let i = 0; i < 30; i++) {
+    Object.keys(JENIS).forEach(k => A.equal(buat(k, 'Ali', 'C').split('\n').length, 4)); Object.keys(MESSENGER).forEach(k => A.doesNotMatch(buat(k, '', 'Q'), /undefined/));
+    Object.keys(NOTA).forEach(k => A.ok(buat(k, 'Nama Yang Sangat Panjang Sekali Betul Betul', 'N').length <= 200));
+    Object.keys(LINKEDIN).forEach(k => { const t = buat(k, 'Ali', 'L'); A.ok(t.length < 3000); A.match(t, /ramai|kita semua/i); A.match(t, /👉 /); A.doesNotMatch(t, /undefined|Hai Ali|komisen|RM\s?\d|\d+ ?%/); muka(t); });
+  }
+});
