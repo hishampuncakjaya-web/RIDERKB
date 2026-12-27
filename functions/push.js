@@ -14,6 +14,7 @@
 const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 const { tx } = require('./lib/tx');
+const { lengkap } = require('./notis');   // 🔔 Hook → Problem → Agitate → Relatable → Solution → CTA
 
 const ROLES = ['customer', 'rider', 'vendor', 'admin'];
 const TOKEN = /^[A-Za-z0-9:_\-.]{20,4096}$/;
@@ -50,7 +51,7 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
       if (!uniq.length) return { sent: 0, skipped: 'no-token' };
       if (capKey && !(await capOk(capKey))) return { sent: 0, skipped: 'cap' };
       const url = /^https?:\/\//.test(msg.url || '') ? msg.url : base() + String(msg.url || '').replace(/^\//, '');
-      const data = { title: String(msg.title || 'MYRIDERKU').slice(0, 80), body: String(msg.body || '').slice(0, 200), url, tag: String(msg.tag || 'rkb').slice(0, 60), icon: 'icon-192.png' };
+      const data = { title: String(msg.title || 'MYRIDERKU').slice(0, 80), body: String(msg.body || '').slice(0, 500), url, tag: String(msg.tag || 'rkb').slice(0, 60), icon: 'icon-192.png' };
       // 🖼️ Notis kaya (pilihan): gambar pengirim/kedai di kiri, gambar besar, hingga 2 butang. Hanya URL https (gambar) & laluan app sendiri (butang).
       const https = (u) => (typeof u === 'string' && /^https:\/\/[^\s"'<>]{4,400}$/.test(u)) ? u : null;
       if (https(msg.who)) data.who = msg.who;
@@ -73,14 +74,14 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
       return { sent: 0, error: String(e && e.message || e) };
     }
   }
-  const toUser = (uid, roles, msg) => (uid && /^[A-Za-z0-9_-]{1,128}$/.test(uid)) ? toPaths((roles || ROLES).filter((r) => ROLES.includes(r)).map((r) => 'push/u/' + r + '/' + uid), msg, uid) : Promise.resolve({ sent: 0 });
+  const toUser = (uid, roles, msg) => (uid && /^[A-Za-z0-9_-]{1,128}$/.test(uid)) ? toPaths((roles || ROLES).filter((r) => ROLES.includes(r)).map((r) => 'push/u/' + r + '/' + uid), lengkap(msg), uid) : Promise.resolve({ sent: 0 });
   /** Semua Admin yang telah membenarkan notifikasi (push/u/admin/*). capKey berasingan setiap jenis supaya satu jenis tidak menghabiskan had jenis lain. */
   async function toAdmins(msg, kind) {
     try { const ids = Object.keys((await db.ref('push/u/admin').once('value')).val() || {}).filter((u) => /^[A-Za-z0-9_-]{1,128}$/.test(u)).slice(0, 20);
       return ids.length ? toPaths(ids.map((u) => 'push/u/admin/' + u), msg, 'adm_' + String(kind || 'x').replace(/[^a-z0-9_]/gi, '').slice(0, 20)) : { sent: 0, skipped: 'no-token' };
     } catch (e) { return { sent: 0, error: String(e && e.message || e) }; }
   }
-  const toOrder = (orderId, customerUid, msg) => toPaths(['push/o/' + orderId].concat(customerUid ? ['push/u/customer/' + customerUid] : []), msg, customerUid || ('o_' + orderId));
+  const toOrder = (orderId, customerUid, msg) => toPaths(['push/o/' + orderId].concat(customerUid ? ['push/u/customer/' + customerUid] : []), lengkap(msg), customerUid || ('o_' + orderId));
 
   /* ---------- Pencetus (dipanggil oleh fungsi RTDB; fungsi tulen + hantar) ---------- */
   const FINAL = ['selesai', 'batal', 'ditolak'];
@@ -96,7 +97,7 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
       if (a.status === 'jadual') M.jadual = ['📅 Tempahan dijadualkan', 'Untuk ' + require('./tempahjadual').label(a.jadualAt) + '. Kami mula carikan Rider 30 minit sebelum masa itu.'];
       if (a.status === 'baru' && b.status === 'jadual') M.baru = ['⏰ Tempahan berjadual kini aktif', 'Kami sedang carikan Rider untuk anda.' + (a.jadualHujan ? ' Hujan dikesan: caj hujan RM2 ditambah (jumlah RM' + (Number(a.price) || 0).toFixed(2) + ').' : '')];
       if (a.status === 'batal' && (a.cancelledBy === 'sistem_tiada_rider' || a.cancelledBy === 'admin')) M.batal = ['🙏 Mohon maaf BOSS', a.batalSebab === 'luar_waktu' ? 'Tempahan dibuat di luar waktu Rider bertugas, jadi kami batalkan dahulu — tiada sebarang bayaran dikenakan. MYRIDERKU beroperasi ' + (a.batalJam || '7 pagi – 7 malam') + ' setiap hari 🧡' : a.cancelledBy === 'admin' ? 'Kami mohon maaf sangat-sangat, tempahan kali ini terpaksa kami batalkan — tiada sebarang bayaran dikenakan. Terima kasih atas kepercayaan BOSS, kami sentiasa sedia membantu 🧡' : 'Rider kami sedang sibuk, jadi tempahan dibatalkan dahulu — tiada sebarang bayaran dikenakan. Boleh tempah semula sebentar lagi 🧡'];
-      if (M[a.status]) out.push(toOrder(id, a.customerUid, { title: M[a.status][0], body: M[a.status][1], url, tag, acts: a.status === 'selesai' ? [{ t: '⭐ Nilai Rider', u: url }] : [{ t: '📍 Jejak pesanan', u: url }] }));
+      if (M[a.status]) out.push(toOrder(id, a.customerUid, { title: M[a.status][0], body: M[a.status][1], url, tag, k: { diterima: 'o_diterima', diambil: 'o_diambil', selesai: 'o_selesai', jadual: 'o_jadual', baru: 'o_jadual', batal: 'batal' }[a.status] || null, acts: a.status === 'selesai' ? [{ t: '⭐ Nilai Rider', u: url }] : [{ t: '📍 Jejak pesanan', u: url }] }));
       if (a.status === 'batal' && a.riderUid && b.status && b.status !== 'baru') out.push(toUser(a.riderUid, ['rider'], { title: '🚫 Pesanan dibatalkan', body: 'Pesanan yang anda terima telah dibatalkan.', url: 'rider.html', tag }));
       if (FINAL.includes(a.status)) out.push(db.ref('push/o/' + id).remove());
     }
@@ -114,8 +115,8 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     const out = [], tag = 'vord-' + id;
     if (!b.status && a.status === 'baru') {
       out.push(toUser(vendorUid, ['vendor'], a.sched && +a.sched.at > 0
-        ? { title: '🗓️ Pra-pesanan baharu', body: 'Untuk ' + require('./jadual').label(+a.sched.at) + '. Sahkan pra-pesanan; butang Terima dibuka 60 minit sebelum slot.', url: 'vendor.html', tag }
-        : { title: require('./lembut').m('vendor_baru'), body: 'Kedai anda menerima pesanan baharu' + (a.total ? ' · RM' + (Number(a.total) || 0).toFixed(2) : '') + '. Sila sahkan segera.', url: 'vendor.html', tag, acts: [{ t: '🧾 Lihat pesanan', u: 'vendor.html' }] }));
+        ? { title: '🗓️ Pra-pesanan baharu', body: 'Untuk ' + require('./jadual').label(+a.sched.at) + '. Sahkan pra-pesanan; butang Terima dibuka 60 minit sebelum slot.', url: 'vendor.html', tag, k: 'v_jadual' }
+        : { title: require('./lembut').m('vendor_baru'), body: 'Kedai anda menerima pesanan baharu' + (a.total ? ' · RM' + (Number(a.total) || 0).toFixed(2) : '') + '. Sila sahkan segera.', url: 'vendor.html', tag, k: 'v_baru', acts: [{ t: '🧾 Lihat pesanan', u: 'vendor.html' }] }));
       out.push(toAdmins({ title: '🛍️ Pesanan kedai baharu', body: 'Satu pesanan kedai baharu diterima. Pantau di Admin.', url: 'admin.html', tag: 'adm-' + tag }, 'vorder'));
     }
     if (a.status !== b.status && b.status) {
@@ -123,7 +124,7 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
       if (M[a.status] && a.customerUid) {
         let sh = null; try { sh = (await db.ref('vshops/' + vendorUid).once('value')).val(); } catch (_) {}
         const u2 = 'customer-shop.html?v=' + encodeURIComponent(vendorUid) + '&o=' + encodeURIComponent(id);
-        out.push(toUser(a.customerUid, ['customer'], { title: (sh && sh.name ? String(sh.name).slice(0, 30) + ' · ' : '') + M[a.status][0], body: M[a.status][1], url: u2, tag, who: sh && sh.img, acts: [{ t: '📍 Lihat pesanan', u: u2 }] }));
+        out.push(toUser(a.customerUid, ['customer'], { title: (sh && sh.name ? String(sh.name).slice(0, 30) + ' · ' : '') + M[a.status][0], body: M[a.status][1], url: u2, tag, k: a.status === 'batal' ? 'batal' : 'k_' + a.status, who: sh && sh.img, acts: [{ t: '📍 Lihat pesanan', u: u2 }] }));
       }
       if (a.status === 'batal' && b.status !== 'baru') out.push(toUser(vendorUid, ['vendor'], { title: '🚫 Pesanan dibatalkan', body: 'Satu pesanan kedai telah dibatalkan.', url: 'vendor.html', tag }));
     }

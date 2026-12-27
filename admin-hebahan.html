@@ -34,9 +34,12 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
     <div class="card"><h2>Hantar hebahan baharu</h2>
       <div class="warn">Hebahan muncul sebagai kad di atas app penerima sehingga mereka tekan <b>Faham</b> (aktif 14 hari). Pilih <b>Hantar notifikasi push</b> untuk juga menghantar ke telefon yang membenarkan notifikasi. Had <span id="perDay">10</span> hebahan sehari · hari ini: <b id="today">0</b>.</div>
       <div class="f">
+        <label for="hM">✨ Mesej siap (Hook → Problem → Agitate → Relatable → Solution → CTA)</label>
+        <div style="display:flex;gap:8px"><select id="hM" style="flex:1;min-width:0"><option value="">— Pilih topik —</option></select><button class="btn" id="hG" type="button" disabled style="flex:none;min-height:44px">🎲 Ayat lain</button></div>
+        <div class="mut" id="hI" role="status" style="margin-top:4px"></div>
         <label>Penerima</label><div class="aud" id="aud"></div>
         <label for="hT">Tajuk (3–60 aksara)</label><input id="hT" maxlength="60" placeholder="cth: Cuti Umum — waktu operasi">
-        <label for="hB">Mesej (5–500 aksara)</label><textarea id="hB" maxlength="500" placeholder="Tulis mesej yang jelas dan sopan."></textarea>
+        <label for="hB">Mesej (5–500 aksara)</label><textarea id="hB" maxlength="500" rows="9" style="min-height:210px" placeholder="Tulis mesej yang jelas dan sopan."></textarea>
         <label for="hU">Butang "Buka" (pilihan)</label><select id="hU"><option value="">— Tiada butang —</option><option value="customer-shop.html">Laman Kedai (Customer)</option><option value="komuniti.html">Komuniti</option><option value="pembimbing.html">MYRIDERKU Affiliate</option><option value="rider.html">App Rider</option><option value="vendor.html">App Vendor</option><option value="kedai-dicari.html?as=rider">Jemput Peniaga (Rider)</option><option value="kedai-dicari.html?as=vendor">Jemput Peniaga (Vendor)</option></select>
         <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="hP" style="width:20px;height:20px"> Hantar notifikasi push juga</label>
       </div>
@@ -51,7 +54,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=179"></script>
+<script src="v81-callables.js?v=179"></script><script src="mrk-heb-templat.js?v=1"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, V=window.MYRIDERKU_V81, app=firebase.app('admin');
@@ -62,6 +65,17 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
   function drawAud(){ $('aud').innerHTML=AUD.map(function(a){ return '<button type="button" data-a="'+a[0]+'" class="'+(a[0]===aud?'on':'')+'">'+a[1]+(counts[a[0]]!=null?' <small>('+counts[a[0]]+')</small>':'')+'</button>'; }).join(''); }
   function pv(){ $('pvT').textContent=$('hT').value.trim()||'Tajuk'; $('pvB').textContent=$('hB').value.trim()||'Mesej'; }
   $('hT').oninput=pv; $('hB').oninput=pv;
+  /* ✨ Mesej siap: isi tajuk, mesej, penerima dan butang; Admin boleh ubah sebelum hantar */
+  var HT=window.MRKHebTemplat, siap='';
+  function isiInfo(){ var k=HT?HT.kosong($('hT').value+'\n'+$('hB').value):[]; k=k.filter(function(x,i){ return k.indexOf(x)===i; }); $('hI').textContent=k.length?'✏️ Isi dahulu: '+k.join(', '):(siap?'✅ Mesej lengkap. Semak dan ubah jika perlu.':''); return k; }
+  if(HT){
+    $('hM').innerHTML+=[['semua','Semua pengguna'],['customer','Customer'],['rider','Rider'],['vendor','Vendor']].map(function(a){ return '<optgroup label="'+a[1]+'">'+HT.T.filter(function(t){ return t[1]===a[0]; }).map(function(t){ return '<option value="'+t[0]+'">'+esc(t[2])+'</option>'; }).join('')+'</optgroup>'; }).join('');
+    var pakai=function(){ var k=$('hM').value; $('hG').disabled=!k; if(!k) return; var ini=$('hT').value+'\n'+$('hB').value;
+      if(ini.trim()&&ini!==siap&&!confirm('Gantikan mesej yang sedang ditulis?')) return;
+      var m=HT.buat(k); $('hT').value=m.title; $('hB').value=m.body; $('hU').value=m.url; aud=m.aud; siap=m.title+'\n'+m.body; drawAud(); pv(); isiInfo(); $('msg').textContent=''; };
+    $('hM').onchange=pakai; $('hG').onclick=pakai;
+    $('hT').addEventListener('input',isiInfo); $('hB').addEventListener('input',isiInfo);
+  }
   $('aud').onclick=function(e){ var b=e.target.closest('[data-a]'); if(!b) return; aud=b.dataset.a; drawAud(); };
   function dt(t){ return t?new Date(t).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—'; }
   function loadCount(){ return H('count').then(function(d){ counts=d.counts||{}; $('perDay').textContent=d.perDay; $('today').textContent=d.sentToday; drawAud(); }); }
@@ -77,11 +91,12 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:980px;ma
   $('send').onclick=function(){
     var t=$('hT').value.trim(), m=$('hB').value.trim(), n=counts[aud];
     if(t.length<3||m.length<5){ $('msg').textContent='Isi tajuk (≥3) dan mesej (≥5 aksara).'; return; }
+    var kg=isiInfo(); if(kg.length){ $('msg').textContent='Isi dahulu bahagian '+kg.join(', ')+' sebelum menghantar.'; return; }
     if(!confirm('Hantar hebahan kepada '+AN[aud]+(n!=null?' ('+n+' akaun)':'')+($('hP').checked?' + notifikasi push':'')+'?\n\n'+t)) return;
     var b=this; b.disabled=true; $('msg').textContent='Menghantar…';
     H('send',{aud:aud,title:t,body:m,url:$('hU').value||'',push:$('hP').checked,confirm:true}).then(function(r){
       $('msg').innerHTML='<span class="ok">✅ Dihantar kepada '+r.target+' akaun'+($('hP').checked?' · push berjaya '+r.pushed:'')+'.</span>';
-      $('hT').value=''; $('hB').value=''; $('hP').checked=false; pv(); loadHist(); loadCount();
+      $('hT').value=''; $('hB').value=''; $('hP').checked=false; $('hM').value=''; $('hG').disabled=true; siap=''; $('hI').textContent=''; pv(); loadHist(); loadCount();
     }).catch(function(x){ $('msg').textContent=x.message; }).then(function(){ b.disabled=false; });
   };
   app.auth().onAuthStateChanged(function(u){

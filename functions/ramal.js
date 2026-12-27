@@ -72,7 +72,7 @@ module.exports = (db, requireAuth, deps) => {
     for (const u of U) {
       const x = await val('pelan/' + u + '/' + h + '/' + s); if (!x) continue;
       const m = await val('vmenu/' + x.v + '/' + x.item); if (!m || m.on === false || m.st === 0) continue;
-      await deps.push.toUser(u, ['customer'], { title: '🗓️ ' + SLOT[s].n + ': ' + String(m.n).slice(0, 40), body: 'Ikut pelan makan anda hari ini. Tekan untuk pesan.', url: '/customer-shop.html?kedai=' + encodeURIComponent(x.v) + '&p=' + encodeURIComponent(x.item) }).catch(() => null);
+      await deps.push.toUser(u, ['customer'], { title: '🗓️ ' + SLOT[s].n + ': ' + String(m.n).slice(0, 40), body: 'Ikut pelan makan anda hari ini.', k: 'pelan', url: '/customer-shop.html?kedai=' + encodeURIComponent(x.v) + '&p=' + encodeURIComponent(x.item) }).catch(() => null);
       n++;
     }
     return n;
