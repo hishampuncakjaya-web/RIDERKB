@@ -58,3 +58,10 @@ test('borang: setiap butang wujud dalam app, ayat lengkap, tiada janji wang', ()
   for (const b of M.BORANG) { A.ok(src.includes('id="' + b[0].slice(1) + '"') || src.includes("id='" + b[0].slice(1) + "'") || src.includes(".id='" + b[0].slice(1) + "'"), b[0]); A.ok(b.length === 6 || b.length === 7); for (const x of b.slice(2)) A.ok(x, b[0]); A.ok(b[2].includes('|'), b[0]); if (b[1]) A.ok(fs.existsSync(R + '/' + b[1] + '.html')); }
   A.ok(!/komisen|markup|\d+ ?%|RM\d|dijamin|pasti untung/i.test(JSON.stringify(M.BORANG)));
 });
+test('kad ajakan: setiap sasaran wujud dalam app & ayat lengkap', () => {
+  const src = fs.readdirSync(R).filter(f => /\.(html|js)$/.test(f) && f !== 'mrk-lembut.js').map(f => fs.readFileSync(R + '/' + f, 'utf8')).join('\n');
+  A.ok(M.AJAK.length >= 13);
+  for (const x of M.AJAK) { A.equal(x.length, 6); A.ok(x[2].includes('|')); const h = x[0].match(/href\^?="([\w-]+\.html)/), id = x[0].match(/#(\w+)(?!.*href)/), ds = x[0].match(/\[(data-\w+)="(\w+)"/);
+    if (h) A.ok(src.includes(h[1]), x[0]); else if (ds) A.ok(src.includes(ds[1] + '="' + ds[2] + '"'), x[0]); else A.ok(src.includes('id="' + id[1] + '"'), x[0]); if (x[1]) A.ok(fs.existsSync(R + '/' + x[1] + '.html')); }
+  A.ok(!/komisen|markup|\d+ ?%|RM\d|dijamin|pasti dapat/i.test(JSON.stringify(M.AJAK)));
+});

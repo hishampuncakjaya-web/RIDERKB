@@ -149,7 +149,7 @@
     if (p === 'denied') { if (get('mrk_nf_den')) return; set('mrk_nf_den', '1');
       nfCard('Notifikasi disekat', ios ? 'Buka <b>Tetapan</b> iPhone → <b>Notifikasi</b> → <b>MYRIDERKU ' + M[0] + '</b> → hidupkan <b>Benarkan Notifikasi</b>.' : 'Tekan lama ikon app → <b>Maklumat apl</b> → <b>Notifikasi</b> → hidupkan.'); return; }
     var t = +get('mrk_nf_later') || 0; if (t && Date.now() - t < 864e5) return;
-    nfCard('Aktifkan notifikasi', 'Terima ' + why + ' walaupun app ditutup atau telefon dikunci.', function () {
+    nfCard('Takut terlepas berita penting? 🔔', 'Bila app ditutup, anda tidak nampak apa yang baharu, dan peluang boleh berlalu. Ramai pernah terlepas 🤍 Aktifkan notifikasi untuk terima ' + why + ' walaupun telefon dikunci.', function () {
       var pr = window.__mrkAskP || Notification.requestPermission(); /* klik yang sama mungkin sudah memulakan permintaan (common.js) */
       Promise.resolve(pr).then(function (r) { if (r === 'granted' && window.RKB && RKB.pushRetry) RKB.pushRetry(); if (r === 'denied') { set('mrk_nf_den', null); notif(); } });
     });

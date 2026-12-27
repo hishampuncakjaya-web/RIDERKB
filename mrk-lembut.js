@@ -2,6 +2,7 @@
    1) Mesej ralat (toast, alert, borang) → kad/ayat Hook → Problem → Agitate → Relatable → Solution → CTA; fakta asal dikekalkan. Kejayaan → kad bagi detik penting, ayat ringkas bagi yang kecil.
    2) Skrin kosong → Hook + jalan keluar + butang, kisah dalam laci; mesej asal kekal.
    2b) Borang → Hook + kisah dalam laci + arahan; CTA = butang borang sendiri.
+   2c) Kad ajakan → blok yang sama; CTA = butang ajakan sendiri.
    3) Sapaan log masuk & daftar (#sambut) → Hook → Problem → Agitate → Relatable → Solution → CTA, berganti setiap lawatan.
    Setiap mesej ada beberapa versi; versi yang sama tidak diulang berturut-turut. Hanya paparan: tiada data, wang atau logik diubah. */
 (function (g, d) {
@@ -302,9 +303,45 @@
     ['#cbSave', '', 'Penat pilih semula setiap kali? 🍱|Simpan set kegemaran ✨', 'Pilihan sama perlu dicari berulang kali.', 'Masa rehat habis untuk memilih.', 'Namakan set anda.'],
     ['#go', 'ulasan', 'Nak pelanggan tinggalkan ulasan? ⭐|Mudahkan mereka memberi kata 🤍', 'Pelanggan malas mencari halaman ulasan.', 'Kedai bagus kekal dengan sedikit ulasan.', 'Isi maklumat kedai untuk jana pelekat QR.']
   ];
+  /* Kad ajakan: [butang/pautan, halaman, hook|hook, masalah, kesan, jalan keluar]. CTA = butang ajakan itu sendiri. */
+  var AJAK = [
+    ['a[href^="kedai-dicari.html?as=customer"]', 'customer-shop', 'Kedai jenis ini kurang di kawasan anda? 🔎|Tahu kedai sedap yang belum masuk? 😋', 'Kedai itu belum boleh dipesan di sini.', 'Selagi tiada siapa menjemput, kedai itu mungkin tidak tahu ada peluang ini.', 'Jemput mereka dengan mesej siap dari telefon anda sendiri.'],
+    ['#jnC a[href="kedai-dicari.html"]', 'customer-shop', 'Kedai yang anda cari tiada? 😔|Rindu satu kedai? 🤍', 'Kedai itu belum disenaraikan.', 'Anda terpaksa keluar sendiri atau melupakannya.', 'Jemput kedai itu dengan mesej siap.'],
+    ['a[href="kedai-dicari.html"]', 'customer-track', 'Sambil menunggu, ingat satu kedai? 🏪|Ada kedai kegemaran lain? 😋', 'Ada kedai yang anda suka belum ada di sini.', 'Lain kali anda mungkin terpaksa keluar membelinya sendiri.', 'Jemput mereka dari telefon anda.'],
+    ['#notif', '', 'Takut terlepas rider sampai? 🔔|Tak payah asyik buka skrin 🤍', 'Status pesanan hanya nampak bila halaman dibuka.', 'Rider mungkin menunggu di luar tanpa anda sedar.', 'Hidupkan notifikasi untuk dimaklumkan.'],
+    ['#pushOn', 'komuniti', 'Selalu ketinggalan berita jiran? 📲|Nak tahu bila ada yang balas? 🤍', 'Aktiviti baharu tidak diketahui sehingga anda buka app.', 'Ajakan dan balasan boleh terlepas.', 'Hidupkan notifikasi pada telefon ini.'],
+    ['#tInv', 'komuniti', 'Pasukan lebih seronok bersama 👥|Siapa lagi patut join? 🤝', 'Pasukan yang kecil kurang meriah.', 'Kawan anda mungkin tidak tahu tentang pasukan ini.', 'Jemput kawan dengan pautan pasukan.'],
+    ['.ct a[href="pembimbing.html"]', '', 'Kenal orang yang patut ada di sini? 🤝|Nak bantu kawan cari rezeki? 🛵', 'Mereka belum tahu cara menyertai.', 'Peluang boleh berlalu sementara mereka mencari.', 'Buka halaman Affiliate dan kongsi pautan anda.'],
+    ['a[href="rider.html"]', 'jana', 'Masa lapang terbuang? 🛵|Ada motor, ada masa? 🤍', 'Kerja yang ikut masa sendiri susah dicari.', 'Masa berlalu sedangkan keperluan rumah tetap ada.', 'Daftar sebagai Rider dan lengkapkan pengesahan.'],
+    ['a[href="vendor.html"]', 'jana', 'Jualan hanya harap orang lalu? 🏪|Masakan anda patut dikenali 🍲', 'Ramai jiran tidak tahu kedai anda menerima pesanan.', 'Stok boleh berbaki di hujung hari.', 'Daftar kedai dan susun menu anda.'],
+    ['#go', 'jemput', 'Jiran sedang mencari kedai anda 🤍|Pelanggan sekitar menunggu 🏪', 'Mereka belum dapat memesan kedai anda dalam app ini.', 'Permintaan itu boleh beralih ke tempat lain.', 'Daftar kedai dan susun menu anda.'],
+    ['.go a[href="customer-shop.html"]', 'selamat', 'Lapar tapi malas keluar? 🍱|Nak sokong jiran? 🤍', 'Keluar beli sendiri memakan masa dan tenaga.', 'Kadang-kadang akhirnya makan lewat.', 'Lihat kedai berdekatan dan pesan.'],
+    ['[data-sy="buka"]', '', 'Keluarga risau bila anda lewat? 🛡️|Nak keluarga tenang? 🤍', 'Mereka tidak tahu anda masih selamat di jalan.', 'Panggilan berulang boleh mengganggu anda semasa menunggang.', 'Mula kongsi syif. Butiran pelanggan tidak dikongsi.'],
+    ['#pendB', 'rider', 'Selangkah lagi ke order pertama 🪪|Jom siapkan pengesahan 🤍', 'Pengesahan identiti belum selesai.', 'Selagi belum lulus, pesanan belum boleh diterima.', 'Lengkapkan maklumat asli dan gambar dokumen.']
+  ];
   var HK = {};
+  function ajakan() {
+    AJAK.forEach(function (A, i) {
+      if (A[1] && !new RegExp('/' + A[1] + '(\\.html)?$').test(location.pathname)) return;
+      [].forEach.call(d.querySelectorAll(A[0]), function (b) {
+        if (b.closest('.hide,[hidden]')) return;
+        var c = b.closest('.card,.ps-card,.mpc-card,section') || b.parentElement; if (!c || c.querySelector('[data-bk]')) return;
+        var m = b; while (m.parentElement && m.parentElement !== c) m = m.parentElement;
+        pasang(c, m, 'a' + i, A[2], A[3], A[4], A[5]);
+      });
+    });
+  }
+  function pasang(c, m, id, hook, p, a, sol) {   // blok: Hook (tertutup) · laci P-A-R · Solution · (CTA = elemen m yang menyusul)
+    var mk = function (n, x, st) { var e = d.createElement(n); e.textContent = x; e.style.cssText = st || ''; return e; };
+    var w = mk('div', '', 'display:block;width:100%;flex-basis:100%;grid-column:1/-1;box-sizing:border-box;margin:4px 0 12px;padding:4px 12px 10px;background:#FFF6F3;border:1px solid #f3c3b5;border-radius:14px;color:#2b1016;font:14px/1.45 system-ui,sans-serif;text-align:left'); w.setAttribute('data-bk', id);
+    var laci = mk('details', ''), sm = mk('summary', HK[id] || (HK[id] = pick('bh' + id, hook.split('|'))), 'cursor:pointer;min-height:44px;padding-top:11px;box-sizing:border-box;font-weight:800;font-size:15px');
+    laci.appendChild(sm); laci.appendChild(mk('div', p + ' ' + a + ' ' + pick('rasa', RASA), 'padding:2px 0 6px;color:#55414a'));
+    w.appendChild(laci); w.appendChild(mk('div', sol));
+    c.insertBefore(w, m);
+  }
   function borang(root) {
     if (ADM || EN) return;
+    ajakan();
     BORANG.forEach(function (B, i) {
       if (B[1] && !new RegExp('/' + B[1] + '(\\.html)?$').test(location.pathname)) return;
       var b = (root || d).querySelector(B[0]); if (!b) return;
@@ -314,13 +351,8 @@
       if (!c || c === d.body || c.querySelector(':scope [data-bk="' + i + '"]')) return;
       var m = c.querySelector(f); while (m && m.parentElement !== c) m = m.parentElement; if (!m) return;
       while (m.previousElementSibling && m.previousElementSibling.tagName === 'LABEL') m = m.previousElementSibling;
-      var mk = function (n, x, st) { var e = d.createElement(n); e.textContent = x; e.style.cssText = st || ''; return e; };
-      var w = mk('div', '', 'display:block;width:100%;flex-basis:100%;grid-column:1/-1;box-sizing:border-box;margin:4px 0 12px;padding:4px 12px 10px;background:#FFF6F3;border:1px solid #f3c3b5;border-radius:14px;color:#2b1016;font:14px/1.45 system-ui,sans-serif;text-align:left'); w.setAttribute('data-bk', i);
-      var H = B[2].split('|'), laci = mk('details', ''), sm = mk('summary', HK[i] || (HK[i] = pick('bh' + i, H)), 'cursor:pointer;min-height:44px;padding-top:11px;box-sizing:border-box;font-weight:800;font-size:15px');
-      laci.appendChild(sm); laci.appendChild(mk('div', B[3] + ' ' + B[4] + ' ' + pick('rasa', RASA), 'padding:2px 0 6px;color:#55414a'));
       var label = String(b.textContent || '').replace(/\s+/g, ' ').trim();
-      w.appendChild(laci); w.appendChild(mk('div', B[5] + (label && label.length <= 48 ? ' Kemudian tekan “' + label + '”.' : '')));
-      c.insertBefore(w, m);
+      pasang(c, m, i, B[2], B[3], B[4], B[5] + (label && label.length <= 48 ? ' Kemudian tekan “' + label + '”.' : ''));
     });
   }
 
@@ -388,7 +420,7 @@
   }
   var tm = 0;
   function mula() {
-    sambut(); kosong(); borang();
+    sambut(); kosong(); borang(); [2000, 5000].forEach(function (ms) { setTimeout(borang, ms); });
     new MutationObserver(function (ms) {
       ms.forEach(function (m) {
         var el = m.type === 'characterData' ? m.target.parentElement : m.target;
@@ -399,7 +431,7 @@
     }).observe(d.body, { childList: true, subtree: true, characterData: true });
   }
   if (d.body) mula(); else d.addEventListener('DOMContentLoaded', mula);
-  g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN, jaya: jaya, kisahJaya: kisahJaya, JAYA: JAYA, JAYA_EN: JAYA_EN, jenisKosong: jenisKosong, KOSONG: KOSONG, KOSONG_EN: KOSONG_EN, BORANG: BORANG };
+  g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN, jaya: jaya, kisahJaya: kisahJaya, JAYA: JAYA, JAYA_EN: JAYA_EN, jenisKosong: jenisKosong, KOSONG: KOSONG, KOSONG_EN: KOSONG_EN, BORANG: BORANG, AJAK: AJAK };
 })(window, document);
 
 /* 📍 Bantuan kebenaran: bila lokasi / notifikasi ditolak atau disekat (cth. bulatan app lain terapung di Android),
