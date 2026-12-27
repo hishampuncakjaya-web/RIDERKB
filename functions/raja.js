@@ -26,7 +26,7 @@ const short = (s) => { const w = String(s || '').replace(/[<>]/g, '').trim().spl
 
 module.exports = (db, requireAuth, isAdmin, deps) => {
   deps = deps || {};
-  const { feat, push } = deps;
+  const { feat, push, samaran } = deps;
   const val = async (p) => (await db.ref(p).once('value')).val();
   const on = async () => !!(feat && await feat.isOn('rajaJemput'));
   const onR = async () => !!(feat && await feat.isOn('rajaJemputRider'));
@@ -34,7 +34,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
 
   async function nameOf(uid) {
     const [c, r, v] = await Promise.all(['customers/', 'riders/', 'vendors/'].map((x) => val(x + uid + '/name')));
-    return short(c || r || v);
+    return (samaran && (c || r) && await samaran.nama(uid)) || short(c || r || v);   // 🎭
   }
   /** Masa pesanan selesai pertama yang layak (bukan penjemput, bukan kedai). */
   async function qualAt(v, by) {

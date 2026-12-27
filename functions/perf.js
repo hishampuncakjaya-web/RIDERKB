@@ -171,8 +171,9 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const period = (req.data || {}).period === 'month' ? 'month' : 'week';
     const s = await stats(false);
     const rows = board(s, role, period, await people(role), s.cfg.minRank);
+    const atas = rows.slice(0, 50), sm = role === 'rider' && deps && deps.samaran ? await deps.samaran().peta(atas.map((x) => x.uid)) : {};   // 🎭 nama samaran pilihan Rider
     return { ok: true, role, period, at: s.at, since: s.starts[period], minRank: s.cfg.minRank,
-      rows: rows.slice(0, 50).map((x) => ({ rank: x.rank, n: x.n, points: x.points, done: x.done, rating: x.rating, tier: x.tier, me: x.uid === uid })) };
+      rows: atas.map((x) => ({ rank: x.rank, n: sm[x.uid] || x.n, points: x.points, done: x.done, rating: x.rating, tier: x.tier, me: x.uid === uid })) };
   };
 
   /** Admin: kira semula serta-merta dan laras pemberat (tanpa wang). */

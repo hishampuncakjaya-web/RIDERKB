@@ -26,7 +26,8 @@ module.exports = (db, requireAuth, deps) => {
     const [c, r, v, sh, pr] = await Promise.all(['customers/', 'riders/', 'vendors/', 'vshops/', 'social/profiles/'].map((p) => val(p + uid)));
     const peranan = v && v.approved === true ? 'vendor' : r && r.approved === true ? 'rider' : 'pelanggan';
     const nama = peranan === 'vendor' ? bersih((sh && sh.name) || 'Kedai', 22) : ringkas((r && peranan === 'rider' && r.name) || (c && c.name) || (pr && pr.name) || '');
-    return { nama, peranan, kawasan: bersih(pr && pr.area, 30) || null };
+    const sm = peranan !== 'vendor' && deps && deps.samaran ? await deps.samaran.nama(uid) : null;   // 🎭
+    return { nama: sm || nama, peranan, kawasan: bersih(pr && pr.area, 30) || null };
   };
   const ops = {};
 
@@ -142,6 +143,7 @@ module.exports = (db, requireAuth, deps) => {
     rows = rows.filter((r) => r.t > 0).sort((a, b) => b.t - a.t);
     rows.forEach((r, i) => { r.rank = i + 1; });
     const mine = rows.find((r) => r.saya) || null;
+    if (jenis === 'individu' && deps && deps.samaran) { const L = rows.slice(0, 20).concat(mine || []).filter((r) => (all[r.id] || {}).p !== 'vendor'), sm = await deps.samaran.peta(L.map((r) => r.id)); L.forEach((r) => { if (sm[r.id]) r.n = sm[r.id]; }); }
     const tamat = Date.parse(w + 'T00:00:00Z') - MYT + 7 * DAY;
     return { ok: true, jenis, minggu: w, tamat, top: rows.slice(0, 20).map((r) => ({ n: r.n, t: r.t, rank: r.rank, saya: r.saya, ahli: r.ahli })), saya: mine && { rank: mine.rank, t: mine.t, n: mine.n }, peserta: rows.length };
   };
@@ -242,7 +244,7 @@ module.exports = (db, requireAuth, deps) => {
     const k = String((req.query && req.query.k) || '').toUpperCase(), go = land + 'main.html' + (KOD.test(k) ? '?c=' + k : '');
     const ua = String((req.headers && req.headers['user-agent']) || '');
     if (!/facebookexternalhit|Facebot|meta-externalagent|WhatsApp|TelegramBot|Twitterbot|Slackbot|Discordbot|LinkedInBot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely|preview/i.test(ua)) return res.redirect(302, go);
-    const c = KOD.test(k) ? await val('mainanCabar/' + k) : null;
+    let c = KOD.test(k) ? await val('mainanCabar/' + k) : null; if (c && deps.samaran) c = await deps.samaran.bersih(c);
     const E = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
     const ok = c && GAMES[c.g] && Date.now() - c.at < 7 * DAY;
     const title = ok ? '⚔️ ' + c.nama + ' mencabar anda: ' + c.skor + ' mata dalam ' + GAMES[c.g].n : '🎮 Main & Menang di MYRIDERKU';

@@ -1042,7 +1042,7 @@ exports.rateOrder = onCall({ region: REGION }, shops.rateOrder);
 exports.adminRebuildShopRatings = onCall({ region: REGION, timeoutSeconds: 300 }, shops.adminRebuildShopRatings);
 
 // PRO V2 — Mata Prestasi, Peringkat & Ranking (data sebenar; tiada wang)
-const perf = require("./perf")(db, requireAuth, isAdmin, { feat: () => feat });
+const perf = require("./perf")(db, requireAuth, isAdmin, { feat: () => feat, samaran: () => samaran });
 /* ✅ Bukti Kepercayaan (yakin.js): angka sebenar, lencana disahkan, masa balas — suis buktiPercaya */
 const buktiP = require("./yakin")(db, { feat: () => feat });
 exports.yakin = onCall({ region: REGION, timeoutSeconds: 120 }, buktiP.api.bukti);
@@ -1052,6 +1052,8 @@ exports.solat = onCall({ region: REGION, timeoutSeconds: 30 }, solatM.api.solat)
 /* Kunci Ciri (suis Admin, dikuatkuasa backend). Semakan kesediaan Billplz dipasang selepas rahsia ditakrifkan di bawah. */
 const featChecks = {};
 const feat = require("./features")(db, isAdmin, featChecks);
+const samaran = require("./samaran")(db, requireAuth, isAdmin, feat, { screen: require("./social").screen });   /* 🎭 nama samaran Komuniti & ranking (suis namaSamaran, lalai MATI) */
+exports.samaran = onCall({ region: REGION }, async (req) => samaran.api.samaran(req));
 const PERF_OFF = "Prestasi & Ranking dihentikan sementara oleh Pasukan MYRIDERKU.";
 exports.perfMe = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfMe(req); });
 exports.perfBoard = onCall({ region: REGION, timeoutSeconds: 120 }, async (req) => { await feat.require("prestasi", PERF_OFF); return perf.perfBoard(req); });
@@ -1125,7 +1127,7 @@ exports.pushOnVorder = onValueWritten({ ref: "/vorders/{v}/{id}", instance: RTDB
 /* Kunci Cloudinary dibersihkan (tanda petik, ruang, awalan NAMA=, CLOUDINARY_URL) — satu sumber untuk semua modul. */
 const cldCreds = require("./lib/cldcred").wrap({ cloudName: () => CLOUDINARY_CLOUD_NAME.value(), apiKey: () => CLOUDINARY_API_KEY.value(), apiSecret: () => CLOUDINARY_API_SECRET.value() });
 const socialCld = cldCreds;
-const social = require("./social")(db, requireAuth, isAdmin, feat, () => perf.stats(false), push, socialCld);
+const social = require("./social")(db, requireAuth, isAdmin, feat, () => perf.stats(false), push, socialCld, samaran);
 /* 🛍️ Pasar MYRIDERKU (pasar.js): jual-beli orang awam + chat; gambar Cloudinary; wang barang tidak melalui MYRIDERKU; suis pasar lalai MATI. */
 const pasarM = require("./pasar")(db, requireAuth, isAdmin, { feat, push, media: social.media, screen: require("./social").screen });
 exports.pasar = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, pasarM.api.pasar);
@@ -1175,7 +1177,8 @@ exports.bilaBuka = onCall({ region: REGION }, require("./bilabuka")(db, requireA
 /* 📰 Berita Kawasan (berita.js) — suis beritaKawasan, lalai MATI. Data sebenar sahaja. */
 exports.berita = onCall({ region: REGION }, require("./berita")(db, requireAuth, isAdmin, { feat }).api.berita);
 /* 🏆 Raja Jemput (raja.js) — suis rajaJemput, lalai MATI. Tiada wang disentuh. */
-exports.rajaJemput = onCall({ region: REGION }, require("./raja")(db, requireAuth, isAdmin, { feat, push }).api.rajaJemput);
+const rajaApi = require("./raja")(db, requireAuth, isAdmin, { feat, push, samaran }).api;
+exports.rajaJemput = onCall({ region: REGION }, async (req) => samaran.bersih(await rajaApi.rajaJemput(req)));
 /* ✨ Untuk Anda + 💛 Kami Rindu Anda (untuk.js) — suis untukAnda / kamiRindu, lalai MATI. Tiada wang disentuh. */
 const untukM = require("./untuk")(db, requireAuth, isAdmin, { feat, push });
 exports.untukAnda = onCall({ region: REGION }, untukM.api.untukAnda);
@@ -1251,8 +1254,8 @@ const borong = require("./borong")(db, requireAuth, isAdmin, { feat, kawasan, me
 exports.borong = onCall({ region: REGION, timeoutSeconds: 60 }, borong.api.borong);
 const cadangan = require("./cadangan")(db, requireAuth, isAdmin, { feat, media: social.media, push });
 exports.cadangan = onCall({ region: REGION, timeoutSeconds: 60 }, cadangan.api.cadangan);
-const mainanApi = require("./mainan")(db, requireAuth, { feat, landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/" });
-exports.mainan = onCall({ region: REGION }, mainanApi.mainan);
+const mainanApi = require("./mainan")(db, requireAuth, { feat, samaran, landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/" });
+exports.mainan = onCall({ region: REGION }, async (req) => samaran.bersih(await mainanApi.mainan(req)));
 exports.cabarPage = onRequest({ region: REGION }, mainanApi.cabarPage);   /* 🎮 Check-in, Game, Liga, Cabar */
 const pencapaianApi = require("./pencapaian")(db, requireAuth, isAdmin, { feat });
 exports.pencapaian = onCall({ region: REGION }, pencapaianApi.pencapaian);   /* 🏆 Lencana Pencapaian Kedai */
@@ -1306,8 +1309,8 @@ exports.riderSaveProof = onCall({ region: REGION, timeoutSeconds: 60 }, async (r
 exports.riderPublishLocation = onCall({ region: REGION }, mk.riderPublishLocation);
 
 /* Liga Duta: persaingan menyebarkan MYRIDERKU (mata daripada hasil sebenar sahaja). */
-const duta = require("./duta")(db, requireAuth, { push });
-exports.dutaBoard = onCall({ region: REGION }, duta.dutaBoard);
+const duta = require("./duta")(db, requireAuth, { push, samaran });
+exports.dutaBoard = onCall({ region: REGION }, async (req) => samaran.bersih(await duta.dutaBoard(req)));
 exports.dutaTerimaKasih = onCall({ region: REGION }, duta.terimaKasih);   // 💌 Terima kasih daripada kedai kepada penyebar
 exports.dutaDaily = onSchedule({ schedule: "17 11 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await duta.daily(); });
 exports.dutaWeekly = onSchedule({ schedule: "5 0 * * 1", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 120 }, async () => { await duta.weekly(); });
@@ -1329,9 +1332,9 @@ exports.adminAffiliates = onCall({ region: REGION }, pb.adminAffiliates);
 exports.adminReviewReward = onCall({ region: REGION }, pb.adminReviewReward);
 exports.adminResolveFlag = onCall({ region: REGION }, pb.adminResolveFlag);
 /* Enjin Pertumbuhan P0: Kedai Dicari, Sokong Kedai, Jemput Peniaga (grow/* pelayan sahaja; tiada wang disentuh). */
-const grow = require("./grow")(db, requireAuth, isAdmin, feat, { push, ensureCode: async (uid) => { try { const p = await pb.ensure(uid); return (p && p.code) || null; } catch (_) { return null; } },
+const grow = require("./grow")(db, requireAuth, isAdmin, feat, { push, samaran, ensureCode: async (uid) => { try { const p = await pb.ensure(uid); return (p && p.code) || null; } catch (_) { return null; } },
   accountCreated: async (uid) => Date.parse((await getAuth().getUser(uid)).metadata.creationTime) });
-exports.grow = onCall({ region: REGION, timeoutSeconds: 60 }, grow.api.grow);
+exports.grow = onCall({ region: REGION, timeoutSeconds: 60 }, async (req) => samaran.bersih(await grow.api.grow(req)));
 exports.adminGrow = onCall({ region: REGION, timeoutSeconds: 300 }, grow.api.adminGrow);
 /* Hebahan Admin: pengumuman kepada Rider / Vendor / Customer (tiada wang disentuh). */
 const hebahan = require("./hebahan")(db, isAdmin, { push });

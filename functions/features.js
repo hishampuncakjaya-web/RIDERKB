@@ -163,6 +163,8 @@ const FEATURES = [
     needs: 'Tag ialah pengakuan Vendor sendiri (bukan pensijilan MYRIDERKU).' },
   { k: 'tanyaKedai', label: '🔔 Tanya Kedai (pesanan belum diterima: pelanggan ingatkan kedai; selepas 5 minit Call/WhatsApp nombor berdaftar kedai)', built: true, def: false,
     needs: 'Vendor dimaklumkan dalam app bahawa nombor berdaftar boleh dihubungi. Notifikasi Telefon (pushTelefon) diperlukan untuk Ingatkan. Harga, komisen & wallet tidak berubah.' },
+  { k: 'namaSamaran', label: '🎭 Nama Samaran (Pelanggan & Rider pilih satu nama untuk Komuniti dan ranking; kedai kekal nama kedai)', built: true, def: false,
+    needs: 'Nama sebenar dalam pesanan, chat pesanan, Kongsi Jejak, Pasar, ulasan & KYC tidak berubah. Admin boleh semak dan padam di Admin → Komuniti.' },
   { k: 'resitRasmi', label: '🧾 Resit Pesanan Rasmi (pelanggan muat turun / cetak / kongsi resit pesanan kedai yang selesai)', built: true, def: false,
     needs: 'Hanya jumlah yang pelanggan bayar dipaparkan; tiada pecahan dalaman syarikat.' },
   { k: 'bajetSaya', label: '💰 Bajet Saya (pelanggan taip bajet → menu kedai buka berdekatan yang muat termasuk anggaran upah hantar)', built: true, def: false,

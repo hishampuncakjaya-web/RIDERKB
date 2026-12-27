@@ -57,7 +57,7 @@ function screen(text, what) {
 }
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B-\u001F\u007F<>]/g, ' ').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 
-module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
+module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld, samaran) => {
   const media = require('./socialmedia')(db, feat, cld || {});
   const hooks = {};
   const val = async (p) => (await db.ref(p).once('value')).val();
@@ -72,6 +72,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     if (v && v.approved === true && v.suspended !== true) roles.vendor = String((sh && sh.name) || v.shop || v.name || 'Kedai').replace(/[<>]/g, '').slice(0, 30);
     if (r && r.approved === true && r.suspended !== true) roles.rider = short(r.name, 'Rider');
     if (c && c.status !== 'blocked' && (c.name || c.phone)) roles.customer = short(c.name, 'Pelanggan');
+    if (samaran && (roles.rider || roles.customer)) { const sm = await samaran.nama(uid); if (sm) { if (roles.rider) roles.rider = sm; if (roles.customer) roles.customer = sm; } }   // 🎭 pilihan pengguna; kedai kekal nama kedai
     const role = roles[want] ? want : (roles.vendor ? 'vendor' : roles.rider ? 'rider' : roles.customer ? 'customer' : null);
     return { uid, role, roles, n: role ? roles[role] : null, banned: !!ban };
   }
@@ -199,7 +200,7 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     const ns = (await db.ref('social/notif/' + uid).orderByKey().limitToLast(30).once('value')).val() || {};
     const prof = (await val('social/profiles/' + uid)) || {};
     return { me: { uid, role: me.role, n: me.n, roles: Object.keys(me.roles), banned: me.banned, area: prof.area || null },
-      flags: { gambarKomuniti: flags.gambarKomuniti && media.ready(), komuniti: flags.komuniti, ikutiKedai: flags.ikutiKedai, pasukan: flags.pasukan, lencana: flags.lencana, stori: flags.stori, ulasanPesanan: flags.ulasanPesanan, cabaran: flags.cabaran, undian: flags.undian, komunitiKawasan: flags.komunitiKawasan, kegiatanSosial: flags.kegiatanSosial },
+      flags: { gambarKomuniti: flags.gambarKomuniti && media.ready(), komuniti: flags.komuniti, ikutiKedai: flags.ikutiKedai, pasukan: flags.pasukan, lencana: flags.lencana, stori: flags.stori, ulasanPesanan: flags.ulasanPesanan, cabaran: flags.cabaran, namaSamaran: flags.namaSamaran, undian: flags.undian, komunitiKawasan: flags.komunitiKawasan, kegiatanSosial: flags.kegiatanSosial },
       unread: Object.values(ns).filter((x) => !x.read).length, areas: await areas(), kinds: KINDS };
   };
   ops.feed = async (uid, d) => {
@@ -567,7 +568,8 @@ module.exports = (db, requireAuth, isAdmin, feat, perfStats, push, cld) => {
     const uid = requireAuth(req), d = req.data || {};
     const op = String(d.op || '');
     if (!Object.prototype.hasOwnProperty.call(ops, op)) throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.');
-    return ops[op](uid, d, false);   // semakan suis Kunci Ciri dibuat dalam setiap operasi
+    const hasil = await ops[op](uid, d, false);
+    return samaran ? samaran.bersih(hasil) : hasil;   // semakan suis Kunci Ciri dibuat dalam setiap operasi
   };
 
   /* ---------- Admin ---------- */

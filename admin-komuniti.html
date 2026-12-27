@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ms"><head><meta charset="utf-8"><script src="mrk-ref.js?v=3"></script><script src="mrk-lancar.js?v=8"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-ref.js?v=4"></script><script src="mrk-lancar.js?v=8"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Admin · Komuniti</title>
 <style>
 :root{--red:#D3122A;--gold:#D3122A;--navy:#4A0B13;--ink:#14213d;--mut:#5f6b7f;--line:#e3e7ef;--bg:#f4f6fa}
@@ -60,6 +60,7 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
       <div id="bUser"></div><div class="warn" style="margin-top:8px"><b>Cabaran Mingguan:</b> Juara (Rider Paling Rajin, Kedai Paling Laris, Bintang Komuniti, Affiliate Minggu Ini) diberi lencana secara automatik setiap Ahad 11:55 malam. Tiada wang. <button class="btn n" id="awBtn" type="button" style="margin-left:6px">Umumkan juara sekarang</button> <span class="mut" id="awMsg">(hanya Ahad selepas 8 malam)</span></div><h3 style="margin:10px 0 4px;font-size:15px">Diberi terkini</h3><div id="bRecent" class="mut">Memuatkan…</div></div>
     <details class="card spW"><summary><h2 style="display:inline">👥 Peserta Komuniti <span class="mut" id="spN"></span></h2></summary><input id="spQ" placeholder="Cari nama / telefon / kawasan" style="width:100%;margin:10px 0"><div id="spL" class="mut">Buka untuk memuatkan…</div></details>
     <style>.spW>summary{cursor:pointer;list-style:none;display:flex;align-items:center}.spW>summary::-webkit-details-marker{display:none}.spW>summary::after{content:"▾";margin-left:auto;transition:transform .2s}.spW[open]>summary::after{transform:rotate(180deg)}</style>
+    <details class="card spW" id="smW"><summary><h2 style="display:inline">🎭 Nama samaran <span class="mut" id="smN"></span></h2></summary><div class="mut" style="margin:8px 0">Nama yang dipadam tidak boleh digunakan lagi oleh sesiapa, dan pengguna boleh terus memilih nama lain. Pesanan tetap guna nama sebenar.</div><div id="smL" class="mut">Memuatkan…</div></details>
     <div class="card"><h2>Siaran terkini</h2><div id="posts"></div></div>
     <div class="card"><h2>Kegiatan sosial</h2><div id="events"></div></div>
     <div class="card"><h2>Senarai kawasan</h2><textarea id="areas" rows="5"></textarea><div class="mut">Satu kawasan setiap baris.</div><button class="btn" id="arBtn" type="button" style="margin-top:8px">Simpan kawasan</button> <span class="mut" id="arMsg"></span></div>
@@ -72,7 +73,7 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=178"></script>
+<script src="v81-callables.js?v=179"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -104,6 +105,10 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
        +'<b style="display:block;margin-top:10px">🚩 Laporan terhadap siarannya</b>'+(x.laporan.length?x.laporan.map(function(l){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0">'+esc(l.reason||'-')+' · '+esc(l.status||'')+' · '+spDT(l.at)+'</div>'; }).join(''):'<div class="mut">Tiada.</div>');
     }).catch(function(e){ d.firstChild.innerHTML='<div class="mut">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
   }
+  function smDraw(){ V.samaran({op:'senarai'}).then(function(r){ var L=r.data.list||[]; $('smN').textContent='('+L.length+(r.data.on?')':') · suis OFF');
+    $('smL').innerHTML=L.length?L.map(function(x){ return '<div class="it" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+esc(x.samaran)+'</b><div class="mut">'+esc(x.sebenar)+' · '+esc(x.peranan)+' · '+esc(new Date(x.at).toLocaleDateString('ms-MY'))+'</div></div><button class="btn r" type="button" data-sm="'+esc(x.uid)+'" data-n="'+esc(x.samaran)+'">Padam</button></div>'; }).join(''):'Belum ada pengguna memilih nama samaran.'; }).catch(function(e){ $('smL').textContent=e.message||e; }); }
+  $('smW').addEventListener('toggle',function(){ if(this.open) smDraw(); });
+  $('smL').addEventListener('click',function(e){ var b=e.target.closest('[data-sm]'); if(!b||!confirm('Padam nama samaran "'+b.dataset.n+'"?')) return; b.disabled=true; V.samaran({op:'padam',uid:b.dataset.sm}).then(smDraw).catch(function(er){ b.disabled=false; alert(er.message||er); }); });
   $('spL').addEventListener('click',function(e){ var b=e.target.closest('[data-sp]'); if(b) spProfil(b.dataset.sp); });
   function load(){ return A('overview').then(function(o){
     $('rc').textContent='('+o.reports.length+')';

@@ -312,7 +312,7 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     const town = clean(d.town, 30).replace(/[^A-Za-z .'-]/g, '').trim() || null;
     const jenis = /^(makan|runcit|farmasi|fesyen|elektronik|hadiah|servis)$/.test(String(d.jenis || '')) ? String(d.jenis) : null;
     let tel = String(d.tel || '').replace(/\D/g, ''); if (tel.startsWith('0')) tel = '6' + tel; tel = /^60\d{8,10}$/.test(tel) ? tel : null;   // nombor perniagaan (pilihan)
-    const sn = role === 'vendor' ? clean(((await val('vshops/' + uid)) || {}).name || v.shop || 'Kedai MYRIDERKU', 30) : short(r.name, 'Rider');
+    const sn = role === 'vendor' ? clean(((await val('vshops/' + uid)) || {}).name || v.shop || 'Kedai MYRIDERKU', 30) : (opts.samaran && await opts.samaran.nama(uid)) || short(r.name, 'Rider');
     const cid = await upsert(name, stateFromPostcode(pc), CATS[d.cat] ? d.cat : 'lain', geo, 'scout', uid, { pc, town, scoutBy: uid, scoutN: sn, scoutRole: role, tel, jenis });
     if (jenis) { const t0 = new Date(Date.now() + 8 * 3600e3); t0.setUTCHours(0, 0, 0, 0); t0.setUTCDate(t0.getUTCDate() - ((t0.getUTCDay() + 6) % 7));
       await db.ref('jd/misi/' + uid + '/' + t0.toISOString().slice(0, 10) + '/' + jenis + '/' + cid).set(true); }   // kemajuan Misi Kategori (lencana sahaja)
@@ -357,7 +357,7 @@ module.exports = (db, requireAuth, isAdmin, feat, opts = {}) => {
     const data = {
       missions: Object.values(mis).filter((m) => m.total >= C.missionMin).sort((a, b) => (b.aktif / b.total - a.aktif / a.total) || (b.total - a.total)).slice(0, 12),
       battle: top(pts.cur), champion: top(pts.prev)[0] || null, weekStart: wk,
-      scouts: Object.values(sc).filter((s) => s.all > 0).sort((a, b) => (b.week - a.week) || (b.all - a.all)).slice(0, 5),
+      scouts: await (async () => { const L = Object.entries(sc).filter(([, s]) => s.all > 0).sort(([, a], [, b]) => (b.week - a.week) || (b.all - a.all)).slice(0, 5), sm = opts.samaran ? await opts.samaran.peta(L.filter(([, s]) => s.role !== 'vendor').map(([u]) => u)) : {}; return L.map(([u, s]) => (sm[u] ? Object.assign({}, s, { n: sm[u] }) : s)); })(),
       rules: { activate: C.battleActivate, orderCap: C.battleOrderCap } };
     await db.ref(key).set({ at: now, data });
     return data;

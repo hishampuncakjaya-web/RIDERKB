@@ -85,9 +85,10 @@ module.exports = (db, requireAuth, opts) => {
     const rows = Object.entries(all || {}).filter(([, x]) => x && Number(x.p) > 0).sort((a, b) => (b[1].p - a[1].p) || ((a[1].at || 0) - (b[1].at || 0)));
     const names = {};
     await Promise.all(rows.slice(0, 50).map(async ([u]) => { const x = await val('duta/u/' + u); names[u] = x || {}; }));
+    const sm = opts.samaran ? await opts.samaran.peta(rows.slice(0, 50).map(([u]) => u).filter((u) => names[u].r !== 'vendor')) : {};   // 🎭
     const idx = rows.findIndex(([u]) => u === uid), mw = (all && all[uid]) || { p: 0, c: 0, s: 0, o: 0 };
     const total = Number(me && me.total) || 0, tr = tier(total);
-    const board = rows.slice(0, 50).map(([u, x], i) => { const n = names[u] || {}; return { rank: i + 1, name: n.n || 'Duta', role: n.r || 'customer', tier: tier(Number(n.total) || 0).icon, p: x.p, me: u === uid || undefined }; });
+    const board = rows.slice(0, 50).map(([u, x], i) => { const n = names[u] || {}; return { rank: i + 1, name: sm[u] || n.n || 'Duta', role: n.r || 'customer', tier: tier(Number(n.total) || 0).icon, p: x.p, me: u === uid || undefined }; });
     return {
       week: wk, endsAt: Date.parse(wk.slice(0, 4) + '-' + wk.slice(4, 6) + '-' + wk.slice(6, 8) + 'T00:00:00+08:00') + 7 * 86400000,
       me: { rank: idx >= 0 ? idx + 1 : null, p: Number(mw.p) || 0, gap: idx > 0 ? Math.max(1, rows[idx - 1][1].p - (Number(mw.p) || 0) + 1) : (idx === -1 ? 1 : null),
@@ -164,7 +165,7 @@ module.exports = (db, requireAuth, opts) => {
     const all = (await val('duta/w/' + wk)) || {};
     const rows = Object.entries(all).filter(([, x]) => x && Number(x.p) > 0).sort((a, b) => (b[1].p - a[1].p) || ((a[1].at || 0) - (b[1].at || 0)));
     const hof = [];
-    for (let i = 0; i < Math.min(3, rows.length); i++) { const [u, x] = rows[i]; const n = (await val('duta/u/' + u)) || {}; hof.push({ rank: i + 1, name: n.n || 'Duta', p: x.p }); await db.ref('duta/u/' + u + '/b/juara' + (i + 1) + '_' + wk).set(now()); }
+    for (let i = 0; i < Math.min(3, rows.length); i++) { const [u, x] = rows[i]; const n = (await val('duta/u/' + u)) || {}; const sm = opts.samaran && n.r !== 'vendor' ? await opts.samaran.nama(u) : null; hof.push({ rank: i + 1, name: sm || n.n || 'Duta', p: x.p }); await db.ref('duta/u/' + u + '/b/juara' + (i + 1) + '_' + wk).set(now()); }
     await db.ref('duta/hof/' + wk).set(hof.length ? hof : [{ rank: 0, name: '-', p: 0 }]);
     const up = {}; rows.forEach(([u, x]) => { if ((x.c || 0) >= 5 && (x.s || 0) >= 1 && (x.o || 0) >= 1) up['duta/u/' + u + '/b/misi_' + wk] = now(); });
     if (Object.keys(up).length) await db.ref().update(up);

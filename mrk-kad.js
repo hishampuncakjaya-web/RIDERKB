@@ -158,6 +158,28 @@
 
 
   /* Paparan kad: nampak dahulu, tukar kisah, kemudian kongsi. o = { jenis, url, kad, bangga[], tajuk, sub, keluar, fail, lepasKongsi } */
+  /* 🎭 Nama samaran bersama (pelayan, suis namaSamaran): satu nama untuk kad, Komuniti dan ranking. Suis mati = kad sahaja seperti biasa. */
+  function pelayan(op, d) { var V = window.MYRIDERKU_V81; if (!V || !V.samaran) return Promise.reject(new Error('Sambungan belum sedia. Cuba sekali lagi ya 🤍')); return V.samaran(Object.assign({ op: op }, d || {})).then(function (r) { return r.data || {}; }); }
+  function ingatNama(n) { sementara = n; try { localStorage.setItem('mrk_nama_kad', n); localStorage.setItem('mrk_nama_pilih', '1'); } catch (e) {} }
+  /* Kad kecil dalam profil Komuniti */
+  function panelSamaran(el, jenis) {
+    pelayan('saya').then(function (r) {
+      if (!r.on || !r.boleh) { el.remove(); return; }
+      el.innerHTML = '<b>🎭 Nama samaran</b><div class="mut" style="margin:4px 0 8px"></div><div style="display:flex;gap:8px"><input maxlength="20" autocomplete="off" aria-label="Nama samaran" style="flex:1;min-width:0"><button type="button" class="chip" data-s="dadu" aria-label="Cadangkan nama lain">🎲</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn" data-s="simpan">Guna nama ini</button><button type="button" class="btn o" data-s="buang">Kembali ke nama biasa</button></div><div class="mut" role="status" data-s="nota" style="margin-top:6px"></div>';
+      var q = function (s) { return el.querySelector(s); }, inp = q('input'), nota = function (t) { q('[data-s=nota]').textContent = t; };
+      q('.mut').textContent = pilih('samar-kisah', ['Segan nak bersuara sebab nama sendiri terpapar? Lama-lama kita diam, sedangkan cerita anda mungkin membantu orang lain. Ramai yang rasa begini. Pilih satu nama untuk Komuniti dan ranking. 🤍', 'Mahu menyertai, tapi mahu jaga privasi? Sayang kalau terlepas keseronokan bersama. Perasaan itu biasa. Pilih nama yang anda suka, dan nama sebenar kekal untuk pesanan sahaja. 🤍']);
+      var isi = function (n) { inp.value = n || namaKad(jenis); q('[data-s=buang]').hidden = !n; }; isi(r.n);
+      if (r.n) ingatNama(r.n);
+      el.onclick = function (e) {
+        var b = e.target.closest('button[data-s]'); if (!b) return; var k = b.getAttribute('data-s');
+        if (k === 'dadu') { inp.value = cadangNama(jenis); return; }
+        b.disabled = true; nota('Sekejap ya…');
+        pelayan(k, k === 'simpan' ? { nama: inp.value } : {}).then(function (x) { b.disabled = false; if (!x.on) { el.remove(); return; } if (x.n) ingatNama(x.n); isi(x.n); nota(x.n ? '✅ Mulai sekarang, anda dikenali sebagai ' + x.n + '. Siaran lama kekal dengan nama asal.' : '✅ Nama biasa anda digunakan semula.'); },
+          function (er) { b.disabled = false; nota(er && er.message || 'Belum berjaya. Cuba sekali lagi ya 🤍'); });
+      };
+    }).catch(function () { el.remove(); });
+  }
+
   function tunjuk(o) {
     var lama = document.getElementById('rwOv'); if (lama) lama.remove();
     var url = o.url, K, txt, fail = null, giliran = 0, ov = document.createElement('div'); ov.id = 'rwOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
@@ -167,7 +189,7 @@
     ov.innerHTML = '<div style="max-width:440px;margin:0 auto"><div data-j style="font-size:23px;font-weight:900;line-height:1.25;color:#FFE08A"></div><div data-s style="font-size:14px;line-height:1.5;color:#FFE8E3;margin:6px 0 12px"></div>' +
       '<img id="rwKad" alt="Pratonton kad anda" style="display:block;width:100%;aspect-ratio:4/5;border-radius:18px;background:' + T[2] + ';box-shadow:0 16px 50px rgba(245,170,50,.35)">' +
       (o.kad.orang ? '<div style="margin-top:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.28);text-align:left"><label for="rwNama" style="display:block;font-weight:800;font-size:14px">🎭 Nama samaran pada kad</label><div style="font-size:12.5px;line-height:1.45;color:#FFE8E3;margin:3px 0 8px">Nama sebenar anda kami simpan, tidak dipaparkan di sini. Pilih nama yang anda suka. 🤍</div>' +
-        '<div style="display:flex;gap:8px"><input id="rwNama" maxlength="20" autocomplete="off" enterkeyhint="done" style="flex:1;min-width:0;padding:11px 12px;border:0;border-radius:10px;font:800 16px Inter,system-ui,sans-serif;color:#2A0509;background:#fff"><button type="button" data-rw="dadu" aria-label="Cadangkan nama lain" style="' + B + G + '">🎲</button><button type="button" data-rw="nama" style="' + B + 'border:0;background:#F5C451;color:#2A0509">Guna</button></div><div id="rwNm" role="status" style="font-size:12.5px;margin-top:6px;color:#FFE08A"></div>' +
+        '<div style="display:flex;gap:8px"><input id="rwNama" maxlength="20" autocomplete="off" enterkeyhint="done" style="flex:1;min-width:0;padding:11px 12px;border:0;border-radius:10px;font:800 16px Inter,system-ui,sans-serif;color:#2A0509;background:#fff"><button type="button" data-rw="dadu" aria-label="Cadangkan nama lain" style="' + B + G + '">🎲</button><button type="button" data-rw="nama" style="' + B + 'border:0;background:#F5C451;color:#2A0509">Guna</button></div><div id="rwNm" role="status" style="font-size:12.5px;margin-top:6px;color:#FFE08A"></div><button type="button" data-rw="semua" hidden style="width:100%;margin-top:8px;' + B + G + '">🤝 Guna nama ini di Komuniti & ranking juga</button>' +
         (/^https:\/\//.test(o.kad.foto || '') ? '<label style="display:flex;gap:9px;align-items:center;margin-top:8px;font-size:13.5px"><input type="checkbox" id="rwFoto" style="width:20px;height:20px"> Paparkan gambar muka saya</label>' : '') + '</div>' : '') +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button type="button" data-rw="share" style="grid-column:1/-1;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#FFF3C4,#F5C451 45%,#D99A2B);color:#2A0509;font:900 17px Inter,system-ui,sans-serif">📤 Tunjukkan kepada semua</button>' +
       '<a data-rw="wa" target="_blank" rel="noopener" style="' + B + 'background:#15803d;color:#fff">WhatsApp</a><a data-rw="fb" target="_blank" rel="noopener" style="' + B + 'background:#1877F2;color:#fff">Facebook</a>' +
@@ -194,10 +216,16 @@
         .catch(function () { if (g === giliran) msg('Kad belum dapat disediakan. Tekan 🔄 Rupa & kisah lain untuk cuba semula.'); });
     };
     var nm = ov.querySelector('#rwNama'), ft = ov.querySelector('#rwFoto'), nota = function (t) { ov.querySelector('#rwNm').textContent = t; };
+    var SV = null, semuaSync = function () { var b = ov.querySelector('[data-rw=semua]'); if (b) b.hidden = !SV || SV.n === namaKad(o.jenis); };
+    if (nm) pelayan('saya').then(function (r) {   // suis mati / belum log masuk: butang kekal tersembunyi
+      if (!r.on || !r.boleh || !ov.isConnected) return; SV = r;
+      if (r.n && baca('mrk_nama_pilih') !== '1' && document.activeElement !== nm) { ingatNama(r.n); nm.value = r.n; sedia(true); }
+      semuaSync();
+    }).catch(function () {});
     var gunaNama = function () {
       var v = nm.value.trim().replace(/\s+/g, ' '), r = semakNama(v, o.kad.nama); if (r) { nota(r); return false; }
       nm.value = v; if (v === namaKad(o.jenis)) return true;
-      sementara = v; try { localStorage.setItem('mrk_nama_kad', v); } catch (_) {} nota('✅ Cantik! Kad anda kini atas nama ' + v + '.'); sedia(true); return true;
+      ingatNama(v); semuaSync(); nota('✅ Cantik! Kad anda kini atas nama ' + v + '.'); sedia(true); return true;
     };
     if (nm) { nm.value = namaKad(o.jenis); nm.addEventListener('change', gunaNama); nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); nm.blur(); } }); }
     if (ft) { ft.checked = baca('mrk_foto_kad') === '1'; ft.addEventListener('change', function () { try { localStorage.setItem('mrk_foto_kad', ft.checked ? '1' : '0'); } catch (_) {} sedia(true); }); }
@@ -208,6 +236,7 @@
       if (k === 'lain') { sedia(); return; }
       if (k === 'dadu') { nm.value = cadangNama(o.jenis); if (nm.value === namaKad(o.jenis)) nm.value = cadangNama(o.jenis); gunaNama(); return; }
       if (k === 'nama') { gunaNama(); return; }
+      if (k === 'semua') { if (!gunaNama()) return; b.disabled = true; nota('Sekejap ya…'); pelayan('simpan', { nama: nm.value }).then(function (r) { b.disabled = false; SV = r.on ? r : null; semuaSync(); if (r.n) nota('✅ Komuniti dan ranking kini mengenali anda sebagai ' + r.n + '.'); }, function (er) { b.disabled = false; nota(er && er.message || 'Belum berjaya. Cuba sekali lagi ya 🤍'); }); return; }
       if (nm && semakNama(nm.value, o.kad.nama)) { gunaNama(); nm.focus(); if (k === 'wa' || k === 'fb') e.preventDefault(); return; }   // nama belum sah: jangan kongsi dahulu
       if (k === 'wa' || k === 'fb') { kongsi(); return; }
       if (!fail) { msg('Sekejap ya, kad anda sedang disiapkan… 🤍'); return; }
@@ -218,5 +247,5 @@
   }
 
   window.MRKKad = { lukis: lukis, panel: panel, kisah: kisah, ayat: ayat, tunjuk: tunjuk, sediaQR: muatQR, namaKad: namaKad, semakNama: semakNama, cadangNama: cadangNama,
-    simpanNama: function (n) { sementara = n; try { localStorage.setItem('mrk_nama_kad', n); } catch (e) {} }, KISAH: KISAH };
+    simpanNama: ingatNama, panelSamaran: panelSamaran, KISAH: KISAH };
 })(window, document);
