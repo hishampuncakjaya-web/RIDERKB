@@ -11,6 +11,7 @@ const fail = fs.readdirSync(R + '/functions').filter(f => f.endsWith('.js')).map
 const RAL = [...new Set([...fail.matchAll(/HttpsError\((['"])[a-z-]+\1, *(['"`])((?:(?!\2)[^\\\n$]){4,220})\2\)/g)].map(m => m[3]))];
 test('kebanyakan mesej ralat backend dikenali dan faktanya kekal', () => {
   A.ok(RAL.length > 400, String(RAL.length));
+  A.deepEqual(RAL.filter(x => M.jaya(x)), []);
   const luar = RAL.filter(x => !M.jenis(x)); console.log('mesej', RAL.length, 'tidak dikelaskan', luar.length); if (process.env.LUAR) console.log(luar.join('\n'));
   for (const x of luar) { M.w.MRKRalatAPI = x; A.ok(M.jenis(x) === 'aturan' || /[🤍🙏✅✓]|999|SOS/u.test(x) || x.length < 4 || /berjaya/.test(x), x); }
   M.w.MRKRalatAPI = '';
@@ -33,4 +34,12 @@ test('enam langkah lengkap, fakta asal kekal, kod teknikal disorok, ayat bertuka
   let l = ''; for (let i = 0; i < 20; i++) { const h = M.kisah('internal').h; A.notEqual(h, l); l = h; }
   A.ok(!/komisen|markup|\d+ ?%|RM\d/.test(JSON.stringify([M.RALAT, M.RALAT_EN])));
   A.equal(ADM.kisah('Gagal: internal').b[1], 'ok'); A.match(muat('/customer-shop.html', 1).lembut('internal'), /Sorry/);
+});
+test('kejayaan: dikelaskan, fakta asal kekal, ralat & pembatalan tidak tersentuh', () => {
+  const K = { emel: ['Jika e-mel ini berdaftar, pautan tetapan semula kata laluan telah dihantar. Semak peti masuk dan folder spam.', 'E-mel pengesahan dihantar. Semak peti masuk/spam.'], akaun: ['Log masuk berjaya. Teruskan transaksi anda.'], siar: ['✅ Iklan diterbitkan'], nilai: ['Terima kasih! Ulasan anda disiarkan ✓'.replace('disiarkan ✓', 'direkod ✓')], pesanan: ['Order diterima ✅', 'Pra-pesanan disahkan ✅ Pelanggan dimaklumkan.'], mohon: ['Permohonan dihantar ✅', '✅ Terima kasih! Pasukan MYRIDERKU akan menyemak.'], kecil: ['Tetapan disimpan ✅', 'Disalin ✓'] };
+  for (const k in K) for (const x of K[k]) { A.equal(M.jaya(x), k, x); A.ok(M.lembut(x).includes(x), x); }
+  for (const x of ['Pesanan berjaya, tetapi langganan tidak disimpan: x', 'Tawaran ditolak. Order dihantar kepada rider lain.', '🆘 SOS dihantar kepada admin', 'Vendor digantung', 'Kedai ditutup 🔴', 'Sila log masuk.', 'Tekan lokasi di peta', '💬 Ali: resit diterima']) A.equal(M.jaya(x), '', x);
+  A.equal(ADM.jaya('✅ Iklan diterbitkan'), 'kecil');
+  for (const k in M.JAYA) { const o = M.kisahJaya('x ✅', k); for (const f of ['h', 'p', 'a', 'r', 's', 'f']) A.ok(o[f], k + f); A.equal(M.JAYA_EN[k].length, 6); }
+  A.ok(!/komisen|markup|\d+ ?%|RM\d|Alhamdulillah|InsyaAllah/i.test(JSON.stringify([M.JAYA, M.JAYA_EN])));
 });

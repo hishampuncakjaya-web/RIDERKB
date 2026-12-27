@@ -1,5 +1,5 @@
 /* 🤍 Bahasa Lembut MYRIDERKU: nada kasih sayang yang sentiasa berubah, di semua app.
-   1) Mesej ralat (toast, alert, borang) → kad/ayat Hook → Problem → Agitate → Relatable → Solution → CTA; fakta asal dikekalkan.
+   1) Mesej ralat (toast, alert, borang) → kad/ayat Hook → Problem → Agitate → Relatable → Solution → CTA; fakta asal dikekalkan. Kejayaan → kad bagi detik penting, ayat ringkas bagi yang kecil.
    2) Skrin kosong ("Tiada pesanan aktif" dsb.) → ayat menenangkan.
    3) Sapaan log masuk & daftar (#sambut) → Hook → Problem → Agitate → Relatable → Solution → CTA, berganti setiap lawatan.
    Setiap mesej ada beberapa versi; versi yang sama tidak diulang berturut-turut. Hanya paparan: tiada data, wang atau logik diubah. */
@@ -118,9 +118,57 @@
     return { k: k, h: pick('rh' + k, R.h), p: f || R.p, a: pick('ra' + k, R.a), r: R.r || pick('rasa', RASA), s: ADM && k === 'maaf' ? 'Cuba sekali lagi. Jika berulang, semak sambungan atau muat semula halaman.' : ADM && k === 'izin' ? 'Semak anda menggunakan akaun Admin yang betul.' : R.s, b: b };
   }
   function ayat(o) { return o.h + (/[.!?]$/.test(o.h) ? '' : /[a-z0-9]$/i.test(o.h) ? '.' : '') + ' ' + o.p + ' ' + o.a + ' ' + o.r + ' ' + o.s; }
-  function lembut(t) { var o = kisah(t); return o ? o.h + '\n\n' + o.p + ' ' + o.a + ' ' + o.r + '\n\n' + o.s + (o.b[1] === 'wa' ? '\n\nWhatsApp MYRIDERKU: ' + WA : '') : String(t == null ? '' : t); }
+  /* ---------- 1b) Mesej kejayaan: Hook → Problem → Agitate → Relatable → Solution (fakta asal) → CTA ----------
+     Detik penting dapat kad (sekali bagi setiap jenis setiap sesi); kejayaan kecil (simpan, salin) kekal ringkas. Tiada dakwaan baharu ditambah pada fakta asal. */
+  var JAYA = {
+    pesanan: { h: ['Yeay, satu langkah maju! 🛵', 'Cantik, urusan ini bergerak! 🎉', 'Terima kasih, sudah jalan!'], p: 'Sebentar tadi, urusan ini masih menunggu satu tindakan.', a: ['Kalau tertangguh, ada orang yang terus menunggu.', 'Sedikit lewat sahaja boleh buat seseorang tertanya-tanya.'], r: 'Kita semua pernah menunggu dengan hati tertanya-tanya 🤍', s: 'Teruskan mengikut status di skrin.', b: ['Baik, teruskan', 'ok'] },
+    akaun: { h: ['Selamat datang! 🎉', 'Jumpa pun akhirnya 🤍'], p: 'Tanpa akaun, urusan anda sukar disimpan dan diikuti.', a: ['Maklumat yang perlu diisi berulang-ulang memang memenatkan.'], r: 'Ramai pernah terpaksa mula semula dari kosong 🤍', s: 'Jom teroka kedai dan khidmat di sekitar anda.', b: ['Jom mula', 'ok'] },
+    mohon: { h: ['Sudah sampai kepada kami ✨', 'Terima kasih, kami terima 🙌'], p: 'Selalunya yang merisaukan ialah: sampai atau tidak?', a: ['Kalau tidak pasti, mudah terhantar dua kali atau terus tertanya-tanya.'], r: 'Menunggu jawapan memang mendebarkan, ramai rasa begitu 🤍', s: 'Tak perlu hantar semula. Semak statusnya dari semasa ke semasa.', b: ['Baik, saya tunggu', 'ok'] },
+    siar: { h: ['Sudah tersiar! 📣', 'Kini orang boleh nampak 🌟'], p: 'Kandungan yang tidak diketahui orang sukar membawa hasil.', a: ['Kalau tiada yang tahu, usaha anda tadi boleh tenggelam begitu sahaja.'], r: 'Ramai pernah rasa sunyi selepas menyiarkan sesuatu 🤍', s: 'Beritahu kawan dan jiran supaya mereka boleh tengok.', b: ['💬 Kongsi MYRIDERKU', 'kongsi'] },
+    nilai: { h: ['Suara anda sampai 🤍', 'Terima kasih kerana peduli!'], p: 'Kedai dan rider kecil sukar dinilai kalau semua orang diam.', a: ['Tanpa maklum balas, usaha yang baik mudah tidak dihargai.'], r: 'Kita semua suka bila usaha kita dipandang 🤍', s: 'Ajak seorang kawan menyokong kedai tempatan juga.', b: ['💬 Kongsi MYRIDERKU', 'kongsi'] },
+    emel: { h: ['Semak peti masuk anda ✉️', 'Satu e-mel sedang dalam perjalanan ✉️'], p: 'Urusan ini belum selesai sehingga pautan dalam e-mel dibuka.', a: ['E-mel yang tersorok dalam spam mudah terlepas.'], r: 'Ramai pernah mencari e-mel ini, rupanya dalam folder spam 🤍', s: 'Buka e-mel, semak folder Spam, kemudian tekan pautannya.', b: ['Baik, saya semak', 'ok'] }
+  };
+  var JAYA_EN = {
+    pesanan: ['One step forward! 🛵', 'A moment ago this was still waiting for action.', 'Delays leave someone waiting.', 'We’ve all waited and wondered 🤍', 'Follow the status on screen.', 'OK, continue'],
+    akaun: ['Welcome! 🎉', 'Without an account it’s hard to keep track of things.', 'Typing details again and again is tiring.', 'Many of us have had to start over 🤍', 'Explore the shops and services around you.', 'Let’s start'],
+    mohon: ['We’ve got it ✨', 'The usual worry: did it arrive?', 'Not knowing can lead to sending twice.', 'Waiting is nerve-racking for many of us 🤍', 'No need to resend. Check the status now and then.', 'OK, I’ll wait'],
+    siar: ['It’s live! 📣', 'Posts nobody hears about rarely help.', 'Your effort could go unnoticed.', 'Many of us have felt that quiet 🤍', 'Tell friends and neighbours.', '💬 Share MYRIDERKU'],
+    nilai: ['Your voice counts 🤍', 'Small shops and riders are hard to judge if everyone stays quiet.', 'Good work can go unappreciated.', 'We all like being noticed 🤍', 'Invite a friend to support local shops too.', '💬 Share MYRIDERKU'],
+    emel: ['Check your inbox ✉️', 'This isn’t done until you open the link.', 'Emails hiding in spam are easy to miss.', 'Many people find it in spam 🤍', 'Open the email, check Spam, then tap the link.', 'OK, I’ll check']
+  };
+  var KECIL = ['Siap! ', 'Cantik! ', 'Beres! ', 'Okey, dah! '];
+  var POLA_JAYA = [
+    ['emel', /pautan (reset|tetapan semula)|tetapan semula kata laluan telah dihantar|e-mel pengesahan dihantar/i],
+    ['akaun', /log masuk berjaya|akaun berjaya didaftarkan|kerana menyertai myriderku/i],
+    ['siar', /disiarkan|diterbitkan|flash sale dimulakan/i],
+    ['nilai', /penilaian dihantar|ulasan anda|undian anda|ucapan dihantar|menyokong/i],
+    ['pesanan', /order diterima|^diterima ✅ pelanggan|pra-pesanan disahkan|rider ditugaskan|order anda dah sampai|resit dihantar\. pelanggan|item disahkan|^.{0,4}gambar (barang|bungkusan) disimpan|kod sah/i],
+    ['mohon', /permohonan dihantar|cadangan dihantar|laporan dihantar|tuntutan diterima|resit diterima|akan menyemak|iklan ditonjolkan|permintaan (dihantar|anda direkod)|sebut harga dihantar|penyertaan (percuma )?diterima/i],
+    ['kecil', /disimpan|dikemas kini|ditambah|disalin|dihidupkan|diaktifkan|dijumpai|direkod|diluluskan|dihantar|berjaya|✅|✓|✔/i]
+  ];
+  function jaya(t) {   // kunci JAYA, 'kecil', atau '' jika bukan kejayaan
+    var s = String(t == null ? '' : t).trim();
+    if (!s || s.length > 220 || jenis(s) || /🤍|🆘|❌|⚠|⛔|\bSOS\b|^🔔 Baharu|^💬 (?!Jawapan)|tetapi|\btidak\b|\bgagal\b|\bbelum\b|ditolak|dibatalkan|digantung|disekat|dipadam|dibuang|dimatikan|dihentikan/i.test(s) && !/tetapan semula kata laluan/i.test(s)) return '';
+    if (!POLA_JAYA[0][1].test(s) && (/\b(sudah|telah|hanya|boleh|perlu|mesti|lengkapkan|tamat|pernah|hubungi)\b/i.test(s) || (g.MRKRalatAPI && s.indexOf(g.MRKRalatAPI) >= 0))) return '';   // ayat peraturan/ralat, bukan kejayaan
+    for (var i = 0; i < POLA_JAYA.length; i++) if (POLA_JAYA[i][1].test(s)) return ADM ? 'kecil' : POLA_JAYA[i][0];
+    return '';
+  }
+  function kisahJaya(t, k) {
+    k = k || jaya(t); if (!JAYA[k]) return null;
+    var J = JAYA[k], E = EN && JAYA_EN[k], f = String(t).trim();
+    if (E) return { k: 'j-' + k, h: E[0], p: E[1], a: E[2], r: E[3], f: f, s: E[4], b: [E[5], J.b[1]] };
+    return { k: 'j-' + k, h: pick('jh' + k, J.h), p: J.p, a: pick('ja' + k, J.a), r: J.r, f: f, s: J.s, b: J.b };
+  }
+  function ayatJaya(o) { return o.h + '\n\n' + o.p + ' ' + o.a + ' ' + o.r + '\n\n' + o.f + '\n' + o.s; }
+  function ringkas(t) { return pick('kecil', KECIL) + t; }
+  function sekaliSesi(k) { try { if (sessionStorage.getItem('mrk-' + k)) return false; sessionStorage.setItem('mrk-' + k, '1'); } catch (_) {} return true; }
+  function lembut(t) {
+    var o = kisah(t); if (o) return o.h + '\n\n' + o.p + ' ' + o.a + ' ' + o.r + '\n\n' + o.s + (o.b[1] === 'wa' ? '\n\nWhatsApp MYRIDERKU: ' + WA : '');
+    var s = String(t == null ? '' : t), j = jaya(s); return JAYA[j] ? ayatJaya(kisahJaya(s, j)) : j === 'kecil' ? ringkas(s) : s;
+  }
 
   /* Kad ralat: ringkas, tidak menghalang skrin; tutup bila ditekan di luar atau selepas beberapa saat */
+  var KONGSI = ['Penat fikir nak makan apa dan siapa nak ambil? Lapar tak tunggu kita lapang. Ramai rasa begitu 🤍 Di MYRIDERKU, pesan dari kedai sekitar dan rider tempatan hantar. Cuba di https://myriderku.com/', 'Tired of wondering what to eat and who can fetch it? Hunger doesn’t wait. Many of us know the feeling 🤍 On MYRIDERKU, order from nearby shops and a local rider delivers. Try https://myriderku.com/'];
   var kadEl = null, kadT = 0, sentuh = 0, akhir = {};
   ['pointerdown', 'keydown', 'submit'].forEach(function (n) { d.addEventListener(n, function (e) { sentuh = Date.now(); if (kadEl && n === 'pointerdown' && Date.now() - kadEl.__t > 400 && !kadEl.contains(e.target)) tutupKad(); }, true); });
   function tutupKad() { clearTimeout(kadT); if (kadEl) kadEl.remove(); kadEl = null; }
@@ -134,12 +182,14 @@
     w.id = 'mrkRalat'; w.setAttribute('role', 'status'); w.setAttribute('aria-live', 'assertive'); w.setAttribute('data-k', o.k); w.__t = Date.now();
     w.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;max-width:460px;margin:0 auto;background:#fff;color:#2b1016;border:1.5px solid #f3c3b5;border-radius:18px;padding:14px 16px;box-shadow:0 12px 40px #0005;font:14.5px/1.45 system-ui,sans-serif;max-height:70vh;overflow:auto;text-align:left';
     var x = el('button', '✕', 'float:right;width:44px;height:44px;margin:-10px -12px 0 4px;border:0;background:none;color:#6b4a50;font-size:17px'); x.type = 'button'; x.setAttribute('aria-label', EN ? 'Close' : 'Tutup'); x.onclick = tutupKad;
-    var p = el('div', '', 'margin-bottom:6px'); p.appendChild(el('b', o.p)); p.appendChild(d.createTextNode(' ' + o.a + ' ' + o.r));
-    var aksi = o.b[1], c = el(aksi === 'wa' ? 'a' : 'button', o.b[0], 'display:block;box-sizing:border-box;width:100%;min-height:46px;margin-top:10px;padding:12px;border:0;border-radius:12px;background:#D3122A;color:#fff;font:800 15px/1.4 system-ui,sans-serif;text-align:center;text-decoration:none'); c.setAttribute('data-cta', aksi);
-    if (aksi === 'wa') { c.href = 'https://wa.me/601139900099?text=' + encodeURIComponent('Salam Admin MYRIDERKU 👋\n\nBoleh bantu saya sekejap? App memaparkan mesej ini: "' + String(asal).replace(/\S+@\S+/g, '…').replace(/\+?\d[\d\s-]{7,}\d/g, '…').slice(0, 160) + '"\n\nSaya tidak mahu tersilap langkah. Ramai pun pernah tersekat begini 🤍\n\nSaya terangkan di bawah supaya mudah disemak.\n\nPerkara yang berlaku: '); c.target = '_blank'; c.rel = 'noopener'; c.addEventListener('click', function () { setTimeout(tutupKad, 50); }); }
+    var p = el('div', '', 'margin-bottom:6px'); p.appendChild(el(o.f ? 'span' : 'b', o.p)); p.appendChild(d.createTextNode(' ' + o.a + ' ' + o.r));
+    var aksi = o.b[1], c = el(aksi === 'wa' || aksi === 'kongsi' ? 'a' : 'button', o.b[0], 'display:block;box-sizing:border-box;width:100%;min-height:46px;margin-top:10px;padding:12px;border:0;border-radius:12px;background:#D3122A;color:#fff;font:800 15px/1.4 system-ui,sans-serif;text-align:center;text-decoration:none'); c.setAttribute('data-cta', aksi);
+    if (aksi === 'kongsi') { c.href = 'https://wa.me/?text=' + encodeURIComponent(KONGSI[EN ? 1 : 0]); c.target = '_blank'; c.rel = 'noopener'; c.addEventListener('click', function () { setTimeout(tutupKad, 50); }); }
+    else if (aksi === 'wa') { c.href = 'https://wa.me/601139900099?text=' + encodeURIComponent('Salam Admin MYRIDERKU 👋\n\nBoleh bantu saya sekejap? App memaparkan mesej ini: "' + String(asal).replace(/\S+@\S+/g, '…').replace(/\+?\d[\d\s-]{7,}\d/g, '…').slice(0, 160) + '"\n\nSaya tidak mahu tersilap langkah. Ramai pun pernah tersekat begini 🤍\n\nSaya terangkan di bawah supaya mudah disemak.\n\nPerkara yang berlaku: '); c.target = '_blank'; c.rel = 'noopener'; c.addEventListener('click', function () { setTimeout(tutupKad, 50); }); }
     else { c.type = 'button'; c.onclick = function () { tutupKad(); if (aksi === 'masuk') masuk(); }; }
-    [x, el('b', o.h, 'display:block;font-size:17px;margin-bottom:6px;padding-top:2px'), p, el('div', o.s), c].forEach(function (e) { w.appendChild(e); });
-    d.body.appendChild(w); kadT = setTimeout(tutupKad, o.k === 'isi' ? 10000 : 20000);
+    var fk = o.f ? el('b', o.f, 'display:block;margin-bottom:4px') : null;
+    [x, el('b', o.h, 'display:block;font-size:17px;margin-bottom:6px;padding-top:2px'), p, fk, el('div', o.s), c].forEach(function (e) { if (e) w.appendChild(e); });
+    d.body.appendChild(w); kadT = setTimeout(tutupKad, o.k === 'isi' ? 10000 : o.f ? 14000 : 20000);
   }
 
   /* ---------- 2) Skrin kosong ---------- */
@@ -197,7 +247,14 @@
     if (!el || el.nodeType !== 1 || !el.matches || !el.matches(TOAST)) return;
     var t = el.textContent; if (!t || t === el.__lb) return;
     if (el.__sor) { el.style.visibility = ''; el.__sor = 0; }
-    var o = kisah(t); if (!o) { el.__lb = t; if (kadEl) tutupKad(); return; }
+    var o = kisah(t);
+    if (!o) {
+      var j = jaya(t), J = kisahJaya(t, j);
+      if (kadEl) tutupKad();
+      el.__lb = J ? J.h + ' ' + J.f : j ? ringkas(t) : t; if (el.__lb !== t) el.textContent = el.__lb;
+      if (J && Date.now() - sentuh <= 15000 && sekaliSesi(J.k)) { el.__sor = 1; el.style.visibility = 'hidden'; kad(J, t); }
+      return;
+    }
     var kini = Date.now(), n = o.h + (/[a-z]$/i.test(o.h) ? '.' : '') + ' ' + o.p;
     el.__lb = n; el.textContent = n;
     if (kini - sentuh > 15000 || kini - (akhir[o.k + o.p] || 0) < 5000) return;   // ralat latar atau berulang: toast ringkas sahaja, kad tidak mengganggu
@@ -209,7 +266,7 @@
     if (!el || el.nodeType !== 1 || el.childNodes.length !== 1 || el.firstChild.nodeType !== 3 || /^(SCRIPT|STYLE|TEXTAREA|OPTION|BUTTON|A)$/.test(el.tagName)) return;
     if (el.closest(TOAST) || el.closest('#mrkRalat')) return;
     var t = el.textContent; if (t === el.__lb || !(tek ? TEK.test(t.trim()) : el.matches(RUANG))) return;
-    var o = kisah(t); if (!o) return; el.__lb = ayat(o); el.textContent = el.__lb;
+    var o = kisah(t), J = !o && jaya(t) === 'emel' ? kisahJaya(t, 'emel') : null; if (!o && !J) return; el.__lb = o ? ayat(o) : J.h + ' ' + J.f + ' ' + J.r + ' ' + J.s; el.textContent = el.__lb;
   }
   function kosong(root) {
     var w = d.createTreeWalker(root || d.body, NodeFilter.SHOW_TEXT, null), n;
@@ -233,7 +290,7 @@
     }).observe(d.body, { childList: true, subtree: true, characterData: true });
   }
   if (d.body) mula(); else d.addEventListener('DOMContentLoaded', mula);
-  g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN };
+  g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN, jaya: jaya, kisahJaya: kisahJaya, JAYA: JAYA, JAYA_EN: JAYA_EN };
 })(window, document);
 
 /* 📍 Bantuan kebenaran: bila lokasi / notifikasi ditolak atau disekat (cth. bulatan app lain terapung di Android),
