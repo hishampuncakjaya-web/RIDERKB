@@ -144,7 +144,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
 })();
 </script>
 <script src="v81-callables.js?v=177"></script>
-<script src="mrk-copy.js?v=7"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=39"></script>
+<script src="mrk-copy.js?v=7"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=40"></script>
 <script>
 (function(){
   var AS=window.__as, app=window.MYRIDERKU_ROLE?firebase.app(window.MYRIDERKU_ROLE):firebase.app(), V=window.MYRIDERKU_V81, P=window.MRPro;
@@ -242,7 +242,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     if(e.target.closest('[data-like]')){ var b=e.target.closest('[data-like]'); S('like',{id:id}).then(function(r){ b.classList.toggle('on',r.liked); b.querySelector('span').textContent=r.likes; },err); }
     else if(e.target.closest('[data-cm]')){ var box=art.querySelector('.cmts'); if(!box.classList.contains('hide')){ box.classList.add('hide'); return; } box.classList.remove('hide'); comments(id,box,art); }
     else if(e.target.closest('[data-sh]')){ var tx=(art.querySelector('.txt').textContent||'').trim(), nm=(art.querySelector('.nm')||{}).textContent||'', st=art.querySelector('.rev .s'), pi=art.querySelector('img.pimg');
-      P.shareCard({kicker:st?'Pengalaman pesanan sebenar':'Komuniti MYRIDERKU', title:tx.split('\n')[0].slice(0,90), body:tx.split('\n').slice(1).join(' ')||(st?(art.querySelector('.rev').textContent||'').replace(/★/g,'').trim():''), foot:'— '+nm.trim(), stars:st?(st.textContent.match(/★/g)||[]).length-(st.querySelector('span')?st.querySelector('span').textContent.length:0):0, img:pi&&pi.src||null, shareText:tx.slice(0,160)+' — di Komuniti MYRIDERKU'}); }
+      P.shareCard({kicker:st?'Pengalaman pesanan sebenar':'Komuniti MYRIDERKU', title:tx.split('\n')[0].slice(0,90), body:tx.split('\n').slice(1).join(' ')||(st?(art.querySelector('.rev').textContent||'').replace(/★/g,'').trim():''), foot:'— '+nm.trim(), stars:st?(st.textContent.match(/★/g)||[]).length-(st.querySelector('span')?st.querySelector('span').textContent.length:0):0, img:pi&&pi.src||null, ajak:true}); }   // siaran: guna ayat ajakan Hook→…→CTA
     else if(e.target.closest('[data-more]')){ more(id,art); }
   }); }
   function comments(id,box,art){ box.innerHTML='<div class="mut">Memuatkan…</div>'; S('comments',{id:id}).then(function(r){

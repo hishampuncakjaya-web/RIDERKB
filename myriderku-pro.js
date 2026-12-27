@@ -446,6 +446,24 @@
       ['Di MYRIDERKU boleh pesan dari kedai berdekatan, rider tempatan hantar, dan komuniti kongsi cerita.'],
       ['Tekan sini tengok, percuma', 'Jom tengok dulu, percuma']
     ];
+    /* Ikut topik cerita: kisah rider → ajakan rider; kisah kedai → ajakan kedai */
+    var topik = /rider|penghantaran|menghantar/i.test(tajuk || '') ? 'r' : /kedai|peniaga|berniaga|juadah|masakan/i.test(tajuk || '') ? 'k' : '';
+    if (!en && topik === 'r') T = [
+      ['Pernah tak terfikir siapa yang hantar makanan sampai ke pintu kita? 🤍', 'Kenal orang dekat kita yang cari pendapatan di jalan raya? 🤍'],
+      ['Ramai rider berpanas dan berhujan, tetapi jarang dikenali jiran sendiri.'],
+      ['Penat mereka mudah dipandang biasa, sedangkan ada keluarga yang menunggu di rumah.'],
+      ['Kita semua ada saudara atau kawan begitu.'],
+      ['Di MYRIDERKU, jiran boleh pesan dan rider tempatan yang hantar. Mahu jadi rider pun boleh daftar, masa pilih sendiri.'],
+      ['Sertai sekarang, daftar percuma', 'Jom sertai, sokong rider kampung kita']
+    ];
+    if (!en && topik === 'k') T = [
+      ['Kedai jiran kita sedap, tapi berapa orang yang tahu? 🤍', 'Ada peniaga dekat rumah yang patut lebih dikenali? 🤍'],
+      ['Ramai peniaga kecil masak dengan hati, tetapi pelanggan hanya yang lalu depan kedai.'],
+      ['Bila sunyi, modal dan penat mereka yang tanggung.'],
+      ['Kita semua ada kedai kegemaran begitu.'],
+      ['Di MYRIDERKU, pelanggan pesan dari telefon dan rider tempatan hantar. Peniaga pun boleh daftar kedai.'],
+      ['Sertai sekarang, daftar percuma', 'Jom sertai, sokong kedai jiran']
+    ];
     var j = Math.floor(Math.random() * T[1].length);   // Problem & Agitate sepasang
     return (tajuk ? tajuk + '\n\n' : '') + '*' + P('h', T[0]) + '*\n' + T[1][j] + ' ' + T[2][j] + ' ' + P('r', T[3]) + '\n\n' + P('s', T[4]) + '\n\n👉 *' + P('c', T[5]) + ':*\n' + url;
   }
