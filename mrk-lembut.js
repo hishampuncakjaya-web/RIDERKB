@@ -196,7 +196,7 @@
 
   /* ---------- 2) Skrin kosong: Hook → Problem → Agitate → Relatable (laci) → Solution → CTA ----------
      Mesej asal dikekalkan sebagai fakta. Butang: kongsi (WhatsApp), wa (tanya MYRIDERKU), halaman, atau tekan butang sedia ada (#…).
-     Halaman Admin tidak diubah: senarai kosong di sana ialah status kerja. */
+     Halaman Admin: mesej asal kekal sebagai status kerja; blokAdmin hanya menambah sapaan ringkas dan butang semak semula. */
   var KOSONG = {
     pesanan: { h: ['Perut mula berbunyi? 🍲', 'Nak makan apa hari ini? 😊'], p: 'Senarai pesanan anda masih kosong.', a: 'Kalau ditangguh sampai lapar sangat, memilih pun jadi serba tak kena.', r: 'Ramai pernah buka tutup peti sejuk berkali-kali 🤍', s: 'Lihat kedai yang buka berdekatan dan pesan bila anda sedia.', b: ['🏪 Lihat kedai', 'customer-shop.html'] },
     kedai: { h: ['Kedai kegemaran belum ada? 😋', 'Ada kedai sedap dekat rumah? 🏪'], p: 'Kami belum ada kedai untuk paparan ini.', a: 'Selagi tiada siapa mencadangkan, kedai itu mungkin tidak tahu jiran mahu memesan.', r: 'Ramai ada satu kedai yang selalu dirindui 🤍', s: 'Cadangkan kedai itu supaya boleh dijemput.', b: ['➕ Cadangkan kedai', 'kedai-dicari.html'] },
@@ -403,6 +403,32 @@
     if (kini - sentuh > 15000 || kini - (akhir[o.k + o.p] || 0) < 5000) return;   // ralat latar atau berulang: toast ringkas sahaja, kad tidak mengganggu
     akhir[o.k + o.p] = kini; el.__sor = 1; el.style.visibility = 'hidden'; kad(o, t);
   }
+  /* Admin: senarai kosong → sapaan ringkas untuk setiap ruang; satu kisah + butang "Semak semula" sahaja bagi setiap halaman. */
+  var KOSONG_ADM = {
+    kerja: { h: ['Tiada yang menunggu dalam senarai ini ☕', 'Ruang ini tenang buat masa ini 🤍', 'Boleh tarik nafas sekejap 🌿'], p: 'Senarai ini kosong mengikut data yang baru dimuatkan.', a: 'Perkara baharu boleh masuk bila-bila masa, dan orang yang menunggu jawapan mudah rasa dilupakan.', r: 'Ramai yang menjaga orang lain terlupa berehat 🤍', s: 'Rehat sekejap, kemudian semak semula.' },
+    mula: { h: ['Belum bermula lagi, dan itu tidak mengapa 🌱', 'Yang pertama akan muncul di sini 🌤️', 'Ruang ini menunggu cerita pertamanya 🤍'], p: 'Belum ada data untuk dipaparkan.', a: 'Kalau anda menjangka sudah ada, lebih baik disemak awal.', r: 'Setiap perkara besar bermula dari kosong 🤍', s: 'Data muncul selepas ada aktiviti. Semak semula nanti.' }
+  };
+  function jenisAdmin(t) {
+    var s = String(t == null ? '' : t).trim().replace(/^[^A-Za-z0-9]+/, '');
+    if (s.length > 90 || !/^(tiada|belum ada)\b/i.test(s)) return '';
+    if (/^belum ada (penggunaan|produk|peserta|undian|hebahan|kedai|pembeli|siaran|kegiatan|lencana|pengguna|cuti)/i.test(s)) return 'mula';
+    return /^tiada (perkara|laporan|permohonan|bendera|aduan|ganjaran|iklan|maklum balas|bayaran (menunggu|perlu)|video menunggu|kerja tertunggak|tindakan)\b(?!.*(tapisan|carian|sepadan))/i.test(s) ? 'kerja' : '';
+  }
+  function blokAdmin(el) {
+    var k = jenisAdmin(el.textContent);
+    if (!k || !/^(DIV|P)$/.test(el.tagName) || el.children.length || !/empty|mut|card/.test(el.className) || el.closest(TOAST) || el.closest('#mrkRalat,button,a,label,td,select,summary')) return;
+    var K = KOSONG_ADM[k], mk = function (n, x, c) { var e = d.createElement(n); e.textContent = x; e.style.cssText = c || ''; e.setAttribute('data-ks', 'adm'); return e; };
+    var hk = mk('div', KCH['a' + k] || (KCH['a' + k] = pick('ka' + k, K.h)), 'font-weight:700;margin-top:4px'); el.appendChild(hk);
+    if (d.querySelector('[data-cta="semak"]')) return;
+    var laci = mk('details', '', 'margin-top:4px'); laci.appendChild(mk('summary', 'Kenapa semak semula?', 'cursor:pointer;min-height:44px;padding-top:12px;box-sizing:border-box;font-weight:700')); laci.appendChild(mk('div', K.p + ' ' + K.a + ' ' + K.r + ' ' + K.s, 'padding:4px 0'));
+    var c = mk('button', '🔄 Semak semula', 'min-height:44px;margin-top:6px;padding:10px 16px;border-radius:12px;border:1.5px solid #D3122A;background:#fff;color:#D3122A;font:800 14px/1.4 system-ui,sans-serif;cursor:pointer');
+    c.type = 'button'; c.setAttribute('data-cta', 'semak');
+    c.onclick = function () {
+      var kotor = [].some.call(d.querySelectorAll('textarea,input:not([type=checkbox]):not([type=radio]):not([type=hidden])'), function (x) { return x.offsetParent && x.value && x.value !== x.defaultValue; });
+      if (!kotor || confirm('Ada maklumat yang belum disimpan di halaman ini. Muat semula juga?')) location.reload();
+    };
+    el.appendChild(laci); el.appendChild(c);
+  }
   /* Ralat dalam ruang borang/senarai (.er, .err) atau kod teknikal yang terdedah di mana-mana teks → kisah penuh di tempat yang sama */
   var RUANG = '.er,.err,[role="alert"]', TEK = /^(⚠️ |Tidak dapat memuatkan: |Gagal: |Ralat: )?(Sambungan ke pelayan MYRIDERKU gagal\. Semak internet dan cuba lagi\.|internal|HTTP \d+|Failed to fetch|Load failed|(Sila l|L)og masuk( dahulu)?\.|permission[-_]denied)$/i;
   function sebaris(el, tek) {
@@ -417,7 +443,7 @@
       var v = n.nodeValue; if (v && v.length < 270 && v.trim()) { sebaris(n.parentElement); if (v.length < 100) sebaris(n.parentElement, 1); }
       if (v && v.length <= 120 && /Tiada|Belum ada/.test(v) && n.parentElement && !n.parentElement.hasAttribute('data-ks')) L.push(n.parentElement);
     }
-    L.forEach(blok);   // selepas pusingan selesai: DOM tidak diubah semasa TreeWalker berjalan
+    L.forEach(ADM ? blokAdmin : blok);   // selepas pusingan selesai: DOM tidak diubah semasa TreeWalker berjalan
   }
   var tm = 0;
   function mula() {
@@ -432,7 +458,7 @@
     }).observe(d.body, { childList: true, subtree: true, characterData: true });
   }
   if (d.body) mula(); else d.addEventListener('DOMContentLoaded', mula);
-  g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN, jaya: jaya, kisahJaya: kisahJaya, JAYA: JAYA, JAYA_EN: JAYA_EN, jenisKosong: jenisKosong, KOSONG: KOSONG, KOSONG_EN: KOSONG_EN, BORANG: BORANG, AJAK: AJAK };
+  g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN, jaya: jaya, kisahJaya: kisahJaya, JAYA: JAYA, JAYA_EN: JAYA_EN, jenisKosong: jenisKosong, KOSONG: KOSONG, KOSONG_EN: KOSONG_EN, KOSONG_ADM: KOSONG_ADM, jenisAdmin: jenisAdmin, BORANG: BORANG, AJAK: AJAK };
 })(window, document);
 
 /* 📍 Bantuan kebenaran: bila lokasi / notifikasi ditolak atau disekat (cth. bulatan app lain terapung di Android),

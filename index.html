@@ -81,6 +81,10 @@ a{color:inherit}img{max-width:100%;display:block}
 .role img{width:58px;height:58px;border-radius:12px;object-fit:cover;object-position:50% 20%;flex:none}
 .role b{display:block;font-size:17px}.role span{font-size:13px;color:var(--mut)}
 .role em{margin-left:auto;font-style:normal;color:var(--g);font-size:22px;font-weight:900}
+.vk{margin-top:14px;border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:0 16px}.vk summary{cursor:pointer;padding:16px 0;list-style:none;min-height:44px}.vk summary::-webkit-details-marker{display:none}
+.vk summary b{display:block;font-size:17px}.vk summary span{font-size:14px;color:var(--mut)}.vk p{margin:0 0 12px;line-height:1.55}
+.vk form{display:grid;gap:12px;padding-bottom:16px}.vk label{font-weight:700;font-size:14px;display:grid;gap:6px}.vk input{font:inherit;font-size:16px;font-weight:500;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;width:100%;box-sizing:border-box}
+.vk button{min-height:48px;border:0;border-radius:12px;background:#D3122A;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}.vk small{font-size:13px;color:var(--mut);line-height:1.5}
 .faq details{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
 .faq summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;gap:10px}
 .faq summary::-webkit-details-marker{display:none}.faq summary::after{content:'';flex:none;width:9px;height:9px;margin:4px 4px 0 0;border-right:2.5px solid #831625;border-bottom:2.5px solid #831625;transform:rotate(45deg);transition:transform .15s}
@@ -212,7 +216,7 @@ a{color:inherit}img{max-width:100%;display:block}
 .ct-more{margin-top:12px;border:0;background:var(--gl);color:var(--gd);border-radius:12px;padding:11px 16px;font:800 14px Inter,system-ui;cursor:pointer}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script>
-<script src="mrk-copy.js?v=8"></script><script src="mrk-percaya.js?v=6" defer></script><script src="mrk-wa-app.js?v=3" defer></script><script src="mrk-lang.js?v=12"></script><script src="firebase-config.js"></script><script src="mrk-ciri.js?v=13"></script><script src="mrk-waktu.js?v=1"></script><script src="mrk-langsung.js?v=2"></script>
+<script src="mrk-copy.js?v=8"></script><script src="mrk-percaya.js?v=6" defer></script><script src="mrk-wa-app.js?v=3" defer></script><script src="mrk-lang.js?v=13"></script><script src="firebase-config.js"></script><script src="mrk-ciri.js?v=13"></script><script src="mrk-waktu.js?v=1"></script><script src="mrk-langsung.js?v=2"></script>
 <link rel="stylesheet" href="mrk-fon.css?v=1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Siapa yang boleh menyertai MYRIDERKU?", "acceptedAnswer": {"@type": "Answer", "text": "Pelanggan, peniaga (Vendor) dan rider di kawasan liputan kami. Pelanggan boleh terus menggunakan aplikasi. Vendor dan Rider perlu mendaftar dan menunggu kelulusan Pasukan MYRIDERKU."}}, {"@type": "Question", "name": "Adakah hanya perniagaan makanan boleh daftar?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak. Runcit, fesyen, kecantikan, kesihatan, elektronik, pertanian, servis, automotif, hadiah, dobi dan banyak lagi boleh menyertai."}}, {"@type": "Question", "name": "Bagaimana cara untuk menjadi rider?", "acceptedAnswer": {"@type": "Answer", "text": "Buka app Rider, daftar dan lengkapkan maklumat anda. Selepas Pasukan Pengesahan meluluskan akaun, anda boleh ONLINE dan menerima tugasan berdekatan."}}, {"@type": "Question", "name": "Di mana kawasan liputan MYRIDERKU?", "acceptedAnswer": {"@type": "Answer", "text": "MYRIDERKU dibina untuk seluruh Malaysia. Aplikasi mengesan lokasi anda (atau anda pilih sendiri) dan memaparkan rider serta kedai berdekatan yang telah menyertai di kawasan anda. Liputan bertambah apabila lebih ramai rider dan peniaga tempatan mendaftar."}}, {"@type": "Question", "name": "Bagaimana memasang aplikasi MYRIDERKU?", "acceptedAnswer": {"@type": "Answer", "text": "MYRIDERKU dipasang terus dari Chrome, tanpa Play Store: Pilih peranan anda di bahagian Masuk atau Daftar. Dalam app itu, tekan ⋮ di Chrome → Pasang app (atau butang Pasang dalam app). Ikon MYRIDERKU akan muncul di skrin utama telefon."}}]}</script>
 </head>
@@ -321,6 +325,12 @@ a{color:inherit}img{max-width:100%;display:block}
   <a class="role" href="vendor.html"><img src="home-v.jpg" alt=""><div><b>Vendor</b><span>Jual produk &amp; urus pesanan</span></div><em>›</em></a>
   <a class="role" href="rider.html"><img src="home-r.jpg" alt=""><div><b>Rider</b><span>Terima tugasan &amp; hantar</span></div><em>›</em></a>
  </div>
+ <details class="vk" id="kedaiCepat"><summary><b>Peniaga, tiada masa nak isi borang panjang? 🏪</b><span>Beri nama kedai sahaja, kami bantu.</span></summary>
+  <p>Siang sibuk memasak, malam sudah penat. Bila pendaftaran ditangguh, jiran yang lapar tidak tahu kedai anda ada. Ramai peniaga pernah rasa begini, dan itu bukan salah anda 🤍</p>
+  <form id="kcForm"><label>Nama kedai<input id="kcNama" maxlength="60" autocomplete="organization" required></label><label>Kawasan atau bandar<input id="kcKawasan" maxlength="60" autocomplete="address-level2" required></label>
+  <button type="submit">Hantar melalui WhatsApp</button><small>WhatsApp akan dibuka dengan mesej siap. Anda sendiri yang tekan hantar. Laman ini tidak menyimpan maklumat anda.</small></form>
+  <script>(function(){ var f=document.getElementById('kcForm'); f.addEventListener('submit',function(e){ e.preventDefault(); var v=function(i){ return document.getElementById(i).value.replace(/\s+/g,' ').trim(); }, n=v('kcNama'), k=v('kcKawasan'); if(!n||!k){ document.getElementById(n?'kcKawasan':'kcNama').focus(); return; } var w=String((window.RKB_CFG||{}).waNumber||'').replace(/\D/g,''); if(!/^60\d{8,11}$/.test(w)) w='601139900099'; var u='https://wa.me/'+w+'?text='+encodeURIComponent('Hai MYRIDERKU, saya peniaga dan mahu bantuan mendaftar kedai.\n\nNama kedai: '+n+'\nKawasan: '+k); window.open(u,'_blank','noopener'); }); })();</script>
+ </details>
 </div></section>
 
 <section class="sec" id="kongsi"><div class="wrap"><div class="share">

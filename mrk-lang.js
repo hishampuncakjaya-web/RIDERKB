@@ -53,6 +53,10 @@
     'Komuniti': 'Community', 'Jejak pesanan': 'Track order', 'Kedai ikut kawasan': 'Shops by area', 'Admin': 'Admin',
     'Pesan dari kedai tempatan.': 'Order from local shops.', 'Dihantar rider tempatan.': 'Delivered by local riders.',
     'Keluar beli sendiri makan masa, minyak dan parking — kadang-kadang kedai dah tutup bila sampai. Kita semua pernah begitu. Di MYRIDERKU, pesan dari peniaga di kawasan anda dan rider tempatan hantar ke pintu.': 'Going out to buy things costs time, fuel and parking — sometimes the shop is closed when you arrive. We have all been there. On MYRIDERKU, order from businesses in your area and a local rider delivers to your door.',
+    'Peniaga, tiada masa nak isi borang panjang? 🏪': 'Shop owner with no time for long forms? 🏪', 'Beri nama kedai sahaja, kami bantu.': 'Just tell us your shop name and we will help.',
+    'Siang sibuk memasak, malam sudah penat. Bila pendaftaran ditangguh, jiran yang lapar tidak tahu kedai anda ada. Ramai peniaga pernah rasa begini, dan itu bukan salah anda 🤍': 'Busy cooking all day, worn out by night. When signing up waits, hungry neighbours never learn your shop is there. Many shop owners have felt this, and it is not your fault 🤍',
+    'Nama kedai': 'Shop name', 'Kawasan atau bandar': 'Area or town', 'Hantar melalui WhatsApp': 'Send via WhatsApp',
+    'WhatsApp akan dibuka dengan mesej siap. Anda sendiri yang tekan hantar. Laman ini tidak menyimpan maklumat anda.': 'WhatsApp opens with a ready message. You press send yourself. This page does not store your details.',
     /* atribut */
     'MYRIDERKU — Utama': 'MYRIDERKU — Home', 'Menu utama': 'Main menu', 'Pelanggan menggunakan telefon': 'Customer using a phone', 'Peniaga di hadapan kedai': 'Business owner in front of a shop',
     'Rider MYRIDERKU': 'MYRIDERKU rider', 'Kongsi MYRIDERKU': 'Share MYRIDERKU'
