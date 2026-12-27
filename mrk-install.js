@@ -155,6 +155,7 @@
     });
   }
   window.MRKInstall = { open: install, notif: notif };
+  if (/[?&]pasang=1\b/.test(location.search)) { set('mrk_inst_dn_' + APP, null); set(MINI, null); set(KEY, null); }   /* datang dari butang "Pasang app" laman utama: buka butang penuh semula */
   var dn = +get('mrk_inst_dn_' + APP) || 0; if (dn && Date.now() - dn < 14 * 864e5) return; /* pengguna sahkan sudah pasang: jangan ulang panduan (Chrome tetap papar jika app sebenarnya tiada) */
   if (get(KEY) === '1') { setTimeout(show, 2500); return; }
   show();

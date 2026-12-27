@@ -6,7 +6,7 @@
 <title>MYRIDERKU | Menu Harian Taman</title>
 <meta name="description" content="Hari ni makan apa? Lihat kedai yang buka hari ini di kawasan anda dan kongsi ke kumpulan WhatsApp taman.">
 <link rel="canonical" href="https://riderkb-fe7e1.web.app/menu-harian.html">
-<meta property="og:type" content="website"><meta property="og:site_name" content="MYRIDERKU"><meta property="og:title" content="Menu Harian Taman · MYRIDERKU"><meta property="og:description" content="Hari ni makan apa? Lihat kedai yang buka hari ini di kawasan anda dan kongsi ke kumpulan WhatsApp taman."><meta property="og:url" content="https://riderkb-fe7e1.web.app/menu-harian.html"><meta property="og:image" content="https://riderkb-fe7e1.web.app/home-c.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MYRIDERKU"><meta property="og:title" content="Menu Harian Taman · MYRIDERKU"><meta property="og:description" content="Hari ni makan apa? Lihat kedai yang buka hari ini di kawasan anda dan kongsi ke kumpulan WhatsApp taman."><meta property="og:url" content="https://riderkb-fe7e1.web.app/menu-harian.html"><meta property="og:image" content="https://riderkb-fe7e1.web.app/og-kongsi.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2A0A12">
 <script src="theme.js?v=mg"></script><script src="mrk-kontras.js?v=4" defer></script><script src="mrk-huruf.js?v=1" defer></script>
 <link rel="icon" type="image/png" href="icon-customer-v5-192.png">
@@ -50,6 +50,7 @@ html body.pg-mh{margin:0;min-height:100vh;background:#F6F1EF!important;color:#16
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   var rm=function(n){return 'RM'+Number(n).toFixed(2)};
   function toast(t){var e=$('#mhToast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2600)}
+  var kongsiUrl=function(v){var a=String((window.RKB_CFG||{}).apiUrl||'').replace(/\/$/,'');return a?a+'/s/'+encodeURIComponent(v)+'?go=1':shopUrl(v)};
   var shopUrl=function(v){return new URL('customer-shop.html?kedai='+encodeURIComponent(v),location.href).href};
   var tarikh=function(iso){var d=new Date(iso+'T00:00:00');return d.toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long'})};
   function areasHtml(cur){return '<div class="mh-mut" style="font-weight:800;margin-bottom:8px">Pilih kawasan</div><div class="mh-areas">'+AREAS.map(function(a){return '<button type="button" data-a="'+esc(a.k)+'" class="'+(a.k===cur?'on':'')+'">'+esc(a.n)+' <small>'+a.open+' buka</small></button>'}).join('')+'</div>'}
@@ -70,7 +71,7 @@ html body.pg-mh{margin:0;min-height:100vh;background:#F6F1EF!important;color:#16
   function shareText(d){
     var mc=window.MRKCopy?MRKCopy.make('menu',{nama:d.area.n}).parts:null;
     var t=(mc?mc.hook+'\n\n':'')+'📋 *MENU HARI INI · '+d.area.n.toUpperCase()+'*\n'+tarikh(d.date)+'\n';
-    d.shops.slice(0,8).forEach(function(s){t+='\n🏪 *'+s.n+'*'+(s.super?' 🏅':'')+'\n'+s.items.map(function(i){return '• '+i.n+' — '+rm(i.cp)}).join('\n')+'\n👉 '+shopUrl(s.v)+'\n'});
+    d.shops.slice(0,8).forEach(function(s){t+='\n🏪 *'+s.n+'*'+(s.super?' 🏅':'')+'\n'+s.items.map(function(i){return '• '+i.n+' — '+rm(i.cp)}).join('\n')+'\n👉 '+kongsiUrl(s.v)+'\n'});
     return t+'\n'+(mc?mc.masalah+' '+mc.penyelesaian:'Pesan & hantar oleh rider tempatan MYRIDERKU 🛵');
   }
   function card(d){
