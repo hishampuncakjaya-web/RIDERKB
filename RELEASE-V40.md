@@ -1,5 +1,7 @@
 # MYRIDERKU V40: Vendor lebih mudah, selamat dan terkawal
 
+> **⚠️ Nota keluaran lama.** Jangan tampal atau deploy Rules mengikut arahan di sini. Lihat amaran di `FIREBASE-SETUP.md`.
+
 Fokus: kurangkan kerja harian vendor tanpa mengubah formula harga, komisen, wallet atau aliran order.
 
 ## WAJIB sebelum upload

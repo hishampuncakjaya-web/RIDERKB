@@ -65,6 +65,7 @@ Rujukan: `docs/PERTUMBUHAN_VIRAL_SPESIFIKASI.md` (bahagian 5.1–5.4).
 
 **Nota ujian:**
 - Akaun yang baru dicipta dalam emulator Auth (kurang 24 jam) **tidak dikira** sebagai penyokong. Itu tingkah laku yang direka.
+- **Kemas kini 27 Dis 2026:** fail ini telah diganti dengan Rules V93 yang tertutup. Catatan asal:
 - Fail `database.rules.json` dalam repo ialah fail lama yang dibuka penuh (`.read/.write: true`). Fail ini **tidak** digunakan oleh skrip go-live, yang memasang `rules-candidates/database.rules.V93_CANDIDATE.json`. Jangan deploy `database.rules.json` secara manual.
 
 ## Cara mengaktifkan (selepas deploy)

@@ -1,5 +1,7 @@
 # MYRIDERKU V32: keselamatan, privasi & marketplace
 
+> **⚠️ Nota keluaran lama.** Jangan tampal atau deploy Rules mengikut arahan di sini. Lihat amaran di `FIREBASE-SETUP.md`.
+
 ## ⚠️ Urutan deploy (WAJIB ikut, supaya admin tak terkunci)
 1. **Sahkan e-mel admin dahulu.** Log masuk `/admin.html` (rules lama masih berfungsi), tekan **📧 Hantar e-mel pengesahan**, klik pautan dalam e-mel, kemudian tekan **✅ Dah sahkan, muat semula**.
    - Jika e-mel admin anda bukan `mnhzuan@gmail.com`, tukar di `firebase-config.js` (`admins`), `functions/index.js` (`ADMIN_EMAILS`) dan cari-ganti dalam `database.rules.json`.
