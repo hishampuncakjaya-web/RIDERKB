@@ -1479,7 +1479,7 @@ exports.imgRetention = onSchedule({ schedule: "17 3 * * *", timeZone: "Asia/Kual
 /* Akademi Rider: taklimat SOP + soalan KBAT pilih & alasan; keputusan akhir oleh Pasukan MYRIDERKU. */
 const akademi = require("./akademi")(db, requireAuth, isAdmin, { push, aiEval: (sys, u) => ai.evalText(sys, u) });
 exports.akademi = onCall({ region: REGION, timeoutSeconds: 60 }, akademi.akademi);
-const kyc = require("./kyc")(db, requireAuth, isAdmin, { cld: cldCreds, push, linked: (u) => pb.linked(u) });
+const kyc = require("./kyc")(db, requireAuth, isAdmin, { cld: cldCreds, push, linked: (u) => pb.linked(u), wa: (k, t) => wabot.ingatKyc(k, t) });
 exports.kycRemind = onSchedule({ schedule: "37 10 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await kyc.remindDaily(); });
 exports.cartRemind = onSchedule({ schedule: "41 12,19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await troli.remind(); });
 exports.langgananJana = onSchedule({ schedule: "23 13 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await langganan.api.jana(); });

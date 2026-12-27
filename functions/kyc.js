@@ -343,8 +343,10 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (!ok) return { sent: false, reason: 'sudah diingatkan dalam 20 jam lepas' };
     const t = todo(k), left = t.length ? 'Tinggal ' + t.length + ' langkah: ' + t.slice(0, 3).join(', ') + (t.length > 3 ? '…' : '') + '.' : 'Semua langkah lengkap — tekan Hantar.';
     if (deps.push) await deps.push.toUser(uid, ['rider'], { title: st === 'rejected' ? '⚠️ Betulkan pengesahan identiti anda' : '🪪 Akaun Rider anda hampir siap!', body: left + ' Tekan untuk teruskan.', url: 'pengesahan.html', tag: 'kyc-remind' }).catch(() => {});
-    await audit('reminded', uid, by || 'system', left);
-    return { sent: true, todo: t };
+    let wa = false;   // 💬 WhatsApp percuma jika Rider mesej kod dalam 24 jam lepas; gagal = notifikasi app tetap dihantar
+    if (deps.wa && st === 'draft' && r.approved !== false && r.suspended !== true) wa = await deps.wa(k, t).catch(() => false);
+    await audit('reminded', uid, by || 'system', left + (wa ? ' [WhatsApp]' : ''));
+    return { sent: true, todo: t, wa };
   }
   async function adminRemind(req) { requireAdmin(req); const uid = String((req.data || {}).uid || ''); if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) throw new HttpsError("invalid-argument", "Rider tidak sah."); return remindOne(uid, req.auth.uid); }
   /** Jadual harian: ingatkan Rider belum lulus (maks 3 kali seorang, akaun ≤ 30 hari). */

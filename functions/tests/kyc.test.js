@@ -181,6 +181,9 @@ async function fillAll(uid, extra) {
     await db.ref('kycRemind/R7').set({ n: 1, at: 0 });
     const k3 = require('../kyc')(db, () => {}, () => false, { cld: { cloudName: () => CLOUD, apiKey: () => KEY, apiSecret: () => SECRET } });
     const d = await k3.remindDaily(); expect(d.sent >= 1 && (await val('kycRemind/R7/n')) === 2, JSON.stringify(d));
+    const W = []; await db.ref('kyc/R7').set({ status: 'draft', phone: { code: '123456', at: 1 } }); await db.ref('kycRemind/R7').set({ n: 0, at: 0 });
+    const k4 = require('../kyc')(db, () => {}, () => false, { cld: { cloudName: () => CLOUD, apiKey: () => KEY, apiSecret: () => SECRET }, wa: async (x, t) => { W.push(t); throw new Error('Meta gagal'); } });
+    const d4 = await k4.remindDaily(); expect(d4.sent >= 1 && W.length >= 1 && W[0].length === 8 && (await val('kycRemind/R7/n')) === 1, 'WhatsApp gagal tidak menghalang: ' + JSON.stringify([d4, W]));
     await db.ref('kycRemind/R7').set({ n: 3, at: 0 }); const d2 = await k3.remindDaily(); expect((await val('kycRemind/R7/n')) === 3, 'maks 3 kali');
   });
 

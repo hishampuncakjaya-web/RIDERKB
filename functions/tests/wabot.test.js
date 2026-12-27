@@ -165,6 +165,17 @@ const P = '60123456789';
     await post(msg('60177001199', { type: 'text', text: { body: 'Pengesahan Rider MYRIDERKU. Kod saya: 111111. Nama: X.' } }));
     expect(/tidak dijumpai/.test(SENT[SENT.length - 1].text.body), 'kod salah');
   });
+  await T('Ingatkan calon Rider: hanya nombor sepadan, dalam 24 jam, bot hidup & bukan mod dengar; senarai baki sebenar', async () => {
+    FAIL = null; const was = FLAG; FLAG = true; await call('ADM', { op: 'mod', v: 'balas' });
+    const k = (o) => ({ phone: { wa: Object.assign({ at: Date.now() - 12 * 3600e3, from: '60177001122', sama: true }, o) } }); let n0 = SENT.length;
+    expect(await M.ingatKyc(k(), ['Lesen memandu', 'Kontak kecemasan']) === true && SENT.length === n0 + 1, 'dihantar');
+    const b = SENT[n0].text.body; expect(SENT[n0].to === '60177001122' && /belum dihantar/.test(b) && /○ Lesen memandu/.test(b) && /pengesahan\.html/.test(b) && !/RM\d/.test(b), b);
+    n0 = SENT.length;
+    expect(!(await M.ingatKyc(k({ sama: false }), [])) && !(await M.ingatKyc(k({ at: Date.now() - 25 * 3600e3 }), [])) && !(await M.ingatKyc({}, [])), 'tidak layak');
+    await call('ADM', { op: 'mod', v: 'dengar' }); expect(!(await M.ingatKyc(k(), [])), 'mod dengar');
+    await call('ADM', { op: 'mod', v: 'balas' }); FLAG = false; expect(!(await M.ingatKyc(k(), [])), 'bot mati'); FLAG = was;
+    expect(SENT.length === n0, 'tiada mesej');
+  });
   await T('Sapaan mesra: jawab salam + nama; peringatan kedua ringkas (tiada ulang langkah penuh)', async () => {
     FAIL = null; await call('ADM', { op: 'mod', v: 'balas' }); const P7 = '60177300003'; let n0 = SENT.length;
     await post(msg(P7, { type: 'text', text: { body: 'salam' } }));

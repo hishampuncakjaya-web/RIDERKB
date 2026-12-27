@@ -72,6 +72,15 @@ module.exports = (db, deps) => {
     }
     return n;
   }
+  /** 🪪 Ingatkan calon Rider melalui WhatsApp: hanya nombor yang disahkan sepadan dan masih dalam 24 jam selepas kod dihantar (percuma). */
+  async function ingatKyc(k, tinggal) {
+    const w = k && k.phone && k.phone.wa;
+    if (!w || w.sama !== true || !/^\d{9,15}$/.test(String(w.from || '')) || nowF() - Number(w.at || 0) > W24) return false;
+    if (!(await on()) || (await val('settings/waBot/mode')) === 'dengar') return false;
+    const t = (tinggal || []).slice(0, 12), f = t.length ? 'Permohonan Rider anda belum dihantar lagi. Tinggal:\n' + t.map((x) => '○ ' + x).join('\n') : 'Semua maklumat sudah lengkap, cuma butang Hantar belum ditekan.';
+    const r = await send(w.from, SU('kycingat', f, 'Tekan pautan ini, siapkan dan tekan *Hantar untuk semakan* 👉 ' + base + 'pengesahan.html')).catch(() => null);
+    return !!(r && r.ok);
+  }
   const bertugas = async () => { const B = (await val('wa/rider')) || {}; return Object.values(B).filter((b) => b && nowF() - Number(b.at || 0) <= W24).length; };
   async function amaran(txt) {
     if (!(await plus())) return null; const no = await admNo(); if (!no || !(await inWin(sidOf(no)))) return null;
@@ -444,5 +453,5 @@ module.exports = (db, deps) => {
     return Promise.all(out);
   }
 
-  return { hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder, amaran, amaranRider, bertugas };
+  return { hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder, amaran, amaranRider, bertugas, ingatKyc };
 };
