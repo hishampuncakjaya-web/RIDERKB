@@ -202,7 +202,7 @@ module.exports = (db, deps) => {
         const hit = (await db.ref('kyc').orderByChild('phone/code').equalTo(kc[1]).once('value')).val() || {}, uid = Object.keys(hit)[0];
         const k = uid && hit[uid], num = String((k && k.phone && k.phone.num) || '').replace(/\D/g, ''), sama = !!num && num.slice(-9) === waId.slice(-9);
         if (uid && k.status !== 'approved') await db.ref('kyc/' + uid + '/phone/wa').set({ at: t, from: waId, sama });
-        if (mode !== 'dengar') await send(waId, uid ? SU('kyc', '✔ Kod pengesahan Rider diterima' + (sama ? ' & nombor WhatsApp sepadan dengan akaun anda' : '') + '' + '. Admin akan menyemak permohonan anda.', 'Kembali ke app MYRIDERKU & lengkapkan permohonan 👉 ' + base + 'pengesahan.html') : SU('kyctiada', 'Kod pengesahan tidak dijumpai 🙏', 'Buka app Rider → Pengesahan Identiti → tekan butang WhatsApp sekali lagi untuk kod baharu 👉 ' + base + 'rider.html'));
+        if (mode !== 'dengar') await send(waId, uid ? SU('kyc', '✔ Kod pengesahan Rider diterima' + (sama ? ' & nombor WhatsApp sepadan dengan akaun anda' : '') + '. Permohonan anda BELUM dihantar lagi.', 'Kembali ke halaman ini, lengkapkan yang tinggal dan tekan *Hantar untuk semakan*. Selepas itu barulah kami boleh menyemak 👉 ' + base + 'pengesahan.html') : SU('kyctiada', 'Kod pengesahan tidak dijumpai 🙏', 'Buka app Rider → Pengesahan Identiti → tekan butang WhatsApp sekali lagi untuk kod baharu 👉 ' + base + 'rider.html'));
         return uid ? 'kyc' : 'kyc-tiada';
       }
       /* 0) Arahan ringkas WhatsApp Plus: ULANG (laluan terakhir) & MENU <kedai> — dijawab bot dalam mod AUTO & LOKASI */
