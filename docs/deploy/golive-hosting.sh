@@ -46,7 +46,15 @@ node .github/deploy/build-hosting.mjs
 
 say "5/7 Deploy PRATONTON (LIVE belum berubah) & ujian automatik"
 pratonton(){ "${FB[@]}" hosting:channel:deploy "$CHANNEL" --expires 2d --project "$PROJECT" --config firebase.hosting.deploy.json --json; }
-PJSON="$(pratonton)" || { echo "Cubaan pertama gagal, cuba sekali lagi dalam 20 saat…"; sleep 20; PJSON="$(pratonton)"; } || { printf '%s\n' "$PJSON" | tail -c 1500 >&2; stop "Pratonton gagal (sebab di atas). LIVE TIDAK diubah. Hantar screenshot bahagian ini."; }
+# Had saluran pratonton penuh: padam saluran SEMENTARA buatan skrip ini sahaja (nama bermula "semak-"). Saluran live tidak disentuh.
+bersih(){
+  local api="https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels" id n=0
+  for id in $(curl -fsS -H "Authorization: Bearer $TOKEN" "$api?pageSize=100" | python3 -c 'import sys,json,re; [print(c["name"].split("/")[-1]) for c in json.load(sys.stdin).get("channels",[]) if re.fullmatch(r"semak-[A-Za-z0-9._-]+", c["name"].split("/")[-1])]'); do
+    curl -fsS -o /dev/null -X DELETE -H "Authorization: Bearer $TOKEN" "$api/$id" && n=$((n+1)) || echo "  (tak dapat padam $id)"
+  done
+  echo "Saluran pratonton lama dipadam: $n"
+}
+PJSON="$(pratonton)" || { if printf '%s' "$PJSON" | grep -q 'channel quota'; then echo "Had saluran pratonton penuh — membersihkan yang lama…"; bersih || echo "  (senarai saluran tidak dapat dibaca)"; fi; false; } || { echo "Cubaan pertama gagal, cuba sekali lagi dalam 20 saat…"; sleep 20; PJSON="$(pratonton)"; } || { printf '%s\n' "$PJSON" | tail -c 1500 >&2; stop "Pratonton gagal (sebab di atas). LIVE TIDAK diubah. Hantar screenshot bahagian ini."; }
 PURL="$(printf '%s' "$PJSON" | python3 -c 'import sys,json; d=json.load(sys.stdin)["result"]; print(next(iter(d.values()))["url"])')" || stop "URL pratonton tidak diperoleh. LIVE tidak berubah."
 node .github/deploy/smoke.mjs "$PURL" || stop "Ujian pratonton gagal. LIVE TIDAK diubah."
 echo
