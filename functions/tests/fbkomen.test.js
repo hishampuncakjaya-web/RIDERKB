@@ -87,3 +87,15 @@ test('LinkedIn: komen, mesej, pos profesional & nota jemputan ≤ 200 aksara', (
     Object.keys(LINKEDIN).forEach(k => { const t = buat(k, 'Ali', 'L'); A.ok(t.length < 3000); A.match(t, /ramai|kita semua/i); A.match(t, /👉 /); A.doesNotMatch(t, /undefined|Hai Ali|komisen|RM\s?\d|\d+ ?%/); muka(t); });
   }
 });
+test('Google: ulasan, pos & profil tanpa harga, telefon atau ganjaran', () => {
+  const { KAPSYEN, ULASAN, PROFIL, buat } = g.MRKFbKomen, haram = /undefined|komisen|RM\s?\d|wa\.me|\d{7,}|ganjaran|baucar|diskaun|palsu/i;
+  for (let i = 0; i < 40; i++) {
+    Object.keys(ULASAN).forEach(k => { const t = buat(k, 'Ali', 'G'); A.equal(t.split('\n').length, 4); A.doesNotMatch(t, haram, t); A.match(t, /ramai|kita semua|sesiapa pun/i); A.ok(t.length < 4000); });
+    Object.keys(KAPSYEN).forEach(k => { const t = buat(k, 'Ali', 'P'), b = t.split('— — —')[0]; A.ok(b.length <= 1500); A.doesNotMatch(b, /https?:|Hai Ali|undefined|RM\s?\d|\d{7,}/); A.match(b, /👇\s*$/); A.match(t, /Pautan butang: https:\/\/\S+$/); });
+  }
+  const d = PROFIL.perihal.a[0]; A.ok(d.length <= 750, String(d.length)); A.doesNotMatch(d, /https?:|www|@/); Object.values(PROFIL).forEach(x => x.a.forEach(t => { A.doesNotMatch(t, haram); A.match(t, /ramai|kita semua/i); }));
+});
+test('Google: pautan minta ulasan sama dengan konfigurasi app', () => {
+  const u = fs.readFileSync(R + '/firebase-config.js', 'utf8').match(/https:\/\/g\.page\/r\/[\w-]+\/review/)[0];
+  for (const k of ['minta', 'mitra']) for (const t of g.MRKFbKomen.PROFIL[k].a) A.ok(t.endsWith('👉 ' + u), t);
+});
