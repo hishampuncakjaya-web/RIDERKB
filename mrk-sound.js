@@ -80,18 +80,19 @@
   }
 
   /* ---------- Notifikasi sistem (bunyi telefon) ---------- */
-  /* Kisah pendek (Problem, Agitate, Relatable) sebelum fakta dan CTA selepasnya, bergilir. Order baharu Rider kekal ringkas: alamat dahulu, demi keselamatan menunggang. */
+  /* Kisah pendek (Problem, Agitate, Relatable) sebelum fakta dan CTA selepasnya, bergilir. Order baharu Rider: alamat di baris pertama, demi keselamatan menunggang. */
   var KISAH = [
     [/^v-baru/, ['Bila sibuk, pesanan mudah terlepas dan pelanggan pula tertunggu. Semua peniaga pernah lalui.', 'Kalau lambat dijawab, pelanggan mungkin mencari kedai lain. Biasa berlaku bila dapur sibuk.'], 'Tekan untuk semak 👉'],
     [/^[vr]-batal/, ['Dah bersedia, tiba-tiba tak jadi. Masa pun terbuang, dan sesiapa pun akan terkilan.', 'Rancangan yang berubah memang mengecewakan. Bukan salah anda.'], 'Tekan untuk lihat 👉'],
     [/^t-.*-selesai$/, ['Rider jarang tahu usahanya dihargai, dan penat pun terasa sia-sia. Kita semua suka dihargai.', 'Bila sibuk, ucapan terima kasih mudah terlupa. Ramai yang begitu.'], 'Tekan untuk beri penilaian 👉'],
+    [/^r-(job|baru|order)/, ['Tawaran yang terlepas tak berulang, dan semua Rider pernah alami. Berhenti di tempat selamat dahulu ya.'], 'Tekan untuk lihat 👉', true],
     [/^sokongan$/, ['Masalah yang lama tertangguh memang meletihkan, dan kita semua mahu jawapan.'], 'Tekan untuk baca 👉'],
     [/^hebahan$/, ['Berita penting mudah terlepas bila sibuk, dan akhirnya kita yang terkejut. Semua orang pernah.'], 'Tekan untuk baca 👉']
   ], lalu = {};
   function kisah(info) {
     var b = String(info.body || ''), k = KISAH.filter(function (x) { return x[0].test(String(info.tag || '')); })[0]; if (!k) return b;
     var i = k[0].source; lalu[i] = lalu[i] == null ? Math.floor(Math.random() * k[1].length) : (lalu[i] + 1) % k[1].length;
-    return [k[1][lalu[i]], b, k[2]].filter(Boolean).join('\n');
+    return (k[3] ? [b, k[1][lalu[i]], k[2]] : [k[1][lalu[i]], b, k[2]]).filter(Boolean).join('\n');
   }
   function sysNote(info) {
     if (!('Notification' in window) || Notification.permission !== 'granted' || !navigator.serviceWorker) return Promise.reject(new Error('tiada kebenaran'));

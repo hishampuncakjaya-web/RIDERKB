@@ -2,8 +2,8 @@
    Tajuk asal = HOOK, isi asal = SOLUTION (fakta sebenar, tidak diubah). Modul ini hanya menambah
    satu kisah pendek (Problem, Agitate, Relatable) sebelum fakta dan satu CTA selepasnya, bergilir setiap kali.
    Hanya ayat: tiada jumlah wang, status, penerima atau pautan diubah.
-   SENGAJA tidak ditambah (biar ringkas dan terus): tawaran job kepada Rider (sedang menunggang), Rider tiba, kod, resit dan wang,
-   sebab penolakan, chat, komen Komuniti, Hebahan Admin dan Siaran Kedai (ayat orang lain), serta semua amaran Admin. */
+   Perkara segera, wang dan penolakan (DAHULU): fakta diletakkan di baris PERTAMA, kisah selepasnya, supaya selamat dan jelas dibaca sekilas.
+   Tidak ditambah: ayat orang lain (chat, komen Komuniti, Hebahan Admin, Siaran Kedai), Tanya Kedai (sudah lengkap), doa hari jadi, amaran Admin. */
 const { pick } = require('./lembut');
 const HAD = 320;   // aksara; jika melebihi, isi asal dihantar tanpa kisah supaya fakta tidak terpotong
 const R = {   // [ [Problem + Agitate + Relatable...], [CTA...] ]
@@ -43,14 +43,44 @@ const R = {   // [ [Problem + Agitate + Relatable...], [CTA...] ]
   super: [['Layanan yang baik jarang dipuji, dan penat pun disimpan sendiri. Setiap peniaga faham.'], ['Lihat lencana 👉']],
   ingat: [['Tarikh begini mudah terlupa bila sibuk. Bila terlepas, urusan jadi lebih susah, dan semua orang pernah.', 'Urusan kecil yang tertangguh boleh jadi beban nanti. Kita semua pernah begitu.'], ['Tekan untuk semak 👉']],
   pagi: [['Hari yang lambat bermula, peluang awal pun terlepas. Kita semua ada pagi yang berat.'], ['Buka app 👉']],
-  video: [['Penat menghasilkan video, tetapi tak pasti ada yang melihat. Ramai pembikin rasa begitu.'], ['Lihat video anda 👉']]
+  video: [['Penat menghasilkan video, tetapi tak pasti ada yang melihat. Ramai pembikin rasa begitu.'], ['Lihat video anda 👉']],
+  /* Fakta dahulu */
+  offer: [['Tawaran yang terlepas tak berulang, dan semua Rider pernah alami. Berhenti di tempat selamat dahulu ya.', 'Job berlalu bila telefon tak disemak. Setiap Rider pernah. Utamakan keselamatan anda dahulu.'], ['Lihat tawaran 👉']],
+  r_tunggu: [['Pelanggan masih menunggu, dan rezeki pun boleh berlalu. Setiap Rider pernah terlepas. Berhenti di tempat selamat dahulu ya.'], ['Buka app 👉']],
+  tiba: [['Kalau tiada orang menyambut, barang pun tertangguh. Ramai yang tak perasan bila sibuk.'], ['Tekan untuk jejak 👉']],
+  r_batal: [['Dah bersedia, tiba-tiba tak jadi, dan masa anda terganggu. Setiap Rider pernah. Bukan salah anda.'], ['Lihat job lain 👉']],
+  v_batal: [['Bahan dah disediakan, tiba-tiba tak jadi. Memang terkilan, dan setiap peniaga pernah.'], ['Semak pesanan 👉']],
+  tolak: [['Memang terkilan bila belum berjaya, dan mudah rasa nak berhenti. Ramai yang berjaya pernah bermula semula.'], ['Tekan untuk semak 👉']],
+  cb_ingat: [['Tarikh begini mudah terlupa bila sibuk, dan tinggallah rasa terkilan. Kita semua pernah.'], ['Buka cabutan 👉']],
+  cb_urus: [['Peserta menunggu dan hati penganjur pun berdebar. Setiap penganjur pernah merasainya.'], ['Lihat cabutan 👉']],
+  wang: [['Urusan wang memang buat kita risau selagi belum jelas. Sesiapa pun begitu.'], ['Semak butiran 👉']],
+  borong: [['Harga yang tak disemak boleh melambatkan stok kedai. Semua peniaga pernah tersepit.'], ['Lihat sebut harga 👉']],
+  cadangan: [['Bersuara tanpa jawapan memang mengecewakan. Kita semua mahu didengari.'], ['Lihat jawapan 👉']],
+  pos: [['Menunggu bungkusan tanpa khabar memang mendebarkan. Kita semua pernah.'], ['Lihat pesanan 👉']],
+  lencana: [['Usaha kecil jarang diraikan, dan lama-lama kita sendiri terlupa. Ramai yang begitu.'], ['Lihat lencana 👉']],
+  lambat: [['Menunggu tanpa jawapan memang meletihkan, dan sesiapa pun akan risau. Bukan salah anda.'], ['Buka app 👉']],
+  urusan: [['Bila sibuk, berita penting mudah terlepas dan urusan pun tertangguh. Kita semua pernah.'], ['Tekan untuk semak 👉']]
 };
-const OK = /diluluskan|disahkan|Anda kini|kini Titik Ambil/i, TOLAK = /ditolak|disekat|Status |tidak diluluskan/i;
+const DAHULU = /^(offer|r_tunggu|tiba|r_batal|v_batal|batal|tolak|betulkan|cb_ingat|cb_urus|wang|borong|cadangan|pos|lencana|lambat|urusan|lewat|menang)$/;
+const ORANG = /^(kom|sup|siaran|pasar|heb|tanya|adm)[-_]/;   // ayat orang lain / Admin / sudah lengkap
+const OK = /diluluskan|disahkan|Anda kini|kini Titik Ambil/i, TOLAK = /ditolak|disekat|tidak diluluskan|perlu cuba semula|^Status /i;
 /* Jenis: msg.k (jelas) didahulukan; selain itu ikut tag yang sudah sedia ada. null = jangan tambah apa-apa. */
 function jenis(m) {
   if (m.k !== undefined) return R[m.k] ? m.k : null;
   const g = String(m.tag || ''), t = String(m.title || '');
-  if (TOLAK.test(t)) return null;
+  if (/^🏅 Lencana baharu/.test(t)) return 'lencana';
+  if (g !== 'pasar-adm' && ORANG.test(g) || /ujian/i.test(t)) return null;
+  if (TOLAK.test(t)) return 'tolak';
+  if (/^offer-/.test(g)) return 'offer';
+  if (/^ptr-/.test(g)) return 'r_tunggu';
+  if (/^cbi-/.test(g)) return 'cb_ingat';
+  if (/^cbo-/.test(g)) return 'cb_urus';
+  if (/^cbp-/.test(g)) return 'wang';
+  if (/^cad-/.test(g)) return 'cadangan';
+  if (/dipos$/.test(t)) return 'pos';
+  if (/^✅ Pra-pesanan disahkan/.test(t)) return 'k_diterima';
+  if (/^MYRIDERKU: /.test(t)) return 'lambat';
+  if (g === 'borong' && /Sebut harga/.test(t)) return 'borong';
   if (/^troli-/.test(g)) return 'troli';
   if (/^buka_/.test(g)) return 'buka';
   if (/^flash-/.test(g)) return 'flash';
@@ -72,15 +102,17 @@ function jenis(m) {
   if (g === 'ingat-lahir') return null;   // hari jadi: doa sahaja, tiada masalah untuk diceritakan
   if (/^ingat-/.test(g)) return 'ingat';
   if (g === 'pagi') return 'pagi';
-  if (g === 'kyc-remind') return 'betulkan';
+  if (g === 'kyc-remind' || (g === 'kyc' && /dibetulkan/.test(t))) return 'betulkan';
   if (g === 'affvideo') return 'video';
   if (/^(kyc|akademi|borong|servis|titik|ejen)$/.test(g) && (OK.test(t) || /lulus/i.test(t))) return 'lulus';
-  return null;
+  return g ? null : 'urusan';
 }
 /** Kembalikan salinan mesej dengan isi enam langkah. Tidak pernah membuang atau memotong fakta asal. */
 function lengkap(m) {
   const j = m && jenis(m); if (!j) return m;
-  const fakta = String(m.body || '').trim(), isi = [pick(R[j][0]), fakta, pick(R[j][1])].filter(Boolean).join('\n');
+  const fakta = String(m.body || '').trim(), k = pick(R[j][0]), isi = (DAHULU.test(j) ? [fakta, k, pick(R[j][1])] : [k, fakta, pick(R[j][1])]).filter(Boolean).join('\n');
   return isi.length > HAD ? m : Object.assign({}, m, { body: isi });
 }
-module.exports = { lengkap, jenis, R, HAD };
+/** Kisah yang sama untuk mesej WhatsApp (panggilan BOSS). */
+const kisahWa = (j) => pick(R[j][0]).replace(/\banda\b/gi, 'BOSS');
+module.exports = { kisahWa, DAHULU, lengkap, jenis, R, HAD };

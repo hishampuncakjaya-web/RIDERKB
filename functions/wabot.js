@@ -43,6 +43,7 @@ const jemputTeks = (nm, base) => [
 const LANGKAH = 'Nak tempah? Mudah je 👇\n1️⃣ Tekan butang *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL (boleh cari nama kedai/alamat)\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami terus hantar pautan: tulis barang, semak caj & tekan Sahkan ✅';
 const HANDOFF = /\b(admin|aduan|komplen|refund|pulang(kan)? duit|tipu|scam|kecemasan|tolong cepat|kerjasama|tajaan|taja|iklan|affiliate|partner|usahasama|kolaborasi)\b/i;   // perlu keputusan pemilik
 
+const KW = (j) => require('./notis').kisahWa(j);   // 🤍 kisah Problem → Agitate → Relatable, bergilir
 module.exports = (db, deps) => {
   deps = deps || {};
   const env = deps.env || process.env, feat = deps.feat, isAdmin = deps.isAdmin || (() => false), nowF = deps.now || (() => Date.now());
@@ -63,7 +64,7 @@ module.exports = (db, deps) => {
       if (!b || !no || !r.approved || r.suspended === true || nowF() - Number(b.at || 0) > W24 || sidOf(no) !== b.sid || !(await inWin(b.sid))) continue;
       const hr = Math.floor(nowF() / 3600e3), c = await db.ref('wa/rcap/' + u).transaction((v) => (v && v.h === hr ? (v.n >= 6 ? undefined : { h: hr, n: v.n + 1 }) : { h: hr, n: 1 }));
       if (!c.committed) continue;
-      await send(no, String(txt).slice(0, 800) + '\n' + base + 'rider.html').catch(() => {}); n++;
+      await send(no, String(txt).slice(0, 800).replace(/\n(?=[^\n]*$)/, '\n\n' + KW('r_tunggu') + '\n\n') + '\n' + base + 'rider.html').catch(() => {}); n++;
     }
     return n;
   }
@@ -400,7 +401,7 @@ module.exports = (db, deps) => {
   }
   /** Pencetus pesanan (sama seperti push): status ke WhatsApp customer + amaran pesanan baharu kepada pemilik. Tiada harga dalam mesej. */
   function msgJadual(o, id) {
-    return '📅 Terima kasih BOSS! Tempahan BOSS telah *dijadualkan*:\n🗓️ *' + require('./tempahjadual').label(o.jadualAt) + '*\nKami akan mula carikan Rider 30 minit sebelum masa itu dan maklumkan BOSS di sini 😊\nNak tukar masa atau batal? 👉 ' + base + 'customer-track.html?id=' + encodeURIComponent(id) + '\n(atau taip *BATAL*)';
+    return '📅 Terima kasih BOSS! ' + KW('o_jadual') + '\n\nTempahan BOSS telah *dijadualkan*:\n🗓️ *' + require('./tempahjadual').label(o.jadualAt) + '*\nKami akan mula carikan Rider 30 minit sebelum masa itu dan maklumkan BOSS di sini 😊\nNak tukar masa atau batal? 👉 ' + base + 'customer-track.html?id=' + encodeURIComponent(id) + '\n(atau taip *BATAL*)';
   }
   async function onOrder(id, b, a) {
     if (!a || !(await on()) || !(await plus())) return null;
@@ -410,22 +411,22 @@ module.exports = (db, deps) => {
     if (L && L.q && (await val('settings/waBot/mode')) !== 'dengar') {
       const trk = base + 'customer-track.html?id=' + encodeURIComponent(id), M = {
         jadual: msgJadual(a, id),
-        ...(b.status === 'jadual' && a.status === 'baru' ? { baru: '⏰ Tempahan berjadual BOSS kini *aktif* — kami sedang carikan Rider untuk BOSS.' + (a.jadualHujan ? '\n🌧️ Hujan dikesan di lokasi, jadi caj hujan *RM2* telah ditambah (jumlah kini RM' + (Number(a.price) || 0).toFixed(2) + ').' : '') + '\nJejak 👉 ' + trk } : {}),
-        diterima: require('./lembut').pick(['🛵 Rider sudah dijumpai & dalam perjalanan ke lokasi AMBIL.', '🛵 Berita baik BOSS! Rider tempatan sedang menuju ke lokasi AMBIL 🤍', '🛵 Pesanan BOSS di tangan yang baik. Rider dalam perjalanan ke lokasi AMBIL.']) + '\nJejak secara langsung 👉 ' + trk,   // 🤍 berubah setiap kali
-        diambil: require('./lembut').pick(['📦 Barang sudah diambil. Rider sedang menghantar ke lokasi BOSS.', '📦 Barang dalam perjalanan ke BOSS, dibawa dengan berhati-hati 🤍', '📦 Sekejap lagi sampai 🤍 Rider sedang menghantar ke lokasi BOSS.']) + '\n👉 ' + trk,
-        selesai: require('./lembut').pick(['✅ Pesanan selesai. Terima kasih BOSS kerana memilih MYRIDERKU 🙏', '✅ Selamat sampai! Terima kasih BOSS kerana menyokong Rider tempatan 🤍', '✅ Siap BOSS! Gembira dapat membantu hari ini 🙏']) + '\nSemoga urusan BOSS dipermudahkan, murah rezeki & sihat selalu 🤲\n\n⭐ Sudi bagi penilaian untuk rider? (30 saat je):\n👉 ' + trk + '\n\n🔁 Nak tempah laluan sama lain kali? Taip *ULANG*.',
+        ...(b.status === 'jadual' && a.status === 'baru' ? { baru: '⏰ Tempahan berjadual BOSS kini *aktif* — kami sedang carikan Rider untuk BOSS.\n' + KW('o_jadual') + (a.jadualHujan ? '\n🌧️ Hujan dikesan di lokasi, jadi caj hujan *RM2* telah ditambah (jumlah kini RM' + (Number(a.price) || 0).toFixed(2) + ').' : '') + '\nJejak 👉 ' + trk } : {}),
+        diterima: require('./lembut').pick(['🛵 Rider sudah dijumpai & dalam perjalanan ke lokasi AMBIL.', '🛵 Berita baik BOSS! Rider tempatan sedang menuju ke lokasi AMBIL 🤍', '🛵 Pesanan BOSS di tangan yang baik. Rider dalam perjalanan ke lokasi AMBIL.']) + '\n\n' + KW('o_diterima') + '\n\nJejak secara langsung 👉 ' + trk,   // 🤍 berubah setiap kali
+        diambil: require('./lembut').pick(['📦 Barang sudah diambil. Rider sedang menghantar ke lokasi BOSS.', '📦 Barang dalam perjalanan ke BOSS, dibawa dengan berhati-hati 🤍', '📦 Sekejap lagi sampai 🤍 Rider sedang menghantar ke lokasi BOSS.']) + '\n\n' + KW('o_diambil') + '\n\nJejak sampai ke pintu 👉 ' + trk,
+        selesai: require('./lembut').pick(['✅ Pesanan selesai. Terima kasih BOSS kerana memilih MYRIDERKU 🙏', '✅ Selamat sampai! Terima kasih BOSS kerana menyokong Rider tempatan 🤍', '✅ Siap BOSS! Gembira dapat membantu hari ini 🙏']) + '\nSemoga urusan BOSS dipermudahkan, murah rezeki & sihat selalu 🤲\n\n' + KW('o_selesai') + '\n⭐ Sudi bagi penilaian untuk rider? (30 saat je):\n👉 ' + trk + '\n\n🔁 Nak tempah laluan sama lain kali? Taip *ULANG*.',
         batal: a.cancelledBy === 'sistem_tiada_rider' ? (a.batalSebab === 'luar_waktu'
-            ? 'Salam sejahtera BOSS 🙏\nMohon maaf sangat-sangat, tempahan BOSS dibuat di luar waktu Rider kami bertugas, jadi tiada Rider dapat mengambilnya. Tempahan ini kami batalkan dahulu — *tiada sebarang bayaran dikenakan*.\nMYRIDERKU beroperasi *' + (a.batalJam || '7 pagi – 7 malam') + '* setiap hari. Kami nantikan tempahan BOSS nanti 😊🧡'
-            : 'Salam sejahtera BOSS 🙏\nMohon maaf sangat-sangat, Rider kami semuanya sedang sibuk dan tidak sempat ambil tempahan BOSS kali ini. Supaya BOSS tidak terus menunggu, tempahan ini kami batalkan dahulu — *tiada sebarang bayaran dikenakan*.\nKalau BOSS masih perlukan, boleh cuba tempah semula sebentar lagi ya 😊\n🔁 ' + trk + '\nTerima kasih kerana memilih MYRIDERKU 🧡')
-          : a.cancelledBy === 'admin' ? 'Salam sejahtera BOSS 🙏\nTerlebih dahulu kami mohon maaf sangat-sangat. Kali ini kami terpaksa batalkan tempahan BOSS kerana kami belum dapat memberikan servis terbaik yang BOSS layak terima — *tiada sebarang bayaran dikenakan*.\nKami sangat menghargai kepercayaan BOSS kepada MYRIDERKU 🧡 Bila-bila masa BOSS perlukan, kami sentiasa sedia membantu. Kalau ada apa-apa, balas sahaja mesej ini ya 😊\n🔁 ' + trk
-          : '🚫 Pesanan BOSS telah dibatalkan. Maaf atas kesulitan 🙏 Kalau perlu bantuan, balas je mesej ini ya.' };
+            ? 'Salam sejahtera BOSS 🙏\nMohon maaf sangat-sangat, tempahan BOSS dibuat di luar waktu Rider kami bertugas, jadi tiada Rider dapat mengambilnya. Tempahan ini kami batalkan dahulu — *tiada sebarang bayaran dikenakan*.\nMYRIDERKU beroperasi *' + (a.batalJam || '7 pagi – 7 malam') + '* setiap hari.\n\n' + KW('batal') + ' Kami nantikan tempahan BOSS nanti 😊🧡\n🔁 ' + trk
+            : 'Salam sejahtera BOSS 🙏\nMohon maaf sangat-sangat, Rider kami semuanya sedang sibuk dan tidak sempat ambil tempahan BOSS kali ini. Supaya BOSS tidak terus menunggu, tempahan ini kami batalkan dahulu — *tiada sebarang bayaran dikenakan*.\n\n' + KW('batal') + ' Kalau BOSS masih perlukan, boleh cuba tempah semula sebentar lagi ya 😊\n🔁 ' + trk + '\nTerima kasih kerana memilih MYRIDERKU 🧡')
+          : a.cancelledBy === 'admin' ? 'Salam sejahtera BOSS 🙏\nTerlebih dahulu kami mohon maaf sangat-sangat. Kali ini kami terpaksa batalkan tempahan BOSS kerana kami belum dapat memberikan servis terbaik yang BOSS layak terima — *tiada sebarang bayaran dikenakan*.\n\n' + KW('batal') + ' Kami sangat menghargai kepercayaan BOSS kepada MYRIDERKU 🧡 Bila-bila masa BOSS perlukan, kami sentiasa sedia membantu. Kalau ada apa-apa, balas sahaja mesej ini ya 😊\n🔁 ' + trk
+          : '🚫 Pesanan BOSS telah dibatalkan. Maaf atas kesulitan 🙏\n\n' + KW('batal') + '\n\nKalau perlu bantuan, balas je mesej ini ya 👉' };
       const ev = [];
       if (a.status === 'selesai' && b.status !== 'selesai' && await feat.isOn('notisJemput') && (await feat.isOn('jemputDekat') || await feat.isOn('jemputPeniaga'))) {   // 🏪 sekali seminggu bagi setiap pengguna
         const jn = await db.ref('wa/jn/' + L.sid).transaction((v) => (v && Date.now() - v < 7 * 864e5 ? undefined : Date.now()));
         if (jn.committed) M.selesai += '\n\n🏪 Ada kedai kegemaran BOSS yang belum ada dalam MYRIDERKU? Taip *JEMPUT nama kedai* — kami sediakan mesej jemputan untuk BOSS kongsi 🤝';
       }
       if (a.status !== b.status && M[a.status]) ev.push([a.status, M[a.status]]);
-      if (a.arrivedAt && !b.arrivedAt) ev.push(['tiba', '📍 Rider telah tiba di lokasi AMBIL.']);
+      if (a.arrivedAt && !b.arrivedAt) ev.push(['tiba', '📍 Rider telah tiba di lokasi AMBIL.\n\n' + KW('tiba') + '\n\nLihat kedudukannya 👉 ' + trk]);
       if (ev.length) {
         const q = (await val('wa/q/' + L.q)) || {};
         if (q.phone && await inWin(L.sid)) for (const [k, txt] of ev) {

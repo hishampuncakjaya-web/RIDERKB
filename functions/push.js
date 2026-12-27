@@ -98,10 +98,10 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
       if (a.status === 'baru' && b.status === 'jadual') M.baru = ['⏰ Tempahan berjadual kini aktif', 'Kami sedang carikan Rider untuk anda.' + (a.jadualHujan ? ' Hujan dikesan: caj hujan RM2 ditambah (jumlah RM' + (Number(a.price) || 0).toFixed(2) + ').' : '')];
       if (a.status === 'batal' && (a.cancelledBy === 'sistem_tiada_rider' || a.cancelledBy === 'admin')) M.batal = ['🙏 Mohon maaf BOSS', a.batalSebab === 'luar_waktu' ? 'Tempahan dibuat di luar waktu Rider bertugas, jadi kami batalkan dahulu — tiada sebarang bayaran dikenakan. MYRIDERKU beroperasi ' + (a.batalJam || '7 pagi – 7 malam') + ' setiap hari 🧡' : a.cancelledBy === 'admin' ? 'Kami mohon maaf sangat-sangat, tempahan kali ini terpaksa kami batalkan — tiada sebarang bayaran dikenakan. Terima kasih atas kepercayaan BOSS, kami sentiasa sedia membantu 🧡' : 'Rider kami sedang sibuk, jadi tempahan dibatalkan dahulu — tiada sebarang bayaran dikenakan. Boleh tempah semula sebentar lagi 🧡'];
       if (M[a.status]) out.push(toOrder(id, a.customerUid, { title: M[a.status][0], body: M[a.status][1], url, tag, k: { diterima: 'o_diterima', diambil: 'o_diambil', selesai: 'o_selesai', jadual: 'o_jadual', baru: 'o_jadual', batal: 'batal' }[a.status] || null, acts: a.status === 'selesai' ? [{ t: '⭐ Nilai Rider', u: url }] : [{ t: '📍 Jejak pesanan', u: url }] }));
-      if (a.status === 'batal' && a.riderUid && b.status && b.status !== 'baru') out.push(toUser(a.riderUid, ['rider'], { title: '🚫 Pesanan dibatalkan', body: 'Pesanan yang anda terima telah dibatalkan.', url: 'rider.html', tag }));
+      if (a.status === 'batal' && a.riderUid && b.status && b.status !== 'baru') out.push(toUser(a.riderUid, ['rider'], { title: '🚫 Pesanan dibatalkan', body: 'Pesanan yang anda terima telah dibatalkan.', url: 'rider.html', tag, k: 'r_batal' }));
       if (FINAL.includes(a.status)) out.push(db.ref('push/o/' + id).remove());
     }
-    if (a.arrivedAt && !b.arrivedAt) out.push(toOrder(id, a.customerUid, { title: '📍 Rider telah tiba', body: 'Rider telah tiba di lokasi ambil.', url, tag }));
+    if (a.arrivedAt && !b.arrivedAt) out.push(toOrder(id, a.customerUid, { title: '📍 Rider telah tiba', body: 'Rider telah tiba di lokasi ambil.', url, tag, k: 'tiba' }));
     return Promise.all(out);
   }
   async function onDispatch(id, b, a) {
@@ -126,7 +126,7 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
         const u2 = 'customer-shop.html?v=' + encodeURIComponent(vendorUid) + '&o=' + encodeURIComponent(id);
         out.push(toUser(a.customerUid, ['customer'], { title: (sh && sh.name ? String(sh.name).slice(0, 30) + ' · ' : '') + M[a.status][0], body: M[a.status][1], url: u2, tag, k: a.status === 'batal' ? 'batal' : 'k_' + a.status, who: sh && sh.img, acts: [{ t: '📍 Lihat pesanan', u: u2 }] }));
       }
-      if (a.status === 'batal' && b.status !== 'baru') out.push(toUser(vendorUid, ['vendor'], { title: '🚫 Pesanan dibatalkan', body: 'Satu pesanan kedai telah dibatalkan.', url: 'vendor.html', tag }));
+      if (a.status === 'batal' && b.status !== 'baru') out.push(toUser(vendorUid, ['vendor'], { title: '🚫 Pesanan dibatalkan', body: 'Satu pesanan kedai telah dibatalkan.', url: 'vendor.html', tag, k: 'v_batal' }));
     }
     return Promise.all(out);
   }
