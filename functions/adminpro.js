@@ -141,6 +141,10 @@ module.exports = (db, isAdmin, deps) => {
       const kp = Object.keys((await val(db.ref('kpReq').orderByChild('status').equalTo('menunggu'))) || {}).length;
       if (kp) actions.push({ k: 'kp', label: 'Bayaran Iklan / Vendor Pro menunggu semakan', sev: 'warn', n: kp, items: [], href: 'admin-kedaipro.html' });
     } catch (e) { console.warn('pay summary', e.message); }
+    try {   // 📸 foto profil Rider menunggu semakan
+      const fp = Object.entries((await val(db.ref('fotoProfil').orderByChild('status').equalTo('menunggu'))) || {}).filter(([, f]) => f && f.role === 'rider');
+      if (fp.length) actions.push({ k: 'foto', label: 'Foto profil Rider menunggu semakan', sev: 'warn', n: fp.length, items: top(fp.map(([u, f]) => ({ id: u, ref: s((riders[u] || {}).name, 40), at: +f.at || 0, text: 'Bandingkan dengan selfie pengesahan' }))), href: 'admin.html?tab=rider&foto=1' });
+    } catch (e) { console.warn('foto summary', e.message); }
     let wa = null;
     try {   // 💬 Kad WhatsApp di Dashboard: aktiviti hari ini (data sebenar Peti Masuk)
       const wt = Object.values((await val(db.ref('wa/q').orderByChild('at').startAt(d0))) || {});

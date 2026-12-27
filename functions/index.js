@@ -1133,7 +1133,7 @@ const pasarM = require("./pasar")(db, requireAuth, isAdmin, { feat, push, media:
 exports.pasar = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, pasarM.api.pasar);
 exports.social = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, social.api.social);
 /* 📸 Foto Profil (fotoprofil.js; suis fotoProfil, lalai MATI): foto pasport Rider (diluluskan Admin) & logo Vendor — Cloudinary melalui social.media. */
-exports.fotoProfil = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, require("./fotoprofil")(db, { requireAuth, isAdmin, feat, media: social.media }).api);
+exports.fotoProfil = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, require("./fotoprofil")(db, { requireAuth, isAdmin, feat, media: social.media, push }).api);
 exports.adminSocial = onCall({ region: REGION, timeoutSeconds: 300, memory: "512MiB", secrets: ["CLOUDINARY_API_SECRET"] }, social.api.adminSocial);
 /* Ikuti Kedai: menu / promosi baharu → notifikasi pengikut. BACA SAHAJA vmenu & vshops; ralat tidak menjejaskan Marketplace. */
 exports.socialOnMenu = onValueWritten({ ref: "/vmenu/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => social.onMenu(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()));

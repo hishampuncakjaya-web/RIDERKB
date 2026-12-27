@@ -822,15 +822,16 @@ function fpProfil(u,el){
     }).catch(()=>{ el.innerHTML=ok?`<img src="${esc(ok)}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin-top:10px">`:''; });
   });
 }
-function fpKira(){ const V=window.MYRIDERKU_V81; if(!V||!V.fotoProfil) return;
+function fpKira(buka){ const V=window.MYRIDERKU_V81; if(!V||!V.fotoProfil) return;
   V.fotoProfil('senarai',{}).then(r=>{ const x=(r&&r.data)||r||{}, b=$('#fpBtn'); if(!b) return; $('#fpN').textContent=x.jumlah||0; b.classList.toggle('hide',!x.jumlah);
     b.onclick=()=>{ const L=x.senarai||[]; const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
       d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">📸 Foto menunggu semakan (${L.length})</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>`
         +L.map(y=>`<div style="display:flex;gap:12px;align-items:center;border-top:1px solid #EEF0F3;padding:10px 0"><img src="${esc(y.url)}" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover"><div style="flex:1"><b>${esc(UPN(y.nama||'Rider'))}</b><div class="mut" style="font-size:12px">${new Date(y.at).toLocaleString('ms-MY')}</div></div><button class="btn sm" data-fu="${esc(y.uid)}" type="button">Semak</button></div>`).join('')+'</div>';
       d.onclick=e=>{ const f=e.target.closest('[data-fu]'); if(f){ d.remove(); riderProfile(f.dataset.fu); return; } if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d); };
-  }).catch(()=>{});
+    if(buka===true&&x.jumlah) b.onclick();   // dari notis: terus buka senarai foto
+  }).catch(()=>{ if(buka===true&&(fpKira.n=(fpKira.n||0)+1)<8) setTimeout(()=>fpKira(true),2500); });   // log masuk lambat: cuba semula
 }
-setTimeout(fpKira,3000);
+setTimeout(()=>fpKira(/[?&]foto=1/.test(location.search)),3000);
 /* ✏️ Admin ubah maklumat Rider bagi pihak Rider — hanya medan yang Rider sendiri boleh ubah (nama, telefon, no. plat).
    Wallet, kelulusan, KYC & e-mel log masuk TIDAK disentuh. Nilai lama direkod dalam riders/{u}/editAdmin untuk jejak audit. */
 async function riderEdit(u){

@@ -17,6 +17,8 @@ const mytDay = (t) => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
 module.exports = (db, deps) => {
   const { requireAuth, isAdmin, feat, media } = deps;
   const now = deps.now || Date.now;
+  /* Notis telefon: kegagalan notis tidak menggagalkan foto. Ditunggu (await) kerana pelayan boleh berhenti sebaik jawapan dihantar. */
+  const notis = async (f) => { try { if (deps.push) await f(deps.push); } catch (e) { console.warn('foto notis', e && e.message); } };
   const val = async (p) => (await db.ref(p).once('value')).val();
   const OFF = 'Foto Profil belum diaktifkan oleh Pasukan MYRIDERKU.';
   const awam = (f) => (f && f.okUrl ? { url: f.okUrl, at: f.okAt || null } : null);
@@ -72,6 +74,7 @@ module.exports = (db, deps) => {
         return { ok: true, status: 'lulus', url: up.url };
       }
       await db.ref('fotoProfil/' + uid).update({ role, url: up.url, publicId: up.publicId, status: 'menunggu', at: t, sebab: null, oleh: admin && uid !== self ? 'admin' : 'sendiri' });
+      if (!admin) await notis((p) => p.toAdmins({ title: '📸 Foto Rider menunggu semakan', body: (akaun.name ? String(akaun.name).slice(0, 40) : 'Seorang Rider') + ' menghantar foto profil. Jom semak supaya pelanggan kenal siapa yang datang 🤍', url: 'admin.html?tab=rider&foto=1', tag: 'foto-' + uid }, 'foto'));
       return { ok: true, status: 'menunggu', url: up.url };
     }
 
@@ -93,11 +96,13 @@ module.exports = (db, deps) => {
         if (f.okPid && f.okPid !== f.publicId) await media.destroyId(f.okPid).catch(() => {});
         await db.ref('fotoProfil/' + uid).update({ status: 'lulus', okUrl: f.url, okPid: f.publicId, okAt: t, sebab: null, oleh: req.auth.uid });
         await db.ref('riders/' + uid + '/foto').set(f.url);
+        await notis((p) => p.toUser(uid, ['rider'], { title: '✅ Foto profil anda diluluskan', body: 'Pelanggan kini kenal siapa yang datang ke pintu mereka. Terima kasih 🤍', url: 'rider.html', tag: 'foto' }));
         return { ok: true, status: 'lulus' };
       }
       const sebab = String(d.sebab || 'Foto tidak memenuhi syarat (wajah jelas, latar kosong, tanpa cermin mata gelap / topi).').trim().slice(0, 200);
       await media.destroyId(f.publicId).catch(() => {});
       await db.ref('fotoProfil/' + uid).update({ status: 'ditolak', sebab, url: null, publicId: null, putusAt: t, oleh: req.auth.uid });
+      await notis((p) => p.toUser(uid, ['rider'], { title: '📸 Jom ambil foto sekali lagi', body: sebab.slice(0, 120), url: 'rider.html', tag: 'foto' }));
       return { ok: true, status: 'ditolak' };
     }
     if (op === 'buang') {   // Admin buang foto (Rider atau logo Vendor)

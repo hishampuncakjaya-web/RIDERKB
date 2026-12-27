@@ -56,6 +56,7 @@ const A = (r, k) => r.actions.find((x) => x.k === k);
     refundQueue: { pay1: { state: 'needed', orderId: 'o7', amountSen: 1500, at: now - MIN } },
     bankAccounts: { 'rider:R1': { status: 'pending', acct: '9876543210' } },
     fraudFlags: { f1: { status: 'baru' }, f2: { status: 'selesai' } },
+    fotoProfil: { R9: { role: 'rider', status: 'menunggu', at: now - MIN, url: 'x' }, R8: { role: 'rider', status: 'lulus', at: now } },
     kycQueue: { R9: now - MIN },
     payments: {
       pay1: { purpose: 'order', orderId: 'o7', uid: 'C1', amountSen: 1500, feeSen: 100, status: 'paid', billId: 'bill1', createdAt: now - 50 * MIN, refund: { state: 'needed' } },
@@ -95,6 +96,7 @@ const A = (r, k) => r.actions.find((x) => x.k === k);
     for (const [k, n] of Object.entries(want)) expect(A(O, k) && A(O, k).n === n, k + '=' + (A(O, k) || {}).n);
     expect(A(O, 'sos').sev === 'crit' && A(O, 'wait').items[0].ref === 'RKB-A1', 'sev/items');
     expect(A(O, 'refund').href === 'admin-kewangan.html#rfCard' && A(O, 'rider').href === 'admin.html?tab=rider&f=wait', 'pautan');
+    expect(A(O, 'foto') && A(O, 'foto').n === 1 && A(O, 'foto').href === 'admin.html?tab=rider&foto=1', 'foto menunggu dalam Perlu Tindakan');
     expect(A(O, 'kyc').n === 1 && A(O, 'kyc').href === 'admin-pengesahan.html', 'pengesahan identiti dalam Perlu Tindakan');
     expect(A(O, 'vendor').items[0].ref === 'Kedai Baharu' && A(O, 'rider').items.length === 1, 'vendor/rider baharu (gantung tidak dikira)');
   });
