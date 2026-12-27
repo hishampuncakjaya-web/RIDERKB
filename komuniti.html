@@ -47,6 +47,7 @@ textarea{resize:vertical;min-height:70px}
 .st.add .ring{background:#e3e8f2}.st.add .ring div{background:#fff;color:var(--red);font-size:30px}
 .stv{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}.stv .bars{display:flex;gap:4px;padding:10px 10px 0}.stv .bars i{flex:1;height:3px;background:rgba(255,255,255,.35);border-radius:3px;overflow:hidden}.stv .bars i b{display:block;height:100%;width:0;background:#fff}
 .stv .hd{display:flex;align-items:center;gap:10px;color:#fff;padding:10px 12px}.stv .hd .grow{flex:1}.stv .hd button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 10px;font-weight:700;cursor:pointer}
+#vidBox{position:fixed;inset:0;z-index:10040;background:#0c0507;display:flex;flex-direction:column;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}#vidBox .vh{display:flex;justify-content:space-between;align-items:center}#vidBox .vh button,#vidBox .vh a{background:#2a1a1e;color:#fff;border:0;border-radius:12px;padding:10px 14px;font:700 14px system-ui;text-decoration:none}#vidBox .vf{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}#vidBox iframe{width:100%;height:100%;border:0;border-radius:14px}#vidBox .vm{color:#fff;text-align:center;line-height:2;padding:20px}#vidBox>.btn{display:block;text-align:center;text-decoration:none}
 .vbtn{display:block;text-align:center;text-decoration:none;margin-top:8px}.htag{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#e8344a;cursor:pointer}
 .stv .bd{flex:1;display:grid;place-items:center;position:relative;overflow:hidden}.stv .bd img{max-width:100%;max-height:100%;object-fit:contain}.stv .bd .tx{position:absolute;left:16px;right:16px;bottom:12%;color:#fff;font:800 22px system-ui;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.6);white-space:pre-wrap}
 .stv .bd .tx.only{position:static;font-size:28px;padding:24px}.stv .nav2{position:absolute;inset:0;display:flex}.stv .nav2 div{flex:1}.stv .ft{color:#cfd5e1;font-size:13px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:10px}
@@ -186,6 +187,21 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     [].forEach.call(f.querySelectorAll('article.post'),function(a){ var ada=!t||[].some.call(a.querySelectorAll('[data-tag]'),function(x){return x.dataset.tag.toLowerCase()===t}); a.classList.toggle('hide',!ada); if(ada) n++; });
     if(!t) return; bar=document.createElement('div'); bar.id='tagBar'; bar.className='card'; bar.innerHTML='<b>#'+esc(tag)+'</b> <span class="mut">'+n+' siaran yang sedang dipaparkan</span> <button type="button" class="btn o">Tunjuk semua</button>';
     bar.querySelector('button').onclick=function(){ tapisTag(''); }; f.insertBefore(bar,f.firstChild); bar.scrollIntoView({block:'nearest'}); }
+  /* 📺 Video ditonton dalam bingkai MYRIDERKU. Pemain hanya dimuatkan bila ditekan (app kekal ringan); tutup = hentikan video. */
+  function tutupVid(dariBack){ var o=$('vidBox'); if(!o) return; o.remove(); if(!dariBack&&history.state&&history.state.vid) history.back(); }
+  addEventListener('popstate',function(){ tutupVid(true); });
+  function bukaVid(url){ tutupVid(true); var yt=(url.match(/youtube\.com\/watch\?v=([\w-]{11})/)||[])[1], tt=(url.match(/tiktok\.com\/@[\w.-]+\/video\/(\d+)/)||[])[1];
+    var o=document.createElement('div'); o.id='vidBox'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Video');
+    var cta=window.MRKLembut?MRKLembut.pick('vid-cta',['Tengok sampai lapar? Kedai jiran pun ada yang sedap 🤍','Dah tengok, teringin pula? Jom cari yang dekat 🤍','Sokong peniaga tempatan, mula dari sini 🤍']):'Sokong peniaga tempatan, mula dari sini 🤍';
+    o.innerHTML='<div class="vh"><button type="button" data-vx="1">✕ Tutup</button><a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Buka di app asal ↗</a></div><div class="vf"><div class="vm">Memuatkan video… 🤍</div></div><a class="btn full" href="customer-shop.html">🍽️ '+cta+'</a>';
+    o.onclick=function(e){ if(e.target.closest('[data-vx]')) tutupVid(); };
+    document.body.appendChild(o); history.pushState({vid:1},'');
+    function main(src){ if($('vidBox')!==o) return; o.querySelector('.vf').innerHTML='<iframe src="'+src+'" title="Video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'; }
+    function gagal(){ if($('vidBox')!==o) return; o.querySelector('.vf').innerHTML='<div class="vm">Video ini tak dapat dimainkan di sini. Bukan salah anda 🤍<br><a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">▶️ Buka di app asal</a></div>'; }
+    if(yt) return main('https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&playsinline=1&rel=0');
+    if(tt) return main('https://www.tiktok.com/player/v1/'+tt+'?autoplay=1');
+    fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(url)).then(function(r){return r.json()}).then(function(j){ var id=String(j.embed_product_id||(String(j.html||'').match(/data-video-id="(\d+)"/)||[])[1]||''); if(!/^\d{8,25}$/.test(id)) throw 0; main('https://www.tiktok.com/player/v1/'+id+'?autoplay=1'); }).catch(gagal); }
+  $('feed').addEventListener('click',function(e){ var a=e.target.closest('a.vbtn'); if(a){ e.preventDefault(); bukaVid(a.getAttribute('href')); } });
   $('feed').addEventListener('click',function(e){ var h=e.target.closest('[data-tag]'); if(h) tapisTag(h.dataset.tag); });
   $('vidGo').onclick=function(){ $('vidTip').open=false; $('cText').focus(); };
   setTimeout(function(){ if(window.MRKLembut) $('vidHook').textContent=MRKLembut.pick('vid-h',['Ada video kedai sedap yang jiran patut tengok? 🎬','Jumpa video yang buat lapar? Kongsi dengan jiran 🤤','Kedai kegemaran anda ada video? Jom bantu mereka dikenali 🤍']); },1200);
