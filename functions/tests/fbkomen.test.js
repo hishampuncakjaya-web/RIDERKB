@@ -34,3 +34,14 @@ test('TikTok: komen ≤ 150 aksara, mesej, kapsyen & skrip', () => {
     for (const k of Object.keys(KAPSYEN)) { A.match(buat(k, '', 'c'), /#MYRIDERKU/); const t = buat(k, '', 's'); A.equal(t.split('\n\n').length, 5); A.doesNotMatch(t, /undefined|https?:/); muka(t); const w = t.replace(/\[.*\]/g, '').split(/\s+/).length; A.ok(w <= 85, k + ' ' + w); }
   }
 });
+test('YouTube: komen, tajuk ≤ 100 aksara & penerangan, komen disemat, skrip Shorts', () => {
+  const { JENIS, KAPSYEN, buat } = g.MRKFbKomen, muka = t => (t.match(/myriderku\.com\/([\w-]+\.html)/g) || []).forEach(u => A.ok(fs.existsSync(R + '/' + u.split('/')[1]), u));
+  for (let i = 0; i < 30; i++) {
+    for (const k of Object.keys(JENIS)) { const t = buat(k, 'Ali', 'y'); A.match(t, /👉 https:/); muka(t); }
+    for (const k of Object.keys(KAPSYEN)) {
+      const t = buat(k, 'Ali', 'v'), tj = t.split('\n')[1]; A.ok(tj.length <= 100 && /[?a-z] \| MYRIDERKU$/i.test(tj), tj); A.ok(t.length < 5000); A.match(t, /ramai|kita semua/i); muka(t);
+      const p = buat(k, '', 'p'); A.match(p, /👇$/); A.match(p, /ramai|kita semua/i); muka(p); A.equal(buat(k, '', 'x').split('\n\n').length, 5);
+      A.doesNotMatch(t + p, /undefined|Hai Ali|komisen|RM\s?\d|[<>]/);
+    }
+  }
+});
