@@ -198,14 +198,17 @@ berita:['berita',function(op,d){var o=d||{};o.op=op;return o}],kedaiPos:['kedaiP
       var fb; try{ var m2=/\/(admin|rider|vendor)(\.html)?\/?$/.exec(location.pathname), r=g.MYRIDERKU_ROLE||(m2?m2[1]:null); fb=r?g.firebase.app(r):g.firebase.app(); }catch(e){ return; }
       if(!fb.auth) return;
       fb.auth().onAuthStateChanged(function(u){
-        if(!u) return;
+        if(!u){ if(r!=='admin'&&g.MRKRef) g.MRKRef.lupa(r); return; }
+        var kodku=g.MRKRef?g.MRKRef.untuk(u.uid):'';   /* 🔗 kod Affiliate sendiri → dipasang pada setiap pautan yang dikongsi */
+        var siap=kodku||u.isAnonymous||!g.MRKRef||r==='admin'?Promise.resolve(kodku):api.pembimbingMe().then(function(r){ var c=String(r&&r.data&&r.data.code||''); g.MRKRef.set(u.uid,c,r); return c; }).catch(function(){ return ''; });
         var dk='mrk_dev2_'+u.uid;   /* v2: turut hantar model telefon (sekali bagi setiap akaun di setiap peranti) */
         if(!localStorage.getItem(dk)){ var go=function(ua){ api.pembimbingDevice(dev,ua).then(function(){ localStorage.setItem(dk,'1') }).catch(function(){}); }, nav=g.navigator||{}, uad=nav.userAgentData;
           if(uad&&uad.getHighEntropyValues) uad.getHighEntropyValues(['model','platformVersion']).then(function(h){ go(((h.platform||'')+' '+(h.platformVersion||'')+'; '+(h.model||'')).trim()); },function(){ go(nav.userAgent); }); else go(nav.userAgent); }
         var code=localStorage.getItem('mrk_ref'); if(!code) return;
+        siap.then(function(sendiri){ if(sendiri&&sendiri===code){ localStorage.removeItem('mrk_ref'); return; }   /* buka pautan sendiri: bukan cubaan menipu */
         api.pembimbingClaim(code,dev).then(function(){ localStorage.removeItem('mrk_ref'); try{ g.dispatchEvent(new CustomEvent('mrk-ref-claimed',{detail:{code:code}})) }catch(e){} }).catch(function(e){
           var c=String(e&&e.code||''); if(/already-exists|failed-precondition|invalid-argument|not-found|permission-denied/.test(c)) localStorage.removeItem('mrk_ref');
-        });
+        }); });
       });
     };
     if(g.firebase&&g.firebase.apps&&g.firebase.apps.length) setTimeout(hook,0); else g.addEventListener('load',hook);

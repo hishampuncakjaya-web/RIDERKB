@@ -167,7 +167,7 @@
     }
     var t = W.MRKCopy ? MRKCopy.make('flash', ctx).text : ('⚡ Flash Sale ' + (x.n || '') + ' di MYRIDERKU');
     if (navigator.share) navigator.share({ title: 'MYRIDERKU Flash Sale', text: t, url: url }).catch(function () {});
-    else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + url);
+    else location.href = 'https://wa.me/?text='+encodeURIComponent(window.MRKRef?MRKRef.t(t + ' ' + url):(t + ' ' + url));
   }
   W.MRKKongsiFlash = kongsiFlash;
 

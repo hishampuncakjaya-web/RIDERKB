@@ -29,7 +29,7 @@
     $('#bbShare').onclick = function () {
       var t = shareText(d), u = link(d.id);
       if (navigator.share) navigator.share({ title: 'Beli Beramai-ramai', text: t, url: u }).catch(function () {});
-      else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + u);
+      else location.href = 'https://wa.me/?text='+encodeURIComponent(window.MRKRef?MRKRef.t(t + u):(t + u));
     };
   }
   function need() { var a = AUTH(); if (a && a.currentUser && !a.currentUser.isAnonymous) return Promise.resolve(); return window.MRAuth ? MRAuth.require({ reason: 'Log masuk untuk menyertai Beli Beramai.' }) : Promise.reject(new Error('Sila log masuk.')); }

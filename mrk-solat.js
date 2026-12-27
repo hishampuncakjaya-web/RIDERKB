@@ -62,7 +62,7 @@
     var go = function () {
       if (g.MRPro && MRPro.share) return MRPro.share({ title: kind === 'masjid' ? '🤲 Kongsi Sumbang Juadah' : kind === 'sumbang' ? '🤲 Kongsi Sumbang Hidangan' : '🕌 Kongsi Waktu Solat', kind: kind, ctx: ctx, url: url });
       var t = g.MRKCopy ? MRKCopy.make(kind, ctx).text : 'MYRIDERKU';
-      if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: t, url: url }).catch(function () {}); else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + url);
+      if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: t, url: url }).catch(function () {}); else location.href = 'https://wa.me/?text='+encodeURIComponent(window.MRKRef?MRKRef.t(t + ' ' + url):(t + ' ' + url));
     };
     if (g.MRPro && g.MRKCopy) return go();
     var need = [!g.MRKCopy && 'mrk-copy.js?v=5', !g.MRPro && 'myriderku-pro.js?v=31'].filter(Boolean), n = need.length;

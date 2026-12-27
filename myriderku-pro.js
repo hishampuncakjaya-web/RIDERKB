@@ -210,7 +210,7 @@
   function share(opts) {
     opts = opts || {};
     var gen = opts.kind && window.MRKCopy ? function () { return MRKCopy.make(opts.kind, opts.ctx || {}).text; } : null;   // ✍️ Hook→Masalah→Penyelesaian→CTA, berubah ikut situasi
-    var url = opts.url || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/', text = gen ? gen() : (opts.text || 'MYRIDERKU'), full = text + ' ' + url;
+    var url = opts.url || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/'; if (window.MRKRef) url = MRKRef.t(url); var text = gen ? gen() : (opts.text || 'MYRIDERKU'), full = text + ' ' + url;
     var u = encodeURIComponent(url), t = encodeURIComponent(text), f = encodeURIComponent(full);
     var soc = [
       ['WhatsApp', '#25D366', 'W', 'https://wa.me/?text=' + f],

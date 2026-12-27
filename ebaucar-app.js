@@ -20,7 +20,7 @@
   function share(x, k) {
     var t = '🎁 ' + x.untuk + ', ada hadiah untuk awak! Tak perlu fikir nak beli apa — ' + x.dari + ' hadiahkan E-baucar ' + RM(x.nilai) + (x.kedai ? ' di ' + x.kedai : ' untuk mana-mana kedai MYRIDERKU') + '. Tekan pautan, tuntut & pesan ikut selera sendiri: ';
     if (navigator.share) navigator.share({ title: 'E-baucar Hadiah', text: t, url: link(k) }).catch(function () {});
-    else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + link(k));
+    else location.href = 'https://wa.me/?text='+encodeURIComponent(window.MRKRef?MRKRef.t(t + link(k)):(t + link(k)));
   }
   /* ---------- Halaman hadiah (penerima) ---------- */
   function hadiah(k) {

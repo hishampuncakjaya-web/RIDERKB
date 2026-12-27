@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ms"><head><meta charset="utf-8"><script src="mrk-lancar.js?v=8"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-ref.js?v=1"></script><script src="mrk-lancar.js?v=8"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Affiliate</title>
 <link rel="stylesheet" href="myriderku-brand-2027.css?v=1">
 <style>
@@ -219,11 +219,11 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   firebase.initializeApp(c); if(as){ firebase.initializeApp(c,as); window.MYRIDERKU_ROLE=as; document.getElementById('back').href=as+'.html'; }
 })();
 </script>
-<script src="v81-callables.js?v=177"></script>
+<script src="v81-callables.js?v=178"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="mrk-kadqr.js?v=2"></script>
 <script src="promo-kedai.js?v=8"></script>
-<script src="mrk-copy.js?v=7"></script><script src="mrk-vidkilat.js?v=11"></script><script src="mrk-pek.js?v=3"></script><script src="mrk-kesan.js?v=1" data-role="pembimbing"></script><script src="mrk-sebar.js?v=2"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=16"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=40"></script><script src="mrk-gerak.js?v=1"></script>
+<script src="mrk-copy.js?v=7"></script><script src="mrk-vidkilat.js?v=11"></script><script src="mrk-pek.js?v=3"></script><script src="mrk-kesan.js?v=1" data-role="pembimbing"></script><script src="mrk-sebar.js?v=2"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=16"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=41"></script><script src="mrk-gerak.js?v=1"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
@@ -340,7 +340,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
       else if(navigator.clipboard) navigator.clipboard.writeText(tx).then(function(){ toast('Disalin ✓ Tampal dalam kapsyen TikTok / Instagram.'); });
       n.remove(); };
     setTimeout(function(){ if(n.parentNode) n.remove(); },20000); },1200); }
-  function share(o){ nudge(o); if(P&&P.share) return P.share(o); var tx=o.kind&&window.MRKCopy?MRKCopy.make(o.kind,o.ctx||{}).text:o.text; location.href='https://wa.me/?text='+encodeURIComponent(tx+' '+o.url); }
+  function share(o){ nudge(o); if(P&&P.share) return P.share(o); var tx=o.kind&&window.MRKCopy?MRKCopy.make(o.kind,o.ctx||{}).text:o.text; location.href='https://wa.me/?text='+encodeURIComponent(window.MRKRef?MRKRef.t(tx+' '+o.url):(tx+' '+o.url)); }
 
   function load(){
     V.pembimbingDashboard().then(function(r){
