@@ -123,3 +123,10 @@ test('WhatsApp Group: balasan, kongsi dengan izin & urus group', () => {
     Object.keys(URUS).forEach(k => sah(buat(k, '', 'H')));
   }
 });
+test('SMS: satu SMS (≤ 160, tanpa emoji), tiada pautan / nombor; penyemak betul', () => {
+  const { SMS, semakSms, buat } = g.MRKFbKomen;
+  const jd = fs.readFileSync(R + '/kedai-dicari.html', 'utf8').match(/'jdSms',(\[.*?\])\)/)[1]; const semua = eval(jd); A.equal(semua.length, 2);
+  Object.keys(SMS).forEach(k => { SMS[k].a.forEach(t => semua.push('MYRIDERKU: ' + t)); for (let i = 0; i < 10; i++) semua.push(buat(k, 'Siti 0123456789', 'M'), buat(k, 'Nama Yang Sangat Panjang Sekali', 'M')); });
+  semua.forEach(t => { const x = semakSms(t); A.deepEqual([x.bil, x.emoji, x.sekat.length], [1, false, 0], t + ' ' + t.length); A.match(t, /ramai|kita semua|sesiapa pun/i, t); A.match(t, /MYRIDERKU/); A.doesNotMatch(t, /komisen|RM\d|undefined/); });
+  A.deepEqual(semakSms('Jom myriderku.com').sekat, ['pautan']); A.deepEqual(semakSms('Call 011-3990 0099').sekat, ['nombor telefon']); ['0123456789','+60123456789','09-7441234','012 345 6789'].forEach(n => A.equal(semakSms('Call ' + n).sekat.length, 1, n)); A.equal(semakSms('Hai 🤍 ' + 'a'.repeat(70)).bil, 2); A.equal(semakSms('a'.repeat(161)).bil, 2);
+});
