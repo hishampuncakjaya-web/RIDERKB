@@ -73,13 +73,13 @@
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"/></svg>'; b.title = 'QR Jemput';
     b.onclick = function () { open('v'); }; d.body.appendChild(b);
     /* Jangan tindih butang lain (cth. bar Balik/Seterusnya semasa tempahan): sembunyi sendiri bila ada elemen boleh tekan di bawahnya */
-    var chk = function () { var r = b.getBoundingClientRect(); b.style.visibility = 'hidden';
+    var chk = function () { var r = b.getBoundingClientRect(), pf = d.querySelector('.mrp-fab'), pv = pf && pf.style.visibility; b.style.visibility = 'hidden'; if (pf) pf.style.visibility = 'hidden';   // butang Profesor yang mengelak, bukan QR yang hilang
       var hit = [[.5, .5], [.15, .5], [.85, .5], [.5, .15], [.5, .85]].some(function (k) { var e = d.elementFromPoint(r.left + r.width * k[0], r.top + r.height * k[1]);
         if (!e || e === d.body || e === d.documentElement) return false;
         if (e.closest('a,button,input,select,textarea,label,[onclick],[role=button]')) return true;
         for (var n = e; n && n !== d.body; n = n.parentElement) { var ps = getComputedStyle(n).position; if (ps === 'fixed' || ps === 'sticky') return true; }   // bar tetap (cth. harga & Seterusnya)
         return false; });
-      b.style.visibility = ''; b.classList.toggle('off', hit); };
+      b.style.visibility = ''; if (pf) pf.style.visibility = pv; b.classList.toggle('off', hit); };
     var tq = null, later = function () { clearTimeout(tq); tq = setTimeout(chk, 120); };
     W.addEventListener('scroll', later, { passive: true }); W.addEventListener('resize', later); setInterval(chk, 1500); chk();
   }

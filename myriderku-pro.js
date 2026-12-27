@@ -912,6 +912,7 @@
       var PK = 'mrp_fab_p_' + role, W = function () { return g.innerWidth || 390; }, H = function () { return g.innerHeight || 700; };
       var pos = null; try { pos = JSON.parse(localStorage.getItem(PK) || 'null'); } catch (x) {}
       if (!pos) pos = { s: 'r', b: Number(localStorage.getItem('mrp_fab_b_' + role)) || opt.bottom || 96 };
+      pos.b = Math.max(pos.b, 160);   // ruang bawah dikhaskan untuk butang QR Jemput
       var put = function (s, bt, x) {
         bt = Math.max(16, Math.min(H() - 80, bt)); b.style.setProperty('bottom', bt + 'px', 'important');
         if (x != null) { b.style.setProperty('left', Math.max(4, Math.min(W() - 62, x)) + 'px', 'important'); b.style.setProperty('right', 'auto', 'important'); }
@@ -929,6 +930,8 @@
       b.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; return; } ai(role); });
       var hits = function () {   // adakah butang AI sedang menutup butang/pautan/input lain?
         var r = b.getBoundingClientRect(), pts = [[r.left + 6, r.top + 6], [r.right - 6, r.top + 6], [r.left + 6, r.bottom - 6], [r.right - 6, r.bottom - 6], [r.left + r.width / 2, r.top + r.height / 2]];
+        var q = d.getElementById('qjBtn');   // jangan sekali-kali duduk atas butang QR Jemput
+        if (q) { var z = q.getBoundingClientRect(); if (r.left < z.right && r.right > z.left && r.top < z.bottom && r.bottom > z.top) return true; }
         b.style.visibility = 'hidden';
         try { return pts.some(function (p) { var el = d.elementFromPoint(p[0], p[1]); return el && el.closest && el.closest('button,a,input,select,textarea,summary,label,[role=button],.leaflet-control'); }); }
         finally { b.style.visibility = ''; }
