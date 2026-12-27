@@ -56,7 +56,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       <div id="jdKp" class="mut hide" style="margin-top:8px;font-size:13px"></div>
       <div id="jdC" class="hide" style="display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px"></div>
       <div id="jdBhs" style="display:flex;gap:6px;align-items:center;margin-top:10px;font-size:13px">Bahasa jemputan:<button type="button" class="btn" data-bhs="ms" style="padding:6px 14px">BM</button><button type="button" class="btn gh" data-bhs="en" style="padding:6px 14px">English</button></div>
-      <button class="btn full" type="button" id="jdGo" style="margin-top:8px">📍 Cari kedai berhampiran saya</button><div id="jdO" class="mut" style="margin-top:6px"></div><div id="jdL"></div><div id="jdR"></div>
+      <button class="btn full" type="button" id="jdGo" style="margin-top:8px">📍 Cari kedai berhampiran saya</button><div id="jdO" class="mut" style="margin-top:6px"></div><div id="jdB"></div><div id="jdL"></div><div id="jdR"></div>
       <div class="mut" style="font-size:11px;margin-top:6px">Data kedai: © OpenStreetMap contributors. Jemput secara sopan, sekali sahaja setiap kedai. Had 20 jemputan sehari.</div></div>
     <div class="card hide" id="sc"><b style="font-size:16px">+ Saya jumpa kedai baharu</b><div class="mut">Kedai sebenar yang belum ada di MYRIDERKU? Cadangkan — Pasukan Pengesahan menyemak dahulu sebelum dipaparkan kepada pelanggan.</div>
       <button class="btn gd full" type="button" id="scOpen" style="margin-top:10px">Cadang kedai yang saya jumpa</button>
@@ -263,8 +263,25 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
     navigator.geolocation.getCurrentPosition(function(p){ $('jdO').textContent='Mencari kedai dalam 2 km…';
       JLL={lat:p.coords.latitude,lng:p.coords.longitude}; jdCall('cari',{lat:p.coords.latitude,lng:p.coords.longitude,jenis:JK||''}).then(function(r){ b.disabled=false;
         if(!r.on){ $('jd').classList.add('hide'); return; } if(!r.ok){ $('jdO').textContent=r.why||'Tidak berjaya. Cuba lagi.'; return; }
-        JD=r.rows||[]; JR=r.rangkaian||[]; jrDraw(); $('jdO').textContent=JD.length?JD.length+' kedai'+(JK&&JKN[JK]?' '+JKN[JK]:'')+' dijumpai (terdekat dahulu). Kedai yang sudah dalam MYRIDERKU tidak dipaparkan.':''; jdDraw(); }).catch(function(e){ b.disabled=false; $('jdO').textContent=err(e); }); },
+        JD=r.rows||[]; JR=r.rangkaian||[]; jrDraw(); jdSimpan(r); jdBaki(r.baki); $('jdO').textContent=JD.length?JD.length+' kedai'+(JK&&JKN[JK]?' '+JKN[JK]:'')+' dijumpai (terdekat dahulu). Kedai yang sudah dalam MYRIDERKU tidak dipaparkan.':''; jdDraw(); }).catch(function(e){ b.disabled=false; if(/Had carian/.test(err(e))){ $('jdO').textContent=''; jdBaki(0); return; } $('jdO').textContent=err(e); }); },
       function(){ b.disabled=false; $('jdO').textContent='Lokasi tidak dapat diambil. Benarkan akses lokasi & cuba lagi.'; },{enableHighAccuracy:false,timeout:12000,maximumAge:300000}); };
+  /* Baki carian: hanya muncul bila tinggal 5 atau kurang. Hook (baris tertutup) → Problem → Agitate → Relatable → Solution → CTA (dalam laci). */
+  function jdPilih(k,a){ return window.MRKLembut?MRKLembut.pick(k,a):a[0]; }
+  function jdBaki(n){ var el=$('jdB'); if(typeof n!=='number'||n>5){ el.innerHTML=''; return; } var habis=n<=0;
+    var hook=habis?jdPilih('jd-habis',['Dah puas mencari hari ni? Esok kita sambung 🤍','Carian hari ni dah cukup 🤍 Jiran-jiran masih boleh dijemput','Rehat sekejap ya 🤍 Carian dibuka semula esok'])
+      :jdPilih('jd-baki',['Tinggal '+n+' carian hari ini. Nak guna dengan bijak? 🤍','Masih ada '+n+' carian hari ini 🤍 Jemput dulu yang dalam senarai?','Baki '+n+' carian hari ini. Jom manfaatkan 🤍']);
+    var cerita=habis?jdPilih('jd-habis-c',['Had carian harian sudah dicapai, sedangkan mungkin masih ada kedai yang belum dijemput. Sayang kalau peluang rezeki mereka tertangguh. Ramai yang semangat menjemput pernah sampai ke had ini, tak mengapa.','Carian baharu belum boleh dibuat hari ini, dan kedai berdekatan masih menunggu untuk dikenali. Kita semua pernah terlebih semangat, itu tanda Tuan/Puan sayang kawasan sendiri.'])
+      :jdPilih('jd-baki-c',['Setiap carian baharu dikira. Kalau habis, kedai lain terpaksa tunggu esok. Ramai pernah tekan cari berulang kali untuk senarai yang sama.','Carian berulang cepat menghabiskan baki, lalu kedai yang belum dijumpai terpaksa tunggu. Perkara biasa, ramai begitu.']);
+    var jalan=habis?'Senarai carian terakhir masih tersimpan di telefon ini, dan QR jemputan boleh digunakan bila-bila masa. Carian dibuka semula esok.':'Senarai carian terakhir disimpan di telefon ini, jadi buka semula halaman tidak menggunakan baki.';
+    var cta=habis?'📱 Tunjuk QR jemputan':(JD.length?'👇 Lihat senarai & jemput':'📱 Tunjuk QR jemputan');
+    el.innerHTML='<details'+(habis?' open':'')+' style="margin-top:8px;background:#FFF4EC;border:1.5px solid #F3C3B5;border-radius:14px;padding:10px 12px;color:#3B0d14"><summary style="font-weight:700;cursor:pointer">'+hook+'</summary><p style="margin:8px 0 6px;font-size:14px">'+cerita+'</p><p style="margin:0 0 8px;font-size:14px">'+jalan+'</p><button type="button" class="btn full" id="jdBc">'+cta+'</button></details>';
+    $('jdBc').onclick=function(){ if(!habis&&JD.length) return $('jdL').scrollIntoView({behavior:'smooth'}); if(window.MRKQRJemput) MRKQRJemput.open('v'); else if(JD.length) $('jdL').scrollIntoView({behavior:'smooth'}); }; }
+  /* Hasil carian disimpan di telefon (24 jam, akaun sama) supaya buka semula halaman tidak menggunakan had */
+  function jdSimpan(r){ try{ var u=app.auth().currentUser; localStorage.setItem('mrk_jd_cari',JSON.stringify({t:Date.now(),u:u&&u.uid,rows:r.rows||[],rk:r.rangkaian||[],baki:r.baki})); }catch(_){} }
+  function jdPulih(u){ try{ var c=JSON.parse(localStorage.getItem('mrk_jd_cari')||'null'); if(!c||c.u!==u.uid||Date.now()-c.t>864e5||JD.length) return;
+      JD=c.rows||[]; JR=c.rk||[]; if(!JD.length&&!JR.length) return; jrDraw(); jdDraw();
+      var h=Math.round((Date.now()-c.t)/36e5); $('jdO').textContent='Senarai carian terakhir ('+(h<1?'sebentar tadi':h+' jam lalu')+'). Tekan cari jika Tuan/Puan sudah berpindah tempat 🤍';
+      var sama=new Date(c.t+288e5).toISOString().slice(0,10)===new Date(Date.now()+288e5).toISOString().slice(0,10); if(sama) jdBaki(c.baki); }catch(_){} }
   var JGM=null; window.JGP=false; document.addEventListener('visibilitychange',function(){ if(document.visibilityState!=='visible'||JGM===null) return; var c=$('jdC'+JGM); JGM=null; if(!c) return;
     c.scrollIntoView({behavior:'smooth',block:'center'}); c.style.boxShadow='0 0 0 4px #25D36688'; toast('Sudah salin nombor? Tekan 📋 Tampal & WhatsApp'); setTimeout(function(){ c.style.boxShadow=''; },6000); });
   $('jdL').addEventListener('click',function(e){ var g=e.target.closest('[data-gm]'); if(g) JGM=g.dataset.gm; },true);
@@ -324,7 +341,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
     var b=e.target.closest('[data-r]'); if(!b) return; var x=JR[+b.dataset.r]; if(!x) return; b.disabled=true;
     jdCall('mahu',{b:x.b,brand:x.brand}).then(function(r){ x.n=r.n; x.mine=true; jrDraw(); toast('Terima kasih! Permintaan anda direkod 🙏'); }).catch(function(er){ b.disabled=false; toast(err(er)); }); };
   app.auth().onAuthStateChanged(function(u){
-    if(u) return load();
+    if(u){ jdPulih(u); return load(); }
     $('msg').innerHTML='Sila log masuk di <a href="'+(ROLE==='customer'?'akaun.html':ROLE+'.html')+'">'+(ROLE==='vendor'?'app Vendor':ROLE==='customer'?'akaun MYRIDERKU anda':'app Rider')+'</a> dahulu.';
   });
 })();

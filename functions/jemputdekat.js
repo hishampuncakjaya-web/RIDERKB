@@ -165,7 +165,9 @@ module.exports = (db, deps) => {
       rk.sort((a, b) => a.km - b.km);
       const rn = await Promise.all(rk.map((x) => Promise.all([val('jd/rk/' + x.b + '/n'), val('jd/rk/' + x.b + '/by/' + uid)])));
       rk.forEach((x, i) => { x.n = rn[i][0] || 0; x.mine = !!rn[i][1]; });
-      return { ok: true, on: true, rows: top, rangkaian: rk, sumber: '© OpenStreetMap contributors' };
+      const res = { ok: true, on: true, rows: top, rangkaian: rk, sumber: '© OpenStreetMap contributors' };
+      if (!bebas) res.baki = Math.max(0, CARI_SEHARI - Number((await val('jd/rl/' + uid + '/' + hari() + '/cari')) || 0));   // baki carian hari ini (paparan sahaja)
+      return res;
     }
     if (op === 'nombor') {   // 🤝 nombor PERNIAGAAN yang ditampal pengguna — sah selepas 2 pengguna BERBEZA tampal nombor sama
       const id = String(d.id || ''); if (!/^[nwr]\d{1,14}$/.test(id)) throw new HttpsError('invalid-argument', 'Kedai tidak sah.');

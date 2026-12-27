@@ -67,9 +67,9 @@ const call = (uid, data) => M.api({ auth: uid ? { uid } : null, data });
     const F = require('../jemputdekat.js')(db, { env: ENV, feat: { isOn: async () => true }, fetch: async () => ({ ok: false, status: 504 }) });
     const q = { op: 'cari', lat: 6.12, lng: 102.24 };
     for (let i = 0; i < 20; i++) expect((await F.api({ auth: { uid: 'UG' }, data: q })).ok === false);
-    expect((await call('UG', q)).ok, 'had masih penuh selepas 20 kegagalan');
+    const g = await call('UG', q); expect(g.ok && g.baki === 14, 'had masih penuh selepas 20 kegagalan: ' + g.baki);
     const A = require('../jemputdekat.js')(db, { env: ENV, feat: { isOn: async () => true }, isAdmin: (r) => r.auth.uid === 'ADM2', fetch: async () => ({ ok: true, json: async () => OSM }) });
-    for (let i = 0; i < 18; i++) expect((await A.api({ auth: { uid: 'ADM2' }, data: q })).ok);
+    for (let i = 0; i < 18; i++) { const a = await A.api({ auth: { uid: 'ADM2' }, data: q }); expect(a.ok && !('baki' in a), 'Admin tanpa baki'); }
     const x = { uid: 'UX', token: { email: 'lain@contoh.my', email_verified: true } };
     for (let i = 0; i < 15; i++) await M.api({ auth: x, data: q });
     await fails(M.api({ auth: x, data: q }), 'resource-exhausted');
