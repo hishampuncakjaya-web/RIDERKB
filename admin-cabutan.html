@@ -69,7 +69,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
        +row('Telefon',esc(x.phone||'-'))+row('E-mel',esc(x.email||'-'))+(x.kedai?row('Kedai Vendor',esc(x.kedai)):'')+row('Bank',bank(x.bank))
        +row('Cabutan',(s.n||0)+' · '+(s.lulus||0)+' aktif · '+(s.selesai||0)+' selesai · '+(s.semak||0)+' semak · '+(s.batal||0)+' batal')
        +row('Jumlah hadiah ditawarkan',rm(s.hadiah))+row('Jumlah deposit',rm(s.deposit))+row('Hadiah dibayar / dipulang',rm(s.dibayar)+' / '+rm(s.dipulang))+row('Jumlah peserta',s.peserta||0)
-       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(x.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(x.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn" href="https://wa.me/'+wa+'"'+MRKWaBiz.atr('penganjur',x,x.nama)+' target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
        +'<b>🎁 Cabutan dianjurkan</b>'+(x.list.length?x.list.map(function(c){ return '<div class="l" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>'+esc(c.tajuk)+'</b> · '+esc(ST[c.status]||c.status)+'<br>'+tgl(c.mula)+' → '+tgl(c.tamat)+' · hadiah '+rm(c.jumlah)+(c.peserta!=null?' · '+c.peserta+' peserta':'')+'</div>'; }).join(''):'<div class="l">-</div>');
     }).catch(function(e){ d.firstChild.innerHTML='<div class="l">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
   }
@@ -78,7 +78,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     d.innerHTML='<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px"><div class="l">Memuatkan… (dikira daripada pesanan sebenar)</div></div>';
     d.onclick=function(e){ if(e.target===d||e.target.closest('[data-x]')) d.remove(); }; document.body.appendChild(d); return d; }
   var hd=function(t){ return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">'+t+'</b><button class="btn" data-x="1" type="button">✕ Tutup</button></div>'; };
-  var MS={tuntut:'Menunggu tuntutan',menunggu:'Menunggu bayaran',dibayar:'Dibayar',luput:'Luput'};
+  var MS={tuntut:'Menunggu tuntutan',menunggu:'Menunggu bayaran',menunggu_bayar:'Menunggu bayaran',dibayar:'Dibayar',luput:'Luput'};
   function peserta(id,win){ var d=sheet();
     A('a_peserta',{id:id}).then(function(x){ if(win){ x.list=x.list.filter(function(p){return p.menang}).sort(function(a,b){return a.menang.i-b.menang.i}); }
       d.firstChild.innerHTML=hd((win?'🏆 Pemenang: ':'👥 Peserta: ')+esc(x.tajuk))+'<div class="l" style="margin:6px 0">'+x.orang+' peserta · '+x.tiket+' penyertaan · '+esc(ST[x.status]||x.status)+(x.status==='lulus'?' · kiraan semasa (berubah sehingga cabutan)':'')+'</div>'
@@ -89,7 +89,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     A('a_peserta',{uid:u}).then(function(x){ var w=x.who||{}, s=x.stat||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
       d.firstChild.innerHTML=hd('👤 '+esc(w.nama?String(w.nama).toUpperCase():'Peserta'))+(w.disekat?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
        +row('Telefon',esc(w.phone||'-'))+row('E-mel',esc(w.email||'-'))+row('Cabutan disertai',(s.ikut||0)+' · '+(s.tiket||0)+' penyertaan')+row('Menang',(s.menang||0)+' kali · '+rm(s.rm))+row('Hadiah sudah dibayar',rm(s.dibayar))
-       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn" href="https://wa.me/'+wa+'"'+MRKWaBiz.atr('peserta',x,w.nama)+' target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
        +'<b>🏆 Kemenangan</b>'+(x.menang.length?x.menang.map(function(m){ return '<div class="l" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>'+esc(m.tajuk)+'</b> · hadiah #'+(m.i+1)+' · <b>'+rm(m.rm)+'</b> · '+esc(MS[m.status]||m.status)+'<br>'+tgl(m.at)+(m.dibayarAt?' · dibayar '+tgl(m.dibayarAt):'')+'</div>'; }).join(''):'<div class="l">-</div>')
        +'<b style="display:block;margin-top:10px">🎟️ Cabutan disertai (40 terkini)</b>'+(x.ikut.length?x.ikut.map(function(c){ return '<div class="l" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>'+esc(c.tajuk)+'</b> · '+esc(ST[c.status]||c.status)+' · '+c.tiket+' penyertaan'+(c.menang?' · 🏆':'')+'<br>'+tgl(c.mula)+' → '+tgl(c.tamat)+'</div>'; }).join(''):'<div class="l">-</div>');
     }).catch(function(e){ d.firstChild.innerHTML=hd('👤 Peserta')+'<div class="l">'+esc(e.message||e)+'</div>'; }); }
@@ -135,4 +135,4 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
 })();
 </script>
 <script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-admin2.js?v=2"></script>
-<script src="mrk-wabiz.js?v=3"></script></body></html>
+<script src="mrk-wabiz.js?v=4"></script></body></html>
