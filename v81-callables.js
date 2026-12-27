@@ -34,6 +34,7 @@
     customerCancelOrder:['customerCancelOrder',function(orderId){return {orderId:orderId}}],
     createMarketplaceOrder:['createMarketplaceOrder',function(p){return p}],
     cancelMarketplaceOrder:['cancelMarketplaceOrder',function(vendorUid,orderId){return {vendorUid:vendorUid,orderId:orderId}}],
+    tanyaKedai:['tanyaKedai',function(d){return d}],
     riderSaveProof:['riderSaveProof',function(orderId,kind,image){return {orderId:orderId,kind:kind,image:image}}],
     riderLocation:['riderPublishLocation',function(orderId,loc){return {orderId:orderId,loc:loc}}],
     riderDecline:['riderDeclineOrder',function(orderId){return {orderId:orderId}}],

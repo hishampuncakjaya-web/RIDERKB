@@ -1107,6 +1107,8 @@ exports.featureFlags = onCall({ region: REGION }, async (req) => { await operasi
 /* Notifikasi push telefon (FCM) — fail-closed sehingga Admin tetapkan kunci Web Push & aktifkan suis pushTelefon. */
 const push = require("./push")(db, isAdmin, feat);
 featChecks.pushTelefon = () => push.ready();
+const tanyaKedai = require("./tanyakedai")(db, requireAuth, feat, push);   /* 🔔 pelanggan ingatkan / hubungi kedai */
+exports.tanyaKedai = onCall({ region: REGION }, tanyaKedai.api.tanyaKedai);
 exports.pushConfig = onCall({ region: REGION }, push.api.pushConfig);
 exports.pushRegister = onCall({ region: REGION }, push.api.pushRegister);
 exports.pushUnregister = onCall({ region: REGION }, push.api.pushUnregister);
