@@ -80,7 +80,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
        +'<div class="mut" style="margin:6px 0 8px">'+esc(p.jenis)+' · '+(p.on?'● Aktif':'○ Tidak aktif')+'</div>'
        +row('Alamat',esc(p.alamat||'-'))+row('Telefon',esc(p.tel||'-'))+row('Had sehari',p.had+' hidangan')+row('Hari ini',x.hariIni+' / '+p.had)
        +row('Jumlah diterima',x.n+' hidangan · '+R2(x.rm))+row('Penderma berbeza',x.penderma)+row('Pertama',DT(x.first))+row('Terakhir',DT(x.last))
-       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(p.tel)+'" style="text-decoration:none">📞 Panggil</a><a class="btn g" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+(p.lat&&p.lng?'<a class="btn" href="https://www.google.com/maps?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener" style="text-decoration:none">📍 Peta</a>':'')+'</div>'
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(p.tel)+'" style="text-decoration:none">📞 Panggil</a><a class="btn g" href="https://wa.me/'+wa+'"'+MRKWaBiz.atr('penerima',x,p.nama)+' target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+(p.lat&&p.lng?'<a class="btn" href="https://www.google.com/maps?q='+p.lat+','+p.lng+'" target="_blank" rel="noopener" style="text-decoration:none">📍 Peta</a>':'')+'</div>'
        +'<b>🤲 Penaja teratas</b>'+(x.penaja.length?x.penaja.map(function(a){ return li(esc(String(a.nama).toUpperCase()),a.n+' · '+R2(a.rm)); }).join(''):'<div class="mut">-</div>')
        +'<b style="display:block;margin-top:10px">🏪 Kedai yang menyediakan</b>'+(x.kedai.length?x.kedai.map(function(k){ return li(esc(k.k),k.n+' hidangan'); }).join(''):'<div class="mut">-</div>')
        +'<b style="display:block;margin-top:10px">📅 Hidangan setiap hari (14 hari terkini)</b>'+(x.hari.length?x.hari.map(function(h){ return li(YMD(h.ymd),h.n+' / '+p.had); }).join(''):'<div class="mut">-</div>')
@@ -97,7 +97,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
        +'<div class="mut" style="margin:6px 0 8px">'+esc((w.roles||[]).join(', ')||'-')+'</div>'
        +row('Telefon',esc(w.phone||'-'))+row('E-mel',esc(w.email||'-'))+(w.shop?row('Kedai Vendor',esc(w.shop)):'')
        +row('Jumlah tajaan',x.n+' hidangan · '+R2(x.rm))+row('Taja pertama',DT(x.first))+row('Taja terakhir',DT(x.last))
-       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn g" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn g" href="https://wa.me/'+wa+'"'+MRKWaBiz.atr('penaja',x,w.name)+' target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
        +'<b>🏠 Penerima yang ditaja</b>'+(x.penerima.length?x.penerima.map(function(p){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between"><span>'+esc(p.nama)+(p.jenis?' · '+esc(p.jenis):'')+'</span><b>'+p.n+' · '+R2(p.rm)+'</b></div>'; }).join(''):'<div class="mut">-</div>')
        +'<b style="display:block;margin-top:10px">🧾 Sejarah tajaan</b>'+(x.sejarah.length?x.sejarah.map(function(h){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between"><span>'+esc(h.penerima)+' · '+esc(h.kedai)+'<br><small>'+DT(h.at)+'</small></span><b>'+R2(h.total)+'</b></div>'; }).join(''):'<div class="mut">-</div>');
     }).catch(function(e){ d.firstChild.innerHTML='<div class="er">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
@@ -111,4 +111,4 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
 })();
 </script>
 <script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-admin2.js?v=2"></script>
-<script src="mrk-wabiz.js?v=5"></script></body></html>
+<script src="mrk-wabiz.js?v=6"></script></body></html>

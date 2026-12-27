@@ -248,7 +248,7 @@
         '<div><span>Isyarat GPS</span><b data-age>' + ago(+r.t) + '</b></div><div><span>Kenderaan</span><b>' + esc(r.vehicle || 'Motor') + '</b></div></div>' +
         '<div class="rk-h4">Pesanan aktif (' + my.length + ')</div>' + (my.length ? my.map(function (o) { return '<div class="rk-o" data-o="' + esc(o.k) + '"><b>#' + esc(o.ref || o.k) + '</b> · ' + esc(OST[o.status] || o.status) + '<small>' + esc((o.pick && o.pick.addr) || '') + (o.drop && o.drop.addr ? ' → ' + esc(o.drop.addr) : '') + '</small></div>'; }).join('') : '<div class="note" style="padding:0">Tiada — Rider ini bebas menerima tugasan.</div>') +
         '<div class="rk-h4">Jejak laluan</div><div class="note" style="padding:0">' + ((R.tr[s.id] || []).length > 1 ? (R.tr[s.id].length) + ' titik dalam 10 minit terakhir (dilihat sejak halaman dibuka).' : 'Jejak akan terbina apabila Rider bergerak.') + '</div></div>' +
-        '<div class="rk-acts">' + (tel ? '<a class="btn" href="tel:' + esc(tel) + '">' + I('phone') + 'Telefon</a>' : '') + (wa ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + wa + '">' + I('msg') + 'WhatsApp</a>' : '') +
+        '<div class="rk-acts">' + (tel ? '<a class="btn" href="tel:' + esc(tel) + '">' + I('phone') + 'Telefon</a>' : '') + (wa ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + wa + '"' + (window.MRKWaBiz ? MRKWaBiz.atr('radar', { st: st }, r.name) : '') + '>' + I('msg') + 'WhatsApp</a>' : '') +
         '<button class="btn' + (R.follow === s.id ? ' pri' : '') + '" type="button" data-follow>' + I('target') + (R.follow === s.id ? 'Sedang diikut' : 'Ikut Rider') + '</button></div>';
     } else {
       var o = R.orders[s.id]; if (!o) { close(); return; }
