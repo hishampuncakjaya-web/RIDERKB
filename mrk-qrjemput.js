@@ -73,9 +73,22 @@
     if (d.getElementById('qjBtn') || !ff()) return; css();
     var b = d.createElement('button'); b.id = 'qjBtn'; b.type = 'button'; b.setAttribute('aria-label', 'Buka QR jemputan');
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"/></svg>'; b.title = 'QR Jemput';
-    b.onclick = function () { open('v'); }; d.body.appendChild(b);
+    d.body.appendChild(b);
+    /* Boleh diseret ke mana-mana; melekat ke tepi; kedudukan diingati */
+    b.style.setProperty('touch-action', 'none', 'important');
+    var PK = 'mrk_qj_pos', st = null, moved = false, side = 'r';
+    var put = function (bt, x) { bt = Math.max(16, Math.min(innerHeight - 70, bt)); b.style.setProperty('bottom', bt + 'px', 'important');
+      if (x != null) { b.style.setProperty('left', Math.max(0, Math.min(innerWidth - 48, x)) + 'px', 'important'); b.style.setProperty('right', 'auto', 'important'); }
+      else { b.style.setProperty(side === 'l' ? 'left' : 'right', '-6px', 'important'); b.style.setProperty(side === 'l' ? 'right' : 'left', 'auto', 'important'); } };
+    try { var sv = JSON.parse(localStorage.getItem(PK) || 'null'); if (sv) { side = sv.s; put(sv.b); } } catch (e) {}
+    b.addEventListener('pointerdown', function (e) { var r = b.getBoundingClientRect(); st = { x: e.clientX, y: e.clientY, l: r.left, b: innerHeight - r.bottom }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+    b.addEventListener('pointermove', function (e) { if (!st) return; var dx = e.clientX - st.x, dy = st.y - e.clientY; if (Math.abs(dx) + Math.abs(dy) > 8) moved = true; if (moved) put(st.b + dy, st.l + dx); });
+    var drop = function () { if (!st) return; st = null; if (!moved) return; var r = b.getBoundingClientRect(); side = r.left + r.width / 2 < innerWidth / 2 ? 'l' : 'r'; var bt = innerHeight - r.bottom; put(bt);
+      try { localStorage.setItem(PK, JSON.stringify({ s: side, b: bt })); } catch (x) {} };
+    b.addEventListener('pointerup', drop); b.addEventListener('pointercancel', drop);
+    b.onclick = function () { if (moved) { moved = false; return; } open('v'); };
     /* Jangan tindih butang lain (cth. bar Balik/Seterusnya semasa tempahan): sembunyi sendiri bila ada elemen boleh tekan di bawahnya */
-    var chk = function () { var r = b.getBoundingClientRect(), pf = d.querySelector('.mrp-fab'), pv = pf && pf.style.visibility; b.style.visibility = 'hidden'; if (pf) pf.style.visibility = 'hidden';   // butang Profesor yang mengelak, bukan QR yang hilang
+    var chk = function () { if (st) return; var r = b.getBoundingClientRect(), pf = d.querySelector('.mrp-fab'), pv = pf && pf.style.visibility; b.style.visibility = 'hidden'; if (pf) pf.style.visibility = 'hidden';   // butang Profesor yang mengelak, bukan QR yang hilang
       var hit = [[.5, .5], [.15, .5], [.85, .5], [.5, .15], [.5, .85]].some(function (k) { var e = d.elementFromPoint(r.left + r.width * k[0], r.top + r.height * k[1]);
         if (!e || e === d.body || e === d.documentElement) return false;
         if (e.closest('input,select,textarea')) return true;

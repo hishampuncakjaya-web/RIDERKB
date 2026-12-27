@@ -911,8 +911,7 @@
       /* Boleh diseret ke mana-mana; melekat ke tepi kiri/kanan; kedudukan diingati; elak menutup butang lain secara automatik. */
       var PK = 'mrp_fab_p_' + role, W = function () { return g.innerWidth || 390; }, H = function () { return g.innerHeight || 700; };
       var pos = null; try { pos = JSON.parse(localStorage.getItem(PK) || 'null'); } catch (x) {}
-      if (!pos) pos = { s: 'r', b: Number(localStorage.getItem('mrp_fab_b_' + role)) || opt.bottom || 96 };
-      pos.b = Math.max(pos.b, 160);   // ruang bawah dikhaskan untuk butang QR Jemput
+      if (!pos) pos = { s: 'r', b: Number(localStorage.getItem('mrp_fab_b_' + role)) || Math.max(opt.bottom || 96, 160) };   // lalai di atas butang QR Jemput
       var put = function (s, bt, x) {
         bt = Math.max(16, Math.min(H() - 80, bt)); b.style.setProperty('bottom', bt + 'px', 'important');
         if (x != null) { b.style.setProperty('left', Math.max(4, Math.min(W() - 62, x)) + 'px', 'important'); b.style.setProperty('right', 'auto', 'important'); }
@@ -921,7 +920,7 @@
         return bt;
       };
       /* kecil & 'mengintip' di tepi supaya tidak menutup kad */
-      b.style.setProperty('width', '46px', 'important'); b.style.setProperty('height', '46px', 'important');
+      b.style.setProperty('touch-action', 'none', 'important'); b.style.setProperty('width', '46px', 'important'); b.style.setProperty('height', '46px', 'important');
       var cur = put(pos.s, pos.b), start = null, moved = false, userAt = 0;
       b.addEventListener('pointerdown', function (e) { var r = b.getBoundingClientRect(); start = { x: e.clientX, y: e.clientY, l: r.left, b: cur }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
       b.addEventListener('pointermove', function (e) { if (!start) return; var dx = e.clientX - start.x, dy = start.y - e.clientY; if (Math.abs(dx) + Math.abs(dy) > 8) moved = true; if (moved) cur = put(pos.s, start.b + dy, start.l + dx); });
