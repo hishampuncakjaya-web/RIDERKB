@@ -1,5 +1,5 @@
 /* 🤍 Bahasa Lembut MYRIDERKU: nada kasih sayang yang sentiasa berubah, di semua app.
-   1) Mesej ralat teknikal (toast & alert) → ayat mesra + jalan keluar (cuba lagi / WhatsApp).
+   1) Mesej ralat (toast, alert, borang) → kad/ayat Hook → Problem → Agitate → Relatable → Solution → CTA; fakta asal dikekalkan.
    2) Skrin kosong ("Tiada pesanan aktif" dsb.) → ayat menenangkan.
    3) Sapaan log masuk & daftar (#sambut) → Hook → Problem → Agitate → Relatable → Solution → CTA, berganti setiap lawatan.
    Setiap mesej ada beberapa versi; versi yang sama tidak diulang berturut-turut. Hanya paparan: tiada data, wang atau logik diubah. */
@@ -19,30 +19,127 @@
   var jam = new Date().getHours();
   var waktu = jam < 11 ? 'pagi' : jam < 15 ? 'tengah hari' : jam < 19 ? 'petang' : 'malam';
 
-  /* ---------- 1) Ralat teknikal ---------- */
-  var RALAT = [
-    [/failed to fetch|network|internet|unavailable|deadline|timeout|tamat masa|sambungan/i, 'net', [
-      'Alamak, sambungan terputus sekejap 🤍 Semak data atau Wi-Fi, kemudian cuba lagi. Kami tunggu.',
-      'Internet sedang perlahan 📶 Tak apa, cuba lagi sebentar lagi ya.',
-      'Sambungan tersangkut sedikit. Tarik nafas, kemudian cuba sekali lagi 🤍']],
-    [/unauthenticated|sila log masuk|log masuk semula|not signed/i, 'sesi', [
-      'Sesi anda sudah tamat 🤍 Log masuk semula ya, data anda kekal selamat.',
-      'Rindu anda! Sila log masuk semula untuk teruskan 😊']],
-    [/resource-exhausted|terlalu kerap|too many/i, 'laju', [
-      'Perlahan sedikit ya 😊 Cuba lagi dalam seminit.',
-      'Banyak sangat tekan tu 😄 Rehat sekejap, kemudian cuba semula.']],
-    [/^\s*(ralat|error|internal|ralat dalaman|ralat tidak diketahui|something went wrong)[.!]?\s*$|\binternal\b/i, 'maaf', [
-      'Maaf, ada gangguan kecil di pihak kami 🙏 Cuba lagi sebentar. Jika berulang, WhatsApp kami di ' + WA + '.',
-      'Alamak, ada yang tak kena di pihak kami. Bukan salah anda 🤍 Cuba sekali lagi ya.',
-      'Maaf atas kesulitan ini 🙏 Pasukan kami sentiasa memantau. Cuba lagi, atau WhatsApp ' + WA + '.']]
+  /* ---------- 1) Mesej ralat: Hook → Problem (fakta asal) → Agitate → Relatable → Solution → CTA ----------
+     h = hook, p = masalah lalai (diganti fakta asal bila ralat itu ayat yang jelas), a = kesan, s = jalan keluar, b = butang [teks, tindakan].
+     Tindakan: ok (tutup), masuk (log masuk), wa (WhatsApp MYRIDERKU). SOS tidak disentuh: keselamatan dahulu. */
+  var EN = false; try { EN = /customer-(shop|track)|^\/c\//.test(location.pathname) && localStorage.getItem('mrk_lang') === 'en'; } catch (_) {}
+  var ADM = /admin|^\/a\//.test(location.pathname);
+  var RASA = ['Ramai pernah lalui perkara yang sama 🤍', 'Ini berlaku kepada sesiapa sahaja, bukan salah anda 🤍', 'Kita semua pernah tersekat begini 🤍', 'Tarik nafas dulu, anda tidak keseorangan 🤍'];
+  var RALAT = {
+    net: { h: ['Alamak, sambungan terputus sekejap 📶', 'Internet sedang perlahan?', 'Sambungan tersangkut sedikit 📶'], p: 'App belum dapat berhubung dengan MYRIDERKU.', a: ['Kalau dibiarkan, permintaan anda mungkin belum sampai kepada kami.', 'Selagi terputus, maklumat di skrin mungkin bukan yang terkini.'], s: 'Semak data atau Wi-Fi dahulu. Jika anda sedang memesan atau membayar, lihat senarai pesanan sebelum mencuba lagi.', b: ['Baik, saya cuba lagi', 'ok'] },
+    sibuk: { h: ['Dapur sedang sibuk 🍳', 'Ramai yang sedang memesan sekarang'], p: 'Kedai sedang menyiapkan pesanan lain.', a: ['Kalau diterima sekali gus, pesanan anda mungkin lambat atau kurang dijaga.'], s: 'Beri mereka beberapa minit, kemudian cuba lagi, atau pilih kedai lain berdekatan.', b: ['Baik, saya tunggu', 'ok'] },
+    had: { h: ['Perlahan sedikit ya 😊', 'Rehat sekejap, kita sambung nanti', 'Sudah sampai hadnya buat masa ini'], p: 'Terlalu banyak percubaan dalam masa yang singkat.', a: ['Tanpa had, sistem boleh menjadi perlahan untuk semua orang.', 'Had ini menjaga giliran supaya adil untuk semua.'], s: 'Tunggu sebentar, kemudian cuba semula. Tak perlu tekan berulang kali.', b: ['Baik, saya tunggu', 'ok'] },
+    kata: { h: ['Kata laluan tak ingat? 🔑', 'Hampir berjaya masuk!'], p: 'E-mel atau kata laluan belum sepadan.', a: ['Kalau diteka berkali-kali, log masuk mungkin disekat sementara.', 'Selagi belum masuk, urusan anda tertangguh.'], s: 'Semak ejaan dan huruf besar atau kecil. Masih tersekat? Guna “Lupa kata laluan”.', b: ['Baik, saya semak', 'ok'] },
+    emel: { h: ['Kita semak e-mel sekejap ya ✉️', 'E-mel ini perlukan perhatian anda'], p: 'E-mel itu belum dapat digunakan.', a: ['E-mel yang tersilap menyukarkan anda memulihkan akaun kemudian.'], s: 'Semak ejaan e-mel. Jika sudah berdaftar, pilih log masuk; jika belum, pilih daftar.', b: ['Baik, saya semak', 'ok'] },
+    sesi: { h: ['Jom masuk dahulu 😊', 'Kami rindu anda! Masuk semula ya', 'Selangkah lagi untuk teruskan'], p: 'Anda belum log masuk, atau sesi sudah tamat.', a: ['Tanpa akaun, kami tidak tahu urusan ini milik siapa.', 'Selagi belum masuk, urusan ini belum dapat disimpan untuk anda.'], s: 'Log masuk atau daftar sekejap, kemudian sambung semula di sini.', b: ['Log masuk', 'masuk'] },
+    sekat: { h: ['Ada sesuatu pada akaun ini yang perlu disemak', 'Jom kita selesaikan bersama'], p: 'Akaun ini belum boleh digunakan buat masa ini.', a: ['Kami tahu ini mengganggu urusan harian anda.'], r: 'Kalau ini satu kesilapan, kami mahu mendengarnya 🤍', s: 'Hubungi kami dan ceritakan apa yang berlaku supaya pasukan kami boleh menyemak.', b: ['💬 WhatsApp MYRIDERKU', 'wa'] },
+    lulus: { h: ['Sedikit masa lagi 🌱', 'Permohonan anda belum selesai disemak'], p: 'Akaun ini belum diluluskan.', a: ['Menunggu memang mendebarkan, tetapi semakan ini menjaga semua orang.'], r: 'Setiap Rider dan peniaga di sini melalui langkah yang sama 🤍', s: 'Pastikan maklumat anda lengkap. Jika sudah lama menunggu, tanya kami.', b: ['💬 Tanya status', 'wa'] },
+    baki: { h: ['Baki tinggal sedikit 💰', 'Wallet perlu diisi sedikit lagi'], p: 'Baki belum mencukupi untuk urusan ini.', a: ['Kalau dibiarkan, urusan ini terpaksa ditangguhkan.'], s: 'Tambah nilai wallet, atau pilih cara bayaran lain jika ada.', b: ['Baik, saya semak baki', 'ok'] },
+    gambar: { h: ['Gambar belum dapat dimuatkan 📷', 'Gambar ini perlukan sedikit bantuan'], p: 'Gambar tidak dapat diproses.', a: ['Tanpa gambar yang jelas, orang lain sukar melihat atau menyemaknya.'], s: 'Cuba gambar JPG atau PNG yang lebih kecil, atau ambil gambar baharu.', b: ['Baik, saya cuba lagi', 'ok'] },
+    lokasi: { h: ['Kami belum nampak lokasi anda 📍', 'Lokasi belum dapat dikesan 📍'], p: 'Telefon belum memberikan lokasi.', a: ['Tanpa lokasi yang tepat, rider sukar mencari dan jarak mungkin tersilap.'], s: 'Hidupkan GPS dan benarkan lokasi. Boleh juga tekan tempat sebenar pada peta jika ada.', b: ['Baik, saya semak', 'ok'] },
+    bayar: { h: ['Bayaran ini perlu disemak dahulu 💳', 'Jangan risau, kita semak bayaran bersama'], p: 'Bayaran belum dapat diproses.', a: ['Kalau dibayar sekali lagi terlalu cepat, mungkin terbayar dua kali.'], r: 'Hal duit memang buat sesiapa pun berdebar 🤍', s: 'Lihat status pesanan dahulu. Jika duit sudah ditolak tetapi status belum berubah, jangan bayar lagi dan hubungi kami dengan nombor pesanan.', b: ['💬 Semak dengan kami', 'wa'] },
+    stok: { h: ['Alamak, stok baru berubah 🛒', 'Ada item yang sudah hampir habis'], p: 'Item ini belum dapat dipesan sekarang.', a: ['Kalau diteruskan, anda mungkin menunggu barang yang tiada.'], s: 'Semak semula troli, kurangkan jumlah, atau pilih item lain.', b: ['Baik, saya semak', 'ok'] },
+    sudah: { h: ['Perkara ini sudah berubah 🔄', 'Ada yang sampai dahulu'], p: 'Statusnya sudah dikemas kini.', a: ['Kalau diteruskan dengan paparan lama, mudah berlaku salah faham.'], s: 'Lihat status terkini sebelum mengambil langkah seterusnya.', b: ['Baik, saya semak', 'ok'] },
+    tutup: { h: ['Belum dibuka lagi 🌱', 'Sabar sedikit ya, belum tersedia'], p: 'Ciri ini belum dibuka.', a: ['Kami tahu hampa rasanya bila sudah bersedia mencuba.'], s: 'Buat masa ini, guna pilihan lain yang ada. Ada soalan? Tanya kami.', b: ['💬 Tanya kami', 'wa'] },
+    izin: { h: ['Ruang ini untuk akaun yang lain 🔐', 'Akaun ini belum ada kebenaran'], p: 'Akaun ini tidak dibenarkan membuka bahagian ini.', a: ['Kalau dibuka kepada semua, maklumat orang lain boleh terdedah.'], r: 'Mudah tersilap akaun, ramai pun pernah begitu 🤍', s: 'Semak anda menggunakan akaun yang betul. Masih tidak boleh? Tanya kami.', b: ['💬 Tanya kami', 'wa'] },
+    tiada: { h: ['Kami belum jumpa yang dicari 🔍', 'Mungkin sudah tiada, atau tersilap sedikit'], p: 'Rekod itu tidak ditemui.', a: ['Kalau terus menunggu di sini, masa anda terbuang.'], s: 'Semak semula nombor atau pautan, kemudian buka semula senarainya.', b: ['Baik, saya semak', 'ok'] },
+    isi: { h: ['Tinggal sedikit sahaja lagi 😊', 'Satu langkah kecil tertinggal', 'Hampir siap!'], p: 'Ada maklumat yang belum lengkap.', a: ['Tanpa ini, permintaan anda belum dapat diteruskan.', 'Kalau terlepas, urusan anda tertangguh.'], s: 'Lengkapkan bahagian itu, kemudian teruskan.', b: ['Baik, saya lengkapkan', 'ok'] },
+    aturan: { h: ['Ada satu perkara kecil dahulu 😊', 'Sekejap ya, kita semak langkah ini', 'Hampir boleh diteruskan'], p: 'Langkah ini belum dapat diteruskan.', a: ['Kalau diteruskan juga, urusan anda mungkin tersangkut di tengah jalan.', 'Lebih baik tahu sekarang daripada kecewa kemudian.'], s: 'Ikut keterangan di atas, kemudian cuba semula. Kurang jelas? Tanya kami.', b: ['💬 Tanya kami', 'wa'] },
+    maaf: { h: ['Maaf, ada yang belum menjadi 🙏', 'Alamak, tersekat sekejap', 'Belum berjaya kali ini'], p: 'Ada gangguan kecil di pihak kami.', a: ['Kami tahu ini mengganggu rentak anda.', 'Kami tidak mahu urusan anda tergantung begitu sahaja.'], s: 'Cuba sekali lagi sebentar nanti. Jika berulang, beritahu kami supaya dapat disemak.', b: ['💬 Beritahu kami', 'wa'] }
+  };
+  /* English: hanya halaman Pelanggan dwibahasa */
+  var RALAT_EN = {
+    net: ['Connection dropped for a moment 📶', 'The app can’t reach MYRIDERKU yet.', 'Your request may not have reached us.', 'Check your data or Wi-Fi. If you were ordering or paying, look at your order list before trying again.', 'OK, I’ll try again'],
+    sibuk: ['The kitchen is busy 🍳', 'The shop is preparing other orders.', 'Rushing now could mean a late order.', 'Give them a few minutes, or choose another shop nearby.', 'OK, I’ll wait'],
+    had: ['A little slower, please 😊', 'Too many attempts in a short time.', 'Limits keep things fair and quick for everyone.', 'Wait a moment, then try again.', 'OK, I’ll wait'],
+    kata: ['Forgot your password? 🔑', 'The email or password doesn’t match.', 'Too many guesses may lock sign-in for a while.', 'Check the spelling, or use “Forgot password”.', 'OK, I’ll check'],
+    emel: ['Let’s check that email ✉️', 'That email can’t be used yet.', 'A wrong email makes your account harder to recover.', 'Check the spelling. Already registered? Sign in. New here? Sign up.', 'OK, I’ll check'],
+    sesi: ['Let’s sign you in first 😊', 'You’re not signed in, or your session has ended.', 'Until then we can’t save this for you.', 'Sign in or sign up, then carry on here.', 'Sign in'],
+    sekat: ['This account needs a check', 'This account can’t be used right now.', 'We know this gets in the way of your day.', 'Tell us what happened so our team can look into it.', '💬 WhatsApp MYRIDERKU'],
+    lulus: ['Just a little longer 🌱', 'This account isn’t approved yet.', 'Waiting is hard, but this check protects everyone.', 'Make sure your details are complete, or ask us.', '💬 Ask about status'],
+    baki: ['Your balance is a little low 💰', 'There isn’t enough balance for this.', 'It will have to wait until you top up.', 'Top up, or choose another way to pay if available.', 'OK, I’ll check'],
+    gambar: ['That photo didn’t load 📷', 'The photo couldn’t be processed.', 'Without a clear photo it’s hard to check.', 'Try a smaller JPG or PNG, or take a new one.', 'OK, I’ll try again'],
+    lokasi: ['We can’t see your location yet 📍', 'Your phone hasn’t shared a location.', 'Without it, riders may struggle to find you.', 'Turn on GPS and allow location, or tap the right spot on the map if shown.', 'OK, I’ll check'],
+    bayar: ['Let’s check this payment first 💳', 'The payment couldn’t be processed yet.', 'Paying again too soon could charge you twice.', 'Check your order status. If money was deducted but the status hasn’t changed, don’t pay again. Contact us with your order number.', '💬 Check with us'],
+    stok: ['Stock just changed 🛒', 'This item can’t be ordered right now.', 'You might wait for something that’s gone.', 'Review your cart, lower the quantity or pick another item.', 'OK, I’ll check'],
+    sudah: ['This has already changed 🔄', 'The status was updated.', 'An old screen can cause mix-ups.', 'Check the latest status before the next step.', 'OK, I’ll check'],
+    tutup: ['Not open yet 🌱', 'This feature isn’t available yet.', 'We know that’s disappointing.', 'Please use another option for now, or ask us.', '💬 Ask us'],
+    izin: ['This space is for another account 🔐', 'This account doesn’t have access.', 'Opening it to all could expose other people’s details.', 'Check you’re using the right account, or ask us.', '💬 Ask us'],
+    tiada: ['We can’t find that one 🔍', 'That record wasn’t found.', 'Waiting here would only cost you time.', 'Check the number or link, then open the list again.', 'OK, I’ll check'],
+    isi: ['Almost there 😊', 'Some details are missing.', 'We can’t continue without them.', 'Fill in that part, then carry on.', 'OK, I’ll complete it'],
+    aturan: ['One small thing first 😊', 'This step can’t continue yet.', 'Better to know now than be let down later.', 'Follow the note above, then try again. Not clear? Ask us.', '💬 Ask us'],
+    maaf: ['Sorry, that didn’t work 🙏', 'We had a small hiccup on our side.', 'We don’t want to leave you hanging.', 'Try again in a moment. If it repeats, let us know.', '💬 Tell us']
+  };
+  var POLA = [
+    ['net', /failed to fetch|load failed|\bnetwork\b|\bunavailable\b|deadline|timeout|sambungan (ke pelayan|terputus)|tiada sambungan|ralat sambungan|semak (internet|talian)/i],
+    ['sibuk', /kedai (ini )?sedang sibuk/i],
+    ['had', /resource-exhausted|too[- ]many|terlalu (banyak|kerap|pantas)|^(maksimum|had )|\bhad\b.*(dicapai|habis)|kuota|(sila )?tunggu (sebentar|\d+ saat)|perlahan sedikit|sudah penuh|\bpenuh\b.*(pilih|\()/i],
+    ['kata', /kata laluan (salah|terlalu|mesti)|masukkan kata laluan|wrong-password|invalid-credential|invalid-login/i],
+    ['emel', /format e-mel|e-mel ini sudah|tiada akaun dengan e-mel|akaun ini sudah wujud|e-mel yang sah|email-already|user-not-found|invalid-email/i],
+    ['sesi', /unauthenticated|not signed|log masuk (dahulu|semula|dengan akaun)|^(sila )?log masuk( \(|\.|$| untuk)|^daftar (akaun|atau log masuk)/i],
+    ['sekat', /(akaun|nombor) .{0,30}(disekat|digantung|ditahan)|user-disabled/i],
+    ['lulus', /belum (diluluskan|disahkan|lulus)|sedang digantung/i],
+    ['baki', /baki .{0,40}(tidak|tak|belum) (men)?cukup|(tidak|tak) cukup baki|baki .{0,20}(rendah|kurang)/i],
+    ['gambar', /(gambar|foto|imej|resit|qr) .{0,40}(tidak (sah|dapat)|gagal|terlalu besar|belum diterima)/i],
+    ['lokasi', /(lokasi|gps) .{0,30}(tidak|belum|tak|gagal)|(tidak|tak) (menyokong|sokong|benarkan).{0,12}(lokasi|gps)|kebenaran lokasi/i],
+    ['bayar', /(bayaran|pembayaran|\bbil\b|billplz) .{0,60}(tidak|gagal|belum|ditolak)|gagal.{0,30}(bayar|\bbil\b)/i],
+    ['stok', /stok .{0,20}(berubah|cukup|habis|terhad)|item .{0,30}(tidak lagi|sudah tiada)|kedai .{0,20}(tidak menerima|sudah tutup|ditutup sekarang)/i],
+    ['sudah', /\b(sudah|telah|dah) (diambil|ditutup|dibayar|diluluskan|dibatalkan|digunakan|tamat|berubah|berlalu)|already-exists|kedai mungkin baru terima/i],
+    ['tutup', /belum (diaktifkan|dibuka|tersedia)|tidak tersedia|akan datang\b/i],
+    ['izin', /permission[-_ ]denied|insufficient permission|tiada akses|akses ditolak|bukan (milik|pesanan|pemilik|ahli|peserta)|\bsahaja\.?$|^(hanya|untuk) .*(boleh|sahaja|disahkan|diluluskan|ditugaskan)/i],
+    ['tiada', /not-found|(tidak|tak) (di)?(temui|jumpai)|(sudah|tidak lagi) (tiada|tersedia|sah)|\btiada( lagi)?\.$/i],
+    ['isi', /^(sila )?(pilih|tulis|isi|taip|masukkan|nyatakan|tandakan|terangkan|sertakan|muat naik|tetapkan|susun|sahkan)\b|tambah sekurang|sekurang-kurangnya|diperlukan|tidak sah|terlalu (pendek|panjang|besar)|\bmesti\b|kosong\.?$/i],
+    ['maaf', /^\W*(gagal|ralat|error|internal|tidak berjaya|tidak dapat|tak dapat|http \d+|something went wrong|firebase:)|\binternal\b|\bgagal\b/i]
   ];
-  var EKOR = [' Cuba sekali lagi ya 🤍', ' Tak apa, cuba lagi sebentar 🤍', ' Kami di sini jika perlu bantuan 🤍'];
-  function lembut(t) {
-    var s = String(t == null ? '' : t);
-    if (!s.trim() || /🤍|🙏/.test(s)) return s;
-    for (var i = 0; i < RALAT.length; i++) if (RALAT[i][0].test(s)) return pick(RALAT[i][1], RALAT[i][2]);
-    if (/^\s*(gagal|tidak berjaya)\b/i.test(s)) return s.replace(/[.!\s]*$/, '.') + pick('ekor', EKOR);
-    return s;
+  function jenis(t) {   // kunci RALAT, atau '' jika bukan ralat (mesej biasa, kejayaan, mesej yang sudah lembut)
+    var s = String(t == null ? '' : t).trim();
+    if (!s || s.length > 260 || /🤍|🙏|[✅✓✔🎉]|\bSOS\b|\b999\b/.test(s)) return '';
+    if (/\bberjaya\b/i.test(s) && !/(tidak|belum) berjaya/i.test(s)) return '';
+    if (/^terima kasih|^tiada perubahan/i.test(s)) return '';
+    if (/^[\u2190-\u2BFF\uD83C-\uDBFF]/.test(s) && !/^(⚠|⛔|🚦)/.test(s)) return '';
+    for (var i = 0; i < POLA.length; i++) if (POLA[i][1].test(s)) {
+      var k = POLA[i][0];
+      if (ADM && /^(sekat|lulus|baki|bayar|stok|sibuk)$/.test(k)) return /^\W*(gagal|ralat|tidak dapat)/i.test(s) ? 'maaf' : '';   // ayat untuk pelanggan tidak sesuai kepada Admin
+      return k;
+    }
+    if (g.MRKRalatAPI && g.MRKRalatAPI.length > 3 && s.indexOf(g.MRKRalatAPI) >= 0) return 'aturan';   // ditandakan oleh v81-callables.js: pasti ralat pelayan
+    return '';
+  }
+  function fakta(t) {   // buang awalan "Gagal:"; kod teknikal → '' (guna masalah lalai)
+    var s = String(t).trim().replace(/^(⚠️?|⛔|🚦)\s*/, '').replace(/^(gagal|ralat|tidak berjaya|tidak dapat (memuatkan|dibuka)|tak dapat memuatkan)[^:.]{0,30}:\s*/i, '').trim();
+    if (!s || /^(gagal|ralat|error|internal|tidak berjaya|ralat dalaman)\b.{0,16}$/i.test(s) || /\b(auth|functions|storage|database|messaging)\/[a-z]|PERMISSION|HTTP \d|undefined|\bnull\b|Error\b|^Firebase:|failed to|load failed|^\S*_\S*$/.test(s) || /^[a-z]+(-[a-z]+)*$/.test(s)) return '';
+    return /[.!?)…]$/.test(s) ? s : s + '.';
+  }
+  function kisah(t, k) {
+    k = k || jenis(t); if (!k) return null;
+    var f = fakta(t), R = RALAT[k], E = EN && RALAT_EN[k];
+    if (E) return { k: k, h: E[0], p: f || E[1], a: E[2], r: 'It happens to all of us 🤍', s: E[3], b: [E[4], ADM ? 'ok' : R.b[1]] };
+    var b = ADM && R.b[1] === 'wa' ? ['Baik, saya semak', 'ok'] : R.b;
+    return { k: k, h: pick('rh' + k, R.h), p: f || R.p, a: pick('ra' + k, R.a), r: R.r || pick('rasa', RASA), s: ADM && k === 'maaf' ? 'Cuba sekali lagi. Jika berulang, semak sambungan atau muat semula halaman.' : ADM && k === 'izin' ? 'Semak anda menggunakan akaun Admin yang betul.' : R.s, b: b };
+  }
+  function ayat(o) { return o.h + (/[.!?]$/.test(o.h) ? '' : /[a-z0-9]$/i.test(o.h) ? '.' : '') + ' ' + o.p + ' ' + o.a + ' ' + o.r + ' ' + o.s; }
+  function lembut(t) { var o = kisah(t); return o ? o.h + '\n\n' + o.p + ' ' + o.a + ' ' + o.r + '\n\n' + o.s + (o.b[1] === 'wa' ? '\n\nWhatsApp MYRIDERKU: ' + WA : '') : String(t == null ? '' : t); }
+
+  /* Kad ralat: ringkas, tidak menghalang skrin; tutup bila ditekan di luar atau selepas beberapa saat */
+  var kadEl = null, kadT = 0, sentuh = 0, akhir = {};
+  ['pointerdown', 'keydown', 'submit'].forEach(function (n) { d.addEventListener(n, function (e) { sentuh = Date.now(); if (kadEl && n === 'pointerdown' && Date.now() - kadEl.__t > 400 && !kadEl.contains(e.target)) tutupKad(); }, true); });
+  function tutupKad() { clearTimeout(kadT); if (kadEl) kadEl.remove(); kadEl = null; }
+  function masuk() {
+    if (g.MRAuth && g.MRAuth.open && !/vendor|rider/.test(location.pathname)) { g.MRAuth.open({ mode: 'masuk' }).catch(function () {}); return; }
+    location.href = /vendor/.test(location.pathname) ? 'vendor.html' : /rider/.test(location.pathname) ? 'rider.html' : ADM ? 'admin.html' : 'customer.html';
+  }
+  function kad(o, asal) {
+    tutupKad();
+    var w = kadEl = d.createElement('div'), el = function (n, x, c) { var e = d.createElement(n); e.textContent = x; e.style.cssText = c || ''; return e; };
+    w.id = 'mrkRalat'; w.setAttribute('role', 'status'); w.setAttribute('aria-live', 'assertive'); w.setAttribute('data-k', o.k); w.__t = Date.now();
+    w.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483000;max-width:460px;margin:0 auto;background:#fff;color:#2b1016;border:1.5px solid #f3c3b5;border-radius:18px;padding:14px 16px;box-shadow:0 12px 40px #0005;font:14.5px/1.45 system-ui,sans-serif;max-height:70vh;overflow:auto;text-align:left';
+    var x = el('button', '✕', 'float:right;width:44px;height:44px;margin:-10px -12px 0 4px;border:0;background:none;color:#6b4a50;font-size:17px'); x.type = 'button'; x.setAttribute('aria-label', EN ? 'Close' : 'Tutup'); x.onclick = tutupKad;
+    var p = el('div', '', 'margin-bottom:6px'); p.appendChild(el('b', o.p)); p.appendChild(d.createTextNode(' ' + o.a + ' ' + o.r));
+    var aksi = o.b[1], c = el(aksi === 'wa' ? 'a' : 'button', o.b[0], 'display:block;box-sizing:border-box;width:100%;min-height:46px;margin-top:10px;padding:12px;border:0;border-radius:12px;background:#D3122A;color:#fff;font:800 15px/1.4 system-ui,sans-serif;text-align:center;text-decoration:none'); c.setAttribute('data-cta', aksi);
+    if (aksi === 'wa') { c.href = 'https://wa.me/601139900099?text=' + encodeURIComponent('Salam Admin MYRIDERKU 👋\n\nBoleh bantu saya sekejap? App memaparkan mesej ini: "' + String(asal).replace(/\S+@\S+/g, '…').replace(/\+?\d[\d\s-]{7,}\d/g, '…').slice(0, 160) + '"\n\nSaya tidak mahu tersilap langkah. Ramai pun pernah tersekat begini 🤍\n\nSaya terangkan di bawah supaya mudah disemak.\n\nPerkara yang berlaku: '); c.target = '_blank'; c.rel = 'noopener'; c.addEventListener('click', function () { setTimeout(tutupKad, 50); }); }
+    else { c.type = 'button'; c.onclick = function () { tutupKad(); if (aksi === 'masuk') masuk(); }; }
+    [x, el('b', o.h, 'display:block;font-size:17px;margin-bottom:6px;padding-top:2px'), p, el('div', o.s), c].forEach(function (e) { w.appendChild(e); });
+    d.body.appendChild(w); kadT = setTimeout(tutupKad, o.k === 'isi' ? 10000 : 20000);
   }
 
   /* ---------- 2) Skrin kosong ---------- */
@@ -99,12 +196,26 @@
   function toast(el) {
     if (!el || el.nodeType !== 1 || !el.matches || !el.matches(TOAST)) return;
     var t = el.textContent; if (!t || t === el.__lb) return;
-    var n = lembut(t); el.__lb = n; if (n !== t) el.textContent = n;
+    if (el.__sor) { el.style.visibility = ''; el.__sor = 0; }
+    var o = kisah(t); if (!o) { el.__lb = t; if (kadEl) tutupKad(); return; }
+    var kini = Date.now(), n = o.h + (/[a-z]$/i.test(o.h) ? '.' : '') + ' ' + o.p;
+    el.__lb = n; el.textContent = n;
+    if (kini - sentuh > 15000 || kini - (akhir[o.k + o.p] || 0) < 5000) return;   // ralat latar atau berulang: toast ringkas sahaja, kad tidak mengganggu
+    akhir[o.k + o.p] = kini; el.__sor = 1; el.style.visibility = 'hidden'; kad(o, t);
+  }
+  /* Ralat dalam ruang borang/senarai (.er, .err) atau kod teknikal yang terdedah di mana-mana teks → kisah penuh di tempat yang sama */
+  var RUANG = '.er,.err,[role="alert"]', TEK = /^(⚠️ |Tidak dapat memuatkan: |Gagal: |Ralat: )?(Sambungan ke pelayan MYRIDERKU gagal\. Semak internet dan cuba lagi\.|internal|HTTP \d+|Failed to fetch|Load failed|(Sila l|L)og masuk( dahulu)?\.|permission[-_]denied)$/i;
+  function sebaris(el, tek) {
+    if (!el || el.nodeType !== 1 || el.childNodes.length !== 1 || el.firstChild.nodeType !== 3 || /^(SCRIPT|STYLE|TEXTAREA|OPTION|BUTTON|A)$/.test(el.tagName)) return;
+    if (el.closest(TOAST) || el.closest('#mrkRalat')) return;
+    var t = el.textContent; if (t === el.__lb || !(tek ? TEK.test(t.trim()) : el.matches(RUANG))) return;
+    var o = kisah(t); if (!o) return; el.__lb = ayat(o); el.textContent = el.__lb;
   }
   function kosong(root) {
     var w = d.createTreeWalker(root || d.body, NodeFilter.SHOW_TEXT, null), n;
     while ((n = w.nextNode())) {
-      var v = n.nodeValue; if (!v || v.length > 40 || v.indexOf('Tiada') < 0) continue;
+      var v = n.nodeValue; if (v && v.length < 270 && v.trim()) { sebaris(n.parentElement); if (v.length < 100) sebaris(n.parentElement, 1); }
+      if (!v || v.length > 40 || v.indexOf('Tiada') < 0) continue;
       var k = v.trim(); if (KOSONG[k]) n.nodeValue = v.replace(k, KCH[k] || (KCH[k] = pick('k' + k, KOSONG[k])));
     }
   }
@@ -115,14 +226,14 @@
     new MutationObserver(function (ms) {
       ms.forEach(function (m) {
         var el = m.type === 'characterData' ? m.target.parentElement : m.target;
-        toast(el); if (el && el.closest) toast(el.closest(TOAST));
+        toast(el); if (el && el.closest) toast(el.closest(TOAST)); sebaris(el);
         [].forEach.call(m.addedNodes || [], function (x) { if (x.nodeType === 1) { toast(x); [].forEach.call(x.querySelectorAll ? x.querySelectorAll(TOAST) : [], toast); } });
       });
       clearTimeout(tm); tm = setTimeout(function () { sambut(); kosong(); }, 300);
     }).observe(d.body, { childList: true, subtree: true, characterData: true });
   }
   if (d.body) mula(); else d.addEventListener('DOMContentLoaded', mula);
-  g.MRKLembut = { lembut: lembut, pick: pick };
+  g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN };
 })(window, document);
 
 /* 📍 Bantuan kebenaran: bila lokasi / notifikasi ditolak atau disekat (cth. bulatan app lain terapung di Android),

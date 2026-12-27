@@ -1,0 +1,36 @@
+/* Mesej ralat enam langkah (mrk-lembut.js): pengelasan daripada mesej SEBENAR backend & app. */
+const test = require('node:test'), A = require('node:assert'), fs = require('fs'), path = require('path');
+const R = path.join(__dirname, '../..');
+function muat(p, en) {
+  const d = { addEventListener() {}, body: null }, w = { alert() {} }, ls = { getItem: k => (k === 'mrk_lang' && en ? 'en' : null) };
+  new Function('window', 'document', 'location', 'localStorage', 'sessionStorage', 'navigator', fs.readFileSync(R + '/mrk-lembut.js', 'utf8'))(w, d, { pathname: p }, ls, { getItem: () => null, setItem() {} }, { userAgent: '' });
+  w.MRKLembut.w = w; return w.MRKLembut;
+}
+const M = muat('/customer-shop.html'), ADM = muat('/admin.html');
+const fail = fs.readdirSync(R + '/functions').filter(f => f.endsWith('.js')).map(f => fs.readFileSync(R + '/functions/' + f, 'utf8')).join('\n');
+const RAL = [...new Set([...fail.matchAll(/HttpsError\((['"])[a-z-]+\1, *(['"`])((?:(?!\2)[^\\\n$]){4,220})\2\)/g)].map(m => m[3]))];
+test('kebanyakan mesej ralat backend dikenali dan faktanya kekal', () => {
+  A.ok(RAL.length > 400, String(RAL.length));
+  const luar = RAL.filter(x => !M.jenis(x)); console.log('mesej', RAL.length, 'tidak dikelaskan', luar.length); if (process.env.LUAR) console.log(luar.join('\n'));
+  for (const x of luar) { M.w.MRKRalatAPI = x; A.ok(M.jenis(x) === 'aturan' || /[🤍🙏✅✓]|999|SOS/u.test(x) || x.length < 4 || /berjaya/.test(x), x); }
+  M.w.MRKRalatAPI = '';
+  for (const x of RAL) { const o = M.kisah(x); if (!o) { A.equal(M.lembut(x), x); continue; } const t = M.lembut(x), f = x.replace(/^🚦 /, '').replace(/[.\s]+$/, ''); A.ok(t.includes(f) || /^(Tidak dapat|Ralat|internal|Gagal)/i.test(x), x + ' → ' + t); }
+});
+test('kejayaan, status dan mesej biasa tidak disentuh', () => {
+  for (const x of ['Tetapan disimpan ✅', 'Log masuk berjaya ✓', 'Akaun berjaya didaftarkan ✓', 'Log masuk berjaya. Teruskan transaksi anda.', '🔔 Baharu: 1 bayaran belum disahkan', '❌ Pesanan #A1 dibatalkan', 'Pesanan dibatalkan.', 'Tiada perubahan.', 'Tekan lokasi di peta', 'Tekan Back sekali lagi untuk keluar', 'Kedai ditutup 🔴', 'Tawaran ditolak. Order dihantar kepada rider lain.', 'Terima kasih. Laporan dihantar.', '💬 Ali: internet rumah saya gagal', 'Dibuang dari kegemaran', 'Jika e-mel ini berdaftar, pautan tetapan semula kata laluan telah dihantar. Semak peti masuk dan folder spam.', 'Mendaftar…', 'Permintaan dihantar kepada pembekal.', 'Resit diterima sistem. Pasukan Pengesahan akan menyemak penyata bank.']) A.equal(M.jenis(x), '', x);
+  for (const x of ['Vendor digantung', 'Rider digantung', 'Akaun disekat', '🆘 SOS rider! Semak panel Laporan', '⚠️ Laporan baru. Semak panel Laporan']) A.equal(ADM.jenis(x), '', x);
+  A.equal(M.jenis('SOS gagal dihantar. Hubungi admin terus.'), '');
+});
+test('jenis tepat untuk ralat utama', () => {
+  const K = { net: ['Failed to fetch', 'Sambungan ke pelayan MYRIDERKU gagal. Semak internet dan cuba lagi.', 'Tiada sambungan internet. Semak talian dan cuba lagi.'], had: ['Terlalu banyak cubaan. Tunggu sebentar dan cuba lagi.', 'Had carian hari ini telah dicapai. Cuba lagi esok.'], sibuk: ['🚦 Kedai sedang sibuk menyediakan pesanan. Sila cuba lagi dalam beberapa minit.'], kata: ['E-mel atau kata laluan salah.'], emel: ['E-mel ini sudah didaftarkan. Sila log masuk.', 'Format e-mel tidak sah.'], sesi: ['Sila log masuk.', 'Log masuk dahulu.', 'Gagal: unauthenticated'], sekat: ['Akaun Customer disekat oleh Pasukan MYRIDERKU.'], lulus: ['Akaun kedai belum diluluskan.'], baki: ['Baki wallet tidak mencukupi.'], gambar: ['Gambar tidak dapat diproses.'], lokasi: ['Lokasi tidak dibenarkan.', 'Peranti tak sokong GPS', 'Kebenaran lokasi belum diberikan'], bayar: ['Sambungan pembayaran tidak tersedia.', 'Bil tidak dapat dicipta.'], stok: ['Stok berubah, sila semak semula pesanan.', 'Stok tak cukup: Nasi'], sudah: ['Order dah diambil rider lain', 'Pesanan ini telah dibayar.'], tutup: ['Ciri ini belum diaktifkan.'], izin: ['Pesanan ini bukan milik anda.', 'Ralat baca order: permission-denied'], tiada: ['Pesanan tidak ditemui.'], isi: ['Pilih bilangan bintang.', 'Tulis sesuatu dahulu.', 'Operasi tidak sah.'], aturan: [], maaf: ['internal', 'Ralat', 'Gagal: TypeError x is undefined'] };
+  for (const k in K) for (const x of K[k]) A.equal(M.jenis(x), k, x);
+  A.deepEqual(Object.keys(M.RALAT).filter(k => !K[k]), []); A.deepEqual(Object.keys(M.RALAT_EN).sort(), Object.keys(M.RALAT).sort());
+});
+test('enam langkah lengkap, fakta asal kekal, kod teknikal disorok, ayat bertukar', () => {
+  for (const k in M.RALAT) { const o = M.kisah('internal', k); for (const f of ['h', 'p', 'a', 'r', 's']) A.ok(o[f] && !/undefined/.test(o[f]), k + f); A.ok(/^(ok|masuk|wa)$/.test(o.b[1])); A.ok(o.p !== 'internal.'); }
+  A.ok(M.lembut('Had carian hari ini telah dicapai. Cuba lagi esok.').includes('Cuba lagi esok.'));
+  A.ok(!/TypeError|undefined/.test(M.lembut('Gagal: TypeError x is undefined')));
+  let l = ''; for (let i = 0; i < 20; i++) { const h = M.kisah('internal').h; A.notEqual(h, l); l = h; }
+  A.ok(!/komisen|markup|\d+ ?%|RM\d/.test(JSON.stringify([M.RALAT, M.RALAT_EN])));
+  A.equal(ADM.kisah('Gagal: internal').b[1], 'ok'); A.match(muat('/customer-shop.html', 1).lembut('internal'), /Sorry/);
+});

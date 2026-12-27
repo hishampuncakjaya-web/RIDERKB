@@ -16,7 +16,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase);</script>
-<script src="v81-callables.js?v=179"></script>
+<script src="v81-callables.js?v=180"></script>
 <script>
 (function(){
   /* PENTING: parameter billplz[paid] pada URL TIDAK dipercayai. Hanya status rekod payments/{id} yang ditetapkan backend. */
@@ -45,5 +45,5 @@
   firebase.auth().onAuthStateChanged(function(u){ if(u) poll(); else show('🔒','Sila buka semula dari app MYRIDERKU','Sesi log masuk tidak dijumpai pada pelayar ini.'); });
 })();
 </script>
-<script src="mrk-lembut.js?v=2" defer></script>
+<script src="mrk-lembut.js?v=3" defer></script>
 </body></html>

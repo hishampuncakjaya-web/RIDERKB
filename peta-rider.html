@@ -47,7 +47,7 @@ html body.pg-pt{margin:0;min-height:100vh;background:#F2F4F8!important;color:#16
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=115-mg"></script>
-<script src="v81-callables.js?v=179"></script>
+<script src="v81-callables.js?v=180"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 /* Peta Permintaan Rider — data agregat sebenar dari callable petaRider (tiada alamat/nama). Tiada harga surge. */
@@ -100,5 +100,6 @@ html body.pg-pt{margin:0;min-height:100vh;background:#F2F4F8!important;color:#16
   RKB.auth.onAuthStateChanged(function(u){ if(done) return; if(!u||u.isAnonymous){ B.innerHTML='<div class="pt-a"><b>Log masuk di App Rider dahulu.</b><div class="pt-mut"><a class="pt-go" href="rider.html">‹ Ke App Rider</a></div></div>'; return; } done=true; start(); });
 })();
 </script>
+<script src="mrk-lembut.js?v=3" defer></script>
 </body>
 </html>

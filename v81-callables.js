@@ -141,7 +141,7 @@ berita:['berita',function(op,d){var o=d||{};o.op=op;return o}],kedaiPos:['kedaiP
         var h={'Content-Type':'application/json'}; if(tok) h.Authorization='Bearer '+tok;
         return fetch(base+'/api/call?fn='+encodeURIComponent(name),{method:'POST',headers:h,body:JSON.stringify({data:data===undefined?null:data})});
       }).then(function(r){ return r.json().catch(function(){return {}}).then(function(j){
-        if(!r.ok||(j&&j.error)){ var er=new Error((j&&j.error&&j.error.message)||('HTTP '+r.status)); er.code='functions/'+((j&&j.error&&j.error.code)||'internal'); er.details=j&&j.error&&j.error.details; throw er; }
+        if(!r.ok||(j&&j.error)){ var er=new Error((j&&j.error&&j.error.message)||('HTTP '+r.status)); er.code='functions/'+((j&&j.error&&j.error.code)||'internal'); er.details=j&&j.error&&j.error.details; g.MRKRalatAPI=er.message; throw er; }
         return {data:j.result};
       }); }, function(e){ var er=new Error('Sambungan ke pelayan MYRIDERKU gagal. Semak internet dan cuba lagi.'); er.code='functions/unavailable'; throw er; });
     }; }};
