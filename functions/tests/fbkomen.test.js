@@ -37,11 +37,20 @@ test('TikTok: komen ≤ 150 aksara, mesej, kapsyen & skrip', () => {
 test('YouTube: komen, tajuk ≤ 100 aksara & penerangan, komen disemat, skrip Shorts', () => {
   const { JENIS, KAPSYEN, buat } = g.MRKFbKomen, muka = t => (t.match(/myriderku\.com\/([\w-]+\.html)/g) || []).forEach(u => A.ok(fs.existsSync(R + '/' + u.split('/')[1]), u));
   for (let i = 0; i < 30; i++) {
-    for (const k of Object.keys(JENIS)) { const t = buat(k, 'Ali', 'y'); A.match(t, /👉 https:/); muka(t); }
+    for (const k of Object.keys(JENIS)) { const t = buat(k, 'Ali', 'y'); A.equal(t.split('\n').length, 4); A.match(t, /👉 https:/); muka(t); }
     for (const k of Object.keys(KAPSYEN)) {
       const t = buat(k, 'Ali', 'v'), tj = t.split('\n')[1]; A.ok(tj.length <= 100 && /[?a-z] \| MYRIDERKU$/i.test(tj), tj); A.ok(t.length < 5000); A.match(t, /ramai|kita semua/i); muka(t);
       const p = buat(k, '', 'p'); A.match(p, /👇$/); A.match(p, /ramai|kita semua/i); muka(p); A.equal(buat(k, '', 'x').split('\n\n').length, 5);
       A.doesNotMatch(t + p, /undefined|Hai Ali|komisen|RM\s?\d|[<>]/);
     }
+  }
+});
+test('Telegram: balas kumpulan, peribadi, siaran & urus kumpulan', () => {
+  const { JENIS, MESSENGER, KAPSYEN, buat } = g.MRKFbKomen, sah = t => { A.match(t, /ramai|kita semua|sesiapa pun/i, t); A.doesNotMatch(t, /undefined|komen ini|komisen|RM\s?\d/, t); (t.match(/myriderku\.com\/([\w-]+\.html)/g) || []).forEach(u => A.ok(fs.existsSync(R + '/' + u.split('/')[1]), u)); A.ok(t.length < 4096); };
+  for (let i = 0; i < 30; i++) {
+    Object.keys(JENIS).filter(k => k !== 'puji').concat('puji').forEach(k => { const t = buat(k, 'Ali', 'g'); if (k !== 'puji') sah(t); A.equal(t.split('\n').length, 4); });
+    Object.keys(MESSENGER).forEach(k => A.doesNotMatch(buat(k, '', 'h'), /undefined/));
+    Object.keys(KAPSYEN).forEach(k => { const t = buat(k, 'Ali', 'n'); sah(t); A.doesNotMatch(t, /Hai Ali|#/); A.match(t, /👉 https:/); });
+    ['ahli', 'aturan', 'semat'].forEach(k => sah(buat(k, '', 'w')));
   }
 });
