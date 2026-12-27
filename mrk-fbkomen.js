@@ -1,4 +1,4 @@
-/* MYRIDERKU — 💬 Balasan Komen Facebook (Admin → Pesanan WhatsApp → laci alat). Teks sahaja: pilih jenis komen → Salin → tampal di Facebook.
+/* MYRIDERKU — 💬 Balasan Komen Facebook & Messenger (Admin → Pesanan WhatsApp → laci alat). Teks sahaja: pilih jenis komen → Salin → tampal di Facebook.
    Setiap balasan: Hook → Problem → Agitate → Relatable → Solution → CTA. Bertukar setiap kali supaya komen tidak berulang (Facebook boleh menganggap komen serupa sebagai spam).
    Peraturan: tiada harga, tiada janji masa/rider, tiada nombor pesanan atau butiran peribadi dalam komen awam. */
 (function (g) {
@@ -18,23 +18,36 @@
     lewat: { t: '⏳ Pesanan lambat', r: ['Sesiapa pun akan resah kalau begini.', 'Kita semua pernah menunggu begini.'], h: ['Maaf buat anda tertunggu 🙏', 'Kami faham anda sedang menunggu 🙏'], p: ['Menunggu tanpa tahu status memang meresahkan, lebih-lebih lagi bila lapar.', 'Setiap minit terasa lama bila tiada berita.'], s: 'Buka Jejak Pesanan dalam app untuk status terkini. Kalau tiada perubahan, kami bantu semak.', c: 'Mesej kami terus di sini 👉 ' + WA },
     puji: { t: '🥰 Pujian / terima kasih', r: ['Ramai rider dan peniaga tersenyum baca komen begini.', 'Kita semua perlukan kata-kata baik begini.'], h: ['Gembiranya kami baca! 🥰', 'Terima kasih, komen ini buat hari kami ceria! 🤍'], p: ['Penat rider dan peniaga selalunya tak nampak di mata.', 'Usaha kecil di sebalik setiap pesanan jarang diceritakan.'], s: 'Kalau sudi, tinggalkan ulasan dalam app supaya mereka sendiri dapat membacanya.', c: 'Buka pesanan anda 👉 ' + B + 'customer-track.html' }
   };
+  /* Messenger: guna ayat komen di atas; yang perlukan maklumat peribadi diganti di sini (perbualan peribadi), dan ada jenis khas Messenger. */
+  var BALAS = 'Balas mesej ini dengan ';
+  var M = {
+    sapa: { t: '👋 Mesej pertama / balasan segera', h: ['Hai, terima kasih kerana mesej MYRIDERKU! 🤍', 'Hai! Nak pesan atau hantar sesuatu hari ni? 😊'], p: ['Bila hari sibuk, urusan kecil pun tertangguh dan yang tersayang tertunggu.', 'Keluar beli sendiri makan masa, badan pun dah penat.'], r: ['Ramai yang rasa begini, bukan salah anda.', 'Kita semua pernah lalui.'], s: 'MYRIDERKU platform tempatan untuk seluruh Malaysia. Pesan dari kedai jiran atau minta rider hantar barang, dan caj dipaparkan sebelum anda sahkan.', c: 'Jom mula di sini 👉 ' + B + 'customer.html' },
+    tutup: { t: '🌙 Di luar waktu operasi', h: ['Hai, mesej anda sudah kami terima 🌙', 'Terima kasih sudi mesej kami 🤍'], p: ['Kami sedang berehat sekarang, dan kami tahu menunggu jawapan memang tak selesa.', 'Maaf, kami tak dapat balas segera pada waktu ini.'], r: ['Kita semua pernah menunggu begini 🤍', 'Ramai yang mesej pada waktu malam, kami faham 🤍'], s: 'Waktu operasi kami 7 pagi hingga 7 malam setiap hari. Mesej anda akan kami baca bila kami kembali.', c: 'Sementara itu, boleh lihat kedai dan menu 👉 ' + B + 'customer-shop.html' },
+    lokasi: { t: '📍 Minta butiran tempahan', h: ['Boleh, kami bantu sediakan! 👍', 'Jom kita siapkan tempahan anda 😊'], p: ['Kalau lokasi tak lengkap, rider boleh tersilap jalan.', 'Butiran yang tertinggal buat urusan jadi lambat.'], r: ['Ramai yang terlupa, biasa sahaja 🤍', 'Kita semua pernah terlepas 🤍'], s: 'Cara paling mudah ialah pilih lokasi pada peta dalam app, semak caj, kemudian sahkan.', c: 'Pilih lokasi di sini 👉 ' + B + 'customer.html' },
+    susul: { t: '🔁 Dah tanya, belum pesan', h: ['Hai, masih perlukan bantuan? 😊', 'Hai, urusan hari tu dah selesai? 🤍'], p: ['Kadang-kadang kita berminat, tapi hari terlalu sibuk dan terus terlupa.', 'Ada soalan kecil yang belum terjawab pun boleh buat kita tangguh.'], r: ['Ramai yang begitu 🤍', 'Kita semua pernah begitu 🤍'], s: 'Tiada paksaan. Kalau ada yang tak jelas, tanya sahaja, kami jawab satu persatu.', c: 'Bila bersedia, mula di sini 👉 ' + B + 'customer.html' },
+    aduan: { s: 'Kami mahu semak dengan teliti dan adil. Perbualan ini peribadi, tetapi jangan kongsi kata laluan, OTP atau maklumat bank.', c: BALAS + 'nombor pesanan dan ceritakan apa yang berlaku 👇' },
+    lewat: { s: 'Status terkini ada di Jejak Pesanan dalam app. Kalau tiada perubahan, kami bantu semak.', c: BALAS + 'nombor pesanan anda 👇' }
+  };
+  var SM = {}; ['sapa', 'tutup', 'lokasi', 'susul'].concat(Object.keys(J)).forEach(function (k) { var o = {}, a = J[k] || {}, b = M[k] || {}, i; for (i in a) o[i] = a[i]; for (i in b) o[i] = b[i]; SM[k] = o; });
   var R = ['Ramai yang rasa begini, bukan salah anda 🤍', 'Kita semua pernah lalui 🤍', 'Anda tak keseorangan, ramai yang tanya perkara sama 🤍'];
   var pick = function (k, a) { return g.MRKLembut && g.MRKLembut.pick ? g.MRKLembut.pick('fb' + k, a) : a[Math.floor(Math.random() * a.length)]; };
-  function buat(k, nama) {
-    var x = J[k]; nama = String(nama || '').replace(/[\r\n@]/g, ' ').trim().slice(0, 40);
-    return (nama ? 'Hai ' + nama + '! ' : '') + pick(k + 'h', x.h) + '\n' + pick(k + 'p', x.p) + ' ' + pick(k + 'r', x.r || R) + '\n' + x.s + '\n' + x.c;
+  function buat(k, nama, mes) {   // mes = true → Messenger (perenggan berjarak)
+    var x = (mes ? SM : J)[k], n = mes ? '\n\n' : '\n'; nama = String(nama || '').replace(/[\r\n@]/g, ' ').trim().slice(0, 40);
+    return (nama ? 'Hai ' + nama + '! ' : '') + pick(k + 'h', x.h).replace(nama ? /^Hai[,!] (.)/ : /$^/, function (_, c) { return c.toUpperCase(); }) + n + pick(k + 'p', x.p) + ' ' + pick(k + 'r', x.r || R) + n + x.s + n + x.c;
   }
-  g.MRKFbKomen = { JENIS: J, buat: buat };
+  g.MRKFbKomen = { JENIS: J, MESSENGER: SM, buat: buat };
   var d = g.document, host = d && d.getElementById('fbKomen'); if (!host) return;
-  host.innerHTML = '<label for="fbN">Nama pengomen (pilihan)</label><input id="fbN" maxlength="40" placeholder="Biarkan kosong jika tidak pasti">'
-    + '<label for="fbJ">Jenis komen</label><select id="fbJ" style="width:100%;padding:12px;border:1px solid #d9d2ce;border-radius:10px;font:inherit;background:#fff;color:inherit">' + Object.keys(J).map(function (k) { return '<option value="' + k + '">' + J[k].t + '</option>'; }).join('') + '</select>'
-    + '<label for="fbT">Balasan (boleh diubah)</label><textarea id="fbT" rows="8"></textarea>'
+  host.innerHTML = '<label for="fbW">Balas di mana?</label><select id="fbW"><option value="">💬 Komen Facebook (awam)</option><option value="m">📩 Messenger (peribadi)</option></select><label for="fbN">Nama (pilihan)</label><input id="fbN" maxlength="40" placeholder="Biarkan kosong jika tidak pasti">'
+    + '<label for="fbJ">Jenis soalan</label><select id="fbJ"></select>'
+    + '<label for="fbT">Balasan (boleh diubah)</label><textarea id="fbT" rows="10"></textarea>'
     + '<div class="row"><button class="btn r" id="fbS" type="button">📋 Salin balasan</button><button class="btn o" id="fbU" type="button">🔄 Tukar ayat</button></div><p id="fbM" class="ok" role="status"></p>';
-  var $ = function (i) { return d.getElementById(i); }, isi = function () { $('fbT').value = buat($('fbJ').value, $('fbN').value); $('fbM').textContent = ''; };
-  $('fbJ').onchange = $('fbU').onclick = $('fbN').onchange = isi;
+  var $ = function (i) { return d.getElementById(i); }, mes = function () { return $('fbW').value === 'm'; }, isi = function () { $('fbT').value = buat($('fbJ').value, $('fbN').value, mes()); $('fbM').textContent = ''; };
+  var jenis = function () { var o = mes() ? SM : J, k = $('fbJ').value; $('fbJ').innerHTML = Object.keys(o).map(function (x) { return '<option value="' + x + '">' + o[x].t + '</option>'; }).join(''); if (!mes() && o[k]) $('fbJ').value = k; isi(); };
+  [$('fbW'), $('fbJ')].forEach(function (e) { e.style.cssText = 'width:100%;padding:12px;border:1px solid #d9d2ce;border-radius:10px;font:inherit;background:#fff;color:inherit'; });
+  $('fbW').onchange = jenis; $('fbJ').onchange = $('fbU').onclick = $('fbN').onchange = isi;
   $('fbS').onclick = function () {
-    var t = $('fbT'), ok = function () { $('fbM').textContent = '✔ Disalin. Tampal pada komen di Facebook.'; }, lama = function () { t.focus(); t.select(); var y = false; try { y = d.execCommand('copy'); } catch (e) {} y ? ok() : ($('fbM').textContent = 'Tekan lama pada teks, kemudian pilih Salin.'); };
+    var t = $('fbT'), ok = function () { $('fbM').textContent = '✔ Disalin. Tampal di ' + (mes() ? 'Messenger.' : 'komen Facebook.'); }, lama = function () { t.focus(); t.select(); var y = false; try { y = d.execCommand('copy'); } catch (e) {} y ? ok() : ($('fbM').textContent = 'Tekan lama pada teks, kemudian pilih Salin.'); };
     g.navigator.clipboard ? g.navigator.clipboard.writeText(t.value).then(ok, lama) : lama();
   };
-  isi();
+  jenis();
 })(window);

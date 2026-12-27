@@ -9,3 +9,10 @@ test('balasan komen Facebook: enam langkah, tiada harga, pautan wujud, ayat bert
       const m = t.match(/myriderku\.com\/([\w-]+\.html)/); if (m) A.ok(fs.existsSync(R + '/' + m[1]), m[1]); }
   }
 });
+test('balasan Messenger: enam langkah, tiada harga, aduan kekal dalam perbualan', () => {
+  const { MESSENGER: S, buat } = g.MRKFbKomen; A.equal(Object.keys(S).length, 16);
+  for (const k of Object.keys(S)) for (let i = 0; i < 40; i++) for (const n of ['', 'Ali']) {
+    const t = buat(k, n, true); A.equal(t.split('\n\n').length, 4, k); A.doesNotMatch(t, /RM\s?\d|komisen|markup|undefined|Hai Ali! Hai/i, t); A.match(t, /ramai|kita semua|sesiapa pun/i, t); A.match(t, /(👉 https:\/\/\S+|👇)$/, t); A.doesNotMatch(t, /di komen ini/);
+    const m = t.match(/myriderku\.com\/([\w-]+\.html)/); if (m) A.ok(fs.existsSync(R + '/' + m[1]));
+  }
+});
