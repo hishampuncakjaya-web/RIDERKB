@@ -39,9 +39,9 @@
       'Salam semua. Nak jualan sampai lebih jauh tanpa perlu hantar sendiri? MYRIDERKU sediakan rider kawasan & kedai online percuma untuk peniaga kecil. Jom cuba:',
       'Salam. Peniaga rumah, kedai runcit, gerai — semua boleh ada kedai online sendiri dalam MYRIDERKU, lengkap dengan poster QR & video promosi percuma 🎬'] },
     keluarga: { t: '👨‍👩‍👧 Keluarga', m: [
-      'Assalamualaikum family ❤️ Kalau nak tempah makanan untuk majlis keluarga atau hantar sesuatu untuk mak ayah, boleh guna MYRIDERKU — kedai & rider tempatan.',
+      'Salam keluarga ❤️ Kalau nak tempah makanan untuk majlis keluarga atau hantar sesuatu untuk mak ayah, boleh guna MYRIDERKU — kedai & rider tempatan.',
       'Salam semua. Saya guna MYRIDERKU untuk tempah dari kedai tempatan — senang, rider kawasan sendiri hantar. Cuba lah 😊',
-      'Assalamualaikum. Hari jadi, kenduri, atau sekadar nak belanja — MYRIDERKU boleh hantar dari kedai berdekatan. Kongsi sikit untuk family 🤗'] },
+      'Salam sejahtera. Hari jadi, kenduri, atau sekadar nak belanja — MYRIDERKU boleh hantar dari kedai berdekatan. Kongsi sikit untuk family 🤗'] },
     kerja: { t: '💼 Rakan Kerja', m: [
       'Salam geng 👋 Tak sempat keluar makan tengah hari? Boleh tempah melalui MYRIDERKU, kedai tempatan hantar terus ke pejabat.',
       'Salam semua. Untuk mesyuarat atau jamuan pejabat, boleh tempah dari kedai tempatan melalui MYRIDERKU. Senang dan sokong peniaga kecil 💪',

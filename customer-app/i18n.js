@@ -13,7 +13,7 @@ ms:{
   refCode:'Kod Jemputan (Pilihan)', agree:'Saya bersetuju dengan Terma & Syarat dan Dasar Privasi', signUp:'Daftar',
   resetTitle:'Tetapkan Semula Kata Laluan', resetDesc:'Masukkan e-mel akaun anda. Pautan tetapan semula akan dihantar ke e-mel tersebut.', resetSend:'Hantar Pautan',
   resetSent:'Pautan tetapan semula telah dihantar. Semak peti masuk dan folder spam anda.', backLogin:'Kembali ke Log Masuk',
-  hello:'Assalamualaikum,', customer:'Pelanggan', searchPh:'Cari perkhidmatan, kedai atau produk…',
+  hello:'Salam sejahtera,', customer:'Pelanggan', searchPh:'Cari perkhidmatan, kedai atau produk…',
   svcSend:'Hantar Barang', svcMarket:'Marketplace', svcMarketSub:'(Beli & Hantar)', svcFood:'Makanan & Minuman', svcRider:'Servis Rider', svcRiderSub:'(Lain-lain)',
   promo:'Promosi', fav:'Favorit', history:'Sejarah', help:'Bantuan', mentorProg:'Program Pembimbing', mentorBanner:'Jemput rakan & nikmati ganjaran',
   navHome:'Utama', navOrders:'Pesanan', navBuy:'Beli', navMentor:'Pembimbing', navProfile:'Profil',

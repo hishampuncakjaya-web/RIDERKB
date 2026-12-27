@@ -63,7 +63,7 @@ const P = '60123456789';
     await post(msg(P2, { type: 'text', text: { body: 'salam' } })); expect(SENT.length === n0 + 1, 'sapaan berulang tidak dispam');
     await post(msg(P2, { type: 'text', text: { body: 'berapa harga nya?' } })); expect(SENT.length === n0 + 2 && /dipaparkan dalam app SEBELUM/.test(SENT[n0 + 1].text.body), 'jawapan caj');
     await post(msg(P2, { type: 'text', text: { body: 'boleh bayar online?' } })); expect(SENT.length === n0 + 3 && /Bayar Online/.test(SENT[n0 + 2].text.body), 'jawapan bayar');
-    const P3 = '60191111111'; await post(msg(P3, { type: 'text', text: { body: 'berapa caj hantar barang' } })); expect(/Assalamualaikum/.test(SENT[n0 + 3].text.body) && /SEBELUM/.test(SENT[n0 + 3].text.body), 'teks pertama: sapa + jawab');
+    const P3 = '60191111111'; await post(msg(P3, { type: 'text', text: { body: 'berapa caj hantar barang' } })); expect(/Salam sejahtera/.test(SENT[n0 + 3].text.body) && /SEBELUM/.test(SENT[n0 + 3].text.body), 'teks pertama: sapa + jawab');
     await post(msg(P3, { type: 'location', location: { latitude: 5.1, longitude: 100.1 } })); await post(msg(P3, { type: 'text', text: { body: 'ok' } })); expect(/DIHANTAR/.test(SENT[SENT.length - 1].text.body), 'selepas AMBIL: ingatkan HANTAR');
     expect(!/RM\s?\d/.test(SENT.slice(n0).map((x) => x.text.body).join(' ')), 'tiada harga rekaan');
     const P4 = '60192222222'; await post(msg(P4, { type: 'text', text: { body: 'hai' } })); await post(msg(P4, { type: 'text', text: { body: 'boleh terangkan?' } }));
