@@ -30,7 +30,7 @@
     return nomi('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&lat=' + lat + '&lon=' + lng)
       .then(function (j) { return fromAddr(j && j.address, lat, lng, src); });
   }
-  /** GPS → kemas kini jika belum ada, jika sumber bukan manual, atau jika berpindah > 3 km. */
+  /** GPS → kemas kini jika belum ada, jika sumber bukan manual, atau jika berpindah > 1 km. Disemak semula setiap 60 s selagi app terbuka. */
   function detect(force) {
     if (busy || !navigator.geolocation) return Promise.resolve(cur);
     busy = true;
@@ -38,11 +38,11 @@
       navigator.geolocation.getCurrentPosition(function (p) {
         var ll = { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) };
         if (!force && cur && cur.src === 'manual' && Date.now() - (cur.at || 0) < 6 * 36e5) { busy = false; ok(cur); return; }   // pilihan manual dihormati 6 jam, kemudian GPS automatik semula
-        if (!force && cur && cur.src === 'gps' && cur.city && km(cur, ll) < 3) { busy = false; ok(cur); return; }
+        if (!force && cur && cur.src === 'gps' && cur.city && km(cur, ll) < 1) { busy = false; ok(cur); return; }
         reverse(ll.lat, ll.lng, 'gps').then(function (v) { busy = false; save(v); ok(v); })
           .catch(function () { busy = false; if (!cur || cur.src !== 'manual') save({ city: '', district: '', state: '', lat: ll.lat, lng: ll.lng, src: 'gps', at: Date.now() }); ok(cur); });
       }, function (e) { busy = false; ok(cur); if (force && !document.getElementById('mrkLocPick')) pick(e && e.code === 1 ? 'GPS tidak dibenarkan. Pilih lokasi anda secara manual.' : 'Lokasi tidak dapat dikesan. Pilih lokasi anda secara manual.'); },
-      { enableHighAccuracy: false, timeout: 12000, maximumAge: 120000 });
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 45000 });
     });
   }
   function label(v) {
@@ -98,5 +98,7 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(auto, 600); }); else setTimeout(auto, 600);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && (!cur || Date.now() - (cur.at || 0) > 15 * 60e3)) auto(); });
+  /* Lokasi semasa: selagi app di skrin, semak setiap 60 s (nama hanya diminta semula bila berpindah > 1 km). */
+  setInterval(function () { if (document.visibilityState === 'visible') auto(); }, 60000);
   g.MRKLoc = { get: function () { return cur; }, onChange: function (f) { subs.push(f); }, detect: detect, pick: pick, label: label, bias: bias, STATES: STATES };
 })(window);
