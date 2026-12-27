@@ -408,7 +408,12 @@
         // Kaki: ajakan + pautan
         var fy = 1212; rr(70, fy, W - 140, 86, 43); x.fillStyle = goldGrad(fy, fy + 86); x.fill();
         x.fillStyle = '#2A0A0E'; x.font = '800 27px' + F; x.textAlign = 'center';
-        x.fillText('Sertai saya di MYRIDERKU  ›  ' + String(o.url || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')).replace(/^https?:\/\//, '').replace(/\/index\.html$/, '').slice(0, 44), cx, fy + 54, W - 190); x.textAlign = 'left';
+        var alamat = String(o.url || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')).replace(/^https?:\/\//, '').replace(/\/index\.html$/, '').slice(0, 44);
+        if (type === 'post' && !o.qr) {   // gambar tak boleh ditekan: tunjukkan di mana pautannya
+          x.fillText('👇 Tekan pautan di bawah gambar · percuma', cx, fy + 37, W - 190);
+          x.font = '700 23px' + F; x.fillText(alamat, cx, fy + 68, W - 190);
+        } else x.fillText('Sertai saya di MYRIDERKU  ›  ' + alamat, cx, fy + 54, W - 190);
+        x.textAlign = 'left';
         var dU = c.toDataURL('image/png');
         if (c.toBlob) c.toBlob(function (b) { ok({ dataUrl: dU, blob: b, theme: PTH[th][4] }); }, 'image/png');
         else ok({ dataUrl: dU, blob: null, theme: PTH[th][4] });
@@ -421,6 +426,29 @@
     });
   }
   /** Kongsi kad: gambar (Web Share fail / muat turun) + pautan jemputan sebenar pengguna jika ada. */
+  /* Ayat kongsi: Hook → Problem → Agitate → Relatable → Solution → CTA; berganti setiap kongsi. */
+  var SEBELUM = {};
+  function ajak(tajuk, url) {
+    var P = function (k, a) { var i = Math.floor(Math.random() * a.length); if (a.length > 1 && i === SEBELUM[k]) i = (i + 1) % a.length; SEBELUM[k] = i; return a[i]; };
+    var en = false; try { en = localStorage.getItem('mrk_lang') === 'en'; } catch (e) {}
+    var T = en ? [
+      ['Ever wished your neighbourhood looked out for each other more? 🤍', 'Good food nearby, but no time to go and get it? 🤍'],
+      ['Many small local shops and riders are still unknown to the people next door.', 'Busy days, rain or no transport keep us at home.'],
+      ['So their income slips away, and we miss what is close to us.', 'So a shop around the corner starts to feel far away.'],
+      ['We have all been there, it is nobody’s fault.', 'Many of our neighbours feel the same.'],
+      ['On MYRIDERKU you can order from nearby shops, a local rider delivers, and the community shares its stories.'],
+      ['Tap to look around, it’s free', 'Come and see, it’s free']
+    ] : [
+      ['Pernah rasa nak bantu jiran sendiri, tapi tak tahu mula dari mana? 🤍', 'Kedai sedap dekat rumah, tapi tak sempat nak pergi? 🤍', 'Siapa jiran yang tengah berniaga atau cari rezeki dekat kita? 🤍'],
+      ['Ramai peniaga kecil dan rider tempatan masih belum dikenali orang sekeliling.', 'Hari sibuk, hujan atau tiada kenderaan buat kita terus di rumah.'],
+      ['Akhirnya rezeki mereka terlepas, dan kita pun terlepas yang dekat.', 'Kedai selang beberapa rumah pun terasa jauh.'],
+      ['Kita semua pernah begitu, bukan salah sesiapa.', 'Ramai jiran kita rasa perkara yang sama.'],
+      ['Di MYRIDERKU boleh pesan dari kedai berdekatan, rider tempatan hantar, dan komuniti kongsi cerita.'],
+      ['Tekan sini tengok, percuma', 'Jom tengok dulu, percuma']
+    ];
+    var j = Math.floor(Math.random() * T[1].length);   // Problem & Agitate sepasang
+    return (tajuk ? tajuk + '\n\n' : '') + '*' + P('h', T[0]) + '*\n' + T[1][j] + ' ' + T[2][j] + ' ' + P('r', T[3]) + '\n\n' + P('s', T[4]) + '\n\n👉 *' + P('c', T[5]) + ':*\n' + url;
+  }
   function shareCard(o) {
     var s = sheet('Kongsi kad', '<div class="mrp-c mrp-note">Menyediakan kad…</div>');
     var urlP = (api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data && r.data.url; }).catch(function () { return null; }) : Promise.resolve(null));
@@ -435,8 +463,9 @@
           + '<button type="button" class="mrp-row" data-l="1"><span class="mrp-i">' + I('copy', 18) + '</span><span><b>Kongsi pautan</b>' + (ref ? ' (pautan jemputan anda)' : '') + '</span>›</button>'
           + '<p class="mrp-note">Kad dijana dalam telefon anda. Perkongsian dibuat secara manual melalui akaun media sosial anda sendiri.</p>';
         s.bd.addEventListener('click', function (e) {
-          if (e.target.closest('[data-f]')) navigator.share({ files: [file], title: 'MYRIDERKU', text: (o.title || 'MYRIDERKU') + ' ' + url }).catch(function () {});
-          if (e.target.closest('[data-l]')) { s.close(); share({ title: o.title || 'MYRIDERKU', text: (o.shareText || o.title || 'Komuniti MYRIDERKU'), url: url }); }
+          var khas = o.shareText || o.linkUrl;   // kad kedai sendiri dsb. kekal dengan ayatnya
+          if (e.target.closest('[data-f]')) navigator.share({ files: [file], title: 'MYRIDERKU', text: khas ? (o.title || 'MYRIDERKU') + ' ' + url : ajak(o.title, url) }).catch(function () {});
+          if (e.target.closest('[data-l]')) { s.close(); share({ title: o.title || 'MYRIDERKU', text: khas ? (o.shareText || o.title) : ajak(o.title, '').replace(/\n+$/, ''), url: url }); }
         });
       });
     }).catch(function () { s.bd.innerHTML = '<div class="mrp-c mrp-note">Kad tidak dapat dijana pada peranti ini.</div>'; });
