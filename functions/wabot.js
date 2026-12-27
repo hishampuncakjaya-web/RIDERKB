@@ -32,11 +32,12 @@ const pilih = (a) => a[Math.floor(Math.random() * a.length)];
 /** Skrip jemputan kedai (Hook → Problem → Agitate → Relatable → Solution → CTA), ayat rawak setiap kali. Tiada harga. */
 const jemputTeks = (nm, base) => [
   pilih(['Hai, salam sejahtera ' + nm + ' 😊', 'Salam sejahtera kepada pemilik ' + nm + ' 👋']),
-  pilih(['Sekarang ramai orang lebih suka order dari rumah berbanding keluar sendiri.', 'Kadang-kadang kita sibuk, hujan atau tak ada kenderaan untuk keluar membeli.', 'Ramai pelanggan sekarang nak semua cepat & senang — order dari telefon je.']),
-  pilih(['Kalau kedai tak ada penghantaran, pelanggan berdekatan pun boleh terlepas ke kedai lain.', 'Sayang kalau pelanggan sekitar beli jauh hanya sebab tak ada servis hantar.', 'Tanpa penghantaran, banyak pesanan pergi ke kedai yang lebih jauh.']),
-  pilih(['Ramai peniaga dan pelanggan pernah lalui perkara yang sama.', 'Ini perkara biasa bagi ramai orang sekarang.']),
-  pilih(['Sekarang ada *MYRIDERKU* — app penghantaran rider tempatan. ', 'Ada *MYRIDERKU*, rider tempatan kita. ', '*MYRIDERKU* boleh bantu. ']) + pilih(['Pelanggan order dalam app, rider tempatan ambil di kedai & hantar terus ke pelanggan 🛵', 'Kedai terima pesanan dalam app, rider tempatan uruskan penghantaran 🛵', 'Pesanan masuk terus dalam app, kedai sediakan barang, rider hantar 🛵']) + ' Pendaftaran kedai percuma.',
-  pilih(['Kalau ' + nm + ' sertai, senang saya & pelanggan lain order 😊', 'Jom sertai, moga lebih ramai pelanggan sampai ke ' + nm + ' 🙏', 'Harap ' + nm + ' sudi cuba — semoga kedai makin maju 🙏']) + '\n👉 Daftar percuma: ' + base + 'vendor.html?src=jemput (tekan *Daftar vendor baru*)'
+  pilih(['Pernah terfikir, berapa ramai jiran yang teringin beli dari kedai ni tetapi tak sempat datang? 🤍', 'Macam mana kalau pesanan dari ' + nm + ' boleh sampai terus ke rumah jiran-jiran? 🤍']),
+  pilih(['Kadang-kadang kita sibuk, hujan atau tak ada kenderaan untuk keluar membeli.', 'Ramai keluarga sekarang lebih senang order dari rumah bila hari sibuk.']),
+  pilih(['Sayang rasanya, yang dekat pun jadi macam jauh, dan kedai terlepas rezeki jiran sendiri.', 'Sayang kalau jiran terpaksa beli jauh, sedangkan kedai ni dekat je.']),
+  pilih(['Ramai peniaga dan keluarga pernah lalui benda yang sama. Bukan salah sesiapa 🤍', 'Kita semua ada hari yang kelam-kabut. Bukan salah sesiapa 🤍']),
+  pilih(['Jom kita bantu sesama sendiri. ', 'Kita boleh mudahkan sama-sama. ']) + 'Dengan *MYRIDERKU*, ' + pilih(['pelanggan order dalam app, rider tempatan ambil di kedai & hantar terus 🛵', 'kedai terima pesanan dalam app, rider tempatan uruskan penghantaran 🛵']) + ' Pendaftaran kedai percuma.',
+  pilih(['Kalau sudi, jom sertai keluarga MYRIDERKU 😊', 'Kami tunggu ' + nm + ' dengan gembira 😊']) + '\n👉 Daftar percuma: ' + base + 'vendor.html?src=jemput (tekan *Daftar vendor baru*)\nSemoga kedai makin maju 🙏'
 ].join('\n\n');
 const LANGKAH = 'Nak tempah? Mudah je 👇\n1️⃣ Tekan butang *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL (boleh cari nama kedai/alamat)\n2️⃣ Hantar lokasi tempat barang DIHANTAR\n3️⃣ Kami terus hantar pautan: tulis barang, semak caj & tekan Sahkan ✅';
 const HANDOFF = /\b(admin|aduan|komplen|refund|pulang(kan)? duit|tipu|scam|kecemasan|tolong cepat|kerjasama|tajaan|taja|iklan|affiliate|partner|usahasama|kolaborasi)\b/i;   // perlu keputusan pemilik
