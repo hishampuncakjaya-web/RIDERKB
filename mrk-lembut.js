@@ -1,6 +1,7 @@
 /* 🤍 Bahasa Lembut MYRIDERKU: nada kasih sayang yang sentiasa berubah, di semua app.
    1) Mesej ralat (toast, alert, borang) → kad/ayat Hook → Problem → Agitate → Relatable → Solution → CTA; fakta asal dikekalkan. Kejayaan → kad bagi detik penting, ayat ringkas bagi yang kecil.
    2) Skrin kosong → Hook + jalan keluar + butang, kisah dalam laci; mesej asal kekal.
+   2b) Borang → Hook + kisah dalam laci + arahan; CTA = butang borang sendiri.
    3) Sapaan log masuk & daftar (#sambut) → Hook → Problem → Agitate → Relatable → Solution → CTA, berganti setiap lawatan.
    Setiap mesej ada beberapa versi; versi yang sama tidak diulang berturut-turut. Hanya paparan: tiada data, wang atau logik diubah. */
 (function (g, d) {
@@ -260,6 +261,69 @@
     kotak.insertBefore(hk, kotak.firstChild); [laci, sol, c].forEach(function (e) { kotak.appendChild(e); });
   }
 
+  /* ---------- 2b) Borang: Hook (baris tertutup) → Problem → Agitate → Relatable (laci) → Solution → CTA ----------
+     CTA ialah butang hantar/simpan borang itu sendiri (tiada butang tambahan). Medan, nilai dan logik borang tidak diubah.
+     [butang, halaman ('' = mana-mana), hook|hook, masalah, kesan, jalan keluar] */
+  var BORANG = [
+    ['#saveCustomerProfile', '', 'Rider susah cari rumah anda? 🏠|Sekali isi, lain kali lebih mudah 😊', 'Alamat dan nombor yang tidak lengkap menyukarkan penghantaran.', 'Makanan boleh sejuk sementara rider mencari.', 'Isi nama, telefon dan alamat dengan tanda yang mudah dikenali.'],
+    ['#akfS', '', 'Nama dan nombor anda masih betul? 📱|Jom kemas kini sekejap ✨', 'Maklumat lama boleh menyebabkan orang sukar menghubungi anda.', 'Panggilan penting boleh terlepas.', 'Semak maklumat anda.'],
+    ['#phS', '', 'Rider selalu tersasar? 📍|Pintu rumah susah dijumpai? 🚪', 'Pin peta sahaja kadang-kadang tidak cukup.', 'Anda terpaksa menunggu dan menjawab panggilan berulang.', 'Tulis petunjuk pendek, contohnya warna pagar atau bangunan berdekatan.'],
+    ['#go', 'bank', 'Wang anda nak dihantar ke mana? 🏦|Akaun bank sudah disahkan? 🤍', 'Tanpa maklumat bank yang disahkan, pengeluaran belum boleh dibuat.', 'Ejaan atau nombor yang tersilap melambatkan urusan.', 'Salin nombor akaun terus daripada app bank dan semak nama pemilik.'],
+    ['#go', 'pengeluaran', 'Nak keluarkan hasil titik peluh anda? 💰|Baki dah boleh dikeluarkan? 😊', 'Permohonan perlukan jumlah yang betul dan akaun bank yang disahkan.', 'Permohonan yang tersilap perlu dibuat semula.', 'Semak jumlah dan akaun bank anda.'],
+    ['#save1', '', 'Pelanggan nak tahu siapa yang datang 🪪|Selangkah ke arah dipercayai 🤍', 'Identiti Rider perlu disahkan.', 'Selagi belum lengkap, semakan tidak boleh bermula.', 'Isi ikut dokumen asal anda. Baca notis privasi di halaman ini.', '#s1'],   // [6] = bahagian pertama borang berbilang kad
+    ['#cGo', '', 'Ada idea untuk MYRIDERKU? 💡|Ada yang boleh kami baiki? 🤍', 'Kami tidak nampak semua yang anda alami.', 'Kalau didiamkan, masalah yang sama boleh berulang.', 'Tulis apa yang berlaku dan apa yang anda harapkan.'],
+    ['#tnGo', '', 'Ada yang tak kena dengan pesanan? 🤍|Jom kita semak bersama 🔎', 'Tanpa butiran, sukar untuk kami menyemak apa yang berlaku.', 'Lama dibiarkan, bukti semakin susah dicari.', 'Sertakan nombor pesanan, cerita ringkas dan gambar jika ada.'],
+    ['#sS', '', 'Kedai kegemaran belum ada? 😋|Nak jiran anda dikenali ramai? 🏪', 'Kami tidak tahu kedai mana yang anda rindukan.', 'Tanpa cadangan, kedai itu mungkin tidak pernah dijemput.', 'Isi nama kedai dan kawasannya.'],
+    ['#pkGo', '', 'Majlis dah dekat? 🍱|Nak jamu ramai tanpa penat? 🤍', 'Kedai perlu tahu tarikh, bilangan dan menu lebih awal.', 'Lewat bertanya, tarikh anda mungkin sudah diambil.', 'Isi tarikh, masa, bilangan pax dan menu.'],
+    ['#svGo', '', 'Rumah perlukan bantuan? 🛠️|Kerja rumah tertangguh? 😅', 'Penyedia perlu tahu kerja, tempat dan masa.', 'Kerosakan kecil boleh jadi lebih besar.', 'Terangkan kerja, alamat dan masa yang sesuai.'],
+    ['#rvGo', '', 'Macam mana rasanya tadi? ⭐|Sepatah kata anda bermakna 🤍', 'Kedai tidak tahu apa yang baik jika semua diam.', 'Orang lain pula teragak-agak memilih.', 'Beri bintang dan cerita yang jujur.'],
+    ['#rs', '', 'Perjalanan tadi okey? ⭐|Rider pun nak dengar 🤍', 'Tanpa penilaian, usaha yang baik mudah berlalu begitu sahaja.', 'Masalah yang sama boleh berulang kepada orang lain.', 'Beri penilaian yang jujur.'],
+    ['#mpcGo', '', 'Bagaimana kedai tadi, Rider? 🏪|Kongsi pengalaman ambil barang 🤍', 'Kedai tidak tahu apa yang dirasai Rider di kaunter.', 'Menunggu yang sama boleh berulang.', 'Beri penilaian yang jujur.'],
+    ['#cPost', '', 'Ada cerita nak kongsi? ✍️|Jiran mahu dengar 🤍', 'Perkara baik di sekitar anda belum diketahui orang.', 'Ruang yang sepi membuat ramai malas singgah.', 'Tulis dengan sopan. Jangan letak maklumat peribadi orang lain.'],
+    ['#eBtn', '', 'Nak kumpulkan jiran? 🤝|Ada aktiviti di kawasan anda? 🌿', 'Orang tidak boleh hadir kalau tidak tahu.', 'Niat baik boleh tergendala kerana kurang peserta.', 'Isi nama, masa dan tempat dengan jelas.'],
+    ['#rGo', '', 'Pesanan tadi memuaskan? 📸|Tunjuk apa yang anda dapat 🤍', 'Orang lain tidak nampak apa yang anda rasai.', 'Kedai yang bagus boleh terus tidak dikenali.', 'Kongsi ulasan jujur dan gambar sebenar.'],
+    ['#fGo', '', 'Barang elok tersimpan lama? 📦|Jadikan barang lama rezeki baharu 💰', 'Pembeli tidak tahu anda mahu menjualnya.', 'Semakin lama disimpan, semakin susut nilainya.', 'Letak gambar sebenar, keadaan barang dan harga.'],
+    ['#ejGo', '', 'Nak pembeli lebih yakin? 🏅|Mahu tambah kepercayaan? 🤍', 'Pembeli sukar menilai penjual yang tidak dikenali.', 'Pertanyaan boleh terhenti di situ.', 'Isi maklumat yang diminta untuk semakan.'],
+    ['#dGo', '', 'Ada stok untuk peniaga? 🏭|Nak bekalkan kedai sekitar? 📦', 'Peniaga tidak tahu anda boleh membekal.', 'Peluang boleh pergi kepada pembekal yang lebih jauh.', 'Isi maklumat perniagaan untuk semakan.'],
+    ['#qGo', '', 'Stok susah dicari? 🔎|Nak harga daripada pembekal? 🤝', 'Pembekal tidak tahu apa yang anda perlukan.', 'Stok habis boleh bermakna jualan terlepas.', 'Nyatakan barang, kuantiti dan masa diperlukan.'],
+    ['#pGo', '', 'Ada kemahiran? Kongsikan 🛠️|Jiran mungkin perlukan anda 🤍', 'Orang tidak tahu anda menawarkan servis.', 'Kemahiran yang tersimpan tidak membawa hasil.', 'Isi maklumat servis dengan jujur untuk semakan.'],
+    ['#iGo', '', 'Orang nak tahu apa yang anda tawarkan ✨|Lengkapkan sebelum pelanggan tertanya 😊', 'Maklumat yang kurang membuat orang ragu.', 'Soalan berulang memakan masa anda.', 'Isi nama, harga dan penerangan yang jelas.'],
+    ['#msv', '', 'Menu yang jelas buat orang lapar 🍲|Tunjukkan air tangan anda ✨', 'Tanpa nama, harga dan gambar, pelanggan sukar memilih.', 'Mereka mungkin tutup app tanpa memesan.', 'Isi nama, harga dan gambar sebenar produk.'],
+    ['#ssave', '', 'Kedai anda mudah dijumpai? 📍|Kemas kedai sekejap ✨', 'Tetapan yang lama boleh mengelirukan pelanggan dan rider.', 'Pesanan boleh tersasar atau tidak jadi.', 'Semak maklumat kedai anda.'],
+    ['#sgGo', '', 'Ada menu baharu hari ini? 📣|Pelanggan setia mahu tahu 🤍', 'Mereka tidak tahu apa yang anda masak hari ini.', 'Makanan sedap boleh tinggal tidak terjual.', 'Tulis pendek dan jujur.'],
+    ['#cpGo', '', 'Nak pelanggan datang lagi? 🎟️|Hargai pelanggan setia 🤍', 'Pelanggan lama mudah terlupa tanpa sebab untuk kembali.', 'Setiap kali perlu mencari pelanggan baharu.', 'Tetapkan ganjaran yang anda mampu tunaikan.'],
+    ['#bzSv', '', 'Gerai anda di mana? 🏮|Biar orang jumpa gerai anda 📍', 'Orang tidak tahu tapak dan juadah anda.', 'Juadah boleh berbaki di hujung hari.', 'Isi tapak gerai dan juadah.'],
+    ['#wtSave', '', 'Bila kedai anda buka? ⏰|Elak pelanggan kecewa 🤍', 'Waktu yang tidak tepat membuat orang memesan ketika anda tiada.', 'Pesanan ditolak mengecewakan kedua-dua pihak.', 'Tetapkan waktu buka dan hari cuti sebenar.'],
+    ['#mpSv', '', 'Pelanggan jauh pun nak merasa 📦|Nak pos ke tempat lain? ✉️', 'Tanpa tetapan pos, mereka tidak boleh memesan secara pos.', 'Permintaan dari jauh boleh terlepas.', 'Isi tetapan pos dengan teliti.'],
+    ['#tkGo', '', 'Kedai anda boleh bantu jiran 🤝|Ada ruang simpan parcel? 📦', 'Ramai tiada di rumah ketika barang sampai.', 'Penghantaran boleh tergendala.', 'Isi maklumat untuk memohon jadi Titik Ambil.'],
+    ['#bGo', '', 'Nak jual banyak sekali gus? 👥|Ajak jiran beli bersama 🤍', 'Tawaran belum wujud untuk disertai.', 'Stok lebih boleh tinggal begitu sahaja.', 'Tetapkan barang, sasaran dan tempoh yang anda mampu penuhi.'],
+    ['#vdGo', '', 'Video anda dah siap? 🎬|Tunjukkan hasil anda ✨', 'Video belum boleh disemak selagi belum dihantar.', 'Usaha merakam tinggal dalam telefon sahaja.', 'Tampal pautan video yang betul.'],
+    ['#ulGo', '', 'Selalu terlupa sampai lapar? ⏰|Nak diingatkan? 🤍', 'Hari sibuk membuat masa makan terlepas.', 'Bila teringat, pilihan sudah tinggal sikit.', 'Pilih masa peringatan.'],
+    ['#cbSave', '', 'Penat pilih semula setiap kali? 🍱|Simpan set kegemaran ✨', 'Pilihan sama perlu dicari berulang kali.', 'Masa rehat habis untuk memilih.', 'Namakan set anda.'],
+    ['#go', 'ulasan', 'Nak pelanggan tinggalkan ulasan? ⭐|Mudahkan mereka memberi kata 🤍', 'Pelanggan malas mencari halaman ulasan.', 'Kedai bagus kekal dengan sedikit ulasan.', 'Isi maklumat kedai untuk jana pelekat QR.']
+  ];
+  var HK = {};
+  function borang(root) {
+    if (ADM || EN) return;
+    BORANG.forEach(function (B, i) {
+      if (B[1] && !new RegExp('/' + B[1] + '(\\.html)?$').test(location.pathname)) return;
+      var b = (root || d).querySelector(B[0]); if (!b) return;
+      var f = 'input:not([type=hidden]),textarea,select', c = B[6] && d.querySelector(B[6]);
+      if (!c || !c.querySelector(f)) c = b.parentElement;
+      while (c && c !== d.body && !c.querySelector(f)) c = c.parentElement;
+      if (!c || c === d.body || c.querySelector(':scope [data-bk="' + i + '"]')) return;
+      var m = c.querySelector(f); while (m && m.parentElement !== c) m = m.parentElement; if (!m) return;
+      while (m.previousElementSibling && m.previousElementSibling.tagName === 'LABEL') m = m.previousElementSibling;
+      var mk = function (n, x, st) { var e = d.createElement(n); e.textContent = x; e.style.cssText = st || ''; return e; };
+      var w = mk('div', '', 'display:block;width:100%;flex-basis:100%;grid-column:1/-1;box-sizing:border-box;margin:4px 0 12px;padding:4px 12px 10px;background:#FFF6F3;border:1px solid #f3c3b5;border-radius:14px;color:#2b1016;font:14px/1.45 system-ui,sans-serif;text-align:left'); w.setAttribute('data-bk', i);
+      var H = B[2].split('|'), laci = mk('details', ''), sm = mk('summary', HK[i] || (HK[i] = pick('bh' + i, H)), 'cursor:pointer;min-height:44px;padding-top:11px;box-sizing:border-box;font-weight:800;font-size:15px');
+      laci.appendChild(sm); laci.appendChild(mk('div', B[3] + ' ' + B[4] + ' ' + pick('rasa', RASA), 'padding:2px 0 6px;color:#55414a'));
+      var label = String(b.textContent || '').replace(/\s+/g, ' ').trim();
+      w.appendChild(laci); w.appendChild(mk('div', B[5] + (label && label.length <= 48 ? ' Kemudian tekan “' + label + '”.' : '')));
+      c.insertBefore(w, m);
+    });
+  }
+
   /* ---------- 3) Sapaan log masuk & daftar ---------- */
   var peranan = /vendor/.test(location.pathname) ? 'v' : /rider/.test(location.pathname) ? 'r' : '';
   var SAMBUT = {
@@ -324,18 +388,18 @@
   }
   var tm = 0;
   function mula() {
-    sambut(); kosong();
+    sambut(); kosong(); borang();
     new MutationObserver(function (ms) {
       ms.forEach(function (m) {
         var el = m.type === 'characterData' ? m.target.parentElement : m.target;
         toast(el); if (el && el.closest) toast(el.closest(TOAST)); sebaris(el);
         [].forEach.call(m.addedNodes || [], function (x) { if (x.nodeType === 1) { toast(x); [].forEach.call(x.querySelectorAll ? x.querySelectorAll(TOAST) : [], toast); } });
       });
-      clearTimeout(tm); tm = setTimeout(function () { sambut(); kosong(); }, 300);
+      clearTimeout(tm); tm = setTimeout(function () { sambut(); kosong(); borang(); }, 300);
     }).observe(d.body, { childList: true, subtree: true, characterData: true });
   }
   if (d.body) mula(); else d.addEventListener('DOMContentLoaded', mula);
-  g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN, jaya: jaya, kisahJaya: kisahJaya, JAYA: JAYA, JAYA_EN: JAYA_EN, jenisKosong: jenisKosong, KOSONG: KOSONG, KOSONG_EN: KOSONG_EN };
+  g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN, jaya: jaya, kisahJaya: kisahJaya, JAYA: JAYA, JAYA_EN: JAYA_EN, jenisKosong: jenisKosong, KOSONG: KOSONG, KOSONG_EN: KOSONG_EN, BORANG: BORANG };
 })(window, document);
 
 /* 📍 Bantuan kebenaran: bila lokasi / notifikasi ditolak atau disekat (cth. bulatan app lain terapung di Android),

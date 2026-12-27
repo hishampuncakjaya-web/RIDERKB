@@ -52,3 +52,9 @@ test('skrin kosong: senarai sebenar dikelaskan, Admin & label pendek tidak disen
   for (const k in M.KOSONG) { const o = M.KOSONG[k]; for (const f of ['h', 'p', 'a', 'r', 's', 'b']) A.ok(o[f] && o[f].length, k + f); const g = o.b[1]; A.ok(/^(kongsi|wa|#\w+)$/.test(g) || fs.existsSync(R + '/' + g), g); }
   A.ok(!/komisen|markup|\d+ ?%|RM\d/.test(JSON.stringify([M.KOSONG, M.KOSONG_EN])));
 });
+test('borang: setiap butang wujud dalam app, ayat lengkap, tiada janji wang', () => {
+  const src = fs.readdirSync(R).filter(f => /\.(html|js)$/.test(f) && f !== 'mrk-lembut.js').map(f => fs.readFileSync(R + '/' + f, 'utf8')).join('\n');
+  A.ok(M.BORANG.length >= 35);
+  for (const b of M.BORANG) { A.ok(src.includes('id="' + b[0].slice(1) + '"') || src.includes("id='" + b[0].slice(1) + "'") || src.includes(".id='" + b[0].slice(1) + "'"), b[0]); A.ok(b.length === 6 || b.length === 7); for (const x of b.slice(2)) A.ok(x, b[0]); A.ok(b[2].includes('|'), b[0]); if (b[1]) A.ok(fs.existsSync(R + '/' + b[1] + '.html')); }
+  A.ok(!/komisen|markup|\d+ ?%|RM\d|dijamin|pasti untung/i.test(JSON.stringify(M.BORANG)));
+});
