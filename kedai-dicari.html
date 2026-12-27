@@ -228,16 +228,16 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       'If you are willing, we would love to welcome you to the MYRIDERKU family 😊\n👉 *Register here:* '+location.origin+'/vendor.html?src=jemput\nWishing you good health and a thriving business 🙏'].join('\n\n'); }
   function jdMsg(x){ var nm=x.name, p=function(a){ return a[Math.floor(Math.random()*a.length)]; }, kenal=$('jdK')&&$('jdK').checked, K=JDK[jdJenis(x.cat,x.jenis)], brg=K.b;   // rawak setiap kali
     if(bhs==='en') return jdEn(x,p,kenal);
-    /* Lembut, sopan, kekeluargaan: Hook → Problem → Agitate → Relatable → Solution → CTA (satu perenggan setiap satu) */
+    /* Gaya pilihan Pengasas (ringkas, mesra, semua agama): Hook → Problem → Agitate → Relatable → Solution → CTA */
     var ic={makan:'🍛',farmasi:'💊',runcit:'🛒',pakaian:'👗',gajet:'📱',perkakasan:'🔧',bunga:'💐'}[jdJenis(x.cat,x.jenis)]||'🛍️', vd=ROLE==='vendor'&&VN;
-    var siapa=vd?' Saya dari '+VN+', jiran perniagaan yang telah menyertai MYRIDERKU.':kenal?' Saya salah seorang pelanggan kedai ini.':'';
-    return [p(['Salam sejahtera','Hai, salam sejahtera'])+' Tuan/Puan '+nm+' 😊'+siapa,
-      ic+' *'+p(['Pernahkah terfikir, '+brg+' dari kedai ini boleh sampai ke rumah jiran-jiran kita?','Bagaimana kalau jiran-jiran dapat menikmati '+brg+' dari kedai ini tanpa perlu keluar rumah?'])+'* 🤍',   // Hook
+    var siapa=vd?'Saya dari '+VN+', jiran perniagaan yang dah sertai MYRIDERKU.':kenal?'Saya pelanggan '+nm+'.':'Saya orang sekitar kawasan '+nm+'.';
+    return [p(['Salam sejahtera 🙂 ','Hai, salam sejahtera 😊 '])+siapa,
+      ic+' *'+p(['Pernah terfikir, '+brg+' dari '+nm+' boleh sampai terus ke rumah pelanggan?','Macam mana kalau '+brg+' dari '+nm+' boleh sampai terus ke pintu jiran-jiran?'])+'*',   // Hook
       p(K.pr),   // Problem
       p(K.ag),   // Agitate
-      p(['Kami faham, hari yang sibuk memang tidak dapat dielakkan. Ia bukan salah sesiapa 🤍','Kita semua pernah melaluinya. Ia bukan salah sesiapa 🤍']),   // Relatable
-      'Izinkan *MYRIDERKU* membantu, seperti jiran membantu jiran. MYRIDERKU ialah app pesanan dan penghantaran:\n1️⃣ Pelanggan memilih '+brg+' di telefon\n2️⃣ Tuan/Puan menerima pesanan dan menyediakannya\n3️⃣ Rider tempatan mengambil dan menghantar ke rumah pelanggan 🛵\nPendaftaran kedai adalah percuma.',   // Solution
-      'Jika sudi, kami alu-alukan Tuan/Puan menyertai keluarga MYRIDERKU 😊\n👉 *Daftar di sini:* '+location.origin+'/vendor.html?src=jemput\nSemoga Tuan/Puan sihat sentiasa dan kedai terus maju 🙏'].join('\n\n'); }   // CTA
+      p(['Ramai antara kita pernah rasa macam tu. Bukan salah sesiapa 🤍','Kita semua pernah lalui hari yang sibuk begitu 🤍']),   // Relatable
+      'Ada *MYRIDERKU*, rider tempatan kita. Pelanggan order dalam app, rider ambil di kedai dan hantar ke rumah mereka 🛵 Pendaftaran kedai percuma.',   // Solution
+      p(['Kalau '+nm+' sudi sertai, senang saya & pelanggan lain nak order 😊','Kalau sudi sertai, ramai jiran boleh order dengan mudah 😊'])+'\n👉 *Daftar percuma:* '+location.origin+'/vendor.html?src=jemput\nSemoga kedai makin maju 🙏'].join('\n\n'); }   // CTA
   function jdDraw(){ $('jdL').innerHTML=JD.length?JD.map(function(x,i){ var b=[];
       if(x.wa) b.push('<a class="btn" data-j="'+i+'" data-v="wa" href="https://wa.me/'+esc(x.wa)+'?text='+encodeURIComponent(jdMsg(x))+'" target="_blank" rel="noopener">🟢 WhatsApp</a>');
       if(x.tel) b.push('<a class="btn gh" data-j="'+i+'" data-v="tel" href="tel:'+esc(x.tel)+'">📞 Call</a>');
