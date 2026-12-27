@@ -161,7 +161,7 @@ const FEATURES = [
     needs: 'Ditolak sebelum bayaran/stok/baucar ditempah. Tempahan berjadual tidak terjejas. Pesanan yang Rider sudah ambil tidak dikira.' },
   { k: 'tagMakanan', label: '🏷️ Tag Makanan & Penapis (Halal pengakuan Vendor, Pedas, Vegetarian, Tanpa Kacang, Sesuai Kanak-kanak)', built: true, def: false,
     needs: 'Tag ialah pengakuan Vendor sendiri (bukan pensijilan MYRIDERKU).' },
-  { k: 'tanyaKedai', label: '🔔 Tanya Kedai (pesanan belum diterima: pelanggan ingatkan kedai; selepas 10 minit Call/WhatsApp jika Vendor setuju)', built: true, def: false,
+  { k: 'tanyaKedai', label: '🔔 Tanya Kedai (pesanan belum diterima: pelanggan ingatkan kedai; selepas 5 minit Call/WhatsApp jika Vendor setuju)', built: true, def: false,
     needs: 'Vendor hidupkan sendiri persetujuan dihubungi. Notifikasi Telefon (pushTelefon) diperlukan untuk Ingatkan. Harga, komisen & wallet tidak berubah.' },
   { k: 'resitRasmi', label: '🧾 Resit Pesanan Rasmi (pelanggan muat turun / cetak / kongsi resit pesanan kedai yang selesai)', built: true, def: false,
     needs: 'Hanya jumlah yang pelanggan bayar dipaparkan; tiada pecahan dalaman syarikat.' },

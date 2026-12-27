@@ -1,8 +1,8 @@
-/* 🔔 Tanya Kedai: pesanan kedai belum diterima → pelanggan boleh Ingatkan (push kepada Vendor), dan selepas 10 minit
+/* 🔔 Tanya Kedai: pesanan kedai belum diterima → pelanggan boleh Ingatkan (push kepada Vendor), dan selepas 5 minit
    boleh Call/WhatsApp JIKA Vendor setuju. Nombor hanya diberi kepada pemilik pesanan yang masih menunggu.
    Tidak menyentuh harga, komisen, wallet atau bayaran. Suis Admin `tanyaKedai` (lalai MATI). */
 const { HttpsError } = require('firebase-functions/v2/https');
-const MIN = 60000, INGAT_DARI = 5 * MIN, TELEFON_DARI = 10 * MIN, SELA = 4 * MIN, HAD = 3;
+const MIN = 60000, INGAT_DARI = 5 * MIN, TELEFON_DARI = 5 * MIN, SELA = 4 * MIN, HAD = 3;
 
 module.exports = (db, requireAuth, feat, push) => {
   const val = async (p) => (await db.ref(p).once('value')).val();
