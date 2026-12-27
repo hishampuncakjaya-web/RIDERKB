@@ -18,7 +18,7 @@
     + 'a.lc-i,a.lc-i:visited,.lc-i span{color:#0F1B3D!important;font-weight:600!important}.lc-i .lc-g{color:#fff!important;font-weight:800!important}.lc-i:active{background:#F1F5F9}.lc-i .lc-e{width:36px;height:36px;border-radius:11px;background:#FEF2F2;display:grid;place-items:center;font-size:18px;flex:none}'
     + '.lc-i .lc-g{margin-left:auto;background:#DC2626;color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px}'
     + '.lc-i.soon{opacity:.55}.lc-i.soon .lc-g{background:#64748B}'
-    + 'body.lc-on .mrp-fab{display:none!important}';
+    + 'body.lc-open .mrp-fab,body:has(#mrkSemak) .mrp-fab{display:none!important}';
   var st, ov, p, opts, isOpen = false;
   function build() {
     if (!st) { st = d.createElement('style'); st.textContent = css; d.head.appendChild(st); }
