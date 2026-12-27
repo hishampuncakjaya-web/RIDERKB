@@ -61,33 +61,19 @@
   var img = function (src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); };
   var qrLib = function () { return g.qrcode ? Promise.resolve() : new Promise(function (ok) { var s = d.createElement('script'); s.src = '/qrcode.js'; s.onload = s.onerror = function () { ok(); }; d.head.appendChild(s); }); };
   function card() {
-    css(); var v = V();
+    var v = V(), kad = g.MRKKadSedia ? g.MRKKadSedia() : Promise.reject();
     var urlP = v && v.pembimbingDashboard ? v.pembimbingDashboard().then(function (r) { return r && r.data && r.data.url || null; }).catch(function () { return null; }) : Promise.resolve(null);
-    return Promise.all([board ? Promise.resolve(board) : load(), urlP, img('/myriderku-logo-w.png'), qrLib()]).then(function (r) {
-      var b = r[0] || {}, me = b.me || {}, url = r[1], logo = r[2], W = 1080, H = 1350, c = d.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), F = ' system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-      var gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#0F1B3D'); gr.addColorStop(.55, '#3B1D6E'); gr.addColorStop(1, '#D3122A'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-      x.globalAlpha = .08; x.fillStyle = '#fff'; for (var i = 0; i < 12; i++) { x.beginPath(); x.arc((i * 211) % W, (i * 337) % H, 60 + (i % 4) * 40, 0, 7); x.fill(); } x.globalAlpha = 1;
-      if (logo) { var lw = 520, lh = lw * logo.height / logo.width; x.drawImage(logo, (W - lw) / 2, 80, lw, lh); }
-      x.textAlign = 'center'; x.fillStyle = '#FFD166'; x.font = '900 46px' + F; x.fillText('Saya bangga sokong kedai & rider tempatan 💪', W / 2, 270);
-      var tr = me.tier || {}; x.fillStyle = '#fff'; x.font = '900 120px' + F; x.fillText((tr.icon || '🥉') + ' ' + (tr.name || 'Gangsa'), W / 2, 430); x.font = '700 40px' + F; x.fillText((me.total || 0) + ' mata Liga Duta', W / 2, 495);
-      var st = [[me.clicks || 0, 'pautan dibuka'], [me.signups || 0, 'rakan mendaftar'], [me.orders || 0, 'pesanan'], [me.thanks || 0, 'kedai berterima kasih']];
-      st.forEach(function (s, k) { var cx = 150 + (k % 2) * 480, cy = 570 + Math.floor(k / 2) * 190; x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); if (x.roundRect) x.roundRect(cx - 30, cy, 450, 160, 28); else x.rect(cx - 30, cy, 450, 160); x.fill(); x.fillStyle = '#fff'; x.font = '900 72px' + F; x.fillText(String(s[0]), cx + 195, cy + 85); x.font = '700 32px' + F; x.fillStyle = '#FFE1D8'; x.fillText(s[1], cx + 195, cy + 132); });
-      x.fillStyle = '#fff'; x.font = '800 38px' + F; var sk = streak(); x.fillText(sk ? '🔥 Siri kongsi ' + sk + ' hari · minggu ini' : 'Minggu ini', W / 2, 990);
-      if (url && g.qrcode) { try { var q = g.qrcode(0, 'M'); q.addData(String(url)); q.make(); var m = q.getModuleCount(), qs = 230, cs = qs / (m + 4), qx = W / 2 - qs / 2, qy = 1030; x.fillStyle = '#fff'; x.fillRect(qx, qy, qs, qs); x.fillStyle = '#0F1B3D'; for (var a = 0; a < m; a++) for (var bb = 0; bb < m; bb++) if (q.isDark(a, bb)) x.fillRect(qx + (bb + 2) * cs, qy + (a + 2) * cs, Math.ceil(cs), Math.ceil(cs)); } catch (e) {} }
-      x.fillStyle = '#FFD166'; x.font = '800 34px' + F; x.fillText('Jom sertai MYRIDERKU — imbas QR', W / 2, 1310);
-      return new Promise(function (ok) { c.toBlob(function (bl) { ok({ bl: bl, url: url }); }, 'image/png'); });
-    }).then(function (o) {
-      if (!o.bl) return; var u = URL.createObjectURL(o.bl), f = null; try { f = new File([o.bl], 'myriderku-pencapaian.png', { type: 'image/png' }); } catch (e) {}
-      var can = !!(f && navigator.canShare && navigator.canShare({ files: [f] })), kap = 'Saya bangga sokong kedai & rider tempatan bersama MYRIDERKU 💪' + (o.url ? '\n👉 ' + o.url : '') + '\n\n#MYRIDERKU #SokongPeniagaTempatan #LigaDuta';
-      var ov = d.createElement('div'); ov.className = 'ks-ov'; ov.innerHTML = '<div class="ks-s"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🎨 Kad pencapaian anda</b><button type="button" data-x style="border:0;background:#F1F3F7;width:36px;height:36px;border-radius:12px">✕</button></div>'
-        + '<img src="' + u + '" alt="Kad pencapaian" style="width:100%;border-radius:16px;margin-top:10px">'
-        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' + (can ? '<button type="button" data-s style="padding:12px;border:0;border-radius:12px;background:#D3122A;color:#fff;font-weight:800">↗ Kongsi</button>' : '') + '<a data-d href="' + u + '" download="myriderku-pencapaian.png" style="padding:12px;border-radius:12px;border:1.5px solid #0F1B3D;color:#0F1B3D;font-weight:800;text-align:center;text-decoration:none' + (can ? '' : ';grid-column:1/-1') + '">⬇ Simpan</a></div>'
-        + '<p data-m style="font-size:12.5px;color:#55607A;margin:8px 0 0">Data sebenar daripada Liga Duta minggu ini. Kapsyen disalin automatik bila Kongsi.</p></div>';
-      d.body.appendChild(ov);
-      var close = function () { ov.remove(); URL.revokeObjectURL(u); }, cp = function () { try { navigator.clipboard.writeText(kap).catch(function () {}); } catch (e) {} ov.querySelector('[data-m]').textContent = '✔ Kapsyen disalin — tampal di ruangan kapsyen.'; shared(); };
-      ov.querySelector('[data-x]').onclick = close; ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
-      ov.querySelector('[data-d]').addEventListener('click', cp);
-      if (can) ov.querySelector('[data-s]').onclick = function () { cp(); navigator.share({ files: [f], text: kap }).catch(function () {}); };
+    return Promise.all([kad, board ? Promise.resolve(board) : load().catch(function () { return null; }), urlP]).then(function (r) {
+      var b = r[1] || {}, me = b.me || {}, n = function (x, t) { return x ? Number(x).toLocaleString('ms-MY') + ' ' + t : ''; }, sk = streak(), u = null;
+      try { u = firebase.app(role0 === 'rider' || role0 === 'vendor' ? role0 : '[DEFAULT]').auth().currentUser; } catch (e) {}   // nama akaun peranan ini sahaja
+      // angka sebenar sahaja; yang masih sifar tidak dipaparkan
+      var td = [n(me.orders, 'pesanan dibantu'), n(me.signups, 'rakan mendaftar'), n(me.thanks, 'terima kasih kedai'), n(me.clicks, 'pautan dibuka'), sk > 1 ? 'Siri ' + sk + ' hari' : ''].filter(Boolean).slice(0, 3);
+      if (!td.length) td = ['Kedai tempatan', 'Rider tempatan', 'Kawasan kita'];
+      var tier = me.total && me.tier && me.tier.name, jenis = role0 === 'rider' ? 'rider' : role0 === 'vendor' ? 'kedai' : 'pelanggan';
+      r[0].tunjuk({ jenis: jenis, url: r[2] || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/, 'myriderku.com') + '/', fail: 'myriderku-pencapaian', lepasKongsi: shared,
+        tajuk: 'Kawasan kita lebih baik kerana anda. 🏆', sub: 'Setiap perkongsian anda membantu peniaga dan rider kecil dikenali. Tidak ramai yang ambil masa untuk berbuat begini, dan kami menghargainya. 🤍',
+        kad: { tema: 'ungu', reben: tier ? 'Duta ' + tier : 'Wira Tempatan', nama: (u && u.displayName) || 'Penyokong Tempatan', orang: true, tag: 'Saya pilih untuk bantu kawasan sendiri', angka: me.total ? Number(me.total).toLocaleString('ms-MY') : null, unit: 'mata minggu ini', ikon: '🤝', tanda: td },
+        bangga: ['🏆 *Saya bangga berdiri bersama peniaga dan rider kawasan sendiri.*', '🤝 *Saya pilih untuk bantu orang kita, bukan sekadar menonton.*', '💪 *Kecil sahaja yang saya buat, tapi saya bangga: kedai dan rider tempatan makin dikenali.*'] });
     }).catch(function () {});
   }
 

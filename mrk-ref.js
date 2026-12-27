@@ -33,6 +33,10 @@
     untuk: function (uid) { var x = baca(); return x.u === uid ? x.c || '' : ''; },
     lupa: function (r) { if ((baca().r || 'customer') === (r || 'customer')) try { localStorage.removeItem(K); } catch (e) {} } };
 
+  /* 🏆 Enjin kad dimuat bila perlu sahaja */
+  var kadP = null;
+  g.MRKKadSedia = function () { return kadP || (kadP = new Promise(function (ok, tak) { if (g.MRKKad) return ok(g.MRKKad); var s = d.createElement('script'); s.src = '/mrk-kad.js?v=1'; s.onload = function () { g.MRKKad ? ok(g.MRKKad) : tak(new Error('kad')); }; s.onerror = function () { kadP = null; s.remove(); tak(new Error('kad')); }; d.head.appendChild(s); })); };
+
   // Tangkap kod orang yang menjemput di mana-mana halaman (dituntut selepas log masuk)
   try { var m = /[?&]ref=([A-Za-z0-9]{4,16})/.exec(location.search); if (m && !admin) localStorage.setItem('mrk_ref', m[1].toUpperCase()); } catch (e) {}
 

@@ -45,7 +45,8 @@
     var url = o.code && W.MRKKadQR ? W.MRKKadQR.link(o, cur) : location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/qr.html?t=' + cur;
     var img = '';
     try { var q = W.qrcode(0, 'M'); q.addData(url); q.make(); img = q.createDataURL(10, 2); } catch (e) {}
-    var msg = t.h + ' ' + t.s.replace(/^Tunjuk QR ini kepada pemilik kedai\. |^Biar mereka imbas QR ini untuk /, '') + '\n' + url;
+    if (!W.MRKKad && W.MRKKadSedia) W.MRKKadSedia().then(function () { draw(); }, function () {});
+    var msg = W.MRKKad ? W.MRKKad.ayat(W.MRKKad.kisah({ v: 'kedai', c: 'pelanggan', r: 'rider' }[cur] || 'pelanggan'), url) : t.h + ' ' + t.s.replace(/^Tunjuk QR ini kepada pemilik kedai\. |^Biar mereka imbas QR ini untuk /, '') + '\n' + url;
     S.querySelector('.bd').innerHTML = '<h2>' + t.ic + ' ' + t.h + '</h2><p>' + t.s + '</p>'
       + '<div class="qr">' + (img ? '<img alt="QR jemputan ' + t.n + '" src="' + img + '">' : '…') + '</div>'
       + (o.code ? '<div class="kd">Kod jemputan anda: <b>' + String(o.code).replace(/[^A-Za-z0-9]/g, '') + '</b></div>' : '<div class="kd">Log masuk supaya jemputan direkod atas nama anda 🤍</div>')

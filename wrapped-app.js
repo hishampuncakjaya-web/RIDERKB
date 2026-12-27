@@ -38,33 +38,28 @@
   }
   /* Kad PNG 1080×1350 (tanpa wang) */
   function card() {
-    var d = D, c = document.createElement('canvas'); c.width = 1080; c.height = 1350; var x = c.getContext('2d');
-    var g = x.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, '#D3122A'); g.addColorStop(.55, '#7A0A16'); g.addColorStop(1, '#14060B'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
-    x.fillStyle = 'rgba(255,255,255,.08)'; x.beginPath(); x.arc(960, 120, 300, 0, 7); x.fill(); x.beginPath(); x.arc(80, 1300, 240, 0, 7); x.fill();
-    var F = 'Inter,system-ui,sans-serif'; x.fillStyle = '#fff'; x.font = '900 46px ' + F; x.fillText('MYRIDERKU', 80, 120);
-    x.fillStyle = '#FFD166'; x.font = '900 40px ' + F; x.fillText('WRAPPED ' + d.year, 80, 180);
-    x.fillStyle = '#fff'; x.font = '800 52px ' + F; x.fillText(d.name ? d.name : (d.role === 'vendor' ? 'Kedai saya' : 'Saya'), 80, 290);
-    var big = d.total, lab = d.role === 'rider' ? 'penghantaran selesai' : 'pesanan selesai';
-    x.font = '900 230px ' + F; x.fillText(String(big), 80, 540); x.font = '700 46px ' + F; x.fillStyle = '#FFE1D8'; x.fillText(lab, 80, 610);
-    var lines = [];
-    if (d.role === 'customer') { if (d.vendors) lines.push('🤝 ' + d.vendors + ' peniaga tempatan disokong'); if (d.topShops && d.topShops[0]) lines.push('🏪 Kegemaran: ' + d.topShops[0].n); if (d.topItem) lines.push('🍽️ ' + d.topItem.n); }
-    else if (d.role === 'rider') { lines.push('🙌 ' + d.customers + ' pelanggan dibantu'); if (d.km) lines.push('🛵 ~' + d.km + ' km dihantar'); if (d.rating) lines.push('★ ' + d.rating.avg + ' penilaian purata'); }
-    else { lines.push('💛 ' + d.customers + ' pelanggan · ' + d.repeat + ' setia'); if (d.topItems && d.topItems[0]) lines.push('🔥 Terlaris: ' + d.topItems[0].n); if (d.rating) lines.push('★ ' + d.rating.avg + ' penilaian purata'); }
-    if (d.bestMonth) lines.push('📅 Paling aktif: ' + d.bestMonth.m);
-    if (d.persona) lines.push(d.persona.n);
-    x.fillStyle = '#fff'; x.font = '700 44px ' + F;
-    lines.slice(0, 5).forEach(function (t, i) { var s = t.length > 34 ? t.slice(0, 33) + '…' : t; x.fillText(s, 80, 740 + i * 82); });
-    x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(80, 1170, 920, 2);
-    x.fillStyle = '#FFE1D8'; x.font = '600 34px ' + F; x.fillText('Penghantaran & kedai tempatan Kelantan', 80, 1235); x.fillStyle = '#FFD166'; x.font = '800 36px ' + F; x.fillText('myriderku.com', 80, 1290);
-    c.toBlob(function (b) {
+    var d = D, big = d.total, chips = [], url0 = location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/, 'myriderku.com') + (d.role === 'rider' ? '/rider.html' : d.role === 'vendor' ? '/vendor.html' : '/');
+    if (d.role === 'customer') { if (d.vendors) chips.push(d.vendors + ' kedai disokong'); if (d.topShops && d.topShops[0]) chips.push('❤ ' + d.topShops[0].n); }
+    else if (d.role === 'rider') { if (d.customers) chips.push(d.customers + ' pelanggan dibantu'); if (d.km) chips.push('~' + d.km + ' km dihantar'); if (d.rating) chips.push(d.rating.avg + ' bintang'); }
+    else { if (d.customers) chips.push(d.customers + ' pelanggan'); if (d.repeat) chips.push(d.repeat + ' pelanggan setia'); if (d.rating) chips.push(d.rating.avg + ' bintang'); }
+    if (d.bestMonth && chips.length < 3) chips.push('Terbaik: ' + d.bestMonth.m);
+    chips = chips.map(function (t) { return t.length > 24 ? t.slice(0, 23) + '…' : t; });
+    if (!window.MRKKadSedia) return;
+    MRKKadSedia().then(function (K) {
+      var ks = K.kisah(d.role === 'rider' ? 'rider' : d.role === 'vendor' ? 'kedai' : 'pelanggan'), bg = '✨ *Setahun saya bersama kedai & rider tempatan:* ' + n(big) + (d.role === 'rider' ? ' penghantaran selesai' : ' pesanan selesai') + ' di MYRIDERKU tahun ' + d.year + '. Saya bangga!';
+      return K.lukis({ tema: d.role === 'rider' ? 'merah' : d.role === 'vendor' ? 'hijau' : 'jingga', reben: 'Wrapped ' + d.year, nama: d.name || (d.role === 'vendor' ? 'Kedai saya' : 'Penyokong Tempatan'), orang: d.role !== 'vendor', tag: 'Setahun, dan setiap satu bermakna', angka: n(big), unit: d.role === 'rider' ? 'penghantaran' : 'pesanan selesai', tanda: chips, kisah: ks, url: url0 })
+        .then(function (c) { siap(c, K.ayat(ks, url0, bg)); });
+    }).catch(function () { toast('Kad belum dapat disediakan. Cuba sekali lagi ya 🤍'); });
+    function siap(c, txt) { c.toBlob(function (b) {
       if (!b) return; var url = URL.createObjectURL(b), img = $('#wrImg'); if (img) img.src = url;
-      var f = new File([b], 'myriderku-wrapped-' + d.year + '.png', { type: 'image/png' }), txt = 'Setahun bersama kedai & rider tempatan — ini MYRIDERKU Wrapped ' + d.year + ' saya 💛\nRamai tak sedar berapa banyak sokongan kita beri kepada peniaga sekitar. Bila tengok, rasa bangga!\nDi MYRIDERKU, setiap pesanan menyokong kedai & rider kawasan sendiri.\n👉 Jom cuba & tengok Wrapped anda tahun depan: ' + location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/';
+      var f = new File([b], 'myriderku-wrapped-' + d.year + '.png', { type: 'image/png' });
+      if (!$('#wrShare')) return;
       $('#wrShare').onclick = function () {
         if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: txt }).catch(function () {});
         else { open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); toast('Simpan kad dahulu, kemudian lampirkan di WhatsApp.'); }
       };
       $('#wrDl').onclick = function () { var a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); };
-    }, 'image/png');
+    }, 'image/png'); }
   }
   function msg(h) { root.innerHTML = '<div class="wr-top"><span>MYRIDERKU</span><a href="' + BACK + '">✕ Tutup</a></div><section class="wr-s g1" style="margin-top:14px">' + h + '</section>'; }
   function start() {

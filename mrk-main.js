@@ -187,7 +187,8 @@
     call('cabar', { game: game }).then(function (r) {
       var ab = String((window.RKB_CFG && RKB_CFG.apiUrl) || '').replace(/\/$/, ''), url = ab ? ab + '/api/req/cabarPage?k=' + r.kod : base() + 'main.html?c=' + r.kod;
       var text = ayat(fmt(r.skor), r.game);
-      if (window.MRPro && MRPro.shareCard) MRPro.shareCard({ theme: 'rawak', kicker: '⚔️ CABAR KAWAN', title: fmt(r.skor) + ' mata', body: 'Saya cabar anda dalam ' + r.game + '. Rasa boleh kalahkan? 😎 Imbas & main 30 saat — tak perlu daftar dulu.', qr: true, linkUrl: url, shareText: text });
+      if (window.MRKKadSedia) MRKKadSedia().then(function (K) { K.tunjuk({ jenis: 'main', url: url, fail: 'cabar-kawan', tajuk: 'Skor ini milik anda. Siapa berani? 🏆', sub: 'Kongsikan kepada kawan yang dah lama tak bersembang. Satu cabaran kecil boleh rapatkan semula. 🤍',
+        kad: { tema: 'biru', reben: 'Cabar Kawan', nama: r.game, tag: 'Boleh kalahkan skor ini?', angka: fmt(r.skor), unit: 'mata', tanda: ['30 saat', 'Terus main', 'Tanpa daftar dulu'] }, bangga: ['⚔️ *' + fmt(r.skor) + ' mata dalam ' + r.game + '!* Saya cabar anda.', '🔥 *Rekod saya: ' + fmt(r.skor) + ' mata (' + r.game + ').* Boleh kalahkan?'] }); }, function () { MRPro.share({ title: 'Cabar Kawan', sheetTitle: 'Cabar Kawan', text: text, url: url }); });
       else if (window.MRPro && MRPro.share) MRPro.share({ title: 'Cabar Kawan', sheetTitle: 'Cabar Kawan', text: text, url: url });
       else if (navigator.share) navigator.share({ text: text, url: url }).catch(function () {});
     }).catch(function (e) { toast(msg(e)); });
@@ -205,7 +206,7 @@
     if (b.dataset.gb) return call('gengBuat', { nama: d.getElementById('gNm').value }).then(function (r) { conf(); toast('👥 Geng ' + r.nama + ' dibuat! Kod: ' + r.kod); refresh(); }).catch(function (e2) { toast(msg(e2)); });
     if (b.dataset.gm) return call('gengMasuk', { kod: d.getElementById('gKd').value }).then(function (r) { toast('👥 Selamat datang ke ' + r.nama + '!'); refresh(); }).catch(function (e2) { toast(msg(e2)); });
     if (b.dataset.gk) { if (!confirm('Keluar dari geng ini?')) return; return call('gengKeluar').then(refresh).catch(function (e2) { toast(msg(e2)); }); }
-    if (b.dataset.gs) { var g = S.st.geng, u = base() + 'main.html?g=' + g.kod; return MRPro && MRPro.share ? MRPro.share({ title: 'Geng', sheetTitle: 'Ajak ke Geng', text: '👥 Jom masuk geng "' + g.nama + '" di MYRIDERKU! Kod: ' + g.kod + '. Kita naik Liga Mingguan sama-sama 🏆', url: u }) : null; }
+    if (b.dataset.gs) { var g = S.st.geng, u = base() + 'main.html?g=' + g.kod; return MRPro && MRPro.share ? MRPro.share({ title: 'Geng', sheetTitle: 'Ajak ke Geng', text: 'Rindu bersembang dan gelak sama-sama? 🤍\nMasing-masing makin sibuk, group pun makin sunyi. Kita semua rasa begitu.\n👥 Jom masuk geng "' + g.nama + '" di MYRIDERKU, kita naik Liga Mingguan bersama 🏆\n👉 Kod: ' + g.kod, url: u }) : null; }
   });
 
   function refresh() {

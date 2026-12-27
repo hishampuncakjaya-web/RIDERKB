@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ms"><head>
-<meta charset="utf-8"><script src="mrk-ref.js?v=1"></script><script src="mrk-lancar.js?v=8"></script><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/bot\b|crawl|spider|slurp|google-inspection|lighthouse/i.test(navigator.userAgent)/*enjin carian: kekal di alamat rasmi (canonical)*/||/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><script src="mrk-ref.js?v=2"></script><script src="mrk-lancar.js?v=8"></script><script>/* Setiap app (Customer/Rider/Vendor/Admin) ada folder sendiri supaya keempat-empat boleh dipasang serentak di telefon. */(function(){var m={customer:'c','customer-shop':'c','customer-track':'c',akaun:'c',shop:'c',track:'c',rider:'r',vendor:'v',admin:'a','admin-pro':'a'},p=location.pathname,f=p.split('/').pop()||'',k=f.replace(/\.html$/,'');if(/bot\b|crawl|spider|slurp|google-inspection|lighthouse/i.test(navigator.userAgent)/*enjin carian: kekal di alamat rasmi (canonical)*/||/^(localhost|127\.|0\.0\.0\.0|\[)/.test(location.hostname)||location.protocol==='file:'||/\/(c|r|v|a)\/[^\/]*$/.test(p)||!m[k])return;location.replace(p.replace(/[^\/]*$/,'')+m[k]+'/'+f+location.search+location.hash);})();</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kedai Tempatan Kelantan: Makanan, Runcit &amp; Lagi | MYRIDERKU</title><meta name="description" content="Cari kedai jiran di Kota Bharu dan sekitar Kelantan: makanan, minuman, runcit. Pesan dalam app, rider tempatan hantar dan anda boleh jejak.">
 <link rel="canonical" href="https://myriderku.com/customer-shop.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="MYRIDERKU"><meta property="og:title" content="Kedai Tempatan Kelantan: Makanan, Runcit &amp; Lagi | MYRIDERKU"><meta property="og:description" content="Cari kedai jiran di Kota Bharu dan sekitar Kelantan: makanan, minuman, runcit. Pesan dalam app, rider tempatan hantar dan anda boleh jejak."><meta property="og:url" content="https://myriderku.com/customer-shop.html"><meta property="og:image" content="https://myriderku.com/og-kongsi.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -117,11 +117,11 @@ body{padding-bottom:90px}
 <script src="mrk-alert.js?v=5"></script>
 <script src="k1-pay.js?v=8"></script>
 <script src="mrk-loc.js?v=4"></script>
-<script src="mrk-grow.js?v=6"></script>
+<script src="mrk-grow.js?v=7"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=8"></script>
 <script src="mrk-waktu.js?v=3"></script><script src="mrk-standby.js?v=2"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-suara.js?v=1"></script><script src="mrk-lang.js?v=11"></script><script src="mrk-lang-app.js?v=4"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-peta.js?v=1"></script><script src="mrk-hidup.js?v=21"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-suara.js?v=1"></script><script src="mrk-lang.js?v=11"></script><script src="mrk-lang-app.js?v=4"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-peta.js?v=1"></script><script src="mrk-hidup.js?v=22"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -683,7 +683,7 @@ function grHtml(){ const g=GR.data; if(!g||g.v!==uid) return '';
   <div class="mut" style="margin-top:6px">Jumlah produk kumpulan: <b>${rm(g.total)}</b> · Satu penghantaran sahaja — caj Rider dikongsi ${n} orang (cth. RM${fee.toFixed(2)} ÷ ${n} ≈ RM${(fee/n).toFixed(2)} seorang untuk ${FREE_KM} km pertama).</div>
   ${g.st==='buka'?(g.host?`<div class="acts"><button class="btn sm" id="grShare" type="button">📤 Kongsi pautan</button><button class="btn gry sm" id="grRef" type="button">🔄 Muat semula</button><button class="btn sm" id="grClose" type="button">✅ Tutup & masukkan ke troli</button></div>`:`<div class="acts"><button class="btn sm" id="grSave" type="button">💾 Simpan pilihan saya</button><button class="btn gry sm" id="grRef" type="button">🔄 Muat semula</button></div><div class="mut">Pilih item di bawah, kemudian tekan Simpan. ${esc(g.hostName)} akan membuat satu pesanan untuk semua.</div>`):''}</div>` }
 function grBind(){
-  const sh=$('#grShare'); if(sh) sh.onclick=()=>{ const t='Jom Pesan Bersama dari '+(shop&&shop.name||'kedai ini')+' di MYRIDERKU — satu penghantaran, kongsi caj Rider! Pilih item anda di sini: '+grLink(); if(navigator.share) navigator.share({text:t}).catch(()=>{}); else open('https://wa.me/?text='+encodeURIComponent(t),'_blank') };
+  const sh=$('#grShare'); if(sh) sh.onclick=()=>{ const t='Lapar, tapi semua malas keluar? 😅\nMasing-masing pesan sendiri, caj hantar pun berganda. Lambat putuskan, waktu makan pun habis. Kita semua pernah lalui.\n👥 Jom Pesan Bersama dari '+(shop&&shop.name||'kedai ini')+' di MYRIDERKU: satu penghantaran, kongsi caj Rider.\n👉 Pilih item anda di sini: '+grLink(); if(navigator.share) navigator.share({text:t}).catch(()=>{}); else open('https://wa.me/?text='+encodeURIComponent(t),'_blank') };
   const rf=$('#grRef'); if(rf) rf.onclick=async()=>{ if(GR.host&&GR.data&&GR.data.st==='buka'&&Object.keys(cart).length){ try{ await MYRIDERKU_V81.grup('set',{gid:GR.gid,items:cart}) }catch(_){} } grGet(true) };
   const sv=$('#grSave'); if(sv) sv.onclick=async()=>{ sv.disabled=true; try{ const r=await MYRIDERKU_V81.grup('set',{gid:GR.gid,items:cart}); GR.data=r.data; toast('Pilihan anda disimpan ✓'); drawMenu() }catch(e){ sv.disabled=false; toast(e.message) } };
   const cl=$('#grClose'); if(cl) cl.onclick=async()=>{ if(!confirm('Tutup kumpulan dan masukkan semua item ke troli anda?')) return; cl.disabled=true;
@@ -951,7 +951,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
 <script src="mrk-profesor.js?v=1" defer></script><script src="myriderku-pro.js?v=41" defer></script>
 <script>addEventListener('DOMContentLoaded',function(){ if(window.MRPro&&MRPro.fab) MRPro.fab('customer',{bottom:210}); });   /* MYRIDERKU AI terapung */</script>
 <script src="mrk-lembut.js?v=2"></script><script src="mrk-tanyakedai.js?v=6" defer></script>
-<script src="mrk-qrjemput.js?v=8" defer></script>
+<script src="mrk-qrjemput.js?v=9" defer></script>
 <script>/* 🧭 Back seperti app: menu kedai → Back → senarai kedai → "Tekan Back sekali lagi untuk keluar" */
 (function(){ if(typeof openShop!=='function'||typeof home!=='function') return; var o=openShop, inShop=false;
   openShop=function(u){ if(!inShop&&shops&&shops[u]){ inShop=true; try{ history.pushState({csShop:u},''); }catch(_){} } return o.apply(this,arguments); };

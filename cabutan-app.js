@@ -61,16 +61,17 @@
       var g = x.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, '#5B0A16'); g.addColorStop(.55, '#C8102E'); g.addColorStop(1, '#F0532B'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
       x.fillStyle = '#FFE27A'; x.font = '900 64px ' + F; x.fillText('🏆 PEMENANG', 70, 150); x.fillStyle = '#fff'; x.font = '800 44px ' + F; x.fillText('CABUTAN BERTUAH', 70, 210);
       x.font = '700 34px ' + F; x.fillStyle = '#FFE8E3'; x.fillText(String(c.tajuk).slice(0, 44), 70, 275); x.fillText('oleh ' + String(c.orgNama).slice(0, 40), 70, 322);
-      var y = 400; (c.pemenang || []).slice(0, 10).forEach(function (w) {
-        x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(60, y - 50, 960, 72);
-        x.fillStyle = '#fff'; x.font = '800 36px ' + F; x.fillText('#' + (w.i + 1) + '  ' + w.nama, 85, y);
-        x.fillStyle = '#FFE27A'; x.textAlign = 'right'; x.fillText(rm(w.rm) + (w.status === 'dibayar' ? '  ✅' : ''), 1000, y); x.textAlign = 'left'; y += 90;
+      var PL = (c.pemenang || []).slice(0, 10), rh = Math.min(82, Math.floor(480 / Math.max(1, PL.length))), kt = Math.round(rh * .84), y = 340 + kt * .68; PL.forEach(function (w) {
+        x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(60, y - kt * .68, 960, kt);
+        x.fillStyle = '#fff'; x.font = '800 ' + Math.min(36, Math.round(rh * .56)) + 'px ' + F; x.fillText('#' + (w.i + 1) + '  ' + w.nama, 85, y);
+        x.fillStyle = '#FFE27A'; x.textAlign = 'right'; x.fillText(rm(w.rm) + (w.status === 'dibayar' ? '  ✅' : ''), 1000, y); x.textAlign = 'left'; y += rh;
       });
       var paid = (c.pemenang || []).filter(function (w) { return w.status === 'dibayar'; }).length;
-      x.fillStyle = '#fff'; x.font = '700 30px ' + F; x.fillText(paid + ' daripada ' + (c.pemenang || []).length + ' hadiah telah dibayar ke akaun bank pemenang', 70, 1170);
-      x.font = '500 24px ' + F; x.fillStyle = '#FFE8E3'; x.fillText('Kod pengesahan: ' + String(c.hash || '').slice(0, 24) + '…', 70, 1215);
-      x.fillStyle = '#FFE27A'; x.font = '800 32px ' + F; x.fillText('Semak & sertai di MYRIDERKU · ' + (location.host || ''), 70, 1290);
-      cv.toBlob(function (b) { res(b ? new File([b], 'pemenang-' + c.id + '.png', { type: 'image/png' }) : null); }, 'image/png');
+      x.fillStyle = '#fff'; x.font = '700 30px ' + F; x.fillText(paid + ' daripada ' + (c.pemenang || []).length + ' hadiah telah dibayar ke akaun bank pemenang', 70, 846);
+      x.font = '500 24px ' + F; x.fillStyle = '#FFE8E3'; x.fillText('Kod pengesahan: ' + String(c.hash || '').slice(0, 24) + '…', 70, 878);
+      var siap = function () { cv.toBlob(function (b) { res(b ? new File([b], 'pemenang-' + c.id + '.png', { type: 'image/png' }) : null); }, 'image/png'); };
+      if (!window.MRKKadSedia) return siap();
+      MRKKadSedia().then(function (K) { return K.sediaQR().then(function () { K.panel(x, K.kisah('cabutan'), shareUrl(c)); }); }).then(siap, siap);
     });
   }
   function hashHex(s) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }); }

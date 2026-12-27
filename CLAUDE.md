@@ -48,6 +48,12 @@ Contoh rujukan: `mrk-laci-vendor.js`.
 - **Sentiasa berubah supaya tidak bosan.** Setiap sapaan, skrin kosong dan mesej ralat ada beberapa versi. Versi yang sama tidak diulang berturut-turut. Guna `MRKLembut.pick(kunci, [versi...])` daripada `mrk-lembut.js`.
 - `mrk-lembut.js` melembutkan ralat teknikal (toast/alert), skrin kosong dan sapaan #sambut di semua app. Ayat baharu ditambah di situ (RALAT, KOSONG, SAMBUT), bukan disebar ke banyak fail.
 
+## Kad & poster (satu enjin)
+- Semua kad kebanggaan dan poster kongsi guna `mrk-kad.js` (`MRKKadSedia().then(K => K.tunjuk({...}))`). Jangan lukis kad baharu dalam fail lain.
+- Atas kad = kebanggaan orang yang berkongsi (data sebenar sahaja). Bawah kad = kisah Hook → … → CTA dengan QR berkod Affiliate.
+- Kisah, warna, corak dan ucapan bergilir (dek kad). Kisah baharu ditambah di `KISAH`. Tiada janji pendapatan atau "paling hebat" yang tidak dapat dibuktikan.
+- Pautan kongsi dapat kod Affiliate automatik melalui `mrk-ref.js`.
+
 ## Kelulusan umum Pengasas (26 Dis 2026)
 "Saya luluskan kesemuanya cadangan awak asal kan tidak merugikan sesiapa pun dan menguntungkan myriderku."
 - **Boleh terus dibuat tanpa tanya lagi:** penambahbaikan paparan/teks (nada kasih sayang, Hook → Problem → Agitate → Relatable → Solution → CTA), SEO, siaran mingguan Google Business Profile yang jujur (tiada harga, tiada nombor telefon dalam teks, tiada dakwaan belum disahkan), pembaikan pepijat frontend, dokumen.

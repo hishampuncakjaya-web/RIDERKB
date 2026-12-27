@@ -25,27 +25,28 @@
   }
 
   /* ---------- Mesej mengikut jenis group ---------- */
+  /* Setiap mesej: Hook → Problem → Agitate → Relatable → Solution → CTA. */
   var GRP = {
     masjid: { t: '🕌 Masjid / Jemaah', m: [
-      'Assalamualaikum warga jemaah 🤲 Sekadar perkongsian: peniaga dan rider tempatan kita kini boleh dihubungi melalui MYRIDERKU — boleh tempah juadah untuk majlis ilmu, iftar atau gotong-royong, rider kawasan kita sendiri hantar ke masjid. Semoga bermanfaat.',
-      'Assalamualaikum semua. Bagi yang ada ibu bapa warga emas tak larat keluar, MYRIDERKU boleh bantu belikan barang dapur & hantar ke rumah — rider orang kampung kita sendiri. Semoga dipermudahkan urusan 🤲',
-      'Assalamualaikum. Mari sama-sama sokong rezeki peniaga kecil kariah kita. Kedai-kedai tempatan kini dalam MYRIDERKU — tempah dari rumah, rider tempatan hantar. Jazakallahu khairan.'] },
+      'Assalamualaikum warga jemaah 🤲 Majlis ilmu dah dekat, juadah belum ada?\nSemua sibuk, akhirnya ada yang terkejar-kejar, dan ada malam jemaah pulang tanpa juadah. Kita semua pernah lalui.\nMelalui MYRIDERKU, boleh tempah daripada peniaga tempatan dan rider kawasan kita hantar ke masjid.\nSemoga bermanfaat. Boleh lihat di sini:',
+      'Assalamualaikum semua. Ada warga emas di kariah kita yang tak larat keluar?\nBarang dapur habis, anak-anak pula jauh. Mereka jarang mengadu, dan kita pun selalu terlepas pandang. Bukan salah sesiapa.\nBoleh bantu tempahkan melalui MYRIDERKU, dan rider tempatan hantar ke rumah mereka.\nSemoga dipermudahkan urusan 🤲 Lihat di sini:',
+      'Assalamualaikum. Bila kali terakhir kita singgah kedai kecil di kariah sendiri?\nPeniaga kecil bertahan seorang diri, dan bila kedai tutup barulah kita terasa. Kita semua sibuk, bukan sengaja.\nKini kedai tempatan boleh ditempah dari rumah melalui MYRIDERKU.\nMari sama-sama sokong. Jazakumullahu khairan:'] },
     kampung: { t: '🏡 Anak Kampung', m: [
-      'Salam semua anak kampung 😊 Yang duduk jauh dan nak belanja mak ayah di kampung — boleh tempah makanan atau barang dapur melalui MYRIDERKU, rider anak tempatan kita hantar terus ke rumah.',
-      'Salam semua! Kedai-kedai kampung kita dah ada dalam MYRIDERKU. Tempah dari rumah, rider kawasan sendiri hantar. Jom sokong ekonomi kampung kita 💪',
-      'Salam. Anak muda kampung yang nak pendapatan sampingan, boleh daftar jadi rider MYRIDERKU. Kerja dalam kawasan sendiri, masa fleksibel. Kongsikan pada yang memerlukan 🙏'] },
+      'Salam sejahtera anak kampung semua 😊 Mak ayah di kampung dah makan?\nKita jauh, sibuk, kadang-kadang hanya sempat telefon. Masa dengan mereka tak akan berulang. Ramai antara kita rasa begini.\nBoleh tempah makanan atau barang dapur untuk mereka melalui MYRIDERKU, dan rider tempatan hantar ke rumah.\nBelanja mak ayah hari ini:',
+      'Salam sejahtera semua. Kedai kampung kita, masih ramai yang singgah?\nSatu demi satu boleh tutup kalau kita asyik terlupa. Bila dah tiada, barulah rindu. Kita semua begitu.\nSekarang boleh tempah dari rumah melalui MYRIDERKU, dan rider kawasan sendiri hantar.\nJom sokong orang kita 💪',
+      'Salam sejahtera. Ada anak muda kampung kita yang masih mencari kerja?\nHari berlalu, semangat pun makin hilang, sedangkan mereka bukan tak mahu berusaha. Ramai keluarga lalui perkara ini.\nBoleh daftar jadi rider MYRIDERKU, bertugas di kawasan sendiri dan ikut masa sendiri.\nKongsikan kepada yang memerlukan 🙏'] },
     niaga: { t: '🛒 Jual Beli / Bisnes', m: [
-      'Salam peniaga semua 👋 Yang penat ambil order satu-satu dalam WhatsApp — boleh buka kedai PERCUMA dalam MYRIDERKU. Pelanggan tempah sendiri, rider tempatan hantar. Daftar melalui pautan ini:',
-      'Salam semua. Nak jualan sampai lebih jauh tanpa perlu hantar sendiri? MYRIDERKU sediakan rider kawasan & kedai online percuma untuk peniaga kecil. Jom cuba:',
-      'Salam. Peniaga rumah, kedai runcit, gerai — semua boleh ada kedai online sendiri dalam MYRIDERKU, lengkap dengan poster QR & video promosi percuma 🎬'] },
+      'Salam sejahtera peniaga semua 👋 Berapa pesanan terlepas sebab tak sempat balas WhatsApp?\nTengah masak, telefon berbunyi, pelanggan dah beli di tempat lain. Penat, dan sedih juga. Ramai peniaga kecil rasa begini.\nDi MYRIDERKU, pelanggan tempah sendiri dalam app dan rider tempatan hantar. Buka kedai percuma.\nDaftar di sini:',
+      'Salam sejahtera semua. Masakan dah sedap, tapi kenapa tak ramai tahu?\nOrang mencari di telefon. Kalau kita tiada di situ, kita seperti tak wujud, walaupun dah berusaha sungguh. Anda tak keseorangan.\nMYRIDERKU beri kedai online percuma dan rider kawasan untuk peniaga kecil.\nJangan tunggu lagi, cuba di sini:',
+      'Salam sejahtera. Peniaga rumah, kedai runcit, gerai: masih tunggu orang singgah?\nJualan yang terlepas hari ini tak kembali esok. Kita semua pernah lalui hari yang sunyi.\nDi MYRIDERKU, semua boleh ada kedai online sendiri, siap dengan poster QR percuma.\nMula hari ini:'] },
     keluarga: { t: '👨‍👩‍👧 Keluarga', m: [
-      'Salam keluarga ❤️ Kalau nak tempah makanan untuk majlis keluarga atau hantar sesuatu untuk mak ayah, boleh guna MYRIDERKU — kedai & rider tempatan.',
-      'Salam semua. Saya guna MYRIDERKU untuk tempah dari kedai tempatan — senang, rider kawasan sendiri hantar. Cuba lah 😊',
-      'Salam sejahtera. Hari jadi, kenduri, atau sekadar nak belanja — MYRIDERKU boleh hantar dari kedai berdekatan. Kongsi sikit untuk family 🤗'] },
+      'Salam sayang keluarga ❤️ Bila kali terakhir kita makan sama-sama?\nMasing-masing sibuk, yang jauh pula hanya mampu rindu. Masa bersama tak boleh diulang. Semua keluarga rasa begini.\nGuna MYRIDERKU, kita boleh belanja atau hantar juadah ke rumah mak ayah dari kedai tempatan.\nJom buat mereka senyum hari ini:',
+      'Salam semua. Siapa yang masih penat beratur beli lauk lepas kerja? 😅\nSampai rumah dah malam, anak-anak pun dah lapar. Masa untuk keluarga habis di jalan. Kita semua pernah lalui.\nSekarang boleh tempah dari kedai tempatan melalui MYRIDERKU, dan rider hantar.\nCuba di sini 😊',
+      'Salam sejahtera. Hari jadi atau kenduri dah dekat, siapa nak uruskan makanan?\nSelalunya seorang yang penat, dan dia pun tak sempat bergambar. Kasihan kan, tapi setiap keluarga pun begitu.\nMYRIDERKU boleh hantar dari kedai berdekatan, supaya semua dapat duduk bersama.\nLihat di sini 🤗'] },
     kerja: { t: '💼 Rakan Kerja', m: [
-      'Salam geng 👋 Tak sempat keluar makan tengah hari? Boleh tempah melalui MYRIDERKU, kedai tempatan hantar terus ke pejabat.',
-      'Salam semua. Untuk mesyuarat atau jamuan pejabat, boleh tempah dari kedai tempatan melalui MYRIDERKU. Senang dan sokong peniaga kecil 💪',
-      'Salam. Pesan Bersama dalam MYRIDERKU — seorang buka, semua tambah pesanan masing-masing, satu rider hantar. Jom cuba waktu lunch nanti!'] },
+      'Salam sejahtera geng 👋 Hari ini pun skip makan tengah hari lagi?\nKerja tak habis, perut kosong, petang dah tak larat. Badan kita cuma satu. Semua orang kerja pernah begini.\nBoleh tempah melalui MYRIDERKU, dan kedai tempatan hantar ke pejabat.\nJaga diri, pilih makan di sini:',
+      'Salam sejahtera semua. Mesyuarat dah nak mula, jamuan belum ada?\nSeorang kena keluar, sesak, balik pun dah sejuk. Selalunya orang yang sama juga. Kita semua faham.\nTempah dari kedai tempatan melalui MYRIDERKU, dan rider hantar.\nSenang, dan peniaga kecil pun terbantu 💪',
+      'Salam sejahtera. Rehat cuma sejam, separuh habis beratur?\nBalik ke meja, belum sempat berbual pun. Hari-hari begitu, penat kan. Semua pun rasa.\nPesan Bersama dalam MYRIDERKU: seorang buka, semua tambah pesanan, satu rider hantar.\nJom cuba tengah hari nanti:'] }
   };
   var ADAB = '🙏 Adab berkongsi: minta izin admin group, kongsi paling kerap sekali seminggu dalam group yang sama, dan elakkan spam.';
 
@@ -56,25 +57,21 @@
   var wrap = function (x, t, w) { var o = [], l = ''; String(t).split(' ').forEach(function (p) { var s = l ? l + ' ' + p : p; if (x.measureText(s).width > w && l) { o.push(l); l = p; } else l = s; }); if (l) o.push(l); return o; };
   var rr = function (x, a, b, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h); };
 
-  /* Poster group 1080×1350 */
-  function poster(ms, url, logo, nama, logoC) {
-    var W = 1080, H = 1350, c = d.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
-    var gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, ms.c[0]); gr.addColorStop(1, ms.c[1]); x.fillStyle = gr; x.fillRect(0, 0, W, H);
-    x.globalAlpha = .07; x.fillStyle = '#fff'; for (var i = 0; i < 14; i++) { x.beginPath(); x.arc((i * 233) % W, (i * 311) % H, 50 + (i % 5) * 35, 0, 7); x.fill(); } x.globalAlpha = 1;
-    var LG = logoC || logo; if (LG) { var lw = 440, lh = lw * LG.height / LG.width; if (logoC) { rr(x, (W - lw) / 2 - 36, 60, lw + 72, lh + 40, (lh + 40) / 2); x.fillStyle = '#fff'; x.fill(); } x.drawImage(LG, (W - lw) / 2, 80, lw, lh); }
-    x.textAlign = 'center'; x.fillStyle = '#FFD166'; x.font = '800 40px' + F; x.fillText(ms.t, W / 2, 250);
-    x.fillStyle = '#fff'; x.font = '900 86px' + F; var ls = wrap(x, ms.h, W - 140); ls.forEach(function (l, j) { x.fillText(l, W / 2, 360 + j * 96); });
-    var y = 360 + ls.length * 96 + 10; x.font = '600 40px' + F; x.fillStyle = '#FFE8DD'; wrap(x, nama ? nama + ' — ' + ms.s : ms.s, W - 160).forEach(function (l, j) { x.fillText(l, W / 2, y + j * 52); });
-    rr(x, W / 2 - 190, 840, 380, 380, 30); x.fillStyle = '#fff'; x.fill(); qrDraw(x, url, W / 2 - 170, 860, 340);
-    x.fillStyle = '#fff'; x.font = '800 40px' + F; x.fillText('Imbas QR · Tempah dari rumah', W / 2, 1280);
-    return c;
+  /* Poster group 1080×1350: enjin kad bersama (mrk-kad.js) → Promise<canvas> */
+  function poster(ms, url, nama, gk) {
+    if (!g.MRKKadSedia) return Promise.reject(new Error('kad'));
+    var ps = String(ms.t).split(' '), ik = ps.shift();
+    return g.MRKKadSedia().then(function (K) {
+      return K.lukis({ tema: { ramadan: 'ungu', raya: 'hijau', jumaat: 'hijau', sekolah: 'biru', biasa: 'merah', gaji: 'merah' }[ms.k] || 'jingga', reben: ps.join(' '), nama: ms.h, tag: nama ? nama : 'Sokong peniaga & rider tempatan', ikon: ik, tanda: ['Kedai tempatan', 'Rider tempatan', 'Jejak langsung'],
+        kisah: K.kisah(nama ? 'kedaiini' : gk === 'niaga' ? 'kedai' : 'pelanggan'), url: url || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/, 'myriderku.com') + '/' });
+    });
   }
 
   /* Bahan cetak: kad meja A6 (1240×1748), pelekat bulat (1200×1200), poster A4 (2480×3508 → 1654×2339 cukup untuk cetak 200dpi) */
   function cetak(jenis, role, url, logo, nama, logoC) {
     var S = { kad: [1240, 1748], pelekat: [1200, 1200], a4: [1654, 2339] }[jenis], W = S[0], H = S[1], c = d.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'), k = W / 1240;
-    var head = role === 'vendor' ? 'Tempah dari rumah!' : role === 'rider' ? 'Rider tempatan anda' : 'Kedai kampung, hantar ke rumah';
-    var sub = role === 'vendor' ? 'Imbas QR untuk tempah dari ' + (nama || 'kedai kami') + ' melalui MYRIDERKU' : role === 'rider' ? 'Imbas QR — tempah makanan & barang, rider kawasan sendiri hantar' : 'Imbas QR — sokong peniaga & rider tempatan dengan MYRIDERKU';
+    var head = role === 'vendor' ? 'Teringin lagi nanti?' : role === 'rider' ? 'Tak sempat keluar?' : 'Bila kali terakhir singgah?';
+    var sub = role === 'vendor' ? 'Hujan, sibuk, tak sempat datang. Kita semua pernah lalui. Imbas QR, tempah dari ' + (nama || 'kedai kami') + ', rider tempatan hantar.' : role === 'rider' ? 'Penat, sesak, anak menunggu. Kita semua pernah lalui. Imbas QR, pesan dari kedai tempatan, rider kawasan sendiri hantar.' : 'Kedai kecil boleh hilang bila kita terlupa. Kita semua sibuk. Imbas QR, pesan dari rumah, rider tempatan hantar.';
     x.textAlign = 'center';
     if (jenis === 'pelekat') {
       x.fillStyle = '#D3122A'; x.beginPath(); x.arc(W / 2, H / 2, W / 2 - 4, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(W / 2, H / 2, W / 2 - 40, 0, 7); x.fill();
@@ -86,7 +83,7 @@
     var LG = logoC || logo; if (LG) { var lw = 560 * k, lh = lw * LG.height / LG.width; if (logoC) { rr(x, (W - lw) / 2 - 40 * k, 70 * k, lw + 80 * k, lh + 44 * k, (lh + 44 * k) / 2); x.fillStyle = '#fff'; x.fill(); } x.drawImage(LG, (W - lw) / 2, 92 * k, lw, lh); }
     x.fillStyle = '#fff'; x.font = '900 ' + (96 * k) + 'px' + F; wrap(x, head, W - 120 * k).forEach(function (l, j) { x.fillText(l, W / 2, 360 * k + j * 104 * k); });
     var qs = 760 * k, qy = H * .36; qrDraw(x, url, (W - qs) / 2, qy, qs); x.strokeStyle = '#0F1B3D'; x.lineWidth = 6 * k; rr(x, (W - qs) / 2 - 10 * k, qy - 10 * k, qs + 20 * k, qs + 20 * k, 24 * k); x.stroke();
-    x.fillStyle = '#0F1B3D'; x.font = '800 ' + (50 * k) + 'px' + F; wrap(x, sub, W - 160 * k).forEach(function (l, j) { x.fillText(l, W / 2, qy + qs + 110 * k + j * 64 * k); });
+    x.fillStyle = '#0F1B3D'; x.font = '800 ' + (42 * k) + 'px' + F; wrap(x, sub, W - 120 * k).forEach(function (l, j) { x.fillText(l, W / 2, qy + qs + 84 * k + j * 56 * k); });
     x.fillStyle = '#D3122A'; x.font = '700 ' + (40 * k) + 'px' + F; x.fillText(String(url || '').replace(/^https?:\/\//, '').slice(0, 48), W / 2, H - 70 * k);
     return c;
   }
@@ -120,7 +117,7 @@
       tabs();
       if (st.tab === 'grp') {
         var G = GRP[st.grp], msg = pick(G.m, st.grp) + (url ? '\n👉 ' + url : '') + '\n\n#MYRIDERKU #SokongPeniagaTempatan';
-        B.innerHTML = '<div style="font-size:12.5px;color:#55607A;margin-bottom:6px">Musim semasa: <b>' + esc(ms.t) + '</b> — poster disesuaikan automatik.</div>'
+        B.innerHTML = '<div style="font-size:12.5px;color:#55607A;margin-bottom:6px">Musim semasa: <b>' + esc(ms.t) + '</b> — poster & kisah disesuaikan automatik. Tekan 🎲 untuk kisah lain.</div>'
           + '<div>' + Object.keys(GRP).map(function (k) { return '<button type="button" data-g="' + k + '" style="' + (k === st.grp ? ON : CH) + '">' + GRP[k].t + '</button>'; }).join('') + '</div>'
           + '<textarea data-t rows="6" style="width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1.5px solid #D5DAE3;border-radius:12px;font:inherit">' + esc(msg) + '</textarea>'
           + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><button type="button" data-r style="padding:10px;border:1.5px solid #D5DAE3;border-radius:12px;background:#fff;font-weight:700">🎲 Ayat lain</button><button type="button" data-c style="padding:10px;border:1.5px solid #D5DAE3;border-radius:12px;background:#fff;font-weight:700">📋 Salin</button><a data-w target="_blank" rel="noopener" style="padding:10px;border-radius:12px;background:#16A34A;color:#fff;font-weight:800;text-align:center;text-decoration:none">WhatsApp</a></div>'
@@ -128,7 +125,7 @@
         var T = B.querySelector('[data-t]'), wa = function () { B.querySelector('[data-w]').href = 'https://wa.me/?text=' + encodeURIComponent(T.value); }; wa(); T.oninput = wa;
         B.querySelector('[data-w]').addEventListener('click', function () { if (g.MRKKesan) g.MRKKesan.shared(); });
         // gambar dikongsi bersama teks semasa dalam kotak
-        var sync = function () { show(poster(ms, url, logo, role === 'vendor' ? o.nama : '', logoC), 'myriderku-' + st.grp + '-' + ms.k + '.png', T.value); }; sync(); T.addEventListener('change', sync);
+        var sync = function () { var giliran = st.gl = (st.gl || 0) + 1, gk = st.grp; poster(ms, url, role === 'vendor' ? o.nama : '', gk).then(function (cv) { if (giliran === st.gl && st.tab === 'grp') show(cv, 'myriderku-' + gk + '-' + ms.k + '.png', T.value); }, function () {}); }; sync(); T.addEventListener('change', sync);
         B.querySelector('[data-c]').onclick = function () { try { navigator.clipboard.writeText(T.value).catch(function () {}); } catch (e) {} if (g.MRKKesan) g.MRKKesan.shared(); B.querySelector('[data-m]').textContent = '✔ Mesej disalin.'; };
       } else {
         var J = { kad: '🪧 Kad meja (A6)', pelekat: '⭕ Pelekat bulat', a4: '📄 Poster A4' };

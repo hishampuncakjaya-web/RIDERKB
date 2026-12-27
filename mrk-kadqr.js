@@ -11,19 +11,25 @@
   /* 🎲 Ayat bertukar (Hook → manfaat) supaya tidak membosankan — semua benar, tiada angka/janji rekaan. */
   var V = {
     v: [[['Kedai anda boleh', 'terima pesanan dari', 'rumah pelanggan.'], 'Daftar percuma · Rider tempatan menghantar'], [['Pelanggan malas keluar?', 'Biar kedai anda', 'yang datang.'], 'Rider tempatan hantar pesanan kedai anda'],
-      [['Jualan tak perlu', 'tunggu pelanggan', 'singgah.'], 'Buka kedai dalam app · Daftar percuma'], [['Kedai sedap macam ni', 'patut ada dalam', 'MYRIDERKU.'], 'Imbas & daftar dalam 3 minit']],
+      [['Jualan tak perlu', 'tunggu pelanggan', 'singgah.'], 'Buka kedai dalam app · Daftar percuma'], [['Kedai sedap macam ni', 'patut ada dalam', 'MYRIDERKU.'], 'Daftar percuma · Rider tempatan hantar']],
     c: [[['Lapar?', 'Malas keluar?'], 'Kedai tempatan hantar terus ke pintu anda'], [['Hujan? Panas?', 'Sesak?'], 'Pesan dari kedai berdekatan · Rider tempatan hantar'],
       [['Makan sedap', 'tanpa cari parking.'], 'Pilih kedai, pesan, jejak rider sampai'], [['Sokong kedai', 'kawasan sendiri.'], 'Setiap pesanan bantu peniaga & rider tempatan']],
     r: [[['Ada motor?', 'Jana pendapatan', 'ikut masa anda.'], 'Hantar pesanan kedai di kawasan anda'], [['Masa lapang?', 'Jadikan', 'pendapatan.'], 'Tekan Sedia bila lapang · Rehat bila mahu'],
       [['Kenal jalan', 'kawasan sendiri?'], 'Jadi rider tempatan MYRIDERKU'], [['Bos diri', 'sendiri.'], 'Pilih masa sendiri · Upah direkod dalam app']]
-  }, vi = { v: Math.floor(Math.random() * 4), c: Math.floor(Math.random() * 4), r: Math.floor(Math.random() * 4) };
+  }, vi = { v: Math.floor(Math.random() * 20), c: Math.floor(Math.random() * 20), r: Math.floor(Math.random() * 20) };
+  /* Problem → Agitate → Relatable (poster & wallpaper; stiker terlalu kecil, ayat penuh dihantar bersama gambar) */
+  var AG = { v: ['Ada yang mahu beli, tapi tak sempat datang. Akhirnya terlepas. Ramai peniaga rasa begini.', 'Hujan, jalan sunyi, barang sudah siap. Yang terlepas hari ini tidak kembali. Kita semua pernah lalui.'],
+    c: ['Tahan lapar, sedar-sedar kedai sudah tutup. Kita semua pernah lalui.', 'Basah, penat, balik pun lewat. Masa untuk keluarga hilang begitu sahaja. Kita semua pernah lalui.', 'Beratur dan mencari parking, masa rehat pun habis. Ramai yang rasa begini.', 'Kedai kecil boleh hilang bila kita terlupa singgah. Kita semua sibuk, bukan sengaja.'],
+    r: ['Esok, esok, sedar-sedar setahun berlalu. Masa tidak boleh dibeli semula. Ramai yang rasa begini.', 'Motor ada, masa ada, tapi peluang berlalu. Rasa takut mencuba itu biasa, anda tak keseorangan.'] };
+  function balut(x, s, maks) { var L = ['']; String(s).split(' ').forEach(function (q) { var t = (L[L.length - 1] + ' ' + q).trim(); if (x.measureText(t).width > maks) L.push(q); else L[L.length - 1] = t; }); return L; }
   var F = { stiker: [1080, 1080, 'Stiker'], poster: [1240, 1748, 'Poster A5'], wall: [1080, 2340, 'Wallpaper'] };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   function link(o, t) { var a = String(o.apiB || '').replace(/\/$/, ''); return a ? a + '/r/' + encodeURIComponent(o.code) + '?q=' + t : String(o.landing || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/') + 'qr.html?t=' + t + '&ref=' + encodeURIComponent(o.code); }
   function rr(x, X, y, w, h, r) { x.beginPath(); x.moveTo(X + r, y); x.arcTo(X + w, y, X + w, y + h, r); x.arcTo(X + w, y + h, X, y + h, r); x.arcTo(X, y + h, X, y, r); x.arcTo(X, y, X + w, y, r); x.closePath(); }
   function draw(t, f, o) {
     var D = Object.assign({}, T[t], { h: V[t][vi[t] % V[t].length][0], s: V[t][vi[t] % V[t].length][1] }), S = F[f], w = S[0], h = S[1], c = d.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'), u = w / 1080;
-    var g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, D.bg[0]); g.addColorStop(1, D.bg[1]); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    var BG = [D.bg, ['#3F1580', '#0A0318'], ['#065F3A', '#02120B'], ['#12307F', '#030817'], ['#8F2C06', '#2A0C02']][vi[t] % 5];   // warna turut bertukar (🎲)
+    var g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, BG[0]); g.addColorStop(1, BG[1]); x.fillStyle = g; x.fillRect(0, 0, w, h);
     x.globalAlpha = .08; x.fillStyle = '#fff'; for (var i = 0; i < 6; i++) { x.beginPath(); x.arc(w * (i % 2 ? .9 : .1), h * (i / 6), 160 * u, 0, 7); x.fill(); } x.globalAlpha = 1;
     var F0 = 'Inter,system-ui,-apple-system,Segoe UI,sans-serif', cx = w / 2, top = f === 'wall' ? h * .2 : f === 'poster' ? 110 * u : 70 * u;
     x.textAlign = 'center'; x.fillStyle = '#E9B949'; x.font = '900 ' + 40 * u + 'px ' + F0; x.fillText('MYRIDERKU', cx, top);
@@ -31,9 +37,12 @@
     var hs = f === 'stiker' ? 58 : f === 'wall' ? 84 : 72, y = top + (f === 'stiker' ? 120 : 190) * u;
     if (f !== 'stiker') { x.font = 120 * u + 'px ' + F0; x.fillText(D.ic, cx, y); y += 130 * u; }
     x.fillStyle = '#fff'; x.font = '900 ' + hs * u + 'px ' + F0; D.h.forEach(function (l) { x.fillText(l, cx, y); y += hs * 1.15 * u; });
-    x.fillStyle = 'rgba(255,255,255,.9)'; x.font = '600 ' + 30 * u + 'px ' + F0; x.fillText(D.s, cx, y + 6 * u);
+    if (f !== 'stiker') { x.fillStyle = '#FFE3C2'; x.font = '600 ' + 31 * u + 'px ' + F0; balut(x, AG[t][vi[t] % AG[t].length], w - 200 * u).forEach(function (l) { x.fillText(l, cx, y); y += 42 * u; }); y += 12 * u; }
+    x.fillStyle = '#fff'; x.font = '800 ' + 30 * u + 'px ' + F0; x.fillText(D.s, cx, y + 6 * u);
     var q = W.qrcode(0, 'M'); q.addData(link(o, t)); q.make(); var n = q.getModuleCount();
-    var qs = (f === 'stiker' ? 390 : f === 'poster' ? 620 : 680) * u, qy = f === 'stiker' ? h - qs - 240 * u : y + 70 * u, qx = cx - qs / 2, pad = 28 * u;
+    var qs = f === 'stiker' ? 390 * u : Math.min((f === 'poster' ? 620 : 680) * u, h - y - (f === 'poster' ? 350 : 420) * u);
+    if (f !== 'stiker') qs *= .86; qs = Math.floor(qs / n) * n;   // petak tepat pada piksel supaya semua kamera boleh membaca
+    var qy = f === 'stiker' ? h - qs - 240 * u : y + 70 * u, qx = cx - qs / 2, pad = 28 * u; qx = Math.round(qx); qy = Math.round(qy); pad = Math.max(pad, 4 * qs / n); if (f !== 'stiker') qy = Math.round(y + 34 * u + pad);
     x.fillStyle = '#fff'; rr(x, qx - pad, qy - pad, qs + 2 * pad, qs + 2 * pad, 36 * u); x.fill();
     var cell = qs / n; x.fillStyle = '#101828'; for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(qx + k * cell, qy + r * cell, Math.ceil(cell), Math.ceil(cell));
     var by = qy + qs + pad + 34 * u, bw = Math.min(w - 120 * u, 720 * u), bh = 96 * u;
@@ -67,11 +76,13 @@
     $('kqT').onclick = function (e) { var b = e.target.closest('[data-t]'); if (b) { t = b.dataset.t; paint(); } };
     $('kqV').onclick = function () { vi[t]++; paint(); };
     $('kqF').onclick = function (e) { var b = e.target.closest('[data-f]'); if (b) { f = b.dataset.f; paint(); } };
+    var K = null; if (W.MRKKadSedia) W.MRKKadSedia().then(function (k) { K = k; }, function () {});
+    var ayat = function () { return K ? K.ayat(K.kisah({ v: 'kedai', c: 'pelanggan', r: 'rider' }[t]), link(o, t)) : T[t].h.join(' ') + ' ' + T[t].s + '\n👉 ' + link(o, t); };
     $('kqS').onclick = function () {
       cur.toBlob(function (bl) {
         var file = new File([bl], 'myriderku-' + t + '.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: 'Imbas untuk sertai MYRIDERKU · ' + link(o, t) }).catch(function () {});
-        else if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: 'Sertai MYRIDERKU', url: link(o, t) }).catch(function () {});
+        if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: ayat() }).catch(function () {});
+        else if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: ayat() }).catch(function () {});
         else $('kqD').click();
       }, 'image/png');
     };

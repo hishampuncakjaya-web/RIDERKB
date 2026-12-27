@@ -12,7 +12,7 @@
   var ST = { buka: '⏳ Mengumpul peserta', capai: '🎉 Sasaran tercapai — harga dibuka', tamat: 'Tamat', gagal: 'Sasaran tidak tercapai', batal: 'Dibatalkan' };
   function shareText(d) {
     return d.baki > 0 ? '👥 Jom beli sama-sama, jimat sama-sama!\nTeringin ' + d.nama + ' tapi rasa harga tinggi sikit? Beli seorang memang tak dapat potongan.\nKita semua suka barang sedap, tapi bajet kena jaga juga 😅\nDi ' + d.kedai + ', harga turun dari ' + RM(d.harga) + ' ke ' + RM(d.hargaB) + ' kalau ' + d.sasaran + ' orang sertai. Tinggal ' + d.baki + ' orang lagi!\n👉 Sertai percuma (tiada bayaran jika tak cukup orang): '
-      : '🎉 Harga beramai dah dibuka! ' + d.nama + ' di ' + d.kedai + ' cuma ' + RM(d.hargaB) + ' (asal ' + RM(d.harga) + '). Sertai & pesan sebelum tamat: ';
+      : '🎉 Harga beramai dah dibuka! ' + d.nama + ' di ' + d.kedai + ' cuma ' + RM(d.hargaB) + ' (asal ' + RM(d.harga) + ').\nSelalu nampak tawaran bila dah tamat? Kita semua pernah terlepas, dan rasa rugi juga 😅\nYang ini masih dibuka, siap dihantar rider tempatan.\n👉 Sertai & pesan sebelum tamat: ';
   }
   function deal(d) {
     var pct = Math.min(100, Math.round(d.peserta / d.sasaran * 100)), me = d.saya || {};

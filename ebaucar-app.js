@@ -18,7 +18,7 @@
   }
   var useUrl = function (x, k) { return 'customer-shop.html?' + (x.v ? 'kedai=' + encodeURIComponent(x.v) + '&' : '') + 'ebc=' + encodeURIComponent(k); };
   function share(x, k) {
-    var t = '🎁 ' + x.untuk + ', ada hadiah untuk awak! Tak perlu fikir nak beli apa — ' + x.dari + ' hadiahkan E-baucar ' + RM(x.nilai) + (x.kedai ? ' di ' + x.kedai : ' untuk mana-mana kedai MYRIDERKU') + '. Tekan pautan, tuntut & pesan ikut selera sendiri: ';
+    var t = '🎁 ' + x.untuk + ', ada seseorang sedang ingat kepada awak 🤍\nMasing-masing sibuk, kadang-kadang sayang pun tak sempat diucap. Kita semua begitu.\nHari ini ' + x.dari + ' hadiahkan E-baucar ' + RM(x.nilai) + (x.kedai ? ' di ' + x.kedai : ' untuk mana-mana kedai MYRIDERKU') + '. Pilih ikut selera sendiri, rider tempatan hantar.\n👉 Tuntut hadiah awak di sini: ';
     if (navigator.share) navigator.share({ title: 'E-baucar Hadiah', text: t, url: link(k) }).catch(function () {});
     else location.href = 'https://wa.me/?text='+encodeURIComponent(window.MRKRef?MRKRef.t(t + link(k)):(t + link(k)));
   }

@@ -212,7 +212,7 @@
         if (e.target.closest('[data-ctm]')) { all = true; draw(); return; }
         var s = e.target.closest('[data-cts]'); if (!s) return;
         var c = on.filter(function (x) { return x[0] === s.dataset.cts; })[0]; if (!c) return;
-        var x = tx(c), u = new URL(link(c), location.href).href, txt = hook(c, 0) + (x[2] ? ' ' + x[2] : '') + '\n✅ ' + x[3] + '\n👉 ' + x[4] + UI().at + u;
+        var x = tx(c), u = new URL(link(c), location.href).href, txt = hook(c, 0) + (x[2] ? '\n' + x[2] + (isEN() ? ' Many of us have been there. 🤍' : ' Ramai yang rasa begini. 🤍') : '') + '\n✅ ' + x[3] + '\n👉 ' + x[4] + UI().at + u;
         if (navigator.share) navigator.share({ title: 'MYRIDERKU — ' + x[0], text: txt }).catch(function () {});
         else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { s.textContent = '✓'; }, function () {});
       };

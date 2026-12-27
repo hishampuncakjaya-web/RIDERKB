@@ -77,32 +77,14 @@
     if (it.supporters) return ['EPISOD 2/4', it.supporters + ' orang sudah menyokong', 'Jom cukupkan sokongan kawasan kita'];
     return ['EPISOD 1/4', 'Kedai ini sedang dicari!', 'Pelanggan mahu pesan dari sini'];
   }
-  function wrap(cx, t, maxW) { var w = String(t).split(/\s+/), lines = [], cur = ''; w.forEach(function (x) { var n = cur ? cur + ' ' + x : x; if (cx.measureText(n).width > maxW && cur) { lines.push(cur); cur = x; } else cur = n; }); if (cur) lines.push(cur); return lines.slice(0, 3); }
-  function makeCard(it) {
-    var W = 1080, H = 1350, cv = d.createElement('canvas'); cv.width = W; cv.height = H; var cx = cv.getContext('2d'), ep = episode(it);
-    var g1 = cx.createLinearGradient(0, 0, W, H); g1.addColorStop(0, '#6B0F1B'); g1.addColorStop(1, '#22050A'); cx.fillStyle = g1; cx.fillRect(0, 0, W, H);
-    cx.fillStyle = 'rgba(233,185,73,.12)'; cx.beginPath(); cx.arc(W - 120, 140, 320, 0, 7); cx.fill();
-    var F = 'Inter,system-ui,sans-serif';
-    cx.fillStyle = '#E9B949'; cx.font = '800 44px ' + F; cx.fillText('MYRIDERKU', 80, 130);
-    cx.fillStyle = 'rgba(255,255,255,.75)'; cx.font = '700 34px ' + F; cx.fillText('KEDAI DICARI · ' + ep[0], 80, 190);
-    cx.fillStyle = '#fff'; cx.font = '900 96px ' + F; var y = 420; wrap(cx, it.name, W - 160).forEach(function (l) { cx.fillText(l, 80, y); y += 110; });
-    cx.fillStyle = '#F4D58A'; cx.font = '700 40px ' + F; cx.fillText((it.pc ? it.pc + (it.town ? ' ' + it.town : '') + ' · ' : '') + it.area, 80, y + 10);
-    cx.fillStyle = '#E9B949'; if (cx.roundRect) { cx.beginPath(); cx.roundRect(80, y + 80, W - 160, 230, 36); cx.fill(); } else cx.fillRect(80, y + 80, W - 160, 230);
-    cx.fillStyle = '#22050A'; cx.font = '900 62px ' + F; wrap(cx, ep[1], W - 240).slice(0, 2).forEach(function (l, i) { cx.fillText(l, 120, y + 170 + i * 72); });
-    cx.font = '600 36px ' + F; cx.fillText(ep[2], 120, y + 285);
-    cx.fillStyle = '#fff'; cx.font = '800 46px ' + F; cx.fillText('Sokong di MYRIDERKU', 80, H - 150);
-    cx.fillStyle = 'rgba(255,255,255,.7)'; cx.font = '600 32px ' + F; cx.fillText(g.location.host + ' · Kedai Dicari', 80, H - 95);
-    return cv;
-  }
   function shareCard(it) {
-    var cv = makeCard(it), url = shareUrl(it.id, 'kad'), text = episode(it)[1] + ' — ' + it.name + '. Sokong di MYRIDERKU: ' + url;
-    cv.toBlob(function (b) {
-      var f = null; try { f = new File([b], 'myriderku-kedai-dicari.png', { type: 'image/png' }); } catch (_) {}
-      if (f && g.navigator.canShare && g.navigator.canShare({ files: [f] })) return g.navigator.share({ files: [f], text: text }).catch(function () {});
-      var ov = d.createElement('div'); ov.className = 'mg-ov'; var u = cv.toDataURL('image/png');
-      ov.innerHTML = '<div class="mg-cd"><img alt="Kad Kedai Dicari" src="' + u + '"><div class="mg-r2"><a class="p1" download="myriderku-kedai-dicari.png" href="' + u + '">Muat turun</a><a class="p1" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text) + '">WhatsApp</a></div><div class="mg-r2" style="grid-template-columns:1fr"><button type="button" class="p2">Tutup</button></div></div>';
-      ov.onclick = function (e) { if (e.target === ov || e.target.closest('button')) ov.remove(); }; d.body.appendChild(ov);
-    }, 'image/png');
+    if (!g.MRKKadSedia) return;
+    var url = shareUrl(it.id, 'kad'), ep = episode(it), aktif = it.status === 'aktif';
+    return g.MRKKadSedia().then(function (K) {
+      K.tunjuk({ jenis: aktif ? 'kedaiini' : 'dicari', url: url, fail: 'myriderku-kedai-dicari', raikan: aktif, tajuk: 'Suara anda boleh membawa kedai ini masuk. 🤍', sub: 'Satu perkongsian mungkin sampai kepada pemiliknya. Terima kasih kerana mengambil berat tentang kawasan kita.',
+        kad: { tema: 'jingga', reben: aktif ? 'Kini Aktif' : 'Kedai Dicari', nama: it.name, tag: ((it.pc ? it.pc + (it.town ? ' ' + it.town : '') + ' · ' : '') + (it.area || '')).slice(0, 48), angka: it.supporters || null, unit: 'penyokong', ikon: '🏪', tanda: [ep[0].charAt(0) + ep[0].slice(1).toLowerCase(), aktif ? 'Sudah boleh pesan' : it.status === 'mendaftar' ? 'Sedang mendaftar' : 'Perlu sokongan'] },
+        bangga: ['📣 *' + ep[1] + '* ' + it.name] });
+    }).catch(function () {});
   }
   function share(it) {
     if (data && data.kad) return shareCard(it);

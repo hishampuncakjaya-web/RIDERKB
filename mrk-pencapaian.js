@@ -33,15 +33,26 @@
         c.onclick = function (e) { if (!e.target.closest('[data-len]')) return; MRKLencana.kongsi(x.terkini, shopName); };
       }).catch(function () {});
     },
+    /* 🏪 Kad Kedai Rasmi: untuk Vendor yang telah diluluskan */
+    rasmi: function (s, uid) {
+      if (!s || s.approved !== true || !g.MRKKadSedia) return;
+      g.MRKKadSedia().then(function (K) {
+        K.tunjuk({ jenis: 'kedaiini', url: g.MRPromo && uid ? MRPromo.link(uid) : location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/, 'myriderku.com') + '/', fail: 'kedai-rasmi-myriderku', keluar: 'Kembali ke kedai ›',
+          tajuk: 'Ini kedai anda. Anda yang bina. 🏆', sub: 'Bukan mudah memulakan perniagaan sendiri, tetapi anda berani. Kami bangga kedai anda sebahagian daripada keluarga MYRIDERKU. 🤍',
+          kad: { tema: 'hijau', reben: 'Kedai Rasmi', nama: s.name || 'Kedai kami', foto: s.logo, ikon: '🏪', tag: 'Dibina dengan titik peluh sendiri', tanda: ['Diluluskan', 'Kedai tempatan', 'Rider hantar'] },
+          bangga: ['🏆 *' + (s.name || 'Kedai kami') + ' kini KEDAI RASMI MYRIDERKU!* Terima kasih kepada semua yang percaya kepada kami.', '🏪 *Dari usaha kecil, kini ' + (s.name || 'kedai kami') + ' rasmi di MYRIDERKU!* Kami bina dengan titik peluh sendiri.'] });
+      }).catch(function () {});
+    },
     teks: function (t, nama) { return '🎉 ' + (nama || 'Kedai kami') + ' telah mencapai ' + t + ' pesanan di MYRIDERKU! Terima kasih semua pelanggan. Jom pesan lagi 🛵'; },
     kongsi: function (t, nama) {
       if (g.MRKAppHidup) MRKAppHidup.confetti();
-      var uid = g.firebase && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.uid;
+      var uid = null; ['vendor', '[DEFAULT]'].some(function (n) { try { var u = firebase.app(n).auth().currentUser; uid = u && u.uid; } catch (e) {} return !!uid; });
       var url = g.MRPromo && uid ? MRPromo.link(uid) : location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/';
       var title = MRKLencana.teks(t, nama);
-      if (g.MRPro && MRPro.shareCard) {   // kad bergambar 1080x1350 dijana dalam telefon
-        return MRPro.shareCard({ kicker: '🏆 PENCAPAIAN', title: (nama || 'Kedai kami') + ' capai ' + t + ' pesanan!', body: 'Terima kasih semua pelanggan yang menyokong. Jom pesan lagi di MYRIDERKU 🛵', stamp: '🏅 ' + t, qr: true, linkUrl: url, shareText: title });
-      }
+      if (g.MRKKadSedia) return g.MRKKadSedia().then(function (K) {
+        K.tunjuk({ jenis: 'kedaiini', url: url, fail: 'pencapaian-kedai', tajuk: 'Lihat apa yang anda bina. 🏆', sub: 'Setiap pesanan ini ialah hasil penat anda, dan setiap satu datang daripada pelanggan yang percaya. Kami bangga dengan anda. 🤍',
+          kad: { tema: 'hijau', reben: 'Pencapaian', nama: nama || 'Kedai kami', tag: 'Dibina dengan usaha, satu demi satu', angka: Number(t).toLocaleString('ms-MY'), unit: 'pesanan selesai', tanda: ['Rekod sebenar', 'Pelanggan percaya', 'Kedai tempatan']}, bangga: [title] });
+      }).catch(function () { if (g.MRPro && MRPro.share) MRPro.share({ title: 'Pencapaian', text: title, url: url }); });
       if (g.MRPro && MRPro.share) return MRPro.share({ title: 'Pencapaian', text: title, url: url });
     }
   };
