@@ -24,3 +24,13 @@ test('Instagram: komen tanpa pautan mati, DM, kapsyen ≤ 2200 aksara', () => {
     for (const k of Object.keys(KAPSYEN)) { const t = buat(k, 'Ali', 'k'); A.equal(t.split('\n\n').length, 5, t); A.ok(!/https?:|Hai Ali|undefined|komisen|RM\s?\d/.test(t) && t.length < 2200, t); A.match(t, /ramai|kita semua/i); A.match(t, /#MYRIDERKU/); muka(t); }
   }
 });
+test('TikTok: komen ≤ 150 aksara, mesej, kapsyen & skrip', () => {
+  const { JENIS, MESSENGER, KAPSYEN, TIKTOK, buat } = g.MRKFbKomen; A.deepEqual(Object.keys(TIKTOK), Object.keys(JENIS));
+  const muka = t => (t.match(/myriderku\.com\/([\w-]+\.html)/g) || []).forEach(u => A.ok(fs.existsSync(R + '/' + u.split('/')[1]), u));
+  for (const [k, a] of Object.entries(TIKTOK)) for (const t of a) { A.ok(t.length <= 150, k + ' ' + t.length); A.match(t, /ramai|kita semua|sesiapa pun|siapa pun/i, t); A.match(t, /myriderku\.com|DM|ulasan/); A.doesNotMatch(t, /https?:|RM\s?\d|komisen/); muka(t); }
+  for (let i = 0; i < 20; i++) {
+    for (const k of Object.keys(JENIS)) A.ok(buat(k, 'Nama Yang Sangat Panjang Sekali', 't').length <= 150);
+    for (const k of Object.keys(MESSENGER)) A.doesNotMatch(buat(k, '', 'e'), /undefined|https?:/);
+    for (const k of Object.keys(KAPSYEN)) { A.match(buat(k, '', 'c'), /#MYRIDERKU/); const t = buat(k, '', 's'); A.equal(t.split('\n\n').length, 5); A.doesNotMatch(t, /undefined|https?:/); muka(t); const w = t.replace(/\[.*\]/g, '').split(/\s+/).length; A.ok(w <= 85, k + ' ' + w); }
+  }
+});

@@ -1,4 +1,4 @@
-/* MYRIDERKU — 💬 Balasan Komen Facebook, Messenger & Instagram (Admin → Pesanan WhatsApp → laci alat). Teks sahaja: pilih jenis komen → Salin → tampal di Facebook.
+/* MYRIDERKU — 💬 Balasan Komen Facebook, Messenger, Instagram & TikTok (Admin → Pesanan WhatsApp → laci alat). Teks sahaja: pilih jenis komen → Salin → tampal di Facebook.
    Setiap balasan: Hook → Problem → Agitate → Relatable → Solution → CTA. Bertukar setiap kali supaya komen tidak berulang (Facebook boleh menganggap komen serupa sebagai spam).
    Peraturan: tiada harga, tiada janji masa/rider, tiada nombor pesanan atau butiran peribadi dalam komen awam. */
 (function (g) {
@@ -38,7 +38,24 @@
     selamat: { t: '🛡️ Pos elak penipuan', h: ['Pernah terima pautan yang nampak pelik? 🛡️', 'Sebelum tekan, semak dulu 🤍'], p: J.ragu.p, s: J.ragu.s, c: J.ragu.c, g: '#SemakDulu' }
   };
   var TAG = '\n\n#MYRIDERKU #KedaiTempatan #RiderTempatan ';
-  var MOD = { '': J, m: SM, i: J, d: SM, k: K };
+  /* Komen TikTok: had 150 aksara, jadi keenam-enam langkah dipadatkan dalam 2-3 ayat pendek. */
+  var T = {
+    harga: ['Risau caj mahal? Tak tahu awal memang resah, ramai rasa 🤍 Dalam app, caj tunjuk sebelum anda sahkan. Jom semak: myriderku.com', 'Nak tahu caj dulu? Betul tu, siapa pun tak suka terkejut 🤍 App tunjuk caj sebelum sahkan. Jom semak: myriderku.com'],
+    cara: ['Pertama kali? Takut tersalah tekan, kita semua pernah 🤍 Pilih kedai, menu, semak caj, sahkan. Jom cuba: myriderku.com', 'Tak pasti nak mula? Akhirnya tak jadi pesan, ramai begitu 🤍 Pilih kedai, semak caj, sahkan. Jom: myriderku.com'],
+    kawasan: ['Tak pasti kawasan anda ada? Sayang kalau terlepas, ramai tanya 🤍 Terbuka seluruh Malaysia, ikut kedai & rider berdekatan. Semak: myriderku.com', 'Nak guna di tempat anda? Ramai yang tertanya, takut terlepas 🤍 App tunjuk kedai yang berdekatan. Jom semak: myriderku.com'],
+    tiada: ['Kedai kegemaran belum ada? Penat keluar sendiri, ramai rasa 🤍 Jemput mereka guna mesej siap: myriderku.com/kedai-dicari.html', 'Teringin tapi kedainya tiada? Ramai begitu, tuan kedai pun tak tahu 🤍 Jom jemput: myriderku.com/kedai-dicari.html'],
+    vendor: ['Sedap tapi sunyi? Modal dah keluar, ramai peniaga rasa 🤍 Daftar percuma, rider tempatan hantar. Jom: myriderku.com/vendor.html', 'Jiran belum kenal kedai anda? Sayang usaha tu, ramai lalui 🤍 Daftar percuma, urus menu sendiri: myriderku.com/vendor.html'],
+    rider: ['Ada motor & masa lapang? Kerja fleksibel susah jumpa, ramai rasa 🤍 Lulus pengesahan, pilih masa sendiri: myriderku.com/rider.html', 'Nak kerja ikut masa sendiri? Masa berlalu, ramai masih mencari 🤍 Daftar & lengkapkan pengesahan: myriderku.com/rider.html'],
+    waktu: ['Takut kami dah tutup? Kecewa bila lapar, kita semua pernah 🤍 Kami buka 7 pagi hingga 7 malam setiap hari. Jom: myriderku.com', 'Tak pasti waktu buka? Ramai pernah terlepas 🤍 Setiap hari 7 pagi hingga 7 malam. Lihat kedai: myriderku.com'],
+    bayar: ['Risau nak bayar online? Banyak kes sekarang, ramai rasa 🤍 Jumlah penuh tunjuk sebelum sahkan. Baca: myriderku.com/selamat.html', 'Nak bayar dengan tenang? Ramai takut tersalah hantar 🤍 Kami tak minta OTP. Baca panduan: myriderku.com/selamat.html'],
+    ragu: ['Bagus anda semak dulu 👍 Ramai pernah terkena pautan palsu 🤍 Pautan rasmi kami bermula dengan myriderku.com. Semak: myriderku.com/selamat.html', 'Rasa ragu? Memang patut, ramai yang menyamar sekarang 🤍 Kenali kami dulu: myriderku.com/selamat.html'],
+    aduan: ['Maaf sangat 🙏 Dah berharap tapi jadi begini, sesiapa pun kecewa. Kami mahu semak dengan adil. Hantar DM ya, jangan tulis nombor di sini.', 'Kami minta maaf 🙏 Masa anda terganggu, sesiapa pun akan kecewa. Kami nak bantu. DM kami, jangan tulis nombor di sini ya.'],
+    lewat: ['Maaf buat anda tertunggu 🙏 Tak tahu status memang resah, sesiapa pun begitu. Buka Jejak Pesanan dalam app, atau DM kami untuk bantuan.', 'Maaf ya 🙏 Menunggu masa lapar memang lama, kita semua pernah. Semak Jejak Pesanan dalam app, atau DM kami.'],
+    puji: ['Gembiranya baca! 🥰 Penat rider & peniaga jarang nampak, ramai tersenyum dengan komen begini. Jom tulis ulasan dalam app juga ya.', 'Terima kasih! 🤍 Usaha kecil jarang diceritakan, ramai akan gembira baca ini. Jom tinggalkan ulasan dalam app.']
+  };
+  var TK = {}; Object.keys(J).forEach(function (k) { TK[k] = { t: J[k].t }; });
+  var MASA = ['0–3s', '3–12s', '12–15s', '15–23s', '23–28s'];
+  var MOD = { '': J, m: SM, i: J, d: SM, k: K, t: TK, e: SM, c: K, s: K };
   var ig = function (c) {   // CTA Instagram
     if (c.indexOf(WA) >= 0) return 'Hantar DM kepada kami, kami bantu semak 📩';
     return c.replace('https://', '') + ' (atau tekan pautan di profil kami)';
@@ -47,21 +64,25 @@
   var RK = ['Ramai yang rasa begini, anda tak keseorangan 🤍', 'Kita semua pernah lalui 🤍', 'Ramai antara kita begitu, bukan salah sesiapa 🤍'];
   var pick = function (k, a) { return g.MRKLembut && g.MRKLembut.pick ? g.MRKLembut.pick('fb' + k, a) : a[Math.floor(Math.random() * a.length)]; };
   function buat(k, nama, m) {   // m: '' komen FB · 'm' Messenger · 'i' komen IG · 'd' DM IG · 'k' kapsyen IG (kapsyen & mesej = perenggan berjarak)
-    m = m || ''; var x = MOD[m][k], n = m && m !== 'i' ? '\n\n' : '\n'; if (m === 'k') nama = ''; nama = String(nama || '').replace(/[\r\n@]/g, ' ').trim().slice(0, 40);
-    return (nama ? 'Hai ' + nama + '! ' : '') + pick(k + 'h', x.h).replace(nama ? /^Hai[,!] (.)/ : /$^/, function (_, c) { return c.toUpperCase(); }) + n + pick(k + 'p', x.p) + ' ' + pick(m + k + 'r', x.r || (m === 'k' ? RK : R)) + n + x.s + n + (m === 'i' || m === 'k' ? ig(x.c) : x.c) + (m === 'k' ? TAG + x.g : '');
+    if (m === 't') { var a = pick('t' + k, T[k]), nm = String(nama || '').replace(/[\r\n@]/g, ' ').trim(), y = nm ? 'Hai ' + nm + '! ' + a : a; return y.length <= 150 ? y : a; }
+    if (m === 's') {   // skrip video: bacaan + arahan rakaman
+      var v = K[k]; return ['[' + MASA[0] + ' · muka dekat kamera]\n' + pick('sh' + k, v.h), '[' + MASA[1] + ' · tunjuk keadaan sebenar]\n' + pick('sp' + k, v.p), '[' + MASA[2] + ' · pandang kamera]\n' + pick('sr', RK), '[' + MASA[3] + ' · rakam skrin app]\n' + v.s, '[' + MASA[4] + ' · tunjuk alamat pada skrin]\nJom, buka ' + v.c.replace(/^.*https:\/\//, '')].join('\n\n');
+    }
+    m = m || ''; var x = MOD[m][k], n = m && m !== 'i' ? '\n\n' : '\n'; if (m === 'k' || m === 'c') nama = ''; nama = String(nama || '').replace(/[\r\n@]/g, ' ').trim().slice(0, 40);
+    return (nama ? 'Hai ' + nama + '! ' : '') + pick(k + 'h', x.h).replace(nama ? /^Hai[,!] (.)/ : /$^/, function (_, c) { return c.toUpperCase(); }) + n + pick(k + 'p', x.p) + ' ' + pick(m + k + 'r', x.r || (m === 'k' || m === 'c' ? RK : R)) + n + x.s + n + (/[ikec]/.test(m) ? ig(x.c) : x.c) + (m === 'k' || m === 'c' ? TAG + x.g : '');
   }
-  g.MRKFbKomen = { JENIS: J, MESSENGER: SM, KAPSYEN: K, buat: buat };
+  g.MRKFbKomen = { JENIS: J, MESSENGER: SM, KAPSYEN: K, TIKTOK: T, buat: buat };
   var d = g.document, host = d && d.getElementById('fbKomen'); if (!host) return;
-  host.innerHTML = '<label for="fbW">Untuk di mana?</label><select id="fbW"><option value="">💬 Komen Facebook (awam)</option><option value="m">📩 Messenger (peribadi)</option><option value="i">📸 Komen Instagram (awam)</option><option value="d">✉️ DM Instagram (peribadi)</option><option value="k">🖼️ Kapsyen pos Instagram</option></select><label for="fbN">Nama (pilihan)</label><input id="fbN" maxlength="40" placeholder="Biarkan kosong jika tidak pasti">'
+  host.innerHTML = '<label for="fbW">Untuk di mana?</label><select id="fbW"><option value="">💬 Komen Facebook (awam)</option><option value="m">📩 Messenger (peribadi)</option><option value="i">📸 Komen Instagram (awam)</option><option value="d">✉️ DM Instagram (peribadi)</option><option value="k">🖼️ Kapsyen pos Instagram</option><option value="t">🎵 Komen TikTok (awam, pendek)</option><option value="e">✉️ Mesej TikTok (peribadi)</option><option value="c">🎬 Kapsyen video TikTok</option><option value="s">🎙️ Skrip video TikTok (± 28 saat)</option></select><label for="fbN">Nama (pilihan)</label><input id="fbN" maxlength="40" placeholder="Biarkan kosong jika tidak pasti">'
     + '<label for="fbJ">Jenis</label><select id="fbJ"></select>'
     + '<label for="fbT">Mesej (boleh diubah)</label><textarea id="fbT" rows="10"></textarea>'
     + '<div class="row"><button class="btn r" id="fbS" type="button">📋 Salin mesej</button><button class="btn o" id="fbU" type="button">🔄 Tukar ayat</button></div><p id="fbM" class="ok" role="status"></p>';
   var $ = function (i) { return d.getElementById(i); }, mes = function () { return $('fbW').value; }, isi = function () { $('fbT').value = buat($('fbJ').value, $('fbN').value, mes()); $('fbM').textContent = ''; };
-  var jenis = function () { var o = MOD[mes()], k = $('fbJ').value; $('fbJ').innerHTML = Object.keys(o).map(function (x) { return '<option value="' + x + '">' + o[x].t + '</option>'; }).join(''); if (o !== SM && o[k]) $('fbJ').value = k; [$('fbN'), $('fbN').previousElementSibling].forEach(function (e) { e.style.display = mes() === 'k' ? 'none' : ''; }); isi(); };
+  var jenis = function () { var o = MOD[mes()], k = $('fbJ').value; $('fbJ').innerHTML = Object.keys(o).map(function (x) { return '<option value="' + x + '">' + o[x].t + '</option>'; }).join(''); if (o !== SM && o[k]) $('fbJ').value = k; [$('fbN'), $('fbN').previousElementSibling].forEach(function (e) { e.style.display = /[kcs]/.test(mes()) ? 'none' : ''; }); isi(); };
   [$('fbW'), $('fbJ')].forEach(function (e) { e.style.cssText = 'width:100%;padding:12px;border:1px solid #d9d2ce;border-radius:10px;font:inherit;background:#fff;color:inherit'; });
   $('fbW').onchange = jenis; $('fbJ').onchange = $('fbU').onclick = $('fbN').onchange = isi;
   $('fbS').onclick = function () {
-    var t = $('fbT'), ok = function () { $('fbM').textContent = '✔ Disalin. Tampal di ' + { '': 'komen Facebook.', m: 'Messenger.', i: 'komen Instagram.', d: 'DM Instagram.', k: 'kapsyen Instagram.' }[mes()]; }, lama = function () { t.focus(); t.select(); var y = false; try { y = d.execCommand('copy'); } catch (e) {} y ? ok() : ($('fbM').textContent = 'Tekan lama pada teks, kemudian pilih Salin.'); };
+    var t = $('fbT'), ok = function () { $('fbM').textContent = '✔ Disalin. Tampal di ' + { '': 'komen Facebook.', m: 'Messenger.', i: 'komen Instagram.', d: 'DM Instagram.', k: 'kapsyen Instagram.', t: 'komen TikTok.', e: 'mesej TikTok.', c: 'kapsyen TikTok.', s: 'nota, kemudian baca semasa merakam.' }[mes()]; }, lama = function () { t.focus(); t.select(); var y = false; try { y = d.execCommand('copy'); } catch (e) {} y ? ok() : ($('fbM').textContent = 'Tekan lama pada teks, kemudian pilih Salin.'); };
     g.navigator.clipboard ? g.navigator.clipboard.writeText(t.value).then(ok, lama) : lama();
   };
   jenis();
