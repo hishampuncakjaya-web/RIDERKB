@@ -29,12 +29,26 @@
     f.innerHTML = '<div class="pc-l"><a href="https://wa.me/' + WA() + '" target="_blank" rel="noopener">' + (E ? 'Help' : 'Bantuan') + '</a><a href="selamat.html">' + (E ? 'About' : 'Tentang') + '</a><a href="selamat.html#terma">' + (E ? 'Terms' : 'Terma') + '</a><a href="privasi.html">' + (E ? 'Privacy' : 'Privasi') + '</a></div>'
       + '<div class="pc-c">© ' + new Date().getFullYear() + ' MYRIDERKU · ' + (E ? 'Made in Malaysia' : 'Buatan Malaysia') + '</div>';
     (host || d.body).appendChild(f);
-    /* Ruang untuk bar bawah sudah ada pada body: buang ruang berlapis supaya tiada jurang kosong sebelum/selepas footer */
-    if (!host && parseFloat(getComputedStyle(d.body).paddingBottom) >= 70) {
-      var st = d.createElement('style'); st.id = 'mrkPcRapat';
-      st.textContent = 'html body[class] .wrap,html body[class] #app,html body[class] #app .pad,html body[class] #app [data-p]{padding-bottom:10px!important}body .pc-ft{margin:14px auto 6px}';
-      d.head.appendChild(st);
-    }
+    if (!host) rapatkan(f);
+  }
+  /* Tiada jurang kosong: buang ruang berlapis di atas footer; di bawah footer tinggalkan setinggi bar bawah yang BENAR-BENAR ada sahaja. */
+  function rapatkan(f) {
+    var st = d.createElement('style'); st.id = 'mrkPcRapat';
+    st.textContent = 'html:root body .wrap,html:root body #app,html:root body #app .pad,html:root body #app [data-p]{padding-bottom:10px!important}html:root body .pc-ft{margin:14px auto 0}';
+    d.head.appendChild(st);
+    var lama = -1, ukur = function () {
+      if (d.hidden || !f.offsetHeight) return;
+      var bar = 0, e = d.elementFromPoint(window.innerWidth / 2, window.innerHeight - 4);
+      for (; e && e !== d.body && e !== d.documentElement; e = e.parentElement) {
+        if (getComputedStyle(e).position !== 'fixed') continue;
+        var h = window.innerHeight - e.getBoundingClientRect().top;
+        if (h > window.innerHeight * 0.45) return;   // pop-up atau skrin penuh: jangan ubah
+        bar = h; break;
+      }
+      var perlu = Math.round(bar) + 14;
+      if (perlu !== lama) { lama = perlu; d.body.style.setProperty('padding-bottom', perlu + 'px', 'important'); }
+    };
+    setTimeout(ukur, 300); setInterval(ukur, 1200);
   }
   function payNote(el) {
     if (!el || el.querySelector('.pc-pay')) return; css(); var E = en(), n = d.createElement('div'); n.className = 'pc-pay'; n.setAttribute('data-noi18n', '');
