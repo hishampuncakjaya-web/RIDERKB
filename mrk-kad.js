@@ -68,7 +68,31 @@
   function muatPx(x, s, w, px, maks) { do { x.font = w + ' ' + px + 'px ' + F; } while (x.measureText(s).width > maks && (px -= 2) > 18); return px; }
   function kotak(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
   function baris(x, s, a, b, maks, lh) { var L = ['']; String(s).split(' ').forEach(function (q) { var t = (L[L.length - 1] + ' ' + q).trim(); if (x.measureText(t).width > maks) L.push(q); else L[L.length - 1] = t; }); L.forEach(function (l, n) { x.fillText(l, a, b + n * lh); }); return b + L.length * lh; }
-  function namaPendek(s) { return String(s || '').trim().split(/\s+/).slice(0, 3).join(' ').replace(/\s+(bin|binti|bt|bte|b|a\/l|a\/p)\.?$/i, ''); }
+  /* 🎭 Nama samaran: kad kongsi TIDAK memaparkan nama akaun atau gambar muka melainkan pengguna memilihnya.
+     Disimpan dalam telefon sahaja; nama sebenar dalam akaun, pesanan dan pengesahan tidak berubah. */
+  var SAMAR = {
+    rider: ['Helang Jalanan', 'Wira Dua Roda', 'Helmet Merah', 'Penunggang Senja', 'Pejuang Subuh', 'Rakan Jalan', 'Bintang Kampung', 'Angin Petang', 'Harimau Tenang', 'Sahabat Hujan'],
+    kedai: ['Tangan Emas', 'Dapur Kampung', 'Peniaga Gigih', 'Wira Warung', 'Bintang Pasar', 'Periuk Ajaib'],
+    pelanggan: ['Penyokong Tempatan', 'Kaki Makan', 'Jiran Baik Hati', 'Pemburu Kuih', 'Geng Lapar', 'Sahabat Warung', 'Hati Kampung', 'Peminat Sambal', 'Bintang Kejiranan', 'Kawan Semua']
+  };
+  function baca(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function cadangNama(jenis) { return pilih('samar-' + (SAMAR[jenis] ? jenis : 'pelanggan'), SAMAR[jenis] || SAMAR.pelanggan); }
+  var sementara = '';
+  function namaKad(jenis) { var n = baca('mrk_nama_kad') || sementara; if (!n) { n = sementara = cadangNama(jenis); try { localStorage.setItem('mrk_nama_kad', n); } catch (e) {} } return n; }
+  /* Pulangkan ayat ralat, atau '' jika nama boleh digunakan */
+  function semakNama(n, sebenar) {
+    n = String(n || '').trim(); var kecil = n.toLowerCase(), rapat = kecil.replace(/[^a-z0-9]/g, '');
+    if (n.length < 2 || n.length > 20) return 'Pilih nama antara 2 hingga 20 huruf ya 🤍';
+    if (!/^[\p{L}\p{M}\p{N} .'’&-]+$/u.test(n) || !/\p{L}/u.test(n)) return 'Guna huruf, nombor dan ruang sahaja ya 🤍';
+    if ((n.match(/\p{N}/gu) || []).length > 4) return 'Jangan letak nombor telefon atau IC, demi keselamatan anda 🤍';
+    if (/myriderku|admin|official|polis|police|kerajaan/.test(rapat) || /\.(com|my|net|app|org)\b/.test(kecil)) return 'Nama itu boleh mengelirukan orang. Cuba nama lain ya 🤍';
+    if (/\b(babi|anjing|bodoh|bangang|sial|celaka|haram|puki\w*|pukimak|lancau|kote|pantat|fuck\w*|shit|bitch)\b/.test(kecil)) return 'Jom pilih nama yang membuat semua orang tersenyum 🤍';
+    var B = /^(bin|binti|bt|bte|a\/l|a\/p|al|ap|muhammad|mohammad|mohamad|mohd|muhamad|md|nur|nor|siti|abdul|abd)$/, P = function (t) { return String(t || '').toLowerCase().split(/[^\p{L}\p{M}\/]+/u).filter(function (q) { return q.length > 1; }); };
+    if ([].concat(SAMAR.rider, SAMAR.kedai, SAMAR.pelanggan).some(function (q) { return q.toLowerCase() === kecil; })) return '';
+    var ada = P(sebenar), sama = P(n).filter(function (q) { return ada.indexOf(q) >= 0; });
+    if (sama.length > 1) return 'Ini nampak seperti nama sebenar anda. Demi privasi, pilih nama samaran ya 🤍';
+    return '';
+  }
   function gambar(src) { return new Promise(function (ok) { if (!src) return ok(null); var i = new Image(), t = setTimeout(function () { ok(null); }, 6000); if (/^https?:/.test(src)) i.crossOrigin = 'anonymous'; i.onload = function () { clearTimeout(t); ok(i); }; i.onerror = function () { clearTimeout(t); ok(null); }; i.src = src; }); }
   function muatQR() { return window.qrcode ? Promise.resolve() : new Promise(function (ok) { var s = document.createElement('script'); s.src = '/qrcode.js'; s.onload = s.onerror = function () { ok(); }; document.head.appendChild(s); }); }
 
@@ -85,7 +109,7 @@
   function lukis(o) {
     var k = o.kisah, url = o.url, TM = TEMA[o.tema] || TEMA.merah;
     var fon = document.fonts && document.fonts.load ? Promise.race([Promise.all(['900', '800', '700', '600'].map(function (w) { return document.fonts.load(w + ' 40px Inter'); })), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {}) : null;
-    return Promise.all([gambar('/myriderku-logo-w.png'), gambar(o.helm ? '/rider-os-helm.png' : ''), gambar(/^https:\/\//.test(o.foto || '') ? o.foto : ''), muatQR(), fon]).then(function (G) {
+    return Promise.all([gambar('/myriderku-logo-w.png'), gambar(o.helm ? '/rider-os-helm.png' : ''), gambar(/^https:\/\//.test(o.foto || '') && baca('mrk_foto_kad') === '1' ? o.foto : ''), muatQR(), fon]).then(function (G) {
       var logo = G[0], helm = G[1], foto = G[2], cv = document.createElement('canvas'), W = cv.width = 1080, H = cv.height = 1350, x = cv.getContext('2d'), i;
       var emas = function (x0, y0, x1, y1) { var g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#FFF3C4'); g.addColorStop(.35, '#F5C451'); g.addColorStop(.62, '#B97A1B'); g.addColorStop(1, '#FFE08A'); return g; };
       var muat = function (s, w, px, maks) { return muatPx(x, String(s), w, px, maks); };
@@ -116,7 +140,7 @@
       x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.fillStyle = emas(250, 560, 830, 660); bulat(250, 558, 580, 98, 14); x.fill(); x.restore();
       x.fillStyle = '#3A0509'; var rb = String(o.reben || '').toUpperCase(); var rp = muat(rb, '900', 66, 530); x.fillText(rb, cx, 607 + rp * .36);
       // nama
-      var n = (o.orang ? namaPendek(o.nama) : String(o.nama || '').trim()).toUpperCase(); if (n.length > 44) n = n.slice(0, 43).trim() + '…';
+      var n = (o.orang ? namaKad(o.peranan) : String(o.nama || '').trim()).toUpperCase();   // orang: nama samaran sahaja, bukan nama akaun if (n.length > 44) n = n.slice(0, 43).trim() + '…';
       muat(n, '900', 84, 940); x.save(); x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 18; x.fillStyle = '#fff'; x.fillText(n, cx, 762); x.restore();
       // tiga tapisan
       var TD = (o.tanda || []).filter(Boolean).slice(0, 3), mula = cx - (TD.length * 318 - 14) / 2; TD.forEach(function (s, q) { s = String(s); var a = mula + q * 318; x.fillStyle = 'rgba(0,0,0,.45)'; bulat(a, 800, 304, 66, 33); x.fill(); x.strokeStyle = 'rgba(245,196,81,.75)'; x.lineWidth = 2; x.stroke(); muat(s, '700', 26, 226); a += (304 - 62 - x.measureText(s).width) / 2 - 6; x.fillStyle = '#22C55E'; x.beginPath(); x.arc(a + 35, 833, 17, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 5; x.beginPath(); x.moveTo(a + 27, 833); x.lineTo(a + 33, 840); x.lineTo(a + 44, 826); x.stroke(); x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText(s, a + 62, 842); });
@@ -142,6 +166,9 @@
     var B = 'padding:12px;border-radius:12px;font:800 14px Inter,system-ui,sans-serif;text-decoration:none;', G = 'border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff';
     ov.innerHTML = '<div style="max-width:440px;margin:0 auto"><div data-j style="font-size:23px;font-weight:900;line-height:1.25;color:#FFE08A"></div><div data-s style="font-size:14px;line-height:1.5;color:#FFE8E3;margin:6px 0 12px"></div>' +
       '<img id="rwKad" alt="Pratonton kad anda" style="display:block;width:100%;aspect-ratio:4/5;border-radius:18px;background:' + T[2] + ';box-shadow:0 16px 50px rgba(245,170,50,.35)">' +
+      (o.kad.orang ? '<div style="margin-top:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.28);text-align:left"><label for="rwNama" style="display:block;font-weight:800;font-size:14px">🎭 Nama samaran pada kad</label><div style="font-size:12.5px;line-height:1.45;color:#FFE8E3;margin:3px 0 8px">Nama sebenar anda kami simpan, tidak dipaparkan di sini. Pilih nama yang anda suka. 🤍</div>' +
+        '<div style="display:flex;gap:8px"><input id="rwNama" maxlength="20" autocomplete="off" enterkeyhint="done" style="flex:1;min-width:0;padding:11px 12px;border:0;border-radius:10px;font:800 16px Inter,system-ui,sans-serif;color:#2A0509;background:#fff"><button type="button" data-rw="dadu" aria-label="Cadangkan nama lain" style="' + B + G + '">🎲</button><button type="button" data-rw="nama" style="' + B + 'border:0;background:#F5C451;color:#2A0509">Guna</button></div><div id="rwNm" role="status" style="font-size:12.5px;margin-top:6px;color:#FFE08A"></div>' +
+        (/^https:\/\//.test(o.kad.foto || '') ? '<label style="display:flex;gap:9px;align-items:center;margin-top:8px;font-size:13.5px"><input type="checkbox" id="rwFoto" style="width:20px;height:20px"> Paparkan gambar muka saya</label>' : '') + '</div>' : '') +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button type="button" data-rw="share" style="grid-column:1/-1;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#FFF3C4,#F5C451 45%,#D99A2B);color:#2A0509;font:900 17px Inter,system-ui,sans-serif">📤 Tunjukkan kepada semua</button>' +
       '<a data-rw="wa" target="_blank" rel="noopener" style="' + B + 'background:#15803d;color:#fff">WhatsApp</a><a data-rw="fb" target="_blank" rel="noopener" style="' + B + 'background:#1877F2;color:#fff">Facebook</a>' +
       '<button type="button" data-rw="lain" style="' + B + G + '">🔄 Rupa & kisah lain</button><button type="button" data-rw="dl" style="' + B + G + '">💾 Simpan kad</button>' +
@@ -156,20 +183,32 @@
     var msg = function (t) { var m = ov.querySelector('#rwMsg'); if (m) m.textContent = t; };
     var kongsi = function () { try { if (o.lepasKongsi) o.lepasKongsi(); } catch (_) {} };
     // kad disediakan siap-siap: apa yang dilihat ialah apa yang dikongsi
-    var sedia = function () {
-      var g = ++giliran; K = kisah(o.jenis); fail = null; msg('Menyediakan kad anda…');
-      txt = ayat(K, url, o.bangga && o.bangga.length ? pilih('bangga-' + o.jenis + '-' + o.kad.reben, o.bangga) : '');
+    var tema, corak, sedia = function (kekal) {   // kekal: tukar nama/gambar sahaja, kisah & rupa tidak berubah
+      if (!kekal || !K) { K = kisah(o.jenis); tema = pilih('warna-' + (o.kad.tema || 'merah'), PALET[o.kad.tema] || PALET.merah); corak = pilih('corak', ['sinar', 'jalur', 'gelang', 'bintang']); kekal = false; }
+      var g = ++giliran; fail = null; msg('Menyediakan kad anda…');
+      if (!kekal) txt = ayat(K, url, o.bangga && o.bangga.length ? pilih('bangga-' + o.jenis + '-' + o.kad.reben, o.bangga) : '');
       ov.querySelector('[data-rw=wa]').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
       ov.querySelector('[data-rw=fb]').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(window.MRKRef ? MRKRef.t(url) : url);
-      return lukis(Object.assign({}, o.kad, { kisah: K, url: url, tema: pilih('warna-' + (o.kad.tema || 'merah'), PALET[o.kad.tema] || PALET.merah), corak: pilih('corak', ['sinar', 'jalur', 'gelang', 'bintang']) })).then(function (cv) { return new Promise(function (r) { cv.toBlob(r, 'image/png'); }); })
+      return lukis(Object.assign({}, o.kad, { kisah: K, url: url, tema: tema, corak: corak, peranan: o.jenis })).then(function (cv) { return new Promise(function (r) { cv.toBlob(r, 'image/png'); }); })
         .then(function (b) { if (g !== giliran || !b) return; fail = new File([b], (o.fail || 'kad-myriderku') + '.png', { type: 'image/png' }); if (kadUrl) URL.revokeObjectURL(kadUrl); ov.querySelector('#rwKad').src = kadUrl = URL.createObjectURL(b); msg(''); })
         .catch(function () { if (g === giliran) msg('Kad belum dapat disediakan. Tekan 🔄 Rupa & kisah lain untuk cuba semula.'); });
     };
+    var nm = ov.querySelector('#rwNama'), ft = ov.querySelector('#rwFoto'), nota = function (t) { ov.querySelector('#rwNm').textContent = t; };
+    var gunaNama = function () {
+      var v = nm.value.trim().replace(/\s+/g, ' '), r = semakNama(v, o.kad.nama); if (r) { nota(r); return false; }
+      nm.value = v; if (v === namaKad(o.jenis)) return true;
+      sementara = v; try { localStorage.setItem('mrk_nama_kad', v); } catch (_) {} nota('✅ Cantik! Kad anda kini atas nama ' + v + '.'); sedia(true); return true;
+    };
+    if (nm) { nm.value = namaKad(o.jenis); nm.addEventListener('change', gunaNama); nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); nm.blur(); } }); }
+    if (ft) { ft.checked = baca('mrk_foto_kad') === '1'; ft.addEventListener('change', function () { try { localStorage.setItem('mrk_foto_kad', ft.checked ? '1' : '0'); } catch (_) {} sedia(true); }); }
     sedia();
     ov.addEventListener('click', function (e) {
       var b = e.target.closest('[data-rw]'); if (!b) return; var k = b.getAttribute('data-rw');
       if (k === 'x') { if (history.state && history.state.rwOv) history.back(); else shut(); return; }
       if (k === 'lain') { sedia(); return; }
+      if (k === 'dadu') { nm.value = cadangNama(o.jenis); if (nm.value === namaKad(o.jenis)) nm.value = cadangNama(o.jenis); gunaNama(); return; }
+      if (k === 'nama') { gunaNama(); return; }
+      if (nm && semakNama(nm.value, o.kad.nama)) { gunaNama(); nm.focus(); if (k === 'wa' || k === 'fb') e.preventDefault(); return; }   // nama belum sah: jangan kongsi dahulu
       if (k === 'wa' || k === 'fb') { kongsi(); return; }
       if (!fail) { msg('Sekejap ya, kad anda sedang disiapkan… 🤍'); return; }
       if (k === 'share' && navigator.canShare && navigator.canShare({ files: [fail] })) { navigator.share({ files: [fail], text: txt }).then(function () { kongsi(); sedia(); }, function () {}); return; }
@@ -178,5 +217,6 @@
     });
   }
 
-  window.MRKKad = { lukis: lukis, panel: panel, kisah: kisah, ayat: ayat, tunjuk: tunjuk, sediaQR: muatQR, namaPendek: namaPendek, KISAH: KISAH };
+  window.MRKKad = { lukis: lukis, panel: panel, kisah: kisah, ayat: ayat, tunjuk: tunjuk, sediaQR: muatQR, namaKad: namaKad, semakNama: semakNama, cadangNama: cadangNama,
+    simpanNama: function (n) { sementara = n; try { localStorage.setItem('mrk_nama_kad', n); } catch (e) {} }, KISAH: KISAH };
 })(window, document);

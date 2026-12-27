@@ -72,7 +72,7 @@
       var tier = me.total && me.tier && me.tier.name, jenis = role0 === 'rider' ? 'rider' : role0 === 'vendor' ? 'kedai' : 'pelanggan';
       r[0].tunjuk({ jenis: jenis, url: r[2] || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/, 'myriderku.com') + '/', fail: 'myriderku-pencapaian', lepasKongsi: shared,
         tajuk: 'Kawasan kita lebih baik kerana anda. 🏆', sub: 'Setiap perkongsian anda membantu peniaga dan rider kecil dikenali. Tidak ramai yang ambil masa untuk berbuat begini, dan kami menghargainya. 🤍',
-        kad: { tema: 'ungu', reben: tier ? 'Duta ' + tier : 'Wira Tempatan', nama: (u && u.displayName) || 'Penyokong Tempatan', orang: true, tag: 'Saya pilih untuk bantu kawasan sendiri', angka: me.total ? Number(me.total).toLocaleString('ms-MY') : null, unit: 'mata minggu ini', ikon: '🤝', tanda: td },
+        kad: { tema: 'ungu', reben: tier ? 'Duta ' + tier : 'Wira Tempatan', nama: (u && u.displayName) || '', orang: true, tag: 'Saya pilih untuk bantu kawasan sendiri', angka: me.total ? Number(me.total).toLocaleString('ms-MY') : null, unit: 'mata minggu ini', ikon: '🤝', tanda: td },
         bangga: ['🏆 *Saya bangga berdiri bersama peniaga dan rider kawasan sendiri.*', '🤝 *Saya pilih untuk bantu orang kita, bukan sekadar menonton.*', '💪 *Kecil sahaja yang saya buat, tapi saya bangga: kedai dan rider tempatan makin dikenali.*'] });
     }).catch(function () {});
   }

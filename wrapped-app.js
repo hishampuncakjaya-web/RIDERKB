@@ -24,7 +24,7 @@
       if (d.topItems && d.topItems.length) out.push(['g3', '<div class="wr-k">Menu terlaris</div><ul class="wr-l">' + d.topItems.map(function (s, i) { return '<li><b>' + (i + 1) + '</b><span>' + esc(s.n) + '</span><em>' + n(s.q) + '</em></li>'; }).join('') + '</ul>' + (d.rating ? '<div class="wr-p" style="margin-top:14px">Penilaian purata: <b>★ ' + d.rating.avg + '</b> (' + n(d.rating.count) + ')</div>' : '')]);
     }
     if (d.bestMonth) out.push(['g4', '<div class="wr-k">Bulan paling aktif</div><div class="wr-h">' + esc(d.bestMonth.m) + '</div><div class="wr-p">' + n(d.bestMonth.n) + ' pesanan selesai</div>' + months(d) + (d.persona ? '<div class="wr-h" style="font-size:20px;margin-top:16px">Anda ' + esc(d.persona.n) + '</div>' : '')]);
-    out.push(['g1', '<div class="wr-k">Kad anda sudah siap</div><div class="wr-h">Kongsi Wrapped ' + d.year + ' anda ✨</div><div class="wr-p">Kad di bawah tidak memaparkan sebarang jumlah wang.</div><div class="wr-card"><img id="wrImg" alt="Kad Wrapped"></div><div class="wr-nav"><button class="p" id="wrShare" type="button">📤 Kongsi kad</button><button id="wrDl" type="button">⬇️ Simpan</button></div>']);
+    out.push(['g1', '<div class="wr-k">Kad anda sudah siap</div><div class="wr-h">Kongsi Wrapped ' + d.year + ' anda ✨</div><div class="wr-p">Kad di bawah tidak memaparkan sebarang jumlah wang.</div><div class="wr-card"><img id="wrImg" alt="Kad Wrapped"></div><div class="wr-nav"><button class="p" id="wrShare" type="button">📤 Kongsi kad</button><button id="wrDl" type="button">⬇️ Simpan</button>' + (d.role === 'vendor' ? '' : '<button id="wrNama" type="button">🎭 Nama samaran</button>') + '</div>']);
     return out;
   }
   function draw() {
@@ -47,13 +47,17 @@
     if (!window.MRKKadSedia) return;
     MRKKadSedia().then(function (K) {
       var ks = K.kisah(d.role === 'rider' ? 'rider' : d.role === 'vendor' ? 'kedai' : 'pelanggan'), bg = '✨ *Setahun saya bersama kedai & rider tempatan:* ' + n(big) + (d.role === 'rider' ? ' penghantaran selesai' : ' pesanan selesai') + ' di MYRIDERKU tahun ' + d.year + '. Saya bangga!';
-      return K.lukis({ tema: d.role === 'rider' ? 'merah' : d.role === 'vendor' ? 'hijau' : 'jingga', reben: 'Wrapped ' + d.year, nama: d.name || (d.role === 'vendor' ? 'Kedai saya' : 'Penyokong Tempatan'), orang: d.role !== 'vendor', tag: 'Setahun, dan setiap satu bermakna', angka: n(big), unit: d.role === 'rider' ? 'penghantaran' : 'pesanan selesai', tanda: chips, kisah: ks, url: url0 })
+      return K.lukis({ tema: d.role === 'rider' ? 'merah' : d.role === 'vendor' ? 'hijau' : 'jingga', reben: 'Wrapped ' + d.year, nama: d.name || (d.role === 'vendor' ? 'Kedai saya' : 'Penyokong Tempatan'), orang: d.role !== 'vendor', peranan: d.role === 'rider' ? 'rider' : 'pelanggan', tag: 'Setahun, dan setiap satu bermakna', angka: n(big), unit: d.role === 'rider' ? 'penghantaran' : 'pesanan selesai', tanda: chips, kisah: ks, url: url0 })
         .then(function (c) { siap(c, K.ayat(ks, url0, bg)); });
     }).catch(function () { toast('Kad belum dapat disediakan. Cuba sekali lagi ya 🤍'); });
     function siap(c, txt) { c.toBlob(function (b) {
       if (!b) return; var url = URL.createObjectURL(b), img = $('#wrImg'); if (img) img.src = url;
       var f = new File([b], 'myriderku-wrapped-' + d.year + '.png', { type: 'image/png' });
       if (!$('#wrShare')) return;
+      if ($('#wrNama')) $('#wrNama').onclick = function () { MRKKadSedia().then(function (K) {
+        var v = prompt('Nama samaran pada kad (nama sebenar anda tidak dipaparkan):', K.namaKad(d.role)); if (v === null) return;
+        v = v.trim().replace(/\s+/g, ' '); var r = K.semakNama(v, d.name); if (r) { toast(r); return; } K.simpanNama(v); card();
+      }).catch(function () {}); };
       $('#wrShare').onclick = function () {
         if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: txt }).catch(function () {});
         else { open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); toast('Simpan kad dahulu, kemudian lampirkan di WhatsApp.'); }

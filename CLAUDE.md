@@ -51,6 +51,7 @@ Contoh rujukan: `mrk-laci-vendor.js`.
 ## Kad & poster (satu enjin)
 - Semua kad kebanggaan dan poster kongsi guna `mrk-kad.js` (`MRKKadSedia().then(K => K.tunjuk({...}))`). Jangan lukis kad baharu dalam fail lain.
 - Atas kad = kebanggaan orang yang berkongsi (data sebenar sahaja). Bawah kad = kisah Hook → … → CTA dengan QR berkod Affiliate.
+- **Privasi:** kad peribadi (`orang: true`) hanya memaparkan **nama samaran** pilihan pengguna. Nama akaun dan gambar muka tidak dipaparkan secara automatik. Nama sebenar kekal untuk pesanan dan pengesahan.
 - Kisah, warna, corak dan ucapan bergilir (dek kad). Kisah baharu ditambah di `KISAH`. Tiada janji pendapatan atau "paling hebat" yang tidak dapat dibuktikan.
 - Pautan kongsi dapat kod Affiliate automatik melalui `mrk-ref.js`.
 

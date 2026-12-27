@@ -57,8 +57,8 @@
         try { localStorage.setItem(key, '1'); } catch (_) {}
         K.tunjuk({ jenis: 'rider', url: location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/, 'myriderku.com') + '/rider.html', fail: 'rider-rasmi-myriderku', keluar: 'Mula bertugas ›',
           tajuk: 'Tahniah. Anda lakukannya sendiri. 🏆', sub: 'Setiap tapisan anda lalui dengan usaha sendiri, dan kejayaan ini milik anda selamanya. Kami bangga anda sebahagian daripada keluarga MYRIDERKU. 🤍',
-          kad: { reben: 'Rider Rasmi', nama: me.name || 'Rider', orang: true, foto: me.foto, helm: true, tag: 'Setiap tapisan, dilalui sendiri', tanda: ['Identiti disahkan', 'Akademi lulus', 'Diluluskan'] },
-          bangga: ['🏆 *Saya kini RIDER RASMI MYRIDERKU!* Lulus pengesahan identiti, lulus Akademi Rider, dan diluluskan Pasukan MYRIDERKU.', '🏆 *Bukan mudah, tapi saya berjaya: RIDER RASMI MYRIDERKU!* Setiap tapisan saya lalui sendiri.', '🏆 *Nama saya kini di kad ini: RIDER RASMI MYRIDERKU!* Identiti disahkan, Akademi Rider lulus.'] });
+          kad: { reben: 'Rider Rasmi', nama: me.name || '', orang: true, foto: me.foto, helm: true, tag: 'Setiap tapisan, dilalui sendiri', tanda: ['Identiti disahkan', 'Akademi lulus', 'Diluluskan'] },
+          bangga: ['🏆 *Saya kini RIDER RASMI MYRIDERKU!* Lulus pengesahan identiti, lulus Akademi Rider, dan diluluskan Pasukan MYRIDERKU.', '🏆 *Bukan mudah, tapi saya berjaya: RIDER RASMI MYRIDERKU!* Setiap tapisan saya lalui sendiri.', '🏆 *Kad ini milik saya: RIDER RASMI MYRIDERKU!* Identiti disahkan, Akademi Rider lulus.'] });
       }).catch(function () {});
     });
   }
