@@ -43,3 +43,12 @@ test('kejayaan: dikelaskan, fakta asal kekal, ralat & pembatalan tidak tersentuh
   for (const k in M.JAYA) { const o = M.kisahJaya('x ✅', k); for (const f of ['h', 'p', 'a', 'r', 's', 'f']) A.ok(o[f], k + f); A.equal(M.JAYA_EN[k].length, 6); }
   A.ok(!/komisen|markup|\d+ ?%|RM\d|Alhamdulillah|InsyaAllah/i.test(JSON.stringify([M.JAYA, M.JAYA_EN])));
 });
+test('skrin kosong: senarai sebenar dikelaskan, Admin & label pendek tidak disentuh', () => {
+  const K = { produk: ['Belum ada produk. Tekan + Tambah produk.'], ganjaran: ['Belum ada ganjaran. Mula kongsi pautan anda di tab'], order_r: ['Tiada order baru', 'Tiada tugas aktif', 'Belum ada order selesai'], order_v: ['Tiada pesanan aktif', 'Belum ada permintaan.'], pesanan: ['Belum ada pesanan untuk dijejak.', 'Tiada pesanan dalam kategori ini'], kedai: ['Tiada kedai dibuka buat masa ini.', 'Tiada produk ditemui.'], ulasan: ['Belum ada ulasan.'], siaran: ['Belum ada siaran.'], slot: ['Tiada slot tersedia.'], rekod: ['Belum ada rekod bayaran.', 'Tiada notifikasi lagi.'] };
+  for (const k in K) for (const x of K[k]) A.equal(M.jenisKosong(x), k, x);
+  A.deepEqual(Object.keys(M.KOSONG).filter(k => !K[k]), []);
+  for (const x of ['Tiada had', 'Tiada bunyi', 'Tiada pilihan', 'Tiada nota tambahan', 'Tiada perubahan.', 'Tiada internet', 'Tiada caj FPX dikenakan sekarang.', 'Tiada baki.']) A.equal(M.jenisKosong(x), '', x);
+  A.equal(ADM.jenisKosong('Belum ada siaran.'), '');
+  for (const k in M.KOSONG) { const o = M.KOSONG[k]; for (const f of ['h', 'p', 'a', 'r', 's', 'b']) A.ok(o[f] && o[f].length, k + f); const g = o.b[1]; A.ok(/^(kongsi|wa|#\w+)$/.test(g) || fs.existsSync(R + '/' + g), g); }
+  A.ok(!/komisen|markup|\d+ ?%|RM\d/.test(JSON.stringify([M.KOSONG, M.KOSONG_EN])));
+});

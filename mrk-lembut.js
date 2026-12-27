@@ -1,6 +1,6 @@
 /* 🤍 Bahasa Lembut MYRIDERKU: nada kasih sayang yang sentiasa berubah, di semua app.
    1) Mesej ralat (toast, alert, borang) → kad/ayat Hook → Problem → Agitate → Relatable → Solution → CTA; fakta asal dikekalkan. Kejayaan → kad bagi detik penting, ayat ringkas bagi yang kecil.
-   2) Skrin kosong ("Tiada pesanan aktif" dsb.) → ayat menenangkan.
+   2) Skrin kosong → Hook + jalan keluar + butang, kisah dalam laci; mesej asal kekal.
    3) Sapaan log masuk & daftar (#sambut) → Hook → Problem → Agitate → Relatable → Solution → CTA, berganti setiap lawatan.
    Setiap mesej ada beberapa versi; versi yang sama tidak diulang berturut-turut. Hanya paparan: tiada data, wang atau logik diubah. */
 (function (g, d) {
@@ -192,27 +192,73 @@
     d.body.appendChild(w); kadT = setTimeout(tutupKad, o.k === 'isi' ? 10000 : o.f ? 14000 : 20000);
   }
 
-  /* ---------- 2) Skrin kosong ---------- */
+  /* ---------- 2) Skrin kosong: Hook → Problem → Agitate → Relatable (laci) → Solution → CTA ----------
+     Mesej asal dikekalkan sebagai fakta. Butang: kongsi (WhatsApp), wa (tanya MYRIDERKU), halaman, atau tekan butang sedia ada (#…).
+     Halaman Admin tidak diubah: senarai kosong di sana ialah status kerja. */
   var KOSONG = {
-    'Tiada pesanan aktif': ['Belum ada pesanan baharu 🤍 Rehat sekejap, kami bunyikan bila pesanan masuk.',
-      'Dapur tenang buat masa ini ☕ Pastikan kedai BUKA supaya jiran boleh pesan.',
-      'Belum ada pesanan lagi. Hari masih panjang, rezeki ada di mana-mana 🌤️'],
-    'Tiada order baru': ['Belum ada order baharu 🤍 Kekal Online, kami beritahu sebaik ada job.',
-      'Sunyi sekejap 🛵 Minum air dulu, job seterusnya mungkin sedang dalam perjalanan.',
-      'Tiada order buat masa ini. Rehatkan badan, kami jaga notifikasi untuk anda 🤍'],
-    'Tiada tugas aktif': ['Tiada tugas buat masa ini 🤍 Kami beritahu sebaik ada yang baharu.',
-      'Semua sudah selesai 🎉 Terima kasih atas kerja keras anda hari ini.'],
-    'Tiada produk ditemui.': ['Alamak, belum jumpa yang dicari 🔍 Cuba perkataan lain ya.',
-      'Belum ada padanan 🤍 Cuba ejaan atau kategori lain.'],
-    'Tiada penilaian lagi.': ['Belum ada penilaian lagi 🌱 Setiap pesanan yang dijaga dengan baik membawa bintang pertama.',
-      'Penilaian pertama sedang menunggu 🤍 Teruskan layanan terbaik anda.'],
-    'Tiada tuntutan lagi.': ['Tiada tuntutan 🤍 Semoga semuanya berjalan lancar untuk anda.',
-      'Bersih! Tiada masalah setakat ini 🌤️ Kami tetap di sini jika perlu.'],
-    'Tiada slot tersedia.': ['Slot sudah penuh 🤍 Cuba pilih hari lain ya.',
-      'Alamak, slot ini sudah diambil. Hari lain mungkin lebih sesuai 😊'],
-    'Tiada gambar lagi': ['Belum ada gambar lagi 📷 Gambar pertama selalunya yang paling bermakna.',
-      'Ruang ini menunggu kenangan pertama anda 📷']
+    pesanan: { h: ['Perut mula berbunyi? 🍲', 'Nak makan apa hari ini? 😊'], p: 'Senarai pesanan anda masih kosong.', a: 'Kalau ditangguh sampai lapar sangat, memilih pun jadi serba tak kena.', r: 'Ramai pernah buka tutup peti sejuk berkali-kali 🤍', s: 'Lihat kedai yang buka berdekatan dan pesan bila anda sedia.', b: ['🏪 Lihat kedai', 'customer-shop.html'] },
+    kedai: { h: ['Kedai kegemaran belum ada? 😋', 'Ada kedai sedap dekat rumah? 🏪'], p: 'Kami belum ada kedai untuk paparan ini.', a: 'Selagi tiada siapa mencadangkan, kedai itu mungkin tidak tahu jiran mahu memesan.', r: 'Ramai ada satu kedai yang selalu dirindui 🤍', s: 'Cadangkan kedai itu supaya boleh dijemput.', b: ['➕ Cadangkan kedai', 'kedai-dicari.html'] },
+    order_r: { h: ['Sunyi sekejap? 🛵', 'Menunggu order seterusnya ☕'], p: 'Belum ada kerja untuk dipaparkan.', a: 'Masa menunggu boleh terasa panjang bila mengharapkan rezeki.', r: 'Ramai rider pernah duduk menunggu begini 🤍', s: 'Kekal Online. Sementara itu, beritahu jiran supaya lebih ramai tahu boleh memesan.', b: ['💬 Ajak jiran pesan', 'kongsi'] },
+    order_v: { h: ['Dapur tenang hari ini? 🍳', 'Menunggu pelanggan pertama? 🌤️'], p: 'Belum ada pesanan atau permintaan di sini.', a: 'Stok yang menunggu terlalu lama boleh jadi rugi.', r: 'Ramai peniaga pernah menunggu dengan hati berdebar 🤍', s: 'Pastikan kedai BUKA, kemudian beritahu pelanggan tetap anda.', b: ['💬 Beritahu kawan', 'kongsi'] },
+    produk: { h: ['Kedai masih menunggu menu pertama 🍽️', 'Apa jualan istimewa anda? ✨'], p: 'Belum ada produk dalam senarai.', a: 'Tanpa menu, pelanggan tidak tahu apa yang boleh dipesan.', r: 'Ramai peniaga bertangguh sebab sibuk di dapur 🤍', s: 'Tambah satu produk dahulu: nama, harga dan gambar.', b: ['➕ Tambah produk', '#addI'] },
+    ulasan: { h: ['Bintang pertama belum tiba ⭐', 'Apa kata pelanggan nanti? 🤍'], p: 'Belum ada penilaian untuk dipaparkan.', a: 'Orang baharu selalunya teragak-agak bila belum ada maklum balas.', r: 'Setiap kedai dan rider bermula dari kosong 🤍', s: 'Teruskan layanan yang baik, dan ajak lebih ramai mencuba.', b: ['💬 Ajak kawan', 'kongsi'] },
+    siaran: { h: ['Sunyi di sini… siapa mahu mula? 👋', 'Jadi yang pertama? 🌟'], p: 'Belum ada kongsian di ruang ini.', a: 'Kalau semua menunggu orang lain, ruang ini terus sepi.', r: 'Ramai pun malu pada mulanya 🤍', s: 'Ajak kawan dan jiran menyertai supaya ada teman berkongsi.', b: ['💬 Ajak kawan', 'kongsi'] },
+    ganjaran: { h: ['Ganjaran pertama belum muncul 🌱', 'Belum mula berkongsi? 😊'], p: 'Belum ada rekod untuk dipaparkan.', a: 'Kalau pautan disimpan sahaja, tiada siapa tahu untuk mencubanya.', r: 'Ramai segan pada kali pertama berkongsi 🤍', s: 'Kongsi pautan anda kepada orang yang mungkin perlukannya.', b: ['💬 Kongsi sekarang', 'kongsi'] },
+    slot: { h: ['Slot belum ada untuk pilihan ini 🗓️'], p: 'Tiada masa yang boleh dipilih di sini.', a: 'Kalau ditunggu sahaja, rancangan anda mungkin tergendala.', r: 'Ramai pernah terpaksa ubah jadual 🤍', s: 'Cuba hari lain, atau tanya kami.', b: ['💬 Tanya kami', 'wa'] },
+    rekod: { h: ['Masih kosong, dan itu tidak mengapa 🤍', 'Belum ada apa-apa di sini 🌱'], p: 'Belum ada rekod untuk dipaparkan.', a: 'Kalau anda menjangka ada rekod, lebih baik disemak awal.', r: 'Ramai pun pernah tertanya, “eh, mana dia?” 🤍', s: 'Rekod muncul selepas ada aktiviti. Ragu-ragu? Tanya kami.', b: ['💬 Tanya kami', 'wa'] }
   };
+  var KOSONG_EN = {
+    pesanan: ['Getting hungry? 🍲', 'Your order list is empty.', 'Wait until you’re starving and choosing gets harder.', 'Many of us keep reopening the fridge 🤍', 'See the shops open nearby and order when ready.', '🏪 See shops'],
+    kedai: ['Favourite shop missing? 😋', 'We have no shop to show here yet.', 'Until someone suggests it, the shop may not know you want to order.', 'Many of us have one shop we miss 🤍', 'Suggest it so it can be invited.', '➕ Suggest a shop'],
+    slot: ['No slot for this choice 🗓️', 'There’s no time to pick here.', 'Your plan may stall if you only wait.', 'Many of us have had to reschedule 🤍', 'Try another day, or ask us.', '💬 Ask us'],
+    rekod: ['Still empty, and that’s okay 🤍', 'No records to show yet.', 'If you expected one, it’s worth checking early.', 'We’ve all wondered where it went 🤍', 'Records appear after activity. Unsure? Ask us.', '💬 Ask us']
+  };
+  var POLA_KOSONG = [
+    ['produk', /^belum ada produk( dalam kedai)?\b(?!.*berkomisen)|^tiada item menu/i],
+    ['ganjaran', /ganjaran|rakan berdaftar|berkomisen|komisen produk/i],
+    ['order_r', /^tiada order baru|^tiada tugas aktif|^belum ada order selesai|^tiada pesanan baharu berhampiran/i],
+    ['order_v', /^tiada pesanan aktif|^belum ada permintaan\.|^belum ada parcel/i],
+    ['pesanan', /pesanan (untuk dijejak|di telefon)|^belum ada pesanan —|^tiada pesanan dalam kategori/i],
+    ['kedai', /^(belum ada|tiada) (kedai|perniagaan|titik ambil|barang untuk carian|produk ditemui|produk sepadan|juadah sepadan|pembekal)|kedai dibuka/i],
+    ['ulasan', /^belum ada ulasan|^tiada penilaian lagi/i],
+    ['siaran', /^belum ada (siaran|komen|kegiatan|pengikut|ahli|peserta|mata minggu|juara|video|lencana)/i],
+    ['slot', /^tiada slot/i],
+    ['rekod', /^(belum ada|tiada) (rekod|transaksi|notifikasi|mesej|alamat|maklumat bank|baucar|langganan|tuntutan|cabutan|set|hebahan|data)/i]
+  ];
+  function jenisKosong(t) {
+    var s = String(t == null ? '' : t).trim().replace(/^[^A-Za-z0-9]+/, '');
+    if (ADM || s.length > 120 || !/^(belum ada|tiada)\b/i.test(s)) return '';
+    for (var i = 0; i < POLA_KOSONG.length; i++) if (POLA_KOSONG[i][1].test(s)) return POLA_KOSONG[i][0];
+    return '';
+  }
+  var KCH = {};   /* satu versi bagi setiap lawatan: tidak berkelip bila senarai dilukis semula */
+  function kisahKosong(k) {
+    var K = KOSONG[k], E = EN && KOSONG_EN[k];
+    var h = KCH[k] || (KCH[k] = pick('ks' + k, K.h));
+    return E ? { h: E[0], p: E[1], a: E[2], r: E[3], s: E[4], b: [E[5], K.b[1]] } : { h: h, p: K.p, a: K.a, r: K.r, s: K.s, b: K.b };
+  }
+  function blok(el) {
+    var t = el.textContent, k = jenisKosong(t); if (!k) return;
+    var kotak = el;
+    if (/^(B|STRONG|SPAN)$/.test(el.tagName)) { kotak = el.parentElement; if (!kotak || !/empty|card|mut|vp-/.test(kotak.className)) return; }
+    else if (!/^(DIV|P)$/.test(el.tagName)) return;
+    if (kotak.querySelector('[data-ks]') || el.closest(TOAST) || el.closest('#mrkRalat,button,a,label,td,select,summary')) return;
+    var o = kisahKosong(k), aksi = o.b[1];
+    if (aksi.charAt(0) === '#' && !d.querySelector(aksi)) return;
+    var mk = function (n, x, c) { var e = d.createElement(n); e.textContent = x; e.style.cssText = c || ''; e.setAttribute('data-ks', k); return e; };
+    var hk = mk('div', o.h, 'font-weight:800;font-size:16px;margin:0 0 4px;color:#2b1016');
+    var laci = mk('details', '', 'margin:8px auto 0;font-size:13.5px;color:#55414a'), sm = mk('summary', EN ? 'Why it matters' : 'Kenapa ini penting?', 'cursor:pointer;min-height:44px;display:list-item;padding-top:12px;box-sizing:border-box;font-weight:700');
+    laci.appendChild(sm); laci.appendChild(mk('div', o.p + ' ' + o.a + ' ' + o.r, 'padding:4px 0'));
+    var sol = mk('div', o.s, 'font-size:14px;margin:6px 0;color:#2b1016');
+    var link = aksi !== 'kongsi' && aksi !== 'wa' && aksi.charAt(0) !== '#';
+    var c = mk(aksi.charAt(0) === '#' ? 'button' : 'a', o.b[0], 'display:inline-block;box-sizing:border-box;min-height:44px;padding:11px 18px;border-radius:12px;border:1.5px solid #D3122A;background:#fff;color:#D3122A;font:800 14px/1.4 system-ui,sans-serif;text-decoration:none;cursor:pointer');
+    c.setAttribute('data-cta', aksi);
+    if (aksi === 'kongsi') { c.href = 'https://wa.me/?text=' + encodeURIComponent(KONGSI[EN ? 1 : 0]); c.target = '_blank'; c.rel = 'noopener'; }
+    else if (aksi === 'wa') { c.href = 'https://wa.me/601139900099?text=' + encodeURIComponent('Salam Admin MYRIDERKU 👋 Boleh bantu saya semak? Ruangan ini masih kosong: "' + t.trim().slice(0, 100) + '"'); c.target = '_blank'; c.rel = 'noopener'; }
+    else if (link) c.href = aksi;
+    else { c.type = 'button'; c.onclick = function (e) { e.preventDefault(); var x = d.querySelector(aksi); if (x) x.click(); }; }
+    kotak.insertBefore(hk, kotak.firstChild); [laci, sol, c].forEach(function (e) { kotak.appendChild(e); });
+  }
 
   /* ---------- 3) Sapaan log masuk & daftar ---------- */
   var peranan = /vendor/.test(location.pathname) ? 'v' : /rider/.test(location.pathname) ? 'r' : '';
@@ -269,14 +315,13 @@
     var o = kisah(t), J = !o && jaya(t) === 'emel' ? kisahJaya(t, 'emel') : null; if (!o && !J) return; el.__lb = o ? ayat(o) : J.h + ' ' + J.f + ' ' + J.r + ' ' + J.s; el.textContent = el.__lb;
   }
   function kosong(root) {
-    var w = d.createTreeWalker(root || d.body, NodeFilter.SHOW_TEXT, null), n;
+    var w = d.createTreeWalker(root || d.body, NodeFilter.SHOW_TEXT, null), n, L = [];
     while ((n = w.nextNode())) {
       var v = n.nodeValue; if (v && v.length < 270 && v.trim()) { sebaris(n.parentElement); if (v.length < 100) sebaris(n.parentElement, 1); }
-      if (!v || v.length > 40 || v.indexOf('Tiada') < 0) continue;
-      var k = v.trim(); if (KOSONG[k]) n.nodeValue = v.replace(k, KCH[k] || (KCH[k] = pick('k' + k, KOSONG[k])));
+      if (v && v.length <= 120 && /Tiada|Belum ada/.test(v) && n.parentElement && !n.parentElement.hasAttribute('data-ks')) L.push(n.parentElement);
     }
+    L.forEach(blok);   // selepas pusingan selesai: DOM tidak diubah semasa TreeWalker berjalan
   }
-  var KCH = {};   /* satu versi bagi setiap lawatan: tidak berkelip bila senarai dilukis semula */
   var tm = 0;
   function mula() {
     sambut(); kosong();
@@ -290,7 +335,7 @@
     }).observe(d.body, { childList: true, subtree: true, characterData: true });
   }
   if (d.body) mula(); else d.addEventListener('DOMContentLoaded', mula);
-  g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN, jaya: jaya, kisahJaya: kisahJaya, JAYA: JAYA, JAYA_EN: JAYA_EN };
+  g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN, jaya: jaya, kisahJaya: kisahJaya, JAYA: JAYA, JAYA_EN: JAYA_EN, jenisKosong: jenisKosong, KOSONG: KOSONG, KOSONG_EN: KOSONG_EN };
 })(window, document);
 
 /* 📍 Bantuan kebenaran: bila lokasi / notifikasi ditolak atau disekat (cth. bulatan app lain terapung di Android),
