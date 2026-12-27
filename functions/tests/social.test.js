@@ -59,6 +59,9 @@ const IMG = 'data:image/jpeg;base64,' + Buffer.from('gambar-sebenar-ujian').toSt
     await fails(S('C1', 'post', { text: 'WhatsApp saya 012-345 6789' }), 'invalid-argument', /nombor telefon/);
     await fails(S('C1', 'post', { text: 'Tengok https://contoh-spam.com/x' }), 'invalid-argument', /Pautan luar/);
     for (const l of ['https://myriderku.com.jahat.net/a', 'https://myriderku.com:x@jahat.net', 'https://myriderku.com@jahat.net', 'https://jahat.net/myriderku.com', 'https://riderkb-fe7e1.web.app.jahat.net']) await fails(S('C1', 'post', { text: 'Tengok ' + l }), 'invalid-argument', /Pautan luar/);
+    for (const l of ['https://youtu.be.jahat.net/dQw4w9WgXcQ', 'https://jahat.net/https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/redirect?q=https://jahat.net', 'https://www.tiktok.com/@a/video/123']) await fails(S('C1', 'post', { text: 'x ' + l }), 'invalid-argument');
+    await fails(S('C1', 'post', { text: 'Call 0123456789 https://youtu.be/dQw4w9WgXcQ' }), 'invalid-argument', /nombor/);
+    await rl(); const v = await S('C1', 'post', { text: 'Sedap #Nasi https://vt.tiktok.com/ZSabc1234/ dan https://www.tiktok.com/@kedai.kita/video/7301234567890123456?_r=1&_t=8abc https://youtube.com/shorts/dQw4w9WgXcQ?si=abc' }); expect(v.ok !== false, 'video dibenarkan');
     await rl(); const r = await S('C1', 'post', { text: 'Jom order di https://riderkb-fe7e1.web.app/customer-shop.html atau https://www.myriderku.com/customer-shop.html atau https://myriderku.com.' });
     expect(r.ok && r.id, 'pautan MYRIDERKU ok');
   });

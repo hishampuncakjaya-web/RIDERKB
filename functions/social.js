@@ -43,15 +43,17 @@ const short = (n, fb) => { const p = String(n || fb || 'Ahli').replace(/[<>]/g, 
 /* ---- Tapisan kandungan (moderasi automatik) ---- */
 const BAD = ['babi', 'bodoh', 'sial', 'pukimak', 'puki', 'pantat', 'lancau', 'celaka', 'jahanam', 'bangsat', 'keparat', 'kote', 'butoh', 'pepek', 'jubur', 'bapuk', 'haramjadah', 'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'dick'];
 const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's' };
+/* Pautan video TikTok/YouTube sahaja, dalam Siaran sahaja. ID video panjang (angka) tidak dikira sebagai nombor telefon. */
+const VIDEO = /(?<![^\s(])(?:https?:\/\/)?(?:(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|live\/)|youtu\.be\/)[\w-]{11}(?![\w-])|(?:www\.|m\.)?tiktok\.com\/(?:@(?![\w.-]*\d{8})[\w.-]+\/video\/\d{8,25}(?!\d)|t\/[A-Za-z0-9]{5,15}(?![\w-]))|v[tm]\.tiktok\.com\/[A-Za-z0-9]{5,15}(?![\w-]))(?:[\/?#&][^\s]*)?/gi;
 function screen(text, what) {
-  const s = String(text || '');
+  const s = what === 'Siaran' ? String(text || '').replace(VIDEO, ' ') : String(text || '');
   const norm = s.toLowerCase().replace(/[013457@$]/g, (c) => LEET[c] || c);
   const words = norm.split(/[^a-z]+/).filter(Boolean);
   const joined = norm.replace(/[^a-z]/g, '');
   if (words.some((w) => BAD.includes(w)) || ['pukimak', 'haramjadah'].some((b) => joined.includes(b))) throw new HttpsError('invalid-argument', what + ' mengandungi perkataan yang tidak dibenarkan.');
   if (/(\+?6?0)1\d[\s.-]?\d{3,4}[\s.-]?\d{4}\b|\b0[3-9][\s.-]?\d{3,4}[\s.-]?\d{4}\b|\d{10,}/.test(s)) throw new HttpsError('invalid-argument', 'Demi keselamatan, jangan kongsi nombor telefon atau akaun dalam ' + what.toLowerCase() + '. Gunakan chat dalam app.');
   const links = s.match(/(https?:\/\/|www\.)[^\s]+/gi) || [];
-  if (links.some((l) => !/^(https?:\/\/)?(?:riderkb-fe7e1\.web\.app|(?:www\.)?myriderku\.com)(?=[\/?#]|[.,!)]*$)/i.test(l))) throw new HttpsError('invalid-argument', 'Pautan luar tidak dibenarkan. Hanya pautan MYRIDERKU boleh dikongsi.');
+  if (links.some((l) => !/^(https?:\/\/)?(?:riderkb-fe7e1\.web\.app|(?:www\.)?myriderku\.com)(?=[\/?#]|[.,!)]*$)/i.test(l))) throw new HttpsError('invalid-argument', 'Pautan luar tidak dibenarkan. Hanya pautan MYRIDERKU dan video TikTok / YouTube (dalam siaran) boleh dikongsi.');
 }
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B-\u001F\u007F<>]/g, ' ').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 
