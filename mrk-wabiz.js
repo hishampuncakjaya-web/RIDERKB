@@ -4,7 +4,7 @@
    Mesej baharu ditambah di MESEJ sahaja. Jangan minta IC, kata laluan atau OTP melalui WhatsApp. */
 (function (g) {
   'use strict';
-  var APP = 'https://myriderku.com/rider.html', KEDAI = 'https://myriderku.com/vendor.html', AKAUN = 'https://myriderku.com/akaun.html', BELI = 'https://myriderku.com/customer-shop.html', PASAR = 'https://myriderku.com/pasar.html', CABUT = 'https://myriderku.com/cabutan.html';
+  var APP = 'https://myriderku.com/rider.html', KEDAI = 'https://myriderku.com/vendor.html', AKAUN = 'https://myriderku.com/akaun.html', BELI = 'https://myriderku.com/customer-shop.html', PASAR = 'https://myriderku.com/pasar.html', CABUT = 'https://myriderku.com/cabutan.html', SEMBANG = 'https://myriderku.com/komuniti.html', SERVIS = 'https://myriderku.com/servis.html#penyedia';
   var MULA = ['Salam sejahtera{n} 🤍 Saya dari pasukan MYRIDERKU.', 'Hai{n} 👋 Kami dari keluarga MYRIDERKU.', 'Salam{n}, semoga hari ini baik-baik saja 🤍 Ini pasukan MYRIDERKU.'];
   var MESEJ = {
     id0: ['Nak mula jadi Rider, tapi belum sempat isi pengesahan identiti? Selagi langkah ini belum siap, akaun belum boleh diaktifkan. Ramai yang tangguh sebab sibuk, kami faham.\n\nBuka app dan ikut langkahnya satu persatu:\n' + APP + '\n\nGambar dokumen dimuat naik dalam app sahaja, tidak perlu dihantar di sini. Tersekat di mana-mana? Balas mesej ini, kami bantu.',
@@ -71,6 +71,35 @@
       'Kami menghubungi anda tentang hadiah cabutan yang sudah dituntut. Bayarannya masih menunggu diproses, dan kami tidak mahu anda tertanya-tanya.\n\nStatus terkini ada di sini:\n' + CABUT + '\n\nKalau ada yang merisaukan, balas mesej ini.'],
     pIkut: ['Terima kasih kerana menyertai cabutan di MYRIDERKU. Kalau ada syarat yang kurang jelas, bertanyalah awal-awal supaya tidak terkilan kemudian. Ramai yang segan bertanya.\n\nSemak penyertaan anda di sini:\n' + CABUT + '\n\nKami sedia menjawab, balas saja mesej ini.',
       'Penyertaan cabutan anda ada dalam rekod kami, terima kasih 🤍 Kadang-kadang kita terlupa bila keputusan akan keluar. Tarikhnya boleh disemak di sini:\n' + CABUT + '\n\nAda yang tidak pasti? Tanya kami.'],
+    /* Komuniti */
+    kBan: ['Akaun anda sedang disekat daripada Komuniti MYRIDERKU buat masa ini. Kami faham ini boleh mengecilkan hati, dan mungkin ada penjelasan yang kami belum dengar.\n\nBoleh balas mesej ini supaya kita berbincang baik-baik?',
+      'Kami menghubungi anda tentang sekatan di Komuniti. Kami mahu Komuniti selesa untuk semua, termasuk anda, jadi kami ingin mendengar daripada pihak anda.\n\nBalas mesej ini bila ada masa ya.'],
+    kSembunyi: ['Ada siaran anda di Komuniti yang sedang disembunyikan, jadi ahli lain tidak dapat melihatnya. Kadang-kadang niat kita baik, tetapi ayat atau gambarnya disalah faham. Sesiapa pun boleh mengalaminya.\n\nBalas mesej ini, dan kami terangkan apa yang boleh diperbaiki.',
+      'Kami menghubungi anda berkenaan siaran di Komuniti yang sedang disembunyikan. Kami tidak mahu anda tertanya-tanya ke mana ia hilang.\n\nAda penjelasan atau soalan? Balas saja mesej ini, kami dengar.'],
+    kAktif: ['Terima kasih kerana berkongsi di Komuniti MYRIDERKU 🤍 Tanpa suara seperti anda, ramai yang hanya membaca dan segan untuk bermula.\n\nAda cadangan supaya Komuniti lebih selesa untuk semua? Balas mesej ini. Komuniti ada di sini:\n' + SEMBANG,
+      'Kami menghargai siaran anda di Komuniti. Kalau pernah ada komen yang membuat anda kurang selesa, jangan pendam sendiri. Ramai yang memilih diam, dan kami pun tidak tahu.\n\nCeritakan kepada kami di sini, kami bantu.'],
+    kAcara: ['Terima kasih kerana menyertai kegiatan Komuniti MYRIDERKU. Selepas acara, selalunya ada pendapat yang tersimpan sahaja, sedangkan ia boleh menjadikan kegiatan seterusnya lebih baik.\n\nBagaimana pengalaman anda? Balas mesej ini, kami mahu tahu.',
+      'Meluangkan masa untuk kegiatan bersama bukan mudah, dan kami menghargainya 🤍 Ada perkara yang menyukarkan atau boleh ditambah baik?\n\nKongsikan di sini, atau di Komuniti:\n' + SEMBANG],
+    kSepi: ['Sudah lama tidak dengar cerita anda di Komuniti MYRIDERKU 🤍 Segan mahu menulis? Ramai yang begitu, sedangkan soalan kecil kita mungkin membantu orang lain.\n\nSinggah bila senang:\n' + SEMBANG + '\n\nAda yang menyukarkan? Balas mesej ini.',
+      'Kadang-kadang kita hanya mahu membaca dahulu, dan itu tidak mengapa. Cuma sayang kalau ada soalan yang tidak sempat ditanya.\n\nKomuniti sentiasa terbuka di sini:\n' + SEMBANG + '\n\nPerlukan bantuan? Kami ada.'],
+    /* Servis Rumah & Sewa Kenduri: penyedia */
+    sTunggu: ['Permohonan anda sebagai penyedia servis sudah kami terima dan sedang menunggu semakan. Kami tahu menunggu itu melambatkan rancangan anda, jadi kami maklumkan supaya tidak tertanya-tanya. Tidak perlu memohon semula.\n\nAda dokumen atau maklumat yang mahu ditambah? Balas mesej ini.',
+      'Terima kasih kerana mahu menawarkan kemahiran anda di MYRIDERKU 🤍 Sekarang giliran kami menyemak permohonan itu.\n\nKalau ada soalan sementara menunggu, tanya saja di sini.'],
+    sTolak: ['Permohonan anda sebagai penyedia servis belum dapat kami luluskan. Jangan berkecil hati, selalunya ada maklumat yang perlu dibetulkan sahaja, dan kemahiran anda tetap bernilai.\n\nBalas mesej ini, dan kami terangkan apa yang perlu dibaiki.',
+      'Kami menghubungi anda tentang permohonan penyedia servis yang belum lulus. Sayang kalau berhenti di sini hanya kerana kurang jelas sebabnya.\n\nBoleh balas mesej ini supaya kami bantu satu persatu?'],
+    sGantung: ['Status anda sebagai penyedia servis sedang digantung buat masa ini. Kami faham ia memberi kesan kepada kerja anda, jadi kami mahu mendengar daripada anda dahulu.\n\nBalas mesej ini supaya kita selesaikan bersama ya.',
+      'Kami menghubungi anda berkenaan akaun penyedia servis yang sedang digantung. Kami mahu berlaku adil kepada anda dan pelanggan.\n\nCeritakan kepada kami di sini, dan kita cari jalan yang baik.'],
+    sKosong: ['Tahniah, anda sudah menjadi Penyedia Servis yang disahkan! 🎉 Cuma belum ada servis yang dipaparkan, jadi pelanggan belum dapat menempah anda. Ramai yang sibuk bekerja sampai terlupa langkah ini.\n\nTambah servis di sini:\n' + SERVIS + '\n\nTidak biasa? Balas mesej ini, kami bantu.',
+      'Ada orang mencari kemahiran seperti anda, tetapi senarai servis anda masih kosong. Sayang peluang itu berlalu begitu sahaja.\n\nTambah satu servis dahulu, sekejap saja:\n' + SERVIS + '\n\nTersekat di mana-mana? Kami temankan.'],
+    sLulus: ['Terima kasih kerana berkhidmat melalui MYRIDERKU. Bila kerja banyak, maklumat servis mudah menjadi lapuk, dan pelanggan pun boleh tersalah faham.\n\nSemak servis anda di sini bila senang:\n' + SERVIS + '\n\nAda yang menyusahkan tentang tempahan atau app? Balas saja.',
+      'Apa khabar kerja anda? Kami bertanya khabar, kerana ramai penyedia menyimpan masalah sendiri sehingga menjadi beban.\n\nAda tempahan atau bahagian app yang menyukarkan? Balas mesej ini, kami bantu.'],
+    /* Servis Rumah & Sewa Kenduri: pelanggan yang menempah */
+    tAktif: ['Kami menghubungi anda tentang tempahan di Servis MYRIDERKU yang masih berjalan. Menunggu orang datang ke rumah atau barang sewaan tiba memang boleh membuat kita risau.\n\nSemuanya baik setakat ini? Kalau ada yang tidak jelas, balas mesej ini dan kami bantu semak.',
+      'Terima kasih kerana menempah melalui Servis MYRIDERKU 🤍 Kalau masa, alamat atau butiran tempahan perlu diperbetulkan, lebih mudah diberitahu awal.\n\nBalas mesej ini kalau ada apa-apa ya.'],
+    tSelesai: ['Terima kasih kerana menggunakan Servis MYRIDERKU. Kadang-kadang kita hanya perasan sesuatu selepas kerja siap, kemudian segan mahu memberitahu.\n\nSemuanya memuaskan? Balas mesej ini, pujian atau teguran kami terima dengan hati terbuka.',
+      'Bagaimana servis yang anda tempah baru-baru ini? Pendapat anda membantu kami menjaga keluarga lain yang akan menempah selepas ini.\n\nKalau ada yang belum selesai, beritahu kami di sini. Kami bantu.'],
+    tBatal: ['Kami nampak tempahan anda di Servis MYRIDERKU sebelum ini tidak diteruskan. Mungkin rancangan berubah, atau ada perkara yang mengecewakan. Kalau begitu, kami mahu tahu.\n\nBalas mesej ini. Kalau servis itu masih diperlukan, kami bantu carikan jalannya.',
+      'Tempahan servis yang tidak menjadi memang menyusahkan, apatah lagi kalau sudah merancang masa. Kami ingin faham apa yang berlaku.\n\nBoleh ceritakan di sini? Kami dengar, dan kami bantu mana yang boleh.'],
     umum: ['Kami ingin menghubungi anda tentang akaun MYRIDERKU anda. Boleh balas mesej ini bila anda senang?',
       'Ada sesuatu tentang akaun MYRIDERKU anda yang ingin kami bincangkan. Balas bila ada masa ya, tidak perlu tergesa-gesa.',
       'Kami menghubungi anda berkenaan akaun MYRIDERKU anda. Ada masa sekejap untuk berbual di sini?']
@@ -79,6 +108,9 @@
   var TUNTUT = 30 * 864e5, ada = function (L, f) { return (L || []).some(f); };
   var KEADAAN = {
     penjual: function (x) { var s = x.stat || {}; return x.blocked ? 'cSekat' : s.sekat ? 'jSekat' : s.semak ? 'jSemak' : s.aktif ? 'jAktif' : 'jTiada'; },
+    komuniti: function (x) { var s = x.stat || {}; return x.banned ? 'kBan' : ada(x.posts, function (p) { return p.hidden && !p.deleted; }) ? 'kSembunyi' : s.posts ? 'kAktif' : s.events ? 'kAcara' : 'kSepi'; },
+    penyedia: function (x) { return x.status === 'menunggu' ? 'sTunggu' : x.status === 'tolak' ? 'sTolak' : x.status === 'gantung' ? 'sGantung' : x.status !== 'lulus' || !x.vendorOk ? 'umum' : ada(x.items, function (m) { return m.on; }) ? 'sLulus' : 'sKosong'; },
+    penempah: function (x) { var n = +x.n || 0, s = +x.selesai || 0, b = +x.batal || 0; return x.disekat || (x.who || {}).disekat ? 'cSekat' : n - s - b > 0 ? 'tAktif' : s ? 'tSelesai' : b ? 'tBatal' : 'umum'; },
     pembeli: function (x) { var s = x.stat || {}; return (x.who || {}).blocked ? 'cSekat' : s.lapor ? 'bLapor' : s.sembang ? 'bAktif' : 'umum'; },
     penganjur: function (x) { var s = x.stat || {}; return x.disekat ? 'cSekat' : s.semak ? 'oSemak' : ada(x.list, function (c) { return c.status === 'draf'; }) ? 'oDraf' : s.lulus ? 'oLulus' : s.selesai ? 'oSelesai' : 'umum'; },
     peserta: function (x) { return (x.who || {}).disekat ? 'cSekat' : ada(x.menang, function (m) { return m.status === 'tuntut' && m.at && Date.now() - m.at < TUNTUT; }) ? 'pTuntut' : ada(x.menang, function (m) { return m.status === 'menunggu_bayar'; }) ? 'pBayar' : ada(x.ikut, function (c) { return c.status === 'lulus'; }) ? 'pIkut' : 'umum'; }

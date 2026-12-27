@@ -621,7 +621,7 @@ async function svProf(u){ const d=katSheet();
     const c=(await db.ref('customers/'+u).once('value')).val()||{}, phone=c.phone||x.phone, ph=String(phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'';
     d.firstChild.innerHTML=katHead('🛠️ '+esc(String(c.name||x.nama||'Pelanggan').toUpperCase()))+(c.status==='blocked'?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
      +bbRow('Telefon',esc(phone||'-'))+bbRow('E-mel',esc(c.email||'-'))+bbRow('Tempahan servis',x.n+' · '+x.selesai+' selesai · '+x.batal+' batal')+bbRow('Jumlah selesai','RM'+x.rm.toFixed(2))+bbRow('Penyedia berbeza',x.pen)
-     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
+     +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}"${MRKWaBiz.atr('penempah',Object.assign({disekat:c.status==='blocked'},x),c.name||x.nama)} target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
      +'<b>🧾 Sejarah tempahan servis (30 terkini)</b>'+x.xs.slice(0,30).map(o=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between;gap:8px"><span><b>${esc(o.kedai)}</b> · ${esc(o.status)}<br>${esc(o.items)}<br>${esc(o.slot)}${o.alamat?'<br><small>'+esc(o.alamat)+'</small>':''}</span><b>RM${o.total.toFixed(2)}</b></div>`).join('');
   }catch(e){ d.firstChild.innerHTML=katHead('🛠️ Peserta Servis')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
 $('#svAll').onclick=svList;
@@ -1268,4 +1268,4 @@ html body.role-admin #radarCard .radar-map-legend{bottom:26px!important}
 })();
 </script>
 <script src="mrk-hidup-app.js?v=6"></script><script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-admin.js?v=1"></script>
-<script src="mrk-lembut.js?v=2"></script><script src="mrk-wabiz.js?v=4"></script></body></html>
+<script src="mrk-lembut.js?v=2"></script><script src="mrk-wabiz.js?v=5"></script></body></html>
