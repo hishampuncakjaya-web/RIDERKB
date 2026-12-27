@@ -73,7 +73,7 @@
     rider: function (box) {
       if (!box || !V() || !V().kongsiSyif) return;
       var c = d.getElementById('syC') || d.createElement('div'); c.id = 'syC'; c.className = 'mpc-card'; c.style.background = '#EEF7FF'; c.style.borderColor = '#CDE4FA';
-      var url = function (t) { return location.origin + '/syif.html?t=' + t; };
+      var url = function (t) { return location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/syif.html?t=' + t; };
       var draw = function (x) {
         if (!x.enabled) { c.remove(); return; }
         c.innerHTML = '<b style="font-size:16px">🛡️ Kongsi Syif dengan Keluarga</b><div style="margin:4px 0 8px;font-size:14px">Keluarga nampak status anda (Online / Dalam penghantaran / Offline) dan lokasi <b>semasa syif sahaja</b>. Butiran pelanggan tidak dikongsi. Pautan tamat bila anda offline lama atau selepas 16 jam.</div>'

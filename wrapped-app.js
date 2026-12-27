@@ -58,7 +58,7 @@
     x.fillStyle = '#FFE1D8'; x.font = '600 34px ' + F; x.fillText('Penghantaran & kedai tempatan Kelantan', 80, 1235); x.fillStyle = '#FFD166'; x.font = '800 36px ' + F; x.fillText('myriderku.com', 80, 1290);
     c.toBlob(function (b) {
       if (!b) return; var url = URL.createObjectURL(b), img = $('#wrImg'); if (img) img.src = url;
-      var f = new File([b], 'myriderku-wrapped-' + d.year + '.png', { type: 'image/png' }), txt = 'Setahun bersama kedai & rider tempatan — ini MYRIDERKU Wrapped ' + d.year + ' saya 💛\nRamai tak sedar berapa banyak sokongan kita beri kepada peniaga sekitar. Bila tengok, rasa bangga!\nDi MYRIDERKU, setiap pesanan menyokong kedai & rider kawasan sendiri.\n👉 Jom cuba & tengok Wrapped anda tahun depan: ' + location.origin + '/';
+      var f = new File([b], 'myriderku-wrapped-' + d.year + '.png', { type: 'image/png' }), txt = 'Setahun bersama kedai & rider tempatan — ini MYRIDERKU Wrapped ' + d.year + ' saya 💛\nRamai tak sedar berapa banyak sokongan kita beri kepada peniaga sekitar. Bila tengok, rasa bangga!\nDi MYRIDERKU, setiap pesanan menyokong kedai & rider kawasan sendiri.\n👉 Jom cuba & tengok Wrapped anda tahun depan: ' + location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/';
       $('#wrShare').onclick = function () {
         if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], text: txt }).catch(function () {});
         else { open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); toast('Simpan kad dahulu, kemudian lampirkan di WhatsApp.'); }

@@ -157,10 +157,10 @@
   function kongsiFlash(fl, end, o) {
     var x = fl[0] || {}, left = Math.max(0, end - Date.now()), h = Math.floor(left / 36e5), m = Math.floor(left / 6e4) % 60;
     var pv = x.pv != null ? x.pv : x.p, ctx = { item: x.n, nama: x.shop, harga: pv ? 'RM' + Number(pv).toFixed(2) : '', diskaun: x.base ? Math.round((1 - x.p / x.base) * 100) : 0, masa: h ? h + ' jam ' + m + ' minit' : m + ' minit' };
-    var url = (o && o.url) || (location.origin + '/customer-shop.html' + (x.v ? '?kedai=' + encodeURIComponent(x.v) : ''));
+    var url = (o && o.url) || (location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/customer-shop.html' + (x.v ? '?kedai=' + encodeURIComponent(x.v) : ''));
     if (W.MRPro && MRPro.share && W.MRKCopy) return MRPro.share({ title: '⚡ Kongsi Flash Sale', sheetTitle: 'Kongsi Flash Sale', kind: 'flash', ctx: ctx, url: url });
     if (!o || !o._ld) {   // muat helaian kongsi (semua platform) hanya bila diperlukan
-      var need = [!W.MRKCopy && 'mrk-copy.js?v=5', !W.MRPro && 'myriderku-pro.js?v=30'].filter(Boolean), n = need.length;
+      var need = [!W.MRKCopy && 'mrk-copy.js?v=5', !W.MRPro && 'myriderku-pro.js?v=31'].filter(Boolean), n = need.length;
       var done = function () { if (--n <= 0) kongsiFlash(fl, end, Object.assign({}, o || {}, { _ld: 1 })); };
       need.forEach(function (src) { var sc = d.createElement('script'); sc.src = src; sc.onload = done; sc.onerror = done; d.head.appendChild(sc); });
       return;

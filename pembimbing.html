@@ -221,9 +221,9 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 </script>
 <script src="v81-callables.js?v=176"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="mrk-kadqr.js?v=1"></script>
-<script src="promo-kedai.js?v=6"></script>
-<script src="mrk-copy.js?v=6"></script><script src="mrk-vidkilat.js?v=11"></script><script src="mrk-pek.js?v=2"></script><script src="mrk-kesan.js?v=1" data-role="pembimbing"></script><script src="mrk-sebar.js?v=1"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=15"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=37"></script><script src="mrk-gerak.js?v=1"></script>
+<script src="mrk-kadqr.js?v=2"></script>
+<script src="promo-kedai.js?v=7"></script>
+<script src="mrk-copy.js?v=6"></script><script src="mrk-vidkilat.js?v=11"></script><script src="mrk-pek.js?v=2"></script><script src="mrk-kesan.js?v=1" data-role="pembimbing"></script><script src="mrk-sebar.js?v=1"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=16"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=38"></script><script src="mrk-gerak.js?v=1"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
@@ -253,7 +253,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   function toast(t){ if(P&&P.toast) return P.toast(t); alert(t); }
   /* ---- Product Affiliate: senarai produk berkomisen (RM seunit, ditetapkan kedai) ---- */
   var PRODS=null;
-  function prodUrl(x){ var b; try{ b=new URL(URL0).origin+'/'; }catch(e){ b=location.origin+'/'; } return b+'customer-shop.html?kedai='+encodeURIComponent(x.v)+'&p='+encodeURIComponent(x.pid)+'&aff='+encodeURIComponent(MYCODE)+'&ref='+encodeURIComponent(MYCODE); }
+  function prodUrl(x){ var b; try{ b=new URL(URL0).origin+'/'; }catch(e){ b=location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')+'/'; } return b+'customer-shop.html?kedai='+encodeURIComponent(x.v)+'&p='+encodeURIComponent(x.pid)+'&aff='+encodeURIComponent(MYCODE)+'&ref='+encodeURIComponent(MYCODE); }
   /* 💰/📍/🟢 Susun produk: komisen tertinggi, terdekat (GPS pengguna, tidak disimpan) atau kedai buka sekarang */
   var PSO='earn', MYLL=null;
   function kmTo(x){ if(!MYLL||x.lat==null) return null; var R=6371,dLa=(x.lat-MYLL[0])*Math.PI/180,dLo=(x.lng-MYLL[1])*Math.PI/180,a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(MYLL[0]*Math.PI/180)*Math.cos(x.lat*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2); return 2*R*Math.asin(Math.sqrt(a)); }
@@ -373,7 +373,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
              ['vendor','Vendor / Kedai','Untuk pemilik kedai yang mahu jual secara dalam talian.','Hai 😊 Jom bawa kedai anda ke MYRIDERKU supaya lebih ramai pelanggan berdekatan boleh pesan secara dalam talian. Saya sedia bantu anda bermula. Daftar guna kod saya ']];
   function roleUrl(base,r,code){ return base+r+'.html?ref='+encodeURIComponent(code); }
   function drawRoles(code, url){
-    var base; try{ base=new URL(url).origin+'/'; }catch(e){ base=location.origin+'/'; }
+    var base; try{ base=new URL(url).origin+'/'; }catch(e){ base=location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')+'/'; }
     $('roleLinks').innerHTML=ROLES.map(function(r){ var u=roleUrl(base,r[0],code);
       return '<div class="wc"><span class="ic" style="background:'+IC[r[0]][0]+'"><svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px">'+IC[r[0]][1]+'</svg></span><div style="flex:1;min-width:0"><b>'+r[1]+'</b><div class="mut">'+r[2]+'</div>'
         +'<div class="acts"><button class="btn sm" type="button" data-sh="'+r[0]+'">Kongsi</button><button class="btn sm gry" type="button" data-cp="'+esc(u)+'">Salin</button><button class="btn sm gry" type="button" data-qr="'+esc(u)+'" data-qn="'+esc(r[1])+'">QR</button></div></div></div>';

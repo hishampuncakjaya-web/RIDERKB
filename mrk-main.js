@@ -13,7 +13,7 @@
   var conf = function () { if (window.MRKAppHidup) MRKAppHidup.confetti(); };
   var S = { st: null, liga: 'individu', cabar: null, member: false };
   var ymd = function (t) { return new Date(t + 8 * 3600e3).toISOString().slice(0, 10); };
-  var base = function () { return location.origin + location.pathname.replace(/[^/]*$/, ''); };
+  var base = function () { return location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + location.pathname.replace(/[^/]*$/, ''); };
 
   /* ---------- Paparan utama ---------- */
   function draw() {

@@ -53,7 +53,7 @@
     if (g.MRAuth && (!u || !g.MRAuth.isMember(u))) return g.MRAuth.open({});
     return Promise.resolve(u);
   }
-  function shareUrl(c, src) { return g.location.origin + '/customer-shop.html?dicari=' + encodeURIComponent(c) + '&src=' + src; }
+  function shareUrl(c, src) { return g.location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/customer-shop.html?dicari=' + encodeURIComponent(c) + '&src=' + src; }
   /* ---------- P1: Misi Kawasan & Battle mingguan (data sebenar daripada pelayan) ---------- */
   var boards = {};
   function board(a) { var k = a || '*'; if (boards[k]) return boards[k]; return (boards[k] = call('board', a ? { area: a } : {}).catch(function () { return { on: false }; })); }

@@ -8,7 +8,7 @@
   var DB = function () { try { return ROLE ? firebase.app(ROLE).database() : firebase.database(); } catch (e) { return null; } };
   var RM = function (n) { return 'RM' + Number(n || 0).toFixed(2); };
   var left = function (t) { var ms = t - Date.now(); if (ms <= 0) return 'tamat'; var h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return (h ? h + ' jam ' : '') + m + ' minit lagi'; };
-  var link = function (id) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'beramai.html?id=' + encodeURIComponent(id); };
+  var link = function (id) { return location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + location.pathname.replace(/[^/]*$/, '') + 'beramai.html?id=' + encodeURIComponent(id); };
   var ST = { buka: '⏳ Mengumpul peserta', capai: '🎉 Sasaran tercapai — harga dibuka', tamat: 'Tamat', gagal: 'Sasaran tidak tercapai', batal: 'Dibatalkan' };
   function shareText(d) {
     return d.baki > 0 ? '👥 Jom beli sama-sama, jimat sama-sama!\nTeringin ' + d.nama + ' tapi rasa harga tinggi sikit? Beli seorang memang tak dapat potongan.\nKita semua suka barang sedap, tapi bajet kena jaga juga 😅\nDi ' + d.kedai + ', harga turun dari ' + RM(d.harga) + ' ke ' + RM(d.hargaB) + ' kalau ' + d.sasaran + ' orang sertai. Tinggal ' + d.baki + ' orang lagi!\n👉 Sertai percuma (tiada bayaran jika tak cukup orang): '

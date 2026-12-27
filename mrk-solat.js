@@ -65,7 +65,7 @@
       if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: t, url: url }).catch(function () {}); else location.href = 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + url);
     };
     if (g.MRPro && g.MRKCopy) return go();
-    var need = [!g.MRKCopy && 'mrk-copy.js?v=5', !g.MRPro && 'myriderku-pro.js?v=30'].filter(Boolean), n = need.length;
+    var need = [!g.MRKCopy && 'mrk-copy.js?v=5', !g.MRPro && 'myriderku-pro.js?v=31'].filter(Boolean), n = need.length;
     need.forEach(function (src) { var sc = d.createElement('script'); sc.src = src; sc.onload = sc.onerror = function () { if (--n <= 0) go(); }; d.head.appendChild(sc); });
   }
   var FF = null;
@@ -121,7 +121,7 @@
           + '<div class="sl-a"><a href="customer-shop.html">' + (nx && (nx[0] === 'maghrib' || nx[0] === 'asar') ? '🍽️ Pesan sebelum Maghrib' : '🍽️ Pesan dari kedai') + '</a>'
           + '<button type="button" class="gh" data-mj hidden>' + (fri ? '🤲 Moreh Jumaat' : '🤲 Sumbang ke Masjid') + '</button><button type="button" class="gh" data-sh>📣 Kongsi</button></div><div data-tj></div></div>';
         el.querySelector('[data-zz]').onclick = function () { pilihZon(function () { clearInterval(tick); card(el); }); };
-        el.querySelector('[data-sh]').onclick = function () { share('solat', { masa: h12(w.maghrib) }, location.origin + '/customer.html'); };
+        el.querySelector('[data-sh]').onclick = function () { share('solat', { masa: h12(w.maghrib) }, location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/customer.html'); };
         flags().then(function (f) { var b = el.querySelector('[data-mj]'); if (b && f.sumbangMasjid && f.sumbangHidangan) { b.hidden = false; b.onclick = masjid; } });
         if (TJ) tj(el);
       };
@@ -160,8 +160,8 @@
     };
     s.el.addEventListener('click', function (e) {
       var j = e.target.closest('[data-j]'); if (j) { J = j.dataset.j; draw(); return; }
-      var k = e.target.closest('[data-k]'); if (k) return share(k.dataset.m === '1' ? 'masjid' : 'sumbang', { nama: k.dataset.n }, location.origin + '/customer-shop.html?sumbang=1&sbp=' + encodeURIComponent(k.dataset.k));
-      if (e.target.closest('[data-sa]')) share(opt.masjid ? 'masjid' : 'sumbang', { nama: opt.masjid ? 'masjid berdekatan' : '' }, location.origin + '/customer.html?' + (opt.masjid ? 'masjid=1' : 'sumbang=1'));
+      var k = e.target.closest('[data-k]'); if (k) return share(k.dataset.m === '1' ? 'masjid' : 'sumbang', { nama: k.dataset.n }, location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/customer-shop.html?sumbang=1&sbp=' + encodeURIComponent(k.dataset.k));
+      if (e.target.closest('[data-sa]')) share(opt.masjid ? 'masjid' : 'sumbang', { nama: opt.masjid ? 'masjid berdekatan' : '' }, location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/customer.html?' + (opt.masjid ? 'masjid=1' : 'sumbang=1'));
     });
     if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { load({ lat: p.coords.latitude, lng: p.coords.longitude }); }, function () { load({}); }, { timeout: 6000, maximumAge: 6e5 }); else load({});
   }

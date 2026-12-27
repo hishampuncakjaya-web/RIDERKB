@@ -80,7 +80,7 @@
 <script src="v81-callables.js?v=176"></script><script src="mrk-bajet.js?v=3"></script>
 <script src="k1-pay.js?v=8"></script>
 <script src="myriderku-chat.js?v=93"></script>
-<script src="kongsi-jejak.js?v=3"></script>
+<script src="kongsi-jejak.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>
 function mrkKod(id,el,pc){ try{ if(!el||el.dataset.done||!window.MYRIDERKU_V81||!MYRIDERKU_V81.bukti) return; el.dataset.done='1';
@@ -367,7 +367,7 @@ else{
 </script>
 <script>/* Kongsi selepas pesanan selesai: pautan Affiliate pengguna sendiri (pembimbingDashboard). Perkongsian manual oleh pengguna. */
 (function(){var b=document.getElementById('dShare');if(!b)return;b.onclick=function(){b.disabled=true;
-  var api=window.MYRIDERKU_V81,base=location.origin+location.pathname.replace(/[^/]*$/,'').replace(/\/(?:c|r|v|a)\/$/,'/');
+  var api=window.MYRIDERKU_V81,base=location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')+location.pathname.replace(/[^/]*$/,'').replace(/\/(?:c|r|v|a)\/$/,'/');
   (api&&api.pembimbingDashboard?api.pembimbingDashboard().then(function(r){return (r&&r.data&&r.data.url)||base+'index.html'}).catch(function(){return base+'index.html'}):Promise.resolve(base+'index.html')).then(function(u){
     var t=window.MRKCopy?MRKCopy.make('app',{url:u}).text:'Baru guna MYRIDERKU — pesanan sampai terus ke rumah 🛵 Sokong kedai & rider tempatan. Cuba di sini 👉 '+u;
     if(navigator.share) return navigator.share({title:'MYRIDERKU',text:t}).catch(function(){});

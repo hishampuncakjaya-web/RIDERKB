@@ -85,7 +85,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
 <script src="v81-callables.js?v=176"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="mrk-loc.js?v=4"></script>
-<script src="mrk-grow.js?v=5"></script>
+<script src="mrk-grow.js?v=6"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, ROLE=window.MRK_AS, G=window.MRKGrow, esc=G.esc, app=ROLE==='customer'?firebase.app():firebase.app(ROLE);
@@ -176,7 +176,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
     q('#go').onclick=function(){
       var b=this; b.disabled=true; b.textContent='Menjana…';
       G.call('invite',{c:it.id,consent:true,as:ROLE}).then(function(r){
-        var url=location.origin+'/'+r.url, text=window.MRKCopy?('Salam, pelanggan MYRIDERKU sedang mencari '+it.name+'.\n'+(function(m){return m.parts.masalah+'\n'+m.parts.penyelesaian+'\n'+m.parts.cta})(MRKCopy.make('vendor',{}))+' '+url):'Salam, ramai pelanggan MYRIDERKU mencari '+it.name+'. Jom daftar kedai di MYRIDERKU (percuma): '+url;
+        var url=location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')+'/'+r.url, text=window.MRKCopy?('Salam, pelanggan MYRIDERKU sedang mencari '+it.name+'.\n'+(function(m){return m.parts.masalah+'\n'+m.parts.penyelesaian+'\n'+m.parts.cta})(MRKCopy.make('vendor',{}))+' '+url):'Salam, ramai pelanggan MYRIDERKU mencari '+it.name+'. Jom daftar kedai di MYRIDERKU (percuma): '+url;
         b.classList.add('hide');
         q('#out').innerHTML='<div class="lnk">'+esc(url)+'</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(text)+'">WhatsApp</a><button class="btn gh" type="button" id="cp">Salin pautan</button></div>'
           +(r.again?'<div class="note">Ini pautan jemputan anda yang masih aktif untuk kedai ini.</div>':'<div class="note">Pautan sah selama 14 hari.</div>');
@@ -225,7 +225,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       p(e[2]),   // Agitate
       p(['Many of us have felt that way. It is nobody’s fault 🤍','We all have hectic days like that 🤍','It happens to everyone, we understand 🤍','No worries, busy days come to all of us 🤍','Plenty of neighbours feel the same. We are in this together 🤍']),   // Relatable
       p(['There is *MYRIDERKU*, with local riders. ','Let us help one another with *MYRIDERKU*. ','*MYRIDERKU* can make it easier. ','There is a simple way now: *MYRIDERKU*. '])+p(['Customers order in the app, a rider picks up at your shop and delivers to their home 🛵','Orders arrive in the app, you prepare them, a rider delivers 🛵','Customers choose on their phone, you get it ready, a local rider delivers 🛵'])+' Shop registration is free.',   // Solution
-      p(['If '+nm+' joins, ordering would be so easy for me and others 😊','If you are willing to join, many neighbours could order easily 😊','We would love to have '+nm+' with us 😊','Come and join, shop registration is free 😊','We look forward to welcoming '+nm+' to the MYRIDERKU family 😊'])+'\n👉 *'+p(['Register free','Register here','Sign up free'])+':* '+location.origin+'/vendor.html?src=jemput\n'+p(['Wishing your business continued success 🙏','Wishing you good health and good business 🙏','Thank you, and may your shop keep growing 🙏','Warm regards from your neighbour 🙏'])].join('\n\n'); }   // CTA
+      p(['If '+nm+' joins, ordering would be so easy for me and others 😊','If you are willing to join, many neighbours could order easily 😊','We would love to have '+nm+' with us 😊','Come and join, shop registration is free 😊','We look forward to welcoming '+nm+' to the MYRIDERKU family 😊'])+'\n👉 *'+p(['Register free','Register here','Sign up free'])+':* '+location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')+'/vendor.html?src=jemput\n'+p(['Wishing your business continued success 🙏','Wishing you good health and good business 🙏','Thank you, and may your shop keep growing 🙏','Warm regards from your neighbour 🙏'])].join('\n\n'); }   // CTA
   function jdMsg(x){ var nm=x.name, p=function(a){ return window.MRKLembut?MRKLembut.pick('jd-'+a[0].slice(0,40),a):a[Math.floor(Math.random()*a.length)]; }, kenal=$('jdK')&&$('jdK').checked, K=JDK[jdJenis(x.cat,x.jenis)], brg=K.b;   // rawak setiap kali
     if(bhs==='en') return jdEn(x,p,kenal);
     /* Gaya pilihan Pengasas (ringkas, mesra, semua agama): Hook → Problem → Agitate → Relatable → Solution → CTA */
@@ -237,7 +237,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       p(K.ag),   // Agitate
       p(['Ramai antara kita pernah rasa macam tu. Bukan salah sesiapa 🤍','Kita semua pernah lalui hari yang sibuk begitu 🤍','Perkara ini biasa berlaku, kita faham 🤍','Tak mengapa, semua orang ada hari yang kelam-kabut 🤍','Jiran-jiran kita pun ramai yang begitu. Kita sama-sama faham 🤍']),   // Relatable
       p(['Ada *MYRIDERKU*, rider tempatan kita. ','Jom kita bantu sesama sendiri dengan *MYRIDERKU*. ','*MYRIDERKU* boleh bantu mudahkan. ','Sekarang ada jalan yang mudah, iaitu *MYRIDERKU*. '])+p(['Pelanggan order dalam app, rider ambil di kedai dan hantar ke rumah mereka 🛵','Pesanan masuk dalam app, kedai sediakan, rider terus hantar 🛵','Pelanggan pilih di telefon, kedai siapkan, rider tempatan hantar 🛵'])+' Pendaftaran kedai percuma.',   // Solution
-      p(['Kalau '+nm+' sudi sertai, senang saya & pelanggan lain nak order 😊','Kalau sudi sertai, ramai jiran boleh order dengan mudah 😊','Kami alu-alukan '+nm+' untuk sama-sama menyertai 😊','Jom sertai, pendaftarannya percuma 😊','Ditunggu kehadiran '+nm+' dalam keluarga MYRIDERKU 😊'])+'\n👉 *'+p(['Daftar percuma','Daftar di sini','Cuba daftar percuma'])+':* '+location.origin+'/vendor.html?src=jemput\n'+p(['Semoga kedai makin maju 🙏','Semoga dimurahkan rezeki 🙏','Terima kasih, semoga perniagaan terus berkembang 🙏','Salam hormat daripada jiran sekitar 🙏'])].join('\n\n'); }   // CTA
+      p(['Kalau '+nm+' sudi sertai, senang saya & pelanggan lain nak order 😊','Kalau sudi sertai, ramai jiran boleh order dengan mudah 😊','Kami alu-alukan '+nm+' untuk sama-sama menyertai 😊','Jom sertai, pendaftarannya percuma 😊','Ditunggu kehadiran '+nm+' dalam keluarga MYRIDERKU 😊'])+'\n👉 *'+p(['Daftar percuma','Daftar di sini','Cuba daftar percuma'])+':* '+location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')+'/vendor.html?src=jemput\n'+p(['Semoga kedai makin maju 🙏','Semoga dimurahkan rezeki 🙏','Terima kasih, semoga perniagaan terus berkembang 🙏','Salam hormat daripada jiran sekitar 🙏'])].join('\n\n'); }   // CTA
   function jdDraw(){ $('jdL').innerHTML=JD.length?JD.map(function(x,i){ var b=[];
       if(x.wa) b.push('<a class="btn" data-j="'+i+'" data-v="wa" href="https://wa.me/'+esc(x.wa)+'?text='+encodeURIComponent(jdMsg(x))+'" target="_blank" rel="noopener">🟢 WhatsApp</a>');
       if(x.tel) b.push('<a class="btn gh" data-j="'+i+'" data-v="tel" href="tel:'+esc(x.tel)+'">📞 Call</a>');
@@ -330,5 +330,5 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
 })();
 </script>
 <script src="mrk-lembut.js?v=1" defer></script>
-<script src="mrk-qrjemput.js?v=6" defer></script>
+<script src="mrk-qrjemput.js?v=7" defer></script>
 </body></html>

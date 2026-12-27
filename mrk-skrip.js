@@ -253,7 +253,7 @@
     var pick = function (x, url) {
       $('skN').value = x.n; st.shop = x.shop; st.img = x.img || null; st.gambar = !!x.img; st.kat = guessKat(x.n); setChip('skK', st.kat);
       $('skPl').innerHTML = '<div class="sk-m">✔ Dipilih: ' + esc(x.n) + ' (' + esc(x.shop) + ')</div>';
-      return (url ? Promise.resolve(url) : codeP.then(function (code) { return location.origin + '/customer-shop.html?kedai=' + encodeURIComponent(x.v) + '&p=' + encodeURIComponent(x.pid) + (code ? '&aff=' + encodeURIComponent(code) + '&ref=' + encodeURIComponent(code) : ''); })).then(function (u) { st.url = u; });
+      return (url ? Promise.resolve(url) : codeP.then(function (code) { return location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/customer-shop.html?kedai=' + encodeURIComponent(x.v) + '&p=' + encodeURIComponent(x.pid) + (code ? '&aff=' + encodeURIComponent(code) + '&ref=' + encodeURIComponent(code) : ''); })).then(function (u) { st.url = u; });
     };
     $('skPl').addEventListener('click', function (e) { var b = e.target.closest('[data-pi]'); if (!b) return; pick(PR[+b.getAttribute('data-pi')]); });
     [['skK', 'kat'], ['skG', 'gaya'], ['skW', 'watak'], ['skL', 'log'], ['skB', 'lang']].forEach(function (p) { $(p[0]).onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; [].forEach.call(this.children, function (c) { c.classList.toggle('on', c === b); }); st[p[1]] = b.getAttribute('data-v'); if (p[1] === 'lang') try { localStorage.setItem('mrk_sk_lang', st.lang); } catch (e2) {} }; });
@@ -266,7 +266,7 @@
         res = build({ lang: st.lang, kat: st.kat, gaya: st.gaya, watak: st.watak, log: st.log, dur: st.dur, nama: $('skN').value, shop: st.shop, role: role, gambar: st.gambar, url: u });
 
         /* 📤 Kongsi ke media sosial pengguna — pautan MYRIDERKU mereka sendiri disertakan. TikTok/Instagram/Threads tiada pautan kongsi web untuk video: kapsyen disalin dahulu, kemudian app dibuka. */
-        var su = encodeURIComponent(u || location.origin), stx = encodeURIComponent(res.kap);
+        var su = encodeURIComponent(u || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')), stx = encodeURIComponent(res.kap);
         var SOC = [['WhatsApp', '#25D366', 'https://wa.me/?text=' + stx], ['Facebook', '#1877F2', 'https://www.facebook.com/sharer/sharer.php?u=' + su], ['Telegram', '#229ED9', 'https://t.me/share/url?url=' + su + '&text=' + encodeURIComponent(res.kap.replace(u || '', ''))], ['X', '#0F1419', 'https://x.com/intent/post?text=' + stx], ['Threads', '#000', 'https://www.threads.net/intent/post?text=' + stx], ['TikTok', '#010101', 'https://www.tiktok.com/upload', 1], ['Instagram', '#E1306C', 'https://www.instagram.com/', 1], ['YouTube', '#FF0000', 'https://studio.youtube.com/', 1]];
         var chooser = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent('https://labs.google/fx/tools/flow');
         $('skOut').innerHTML = '<div class="sk-c"><h4>📝 Skrip (Hook → Masalah → Penyelesaian → CTA)</h4><div class="sk-t">' + esc(res.skrip) + '</div><div class="sk-a"><button type="button" id="skR" style="grid-column:1/-1">🎲 Variasi lain</button></div></div>'

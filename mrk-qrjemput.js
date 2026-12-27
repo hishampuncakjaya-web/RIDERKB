@@ -12,7 +12,7 @@
   };
   function ff(k) { try { var c = JSON.parse(sessionStorage.getItem('mrk_ff') || 'null'); return !!(c && c.f && c.f[k || 'jemputPeniaga']); } catch (e) { return false; } }
   function load(src) { return new Promise(function (ok, no) { var s = d.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; d.head.appendChild(s); }); }
-  function libs() { return (W.qrcode ? Promise.resolve() : load('qrcode.js?v=1')).then(function () { return W.MRKKadQR ? 0 : load('mrk-kadqr.js?v=1'); }); }
+  function libs() { return (W.qrcode ? Promise.resolve() : load('qrcode.js?v=1')).then(function () { return W.MRKKadQR ? 0 : load('mrk-kadqr.js?v=2'); }); }
   function saved() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } }
   function code() {
     var c = saved(); if (c && c.code && Date.now() - (c.at || 0) < 864e5) return Promise.resolve(c);
@@ -41,8 +41,8 @@
   function draw() {
     var S = d.getElementById('qjS'); if (!S) return; var t = T[cur];
     [].forEach.call(S.querySelectorAll('.tb button'), function (b) { b.classList.toggle('on', b.dataset.t === cur); });
-    var o = { code: me && me.code, apiB: (W.RKB_CFG || {}).apiUrl, landing: location.origin + '/' };
-    var url = o.code && W.MRKKadQR ? W.MRKKadQR.link(o, cur) : location.origin + '/qr.html?t=' + cur;
+    var o = { code: me && me.code, apiB: (W.RKB_CFG || {}).apiUrl, landing: location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/' };
+    var url = o.code && W.MRKKadQR ? W.MRKKadQR.link(o, cur) : location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/qr.html?t=' + cur;
     var img = '';
     try { var q = W.qrcode(0, 'M'); q.addData(url); q.make(); img = q.createDataURL(10, 2); } catch (e) {}
     var msg = t.h + ' ' + t.s.replace(/^Tunjuk QR ini kepada pemilik kedai\. |^Biar mereka imbas QR ini untuk /, '') + '\n' + url;

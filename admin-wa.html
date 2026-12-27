@@ -74,7 +74,7 @@ input,textarea{width:100%;padding:10px;border:1px solid #d9d2ce;border-radius:10
 </main>
 <script>
 (function(){
-  var $=function(i){return document.getElementById(i)}, BASE=location.origin+location.pathname.replace(/[^/]*$/,''), APP=BASE+'customer.html';
+  var $=function(i){return document.getElementById(i)}, BASE=location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')+location.pathname.replace(/[^/]*$/,''), APP=BASE+'customer.html';
   /* Baca koordinat daripada: "lat,lng", ?q=/query=/ll=/center=, @lat,lng, !3dLAT!4dLNG, geo:lat,lng */
   function ll(s){ s=String(s||'').trim(); if(!s) return null; var m;
     try{ s=decodeURIComponent(s) }catch(e){}

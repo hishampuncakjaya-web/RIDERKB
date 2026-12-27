@@ -6,7 +6,7 @@
   var Q = new URLSearchParams(location.search), V = function () { return window.MYRIDERKU_V81; };
   var RM = function (n) { return 'RM' + Number(n || 0).toFixed(2); };
   var tgl = function (t) { return t ? new Date(t).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'; };
-  var link = function (k) { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'ebaucar.html?k=' + encodeURIComponent(k); };
+  var link = function (k) { return location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + location.pathname.replace(/[^/]*$/, '') + 'ebaucar.html?k=' + encodeURIComponent(k); };
   var ST = { draf: 'Belum dibayar', semak: 'Pembayaran sedang disahkan', aktif: 'Aktif', tamat: 'Tamat tempoh' };
   var box = function (h) { $('#eb').innerHTML = h; };
   var fail = function (e) { box('<div class="ps-card">' + esc((e && e.message) || 'Ralat') + '</div>'); };

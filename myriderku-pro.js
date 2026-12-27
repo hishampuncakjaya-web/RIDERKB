@@ -210,7 +210,7 @@
   function share(opts) {
     opts = opts || {};
     var gen = opts.kind && window.MRKCopy ? function () { return MRKCopy.make(opts.kind, opts.ctx || {}).text; } : null;   // ✍️ Hook→Masalah→Penyelesaian→CTA, berubah ikut situasi
-    var url = opts.url || location.origin + '/', text = gen ? gen() : (opts.text || 'MYRIDERKU'), full = text + ' ' + url;
+    var url = opts.url || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/', text = gen ? gen() : (opts.text || 'MYRIDERKU'), full = text + ' ' + url;
     var u = encodeURIComponent(url), t = encodeURIComponent(text), f = encodeURIComponent(full);
     var soc = [
       ['WhatsApp', '#25D366', 'W', 'https://wa.me/?text=' + f],
@@ -408,7 +408,7 @@
         // Kaki: ajakan + pautan
         var fy = 1212; rr(70, fy, W - 140, 86, 43); x.fillStyle = goldGrad(fy, fy + 86); x.fill();
         x.fillStyle = '#2A0A0E'; x.font = '800 27px' + F; x.textAlign = 'center';
-        x.fillText('Sertai saya di MYRIDERKU  ›  ' + String(o.url || location.origin).replace(/^https?:\/\//, '').replace(/\/index\.html$/, '').slice(0, 44), cx, fy + 54, W - 190); x.textAlign = 'left';
+        x.fillText('Sertai saya di MYRIDERKU  ›  ' + String(o.url || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')).replace(/^https?:\/\//, '').replace(/\/index\.html$/, '').slice(0, 44), cx, fy + 54, W - 190); x.textAlign = 'left';
         var dU = c.toDataURL('image/png');
         if (c.toBlob) c.toBlob(function (b) { ok({ dataUrl: dU, blob: b, theme: PTH[th][4] }); }, 'image/png');
         else ok({ dataUrl: dU, blob: null, theme: PTH[th][4] });
@@ -425,7 +425,7 @@
     var s = sheet('Kongsi kad', '<div class="mrp-c mrp-note">Menyediakan kad…</div>');
     var urlP = (api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data && r.data.url; }).catch(function () { return null; }) : Promise.resolve(null));
     urlP.then(function (ref) {
-      var url = o.linkUrl || ref || location.origin + '/index.html';   // linkUrl: pautan khusus (cth. kedai sendiri)
+      var url = o.linkUrl || ref || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/index.html';   // linkUrl: pautan khusus (cth. kedai sendiri)
       return makeCard(Object.assign({}, o, { url: url })).then(function (k) {
         var file = k.blob && typeof File === 'function' ? new File([k.blob], 'myriderku.png', { type: 'image/png' }) : null;
         var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
@@ -590,7 +590,7 @@
     // Pautan pendek API (/r/KOD?k=kedai): klik dikira + pratonton kedai bergambar di WhatsApp/FB/Telegram
     var urlP = o.url && o.refShop ? dash().then(function (x) { return x.code ? (apiB && kd ? apiB + '/r/' + encodeURIComponent(x.code) + '?k=' + kd : o.url + (o.url.indexOf('?') < 0 ? '?' : '&') + 'ref=' + encodeURIComponent(x.code)) : o.url; })
       : o.url ? Promise.resolve(o.url) : (api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data && r.data.url; }).catch(function () { return null; }) : Promise.resolve(null));
-    var link = function () { return urlP.then(function (u) { return u || location.origin + '/index.html'; }); };
+    var link = function () { return urlP.then(function (u) { return u || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/index.html'; }); };
     var cap = function () { return $('stO').value.trim(); };
     $('stGo').onclick = function () { curM = 'stM';
       var b = this; b.disabled = true; msg('MYRIDERKU AI sedang menulis…');

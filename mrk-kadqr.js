@@ -19,7 +19,7 @@
   }, vi = { v: Math.floor(Math.random() * 4), c: Math.floor(Math.random() * 4), r: Math.floor(Math.random() * 4) };
   var F = { stiker: [1080, 1080, 'Stiker'], poster: [1240, 1748, 'Poster A5'], wall: [1080, 2340, 'Wallpaper'] };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  function link(o, t) { var a = String(o.apiB || '').replace(/\/$/, ''); return a ? a + '/r/' + encodeURIComponent(o.code) + '?q=' + t : String(o.landing || location.origin + '/') + 'qr.html?t=' + t + '&ref=' + encodeURIComponent(o.code); }
+  function link(o, t) { var a = String(o.apiB || '').replace(/\/$/, ''); return a ? a + '/r/' + encodeURIComponent(o.code) + '?q=' + t : String(o.landing || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/') + 'qr.html?t=' + t + '&ref=' + encodeURIComponent(o.code); }
   function rr(x, X, y, w, h, r) { x.beginPath(); x.moveTo(X + r, y); x.arcTo(X + w, y, X + w, y + h, r); x.arcTo(X + w, y + h, X, y + h, r); x.arcTo(X, y + h, X, y, r); x.arcTo(X, y, X + w, y, r); x.closePath(); }
   function draw(t, f, o) {
     var D = Object.assign({}, T[t], { h: V[t][vi[t] % V[t].length][0], s: V[t][vi[t] % V[t].length][1] }), S = F[f], w = S[0], h = S[1], c = d.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'), u = w / 1080;

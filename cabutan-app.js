@@ -20,7 +20,7 @@
   var TAHAP = { akan: ['⏳ Akan bermula', 'cb-wait'], aktif: ['🟢 Sedang berjalan', 'cb-ok'], tunggu: ['🎲 Menunggu cabutan', 'cb-wait'], selesai: ['🏆 Keputusan keluar', 'cb-ok'] };
   var WST = { dibayar: ['✅ Dibayar', 'cb-ok'], menunggu_bayar: ['⏳ Bayaran diproses', 'cb-wait'], tuntut: ['🔔 Menunggu tuntutan', 'cb-wait'], luput: ['Tidak dituntut', 'cb-wait'] };
 
-  function shareUrl(c) { return location.origin + '/cabutan.html?id=' + encodeURIComponent(c.id) + (c.code ? '&cab=' + encodeURIComponent(c.code) : ''); }
+  function shareUrl(c) { return location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/cabutan.html?id=' + encodeURIComponent(c.id) + (c.code ? '&cab=' + encodeURIComponent(c.code) : ''); }
   function shopUrl(c) { return c.v ? 'customer-shop.html?kedai=' + encodeURIComponent(c.v) : 'customer-shop.html' + (c.code ? '?cab=' + encodeURIComponent(c.code) : ''); }
   /* Lembaran kongsi: ayat Hook → Masalah → Penyelesaian → CTA (mrk-copy.js) + semua platform + 🔄 Ayat lain. */
   function shareSheet(kind, c, file) {

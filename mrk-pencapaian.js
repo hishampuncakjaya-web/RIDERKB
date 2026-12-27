@@ -37,7 +37,7 @@
     kongsi: function (t, nama) {
       if (g.MRKAppHidup) MRKAppHidup.confetti();
       var uid = g.firebase && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.uid;
-      var url = g.MRPromo && uid ? MRPromo.link(uid) : location.origin + '/';
+      var url = g.MRPromo && uid ? MRPromo.link(uid) : location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/';
       var title = MRKLencana.teks(t, nama);
       if (g.MRPro && MRPro.shareCard) {   // kad bergambar 1080x1350 dijana dalam telefon
         return MRPro.shareCard({ kicker: '🏆 PENCAPAIAN', title: (nama || 'Kedai kami') + ' capai ' + t + ' pesanan!', body: 'Terima kasih semua pelanggan yang menyokong. Jom pesan lagi di MYRIDERKU 🛵', stamp: '🏅 ' + t, qr: true, linkUrl: url, shareText: title });
@@ -150,7 +150,7 @@
     open: function (shop, menu, uid) {
       var items = MRKPoster.items(menu);
       if (items.length < 1) return toast('Tambah sekurang-kurangnya 1 menu aktif dahulu.');
-      var url = g.MRPromo && uid ? MRPromo.link(uid) : location.origin + '/';
+      var url = g.MRPromo && uid ? MRPromo.link(uid) : location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/';
       var w = sheet('📣 Poster Status Hari Ini', '<div class="mpc-card" style="text-align:center">Menyediakan poster…</div>');
       loadQR().then(function () { return MRKPoster.make({ shop: shop, items: items, url: url }); }).then(function (k) {
         var tx = '🍽️ Menu hari ini di ' + (shop || 'kedai kami') + '! Tempah terus, dihantar rider tempatan 🛵 ' + url;

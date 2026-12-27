@@ -43,7 +43,7 @@
       '<div class="ps-mut" style="margin-top:12px;font-size:11.5px">' + esc((S.info && S.info.note) || '') + ' Kategori ialah anggaran berdasarkan nama juadah.</div>';
   }
   document.addEventListener('click', function (e) {
-    if (e.target.closest('#bzSh')) { e.preventDefault(); var u = location.origin + '/bazar.html', tx = window.MRKCopy ? MRKCopy.make('bazar', {}).text : 'Bazar Ramadan Online MYRIDERKU:';
+    if (e.target.closest('#bzSh')) { e.preventDefault(); var u = location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/bazar.html', tx = window.MRKCopy ? MRKCopy.make('bazar', {}).text : 'Bazar Ramadan Online MYRIDERKU:';
       if (navigator.share) navigator.share({ title: 'Bazar Ramadan Online', text: tx, url: u }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(tx + ' ' + u), '_blank', 'noopener'); return; }
     var b = e.target.closest('[data-k]'); if (b) { S.kat = b.dataset.k; draw(); return; }
     b = e.target.closest('[data-t]'); if (b) { S.tapak = b.dataset.t; draw(); return; }
