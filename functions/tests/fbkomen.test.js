@@ -115,3 +115,11 @@ test('WhatsApp Channel: siaran bertajuk tebal, undian, sambutan & ajakan', () =>
   }
   A.ok(SALURAN.perihal.a[0].length <= 512);
 });
+test('WhatsApp Group: balasan, kongsi dengan izin & urus group', () => {
+  const { JENIS, GROUP, URUS, buat } = g.MRKFbKomen, sah = t => { A.match(t, /ramai|kita semua|sesiapa pun/i, t); A.doesNotMatch(t, /undefined|\{GR\}|komen ini|komisen|RM\s?\d/, t); (t.match(/myriderku\.com\/([\w-]+\.html)/g) || []).forEach(u => A.ok(fs.existsSync(R + '/' + u.split('/')[1]), u)); };
+  for (let i = 0; i < 30; i++) {
+    Object.keys(JENIS).filter(k => k !== 'puji').forEach(k => { const t = buat(k, 'Ali', 'F'); sah(t); A.equal(t.split('\n').length, 4); });
+    Object.keys(GROUP).forEach(k => { const t = buat(k, 'Ali', 'I'); sah(t); A.match(t, /👉 https:\/\/\S+$/); if (k !== 'rumah') A.match(t, /izin/i); });
+    Object.keys(URUS).forEach(k => sah(buat(k, '', 'H')));
+  }
+});
