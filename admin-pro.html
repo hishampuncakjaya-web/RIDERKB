@@ -346,7 +346,7 @@ var AI={kyc:['🪪 Pengesahan identiti Rider','Calon Rider sudah hantar MyKad, s
  reward:['🤝 Ganjaran Affiliate','Ganjaran rujukan menunggu kelulusan.','Semak pesanan berkaitan selesai & tidak dipulangkan → <b>Lulus</b>.'],
  ebc:['🎟️ Resit E-baucar Hadiah','Pembelian E-baucar menunggu pengesahan bayaran.','Semak duit masuk di bank → <b>Sahkan</b>.'],
  kp:['📣 Bayaran Iklan / Vendor Pro','Vendor membayar untuk iklan atau langganan Pro.','Semak duit masuk → <b>Sahkan</b> supaya iklan/Pro diaktifkan.'],
- wa:['💬 WhatsApp customer baharu','Mesej WhatsApp baru, ada yang minta cakap dengan Admin atau aduan.','Buka Peti Masuk → balas yang bertanda "minta admin" dahulu.']};
+ wa:['💬 WhatsApp customer baharu','Mesej WhatsApp baru, ada yang minta cakap dengan Admin atau aduan.','Buka Peti Masuk → balas yang bertanda "minta admin" dahulu. Bila sudah selesai, tekan <b>Selesai</b> supaya ia hilang daripada senarai ini.']};
 function aiOpen(k){ var a=AI[k]; if(!a) return; var o=document.getElementById('apI'); if(o) o.remove(); o=document.createElement('div'); o.id='apI';
   o.innerHTML='<div class="apI-b"></div><div class="apI-s" role="dialog"><b>'+a[0]+'</b><p><u>Apa ini:</u> '+a[1]+'</p><p><u>Apa perlu buat:</u> '+a[2]+'</p><button type="button" class="btn pri" id="apIok">Faham ✓</button></div>';
   document.body.appendChild(o); try{history.pushState({apI:1},'')}catch(_){}
@@ -399,7 +399,15 @@ function vTindakan(){ return '<div class="ph"><div><h1>Perlu Tindakan</h1><p>Sem
     return (L.length?'':'<div class="card"><div class="cb"><b>✅ Tiada kerja tertunggak.</b> Semua beres.</div></div>')+'<div class="g2e">'+L.map(ACT).join('')+'</div>'+
       (Z.length?'<details class="card" style="margin-top:12px"><summary class="cb" style="cursor:pointer">✓ '+Z.length+' perkara lain sudah beres (tekan untuk lihat)</summary><div class="cb">'+Z.map(function(a){return '<div>✓ '+esc(a.label)+'</div>'}).join('')+'</div></details>':''); })() }
 function ACT(a){ return '<div class="card'+(a.sev==='crit'&&a.n?' crit-glow':'')+'"><div class="ch"><h3><span class="badge '+a.sev+'">'+a.n+'</span>'+esc(a.label)+'</h3><a class="btn" href="'+esc(a.href)+'">Buka'+I('chevR')+'</a></div><div class="cb">'+
-    ((a.items||[]).length?'<ul class="feed">'+a.items.map(function(it){return '<li><span class="ft">'+(it.ref?'<b>#'+esc(it.ref)+'</b>':'')+'<small>'+esc(it.text||'')+'</small></span><span class="tm">'+ago(it.at)+'</span></li>'}).join('')+'</ul>':'<div class="note" style="padding:0">'+(a.n?'Buka modul untuk butiran.':'Tiada — beres ✓')+'</div>')+'</div></div>' }
+    ((a.items||[]).length?'<ul class="feed">'+a.items.map(function(it){return '<li><span class="ft">'+(it.ref?'<b>#'+esc(it.ref)+'</b>':'')+'<small>'+esc(it.text||'')+'</small></span><span class="tm">'+ago(it.at)+'</span></li>'}).join('')+'</ul>':'<div class="note" style="padding:0">'+(a.n?'Buka modul untuk butiran.':'Tiada — beres ✓')+'</div>')+(a.k==='wa'&&a.n?'<button class="btn" type="button" data-wab style="margin-top:12px;width:100%;justify-content:center">✔ Semua sudah dibalas, tandakan beres</button>':'')+'</div></div>' }
+/* 💬 Tandakan mesej WhatsApp "Baru" sebagai Selesai terus dari Perlu Tindakan. Mesej kekal dalam Peti Masuk; aduan / minta admin tidak disentuh. */
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-wab]'); if(!b||b.disabled) return; b.disabled=true;
+  V.waPeti('senarai').then(function(r){ var L=(r.data.rows||[]).filter(function(q){return q.st==='baru'}), M=L.filter(function(q){return !q.ho}), h=L.length-M.length;
+    if(!M.length){ alert(h?h+' mesej ini aduan atau minta cakap dengan Admin. Tekan Buka dan selesaikan satu persatu ya 🤍':'Tiada mesej baharu.'); b.disabled=false; return load() }
+    if(!confirm('Tandakan '+M.length+' mesej ini sebagai beres?\n\n'+M.slice(0,8).map(function(q){return '• '+(q.name||'Customer')+': '+String(q.n||'lokasi').slice(0,40)}).join('\n')+'\n\nMesej tidak dipadam dan masih ada dalam Peti Masuk.'+(h?'\n'+h+' aduan dikekalkan untuk semakan.':''))){ b.disabled=false; return }
+    b.textContent='Sedang dikemas…';
+    return M.reduce(function(p,q){ return p.then(function(){ return V.waPeti('selesai',{id:q.id}) }) },Promise.resolve()).then(load);
+  }).catch(function(x){ alert(x.message||String(x)); b.disabled=false; load() }) });
 function vAktiviti(){ return '<div class="ph"><div><h1>Aktiviti Sistem</h1><p>Tempahan, pendaftaran dan laporan dalam 48 jam lepas.</p></div><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button></div><div class="card"><div class="cb">'+feed(D.recent,40)+'</div></div>' }
 function cmp(a){ var x=sum(a.slice(-7)), y=sum(a.slice(-14,-7)), m=sum(a); return {w:x,pw:y,m:m} }
 function vAnalitik(){ var S=D.series, o=cmp(S.orders.map(function(v,i){return v+S.shop[i]})), r=cmp(S.revenueSen), v=cmp(S.valueSen), c=cmp(S.customers);
