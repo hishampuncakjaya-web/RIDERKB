@@ -121,7 +121,7 @@
           var qs = V ? 300 : 360, qy = V ? 120 : H * .26;
           if (qr) { var m = qr.getModuleCount(), cs = qs / (m + 4), qx = W / 2 - qs / 2; x.fillStyle = '#fff'; x.fillRect(qx, qy, qs, qs); x.fillStyle = '#0F1B3D'; for (var r = 0; r < m; r++) for (var cc = 0; cc < m; cc++) if (qr.isDark(r, cc)) x.fillRect(qx + (cc + 2) * cs, qy + (r + 2) * cs, Math.ceil(cs), Math.ceil(cs)); }
           var ty = qr ? qy + qs + 80 : H * .45; x.fillStyle = '#fff'; x.font = '900 ' + (V ? 54 : 60) + 'px' + F; var ct = o.cta || (qr ? 'Imbas & pesan sekarang' : 'Cari MYRIDERKU'); if (o.cta) { x.font = '900 ' + (V ? 44 : 48) + 'px' + F; var cl = wrap(x, ct, W - 90); cl.forEach(function (l, j) { x.fillText(l, W / 2, ty + j * 58); }); ty += (cl.length - 1) * 58; } else x.fillText(ct, W / 2, ty);
-          x.font = '700 30px' + F; x.fillStyle = '#FFD7A8'; x.fillText(o.url ? String(o.url).replace(/^https?:\/\//, '').slice(0, 42) : 'riderkb-fe7e1.web.app', W / 2, ty + 56);
+          x.font = '700 30px' + F; x.fillStyle = '#FFD7A8'; x.fillText(o.url ? String(o.url).replace(/^https?:\/\//, '').slice(0, 42) : 'myriderku.com', W / 2, ty + 56);
           x.restore();
         }
       };

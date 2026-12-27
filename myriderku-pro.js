@@ -903,6 +903,7 @@
     if (d.querySelector('.mrp-fab')) return;
     var KEY = 'mrp_fab_ok_' + role, tries = 0, authHook = false;
     var show = function () {
+      if (d.querySelector('.mrp-fab')) return;   // semakan biasa & log masuk boleh selesai serentak: satu butang sahaja
       var b = d.createElement('button'); b.type = 'button'; b.className = 'mrp-fab'; b.setAttribute('aria-label', 'Buka MYRIDERKU AI');
       if (g.MRKProf) { b.className = 'mrp-fab mrp-prof pf-jalan'; b.innerHTML = g.MRKProf.svg('lambai', true) + '<span>AI</span>';
         setTimeout(function () { b.classList.remove('pf-jalan'); b.innerHTML = g.MRKProf.svg('biasa', true) + '<span>AI</span>'; }, 3500);

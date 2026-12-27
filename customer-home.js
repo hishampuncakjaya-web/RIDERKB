@@ -61,6 +61,7 @@
       '#cNear .ch-card{flex:0 0 72%;max-width:260px;scroll-snap-align:start;background:#fff;border-radius:18px;overflow:hidden;text-decoration:none;color:#0d1b2e;box-shadow:0 6px 20px rgba(13,27,46,.09);border:1px solid #edf1f5;display:block}',
       '#cNear .ch-cov{position:relative;height:118px;background:linear-gradient(135deg,#6B0F1B,#22050A);display:grid;place-items:center}',
       '#cNear .ch-cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}',
+      '#cNear .ch-cov img+.ch-mono{display:none}',
       '#cNear .ch-mono{color:#fff;font-size:34px;font-weight:900;letter-spacing:1px;opacity:.9}',
       '#cNear .ch-pr{position:absolute;left:8px;bottom:8px;z-index:1;background:#f97316;color:#fff;font-size:11.5px;font-weight:800;border-radius:8px;padding:4px 8px;max-width:85%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '#cNear .ch-bd{padding:10px 12px 12px}',

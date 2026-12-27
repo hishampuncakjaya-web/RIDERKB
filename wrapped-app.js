@@ -55,7 +55,7 @@
     x.fillStyle = '#fff'; x.font = '700 44px ' + F;
     lines.slice(0, 5).forEach(function (t, i) { var s = t.length > 34 ? t.slice(0, 33) + '…' : t; x.fillText(s, 80, 740 + i * 82); });
     x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(80, 1170, 920, 2);
-    x.fillStyle = '#FFE1D8'; x.font = '600 34px ' + F; x.fillText('Penghantaran & kedai tempatan Kelantan', 80, 1235); x.fillStyle = '#FFD166'; x.font = '800 36px ' + F; x.fillText('riderkb-fe7e1.web.app', 80, 1290);
+    x.fillStyle = '#FFE1D8'; x.font = '600 34px ' + F; x.fillText('Penghantaran & kedai tempatan Kelantan', 80, 1235); x.fillStyle = '#FFD166'; x.font = '800 36px ' + F; x.fillText('myriderku.com', 80, 1290);
     c.toBlob(function (b) {
       if (!b) return; var url = URL.createObjectURL(b), img = $('#wrImg'); if (img) img.src = url;
       var f = new File([b], 'myriderku-wrapped-' + d.year + '.png', { type: 'image/png' }), txt = 'Setahun bersama kedai & rider tempatan — ini MYRIDERKU Wrapped ' + d.year + ' saya 💛\nRamai tak sedar berapa banyak sokongan kita beri kepada peniaga sekitar. Bila tengok, rasa bangga!\nDi MYRIDERKU, setiap pesanan menyokong kedai & rider kawasan sendiri.\n👉 Jom cuba & tengok Wrapped anda tahun depan: ' + location.origin + '/';

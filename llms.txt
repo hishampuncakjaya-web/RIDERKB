@@ -5,20 +5,20 @@
 MYRIDERKU berfungsi terus dari pelayar Chrome sebagai app web (PWA) tanpa Play Store. Pendaftaran peniaga dan rider adalah percuma; akaun disahkan oleh Pasukan MYRIDERKU sebelum aktif. Bayaran pesanan boleh dibuat secara tunai atau dalam talian. Rider menerima 100% tip.
 
 ## App
-- [Laman utama](https://riderkb-fe7e1.web.app/): pengenalan, soalan lazim, cara pasang
-- [App Pelanggan: penghantaran & runner](https://riderkb-fe7e1.web.app/customer.html)
-- [Kedai tempatan: makanan, runcit & lagi](https://riderkb-fe7e1.web.app/customer-shop.html)
-- [App Rider: daftar & terima tugasan berdekatan](https://riderkb-fe7e1.web.app/rider.html)
-- [App Vendor: daftar kedai percuma](https://riderkb-fe7e1.web.app/vendor.html)
+- [Laman utama](https://myriderku.com/): pengenalan, soalan lazim, cara pasang
+- [App Pelanggan: penghantaran & runner](https://myriderku.com/customer.html)
+- [Kedai tempatan: makanan, runcit & lagi](https://myriderku.com/customer-shop.html)
+- [App Rider: daftar & terima tugasan berdekatan](https://myriderku.com/rider.html)
+- [App Vendor: daftar kedai percuma](https://myriderku.com/vendor.html)
 
 ## Pasaran & servis
-- [Pasar MYRIDERKU](https://riderkb-fe7e1.web.app/pasar.html)
-- [Pasar Borong](https://riderkb-fe7e1.web.app/borong.html)
-- [Bazar Ramadan](https://riderkb-fe7e1.web.app/bazar.html)
-- [Servis Rumah](https://riderkb-fe7e1.web.app/servis.html)
-- [Menu Harian](https://riderkb-fe7e1.web.app/menu-harian.html)
+- [Pasar MYRIDERKU](https://myriderku.com/pasar.html)
+- [Pasar Borong](https://myriderku.com/borong.html)
+- [Bazar Ramadan](https://myriderku.com/bazar.html)
+- [Servis Rumah](https://myriderku.com/servis.html)
+- [Menu Harian](https://myriderku.com/menu-harian.html)
 
 ## Maklumat
-- [Keselamatan](https://riderkb-fe7e1.web.app/selamat.html)
-- [Privasi](https://riderkb-fe7e1.web.app/privasi.html)
+- [Keselamatan](https://myriderku.com/selamat.html)
+- [Privasi](https://myriderku.com/privasi.html)
 - Hubungi: ohmyriderku@gmail.com
