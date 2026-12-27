@@ -63,18 +63,27 @@
     if (!el || !o || o.status !== 'baru' || o.payHold || o.sched) { cur = null; clearTimeout(timer); tutup(); return; }
     css(); cur = { el: el, id: id, v: v, o: o }; semak();
   }
-  /* Vendor: kad persetujuan dihubungi */
+  /* Vendor: kad hidupkan notifikasi + makluman nombor kedai boleh dihubungi */
   function vendor(n) {
     var c = d.getElementById('jdCard'), a = null; try { a = W.firebase.app('vendor').auth().currentUser; } catch (e) {}
     if (!c || !a || !(W.MYRIDERKU_V81 && W.MYRIDERKU_V81.tanyaKedai)) { if (n < 40) setTimeout(function () { vendor(n + 1); }, 1500); return; }
-    api({ op: 'izin' }).then(function (r) {
+    api({ op: 'vendor' }).then(function (r) {
       if (!r.on || d.getElementById('tkVd')) return; css();
       var k = d.createElement('div'); k.id = 'tkVd'; k.className = 'tk';
-      k.innerHTML = '<details><summary style="font-weight:700">🔔 Pelanggan tertunggu jawapan anda?</summary><p style="margin-top:8px">Bila sibuk, pesanan boleh terlepas pandang, lalu pelanggan membatalkan dan rezeki terlepas. Perkara biasa bagi peniaga. Benarkan pelanggan yang menunggu lebih 5 minit menelefon atau WhatsApp nombor berdaftar kedai anda.</p><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="tkIz"> Benarkan pelanggan hubungi saya</label><p style="margin-top:8px">Pastikan juga notifikasi telefon dihidupkan supaya ingatan pesanan sampai 🤍</p></details>';
-      c.parentNode.insertBefore(k, c.nextSibling);
-      var x = k.querySelector('#tkIz'); x.checked = !!r.izin;
-      x.onchange = function () { x.disabled = true; api({ op: 'izin', set: x.checked }).then(function (s) { x.checked = !!s.izin; x.disabled = false; toast(s.izin ? 'Dibenarkan 🤍' : 'Dimatikan'); }).catch(function () { x.checked = !x.checked; x.disabled = false; toast('Tak dapat disimpan. Cuba lagi ya 🤍'); }); };
+      c.parentNode.insertBefore(k, c.nextSibling); kadVendor(k);
     }).catch(function () {});
+  }
+  function kadVendor(k) {
+    var izin = 'Notification' in W ? W.Notification.permission : 'tiada', hidup = izin === 'granted';
+    var nota = '<p style="font-size:13px">📞 Pelanggan yang menunggu lebih 5 minit boleh telefon atau WhatsApp nombor berdaftar kedai anda.</p>';
+    k.innerHTML = '<details' + (hidup ? '' : ' open') + '><summary style="font-weight:700">' + (hidup ? '🔔 Notifikasi pesanan hidup ✅' : pilih('tk-vh', ['🔔 Pernah terlepas pesanan sebab telefon senyap?', '🔔 Jangan biar pelanggan tertunggu anda 🤍'])) + '</summary>'
+      + (hidup ? '<p style="margin-top:8px;font-size:14px">Alhamdulillah, pesanan baharu dan ingatan pelanggan boleh sampai ke telefon ini.</p>'
+        : '<p style="margin-top:8px">Bila sibuk di dapur, pesanan mudah terlepas. Pelanggan lapar menunggu lalu batal, dan rezeki anda, rider serta semua pihak terlepas. Perkara biasa bagi peniaga, bukan salah anda. Hidupkan notifikasi sekali sahaja.</p>'
+          + (izin === 'default' ? '<div class="b"><button type="button" class="u" id="tkNt">🔔 Hidupkan notifikasi</button></div>'
+            : '<p><b>' + (izin === 'denied' ? 'Notifikasi disekat. Buka tetapan pelayar → Tetapan tapak → Pemberitahuan → Benarkan.' : 'Buka app ini dalam Chrome supaya notifikasi boleh dihidupkan.') + '</b></p>'))
+      + nota + '</details>';
+    var b = k.querySelector('#tkNt');
+    if (b) b.onclick = function () { b.disabled = true; W.Notification.requestPermission().then(function (p) { if (p === 'granted' && W.RKB && W.RKB.pushRetry) W.RKB.pushRetry(); kadVendor(k); }).catch(function () { b.disabled = false; }); };
   }
   W.MRKTanya = { order: order };
   if (/vendor/.test(location.pathname)) vendor(0);

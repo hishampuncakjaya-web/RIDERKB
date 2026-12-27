@@ -1,5 +1,5 @@
 /* 🔔 Tanya Kedai: pesanan kedai belum diterima → pelanggan boleh Ingatkan (push kepada Vendor), dan selepas 5 minit
-   boleh Call/WhatsApp JIKA Vendor setuju. Nombor hanya diberi kepada pemilik pesanan yang masih menunggu.
+   boleh Call/WhatsApp nombor berdaftar kedai (keputusan Pengasas: tiada suis persetujuan, Vendor dimaklumkan dalam app). Nombor hanya diberi kepada pemilik pesanan yang masih menunggu.
    Tidak menyentuh harga, komisen, wallet atau bayaran. Suis Admin `tanyaKedai` (lalai MATI). */
 const { HttpsError } = require('firebase-functions/v2/https');
 const MIN = 60000, INGAT_DARI = 5 * MIN, TELEFON_DARI = 5 * MIN, SELA = 4 * MIN, HAD = 3;
@@ -11,11 +11,7 @@ module.exports = (db, requireAuth, feat, push) => {
   api.tanyaKedai = async (req) => {
     const uid = requireAuth(req), d = req.data || {};
     if (!(await feat.isOn('tanyaKedai'))) return { ok: true, on: false };
-    if (d.op === 'izin') {   // Vendor: setuju / tarik balik dihubungi
-      if (!(await val('vshops/' + uid + '/name'))) return { ok: true, on: false };
-      if (typeof d.set === 'boolean') await db.ref('tanyaKedai/izin/' + uid).set(d.set ? true : null);
-      return { ok: true, on: true, izin: (await val('tanyaKedai/izin/' + uid)) === true };
-    }
+    if (d.op === 'vendor') return { ok: true, on: true };   // app Vendor: papar kad notifikasi hanya bila suis hidup
     const v = key(d.vendorUid), id = key(d.orderId), o = await val('vorders/' + v + '/' + id);
     if (!o || o.customerUid !== uid) throw new HttpsError('permission-denied', 'Pesanan ini bukan milik anda.');
     const umur = Date.now() - Number(o.createdAt || Date.now());
@@ -35,7 +31,7 @@ module.exports = (db, requireAuth, feat, push) => {
       return { ok: true, on: true, menunggu: true, dihantar: true, baki: HAD - (t.snapshot.val() || {}).n };
     }
     let tel = null;
-    if (umur >= TELEFON_DARI && (await val('tanyaKedai/izin/' + v)) === true) {
+    if (umur >= TELEFON_DARI) {
       const p = String((await val('vendors/' + v + '/phone')) || '').replace(/\D/g, '').replace(/^0/, '60');
       if (/^60\d{8,11}$/.test(p)) tel = p;
     }

@@ -20,9 +20,8 @@ const fails = async (p, code) => { try { await p; } catch (e) { expect(e.code ==
   expect((await call('C1', ingat)).sebab === 'tunggu');
   for (const n of [1, 0]) { await db.ref('tanyaKedai/ingat/o1/at').set(0); r = await call('C1', ingat); expect(r.dihantar && r.baki === n); }
   await db.ref('tanyaKedai/ingat/o1/at').set(0); expect((await call('C1', ingat)).sebab === 'had');
-  await set(6); expect((await call('C1', q)).tel === null, 'tanpa izin tiada nombor');
-  expect((await call('V1', { op: 'izin', set: true })).izin === true); expect((await call('C1', { op: 'izin', set: true })).on === false);
-  expect((await call('C1', q)).tel === '60123456789'); await set(4); expect((await call('C1', q)).tel === null, 'sebelum 5 minit');
+  expect((await call('V1', { op: 'vendor' })).on === true);
+  await set(6); expect((await call('C1', q)).tel === '60123456789'); await set(4); expect((await call('C1', q)).tel === null, 'sebelum 5 minit');
   for (const x of [{ status: 'diterima' }, { payHold: true }, { sched: { at: 1 } }]) { await set(20, x); const s = await call('C1', q); expect(s.menunggu === false && !('tel' in s)); }
   console.log('JUMLAH TANYA KEDAI: PASS'); process.exit(0);
 })().catch((e) => { console.log('FAIL ' + e.message); process.exit(1); });
