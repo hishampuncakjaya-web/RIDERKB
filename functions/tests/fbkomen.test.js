@@ -106,3 +106,12 @@ test('Status WhatsApp: 11 topik, 4 perenggan, siri 3 status', () => {
     const m = t.match(/myriderku\.com\/([\w-]+\.html)/); A.ok(fs.existsSync(R + '/' + m[1])); A.equal((r.match(/\[Status \d\]/g) || []).length, 3); A.doesNotMatch(t + r, /undefined|Hai Ali|komisen|RM\s?\d/);
   }
 });
+test('WhatsApp Channel: siaran bertajuk tebal, undian, sambutan & ajakan', () => {
+  const { KAPSYEN, UNDIAN, SALURAN, buat } = g.MRKFbKomen, sah = t => { A.match(t, /ramai|kita semua/i, t); A.doesNotMatch(t, /undefined|\{CH\}|komisen|RM\s?\d/, t); (t.match(/myriderku\.com\/([\w-]+\.html)/g) || []).forEach(u => A.ok(fs.existsSync(R + '/' + u.split('/')[1]), u)); };
+  for (let i = 0; i < 40; i++) {
+    Object.keys(KAPSYEN).forEach(k => { const t = buat(k, 'Ali', 'A'); sah(t); A.match(t.split('\n')[0], /^\*[^*\s][^*]*[^*\s]\*( [^*]+)?$/, t); A.match(t, /👉 https:/); });
+    Object.keys(UNDIAN).forEach(k => { const t = buat(k, '', 'B'); sah(t); A.match(t.split('\n')[0], /^\*[^*]+\* \S+$/, t); A.ok(UNDIAN[k].o.length >= 2 && UNDIAN[k].o.length <= 12); });
+    Object.keys(SALURAN).forEach(k => sah(buat(k, '', 'E')));
+  }
+  A.ok(SALURAN.perihal.a[0].length <= 512);
+});
