@@ -29,7 +29,7 @@ if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q origin "$BRANCH"; else git cl
 git -C "$DIR" checkout -q --detach "$COMMIT" || stop "Commit $COMMIT tidak ditemui."
 cd "$DIR"
 SWVER="$(grep -o "myriderku-v96-[0-9]*" sw.js | head -1)"; [ -n "$SWVER" ] || stop "Versi sw.js tidak dibaca."
-CHANNEL="semak-${SWVER#myriderku-}"
+CHANNEL="semak"   # satu saluran pratonton sahaja (elak had bilangan saluran)
 RBFILE="$HOME/myriderku-rollback-sebelum-${SWVER#myriderku-}.txt"
 [ "$(git rev-parse HEAD)" = "$COMMIT" ] || stop "Commit yang diperiksa tidak sepadan."
 grep -q '__v93' v81-callables.js || stop "Jambatan V93 tiada."
@@ -45,7 +45,8 @@ say "4/7 Bina _site (kekalkan fail & konfigurasi Hosting LIVE yang tiada dalam r
 node .github/deploy/build-hosting.mjs
 
 say "5/7 Deploy PRATONTON (LIVE belum berubah) & ujian automatik"
-PJSON="$("${FB[@]}" hosting:channel:deploy "$CHANNEL" --expires 2d --project "$PROJECT" --config firebase.hosting.deploy.json --json)"
+pratonton(){ "${FB[@]}" hosting:channel:deploy "$CHANNEL" --expires 2d --project "$PROJECT" --config firebase.hosting.deploy.json --json; }
+PJSON="$(pratonton)" || { echo "Cubaan pertama gagal, cuba sekali lagi dalam 20 saat…"; sleep 20; PJSON="$(pratonton)"; } || { printf '%s\n' "$PJSON" | tail -c 1500 >&2; stop "Pratonton gagal (sebab di atas). LIVE TIDAK diubah. Hantar screenshot bahagian ini."; }
 PURL="$(printf '%s' "$PJSON" | python3 -c 'import sys,json; d=json.load(sys.stdin)["result"]; print(next(iter(d.values()))["url"])')" || stop "URL pratonton tidak diperoleh. LIVE tidak berubah."
 node .github/deploy/smoke.mjs "$PURL" || stop "Ujian pratonton gagal. LIVE TIDAK diubah."
 echo
