@@ -26,7 +26,7 @@
         par: 'Ramai yang singgah, tetapi jualan setiap pesanan kekal kecil. Ramai peniaga lalui perkara sama. Set jimat buat pelanggan tambah item dengan rela hati.',
         st: function (e) { return /Belum ada set/i.test(txt(e)) ? { t: 'Belum ada set' } : { t: 'Ada set aktif', on: true }; } },
       { q: function () { return $('#sgCard2'); }, k: 'tarik', ik: '📣', t: 'Siaran ke Pengikut', hook: 'Ada promosi, tapi pengikut tak tahu?',
-        par: 'Status WhatsApp tenggelam dalam beratus status lain dan promosi anda terlepas pandang. Siaran terus masuk ke telefon pengikut kedai anda.' },
+        par: 'Status WhatsApp tenggelam dalam beratus status lain dan promosi anda terlepas pandang. Ramai peniaga rasa begini 🤍 Siaran terus masuk ke telefon pengikut kedai anda.' },
       { q: function () { return $('#cbLink'); }, k: 'tarik', ik: '🎁', t: 'Anjurkan Cabutan Kedai', hook: 'Kedai sunyi walaupun produk sedap?', pautan: true },
       { q: function () { return $('#vvCard'); }, k: 'tarik', ik: '🎬', t: 'Video Affiliate', hook: 'Pelanggan nak tengok dulu sebelum beli?',
         par: 'Gambar sahaja kadang-kadang tidak cukup meyakinkan. Kita sendiri pun suka tengok video dulu. Video Affiliate menunjukkan kedai anda yang sebenar.' },
@@ -34,12 +34,12 @@
         par: 'Jualan esok terlepas hanya kerana pelanggan teringat pada waktu malam. Ramai yang begitu. Pra-pesanan terima pesanan untuk masa kemudian.',
         st: function (e) { return aktif(cek(e, 'input[type=checkbox]'), 'Tidak terima'); } },
       { q: function () { return $('#pkCard'); }, k: 'cara', ik: '🍽️', t: 'Tempahan Pukal & Katering', hook: 'Ada orang nak tempah untuk kenduri?',
-        par: 'Tempahan besar selalunya pergi ke kedai yang paling mudah dihubungi. Jangan biar ia terlepas. Terima permintaan majlis terus dalam app.',
+        par: 'Tempahan besar selalunya pergi ke kedai yang paling mudah dihubungi. Jangan biar ia terlepas. Ramai peniaga rasa begini 🤍 Terima permintaan majlis terus dalam app.',
         st: function (e) { return aktif(cek(e, 'input[type=checkbox]'), 'Tidak terima'); } },
       { q: function () { return $('#bbCard'); }, k: 'cara', ik: '🧾', t: 'Pesan di Kaunter', hook: 'Pelanggan beratur panjang di kaunter?',
         par: 'Ada pelanggan yang terus pusing balik bila nampak barisan panjang. Kita pun pernah buat begitu. Poster QR biar mereka pesan dan bayar di telefon.' },
       { q: function () { return $('#sgCard'); }, k: 'prestasi', ik: '🏅', t: 'Jadi Super Gerai', hook: 'Bagaimana pelanggan tahu kedai anda boleh dipercayai?',
-        par: 'Kedai yang baik pun sukar menonjol di antara banyak kedai. Lencana Super Gerai menunjukkan kedai anda konsisten. Percuma dan tidak boleh dibeli.' }
+        par: 'Kedai yang baik pun sukar menonjol di antara banyak kedai. Ramai peniaga rasa begini 🤍 Lencana Super Gerai menunjukkan kedai anda konsisten. Percuma dan tidak boleh dibeli.' }
     ]
   });
 
@@ -59,7 +59,8 @@
         par: 'Pesanan yang lambat sedia buat pelanggan tak sabar dan Rider menunggu. Kita semua pernah menunggu begitu. Lencana ini menunjukkan kedai anda pantas, dikira automatik.' },
       { q: function () { var k = $('#kpA'); return k && k.closest('.card'); }, k: 'kembang', ik: '📣', t: 'Iklan & Vendor Pro', hook: 'Kedai anda tenggelam di antara kedai lain?',
         par: 'Kedai yang bagus pun sukar dijumpai jika berada di bawah senarai. Ramai peniaga lalui perkara sama. Iklan meletakkan kedai anda di bahagian Kedai Pilihan.' },
-      { q: function () { return $('#lmBox'); }, k: 'kembang', ik: '✨', t: 'Lebih Banyak Jualan', hook: 'Cara mudah tambah jualan kedai anda' },
+      { q: function () { return $('#lmBox'); }, k: 'kembang', ik: '✨', t: 'Lebih Banyak Jualan', hook: 'Cara mudah tambah jualan kedai anda',
+        par: 'Jualan yang tidak disemak mudah kekal di takuk lama, sedangkan sewa dan modal terus berjalan. Ramai peniaga rasa begini 🤍 Lihat ringkasan kedai anda di bawah.' },
       { q: function () { return $('#hpBox'); }, k: 'kawal', ik: '🚦', t: 'Had Pesanan Serentak', hook: 'Dapur kelam-kabut bila pesanan masuk serentak?',
         par: 'Terlalu banyak pesanan sekaligus boleh buat makanan lambat dan pelanggan kecewa. Kita semua pernah rasa tertekan begitu. Tetapkan had supaya dapur anda kekal terkawal.',
         st: function (e) { var i = e.querySelector('input'), n = i ? +i.value || 0 : 0; return n > 0 ? { t: 'Had: ' + n + ' pesanan serentak', on: true } : { t: 'Tiada had' }; } }

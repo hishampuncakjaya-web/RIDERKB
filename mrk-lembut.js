@@ -317,6 +317,7 @@
     ['#go', 'jemput', 'Jiran sedang mencari kedai anda 🤍|Pelanggan sekitar menunggu 🏪', 'Mereka belum dapat memesan kedai anda dalam app ini.', 'Permintaan itu boleh beralih ke tempat lain.', 'Daftar kedai dan susun menu anda.'],
     ['.go a[href="customer-shop.html"]', 'selamat', 'Lapar tapi malas keluar? 🍱|Nak sokong jiran? 🤍', 'Keluar beli sendiri memakan masa dan tenaga.', 'Kadang-kadang akhirnya makan lewat.', 'Lihat kedai berdekatan dan pesan.'],
     ['[data-sy="buka"]', '', 'Keluarga risau bila anda lewat? 🛡️|Nak keluarga tenang? 🤍', 'Mereka tidak tahu anda masih selamat di jalan.', 'Panggilan berulang boleh mengganggu anda semasa menunggang.', 'Mula kongsi syif. Butiran pelanggan tidak dikongsi.'],
+    ['#editP', 'vendor', 'Kedai anda sudah kemas di mata pelanggan? 🏪|Bila kali terakhir semak profil kedai? 🤍', 'Maklumat lama boleh mengelirukan pelanggan.', 'Mereka mungkin ragu lalu tidak jadi memesan.', 'Semak profil, promosi, tema dan bunyi notifikasi di bawah.'],
     ['#pendB', 'rider', 'Selangkah lagi ke order pertama 🪪|Jom siapkan pengesahan 🤍', 'Pengesahan identiti belum selesai.', 'Selagi belum lulus, pesanan belum boleh diterima.', 'Lengkapkan maklumat asli dan gambar dokumen.']
   ];
   var HK = {};
