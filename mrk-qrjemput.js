@@ -21,7 +21,7 @@
   }
   function css() {
     if (d.getElementById('qjCss')) return; var s = d.createElement('style'); s.id = 'qjCss';
-    s.textContent = '#qjBtn{position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:2400;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:0!important;border-radius:50%!important;padding:0!important;background:#101828!important;color:#fff!important;opacity:1!important;box-shadow:0 8px 22px rgba(16,24,40,.3)!important;cursor:pointer;transition:opacity .2s,transform .2s}'
+    s.textContent = '#qjBtn{position:fixed;right:-6px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:2400;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border:0!important;border-radius:50%!important;padding:0!important;background:#101828!important;color:#fff!important;opacity:1!important;box-shadow:0 8px 22px rgba(16,24,40,.3)!important;cursor:pointer;transition:opacity .2s,transform .2s}'
       + '#qjBtn.off{opacity:0!important;transform:scale(.6);pointer-events:none}'
       + '#qjBtn svg{width:24px;height:24px}'
       + '#qjS{position:fixed;inset:0;z-index:9500;background:#fff;color:#101828;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;overflow:auto}'
@@ -78,7 +78,8 @@
     var chk = function () { var r = b.getBoundingClientRect(), pf = d.querySelector('.mrp-fab'), pv = pf && pf.style.visibility; b.style.visibility = 'hidden'; if (pf) pf.style.visibility = 'hidden';   // butang Profesor yang mengelak, bukan QR yang hilang
       var hit = [[.5, .5], [.15, .5], [.85, .5], [.5, .15], [.5, .85]].some(function (k) { var e = d.elementFromPoint(r.left + r.width * k[0], r.top + r.height * k[1]);
         if (!e || e === d.body || e === d.documentElement) return false;
-        if (e.closest('a,button,input,select,textarea,label,[onclick],[role=button]')) return true;
+        if (e.closest('input,select,textarea')) return true;
+        var bt = e.closest('button'); if (bt && bt.getBoundingClientRect().width > innerWidth * .7) return true;   // butang utama (cth. Seterusnya); kad kedai tidak menyorokkan QR
         for (var n = e; n && n !== d.body; n = n.parentElement) { var ps = getComputedStyle(n).position; if (ps === 'fixed' || ps === 'sticky') return true; }   // bar tetap (cth. harga & Seterusnya)
         return false; });
       b.style.visibility = ''; if (pf) pf.style.visibility = pv; b.classList.toggle('off', hit); };

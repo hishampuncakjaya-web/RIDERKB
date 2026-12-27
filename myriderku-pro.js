@@ -901,7 +901,7 @@
   function fab(role, opt) {
     opt = opt || {};
     if (d.querySelector('.mrp-fab')) return;
-    var KEY = 'mrp_fab_ok_' + role, tries = 0;
+    var KEY = 'mrp_fab_ok_' + role, tries = 0, authHook = false;
     var show = function () {
       var b = d.createElement('button'); b.type = 'button'; b.className = 'mrp-fab'; b.setAttribute('aria-label', 'Buka MYRIDERKU AI');
       if (g.MRKProf) { b.className = 'mrp-fab mrp-prof pf-jalan'; b.innerHTML = g.MRKProf.svg('lambai', true) + '<span>AI</span>';
@@ -933,7 +933,11 @@
         var q = d.getElementById('qjBtn');   // jangan sekali-kali duduk atas butang QR Jemput
         if (q) { var z = q.getBoundingClientRect(); if (r.left < z.right && r.right > z.left && r.top < z.bottom && r.bottom > z.top) return true; }
         b.style.visibility = 'hidden';
-        try { return pts.some(function (p) { var el = d.elementFromPoint(p[0], p[1]); return el && el.closest && el.closest('button,a,input,select,textarea,summary,label,[role=button],.leaflet-control'); }); }
+        try { return pts.some(function (p) { var el = d.elementFromPoint(p[0], p[1]); if (!el || !el.closest) return false;
+          if (el.closest('input,select,textarea,.leaflet-control')) return true;
+          var bt = el.closest('button'); if (bt && bt.getBoundingClientRect().width > W() * .7) return true;
+          for (var n = el; n && n !== d.body && n !== d.documentElement; n = n.parentElement) { var ps = getComputedStyle(n).position; if (ps === 'fixed' || ps === 'sticky') return true; }   // bar tetap sahaja; kad biasa tidak menolak butang
+          return false; }); }
         finally { b.style.visibility = ''; }
       };
       var dodge = function () {
@@ -950,6 +954,7 @@
       var c = null; try { c = sessionStorage.getItem(KEY); } catch (e) {}
       if (c === '1') return show(); if (c === '0') return;
       if (!g.MYRIDERKU_V81) { if (++tries < 6) setTimeout(check, 2500); return; }
+      if (!authHook) { try { authHook = true; (role === 'customer' ? g.firebase.app() : g.firebase.app(role)).auth().onAuthStateChanged(function (u) { if (u && !d.querySelector('.mrp-fab')) { tries = 0; try { sessionStorage.removeItem(KEY); } catch (e) {} setTimeout(check, 800); } }); } catch (e) {} }
       api().aiStatus(role).then(function (r) { var ok = !!(r.data && r.data.active); try { sessionStorage.setItem(KEY, ok ? '1' : '0'); } catch (e) {} if (ok) show(); })
         .catch(function () { if (++tries < 6) setTimeout(check, 2500); });   // belum log masuk → cuba semula
     };
