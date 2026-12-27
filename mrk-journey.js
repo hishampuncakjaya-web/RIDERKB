@@ -46,7 +46,15 @@
     });
   }
 
-  function card(nm, plate) {
+  /* Ayat kongsi Rider Rasmi: Hook → Problem → Agitate → Relatable → Solution → CTA, bergilir setiap kali. Tiada janji pendapatan. */
+  var AYAT = [
+    ['Ada motosikal, ada masa lapang, tapi tak tahu nak mula di mana? 🤍', 'Ramai nak cari pendapatan tambahan, tapi tersekat dengan masa kerja yang tetap. Hari berlalu, peluang pun lepas. Saya pun pernah rasa begitu.', 'Hari ini saya dah jadi *Rider Rasmi MYRIDERKU* 🎉 Lulus pengesahan identiti dan Akademi Rider, dan masa bertugas pilih sendiri.', '👉 *Jom sertai saya, daftar percuma:*'],
+    ['Pernah rasa nak mula sesuatu, tapi asyik bertangguh? 🤍', 'Kita tunggu masa yang sesuai, tapi masa itu tak kunjung tiba. Saya faham, sebab saya pun begitu.', 'Akhirnya saya mula, dan kini *Rider Rasmi MYRIDERKU* 🎉 Ada Akademi Rider yang ajar dari awal, jadi tak perlu pengalaman.', '👉 *Mula langkah pertama di sini, percuma:*'],
+    ['Siapa kawan yang tengah cari kerja ikut masa sendiri? 🤍', 'Anak nak dihantar, keluarga nak dijaga, kerja tetap pula susah nak ikut masa kita. Ramai yang rasa begini.', 'Saya pilih jadi *Rider Rasmi MYRIDERKU* 🎉 Dah lulus pengesahan identiti dan Akademi Rider. Bertugas bila kita sedia.', '👉 *Daftar percuma di sini:*']
+  ];
+  function ayat(url) { var a = window.MRKLembut ? MRKLembut.pick('rider-rasmi', AYAT) : AYAT[Math.floor(Math.random() * AYAT.length)]; return a.join('\n\n') + '\n' + (window.MRKRef ? MRKRef.t(url) : url); }
+
+  function card(nm, tarikh) {
     return new Promise(function (res) {
       var cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; var x = cv.getContext('2d'), F = 'Inter,system-ui,sans-serif';
       var g = x.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, '#2A0509'); g.addColorStop(.55, '#8E0F1F'); g.addColorStop(1, '#F0532B'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
@@ -55,12 +63,12 @@
       x.font = '600 34px ' + F; x.fillStyle = '#FFE8E3'; x.fillText('Pantas • Amanah • Jimat', 540, 205);
       x.font = '200px ' + F; x.fillText('🏆', 540, 470);
       x.fillStyle = '#F5C451'; x.font = '900 86px ' + F; x.fillText('RIDER RASMI', 540, 600);
-      x.fillStyle = '#fff'; x.font = '800 60px ' + F; var n = String(nm || 'Rider').split(/\s+/).slice(0, 3).join(' ').toUpperCase(); x.fillText(n.length > 26 ? n.slice(0, 26) + '…' : n, 540, 700);
+      x.fillStyle = '#fff'; x.font = '800 60px ' + F; var n = String(nm || 'Rider').split(/\s+/).slice(0, 3).join(' ').replace(/\s+(bin|binti|bt|bte|b|a\/l|a\/p)\.?$/i, '').toUpperCase(); x.fillText(n.length > 26 ? n.slice(0, 26) + '…' : n, 540, 700);
       x.font = '600 40px ' + F; x.fillStyle = '#FFE8E3';
       ['✅ Lulus Pengesahan Identiti', '✅ Lulus Akademi Rider', '✅ Diluluskan Pasukan MYRIDERKU'].forEach(function (t, k) { x.fillText(t, 540, 820 + k * 66); });
       x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(140, 1060, 800, 120); x.fillStyle = '#fff'; x.font = '700 40px ' + F;
-      x.fillText(new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }), 540, 1135);
-      x.font = '700 38px ' + F; x.fillStyle = '#F5C451'; x.fillText('Jom jadi Rider juga — daftar di app MYRIDERKU', 540, 1260);
+      x.fillText(new Date(+tarikh || Date.now()).toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }), 540, 1135);
+      x.font = '700 38px ' + F; x.fillStyle = '#F5C451'; x.fillText('👇 Tekan pautan di bawah · daftar percuma', 540, 1260);
       cv.toBlob(function (b) { res(b); }, 'image/png');
     });
   }
@@ -71,15 +79,15 @@
     var k = 0; (function f() { x.clearRect(0, 0, W, H); P.forEach(function (p) { p.vy += .35; p.x += p.vx; p.y += p.vy; p.a += .2; x.fillStyle = p.c; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * .6); x.restore(); }); if (++k < 220 && host.isConnected) requestAnimationFrame(f); else cv.remove(); })();
   }
 
-  function lulus(uid, me) {
+  function lulus(uid, me, semula) {   // semula: dibuka daripada menu Rider
     if (!uid || !me || me.approved !== true) return;
-    var key = 'mrk_rw_' + uid; try { if (localStorage.getItem(key)) return; } catch (_) { return; }
+    var key = 'mrk_rw_' + uid; try { if (!semula && localStorage.getItem(key)) return; } catch (_) { return; }
     var baru = me.kycAt && Date.now() - me.kycAt < 30 * 864e5;   // hanya Rider baharu (lulus pengesahan dalam 30 hari)
-    if (!baru) return;
+    if (semula ? !me.kycAt : !baru) return;
     flag().then(function (ok) {
       if (!ok || document.getElementById('rwOv')) return;
       try { localStorage.setItem(key, '1'); } catch (_) {}
-      var url = location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/rider.html', txt = 'Berita gembira! 🎉 Saya kini RIDER RASMI MYRIDERKU 🛵 — lulus pengesahan identiti & Akademi Rider. Nak jana pendapatan juga? Daftar di sini: ' + url;
+      var url = location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/rider.html', txt = ayat(url);
       var ov = document.createElement('div'); ov.id = 'rwOv'; ov.setAttribute('role', 'dialog');
       ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 30%,#8E0F1F,#2A0509 75%);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center';
       ov.innerHTML = '<div style="max-width:440px;width:100%"><div style="font-size:72px">🏆</div><div style="font-size:15px;font-weight:700;color:#F5C451;letter-spacing:1px">TAHNIAH!</div>' +
@@ -97,10 +105,11 @@
       window.addEventListener('popstate', shut);
       var nm = me.name || '';
       ov.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-rw]'); if (!b) return; var k = b.getAttribute('data-rw');
+        var b = e.target.closest('[data-rw]'); if (!b) return; var k = b.getAttribute('data-rw'); txt = ayat(url);
+        if (k === 'wa') { b.href = 'https://wa.me/?text=' + encodeURIComponent(txt); return; }
         if (k === 'x') { if (history.state && history.state.rwOv) history.back(); else shut(); return; }
         if (k === 'share' || k === 'dl') {
-          card(nm).then(function (blob) {
+          card(nm, me.kycAt).then(function (blob) {
             if (!blob) return; var f = new File([blob], 'rider-rasmi-myriderku.png', { type: 'image/png' });
             if (k === 'share' && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: txt }).catch(function () {}); return; }
             var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
