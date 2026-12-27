@@ -99,3 +99,10 @@ test('Google: pautan minta ulasan sama dengan konfigurasi app', () => {
   const u = fs.readFileSync(R + '/firebase-config.js', 'utf8').match(/https:\/\/g\.page\/r\/[\w-]+\/review/)[0];
   for (const k of ['minta', 'mitra']) for (const t of g.MRKFbKomen.PROFIL[k].a) A.ok(t.endsWith('👉 ' + u), t);
 });
+test('Status WhatsApp: 11 topik, 4 perenggan, siri 3 status', () => {
+  const { STATUS, buat } = g.MRKFbKomen; A.equal(Object.keys(STATUS).length, 11);
+  for (const k of Object.keys(STATUS)) for (let i = 0; i < 20; i++) {
+    const t = buat(k, 'Ali', 'S'), r = buat(k, 'Ali', 'R'); A.equal(t.split('\n\n').length, 4, t); A.ok(t.length <= 350, k + t.length); A.match(t, /ramai|kita semua/i, t); A.match(t, /👉 https:\/\/\S+$/, t);
+    const m = t.match(/myriderku\.com\/([\w-]+\.html)/); A.ok(fs.existsSync(R + '/' + m[1])); A.equal((r.match(/\[Status \d\]/g) || []).length, 3); A.doesNotMatch(t + r, /undefined|Hai Ali|komisen|RM\s?\d/);
+  }
+});
