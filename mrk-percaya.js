@@ -29,6 +29,12 @@
     f.innerHTML = '<div class="pc-l"><a href="https://wa.me/' + WA() + '" target="_blank" rel="noopener">' + (E ? 'Help' : 'Bantuan') + '</a><a href="selamat.html">' + (E ? 'About' : 'Tentang') + '</a><a href="selamat.html#terma">' + (E ? 'Terms' : 'Terma') + '</a><a href="privasi.html">' + (E ? 'Privacy' : 'Privasi') + '</a></div>'
       + '<div class="pc-c">© ' + new Date().getFullYear() + ' MYRIDERKU · ' + (E ? 'Made in Malaysia' : 'Buatan Malaysia') + '</div>';
     (host || d.body).appendChild(f);
+    /* Ruang untuk bar bawah sudah ada pada body: buang ruang berlapis supaya tiada jurang kosong sebelum/selepas footer */
+    if (!host && parseFloat(getComputedStyle(d.body).paddingBottom) >= 70) {
+      var st = d.createElement('style'); st.id = 'mrkPcRapat';
+      st.textContent = 'html body[class] .wrap,html body[class] #app,html body[class] #app .pad,html body[class] #app [data-p]{padding-bottom:10px!important}body .pc-ft{margin:14px auto 6px}';
+      d.head.appendChild(st);
+    }
   }
   function payNote(el) {
     if (!el || el.querySelector('.pc-pay')) return; css(); var E = en(), n = d.createElement('div'); n.className = 'pc-pay'; n.setAttribute('data-noi18n', '');
