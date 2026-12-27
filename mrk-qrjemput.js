@@ -50,7 +50,7 @@
       + '<div class="qr">' + (img ? '<img alt="QR jemputan ' + t.n + '" src="' + img + '">' : '…') + '</div>'
       + (o.code ? '<div class="kd">Kod jemputan anda: <b>' + String(o.code).replace(/[^A-Za-z0-9]/g, '') + '</b></div>' : '<div class="kd">Log masuk supaya jemputan direkod atas nama anda 🤍</div>')
       + '<div class="ac">' + (cur === 'v' && ff('jemputDekat') && !/kedai-dicari/.test(location.pathname)
-        ? '<a class="full" href="kedai-dicari.html?as=' + (/rider/.test(location.pathname) ? 'rider' : /vendor/.test(location.pathname) ? 'vendor' : 'customer') + '&cari=1">📍 Cari kedai berdekatan untuk dijemput</a>' : '')
+        ? '<a class="full" href="kedai-dicari.html?as=' + (/rider/.test(location.pathname) ? 'rider' : /vendor/.test(location.pathname) ? 'vendor' : 'customer') + '&cari=1">📍 Cari kedai berhampiran saya</a>' : '')
       + '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">🟢 WhatsApp</a>'
       + '<button type="button" data-cp>📋 Salin pautan</button>'
       + (img ? '<a href="' + img + '" download="myriderku-jemput-' + cur + '.png">⬇️ Simpan QR</a>' : '')
