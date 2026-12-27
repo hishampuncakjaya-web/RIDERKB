@@ -83,6 +83,8 @@
   function atr(jenis, o, x) { return ' data-waa="' + KEADAAN[jenis](o) + '" data-waj="' + esc(JSON.stringify({ ref: o.ref || '', nama: kemas(x.nama), saya: kemas(x.saya), plat: kemas(x.plat, 15) })) + '"'; }
   g.MRKWaApp = { tulis: tulis, atr: atr, KEADAAN: KEADAAN, KISAH: KISAH, RASA: RASA };
   document.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('a[href^="mailto:ohmyriderku@gmail.com"]');
+    if (m) { m.href = 'mailto:ohmyriderku@gmail.com?subject=' + encodeURIComponent('Boleh bantu saya? | MYRIDERKU') + '&body=' + encodeURIComponent(tulis('hBantu', {}).replace(/\n/g, '\r\n')); return; }   // ✉️ e-mel bantuan siap
     var a = e.target.closest && e.target.closest('a[data-waa][href*="wa.me/"]'); if (!a) return;
     try { var u = new URL(a.href), t = tulis(a.dataset.waa, JSON.parse(a.dataset.waj || '{}')); if (t && u.pathname.length > 1) a.href = u.origin + u.pathname + '?text=' + encodeURIComponent(t); } catch (x) {}   // gagal → pautan asal tetap terbuka
   }, true);

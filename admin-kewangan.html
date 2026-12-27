@@ -162,7 +162,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
     V.adminAffiliates({uid:u}).then(function(r){ var x=r.data||{}, w=x.who||{}, e=x.earnings||{}, s=x.stats||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
       d.firstChild.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👤 '+esc(w.name?String(w.name).toUpperCase():'Affiliate')+'</b><button class="btn" data-x="1" type="button">✕ Tutup</button></div>'+
         '<div class="mut" style="margin:6px 0 8px">Kod <b>'+esc(x.code||'-')+'</b> · '+esc((w.roles||[]).map(function(k){return RL[k]||k}).join(', ')||'-')+(w.blocked?' · ⛔ Disekat':'')+(x.hold?' · ⚠️ Ganjaran ditahan ('+esc((x.hold.flags||[]).join(', '))+')':'')+'</div>'+
-        row('Telefon',esc(w.phone||'-'))+row('E-mel',esc(w.email||'-'))+(w.shop?row('Kedai',esc(w.shop)):'')+row('Affiliate sejak',DT(x.created))+
+        row('Telefon',esc(w.phone||'-'))+row('E-mel',MRKWaBiz.mel(w.email,MRKWaBiz.atr('affiliate',x,w.name)))+(w.shop?row('Kedai',esc(w.shop)):'')+row('Affiliate sejak',DT(x.created))+
         row('Klik pautan',s.clicks||0)+row('Didaftar / aktif',(s.signups||0)+' / '+(s.active||0))+row('Imbasan QR (kedai · pelanggan · rider)',(x.qr||{}).v+' · '+(x.qr||{}).c+' · '+(x.qr||{}).r)+
         row('Ganjaran menunggu',R2(e.pending))+row('Diluluskan',R2(e.approved))+row('Dibayar',R2(e.paid))+row('Ditolak / dibalikkan',R2(e.rejected)+' / '+R2(e.reversed))+row('Wallet Affiliate',R2(x.wallet))+
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn" href="https://wa.me/'+wa+'"'+MRKWaBiz.atr('affiliate',x,w.name)+' target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'+
@@ -196,7 +196,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
       (x.shop?'<br>🏪 '+esc(x.shop):'')+(x.plate?'<br>🏍️ Plat '+esc(x.plate):'')+
       '<br>📞 '+(x.phone?esc(x.phone):'<span class="mut">tiada</span>')+' · ✉️ '+(x.email?esc(x.email):'<span class="mut">tiada</span>')+
       netHtml(x.net)+'<br><span class="mut">Akaun dibuka '+esc(dt(x.created))+(x.lastIn?' · log masuk terakhir '+esc(dt(x.lastIn)):'')+(x.providers&&x.providers.length?' · log masuk guna '+esc(x.providers.map(function(p){return PV[p]||p}).join(', ')):'')+(x.code?' · kod '+esc(x.code)+' ('+(+x.signups||0)+' daftar)':'')+'<br>ID '+esc(u)+'</span>'+
-      '<div class="ffa">'+(w?'<a class="btn ct" target="_blank" rel="noopener" href="https://wa.me/'+w+'"'+MRKWaBiz.atr('semakan',x,x.name)+'>WhatsApp</a><a class="btn ct" href="tel:'+esc(x.phone)+'">Telefon</a>':'')+(x.email?'<a class="btn ct" href="mailto:'+esc(x.email)+'">E-mel</a>':'')+'<button class="btn ct" type="button" data-cp="'+esc(u)+'">Salin ID</button></div></div>'; }
+      '<div class="ffa">'+(w?'<a class="btn ct" target="_blank" rel="noopener" href="https://wa.me/'+w+'"'+MRKWaBiz.atr('semakan',x,x.name)+'>WhatsApp</a><a class="btn ct" href="tel:'+esc(x.phone)+'">Telefon</a>':'')+MRKWaBiz.mel(x.email,MRKWaBiz.atr('semakan',x,x.name),'btn ct','E-mel')+'<button class="btn ct" type="button" data-cp="'+esc(u)+'">Salin ID</button></div></div>'; }
   function drawFlags(list,P){ var G={}, order=[];
     list.forEach(function(f){ var t=f.kind||f.type||'lain', k=t+'|'+(f.uid||'')+'|'+(f.mentorUid||'')+'|'+(f.code||'')+'|'+(f.deviceId||''); if(!G[k]){ G[k]={t:t,f:f,ids:[],ats:[]}; order.push(k); } G[k].ids.push(f.id); G[k].ats.push(f.at||0); });
     order.sort(function(a,b){ return Math.max.apply(null,G[b].ats)-Math.max.apply(null,G[a].ats); });
@@ -310,4 +310,4 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 })();
 </script>
 <script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-admin2.js?v=2"></script>
-<script src="mrk-wabiz.js?v=6"></script></body></html>
+<script src="mrk-wabiz.js?v=7"></script></body></html>

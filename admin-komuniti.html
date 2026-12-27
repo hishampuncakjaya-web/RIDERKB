@@ -98,7 +98,7 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
        +'<div class="mut" style="margin:6px 0 8px">'+esc((w.roles||[]).join(', ')||'-')+(w.shop?' · 🏪 '+esc(w.shop):'')+(x.area?' · 📍 '+esc(x.area):'')+'</div>'
        +(x.banned?'<div style="color:#B42318;margin-bottom:6px"><b>⛔ Disekat dari Komuniti</b> · '+esc(x.banned.reason||'-')+' · '+spDT(x.banned.at)+'</div>':'')
        +(x.bio?'<div class="mut" style="margin-bottom:6px">“'+esc(x.bio)+'”</div>':'')
-       +row('Telefon',esc(w.phone||'-'))+row('E-mel',esc(w.email||'-'))+row('Siaran',s.posts+' · ❤ '+s.likes+' suka diterima')+row('Kegiatan disertai',s.events)+row('Pengikut / mengikuti',s.pengikut+' / '+s.mengikuti+' kedai')
+       +row('Telefon',esc(w.phone||'-'))+row('E-mel',MRKWaBiz.mel(w.email,MRKWaBiz.atr('komuniti',x,w.name)))+row('Siaran',s.posts+' · ❤ '+s.likes+' suka diterima')+row('Kegiatan disertai',s.events)+row('Pengikut / mengikuti',s.pengikut+' / '+s.mengikuti+' kedai')
        +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn g" href="https://wa.me/'+wa+'"'+MRKWaBiz.atr('komuniti',x,w.name)+' target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
        +'<b>🏅 Lencana</b>'+(x.lencana.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">'+x.lencana.map(function(b){ return '<span class="mut" style="border:1px solid #E3D9D4;border-radius:999px;padding:3px 10px'+(b.revoked?';text-decoration:line-through':'')+'">'+esc(b.n)+'</span>'; }).join('')+'</div>':'<div class="mut">-</div>')
        +'<b style="display:block;margin-top:10px">📝 Siaran terkini (20)</b>'+(x.posts.length?x.posts.map(function(p){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0">'+esc(p.kind||'')+' · '+spDT(p.at)+' · ❤ '+p.likes+' · 💬 '+p.comments+(p.hidden?' · <span class="off">disembunyi</span>':'')+(p.deleted?' · dipadam':'')+'<br>'+esc(p.text||(p.img?'[gambar]':''))+'</div>'; }).join(''):'<div class="mut">-</div>')
@@ -178,4 +178,4 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
 })();
 </script>
 <script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-admin2.js?v=2"></script>
-<script src="mrk-wabiz.js?v=6"></script></body></html>
+<script src="mrk-wabiz.js?v=7"></script></body></html>

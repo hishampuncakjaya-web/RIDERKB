@@ -230,7 +230,7 @@ function contactBar(phone,email,name,uid,role,st){
   if(uid&&role) h.push(`<a class="mk-ct ch" href="admin-sokongan.html?uid=${encodeURIComponent(uid)}&role=${role}">💬 Chat app</a>`);
   if(t){ h.push(`<a class="mk-ct call" href="tel:+${t}" aria-label="Panggil ${esc(UPN(name))}">📞 Panggil</a>`);
     h.push(`<a class="mk-ct wa" target="_blank" rel="noopener" href="https://wa.me/${t}" data-wst="${esc(st||'umum')}" data-wnm="${esc(String(name||'').trim())}">💬 WhatsApp</a>`); }
-  if(email) h.push(`<a class="mk-ct em" href="mailto:${esc(LOW(email))}?subject=${encodeURIComponent('MYRIDERKU')}">✉️ E-mel</a>`);
+  if(email) h.push(`<a class="mk-ct em" href="mailto:${esc(LOW(email))}" data-wst="${esc(st||'umum')}" data-wnm="${esc(String(name||'').trim())}">✉️ E-mel</a>`);
   return h.length?`<div class="mk-cts">${h.join('')}</div>`:'';
 }
 /* Keadaan Vendor & Pelanggan untuk mesej WhatsApp siap: hanya daripada data yang sudah dimuatkan, tiada tekaan */
@@ -400,12 +400,13 @@ async function katList(){ const d=katSheet();
     d.firstChild.innerHTML=katHead('🍱 Penyedia Katering ('+L.length+')')+(L.length?L.map(x=>`<div style="border-top:1px solid #EEF0F3;padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(String(x.shop||'(tiada nama)').toUpperCase())}</b> ${x.on?'<span style="color:#027A48">● Aktif</span>':'<span class="mut">○ Tidak aktif</span>'}<div class="mut">min ${x.min} pax · notis ${x.notice} jam · ${x.n} permintaan${x.addr?' · '+esc(x.addr):''}</div></div><button class="btn gry sm" data-kp="${esc(x.uid)}" type="button">👤 Profil</button></div>`).join(''):hpE('🍱 Belum ada penyedia katering.','Tiada kedai yang membuka Tempahan Pukal.','Pelanggan yang perlukan makanan untuk majlis terpaksa mencari di luar MYRIDERKU.','Kenduri, mesyuarat dan majlis berlaku setiap minggu.','Jemput Vendor yang biasa ambil tempahan besar membuka Tempahan Pukal.'));
     d.firstChild.onclick=e=>{ const b=e.target.closest('[data-kp]'); if(b){ d.remove(); katProf(b.dataset.kp); } };
   }catch(e){ d.firstChild.innerHTML=katHead('🍱 Penyedia Katering')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
+function wbM(e,j,x,n){ return window.MRKWaBiz?MRKWaBiz.mel(e,MRKWaBiz.atr(j,x,n)):esc(e||'-'); }   // ✉️ e-mel siap
 function wbA(j,x,n){ return window.MRKWaBiz?MRKWaBiz.atr(j,x,n):''; }   // 💬 mesej WhatsApp siap; paparan tetap berjalan jika skrip gagal dimuat
 async function katProf(u){ const d=katSheet(), row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">${k}</span><b style="text-align:right;word-break:break-word">${v}</b></div>`;
   try{ const x=(await MYRIDERKU_V81.katering('a_penyedia',{uid:u})).data||{}, c=x.cfg||{}, s=x.stat||{}, ph=String(x.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'';
     d.firstChild.innerHTML=katHead('🍱 '+esc(String(x.shop||'Penyedia').toUpperCase()))
      +`<div class="mut" style="margin:6px 0 8px">${c.on?'<b style="color:#027A48">● Tempahan Pukal aktif</b>':'○ Tempahan Pukal tidak aktif'} · ${x.vendorOk?'✅ Vendor diluluskan':'⚠️ Vendor belum lulus / digantung'} · ${x.open?'Kedai buka':'Kedai tutup'}</div>`
-     +row('Pemilik',esc(x.pemilik||'-'))+row('Telefon',esc(x.phone||'-'))+row('E-mel',esc(x.email||'-'))+row('Kategori',esc(x.cat||'-'))+row('Alamat',esc(x.addr||'-'))
+     +row('Pemilik',esc(x.pemilik||'-'))+row('Telefon',esc(x.phone||'-'))+row('E-mel',wbM(x.email,'katering',x,x.pemilik||x.shop))+row('Kategori',esc(x.cat||'-'))+row('Alamat',esc(x.addr||'-'))
      +row('Minimum pax',c.min||'-')+row('Notis awal',(c.notice||'-')+' jam')
      +row('Permintaan',(s.n||0)+' · '+(s.minta||0)+' baharu · '+(s.terima||0)+' diterima · '+(s.dipesan||0)+' dibayar · '+(s.tolak||0)+' ditolak · '+(s.batal||0)+' batal · '+(s.tamat||0)+' tamat')
      +row('Jumlah pax dibayar',s.pax||0)
@@ -425,7 +426,7 @@ async function katCusList(){ const d=katSheet();
 async function katCusProf(u){ const d=katSheet(), row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">${k}</span><b style="text-align:right;word-break:break-word">${v}</b></div>`;
   try{ const x=(await MYRIDERKU_V81.katering('a_pelanggan',{uid:u})).data||{}, w=x.who||{}, s=x.stat||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph[0]==='0'?'6'+ph:ph):'';
     d.firstChild.innerHTML=katHead('🍱 '+esc(String(w.name||'Pelanggan').toUpperCase()))+(w.disekat?'<div style="color:#B42318;margin:6px 0"><b>⛔ Akaun disekat</b></div>':'')
-     +row('Telefon',esc(w.phone||'-'))+row('E-mel',esc(w.email||'-'))+row('Permintaan',katStat(s))+row('Jumlah pax dibayar',s.pax||0)+row('Anggaran nilai dibayar','RM'+(+s.rm||0).toFixed(2))+row('Kedai berbeza',s.kedai||0)
+     +row('Telefon',esc(w.phone||'-'))+row('E-mel',wbM(w.email,'majlis',x,w.name))+row('Permintaan',katStat(s))+row('Jumlah pax dibayar',s.pax||0)+row('Anggaran nilai dibayar','RM'+(+s.rm||0).toFixed(2))+row('Kedai berbeza',s.kedai||0)
      +`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${ph?`<a class="btn gry sm" href="tel:${esc(w.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}"${wbA('majlis',x,w.name)} target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>`
      +'<b>🧾 Sejarah permintaan</b>'+((x.list||[]).length?x.list.map(r=>`<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0"><b>${esc(r.shop||'-')}</b> · ${esc(r.evN)} · ${r.pax} pax · ${esc(KST[r.status]||r.status)}<br>${esc(r.label)}${r.delivery?' · 🛵 hantar':' · ambil sendiri'}${r.est!=null?' · anggaran RM'+(+r.est).toFixed(2):''}${r.note?'<br><small>'+esc(r.note)+'</small>':''}</div>`).join(''):'<div class="mut">-</div>');
   }catch(e){ d.firstChild.innerHTML=katHead('🍱 Pelanggan Katering')+'<div class="mut">'+esc(e.message||e)+'</div>'; } }
@@ -789,7 +790,7 @@ function riderProfile(u){
   d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px">
    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👤 ${esc(UPN(r.name||'Rider'))}</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>
    <div class="mut" style="margin:6px 0 8px">${ok?(isOn(r)?'🟢 Online':'⚪ Offline'):(r.approved===false?'⏸ Digantung':'⏳ Menunggu kelulusan')} · ${kycChip(u)}</div>
-   ${row('Telefon',esc(r.phone||'-'))}${row('E-mel',esc(r.email?LOW(r.email):'-'))}${row('No. plat',esc(r.plate||'-'))}
+   ${row('Telefon',esc(r.phone||'-'))}${row('E-mel',r.email?`<a href="mailto:${esc(LOW(r.email))}" data-wst="${waSt(u,r)}" data-wnm="${esc(String(r.name||'').trim())}">✉️ ${esc(LOW(r.email))}</a>`:'-')}${row('No. plat',esc(r.plate||'-'))}
    ${row('Mendaftar',dt(r.reg))}${row('Identiti disahkan',dt(r.kycAt))}${row('Terakhir aktif',dt(r.t))}
    ${ok?row('Wallet Rider',rm(r.wallet||0)+((+r.walletReserved||0)>0?' <span class="mut">(tempahan COD '+rm(r.walletReserved)+')</span>':'')):''}
    ${row('Order (data dimuatkan)',P?P.n+' order · '+rm(P.s):'0')}
@@ -1269,4 +1270,4 @@ html body.role-admin #radarCard .radar-map-legend{bottom:26px!important}
 })();
 </script>
 <script src="mrk-hidup-app.js?v=6"></script><script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-admin.js?v=1"></script>
-<script src="mrk-lembut.js?v=2"></script><script src="mrk-wabiz.js?v=6"></script></body></html>
+<script src="mrk-lembut.js?v=2"></script><script src="mrk-wabiz.js?v=7"></script></body></html>

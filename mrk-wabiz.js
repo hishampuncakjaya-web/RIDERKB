@@ -175,14 +175,27 @@
     if (MESEJ.hasOwnProperty(k)) return (n ? n + ', ini' : 'Ini') + ' pasukan MYRIDERKU. ' + MESEJ[k][giliran(k, MESEJ[k].length)];   // kecemasan: terus, tanpa sapaan mesra
     return MULA[giliran('mula', MULA.length)].replace('{n}', function () { return n ? ' ' + n : ''; }) + '\n\n' + kisah(k);
   }
+  /* ✉️ E-mel: kisah yang sama, disusun sebagai e-mel (Subjek = Hook, tandatangan rasmi). Dibuka dalam app e-mel Admin; tiada apa dihantar secara automatik. */
+  var TTD = 'Salam sayang,\nPasukan MYRIDERKU 🤍\nE-mel: ohmyriderku@gmail.com\nWhatsApp / panggilan: 011-3990 0099\nhttps://myriderku.com';
+  function emel(st, nama) {
+    var t = tulis(st, nama).replace(/melalui WhatsApp/g, 'melalui e-mel').replace(/mesej/g, 'e-mel').replace(/Balas(,)? saja di sini/g, 'Balas saja e-mel ini'), k = KISAH.hasOwnProperty(st) ? st : MESEJ.hasOwnProperty(st) ? '' : 'umum';
+    var h = k ? KISAH[k].h.filter(function (x) { return t.indexOf(x.replace(/mesej/g, 'e-mel')) >= 0; })[0] : 'Keselamatan anda: sila baca segera';
+    return { subjek: (h || 'Berita daripada kami').replace(/\s*[\u2190-\u2BFF\uFE0F\uD83C-\uDBFF\uDC00-\uDFFF]+\s*/g, ' ').replace(/\s+/g, ' ').trim() + ' | MYRIDERKU', isi: t + '\n\n' + TTD };
+  }
+  function mel(e, atribut, kelas, label) {   // pautan e-mel; alamat tidak sah → teks biasa
+    var x = String(e || '').trim().toLowerCase(), q = x.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
+    return /^[^\s@<>"'?&]+@[^\s@<>"'?&]+\.[^\s@<>"'?&]{2,}$/.test(x) ? '<a' + (kelas ? ' class="' + kelas + '"' : '') + ' href="mailto:' + q + '"' + (atribut || '') + '>' + (label || '✉️ ' + q) + '</a>' : label ? '' : q || '-';
+  }
   function nombor(href) { try { var u = new URL(href); return u.hostname === 'wa.me' ? u.pathname.replace(/\D/g, '') : ''; } catch (e) { return ''; } }   // kosong = kongsi biasa
   function niat(href) {
     var n = nombor(href); if (!n) return null; var u = new URL(href), t = u.searchParams.get('text');
     return 'intent://send/?phone=' + n + (t ? '&text=' + encodeURIComponent(t) : '') + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end';
   }
-  g.MRKWaBiz = { niat: niat, tulis: tulis, atr: atr, KEADAAN: KEADAAN, MESEJ: MESEJ, KISAH: KISAH, RASA: RASA, AJAK: AJAK, buka: function (x) { location.href = x; } };
+  g.MRKWaBiz = { niat: niat, tulis: tulis, emel: emel, mel: mel, atr: atr, KEADAAN: KEADAAN, MESEJ: MESEJ, KISAH: KISAH, RASA: RASA, AJAK: AJAK, buka: function (x) { location.href = x; } };
   var android = /Android/i.test(navigator.userAgent);
   document.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('a[data-wst][href^="mailto:"]');
+    if (m && !e.defaultPrevented) { var M = emel(m.getAttribute('data-wst'), m.getAttribute('data-wnm')); m.href = m.getAttribute('href').split('?')[0] + '?subject=' + encodeURIComponent(M.subjek) + '&body=' + encodeURIComponent(M.isi.replace(/\n/g, '\r\n')); return; }
     var a = e.target.closest && e.target.closest('a[href*="wa.me/"]'); if (!a || e.defaultPrevented) return;
     var n = nombor(a.href); if (!n) return;
     if (a.hasAttribute('data-wst') || !new URL(a.href).searchParams.get('text')) {   // pautan yang sudah ada mesej sendiri (cth pautan tempahan bot) tidak diubah
