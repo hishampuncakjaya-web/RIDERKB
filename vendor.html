@@ -208,7 +208,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__dip=e});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="mrk-loc.js?v=3"></script>
+<script src="mrk-loc.js?v=4"></script>
 <script src="mrk-grow.js?v=5"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -220,7 +220,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=113-mg"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=175"></script>
+<script src="v81-callables.js?v=176"></script>
 <script src="mrk-wrapped.js?v=3" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=3"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=3"></script><script src="mrk-standby.js?v=2"></script>
@@ -314,10 +314,13 @@ function gate(){
     clearTimeout(nullT);nullT=setTimeout(()=>{if(user&&me===null){regMode=false;$('#tg').click();$('#lerr').textContent='Akaun ini belum didaftarkan sebagai vendor. Lengkapkan maklumat di bawah.';$('#em').value=user.email||'';show('login')}},5000);return}
   clearTimeout(nullT);
   if(me.approved===false){stopData();show('susp');return}
-  if(me.approved!==true){stopData();show('pend');return}
+  if(me.approved!==true){stopData();show('pend');notisBaru();return}
   if(!shop||editingProfile){if(!setupShown){setupShown=true;openSetup()}return}
   setupShown=false;startData();show('app');paint();
 }
+/* 🏪 Beritahu Admin ada kedai menunggu (sekali setiap sesi; pelayan pastikan satu notis sahaja bagi setiap kedai). */
+let nbDone='';
+function notisBaru(){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.vendorBaharu||nbDone===user.uid) return; nbDone=user.uid; V.vendorBaharu().catch(()=>{}) }catch(_){} }
 let started=false;
 function stopData(){dataOffs.forEach(f=>f());dataOffs=[];started=false}
 /* Bunyi pesanan baharu: bunyi pilihan Vendor (mrk-sound.js). Suara rakaman dibuang (keputusan Pengasas). */

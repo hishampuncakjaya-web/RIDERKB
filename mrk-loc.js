@@ -9,6 +9,9 @@
   var STATES = ['Johor', 'Kedah', 'Kelantan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Perak', 'Perlis', 'Pulau Pinang', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu', 'W.P. Kuala Lumpur', 'W.P. Labuan', 'W.P. Putrajaya'];
   try { cur = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { cur = null; }
   if (cur && !(isFinite(cur.lat) && isFinite(cur.lng))) cur = null;
+  /* 🌏 Pengguna di luar negara (cth. Mesir) memesan untuk keluarga di Malaysia: GPS mereka TIDAK dijadikan kawasan pesanan. */
+  var dalamMY = function (l) { return l.lat >= 0.8 && l.lat <= 7.6 && l.lng >= 99.4 && l.lng <= 119.5; };
+  if (cur && !dalamMY(cur)) cur = null;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var km = function (a, b) { var R = 6371, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dg = (b.lng - a.lng) * r, x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dg / 2) * Math.sin(dg / 2); return 2 * R * Math.asin(Math.sqrt(x)); };
   function save(v) { cur = v; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) {} subs.forEach(function (f) { try { f(v); } catch (_) {} }); }
@@ -37,6 +40,7 @@
     return new Promise(function (ok) {
       navigator.geolocation.getCurrentPosition(function (p) {
         var ll = { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) };
+        if (!dalamMY(ll)) { busy = false; ok(cur); if (force) { if (document.getElementById('mrkLocPick')) document.getElementById('mrkLocPick').remove(); pick('Jauh di perantauan? 🤍 Kasih sayang tetap sampai. Pilih negeri dan bandar keluarga anda di Malaysia, dan kami cari kedai berhampiran mereka.'); } return; }
         if (!force && cur && cur.src === 'manual' && Date.now() - (cur.at || 0) < 6 * 36e5) { busy = false; ok(cur); return; }   // pilihan manual dihormati 6 jam, kemudian GPS automatik semula
         if (!force && cur && cur.src === 'gps' && cur.city && km(cur, ll) < 1) { busy = false; ok(cur); return; }
         reverse(ll.lat, ll.lng, 'gps').then(function (v) { busy = false; save(v); ok(v); })

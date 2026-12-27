@@ -171,6 +171,8 @@ const FEATURES = [
     needs: 'Tambang, upah, komisen & wallet tidak berubah. Tempoh eksklusif 60 saat, kemudian dibuka kepada semua.' },
   { k: 'hadJarakRider', label: '📏 Had Jarak Rider 15 km (pesanan baharu hanya dipaparkan dan boleh diterima oleh Rider dalam 15 km dari lokasi ambil — sedia untuk seluruh Malaysia)', built: true, def: false,
     needs: 'Tambang, upah, komisen & wallet tidak berubah. Rider perlu hidupkan lokasi untuk nampak pesanan baharu. Admin masih nampak semua pesanan.' },
+  { k: 'notisKedaiBaru', label: '🏪 Notis Kedai Baharu (telefon Admin berbunyi sebaik peniaga mendaftar dan menunggu semakan; sekali sahaja bagi setiap kedai)', built: true, def: false,
+    needs: 'Notifikasi Telefon (pushTelefon) aktif & telefon Admin sudah dibenarkan menerima notifikasi.' },
   { k: 'semakJarak', label: '🛣️ Semak Jarak Jalan di Server (tempahan ditolak bila jarak daripada telefon lebih pendek daripada jalan sebenar sehingga upah lebih murah > RM0.50; pelanggan lihat angka baharu & sahkan)', built: true, def: false,
     needs: 'Formula tambang, komisen & wallet tidak berubah. Guna peta percuma OSRM; jika tidak menjawab, semakan dilangkau. Deploy app terkini dahulu sebelum hidupkan.' },
   { k: 'posVendor', label: '📦 Pos ke Negeri Lain (Vendor pos sendiri guna akaun kurier seperti EasyParcel; pelanggan bayar online caj pos kedai; selesai bila pelanggan tekan Diterima atau auto 7 hari)', built: true, def: false,

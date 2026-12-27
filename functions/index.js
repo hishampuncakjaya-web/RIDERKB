@@ -1110,6 +1110,7 @@ featChecks.pushTelefon = () => push.ready();
 exports.pushConfig = onCall({ region: REGION }, push.api.pushConfig);
 exports.pushRegister = onCall({ region: REGION }, push.api.pushRegister);
 exports.pushUnregister = onCall({ region: REGION }, push.api.pushUnregister);
+exports.vendorBaharu = onCall({ region: REGION }, push.api.vendorBaharu);
 exports.adminPush = onCall({ region: REGION }, push.api.adminPush);
 /* Pencetus RTDB BERASINGAN: hanya membaca perubahan dan menghantar push. Tidak menulis ke pesanan, wallet atau ledger;
    ralat push tidak menjejaskan tempahan. */

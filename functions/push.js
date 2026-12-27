@@ -168,6 +168,21 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     if (req.auth) for (const r of ROLES) await db.ref('push/u/' + r + '/' + req.auth.uid + '/' + h).remove();
     return { ok: true };
   };
+  /** 🏪 Kedai baharu menunggu semakan → push kepada Admin, SEKALI bagi setiap kedai. Data dibaca di pelayan (bukan daripada telefon);
+      tanda hanya kekal jika sekurang-kurangnya satu telefon Admin menerima, jadi kegagalan dicuba semula pada lawatan seterusnya. */
+  api.vendorBaharu = async (req) => {
+    const uid = req.auth && req.auth.uid; if (!uid) throw new HttpsError('unauthenticated', 'Sila log masuk.');
+    if (!(await feat.isOn('notisKedaiBaru')) || !(await active())) return { ok: true, sent: false };
+    const v = await val('vendors/' + uid);
+    if (!v || v.approved === true || v.approved === false) return { ok: true, sent: false };   // hanya yang masih menunggu
+    const ref = db.ref('push/adm/vendor/' + uid), now = Date.now(); let mine = false;
+    await tx(ref, (c) => { mine = false; if (c) return; mine = true; return now; });
+    if (!mine) return { ok: true, sent: false };
+    const shop = String(v.shop || 'Kedai baharu').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+    const r = await toAdmins({ title: '🏪 Kedai baharu menunggu semakan', body: shop + ' baru mendaftar. Jom sambut mereka seperti keluarga 🤍', url: 'admin.html?tab=vendor&f=wait', tag: 'adm-vendor-' + uid.slice(0, 40), acts: [{ t: '✅ Semak kedai', u: 'admin.html?tab=vendor&f=wait' }] }, 'vendor');
+    if (!(r.sent > 0)) await ref.remove();
+    return { ok: true, sent: r.sent > 0 };
+  };
   api.adminPush = async (req) => {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
     const d = req.data || {}, op = String(d.op || 'status');

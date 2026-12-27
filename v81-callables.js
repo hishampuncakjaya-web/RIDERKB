@@ -96,6 +96,7 @@
     pushConfig:['pushConfig',function(){return {}}],
     pushRegister:['pushRegister',function(role,token){return {role:role||'customer',token:token}}],
     pushOrder:['pushRegister',function(orderId,token){return {orderId:orderId,token:token}}],
+    vendorBaharu:['vendorBaharu',function(){return {}}],
     pushUnregister:['pushUnregister',function(token){return {token:token}}],
     adminPush:['adminPush',function(op,d){var o=d||{};o.op=op||'status';return o}],
     adminSocial:['adminSocial',function(op,d){var o=d||{};o.op=op;return o}],

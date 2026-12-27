@@ -125,6 +125,21 @@ const flag = (k, on) => call('adminFeatureFlags', 'A1', { set: { [k]: on }, conf
     expect((await val('ledger')) === null && (await val('orders/ordPush001/status')) === 'baru', 'pencetus tidak menulis pesanan/ledger');
   });
 
+  await T('Notis Kedai Baharu: suis MATI senyap; sekali sahaja setiap kedai; kedai lulus/gantung/tiada rekod tidak dihantar; gagal → dicuba semula', async () => {
+    const go = (u) => call('vendorBaharu', u, {});
+    await db.ref('push/u/admin').set(null); BAD = new Set(); SENT.length = 0;
+    await db.ref('vendors').update({ VB1: { shop: 'Warung\n Baharu', name: 'X', phone: '0123' }, VB2: { shop: 'Lulus', approved: true }, VB3: { shop: 'Gantung', approved: false } });
+    await fails(go(null), 'unauthenticated');
+    expect((await go('VB1')).sent === false && SENT.length === 0, 'suis mati');
+    await flag('notisKedaiBaru', true); await flag('pushTelefon', true);
+    expect((await go('VB1')).sent === false && (await val('push/adm/vendor/VB1')) === null, 'tiada telefon Admin → tanda tidak kekal');
+    await call('pushRegister', 'A1', { token: TOK('adm9'), role: 'admin' }, ADMIN);
+    const r = await Promise.all([go('VB1'), go('VB1'), go('VB1')]);
+    expect(r.filter((x) => x.sent).length === 1 && SENT.length === 1, 'serentak: ' + JSON.stringify(r) + SENT.length);
+    const d = SENT[0].data; expect(/^Warung Baharu baru mendaftar/.test(d.body) && !/0123/.test(JSON.stringify(d)) && /admin\.html\?tab=vendor&f=wait$/.test(d.url), JSON.stringify(d));
+    expect((await go('VB1')).sent === false && (await go('VB2')).sent === false && (await go('VB3')).sent === false && (await go('TIADA')).sent === false && SENT.length === 1, 'tiada ulangan');
+  });
+
   for (const r of results) console.log(r[0], '|', r[1], r[2] ? '\n      → ' + r[2] : '');
   const pass = results.filter((r) => r[0] === 'PASS').length;
   console.log(`JUMLAH PUSH: ${pass}/${results.length} PASS`);
