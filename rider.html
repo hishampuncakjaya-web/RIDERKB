@@ -196,7 +196,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=113-mg"></script>
+<script src="common.js?v=114-nav"></script><script src="mrk-rider-nav.js?v=1"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script src="map-controls.js?v=90"></script>
@@ -579,7 +579,7 @@ $('#list').onclick=async e=>{
     if(a==='arrive'||a==='arriveD'){ const up=drop?{arrivedDropAt:Date.now(),'t/arrivedDrop':Date.now()}:{arrivedAt:Date.now(),'t/arrived':Date.now()};
       try{ await MYRIDERKU_V81.riderArrival(k, drop?'drop':'pickup'); toast(drop?'Dah sampai di lokasi hantar 📍. Ambil gambar':'Customer dimaklumkan rider dah sampai 📍. Ambil gambar barang') }catch(err){ toast('Gagal: '+(err.code||err.message)) } }
     return }
-  if(a==='sos'){ if(!confirm('Hantar SOS kepada admin dengan lokasi anda sekarang?')) return; const o=orders[k]||{}; try{ await RKB.report({type:'sos',orderId:k,ref:o.ref||'',from:'rider',name:me.name||'',phone:me.phone||'',msg:'🆘 SOS rider',loc:selfPos?{lat:+selfPos[0].toFixed(6),lng:+selfPos[1].toFixed(6)}:null}); toast('🆘 SOS dihantar kepada admin') }catch(err){ toast('SOS gagal dihantar. Hubungi admin terus.') } return }
+  if(a==='sos'){ await sendSos(k); return }
   b.disabled=true;
   if(a==='terima'){ await acceptOrder(k); }
   else {
@@ -788,12 +788,18 @@ function checkHaz(){
 /* ---------- Peta ---------- */
 function ensureMap(){
   if(map) return;
-  map=RKB.baseMap('map'); nav=RKB.makeNav(map); hazLayer=L.layerGroup().addTo(map);
+  map=RKB.baseMap('map'); nav=RKB.makeNav(map,r=>{ if(window.MRKRiderNav) MRKRiderNav.route(r) }); if(window.MRKRiderNav) MRKRiderNav.sos(map,()=>sendSos(sel&&orders[sel]?sel:'')); hazLayer=L.layerGroup().addTo(map);
   const C=L.Control.extend({options:{position:'bottomleft'},onAdd(){ const d=L.DomUtil.create('div','spd'); d.id='spdBox'; d.innerHTML='🚀 <b>0</b> km/j'; return d }});
   map.addControl(new C()); drawHaz();
 }
 function clearMarkers(){ Object.values(mm).forEach(m=>map.removeLayer(m)); mm={} }
-function updNav(){ if(!map||!nav) return; const o=sel&&orders[sel]; nav.update(o&&active(o)?o:null,selfPos) }
+function updNav(){ if(!map||!nav) return; const o=sel&&orders[sel], a=o&&active(o)?o:null; nav.update(a,selfPos); navPanel(a) }
+/* 🧭 Panel bawah peta: tugasan aktif yang dipilih. */
+function navPanel(o){ if(!window.MRKRiderNav) return; if(!o) return MRKRiderNav.show(null);
+  const C=contacts[o.k]||{}, ph=RKB.phoneOf(o,C), to=o.status==='diterima'?[o.pick.lat,o.pick.lng]:[o.drop.lat,o.drop.lng];
+  MRKRiderNav.show({o,gm:RKB.gmNav(to),waze:'https://waze.com/ul?ll='+RKB.f6(to)+'&navigate=yes',tel:ph?RKB.tel(ph):'',chat:()=>{ if(window.MRChat) MRChat.open(o.k,{title:o.name||'Pelanggan'}) }}) }
+async function sendSos(k){ if(!confirm('Hantar SOS kepada admin dengan lokasi anda sekarang?')) return; const o=orders[k]||{};
+  try{ await RKB.report({type:'sos',orderId:k,ref:o.ref||'',from:'rider',name:me.name||'',phone:me.phone||'',msg:'🆘 SOS rider',loc:selfPos?{lat:+selfPos[0].toFixed(6),lng:+selfPos[1].toFixed(6)}:null}); toast('🆘 SOS dihantar kepada admin') }catch(err){ toast('SOS gagal dihantar. Hubungi admin terus.') } }
 async function updMap(){
   ensureMap();
   const o=sel&&orders[sel], act=o&&active(o);

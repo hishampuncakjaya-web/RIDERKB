@@ -76,13 +76,13 @@
      diterima  : rider->ambil TERANG, ambil->hantar KABUR
      diambil   : rider->hantar TERANG (garis lain hilang)
      lain      : semua garis dibuang */
-  function makeNav(map){
+  function makeNav(map,onInfo){
     let bright=null,dim=null,dimKey='',brKey='',brT=0,brLL=null,seq=0,dseq=0,brFb=false;
     const rmv=l=>{if(l)map.removeLayer(l);return null};
     const dimStyle=op=>({color:'#2563eb',weight:5,opacity:op,dashArray:'3 11',lineCap:'round',lineJoin:'round'});
     async function update(o,loc){
       const st=o&&o.status;
-      if(!o||!['baru','diterima','diambil'].includes(st)){seq++;dseq++;bright=rmv(bright);dim=rmv(dim);dimKey='';brKey='';return}
+      if(!o||!['baru','diterima','diambil'].includes(st)){if(onInfo)onInfo(null);seq++;dseq++;bright=rmv(bright);dim=rmv(dim);dimKey='';brKey='';return}
       const P=[o.pick.lat,o.pick.lng],D=[o.drop.lat,o.drop.lng];
       if(st==='diambil'){dim=rmv(dim);dimKey=''}
       else{
@@ -107,6 +107,7 @@
         const r=await getRoute(from,target);
         if(my===seq&&brKey===k){
           bright=rmv(bright);brFb=!r;
+          if(onInfo)onInfo(r&&loc?{key:k,km:(+r.distance||0)/1000,min:Math.max(1,Math.ceil((+r.duration||0)/60))}:null);
           bright=(r?flowLine(r.geometry):L.polyline([from,target],{color:'#2563eb',weight:6,opacity:1,dashArray:'12 11',className:'flow'})).addTo(map);
         }
       }
