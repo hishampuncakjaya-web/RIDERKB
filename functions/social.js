@@ -51,7 +51,7 @@ function screen(text, what) {
   if (words.some((w) => BAD.includes(w)) || ['pukimak', 'haramjadah'].some((b) => joined.includes(b))) throw new HttpsError('invalid-argument', what + ' mengandungi perkataan yang tidak dibenarkan.');
   if (/(\+?6?0)1\d[\s.-]?\d{3,4}[\s.-]?\d{4}\b|\b0[3-9][\s.-]?\d{3,4}[\s.-]?\d{4}\b|\d{10,}/.test(s)) throw new HttpsError('invalid-argument', 'Demi keselamatan, jangan kongsi nombor telefon atau akaun dalam ' + what.toLowerCase() + '. Gunakan chat dalam app.');
   const links = s.match(/(https?:\/\/|www\.)[^\s]+/gi) || [];
-  if (links.some((l) => !/^(https?:\/\/)?(www\.)?riderkb-fe7e1\.web\.app\b/i.test(l))) throw new HttpsError('invalid-argument', 'Pautan luar tidak dibenarkan. Hanya pautan MYRIDERKU boleh dikongsi.');
+  if (links.some((l) => !/^(https?:\/\/)?(?:riderkb-fe7e1\.web\.app|(?:www\.)?myriderku\.com)(?=[\/?#]|[.,!)]*$)/i.test(l))) throw new HttpsError('invalid-argument', 'Pautan luar tidak dibenarkan. Hanya pautan MYRIDERKU boleh dikongsi.');
 }
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B-\u001F\u007F<>]/g, ' ').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 

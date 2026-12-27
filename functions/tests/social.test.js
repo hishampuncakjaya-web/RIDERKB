@@ -58,7 +58,8 @@ const IMG = 'data:image/jpeg;base64,' + Buffer.from('gambar-sebenar-ujian').toSt
     await fails(S('C1', 'post', { text: 'Kedai ni b0doh betul' }), 'invalid-argument', /tidak dibenarkan/);
     await fails(S('C1', 'post', { text: 'WhatsApp saya 012-345 6789' }), 'invalid-argument', /nombor telefon/);
     await fails(S('C1', 'post', { text: 'Tengok https://contoh-spam.com/x' }), 'invalid-argument', /Pautan luar/);
-    await rl(); const r = await S('C1', 'post', { text: 'Jom order di https://riderkb-fe7e1.web.app/customer-shop.html' });
+    for (const l of ['https://myriderku.com.jahat.net/a', 'https://myriderku.com:x@jahat.net', 'https://myriderku.com@jahat.net', 'https://jahat.net/myriderku.com', 'https://riderkb-fe7e1.web.app.jahat.net']) await fails(S('C1', 'post', { text: 'Tengok ' + l }), 'invalid-argument', /Pautan luar/);
+    await rl(); const r = await S('C1', 'post', { text: 'Jom order di https://riderkb-fe7e1.web.app/customer-shop.html atau https://www.myriderku.com/customer-shop.html atau https://myriderku.com.' });
     expect(r.ok && r.id, 'pautan MYRIDERKU ok');
   });
   let P1, P2;
