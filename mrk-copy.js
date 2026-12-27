@@ -31,7 +31,7 @@
     },
     kedai: {
       hook: [['{nama} kini boleh pesan online! 🛵'], ['Rindu {nama}? Sekarang tak perlu keluar rumah 😋'], ['Makan tengah hari dari {nama}, terus ke depan pintu 🍱', 'tghari'], ['Minum petang? {nama} ada ☕', 'petang'],
-        ['Malam ni makan {nama}? 🌙', 'malam'], ['Sarapan pagi dari {nama} 🍳', 'pagi'], ['Jumaat berkat — belanja keluarga makan {nama} 🕌', 'jumaat'], ['Hujung minggu = masa {nama} 🎉', 'hujung'],
+        ['Malam ni makan {nama}? 🌙', 'malam'], ['Sarapan pagi dari {nama} 🍳', 'pagi'], ['Jumaat ceria — belanja keluarga makan {nama} 🍽️', 'jumaat'], ['Hujung minggu = masa {nama} 🎉', 'hujung'],
         ['Juadah berbuka dari {nama} 🌙', 'berbuka'], ['Gaji masuk, jom belanja {nama} 😄', 'gaji'], ['Kedai tempatan yang anda kenal — {nama} 🏪']],
       masalah: [['Tak sempat singgah kedai?'], ['Malas beratur & cari parking?'], ['Hujan atau panas, nak keluar pun susah.'], ['Kerja sampai lewat, perut dah berbunyi.', 'petang'], ['Anak-anak minta makan, dapur belum berasap.'],
         ['Bazar sesak, juadah kegemaran cepat habis.', 'berbuka']],
@@ -64,7 +64,7 @@
       cta: [['👉 Lihat juadah Bazar Ramadan:'], ['👉 Pra-pesan sekarang:'], ['👉 Jom ke Bazar Ramadan Online:']],
     },
     cabutan: {
-      hook: [['🎁 Cabutan Bertuah {nama} sedang berjalan!'], ['Belanja macam biasa, peluang menang hadiah tunai 🎉'], ['Hadiah tunai menanti pemenang{harga}! 🏆'], ['Hujung bulan ni, cuba nasib dengan {nama} 🍀', 'gaji'], ['Jumaat yang berkat — jom sertai cabutan {nama} 🎁', 'jumaat']],
+      hook: [['🎁 Cabutan Bertuah {nama} sedang berjalan!'], ['Belanja macam biasa, peluang menang hadiah tunai 🎉'], ['Hadiah tunai menanti pemenang{harga}! 🏆'], ['Hujung bulan ni, cuba nasib dengan {nama} 🍀', 'gaji'], ['Jumaat yang ceria — jom sertai cabutan {nama} 🎁', 'jumaat']],
       masalah: [['Selalu beli, tapi tak pernah dapat apa-apa lebih?'], ['Banyak cabutan di luar sana, tapi tak tahu siapa sebenarnya menang.'], ['Penat isi borang panjang semata-mata nak masuk peraduan.']],
       penyelesaian: [['Setiap pesanan yang selesai = 1 penyertaan, harga tidak naik. Ada juga 1 penyertaan percuma untuk setiap akaun.'], ['Cabutan dibuat secara telus — keputusan boleh disemak semula, dan bukti pemenang dibayar dipaparkan.'], ['Sertai di MYRIDERKU: pesan dari {nama}, atau tuntut penyertaan percuma dengan menjawab satu soalan.']],
       cta: [['👉 Sertai sekarang:'], ['👉 Lihat hadiah & cara sertai:'], ['👉 Tuntut penyertaan percuma anda:']],
@@ -131,7 +131,7 @@
   };
   /* 🤲 Sumbang Hidangan — {nama} = penerima disahkan (pilihan) */
   P.sumbang = {
-    hook: [['Sehidang makanan boleh jadi senyuman seseorang hari ini 🤲'], ['Jom taja hidangan untuk {nama} 🤲'], ['Jumaat berkat — jom sedekah makanan 🕌', 'jumaat'], ['Gaji masuk? Jom kongsi rezeki sehidang 🤲', 'gaji'], ['Juadah berbuka untuk yang memerlukan 🌙', 'ram']],
+    hook: [['Sehidang makanan boleh jadi senyuman seseorang hari ini 🤲'], ['Jom taja hidangan untuk {nama} 🤲'], ['Jumaat ceria — jom sedekah makanan 🤲', 'jumaat'], ['Gaji masuk? Jom kongsi rezeki sehidang 🤲', 'gaji'], ['Juadah berbuka untuk yang memerlukan 🌙', 'ram']],
     masalah: [['Ramai mahu bersedekah makanan, tapi tak pasti siapa yang benar-benar memerlukan.'], ['Risau sumbangan tak sampai kepada orang yang sepatutnya.'], ['Nak sedekah, tapi tak sempat masak & hantar sendiri.']],
     agitate: [['Akhirnya niat ditangguh — sedangkan ada yang menunggu hari ini.'], ['Setiap hari yang berlalu, ada anak yatim & keluarga asnaf yang makan seadanya.']],
     relatable: [['Kita semua pernah berniat, cuma tak tahu caranya. 🤲'], ['Saya pun pernah rasa begitu — nak bantu, tapi takut tersilap.']],
@@ -163,7 +163,7 @@
   /* Hero laman utama mengikut situasi (tiada sejarah: sentiasa sepadan dengan masa semasa, berubah setiap lawatan). */
   var HERO = [
     ['Lapar tengah hari?', 'Kedai tempatan hantar ke pintu.', 'tghari'], ['Minum petang tanpa keluar rumah.', 'Kuih & kopi dari kedai berdekatan.', 'petang'], ['Lapar malam-malam?', 'Masih ada kedai berdekatan yang buka.', 'malam'],
-    ['Sarapan belum sempat?', 'Pesan dari kedai pagi berhampiran.', 'pagi'], ['Jumaat berkat.', 'Belanja keluarga dari kedai tempatan.', 'jumaat'], ['Hujung minggu, rehat saja.', 'Biar rider tempatan yang hantar.', 'hujung'],
+    ['Sarapan belum sempat?', 'Pesan dari kedai pagi berhampiran.', 'pagi'], ['Jumaat yang ceria.', 'Belanja keluarga dari kedai tempatan.', 'jumaat'], ['Hujung minggu, rehat saja.', 'Biar rider tempatan yang hantar.', 'hujung'],
     ['Juadah berbuka, tanpa bersesak.', 'Pra-pesan dari bazar & kedai berdekatan.', 'berbuka'], ['Pesan dari kedai tempatan.', 'Dihantar rider tempatan.']];
   function hero() {
     var s = sit(), ok = HERO.filter(function (x) { return !x[2] || s.tags.indexOf(x[2]) >= 0; }), sp = ok.filter(function (x) { return x[2]; });

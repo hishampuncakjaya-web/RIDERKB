@@ -5,7 +5,7 @@
   if (g.MRKSebar) return;
   var IDEA = [ { kat: 'runcit', t: '🛒 Ahad — stok dapur untuk minggu depan' }, { kat: 'app', t: '📱 Isnin — mulakan minggu dengan lebih mudah' },
     { kat: 'makanan', t: '🍛 Selasa — makan tengah hari tanpa beratur' }, { kat: 'rider', t: '🛵 Rabu — ajak kawan jadi Rider' },
-    { kat: 'vendor', t: '🏪 Khamis — jemput peniaga buka kedai' }, { kat: 'makanan', t: '🕌 Jumaat Berkat — sokong kedai makan tempatan' },
+    { kat: 'vendor', t: '🏪 Khamis — jemput peniaga buka kedai' }, { kat: 'makanan', t: '🕌 Jumaat Ceria — sokong kedai makan tempatan' },
     { kat: 'pasar', t: '🏮 Sabtu — jelajah kedai tempatan' } ];
   var idea = function (role) { var x = IDEA[new Date().getDay()]; if (role === 'vendor') return { kat: 'makanan', t: '🏪 Kedai anda — promosikan kedai sendiri hari ini' }; if (role === 'rider' && x.kat === 'vendor') return { kat: 'rider', t: '🛵 Ajak kawan jadi Rider' }; return x; };
   var lang = function () { try { return localStorage.getItem('mrk_sk_lang') || 'ms'; } catch (e) { return 'ms'; } };

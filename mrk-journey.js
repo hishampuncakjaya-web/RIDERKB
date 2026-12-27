@@ -79,7 +79,7 @@
     flag().then(function (ok) {
       if (!ok || document.getElementById('rwOv')) return;
       try { localStorage.setItem(key, '1'); } catch (_) {}
-      var url = location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/rider.html', txt = 'Alhamdulillah! 🎉 Saya kini RIDER RASMI MYRIDERKU 🛵 — lulus pengesahan identiti & Akademi Rider. Nak jana pendapatan juga? Daftar di sini: ' + url;
+      var url = location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/rider.html', txt = 'Berita gembira! 🎉 Saya kini RIDER RASMI MYRIDERKU 🛵 — lulus pengesahan identiti & Akademi Rider. Nak jana pendapatan juga? Daftar di sini: ' + url;
       var ov = document.createElement('div'); ov.id = 'rwOv'; ov.setAttribute('role', 'dialog');
       ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 30%,#8E0F1F,#2A0509 75%);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center';
       ov.innerHTML = '<div style="max-width:440px;width:100%"><div style="font-size:72px">🏆</div><div style="font-size:15px;font-weight:700;color:#F5C451;letter-spacing:1px">TAHNIAH!</div>' +

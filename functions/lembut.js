@@ -9,7 +9,7 @@ const P = {
     ['🛵 Rider sudah dijumpai!', 'Pesanan anda di tangan yang baik. Kami kemas kini anda di setiap langkah 🤍'],
     ['🛵 Berita baik!', 'Rider tempatan sedang dalam perjalanan untuk pesanan anda.']],
   r_diambil: [['📦 Barang telah diambil', 'Rider sedang membawa pesanan anda dengan berhati-hati 🤍'],
-    ['📦 Dalam perjalanan ke anda', 'Barang sudah diambil. Sekejap lagi sampai, insya-Allah.'],
+    ['📦 Dalam perjalanan ke anda', 'Barang sudah diambil. Sekejap lagi sampai 🤍'],
     ['📦 Hampir sampai!', 'Rider sedang menghantar pesanan anda. Terima kasih kerana menunggu 🤍']],
   r_selesai: [['✅ Pesanan selesai', 'Terima kasih kerana bersama MYRIDERKU 🤍 Sudi nilai Rider anda?'],
     ['✅ Selamat sampai!', 'Semoga urusan anda dipermudahkan 🤲 Penilaian anda sangat bermakna untuk Rider.'],

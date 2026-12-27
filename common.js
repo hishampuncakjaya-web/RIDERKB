@@ -125,18 +125,14 @@
   const hazIcon=t=>L.divIcon({className:'',html:`<div class="haz">${t==='speedtrap'?'🚔':'📷'}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   const msgRider=()=>pick([
-    {t:'🎉 Alhamdulillah, tugasan selesai!',m:'Terima kasih atas usaha dan amanah anda. Semoga rezeki hari ni murah dan berkat. 🤲'},
-    {t:'💪 Mantap, rider hebat!',m:'Satu lagi order selamat dihantar. Jaga keselamatan di jalan raya, hati-hati ya.'},
-    {t:'🤲 Semoga Allah murahkan rezeki',m:'Ya Allah, permudahkanlah urusan kami dan murahkanlah rezeki kami semua. Aamiin.'},
-    {t:'🌟 Kerja yang cemerlang!',m:'Penat anda ada nilainya. Rehat sekejap, minum air dan teruskan dengan semangat. 🛵'},
-    {t:'😊 Tahniah!',m:'Senyuman pelanggan hari ni datang daripada usaha anda. Semoga sentiasa dilindungi dalam perjalanan.'}
+    {t:'🎉 Penat tadi berbaloi, kan?',m:'Jalan sesak, cuaca tak menentu, hati pun risau nak cepat sampai. Semua rider pernah rasa. Satu order lagi selamat dihantar. Semoga rezeki anda dimurahkan. Rehat dan minum air dulu, kemudian sambung bila sedia 👍'},
+    {t:'💪 Satu lagi keluarga gembira',m:'Kadang penat rasa tak dihargai, dan ramai rider rasa begitu. Hari ini ada pelanggan tersenyum sebab anda. Semoga perjalanan anda selamat. Tutup ini dan teruskan bila sudah bersedia 🛵'},
+    {t:'🌟 Siapa hero jalan raya hari ni?',m:'Mengejar masa boleh buat kita lupa jaga diri, biasalah tu. Order sudah selesai, anda hebat. Tarik nafas, semak motosikal, dan teruskan dengan tenang 🤍'}
   ]);
   const msgCust=()=>pick([
-    {t:'🎉 Order anda selamat sampai!',m:'Terima kasih sudi guna MYRIDERKU. Semoga hari anda indah dan penuh rezeki. 💖'},
-    {t:'🤲 Alhamdulillah, selesai!',m:'Semoga rezeki anda dimurahkan dan urusan harian dipermudahkan. Aamiin.'},
-    {t:'😊 Terima kasih!',m:'Sokongan anda sangat bermakna untuk rider kita. Jumpa lagi pada tempahan seterusnya!'},
-    {t:'🌸 Selamat menikmati!',m:'Semoga barang anda memuaskan dan hari anda dipenuhi kegembiraan. Jaga diri ya!'},
-    {t:'💛 Syukran, sahabat!',m:'Semoga Allah membalas kebaikan anda dengan yang lebih baik. Sentiasa sihat dan ceria.'}
+    {t:'🎉 Dah lega sekarang?',m:'Menunggu memang buat hati tertanya-tanya, ramai pernah rasa. Pesanan anda sudah selamat sampai. Semoga hari anda indah. Kongsi penilaian jujur anda supaya rider tempatan dikenali 👇'},
+    {t:'😊 Sampai dengan selamat?',m:'Bila barang lambat atau tak seperti diharap, kita mudah susah hati. Kalau semuanya baik, beritahu rider melalui penilaian. Kalau ada masalah, tekan bantuan dan kami dengar 🤍'},
+    {t:'💛 Terima kasih, jiran!',m:'Rider dan peniaga kecil selalu tertanya sama ada usaha mereka disenangi. Sepatah ulasan anda jawapannya. Semoga urusan anda dipermudahkan. Tinggalkan ulasan bila sempat 👇'}
   ]);
 
   /* Kategori kedai (kongsi: customer + admin). f = penapis Overpass; r = radius (m) */

@@ -6,7 +6,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var F = { lesen: ['🪪', 'Lesen memandu'], roadtax: ['🚦', 'Road tax (LKM)'], insurans: ['🛡️', 'Insurans kenderaan'], pbt: ['🏪', 'Lesen perniagaan PBT'], halal: ['✅', 'Sijil halal'], tifoid: ['💉', 'Suntikan tifoid'] };
   var BLN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
-  var DOA = ['Semoga dipermudahkan segala urusan dan sentiasa dilindungi. 🤲', 'Semoga dimurahkan rezeki yang halal dan berkat.', 'Semoga selamat pergi dan selamat pulang kepada keluarga.', 'Semoga sihat, tenang dan bahagia bersama orang tersayang.'];
+  var DOA = ['Semoga dipermudahkan segala urusan dan sentiasa dilindungi. 🤲', 'Semoga dimurahkan rezeki yang baik dan melimpah.', 'Semoga selamat pergi dan selamat pulang kepada keluarga.', 'Semoga sihat, tenang dan bahagia bersama orang tersayang.'];
   var chip = function (n, sv) { var L0 = sv ? 'Lewat ' : 'Tamat '; var c = n < 0 ? '#DC2626' : n <= 7 ? '#EA580C' : n <= 30 ? '#CA8A04' : '#16A34A', t = n < 0 ? L0 + (-n) + ' hari' + (sv ? '' : ' lalu') : n === 0 ? (sv ? 'Hari ini' : 'Tamat hari ini') : n === 1 ? 'Esok' : n + ' hari lagi'; return '<span style="background:' + c + '1A;color:' + c + ';font-weight:800;font-size:12px;padding:4px 9px;border-radius:99px;white-space:nowrap">' + t + '</span>'; };
   var inp = 'style="width:100%;padding:10px;border:1.5px solid #D5DAE3;border-radius:10px;font:inherit;background:#fff"';
 

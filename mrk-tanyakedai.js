@@ -77,7 +77,7 @@
     var izin = 'Notification' in W ? W.Notification.permission : 'tiada', hidup = izin === 'granted';
     var nota = '<p style="font-size:13px">📞 Pelanggan yang menunggu lebih 5 minit boleh telefon atau WhatsApp nombor berdaftar kedai anda.</p>';
     k.innerHTML = '<details' + (hidup ? '' : ' open') + '><summary style="font-weight:700">' + (hidup ? '🔔 Notifikasi pesanan hidup ✅' : pilih('tk-vh', ['🔔 Pernah terlepas pesanan sebab telefon senyap?', '🔔 Jangan biar pelanggan tertunggu anda 🤍'])) + '</summary>'
-      + (hidup ? '<p style="margin-top:8px;font-size:14px">Alhamdulillah, pesanan baharu dan ingatan pelanggan boleh sampai ke telefon ini.</p>'
+      + (hidup ? '<p style="margin-top:8px;font-size:14px">Bagus! Pesanan baharu dan ingatan pelanggan boleh sampai ke telefon ini.</p>'
         : '<p style="margin-top:8px">Bila sibuk di dapur, pesanan mudah terlepas. Pelanggan lapar menunggu lalu batal, dan rezeki anda, rider serta semua pihak terlepas. Perkara biasa bagi peniaga, bukan salah anda. Hidupkan notifikasi sekali sahaja.</p>'
           + (izin === 'default' ? '<div class="b"><button type="button" class="u" id="tkNt">🔔 Hidupkan notifikasi</button></div>'
             : '<p><b>' + (izin === 'denied' ? 'Notifikasi disekat. Buka tetapan pelayar → Tetapan tapak → Pemberitahuan → Benarkan.' : 'Buka app ini dalam Chrome supaya notifikasi boleh dihidupkan.') + '</b></p>'))

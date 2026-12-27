@@ -17,7 +17,7 @@
     if (hm === 9) return { k: 'ramadan', t: '🌙 Ramadan', h: 'Iftar sampai depan pintu', s: 'Lebih masa untuk ibadah — biar juadah berbuka kami hantar.', c: ['#1E1B4B', '#4C1D95'] };
     if (hm === 10) return { k: 'raya', t: '✨ Syawal', h: 'Selamat Hari Raya', s: 'Kuih, juadah & barang raya dari kedai tempatan, terus ke rumah.', c: ['#065F46', '#047857'] };
     if (hm === 12) return { k: 'korban', t: '🐄 Zulhijjah', h: 'Salam Aidiladha', s: 'Sokong peniaga tempatan musim korban & kenduri.', c: ['#78350F', '#B45309'] };
-    if (wd === 5) return { k: 'jumaat', t: '🕌 Jumaat', h: 'Jumaat Berkat', s: 'Kongsi rezeki, sokong peniaga tempatan hari ini.', c: ['#064E3B', '#0F766E'] };
+    if (wd === 5) return { k: 'jumaat', t: '🕌 Jumaat', h: 'Jumaat Ceria', s: 'Kongsi rezeki, sokong peniaga tempatan hari ini.', c: ['#064E3B', '#0F766E'] };
     if (m === 1 && dt <= 20) return { k: 'sekolah', t: '🎒 Musim Sekolah', h: 'Pagi sibuk? Kami bantu', s: 'Sarapan, alat tulis & barang dapur dihantar dari kedai berdekatan.', c: ['#1E3A8A', '#2563EB'] };
     if (m === 12 || (m === 6 && dt >= 1) || m === 3 && dt >= 15 && dt <= 31) return { k: 'cuti', t: '🏖️ Cuti Sekolah', h: 'Musim kenduri & cuti', s: 'Tempah juadah majlis dari kedai tempatan, rider kawasan sendiri hantar.', c: ['#9A3412', '#EA580C'] };
     if (dt >= 25 || dt <= 2) return { k: 'gaji', t: '💰 Hujung Bulan', h: 'Gaji masuk? Belanja keluarga', s: 'Makanan kegemaran dari kedai tempatan, terus ke rumah.', c: ['#7F1D1D', '#D3122A'] };
