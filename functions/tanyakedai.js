@@ -30,7 +30,7 @@ module.exports = (db, requireAuth, feat, push) => {
         return { n: r.n + 1, at: now };
       });
       if (!t.committed) return { ok: true, on: true, menunggu: true, dihantar: false, sebab: (rec.n || 0) >= HAD ? 'had' : 'tunggu' };
-      const p = await push.toUser(v, ['vendor'], { title: '🔔 Pelanggan menunggu jawapan anda', body: 'Pesanan #' + String(o.ref || '').slice(0, 20) + ' belum diterima. Mohon semak ya 🤍', url: 'vendor.html', tag: 'tanya-' + id });
+      const p = await push.toUser(v, ['vendor'], { title: '🔔 Ada pelanggan tertunggu anda 🤍', body: 'Pesanan #' + String(o.ref || '').slice(0, 20) + ' belum diterima. Lama menunggu, rezeki boleh terlepas. Biasa bila sibuk. Tekan untuk terima sekarang 👉', url: 'vendor.html', tag: 'tanya-' + id });
       if (!p || !p.sent) { await db.ref('tanyaKedai/ingat/' + id).set(rec.n ? rec : null); return { ok: true, on: true, menunggu: true, dihantar: false, sebab: 'tiada-notis' }; }
       return { ok: true, on: true, menunggu: true, dihantar: true, baki: HAD - (t.snapshot.val() || {}).n };
     }
