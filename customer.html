@@ -193,6 +193,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <div id="cHome"></div>
 <div id="slCard"></div><div id="proGrid" style="margin:12px 16px 0"><a href="customer-shop.html">Kedai</a> · <a href="pembimbing.html">Affiliate</a> · <a href="bank.html?as=customer">Maklumat Bank</a> · <a href="customer-rewards.html">Rewards</a></div>
 <div id="cNear"></div>
+<div id="pcKata"></div>
 <div id="proKom" style="margin:0 16px"></div>
 <div id="shopnote"></div>
 <div id="again"></div>
@@ -1359,7 +1360,7 @@ var f=function(){var ms=tg-Date.now();if(ms<=0){el.textContent='🎲 Keputusan h
   b.textContent='🕖 MYRIDERKU beroperasi '+d.label+' setiap hari. '+(tj?'BOSS masih boleh 📅 Jadualkan tempahan untuk waktu operasi — pilih masa di skrin terakhir 🙏':'Tempahan baharu boleh dibuat semula dalam waktu operasi 🙏');
   var h=document.querySelector('header'); if(h&&h.parentNode) h.parentNode.insertBefore(b,h.nextSibling); else document.body.prepend(b); }).catch(function(){}); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();</script>
-<script src="mrk-percaya.js?v=6" defer></script>
+<script src="mrk-percaya.js?v=7" defer></script>
 <script src="mrk-solat.js?v=6" defer></script>
 <script>addEventListener("load",function(){ (function go(n){ if(!window.MRKSolat||!window.MYRIDERKU_V81){ if(n<40) setTimeout(function(){go(n+1)},300); return } MRKSolat.card(document.getElementById("slCard")); if(/[?&]masjid=1/.test(location.search)) MRKSolat.masjid(); else if(/[?&]sumbang=1/.test(location.search)) MRKSolat.sumbang(); })(0) });</script>
 <script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-cust.js?v=1"></script>

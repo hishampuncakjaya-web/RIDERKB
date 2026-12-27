@@ -2,6 +2,7 @@
    Hanya fakta sebenar sistem (Billplz FPX, KYC Rider, ulasan pembeli sebenar, peraturan adil). Tiada angka rekaan.
    MRKPercaya.strip(el)   — jalur 4 jaminan
    MRKPercaya.footer()    — kaki laman rasmi (Tentang, Keselamatan, Privasi, saluran rasmi) — auto bila data-percaya-ft
+   MRKPercaya.kata(el)    — ayat asal ulasan Google sebenar (KATA) dalam satu baris berlaci — auto pada #pcKata
    MRKPercaya.payNote(el) — peringatan semasa bayar */
 (function () {
   'use strict';
@@ -14,6 +15,7 @@
     s.textContent = '.pc-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.pc-it{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #E7EAF0;border-radius:14px;padding:10px 11px;font:600 12.5px/1.35 system-ui,Inter,sans-serif;color:#1F2A44;text-align:left}.pc-it b{display:block;font-weight:800;font-size:13px;color:#0F1B33}.pc-it i{font-style:normal;font-size:19px;line-height:1}'
       + '.pc-ft .pc-l{display:flex!important;justify-content:center;gap:18px;flex-wrap:wrap}.pc-ft .pc-l a{color:#667085!important;font-weight:600!important}.pc-ft .pc-c{margin-top:6px;font-size:11.5px;color:#98A2B3}.pc-ft{margin:28px auto 96px;max-width:720px;padding:16px 14px;border-top:1px solid #E7EAF0;font:600 12.5px/1.6 system-ui,Inter,sans-serif;color:#667085;text-align:center}.pc-ft a{color:#B4121F;text-decoration:none;font-weight:800}.pc-ft .pc-l{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:6px 0}'
       + '.pc-num{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 2px}.pc-num div{background:#fff;border:1px solid #E7EAF0;border-radius:14px;padding:10px 12px;text-align:left}.pc-num b{display:block;font:900 20px/1.1 system-ui,Inter,sans-serif;color:#B4121F}.pc-num span{font:600 12px/1.3 system-ui,Inter,sans-serif;color:#475467}.pc-numm{font:600 11px system-ui;color:#98a2b3;margin:2px 0 8px}.pc-sah{display:inline-flex;align-items:center;gap:4px;background:#ECFDF3;color:#067647;border:1px solid #ABEFC6;border-radius:999px;padding:3px 9px;font:800 12px system-ui,Inter,sans-serif;vertical-align:middle}'
+      + '#pcKata{margin:12px 16px}body.fokus #pcKata{display:none!important}.pad #pcKata{margin:12px 0}.pc-kt{background:#fff;border:1px solid #E7EAF0;border-radius:16px;padding:0 14px;color:#1F2A44;font:600 13.5px/1.5 system-ui,Inter,sans-serif}.pc-kt summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:10px 0}.pc-kt summary::-webkit-details-marker{display:none}.pc-kt summary b{display:block;font-weight:800;font-size:14px}.pc-kt summary i{font-style:normal;font-size:20px;color:#98A2B3;transition:transform .2s}.pc-kt[open] summary i{transform:rotate(90deg)}.pc-b{display:block;color:#C77700;letter-spacing:2px;font-size:13px}.pc-kt p{margin:0 0 10px;color:#475467}.pc-q{border-top:1px solid #EEF0F4;padding:10px 0;font-weight:800}.pc-a{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #EEF0F4}.pc-a a,.pc-a button{display:inline-flex;align-items:center;min-height:46px;background:none;border:0;padding:0;font:800 13px system-ui,Inter,sans-serif;color:#B4121F;text-decoration:none;cursor:pointer}.pc-a button{color:#667085}'
       + '.pc-pay{display:flex;gap:8px;align-items:flex-start;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:10px 12px;margin:10px 0;font:600 12.5px/1.45 system-ui,Inter,sans-serif;color:#14532D}';
     d.head.appendChild(s);
   }
@@ -50,6 +52,18 @@
       if (perlu !== lama) { lama = perlu; d.body.style.setProperty('padding-bottom', perlu + 'px', 'important'); }
     };
     setTimeout(ukur, 300); setInterval(ukur, 1200);
+  }
+  /* ⭐ Ayat ASAL ulasan Google, tanpa nama. Tambah hanya ulasan pelanggan sebenar yang disahkan Pengasas; jangan ubah perkataan (kemas kini juga #kataMereka di index.html). */
+  var KATA = [['penghantaran cepat dan sangat berpuas hati', 'fast delivery and very satisfied'], ['Quick service, Puas hati', 'Quick service, satisfied']];
+  function kata(el) {
+    if (!el) return; var K = 'mrk_kata_x'; try { if (localStorage.getItem(K) && !el.hasAttribute('data-kekal')) { el.innerHTML = ''; return; } } catch (e) {}
+    css(); var E = en(), i = el.__i == null ? (el.__i = window.MRKLembut && MRKLembut.pick ? KATA.indexOf(MRKLembut.pick('pc_kata', KATA)) : Math.floor(Math.random() * KATA.length)) : el.__i; if (i < 0) i = 0;
+    var q = function (x) { return '“' + (E ? x[1] : x[0]) + '”'; }, B = '<span class="pc-b" role="img" aria-label="' + (E ? '5 out of 5 stars' : '5 daripada 5 bintang') + '">★★★★★</span>';
+    el.innerHTML = '<details class="pc-kt" data-noi18n' + (el.hasAttribute('data-kekal') ? ' open' : '') + '><summary><span>' + B + '<b>' + q(KATA[i]) + '</b></span><i aria-hidden="true">›</i></summary>'
+      + '<p>' + (E ? 'First time here? It is natural to worry whether your order will arrive. Many feel the same 🤍 Here is what customers wrote on Google' + ' (translated).' : 'Baru pertama kali? Wajar risau sama ada pesanan akan sampai, dan ramai pun rasa begitu 🤍 Ini ayat pelanggan sendiri di Google.') + '</p>'
+      + KATA.filter(function (x, n) { return n !== i; }).map(function (x) { return '<div class="pc-q">' + B + q(x) + '</div>'; }).join('')
+      + '<div class="pc-a"><a href="https://maps.google.com/maps?cid=12554156551974913391" target="_blank" rel="noopener">' + (E ? 'Read all reviews on Google' : 'Baca semua ulasan di Google') + '</a>' + (el.hasAttribute('data-kekal') ? '' : '<button type="button">' + (E ? 'Hide' : 'Sembunyikan') + '</button>') + '</div></details>';
+    var x = el.querySelector('button'); if (x) x.onclick = function () { try { localStorage.setItem(K, '1'); } catch (e) {} el.innerHTML = ''; };
   }
   function payNote(el) {
     if (!el || el.querySelector('.pc-pay')) return; css(); var E = en(), n = d.createElement('div'); n.className = 'pc-pay'; n.setAttribute('data-noi18n', '');
@@ -88,12 +102,12 @@
     p.then(function (d) { if (!d || !d.enabled || !(kind === 'kedai' ? d.sah : d.kyc)) return; css(); var E = en();
       el.innerHTML = '<span class="pc-sah" data-noi18n title="' + (kind === 'kedai' ? (E ? 'Shop approved by the MYRIDERKU Team' : 'Kedai diluluskan Pasukan MYRIDERKU') : (E ? 'Rider passed identity verification' : 'Rider lulus pengesahan identiti')) + '">✅ ' + (kind === 'kedai' ? (E ? 'Verified shop' : 'Kedai disahkan') : (E ? 'ID-verified rider' : 'Rider disahkan identiti')) + '</span>'; }).catch(function () {});
   }
-  window.MRKPercaya = { strip: strip, footer: footer, payNote: payNote, stat: stat, angka: angka, balas: balas, lencana: lencana };
-  var auto = function () { if (d.documentElement.hasAttribute('data-percaya-ft') || (d.body && d.body.hasAttribute('data-percaya-ft'))) footer(); var s = d.getElementById('pcStrip'); if (s) strip(s); angka(d.getElementById('pcNum')); balas(d.getElementById('pcBalas'));
+  window.MRKPercaya = { strip: strip, footer: footer, payNote: payNote, kata: kata, stat: stat, angka: angka, balas: balas, lencana: lencana };
+  var auto = function () { if (d.documentElement.hasAttribute('data-percaya-ft') || (d.body && d.body.hasAttribute('data-percaya-ft'))) footer(); var s = d.getElementById('pcStrip'); if (s) strip(s); kata(d.getElementById('pcKata')); angka(d.getElementById('pcNum')); balas(d.getElementById('pcBalas'));
     /* peringatan bayaran: #pcPay (statik) & .pcPayS (dilukis semula semasa checkout) */
     var pay = function () { [].forEach.call(d.querySelectorAll('#pcPay,.pcPayS'), function (el) { if (!el.querySelector('.pc-pay')) payNote(el); }); };
     pay(); if (window.MutationObserver && /customer-shop/.test(location.pathname)) { var t = 0; new MutationObserver(function () { clearTimeout(t); t = setTimeout(pay, 120); }).observe(d.body, { childList: true, subtree: true }); } };
   /* tukar bahasa → lukis semula jalur & kaki laman */
-  if (window.MutationObserver) new MutationObserver(function () { var s = d.getElementById('pcStrip'); if (s) strip(s); var f = d.querySelector('.pc-ft'); if (f) { var h = f.parentNode; f.remove(); footer(h); } [].forEach.call(d.querySelectorAll('.pc-pay'), function (n) { var h = n.parentNode; n.remove(); payNote(h); }); }).observe(d.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  if (window.MutationObserver) new MutationObserver(function () { var s = d.getElementById('pcStrip'); if (s) strip(s); kata(d.getElementById('pcKata')); var f = d.querySelector('.pc-ft'); if (f) { var h = f.parentNode; f.remove(); footer(h); } [].forEach.call(d.querySelectorAll('.pc-pay'), function (n) { var h = n.parentNode; n.remove(); payNote(h); }); }).observe(d.documentElement, { attributes: true, attributeFilter: ['lang'] });
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', auto); else auto();
 })();
