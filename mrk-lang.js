@@ -60,7 +60,7 @@
   var META = {
     title: 'MYRIDERKU — Order from local shops, delivered by local riders',
     desc: 'MYRIDERKU connects customers, businesses and local riders. Food, groceries, services and more from shops near you. Browse without signing up.',
-    share: 'MYRIDERKU — order from local shops, delivered by local riders. See shops near you:'
+    share: 'No time to stop by your favourite shop? 🤍\n\nBusy days slip by, and family time gets lost on the road. We have all been there.\n\nOn MYRIDERKU, you order from local shops and a local rider delivers.\n\n👉 See shops near you:'
   };
   /* Hero English: Hook → Masalah → Penyelesaian → CTA, ikut situasi MYT (tag daripada MRKCopy.sit). */
   var HERO = [

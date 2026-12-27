@@ -646,7 +646,7 @@
         return api().aiAsk(role, q.slice(0, 600), [], 'promo').then(function (r) { $('stO').value = r.data.answer; msg('Siap. Baki soalan AI hari ini: ' + r.data.remaining); });
       }).catch(function (e) {
         // AI tidak tersedia → templat asas supaya Studio tetap berguna (tiada dakwaan rekaan)
-        link().then(function (u) { if (!cap()) $('stO').value = $('stS').value.trim() + ' 🚀\n\nTempah & ikuti di sini 👉 ' + u + '\n\n#MYRIDERKU #Malaysia #PenghantaranTempatan'; });
+        link().then(function (u) { if (!cap()) $('stO').value = $('stS').value.trim() + '\n\nKedai dan rider tempatan kita berusaha setiap hari, tetapi ramai jiran belum mengenali mereka. Lama-lama, yang dekat pun terasa jauh. Kita semua pernah begitu 🤍\n\nDi MYRIDERKU, pesan dari kedai tempatan dan rider tempatan hantar.\n\n👉 Tengok di sini: ' + u + '\n\n#MYRIDERKU #Malaysia #PenghantaranTempatan'; });
         msg('⚠️ ' + errMsg(e) + ' Templat asas disediakan — boleh diubah.');
       }).then(function () { b.disabled = false; });
     };

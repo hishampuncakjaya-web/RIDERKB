@@ -171,6 +171,9 @@
   var link = function (c) { var u = c[8] || URLS[c[1]]; var r = ref(); return u + (r ? (u.indexOf('?') < 0 ? '?' : '&') + 'ref=' + encodeURIComponent(r) : ''); };
   var hook = function (c, i) { var h = tx(c)[1]; return h[(day + i) % h.length]; };
 
+  var LAMA = [['Bila dibiarkan, masa dan tenaga kita juga yang habis.', 'Lama-lama, perkara kecil begini pun memenatkan.', 'Sayang kalau terus dibiarkan begini.'], ['Left alone, it quietly costs us time and energy.', 'Over time, even small things like this wear us down.', 'It would be a shame to leave it that way.']], lamaI = -1;
+  function lama() { lamaI = lamaI < 0 ? Math.floor(Math.random() * 3) : (lamaI + 1) % 3; return LAMA[isEN() ? 1 : 0][lamaI]; }   // Agitate, bergilir
+
   function flags() {
     try { var c = JSON.parse(sessionStorage.getItem('mrk_ff') || 'null'); if (c && Date.now() - c.at < 600000) return Promise.resolve(c.f); } catch (e) {}
     var base = String((g.RKB_CFG && g.RKB_CFG.apiUrl) || '').replace(/\/$/, '');
@@ -214,7 +217,7 @@
         if (e.target.closest('[data-ctm]')) { all = true; draw(); return; }
         var s = e.target.closest('[data-cts]'); if (!s) return;
         var c = on.filter(function (x) { return x[0] === s.dataset.cts; })[0]; if (!c) return;
-        var x = tx(c), u = new URL(link(c), location.href).href, txt = hook(c, 0) + (x[2] ? '\n' + x[2] + (isEN() ? ' Many of us have been there. 🤍' : ' Ramai yang rasa begini. 🤍') : '') + '\n✅ ' + x[3] + '\n👉 ' + x[4] + UI().at + u;
+        var x = tx(c), u = new URL(link(c), location.href).href, txt = hook(c, 0) + (x[2] ? '\n' + x[2] + ' ' + lama() + (isEN() ? ' Many of us have been there. 🤍' : ' Ramai yang rasa begini. 🤍') : '') + '\n✅ ' + x[3] + '\n👉 ' + x[4] + UI().at + u;
         if (navigator.share) navigator.share({ title: 'MYRIDERKU — ' + x[0], text: txt }).catch(function () {});
         else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { s.textContent = '✓'; }, function () {});
       };

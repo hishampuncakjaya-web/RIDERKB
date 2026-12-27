@@ -201,7 +201,7 @@
     /* Kapsyen berkisar MYRIDERKU sahaja: produk/kedai + pautan MYRIDERKU pengguna. Tiada harga, tiada platform lain. */
     var prod = (o.nama || '').trim(), line = prod && !/^(rider|app|vendor)$/.test(o.kat) ? '\n\n📍 ' + prod + (o.shop && o.shop !== prod ? ' — ' + o.shop : '') + (LL ? ', ' + LL.ln : ', kini di MYRIDERKU. Rider tempatan hantar terus ke rumah.') : '';
     var tags = ['#MYRIDERKU', ROLETAG[o.role] || '', camel(prod), o.shop ? camel(o.shop) : '', LL ? '' : tag, LL ? LL.tg : '#PenghantaranTempatan #SokongPeniagaTempatan'].filter(Boolean).join(' ').split(' ').filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' ');
-    var kap = s.hook + line + '\n\n' + s.sol + '\n\n' + s.cta + (o.url ? '\n👉 ' + o.url : '') + '\n\n' + tags;
+    var kap = s.hook + '\n\n' + [s.masalah, s.agit, s.rel].filter(Boolean).join(' ') + line + '\n\n' + s.sol + '\n\n' + s.cta + (o.url ? '\n👉 ' + o.url : '') + '\n\n' + tags;
     /* Google Flow (Veo) menjana 8 saat setiap klip → 2 klip × 8s, setiap klip 2 ayat sahaja supaya tidak tergesa-gesa */
     var head = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
       + 'Character: ' + who + '. Same character, same outfit and same setting as the other clip.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly and clearly, lip-sync if a person speaks.\n\n';

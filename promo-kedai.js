@@ -113,7 +113,7 @@
     css();
     var old = d.getElementById('mrpk'); if (old) old.remove();
     var url = o.kaunter ? appBase() + 'customer-shop.html?kedai=' + encodeURIComponent(o.vuid || '') + '&kaunter=1' : link(o.vuid, o.code), sh = o.shop || {};   // 🧾 Pesan di Kaunter: pelanggan di kedai
-    var text = (window.MRKCopy ? MRKCopy.make('kedai', { nama: sh.name }).text : 'Jom pesan dari ' + (sh.name || 'kedai ini') + ' di MYRIDERKU!') + (sh.promo ? '\n🎁 ' + sh.promo : '') + ' ';
+    var text = (window.MRKCopy ? MRKCopy.make('kedai', { nama: sh.name, tambah: sh.promo ? '🎁 ' + sh.promo : '' }).text : 'Jom pesan dari ' + (sh.name || 'kedai ini') + ' di MYRIDERKU!' + (sh.promo ? '\n🎁 ' + sh.promo : '')) + ' ';
     var w = d.createElement('div'); w.id = 'mrpk';
     w.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-label="Promosi kedai">'
       + '<div class="mrpk-hd"><div class="mrpk-tt">' + (o.kaunter ? '🧾 Poster Kaunter ' : 'Promosi ') + esc(sh.name || 'kedai') + '</div><button class="mrpk-x" type="button" aria-label="Tutup">✕</button></div>'

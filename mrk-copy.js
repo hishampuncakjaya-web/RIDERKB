@@ -22,7 +22,7 @@
       hook: [['Lapar tapi malas nak keluar? 🍜', 'tghari'], ['Petang-petang macam ni, teringat kuih panas? ☕', 'petang'], ['Malam-malam tiba-tiba lapar? 🌙', 'malam'], ['Pagi sibuk, sarapan belum sempat? 🍳', 'pagi'],
         ['Lepas Jumaat, nak makan apa hari ni? 🕌', 'jumaat'], ['Hujung minggu ni nak rehat di rumah? 🛋️', 'hujung'], ['Gaji dah masuk — masa belanja diri sikit 😄', 'gaji'], ['Hujung bulan, nak jimat tapi tetap nak makan sedap? 💡', 'sesak'],
         ['Dah nak berbuka, juadah belum ada? 🌙', 'berbuka'], ['Sahur nanti nak makan apa? 🌙', 'sahur'],
-        ['Tahu tak kedai kegemaran anda boleh hantar ke rumah? 🛵'], ['Ada barang nak dihantar hari ini? 📦'], ['Nak sokong peniaga kampung sendiri? 🤝']],
+        ['Tahu tak kedai kegemaran anda boleh hantar ke rumah? 🛵'], ['Nak makan sedap tanpa keluar rumah? 😋'], ['Nak sokong peniaga kampung sendiri? 🤝']],
       masalah: [['Keluar beli sendiri makan masa, minyak & parking.'], ['Cari rider sendiri pun susah, harga pula tak tentu.'], ['Kedai sedap dekat rumah, tapi tak semua orang tahu.'], ['Panas terik, nak keluar pun malas.', 'tghari'],
         ['Jalan sesak waktu balik kerja.', 'petang'], ['Kedai dah nak tutup, tak sempat pergi.', 'malam'], ['Bazar sesak, parking jauh, juadah cepat habis.', 'berbuka'], ['Belanja kena berhati-hati hujung bulan ni.', 'sesak']],
       penyelesaian: [['MYRIDERKU — pesan dari kedai tempatan, dihantar rider tempatan.'], ['Pilih kedai berdekatan, bayar, dan jejak rider secara langsung di MYRIDERKU.'], ['Di MYRIDERKU, harga jelas sebelum pesan & rider dari kawasan anda sendiri.'],
@@ -40,20 +40,20 @@
       cta: [['👉 Lihat menu {nama}:'], ['👉 Pesan sekarang:'], ['👉 Klik untuk pesan:'], ['👉 Jom sokong {nama}:'], ['👉 Tengok menu hari ini:']],
     },
     produk: {
-      hook: [['{item} dari {nama} — dah cuba? 😋'], ['Craving {item}? 🤤'], ['Ini antara menu yang selalu dicari di {nama} 👀'], ['Teringin {item} hari ini? 😋'], ['{item} untuk makan tengah hari? 🍱', 'tghari'], ['{item} panas-panas petang ni ☕', 'petang'], ['Malam ni {item}? 🌙', 'malam'], ['{item} untuk juadah berbuka 🌙', 'berbuka']],
+      hook: [['{item} dari {nama} — dah cuba? 😋'], ['Craving {item}? 🤤'], ['Dah tengok {item} di {nama}? 👀'], ['Teringin {item} hari ini? 😋'], ['{item} untuk makan tengah hari? 🍱', 'tghari'], ['{item} panas-panas petang ni ☕', 'petang'], ['Malam ni {item}? 🌙', 'malam'], ['{item} untuk juadah berbuka 🌙', 'berbuka']],
       masalah: [['Tak sempat ke kedai?'], ['Malas keluar beratur?'], ['Kedai jauh sikit dari rumah?'], ['Cuaca tak menentu, malas nak keluar?'], ['Sibuk kerja, perut dah lapar?']],
       penyelesaian: [['Pilih {item} di MYRIDERKU, bayar dalam app & jejak rider sampai ke pintu{harga}.'], ['Pesan {item} terus dari {nama} di MYRIDERKU{harga} — rider tempatan hantar.'], ['{nama} sediakan, rider MYRIDERKU hantar. Jejak pesanan anda secara langsung{harga}.']],
       cta: [['👉 Pesan di sini:'], ['👉 Tengok & pesan:'], ['👉 Klik untuk pesan:']],
     },
     menu: {
       hook: [['Menu hari ini dari {nama} dah keluar! 📋'], ['Apa ada di {nama} hari ini? 👀'], ['Makan tengah hari settle — menu {nama} hari ini 🍱', 'tghari'], ['Menu berbuka {nama} hari ini 🌙', 'berbuka'], ['Menu malam {nama} 🌙', 'malam']],
-      masalah: [['Pening fikir nak makan apa?'], ['Tak nak lepaskan menu istimewa hari ini?'], ['Menu terhad — siapa cepat dia dapat.'], ['Scroll banyak group WhatsApp untuk cari menu?']],
+      masalah: [['Pening fikir nak makan apa?'], ['Tak nak lepaskan menu istimewa hari ini?'], ['Nak tahu apa yang ada hari ini, kena tanya satu-satu?'], ['Scroll banyak group WhatsApp untuk cari menu?']],
       penyelesaian: [['Lihat menu penuh & pesan terus di MYRIDERKU — ambil sendiri atau rider hantar.'], ['Pilih, bayar & jejak pesanan anda di MYRIDERKU.'], ['Tempah awal, ambil sendiri atau biar rider tempatan hantar.'], ['Semua menu kedai kawasan anda dalam satu senarai — pesan terus di MYRIDERKU.']],
       cta: [['👉 Lihat menu hari ini:'], ['👉 Pesan sebelum habis:'], ['👉 Klik di sini:']],
     },
     jejak: {
-      hook: [['📦 Pesanan anda sedang dalam perjalanan!'], ['🛵 Rider sedang menuju ke lokasi anda!'], ['📍 Nak tahu barang anda dah sampai mana?'], ['🔔 Ada barang untuk anda!'], ['🛵 Penghantaran MYRIDERKU untuk anda sedang berjalan.']],
-      masalah: [['Tak perlu telefon bertanya "dah sampai mana?".'], ['Tak perlu tunggu di depan pintu tanpa tahu masa.'], ['Tak perlu teka bila barang akan tiba.']],
+      hook: [['📦 Ada penghantaran untuk anda!'], ['🛵 Nak ikuti perjalanan pesanan anda?'], ['📍 Nak tahu barang anda dah sampai mana?'], ['🔔 Ada barang untuk anda!'], ['🛵 Pesanan MYRIDERKU ini untuk anda 🤍']],
+      masalah: [['Menunggu tanpa tahu barang di mana memang merisaukan.'], ['Susah nak merancang bila tak tahu masa Rider sampai.'], ['Nak telefon Rider, takut mengganggu ketika dia menunggang.']],
       penyelesaian: [['Jejak rider secara langsung — lokasi & status dikemas kini sendiri.'], ['Lihat lokasi rider dan anggaran masa tiba di pautan ini.'], ['Pautan ini tunjuk status penghantaran secara langsung, terus dari telefon rider.']],
       cta: [['👉 Jejak di sini:'], ['👉 Buka pautan jejak:']],
     },
@@ -70,7 +70,7 @@
       cta: [['👉 Sertai sekarang:'], ['👉 Lihat hadiah & cara sertai:'], ['👉 Tuntut penyertaan percuma anda:']],
     },
     menang: {
-      hook: [['🏆 Tahniah kepada pemenang Cabutan Bertuah {nama}!'], ['🎉 Hadiah dah sampai ke tangan pemenang!'], ['✅ Bukti: pemenang cabutan {nama} sudah dibayar.']],
+      hook: [['🏆 Tahniah kepada pemenang Cabutan Bertuah {nama}!'], ['🎉 Keputusan Cabutan Bertuah {nama} sudah keluar!'], ['👀 Siapa pemenang cabutan {nama}? Semak sendiri.']],
       masalah: [['Ramai ragu-ragu — "cabutan ni betul ke?"'], ['Selalu dengar cabutan, jarang nampak bukti pemenang.']],
       penyelesaian: [['Di MYRIDERKU, keputusan cabutan boleh disemak sesiapa sahaja, dan status bayaran pemenang dipaparkan secara terbuka.'], ['Hadiah dipindahkan terus ke akaun bank pemenang yang disahkan — lihat sendiri senarai pemenang.']],
       cta: [['👉 Lihat keputusan & sertai cabutan seterusnya:'], ['👉 Semak bukti pemenang:'], ['👉 Giliran anda pula — jom sertai:']],
@@ -88,7 +88,7 @@
       cta: [['👉 Daftar kedai anda:'], ['👉 Buka kedai online sekarang:'], ['👉 Klik untuk mula:']],
     },
     dicari: {
-      hook: [['📣 Ramai nak {nama} ada di MYRIDERKU!'], ['{nama}, pelanggan anda sedang mencari! 👀'], ['Siapa kenal {nama}? 🙋'], ['Kedai kegemaran kita, {nama}, belum online! 🏪'], ['Jom bantu {nama} dapat lebih ramai pelanggan 🤝']],
+      hook: [['📣 Teringin nak {nama} ada di MYRIDERKU!'], ['{nama}, ada pelanggan yang mencari anda! 👀'], ['Siapa kenal {nama}? 🙋'], ['Kedai kegemaran kita, {nama}, belum online! 🏪'], ['Jom bantu {nama} dapat lebih ramai pelanggan 🤝']],
       masalah: [['Pelanggan nak pesan {nama} dari rumah, tapi belum boleh.'], ['Kedai sedap, tapi belum ada pesanan online.'], ['Pelanggan dari jauh tak tahu {nama} wujud.'], ['Tak semua orang sempat singgah ke kedai.']],
       penyelesaian: [['Bantu jemput {nama} ke MYRIDERKU — kedai online sendiri, rider tempatan hantar.'], ['Kongsi pautan ini kepada {nama} supaya mereka boleh mula terima pesanan online.'], ['Setiap sokongan menunjukkan {nama} ada permintaan — mudah untuk mereka buat keputusan sertai MYRIDERKU.']],
       cta: [['👉 Sokong di sini:'], ['👉 Klik & sokong {nama}:'], ['👉 Kongsi kepada pemilik kedai:']],
@@ -96,7 +96,7 @@
   };
   /* AGITATE (tekan rasa masalah) & RELATABLE (kita pun pernah) — kolam umum, dipakai oleh semua jenis kecuali jenis itu ada kolam sendiri. */
   var PU = {
-    agitate: [['Akhirnya duit habis, masa pun terbuang.'], ['Lagi lama tunggu, lagi lapar — mood pun ke laut.'], ['Sudahlah penat, kena keluar lagi.'], ['Dah sampai kedai, rupanya dah habis.'],
+    agitate: [['Akhirnya masa untuk berehat pun habis begitu saja.'], ['Lagi lama tunggu, lagi lapar — mood pun ke laut.'], ['Sudahlah penat, kena keluar lagi.'], ['Dah sampai kedai, rupanya dah habis.'],
       ['Tengah hari terik, berpeluh sebelum sempat makan.', 'tghari'], ['Jam 5 petang, jalan sesak, perut berbunyi.', 'petang'], ['Dah lewat malam, kedai satu-satu tutup.', 'malam'], ['Bazar sesak, juadah kegemaran habis dulu.', 'berbuka'],
       ['Hujung bulan, setiap ringgit kena kira.', 'sesak']],
     relatable: [['Kita semua pernah lalui. 😅'], ['Saya pun selalu macam tu.'], ['Kalau anda pun rasa begitu, anda tak keseorangan.'], ['Mak-mak, pelajar, orang kerja — semua pernah rasa.'],
@@ -138,15 +138,98 @@
     penyelesaian: [['Di MYRIDERKU, sesiapa sahaja boleh menaja: pilih penerima yang disahkan, pilih hidangan dari kedai tempatan, bayar online — rider hantar & gambar bukti diberi.'], ['Satu sumbangan, tiga manfaat: penerima dapat makan, kedai tempatan dapat rezeki, rider tempatan dapat upah.']],
     cta: [['👉 Taja sehidang sekarang:'], ['👉 Jom sertai:'], ['👉 Kongsi & ajak kawan menaja:']]
   };
+  /* Agitate & Relatable mengikut jenis: setiap ajakan ada kisah sendiri (ajakan Rider tidak lagi bercakap tentang lapar). */
+  var MKN_A = PU.agitate, MKN_R = PU.relatable;
+  ['app', 'kedai', 'produk', 'menu', 'bazar'].forEach(function (k) { P[k].agitate = MKN_A; P[k].relatable = MKN_R; });
+  P.flash.relatable = MKN_R;
+  PU = { agitate: [['Bila dibiarkan, masa dan tenaga kita juga yang habis.'], ['Lama-lama, peluang yang dekat pun terlepas.']], relatable: [['Kita semua pernah lalui. 🤍'], ['Ramai yang rasa begini, bukan salah sesiapa. 🤍']] };
+  P.jejak.agitate = [['Nak keluar sekejap pun serba salah, takut terlepas Rider.'], ['Akhirnya asyik menjenguk ke luar rumah.'], ['Kerja lain pun tergendala kerana menunggu.']];
+  P.jejak.relatable = [['Kita semua pernah menunggu begitu. 😅'], ['Memang wajar rasa tertanya-tanya. 🤍']];
+  P.rider.agitate = [['Setiap hari yang berlalu, masa lapang itu tidak kembali.'], ['Akhir bulan tiba, kita masih mengira baki yang sama.'], ['Bila terus bertangguh, peluang dekat rumah pun terlepas.']];
+  P.rider.relatable = [['Ramai yang sedang berusaha untuk keluarga. Anda tidak keseorangan. 🤍'], ['Kita semua pernah berada di tahap itu. 🤍']];
+  P.vendor.agitate = [['Pelanggan yang tak dapat memesan mungkin beli di tempat lain.'], ['Penat menyediakan, tetapi jualan tidak ke mana-mana.'], ['Bila pesanan terlepas, sayangnya bukan sedikit.']];
+  P.vendor.relatable = [['Ramai peniaga kecil lalui perkara yang sama. 🤍'], ['Setiap kedai bermula dengan langkah kecil. 🤍']];
+  P.dicari.agitate = [['Lama-lama pelanggan terbiasa membeli di tempat lain.'], ['Kalau kedai begini hilang, kita juga yang rindu.']];
+  P.dicari.relatable = [['Kita semua ada kedai yang kita sayang. 🤍'], ['Ramai yang rasa begitu, cuma tak pernah beritahu pemiliknya. 🤍']];
+  P.cabutan.agitate = [['Akhirnya tarikh tamat berlalu, baru teringat nak sertai.'], ['Bila keputusan keluar, kita cuma mampu berkata "kalaulah".']];
+  P.cabutan.relatable = [['Kita semua pernah terlepas perkara begini. 😅'], ['Ramai yang rasa sama. 🤍']];
+  P.menang.agitate = [['Akhirnya peluang yang betul pun dibiarkan berlalu.'], ['Bila sudah hilang percaya, yang jujur pun terkena tempiasnya.']];
+  P.menang.relatable = [['Wajar berhati-hati, kita semua begitu. 🤍'], ['Kami pun mahu melihat bukti dahulu. 🤍']];
+  /* Jenis khusus. Data dalam {kurungan} datang daripada rekod sebenar pemanggil. */
+  P.bersama = {
+    hook: [['Lapar, tapi semua malas keluar? 😅'], ['Siapa nak pesan sekali dari {nama}? 🙋'], ['Jom makan sama-sama hari ini? 🍽️']],
+    masalah: [['Masing-masing pesan sendiri, caj hantar pun berganda.'], ['Seorang nak itu, seorang nak ini, susah nak kumpul pesanan.']],
+    agitate: [['Lambat putuskan, waktu makan pun habis.'], ['Akhirnya ada yang tertinggal dan tak sempat makan.']],
+    relatable: [['Kita semua pernah lalui. 😄'], ['Dalam mana-mana group pun begitu. 😄']],
+    penyelesaian: [['👥 Pesan Bersama dari {nama} di MYRIDERKU: satu penghantaran, kongsi caj Rider.'], ['👥 Di MYRIDERKU, semua pilih sendiri dalam satu pesanan dari {nama}, dan caj Rider dikongsi.']],
+    cta: [['👉 Pilih item anda di sini:'], ['👉 Tekan dan tambah pesanan anda:']] };
+  P.geng = {
+    hook: [['Rindu bersembang dan gelak sama-sama? 🤍'], ['Geng "{nama}" ada satu tempat untuk awak! 👥'], ['Bila kali terakhir kita bermain bersama? 😄']],
+    masalah: [['Masing-masing makin sibuk, group pun makin sunyi.'], ['Nak berjumpa selalu, masa pula tak kena.']],
+    agitate: [['Lama-lama kawan rapat pun terasa jauh.'], ['Tahu-tahu, dah berbulan tak bertegur.']],
+    relatable: [['Kita semua rasa begitu. 🤍'], ['Bukan salah sesiapa, hidup memang sibuk. 🤍']],
+    penyelesaian: [['Jom masuk geng "{nama}" di MYRIDERKU, kita naik Liga Mingguan bersama. 🏆'], ['Dalam geng "{nama}" di MYRIDERKU, kita bermain dan kumpul mata bersama. 🏆']],
+    cta: [['👉 Masuk guna kod {kod2}:'], ['👉 Kod geng kita {kod2}. Tekan di sini:']] };
+  P.cabar = {
+    hook: [['⚔️ {s} mata dalam {g}. Ada berani?'], ['🔥 Rekod saya: {s} mata ({g}).'], ['🏆 Siapa boleh kalahkan {s} mata?'], ['⏱️ 30 saat, {s} mata. Giliran anda!']],
+    masalah: [['Bosan menunggu makanan sampai?'], ['Rehat lima minit, tapi tak tahu nak buat apa?'], ['Group sembang makin sunyi?']],
+    agitate: [['Masa rehat habis begitu saja, kawan pun tak sempat ditegur.'], ['Tahu-tahu masa rehat dah tamat, senyum pun belum.']],
+    relatable: [['Kita semua begitu bila sibuk. 😄'], ['Saya pun sama, sebab itu saya cari awak. 😄']],
+    penyelesaian: [['Main 30 saat di MYRIDERKU. Daftar hanya jika mahu simpan skor.'], ['Satu cabaran kecil di MYRIDERKU, terus nampak siapa juara.']],
+    cta: [['👉 Terima cabaran saya:'], ['👉 Tekan dan terus main:'], ['👉 Cuba kalahkan saya:']] };
+  P.syif = {
+    hook: [['Saya sudah mula bekerja hari ini 🛵'], ['Nak tahu saya di mana semasa bekerja? 🤍'], ['Saya keluar menghantar pesanan dulu ya 🛵']],
+    masalah: [['Semasa menunggang, saya tak dapat membalas mesej.'], ['Kadang-kadang saya lambat menjawab panggilan di jalan.']],
+    agitate: [['Saya tak mahu keluarga risau menunggu jawapan.'], ['Bila lama senyap, orang di rumah pula yang susah hati.']],
+    relatable: [['Wajar risau bila orang tersayang di jalan raya. 🤍'], ['Setiap keluarga Rider faham rasa ini. 🤍']],
+    penyelesaian: [['🛡️ Pautan ini menunjukkan status saya, dan lokasi saya semasa syif sahaja.'], ['🛡️ Di MYRIDERKU, status syif saya boleh dilihat tanpa perlu menelefon.']],
+    cta: [['👉 Lihat status saya di sini:'], ['👉 Tekan bila teringat saya:']] };
+  P.berita = {
+    hook: [['{teks}']],
+    masalah: [['Bila sibuk, berita kedai berdekatan mudah terlepas.'], ['Kedai dekat rumah ada berita baharu, tapi jarang kita dengar.'], ['Balik kerja dah penat, berita sekitar rumah pun tak sempat dibaca.']],
+    agitate: [['Bila baru tahu, mungkin sudah terlambat.'], ['Esok lusa baru teringat, peluangnya mungkin sudah berlalu.']],
+    relatable: [['Kita semua pernah begitu. 😅'], ['Ramai jiran kita pun sama. 🤍']],
+    penyelesaian: [['Di MYRIDERKU, berita kedai tempatan dikumpulkan di satu tempat.'], ['MYRIDERKU kumpulkan berita kedai sekitar supaya kita tak terlepas.'], ['Buka MYRIDERKU, dan lihat apa yang baharu di kedai sekitar kita.']],
+    cta: [['👉 Lihat di sini:'], ['👉 Baca dan singgah ke kedainya:']] };
+  P.ebaucar = {
+    hook: [['🎁 {untuk}, ada seseorang sedang ingat kepada awak 🤍'], ['🎁 {untuk}, ada hadiah menunggu awak!'], ['🎁 Hai {untuk}, hari ini ada sedikit kejutan 🤍']],
+    masalah: [['Masing-masing sibuk, kadang-kadang sayang pun tak sempat diucap.'], ['Nak beri hadiah, takut tak kena dengan selera.']],
+    agitate: [['Hari berganti hari, niat baik pun tertangguh.'], ['Akhirnya hanya tersimpan dalam hati.']],
+    relatable: [['Kita semua begitu. 🤍'], ['Ramai yang rasa sama. 🤍']],
+    penyelesaian: [['Hari ini {dari} hadiahkan E-baucar {nilai} {di}. Pilih ikut selera sendiri, rider tempatan hantar.'], ['{dari} hadiahkan awak E-baucar {nilai} {di}. Awak pilih, rider tempatan hantar.']],
+    cta: [['👉 Tuntut hadiah awak di sini:'], ['👉 Buka hadiah awak:']] };
+  P.beramai = {
+    hook: [['👥 Jom beli sama-sama, jimat sama-sama!'], ['Teringin {item}? 😋'], ['👥 Ada {baki} tempat lagi untuk harga beramai!']],
+    masalah: [['Beli seorang memang tak dapat harga beramai.'], ['Teringin, tapi rasa harganya tinggi sikit.']],
+    agitate: [['Kalau orang tak cukup, tawaran ini terlepas untuk semua.'], ['Bila tarikh tamat, harga beramai pun tiada lagi.']],
+    relatable: [['Kita semua suka barang sedap, tapi bajet kena jaga juga. 😅'], ['Ramai yang rasa begitu, terutama hujung bulan. 🤍']],
+    penyelesaian: [['Di {nama}, {item} turun dari {asal} ke {harga2} bila cukup {sasaran} orang. Tinggal {baki} orang lagi!'], ['{item} di {nama}: {asal} jadi {harga2} bila {sasaran} orang sertai. Perlu {baki} orang lagi.']],
+    cta: [['👉 Sertai percuma (tiada bayaran jika tak cukup orang):'], ['👉 Jom cukupkan. Sertai percuma, tiada bayaran jika tak cukup orang:']] };
+  P.beramaiok = {
+    hook: [['🎉 Harga beramai dah dibuka!'], ['🎉 Kita berjaya! {item} kini {harga2}.'], ['Dah cukup orang! Siapa lagi nak {item}? 😋']],
+    masalah: [['Selalu nampak tawaran bila dah tamat?'], ['Sibuk sampai tak perasan tawaran dekat rumah?']],
+    agitate: [['Bila tersedar, harga dah kembali asal.'], ['Kalau tunggu esok, mungkin dah terlepas.']],
+    relatable: [['Kita semua pernah terlepas, dan rasa rugi juga. 😅'], ['Ramai yang pernah rasa begitu. 🤍']],
+    penyelesaian: [['{item} di {nama} cuma {harga2} (asal {asal}). Rider tempatan boleh hantar.'], ['Yang ini masih dibuka: {item} di {nama}, {harga2} (asal {asal}).']],
+    cta: [['👉 Sertai dan pesan sebelum tamat:'], ['👉 Pesan sekarang sementara masih dibuka:']] };
+  P.pencapaian = {
+    hook: [['🎉 {nama} telah mencapai {n} pesanan di MYRIDERKU!'], ['🏆 {n} pesanan. Terima kasih kerana percaya kepada {nama}!'], ['Anda yang membawa kami ke {n} pesanan. 🤍']],
+    masalah: [['Bukan mudah kedai kecil mahu dikenali.'], ['Ada hari yang sunyi, ada hari yang memenatkan.']],
+    agitate: [['Tanpa pelanggan, kedai tempatan boleh hilang begitu saja.'], ['Kalau kami berhenti dulu, kami takkan sampai ke hari ini.']],
+    relatable: [['Setiap peniaga kecil pernah melaluinya. 🤍'], ['Ramai yang sedang berusaha seperti kami. 🤍']],
+    penyelesaian: [['Anda pesan di MYRIDERKU, kami sediakan, dan rider tempatan hantar.'], ['Setiap pesanan anda di MYRIDERKU membantu kedai kami dan rider kawasan kita.']],
+    cta: [['👉 Jom pesan lagi:'], ['👉 Lihat menu kami:']] };
   var H = { masalah: 'masalah', penyelesaian: 'penyelesaian' };
   function hist(k) { try { return JSON.parse(localStorage.getItem('mrk-copy-' + k) || '[]'); } catch (_) { return []; } }
   function save(k, a) { try { localStorage.setItem('mrk-copy-' + k, JSON.stringify(a.slice(-10))); } catch (_) {} }
   function fill(t, c) {
-    return t.replace(/\{diskaun\}/g, c.diskaun ? '(-' + c.diskaun + '%)' : '').replace(/\{masa\}/g, c.masa || 'hari ini').replace(/\{nama\}/g, c.nama || 'kedai ini').replace(/\{item\}/g, c.item || 'menu kegemaran').replace(/\{harga\}/g, c.harga ? ' (' + c.harga + ')' : '');
+    return t.replace(/\{diskaun\}/g, c.diskaun ? '(-' + c.diskaun + '%)' : '').replace(/\{masa\}/g, c.masa || 'hari ini').replace(/\{nama\}/g, c.nama || 'kedai ini').replace(/\{item\}/g, c.item || 'menu kegemaran').replace(/\{harga\}/g, c.harga ? ' (' + c.harga + ')' : '')
+      .replace(/\{(\w+)\}/g, function (_, k) { return c[k] == null ? '' : String(c[k]); }).replace(/ {2,}/g, ' ').replace(/ ([.,])/g, '$1');
   }
   function pick(kind, part, s, c) {
     var pool = (P[kind] && P[kind][part]) || PU[part] || [], key = (P[kind] && P[kind][part] ? kind : '_') + '-' + part, h = hist(key);
     var ok = pool.map(function (x, i) { return { t: x[0], tag: x[1], i: i }; }).filter(function (x) { return (!x.tag || s.tags.indexOf(x.tag) >= 0) && (!/\{nama\}/.test(x.t) || c.nama || (kind !== 'app' && kind !== 'sumbang')); });
+    if (ok.length <= 2 && part !== 'hook') h = [];   // kolam kecil dipilih rawak, supaya semua bahagian tidak bertukar serentak dan hanya menghasilkan 2 versi
     var fresh = ok.filter(function (x) { return h.indexOf(x.i) < 0; });
     if (!fresh.length) { var last = h[h.length - 1]; h = [last]; fresh = ok.filter(function (x) { return x.i !== last; }); if (!fresh.length) fresh = ok; }   // kitaran baharu, tetapi jangan ulang ayat terakhir
     var sit1 = fresh.filter(function (x) { return x.tag; }), src = sit1.length && Math.random() < 0.75 ? sit1 : fresh;   // utamakan ayat situasi
@@ -157,7 +240,7 @@
     var c = ctx || {}, s = sit(); if (!P[kind]) kind = 'app';
     var parts = { hook: pick(kind, 'hook', s, c), masalah: pick(kind, 'masalah', s, c), agitate: pick(kind, 'agitate', s, c), relatable: pick(kind, 'relatable', s, c), penyelesaian: pick(kind, 'penyelesaian', s, c), cta: pick(kind, 'cta', s, c) };
     /* Hook → Problem → Agitate → Relatable → Solution → CTA */
-    var text = [parts.hook, parts.masalah, parts.agitate, parts.relatable, parts.penyelesaian, parts.cta].filter(Boolean).join('\n') + (c.kod ? ' (kod jemputan: ' + c.kod + ')' : '') + (c.url ? ' ' + c.url : '');
+    var text = [parts.hook, [parts.masalah, parts.agitate, parts.relatable].filter(Boolean).join(' '), [parts.penyelesaian, c.tambah].filter(Boolean).join('\n'), parts.cta].filter(Boolean).join('\n\n') + (c.kod ? ' (kod jemputan: ' + c.kod + ')' : '') + (c.url ? ' ' + c.url : '');
     return { text: text, parts: parts, sit: s, oneLine: (parts.hook + ' ' + parts.penyelesaian + ' ' + parts.cta).trim() };
   }
   /* Hero laman utama mengikut situasi (tiada sejarah: sentiasa sepadan dengan masa semasa, berubah setiap lawatan). */

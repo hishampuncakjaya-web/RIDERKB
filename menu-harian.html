@@ -28,7 +28,7 @@ html body.pg-mh{margin:0;min-height:100vh;background:#F6F1EF!important;color:#16
 .mh-mut{color:#8A7A78;font-size:13px;line-height:1.5}
 #mhToast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#162033;color:#fff;padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:9999;max-width:90vw}
 </style>
-<script src="mrk-copy.js?v=7"></script>
+<script src="mrk-copy.js?v=8"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
 </head>
 <body class="pg-mh">
@@ -70,9 +70,9 @@ html body.pg-mh{margin:0;min-height:100vh;background:#F6F1EF!important;color:#16
   }
   function shareText(d){
     var mc=window.MRKCopy?MRKCopy.make('menu',{nama:d.area.n}).parts:null;
-    var t=(mc?mc.hook+'\n\n':'')+'📋 *MENU HARI INI · '+d.area.n.toUpperCase()+'*\n'+tarikh(d.date)+'\n';
+    var t=(mc?mc.hook+'\n\n'+[mc.masalah,mc.agitate,mc.relatable].join(' ')+'\n\n':'')+'📋 *MENU HARI INI · '+d.area.n.toUpperCase()+'*\n'+tarikh(d.date)+'\n';
     d.shops.slice(0,8).forEach(function(s){t+='\n🏪 *'+s.n+'*'+(s.super?' 🏅':'')+'\n'+s.items.map(function(i){return '• '+i.n+' — '+rm(i.cp)}).join('\n')+'\n👉 '+kongsiUrl(s.v)+'\n'});
-    return t+'\n'+(mc?mc.masalah+' '+mc.penyelesaian:'Pesan & hantar oleh rider tempatan MYRIDERKU 🛵');
+    return t+'\n'+(mc?mc.penyelesaian+'\n👉 Tekan pautan kedai pilihan anda di atas.':'Pesan & hantar oleh rider tempatan MYRIDERKU 🛵');
   }
   function card(d){
     var c=document.createElement('canvas');c.width=1080;c.height=1350;var x=c.getContext('2d'),F='Inter,system-ui,sans-serif';

@@ -162,7 +162,7 @@
     var url = (o && o.url) || (location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/customer-shop.html' + (x.v ? '?kedai=' + encodeURIComponent(x.v) : ''));
     if (W.MRPro && MRPro.share && W.MRKCopy) return MRPro.share({ title: '⚡ Kongsi Flash Sale', sheetTitle: 'Kongsi Flash Sale', kind: 'flash', ctx: ctx, url: url });
     if (!o || !o._ld) {   // muat helaian kongsi (semua platform) hanya bila diperlukan
-      var need = [!W.MRKCopy && 'mrk-copy.js?v=5', !W.MRPro && 'myriderku-pro.js?v=31'].filter(Boolean), n = need.length;
+      var need = [!W.MRKCopy && 'mrk-copy.js?v=8', !W.MRPro && 'myriderku-pro.js?v=42'].filter(Boolean), n = need.length;
       var done = function () { if (--n <= 0) kongsiFlash(fl, end, Object.assign({}, o || {}, { _ld: 1 })); };
       need.forEach(function (src) { var sc = d.createElement('script'); sc.src = src; sc.onload = done; sc.onerror = done; d.head.appendChild(sc); });
       return;
@@ -229,7 +229,7 @@
       if (a === 'tog') { open = !open; draw(); return; }
       var row = b.closest('.it'), x = row && all.filter(function (y) { return y.id === row.dataset.id; })[0]; if (!x) return;
       if (a === 'go') { location.href = link(x); return; }
-      if (a === 'kongsi') { var u = new URL(link(x), location.href).href, t = x.text + '\n\nBila sibuk, berita kedai berdekatan mudah terlepas. Bila baru tahu, mungkin sudah terlambat. Kita semua pernah begitu 😅\nDi MYRIDERKU, berita kedai tempatan dikumpulkan di satu tempat.\n👉 Lihat di sini:'; if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: t, url: u }).catch(function () {}); else W.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank'); return; }
+      if (a === 'kongsi') { var u = new URL(link(x), location.href).href, t = W.MRKCopy ? MRKCopy.make('berita', { teks: x.text }).text : x.text + '\n\nBila sibuk, berita kedai berdekatan mudah terlepas. Bila baru tahu, mungkin sudah terlambat. Kita semua pernah begitu 😅\nDi MYRIDERKU, berita kedai tempatan dikumpulkan di satu tempat.\n👉 Lihat di sini:'; if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: t, url: u }).catch(function () {}); else W.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank'); return; }
       b.disabled = true;
       if (a === 'suka') V.berita('suka', { id: x.id, on: !x.liked }).then(function (r) { x.liked = r.data.liked; x.likes = r.data.likes; draw(); }, function (er) { b.disabled = false; toast((er && er.message) || 'Tidak berjaya.'); });
       if (a === 'ikut') (V.social ? V.social('follow', { shop: x.v, on: !fol[x.v] }) : Promise.reject(new Error('Tidak tersedia'))).then(function (r) { fol[x.v] = r.data.following; toast(r.data.following ? '✓ Anda akan dimaklumkan bila kedai ini ada menu atau promosi baharu' : 'Berhenti mengikuti'); draw(); }, function (er) { b.disabled = false; toast((er && er.message) || 'Log masuk dahulu untuk mengikuti kedai.'); });

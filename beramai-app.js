@@ -11,6 +11,7 @@
   var link = function (id) { return location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + location.pathname.replace(/[^/]*$/, '') + 'beramai.html?id=' + encodeURIComponent(id); };
   var ST = { buka: '⏳ Mengumpul peserta', capai: '🎉 Sasaran tercapai — harga dibuka', tamat: 'Tamat', gagal: 'Sasaran tidak tercapai', batal: 'Dibatalkan' };
   function shareText(d) {
+    if (window.MRKCopy) return MRKCopy.make(d.baki > 0 ? 'beramai' : 'beramaiok', { item: d.nama, nama: d.kedai, asal: RM(d.harga), harga2: RM(d.hargaB), sasaran: d.sasaran, baki: d.baki }).text + ' ';
     return d.baki > 0 ? '👥 Jom beli sama-sama, jimat sama-sama!\nTeringin ' + d.nama + ' tapi rasa harga tinggi sikit? Beli seorang memang tak dapat potongan.\nKita semua suka barang sedap, tapi bajet kena jaga juga 😅\nDi ' + d.kedai + ', harga turun dari ' + RM(d.harga) + ' ke ' + RM(d.hargaB) + ' kalau ' + d.sasaran + ' orang sertai. Tinggal ' + d.baki + ' orang lagi!\n👉 Sertai percuma (tiada bayaran jika tak cukup orang): '
       : '🎉 Harga beramai dah dibuka! ' + d.nama + ' di ' + d.kedai + ' cuma ' + RM(d.hargaB) + ' (asal ' + RM(d.harga) + ').\nSelalu nampak tawaran bila dah tamat? Kita semua pernah terlepas, dan rasa rugi juga 😅\nYang ini masih dibuka, siap dihantar rider tempatan.\n👉 Sertai & pesan sebelum tamat: ';
   }

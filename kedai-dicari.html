@@ -41,7 +41,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
-<script src="mrk-copy.js?v=7"></script>
+<script src="mrk-copy.js?v=8"></script>
 <link rel="stylesheet" href="mrk-fon.css?v=1">
 </head><body class="pg-sub">
 <div class="wrap">
@@ -85,7 +85,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
 <script src="v81-callables.js?v=179"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="mrk-loc.js?v=4"></script>
-<script src="mrk-grow.js?v=7"></script>
+<script src="mrk-grow.js?v=8"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, ROLE=window.MRK_AS, G=window.MRKGrow, esc=G.esc, app=ROLE==='customer'?firebase.app():firebase.app(ROLE);
@@ -176,7 +176,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
     q('#go').onclick=function(){
       var b=this; b.disabled=true; b.textContent='Menjana…';
       G.call('invite',{c:it.id,consent:true,as:ROLE}).then(function(r){
-        var url=location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')+'/'+r.url, text=window.MRKCopy?('Salam, pelanggan MYRIDERKU sedang mencari '+it.name+'.\n'+(function(m){return m.parts.masalah+'\n'+m.parts.penyelesaian+'\n'+m.parts.cta})(MRKCopy.make('vendor',{}))+' '+url):'Salam, ramai pelanggan MYRIDERKU mencari '+it.name+'. Jom daftar kedai di MYRIDERKU (percuma): '+url;
+        var url=location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')+'/'+r.url, text=window.MRKCopy?('Salam 👋 Ada pelanggan MYRIDERKU yang mencari '+it.name+'!\n'+(function(m){return '\n'+[m.parts.masalah,m.parts.agitate,m.parts.relatable].join(' ')+'\n\n'+m.parts.penyelesaian+'\n\n'+m.parts.cta})(MRKCopy.make('vendor',{}))+' '+url):'Salam, ada pelanggan MYRIDERKU yang mencari '+it.name+'. Jom daftar kedai di MYRIDERKU (percuma): '+url;
         b.classList.add('hide');
         q('#out').innerHTML='<div class="lnk">'+esc(url)+'</div><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(text)+'">WhatsApp</a><button class="btn gh" type="button" id="cp">Salin pautan</button></div>'
           +(r.again?'<div class="note">Ini pautan jemputan anda yang masih aktif untuk kedai ini.</div>':'<div class="note">Pautan sah selama 14 hari.</div>');
@@ -335,8 +335,8 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
   $('jdBhs').onclick=function(e){ var b=e.target.closest('[data-bhs]'); if(!b) return; bhs=b.dataset.bhs; try{ localStorage.setItem('mrk_jemput_bhs',bhs); }catch(_){} bhsDraw(); if(JD.length) jdDraw(); };
   bhsDraw();
   $('jdR').onclick=function(e){ var m=e.target.closest('[data-rm]'); if(m){ var y=JR[+m.dataset.rm]; if(!y) return;
-      var t='Salam sejahtera, pihak '+y.brand+' 😊\n\nSaya pelanggan '+y.brand+' di kawasan '+(y.name||y.brand)+'. MYRIDERKU ialah app penghantaran rider tempatan.\n\nSaya berharap '+y.brand+' dapat disenaraikan dalam MYRIDERKU supaya pelanggan boleh memesan & rider tempatan menghantar terus ke rumah.\n\nPasukan MYRIDERKU boleh dihubungi di ohmyriderku@gmail.com atau WhatsApp / panggilan 011-3990 0099.\n\nTerima kasih 🙏';
-      if(bhs==='en') t='Warm greetings to the '+y.brand+' team 😊\n\nI am a customer of '+y.brand+' near '+(y.name||y.brand)+'.\n\nSome days it is hard to come over, and we miss out on something we enjoy. Many of us know that feeling.\n\nMYRIDERKU is a local rider delivery app. I hope '+y.brand+' can be listed, so customers can order and a local rider delivers.\n\nThe MYRIDERKU team can be reached at ohmyriderku@gmail.com or WhatsApp / phone +60 11-3990 0099.\n\nThank you 🙏';
+      var t='Salam sejahtera, pihak '+y.brand+' 😊\n\nBolehkah '+y.brand+' menghantar terus ke rumah kami? Saya pelanggan '+y.brand+' di kawasan '+(y.name||y.brand)+'.\n\nAda hari kami tidak sempat datang, dan terlepas barang yang kami perlukan. Ramai yang pernah rasa begitu 🤍\n\nMYRIDERKU ialah app penghantaran rider tempatan. Saya berharap '+y.brand+' dapat disenaraikan dalam MYRIDERKU supaya pelanggan boleh memesan & rider tempatan menghantar terus ke rumah.\n\nPasukan MYRIDERKU boleh dihubungi di ohmyriderku@gmail.com atau WhatsApp / panggilan 011-3990 0099.\n\nTerima kasih 🙏';
+      if(bhs==='en') t='Warm greetings to the '+y.brand+' team 😊\n\nCould '+y.brand+' reach our doorstep? I am a customer of '+y.brand+' near '+(y.name||y.brand)+'.\n\nSome days it is hard to come over, and we miss out on something we enjoy. Many of us know that feeling.\n\nMYRIDERKU is a local rider delivery app. I hope '+y.brand+' can be listed, so customers can order and a local rider delivers.\n\nThe MYRIDERKU team can be reached at ohmyriderku@gmail.com or WhatsApp / phone +60 11-3990 0099.\n\nThank you 🙏';
       if(navigator.share) navigator.share({title:'Permintaan '+y.brand+' dalam MYRIDERKU',text:t}).catch(function(){}); else location.href='mailto:?subject='+encodeURIComponent('Permintaan '+y.brand+' dalam MYRIDERKU')+'&body='+encodeURIComponent(t); return; }
     var b=e.target.closest('[data-r]'); if(!b) return; var x=JR[+b.dataset.r]; if(!x) return; b.disabled=true;
     jdCall('mahu',{b:x.b,brand:x.brand}).then(function(r){ x.n=r.n; x.mine=true; jrDraw(); toast('Terima kasih! Permintaan anda direkod 🙏'); }).catch(function(er){ b.disabled=false; toast(err(er)); }); };

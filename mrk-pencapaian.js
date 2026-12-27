@@ -48,12 +48,12 @@
       if (g.MRKAppHidup) MRKAppHidup.confetti();
       var uid = null; ['vendor', '[DEFAULT]'].some(function (n) { try { var u = firebase.app(n).auth().currentUser; uid = u && u.uid; } catch (e) {} return !!uid; });
       var url = g.MRPromo && uid ? MRPromo.link(uid) : location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/';
-      var title = MRKLencana.teks(t, nama);
+      var title = MRKLencana.teks(t, nama), biasa = { title: 'Pencapaian', text: title, url: url, kind: 'pencapaian', ctx: { nama: nama || 'Kedai kami', n: Number(t).toLocaleString('ms-MY') } };
       if (g.MRKKadSedia) return g.MRKKadSedia().then(function (K) {
         K.tunjuk({ jenis: 'kedaiini', url: url, fail: 'pencapaian-kedai', tajuk: 'Lihat apa yang anda bina. 🏆', sub: 'Setiap pesanan ini ialah hasil penat anda, dan setiap satu datang daripada pelanggan yang percaya. Kami bangga dengan anda. 🤍',
           kad: { tema: 'hijau', reben: 'Pencapaian', nama: nama || 'Kedai kami', tag: 'Dibina dengan usaha, satu demi satu', angka: Number(t).toLocaleString('ms-MY'), unit: 'pesanan selesai', tanda: ['Rekod sebenar', 'Pelanggan percaya', 'Kedai tempatan']}, bangga: [title] });
-      }).catch(function () { if (g.MRPro && MRPro.share) MRPro.share({ title: 'Pencapaian', text: title, url: url }); });
-      if (g.MRPro && MRPro.share) return MRPro.share({ title: 'Pencapaian', text: title, url: url });
+      }).catch(function () { if (g.MRPro && MRPro.share) MRPro.share(biasa); });
+      if (g.MRPro && MRPro.share) return MRPro.share(biasa);
     }
   };
 
@@ -179,7 +179,7 @@
       var url = g.MRPromo && uid ? MRPromo.link(uid) : location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/';
       var w = sheet('📣 Poster Status Hari Ini', '<div class="mpc-card" style="text-align:center">Menyediakan poster…</div>');
       loadQR().then(function () { return MRKPoster.make({ shop: shop, items: items, url: url }); }).then(function (k) {
-        var tx = '🍽️ Menu hari ini di ' + (shop || 'kedai kami') + '! Tempah terus, dihantar rider tempatan 🛵 ' + url;
+        var tx = g.MRKCopy ? g.MRKCopy.make('menu', { nama: shop || 'kedai kami', url: url }).text : '🍽️ Menu hari ini di ' + (shop || 'kedai kami') + '! Tempah terus, dihantar rider tempatan 🛵 ' + url;
         w.querySelector('.mpc-b').innerHTML = '<img src="' + k.dataUrl + '" alt="Poster menu hari ini" style="width:100%;border-radius:14px;display:block">'
           + '<button type="button" class="mpc-go" data-ps="share">📲 Kongsi ke Status WhatsApp / Story</button><a class="mpc-go" style="display:block;text-align:center;text-decoration:none;background:#0F1B3D" download="menu-hari-ini.png" href="' + k.dataUrl + '">⬇️ Muat turun gambar</a>'
           + '<p style="font-size:12.5px;opacity:.75;margin:10px 0 0">Poster dijana dalam telefon anda dengan menu sebenar. Harga dipapar dalam app semasa pelanggan menempah. Warna berubah setiap hari.</p>';

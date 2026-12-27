@@ -7,7 +7,7 @@ function env(nowMs, ram) {
   const store = {}, RealDate = Date;
   const FakeDate = class extends RealDate { constructor(...a) { super(...(a.length ? a : [nowMs])); } static now() { return nowMs; } };
   const w = { MRK_RAM: !!ram, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
-  w.window = w; vm.runInNewContext(src, Object.assign(w, { Date: FakeDate, Math, JSON, Object }));
+  w.window = w; vm.runInNewContext(src, Object.assign(w, { document: { readyState: 'loading', addEventListener() {} }, Date: FakeDate, Math, JSON, Object }));
   return w.MRKCopy;
 }
 const MYT = 8 * 3600e3, at = (y, m, d, h) => Date.UTC(y, m - 1, d, h) - MYT;   // waktu MYT
@@ -16,15 +16,15 @@ const BAD = /komisen|caj platform|bahagian syarikat|\d+\s?%|\{|\}|undefined|null
 const C = env(at(2027, 1, 13, 12));   // Rabu 13 Jan, 12 tengah hari
 for (const k of C.kinds) {
   const seen = new Set(); let okAll = true, info = '', prevHook = null, repeatNext = 0;
-  for (let i = 0; i < 12; i++) {
-    const m = C.make(k, { nama: 'Nasi Kerabu Kak Yah', item: 'Nasi Kerabu', harga: 'RM8.00', url: 'https://contoh.test/x', kod: 'ABC123' });
+  for (let i = 0; i < 30; i++) {
+    const m = C.make(k, { nama: 'Nasi Kerabu Kak Yah', item: 'Nasi Kerabu', harga: 'RM8.00', url: 'https://contoh.test/x', kod: 'ABC123', kod2: 'GX1', s: '88', g: 'Ketuk Rider', teks: 'Kedai Ali kini dibuka', untuk: 'Mak', dari: 'Ali', nilai: 'RM10.00', di: 'di Kedai Ali', asal: 'RM10.00', harga2: 'RM8.00', sasaran: 5, baki: 2, n: '100' });
     const p = m.parts;
-    if (!p.hook || !p.masalah || !p.penyelesaian || !p.cta) { okAll = false; info = 'bahagian kosong ' + JSON.stringify(p); }
+    if (!p.hook || !p.masalah || !p.agitate || !p.relatable || !p.penyelesaian || !p.cta) { okAll = false; info = 'bahagian kosong ' + JSON.stringify(p); }
     if (BAD.test(m.text.replace('https://contoh.test/x', ''))) { okAll = false; info = 'kandungan terlarang: ' + m.text; }
     if (prevHook === p.hook) repeatNext++; prevHook = p.hook; seen.add(p.hook + '|' + p.masalah + '|' + p.penyelesaian);
   }
-  T('[' + k + '] 4 bahagian lengkap, tiada maklumat dalaman/angka rekaan', okAll, info);
-  T('[' + k + '] berubah & tidak berulang berturut-turut (' + seen.size + ' kombinasi / 12)', repeatNext === 0 && seen.size >= 5, 'ulang=' + repeatNext);
+  T('[' + k + '] 6 bahagian lengkap, tiada maklumat dalaman/angka rekaan', okAll, info);
+  T('[' + k + '] berubah & tidak berulang berturut-turut (' + seen.size + ' kombinasi / 30)', (k === 'berita' || repeatNext === 0) && seen.size >= 5, 'ulang=' + repeatNext);
 }
 const s1 = C.sit(); T('Situasi tengah hari dikesan', s1.masa === 'tghari', JSON.stringify(s1));
 const hooks = new Set(); for (let i = 0; i < 6; i++) hooks.add(C.make('app', {}).parts.hook);

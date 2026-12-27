@@ -176,7 +176,7 @@
     ['🏆 Siapa boleh kalahkan {s} mata?', 'Group sembang sunyi? Jom hidupkan!', 'Cabar kawan di MYRIDERKU — main sekali, terus nampak siapa juara.', '👉 Sahut cabaran ni:'],
     ['⏱️ 30 saat. {s} mata. Giliran anda.', 'Game lain minta daftar macam-macam dulu.', 'Yang ni terus main — daftar hanya kalau nak simpan skor.', '👉 Cuba sekarang:']
   ];
-  function ayat(s, g) { var i = 0; try { i = (+localStorage.getItem('mrk_ay') + 1) % AYAT.length; localStorage.setItem('mrk_ay', i); } catch (_) { i = Math.floor(Math.random() * AYAT.length); } return AYAT[i].map(function (x) { return x.replace('{s}', s).replace('{g}', g); }).join('\n'); }
+  function ayat(s, g) { if (window.MRKCopy) return MRKCopy.make('cabar', { s: s, g: g }).text; var i = 0; try { i = (+localStorage.getItem('mrk_ay') + 1) % AYAT.length; localStorage.setItem('mrk_ay', i); } catch (_) { i = Math.floor(Math.random() * AYAT.length); } return AYAT[i].map(function (x) { return x.replace('{s}', s).replace('{g}', g); }).join('\n'); }
   /** Selepas daftar: simpan skor tetamu (sekali) + 🤝 lencana Geng Cabar. */
   function simpanTetamu() {
     var x = null; try { x = JSON.parse(localStorage.getItem('mrk_tt') || 'null'); } catch (_) {}
@@ -206,7 +206,7 @@
     if (b.dataset.gb) return call('gengBuat', { nama: d.getElementById('gNm').value }).then(function (r) { conf(); toast('👥 Geng ' + r.nama + ' dibuat! Kod: ' + r.kod); refresh(); }).catch(function (e2) { toast(msg(e2)); });
     if (b.dataset.gm) return call('gengMasuk', { kod: d.getElementById('gKd').value }).then(function (r) { toast('👥 Selamat datang ke ' + r.nama + '!'); refresh(); }).catch(function (e2) { toast(msg(e2)); });
     if (b.dataset.gk) { if (!confirm('Keluar dari geng ini?')) return; return call('gengKeluar').then(refresh).catch(function (e2) { toast(msg(e2)); }); }
-    if (b.dataset.gs) { var g = S.st.geng, u = base() + 'main.html?g=' + g.kod; return MRPro && MRPro.share ? MRPro.share({ title: 'Geng', sheetTitle: 'Ajak ke Geng', text: 'Rindu bersembang dan gelak sama-sama? 🤍\nMasing-masing makin sibuk, group pun makin sunyi. Kita semua rasa begitu.\n👥 Jom masuk geng "' + g.nama + '" di MYRIDERKU, kita naik Liga Mingguan bersama 🏆\n👉 Kod: ' + g.kod, url: u }) : null; }
+    if (b.dataset.gs) { var g = S.st.geng, u = base() + 'main.html?g=' + g.kod; return MRPro && MRPro.share ? MRPro.share({ title: 'Geng', sheetTitle: 'Ajak ke Geng', kind: 'geng', ctx: { nama: g.nama, kod2: g.kod }, text: 'Rindu bersembang dan gelak sama-sama? 🤍\nMasing-masing makin sibuk, group pun makin sunyi. Kita semua rasa begitu.\n👥 Jom masuk geng "' + g.nama + '" di MYRIDERKU, kita naik Liga Mingguan bersama 🏆\n👉 Kod: ' + g.kod, url: u }) : null; }
   });
 
   function refresh() {

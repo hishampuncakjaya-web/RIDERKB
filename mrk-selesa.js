@@ -82,7 +82,7 @@
       };
       var load = function () { V().kongsiSyif('status').then(function (r) { draw(data(r)); }).catch(function () {}); };
       var share = function (t) {
-        var tx = '🛡️ Saya sedang bekerja sebagai Rider MYRIDERKU. Lihat status syif saya di sini: ' + url(t);
+        var tx = g.MRKCopy ? g.MRKCopy.make('syif', { url: url(t) }).text : '🛡️ Saya sedang bekerja sebagai Rider MYRIDERKU. Lihat status syif saya di sini: ' + url(t);
         if (navigator.share) navigator.share({ title: 'Syif Rider', text: tx }).catch(function () {}); else g.open('https://wa.me/?text=' + encodeURIComponent(tx), '_blank', 'noopener');
       };
       c.onclick = function (e) {
