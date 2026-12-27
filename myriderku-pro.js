@@ -915,10 +915,12 @@
       var put = function (s, bt, x) {
         bt = Math.max(16, Math.min(H() - 80, bt)); b.style.setProperty('bottom', bt + 'px', 'important');
         if (x != null) { b.style.setProperty('left', Math.max(4, Math.min(W() - 62, x)) + 'px', 'important'); b.style.setProperty('right', 'auto', 'important'); }
-        else if (s === 'l') { b.style.setProperty('left', '12px', 'important'); b.style.setProperty('right', 'auto', 'important'); }
-        else { b.style.setProperty('right', '12px', 'important'); b.style.setProperty('left', 'auto', 'important'); }
+        else if (s === 'l') { b.style.setProperty('left', '-10px', 'important'); b.style.setProperty('right', 'auto', 'important'); }
+        else { b.style.setProperty('right', '-10px', 'important'); b.style.setProperty('left', 'auto', 'important'); }
         return bt;
       };
+      /* kecil & 'mengintip' di tepi supaya tidak menutup kad */
+      b.style.setProperty('width', '46px', 'important'); b.style.setProperty('height', '46px', 'important');
       var cur = put(pos.s, pos.b), start = null, moved = false, userAt = 0;
       b.addEventListener('pointerdown', function (e) { var r = b.getBoundingClientRect(); start = { x: e.clientX, y: e.clientY, l: r.left, b: cur }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
       b.addEventListener('pointermove', function (e) { if (!start) return; var dx = e.clientX - start.x, dy = start.y - e.clientY; if (Math.abs(dx) + Math.abs(dy) > 8) moved = true; if (moved) cur = put(pos.s, start.b + dy, start.l + dx); });
