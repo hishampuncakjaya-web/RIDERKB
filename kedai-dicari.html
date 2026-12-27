@@ -192,15 +192,16 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
   /* Skrip jemputan: Hook → Problem → Agitate → Relatable → Solution → CTA. Versi "pelanggan" HANYA jika pengguna sahkan pernah berurusan (tiada dakwaan palsu);
      jika tidak, versi jiran berdekatan. Ayat dipilih ikut kedai supaya mesej tidak sama setiap kali. */
   /* Skrip ikut JENIS kedai: setiap jenis ada masalah, cerita & penyelesaian sendiri (4 pilihan setiap bahagian, rawak setiap kali) */
+  /* b = barang kedai; pr = Problem; ag = Agitate (lembut, tidak menyalahkan). Bahasa sopan & kekeluargaan. */
   var JDK={
-    makan:{b:'makanan',pr:['Waktu lunch atau malam, kadang-kadang kita sibuk sangat sampai tak sempat keluar beli makan.','Bila hujan lebat atau penat balik kerja, memang malas nak keluar cari makan.','Tengah kerja di pejabat, rehat pun singkat — tak sempat nak beratur beli makanan.','Ada hari anak-anak lapar tapi kita tak boleh tinggal rumah.'],ag:['Akhirnya makan apa yang ada je, padahal teringin makanan dari MKN.','Akhirnya makanan yang teringin tu tak dapat dirasa hari itu.','Terlepas nak makan makanan kegemaran sebab tak ada siapa boleh tolong belikan.','Kadang-kadang terpaksa skip makan langsung.']},
-    farmasi:{b:'ubat & keperluan kesihatan',pr:['Bila anak atau orang tua tak sihat, susah nak tinggalkan rumah untuk beli ubat.','Masa demam atau tak larat, nak memandu ke farmasi pun tak mampu.','Ubat atau susu bayi habis waktu malam, masa tu juga perlukan.','Warga emas di rumah selalunya tak ada kenderaan untuk ke farmasi.'],ag:['Terpaksa tunggu esok atau susahkan jiran untuk tolong belikan.','Risau sebab keperluan kesihatan tak boleh ditangguh.','Kadang-kadang terpaksa redah juga walaupun badan tak sihat.','Akhirnya beli di tempat jauh yang ada servis hantar.']},
-    runcit:{b:'barang dapur & keperluan harian',pr:['Tengah masak, tiba-tiba garam, minyak atau telur habis.','Barang dapur habis waktu malam, nak keluar pun dah penat.','Kadang-kadang kita tak ada kenderaan untuk angkut barang banyak.','Hujan lebat, tapi barang keperluan harian dah habis.'],ag:['Terpaksa tutup api & keluar, atau tak jadi masak langsung.','Akhirnya pergi kedai lain yang jauh atau tunggu esok.','Barang berat susah nak bawa balik sendiri.','Rancangan masak untuk keluarga terganggu.']},
-    pakaian:{b:'pakaian',pr:['Kadang-kadang tak sempat datang ke kedai sebab sibuk kerja.','Nak cari baju untuk majlis tapi masa terlalu suntuk.','Jarak & jalan sesak buat kita malas nak keluar membeli.','Nak beri hadiah baju kepada keluarga tapi tak sempat singgah.'],ag:['Akhirnya beli online dari luar yang lambat berhari-hari sampai.','Terpaksa pakai yang ada je untuk majlis.','Terlepas peluang beli dari kedai tempatan yang kita suka.','Hadiah tak sempat sampai pada masanya.']},
-    gajet:{b:'aksesori & gajet',pr:['Charger atau kabel rosak tiba-tiba, kerja & urusan tergendala.','Telefon perlukan aksesori segera tapi tak sempat keluar.','Pelindung skrin pecah, nak ganti cepat tapi sibuk.','Perlu power bank sebelum keluar kerja, tapi kedai jauh.'],ag:['Beli online ambil masa berhari-hari, padahal perlukan hari ini.','Terpaksa pinjam sana sini sementara.','Urusan kerja terganggu sebab telefon tak boleh digunakan.','Akhirnya beli di tempat lain yang mahal sikit tapi ada hantar.']},
-    perkakasan:{b:'barang perkakasan',pr:['Tengah baiki rumah, tiba-tiba kurang skru, paip atau cat.','Kerja pertukangan tergendala sebab satu alat kecil tak ada.','Barang perkakasan berat & susah nak bawa dengan motor.','Kontraktor atau tukang tak boleh tinggal tapak kerja untuk beli barang.'],ag:['Terpaksa berhenti kerja & keluar beli, buang masa berjam.','Kerja jadi lambat siap.','Akhirnya beli di kedai lain yang ada penghantaran.','Kos masa & minyak bertambah.']},
-    bunga:{b:'bunga & hadiah',pr:['Nak hantar bunga untuk majlis atau orang tersayang tapi tak sempat singgah.','Hari istimewa datang tiba-tiba, masa terlalu suntuk.','Tinggal jauh dari penerima, tak dapat hantar sendiri.','Sibuk kerja sampai terlupa nak ambil tempahan bunga.'],ag:['Terlepas momen penting, rasa bersalah.','Akhirnya pilih kedai lain yang ada servis hantar.','Hadiah tak sampai tepat pada waktunya.','Majlis berlangsung tanpa bunga yang dirancang.']},
-    umum:{b:'barang',pr:['Sekarang ramai orang lebih suka order dari rumah berbanding keluar sendiri.','Kadang-kadang kita sibuk, hujan atau tak ada kenderaan untuk keluar membeli.','Ramai pelanggan sekarang nak semua cepat & senang — order dari telefon je.','Tak semua orang ada masa untuk singgah ke kedai.'],ag:['Kalau kedai tak ada penghantaran, pelanggan berdekatan pun boleh terlepas ke kedai lain.','Akhirnya pelanggan beli di tempat lain yang ada servis hantar.','Sayang kalau pelanggan sekitar beli jauh hanya sebab tak ada servis hantar.','Tanpa penghantaran, banyak pesanan pergi ke kedai yang lebih jauh.']}
+    makan:{b:'makanan',pr:['Pada hari yang sibuk atau hujan lebat, ramai yang tidak sempat keluar membeli makanan.','Waktu rehat yang singkat kadang-kadang tidak cukup untuk keluar dan beratur.'],ag:['Akhirnya hidangan yang diidamkan tidak dapat dinikmati, walaupun kedainya dekat sahaja.','Ada keluarga yang terpaksa menangguhkan makan sementara menunggu kesempatan.']},
+    farmasi:{b:'ubat dan keperluan kesihatan',pr:['Apabila ahli keluarga kurang sihat, berat hati untuk meninggalkan rumah.','Tidak semua rumah mempunyai kenderaan untuk ke farmasi.'],ag:['Keperluan yang penting pun terpaksa menunggu.','Ada keluarga yang serba salah kerana terpaksa menyusahkan orang lain.']},
+    runcit:{b:'barang keperluan harian',pr:['Barang dapur kadang-kadang habis ketika sedang memasak.','Membawa pulang barang yang banyak tanpa kenderaan bukan mudah.'],ag:['Hidangan untuk keluarga pun terpaksa ditangguhkan.','Warga emas dan ibu yang menjaga anak kecil paling terasa susahnya.']},
+    pakaian:{b:'pakaian',pr:['Kesibukan kerja dan keluarga kadang-kadang tidak memberi ruang untuk singgah ke kedai.','Majlis boleh datang ketika kita belum sempat membeli-belah.'],ag:['Akhirnya pilihan daripada kedai berdekatan terlepas begitu sahaja.','Ada yang terpaksa menunggu bungkusan dari jauh berhari-hari.']},
+    gajet:{b:'aksesori telefon',pr:['Pengecas atau kabel boleh rosak ketika ia paling diperlukan.','Bukan semua orang dapat meninggalkan kerja untuk mencari gantinya.'],ag:['Urusan kerja dan hubungan dengan keluarga pun tergendala.','Ada yang terpaksa menunggu berhari-hari untuk barang yang kecil.']},
+    perkakasan:{b:'barang perkakasan',pr:['Satu barang kecil yang kurang boleh menghentikan seluruh kerja di rumah.','Barang yang berat susah dibawa dengan kenderaan kecil.'],ag:['Kerja pun lambat siap dan tenaga terbuang untuk berulang-alik.','Keluarga terpaksa hidup dengan kerosakan lebih lama.']},
+    bunga:{b:'bunga dan hadiah',pr:['Hari istimewa kadang-kadang tiba ketika kita terlalu sibuk.','Orang yang kita sayangi mungkin tinggal di seberang bandar.'],ag:['Detik yang bermakna pun berlalu tanpa sempat diraikan.','Hadiah yang lambat sampai boleh membuat hati terkilan.']},
+    umum:{b:'barang',pr:['Pada hari yang sibuk, ramai lebih selesa membuat pesanan dari rumah.','Hujan, kerja atau tiada kenderaan boleh menghalang jiran daripada datang.'],ag:['Kedai yang dekat pun terasa jauh.','Akhirnya pelanggan berdekatan membeli di tempat lain.']}
   };
   var JMAP={makan:'makan',farmasi:'farmasi',runcit:'runcit',fesyen:'pakaian',elektronik:'gajet',servis:'perkakasan',hadiah:'bunga'};
   function jdJenis(c,j){ if(j&&JMAP[j]) return JMAP[j]; c=c||''; return /Restoran|Kafe|Makanan|Medan|roti|Minuman/i.test(c)?'makan':/Farmasi/i.test(c)?'farmasi':/runcit|Pasar raya|Daging|Sayur/i.test(c)?'runcit':/Pakaian/i.test(c)?'pakaian':/Telefon/i.test(c)?'gajet':/Perkakasan/i.test(c)?'perkakasan':/Bunga/i.test(c)?'bunga':'umum'; }
@@ -218,23 +219,25 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
   function jdEn(x,p,kenal){ var nm=x.name, k=jdJenis(x.cat,x.jenis), e=EN[k], b=e[0], vd=ROLE==='vendor'&&VN;
     var ic={makan:'🍛',farmasi:'💊',runcit:'🛒',pakaian:'👗',gajet:'📱',perkakasan:'🔧',bunga:'💐'}[k]||'🛍️';
     var who=vd?' I am from '+VN+', a nearby business already on board.':kenal?' I am one of your customers.':'';
-    return ['Hello '+nm+' 😊'+who,
-      ic+' *Would you like customers to order '+b+' from your shop at home, and have a rider deliver it?*',
-      p(e[1])+' '+p(e[2])+' It is nobody’s fault, we have all been there 🤍',
-      '*MYRIDERKU* is an ordering & delivery app:\n1️⃣ Customers choose from your shop on their phone\n2️⃣ You receive the order and prepare it\n3️⃣ A rider picks it up and delivers it 🛵',
-      '✅ Free shop registration\n✅ No need to find your own rider',
-      '👉 *Register here:* '+location.origin+'/vendor.html?src=jemput\nWishing your business continued success 🙏'].join('\n\n'); }
+    return ['Warm greetings, '+nm+' 😊'+who,
+      ic+' *Have you ever thought of '+b+' from your shop reaching your neighbours at home?* 🤍',
+      p(e[1]),
+      p(e[2]),
+      'We understand, busy days happen to all of us. It is nobody’s fault 🤍',
+      'Let *MYRIDERKU* help, the way neighbours help each other. MYRIDERKU is an ordering and delivery app:\n1️⃣ Customers choose from your shop on their phone\n2️⃣ You receive the order and prepare it\n3️⃣ A local rider picks it up and delivers it to their home 🛵\nShop registration is free.',
+      'If you are willing, we would love to welcome you to the MYRIDERKU family 😊\n👉 *Register here:* '+location.origin+'/vendor.html?src=jemput\nWishing you good health and a thriving business 🙏'].join('\n\n'); }
   function jdMsg(x){ var nm=x.name, p=function(a){ return a[Math.floor(Math.random()*a.length)]; }, kenal=$('jdK')&&$('jdK').checked, K=JDK[jdJenis(x.cat,x.jenis)], brg=K.b;   // rawak setiap kali
     if(bhs==='en') return jdEn(x,p,kenal);
-    /* WhatsApp: mesti faham sekali baca — Hook (terus cakap apa) → Problem → Agitate → Relatable → Solution (3 langkah) → CTA */
+    /* Lembut, sopan, kekeluargaan: Hook → Problem → Agitate → Relatable → Solution → CTA (satu perenggan setiap satu) */
     var ic={makan:'🍛',farmasi:'💊',runcit:'🛒',pakaian:'👗',gajet:'📱',perkakasan:'🔧',bunga:'💐'}[jdJenis(x.cat,x.jenis)]||'🛍️', vd=ROLE==='vendor'&&VN;
-    var siapa=vd?' Saya dari '+VN+', jiran perniagaan yang dah sertai.':kenal?' Saya pelanggan kedai ni.':'';
-    return [p(['Salam sejahtera','Hai, salam sejahtera'])+' '+nm+' 😊'+siapa,
-      ic+' *Nak pelanggan boleh order '+brg+' kedai ni dari rumah, dan rider hantarkan?*',
-      p(K.pr)+' '+p(K.ag).replace('MKN',nm)+' Bukan salah sesiapa, kita semua pernah rasa 🤍',
-      '*MYRIDERKU* ialah app pesanan & penghantaran:\n1️⃣ Pelanggan pilih '+brg+' kedai ni di telefon\n2️⃣ Kedai terima pesanan & sediakan\n3️⃣ Rider ambil & hantar ke rumah pelanggan 🛵',
-      '✅ Daftar kedai percuma\n✅ Tak perlu cari rider sendiri',
-      '👉 *Daftar sini:* '+location.origin+'/vendor.html?src=jemput\nSemoga kedai makin maju 🙏'].join('\n\n'); }
+    var siapa=vd?' Saya dari '+VN+', jiran perniagaan yang telah menyertai MYRIDERKU.':kenal?' Saya salah seorang pelanggan kedai ini.':'';
+    return [p(['Salam sejahtera','Hai, salam sejahtera'])+' Tuan/Puan '+nm+' 😊'+siapa,
+      ic+' *'+p(['Pernahkah terfikir, '+brg+' dari kedai ini boleh sampai ke rumah jiran-jiran kita?','Bagaimana kalau jiran-jiran dapat menikmati '+brg+' dari kedai ini tanpa perlu keluar rumah?'])+'* 🤍',   // Hook
+      p(K.pr),   // Problem
+      p(K.ag),   // Agitate
+      p(['Kami faham, hari yang sibuk memang tidak dapat dielakkan. Ia bukan salah sesiapa 🤍','Kita semua pernah melaluinya. Ia bukan salah sesiapa 🤍']),   // Relatable
+      'Izinkan *MYRIDERKU* membantu, seperti jiran membantu jiran. MYRIDERKU ialah app pesanan dan penghantaran:\n1️⃣ Pelanggan memilih '+brg+' di telefon\n2️⃣ Tuan/Puan menerima pesanan dan menyediakannya\n3️⃣ Rider tempatan mengambil dan menghantar ke rumah pelanggan 🛵\nPendaftaran kedai adalah percuma.',   // Solution
+      'Jika sudi, kami alu-alukan Tuan/Puan menyertai keluarga MYRIDERKU 😊\n👉 *Daftar di sini:* '+location.origin+'/vendor.html?src=jemput\nSemoga Tuan/Puan sihat sentiasa dan kedai terus maju 🙏'].join('\n\n'); }   // CTA
   function jdDraw(){ $('jdL').innerHTML=JD.length?JD.map(function(x,i){ var b=[];
       if(x.wa) b.push('<a class="btn" data-j="'+i+'" data-v="wa" href="https://wa.me/'+esc(x.wa)+'?text='+encodeURIComponent(jdMsg(x))+'" target="_blank" rel="noopener">🟢 WhatsApp</a>');
       if(x.tel) b.push('<a class="btn gh" data-j="'+i+'" data-v="tel" href="tel:'+esc(x.tel)+'">📞 Call</a>');
