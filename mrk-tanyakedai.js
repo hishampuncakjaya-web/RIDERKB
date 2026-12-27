@@ -20,7 +20,7 @@
     return '<h3>' + hook + '</h3><p>' + cerita + '</p><p>' + pilih('tk-s', ['Ingatkan mereka dengan lembut, atau bertanya terus.', 'MYRIDERKU boleh ketuk pintu kedai untuk anda. Pilih di bawah 👇']) + '</p><div class="b">'
       + (r.baki > 0 ? '<button type="button" class="u" data-tk="ingat">🔔 Ingatkan kedai</button>' : '')
       + (W.MRChat ? '<button type="button" data-tk="chat">💬 Chat kedai</button>' : '')
-      + (r.tel ? '<a href="tel:+' + r.tel + '">📞 Telefon kedai</a><a target="_blank" rel="noopener" href="https://wa.me/' + r.tel + '?text=' + encodeURIComponent('Salam, saya pelanggan MYRIDERKU. Boleh bantu semak pesanan #' + (cur.o.ref || '') + '? Terima kasih 🤍') + '">🟢 WhatsApp kedai</a>' : '')
+      + (r.tel ? '<a href="tel:+' + r.tel + '">📞 Telefon kedai</a><a target="_blank" rel="noopener" href="https://wa.me/' + r.tel + '?text=' + encodeURIComponent('Salam, saya pelanggan MYRIDERKU. Boleh bantu semak pesanan #' + (cur.o.ref || '') + '? Terima kasih 🤍') + '"' + (W.MRKWaApp ? W.MRKWaApp.atr('kedai', cur.o, { saya: cur.o.name }) : '') + '>🟢 WhatsApp kedai</a>' : '')
       + (st >= 15 ? '<button type="button" data-tk="batal">🚫 Batalkan &amp; pilih kedai lain</button>' : '') + '</div>'
       + (st >= 15 && bayar ? '<p style="margin-top:8px;font-size:12.5px">Jika sudah dibayar, pemulangan wang disemak oleh Pasukan MYRIDERKU. Hubungi Sokongan dalam app.</p>' : '');
   }

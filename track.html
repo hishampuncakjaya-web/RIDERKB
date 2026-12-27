@@ -98,7 +98,7 @@ else{
     const over=o.status==='selesai'||o.status==='batal';
     const wa=RKB.tel(o.riderPhone||RKB.cfg.waNumber), c=[];
     if(!over&&o.riderPhone) c.push(`<a class="btn blu sm" href="tel:+${wa}">📞 Call ${rn}</a>`);
-    if(!over&&wa) c.push(`<a class="btn grn sm" href="https://wa.me/${wa}?text=${encodeURIComponent('Salam, order #'+o.ref)}">💬 WhatsApp</a>`);
+    if(!over&&wa) c.push(`<a class="btn grn sm" href="https://wa.me/${wa}?text=${encodeURIComponent('Salam, order #'+o.ref)}"${window.MRKWaApp?MRKWaApp.atr('jejak',o,{nama:o.riderPhone?o.riderName:'',saya:o.name}):''}>💬 WhatsApp</a>`);
     $('#contact').innerHTML=c.join('');
     $('#cxl').classList.toggle('hide',o.status!=='baru');
     $('#map').classList.toggle('hide',over);
@@ -217,5 +217,5 @@ else{
 }
 </script>
 <script>RKB.installBanner('MYRIDERKU')</script>
-<script src="mrk-lembut.js?v=2" defer></script>
+<script src="mrk-lembut.js?v=2" defer></script><script src="mrk-wa-app.js?v=2"></script>
 </body></html>

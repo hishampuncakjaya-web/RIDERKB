@@ -82,7 +82,7 @@
   /* ---------- Menu ---------- */
   function row(it) {
     var tag = it.href ? 'a' : 'button';
-    return '<' + tag + ' class="ak-row" data-k="' + it.k + '"' + (it.href ? ' href="' + esc(it.href) + '"' + (it.ext ? ' target="_blank" rel="noopener"' : '') : ' type="button"') + '>'
+    return '<' + tag + ' class="ak-row" data-k="' + it.k + '"' + (it.href ? ' href="' + esc(it.href) + '"' + (it.ext ? ' target="_blank" rel="noopener"' : '') + (it.k === 'wa' ? ' data-waa="hBantu"' : '') : ' type="button"') + '>'
       + '<span class="ak-ic" aria-hidden="true">' + it.ic + '</span><span class="ak-tx"><b>' + esc(it.t) + '</b>' + (it.s ? '<small>' + esc(it.s) + '</small>' : '') + '</span>'
       + (it.v ? '<span class="ak-val">' + esc(it.v) + '</span>' : '<span class="ak-go" aria-hidden="true">›</span>') + '</' + tag + '>';
   }

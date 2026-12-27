@@ -229,7 +229,7 @@
       if (a === 'tog') { open = !open; draw(); return; }
       var row = b.closest('.it'), x = row && all.filter(function (y) { return y.id === row.dataset.id; })[0]; if (!x) return;
       if (a === 'go') { location.href = link(x); return; }
-      if (a === 'kongsi') { var u = new URL(link(x), location.href).href, t = x.text + ' — MYRIDERKU'; if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: t, url: u }).catch(function () {}); else W.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank'); return; }
+      if (a === 'kongsi') { var u = new URL(link(x), location.href).href, t = x.text + '\n\nBila sibuk, berita kedai berdekatan mudah terlepas. Bila baru tahu, mungkin sudah terlambat. Kita semua pernah begitu 😅\nDi MYRIDERKU, berita kedai tempatan dikumpulkan di satu tempat.\n👉 Lihat di sini:'; if (navigator.share) navigator.share({ title: 'MYRIDERKU', text: t, url: u }).catch(function () {}); else W.open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank'); return; }
       b.disabled = true;
       if (a === 'suka') V.berita('suka', { id: x.id, on: !x.liked }).then(function (r) { x.liked = r.data.liked; x.likes = r.data.likes; draw(); }, function (er) { b.disabled = false; toast((er && er.message) || 'Tidak berjaya.'); });
       if (a === 'ikut') (V.social ? V.social('follow', { shop: x.v, on: !fol[x.v] }) : Promise.reject(new Error('Tidak tersedia'))).then(function (r) { fol[x.v] = r.data.following; toast(r.data.following ? '✓ Anda akan dimaklumkan bila kedai ini ada menu atau promosi baharu' : 'Berhenti mengikuti'); draw(); }, function (er) { b.disabled = false; toast((er && er.message) || 'Log masuk dahulu untuk mengikuti kedai.'); });

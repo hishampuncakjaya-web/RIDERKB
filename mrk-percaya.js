@@ -26,9 +26,10 @@
   function footer(host) {
     if (d.querySelector('.pc-ft')) return; css(); var E = en(), f = d.createElement('div'); f.className = 'pc-ft'; f.setAttribute('data-noi18n', '');
     /* Gaya app antarabangsa: satu baris kecil yang tenang. Butiran keselamatan ada dalam halaman Tentang & Keselamatan; peringatan bayaran hanya semasa bayar (payNote). */
-    f.innerHTML = '<div class="pc-l"><a href="https://wa.me/' + WA() + '" target="_blank" rel="noopener">' + (E ? 'Help' : 'Bantuan') + '</a><a href="selamat.html">' + (E ? 'About' : 'Tentang') + '</a><a href="selamat.html#terma">' + (E ? 'Terms' : 'Terma') + '</a><a href="privasi.html">' + (E ? 'Privacy' : 'Privasi') + '</a></div>'
+    f.innerHTML = '<div class="pc-l"><a href="https://wa.me/' + WA() + '" data-waa="hBantu" target="_blank" rel="noopener">' + (E ? 'Help' : 'Bantuan') + '</a><a href="selamat.html">' + (E ? 'About' : 'Tentang') + '</a><a href="selamat.html#terma">' + (E ? 'Terms' : 'Terma') + '</a><a href="privasi.html">' + (E ? 'Privacy' : 'Privasi') + '</a></div>'
       + '<div class="pc-c">© ' + new Date().getFullYear() + ' MYRIDERKU · ' + (E ? 'Made in Malaysia' : 'Buatan Malaysia') + '</div>';
     (host || d.body).appendChild(f);
+    if (!window.MRKWaApp && !d.querySelector('script[src*="mrk-wa-app"]')) { var wj = d.createElement('script'); wj.src = 'mrk-wa-app.js?v=2'; d.head.appendChild(wj); }   // 💬 mesej bantuan siap
     if (!host) rapatkan(f);
   }
   /* Tiada jurang kosong: buang ruang berlapis di atas footer; di bawah footer tinggalkan setinggi bar bawah yang BENAR-BENAR ada sahaja. */
