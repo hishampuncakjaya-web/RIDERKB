@@ -100,6 +100,10 @@
     W.addEventListener('scroll', later, { passive: true }); W.addEventListener('resize', later); setInterval(chk, 1500); chk();
   }
   W.MRKQRJemput = { open: open };
-  function start() { var n = 0; fab(); var iv = setInterval(function () { fab(); if (++n > 15 || d.getElementById('qjBtn')) clearInterval(iv); }, 2000); }
+  /* Halaman yang belum simpan status suis: ambil sekali daripada pelayan, supaya butang QR tidak "hilang" */
+  function suis(n) { try { if (sessionStorage.getItem('mrk_ff')) return; } catch (e) { return; } var V = W.MYRIDERKU_V81;
+    if (!V || !V.featureFlags) { if (n < 10) setTimeout(function () { suis(n + 1); }, 800); return; }
+    V.featureFlags().then(function (r) { try { sessionStorage.setItem('mrk_ff', JSON.stringify({ at: Date.now(), f: (r && r.data && r.data.flags) || {} })); } catch (e) {} fab(); }).catch(function () {}); }
+  function start() { var n = 0; suis(0); fab(); var iv = setInterval(function () { fab(); if (++n > 15 || d.getElementById('qjBtn')) clearInterval(iv); }, 2000); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', start); else start();
 })(window, document);
