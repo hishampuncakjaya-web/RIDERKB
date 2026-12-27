@@ -282,6 +282,7 @@ let ORDERS=[];
 if(!R.ok){show('login');$('#login').innerHTML='<div class="card">Firebase belum disetup. Lihat FIREBASE-SETUP.md.</div>'}
 else{
 $('#tg').onclick=()=>{regMode=!regMode;$('#regf').classList.toggle('hide',!regMode);$('#ltitle').textContent=regMode?'Daftar vendor baru':'Log masuk vendor';$('#go').textContent=regMode?'Daftar':'Log masuk';$('#tg').textContent=regMode?'Dah ada akaun? Log masuk':'Vendor baru? Daftar'};
+if(/[?&](src=jemput|daftar=1)\b/.test(location.search)&&!regMode) $('#tg').click();   // pautan jemputan terus buka borang daftar
 $('#go').onclick=async()=>{
   const em=$('#em').value.trim(),pw=$('#pw').value,er=$('#lerr');er.textContent='';
   if(!user&&(!em||pw.length<6)){er.textContent='Isi e-mel dan kata laluan (min. 6 aksara).';return}
