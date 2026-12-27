@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://myriderku.com/customer.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="MYRIDERKU"><meta property="og:title" content="Pesan Penghantaran Kota Bharu &amp; Kelantan | MYRIDERKU"><meta property="og:description" content="Lapar atau barang habis tapi tak sempat keluar? Pesan dari kedai jiran, rider tempatan MYRIDERKU hantar ke pintu. Semak caj sebelum sahkan."><meta property="og:url" content="https://myriderku.com/customer.html"><meta property="og:image" content="https://myriderku.com/og-kongsi.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#4A0B13">
-<script src="theme.js?v=mg"></script><script src="mrk-kontras.js?v=4" defer></script><script src="mrk-huruf.js?v=1" defer></script>
+<script src="theme.js?v=mg"></script><script src="mrk-kontras.js?v=4" defer></script><script src="mrk-huruf.js?v=2" defer></script>
 <link rel="manifest" href="/c/manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-customer-v5-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon-customer-v5.png">
@@ -530,7 +530,12 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,att
 const mkIcon = c => L.divIcon({className:'',html:`<div class="mk" style="background:${c}"></div>`,iconSize:[26,26],iconAnchor:[13,31]});
 const markers = {};
 function setMode(m){S.mode=m;['#bP','#bP2'].forEach(s=>$(s).classList.toggle('on',m==='pick'));['#bD','#bD2'].forEach(s=>$(s).classList.toggle('on',m==='drop'))}
-$('#bP2').onclick=()=>setMode('pick'); $('#bD2').onclick=()=>setMode('drop');
+/* Bila Ambil & Hantar sudah diletak, pin DIKUNCI: sentuhan/zoom pada peta tidak mengalihkannya. Tekan butang Pin untuk ubah. */
+let pinArm=false;
+const pinLocked=()=>!!(S.pick&&S.drop)&&!pinArm;
+function pinLock(){ const k=pinLocked(); Object.values(markers).forEach(m=>{ if(m.dragging) m.dragging[k?'disable':'enable']() }); if(k) ['#bP','#bD','#bP2','#bD2'].forEach(s=>$(s).classList.remove('on')) }
+function armPin(m){ pinArm=true; setMode(m); pinLock(); if(S.pick&&S.drop&&window.MRPro&&MRPro.toast) MRPro.toast('👆 Tekan peta di tempat '+(m==='pick'?'AMBIL':'HANTAR')+' yang baharu, atau seret pin 🤍') }
+$('#bP2').onclick=()=>armPin('pick'); $('#bD2').onclick=()=>armPin('drop');
 $('#bL2').onclick=()=>$('#bL').click();
 const wrap=$('#mapWrap');
 function fs(on){
@@ -541,7 +546,7 @@ function fs(on){
 }
 $('#fsBtn').onclick=()=>fs(!wrap.classList.contains('fs'));
 addEventListener('keydown',e=>{if(e.key==='Escape') fs(false)});
-$('#bP').onclick=()=>setMode('pick'); $('#bD').onclick=()=>setMode('drop');
+$('#bP').onclick=()=>armPin('pick'); $('#bD').onclick=()=>armPin('drop');
 function setPoint(which,latlng,label,opt){
   S[which]=latlng; S.noFit=!!(opt&&opt.tap);
   if(markers[which]) markers[which].setLatLng(latlng);
@@ -551,13 +556,14 @@ function setPoint(which,latlng,label,opt){
       const p=m.getLatLng(); S[which]=[p.lat,p.lng]; S.noFit=true;
       $('#'+which).value='Memuatkan alamat...';
       route();                                   // jarak + harga dikira semula
+      pinArm=false; pinLock();                   // pin lekat semula
       $('#'+which).value=await reverse(S[which]); // nama lokasi auto
     });
     markers[which]=m;
   }
   if(label) $('#'+which).value=label;
   const other=which==='pick'?'drop':'pick'; if(!S[other]&&S.mode===which) setMode(other);   // terus ke pin seterusnya
-  if(!S.noFit) fit(); route();
+  if(!S.noFit) fit(); route(); pinLock();
 }
 /* Hanya gerakkan peta bila pin tak kelihatan; tidak ubah zoom bila pelanggan tekan/seret pin sendiri. */
 function fit(){
@@ -567,6 +573,8 @@ function fit(){
   else map.setView(pts[0],Math.max(map.getZoom(),15));
 }
 map.on('click',async e=>{
+  if(pinLocked()){ if(window.MRPro&&MRPro.toast) MRPro.toast(Math.random()<.5?'📌 Pin dah lekat 🤍 Nak ubah? Tekan Pin Ambil atau Pin Hantar dahulu.':'📌 Jangan risau, pin kekal di situ. Tekan Pin Ambil atau Pin Hantar kalau nak tukar 🤍'); return }
+  pinArm=false;
   const w=S.mode, ll=[e.latlng.lat,e.latlng.lng];
   setPoint(w,ll,'Memuatkan alamat...',{tap:true});
   $('#'+w).value = await reverse(ll);
@@ -592,7 +600,7 @@ async function geocode(q){
   }catch(e){return null}
 }
 let geoBusy=null;
-function clearPoint(w){ S[w]=null; if(markers[w]){ map.removeLayer(markers[w]); delete markers[w] } route() }
+function clearPoint(w){ S[w]=null; if(markers[w]){ map.removeLayer(markers[w]); delete markers[w] } route(); pinLock() }
 /* Kad laluan Ambil/Hantar: papar alamat semasa, tekan baris untuk pilih pin, butang ⇄ untuk tukar. */
 let _rcSig='';
 function drawRC(){
@@ -606,8 +614,8 @@ function drawRC(){
   $('#rcFt').innerHTML=S.pick&&S.drop&&S.km!=null?`<span>📏 ${(+S.km).toFixed(1)} km</span><span>🛵 ${esc(S.vehicle)}</span>`:'';
 }
 setInterval(()=>{ if(S.step===0) drawRC() },600);
-$('#rcP').onclick=()=>{ setMode('pick'); const el=$('#pick'); el.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>{ try{el.focus({preventScroll:true})}catch(_){} },350); drawRC() };
-$('#rcD').onclick=e=>{ setMode('drop'); const tgt=e.target.closest('#rcR')?$('#recv'):$('#drop'); tgt.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>{ try{tgt.focus({preventScroll:true})}catch(_){} },350); drawRC() };
+$('#rcP').onclick=()=>{ armPin('pick'); const el=$('#pick'); el.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>{ try{el.focus({preventScroll:true})}catch(_){} },350); drawRC() };
+$('#rcD').onclick=e=>{ armPin('drop'); const tgt=e.target.closest('#rcR')?$('#recv'):$('#drop'); tgt.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>{ try{tgt.focus({preventScroll:true})}catch(_){} },350); drawRC() };
 $('#rcSw').onclick=()=>{
   const p=S.pick, d=S.drop, pv=$('#pick').value, dv=$('#drop').value;
   if(!p&&!d&&!pv&&!dv) return;

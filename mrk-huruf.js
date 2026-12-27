@@ -25,10 +25,14 @@
     if (/nama|name|kedai|shop|alamat|address|bandar|taman|jalan/.test(k)) return 'tajuk';
     return '';
   }
+  /* Peristiwa input/change hanya dihantar bila PENGGUNA sendiri menaip. Nilai yang diisi oleh app (cth. alamat daripada pin peta)
+     dikemaskan senyap — jika tidak, halaman menyangka alamat ditaip semula, mencarinya lagi dan pin beralih sendiri. */
+  document.addEventListener('input', function (ev) { if (ev.isTrusted && ev.target) ev.target.__mrkTaip = 1; }, true);
   function kemas(e) {
     var j = jenis(e); if (!j || !e.value) return;
     var v = j === 'plat' ? e.value.replace(/\s+/g, '').toUpperCase() : e.value.replace(/\s+/g, ' ').trim().toUpperCase();   // arahan Pengasas: HURUF BESAR penuh
-    if (v !== e.value) { e.value = v; try { e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {} }
+    var taip = e.__mrkTaip; e.__mrkTaip = 0;
+    if (v !== e.value) { e.value = v; if (!taip) return; try { e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } catch (x) {} }
   }
   document.addEventListener('blur', function (ev) { kemas(ev.target); }, true);
   // Nampak huruf besar semasa menaip
