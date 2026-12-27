@@ -17,7 +17,7 @@
     var cerita = pilih('tk-c', ['Mungkin app kedai tertutup atau mereka sedang sibuk melayan pelanggan. Menunggu tanpa berita memang merisaukan, lebih-lebih bila perut dah lapar. Ramai pernah alami, bukan salah anda.',
       'Kedai mungkin tak perasan notifikasi. Kalau dibiarkan, anda terus tertunggu tanpa kepastian. Perkara biasa berlaku, dan bukan salah anda.']);
     var bayar = cur.o.pay === 'online' || cur.o.payment;
-    return '<h3>' + hook + '</h3><p>' + cerita + '</p><p>Ingatkan mereka dengan lembut, atau bertanya terus.</p><div class="b">'
+    return '<h3>' + hook + '</h3><p>' + cerita + '</p><p>' + pilih('tk-s', ['Ingatkan mereka dengan lembut, atau bertanya terus.', 'MYRIDERKU boleh ketuk pintu kedai untuk anda. Pilih di bawah 👇']) + '</p><div class="b">'
       + (r.baki > 0 ? '<button type="button" class="u" data-tk="ingat">🔔 Ingatkan kedai</button>' : '')
       + (W.MRChat ? '<button type="button" data-tk="chat">💬 Chat kedai</button>' : '')
       + (r.tel ? '<a href="tel:+' + r.tel + '">📞 Telefon kedai</a><a target="_blank" rel="noopener" href="https://wa.me/' + r.tel + '?text=' + encodeURIComponent('Salam, saya pelanggan MYRIDERKU. Boleh bantu semak pesanan #' + (cur.o.ref || '') + '? Terima kasih 🤍') + '">🟢 WhatsApp kedai</a>' : '')
@@ -31,7 +31,10 @@
     if (a === 'batal') { tutup(); var cx = d.getElementById('cx'); if (cx) cx.click(); return; }
     b.disabled = true;
     api({ op: 'ingat', vendorUid: cur.v, orderId: cur.id }).then(function (r) {
-      toast(r.dihantar ? 'Ingatan sudah dihantar kepada kedai 🤍' : r.sebab === 'tiada-notis' ? 'Kedai belum hidupkan notifikasi. Cuba chat ya 🤍' : r.sebab === 'had' ? 'Ingatan sudah cukup dihantar. Cuba chat ya 🤍' : 'Ingatan baru dihantar tadi. Tunggu sekejap ya 🤍');
+      toast(r.dihantar ? pilih('tk-ok', ['Dah dihantar 🤍 Kedai dimaklumkan yang anda sedang menunggu. Sementara itu boleh Chat mereka.', 'Ingatan lembut sudah sampai ke kedai 🤍 Nak cepat? Tekan Chat.'])
+        : r.sebab === 'tiada-notis' ? 'Kedai belum hidupkan notifikasi, jadi ingatan tak sampai. Bukan salah anda 🤍 Tekan Chat untuk bertanya terus.'
+        : r.sebab === 'had' ? 'Ingatan dah 3 kali dihantar. Anda sudah sabar sangat 🤍 Tekan Chat, atau batalkan jika perlu.'
+        : 'Ingatan baru dihantar tadi 🤍 Beri kedai sekejap, kemudian cuba lagi.');
       tutup(); semak();
     }).catch(function (er) { b.disabled = false; toast(er.message || 'Tak dapat dihantar. Cuba lagi ya 🤍'); });
   }

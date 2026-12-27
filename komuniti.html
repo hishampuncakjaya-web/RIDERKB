@@ -94,6 +94,9 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     <button type="button" class="cabB hide" id="cabB"><span style="font-size:26px">🏆</span><span style="flex:1"><b>Cabaran Minggu Ini</b><small id="cabS">Rider Paling Rajin · Kedai Paling Laris · Bintang Komuniti · Affiliate</small></span>›</button>
     <div class="card" id="cmp">
       <textarea id="cText" maxlength="1000" placeholder="Jumpa kedai sedap? Ada kegiatan setempat? Kongsi dengan jiran anda… Boleh tampal pautan TikTok / YouTube ▶️"></textarea>
+      <details id="vidTip" style="margin-top:8px;background:#FFF4EC;border:1.5px solid #F3C3B5;border-radius:14px;padding:10px 12px;color:#3B0d14"><summary style="font-weight:700;cursor:pointer" id="vidHook">Ada video kedai sedap yang jiran patut tengok? 🎬</summary>
+        <p style="margin:8px 0;font-size:14px">Video menarik selalunya tenggelam di media sosial, jadi jiran sendiri tak sempat tahu dan kedai terlepas pelanggan. Ramai pernah rasa sayang bila cerita baik tak sampai. Salin pautan TikTok atau YouTube, tampal dalam siaran, terus jadi butang <b>▶️ Tonton video</b>.</p>
+        <button type="button" class="btn full" id="vidGo">✍️ Tampal pautan sekarang</button></details>
       <div class="chips" id="cKind"></div>
       <img id="cPrev" class="prev hide" alt="Pratonton gambar">
       <div id="cPoll" class="pin hide"><input type="text" maxlength="40" placeholder="Pilihan 1"><input type="text" maxlength="40" placeholder="Pilihan 2"><input type="text" maxlength="40" placeholder="Pilihan 3 (pilihan)"><input type="text" maxlength="40" placeholder="Pilihan 4 (pilihan)"><div class="mut">Undian dibuka 3 hari. Satu undi seorang.</div></div>
@@ -184,6 +187,8 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
     if(!t) return; bar=document.createElement('div'); bar.id='tagBar'; bar.className='card'; bar.innerHTML='<b>#'+esc(tag)+'</b> <span class="mut">'+n+' siaran yang sedang dipaparkan</span> <button type="button" class="btn o">Tunjuk semua</button>';
     bar.querySelector('button').onclick=function(){ tapisTag(''); }; f.insertBefore(bar,f.firstChild); bar.scrollIntoView({block:'nearest'}); }
   $('feed').addEventListener('click',function(e){ var h=e.target.closest('[data-tag]'); if(h) tapisTag(h.dataset.tag); });
+  $('vidGo').onclick=function(){ $('vidTip').open=false; $('cText').focus(); };
+  setTimeout(function(){ if(window.MRKLembut) $('vidHook').textContent=MRKLembut.pick('vid-h',['Ada video kedai sedap yang jiran patut tengok? 🎬','Jumpa video yang buat lapar? Kongsi dengan jiran 🤤','Kedai kegemaran anda ada video? Jom bantu mereka dikenali 🤍']); },1200);
   function postHtml(p){
     var pf=p.r==='admin'?'<b class="nm">'+esc(p.n)+'</b>':'<button class="nm" type="button" data-prof="'+esc(p.uid)+'">'+esc(p.n)+'</button>';
     return '<article class="card post" data-id="'+esc(p.id)+'"><div class="hd"><div class="av '+esc(p.r)+'">'+ini(p.n)+'</div><div style="flex:1;min-width:0">'+pf+'<span class="tag">'+esc(ROLE[p.r]||'')+'</span>'+(p.kind!=='umum'?'<span class="tag '+esc(p.kind)+'">'+esc(ST.kinds[p.kind]||p.kind)+'</span>':'')
