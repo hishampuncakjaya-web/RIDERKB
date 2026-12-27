@@ -102,7 +102,9 @@
     + '.mrp-sd label{display:block;font-weight:800;font-size:12.5px;margin:10px 0 6px;color:#5b6479}.mrp-sd input,.mrp-sd select,.mrp-sd textarea{width:100%;box-sizing:border-box;border:1.5px solid #e6e8ee;border-radius:14px;padding:11px 12px;font:inherit;font-size:15px;background:#fafbfc;color:#0F1B3D}.mrp-sd input:focus,.mrp-sd select:focus,.mrp-sd textarea:focus{outline:0;border-color:#E8333F;background:#fff}'
     + '.mrp-sd textarea{min-height:170px;resize:vertical;line-height:1.5}.mrp-sd .mrp-pl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mrp-sd .mrp-pl button{border:1.5px solid #e6e8ee;background:#fff;border-radius:12px;padding:9px 2px;font-weight:800;font-size:12px;color:#0F1B3D;cursor:pointer}.mrp-sd .mrp-pl button.on{border-color:#C8102E;background:#FFF1EE;color:#C8102E}'
     + '.mrp-btn{width:100%;margin-top:10px;border:0;border-radius:14px;padding:13px;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(135deg,#E8333F,#9B0D1B);cursor:pointer;box-shadow:0 6px 14px rgba(200,16,46,.22)}.mrp-btn.navy{background:linear-gradient(135deg,#0F1B3D,#2B3C7A);box-shadow:0 6px 14px rgba(15,27,61,.25)}'
-    + 'body:has(.mrp-ov) .mrp-fab{display:none}'
+    + 'body:has(.mrp-ov) .mrp-fab{display:none}.mrp-fab.mrp-sorok{display:none!important}'
+    + '.mrp-fab.mrp-prof{background:linear-gradient(135deg,#FFD9C9,#E8333F)}.mrp-fab.mrp-prof>svg{border-radius:50%;pointer-events:none}'
+    + '.mrp-hero .mrp-pf{height:150px;width:110px;margin:0 auto}.mrp-m .mrp-pf{height:74px;width:54px;margin-bottom:4px}.mrp-sorokbtn{display:block;margin:12px auto 0;background:none;border:0;color:#5b6479;text-decoration:underline;font:700 12.5px system-ui;cursor:pointer}'
     + '.mrp-btn.alt{background:#fff;color:#7A0A16;border:1.5px solid #F5CBAE;box-shadow:none}.mrp-btn:disabled{opacity:.55}.mrp-sd .mrp-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mrp-sd .mrp-acts .mrp-btn{font-size:14px;padding:11px 6px}.mrp-sd .mrp-msg{font-size:13px;color:#5b6479;margin-top:8px;min-height:0}.mrp-sd .mrp-msg:empty{display:none}'
     + '.mrp-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mrp-chips button{border:1px solid #F5CBAE;background:#FDECEE;color:#3b2a00;border-radius:999px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}'
     + '.mrp-in{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #eceff4}.mrp-in input{flex:1;border:1px solid #dfe3ea;border-radius:14px;padding:12px;font:inherit;font-size:15px;min-width:0}'
@@ -478,40 +480,44 @@
     vendor: ['Beri idea promosi minggu ini', 'Tulis kapsyen TikTok untuk kedai saya', 'Cadangkan menu baharu', 'Analisis jualan 30 hari saya'],
     admin: ['Draf pengumuman kepada Rider', 'Ringkaskan polisi pengeluaran', 'Idea kempen pelanggan baharu']
   };
+  function sorok() { try { return localStorage.getItem('mrp_fab_sorok') === '1'; } catch (e) { return false; } }
+  function prof(pose) { return g.MRKProf ? '<div class="mrp-pf">' + g.MRKProf.svg(pose) + '</div>' : '<img src="' + MASCOT + '" alt="Maskot MYRIDERKU">'; }
   function ai(role) {
     role = QUICK[role] ? role : 'customer';
     var KEY = 'mrp_ai_' + role, hist = [];
     try { hist = JSON.parse(sessionStorage.getItem(KEY) || '[]').slice(-12); } catch (e) { hist = []; }
     var foot = '<div class="mrp-in"><input id="mrpQ" maxlength="600" placeholder="Tanya MYRIDERKU AI…" autocomplete="off" disabled><button type="button" id="mrpGo" aria-label="Hantar" disabled>' + I('send', 20) + '</button></div>';
-    var s = sheet('MYRIDERKU AI', '<div id="mrpAi"><div class="mrp-hero"><img src="' + MASCOT + '" alt="Maskot MYRIDERKU"></div><div class="mrp-note" style="text-align:center">Menyemak status…</div></div>', { mascot: false, foot: foot });
+    var s = sheet('MYRIDERKU AI', '<div id="mrpAi"><div class="mrp-hero">' + prof('biasa') + '</div><div class="mrp-note" style="text-align:center">Menyemak status…</div></div>', { mascot: false, foot: foot });
     var box = s.bd.querySelector('#mrpAi'), q = s.el.querySelector('#mrpQ'), go = s.el.querySelector('#mrpGo'), remain = null;
+    var gaya = 'lambai';
     var draw = function () {
-      box.innerHTML = '<div class="mrp-hero"><img src="' + MASCOT + '" alt="Maskot MYRIDERKU" style="width:84px;height:84px"><div style="font-weight:900;margin-top:4px">Hai! Saya MYRIDERKU AI.</div><div class="mrp-note">Pembantu pintar anda. Jawapan AI mungkin tidak tepat — untuk hal bayaran dan polisi, rujuk Pasukan MYRIDERKU.</div></div>'
+      box.innerHTML = '<div class="mrp-hero">' + prof(gaya) + '<div style="font-weight:900;margin-top:4px">Hai! Saya Profesor MYRIDERKU.</div><div class="mrp-note">Tanya Profesor, kita cari jawapannya sama-sama 🤍 Jawapan AI mungkin tidak tepat — untuk hal bayaran dan polisi, rujuk Pasukan MYRIDERKU.</div></div>'
         + '<div class="mrp-chips"><button type="button" data-st="1" style="background:#0F1B3D;color:#fff;border-color:#0F1B3D">✨ Studio Promosi</button>' + QUICK[role].map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>'
-        + '<div class="mrp-chat">' + hist.map(function (m) { return '<div class="mrp-m ' + (m.r === 'u' ? 'u' : 'a') + '">' + esc(m.t) + '</div>'; }).join('') + '</div>'
-        + (remain != null ? '<div class="mrp-note" style="text-align:center;margin-top:8px">Baki soalan hari ini: ' + remain + '</div>' : '');
+        + '<div class="mrp-chat">' + hist.map(function (m, i) { return '<div class="mrp-m ' + (m.r === 'u' ? 'u' : 'a') + '">' + (gaya === 'angguk' && i === hist.length - 1 && g.MRKProf ? prof('angguk') : '') + esc(m.t) + '</div>'; }).join('') + '</div>'
+        + (remain != null ? '<div class="mrp-note" style="text-align:center;margin-top:8px">Baki soalan hari ini: ' + remain + '</div>' : '')
+        + (d.querySelector('.mrp-fab') ? '<button type="button" class="mrp-sorokbtn">' + (sorok() ? 'Tunjuk butang Profesor' : 'Sorok butang Profesor (masih ada dalam menu ☰)') + '</button>' : '');
       s.bd.scrollTop = s.bd.scrollHeight;
     };
     var ask = function (text) {
       text = String(text || '').trim(); if (text.length < 2 || go.disabled) return;
       var prev = hist.slice(-6);
-      hist.push({ r: 'u', t: text }); draw();
-      var wait = d.createElement('div'); wait.className = 'mrp-m a'; wait.textContent = 'Sedang berfikir…'; box.querySelector('.mrp-chat').appendChild(wait); s.bd.scrollTop = s.bd.scrollHeight;
+      gaya = 'biasa'; hist.push({ r: 'u', t: text }); draw();
+      var wait = d.createElement('div'); wait.className = 'mrp-m a'; wait.innerHTML = (g.MRKProf ? prof('fikir') : '') + 'Sedang berfikir…'; box.querySelector('.mrp-chat').appendChild(wait); s.bd.scrollTop = s.bd.scrollHeight;
       q.value = ''; go.disabled = true;
       api().aiAsk(role, text, prev).then(function (r) {
-        hist.push({ r: 'a', t: r.data.answer }); remain = r.data.remaining;
-      }).catch(function (e) { hist.push({ r: 'a', t: '⚠️ ' + errMsg(e) }); }).then(function () {
+        hist.push({ r: 'a', t: r.data.answer }); remain = r.data.remaining; gaya = 'angguk';
+      }).catch(function (e) { gaya = 'biasa'; hist.push({ r: 'a', t: '⚠️ ' + errMsg(e) }); }).then(function () {
         try { sessionStorage.setItem(KEY, JSON.stringify(hist.slice(-12))); } catch (e) {}
         go.disabled = false; draw(); q.focus();
       });
     };
-    box.addEventListener('click', function (e) { var b = e.target.closest('.mrp-chips button'); if (!b) return; if (b.dataset.st) { s.close(); studio({ role: role }); return; } ask(b.textContent); });
+    box.addEventListener('click', function (e) { var z = e.target.closest('.mrp-sorokbtn'); if (z) { var h = !sorok(); try { localStorage.setItem('mrp_fab_sorok', h ? '1' : '0'); } catch (x) {} var f = d.querySelector('.mrp-fab'); if (f) f.classList.toggle('mrp-sorok', h); draw(); return; } var b = e.target.closest('.mrp-chips button'); if (!b) return; if (b.dataset.st) { s.close(); studio({ role: role }); return; } ask(b.textContent); });
     go.onclick = function () { ask(q.value); };
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') ask(q.value); });
     api().aiStatus(role).then(function (r) {
       var x = r.data;
       if (!x.active) {
-        box.innerHTML = '<div class="mrp-hero"><img src="' + MASCOT + '" alt="Maskot MYRIDERKU"></div><div class="mrp-c" style="text-align:center"><span class="mrp-pill">BELUM AKTIF</span><div style="font-weight:900;margin:10px 0 4px">MYRIDERKU AI</div><div class="mrp-note">' + esc(x.msg || 'MYRIDERKU AI belum diaktifkan.') + '</div></div>'
+        box.innerHTML = '<div class="mrp-hero">' + prof('biasa') + '</div><div class="mrp-c" style="text-align:center"><span class="mrp-pill">BELUM AKTIF</span><div style="font-weight:900;margin:10px 0 4px">MYRIDERKU AI</div><div class="mrp-note">' + esc(x.msg || 'MYRIDERKU AI belum diaktifkan.') + '</div></div>'
           + '<div class="mrp-c mrp-note">Apabila diaktifkan, MYRIDERKU AI boleh membantu: ' + (role === 'vendor' ? 'idea promosi, kapsyen media sosial, cadangan menu dan analisis jualan kedai anda.' : role === 'rider' ? 'tips kerja, keselamatan, penerangan Mata Prestasi dan bantuan aplikasi.' : 'cara menempah, membeli di kedai, menjejak pesanan dan bantuan aplikasi.') + '</div>';
         return;
       }
@@ -898,7 +904,10 @@
     var KEY = 'mrp_fab_ok_' + role, tries = 0;
     var show = function () {
       var b = d.createElement('button'); b.type = 'button'; b.className = 'mrp-fab'; b.setAttribute('aria-label', 'Buka MYRIDERKU AI');
-      b.innerHTML = '<img src="' + MASCOT + '" alt=""><span>AI</span>';
+      if (g.MRKProf) { b.className = 'mrp-fab mrp-prof pf-jalan'; b.innerHTML = g.MRKProf.svg('lambai', true) + '<span>AI</span>';
+        setTimeout(function () { b.classList.remove('pf-jalan'); b.innerHTML = g.MRKProf.svg('biasa', true) + '<span>AI</span>'; }, 3500);
+      } else b.innerHTML = '<img src="' + MASCOT + '" alt=""><span>AI</span>';
+      if (sorok()) b.classList.add('mrp-sorok');
       /* Boleh diseret ke mana-mana; melekat ke tepi kiri/kanan; kedudukan diingati; elak menutup butang lain secara automatik. */
       var PK = 'mrp_fab_p_' + role, W = function () { return g.innerWidth || 390; }, H = function () { return g.innerHeight || 700; };
       var pos = null; try { pos = JSON.parse(localStorage.getItem(PK) || 'null'); } catch (x) {}
