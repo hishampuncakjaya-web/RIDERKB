@@ -130,3 +130,11 @@ test('SMS: satu SMS (≤ 160, tanpa emoji), tiada pautan / nombor; penyemak betu
   semua.forEach(t => { const x = semakSms(t); A.deepEqual([x.bil, x.emoji, x.sekat.length], [1, false, 0], t + ' ' + t.length); A.match(t, /ramai|kita semua|sesiapa pun/i, t); A.match(t, /MYRIDERKU/); A.doesNotMatch(t, /komisen|RM\d|undefined/); });
   A.deepEqual(semakSms('Jom myriderku.com').sekat, ['pautan']); A.deepEqual(semakSms('Call 011-3990 0099').sekat, ['nombor telefon']); ['0123456789','+60123456789','09-7441234','012 345 6789'].forEach(n => A.equal(semakSms('Call ' + n).sekat.length, 1, n)); A.equal(semakSms('Hai 🤍 ' + 'a'.repeat(70)).bil, 2); A.equal(semakSms('a'.repeat(161)).bil, 2);
 });
+test('E-mel: tajuk, tandatangan, surat berita ada cara berhenti', () => {
+  const { MESSENGER, KAPSYEN, EMEL, buat } = g.MRKFbKomen;
+  const sah = t => { const j = t.match(/^Tajuk: (.+)\n\n/); A.ok(j && j[1].length <= 60, t); A.match(t, /Pasukan MYRIDERKU/); A.match(t, /ramai|kita semua|sesiapa pun/i, t); A.doesNotMatch(t, /undefined|komen|mesej ini|komisen|RM\s?\d/i, t); (t.match(/myriderku\.com\/([\w-]+\.html)/g) || []).forEach(u => A.ok(fs.existsSync(R + '/' + u.split('/')[1]), u)); };
+  for (let i = 0; i < 40; i++) {
+    Object.keys(MESSENGER).forEach(k => sah(buat(k, 'Ali', 'J'))); Object.keys(EMEL).forEach(k => sah(buat(k, '', 'O')));
+    Object.keys(KAPSYEN).forEach(k => { const t = buat(k, 'Ali', 'K'); sah(t); A.match(t, /BERHENTI/); A.doesNotMatch(t, /Ali/); });
+  }
+});
