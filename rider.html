@@ -196,7 +196,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=114-nav"></script><script src="mrk-rider-nav.js?v=2"></script>
+<script src="common.js?v=114-nav"></script><script src="mrk-rider-nav.js?v=2"></script><script src="mrk-rider-semak.js?v=1"></script>
 <script src="mrk-sound.js?v=3"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script src="map-controls.js?v=90"></script>
@@ -494,7 +494,7 @@ function riderEarningsRows(o){
 }
 /* 🧾 Senarai barang pesanan kedai (nama & bilangan sahaja, tiada harga) supaya tiada barang tertinggal. */
 const mkList=o=>{ const a=Object.values(o.mkItems||{}).filter(x=>x&&x.n); if(!a.length) return ''; const n=a.reduce((t,x)=>t+(+x.q||0),0);
-  return `<div style="margin:8px 0;padding:11px;border-radius:12px;background:#FFF8E6;border:1px solid #F5DFA0;color:#3a2a12"><b>🧾 ${n} barang untuk dibawa</b>${a.map(x=>`<div style="display:flex;gap:10px;padding:3px 0;font-weight:700"><span style="min-width:34px">${+x.q||0} ×</span><span>${esc(x.n)}</span></div>`).join('')}${o.marketplace&&o.marketplace.parts>1?'<small>Senarai keseluruhan pesanan — dikongsi beberapa rider.</small>':'<small>Kira dahulu sebelum tinggalkan kedai 🤍</small>'}</div>`; };
+  return `<div style="margin:8px 0;padding:11px;border-radius:12px;background:#FFF8E6;border:1px solid #F5DFA0;color:#3a2a12"><b>🧾 ${n} barang untuk dibawa</b>${window.MRKSemak?MRKSemak.senarai(o,o.status==='diterima'):a.map(x=>`<div style="display:flex;gap:10px;padding:3px 0;font-weight:700"><span style="min-width:34px">${+x.q||0} ×</span><span>${esc(x.n)}</span></div>`).join('')}${o.marketplace&&o.marketplace.parts>1?'<small>Senarai keseluruhan pesanan — dikongsi beberapa rider.</small>':(o.status==='diterima'?'<small>Tanda setiap barang sebelum tinggalkan kedai 🤍</small>':'')}</div>`; };
 const RST={baru:'Baru',diterima:'Ke kedai',diambil:'Dalam penghantaran',selesai:'Selesai',batal:'Dibatalkan'};
 function card(o){
   const ok=eligible(o), C=contacts[o.k]||{}, ph=RKB.phoneOf(o,C), rv=C.recv||o.recv||'';
@@ -573,6 +573,7 @@ $('#list').onclick=async e=>{
   if(a==='tbResit'){ const o=orders[k]||{}; const v=prompt('Jumlah resit (RM)? Had belanja pelanggan: RM'+(+(o.tb&&o.tb.had||0)).toFixed(2),''); if(v==null) return; const rmv=+String(v).replace(',','.');
     if(!(rmv>0)) return toast('Jumlah tidak sah.'); if(o.tb&&rmv>o.tb.had) return toast('Melebihi had belanja. Hubungi pelanggan dahulu.'); tbK=k; tbRM=rmv; $('#tbIn').value=''; $('#tbIn').click(); return }
   if(a==='kodD'){ const c=prompt('Masukkan kod serahan 4 digit daripada pelanggan (minta selepas barang diserahkan):',''); if(c==null) return; try{ await MYRIDERKU_V81.bukti('kod_sah',{orderId:k,kod:c}); toast('🔐 Kod sah. Tekan "Hantar selesai" ✅'); render() }catch(err){ toast(err.message||'Kod gagal disahkan') } return }
+  if(a==='diambil'&&window.MRKSemak&&orders[k]){ const n=MRKSemak.baki(orders[k]); if(n&&!confirm(n+' barang belum ditanda. Dah semak dengan kedai dan mahu teruskan?')) return }
   if(a==='arrive'||a==='arriveD'||a==='proofP'||a==='proofD'){
     if(a==='arriveD'){ const fd=tooFar(orders[k]||{pick:{},drop:{lat:0,lng:0}}); if(fd!=null){ toast('Anda masih '+fd+' m dari lokasi hantar (had '+dropR()+' m). Dekati lokasi dulu 📍'); return } }
     const drop=(a==='arriveD'||a==='proofD'); proofK=k; proofT=drop?'D':'P'; $('#proofIn').value=''; $('#proofIn').click();   // kamera terus dibuka
@@ -753,7 +754,7 @@ $('#prof').onclick=async e=>{ e.preventDefault();
 };
 let tbK=null, tbRM=0;
 $('#tbIn').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f||!tbK) return; try{ const d=await RKB.compressImg(f,1080,.7); await MYRIDERKU_V81.tolong('resit',{orderId:tbK,jumlah:tbRM,img:d}); toast('🧾 Resit dihantar. Pelanggan dimaklumkan.'); }catch(err){ toast('Gagal: '+(err.message||err.code)) } tbK=null; if(typeof render==='function') render() };
-$('#proofIn').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f||!proofK) return; try{ const d=await RKB.compressImg(f,720,.6), P=proofT==='P'; await MYRIDERKU_V81.riderSaveProof(proofK,P?'pickup':'drop',d); toast(P?'📷 Gambar barang disimpan. Tekan \"Barang dah diambil\" ✅':'📷 Bukti hantar disimpan. Tekan \"Hantar selesai\" ✅'); render() }catch(err){ toast('Gagal simpan gambar: '+(err.code||err.message||'cuba lagi')) } };
+$('#proofIn').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f||!proofK) return; try{ const d=await RKB.compressImg(f,720,.6), P=proofT==='P', k=proofK; if(window.MRKSemak){ const v=await MRKSemak.gambar(d,proofT); if(v==='semula'){ $('#proofIn').value=''; $('#proofIn').click(); return } if(!v) return } await MYRIDERKU_V81.riderSaveProof(k,P?'pickup':'drop',d); toast(P?'📷 Gambar barang disimpan. Tekan \"Barang dah diambil\" ✅':'📷 Bukti hantar disimpan. Tekan \"Hantar selesai\" ✅'); render() }catch(err){ toast('Gagal simpan gambar: '+(err.code||err.message||'cuba lagi')) } };
 function push(p){
   const now=Date.now(); if(now-lastPush<4000) return; lastPush=now;
   const loc={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),t:now,spd}, up={};
