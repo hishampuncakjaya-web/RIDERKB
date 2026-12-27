@@ -124,3 +124,42 @@
   if (d.body) mula(); else d.addEventListener('DOMContentLoaded', mula);
   g.MRKLembut = { lembut: lembut, pick: pick };
 })(window, document);
+
+/* 📍 Bantuan kebenaran: bila lokasi / notifikasi ditolak atau disekat (cth. bulatan app lain terapung di Android),
+   papar satu kad panduan — sekali setiap sesi, hanya pada saat ia berlaku. Tiada data dihantar; fungsi asal tidak diubah. */
+(function (g, d) {
+  if (g.__mrkIzin) return; g.__mrkIzin = 1;
+  if (!/android/i.test(navigator.userAgent || '')) return;
+  function en() { try { return localStorage.getItem('mrk_lang') === 'en'; } catch (_) { return false; } }
+  function pilih(k, a) { return g.MRKLembut ? g.MRKLembut.pick(k, a) : a[0]; }
+  function kad(apa) {
+    try { if (sessionStorage.getItem('mrk_izin')) return; sessionStorage.setItem('mrk_izin', '1'); } catch (_) {}
+    if (!d.body) return;
+    var E = en(), lok = apa === 'lokasi';
+    var T = E ? {
+      h: pilih('izin-en', [lok ? 'Location won’t turn on? 🤍' : 'Notifications won’t turn on? 🤍', 'Can’t tap “Allow”? 🤍']),
+      p: 'Your phone may be blocking the permission because another app is floating on top of the screen. Without it we can’t find you or keep you posted. Many people run into this, it isn’t your fault.',
+      s: ['Drag any floating bubble (chat head, rider app, screen filter) down to ✕.', 'Tap “Try again”, then choose <b>Allow</b>.', 'Still blocked? Tap the icon left of the address → <b>Permissions</b> → allow ' + (lok ? 'Location' : 'Notifications') + '.'],
+      y: 'Try again', n: 'Later'
+    } : {
+      h: pilih('izin', [lok ? 'Lokasi tak mahu hidup? 🤍' : 'Notifikasi tak mahu hidup? 🤍', 'Butang “Benarkan” tak boleh ditekan? 🤍', 'Tersekat masa minta kebenaran? 🤍']),
+      p: 'Selalunya sebab ada app lain terapung di atas skrin, jadi telefon menyekat kebenaran. Tanpa ' + (lok ? 'lokasi, rider susah cari anda' : 'notifikasi, berita pesanan boleh terlepas') + '. Ramai pernah kena, bukan salah anda.',
+      s: ['Tarik bulatan terapung (chat head, app rider, penapis skrin) ke bawah, ke tanda ✕.', 'Tekan “Cuba lagi”, kemudian pilih <b>Benarkan</b>.', 'Masih tersekat? Tekan ikon di kiri alamat → <b>Kebenaran</b> → benarkan ' + (lok ? 'Lokasi' : 'Notifikasi') + '.'],
+      y: 'Cuba lagi', n: 'Nanti dahulu'
+    };
+    var w = d.createElement('div'); w.id = 'mrkIzin'; w.setAttribute('role', 'dialog');
+    w.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:100000;max-width:460px;margin:0 auto;background:#fff;color:#2b1016;border:1.5px solid #f3c3b5;border-radius:18px;padding:16px;box-shadow:0 12px 40px #0006;font:14.5px/1.45 system-ui,sans-serif;max-height:80vh;overflow:auto';
+    w.innerHTML = '<b style="font-size:17px;display:block;margin-bottom:6px">' + T.h + '</b><div>' + T.p + '</div><ol style="margin:10px 0;padding-left:20px">' + T.s.map(function (x) { return '<li style="margin-bottom:5px">' + x + '</li>'; }).join('') + '</ol>'
+      + '<div style="display:flex;gap:8px"><button type="button" data-y style="flex:1;min-height:46px;border:0;border-radius:12px;background:#D3122A;color:#fff;font-weight:800;font-size:15px">' + T.y + '</button><button type="button" data-n style="min-height:46px;border:1px solid #ddd;border-radius:12px;background:#fff;color:#444;padding:0 14px">' + T.n + '</button></div>';
+    w.querySelector('[data-n]').onclick = function () { w.remove(); };
+    w.querySelector('[data-y]').onclick = function () { try { sessionStorage.removeItem('mrk_izin'); } catch (_) {} location.reload(); };
+    d.body.appendChild(w);
+  }
+  var geo = navigator.geolocation;
+  if (geo) ['getCurrentPosition', 'watchPosition'].forEach(function (n) {
+    var asal = geo[n]; if (!asal) return;
+    try { geo[n] = function (ok, gagal, opt) { return asal.call(geo, ok, function (err) { if (err && err.code === 1) kad('lokasi'); if (gagal) gagal(err); }, opt); }; } catch (_) {}
+  });
+  var N = g.Notification;
+  if (N && N.requestPermission) { var mohon = N.requestPermission; try { N.requestPermission = function (cb) { return Promise.resolve(mohon.call(N)).then(function (r) { if (r !== 'granted') kad('notifikasi'); if (cb) cb(r); return r; }); }; } catch (_) {} }
+})(window, document);
