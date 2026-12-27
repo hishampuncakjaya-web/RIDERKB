@@ -533,6 +533,7 @@ exports.riderCashIssue = onCall({ region: REGION }, async (req) => {
   const r = (await db.ref('riders/' + uid).once('value')).val() || {};
   await db.ref('reports').push({ t: Date.now(), type: 'nopay', from: 'rider', uid, orderId, ref: String(snap.ref || ''), name: String(r.name || '').slice(0, 80), phone: String(r.phone || '').slice(0, 24),
     msg: 'Pelanggan tidak bayar tunai RM' + cashDue(snap).toFixed(2) + (note ? ' — ' + note : ''), loc });
+  await push.toAdmins({ title: '💵 Pelanggan belum bayar tunai', body: 'Pesanan ' + String(snap.ref || orderId).slice(0, 30) + ': Rider perlukan bantuan' + (note ? ' — ' + note.slice(0, 120) : '') + '.', url: 'admin.html?tab=order', tag: 'nopay-' + orderId, utama: true }, 'nopay').catch(() => {});
   await percayaApi.dariNoPay(orderId, snap, uid, note).catch((e) => console.error('percaya nopay', orderId, e));   /* 🛡️ masuk semakan Skor Kepercayaan (perlu disahkan Admin) */
   return { ok: true };
 });
@@ -609,6 +610,7 @@ exports.customerConfirmReceipt = onCall({ region: REGION }, async (req) => {
       name: String(tx.snapshot.val().name || ''),
       msg: 'BELUM TERIMA: ' + message, status: 'baru', createdAt: Date.now()
     });
+    await push.toAdmins({ title: '📦 Pelanggan lapor belum terima', body: 'Pesanan ' + String(tx.snapshot.val().ref || orderId).slice(0, 30) + ': ' + message.slice(0, 140), url: 'admin.html', tag: 'belum-' + orderId, utama: true }, 'laporan').catch(() => {});
   }
   return { ok: true, orderId, value };
 });
@@ -1066,7 +1068,7 @@ async function afterBatal(id) {   // selepas batal sistem/WhatsApp: tarik tawara
 const operasi = require("./operasi")(db, { feat, isAdmin, onBatal: afterBatal, sebelum: () => tjd.aktifkan(),
   amaranAdmin: async (id, o, minit, dibatal) => {   // 🚨 kepada Admin: push + WhatsApp pemilik (percuma dalam tetingkap 24 jam)
     const ref = String(o.ref || id).slice(0, 30), t = dibatal ? "🚫 " + ref + " dibatal auto (tiada Rider " + minit + " minit). Pelanggan telah dimaklumkan." : "🚨 " + ref + " belum diterima Rider (" + minit + " minit). Tugaskan Rider, lanjutkan atau batal.";
-    await Promise.all([push.toAdmins({ title: dibatal ? "🚫 Pesanan dibatal auto" : "🚨 Pesanan tanpa Rider", body: t, url: "admin-ciri.html#ptrCard", tag: "ptr-" + id }, "ptr").catch(() => {}), wabot.amaran(t + " Admin → Kunci Ciri → Pesanan Tanpa Rider.").catch(() => {})]);
+    await Promise.all([push.toAdmins({ title: dibatal ? "🚫 Pesanan dibatal auto" : "🚨 Pesanan tanpa Rider", body: t, url: "admin-ciri.html#ptrCard", tag: "ptr-" + id, wa: false }, "ptr").catch(() => {}), wabot.amaran(t + " Admin → Kunci Ciri → Pesanan Tanpa Rider.").catch(() => {})]);
   },
   tawarSemula: async (id, o) => {   // 🔁 minit ke-15: tawar semula kepada Rider online + push kepada Rider diluluskan yang offline (≤ 40, dalam 25 km)
     await dispatchApi.offer(id, o).catch(() => {});
@@ -1095,7 +1097,7 @@ const tjd = require("./tempahjadual")(db, { feat, isAdmin, jam: () => operasi.ja
   ingat: async (id, o, bila) => {   // ⏰ 60 minit sebelum: Admin + Rider bertugas
     const t = "📅 Tempahan berjadual " + String(o.ref || id).slice(0, 30) + " · " + bila + (o.km ? " · " + Number(o.km).toFixed(1) + " km" : "");
     const B = (await db.ref("wa/rider").once("value")).val() || {};
-    await Promise.all([push.toAdmins({ title: "📅 Tempahan berjadual 1 jam lagi", body: t, url: "admin-ciri.html#tjCard", tag: "tj-" + id }, "ptr").catch(() => {}),
+    await Promise.all([push.toAdmins({ title: "📅 Tempahan berjadual 1 jam lagi", body: t, url: "admin-ciri.html#tjCard", tag: "tj-" + id, wa: false }, "ptr").catch(() => {}),
       wabot.amaran(t + ". Pastikan ada Rider bertugas.").catch(() => {}),
       wabot.amaranRider(Object.keys(B), "📅 *Tempahan berjadual 1 jam lagi*\n" + t + "\nPastikan anda *Online* untuk menerimanya:").catch(() => {})]);
   },
@@ -1184,6 +1186,8 @@ const untukM = require("./untuk")(db, requireAuth, isAdmin, { feat, push });
 exports.untukAnda = onCall({ region: REGION }, untukM.api.untukAnda);
 /* 📅 Peringatan Penting + 🤲 doa (ingat.js) — suis peringatanPenting, lalai MATI. Tiada wang. */
 const wabot = require("./wabot")(db, { feat, isAdmin, operasi, onBatal: afterBatal });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
+push.setWa((m) => wabot.amaran('*' + m.title + '*\n' + (m.body || '') + (m.tambah ? '\n' + m.tambah : ''), { url: m.url, utama: m.utama === true }));   // 🔔 semua notis Admin turut ke WhatsApp pemilik (suis waPlus)
+exports.sosRider = onCall({ region: REGION }, require("./sos")(db, requireAuth, { push }));   // 🆘
 exports.waHook = onRequest({ region: REGION }, wabot.hook);
 exports.waPeti = onCall({ region: REGION }, wabot.api);
 exports.jemputDekat = onCall({ region: REGION }, require("./jemputdekat")(db, { feat, isAdmin }).api);   /* 🏪 Jemput Kedai Berhampiran (OpenStreetMap, suis jemputDekat, lalai MATI) */
@@ -1194,13 +1198,14 @@ exports.peringatan = onCall({ region: REGION }, ingat.api);
 /* 🌅 Peringatan pagi Rider (suis riderBertugas): push kepada semua Rider diluluskan pada awal waktu operasi — taip ON di WhatsApp & tekan Online. */
 exports.jadualAktif = onSchedule({ schedule: "*/5 7-19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION }, async () => { await tjd.aktifkan(true); });   // 📅 pengaktifan tempahan berjadual (cron-job.org setiap 5 minit)
 exports.riderPagi = onSchedule({ schedule: "53 6 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION }, async () => {
+  await wabot.jagaTetingkap(push).catch((e) => console.error("jagaTetingkap", e));   // 💬 kekalkan amaran WhatsApp Admin
   if (!(await feat.isOn("riderBertugas"))) return null;
   const R = (await db.ref("riders").once("value")).val() || {};
   const ids = Object.keys(R).filter((u) => R[u] && R[u].approved === true && R[u].suspended !== true).slice(0, 500);
   await Promise.all(ids.map((u) => push.toUser(u, ["rider"], { title: "🌅 Selamat pagi Rider MYRIDERKU!", body: "Taip ON di WhatsApp MYRIDERKU & tekan Online dalam app untuk mula terima job hari ini.", url: "rider.html", tag: "pagi" }).catch(() => {})));
   return null;
 });
-exports.operasiSapu = onSchedule({ schedule: "31 19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await operasi.sapu(true); try { await posApi.sapu(); } catch (e) { console.error("posSapu", e); } });   // 🚫 sapuan harian selepas tutup (sandaran kepada sapuan malas)
+exports.operasiSapu = onSchedule({ schedule: "31 19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await wabot.jagaTetingkap(push).catch((e) => console.error("jagaTetingkap", e)); await operasi.sapu(true); try { await posApi.sapu(); } catch (e) { console.error("posSapu", e); } });   // 🚫 sapuan harian selepas tutup (sandaran kepada sapuan malas)
 exports.ingatHarian = onSchedule({ schedule: "23 8 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await ingat.daily(Date.now()); });
 const ramal = require("./ramal")(db, requireAuth, { feat, push });   /* 📈 Ramalan Sibuk · 🗓️ Pelan Makan */
 exports.ramalanSibuk = onCall({ region: REGION }, ramal.ramalanSibuk);
@@ -1364,6 +1369,7 @@ const safe = (f) => { try { const v = f(); return v === "BELUM_DITETAPKAN" ? "" 
 const bank = require("./bank")(db, requireAuth, isAdmin);
 const payments = require("./payments")(db, requireAuth, isAdmin, {
   bankOf: (uid) => bank.verifiedBank(uid),
+  notisRefund: (payId, ref) => push.toAdmins({ title: '💸 Bayaran perlu dipulangkan', body: 'Pesanan ' + String(ref).slice(0, 40) + ': bayaran lewat atau berganda. Sila pulangkan kepada pelanggan.', url: 'admin-kewangan.html#rfCard', tag: 'rf-' + payId, utama: true }, 'refund'),
   onOrderPaid: (orderId, vendorUid) => k1.releaseExternal(orderId, vendorUid, "billplz"),
   apiKey: () => safe(() => BILLPLZ_API_KEY.value()), xKey: () => safe(() => BILLPLZ_XSIGN_KEY.value()),
   collectionId: () => safe(() => BILLPLZ_COLLECTION_ID.value()), payoutCollectionId: () => safe(() => BILLPLZ_PAYOUT_COLLECTION_ID.value()),
@@ -1427,7 +1433,11 @@ exports.bankGet = onCall({ region: REGION }, bank.bankGet);
 const cabutan = require("./cabutan")(db, requireAuth, isAdmin, { feat, push, bank: { verifiedBank: (u) => bank.verifiedBank(u) }, cld: cldCreds });
 exports.cabutan = onCall({ region: REGION, secrets: ["CLOUDINARY_API_SECRET"], timeoutSeconds: 120 }, cabutan.api.cabutan);
 exports.cabutIngat = onSchedule({ schedule: "*/5 19-21 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await cabutan.ingatkan(); });   // 🔔 Malam Cabutan: peringatan 1 jam & 5 minit (suis cabutanAcara)
-exports.bankSave = onCall({ region: REGION }, bank.bankSave);
+exports.bankSave = onCall({ region: REGION }, async (req) => {
+  const r = await bank.bankSave(req);   // logik bank tidak diubah; notis Admin hanya selepas berjaya, tanpa nombor akaun
+  if (!r.unchanged) await push.toAdmins({ title: '🏦 Maklumat bank menunggu pengesahan', body: 'Seorang pengguna menghantar atau menukar maklumat bank. Jom semak.', url: 'admin-kewangan.html#bkCard', tag: 'adm-bank-' + req.auth.uid }, 'bank').catch(() => {});
+  return r;
+});
 exports.adminBankList = onCall({ region: REGION }, bank.adminBankList);
 exports.adminBankReview = onCall({ region: REGION }, bank.adminBankReview);
 

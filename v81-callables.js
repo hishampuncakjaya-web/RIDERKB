@@ -79,6 +79,7 @@
     adminPerfConfig:['adminPerfConfig',function(p){return p||{}}],
     aiStatus:['aiStatus',function(role){return {role:role||'customer'}}],
     dutaBoard:['dutaBoard',function(){return {}}],
+    sosRider:['sosRider',function(d){return d||{}}],
     waPeti:['waPeti',function(op,d){var o=d||{};o.op=op;return o}],
     jemputDekat:['jemputDekat',function(op,d){var o=d||{};o.op=op;return o}],
     waSambung:['waSambung',function(orderId,w){return {orderId:orderId,w:w}}],

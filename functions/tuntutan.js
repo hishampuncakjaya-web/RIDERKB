@@ -133,6 +133,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       const no = 'TN-' + id.slice(-6).toUpperCase();
       const c = { no, uid, role, cat, orderId: orderId || null, v: (ctx && ctx.v) || null, ctx, text, imgs, status: 'baru', createdAt: now, updatedAt: now };
       await db.ref().update({ ['claims/' + id]: c, ['claimsU/' + uid + '/' + id]: now, ['claimsOpen/' + id]: now, ...(orderId ? { ['claimsO/' + orderId + '_' + uid]: id } : {}) });
+      if (push && push.toAdmins) await push.toAdmins({ title: '📮 Tuntutan baharu ' + no, body: CATS[role][cat] + ': ' + text.slice(0, 140), url: 'admin-tuntutan.html', tag: 'tn-' + id }, 'tuntutan').catch(() => {});
       return { ok: true, id, no, dueAt: now + SLA.baru };
     }
     if (op === 'saya') {

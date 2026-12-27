@@ -183,6 +183,7 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     await db.ref('reports').push({ type: 'refund', from: 'Sistem bayaran', name: cust.name || '', phone: cust.phone || '', ref: (o && o.ref) || p.orderId || '', orderId: p.orderId || null, payId, t: at,
       msg: '💸 ' + LATE_TXT[reason] + ': RM' + amount.toFixed(2) + ' diterima melalui Billplz. Pulangkan kepada pelanggan dan rekod di Admin Kewangan › Bayaran Perlu Dipulangkan.' });
     console.warn('Bayaran perlu dipulangkan', payId, reason);
+    if (secrets.notisRefund) await Promise.resolve().then(() => secrets.notisRefund(payId, (o && o.ref) || p.orderId || payId)).catch(() => {});   // notis Admin sahaja
   }
   async function dropOpen(orderId, payId) {
     if (!orderId) return;

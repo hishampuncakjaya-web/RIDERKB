@@ -76,7 +76,14 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
   }
   const toUser = (uid, roles, msg) => (uid && /^[A-Za-z0-9_-]{1,128}$/.test(uid)) ? toPaths((roles || ROLES).filter((r) => ROLES.includes(r)).map((r) => 'push/u/' + r + '/' + uid), lengkap(msg), uid) : Promise.resolve({ sent: 0 });
   /** Semua Admin yang telah membenarkan notifikasi (push/u/admin/*). capKey berasingan setiap jenis supaya satu jenis tidak menghabiskan had jenis lain. */
+  let waAdmin = null;   // 💬 salinan ke WhatsApp pemilik (wabot.amaran); msg.wa === false = sudah dihantar oleh modul lain
+  const setWa = (f) => { waAdmin = f; };
   async function toAdmins(msg, kind) {
+    const wa = waAdmin && msg.wa !== false ? Promise.race([Promise.resolve().then(() => waAdmin(msg)), new Promise((r) => { const j = setTimeout(() => r(null), 6000); if (j.unref) j.unref(); })]).catch((e) => { console.warn('wa admin', e && e.message); return null; }) : null;
+    const r = await telefonAdmin(msg, kind);
+    return wa ? Object.assign({}, r, { wa: await wa }) : r;
+  }
+  async function telefonAdmin(msg, kind) {
     try { const ids = Object.keys((await db.ref('push/u/admin').once('value')).val() || {}).filter((u) => /^[A-Za-z0-9_-]{1,128}$/.test(u)).slice(0, 20);
       return ids.length ? toPaths(ids.map((u) => 'push/u/admin/' + u), msg, 'adm_' + String(kind || 'x').replace(/[^a-z0-9_]/gi, '').slice(0, 20)) : { sent: 0, skipped: 'no-token' };
     } catch (e) { return { sent: 0, error: String(e && e.message || e) }; }
@@ -91,7 +98,7 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     b = b || {};
     const url = 'customer-track.html?id=' + encodeURIComponent(id), tag = 'ord-' + id;
     const out = [];
-    if (isNew && a.status && !a.marketplace) out.push(toAdmins({ title: '🆕 Pesanan baharu', body: 'Pesanan ' + String(a.ref || id).slice(0, 30) + (a.price ? ' · RM' + (Number(a.price) || 0).toFixed(2) : '') + '. Pantau di Admin.', url: 'admin.html', tag: 'adm-ord-' + id }, 'order'));
+    if (isNew && a.status && !a.marketplace) out.push(toAdmins({ title: '🆕 Pesanan baharu', body: 'Pesanan ' + String(a.ref || id).slice(0, 30) + (a.price ? ' · RM' + (Number(a.price) || 0).toFixed(2) : '') + '. Pantau di Admin.', url: 'admin.html', tag: 'adm-ord-' + id, wa: false }, 'order'));
     if (a.status !== b.status) {
       const LB = require('./lembut'), M = { diterima: LB.m('r_diterima'), diambil: LB.m('r_diambil'), selesai: LB.m('r_selesai'), batal: LB.m('r_batal') };   // 🤍 nada kasih sayang, berubah setiap kali
       if (a.status === 'jadual') M.jadual = ['📅 Tempahan dijadualkan', 'Untuk ' + require('./tempahjadual').label(a.jadualAt) + '. Kami mula carikan Rider 30 minit sebelum masa itu.'];
@@ -202,6 +209,6 @@ module.exports = (db, isAdmin, feat, opts = {}) => {
     return { ok: true, active: await active(), keySet: VAPID.test(String(k || '')), flag: await feat.isOn('pushTelefon'), accounts: counts, today: st || { sent: 0, removed: 0, calls: 0 },
       mine: Object.keys(((u || {}).admin || {})[req.auth.uid] || {}).length };
   };
-  return { api, toUser, toOrder, toAdmins, onOrder, onDispatch, onVorder, active, ready: async () => VAPID.test(String((await val('settings/push/vapidKey')) || '')) };
+  return { api, toUser, toOrder, toAdmins, setWa, onOrder, onDispatch, onVorder, active, ready: async () => VAPID.test(String((await val('settings/push/vapidKey')) || '')) };
 };
 module.exports._setSender = (fn) => { if (process.env.FUNCTIONS_EMULATOR !== 'true') throw new Error('Ujian sahaja'); sender = fn; };

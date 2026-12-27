@@ -82,9 +82,34 @@ module.exports = (db, deps) => {
     return !!(r && r.ok);
   }
   const bertugas = async () => { const B = (await val('wa/rider')) || {}; return Object.values(B).filter((b) => b && nowF() - Number(b.at || 0) <= W24).length; };
-  async function amaran(txt) {
-    if (!(await plus())) return null; const no = await admNo(); if (!no || !(await inWin(sidOf(no)))) return null;
-    return send(no, '🔔 *Amaran MYRIDERKU*\n' + String(txt).slice(0, 900));
+  /* Meta hanya membenarkan mesej percuma dalam 24 jam selepas pemilik menghantar mesej. Di luar tempoh itu amaran DISIMPAN (wa/admQ)
+     dan diberi sekali gus sebaik pemilik taip apa-apa. Had 40 sejam; SOS dan laporan penting (o.utama) tidak dihadkan. */
+  const HAD_ADM = 40, SIMPAN = 30;
+  const simpan = (txt) => db.ref('wa/admQ').transaction((v) => { const L = Array.isArray(v) ? v : Object.values(v || {}); L.push({ at: nowF(), t: String(txt).slice(0, 220) }); return L.slice(-SIMPAN); }).then(() => ({ ok: false, simpan: true })).catch(() => null);
+  const bakiTetingkap = async (no) => W24 - (nowF() - Number((await val('wa/last/' + sidOf(no))) || 0));
+  async function amaran(txt, o) {
+    if (!(await plus())) return null; const no = await admNo(); if (!no) return null;
+    o = o || {}; const baki = await bakiTetingkap(no);
+    if (baki <= 0) return simpan(txt);
+    if (!o.utama) {
+      const hr = Math.floor(nowF() / 3600e3), c = await db.ref('wa/admCap').transaction((v) => (v && v.h === hr ? (v.n >= HAD_ADM ? undefined : { h: hr, n: v.n + 1 }) : { h: hr, n: 1 }));
+      if (!c.committed) return simpan(txt);
+    }
+    const r = await send(no, '🔔 *Amaran MYRIDERKU*\n' + String(txt).slice(0, 900) + (o.url ? '\n👉 ' + (/^https?:/.test(o.url) ? '' : base) + o.url : '') + (baki < 4 * 3600e3 ? '\n\n⏳ Balas *OK* supaya amaran tidak terhenti.' : '')).catch(() => null);
+    return r && r.ok ? r : simpan(txt);
+  }
+  /** Amaran yang tersimpan semasa tetingkap tertutup: ambil & kosongkan (sekali sahaja). */
+  async function ambilSimpanan() {
+    let L = []; await db.ref('wa/admQ').transaction((v) => { L = v ? (Array.isArray(v) ? v : Object.values(v)).filter(Boolean) : []; return null; });
+    return L.length ? '\n\n📥 *Semasa BOSS tiada (' + L.length + '):*\n' + L.map((x) => '• ' + new Date(Number(x.at) + 8 * 3600e3).toISOString().slice(5, 16).replace('T', ' ') + ' ' + String(x.t).replace(/\n+/g, ' ')).join('\n').slice(-3000) : '';
+  }
+  /** Pagi & petang (cron): jika baki tetingkap < 12 jam minta OK; jika sudah tertutup, notis telefon dengan pautan WhatsApp siap. */
+  async function jagaTetingkap(push) {
+    if (!(await on()) || !(await plus())) return null; const no = await admNo(); if (!no) return null;
+    const baki = await bakiTetingkap(no); if (baki >= 12 * 3600e3) return 'cukup';
+    if (baki > 0) { const r = await send(no, require('./lembut').pick(['🤍 Salam BOSS. Balas *OK* supaya semua amaran MYRIDERKU terus sampai di sini.', '🤍 BOSS, sekejap sahaja: balas *OK* supaya tiada hal penting terlepas pandang.', '🤍 Terima kasih menjaga MYRIDERKU hari ini. Balas *OK* untuk sambung amaran 24 jam lagi.'])).catch(() => null); if (r && r.ok) return 'minta'; }
+    await push.toAdmins({ title: '💬 Amaran WhatsApp sedang berehat', body: 'Tekan di sini dan hantar OK supaya hal penting terus sampai ke WhatsApp anda 🤍', url: 'https://wa.me/601139900099?text=OK', tag: 'adm-wa', wa: false }, 'wa');
+    return 'tutup';
   }
   const val = async (p) => (await db.ref(p).once('value')).val();
 
@@ -139,7 +164,11 @@ module.exports = (db, deps) => {
     const isPlus = await plus();
     if (isPlus && waId === await admNo()) {   // pemilik buka tetingkap 24 jam untuk amaran: pengesahan SEKALI sahaja setiap ~20 jam; mesej lain diproses seperti biasa (pemilik boleh uji sebagai customer)
       const aa = await db.ref('wa/admAt').transaction((v) => (v && t - v < 20 * 3600e3 ? undefined : t));
-      if (aa.committed) { if (mode !== 'dengar') await send(waId, '✔ Amaran Admin aktif untuk 24 jam (pesanan baharu & kes perlu keputusan anda). Mesej seterusnya dari nombor ini dilayan seperti customer biasa.'); return 'adm'; }
+      if (aa.committed || /^\s*(ok|okay|okey|aktif)[\s.!👍🤍]*$/iu.test(String((m.text && m.text.body) || ''))) {
+        const smp = await ambilSimpanan();
+        if (mode !== 'dengar' || smp) { const r = await send(waId, '✔ Amaran Admin aktif untuk 24 jam: SOS, pesanan, bayaran, laporan dan semua yang perlukan BOSS.' + smp); if (smp && !(r && r.ok)) await simpan(smp.trim()); }
+        return 'adm';
+      }
     }
     const ref = db.ref('wa/s/' + sid); let s = (await val('wa/s/' + sid)) || {};
     if (s.at && t - s.at > 3 * 3600e3) s = {};   // sesi tamat selepas 3 jam
@@ -345,7 +374,7 @@ module.exports = (db, deps) => {
     if (op === 'senarai') {
       const all = (await val('wa/q')) || {}, last = (await val('wa/last')) || {}, mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas';
       const rows = Object.entries(all).map(([k, q]) => Object.assign({ id: k, link: (q.pk || q.dk) ? linkOf(Object.assign({ id: k }, q)) : null, lastIn: last[q.sid] || null }, q)).sort((a, b) => b.at - a.at).slice(0, 60);
-      return { ok: true, rows, mode, tel: (await val('settings/waBot/tel')) || '', adm: (await val('settings/waBot/adm')) || '', plus: await plus(), on: await on(), ready: !!(env.WA_ACCESS_TOKEN && env.WA_PHONE_NUMBER_ID && env.WA_APP_SECRET && env.WA_VERIFY_TOKEN && !/BELUM|^x$/.test(env.WA_ACCESS_TOKEN)) };
+      return { ok: true, rows, mode, tel: (await val('settings/waBot/tel')) || '', adm: (await val('settings/waBot/adm')) || '', admBaki: await (async () => { const n = await admNo(); return n ? Math.max(0, await bakiTetingkap(n)) : 0; })(), admSimpan: Object.keys((await val('wa/admQ')) || {}).length, plus: await plus(), on: await on(), ready: !!(env.WA_ACCESS_TOKEN && env.WA_PHONE_NUMBER_ID && env.WA_APP_SECRET && env.WA_VERIFY_TOKEN && !/BELUM|^x$/.test(env.WA_ACCESS_TOKEN)) };
     }
     if (op === 'tel') {   // nombor telefon pemilik untuk kes perlu keputusan ('' = tiada; bot guna "admin akan membalas")
       const v = String(d.v || '').replace(/\D/g, '').replace(/^60/, '0');
@@ -356,6 +385,13 @@ module.exports = (db, deps) => {
       const v = String(d.v || '').replace(/\D/g, '').replace(/^60/, '0');
       if (v && !/^0\d{8,10}$/.test(v)) throw new HttpsError('invalid-argument', 'Nombor tidak sah (contoh 0123456789).');
       await db.ref('settings/waBot/adm').set(v || null); return { ok: true };
+    }
+    if (op === 'admUji') {   // butang Uji amaran: laporkan keadaan sebenar
+      if (!(await plus())) return { ok: false, why: 'Suis waPlus masih MATI.' }; const no = await admNo();
+      if (!no) return { ok: false, why: 'Simpan nombor WhatsApp pemilik dahulu.' };
+      if (await bakiTetingkap(no) <= 0) return { ok: false, tutup: true, why: 'Hantar OK dari nombor itu kepada WhatsApp MYRIDERKU dahulu.' };
+      const r = await send(no, '🔔 *Amaran MYRIDERKU*\nIni mesej ujian. Jika BOSS nampak mesej ini, amaran WhatsApp berfungsi 🤍').catch(() => null);
+      return { ok: !!(r && r.ok), why: r && r.ok ? '' : (r && r.why) || 'Meta tidak menerima mesej.' };
     }
     if (op === 'mod') { await db.ref('settings/waBot/mode').set(['balas', 'lokasi'].includes(d.v) ? d.v : 'dengar'); return { ok: true }; }
     const q = id && await val('wa/q/' + id); if (!q) throw new HttpsError('not-found', 'Tiada.');
@@ -453,5 +489,5 @@ module.exports = (db, deps) => {
     return Promise.all(out);
   }
 
-  return { hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder, amaran, amaranRider, bertugas, ingatKyc };
+  return { hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder, amaran, jagaTetingkap, amaranRider, bertugas, ingatKyc };
 };
