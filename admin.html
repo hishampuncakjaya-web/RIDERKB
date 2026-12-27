@@ -233,6 +233,9 @@ function contactBar(phone,email,name,uid,role,st){
   if(email) h.push(`<a class="mk-ct em" href="mailto:${esc(LOW(email))}?subject=${encodeURIComponent('MYRIDERKU')}">✉️ E-mel</a>`);
   return h.length?`<div class="mk-cts">${h.join('')}</div>`:'';
 }
+/* Keadaan Vendor & Pelanggan untuk mesej WhatsApp siap: hanya daripada data yang sudah dimuatkan, tiada tekaan */
+function waStV(u,v){ if(vArch[u]) return 'umum'; if(v.approved===false) return 'vGantung'; if(v.approved!==true) return 'vTunggu'; if(!window.__vsOK) return 'umum'; const s=vshops[u]; return !s?'vProfil':s.open?'vBuka':'vTutup'; }
+function waStC(x){ if(x.status==='blocked') return 'cSekat'; if(!x.name||!x.address) return 'cProfil'; return x.createdAt&&Date.now()-x.createdAt<7*864e5?'cBaru':'cAktif'; }
 function renderV(){
   const isArk=u=>!!vArch[u]; $('#vArkN').textContent=Object.keys(vendors).filter(isArk).length;
   const vq=(($('#vQ')||{}).value||'').trim().toLowerCase(), vf=($('#vF')||{}).value||'';
@@ -242,7 +245,7 @@ function renderV(){
   if($('#vN')) $('#vN').textContent=(vq||vf)?E.length+' daripada '+E0.length+' vendor':E0.length+' vendor';
   $('#vendors').innerHTML=E.length?E.map(([u,v])=>{
     const ok=v.approved===true,sp=v.approved===false,sh=vshops[u],un=vUnpaid(u);
-    return `<article class="admin-rider-card mk-vc"><div class="admin-rider-main"><div class="admin-rider-name">${ok&&sh&&sh.open?'<span class="on-dot"></span>':'<span class="off-dot"></span>'}${esc(UPN(v.shop||v.name||u))}</div><div class="admin-rider-meta">${esc(UPN(v.name||''))}${v.phone?' · '+esc(v.phone):''}${v.email?' · '+esc(LOW(v.email)):''}</div><div class="admin-rider-meta">${ok?'✅ Aktif':sp?'⛔ Digantung':'⏳ Menunggu'}${sh?' · '+(sh.open?'Buka':'Tutup'):' · profil belum lengkap'}${un?' · Bayar vendor '+rm(un.net)+' · Untung platform '+rm(un.plat)+' ('+un.n+' order)':''}</div>${contactBar(v.phone,v.email,v.name||v.shop,u,'vendor')}</div>
+    return `<article class="admin-rider-card mk-vc"><div class="admin-rider-main"><div class="admin-rider-name">${ok&&sh&&sh.open?'<span class="on-dot"></span>':'<span class="off-dot"></span>'}${esc(UPN(v.shop||v.name||u))}</div><div class="admin-rider-meta">${esc(UPN(v.name||''))}${v.phone?' · '+esc(v.phone):''}${v.email?' · '+esc(LOW(v.email)):''}</div><div class="admin-rider-meta">${ok?'✅ Aktif':sp?'⛔ Digantung':'⏳ Menunggu'}${sh?' · '+(sh.open?'Buka':'Tutup'):' · profil belum lengkap'}${un?' · Bayar vendor '+rm(un.net)+' · Untung platform '+rm(un.plat)+' ('+un.n+' order)':''}</div>${contactBar(v.phone,v.email,v.name||v.shop,u,'vendor',waStV(u,v))}</div>
     <div class="admin-rider-actions"><button class="btn gry sm" data-v="ed" data-u="${esc(u)}">✏️ Ubah maklumat</button><button class="btn gry sm" data-v="shop" data-u="${esc(u)}">🏪 Lihat kedai</button><button class="btn gry sm" data-v="kat" data-u="${esc(u)}">🍱 Katering</button>${isArk(u)?`<small class="mut" style="align-self:center">🗄 Diarkib ${vArch[u].at?new Date(vArch[u].at).toLocaleDateString('ms-MY'):''}${vArch[u].reason?' · '+esc(vArch[u].reason):''}</small><button class="btn gry sm" data-v="unark" data-u="${esc(u)}">Pulihkan</button>`:(ok?`<button class="btn gry sm" data-v="pay" data-u="${esc(u)}">💸 Bayar vendor</button><button class="btn gry sm" data-v="rev" data-u="${esc(u)}">⏸ Gantung</button>`:`<button class="btn grn sm" data-v="ok" data-u="${esc(u)}">✅ ${sp?'Aktifkan':'Lulus'}</button>`)+`<button class="btn gry sm" data-v="ark" data-u="${esc(u)}">${v.approved===undefined?'Tolak & arkib':'🗄 Arkib'}</button>`}</div></article>`}).join(''):((vq||vf)?'<div class="mut">Tiada vendor sepadan dengan carian.</div>':showArk?'<div class="mut">Tiada vendor diarkib.</div>':'<div class="mut">Belum ada vendor mendaftar.</div>');
 }
 ['#vQ','#vF'].forEach(x=>{const el=$(x); if(el) el.addEventListener(x==='#vF'?'change':'input',()=>renderV());});
@@ -645,7 +648,7 @@ async function archiveVendor(u,v){
 }
 function listen(){
   db.ref('vendors').on('value',s=>{ const nw=s.val()||{}, n=Object.values(nw).filter(v=>v.approved===undefined).length, o=Object.values(vendors).filter(v=>v.approved===undefined).length; if(started&&n>o&&Object.keys(vendors).length+1>0&&listen._v){RKB.beep({kind:'reg',title:'📝 Vendor baharu',body:'Menunggu kelulusan',tag:'a-reg'});toast('🆕 Vendor baru menunggu kelulusan')} listen._v=true; vendors=nw; renderV(); try{ if(typeof render==='function') render() }catch(_){} },e=>toast('Ralat vendor: '+e.code));
-  db.ref('vshops').on('value',s=>{ vshops=s.val()||{}; renderV() },()=>{});
+  db.ref('vshops').on('value',s=>{ vshops=s.val()||{}; window.__vsOK=true; renderV() },()=>{});
   db.ref('settings/vendorArchive').on('value',s=>{ vArch=s.val()||{}; renderV() },()=>{});
   db.ref('orderContacts').on('value',s=>{ contacts=s.val()||{}; render() },e=>toast('Ralat nombor pelanggan: '+e.code));
   db.ref('orders').orderByChild('createdAt').limitToLast(300).on('value',s=>{
@@ -947,7 +950,7 @@ function renderCustomerAccounts(){
       <b>${customerEsc(x.name?UPN(x.name):"Profil belum lengkap")}</b>
       <span style="font-size:12px;font-weight:700;color:${x.status==="blocked"?"#dc2626":"#16a34a"}">${x.status==="blocked"?"DISEKAT":"AKTIF"}</span>
     </div>
-    <div style="font-size:13px;margin-top:6px">☎ ${customerEsc(x.phone)}<br>Alamat: ${customerEsc(x.address||"Belum diisi")}<br><small class="mut">UID: ${customerEsc(x.uid)}</small></div>${contactBar(x.phone,x.email,x.name,x.uid,'customer')}
+    <div style="font-size:13px;margin-top:6px">☎ ${customerEsc(x.phone)}<br>Alamat: ${customerEsc(x.address||"Belum diisi")}<br><small class="mut">UID: ${customerEsc(x.uid)}</small></div>${contactBar(x.phone,x.email,x.name,x.uid,'customer',waStC(x))}
     ${x.status==="blocked"?`<div style="font-size:12px;color:#dc2626;margin-top:5px">Sebab: ${customerEsc(x.blockReason||"—")}</div>`:""}
     <div class="acts" style="margin-top:9px"><button class="btn gry sm" type="button" data-customer-prof="${customerEsc(x.uid)}">👤 Profil</button>${x.status==="blocked"?`<button class="btn sm" data-customer-unblock="${customerEsc(x.uid)}">Unblock</button>`:`<button class="btn gry sm" data-customer-block="${customerEsc(x.uid)}">Block Customer</button>`}</div>
   </div>`).join("");
@@ -995,7 +998,7 @@ async function customerProfile(uid){
    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👤 ${customerEsc(x.name?UPN(x.name):'Profil belum lengkap')}</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>
    <div class="mut" style="margin:6px 0 8px">${x.status==='blocked'?'⛔ Disekat'+(x.blockReason?' · '+customerEsc(x.blockReason):''):'✅ Aktif'} · ${x.profileComplete?'Profil lengkap':'Profil belum lengkap'}</div>
    ${row('Telefon',customerEsc(x.phone||'-'))}${row('Alamat',customerEsc(x.address||'Belum diisi'))}${row('Mendaftar',dt(x.createdAt))}${x.blockedAt?row('Disekat pada',dt(x.blockedAt)):''}${row('UID','<small>'+customerEsc(uid)+'</small>')}
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn gry sm" data-ced="1" type="button">✏️ Ubah maklumat</button>${ph?`<a class="btn sm" href="tel:${customerEsc(x.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn gry sm" data-ced="1" type="button">✏️ Ubah maklumat</button>${ph?`<a class="btn sm" href="tel:${customerEsc(x.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" data-wst="${waStC(x)}" data-wnm="${customerEsc(String(x.name||'').trim())}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>
    <b>🧾 Sejarah pesanan</b><div id="cpOrd" class="mut" style="margin-top:6px">Memuatkan…</div></div>`;
   d.onclick=e=>{ if(e.target.closest('[data-ced]')){ d.remove(); customerEdit(x); return; } if(e.target===d||e.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d);
   try{
@@ -1265,4 +1268,4 @@ html body.role-admin #radarCard .radar-map-legend{bottom:26px!important}
 })();
 </script>
 <script src="mrk-hidup-app.js?v=6"></script><script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-admin.js?v=1"></script>
-<script src="mrk-lembut.js?v=2"></script><script src="mrk-wabiz.js?v=2"></script></body></html>
+<script src="mrk-lembut.js?v=2"></script><script src="mrk-wabiz.js?v=3"></script></body></html>
