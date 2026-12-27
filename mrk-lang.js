@@ -50,7 +50,7 @@
     '(atau butang Pasang dalam app).': '(or the Install button in the app).', 'Ikon MYRIDERKU akan muncul di skrin utama telefon.': 'The MYRIDERKU icon will appear on your home screen.',
     'Sertai MYRIDERKU Hari Ini': 'Join MYRIDERKU Today', 'Sama ada anda pelanggan, peniaga atau rider, MYRIDERKU memudahkan urusan anda.': 'Whether you are a customer, business or rider, MYRIDERKU makes it easy.',
     'Daftar Sekarang': 'Join Now', 'Lihat Kedai': 'See Shops', '© MYRIDERKU · Platform komuniti & penghantaran tempatan Malaysia.': '© MYRIDERKU · Malaysia’s local community & delivery platform.',
-    'Komuniti': 'Community', 'Jejak pesanan': 'Track order', 'Admin': 'Admin',
+    'Komuniti': 'Community', 'Jejak pesanan': 'Track order', 'Kedai ikut kawasan': 'Shops by area', 'Admin': 'Admin',
     'Pesan dari kedai tempatan.': 'Order from local shops.', 'Dihantar rider tempatan.': 'Delivered by local riders.',
     'Keluar beli sendiri makan masa, minyak dan parking — kadang-kadang kedai dah tutup bila sampai. Kita semua pernah begitu. Di MYRIDERKU, pesan dari peniaga di kawasan anda dan rider tempatan hantar ke pintu.': 'Going out to buy things costs time, fuel and parking — sometimes the shop is closed when you arrive. We have all been there. On MYRIDERKU, order from businesses in your area and a local rider delivers to your door.',
     /* atribut */
@@ -77,6 +77,7 @@
   function lang() {
     var p = q(); if (p) { try { localStorage.setItem('mrk_lang', p); } catch (e) {} return p; }
     try { var s = localStorage.getItem('mrk_lang'); if (s === 'en' || s === 'ms') return s; } catch (e) {}
+    if (/bot\b|crawl|spider|slurp|google-inspection/i.test(navigator.userAgent)) return 'ms';   /* enjin carian: '/' = BM (bahasa asal), '/?lang=en' = English */
     var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
     var langs = (navigator.languages || [navigator.language || '']).join(',').toLowerCase();
     var my = /^Asia\/(Kuala_Lumpur|Kuching)$/.test(tz) || /(^|,)ms|-my\b/.test(langs);
@@ -95,6 +96,7 @@
       ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (a) { var v = e.getAttribute(a); if (v && EN[v] != null) e.setAttribute(a, EN[v]); });
     });
     document.title = META.title;
+    var cn = document.querySelector('link[rel="canonical"]'); if (cn && /[?&]lang=en\b/.test(location.search) && /\/$/.test(cn.href)) cn.href += '?lang=en';   /* versi English ada alamat sendiri */
     var d = document.querySelector('meta[name="description"]'); if (d) d.setAttribute('content', META.desc);
   }
   function hero(tags) {

@@ -4,6 +4,17 @@
 (function (g) {
   if (!g.MRKLang) return;
   var RAW = [
+'Tempah=>Book', 'Kedai=>Shops', 'Jejak=>Track', 'Profil=>Profile',
+'Makanan=>Food', 'Runcit=>Groceries', 'Fesyen=>Fashion', 'Kecantikan=>Beauty',
+'Kesihatan=>Health', 'Elektronik=>Electronics', 'Hardware=>Hardware', 'Automotif=>Automotive',
+'Pertanian=>Farm', 'Hadiah=>Gifts', 'Dobi=>Laundry', 'Servis=>Services',
+'Peta kedai buka sekarang=>Map of open shops', 'Bajet Saya=>My Budget', 'Taip bajet, kami cari menu yang muat termasuk upah hantar=>Type your budget, we find menus that fit, delivery included', 'Guna lokasi saya untuk jarak & anggaran masa=>Use my location for distance & estimated time',
+'Untuk Anda=>For You', '😋 Kedai kegemaran anda belum ada di sini?=>😋 Is your favourite shop not here yet?', 'Penat keluar beratur, atau tak pasti kedai itu buka hari ini?=>Tired of queueing, or unsure if the shop is open today?', 'Bawa kedai itu masuk ke MYRIDERKU=>Bring that shop to MYRIDERKU',
+'— pesan dari rumah, rider hantar terus ke pintu.=>— order from home, a rider delivers to your door.', 'Cadang=>Suggest', 'Cadang ›=>Suggest ›', 'nama kedai=>the shop name',
+'Sokong=>Support', '& kongsi kepada kawan=>& share with friends', 'Paling banyak sokongan=>Shops with the most support', 'dijemput dahulu=>get invited first',
+'🏁 Belum ada sesiapa mencadangkan kedai untuk kawasan ini.=>🏁 Nobody has suggested a shop for this area yet.', 'Jadilah yang pertama=>Be the first', '— kedai yang anda cadangkan boleh menjadi kedai pertama di sini!=>— the shop you suggest could be the first one here!', 'Nama kedai, cth. Nasi Kerabu Kak Yah=>Shop name, e.g. Nasi Kerabu Kak Yah',
+'Kenal pemilik kedai?=>Know the shop owner?', 'Jemput terus dengan pautan Affiliate anda — bila kedai itu mendaftar dan menerima pesanan, anda dapat ganjaran Affiliate (selepas disahkan).=>Invite them with your Affiliate link — once the shop joins and receives orders, you earn an Affiliate reward (after verification).', 'Dapatkan pautan saya ›=>Get my link ›', 'Pasang app Customer=>Install the Customer app',
+'Skrin penuh, tanpa bar alamat=>Full screen, no address bar', 'Pasang=>Install',
 'MARKETPLACE=>MARKETPLACE', 'Kedai MYRIDERKU=>MYRIDERKU Shops', 'Pesan terus dari kedai rakan kami=>Order straight from our partner shops', 'Kedai tempatan, rider tempatan — terus ke pintu anda=>Local shops, local riders — straight to your door', '👇 Pilih kedai di bawah & pesan sekarang=>👇 Pick a shop below & order now', '‹ Utama=>‹ Home',
 'MYRIDERKU | Kedai=>MYRIDERKU | Shops', 'MYRIDERKU | Jejak Pesanan=>MYRIDERKU | Track Order', 'JEJAK ORDER=>TRACK ORDER', '＋ Tempah=>＋ Order',
 'Cari kedai, makanan atau servis…=>Search shops, food or services…', 'Cari=>Search', 'Semua=>All', 'Lain-lain=>Others',
@@ -47,7 +58,7 @@
 '⏱️ Kredit Tepat Masa=>⏱️ On-Time Credit', 'Alahan=>Allergies', 'Alahan lain (pilihan)=>Other allergies (optional)', 'Tahap pedas=>Spice level', 'Nota tetap=>Saved note',
 'Isi automatik di checkout=>Auto-fill at checkout', 'Diisi automatik ke catatan setiap kali checkout. Anda boleh ubah sebelum hantar.=>Auto-filled into notes at every checkout. You can edit before sending.',
 '🏠 Profil Rumah=>🏠 Home Profile', 'Profil Rumah disimpan ✓=>Home Profile saved ✓', 'Profil Rumah belum diaktifkan.=>Home Profile is not enabled yet.', '💾 Simpan pilihan saya=>💾 Save my preferences', 'Pilihan anda disimpan ✓=>Your preferences are saved ✓',
-'Simpan=>Save', 'Ubah=>Edit', 'Batal=>Cancel', 'Tutup sekarang=>Close now', 'Sambung=>Resume', 'Henti=>Stop', 'Hidup=>On', 'Mati=>Off', 'Sila tunggu=>Please wait',
+'Simpan=>Save', 'Ubah=>Edit', 'Batal=>Cancel', 'Tutup sekarang=>Closed now', 'Sambung=>Resume', 'Henti=>Stop', 'Hidup=>On', 'Mati=>Off', 'Sila tunggu=>Please wait',
 'Pesanan anda sedang berjalan=>Your order is in progress', 'Pesanan diterima=>Order accepted', 'Pesanan siap=>Order ready', 'Pesanan ditolak=>Order rejected', 'Pesanan dibatalkan=>Order cancelled', 'Pesanan dibatalkan.=>Order cancelled.',
 '🆕 Menunggu kedai terima=>🆕 Waiting for the shop to accept', '👨‍🍳 Kedai sedang sediakan=>👨‍🍳 Shop is preparing', '✅ Siap! Boleh diambil=>✅ Ready! You can pick it up', '✅ Pesanan selesai=>✅ Order completed',
 '❌ Ditolak kedai=>❌ Rejected by shop', '🚫 Dibatalkan=>🚫 Cancelled', 'Dibatalkan=>Cancelled', 'Dibatalkan.=>Cancelled.', '🎉 Selesai=>🎉 Completed', 'Selesai=>Completed', 'Selesai.=>Done.',
@@ -100,7 +111,7 @@
   var APP = {}; RAW.forEach(function (x) { var i = x.indexOf('=>'); APP[x.slice(0, i)] = x.slice(i + 2); });
   var EN = g.MRKLang.EN; Object.keys(APP).forEach(function (k) { EN[k] = APP[k]; });
   /* Corak dinamik (nombor / nama di tengah ayat). */
-  var PAT = [[/^Anda ada (\d+) ganjaran — pilih 🎫 di atas\.$/, 'You have $1 rewards — tap 🎫 above.'], [/^(\d+) kedai$/, '$1 shops'], [/^(\d+) minit$/, '$1 min'], [/^Kumpulan ini sudah ditutup oleh (.+)$/, 'This group was closed by $1']];
+  var PAT = [[/^Anda ada (\d+) ganjaran — pilih 🎫 di atas\.$/, 'You have $1 rewards — tap 🎫 above.'], [/^(\d+) kedai$/, '$1 shops'], [/^(\d+) kedai dibuka$/, '$1 shops open'], [/^Hari ini (\d[\d:.]*) pg – (\d[\d:.]*) (?:mlm|ptg)$/, 'Today $1 am – $2 pm'], [/^(\d[\d:.]*) pg – (\d[\d:.]*) (?:mlm|ptg)$/, '$1 am – $2 pm'], [/^(\d+) minit$/, '$1 min'], [/^Kumpulan ini sudah ditutup oleh (.+)$/, 'This group was closed by $1']];
   var PRE = Object.keys(EN).filter(function (k) { return k.length >= 6; }).sort(function (a, b) { return b.length - a.length; });
   function tr(s) {
     var k = String(s).replace(/\s+/g, ' ').trim(); if (!k) return null;

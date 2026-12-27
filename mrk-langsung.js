@@ -75,7 +75,7 @@
         return '<a class="lv-shop" href="' + link(u) + '" data-noi18n><span class="lv-cv">' + (c ? '<img src="' + esc(c) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '') + '<em>' + esc(initials(s.name)) + '</em><span class="lv-on">● ' + (en ? 'Open' : 'Buka') + '</span></span>'
           + '<b>' + esc(s.name) + '</b><small>' + esc(cat || '') + '</small>' + (s.promo ? '<span class="lv-pr">🏷️ ' + esc(s.promo) + '</span>' : '') + '</a>';
       });
-      sec.querySelector('.wrap').innerHTML = '<div class="lv-hd"><div><h3><span class="lv-dot"></span>' + (en ? 'Open now' : 'Buka sekarang') + '</h3><p class="sub" data-noi18n><b class="lv-n">0</b> ' + (en ? (n === 1 ? 'shop is open right now near you' : 'shops are open right now') : 'kedai sedang buka sekarang') + '</p></div><a class="lnk" href="customer-shop.html">' + (en ? 'See all ›' : 'Lihat semua ›') + '</a></div>'
+      sec.querySelector('.wrap').innerHTML = '<div class="lv-hd"><div><h3><span class="lv-dot"></span>' + (en ? 'Open now' : 'Buka sekarang') + '</h3><p class="sub" data-noi18n><b class="lv-n">' + n + '</b> ' + (en ? (n === 1 ? 'shop is open right now near you' : 'shops are open right now') : 'kedai sedang buka sekarang') + '</p></div><a class="lnk" href="customer-shop.html">' + (en ? 'See all ›' : 'Lihat semua ›') + '</a></div>'
         + marquee(cards, Math.max(18, cards.length * 4));
       sec.hidden = false; countUp(sec.querySelector('.lv-n'), n);
       if (chipBox) { chipBox.innerHTML = '<a class="lv-chip" href="#bukaNow" data-noi18n><span class="lv-dot"></span>' + n + ' ' + (en ? (n === 1 ? 'shop open now' : 'shops open now') : 'kedai buka sekarang') + '</a>'; chipBox.hidden = false; }

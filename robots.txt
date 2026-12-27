@@ -9,3 +9,4 @@ Disallow: /bank.html
 Disallow: /resit.html
 
 Sitemap: https://riderkb-fe7e1.web.app/sitemap.xml
+Sitemap: https://myriderku-backend.vercel.app/sitemap.xml
