@@ -100,7 +100,7 @@
       h += '<div class="ros-plate ros-st"><span class="ros-led"></span><b>OFFLINE</b> — Pintu terkunci. Pesanan tidak diterima.</div>' + akt()
         + '<div class="ros-vault' + (opening ? ' spin' : '') + '" id="rosVault">' + [[50, -2], [50, 102], [-2, 50], [102, 50], [16, 16], [84, 16], [16, 84], [84, 84]].map(function (p) { return '<i class="bo" style="left:calc(' + p[0] + '% - 3.5%);top:calc(' + p[1] + '% - 3.5%)"></i>'; }).join('')
         + '<div class="ros-wheel"></div><div class="ros-hub">M</div></div>'
-        + '<button class="ros-go" id="rosOpen" type="button"' + (starting ? ' disabled' : '') + '>' + (starting ? 'MEMBUKA PINTU…' : '⏻  BUKA PINTU · ONLINE') + '</button>'
+        + '<button class="ros-go" id="rosOpen" type="button"' + (starting ? ' disabled' : '') + '>' + (starting ? 'MEMBUKA PINTU…' : 'BUKA PINTU · ONLINE') + '</button>'
         + '<div class="ros-chk"><b>Semakan sistem sebelum ONLINE</b><br>'
         + (m.approved === true ? '<span class="ros-ok">✔</span> Akaun Rider diluluskan' : '<span class="ros-bad">✖</span> Akaun belum diluluskan') + '<br>'
         + (net ? '<span class="ros-ok">✔</span> Sambungan internet' : '<span class="ros-bad">✖</span> Tiada internet') + '<br>'
@@ -226,7 +226,7 @@
       + '<div class="ros-tg"><span>Ulang Amaran<small>Selagi pesanan masih tersedia</small></span><span class="ros-seg" style="width:140px">' + [1, 2, 3].map(function (n) { return '<button type="button" data-rep="' + n + '" class="' + (A.rep === n ? 'on' : '') + '">' + n + '×</button>'; }).join('') + '</span></div>'
       + '<div class="ros-note">Jika telefon dalam mod senyap/getar, naikkan kelantangan media.</div>'
       + '<button class="ros-sbtn" type="button" data-act="test">▶ UJI BUNYI</button></div>'
-      + '<div class="ros-plate ros-sec"><div class="ros-h3">AKAUN</div><button class="ros-link" type="button" data-act="plate">Profil & no. plat <span>›</span></button><a class="ros-link" href="pengeluaran.html?as=rider">Wallet & pengeluaran <span>›</span></a><a class="ros-link" href="pembimbing.html?as=rider">Jemput &amp; Promosi <span>›</span></a></div>';
+      + '<div class="ros-plate ros-sec"><div class="ros-h3">AKAUN</div><button class="ros-link" type="button" data-act="plate">Profil & no. plat <span>›</span></button><a class="ros-link" href="pengeluaran.html?as=rider">Wallet & pengeluaran <span>›</span></a><a class="ros-link" href="pembimbing.html?as=rider">Jemput &amp; Promosi <span>›</span></a><button class="ros-link" type="button" data-act="keluar">Log keluar akaun Rider <span>›</span></button></div>';
   }
   /* ---------- PINTU BESI (skrin pembuka Rider OS: bukaan pusaran dari tengah) ----------
      Dipaparkan bila Rider OS aktif, tab COMMAND, dan Rider OFFLINE. Butang ON = fungsi ONLINE sedia ada (#onBtn → startGps).
@@ -311,6 +311,7 @@
     if (t.dataset.rep) { A.rep = +t.dataset.rep; saveA(); draw(true); return; }
     if (t.dataset.a) { A[t.dataset.a] = !A[t.dataset.a]; saveA(); draw(true); return; }
     var a = t.dataset.act;
+    if (a === 'keluar') { var ob = document.getElementById('out'); if (ob && confirm('Log keluar dari akaun Rider di telefon ini? 🤍')) ob.click(); return; }   // guna pengendali sedia ada (halang keluar jika ada tugas aktif)
     if (a === 'aktif') { try { B().showTab('aktif'); } catch (x) {} go('psn'); }
     else if (a === 'prf') go('prf');
     else if (a === 'board') { try { MRPro.perf('rider'); } catch (x) {} }
