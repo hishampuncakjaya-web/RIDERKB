@@ -32,9 +32,9 @@
     b.disabled = true;
     api({ op: 'ingat', vendorUid: cur.v, orderId: cur.id }).then(function (r) {
       toast(r.dihantar ? pilih('tk-ok', ['Dah dihantar 🤍 Kedai dimaklumkan yang anda sedang menunggu. Sementara itu boleh Chat mereka.', 'Ingatan lembut sudah sampai ke kedai 🤍 Nak cepat? Tekan Chat.'])
-        : r.sebab === 'tiada-notis' ? 'Kedai belum hidupkan notifikasi, jadi ingatan tak sampai. Bukan salah anda 🤍 Tekan Chat untuk bertanya terus.'
-        : r.sebab === 'had' ? 'Ingatan dah 3 kali dihantar. Anda sudah sabar sangat 🤍 Tekan Chat, atau batalkan jika perlu.'
-        : 'Ingatan baru dihantar tadi 🤍 Beri kedai sekejap, kemudian cuba lagi.');
+        : r.sebab === 'tiada-notis' ? pilih('tk-tn', ['Kedai belum hidupkan notifikasi, jadi ingatan tak sampai. Bukan salah anda 🤍 Tekan Chat untuk bertanya terus.', 'Telefon kedai belum terima notifikasi 🤍 Jom tanya terus melalui Chat.'])
+        : r.sebab === 'had' ? pilih('tk-had', ['Ingatan dah 3 kali dihantar. Anda sudah sabar sangat 🤍 Tekan Chat, atau batalkan jika perlu.', 'Dah 3 kali kita ketuk pintu kedai 🤍 Cuba Chat atau telefon mereka.'])
+        : pilih('tk-tg', ['Ingatan baru dihantar tadi 🤍 Beri kedai sekejap, kemudian cuba lagi.', 'Sabar sekejap ya 🤍 Ingatan tadi masih hangat, cuba lagi sebentar nanti.']));
       tutup(); semak();
     }).catch(function (er) { b.disabled = false; toast(er.message || 'Tak dapat dihantar. Cuba lagi ya 🤍'); });
   }

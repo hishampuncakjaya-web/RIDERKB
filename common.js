@@ -123,16 +123,20 @@
     }catch(err){return[]}
   }
   const hazIcon=t=>L.divIcon({className:'',html:`<div class="haz">${t==='speedtrap'?'🚔':'📷'}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
-  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const pick=a=>{ let i=Math.floor(Math.random()*a.length); const k='mrk_pk_'+String(a[0]&&a[0].t||a[0]).slice(0,24); try{ const l=localStorage.getItem(k); if(a.length>1&&l!==null&&+l===i) i=(i+1)%a.length; localStorage.setItem(k,i) }catch(_){} return a[i] };
   const msgRider=()=>pick([
     {t:'🎉 Penat tadi berbaloi, kan?',m:'Jalan sesak, cuaca tak menentu, hati pun risau nak cepat sampai. Semua rider pernah rasa. Satu order lagi selamat dihantar. Semoga rezeki anda dimurahkan. Rehat dan minum air dulu, kemudian sambung bila sedia 👍'},
     {t:'💪 Satu lagi keluarga gembira',m:'Kadang penat rasa tak dihargai, dan ramai rider rasa begitu. Hari ini ada pelanggan tersenyum sebab anda. Semoga perjalanan anda selamat. Tutup ini dan teruskan bila sudah bersedia 🛵'},
-    {t:'🌟 Siapa hero jalan raya hari ni?',m:'Mengejar masa boleh buat kita lupa jaga diri, biasalah tu. Order sudah selesai, anda hebat. Tarik nafas, semak motosikal, dan teruskan dengan tenang 🤍'}
+    {t:'🌟 Siapa hero jalan raya hari ni?',m:'Mengejar masa boleh buat kita lupa jaga diri, biasalah tu. Order sudah selesai, anda hebat. Tarik nafas, semak motosikal, dan teruskan dengan tenang 🤍'},
+    {t:'🛵 Dah berapa jauh pusing hari ni?',m:'Lenguh badan dan telefon pun panas, rider mana tak rasa. Satu lagi amanah selesai. Regangkan badan sekejap, semoga urusan anda lancar. Tutup dan sambung bila sedia 👍'},
+    {t:'🤝 Ada orang tertolong sebab anda',m:'Kadang kerja ini terasa sunyi, dan itu biasa. Tapi pelanggan tadi menerima pesanannya sebab anda sanggup hantar. Jaga diri di jalan. Tekan tutup untuk teruskan 🤍'}
   ]);
   const msgCust=()=>pick([
     {t:'🎉 Dah lega sekarang?',m:'Menunggu memang buat hati tertanya-tanya, ramai pernah rasa. Pesanan anda sudah selamat sampai. Semoga hari anda indah. Kongsi penilaian jujur anda supaya rider tempatan dikenali 👇'},
     {t:'😊 Sampai dengan selamat?',m:'Bila barang lambat atau tak seperti diharap, kita mudah susah hati. Kalau semuanya baik, beritahu rider melalui penilaian. Kalau ada masalah, tekan bantuan dan kami dengar 🤍'},
-    {t:'💛 Terima kasih, jiran!',m:'Rider dan peniaga kecil selalu tertanya sama ada usaha mereka disenangi. Sepatah ulasan anda jawapannya. Semoga urusan anda dipermudahkan. Tinggalkan ulasan bila sempat 👇'}
+    {t:'💛 Terima kasih, jiran!',m:'Rider dan peniaga kecil selalu tertanya sama ada usaha mereka disenangi. Sepatah ulasan anda jawapannya. Semoga urusan anda dipermudahkan. Tinggalkan ulasan bila sempat 👇'},
+    {t:'🍽️ Perut dah boleh senyum?',m:'Lapar sambil menunggu memang menguji sabar, semua pernah lalui. Kini sudah sampai, selamat menikmati. Kalau sedap, beri bintang supaya jiran lain tahu 👇'},
+    {t:'🏡 Selamat sampai ke pintu',m:'Kita selalu risau barang tersilap atau tercicir. Semak dulu ya. Semua elok? Beritahu rider melalui penilaian. Ada yang tak kena? Tekan bantuan 🤍'}
   ]);
 
   /* Kategori kedai (kongsi: customer + admin). f = penapis Overpass; r = radius (m) */

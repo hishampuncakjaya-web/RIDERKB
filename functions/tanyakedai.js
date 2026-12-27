@@ -26,7 +26,12 @@ module.exports = (db, requireAuth, feat, push) => {
         return { n: r.n + 1, at: now };
       });
       if (!t.committed) return { ok: true, on: true, menunggu: true, dihantar: false, sebab: (rec.n || 0) >= HAD ? 'had' : 'tunggu' };
-      const p = await push.toUser(v, ['vendor'], { title: '🔔 Ada pelanggan tertunggu anda 🤍', body: 'Pesanan #' + String(o.ref || '').slice(0, 20) + ' belum diterima. Lama menunggu, rezeki boleh terlepas. Biasa bila sibuk. Tekan untuk terima sekarang 👉', url: 'vendor.html', tag: 'tanya-' + id });
+      const no = '#' + String(o.ref || '').slice(0, 20), [tajuk, isi] = [   // bergilir: setiap ingatan ayat lain
+        ['🔔 Ada pelanggan tertunggu anda 🤍', 'Pesanan ' + no + ' belum diterima. Lama menunggu, rezeki boleh terlepas. Biasa bila sibuk. Tekan untuk terima sekarang 👉'],
+        ['👋 Sibuk di dapur ya?', 'Pesanan ' + no + ' masih menunggu. Pelanggan mungkin dah lapar. Semua peniaga pernah terlepas, tekan untuk semak 👉'],
+        ['🤍 Pelanggan masih setia menunggu', 'Pesanan ' + no + ' belum dijawab. Sebelum mereka berubah fikiran, tekan untuk terima atau tolak 👉'],
+      ][((t.snapshot.val() || {}).n || 1) % 3];
+      const p = await push.toUser(v, ['vendor'], { title: tajuk, body: isi, url: 'vendor.html', tag: 'tanya-' + id });
       if (!p || !p.sent) { await db.ref('tanyaKedai/ingat/' + id).set(rec.n ? rec : null); return { ok: true, on: true, menunggu: true, dihantar: false, sebab: 'tiada-notis' }; }
       return { ok: true, on: true, menunggu: true, dihantar: true, baki: HAD - (t.snapshot.val() || {}).n };
     }

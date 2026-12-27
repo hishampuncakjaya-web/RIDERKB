@@ -33,7 +33,8 @@ const DOA = {
     'Semoga umur yang bertambah membawa lebih banyak kebaikan, ilmu yang bermanfaat dan rezeki yang luas.',
     'Semoga anda sentiasa dilindungi, dimudahkan urusan dan dikelilingi orang-orang yang menyayangi anda.'],
 };
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
+/* Bergilir ikut hari & pengguna: ayat hari ini tidak sama dengan semalam */
+const pick = (a, uid) => a[(Math.floor((Date.now() + 8 * 3600e3) / 864e5) + [...String(uid || '')].reduce((n, c) => n + c.charCodeAt(0), 0)) % a.length];
 
 module.exports = (db, requireAuth, deps) => {
   deps = deps || {};
@@ -79,7 +80,7 @@ module.exports = (db, requireAuth, deps) => {
     const title = it.k === 'servis' ? (n > 0 ? '🔧 Servis kenderaan dalam ' + n + ' hari' : '🔧 Sudah tiba masa servis kenderaan') : it.em + ' ' + it.t + ' ' + (n > 1 ? 'tamat dalam ' + n + ' hari' : n === 1 ? 'tamat esok' : n === 0 ? 'tamat hari ini' : 'sudah tamat');
     const body0 = it.k === 'servis' ? 'Jaga kenderaan, jaga diri.' : it.t + ' anda ' + when;
     const bank = /^(pbt|halal|tifoid)$/.test(it.k) ? DOA.niaga : DOA.jalan;
-    return { title, body: body0 + (doa ? ' ' + pick(bank) : '') };
+    return { title, body: body0 + (doa ? ' ' + pick(bank, typeof uid !== 'undefined' ? uid : it.k) : '') };
   };
 
   /** Harian (Vercel Cron): hantar peringatan mengikut peringkat; sekali sahaja bagi setiap peringkat. */
@@ -102,7 +103,7 @@ module.exports = (db, requireAuth, deps) => {
         up['sent/' + it.k] = tag;
       }
       if (L.lahir === md && sentM.lahir !== today.slice(0, 4)) {
-        if (push && push.toUser) { await push.toUser(uid, null, { title: '🎂 Selamat Hari Jadi daripada MYRIDERKU!', body: pick(DOA.lahir), url, tag: 'ingat-lahir' }).catch(() => {}); sent++; }
+        if (push && push.toUser) { await push.toUser(uid, null, { title: '🎂 Selamat Hari Jadi daripada MYRIDERKU!', body: pick(DOA.lahir, uid), url, tag: 'ingat-lahir' }).catch(() => {}); sent++; }
         up['sent/lahir'] = today.slice(0, 4);
       }
       if (Object.keys(up).length) await db.ref('ingat/u/' + uid).update(up);

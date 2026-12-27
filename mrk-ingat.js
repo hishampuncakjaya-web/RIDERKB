@@ -15,7 +15,7 @@
     var ov = d.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:2147483100;background:rgba(10,15,30,.6);display:flex;align-items:flex-end;justify-content:center';
     ov.innerHTML = '<div style="background:#fff;color:#0F1B3D;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 28px;font:14.5px/1.45 system-ui,sans-serif">'
       + '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">📅 Peringatan Penting</b><button type="button" data-x style="border:0;background:#F1F3F7;width:36px;height:36px;border-radius:12px">✕</button></div>'
-      + '<p style="margin:6px 0 10px;color:#55607A;font-size:13px">' + DOA[Math.floor(Math.random() * DOA.length)] + '<br>Isi tarikh tamat — kami ingatkan 30, 14, 7 dan 1 hari sebelum. Hanya anda yang nampak maklumat ini.</p><div data-b>Memuatkan…</div></div>';
+      + '<p style="margin:6px 0 10px;color:#55607A;font-size:13px">' + (window.MRKLembut ? MRKLembut.pick('ingat-doa', DOA) : DOA[Math.floor(Math.random() * DOA.length)]) + '<br>Isi tarikh tamat — kami ingatkan 30, 14, 7 dan 1 hari sebelum. Hanya anda yang nampak maklumat ini.</p><div data-b>Memuatkan…</div></div>';
     d.body.appendChild(ov);
     var close = function () { ov.remove(); }; ov.querySelector('[data-x]').onclick = close; ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
     var B = ov.querySelector('[data-b]'), keys = ['lesen', 'roadtax', 'insurans'].concat(role === 'vendor' ? ['pbt', 'halal', 'tifoid'] : []);
