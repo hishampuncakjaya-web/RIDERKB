@@ -81,6 +81,7 @@ a{color:inherit}img{max-width:100%;display:block}
 .role img{width:58px;height:58px;border-radius:12px;object-fit:cover;object-position:50% 20%;flex:none}
 .role b{display:block;font-size:17px}.role span{font-size:13px;color:var(--mut)}
 .role em{margin-left:auto;font-style:normal;color:var(--g);font-size:22px;font-weight:900}
+.um{display:grid;grid-template-columns:1fr 1fr;gap:12px}.um figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 6px 18px rgba(13,27,46,.05)}.um-s{color:#C77700;letter-spacing:2px;font-size:17px}.um blockquote{margin:6px 0 8px;font-weight:800;font-size:17px;line-height:1.4;color:var(--ink)}.um figcaption{font-size:13px;color:var(--mut)}.um-a{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px}.um-b{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:14px;background:var(--g);color:#fff;font-weight:800;text-decoration:none}.um-a .lnk{display:inline-flex;align-items:center;min-height:44px}@media(max-width:560px){.um{grid-template-columns:1fr}.um-b{width:100%;justify-content:center}}
 .vk{margin-top:14px;border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:0 16px}.vk summary{cursor:pointer;padding:16px 0;list-style:none;min-height:44px}.vk summary::-webkit-details-marker{display:none}
 .vk summary b{display:block;font-size:17px}.vk summary span{font-size:14px;color:var(--mut)}.vk p{margin:0 0 12px;line-height:1.55}
 .vk form{display:grid;gap:12px;padding-bottom:16px}.vk label{font-weight:700;font-size:14px;display:grid;gap:6px}.vk input{font:inherit;font-size:16px;font-weight:500;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;width:100%;box-sizing:border-box}
@@ -216,7 +217,7 @@ a{color:inherit}img{max-width:100%;display:block}
 .ct-more{margin-top:12px;border:0;background:var(--gl);color:var(--gd);border-radius:12px;padding:11px 16px;font:800 14px Inter,system-ui;cursor:pointer}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script>
-<script src="mrk-copy.js?v=8"></script><script src="mrk-percaya.js?v=6" defer></script><script src="mrk-wa-app.js?v=3" defer></script><script src="mrk-lang.js?v=13"></script><script src="firebase-config.js"></script><script src="mrk-ciri.js?v=13"></script><script src="mrk-waktu.js?v=1"></script><script src="mrk-langsung.js?v=2"></script>
+<script src="mrk-copy.js?v=8"></script><script src="mrk-percaya.js?v=6" defer></script><script src="mrk-wa-app.js?v=3" defer></script><script src="mrk-lang.js?v=14"></script><script src="firebase-config.js"></script><script src="mrk-ciri.js?v=13"></script><script src="mrk-waktu.js?v=1"></script><script src="mrk-langsung.js?v=2"></script>
 <link rel="stylesheet" href="mrk-fon.css?v=1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Siapa yang boleh menyertai MYRIDERKU?", "acceptedAnswer": {"@type": "Answer", "text": "Pelanggan, peniaga (Vendor) dan rider di kawasan liputan kami. Pelanggan boleh terus menggunakan aplikasi. Vendor dan Rider perlu mendaftar dan menunggu kelulusan Pasukan MYRIDERKU."}}, {"@type": "Question", "name": "Adakah hanya perniagaan makanan boleh daftar?", "acceptedAnswer": {"@type": "Answer", "text": "Tidak. Runcit, fesyen, kecantikan, kesihatan, elektronik, pertanian, servis, automotif, hadiah, dobi dan banyak lagi boleh menyertai."}}, {"@type": "Question", "name": "Bagaimana cara untuk menjadi rider?", "acceptedAnswer": {"@type": "Answer", "text": "Buka app Rider, daftar dan lengkapkan maklumat anda. Selepas Pasukan Pengesahan meluluskan akaun, anda boleh ONLINE dan menerima tugasan berdekatan."}}, {"@type": "Question", "name": "Di mana kawasan liputan MYRIDERKU?", "acceptedAnswer": {"@type": "Answer", "text": "MYRIDERKU dibina untuk seluruh Malaysia. Aplikasi mengesan lokasi anda (atau anda pilih sendiri) dan memaparkan rider serta kedai berdekatan yang telah menyertai di kawasan anda. Liputan bertambah apabila lebih ramai rider dan peniaga tempatan mendaftar."}}, {"@type": "Question", "name": "Bagaimana memasang aplikasi MYRIDERKU?", "acceptedAnswer": {"@type": "Answer", "text": "MYRIDERKU dipasang terus dari Chrome, tanpa Play Store: Pilih peranan anda di bahagian Masuk atau Daftar. Dalam app itu, tekan ⋮ di Chrome → Pasang app (atau butang Pasang dalam app). Ikon MYRIDERKU akan muncul di skrin utama telefon."}}]}</script>
 </head>
@@ -269,6 +270,14 @@ a{color:inherit}img{max-width:100%;display:block}
 </div></section>
 
 <section class="sec lv-sec" id="bukaNow" hidden><div class="wrap"></div></section>
+
+<!-- Ayat asal ulasan Google (Nov & Dis 2026), dipapar tanpa nama; disahkan Pengasas sebagai pelanggan sebenar. Jangan ubah ayat petikan. -->
+<section class="sec" id="kataMereka"><div class="wrap">
+ <h3>Nak cuba, tapi masih ragu? 🤍</h3><p class="sub">Risau pesanan lambat atau tak sampai? Bila ragu, kita tangguh dan akhirnya keluar juga dalam panas dan hujan. Wajar rasa begitu, ramai pun sama. Ini kata mereka yang sudah mencuba.</p>
+ <div class="um"><figure><span class="um-s" role="img" aria-label="5 daripada 5 bintang">★★★★★</span><blockquote>“penghantaran cepat dan sangat berpuas hati”</blockquote><figcaption>Ulasan pelanggan di Google</figcaption></figure>
+ <figure><span class="um-s" role="img" aria-label="5 daripada 5 bintang">★★★★★</span><blockquote>“Quick service, Puas hati”</blockquote><figcaption>Ulasan pelanggan di Google</figcaption></figure></div>
+ <div class="um-a"><a class="um-b" href="customer-shop.html">Cuba pesan sekarang</a><a class="lnk" href="https://maps.google.com/maps?cid=12554156551974913391" target="_blank" rel="noopener">Baca semua ulasan di Google →</a></div>
+</div></section>
 
 <section class="sec" id="tentang"><div class="wrap">
  <h3>Kenapa orang pilih MYRIDERKU?</h3><p class="sub">Penat keluar beli sendiri. Kedai sedap tapi tiada siapa tahu. Rider menunggu job yang tak menentu. Kita semua pernah lalui. MYRIDERKU menyatukan pelanggan, peniaga dan rider tempatan dalam satu platform — semua pihak untung.</p>
