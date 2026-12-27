@@ -10,7 +10,7 @@
     r: { ic: '🛵', n: 'Rider', h: 'Kenal orang yang cari pendapatan tambahan?', s: 'Biar mereka imbas QR ini untuk daftar sebagai rider tempatan. Pilih masa sendiri.' },
     c: { ic: '🙋', n: 'Kawan', h: 'Kawan selalu tanya beli makan di mana?', s: 'Biar mereka imbas QR ini untuk pesan dari kedai jiran, rider tempatan hantar.' }
   };
-  function ff() { try { var c = JSON.parse(sessionStorage.getItem('mrk_ff') || 'null'); return !!(c && c.f && c.f.jemputPeniaga); } catch (e) { return false; } }
+  function ff(k) { try { var c = JSON.parse(sessionStorage.getItem('mrk_ff') || 'null'); return !!(c && c.f && c.f[k || 'jemputPeniaga']); } catch (e) { return false; } }
   function load(src) { return new Promise(function (ok, no) { var s = d.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; d.head.appendChild(s); }); }
   function libs() { return (W.qrcode ? Promise.resolve() : load('qrcode.js?v=1')).then(function () { return W.MRKKadQR ? 0 : load('mrk-kadqr.js?v=1'); }); }
   function saved() { try { return JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { return null; } }
@@ -49,7 +49,9 @@
     S.querySelector('.bd').innerHTML = '<h2>' + t.ic + ' ' + t.h + '</h2><p>' + t.s + '</p>'
       + '<div class="qr">' + (img ? '<img alt="QR jemputan ' + t.n + '" src="' + img + '">' : '…') + '</div>'
       + (o.code ? '<div class="kd">Kod jemputan anda: <b>' + String(o.code).replace(/[^A-Za-z0-9]/g, '') + '</b></div>' : '<div class="kd">Log masuk supaya jemputan direkod atas nama anda 🤍</div>')
-      + '<div class="ac"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">🟢 WhatsApp</a>'
+      + '<div class="ac">' + (cur === 'v' && ff('jemputDekat') && !/kedai-dicari/.test(location.pathname)
+        ? '<a class="full" href="kedai-dicari.html?as=' + (/rider/.test(location.pathname) ? 'rider' : /vendor/.test(location.pathname) ? 'vendor' : 'customer') + '&cari=1">📍 Cari kedai berdekatan untuk dijemput</a>' : '')
+      + '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">🟢 WhatsApp</a>'
       + '<button type="button" data-cp>📋 Salin pautan</button>'
       + (img ? '<a href="' + img + '" download="myriderku-jemput-' + cur + '.png">⬇️ Simpan QR</a>' : '')
       + '<a href="pembimbing.html">🖨️ Poster & stiker</a></div>';

@@ -98,7 +98,7 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
       if(!r.on||!r.jemput){ $('msg').textContent='Ciri Jemput Peniaga belum diaktifkan oleh Pasukan MYRIDERKU.'; $('box').classList.add('hide'); return; }
       states=r.states||[]; items=(r.items||[]).filter(function(i){ return i.status==='dicari'||i.status==='dijemput'; });
       $('msg').classList.add('hide'); $('box').classList.remove('hide'); $('sc').classList.remove('hide'); draw();
-      jdCall('on').then(function(x){ if(x&&x.on){ JGP=!!x.gp; $('jd').classList.remove('hide'); jkInit(); } }).catch(function(){});
+      jdCall('on').then(function(x){ if(x&&x.on){ JGP=!!x.gp; $('jd').classList.remove('hide'); jkInit(); if(/[?&]cari=1/.test(location.search)) setTimeout(function(){ $('jd').scrollIntoView({behavior:'smooth'}); },300); } }).catch(function(){});
       if(r.kawasan) G.css(), G.board(area).then(function(b){ if(!b||!b.on) return; $('bd').classList.remove('hide'); G.drawBoard($('bd'),b); });
     }).catch(function(e){ $('msg').textContent=err(e); });
   }
@@ -302,5 +302,5 @@ html body:not(.role-admin) .btn.gd:not(.x1):not(.x2):not(.x3):not(.x4){backgroun
 })();
 </script>
 <script src="mrk-lembut.js?v=1" defer></script>
-<script src="mrk-qrjemput.js?v=2" defer></script>
+<script src="mrk-qrjemput.js?v=3" defer></script>
 </body></html>
