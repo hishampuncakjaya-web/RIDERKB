@@ -90,6 +90,17 @@ html body.pg-mh{margin:0;min-height:100vh;background:#F6F1EF!important;color:#16
       y+=hgt+16;
     });
     if(d.shops.length>6){x.fillStyle='#FFE1D8';x.font='700 30px '+F;x.fillText('+ '+(d.shops.length-6)+' kedai lagi dalam app',70,y+30)}
+    var sisa=1190-y-(d.shops.length>6?70:0);   // kedai sedikit → isi ruang dengan kisah, bukan kosong
+    if(sisa>230){
+      var KS=[['Lapar, tapi buntu nak makan apa? 🤍','Fikir lama-lama, perut makin berbunyi, akhirnya makan apa yang ada. Semua pernah begitu. Di atas ni menu sebenar hari ini, pilih saja.'],['Tak sempat masak hari ni? 🤍','Penat bekerja, keluarga pula menunggu. Biasalah tu, bukan salah anda. Peniaga jiran dah masak, rider tempatan hantar.'],['Malas nak keluar, jalan sesak pula? 🤍','Akhirnya tangguh makan sampai lewat. Ramai rasa begitu. Tempah dari rumah saja, biar rider tempatan hantar.']];
+      var k=(window.MRKLembut&&MRKLembut.pick('mh-kisah',KS))||KS[new Date().getDate()%KS.length];
+      var br=function(t,w){var o=[],l='';t.split(' ').forEach(function(p){var s2=l?l+' '+p:p;if(x.measureText(s2).width>w&&l){o.push(l);l=p}else l=s2});if(l)o.push(l);return o};
+      x.textAlign='center';x.font='900 46px '+F;var h1=br(k[0],940);x.font='500 34px '+F;var h2=br(k[1],900);
+      var yy=y+Math.max(50,(sisa-h1.length*56-h2.length*46-80)/2);
+      x.fillStyle='#FFD166';x.font='900 46px '+F;h1.forEach(function(l){x.fillText(l,540,yy);yy+=56});
+      x.fillStyle='#fff';x.font='500 34px '+F;h2.forEach(function(l){x.fillText(l,540,yy);yy+=46});
+      x.fillStyle='#FFD166';x.font='900 40px '+F;x.fillText('👇 Tempah sekarang, sebelum habis selera',540,yy+34);x.textAlign='left';
+    }
     x.fillStyle='rgba(255,255,255,.18)';x.fillRect(70,1210,940,2);
     x.fillStyle='#fff';x.font='800 36px '+F;x.fillText('Pesan di MYRIDERKU 🛵 rider tempatan',70,1265);x.fillStyle='#FFD166';x.font='700 30px '+F;x.fillText(location.host||'myriderku.com',70,1310);
     c.toBlob(function(b){

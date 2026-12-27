@@ -131,19 +131,34 @@
       x.textAlign = 'center'; x.fillStyle = T[2]; x.font = '900 46px system-ui,sans-serif'; x.fillText('MENU HARI INI', W / 2, 150);
       x.fillStyle = '#fff'; x.font = '600 36px system-ui,sans-serif'; x.fillText(HARI[now.getDay()] + ', ' + now.getDate() + ' ' + BULAN[now.getMonth()] + ' ' + now.getFullYear(), W / 2, 205);
       var nm = String(o.shop || 'Kedai Kami'); x.font = '900 ' + (nm.length > 18 ? 66 : 84) + 'px system-ui,sans-serif'; x.fillText(nm.slice(0, 26), W / 2, 320);
-      var L = o.items, cols = 2, cw = 440, ch = 400, gap = 40, top = 390;
+      /* Kisah pendek Hook → Problem → Agitate → Relatable → Solution (CTA di atas QR). Bergilir. */
+      var KISAH = [
+        ['Lapar, tapi tak tahu nak makan apa? 🤍', 'Fikir lama-lama, perut berbunyi, akhirnya makan apa yang ada. Semua pernah begitu. Hari ini pilih terus dari menu kami.'],
+        ['Rindu masakan yang rasa macam di rumah? 🤍', 'Sibuk seharian, tak sempat masak, keluarga pun menunggu. Biasalah tu. Biar kami masak, rider tempatan hantar.'],
+        ['Nak keluar beli, tapi penat sangat? 🤍', 'Jalan sesak, panas pula, akhirnya tangguh makan. Ramai rasa begitu. Tempah dari rumah saja, rider tempatan hantar.']
+      ], ks = KISAH[window.MRKLembut ? KISAH.indexOf(MRKLembut.pick('poster-kisah', KISAH)) : now.getDate() % KISAH.length] || KISAH[0];
+      var baris = function (t, w) { var o2 = [], l = ''; t.split(' ').forEach(function (p) { var s2 = l ? l + ' ' + p : p; if (x.measureText(s2).width > w && l) { o2.push(l); l = p; } else l = s2; }); if (l) o2.push(l); return o2; };
+      var y = 420; x.fillStyle = T[2]; x.font = '900 46px system-ui,sans-serif'; baris(ks[0], W - 120).forEach(function (l) { x.fillText(l, W / 2, y); y += 56; });
+      x.fillStyle = '#fff'; x.font = '500 34px system-ui,sans-serif'; y += 4; baris(ks[1], W - 140).forEach(function (l) { x.fillText(l, W / 2, y); y += 46; });
+      /* Kad menu membesar ikut bilangan: tiada ruang kosong */
+      var L = o.items, jm = L.length, gap = 30, top = y + 4, bot = H - 500, cols = jm === 1 ? 1 : jm > 4 ? 3 : 2, rows = Math.ceil(jm / cols), cw = (940 - (cols - 1) * gap) / cols, ch = (bot - top - (rows - 1) * gap) / rows;
+      var kotak = function (a, b2, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(a, b2, w, h, r); else x.rect(a, b2, w, h); };
       return Promise.all(L.map(function (it) { return loadImg(it.img); })).then(function (imgs) {
         L.forEach(function (it, i) {
-          var cx = (W - (cols * cw + gap)) / 2 + (i % cols) * (cw + gap), cy = top + Math.floor(i / cols) * (ch + gap);
-          x.fillStyle = 'rgba(255,255,255,.96)'; x.beginPath(); if (x.roundRect) x.roundRect(cx, cy, cw, ch, 36); else x.rect(cx, cy, cw, ch); x.fill();
-          var im = imgs[i]; x.save(); x.beginPath(); if (x.roundRect) x.roundRect(cx + 20, cy + 20, cw - 40, 280, 26); else x.rect(cx + 20, cy + 20, cw - 40, 280); x.clip();
-          if (im) { var s = Math.max((cw - 40) / im.width, 280 / im.height), w = im.width * s, h = im.height * s; x.drawImage(im, cx + 20 + (cw - 40 - w) / 2, cy + 20 + (280 - h) / 2, w, h); }
-          else { x.fillStyle = '#FFF1EE'; x.fillRect(cx + 20, cy + 20, cw - 40, 280); x.font = '120px system-ui'; x.fillStyle = '#000'; x.fillText('🍽️', cx + cw / 2, cy + 205); }
-          x.restore(); x.fillStyle = '#0F1B3D'; x.font = '800 ' + (it.n.length > 16 ? 32 : 38) + 'px system-ui,sans-serif'; x.fillText(it.n, cx + cw / 2, cy + 360, cw - 40);
+          var baru = Math.min(cols, jm - Math.floor(i / cols) * cols), w0 = (940 - (baru - 1) * gap) / baru, cx = 70 + (i % cols) * (w0 + gap), cy = top + Math.floor(i / cols) * (ch + gap);
+          x.fillStyle = 'rgba(255,255,255,.96)'; kotak(cx, cy, w0, ch, 36); x.fill();
+          var ix = cx + 18, iy = cy + 18, iw = w0 - 36, ih = ch - 110, im = imgs[i];
+          x.save(); kotak(ix, iy, iw, ih, 26); x.clip(); x.fillStyle = '#FFF1EE'; x.fillRect(ix, iy, iw, ih);
+          if (im) {   // latar penuh yang pudar + gambar UTUH (tulisan pada gambar tidak terpotong)
+            var s1 = Math.max(iw / im.width, ih / im.height), s2 = Math.min(iw / im.width, ih / im.height);
+            x.globalAlpha = .35; x.drawImage(im, ix + (iw - im.width * s1) / 2, iy + (ih - im.height * s1) / 2, im.width * s1, im.height * s1); x.globalAlpha = 1;
+            x.drawImage(im, ix + (iw - im.width * s2) / 2, iy + (ih - im.height * s2) / 2, im.width * s2, im.height * s2);
+          } else { x.font = Math.min(160, ih * .6) + 'px system-ui'; x.fillStyle = '#000'; x.textBaseline = 'middle'; x.fillText('🍽️', cx + w0 / 2, iy + ih / 2); x.textBaseline = 'alphabetic'; }
+          x.restore(); x.fillStyle = '#0F1B3D'; x.font = '800 ' + (cols > 2 ? 28 : it.n.length > 16 && cols > 1 ? 32 : 40) + 'px system-ui,sans-serif'; x.fillText(it.n, cx + w0 / 2, cy + ch - 36, w0 - 40);
         });
         var qy = H - 400; x.fillStyle = '#fff'; x.beginPath(); if (x.roundRect) x.roundRect(W / 2 - 170, qy, 340, 340, 30); else x.rect(W / 2 - 170, qy, 340, 340); x.fill();
         if (g.qrcode && o.url) { try { var q = g.qrcode(0, 'M'); q.addData(String(o.url)); q.make(); var n = q.getModuleCount(), cs = 290 / n; x.fillStyle = '#0F1B3D'; for (var r = 0; r < n; r++) for (var cc = 0; cc < n; cc++) if (q.isDark(r, cc)) x.fillRect(W / 2 - 145 + cc * cs, qy + 25 + r * cs, Math.ceil(cs), Math.ceil(cs)); } catch (e) {} }
-        x.fillStyle = '#fff'; x.font = '900 48px system-ui,sans-serif'; x.fillText('🛵 Tempah di MYRIDERKU', W / 2, qy - 40);
+        x.fillStyle = '#fff'; x.font = '900 48px system-ui,sans-serif'; x.fillText('👇 Imbas & tempah sekarang di MYRIDERKU', W / 2, qy - 40);
         return { blob: null, dataUrl: c.toDataURL('image/png'), canvas: c };
       });
     },

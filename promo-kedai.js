@@ -72,6 +72,14 @@
       for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(qx + c * cell, qy + r * cell, cell, cell);
       ctx.textAlign = 'center'; ctx.fillStyle = '#101828'; ctx.font = '800 44px ' + F; ctx.fillText(o.qrT || 'Imbas untuk pesan', W / 2, y + qs + 92);
       ctx.fillStyle = '#667085'; ctx.font = '500 28px ' + F; ctx.fillText('Buka kamera telefon & halakan ke kod ini', W / 2, y + qs + 140);
+      // ruang lebih (tiada gambar muka / tiada promosi): kisah Hook → … → CTA
+      var sisa = H - 150 - (y + ch);
+      if (sisa > 150) {
+        var KS = [['Teringin makan sedap, tapi malas nak keluar? 🤍', 'Semua pernah begitu. Imbas kod di atas, rider tempatan hantar ke rumah.'], ['Tak sempat masak hari ni? 🤍', 'Penat memang biasa. Imbas kod di atas dan tempah dari kedai jiran.'], ['Lapar tapi buntu nak makan apa? 🤍', 'Ramai pun sama. Imbas, tengok menu, pilih yang berkenan.']];
+        var k = (window.MRKLembut && MRKLembut.pick('promo-kisah', KS)) || KS[new Date().getDate() % KS.length], yy = y + ch + (sisa - 110) / 2 + 40;
+        ctx.textAlign = 'center'; ctx.fillStyle = '#4A0B13'; ctx.font = '800 36px ' + F; ctx.fillText(k[0], W / 2, yy, W - 100);
+        ctx.fillStyle = '#475467'; ctx.font = '500 29px ' + F; wrap(ctx, k[1], W - 160).slice(0, 2).forEach(function (l, i) { ctx.fillText(l, W / 2, yy + 50 + i * 40); });
+      }
       // kaki
       ctx.fillStyle = '#475467'; ctx.font = '600 30px ' + F;
       ctx.fillText(o.foot || 'Pesan terus · Penghantaran oleh Rider tempatan', W / 2, H - 92);
