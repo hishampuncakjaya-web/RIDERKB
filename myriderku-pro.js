@@ -928,7 +928,7 @@
       var hits = function () {   // adakah butang AI sedang menutup butang/pautan/input lain?
         var r = b.getBoundingClientRect(), pts = [[r.left + 6, r.top + 6], [r.right - 6, r.top + 6], [r.left + 6, r.bottom - 6], [r.right - 6, r.bottom - 6], [r.left + r.width / 2, r.top + r.height / 2]];
         b.style.visibility = 'hidden';
-        try { return pts.some(function (p) { var el = d.elementFromPoint(p[0], p[1]); return el && el.closest && el.closest('button,a,input,select,textarea,[role=button],.leaflet-control'); }); }
+        try { return pts.some(function (p) { var el = d.elementFromPoint(p[0], p[1]); return el && el.closest && el.closest('button,a,input,select,textarea,summary,label,[role=button],.leaflet-control'); }); }
         finally { b.style.visibility = ''; }
       };
       var dodge = function () {
