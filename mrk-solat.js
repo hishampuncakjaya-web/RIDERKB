@@ -3,6 +3,7 @@
    Tajaan: SATU kedai daripada Iklan Kedai berbayar sedia ada (kedaiPro 'tajaan'), dilabel "Ditaja".
    Masjid: senarai penerima Sumbang Hidangan berjenis "Surau / masjid" yang disahkan Admin → aliran pesanan kedai biasa.
    Ayat kongsi: Hook → Problem → Agitate → Relatable → Solution → CTA (MRKCopy 'solat' / 'masjid').
+   Paparan: cip kecil di kanan atas header (nama + kiraan masa); tekan → kad penuh dalam laci bawah. Slot "Ditaja" kekal di halaman utama.
    API: MRKSolat.card(el) · MRKSolat.masjid() */
 (function (g) {
   'use strict';
@@ -49,6 +50,9 @@
     + '.sl-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9998;display:flex;align-items:flex-end}.sl-sh{background:#fff;color:#14213d;width:100%;max-height:86vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 28px;font-family:system-ui,Inter,sans-serif}'
     + '.sl-sh h3{margin:0 0 8px;font:900 18px system-ui}.sl-sh .st{font:800 13px system-ui;color:#667085;margin:12px 0 4px}.sl-sh .zo{display:block;width:100%;text-align:left;border:1px solid #E7EAF0;background:#fff;border-radius:12px;padding:9px 11px;margin:5px 0;font:600 13.5px system-ui;color:#14213d;cursor:pointer}.sl-sh .zo b{color:#1F6F6A;margin-right:6px}'
     + '.sl-m{border:1px solid #E7EAF0;border-radius:14px;padding:11px 12px;margin:8px 0}.sl-m b{font-size:15px}.sl-m .mt{font:600 12.5px system-ui;color:#667085;margin:3px 0 8px}.sl-m .bt{display:flex;gap:8px}.sl-m .bt a,.sl-m .bt button{flex:1;border:0;border-radius:11px;padding:9px;font:800 13px system-ui;text-align:center;text-decoration:none;cursor:pointer}.sl-m .p{background:#1F6F6A;color:#fff}.sl-m .k{background:#EEF4F3;color:#0F3D3E}'
+    + '.sl-chip{position:absolute;right:10px;bottom:16px;z-index:2;max-width:42%;text-align:left;border:1px solid rgba(255,255,255,.32);background:rgba(15,61,62,.92);color:#fff;border-radius:14px;padding:7px 9px;min-height:44px;font:800 13px/1.25 system-ui,Inter,sans-serif;cursor:pointer;white-space:nowrap}.sl-chip small{display:block;font-size:11.5px;font-weight:600;color:#D5EBE8;margin-top:1px}.sl-chip.dkt{background:#FDE68A;border-color:#FDE68A;color:#0F3D3E}.sl-chip.dkt small{color:#0F3D3E}.sl-chip:active{transform:scale(.97)}'
+    + '@media(max-width:345px){.wrap>header h1 img{height:26px!important}}'
+    + '.sl-sh .sl-c .sl-h small{color:#D5EBE8!important;opacity:1}.sl-sh .sl-c{margin:0;box-shadow:none}.sl-tj .sl-t{margin:12px 16px 0;background:#0F3D3E;padding:11px 13px;border-radius:14px}'
     + '.sl-hp{background:#F3FAF9;border-radius:14px;padding:12px;font:600 14px/1.55 system-ui;color:#14213d}.sl-hp p{margin:0 0 6px}';
   function css() { if (d.getElementById('slCss')) return; var s = d.createElement('style'); s.id = 'slCss'; s.textContent = CSS; d.head.appendChild(s); }
   function sheet(html) {
@@ -85,6 +89,14 @@
       var b = e.target.closest('[data-z]'); if (!b) return; simpan(b.dataset.z, true); s.close(); setTimeout(function () { cb && cb(b.dataset.z); }, 350); });
   }
 
+  /* ---------- Cip di header ---------- */
+  function cip(a, b, dkt, buka) {
+    var h = d.querySelector('.wrap > header'), c = d.getElementById('slChip'); if (!h) return false;
+    if (!c) { c = d.createElement('button'); c.type = 'button'; c.id = 'slChip'; c.setAttribute('aria-haspopup', 'dialog'); if (getComputedStyle(h).position === 'static') h.style.position = 'relative'; h.appendChild(c); }
+    var t = '<span>🕌 ' + esc(a) + '</span><small>' + esc(b) + '</small>'; if (c.__t !== t) { c.__t = t; c.innerHTML = t; }
+    c.className = 'sl-chip' + (dkt ? ' dkt' : ''); c.setAttribute('aria-label', 'Waktu solat: ' + a + ', ' + b + '. Tekan untuk semua waktu.'); c.onclick = buka; return true;
+  }
+  var BK = null;   // kad penuh yang sedang terbuka
   /* ---------- Kad Waktu Solat ---------- */
   function card(el) {
     if (!el || !V() || !V().solat) return;
@@ -100,6 +112,7 @@
   function tanya(el) {
     {
       flags().then(function (f) { if (!f.waktuSolat) return;
+        if (cip('Waktu Solat', 'Pilih kawasan', false, function () { pilihZon(function () { card(el); }); })) { el.innerHTML = ''; return; }
         el.innerHTML = '<div class="sl-c"><div class="sl-h"><div><small>🕌 Waktu Solat · e-Solat JAKIM</small><div class="sl-n">Lokasi tidak dapat dikesan</div><small>Benarkan akses lokasi untuk waktu solat automatik, atau pilih zon.</small></div></div><div class="sl-a"><button type="button" data-zz>📍 Pilih zon</button></div></div>';
         el.querySelector('[data-zz]').onclick = function () { pilihZon(function () { card(el); }); };
       }).catch(function () {});
@@ -107,7 +120,8 @@
   }
   function papar(el, z) {
     V().solat('hari', { zone: z }).then(function (r) {
-      var x = r.data || {}; if (!x.enabled) { el.innerHTML = ''; return; }
+      var x = r.data || {}; if (!x.enabled) { el.innerHTML = ''; var c0 = d.getElementById('slChip'); if (c0) c0.remove(); return; }
+      if (!x.ok && cip('Waktu Solat', 'Cuba semula', false, function () { card(el); })) { el.innerHTML = ''; return; }
       if (!x.ok) { el.innerHTML = '<div class="sl-c"><div class="sl-h"><div><small>🕌 Waktu Solat · ' + esc(z) + '</small><div class="sl-n" style="font-size:15px">' + esc(x.msg || 'Tidak dapat dimuatkan.') + '</div></div><button type="button" class="sl-z" data-zz>Tukar zon</button></div></div>'; el.querySelector('[data-zz]').onclick = function () { pilihZon(function () { card(el); }); }; return; }
       var w = x.hari, tick, draw = function () {
         var now = myt(), nx = null, list = NM.filter(function (p) { return p[0] !== 'imsak'; });
@@ -115,23 +129,36 @@
         var nxT = nx ? w[nx[0]] : (x.esok && x.esok.subuh), nxN = nx ? nx[1] : 'Subuh (esok)', left = nx ? mins(nxT) - now : (24 * 60 - now) + mins(nxT || '00:00');
         var hh = Math.floor(left / 60), mm = Math.floor(left % 60);
         var fri = new Date(Date.now() + 8 * 36e5).getUTCDay() === 5;
-        el.innerHTML = '<div class="sl-c"><div class="sl-h"><div><small>🕌 ' + esc(zLabel(z).split(', ').slice(0, 2).join(', ')) + (w.hijri ? ' · ' + esc(w.hijri) + ' H' : '') + (manual() ? '' : ' · 📍 auto') + '</small><div class="sl-n">' + esc(nxN) + ' <em>' + esc(h12(nxT || '')) + '</em></div><small>dalam ' + (hh ? hh + ' jam ' : '') + mm + ' minit</small></div><button type="button" class="sl-z" data-zz>' + esc(z) + ' ▾</button></div>'
+        var ada = cip(nxN.replace(' (esok)', '') + ' ' + h12(nxT || '').replace(/ .*/, ''), hh ? hh + 'j ' + mm + 'm lagi' : mm + ' minit lagi', left <= 15, function () {
+          var s = sheet('<div data-kad></div><button type="button" data-x class="zo" style="text-align:center;margin-top:12px">Tutup</button>');
+          BK = s.el.querySelector('[data-kad]'); BK.__tutup = s.close; draw();
+        });
+        var bx = ada ? (BK && d.body.contains(BK) ? BK : null) : el;
+        if (ada && el.querySelector('.sl-c')) el.innerHTML = '';
+        if (TJ) tj(el, ada);
+        if (!bx) return;
+        bx.innerHTML = '<div class="sl-c"><div class="sl-h"><div><small>🕌 ' + esc(zLabel(z).split(', ').slice(0, 2).join(', ')) + (w.hijri ? ' · ' + esc(w.hijri) + ' H' : '') + (manual() ? '' : ' · 📍 auto') + '</small><div class="sl-n">' + esc(nxN) + ' <em>' + esc(h12(nxT || '')) + '</em></div><small>dalam ' + (hh ? hh + ' jam ' : '') + mm + ' minit</small></div><button type="button" class="sl-z" data-zz>' + esc(z) + ' ▾</button></div>'
           + '<div class="sl-r">' + list.map(function (p) { return '<div class="' + (nx && nx[0] === p[0] ? 'on' : '') + '">' + p[1] + '<b>' + esc(w[p[0]]) + '</b></div>'; }).join('') + '</div>'
           + '<div class="sl-s">Imsak ' + esc(w.imsak || '-') + ' · Sumber: ' + esc(x.sumber) + '</div>'
           + '<div class="sl-a"><a href="customer-shop.html">' + (nx && (nx[0] === 'maghrib' || nx[0] === 'asar') ? '🍽️ Pesan sebelum Maghrib' : '🍽️ Pesan dari kedai') + '</a>'
           + '<button type="button" class="gh" data-mj hidden>' + (fri ? '🤲 Moreh Jumaat' : '🤲 Sumbang ke Masjid') + '</button><button type="button" class="gh" data-sh>📣 Kongsi</button></div><div data-tj></div></div>';
-        el.querySelector('[data-zz]').onclick = function () { pilihZon(function () { clearInterval(tick); card(el); }); };
-        el.querySelector('[data-sh]').onclick = function () { share('solat', { masa: h12(w.maghrib) }, location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/customer.html'); };
-        flags().then(function (f) { var b = el.querySelector('[data-mj]'); if (b && f.sumbangMasjid && f.sumbangHidangan) { b.hidden = false; b.onclick = masjid; } });
-        if (TJ) tj(el);
+        bx.querySelector('[data-zz]').onclick = function () {
+          var pilih = function () { pilihZon(function () { clearInterval(tick); card(el); }); };
+          if (bx.__tutup) { bx.__tutup(); setTimeout(pilih, 350); } else pilih();
+        };
+        bx.querySelector('[data-sh]').onclick = function () { share('solat', { masa: h12(w.maghrib) }, location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/customer.html'); };
+        flags().then(function (f) { var b = bx.querySelector('[data-mj]'); if (b && f.sumbangMasjid && f.sumbangHidangan) { b.hidden = false; b.onclick = function () { if (!bx.__tutup) return masjid(); bx.__tutup(); setTimeout(masjid, 350); }; } });
+        if (TJ && !ada) tj(el);
       };
       draw(); tick = setInterval(function () { if (!d.body.contains(el)) return clearInterval(tick); draw(); }, 30000);
       /* satu slot tajaan daripada Iklan Kedai berbayar */
-      if (V().kedaiPro && TJ === null) V().kedaiPro('tajaan', {}).then(function (q) { var L = ((q && q.data) || {}).list || []; TJ = L[0] || false; if (TJ) tj(el); }).catch(function () { TJ = false; });
+      if (V().kedaiPro && TJ === null) V().kedaiPro('tajaan', {}).then(function (q) { var L = ((q && q.data) || {}).list || []; TJ = L[0] || false; if (TJ) tj(el, !!d.getElementById('slChip')); }).catch(function () { TJ = false; });
     }).catch(function () {});
   }
   var TJ = null;
-  function tj(el) { var b = el.querySelector('[data-tj]'); if (!b || !TJ) return; b.innerHTML = '<a class="sl-t" href="customer-shop.html?kedai=' + encodeURIComponent(TJ.k) + '"><span><i>Ditaja</i>' + esc(TJ.n) + (TJ.cat ? ' · ' + esc(TJ.cat) : '') + '</span><span>›</span></a>'; }
+  function tj(el, cipAda) {
+    if (cipAda && TJ && !el.querySelector('.sl-tj')) el.innerHTML = '<div class="sl-tj" data-tj></div>';
+    var b = el.querySelector('[data-tj]'); if (!b || !TJ) return; b.innerHTML = '<a class="sl-t" href="customer-shop.html?kedai=' + encodeURIComponent(TJ.k) + '"><span><i>Ditaja</i>' + esc(TJ.n) + (TJ.cat ? ' · ' + esc(TJ.cat) : '') + '</span><span>›</span></a>'; }
 
   /* ---------- 🤲 Sumbang Hidangan (terbuka kepada SEMUA penaja) + 🕌 Masjid ---------- */
   var JN = [['semua', 'Semua', /./], ['masjid', '🕌 Masjid & surau', /surau|masjid/i], ['yatim', '👧 Anak yatim', /yatim/i], ['tahfiz', '📖 Tahfiz', /tahfiz/i], ['asnaf', '🤝 Asnaf', /asnaf/i], ['tua', '👵 Orang tua', /orang tua/i]];
