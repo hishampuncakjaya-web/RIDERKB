@@ -11,4 +11,30 @@ function kmSah(clientKm, a, b) {
   const lurus = Math.ceil(lurusKm(a, b) * 10) / 10, c = Math.round(Number(clientKm) * 10) / 10;
   return lurus > c ? { km: lurus, laras: { klien: c, lurus } } : { km: c, laras: null };
 }
-module.exports = { lurusKm, kmSah };
+/* 🛣️ Semakan jarak jalan (suis semakJarak): server tanya laluan sendiri daripada peta percuma yang sama dengan app. */
+const HOS = ['https://router.project-osrm.org/route/v1/driving/', 'https://routing.openstreetmap.de/routed-car/route/v1/driving/'];
+const net = { fetch: null };   // ujian sahaja: gantikan fetch
+async function jalanKm(a, b) {
+  const f = net.fetch || (typeof fetch === 'function' ? fetch : null);
+  if (!f) return null;
+  const q = Number(a.lng) + ',' + Number(a.lat) + ';' + Number(b.lng) + ',' + Number(b.lat) + '?overview=false';
+  for (const h of HOS) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 2500);
+    try {
+      const j = await (await f(h + q, { signal: ctl.signal, headers: { 'User-Agent': 'MYRIDERKU/1.0' } })).json();
+      const m = j && j.routes && j.routes[0] && Number(j.routes[0].distance);
+      if (m > 0) return Math.round(m / 100) / 10;
+    } catch (_) { /* cuba pelayan peta seterusnya */ } finally { clearTimeout(t); }
+  }
+  return null;
+}
+/** Tolak bila jarak daripada telefon menjadikan upah lebih murah > RM0.50 berbanding jarak jalan. Harga TIDAK dinaikkan senyap:
+ *  pelanggan lihat angka baharu dan sahkan sendiri. Peta tidak menjawab → cara lama kekal (pulang tanpa ralat). */
+async function semakJalan({ km, a, b, vehicle, upah, maks, HttpsError }) {
+  const jalan = await jalanKm(a, b);
+  if (!jalan || jalan > (maks || 250) || jalan <= km) return;
+  const baru = upah(jalan, vehicle);
+  if (baru - upah(km, vehicle) <= 0.5) return;
+  throw new HttpsError('failed-precondition', 'Bukan salah anda 🤍 Jarak jalan sebenar ialah ' + jalan.toFixed(1) + ' km, jadi upah rider RM' + baru.toFixed(2) + '. Sila semak semula sebelum menghantar.', { kmBaru: jalan, upah: baru });
+}
+module.exports = { lurusKm, kmSah, jalanKm, semakJalan, net };

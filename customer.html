@@ -1060,6 +1060,10 @@ async function send(){
     // Callable response is the authoritative acknowledgement; no direct-write fallback.
     sending=false; trackUrl=''; closeWaTab();
     const code=e&&e.code;
+    if(e&&e.details&&Number(e.details.kmBaru)>0){   // 🛣️ jarak jalan dikemas kini server: tunjuk harga baharu, pelanggan sahkan sendiri
+      S.km=Number(e.details.kmBaru); S.est=false; price(); setBtn('🛵 Cari Rider Sekarang',false);
+      $('#err').textContent=e.message+' Kalau setuju, tekan sekali lagi.'; note('🛣️ <b>Jarak dikemas kini kepada '+S.km.toFixed(1)+' km.</b> Jumlah baharu RM'+calc().toFixed(2)+'. Tekan butang sekali lagi jika setuju.'); return;
+    }
     if(/failed-precondition|permission-denied|resource-exhausted|invalid-argument/.test(String(code||''))&&e.message){   // ditolak pelayan dengan sebab jelas (cth. akaun baharu: satu pesanan tunai)
       setBtn('🛵 Cari Rider Sekarang',false); $('#err').textContent='⚠️ '+e.message; note('🙏 <b>Pesanan belum sempat masuk.</b> '+RKB.esc(e.message)); return;
     }

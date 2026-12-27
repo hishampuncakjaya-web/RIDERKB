@@ -538,7 +538,10 @@ async function submitOrder(btn, er) {
   } catch (x) {
     // tindak balas mungkin hilang selepas pesanan tersimpan: semak dahulu sebelum lapor gagal
     try { const sn = await FB.db.ref('orders/' + id + '/status').once('value'); if (sn.exists()) { S.orders = [{ id, ref, at: Date.now(), svc: d.item }].concat(S.orders.filter(o => o.id !== id)); persist('orders'); S.draft = freshDraft(); saveDraft(); watchOrder(id); go('order/' + id); return; } } catch (_) {}
-    busy(btn, false); er.textContent = t('orderFail') + ': ' + fbMsg(x);
+    busy(btn, false);
+    const kb = Number(x && x.details && x.details.kmBaru);
+    if (kb > 0) { d.km = kb; d.routeSrc = 'osrm'; saveDraft(); ROUTES.pay(); $('#err').textContent = x.message; return; }   // jarak jalan dikemas kini server
+    er.textContent = t('orderFail') + ': ' + fbMsg(x);
   }
 }
 

@@ -726,6 +726,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const itemEst=tb?tb.itemEst:(pay==="cash"?money(src.itemEst||0):0),rain=!jd&&src.rain===true;   // berjadual: caj hujan disemak semasa pengaktifan
   const kv=require("./lib/geo").kmSah(km,pick,drop),kmF=kv.km;   // anti-manipulasi: jarak tambang ≥ garis lurus ambil→hantar (klien tidak boleh pendekkan)
   if(kmF>250)throw new HttpsError("invalid-argument","Jarak terlalu jauh.");
+  if(await feat.isOn("semakJarak"))await require("./lib/geo").semakJalan({km:kmF,a:pick,b:drop,vehicle,upah:fin.deliveryFare,maks:250,HttpsError});   // 🛣️ jarak jalan disahkan server
   const fare=fin.deliveryFare(kmF,vehicle),rainFee=rain?2:0;
   const price=Math.round((fare+rainFee)*100)/100;                        // jumlah dibayar Customer (tanpa tip) — sama seperti LIVE
   const fcfg=(await db.ref("settings/finance").once("value")).val()||{};

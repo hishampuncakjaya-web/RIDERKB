@@ -150,6 +150,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       if (!(km > 0 && km <= 60)) throw new HttpsError('invalid-argument', 'Jarak penghantaran tidak sah.');
       const kv = GEO.kmSah(km, shop, { lat, lng }); km = kv.km; if (kv.laras) kmLaras = kv.laras;   // anti-manipulasi: jarak ≥ garis lurus kedai→pelanggan
       if (km > 60) throw new HttpsError('invalid-argument', 'Jarak penghantaran tidak sah.');
+      if (deps.feat && await deps.feat.isOn('semakJarak')) await GEO.semakJalan({ km, a: shop, b: { lat, lng }, vehicle: bo ? bo.vehicle : 'Motor', upah: fin.deliveryFare, maks: 60, HttpsError });   // 🛣️ jarak jalan disahkan server
       fee = fin.deliveryFare(km, bo ? bo.vehicle : 'Motor');   // borong: produk besar → tambang Kereta sedia ada
       if (tag && Math.abs(Number(tag[1]) - fee) > 0.011) throw new HttpsError('failed-precondition', 'Upah penghantaran telah berubah. Sila semak semula.');
       if (nRiders > 1) fee = r2(fee * nRiders);   // 🍱 pukal besar: setiap rider = satu penghantaran penuh (upah & formula biasa)
