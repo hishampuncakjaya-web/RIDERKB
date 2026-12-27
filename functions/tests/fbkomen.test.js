@@ -54,3 +54,14 @@ test('Telegram: balas kumpulan, peribadi, siaran & urus kumpulan', () => {
     ['ahli', 'aturan', 'semat'].forEach(k => sah(buat(k, '', 'w')));
   }
 });
+test('Threads: balasan & pos ≤ 500 aksara, utas 5 bahagian', () => {
+  const { JENIS, MESSENGER, KAPSYEN, buat } = g.MRKFbKomen, muka = t => (t.match(/myriderku\.com\/([\w-]+\.html)/g) || []).forEach(u => A.ok(fs.existsSync(R + '/' + u.split('/')[1]), u));
+  for (let i = 0; i < 40; i++) {
+    Object.keys(JENIS).forEach(k => { const t = buat(k, 'Nama Yang Sangat Panjang Sekali Betul Betul', 'r'); A.ok(t.length <= 500, k + t.length); A.equal(t.split('\n').length, 4); muka(t); });
+    Object.keys(MESSENGER).forEach(k => A.doesNotMatch(buat(k, '', 'l'), /undefined/));
+    Object.keys(KAPSYEN).forEach(k => {
+      const t = buat(k, 'Ali', 'b'), u = buat(k, 'Ali', 'u').split(/\n\n(?=\[\d\/5\])/); A.ok(t.length <= 500, k + t.length); A.match(t, /ramai|kita semua/i); A.match(t, /👉 https:\/\/\S+$/); muka(t);
+      A.equal(u.length, 5); u.forEach(x => A.ok(x.length <= 500)); A.match(u[4], /👇$/); A.doesNotMatch(t + u.join(), /undefined|Hai Ali|komisen|RM\s?\d/);
+    });
+  }
+});

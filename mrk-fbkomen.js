@@ -1,4 +1,4 @@
-/* MYRIDERKU — 💬 Balasan Komen Facebook, Messenger, Instagram, TikTok, YouTube & Telegram (Admin → Pesanan WhatsApp → laci alat). Teks sahaja: pilih jenis komen → Salin → tampal di Facebook.
+/* MYRIDERKU — 💬 Balasan Komen Facebook, Messenger, Instagram, TikTok, YouTube, Telegram & Threads (Admin → Pesanan WhatsApp → laci alat). Teks sahaja: pilih jenis komen → Salin → tampal di Facebook.
    Setiap balasan: Hook → Problem → Agitate → Relatable → Solution → CTA. Bertukar setiap kali supaya komen tidak berulang (Facebook boleh menganggap komen serupa sebagai spam).
    Peraturan: tiada harga, tiada janji masa/rider, tiada nombor pesanan atau butiran peribadi dalam komen awam. */
 (function (g) {
@@ -62,7 +62,7 @@
   };
   var TANYA = { pelanggan: 'Apa menu yang paling anda teringin hari ni? Cerita di bawah 👇', kedai: 'Kedai anda jual apa? Kenalkan di bawah 👇', rider: 'Apa yang buat anda berminat jadi rider? Cerita di bawah 👇', jemput: 'Kedai mana yang patut kami jemput? Tulis namanya di bawah 👇', selamat: 'Pernah terima pautan pelik? Kongsi pengalaman supaya orang lain berhati-hati 👇' };
   var MASA = ['0–3s', '3–12s', '12–15s', '15–23s', '23–28s'];
-  var MOD = { '': J, m: SM, i: J, d: SM, k: K, t: TK, e: SM, c: K, s: K, y: J, v: K, p: K, x: K, g: J, h: SM, n: K, w: W };
+  var MOD = { '': J, m: SM, i: J, d: SM, k: K, t: TK, e: SM, c: K, s: K, y: J, v: K, p: K, x: K, g: J, h: SM, n: K, w: W, r: J, l: SM, b: K, u: K };
   var ig = function (c) {   // CTA Instagram
     if (c.indexOf(WA) >= 0) return 'Hantar DM kepada kami, kami bantu semak 📩';
     return c.replace('https://', '') + ' (atau tekan pautan di profil kami)';
@@ -72,6 +72,12 @@
   var pick = function (k, a) { return g.MRKLembut && g.MRKLembut.pick ? g.MRKLembut.pick('fb' + k, a) : a[Math.floor(Math.random() * a.length)]; };
   function buat(k, nama, m) {   // m: '' komen FB · 'm' Messenger · 'i' komen IG · 'd' DM IG · 'k' kapsyen IG (kapsyen & mesej = perenggan berjarak)
     if (m === 't') { var a = pick('t' + k, T[k]), nm = String(nama || '').replace(/[\r\n@]/g, ' ').trim(), y = nm ? 'Hai ' + nm + '! ' + a : a; return y.length <= 150 ? y : a; }
+    if (m === 'r') { var br = buat(k, nama, ''); return br.length <= 500 ? br : buat(k, '', ''); }   // Threads: had 500 aksara setiap pos
+    if (m === 'b' || m === 'u') {
+      var z = K[k], bh = [pick('sh' + k, z.h), pick('sp' + k, z.p), pick('sr', RK), z.s, z.c];
+      return m === 'b' ? [bh[0], bh[1] + ' ' + bh[2], bh[3], bh[4]].join('\n\n')
+        : [bh[0], bh[1], bh[2], bh[3], bh[4] + '\n\n' + TANYA[k]].map(function (t, i) { return '[' + (i + 1) + '/5]\n' + t; }).join('\n\n');
+    }
     if (m === 'v') {   // YouTube: tajuk (≤ 100 aksara) + penerangan
       var q = K[k]; return 'TAJUK:\n' + pick('sh' + k, q.h).replace(/\s*[^\w\s?!.,]+$/, '') + ' | MYRIDERKU\n\nPENERANGAN:\n' + [pick('sp' + k, q.p) + ' ' + pick('sr', RK), q.s, q.c,
         'MYRIDERKU, platform tempatan untuk seluruh Malaysia.\n🕖 7 pagi hingga 7 malam setiap hari\n💬 Bantuan: ' + WA + '\n🛡️ Saluran rasmi: ' + B + 'selamat.html', '#MYRIDERKU #KedaiTempatan ' + q.g].join('\n\n');
@@ -80,21 +86,21 @@
     if (m === 's' || m === 'x') {   // skrip video: bacaan + arahan rakaman
       var v = K[k]; return ['[' + MASA[0] + ' · muka dekat kamera]\n' + pick('sh' + k, v.h), '[' + MASA[1] + ' · tunjuk keadaan sebenar]\n' + pick('sp' + k, v.p), '[' + MASA[2] + ' · pandang kamera]\n' + pick('sr', RK), '[' + MASA[3] + ' · rakam skrin app]\n' + v.s, '[' + MASA[4] + ' · tunjuk alamat pada skrin]\nJom, buka ' + v.c.replace(/^.*https:\/\//, '')].join('\n\n');
     }
-    m = m || ''; var x = MOD[m][k], n = m && !/[iyg]/.test(m) ? '\n\n' : '\n'; if (/[kcn]/.test(m)) nama = ''; nama = String(nama || '').replace(/[\r\n@]/g, ' ').trim().slice(0, 40);
+    m = m || ''; var x = MOD[m][k], n = m && !/[iygr]/.test(m) ? '\n\n' : '\n'; if (/[kcn]/.test(m)) nama = ''; nama = String(nama || '').replace(/[\r\n@]/g, ' ').trim().slice(0, 40);
     return (nama ? 'Hai ' + nama + '! ' : '') + pick(k + 'h', x.h).replace(nama ? /^Hai[,!] (.)/ : /$^/, function (_, c) { return c.toUpperCase(); }) + n + pick(k + 'p', x.p) + ' ' + pick(m + k + 'r', x.r || (/[kcnw]/.test(m) ? RK : R)) + n + (m === 'g' ? x.s.replace('di komen ini', 'di kumpulan ini') : x.s) + n + (/[ikec]/.test(m) ? ig(x.c) : x.c) + (m === 'k' || m === 'c' ? TAG + x.g : m === 'n' ? '\n\n🛡️ Saluran rasmi: ' + B + 'selamat.html' : '');
   }
   g.MRKFbKomen = { JENIS: J, MESSENGER: SM, KAPSYEN: K, TIKTOK: T, buat: buat };
   var d = g.document, host = d && d.getElementById('fbKomen'); if (!host) return;
-  host.innerHTML = '<label for="fbW">Untuk di mana?</label><select id="fbW"><option value="">💬 Komen Facebook (awam)</option><option value="m">📩 Messenger (peribadi)</option><option value="i">📸 Komen Instagram (awam)</option><option value="d">✉️ DM Instagram (peribadi)</option><option value="k">🖼️ Kapsyen pos Instagram</option><option value="t">🎵 Komen TikTok (awam, pendek)</option><option value="e">✉️ Mesej TikTok (peribadi)</option><option value="c">🎬 Kapsyen video TikTok</option><option value="s">🎙️ Skrip video TikTok (± 28 saat)</option><option value="y">▶️ Komen YouTube (awam)</option><option value="v">📝 Tajuk &amp; penerangan YouTube</option><option value="p">📌 Komen disemat YouTube</option><option value="x">🎙️ Skrip YouTube Shorts (± 28 saat)</option><option value="g">✈️ Balasan kumpulan Telegram</option><option value="h">✉️ Mesej peribadi Telegram</option><option value="n">📢 Siaran saluran Telegram</option><option value="w">🏡 Urus kumpulan Telegram</option></select><label for="fbN">Nama (pilihan)</label><input id="fbN" maxlength="40" placeholder="Biarkan kosong jika tidak pasti">'
+  host.innerHTML = '<label for="fbW">Untuk di mana?</label><select id="fbW"><option value="">💬 Komen Facebook (awam)</option><option value="m">📩 Messenger (peribadi)</option><option value="i">📸 Komen Instagram (awam)</option><option value="d">✉️ DM Instagram (peribadi)</option><option value="k">🖼️ Kapsyen pos Instagram</option><option value="t">🎵 Komen TikTok (awam, pendek)</option><option value="e">✉️ Mesej TikTok (peribadi)</option><option value="c">🎬 Kapsyen video TikTok</option><option value="s">🎙️ Skrip video TikTok (± 28 saat)</option><option value="y">▶️ Komen YouTube (awam)</option><option value="v">📝 Tajuk &amp; penerangan YouTube</option><option value="p">📌 Komen disemat YouTube</option><option value="x">🎙️ Skrip YouTube Shorts (± 28 saat)</option><option value="g">✈️ Balasan kumpulan Telegram</option><option value="h">✉️ Mesej peribadi Telegram</option><option value="n">📢 Siaran saluran Telegram</option><option value="w">🏡 Urus kumpulan Telegram</option><option value="r">🧵 Balasan Threads (awam)</option><option value="l">✉️ Mesej peribadi Threads</option><option value="b">🗒️ Pos Threads (satu pos)</option><option value="u">🪡 Utas Threads (5 pos bersambung)</option></select><label for="fbN">Nama (pilihan)</label><input id="fbN" maxlength="40" placeholder="Biarkan kosong jika tidak pasti">'
     + '<label for="fbJ">Jenis</label><select id="fbJ"></select>'
     + '<label for="fbT">Mesej (boleh diubah)</label><textarea id="fbT" rows="10"></textarea>'
     + '<div class="row"><button class="btn r" id="fbS" type="button">📋 Salin mesej</button><button class="btn o" id="fbU" type="button">🔄 Tukar ayat</button></div><p id="fbM" class="ok" role="status"></p>';
   var $ = function (i) { return d.getElementById(i); }, mes = function () { return $('fbW').value; }, isi = function () { $('fbT').value = buat($('fbJ').value, $('fbN').value, mes()); $('fbM').textContent = ''; };
-  var jenis = function () { var o = MOD[mes()], k = $('fbJ').value; $('fbJ').innerHTML = Object.keys(o).map(function (x) { return '<option value="' + x + '">' + o[x].t + '</option>'; }).join(''); if (o !== SM && o[k]) $('fbJ').value = k; [$('fbN'), $('fbN').previousElementSibling].forEach(function (e) { e.style.display = /[kcsvpxn]/.test(mes()) ? 'none' : ''; }); isi(); };
+  var jenis = function () { var o = MOD[mes()], k = $('fbJ').value; $('fbJ').innerHTML = Object.keys(o).map(function (x) { return '<option value="' + x + '">' + o[x].t + '</option>'; }).join(''); if (o !== SM && o[k]) $('fbJ').value = k; [$('fbN'), $('fbN').previousElementSibling].forEach(function (e) { e.style.display = /[kcsvpxnbu]/.test(mes()) ? 'none' : ''; }); isi(); };
   [$('fbW'), $('fbJ')].forEach(function (e) { e.style.cssText = 'width:100%;padding:12px;border:1px solid #d9d2ce;border-radius:10px;font:inherit;background:#fff;color:inherit'; });
   $('fbW').onchange = jenis; $('fbJ').onchange = $('fbU').onclick = $('fbN').onchange = isi;
   $('fbS').onclick = function () {
-    var t = $('fbT'), ok = function () { $('fbM').textContent = '✔ Disalin. Tampal di ' + { '': 'komen Facebook.', m: 'Messenger.', i: 'komen Instagram.', d: 'DM Instagram.', k: 'kapsyen Instagram.', t: 'komen TikTok.', e: 'mesej TikTok.', c: 'kapsyen TikTok.', s: 'nota, kemudian baca semasa merakam.', y: 'komen YouTube.', v: 'ruangan tajuk dan penerangan YouTube, satu persatu.', p: 'komen video sendiri, kemudian semat (Pin).', x: 'nota, kemudian baca semasa merakam.', g: 'kumpulan Telegram.', h: 'mesej peribadi Telegram.', n: 'saluran Telegram.', w: 'kumpulan Telegram.' }[mes()]; }, lama = function () { t.focus(); t.select(); var y = false; try { y = d.execCommand('copy'); } catch (e) {} y ? ok() : ($('fbM').textContent = 'Tekan lama pada teks, kemudian pilih Salin.'); };
+    var t = $('fbT'), ok = function () { $('fbM').textContent = '✔ Disalin. Tampal di ' + { '': 'komen Facebook.', m: 'Messenger.', i: 'komen Instagram.', d: 'DM Instagram.', k: 'kapsyen Instagram.', t: 'komen TikTok.', e: 'mesej TikTok.', c: 'kapsyen TikTok.', s: 'nota, kemudian baca semasa merakam.', y: 'komen YouTube.', v: 'ruangan tajuk dan penerangan YouTube, satu persatu.', p: 'komen video sendiri, kemudian semat (Pin).', x: 'nota, kemudian baca semasa merakam.', g: 'kumpulan Telegram.', h: 'mesej peribadi Telegram.', n: 'saluran Telegram.', w: 'kumpulan Telegram.', r: 'balasan Threads.', l: 'mesej peribadi Threads.', b: 'Threads.', u: 'nota, kemudian salin setiap bahagian sebagai pos bersambung di Threads.' }[mes()]; }, lama = function () { t.focus(); t.select(); var y = false; try { y = d.execCommand('copy'); } catch (e) {} y ? ok() : ($('fbM').textContent = 'Tekan lama pada teks, kemudian pilih Salin.'); };
     g.navigator.clipboard ? g.navigator.clipboard.writeText(t.value).then(ok, lama) : lama();
   };
   jenis();
