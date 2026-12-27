@@ -63,6 +63,17 @@ const call = (uid, data) => M.api({ auth: uid ? { uid } : null, data });
     for (let i = 0; i < 20; i++) await call('U8', { op: 'jemput', id: 'n' + (100 + i) });
     await fails(call('U8', { op: 'jemput', id: 'n999' }), 'resource-exhausted');
   });
+  await T('Carian gagal tidak dikira; Admin tanpa had; e-mel lain / tidak disahkan tetap berhad', async () => {
+    const F = require('../jemputdekat.js')(db, { env: ENV, feat: { isOn: async () => true }, fetch: async () => ({ ok: false, status: 504 }) });
+    const q = { op: 'cari', lat: 6.12, lng: 102.24 };
+    for (let i = 0; i < 20; i++) expect((await F.api({ auth: { uid: 'UG' }, data: q })).ok === false);
+    expect((await call('UG', q)).ok, 'had masih penuh selepas 20 kegagalan');
+    const A = require('../jemputdekat.js')(db, { env: ENV, feat: { isOn: async () => true }, isAdmin: (r) => r.auth.uid === 'ADM2', fetch: async () => ({ ok: true, json: async () => OSM }) });
+    for (let i = 0; i < 18; i++) expect((await A.api({ auth: { uid: 'ADM2' }, data: q })).ok);
+    const x = { uid: 'UX', token: { email: 'lain@contoh.my', email_verified: true } };
+    for (let i = 0; i < 15; i++) await M.api({ auth: x, data: q });
+    await fails(M.api({ auth: x, data: q }), 'resource-exhausted');
+  });
   await T('Pautan Google Maps: pautan pendek → nama & lokasi; hos bukan Google ditolak; jalan walau suis jemputDekat MATI jika Jemput Peniaga HIDUP', async () => {
     let r = await call('U5', { op: 'gmap', url: 'https://maps.app.goo.gl/AbC123' });
     expect(r.found && r.name === 'Kedai Kek Ana' && r.lat === 6.1205 && r.lng === 102.2406, JSON.stringify(r));

@@ -42,6 +42,10 @@ const katOsm = (t) => KATK.find((k) => (KAT[k].am && KAT[k].am.test(t.amenity ||
 const katVs = (c) => KATK.find((k) => KAT[k].vs.test(String(c || ''))) || 'lain';
 const minggu = (t) => { const d = new Date(t + 8 * 3600e3); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
 
+/* Akaun tanpa had carian (kelulusan Pengasas): Admin, dan akaun penguji di bawah. Hanya cap SHA-256 e-mel disimpan dalam kod. */
+const TANPA_HAD = ['37bc7eee92c6b0236d0827f2b6fe8147f657e510d1c02dda03eb6e6246051543'];
+const cap = (s) => require('crypto').createHash('sha256').update(String(s || '').trim().toLowerCase()).digest('hex');
+
 module.exports = (db, deps) => {
   deps = deps || {};
   const env = deps.env || process.env, PLACES_HAD = Number(deps.placesHad) || 900;
@@ -55,6 +59,8 @@ module.exports = (db, deps) => {
     await db.ref('jd/rl/' + uid + '/' + hari() + '/' + jenis).transaction((n) => { over = false; if ((n || 0) >= max) { over = true; return; } return (n || 0) + 1; });
     return !over;
   }
+  const pulang = (uid, jenis) => db.ref('jd/rl/' + uid + '/' + hari() + '/' + jenis).transaction((n) => (n > 0 ? n - 1 : 0));   // carian gagal tidak dikira
+  const tanpaHad = (req) => { const t = (req.auth && req.auth.token) || {}; return isAdmin(req) || (t.email_verified === true && TANPA_HAD.includes(cap(t.email))); };
   async function vendorNama(lat, lng) {   // nama Vendor MYRIDERKU berhampiran (untuk disembunyikan)
     const s = (await val('vshops')) || {}, out = [];
     for (const v of Object.values(s)) if (v && v.name && (v.lat == null || km(lat, lng, +v.lat, +v.lng) <= 5)) out.push(String(v.name).toLowerCase().replace(/[^a-z0-9]/g, ''));
@@ -124,15 +130,17 @@ module.exports = (db, deps) => {
     if (op === 'cari') {
       const lat = +(+d.lat).toFixed(3), lng = +(+d.lng).toFixed(3);
       if (!(lat > 0.5 && lat < 7.6 && lng > 99.5 && lng < 119.5)) throw new HttpsError('invalid-argument', 'Lokasi mesti di Malaysia.');
-      if (!(await had(uid, 'cari', CARI_SEHARI))) throw new HttpsError('resource-exhausted', 'Had carian hari ini telah dicapai. Cuba lagi esok.');
-      if (!fetchF) return { ok: false, why: 'tiada-rangkaian' };
+      const bebas = tanpaHad(req);
+      if (!bebas && !(await had(uid, 'cari', CARI_SEHARI))) throw new HttpsError('resource-exhausted', 'Had carian hari ini telah dicapai. Cuba lagi esok.');
+      const gagal = async (why) => { if (!bebas) await pulang(uid, 'cari'); return { ok: false, why }; };
+      if (!fetchF) return gagal('tiada-rangkaian');
       const q = '[out:json][timeout:20];(nwr["name"]["shop"](around:' + JEJARI + ',' + lat + ',' + lng + ');nwr["name"]["amenity"~"^(restaurant|cafe|fast_food|food_court|pharmacy|ice_cream)$"](around:' + JEJARI + ',' + lat + ',' + lng + '););out center tags 120;';
       let j;
       try {
         const r = await fetchF(URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'MYRIDERKU-jemput/1.0' }, body: 'data=' + encodeURIComponent(q) });
-        if (!r.ok) return { ok: false, why: 'Pelayan peta sibuk (http ' + r.status + '). Cuba sebentar lagi.' };
+        if (!r.ok) return gagal('Pelayan peta sibuk (http ' + r.status + '). Cuba sebentar lagi.');
         j = await r.json();
-      } catch (e) { return { ok: false, why: 'Pelayan peta tidak dapat dihubungi. Cuba sebentar lagi.' }; }
+      } catch (e) { return gagal('Pelayan peta tidak dapat dihubungi. Cuba sebentar lagi.'); }
       const vn = await vendorNama(lat, lng), seen = {}, rows = [], rk = [], rkSeen = {};
       for (const e of (j && j.elements) || []) {
         const t = e.tags || {}, name = clean(t.name, 80); if (!name) continue;
