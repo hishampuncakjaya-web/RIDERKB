@@ -102,8 +102,26 @@ html body.pg-adminpro .ttl{min-width:88px}
   html body.pg-adminpro .prof>svg.i{display:none!important}
   html body.pg-adminpro .prof{padding:2px!important;border:0!important;background:none!important}
   html body.pg-adminpro .top .stat{flex:none}
-  html body.pg-adminpro .ttl{font-size:16px!important}
+  html body.pg-adminpro .ttl{font-size:16px!important;flex:1 1 0!important;min-width:0!important}
+  /* bar atas muat dalam skrin: status sistem hanya bila ada masalah; tema dalam menu profil */
+  html body.pg-adminpro .top #thm,html body.pg-adminpro .top #sys.ok{display:none!important}
+  html body.pg-adminpro .top #live{margin:0;padding:5px;flex:none}html body.pg-adminpro .top #live:not(.off) span{display:none}
+  html body.pg-adminpro .top #sys{width:36px;height:36px;padding:0;justify-content:center}
+  html body.pg-adminpro .main,html body.pg-adminpro .content{min-width:0;max-width:100%;overflow-x:clip}
+  html body.pg-adminpro .ph{gap:12px;margin-bottom:14px}html body.pg-adminpro .ph>div:first-child{flex:1 1 100%}
+  html body.pg-adminpro .ph>div:nth-child(2){display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;width:100%}html body.pg-adminpro .ph>div:nth-child(2) .btn{justify-content:center;width:100%;min-width:0;padding:0 8px}
 }
+@media (min-width:861px){html body.pg-adminpro #thm2{display:none}}
+/* kad angka: sama tinggi, angka sebaris, anak panah di penjuru */
+html body.pg-adminpro .kpis{grid-auto-rows:1fr}
+@media (max-width:1200px){html body.pg-adminpro .kpis>:last-child:nth-child(odd){grid-column:1/-1}}
+html body.pg-adminpro .kpis>a{display:block;min-width:0;height:100%}
+html body.pg-adminpro .kpi{height:100%;display:flex;flex-direction:column}
+html body.pg-adminpro .kpi .lb{min-height:36px;line-height:1.3;align-items:center}html body.pg-adminpro .kpi .ic{flex:none}
+html body.pg-adminpro .kpi .v{margin:8px 0 4px}html body.pg-adminpro .kpi .s{line-height:1.45}
+html body.pg-adminpro .kpi.go .s{padding-right:14px}html body.pg-adminpro .kpi .kgo{float:none;position:absolute;right:12px;bottom:12px;font-size:16px;line-height:1}
+html body.pg-adminpro .kpi.hl .v{color:#fff!important}html body.pg-adminpro .kpi.hl .ic{background:rgba(255,255,255,.16)!important;color:#fff!important}html body.pg-adminpro .kpi.hl .lb,html body.pg-adminpro .kpi.hl .s{color:#E5EAF5!important}html body.pg-adminpro .kpi.hl .kgo{color:#fff}
+@media (max-width:520px){html body.pg-adminpro .kpi .lb{min-height:50px}html body.pg-adminpro .kpi .ic{width:30px;height:30px}}
 
 /* ================= Konsol Admin (Kewangan, Akademi, dll.) ================= */
 html body.mrk-console{background:var(--u-bg)!important}

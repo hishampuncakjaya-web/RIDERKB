@@ -153,7 +153,7 @@ a.kpiA{display:block;text-decoration:none;color:inherit}a.kpiA .kpi{cursor:point
   .tb.mob td::before{content:attr(data-l);font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;text-align:left}.tb.mob td.num{text-align:right}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-install.js?v=7" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=20">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=21">
 <link rel="stylesheet" href="mrk-fon.css?v=1">
 </head>
 <body class="pg-adminpro">
@@ -178,7 +178,7 @@ a.kpiA{display:block;text-decoration:none;color:inherit}a.kpiA .kpi{cursor:point
       <button class="ib" id="bell" type="button" aria-label="Notifikasi"></button>
       <button class="ib" id="thm" type="button" aria-label="Tukar tema"></button>
       <div class="prof" id="prof"><div class="av" id="av">A</div><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-        <div class="menu hide" id="pm"><div class="em" id="pem"></div><a href="admin.html?tab=order"><span>Alat Kerja (Order · Rider · Vendor)</span></a><button id="lo" type="button"><span>Log keluar</span></button></div></div>
+        <div class="menu hide" id="pm"><div class="em" id="pem"></div><a href="admin.html?tab=order"><span>Alat Kerja (Order · Rider · Vendor)</span></a><button id="thm2" type="button"><span>Tukar tema (cerah / gelap)</span></button><button id="lo" type="button"><span>Log keluar</span></button></div></div>
     </header>
     <main class="content" id="view"></main>
   </div>
@@ -252,7 +252,7 @@ $('nav').addEventListener('click',function(e){ var h=e.target.closest('.ng-h'); 
   NGB=NGB.filter(function(x){return x!==g}); if(!t) NGB.push(g); try{localStorage.setItem('mrk-admin-ng',JSON.stringify(NGB))}catch(_){} });
 /* ---------- tema, menu, carian ---------- */
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('mrk-admin-theme',t)}catch(_){}$('thm').innerHTML=I(t==='dark'?'sun':'moon');if(D&&cur==='dashboard')drawCharts();if(D&&cur==='analitik')drawAnalytics()}
-$('thm').onclick=function(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')};
+$('thm').onclick=$('thm2').onclick=function(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')};
 $('mb').innerHTML=I('menu');$('bell').innerHTML=I('bell');$('sbtn').innerHTML=I('search');$('srch').insertAdjacentHTML('afterbegin',I('search'));
 $('mb').onclick=function(){ if(matchMedia('(max-width:860px)').matches) document.body.classList.toggle('drawer'); else { document.body.classList.toggle('mini'); try{localStorage.setItem('mrk-admin-mini',document.body.classList.contains('mini')?'1':'')}catch(_){} setTimeout(function(){if(map)map.invalidateSize()},250) } };
 $('scrim').onclick=function(){document.body.classList.remove('drawer')};
@@ -283,8 +283,10 @@ function sys(){
   fetch(api.replace(/\/$/,'')+'/api/health',{cache:'no-store'}).then(function(r){return r.json()}).then(function(h){
     var ok=h&&h.configured&&h.database&&h.database.ok; el.className='stat '+(ok?'ok':'bad');
     el.querySelector('.tx').textContent=ok?'Sistem OK · '+(h.callables||0)+' fungsi':'Sistem bermasalah'; el.title='Versi '+(h.version||'?')+' · commit '+String((h.source||{}).commit||'').slice(0,7)+' · DB '+((h.database||{}).ms||'?')+' ms';
-  }).catch(function(){ el.className='stat bad'; el.querySelector('.tx').textContent='API tidak dapat dihubungi' });
+  }).catch(function(){ sysData(!!D) }); /* pelayar tidak dibenarkan membaca /api/health merentas domain: guna hasil data Admin sebenar */
 }
+/* Data Admin datang melalui API dan pangkalan data yang sama: berjaya dimuat = sistem berfungsi */
+function sysData(ok){ var el=$('sys'), t=el.querySelector('.tx'); if(ok&&/ ok$/.test(el.className)) return; el.className='stat '+(ok?'ok':'bad'); t.textContent=ok?'Sistem OK':'Tidak dapat dihubungi'; el.title=el.ariaLabel=ok?'Sistem berfungsi':'Sambungan ke pelayan terputus. Akan cuba semula.' }
 /* ---------- carta SVG (tanpa perpustakaan berbayar) ---------- */
 var tip=$('tip');
 function showTip(e,h){ tip.innerHTML=h; tip.classList.remove('hide'); var x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8); tip.style.left=x+'px'; tip.style.top=(e.clientY-tip.offsetHeight-12)+'px' }
@@ -326,7 +328,7 @@ var sl=function(a){return a.slice(-range)}, sum=function(a){return a.reduce(func
 /* ---------- paparan ---------- */
 /* Setiap kad KPI boleh ditekan → terus ke modul berkaitan (tiada kad hiasan) */
 var KH={'Tempahan hari ini':'admin.html?tab=order','Sedang berjalan':'#radar','Rider online':'admin.html?tab=rider&f=online','Pendapatan MYRIDERKU hari ini':'admin-kewangan.html','Pelanggan berdaftar':'admin.html?tab=customer','Vendor aktif':'admin.html?tab=vendor','Selesai hari ini':'admin.html?tab=order','Nilai pesanan selesai hari ini':'#analitik','Tempahan 7 hari':'#analitik','Pendapatan 7 hari':'#analitik','Nilai pesanan selesai 7 hari':'#analitik','Pelanggan baharu 7 hari':'admin.html?tab=customer'};
-function kpi(ic,lb,v,s,hl){var h=KH[lb], c='<div class="card kpi'+(hl?' hl':'')+' fade"><div class="lb"><span class="ic">'+I(ic)+'</span>'+lb+'</div><div class="v">'+v+'</div><div class="s">'+s+(h?' <span class="kgo">›</span>':'')+'</div></div>'; return h?'<a class="kpiA" href="'+h+'">'+c+'</a>':c}
+function kpi(ic,lb,v,s,hl){var h=KH[lb], c='<div class="card kpi'+(h?' go':'')+''+(hl?' hl':'')+' fade"><div class="lb"><span class="ic">'+I(ic)+'</span>'+lb+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div>'+(h?'<span class="kgo" aria-hidden="true">›</span>':'')+'</div>'; return h?'<a class="kpiA" href="'+h+'">'+c+'</a>':c}
 /* ⓘ Perlu Tindakan: apa maksud & apa perlu Admin buat */
 var AI={kyc:['🪪 Pengesahan identiti Rider','Calon Rider sudah hantar MyKad, selfie, lesen dan gambar kenderaan.','Tekan baris ini → semak setiap gambar padan dengan maklumat → tekan <b>Lulus</b>, atau <b>Tolak</b> dengan sebab yang jelas supaya Rider boleh betulkan.'],
  rider:['🛵 Rider baharu menunggu kelulusan','Rider sudah lulus identiti (dan Akademi) tetapi akaun belum diaktifkan.','Buka tab Rider → tekan <b>✅ Aktifkan rider</b>. Rider terus boleh menerima pesanan.'],
@@ -353,7 +355,7 @@ function aiOpen(k){ var a=AI[k]; if(!a) return; var o=document.getElementById('a
   var shut=function(){o.remove();window.removeEventListener('popstate',shut)}; window.addEventListener('popstate',shut);
   o.onclick=function(e){ if(e.target.id==='apIok'||e.target.className==='apI-b'){ if(history.state&&history.state.apI) history.back(); else shut(); } }; }
 document.addEventListener('click',function(e){ var b=e.target.closest('[data-ai]'); if(!b) return; e.preventDefault(); e.stopPropagation(); aiOpen(b.dataset.ai); },true);
-function trend(a){ var x=sum(a.slice(-7)), y=sum(a.slice(-14,-7)); if(!y) return x?'<span class="up">baharu minggu ini</span>':'tiada perbandingan'; var p=Math.round((x-y)/y*100); return '<span class="'+(p>=0?'up':'dn')+'">'+(p>=0?'▲ ':'▼ ')+Math.abs(p)+'%</span> berbanding 7 hari sebelumnya' }
+function trend(a){ var x=sum(a.slice(-7)), y=sum(a.slice(-14,-7)); if(!y) return x?'<span class="up">baharu minggu ini</span>':'tiada perbandingan'; var p=Math.round((x-y)/y*100); return '<span class="'+(p>0?'up':p<0?'dn':'')+'">'+(p>0?'▲ ':p<0?'▼ ':'')+(p?Math.abs(p)+'%':'Sama')+'</span> berbanding 7 hari sebelumnya' }
 function actRows(list,all){
   var L=(D.actions||[]).filter(function(a){return all||a.n>0});
   if(!L.length) return '<div class="empty">'+I('check')+' Semua beres — tiada perkara menunggu tindakan Admin.</div>';
@@ -526,7 +528,7 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 var LASTN=null, LASTK={};
-function liveSet(st){ var e=$('live'); if(!e){ e=document.createElement('span'); e.id='live'; $('ttl').insertAdjacentElement('afterend',e) } e.className='live'+(st==='sync'?' sync':st==='off'?' off':''); e.innerHTML='<i></i>'+(st==='off'?'TERPUTUS':'LANGSUNG'); e.title=st==='off'?'Sambungan terputus — akan cuba semula':'Data dikemas kini automatik setiap 30 saat'; }
+function liveSet(st){ if(st!=='sync') sysData(st!=='off'); var e=$('live'); if(!e){ e=document.createElement('span'); e.id='live'; $('ttl').insertAdjacentElement('afterend',e) } e.className='live'+(st==='sync'?' sync':st==='off'?' off':''); e.innerHTML='<i></i><span>'+(st==='off'?'TERPUTUS':'LANGSUNG')+'</span>'; e.title=st==='off'?'Sambungan terputus — akan cuba semula':'Data dikemas kini automatik setiap 30 saat'; }
 function bellSet(){ var n=D.actions.reduce(function(s,a){return s+a.n},0), b=$('bell'), up=LASTN!=null&&n>LASTN;
   b.innerHTML=I('bell')+(n?'<span class="dot'+(up?' pop':'')+'">'+(n>99?'99+':n)+'</span>':''); b.title=n?n+' perkara perlu tindakan':'Tiada tindakan tertunggak';
   if(up){ b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring');
@@ -535,7 +537,7 @@ function bellSet(){ var n=D.actions.reduce(function(s,a){return s+a.n},0), b=$('
     try{ navigator.vibrate&&navigator.vibrate([120,60,120]) }catch(_){} }
   LASTN=n; LASTK={}; D.actions.forEach(function(a){LASTK[a.k]=a.n}); liveSet('on'); }
 function load(){ return V.adminOverview().then(function(r){ D=r.data; bellSet(); route() },
-  function(e){ if(e&&/permission|Admin sahaja/i.test((e.code||'')+' '+(e.message||''))){ $('view').innerHTML='<div class="card"><div class="cb"><div class="empty" style="background:#FDE8E8;color:var(--crit)">'+I('shield')+'Akaun ini bukan Admin MYRIDERKU.</div></div></div>'; return }
+  function(e){ if(!e||!/permission|Admin sahaja/i.test((e.code||'')+' '+(e.message||''))) liveSet('off'); if(e&&/permission|Admin sahaja/i.test((e.code||'')+' '+(e.message||''))){ $('view').innerHTML='<div class="card"><div class="cb"><div class="empty" style="background:#FDE8E8;color:var(--crit)">'+I('shield')+'Akaun ini bukan Admin MYRIDERKU.</div></div></div>'; return }
     $('view').innerHTML='<div class="card"><div class="cb"><div class="empty" style="background:#FEF3C7;color:#92400E">'+I('alert')+esc((e&&e.message)||'Data tidak dapat dimuatkan.')+' <button class="btn" type="button" onclick="location.reload()">Cuba lagi</button></div></div></div>' }) }
 /* ---------- sesi ---------- */
 $('lf').onsubmit=function(){ $('lerr').textContent=''; $('go').disabled=true; auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(function(e){ $('lerr').textContent={'auth/invalid-credential':'E-mel atau kata laluan salah.','auth/wrong-password':'E-mel atau kata laluan salah.','auth/user-not-found':'E-mel atau kata laluan salah.','auth/too-many-requests':'Terlalu banyak cubaan. Cuba sebentar lagi.'}[e.code]||e.message }).then(function(){ $('go').disabled=false }); return false };
