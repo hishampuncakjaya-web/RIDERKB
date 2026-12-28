@@ -12,7 +12,7 @@ server.listen(0, async () => {
     p.on('pageerror', (e) => err.push(hal + ': ' + e.message));
     await p.route((u) => u.hostname !== 'localhost', (x) => x.abort());
     await p.route(/firebase-config/, js("window.RKB_CFG={firebase:{},admins:['a@b.c']}"));
-    await p.route(/v81-callables/, js('(function(){var r=function(x){return Promise.resolve({data:x})},D=window.__D;window.MYRIDERKU_V81=new Proxy({kyc:function(){return r(D.kyc)},bankGet:function(){window.__n=(window.__n||0)+1;return r(D.bank)},kycAdmin:function(o){return r(D[o]||D.kyc)}},{get:function(t,k){return t[k]||function(){return r(D[k]||{})}}})})()'));
+    await p.route(/v81-callables/, js('(function(){var r=function(x){return Promise.resolve({data:x})},D=window.__D;window.MYRIDERKU_V81=new Proxy({kyc:function(){return r(D.kyc)},bankGet:function(){window.__n=(window.__n||0)+1;return r(D.bank)},bankSave:function(p){window.__s=p;D.bank={has:true,status:"pending",bankName:"Maybank",account:"••••5678",accountName:p.accountName,banks:D.bank.banks};return r({ok:true})},kycAdmin:function(o){return r(D[o]||D.kyc)}},{get:function(t,k){return t[k]||function(){return r(D[k]||{})}}})})()'));
     await p.addInitScript((d) => { window.__D = d; const u = { uid: 'u1', email: 'a@b.c', emailVerified: true }, au = { currentUser: u, onAuthStateChanged: (f) => setTimeout(() => f(u)) }, a = { auth: () => au, database: () => ({ ref: () => ({ once: () => Promise.resolve({ val: () => '' }), on() {}, off() {} }) }) }; window.firebase = { initializeApp: () => a, app: () => a }; }, D);
     await p.goto(U + hal); return p;
   };
@@ -25,7 +25,22 @@ server.listen(0, async () => {
   ok('Muat dalam skrin', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   if (G) { await p.$eval('#bankAjak', (e) => scrollTo(0, e.offsetTop - 120)); await p.screenshot({ path: G + '/b1.png' }); }
   p = await buka('pengesahan.html', { kyc: me('draft'), bank: { has: false } }); await p.waitForSelector('#app:not(.hide)'); await p.waitForTimeout(200);
-  ok('Masih mengisi borang: tidak diganggu', !(await p.$('#bankAjak details')));
+  ok('Masih mengisi borang: tiada kad ajakan berganda', !(await p.$('#bankAjak details')));
+  /* Langkah 6: akaun bank wajib sebelum hantar */
+  p = await buka('pengesahan.html', { kyc: Object.assign(me('draft'), { fullName: 'ALI BIN ABU', todo: ['Akaun bank'], bankWajib: true }), bank: { has: false, status: 'none', banks: { MBBEMYKL: 'Maybank', BIMBMYKL: 'Bank Islam' } } });
+  await p.waitForFunction(() => document.querySelectorAll('#bk option').length === 3);
+  ok('Senarai yang tinggal menyebut Akaun bank sekali', (await p.$$eval('#baki button', (x) => x.map((e) => e.textContent))).join() === '○ Akaun bank');
+  ok('Nama diisi awal daripada MyKad', (await p.inputValue('#bn')) === 'ALI BIN ABU');
+  await p.evaluate(() => { MYRIDERKU_V81.kyc = (o) => { (window.__k = window.__k || []).push(o); return Promise.resolve({ data: window.__D.kyc }); }; });
+  await p.check('#cs'); await p.click('#go'); await p.waitForTimeout(600);
+  ok('Tanpa bank: hantar disekat dengan ayat jelas', /akaun bank/.test(await p.textContent('#m5')) && !(await p.evaluate(() => (window.__k || []).includes('submit'))));
+  await p.selectOption('#bk', 'MBBEMYKL'); await p.fill('#ba', '5123 4567'); await p.click('#bs'); ok('Pemilikan wajib ditanda', /milik anda/.test(await p.textContent('#m6')));
+  if (G) { await p.$eval('#sb', (e) => scrollTo(0, e.offsetTop - 20)); await p.waitForTimeout(500); await p.screenshot({ path: G + '/b3.png' }); }
+  await p.check('#bo'); await p.click('#bs'); await p.waitForFunction(() => /Disimpan/.test(document.getElementById('m6').textContent));
+  ok('Disimpan melalui bankSave', JSON.stringify(await p.evaluate(() => window.__s)) === JSON.stringify({ bankCode: 'MBBEMYKL', accountNo: '51234567', accountName: 'ALI BIN ABU', confirm: true }));
+  ok('Borang bank bertukar kepada ringkasan bertanda siap', !(await p.isVisible('#bF')) && /Maybank/.test(await p.textContent('#bSt')) && (await p.textContent('#sb .n')) === '✓' && /Semua sudah lengkap/.test(await p.textContent('#baki')));
+  await p.click('#go'); await p.waitForTimeout(150); ok('Selepas bank siap: boleh dihantar', await p.evaluate(() => (window.__k || []).includes('submit')));
+  ok('Muat dalam skrin (borang)', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   p = await buka('pengesahan.html', { kyc: me('approved'), bank: { has: true, status: 'pending' } }); await p.waitForFunction(() => window.__n); await p.waitForTimeout(150);
   ok('Bank sudah diisi: ajakan tiada', !(await p.$('#bankAjak details')));
   p = await buka('pengesahan.html', { kyc: me('approved'), bank: { has: true, status: 'rejected', note: '<b>salah' } }); await p.waitForSelector('#bankAjak details');

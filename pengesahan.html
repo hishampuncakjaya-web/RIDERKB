@@ -66,7 +66,17 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
       <button class="btn wa" id="wa" type="button">💬 Sahkan melalui WhatsApp</button><div class="msg" id="m3"></div>
     </div>
 
-    <div class="card" id="s6"><h2><span class="n">6</span>Media sosial <span class="mut" style="font-weight:700">(pilihan)</span></h2>
+    <div class="card" id="sb"><h2><span class="n" data-n="6">6</span>Akaun bank</h2>
+      <div class="mut">Ke sinilah pendapatan anda dihantar nanti. Guna akaun atas nama anda sendiri, sama seperti dalam MyKad 🤍</div>
+      <div id="bSt" class="hide" style="margin-top:10px;font-weight:700;line-height:1.5"></div>
+      <div id="bF"><label for="bk">Bank</label><select id="bk" style="width:100%;min-height:48px;border:1.5px solid #d9dce6;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:#0F1B3D"><option value="">Pilih bank</option></select>
+      <label for="ba">Nombor akaun</label><input id="ba" type="text" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="cth: 512345678901">
+      <label for="bn">Nama pemegang akaun</label><input id="bn" type="text" maxlength="80" autocomplete="name" placeholder="Seperti dalam buku / aplikasi bank">
+      <label class="chk"><input type="checkbox" id="bo"> Akaun ini milik saya, dan nombornya sudah saya semak.</label>
+      <button class="btn gh" id="bs" type="button">Simpan akaun bank</button></div><div class="msg" id="m6"></div>
+    </div>
+
+    <div class="card" id="s6"><h2><span class="n">7</span>Media sosial <span class="mut" style="font-weight:700">(pilihan)</span></h2>
       <div class="mut">Tidak wajib. Jika diisi, ia membantu Pasukan Pengesahan mengenali anda dengan lebih cepat.</div>
       <label for="fb">Facebook</label><input id="fb" type="url" placeholder="https://www.facebook.com/nama.anda">
       <label for="tt">TikTok</label><input id="tt" type="text" placeholder="@nama_anda">
@@ -74,11 +84,12 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
       <button class="btn gh" id="save2" type="button">Simpan media sosial</button><div class="msg" id="m4"></div>
     </div>
 
-    <div class="card" id="s7"><h2><span class="n">7</span>Persetujuan & hantar</h2>
+    <div class="card" id="s7"><h2><span class="n">8</span>Persetujuan & hantar</h2>
       <div class="pdpa"><b>Notis Privasi Pengesahan Identiti</b>
         <ul>
           <li>Maklumat dan gambar ini digunakan <b>hanya</b> untuk mengesahkan identiti, kelayakan memandu dan keselamatan perkhidmatan MYRIDERKU.</li>
           <li>Gambar dokumen disimpan secara peribadi dan hanya boleh dilihat oleh Pasukan MYRIDERKU melalui pautan sementara.</li>
+          <li>Akaun bank digunakan hanya untuk menghantar wang anda, dan hanya boleh dilihat oleh anda serta Pasukan MYRIDERKU.</li>
           <li>No. MyKad penuh tidak disimpan. Maklumat tidak dijual atau dikongsi kepada pihak lain, kecuali jika diwajibkan oleh undang-undang.</li>
           <li>Jika permohonan ditolak dan tidak dihantar semula dalam 30 hari, gambar dokumen dipadam secara automatik.</li>
           <li>Untuk mengelakkan penipuan dan akaun berganda, kami merekod ID peranti aplikasi, model telefon dan kod rangkaian yang disulitkan (alamat IP tidak disimpan).</li>
@@ -114,8 +125,17 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
   function drBuang(){ dr={}; try{ sessionStorage.removeItem(kunci()); }catch(e){} }
   $('app').addEventListener('input',drSimpan); $('app').addEventListener('change',drSimpan);
   /* Apa yang tinggal: senarai sebenar daripada pelayan, setiap satu boleh ditekan */
-  function keMana(t){ return /MyKad$/.test(t)&&!/^Gambar/.test(t)?'s1':/^(Lesen|Kenderaan)/.test(t)?'s2':/^Kontak/.test(t)?'s3':/^Gambar/.test(t)?'s4':/WhatsApp/.test(t)?'s5':'s7'; }
-  function baki(){ var b=$('baki'), t=S.todo||[], buka=!locked()&&S.status!=='none'; b.classList.toggle('hide',!buka); if(!buka) return;
+  function keMana(t){ return /MyKad$/.test(t)&&!/^Gambar/.test(t)?'s1':/^(Lesen|Kenderaan)/.test(t)?'s2':/^Kontak/.test(t)?'s3':/^Gambar/.test(t)?'s4':/WhatsApp/.test(t)?'s5':/^Akaun bank/.test(t)?'sb':'s7'; }
+  /* 💳 Akaun bank: disimpan melalui bankSave sedia ada (tidak disimpan dalam draf). BK=null jika belum dapat dibaca: pelayan tetap menyemak. */
+  var BK=null;
+  function bankOk(){ return !!(BK&&BK.has&&BK.status!=='rejected'); }
+  function tinggal(){ var t=(S.todo||[]).filter(function(x){ return !(x==='Akaun bank'&&bankOk()); }); if(BK&&!bankOk()&&t.indexOf('Akaun bank')<0) t.push('Akaun bank'); return t; }
+  function bankMuat(){ return V.bankGet().then(function(r){ BK=r.data||null; bankLukis(); baki(); if(BK&&!locked()) $('sb').querySelector('.n').className='n'+(bankOk()?' ok':''),$('sb').querySelector('.n').textContent=bankOk()?'✓':'6'; }); }
+  function bankLukis(){ if(!BK) return; var b=BK, no=b.status==='rejected', el=$('bSt');
+    if(b.banks&&$('bk').options.length<2) Object.keys(b.banks).sort(function(x,y){ return b.banks[x].localeCompare(b.banks[y]); }).forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=b.banks[k]; $('bk').appendChild(o); });
+    $('bF').classList.toggle('hide',bankOk()); el.classList.toggle('hide',!b.has); el.style.color=no?'#9b0d1b':'#15803d';
+    el.textContent=!b.has?'':no?'Akaun ini perlu dibetulkan'+(b.note?': '+b.note:'')+'. Tidak mengapa, isi semula di bawah.':'✓ '+b.bankName+' '+b.account+' · '+String(b.accountName||'').toUpperCase(); }
+  function baki(){ var b=$('baki'), t=tinggal(), buka=!locked()&&S.status!=='none'; b.classList.toggle('hide',!buka); if(!buka) return;
     b.innerHTML=t.length?'<h2 style="margin:0 0 4px">Sikit lagi! Tinggal '+t.length+' perkara 🤍</h2><div class="mut">Tekan satu untuk terus ke bahagiannya. Pasukan kami hanya boleh menyemak selepas anda tekan butang hantar di bawah sekali.</div>'
       :'<h2 style="margin:0 0 4px">Semua sudah lengkap 🎉</h2><div class="mut">Permohonan anda belum dihantar lagi. Tandakan persetujuan, kemudian tekan hantar.</div>';
     (t.length?t:['Pergi ke butang hantar']).forEach(function(x){ var a=document.createElement('button'); a.type='button'; a.className='btn gh'; a.style.cssText='margin-top:8px;text-align:left;min-height:46px'; a.textContent=(t.length?'○ ':'👉 ')+x; a.onclick=function(){ $(keMana(x)).scrollIntoView({behavior:'smooth',block:'start'}); }; b.appendChild(a); }); }
@@ -139,10 +159,10 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
       return '<div class="doc'+(ok?' ok':'')+'" data-k="'+k+'"><span class="ic">'+DOCI[k]+'</span><b>'+esc(s.kinds[k])+'</b><span class="mut">'+esc(TIP[k])+'</span><span class="st">'+(ok?'✓ Dimuat naik':'Tekan untuk ambil gambar')+'</span>'+
         (locked()?'':'<input type="file" accept="image/*"'+(CAP[k]?' capture="'+CAP[k]+'"':'')+' data-k="'+k+'" aria-label="'+esc(s.kinds[k])+'">')+'</div>'; }).join('');
     if(s.phone&&s.phone.code){ $('codeBox').classList.remove('hide'); $('code').textContent=s.phone.code; }
-    var done={1:!!(s.fullName&&s.icLast4),2:!!((s.licenseClass||[]).length&&s.licenseExpiry&&s.plate&&s.vehicle&&s.jenis),3:!!(s.emergency&&s.emergency.phone),4:Object.keys(s.docs||{}).every(function(k){return s.docs[k]}),5:!!(s.phone&&s.phone.code)};
+    var done={1:!!(s.fullName&&s.icLast4),2:!!((s.licenseClass||[]).length&&s.licenseExpiry&&s.plate&&s.vehicle&&s.jenis),3:!!(s.emergency&&s.emergency.phone),4:Object.keys(s.docs||{}).every(function(k){return s.docs[k]}),5:!!(s.phone&&s.phone.code),6:bankOk()};
     document.querySelectorAll('.n[data-n]').forEach(function(n){ var ok=done[n.dataset.n]; n.className='n'+(ok?' ok':''); n.textContent=ok?'✓':n.dataset.n; });
     if(s.consentAt) $('cs').checked=true;
-    baki();
+    bankLukis(); if(!$('bn').value) $('bn').value=s.fullName||''; $('sb').classList.toggle('hide',locked()); baki();
     var lock=locked(); document.querySelectorAll('#app input,#app button').forEach(function(x){ x.disabled=lock; });
     $('s7').classList.toggle('hide',lock);
     if(s.uploadReady===false) say('m2','Muat naik dokumen belum diaktifkan oleh Pasukan MYRIDERKU. Sila hubungi Pasukan Sokongan MYRIDERKU.');
@@ -163,7 +183,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
     if($('jkM')) $('jkM').onclick=function(){ if(confirm('Tukar ke Motor? Anda tidak lagi menerima job Kereta.')) go({jenis:'Motor'}); };
   }
   try{ V.featureFlags().then(function(r){ var f=r&&r.data&&r.data.flags; if(f&&f.garajSaya){ window.GARAJ_ON=true; if(S&&S.status) jkFill(S); } },function(){}); }catch(_){}
-  function load(){ return V.kyc('me').then(function(r){ S=r.data; $('msg').classList.add('hide'); $('app').classList.remove('hide'); drMuat(); draw(); }); }
+  function load(){ return V.kyc('me').then(function(r){ S=r.data; $('msg').classList.add('hide'); $('app').classList.remove('hide'); drMuat(); draw(); bankMuat().catch(function(){}); }); }
   function fields(){
     var d={}, v=function(i){return $(i).value.trim()};
     if(v('fn')) d.fullName=v('fn'); if(v('ic')) d.ic=v('ic');
@@ -191,8 +211,15 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
       return V.kyc('phoneCode'); }).then(function(r){ var d=r.data; $('codeBox').classList.remove('hide'); $('code').textContent=d.code; say('m3','Selepas tekan Hantar dalam WhatsApp, kembali ke sini dan siapkan yang tinggal. Permohonan hanya sampai kepada kami selepas butang hantar di bawah sekali ditekan.',true);
       S.phone={code:d.code}; S.todo=(S.todo||[]).filter(function(x){ return !/WhatsApp/.test(x); }); if(S.status==='none') S.status='draft'; draw();
       location.href='https://wa.me/'+WA+'?text='+encodeURIComponent('Pengesahan Rider MYRIDERKU. Kod saya: '+d.code+'. Nama: '+(S.fullName||'')+'.'); }).catch(function(e){ if(e) say('m3',msgOf(e)); }); };
+  $('bs').onclick=function(){
+    var p={bankCode:$('bk').value,accountNo:$('ba').value.replace(/[\s-]/g,''),accountName:$('bn').value.trim(),confirm:$('bo').checked};
+    if(!p.bankCode) return say('m6','Pilih bank anda dahulu ya.'); if(!/^\d{6,20}$/.test(p.accountNo)) return say('m6','Nombor akaun mesti 6 hingga 20 digit.');
+    if(p.accountName.length<3) return say('m6','Isi nama pemegang akaun.'); if(!p.confirm) return say('m6','Tandakan bahawa akaun ini milik anda.');
+    $('bs').disabled=true; say('m6','Menyimpan…',true);
+    V.bankSave(p).then(function(){ $('ba').value=''; $('bo').checked=false; return bankMuat(); }).then(function(){ say('m6','Disimpan ✓',true); },function(e){ say('m6',msgOf(e)); }).then(function(){ $('bs').disabled=false; }); };
   $('go').onclick=function(){
     if(!$('cs').checked){ say('m5','Sila tandakan persetujuan dahulu.'); return; }
+    if(BK&&!bankOk()){ say('m5','Sikit lagi! Isi dan simpan akaun bank anda di bahagian 6 dahulu.'); $('sb').scrollIntoView({behavior:'smooth',block:'start'}); return; }
     $('go').disabled=true; say('m5','Menyimpan & menghantar…',true);
     var d=fields(), p=Object.keys(d).length?V.kyc('save',Object.assign({op:'save'},d)).then(function(r){ S=r.data; $('ic').value=''; }):Promise.resolve();
     p.then(function(){ return V.kyc('submit',{consent:true}); }).then(function(r){ S=r.data; drBuang(); draw(); say('m5',''); scrollTo({top:0,behavior:'smooth'}); },function(e){ say('m5',msgOf(e)); $('go').disabled=false; }); };

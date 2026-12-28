@@ -104,7 +104,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
 .mrk-box .mrk-amt{font-size:40px;font-weight:900;color:#7A0B1A;line-height:1.1}
 .mrk-box p{margin:0 0 4px;color:#475569;font-size:14px}
 </style>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-jana-tip.js?v=3" defer></script><script src="mrk-journey.js?v=33" defer></script><script src="mrk-sokong.js?v=2" defer></script><script src="mrk-install.js?v=7" defer></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-jana-tip.js?v=3" defer></script><script src="mrk-journey.js?v=34" defer></script><script src="mrk-sokong.js?v=2" defer></script><script src="mrk-install.js?v=7" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=23">
 <style>html body.lc-on:not(#_x) header.hd:not(#_y) a.hbtn.vq:not(#_r):not(#_z){display:none!important}</style>
 <link rel="stylesheet" href="mrk-fon.css?v=1">
@@ -309,11 +309,11 @@ function kycPend(){ MYRIDERKU_V81.kyc('me').then(r=>{ const k=r.data||{}; kycSt=
     rejected:['⚠️','Pengesahan perlu dibetulkan',(k.rejectReason||'Sila betulkan dan hantar semula.'),'Betulkan & hantar semula'],
     approved:['🎓','Satu langkah lagi: Akademi Rider','Identiti anda telah disahkan. Lengkapkan Akademi Rider (kira-kira 10 minit) — akaun diaktifkan sebaik Pasukan Pengesahan meluluskannya.','Lihat status pengesahan']}[k.status]||null;
   if(!M) return; $('#pendI').textContent=M[0]; $('#pendT').textContent=M[1]; $('#pendM').textContent=M[2]; $('#pendB').textContent=M[3];
-  const T=Array.isArray(k.todo)?k.todo:[], ALL=['Maklumat MyKad','Lesen memandu','Kenderaan & no. plat','Kontak kecemasan','Gambar MyKad (depan)','Gambar Selfie sambil pegang MyKad','Gambar Lesen memandu','Gambar Kenderaan dengan no. plat','Sahkan telefon WhatsApp'];
+  const T=Array.isArray(k.todo)?k.todo:[], ALL=['Maklumat MyKad','Lesen memandu','Kenderaan & no. plat','Kontak kecemasan','Gambar MyKad (depan)','Gambar Selfie sambil pegang MyKad','Gambar Lesen memandu','Gambar Kenderaan dengan no. plat','Sahkan telefon WhatsApp']; if(k.bankWajib) ALL.push('Akaun bank');
   if(['none','draft','rejected'].includes(k.status||'none')){ const done=ALL.filter(x=>T.indexOf(x)<0).length;
     $('#pendL').innerHTML='<div style="font-weight:800;margin-bottom:6px">Langkah anda: '+done+'/'+ALL.length+' siap</div><div style="height:8px;background:#eee;border-radius:8px;overflow:hidden;margin-bottom:8px"><i style="display:block;height:100%;width:'+Math.round(100*done/ALL.length)+'%;background:#16a34a"></i></div>'
       +ALL.map(x=>'<div style="padding:4px 0;font-size:14px">'+(T.indexOf(x)<0?'✅ ':'⬜ <b>')+x+(T.indexOf(x)<0?'':'</b>')+'</div>').join('')
-      +'<div class="mut" style="margin-top:8px;font-size:12.5px">Sediakan MyKad, lesen dan kenderaan anda. Ambil gambar di tempat terang. Selepas semua ✅, tekan <b>Hantar</b> di akhir halaman pengesahan. Pasukan MYRIDERKU akan semak dan aktifkan akaun anda.</div>'; }
+      +'<div class="mut" style="margin-top:8px;font-size:12.5px">Sediakan MyKad, lesen, kenderaan dan nombor akaun bank anda. Ambil gambar di tempat terang. Selepas semua ✅, tekan <b>Hantar</b> di akhir halaman pengesahan. Pasukan MYRIDERKU akan semak dan aktifkan akaun anda.</div>'; }
   else $('#pendL').innerHTML='';
   try{ if(window.MRKJourney) MRKJourney.pend(k.status||'none'); }catch(_){}
  }).catch(()=>{}); }

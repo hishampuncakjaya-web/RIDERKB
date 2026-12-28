@@ -24,7 +24,7 @@
         var L = [['📝', 'Daftar'], ['🪪', 'Identiti'], ['🔍', 'Semakan'], ['🎓', 'Akademi'], ['🏆', 'Lulus']];
         var lvl = ['Calon Rider', 'Calon Rider', 'Calon Rider Disemak', 'Hampir Rasmi', 'Detik Terakhir'][n];
         var msg = {
-          none: 'Langkah pertama paling penting! Sediakan MyKad, lesen & kenderaan — 10 minit sahaja. 💪',
+          none: 'Langkah pertama paling penting! Sediakan MyKad, lesen, kenderaan & akaun bank — 10 minit sahaja. 💪',
           draft: 'Anda sudah separuh jalan! Lengkapkan yang belum ✅ dan tekan Hantar.',
           rejected: 'Jangan putus asa — ramai Rider berjaya pada cubaan kedua. Betulkan perkara yang diminta dan hantar semula. 💪',
           submitted: 'Hebat! Dokumen anda sedang disemak. Sementara menunggu, anda boleh mula Akademi Rider.',

@@ -88,16 +88,20 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   const editable = (k) => !k || !k.status || k.status === 'draft' || k.status === 'rejected';
 
   /** Langkah yang belum lengkap (dipaparkan kepada Rider & dalam peringatan). */
-  function todo(k) {
+  /* 💳 Keputusan Pengasas (28 Dis 2026): akaun bank WAJIB diisi sebelum permohonan boleh dihantar. Semakan bank kekal di bank.js; di sini hanya 'sudah diisi & tidak ditolak'. */
+  const bankAda = (b) => !!(b && b.accountNo && b.status !== 'rejected');
+  function todo(k, bank) {
     k = k || {}; const t = [];
     if (!k.fullName || !k.icLast4) t.push('Maklumat MyKad'); if (!k.licenseClass || !k.licenseClass.length || !k.licenseExpiry) t.push('Lesen memandu');
     if (!k.plate || !k.vehicle || !JENIS.includes(k.jenis)) t.push('Kenderaan & no. plat'); if (!k.emergency || !k.emergency.phone) t.push('Kontak kecemasan');
     Object.keys(KINDS).forEach((x) => { if (!(k.docs && k.docs[x] && k.docs[x].pid)) t.push('Gambar ' + KINDS[x]); });
     if (!k.phone || !k.phone.code) t.push('Sahkan telefon WhatsApp');
+    if (!bankAda(bank)) t.push('Akaun bank');
     return t;
   }
   /** Paparan untuk pemilik (tanpa no. MyKad penuh / hash / public_id). */
-  function mine(k, r) {
+  async function mine(k, r, uid) {
+    const bank = await val('bankAccounts/' + uid);
     k = k || {};
     const docs = {}; Object.keys(KINDS).forEach((x) => { docs[x] = !!(k.docs && k.docs[x] && k.docs[x].pid); });
     return {
@@ -106,12 +110,12 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       plate: k.plate || (r && r.plate) || '', vehicle: k.vehicle || '', jenis: k.jenis || '', jenisSah: (r && r._kend) || '', jenisMinta: k.jenisMinta || null, emergency: k.emergency || { name: '', phone: '', rel: '' },
       social: k.social || {}, docs, phone: k.phone ? { code: k.phone.code, at: k.phone.at } : null, consentAt: k.consentAt || null,
       submittedAt: k.submittedAt || null, reviewedAt: k.reviewedAt || null, rejectReason: k.status === 'rejected' ? (k.rejectReason || '') : '',
-      kinds: KINDS, licClasses: LIC, uploadReady: cfg().ok, todo: ['none', 'draft', 'rejected'].includes(k.status || 'none') ? todo(k) : []
+      kinds: KINDS, licClasses: LIC, uploadReady: cfg().ok, todo: ['none', 'draft', 'rejected'].includes(k.status || 'none') ? todo(k, bank) : [], bankWajib: true
     };
   }
 
   /* ---------- Rider ---------- */
-  async function me(req) { const uid = req.auth.uid; const [r, k, kd] = await Promise.all([riderOf(uid), val('kyc/' + uid), val('kenderaan/' + uid)]); return mine(k, Object.assign({}, r, { _kend: kd || 'Motor' })); }
+  async function me(req) { const uid = req.auth.uid; const [r, k, kd] = await Promise.all([riderOf(uid), val('kyc/' + uid), val('kenderaan/' + uid)]); return mine(k, Object.assign({}, r, { _kend: kd || 'Motor' }), uid); }
 
   async function save(req) {
     const uid = req.auth.uid, d = req.data || {}, now = Date.now();
@@ -158,7 +162,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (k.status === 'rejected') up.status = 'rejected';      // kekal 'rejected' sehingga dihantar semula
     await db.ref('kyc/' + uid).update(up);
     if (up.plate && up.plate !== r.plate) await db.ref('riders/' + uid + '/plate').set(up.plate);
-    return mine(Object.assign({}, k, up), r);
+    return mine(Object.assign({}, k, up), r, uid);
   }
 
   async function upload(req) {
@@ -170,7 +174,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     const old = k.docs && k.docs[kind] && k.docs[kind].pid;
     await db.ref('kyc/' + uid).update({ ['docs/' + kind]: doc, updatedAt: Date.now(), status: k.status || 'draft' });
     if (old && old !== doc.pid) destroy(cfg(), old).catch(() => {});      // gambar lama yang diganti dipadam
-    return mine(Object.assign({}, k, { status: k.status || 'draft', docs: Object.assign({}, k.docs, { [kind]: { pid: doc.pid } }) }), r);
+    return mine(Object.assign({}, k, { status: k.status || 'draft', docs: Object.assign({}, k.docs, { [kind]: { pid: doc.pid } }) }), r, uid);
   }
 
   /** Simpan satu gambar dokumen ke Cloudinary PERIBADI (dikongsi dengan garaj.js). Pulangkan { pid, format, bytes, at }. */
@@ -216,6 +220,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (!k.emergency || !k.emergency.phone) miss.push('waris / kontak kecemasan');
     Object.keys(KINDS).forEach((x) => { if (!(k.docs && k.docs[x] && k.docs[x].pid)) miss.push('gambar ' + KINDS[x]); });
     if (!k.phone || !k.phone.code) miss.push('pengesahan telefon WhatsApp');
+    if (!bankAda(await val('bankAccounts/' + uid))) miss.push('akaun bank');
     if (!(d.consent === true || k.consentAt)) miss.push('persetujuan privasi');
     if (miss.length) throw new HttpsError('failed-precondition', 'Belum lengkap: ' + miss.join(', ') + '.');
     if (k.licenseExpiry && Date.parse(k.licenseExpiry) + 864e5 < now) throw new HttpsError('failed-precondition', 'Lesen memandu anda sudah tamat tempoh.');
@@ -231,7 +236,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     });
     await audit('submitted', uid, uid, dupOf ? 'MyKad sama dengan akaun lain' : null);
     if (deps.push) notify(() => deps.push.toAdmins({ title: '🪪 Pengesahan identiti Rider', body: (r.name ? String(r.name).slice(0, 40) + ' ' : 'Seorang Rider ') + 'menghantar dokumen untuk disemak.', url: 'admin-pengesahan.html', tag: 'adm-kyc' }, 'kyc'));
-    return mine(Object.assign({}, k, { status: 'submitted', submittedAt: now }), r);
+    return mine(Object.assign({}, k, { status: 'submitted', submittedAt: now }), r, uid);
   }
 
   /* ---------- Admin ---------- */
@@ -371,7 +376,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       await audit('reminded', uid, by || 'system', 'Akademi (' + ak + ')');
       return { sent: true, todo: ['Akademi Rider'], wa: false };
     }
-    const t = todo(k), left = t.length ? 'Tinggal ' + t.length + ' langkah: ' + t.slice(0, 3).join(', ') + (t.length > 3 ? '…' : '') + '.' : 'Semua langkah lengkap — tekan Hantar.';
+    const t = todo(k, await val('bankAccounts/' + uid)), left = t.length ? 'Tinggal ' + t.length + ' langkah: ' + t.slice(0, 3).join(', ') + (t.length > 3 ? '…' : '') + '.' : 'Semua langkah lengkap — tekan Hantar.';
     if (deps.push) await deps.push.toUser(uid, ['rider'], { title: st === 'rejected' ? '⚠️ Betulkan pengesahan identiti anda' : '🪪 Akaun Rider anda hampir siap!', body: left + ' Tekan untuk teruskan.', url: 'pengesahan.html', tag: 'kyc-remind' }).catch(() => {});
     let wa = false;   // 💬 WhatsApp percuma jika Rider mesej kod dalam 24 jam lepas; gagal = notifikasi app tetap dihantar
     if (deps.wa && st === 'draft' && r.approved !== false && r.suspended !== true) wa = await deps.wa(k, t).catch(() => false);
@@ -400,14 +405,14 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (!JENIS.includes(d.jenis)) throw new HttpsError('invalid-argument', 'Pilih jenis kenderaan: Motor atau Kereta.');
     if (!editable(k) && deps.garajOn && await deps.garajOn()) throw new HttpsError('failed-precondition', 'Kini lebih mudah: buka Garaj Saya di app Rider untuk tambah atau tukar kenderaan 🤍');
     if (editable(k)) return save({ auth: req.auth, data: { jenis: d.jenis } });   // KYC belum dihantar: simpan terus dalam draf
-    if (d.jenis === 'Motor') { await db.ref().update({ ['kenderaan/' + uid]: 'Motor', ['kyc/' + uid + '/jenis']: 'Motor', ['kyc/' + uid + '/jenisMinta']: null, ['jenisQueue/' + uid]: null }); return mine(Object.assign({}, k, { jenis: 'Motor', jenisMinta: null }), Object.assign({}, r, { _kend: 'Motor' })); }   // turun taraf: tiada risiko
-    if ((await val('kenderaan/' + uid)) === 'Kereta') return mine(k, Object.assign({}, r, { _kend: 'Kereta' }));
+    if (d.jenis === 'Motor') { await db.ref().update({ ['kenderaan/' + uid]: 'Motor', ['kyc/' + uid + '/jenis']: 'Motor', ['kyc/' + uid + '/jenisMinta']: null, ['jenisQueue/' + uid]: null }); return mine(Object.assign({}, k, { jenis: 'Motor', jenisMinta: null }), Object.assign({}, r, { _kend: 'Motor' }), uid); }   // turun taraf: tiada risiko
+    if ((await val('kenderaan/' + uid)) === 'Kereta') return mine(k, Object.assign({}, r, { _kend: 'Kereta' }), uid);
     if (!licOk('Kereta', k.licenseClass)) throw new HttpsError('failed-precondition', 'Lesen anda tiada kelas D/DA. Kemas kini lesen melalui Pasukan Sokongan dahulu.');
     const m = { j: 'Kereta', at: Date.now(), plate: text(d.plate || '', 12).toUpperCase().replace(/[^A-Z0-9 ]/g, ''), model: text(d.model || '', 60) };
     if (!/^[A-Z]{1,3} ?\d{1,4} ?[A-Z]{0,2}$/.test(m.plate)) throw new HttpsError('invalid-argument', 'No. plat kereta tidak sah (cth DAB 1234).');
     if (m.model.length < 3) throw new HttpsError('invalid-argument', 'Nyatakan jenama/model & warna kereta (cth Perodua Myvi putih).');
     await db.ref().update({ ['kyc/' + uid + '/jenisMinta']: m, ['jenisQueue/' + uid]: m.at });
-    return mine(Object.assign({}, k, { jenisMinta: m }), r);
+    return mine(Object.assign({}, k, { jenisMinta: m }), r, uid);
   }
   async function adminJenis(req) {
     const by = requireAdmin(req), d = req.data || {};

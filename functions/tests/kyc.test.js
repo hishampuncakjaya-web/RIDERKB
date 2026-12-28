@@ -99,10 +99,16 @@ async function fillAll(uid, extra) {
 
   await T('Hantar: belum lengkap ditolak dengan senarai jelas; lengkap → "submitted" + barisan Admin', async () => {
     const e = await fails(K('R1', { op: 'submit' }), 'failed-precondition', /Belum lengkap/);
-    expect(/telefon WhatsApp/.test(e.message) && /persetujuan/.test(e.message), e.message);
+    expect(/telefon WhatsApp/.test(e.message) && /akaun bank/.test(e.message) && /persetujuan/.test(e.message), e.message);
     const pc = await K('R1', { op: 'phoneCode' }); expect(/^\d{6}$/.test(pc.code), 'kod 6 digit');
     const again = await K('R1', { op: 'phoneCode' }); expect(again.code === pc.code, 'kod stabil');
+    await fails(K('R1', { op: 'submit', consent: true }), 'failed-precondition', /^Belum lengkap: akaun bank\.$/);
+    await db.ref('bankAccounts/R1').set({ bankCode: 'MBBEMYKL', accountNo: '512345678901', accountName: 'AHMAD BIN ALI', status: 'rejected' });
+    await fails(K('R1', { op: 'submit', consent: true }), 'failed-precondition', /akaun bank/);
+    expect((await K('R1', { op: 'me' })).todo.join() === 'Akaun bank', 'bank ditolak masih tertinggal');
+    await db.ref('bankAccounts/R1/status').set('pending'); expect((await K('R1', { op: 'me' })).todo.length === 0, 'bank menunggu semakan = lengkap');
     const m = await K('R1', { op: 'submit', consent: true });
+    expect(!JSON.stringify(m).includes('512345678901'), 'nombor akaun tidak dipulangkan');
     expect(m.status === 'submitted' && (await val('kycQueue/R1')) > 0, 'dalam barisan');
     await fails(K('R1', { op: 'save', vehicle: 'Tukar' }), 'failed-precondition', /disemak/);
     await fails(K('R1', { op: 'upload', kind: 'ic', image: IMG }), 'failed-precondition');
@@ -147,6 +153,7 @@ async function fillAll(uid, extra) {
 
   await T('MyKad sama digunakan akaun lain → ditanda pendua; Admin mesti sahkan semakan pendua sebelum lulus', async () => {
     await fillAll('R2', { fullName: 'Ahmad bin Ali', emergency: { name: 'Abu Bakar', phone: '0137776666', rel: 'Abang' } });
+    await db.ref('bankAccounts/R2').set({ bankCode: 'MBBEMYKL', accountNo: '512345678902', accountName: 'AHMAD BIN ALI', status: 'pending' });
     await K('R2', { op: 'submit', consent: true });
     const g = await K('ADM', { op: 'adminGet', uid: 'R2' }, ADMIN);
     expect(g.dups.length === 1 && g.dups[0].uid === 'R1' && g.dups[0].name === 'Ahmad', JSON.stringify(g.dups));
@@ -173,9 +180,9 @@ async function fillAll(uid, extra) {
 
   await T('Bimbingan: Rider belum hantar nampak senarai langkah tinggal; Admin "Ingatkan Rider" (had 20 jam); jadual harian makin jarang, maks 5 kali, termasuk Akademi', async () => {
     await db.ref('riders/R7').set({ name: 'Rider Tujuh', phone: '0107777777', createdAt: Date.now() });
-    const me = await K('R7', { op: 'me' }); expect(Array.isArray(me.todo) && me.todo.length === 9 && me.todo[0] === 'Maklumat MyKad', JSON.stringify(me.todo));
+    const me = await K('R7', { op: 'me' }); expect(Array.isArray(me.todo) && me.todo.length === 10 && me.todo[0] === 'Maklumat MyKad', JSON.stringify(me.todo));
     await fails(K('R7', { op: 'adminRemind', uid: 'R7' }), 'permission-denied');
-    const r1 = await K('ADM', { op: 'adminRemind', uid: 'R7' }, ADMIN); expect(r1.sent === true && r1.todo.length === 9, JSON.stringify(r1));
+    const r1 = await K('ADM', { op: 'adminRemind', uid: 'R7' }, ADMIN); expect(r1.sent === true && r1.todo.length === 10, JSON.stringify(r1));
     const r2 = await K('ADM', { op: 'adminRemind', uid: 'R7' }, ADMIN); expect(r2.sent === false, 'had 20 jam');
     const r3 = await K('ADM', { op: 'adminRemind', uid: 'R1' }, ADMIN); expect(r3.sent === false, 'Rider diluluskan tidak diingatkan');
     await db.ref('kycRemind/R7').set({ n: 1, at: 0 });
@@ -183,7 +190,7 @@ async function fillAll(uid, extra) {
     const d = await k3.remindDaily(); expect(d.sent >= 1 && (await val('kycRemind/R7/n')) === 2, JSON.stringify(d));
     const W = []; await db.ref('kyc/R7').set({ status: 'draft', phone: { code: '123456', at: 1 } }); await db.ref('kycRemind/R7').set({ n: 0, at: 0 });
     const k4 = require('../kyc')(db, () => {}, () => false, { cld: { cloudName: () => CLOUD, apiKey: () => KEY, apiSecret: () => SECRET }, wa: async (x, t) => { W.push(t); throw new Error('Meta gagal'); } });
-    const d4 = await k4.remindDaily(); expect(d4.sent >= 1 && W.length >= 1 && W[0].length === 8 && (await val('kycRemind/R7/n')) === 1, 'WhatsApp gagal tidak menghalang: ' + JSON.stringify([d4, W]));
+    const d4 = await k4.remindDaily(); expect(d4.sent >= 1 && W.length >= 1 && W[0].length === 9 && (await val('kycRemind/R7/n')) === 1, 'WhatsApp gagal tidak menghalang: ' + JSON.stringify([d4, W]));
     await db.ref('kycRemind/R7').set({ n: 5, at: 0 }); await k3.remindDaily(); expect((await val('kycRemind/R7/n')) === 5, 'maks 5 kali');
     const H = 864e5; await db.ref('kycRemind/R7').set({ n: 1, at: Date.now() - H }); await k3.remindDaily(); expect((await val('kycRemind/R7/n')) === 1, 'selang 2 hari belum cukup');
     await db.ref('kycRemind/R7').set({ n: 1, at: Date.now() - 2 * H }); await k3.remindDaily(); expect((await val('kycRemind/R7/n')) === 2, 'selang 2 hari cukup');

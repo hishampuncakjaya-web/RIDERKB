@@ -104,7 +104,9 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     await pr.goto('http://127.0.0.1:8088/pengesahan.html'); await pr.waitForSelector('#app:not(.hide)', { timeout: 30000 });
     ok(/^\d{6}$/.test(await pr.textContent('#code')), 'kod dipapar');
     await pr.fill('#tt', '@ahmadrider'); await pr.click('#save2'); await pr.waitForFunction(() => /Disimpan/.test(document.getElementById('m4').textContent), null, { timeout: 20000 });
-    ok((await pr.$$('.n.ok')).length === 5, 'semua 5 langkah wajib ditanda siap');
+    await pr.selectOption('#bk', 'MBBEMYKL'); await pr.fill('#ba', '512345678901'); await pr.check('#bo'); await pr.click('#bs');
+    await pr.waitForFunction(() => /Disimpan/.test(document.getElementById('m6').textContent), null, { timeout: 20000 });
+    ok((await pr.$$('.n.ok')).length === 6, 'semua 6 langkah wajib ditanda siap');
     if (SHOTS) await pr.screenshot({ path: SHOTS + '/kyc-rider-borang.png', fullPage: true });
     await pr.click('#go'); await pr.waitForFunction(() => /Sila tandakan persetujuan/.test(document.getElementById('m5').textContent), null, { timeout: 5000 });
     await pr.check('#cs'); await pr.click('#go');
