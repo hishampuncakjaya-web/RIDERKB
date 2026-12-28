@@ -66,7 +66,7 @@ Tiada cadangan di bawah mengubah kadar 79/19/2, harga atau markup.
 ## 5. Ujian
 
 **Sudah dijalankan (emulator, bukan bukti LIVE):**
-- `functions/tests/audit-status-wang.semak.js`: 8 semakan betul, 10 menunjukkan masalah (M1–M5, sebahagian M6, dan M8).
+- `functions/tests/audit-status-wang.semak.js`: 7 semakan betul, 10 menunjukkan masalah (M1–M5, sebahagian M6, dan M8).
 - `k1pay.test.js` 16/16 dan `audit-wang.test.js` 5/5.
 
 **Perlu dijalankan selepas pembaikan:**
