@@ -66,7 +66,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
   /* 👤 Penaja Sumbang Hidangan: senarai + profil — baca sahaja (sumbang a_penaja). */
   var PJ=[], R2=function(n){return 'RM'+(+n||0).toFixed(2)}, DT=function(t){ return t?new Date(t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'-'; };
   function pjDraw(){ var q=($('pjQ').value||'').toLowerCase(), X=PJ.filter(function(x){ return [x.name,x.phone,x.shop].join(' ').toLowerCase().indexOf(q)>=0; });
-    $('pjL').innerHTML=X.length?X.map(function(x){ return '<div class="row" style="cursor:default;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+esc(x.name?String(x.name).toUpperCase():'(tiada nama)')+'</b>'+(x.shop?' · 🏪 '+esc(x.shop):'')+'<div class="l">'+x.n+' hidangan · '+R2(x.rm)+' · '+x.penerima+' penerima · terakhir '+DT(x.last)+'</div></div><button class="btn g" data-pj="'+esc(x.uid)+'" type="button">👤 Profil</button></div>'; }).join(''):'<div class="mut">Belum ada penaja.</div>'; }
+    $('pjL').innerHTML=X.length?X.map(function(x){ return '<div class="row" style="cursor:default;display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>'+esc(x.name?String(x.name).toUpperCase():'(tiada nama)')+'</b>'+(x.shop?' · 🏪 '+esc(String(x.shop||'').toUpperCase()):'')+'<div class="l">'+x.n+' hidangan · '+R2(x.rm)+' · '+x.penerima+' penerima · terakhir '+DT(x.last)+'</div></div><button class="btn g" data-pj="'+esc(x.uid)+'" type="button">👤 Profil</button></div>'; }).join(''):'<div class="mut">Belum ada penaja.</div>'; }
   function pjLoad(){ return A('a_penaja').then(function(r){ PJ=r.list||[]; $('pjN').textContent='('+(r.total||0)+')'; pjDraw(); }).catch(function(e){ $('pjL').textContent='Tidak dapat memuatkan: '+e.message; }); }
   /* 🏠 Profil penerima — baca sahaja (sumbang a_penerima). */
   function prProfil(id){
@@ -84,7 +84,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
        +'<b>🤲 Penaja teratas</b>'+(x.penaja.length?x.penaja.map(function(a){ return li(esc(String(a.nama).toUpperCase()),a.n+' · '+R2(a.rm)); }).join(''):'<div class="mut">-</div>')
        +'<b style="display:block;margin-top:10px">🏪 Kedai yang menyediakan</b>'+(x.kedai.length?x.kedai.map(function(k){ return li(esc(k.k),k.n+' hidangan'); }).join(''):'<div class="mut">-</div>')
        +'<b style="display:block;margin-top:10px">📅 Hidangan setiap hari (14 hari terkini)</b>'+(x.hari.length?x.hari.map(function(h){ return li(YMD(h.ymd),h.n+' / '+p.had); }).join(''):'<div class="mut">-</div>')
-       +'<b style="display:block;margin-top:10px">🧾 Sejarah tajaan (30 terkini)</b>'+(x.sejarah.length?x.sejarah.map(function(h){ return li(esc(String(h.nama).toUpperCase())+' · '+esc(h.kedai)+'<br><small>'+DT(h.at)+'</small>',R2(h.total)); }).join(''):'<div class="mut">-</div>');
+       +'<b style="display:block;margin-top:10px">🧾 Sejarah tajaan (30 terkini)</b>'+(x.sejarah.length?x.sejarah.map(function(h){ return li(esc(String(h.nama).toUpperCase())+' · '+esc(String(h.kedai||'').toUpperCase())+'<br><small>'+DT(h.at)+'</small>',R2(h.total)); }).join(''):'<div class="mut">-</div>');
     }).catch(function(e){ d.firstChild.innerHTML='<div class="er">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
   }
   function pjProfil(u){
@@ -95,11 +95,11 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     A('a_penaja',{uid:u}).then(function(x){ var w=x.who||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
       d.firstChild.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">🤲 '+esc(w.name?String(w.name).toUpperCase():'Penaja')+'</b><button class="btn" data-x="1" type="button">✕ Tutup</button></div>'
        +'<div class="mut" style="margin:6px 0 8px">'+esc((w.roles||[]).join(', ')||'-')+'</div>'
-       +row('Telefon',esc(w.phone||'-'))+row('E-mel',MRKWaBiz.mel(w.email,MRKWaBiz.atr('penaja',x,w.name)))+(w.shop?row('Kedai Vendor',esc(w.shop)):'')
+       +row('Telefon',esc(w.phone||'-'))+row('E-mel',MRKWaBiz.mel(w.email,MRKWaBiz.atr('penaja',x,w.name)))+(w.shop?row('Kedai Vendor',esc(String(w.shop||'').toUpperCase())):'')
        +row('Jumlah tajaan',x.n+' hidangan · '+R2(x.rm))+row('Taja pertama',DT(x.first))+row('Taja terakhir',DT(x.last))
        +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">'+(ph?'<a class="btn" href="tel:'+esc(w.phone)+'" style="text-decoration:none">📞 Panggil</a><a class="btn g" href="https://wa.me/'+wa+'"'+MRKWaBiz.atr('penaja',x,w.name)+' target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>':'')+'</div>'
        +'<b>🏠 Penerima yang ditaja</b>'+(x.penerima.length?x.penerima.map(function(p){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between"><span>'+esc(p.nama)+(p.jenis?' · '+esc(p.jenis):'')+'</span><b>'+p.n+' · '+R2(p.rm)+'</b></div>'; }).join(''):'<div class="mut">-</div>')
-       +'<b style="display:block;margin-top:10px">🧾 Sejarah tajaan</b>'+(x.sejarah.length?x.sejarah.map(function(h){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between"><span>'+esc(h.penerima)+' · '+esc(h.kedai)+'<br><small>'+DT(h.at)+'</small></span><b>'+R2(h.total)+'</b></div>'; }).join(''):'<div class="mut">-</div>');
+       +'<b style="display:block;margin-top:10px">🧾 Sejarah tajaan</b>'+(x.sejarah.length?x.sejarah.map(function(h){ return '<div class="mut" style="border-top:1px solid #EEF0F3;padding:6px 0;display:flex;justify-content:space-between"><span>'+esc(h.penerima)+' · '+esc(String(h.kedai||'').toUpperCase())+'<br><small>'+DT(h.at)+'</small></span><b>'+R2(h.total)+'</b></div>'; }).join(''):'<div class="mut">-</div>');
     }).catch(function(e){ d.firstChild.innerHTML='<div class="er">'+esc(e.message||e)+'</div><button class="btn" data-x="1" type="button">Tutup</button>'; });
   }
   $('pjQ').oninput=pjDraw; $('pjL').onclick=function(e){ var b=e.target.closest('[data-pj]'); if(b) pjProfil(b.dataset.pj); };

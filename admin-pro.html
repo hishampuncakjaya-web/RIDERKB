@@ -194,7 +194,7 @@ a.kpiA{display:block;text-decoration:none;color:inherit}a.kpiA .kpi{cursor:point
 <script src="v81-callables.js?v=182"></script>
 <script src="leaflet/leaflet.min.js?v=194"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
-<script src="admin-pro-radar.js?v=3"></script>
+<script src="admin-pro-radar.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -365,11 +365,13 @@ function trend(a){ var x=sum(a.slice(-7)), y=sum(a.slice(-14,-7)); if(!y) return
 function actRows(list,all){
   var L=(D.actions||[]).filter(function(a){return all||a.n>0});
   if(!L.length) return '<div class="empty">'+I('check')+' Semua beres — tiada perkara menunggu tindakan Admin.</div>';
-  return L.map(function(a){ var it=(a.items||[])[0]; return '<a class="act '+a.sev+'" href="'+esc(a.href)+'" data-act="'+a.k+'"><span class="n">'+a.n+'</span><span class="t"><b>'+esc(a.label)+(AI[a.k]?' <span class="aiB" data-ai="'+a.k+'" role="button" aria-label="Info">ⓘ</span>':'')+'</b><small>'+(it?esc((it.ref?'#'+it.ref+' · ':'')+(it.text||'')+(it.at?' · '+ago(it.at):'')):a.n?'Buka untuk semak':'Tiada')+'</small></span>'+I('chevR')+'</a>' }).join('');
+  return L.map(function(a){ var it=(a.items||[])[0]; return '<a class="act '+a.sev+'" href="'+esc(a.href)+'" data-act="'+a.k+'"><span class="n">'+a.n+'</span><span class="t"><b>'+esc(a.label)+(AI[a.k]?' <span class="aiB" data-ai="'+a.k+'" role="button" aria-label="Info">ⓘ</span>':'')+'</b><small>'+(it?esc((it.ref?RF(it.ref,a.k)+' · ':'')+(it.text||'')+(it.at?' · '+ago(it.at):'')):a.n?'Buka untuk semak':'Tiada')+'</small></span>'+I('chevR')+'</a>' }).join('');
 }
+/* Rujukan pesanan → #kod; nama Rider/Vendor/orang → HURUF BESAR tanpa '#' (paparan sahaja, data asal tidak diubah) */
+function RF(v,k){ v=String(v==null?'':v).trim(); return !/^(rider|vendor|foto|user|wa|selamat)$/.test(k||'')&&/^[\w-]*\d[\w-]*$/.test(v)?'#'+v:v.toUpperCase(); }
 var FI={order:['list','Tempahan'],shop:['box','Kedai'],user:['users','Pengguna'],report:['alert','Laporan']};
 function feed(rows,max){ if(!rows.length) return '<div class="note" style="padding:6px 0">Tiada aktiviti dalam 48 jam lepas.</div>';
-  return '<ul class="feed">'+rows.slice(0,max).map(function(r){var f=FI[r.kind]||['activity',''];return '<li><span class="fi">'+I(f[0])+'</span><span class="ft"><b>'+esc(r.label)+'</b>'+(r.ref?' <span class="mono" style="color:var(--mut)">#'+esc(r.ref)+'</span>':'')+'<small>'+esc(r.who||f[1])+'</small></span><span class="tm">'+ago(r.at)+'</span></li>'}).join('')+'</ul>' }
+  return '<ul class="feed">'+rows.slice(0,max).map(function(r){var f=FI[r.kind]||['activity',''];return '<li><span class="fi">'+I(f[0])+'</span><span class="ft"><b>'+esc(r.label)+'</b>'+(r.ref?' <span class="mono" style="color:var(--mut)">'+esc(RF(r.ref,r.kind))+'</span>':'')+'<small>'+esc(r.who?String(r.who).toUpperCase():f[1])+'</small></span><span class="tm">'+ago(r.at)+'</span></li>'}).join('')+'</ul>' }
 function vDashboard(){
   var k=D.kpi, S=D.series, h=new Date().getHours(), hi=h<12?'Selamat pagi':h<15?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam', need=D.actions.reduce(function(s,a){return s+a.n},0);
   return '<div class="ph"><div><h1>'+hi+', Admin</h1><p>'+new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · dikemas kini '+new Date(D.at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+'</p></div><div style="display:flex;gap:8px"><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button><a class="btn pri" href="#radar">'+I('map')+'Radar Langsung</a></div></div>'+
@@ -405,7 +407,7 @@ var LAP=null;
 function titik(muat){
   if(LAP) LAP.remove(); LAP=L.layerGroup().addTo(map);
   var pts=(D.online||[]).filter(function(r){return isFinite(r.lat)&&isFinite(r.lng)});
-  pts.forEach(function(r){ L.circleMarker([r.lat,r.lng],{radius:7,color:'#fff',weight:2,fillColor:'#0E9F6E',fillOpacity:1}).addTo(LAP).bindTooltip(esc(r.name||'Rider')) });
+  pts.forEach(function(r){ L.circleMarker([r.lat,r.lng],{radius:7,color:'#fff',weight:2,fillColor:'#0E9F6E',fillOpacity:1}).addTo(LAP).bindTooltip(esc(String(r.name||'Rider').toUpperCase())) });
   if(muat&&pts.length) map.fitBounds(pts.map(function(r){return [r.lat,r.lng]}),{padding:[30,30],maxZoom:14});
 }
 function vTindakan(){ return '<div class="ph"><div><h1>Perlu Tindakan</h1><p>Semua kerja Admin yang tertunggak, dikumpul daripada data sebenar. Tekan untuk terus ke modul berkaitan.</p></div><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button></div>'+
@@ -413,7 +415,7 @@ function vTindakan(){ return '<div class="ph"><div><h1>Perlu Tindakan</h1><p>Sem
     return (L.length?'':'<div class="card"><div class="cb"><b>✅ Tiada kerja tertunggak.</b> Semua beres.</div></div>')+'<div class="g2e">'+L.map(ACT).join('')+'</div>'+
       (Z.length?'<details class="card" style="margin-top:12px"><summary class="cb" style="cursor:pointer">✓ '+Z.length+' perkara lain sudah beres (tekan untuk lihat)</summary><div class="cb">'+Z.map(function(a){return '<div>✓ '+esc(a.label)+'</div>'}).join('')+'</div></details>':''); })() }
 function ACT(a){ return '<div class="card'+(a.sev==='crit'&&a.n?' crit-glow':'')+'"><div class="ch"><h3><span class="badge '+a.sev+'">'+a.n+'</span>'+esc(a.label)+'</h3><a class="btn" href="'+esc(a.href)+'">Buka'+I('chevR')+'</a></div><div class="cb">'+
-    ((a.items||[]).length?'<ul class="feed">'+a.items.map(function(it){return '<li><span class="ft">'+(it.ref?'<b>#'+esc(it.ref)+'</b>':'')+'<small>'+esc(it.text||'')+'</small></span><span class="tm">'+ago(it.at)+'</span></li>'}).join('')+'</ul>':'<div class="note" style="padding:0">'+(a.n?'Buka modul untuk butiran.':'Tiada — beres ✓')+'</div>')+(a.k==='wa'&&a.n?'<button class="btn" type="button" data-wab style="margin-top:12px;width:100%;justify-content:center">✔ Semua sudah dibalas, tandakan beres</button>':'')+'</div></div>' }
+    ((a.items||[]).length?'<ul class="feed">'+a.items.map(function(it){return '<li><span class="ft">'+(it.ref?'<b>'+esc(RF(it.ref,a.k))+'</b>':'')+'<small>'+esc(a.k==='rider'?String(it.text||'').toUpperCase():it.text||'')+'</small></span><span class="tm">'+ago(it.at)+'</span></li>'}).join('')+'</ul>':'<div class="note" style="padding:0">'+(a.n?'Buka modul untuk butiran.':'Tiada — beres ✓')+'</div>')+(a.k==='wa'&&a.n?'<button class="btn" type="button" data-wab style="margin-top:12px;width:100%;justify-content:center">✔ Semua sudah dibalas, tandakan beres</button>':'')+'</div></div>' }
 /* 💬 Tandakan mesej WhatsApp "Baru" sebagai Selesai terus dari Perlu Tindakan. Mesej kekal dalam Peti Masuk; aduan / minta admin tidak disentuh. */
 document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-wab]'); if(!b||b.disabled) return; b.disabled=true;
   V.waPeti('senarai').then(function(r){ var L=(r.data.rows||[]).filter(function(q){return q.st==='baru'}), M=L.filter(function(q){return !q.ho}), h=L.length-M.length;
@@ -487,7 +489,7 @@ function drawTx(){
     cols:[{k:'at',t:'Tarikh & masa',v:function(x){return x.at},h:function(x){return '<span style="white-space:nowrap">'+tm(x.at)+'</span>'},csv:function(x){return new Date(x.at).toISOString()}},
       {k:'id',t:'ID transaksi',v:function(x){return x.id},h:function(x){return '<span class="mono">'+esc(x.id.length>26?x.id.slice(0,24)+'…':x.id)+'</span>'}},
       {k:'orderId',t:'Pesanan',v:function(x){return x.orderId},h:function(x){return '<span class="mono">'+esc(x.orderId||'—')+'</span>'}},
-      {k:'name',t:'Pengguna',v:function(x){return x.name},h:function(x){return esc(x.name||'—')+'<br><small style="color:var(--mut)">'+esc(x.role||'')+'</small>'}},
+      {k:'name',t:'Pengguna',v:function(x){return x.name},h:function(x){return esc(String(x.name||'—').toUpperCase())+'<br><small style="color:var(--mut)">'+esc(x.role||'')+'</small>'}},
       {k:'kind',t:'Jenis',v:function(x){return kindL(x.kind)},h:function(x){return '<span class="badge '+kindC(x.kind)+'">'+esc(kindL(x.kind))+'</span>'}},
       {k:'amountSen',t:'Jumlah',num:true,v:function(x){return x.amountSen},h:function(x){return '<span class="'+(x.amountSen<0?'dn':'')+'">'+RM(x.amountSen)+'</span>'},csv:function(x){return (x.amountSen/100).toFixed(2)}},
       {k:'status',t:'Status',v:function(x){return x.status},h:function(x){var m={applied:['Dikenakan','ok'],recorded:['Direkod',''],pending:['Menunggu','warn'],approved:['Diluluskan','info'],rejected:['Ditolak','crit']}[x.status]||[x.status,''];return '<span class="badge '+m[1]+'">'+esc(m[0])+'</span>'}},
@@ -505,7 +507,7 @@ function drawBp(){
       {k:'id',t:'ID bayaran',v:function(x){return x.id},h:function(x){return '<span class="mono">'+esc(x.id)+'</span>'}},
       {k:'billId',t:'Rujukan Billplz',v:function(x){return x.billId},h:function(x){return '<span class="mono">'+esc(x.billId||'—')+'</span>'}},
       {k:'purpose',t:'Tujuan',v:function(x){return x.purpose},h:function(x){return esc({order:'Tempahan',marketplace:'Kedai',topup:'Top Up '+(x.role||'')}[x.purpose]||x.purpose)+(x.orderId?'<br><span class="mono">'+esc(x.orderId)+'</span>':'')}},
-      {k:'name',t:'Pembayar',v:function(x){return x.name},h:function(x){return esc(x.name||'—')}},
+      {k:'name',t:'Pembayar',v:function(x){return x.name},h:function(x){return esc(String(x.name||'—').toUpperCase())}},
       {k:'amountSen',t:'Jumlah',num:true,v:function(x){return x.amountSen},h:function(x){return RM(x.amountSen)+(x.feeSen?'<br><small style="color:var(--mut)">caj '+RM(x.feeSen)+'</small>':'')},csv:function(x){return (x.amountSen/100).toFixed(2)}},
       {k:'status',t:'Status',v:function(x){return x.status},h:function(x){ var m={paid:['Dibayar','ok'],pending:['Belum dibayar','warn'],expired:['Tamat / ditutup',''],refunded:['Dipulangkan','info'],creating:['Dicipta','']}[x.status]||[x.status,''];
         return '<span class="badge '+m[1]+'">'+esc(m[0])+'</span>'+(x.refund==='needed'?' <span class="badge crit">Perlu dipulangkan</span>':'') }}]});

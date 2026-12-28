@@ -95,7 +95,7 @@ textarea,input[type=text],select{width:100%;padding:9px;border:1px solid var(--l
     var row=function(k,v){ return '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #EEF0F3;padding:8px 0"><span class="mut">'+k+'</span><b style="text-align:right;word-break:break-word">'+v+'</b></div>'; };
     A('peserta',{uid:u}).then(function(x){ var w=x.who||{}, s=x.stat||{}, ph=String(w.phone||'').replace(/\D/g,''), wa=ph?(ph.charAt(0)==='0'?'6'+ph:ph):'';
       d.firstChild.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👥 '+esc(w.name?String(w.name).toUpperCase():'Peserta')+'</b><button class="btn" data-x="1" type="button">✕ Tutup</button></div>'
-       +'<div class="mut" style="margin:6px 0 8px">'+esc((w.roles||[]).join(', ')||'-')+(w.shop?' · 🏪 '+esc(w.shop):'')+(x.area?' · 📍 '+esc(x.area):'')+'</div>'
+       +'<div class="mut" style="margin:6px 0 8px">'+esc((w.roles||[]).join(', ')||'-')+(w.shop?' · 🏪 '+esc(String(w.shop||'').toUpperCase()):'')+(x.area?' · 📍 '+esc(x.area):'')+'</div>'
        +(x.banned?'<div style="color:#B42318;margin-bottom:6px"><b>⛔ Disekat dari Komuniti</b> · '+esc(x.banned.reason||'-')+' · '+spDT(x.banned.at)+'</div>':'')
        +(x.bio?'<div class="mut" style="margin-bottom:6px">“'+esc(x.bio)+'”</div>':'')
        +row('Telefon',esc(w.phone||'-'))+row('E-mel',MRKWaBiz.mel(w.email,MRKWaBiz.atr('komuniti',x,w.name)))+row('Siaran',s.posts+' · ❤ '+s.likes+' suka diterima')+row('Kegiatan disertai',s.events)+row('Pengikut / mengikuti',s.pengikut+' / '+s.mengikuti+' kedai')

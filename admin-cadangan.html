@@ -59,7 +59,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     if(!D.list.length){ $('lst').innerHTML='<div class="card mut">Tiada maklum balas dalam senarai ini.</div>'; return; }
     $('lst').innerHTML=D.list.map(function(r){ return '<div class="row" data-id="'+esc(r.id)+'" style="cursor:default"><div style="display:flex;gap:10px">'
       +(r.img?'<a href="'+esc(r.img)+'" target="_blank" rel="noopener"><img class="thumb" src="'+esc(r.img)+'" alt="Gambar"></a>':'')+'<div style="flex:1">'
-      +'<b>'+esc(r.jenisN)+'</b> · '+esc(r.modul)+'<div class="l">'+esc(RL[r.role]||r.role)+': '+esc(r.nama||'-')+' · '+dt(r.at)+'</div>'
+      +'<b>'+esc(r.jenisN)+'</b> · '+esc(r.modul)+'<div class="l">'+esc(RL[r.role]||r.role)+': '+esc(String(r.nama||'-').toUpperCase())+' · '+dt(r.at)+'</div>'
       +'<div style="white-space:pre-wrap;margin:6px 0">'+esc(r.teks)+'</div>'
       +(r.balas?'<div class="l">Balasan: '+esc(r.balas)+'</div>':'')
       +'<textarea class="bl" rows="2" maxlength="500" placeholder="Balasan kepada pengguna (pilihan)" style="width:100%"></textarea>'

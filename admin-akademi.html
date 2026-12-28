@@ -51,11 +51,11 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
   var RC={'Disyorkan':'ok','Semak teliti':'w','Tidak disyorkan':'bad'};
   function load(){ $('list').textContent='Memuatkan…';
     V.akademi('adminList',{status:cur}).then(function(r){ var L=r.data.list||[];
-      $('list').innerHTML=L.length?L.map(function(x){ return '<div class="row" data-u="'+esc(x.uid)+'"><div class="g"><b>'+esc(x.name||'Calon')+'</b><div class="mut">'+dt(x.submittedAt)+' · cubaan '+x.tries+'</div></div>'
+      $('list').innerHTML=L.length?L.map(function(x){ return '<div class="row" data-u="'+esc(x.uid)+'"><div class="g"><b>'+esc(String(x.name||'Calon').toUpperCase())+'</b><div class="mut">'+dt(x.submittedAt)+' · cubaan '+x.tries+'</div></div>'
         +(x.avg!=null?'<span class="chip">'+x.avg+'/5</span>':'')+(x.rec?'<span class="chip '+(RC[x.rec]||'')+'">'+esc(x.rec)+'</span>':'')+(x.flags?'<span class="chip bad">⚑ '+x.flags+'</span>':'')+'</div>'; }).join(''):'<div class="mut">Tiada calon.</div>';
     },err); }
   function open(uid){ V.akademi('adminGet',{uid:uid}).then(function(r){ var d=D=r.data, s=d.score||{dims:{},flags:[]}, a=d.ai;
-    var h='<h2>'+esc(d.name||'Calon')+' <span class="chip">'+esc(d.status)+'</span></h2><div class="mut">Dihantar '+dt(d.submittedAt)+' · cubaan '+d.tries+'</div>';
+    var h='<h2>'+esc(String(d.name||'Calon').toUpperCase())+' <span class="chip">'+esc(d.status)+'</span></h2><div class="mut">Dihantar '+dt(d.submittedAt)+' · cubaan '+d.tries+'</div>';
     h+='<h3>Skor automatik (rubrik sama untuk semua calon)</h3>'+Object.keys(d.dims).map(function(k){ var v=s.dims[k]; return '<div class="dim"><span>'+esc(d.dims[k])+'</span><b>'+(v!=null?'★'.repeat(v)+'☆'.repeat(5-v):'—')+'</b></div>'; }).join('')
       +'<div style="margin-top:8px"><b>Purata '+(s.avg||'-')+'/5</b> · <span class="chip '+(RC[s.rec]||'')+'">'+esc(s.rec||'-')+'</span></div>'
       +((s.flags||[]).length?'<div class="warn">⚑ '+s.flags.map(esc).join('<br>⚑ ')+'</div>':'');

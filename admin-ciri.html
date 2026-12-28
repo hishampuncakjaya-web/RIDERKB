@@ -196,7 +196,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
   $('imgRef').onclick=function(){ $('imgSt').textContent='Menyemak…'; imgs(true); };
   function ros(op,d){ return V.adminRiderOs(op,d).then(function(r){ var x=r.data;
       $('rosSt').innerHTML='Suis Rider OS: <b class="'+(x.on?'on':'off')+'">'+(x.on?'AKTIF':'MATI')+'</b> · Perintis: <b>'+x.pilotCount+'</b>'+(x.pilotCount?'':' (tiada — semua Rider boleh memilih bila aktif)')+' · Guna Rider OS sekarang: <b>'+x.riders.filter(function(z){return z.ui==='os'}).length+'</b>';
-      $('rosList').innerHTML=x.riders.length?x.riders.map(function(z){ return '<label class="sw" style="cursor:pointer"><div><b>'+esc(z.n||'—')+'</b> <span class="mut">'+esc(z.plate)+(z.ui==='os'?' · guna Rider OS':'')+'</span></div><input type="checkbox" data-ros="'+esc(z.uid)+'"'+(z.pilot?' checked':'')+'></label>'; }).join(''):'<div class="mut">Tiada Rider diluluskan.</div>';
+      $('rosList').innerHTML=x.riders.length?x.riders.map(function(z){ return '<label class="sw" style="cursor:pointer"><div><b>'+esc(z.n||'—')+'</b> <span class="mut">'+esc(String(z.plate||'').toUpperCase())+(z.ui==='os'?' · guna Rider OS':'')+'</span></div><input type="checkbox" data-ros="'+esc(z.uid)+'"'+(z.pilot?' checked':'')+'></label>'; }).join(''):'<div class="mut">Tiada Rider diluluskan.</div>';
     },function(e){ $('rosSt').textContent=e.message; }); }
   $('rosList').addEventListener('change',function(e){ var c=e.target.closest('[data-ros]'); if(c) ros('pilot',{uid:c.dataset.ros,on:c.checked}); });
   app.auth().onAuthStateChanged(function(u){
