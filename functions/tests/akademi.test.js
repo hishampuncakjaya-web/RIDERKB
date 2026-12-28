@@ -98,6 +98,22 @@ async function answerAll(uid, best) {
     const ids = (await val('akademi/AK2/sess/items')).map((x) => x.id); expect(ids.every((id) => used1.indexOf(id) < 0), 'soalan berulang: ' + ids);
     await db.ref('akademi/AK2').update({ status: 'rejected', tries: 3, decidedAt: 0 }); await fails(K('AK2', 'start'), 'failed-precondition');
   });
+  await T('🤖 Saringan automatik: belum cukup → bimbingan + cuba semula tanpa Admin; lulus saringan → Admin (TIDAK diaktifkan sendiri); cubaan ke-3 → manusia; suis MATI/ralat → seperti biasa', async () => {
+    let ON = true; const B = require('../akademi.js')(db, (r) => r.auth.uid, (r) => !!(r.auth && r.auth.admin), { push: fakePush, aiEval: fakeAi, now: () => T0, auto: async () => { if (ON === 'ralat') throw new Error('x'); return ON; } });
+    const KB = (uid, op) => B.akademi({ auth: { uid }, data: { op } });
+    await db.ref().update({ 'riders/AK5': { name: 'Lima', approved: false }, 'riders/AK6': { name: 'Enam', approved: false }, 'kyc/AK6/status': 'approved' });
+    const naik = async (u, best) => { await K(u, 'sop', { answers: [1, 1, 1, 1, 1] }); await K(u, 'start'); await answerAll(u, best); PUSH.length = 0; return KB(u, 'submit'); };
+    let m = await naik('AK5', false);
+    expect(m.status === 'rejected' && /cubaan seterusnya/.test(m.note) && m.note.length <= 300 && m.tries === 1 && m.retryAt > T0, JSON.stringify([m.status, m.note, m.tries]));
+    expect(!PUSH.some((x) => x[0] === 'ADMIN') && !(await val('akademiQueue/AK5')), 'Admin tidak diganggu');
+    expect((await K('ADM', 'adminList', { status: 'rejected' }, true)).list.find((x) => x.uid === 'AK5').auto === true, 'ditanda sistem');
+    await fails(K('AK5', 'start'), 'failed-precondition');
+    m = await naik('AK6', true); expect(m.status === 'submitted' && PUSH.some((x) => x[0] === 'ADMIN') && (await val('akademiQueue/AK6')) > 0 && (await val('riders/AK6/approved')) === false, 'lulus saringan → Admin, belum aktif');
+    T0 += 25 * 3600e3; m = await naik('AK5', false); expect(m.status === 'rejected' && m.tries === 2, 'cubaan 2');
+    T0 += 25 * 3600e3; m = await naik('AK5', false); expect(m.status === 'submitted' && m.tries === 3 && PUSH.some((x) => x[0] === 'ADMIN'), 'cubaan 3 → manusia');
+    expect((await K('ADM', 'adminList', {}, true)).list.find((x) => x.uid === 'AK5').auto === false, 'giliran Admin');
+    for (const s of [false, 'ralat']) { ON = s; const u = s ? 'AK8' : 'AK7'; await db.ref('riders/' + u).set({ name: u, approved: false }); expect((await naik(u, false)).status === 'submitted', 'suis ' + s); }
+  });
   await T('Callable akademi berdaftar di index (perlu log masuk)', async () => {
     await db.ref('riders/AK9').set({ name: 'X' }); const r = await call('akademi', 'AK9', { op: 'me' }); expect(r && r.status === 'none', JSON.stringify(r).slice(0, 120));
   });

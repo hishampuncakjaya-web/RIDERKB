@@ -1498,7 +1498,7 @@ exports.adminImgRetention = onCall({ region: REGION, timeoutSeconds: 300, memory
 exports.imgRetention = onSchedule({ schedule: "17 3 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300, secrets: ["CLOUDINARY_API_SECRET"] }, async () => { await imgRet.scheduled(); try { await kyc.cleanup(); } catch (e) { console.error("kyc cleanup", e && e.message); } });
 /* Pengesahan Identiti Rider (kyc.js): dokumen → Cloudinary peribadi (authenticated), MyKad disimpan sebagai 4 digit + HMAC. */
 /* Akademi Rider: taklimat SOP + soalan KBAT pilih & alasan; keputusan akhir oleh Pasukan MYRIDERKU. */
-const akademi = require("./akademi")(db, requireAuth, isAdmin, { push, aiEval: (sys, u) => ai.evalText(sys, u) });
+const akademi = require("./akademi")(db, requireAuth, isAdmin, { push, aiEval: (sys, u) => ai.evalText(sys, u), auto: () => feat.isOn("akademiAuto") });
 exports.akademi = onCall({ region: REGION, timeoutSeconds: 60 }, akademi.akademi);
 const kyc = require("./kyc")(db, requireAuth, isAdmin, { cld: cldCreds, push, linked: (u) => pb.linked(u), wa: (k, t) => wabot.ingatKyc(k, t), garajOn: () => feat.isOn("garajSaya") });
 const garaj = require("./garaj")(db, requireAuth, isAdmin, { feat, push, docs: kyc.docs });   /* 🚘 Garaj Saya (suis garajSaya) */

@@ -3,6 +3,8 @@
    format PILIH + ALASAN, setiap satu disusuli "Bagaimana jika…" (ubah satu fakta → uji konsistensi)  (3) skor automatik
    6 dimensi (sama untuk semua calon) + rumusan AI pilihan (1 panggilan, jika AI diaktifkan)  (4) Admin lulus/tolak; calon boleh cuba semula.
    TIADA ujian personaliti, analisis muka/suara atau diagnosis psikologi. AI tidak menolak sesiapa secara automatik.
+   🤖 Saringan (suis akademiAuto, lalai MATI): skor rubrik belum cukup → bimbingan + cuba semula tanpa menunggu Admin; hanya yang lulus saringan sampai kepada Admin.
+   Cubaan terakhir SENTIASA dinilai manusia, dan sistem tidak pernah meluluskan atau mengaktifkan akaun.
    Nod (pelayan sahaja): akademi/{uid}, akademiQueue/{uid}. Kunci skor tidak pernah dihantar kepada calon. */
 'use strict';
 const { HttpsError } = require('firebase-functions/v2/https');
@@ -88,7 +90,7 @@ const byId = {}; BANK.forEach((b) => { byId[b.id] = b; });
 
 module.exports = (db, requireAuth, isAdmin, opts) => {
   opts = opts || {};
-  const push = opts.push || null, aiEval = opts.aiEval || null, now = opts.now || (() => Date.now());
+  const push = opts.push || null, aiEval = opts.aiEval || null, auto = opts.auto || null, now = opts.now || (() => Date.now());
   const val = async (p) => (await db.ref(p).once('value')).val();
   const rnd = (n) => Math.floor(Math.random() * n);
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -169,11 +171,25 @@ module.exports = (db, requireAuth, isAdmin, opts) => {
     if (dims.int != null && dims.int <= 2) flags.push('Integriti rendah dalam pilihan');
     return { dims, avg, flags, rec: avg >= 3.5 && !flags.some((f) => /keselamatan|Integriti/.test(f)) ? 'Disyorkan' : avg >= 2.8 ? 'Semak teliti' : 'Tidak disyorkan' };
   }
+  /* 🤖 Bimbingan mengikut dua dimensi terendah; tidak mendedahkan kunci jawapan. */
+  const PETUA = { saf: 'letakkan nyawa dan keselamatan di hadapan segalanya', int: 'pilih jalan yang jujur walaupun tiada siapa melihat', tgj: 'selesaikan masalah sampai habis dan laporkan jika tersilap',
+    kom: 'maklumkan pelanggan awal dengan sopan', ptb: 'fikirkan kesan setiap pilihan sebelum memilih', ini: 'cuba cari jalan yang lebih baik, bukan sekadar menunggu' };
+  const BUKA = ['Usaha anda kami hargai 🤍 Sikit sahaja lagi.', 'Jangan putus asa ya 🤍 Anda sudah hampir.', 'Terima kasih kerana mencuba 🤍 Ramai yang lulus selepas mencuba sekali lagi.'];
+  function bimbing(dims) {
+    const L = Object.keys(PETUA).filter((k) => dims[k] != null).sort((a, b) => dims[a] - dims[b]).slice(0, 2);
+    return BUKA[rnd(BUKA.length)] + ' Untuk cubaan seterusnya: ' + L.map((k) => PETUA[k]).join('; dan ') + '. Baca semula taklimat, kemudian jawab dengan tenang.';
+  }
   async function submit(req) {
     const uid = req.auth.uid, x = (await val('akademi/' + uid)) || {};
     if (x.status !== 'draft' || !x.sess) throw new HttpsError('failed-precondition', 'Tiada sesi aktif.');
     const items = x.sess.items || []; if (items.some((it) => !it.a || !it.fa)) throw new HttpsError('failed-precondition', 'Jawab semua soalan dan soalan susulan dahulu.');
-    const sc = score(items);
+    const sc = score(items), cuba = (x.tries || 0) + 1, saring = !!(auto && await Promise.resolve(auto()).catch(() => false));
+    if (saring && sc.rec !== 'Disyorkan' && cuba < MAX_TRIES) {   // belum cukup: terus kepada calon, tanpa menunggu Admin; cubaan terakhir kekal kepada manusia
+      const t = now();
+      await db.ref('akademi/' + uid).update({ status: 'rejected', submittedAt: t, decidedAt: t, decidedBy: 'sistem', tries: cuba, score: sc, ai: null, note: bimbing(sc.dims) });
+      await db.ref('akademiQueue/' + uid).remove();
+      return me(req);
+    }
     let ai = null;
     if (aiEval) {   // 1 panggilan AI (pilihan). Gagal/tidak aktif → semakan manusia sahaja.
       try {
@@ -185,8 +201,8 @@ module.exports = (db, requireAuth, isAdmin, opts) => {
     }
     if (ai && ai.bercanggah) sc.flags.push('AI: pilihan & alasan mungkin bercanggah');
     const t = now();
-    await db.ref().update({ ['akademi/' + uid + '/status']: 'submitted', ['akademi/' + uid + '/submittedAt']: t, ['akademi/' + uid + '/tries']: (x.tries || 0) + 1, ['akademi/' + uid + '/score']: sc, ['akademi/' + uid + '/ai']: ai, ['akademiQueue/' + uid]: t });
-    if (push && push.toAdmins) push.toAdmins({ title: '🎓 Akademi Rider', body: 'Seorang calon Rider menghantar jawapan Akademi untuk disemak.', url: 'admin-akademi.html', tag: 'akademi' }).catch(() => {});
+    await db.ref().update({ ['akademi/' + uid + '/status']: 'submitted', ['akademi/' + uid + '/submittedAt']: t, ['akademi/' + uid + '/tries']: cuba, ['akademi/' + uid + '/score']: sc, ['akademi/' + uid + '/ai']: ai, ['akademiQueue/' + uid]: t });
+    if (push && push.toAdmins) push.toAdmins({ title: '🎓 Akademi Rider', body: !saring ? 'Seorang calon Rider menghantar jawapan Akademi untuk disemak.' : sc.rec === 'Disyorkan' ? 'Seorang calon Rider lulus saringan. Tinggal keputusan akhir anda.' : 'Seorang calon sudah mencuba ' + cuba + ' kali. Mohon dinilai sendiri dengan adil.', url: 'admin-akademi.html', tag: 'akademi' }).catch(() => {});
     return me(req);
   }
 
@@ -194,7 +210,7 @@ module.exports = (db, requireAuth, isAdmin, opts) => {
   async function adminList(req) {
     requireAdmin(req); const st = String((req.data || {}).status || 'submitted');
     const all = (await val('akademi')) || {}, out = [], statusMap = {};
-    for (const u of Object.keys(all)) { const x = all[u] || {}; statusMap[u] = x.status || 'none'; if (st === 'all' || x.status === st) { const r = (await riderOf(u)) || {}; out.push({ uid: u, name: r.name || '', status: x.status, submittedAt: x.submittedAt || 0, avg: x.score ? x.score.avg : null, rec: x.score ? x.score.rec : null, flags: x.score ? (x.score.flags || []).length : 0, tries: x.tries || 0 }); } }
+    for (const u of Object.keys(all)) { const x = all[u] || {}; statusMap[u] = x.status || 'none'; if (st === 'all' || x.status === st) { const r = (await riderOf(u)) || {}; out.push({ uid: u, name: r.name || '', status: x.status, submittedAt: x.submittedAt || 0, avg: x.score ? x.score.avg : null, rec: x.score ? x.score.rec : null, flags: x.score ? (x.score.flags || []).length : 0, tries: x.tries || 0, auto: x.status === 'rejected' && x.decidedBy === 'sistem' }); } }
     out.sort((a, b) => b.submittedAt - a.submittedAt);
     return { list: out.slice(0, 200), statusMap };
   }
