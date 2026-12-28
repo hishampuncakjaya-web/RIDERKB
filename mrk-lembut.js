@@ -350,10 +350,10 @@
       if (!c || !c.querySelector(f)) c = b.parentElement;
       while (c && c !== d.body && !c.querySelector(f)) c = c.parentElement;
       if (!c || c === d.body || c.querySelector(':scope [data-bk="' + i + '"]')) return;
-      var m = c.querySelector(f); while (m && m.parentElement !== c) m = m.parentElement; if (!m) return;
+      var m = (B[0] === '#saveCustomerProfile' && c.querySelector('#name')) || c.querySelector(f); while (m && m.parentElement !== c) m = m.parentElement; if (!m) return;
       while (m.previousElementSibling && m.previousElementSibling.tagName === 'LABEL') m = m.previousElementSibling;
       var label = String(b.textContent || '').replace(/\s+/g, ' ').trim();
-      pasang(c, m, i, B[2], B[3], B[4], B[5] + (label && label.length <= 48 ? ' Kemudian tekan “' + label + '”.' : ''));
+      pasang(c, m, i, B[2], B[3], B[4], B[5] + (label && label.length <= 48 && B[0] !== '#saveCustomerProfile' ? ' Kemudian tekan “' + label + '”.' : ''));
     });
   }
 

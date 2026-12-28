@@ -59,6 +59,8 @@ label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
 input,textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:14px;font:inherit;font-size:15px}
 textarea{min-height:110px;resize:vertical}
 input:focus,textarea:focus{outline:2px solid var(--red);border-color:transparent}
+.hide{display:none!important}   /* borang Bungkusan & Tolong Belikan hanya muncul bila servis itu dipilih */
+.tl-f>summary>span{flex:1;min-width:0}
 .acw{position:relative}
 .acl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:1200;background:#fff;color:#1a1a1a;border:1px solid #e5d5d8;border-radius:14px;box-shadow:0 12px 32px rgba(74,11,19,.18);max-height:320px;overflow-y:auto;display:none}
 .acl.on{display:block}
@@ -168,7 +170,7 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 <link rel="stylesheet" href="myriderku-royal-yellow.css?v=1-mg">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-jana-tip.js?v=2" defer></script><script src="mrk-install.js?v=7" defer></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-jana-tip.js?v=3" defer></script><script src="mrk-install.js?v=7" defer></script>
 <script>/* Daftar service worker awal: ralat skrip lain (cth. peta gagal dimuat) tidak boleh menghalang app dipasang. */
 if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}) },{once:true}); setTimeout(function(){ navigator.serviceWorker.register('sw.js').catch(function(){}) },3000); }</script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=23">
@@ -258,8 +260,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
   </div>
   <div class="rain" id="rainBox"><input type="checkbox" id="rain" disabled><div>🌧️ <b>Caj hujan +RM<span id="rainAmt">2</span></b><br><span id="rainTxt" style="color:var(--mut)">Semakan cuaca automatik selepas lokasi ambil dan hantar dipilih</span></div></div>
   </div>
-  <details class="fold"><summary>📌 Tempat pantas &amp; cari kedai berdekatan</summary><div class="fb">
-  <div style="font-size:13px;color:var(--mut);margin-bottom:8px">Kawasan panas (tekan untuk isi):</div>
+  <details class="fold"><summary>📌 Alamat tersimpan &amp; kedai berdekatan</summary><div class="fb">
   <div class="chips" id="chips"></div>
   <div style="font-size:13px;color:var(--mut);margin-bottom:8px">Alamat tersimpan (dalam telefon anda sahaja):</div>
   <div class="chips" id="saved"></div>
@@ -291,7 +292,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
   <h2>Siapa rider boleh hubungi?</h2>
   <label>Nama</label><input id="name" class="fld" placeholder="Nama anda" autocomplete="name"><div class="fmsg" id="nameM"></div>
   <label>No. telefon <span style="color:var(--mut);font-weight:400">· rider hubungi bila dah sampai</span></label><input id="phone" class="fld" type="tel" inputmode="tel" placeholder="Contoh: 0123456789" autocomplete="tel"><div class="fmsg" id="phoneM"></div>
-  <label>Alamat penuh Customer</label><textarea id="customerAddress" class="fld" rows="2" placeholder="No. rumah, nama jalan, taman/kampung, poskod dan bandar"></textarea>
+  <label>Alamat penuh Customer</label><textarea id="customerAddress" class="fld" rows="2" placeholder="No. rumah, nama jalan, taman/kampung, poskod dan bandar"></textarea><div class="fmsg" id="customerAddressM"></div>
   <div id="customerProfileActions" style="margin-top:8px"><button type="button" class="btn" id="saveCustomerProfile">Simpan maklumat Customer</button></div>
   <div id="waVerifyBox" style="margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px">
     <div id="waVerifyStatus" style="font-size:13px">OTP tidak diwajibkan untuk semua pelanggan. Sistem akan menyemak corak pesanan; pesanan mencurigakan mungkin ditahan untuk semakan Pasukan Pengesahan.</div>
@@ -426,14 +427,13 @@ const SERVICES = [
   ['🧺','Beli Barang / Pasar','Barang dapur & runcit'],
   ['🛵','Ambil & Hantar','Kunci, barang tertinggal']
 ];
-const HOT = [['Pasar Siti Khadijah','Pasar Siti Khadijah, Kota Bharu'],['HUSM','Hospital USM, Kubang Kerian'],['Wakaf Bharu','Wakaf Bharu, Kelantan'],['P. Chepa','Pengkalan Chepa, Kelantan'],['Peringat','Peringat, Kota Bharu, Kelantan']];
+const HOT = [];   /* senarai tetap Kota Bharu dibuang: app untuk seluruh Malaysia; guna alamat tersimpan & kedai berdekatan */
 
 /* ---- UI asas ---- */
 $('#svcs').innerHTML = SERVICES.map((s,i)=>`<button class="svc ${i?'':'on'}" data-s="${s[1]}"><span class="e">${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></button>`).join('');
-/* Kawasan panas tempatan hanya dipaparkan bila lokasi sebenar pengguna berada dalam kawasan itu; pengguna lain tidak nampak senarai ini. */
-/* 🇲🇾 Di luar kawasan itu: tempat pantas = alamat sendiri (Rumah, Pejabat, alamat terkini) — berfungsi di mana-mana negeri. */
+/* 🇲🇾 Tempat pantas = alamat sendiri (Rumah, Pejabat, alamat terkini) — berfungsi di mana-mana negeri. */
 let MINE=[];
-function drawHot(){ const L0=window.MRKLoc&&MRKLoc.get(), near=!!(L0&&L0.lat>=5.8&&L0.lat<=6.5&&L0.lng>=101.9&&L0.lng<=102.6);
+function drawHot(){ const near=false;
   MINE=[]; if(!near){ try{ const J=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)||'null'); return v==null?d:v; }catch(_){ return d; } }, a=J('rkb-addr',{})||{}, seen=new Set(), add=(l,r)=>{ if(!r||!r.addr||!isFinite(+r.lat)||!isFinite(+r.lng)) return; const k=String(r.addr).toLowerCase(); if(seen.has(k)||MINE.length>=5) return; seen.add(k); MINE.push([l,r.addr,+r.lat,+r.lng]); };
     add('🏠 Rumah',a.home); add('🏢 Pejabat',a.work); let pv=null; try{ pv=JSON.parse(localStorage.getItem('rkb-prev')||'null'); }catch(_){}
     [].concat(J('rkb-addr-recent',[])||[],pv&&pv.pick?[pv.pick]:[],pv&&pv.drop?[pv.drop]:[]).forEach(r=>add('🕘 '+String(r&&r.addr||'').split(',')[0].slice(0,22),r)); }catch(_){} }
@@ -533,7 +533,7 @@ const markers = {};
 function setMode(m){S.mode=m;['#bP','#bP2'].forEach(s=>$(s).classList.toggle('on',m==='pick'));['#bD','#bD2'].forEach(s=>$(s).classList.toggle('on',m==='drop'))}
 /* Bila Ambil & Hantar sudah diletak, pin DIKUNCI: sentuhan/zoom pada peta tidak mengalihkannya. Tekan butang Pin untuk ubah. */
 let pinArm=false;
-const pinLocked=()=>!!(S.pick&&S.drop)&&!pinArm;
+let pinLocked=()=>!!(S.pick&&S.drop)&&!pinArm;
 function pinLock(){ const k=pinLocked(); Object.values(markers).forEach(m=>{ if(m.dragging) m.dragging[k?'disable':'enable']() }); if(k) ['#bP','#bD','#bP2','#bD2'].forEach(s=>$(s).classList.remove('on')) }
 function armPin(m){ pinArm=true; setMode(m); pinLock(); if(S.pick&&S.drop&&window.MRPro&&MRPro.toast) MRPro.toast('👆 Tekan peta di tempat '+(m==='pick'?'AMBIL':'HANTAR')+' yang baharu, atau seret pin 🤍') }
 $('#bP2').onclick=()=>armPin('pick'); $('#bD2').onclick=()=>armPin('drop');
@@ -574,7 +574,7 @@ function fit(){
   else map.setView(pts[0],Math.max(map.getZoom(),15));
 }
 map.on('click',async e=>{
-  if(pinLocked()){ if(window.MRPro&&MRPro.toast) MRPro.toast(Math.random()<.5?'📌 Pin dah lekat 🤍 Nak ubah? Tekan Pin Ambil atau Pin Hantar dahulu.':'📌 Jangan risau, pin kekal di situ. Tekan Pin Ambil atau Pin Hantar kalau nak tukar 🤍'); return }
+  if(pinLocked()){ if(window.MRPro&&MRPro.toast) MRPro.toast(Math.random()<.5?'📌 Pin dah lekat 🤍 Nak ubah? Tekan Ubah ambil atau Ubah hantar dahulu.':'📌 Jangan risau, pin kekal di situ. Tekan Ubah ambil atau Ubah hantar kalau nak tukar 🤍'); return }
   pinArm=false;
   const w=S.mode, ll=[e.latlng.lat,e.latlng.lng];
   setPoint(w,ll,'Memuatkan alamat...',{tap:true});
@@ -744,7 +744,7 @@ async function checkRain(){
 }
 
 /* ☰ Bar "Anggaran upah + Seterusnya" hanya muncul di bahagian Tempah (bukan menutup suku skrin halaman utama) */
-window.barSync=function(){ var h=document.getElementById('tempahH'); var ft=document.querySelector('.pc-ft,footer'), fr=ft&&ft.getBoundingClientRect(), on=(S&&S.step>0)||!h||(h.getBoundingClientRect().top<innerHeight*0.7&&!(fr&&fr.top<innerHeight*0.85)); document.body.classList.toggle('bar-off',!on); };
+window.barSync=function(){ var h=document.getElementById('tempahH'); var ft=document.querySelector('.pc-ft,footer'), fr=ft&&ft.getBoundingClientRect(), on=(S&&S.step>0)||!h||(h.getBoundingClientRect().top<innerHeight*0.7&&!(fr&&fr.top<innerHeight*0.45)); document.body.classList.toggle('bar-off',!on); };
 { let q=0; const f=()=>{ if(q) return; q=requestAnimationFrame(()=>{ q=0; barSync(); }); }; addEventListener('scroll',f,{passive:true}); addEventListener('resize',f,{passive:true}); }
 /* ---- Wizard ---- */
 const secs=$$('section'), stEls=$$('.st'), LAST=2;
@@ -762,11 +762,11 @@ function show(n){
 }
 const phoneOk=v=>{ let d=String(v).replace(/\D/g,''); if(d.startsWith('60')) d='0'+d.slice(2); return /^01\d{8,9}$/.test(d)||/^0[3-9]\d{7,8}$/.test(d) };
 function bad(id,msg){ const el=$('#'+id); { const dt=el.closest('details'); if(dt) dt.open=true; } el.classList.add('bad'); const m=$('#'+id+'M'); if(m) m.textContent=msg; el.scrollIntoView({block:'center',behavior:'smooth'}); try{ el.focus({preventScroll:true}) }catch(_){} return msg }
-['notes','name','phone'].forEach(id=>$('#'+id).addEventListener('input',()=>{ $('#'+id).classList.remove('bad'); $('#'+id+'M').textContent='' }));
+['notes','name','phone','customerAddress'].forEach(id=>$('#'+id).addEventListener('input',()=>{ $('#'+id).classList.remove('bad'); $('#'+id+'M').textContent='' }));
 function valid(){
   if(S.step===0){
     if(!window.TL){ const pe=pcErr(); if(pe) return pe; const te=tbErr(); if(te) return te; }
-    if(!S.pick){ setMode('pick'); return 'Pilih lokasi ambil dahulu: taip alamat, tekan kawasan panas atau tekan peta.' }
+    if(!S.pick){ setMode('pick'); return 'Pilih lokasi ambil dahulu: taip alamat atau tekan peta.' }
     if(!S.drop){ setMode('drop'); return 'Pilih lokasi hantar pula: taip alamat atau tekan peta.' }
     if(S.km==null) return 'Jarak laluan masih dikira. Tunggu sehingga jarak dipaparkan sebelum meneruskan.';
     if(weatherPending) return 'Semakan cuaca automatik sedang berjalan. Tunggu sebentar sebelum meneruskan.'
@@ -1142,7 +1142,7 @@ function showFav(){
 }
 function nbPick(k){
   const x=nbCur[k]; if(!x) return; favAdd(x);
-  setPoint('pick',[x.lat,x.lng],x.name+(x.addr?', '+x.addr:''));
+  setPoint(window.MRKTempah&&MRKTempah.kini()||'pick',[x.lat,x.lng],x.name+(x.addr?', '+x.addr:''));
   map.setView([x.lat,x.lng],16); window.scrollTo({top:0,behavior:'smooth'});
   $('#err').textContent='';
 }
@@ -1300,6 +1300,7 @@ show(0); price(); autoDetect();
 try{ const last=localStorage.getItem('rkb-last');
   if(last&&RKB.ok) RKB.db.ref('orders/'+last+'/status').once('value').then(v=>{const st=v.val(); if(st&&st!=='selesai'&&st!=='batal') $('#install').insertAdjacentHTML('beforebegin',`<a href="customer-track.html?id=${last}" style="display:block;margin:14px 18px 0;background:#0b2a4a;border:1px solid #3b82f6;border-radius:16px;padding:12px 14px;color:#93c5fd;font-weight:800;text-decoration:none;text-align:center">📡 Order aktif anda: ${st} · tekan untuk jejak</a>`)}).catch(()=>{}) }catch(_){}
 </script>
+<script src="mrk-tempah.js?v=1"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=81"></script>
 <style>
@@ -1364,6 +1365,6 @@ var f=function(){var ms=tg-Date.now();if(ms<=0){el.textContent='🎲 Keputusan h
 <script src="mrk-solat.js?v=6" defer></script>
 <script>addEventListener("load",function(){ (function go(n){ if(!window.MRKSolat||!window.MYRIDERKU_V81){ if(n<40) setTimeout(function(){go(n+1)},300); return } MRKSolat.card(document.getElementById("slCard")); if(/[?&]masjid=1/.test(location.search)) MRKSolat.masjid(); else if(/[?&]sumbang=1/.test(location.search)) MRKSolat.sumbang(); })(0) });</script>
 <script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-cust.js?v=1"></script>
-<script src="mrk-lembut.js?v=9"></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-qrjemput.js?v=10" defer></script>
+<script src="mrk-lembut.js?v=10"></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-qrjemput.js?v=10" defer></script>
 </body>
 </html>

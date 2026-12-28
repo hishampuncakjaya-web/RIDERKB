@@ -26,7 +26,7 @@
   function save() { try { localStorage.setItem(K, JSON.stringify(st)); } catch (_) {} }
   function show() {
     if (document.hidden || document.getElementById('jnTip')) return;
-    if (document.querySelector('#mtX, #mtP, #mrkIs.on, .order-compact[open], [role="dialog"][open]')) { setTimeout(show, 20000); return; }
+    if (document.querySelector('#mtX, #mtP, #tmS.on, body.tm-l, #mrkIs.on, .order-compact[open], [role="dialog"][open]')) { setTimeout(show, 20000); return; }
     st.n = (st.n || 0) + 1; st.t = Date.now(); save();
     var css = '#jnTipBg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99990}' +
       '#jnTip{position:fixed;left:0;right:0;bottom:0;z-index:99991;background:#fff;color:#13213C;border-radius:22px 22px 0 0;padding:20px 18px max(18px,env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.25);max-height:86vh;overflow:auto;animation:jnUp .25s ease;font-family:inherit}' +
