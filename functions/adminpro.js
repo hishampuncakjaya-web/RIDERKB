@@ -9,7 +9,7 @@ const DAY = 864e5, MYT = 8 * 3600e3, ONLINE_MS = 120000, LONG_WAIT_MS = 10 * 600
 const dayStart = (t) => Math.floor((t + MYT) / DAY) * DAY - MYT;
 const dayKey = (t) => new Date(t + MYT).toISOString().slice(0, 10);
 const monthStart = (t) => { const d = new Date(t + MYT); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - MYT; };
-const FINAL = ['selesai', 'batal', 'ditolak'];
+const FINAL = ['selesai', 'batal', 'ditolak', 'dibatalkan', 'tolak'], JALAN = ['diterima', 'diambil'];
 const REVENUE = ['platform_fare', 'platform_markup'];          // bahagian MYRIDERKU (formula Pengasas, ledger)
 const r2 = (n) => Math.round((+n || 0) * 100) / 100;
 const s = (v, n) => String(v == null ? '' : v).slice(0, n || 80);
@@ -39,7 +39,7 @@ module.exports = (db, isAdmin, deps) => {
     const S = { orders: z(), shop: z(), done: z(), valueSen: z(), revenueSen: z(), customers: z(), riders: z() };
     const add = (arr, t, n) => { if (!t) return; const i = idx[dayKey(+t)]; if (i != null) arr[i] += n; };
 
-    const k = { ordersToday: 0, shopToday: 0, doneToday: 0, active: 0, waiting: 0, valueTodaySen: 0, revenueTodaySen: 0, revenueMonthSen: 0, cancelledToday: 0 };
+    const k = { ordersToday: 0, shopToday: 0, doneToday: 0, active: 0, jadual: 0, waiting: 0, valueTodaySen: 0, revenueTodaySen: 0, revenueMonthSen: 0, cancelledToday: 0 };
     const A = { waitLong: [], proofs: [], cash: [] };
     const recent = [];
     const ST = { baru: 'Baru', diterima: 'Diterima Rider', diambil: 'Diambil', selesai: 'Selesai', batal: 'Dibatalkan', ditolak: 'Ditolak', siap: 'Siap', sedia: 'Sedia' };
@@ -52,7 +52,9 @@ module.exports = (db, isAdmin, deps) => {
       if (c >= d0) k.ordersToday++;
       if (o.status === 'selesai' && tDone >= d0) { k.doneToday++; k.valueTodaySen += Math.round((+o.price || 0) * 100 + (+o.tip || 0) * 100); }
       if (o.status === 'batal' && o.t && +o.t.batal >= d0) k.cancelledToday++;
-      if (!FINAL.includes(o.status) && o.status !== 'baru') k.active++;
+      if (o.status === 'jadual') k.jadual++;
+      else if (JALAN.includes(o.status)) k.active++;
+      else if (o.status !== 'baru' && !FINAL.includes(o.status)) (A.pelik = A.pelik || []).push({ id, ref, at: c, text: 'Status: ' + s(o.status || 'tiada', 24) });   // tiada peranan lain menjaganya → jangan senyap
       if (o.status === 'baru' && !o.payHold && !o.riderUid) {
         k.waiting++;
         if (c && now - c > LONG_WAIT_MS) A.waitLong.push({ id, ref, at: c, text: s(o.service, 40) + ' · ' + Math.round((now - c) / 60000) + ' min' });
@@ -133,6 +135,7 @@ module.exports = (db, isAdmin, deps) => {
         wdBad.push({ id, ref: s(w.role, 12), at: +w.createdAt || 0, text: 'RM' + ((+w.amountSen || 0) / 100).toFixed(2) + ' · bank ' + (b.status === 'rejected' ? 'DITOLAK' : b.status === 'pending' ? 'sedang disemak' : b.accountNo ? 'ditukar' : 'tiada') + ' — tekan Tolak untuk pulangkan wang' });
     }
     const actions = [
+      { k: 'pelik', label: 'Pesanan dengan status luar biasa', sev: 'warn', n: (A.pelik || []).length, items: top(A.pelik || []), href: 'admin.html?tab=order&f=aktif' },
       { k: 'wdbad', label: 'Pengeluaran ke akaun bank tidak sah (pulangkan wang)', sev: 'crit', n: wdBad.length, items: wdBad.sort((a, b) => b.at - a.at).slice(0, 50), href: 'admin-kewangan.html#wdCard' },
       { k: 'sos', label: 'SOS & laporan', sev: reps.some((r) => r.type === 'sos') ? 'crit' : 'warn', n: reps.length, items: top(reps.map((r) => ({ ...r }))), href: 'admin.html' },
       { k: 'proof', label: 'Resit Transfer/QR menunggu pengesahan' + (A.proofs.some((p) => now - p.at > 10 * 60e3) ? ' (ada > 10 minit)' : ''), sev: A.proofs.some((p) => now - p.at > 10 * 60e3) ? 'crit' : 'warn', n: A.proofs.length, items: top(A.proofs), href: 'admin-kewangan.html#k1card' },

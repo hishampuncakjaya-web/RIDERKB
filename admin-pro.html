@@ -333,10 +333,11 @@ var C=function(){var dk=document.documentElement.dataset.theme==='dark';return {
 var sl=function(a){return a.slice(-range)}, sum=function(a){return a.reduce(function(s,v){return s+v},0)};
 /* ---------- paparan ---------- */
 /* Setiap kad KPI boleh ditekan → terus ke modul berkaitan (tiada kad hiasan) */
-var KH={'Tempahan hari ini':'admin.html?tab=order','Sedang berjalan':'#radar','Rider online':'admin.html?tab=rider&f=online','Pendapatan MYRIDERKU hari ini':'admin-kewangan.html','Pelanggan berdaftar':'admin.html?tab=customer','Vendor aktif':'admin.html?tab=vendor','Selesai hari ini':'admin.html?tab=order','Nilai pesanan selesai hari ini':'#analitik','Tempahan 7 hari':'#analitik','Pendapatan 7 hari':'#analitik','Nilai pesanan selesai 7 hari':'#analitik','Pelanggan baharu 7 hari':'admin.html?tab=customer'};
+var KH={'Tempahan hari ini':'admin.html?tab=order','Sedang berjalan':'admin.html?tab=order&f=aktif','Rider online':'admin.html?tab=rider&f=online','Pendapatan MYRIDERKU hari ini':'admin-kewangan.html','Pelanggan berdaftar':'admin.html?tab=customer','Vendor aktif':'admin.html?tab=vendor','Selesai hari ini':'admin.html?tab=order','Nilai pesanan selesai hari ini':'#analitik','Tempahan 7 hari':'#analitik','Pendapatan 7 hari':'#analitik','Nilai pesanan selesai 7 hari':'#analitik','Pelanggan baharu 7 hari':'admin.html?tab=customer'};
 function kpi(ic,lb,v,s,hl){var h=KH[lb], c='<div class="card kpi'+(h?' go':'')+''+(hl?' hl':'')+' fade"><div class="lb"><span class="ic">'+I(ic)+'</span>'+lb+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div>'+(h?'<span class="kgo" aria-hidden="true">›</span>':'')+'</div>'; return h?'<a class="kpiA" href="'+h+'">'+c+'</a>':c}
 /* ⓘ Perlu Tindakan: apa maksud & apa perlu Admin buat */
-var AI={kyc:['🪪 Pengesahan identiti Rider','Calon Rider sudah hantar MyKad, selfie, lesen dan gambar kenderaan.','Tekan baris ini → semak setiap gambar padan dengan maklumat → tekan <b>Lulus</b>, atau <b>Tolak</b> dengan sebab yang jelas supaya Rider boleh betulkan.'],
+var AI={pelik:['📦 Pesanan dengan status luar biasa','Pesanan ini belum selesai, tetapi statusnya bukan status biasa, jadi tiada bahagian lain yang menjaganya.','Buka pesanan → hubungi pelanggan dan Rider → pastikan bayaran jelas dahulu, barulah kemas kini statusnya.'],
+kyc:['🪪 Pengesahan identiti Rider','Calon Rider sudah hantar MyKad, selfie, lesen dan gambar kenderaan.','Tekan baris ini → semak setiap gambar padan dengan maklumat → tekan <b>Lulus</b>, atau <b>Tolak</b> dengan sebab yang jelas supaya Rider boleh betulkan.'],
  rider:['🛵 Rider baharu menunggu kelulusan','Rider sudah lulus identiti (dan Akademi) tetapi akaun belum diaktifkan.','Buka tab Rider → tekan <b>✅ Aktifkan rider</b>. Rider terus boleh menerima pesanan.'],
  akd:['🎓 Jawapan Akademi Rider','Rider sudah menjawab Akademi dan menunggu keputusan.','Buka → baca jawapan → <b>Lulus</b>. Jika identiti juga lulus, akaun Rider diaktifkan terus.'],
  vendor:['🏪 Vendor baharu menunggu kelulusan','Peniaga baru mendaftar kedai.','Buka tab Vendor → semak nama kedai, telefon & alamat → tekan <b>Lulus</b>. Jika meragukan, WhatsApp mereka dahulu.'],
@@ -379,7 +380,7 @@ function vDashboard(){
   '<div class="kpis">'+
     kpi('list','Tempahan hari ini',NUM(k.ordersToday+k.shopToday),'<b>'+NUM(k.ordersToday)+'</b> penghantaran · <b>'+NUM(k.shopToday)+'</b> kedai')+
     (k.wa?'<a href="admin-wa.html" style="text-decoration:none;color:inherit">'+kpi('msg','WhatsApp hari ini',NUM(k.wa.today),(k.wa.baru?'<b style="color:#f87171">'+NUM(k.wa.baru)+' perlu tindakan</b>'+(k.wa.ho?' · '+k.wa.ho+' minta admin':'')+(k.wa.err?' · '+k.wa.err+' gagal hantar':''):'✔ Tiada tertunggak')+' · <b>'+NUM(k.wa.dihantar)+'</b> pautan dihantar'+(k.wa.app?' · '+k.wa.app+' dalam app':'')+' · Buka Peti Masuk ›',!!k.wa.baru)+'</a>':'')+
-    kpi('send','Sedang berjalan',NUM(k.active),'<b>'+NUM(k.waiting)+'</b> menunggu Rider'+(k.cancelledToday?' · '+k.cancelledToday+' batal hari ini':''))+
+    kpi('send','Sedang berjalan',NUM(k.active),'<b>'+NUM(k.waiting)+'</b> menunggu Rider'+(k.jadual?' · '+NUM(k.jadual)+' dijadualkan':'')+(k.cancelledToday?' · '+k.cancelledToday+' batal hari ini':''))+
     kpi('bike','Rider online',NUM(k.ridersOnline),'daripada <b>'+NUM(k.riders)+'</b> Rider diluluskan')+
     kpi('money','Pendapatan MYRIDERKU hari ini',RM(k.revenueTodaySen),'Bulan ini <b>'+RM(k.revenueMonthSen)+'</b>',true)+
     kpi('users','Pelanggan berdaftar',NUM(k.customers),trend(S.customers)+'')+
@@ -398,7 +399,8 @@ function drawCharts(){ var S=D.series, c=C(), L=sl(D.days); if(!$('c1')) return;
   line($('c2'),L,{n:'Pendapatan MYRIDERKU',d:sl(S.revenueSen),c:c.ok},{money:true,aria:'Pendapatan harian'}); }
 function drawMap(){
   if(!window.L||!$('map')) return; if(map){ map.remove(); map=null }
-  map=L.map('map',{zoomControl:true,attributionControl:false}).setView([4.2,102.0],6);
+  map=L.map('map',{zoomControl:true,attributionControl:false,scrollWheelZoom:false,dragging:!matchMedia('(pointer:coarse)').matches})   /* telefon: satu jari = tatal halaman (peta tidak terseret); cubit atau +/− untuk zum, Radar penuh untuk bergerak bebas */
+   .setView([4.2,102.0],6);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
   titik(true);
   setTimeout(function(){ if(map) map.invalidateSize() },200);

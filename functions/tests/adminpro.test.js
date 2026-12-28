@@ -94,6 +94,10 @@ const A = (r, k) => r.actions.find((x) => x.k === k);
     expect(k.waiting === 2 && k.active === 2, 'waiting/active ' + k.waiting + '/' + k.active);
     expect(k.cancelledToday === 1, 'batal ' + k.cancelledToday);
   });
+  await T('Status luar biasa tidak senyap; pesanan berjadual & dibatalkan (lama) tidak dikira sedang berjalan', async () => {
+    const t0 = now - 60 * DAY; await db.ref('orders').update({ z1: { ref: 'Z1', status: 'semakan_admin', createdAt: t0 }, z2: { ref: 'Z2', status: 'jadual', createdAt: t0 }, z3: { ref: 'Z3', status: 'dibatalkan', createdAt: t0 }, z4: { ref: 'Z4', createdAt: t0 } });
+    const X = await call('adminOverview', 'A1', {}, ADMIN); await db.ref('orders').update({ z1: null, z2: null, z3: null, z4: null });
+    expect(X.kpi.active === 2 && X.kpi.jadual === 1, JSON.stringify(X.kpi)); expect(A(X, 'pelik').n === 2 && A(X, 'pelik').items.map((i) => i.ref).sort().join() === 'Z1,Z4', JSON.stringify(A(X, 'pelik'))); expect(!A(O, 'pelik') || A(O, 'pelik').n === 0); });
   await T('Perlu Tindakan: kiraan setiap jenis betul', async () => {
     const want = { sos: 1, proof: 1, refund: 1, wait: 1, cash: 1, wd: 1, bank: 1, vendor: 1, rider: 1, reward: 1, fraud: 1 };
     for (const [k, n] of Object.entries(want)) expect(A(O, k) && A(O, k).n === n, k + '=' + (A(O, k) || {}).n);

@@ -13,6 +13,8 @@ http.createServer((q, r) => fs.readFile(path.join(ROOT, q.url.split('?')[0]), (e
   ok('data sama: dashboard tidak dilukis semula', await p.evaluate(() => window.__n > 2 && document.contains(window.__k)));
   const y = await p.evaluate(() => { window.__y = scrollY; __D.kpi.ordersToday = 7; return scrollY; }); await p.waitForTimeout(900);
   ok('data berubah: angka baharu, peta & skrol kekal', await p.evaluate(() => document.querySelector('.kpi .v').textContent === '7' && document.getElementById('map') === window.__m && document.querySelectorAll('#map path.leaflet-interactive').length === 1 && Math.abs(scrollY - window.__y) < 3 && scrollY > 300) && y > 300);
+  ok('telefon: satu jari menatal halaman, peta tidak terseret', await p.evaluate(() => { const m = document.querySelector('#map'); return !m.classList.contains('leaflet-touch-drag') && /^(auto|pan-x pan-y|manipulation)$/.test(getComputedStyle(m).touchAction); }));
+  ok('Sedang berjalan membuka senarai pesanan itu', await p.evaluate(() => !!document.querySelector('a.kpiA[href="admin.html?tab=order&f=aktif"]')));
   await p.evaluate(() => scrollTo(0, 0)); await p.click('#mb'); await p.waitForTimeout(350); const buka = () => p.evaluate(() => document.body.classList.contains('drawer')); ok('menu dibuka', await buka());
   await p.goBack(); await p.waitForTimeout(350); ok('butang Kembali menutup menu, app kekal', !(await buka()) && /admin-pro/.test(p.url()));
   await p.click('#mb'); await p.waitForTimeout(350); await p.click('#nav a[data-k=tindakan]'); await p.waitForTimeout(400); ok('pilih menu: halaman dibuka, menu tertutup', !(await buka()) && (await p.textContent('.ph h1')) === 'Perlu Tindakan');
