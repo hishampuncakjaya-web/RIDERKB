@@ -605,11 +605,12 @@ $('#list').onclick=async e=>{
 };
 async function acceptOrder(k){
   try{
-    await MYRIDERKU_V81.acceptOrder(k);
+    try{ await MYRIDERKU_V81.acceptOrder(k); }
+    catch(e1){ if(!/internal|unavailable|deadline/.test(String(e1.code||''))) throw e1; await new Promise(r=>setTimeout(r,1500)); await MYRIDERKU_V81.acceptOrder(k); }   /* pelayan tersekat seketika: cuba sekali lagi (pelayan menyemak semula semuanya, tiada kiraan berganda) */
     const snap=await db.ref('riders/'+user.uid).once('value'); me=Object.assign({},me,snap.val()||{});
   }catch(err){
     const code=err.code||'';
-    toast(/ditawarkan kepada Rider terdekat/.test(err.message||'')?err.message:code.includes('failed-precondition')?'Pesanan telah diambil atau Wallet COD tidak mencukupi.':'Gagal terima: '+(err.message||code));
+    toast(code.includes('failed-precondition')&&err.message?err.message:'Gagal terima: '+(err.message||code));   /* sebab SEBENAR daripada pelayan, bukan tekaan */
     return false;
   }
   tab='aktif'; sel=k; startGps(); toast((orders[k]&&orders[k].pay==='cash'&&+orders[k].need>0)?'Order diterima. '+rm(orders[k].need)+' dikunci dari wallet sehingga order selesai.':'Order diterima.'); render(); return true;

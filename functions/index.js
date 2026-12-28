@@ -80,7 +80,17 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
      baki COD tersedia ≥ need. Dua Rider serentak: transaksi orders/{id} memastikan hanya seorang berjaya; tempahan baki
      Rider yang kalah dilepaskan semula. Formula/medan wallet tidak berubah (walletReserved sahaja, seperti sebelum ini). */
   const orderRef = db.ref("orders/" + orderId), riderRef = db.ref("riders/" + uid);
-  const [o0, r0, d0] = (await Promise.all([orderRef.get(), riderRef.get(), db.ref("dispatch/" + orderId).get()])).map((x) => x.val());
+  /* Bacaan sahaja (tiada tulisan), jadi selamat diulang: sambungan pangkalan data kadangkala terputus seketika dan Rider melihat "Ralat dalaman". */
+  let awal = null;
+  for (let n = 0; !awal; n++) {
+    try { awal = await Promise.all([orderRef.once("value"), riderRef.once("value"), db.ref("dispatch/" + orderId).once("value")]); }
+    catch (e) {
+      console.error("acceptOrder baca", n, e && e.message);
+      if (n >= 2) throw new HttpsError("unavailable", "Sambungan tersekat sekejap. Pesanan belum diambil dan wallet anda tidak disentuh. Cuba tekan Terima sekali lagi.");
+      await new Promise((ok) => setTimeout(ok, 250 * (n + 1)));
+    }
+  }
+  const [o0, r0, d0] = awal.map((x) => x.val());
   if (!o0 || !r0) fail("not-found");
   if (r0.approved !== true || r0.suspended === true || r0.online !== true) fail("rider-ineligible");
   if (o0.status !== "baru" || o0.riderUid) fail("already-claimed");
