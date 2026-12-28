@@ -1,7 +1,7 @@
 /* Penjaga 🔊 Pesanan Dibacakan + ♿ Mod Mudah Akses + 🗺️ Peta Kedai — pelayar sebenar, jambatan callable tiruan (tiada rangkaian/produksi).
-   Jalankan: LEAFLET_DIR=<folder leaflet/dist> node functions/tests/akses-peta-baca.test.js */
+   Jalankan: node functions/tests/akses-peta-baca.test.js */
 const http = require('http'), fs = require('fs'), path = require('path'); let pw; try { pw = require('playwright'); } catch (e) { pw = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright'); }
-const ROOT = path.join(__dirname, '..', '..'), LF = process.env.LEAFLET_DIR, R = [];
+const ROOT = path.join(__dirname, '..', '..'), R = [];
 const T = async (n, f) => { try { await f(); R.push(['PASS', n]); } catch (e) { R.push(['FAIL', n, String(e.message || e).split('\n')[0]]); } };
 const ok = (c, m) => { if (!c) throw new Error(m); };
 const page = (flags) => `<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>t</title>
@@ -14,7 +14,7 @@ window.MYRIDERKU_V81={featureFlags:()=>Promise.resolve({data:{flags:${JSON.strin
 let FLAGS = {};
 http.createServer((q, s) => { const u = q.url.split('?')[0]; let f;
   if (u === '/t.html') { s.writeHead(200, { 'content-type': 'text/html' }); return s.end(page(FLAGS)); }
-  if (u.startsWith('/lf/')) f = path.join(LF, u.slice(4)); else f = path.join(ROOT, u);
+  f = path.join(ROOT, u);
   if (!fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : f.endsWith('.css') ? 'text/css' : 'application/octet-stream' }); s.end(fs.readFileSync(f));
 }).listen(8124, async () => {
   const b = await pw.chromium.launch();
@@ -48,7 +48,7 @@ http.createServer((q, s) => { const u = q.url.split('?')[0]; let f;
     const shops = { a: { name: 'Kedai A', cat: 'Makanan & Minuman', open: true, lat: 3.1, lng: 101.6 }, b: { name: 'Kedai B', open: true, lat: 3.11, lng: 101.62, promo: 'Diskaun 10%' },
       c: { name: 'Tutup', open: false, lat: 3.1, lng: 101.6 }, d: { name: 'Gantung', open: true, suspended: true, lat: 3.1, lng: 101.6 }, e: { name: 'Tanpa lokasi', open: true } };
     const n = await p.evaluate((s) => MRKPeta.list(s).map((x) => x[0]).join(','), shops); ok(n === 'a,b', n);
-    await p.evaluate((s) => { window.__pick = null; MRKPeta.open(s, { loadLeaflet: () => new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/lf/leaflet.css'; document.head.appendChild(l); const j = document.createElement('script'); j.src = '/lf/leaflet.js'; j.onload = ok; document.head.appendChild(j); }), me: [3.105, 101.61], dist: () => 1.23, pick: (u) => { window.__pick = u; } }); }, shops);
+    await p.evaluate((s) => { window.__pick = null; MRKPeta.open(s, { loadLeaflet: () => new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/leaflet/leaflet.min.css'; document.head.appendChild(l); const j = document.createElement('script'); j.src = '/leaflet/leaflet.min.js'; j.onload = ok; document.head.appendChild(j); }), me: [3.105, 101.61], dist: () => 1.23, pick: (u) => { window.__pick = u; } }); }, shops);
     await p.waitForTimeout(700);
     const pins = await p.evaluate(() => [...document.querySelectorAll('.leaflet-marker-icon')].map((x) => x.getAttribute('title') || 'me'));
     ok(pins.filter((x) => x === 'Kedai A' || x === 'Kedai B').length === 2 && !pins.includes('Tutup') && !pins.includes('Gantung'), JSON.stringify(pins));

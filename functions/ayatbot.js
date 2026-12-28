@@ -47,7 +47,7 @@ const J = {
     ['Job boleh terlepas bila telefon senyap, dan rezeki pun berlalu. Setiap Rider pernah 🤍']],
   roff: [['Rehat secukupnya ya 👋', 'Terima kasih atas khidmat hari ini 👋'], ['Badan yang letih mudah hilang tumpuan di jalan. Setiap Rider ada hari begitu 🤍']],
   kyc: [['Satu langkah lagi untuk menjadi Rider 🛵'], ['Menunggu semakan memang mendebarkan, dan kadang-kadang rasa nak berhenti. Semua Rider pernah melaluinya 🤍']],
-  kycingat: [['Sikit lagi untuk menjadi Rider 🛵', 'Kami masih menunggu anda 🤍', 'Tempat anda masih ada di sini 🌤️'], ['Hari yang sibuk memang mudah buat kita terlupa, dan permohonan yang separuh siap belum boleh kami semak. Ramai Rider pun pernah berhenti sekejap di sini, dan itu bukan salah anda.', 'Borang yang panjang memang memenatkan. Selagi belum dihantar, kami belum boleh membantu anda ke langkah seterusnya. Ramai yang melaluinya juga 🤍']],
+  kycingat: [['Sikit lagi untuk menjadi Rider 🛵', 'Kami masih menunggu anda 🤍', 'Tempat anda masih ada di sini 🌤️'], ['Hari yang sibuk mudah buat kita terlupa, dan permohonan separuh siap belum boleh kami semak. Ramai Rider pernah begini, bukan salah anda.', 'Borang yang panjang memang memenatkan. Selagi belum dihantar, kami belum boleh membantu anda ke langkah seterusnya. Ramai yang melaluinya juga 🤍']],
   kyctiada: [['Jangan risau, mudah dibetulkan 🤍'], ['Kod kadang-kadang sudah bertukar, dan permohonan pun tersekat. Ramai yang mengalaminya, bukan salah anda.']]
 };
 const AKHIR = {};
