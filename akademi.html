@@ -14,7 +14,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
 .btn{width:100%;margin-top:14px;border:0;border-radius:12px;padding:13px;font:800 15px system-ui;color:#fff;background:var(--red);cursor:pointer}.btn:disabled{opacity:.5}.btn.gh{background:#fff;color:var(--navy);border:1.5px solid #d5dce6}.btn.wa{background:#128C4A}
 .docs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.doc{border:1.5px dashed #c9d1dd;border-radius:14px;padding:12px;text-align:center;cursor:pointer;position:relative;min-height:118px;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .doc.ok{border-style:solid;border-color:var(--ok);background:#effaf3}.doc b{font-size:13px}.doc .ic{font-size:28px}.doc input{position:absolute;inset:0;opacity:0;cursor:pointer}.doc .st{font-size:12px;font-weight:800;color:var(--mut)}.doc.ok .st{color:var(--ok)}
-.banner{border-radius:14px;padding:14px;margin-bottom:12px;font-weight:700;line-height:1.5}.b-none{background:#fff4e5;color:#7a4a00}.b-sub{background:#eaf2ff;color:#123a7a}.b-ok{background:#e3f6ea;color:var(--ok)}.b-no{background:#fde3e6;color:#9b0d1b}
+.banner{border-radius:14px;padding:14px;margin-bottom:12px;font-weight:700;line-height:1.5}.b-none{background:#fff4e5;color:#7a4a00}.b-sub{background:#eaf2ff;color:#123a7a}.b-ok{background:#e3f6ea;color:var(--ok)}.b-no{background:#fff6e0;color:#6b4300}
 .hide{display:none}.msg{margin-top:8px;font-size:13px;font-weight:700}.msg.err{color:#9b0d1b}.msg.ok{color:var(--ok)}.code{font:900 26px ui-monospace,monospace;letter-spacing:4px;color:var(--navy)}
 .pdpa{background:#f8f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.55;color:#334}.pdpa ul{margin:6px 0 0 18px;padding:0}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:13.5px;margin-top:12px}.chk input{width:22px;height:22px;flex:none;margin-top:1px}
@@ -67,10 +67,10 @@ textarea{width:100%;min-height:78px;padding:11px;border:1px solid #d5dce6;border
       if($('again')) $('again').onclick=function(){ startK(); }; return; }
     if(!d.sopDone){ $('s1').classList.remove('hide');
       $('sopT').innerHTML=d.sop.map(function(x){ return '<div style="margin-top:10px"><b>'+esc(x[0])+'</b><div class="mut">'+esc(x[1])+'</div></div>'; }).join('')+'<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">';
-      $('sopQ').innerHTML=d.sopQ.map(function(q,i){ return '<div style="margin-top:12px"><b>'+(i+1)+'. '+esc(q.q)+'</b>'+q.o.map(function(o,k){ return '<label class="opt"><input type="radio" name="sq'+i+'" value="'+k+'">'+esc(o)+'</label>'; }).join('')+'</div>'; }).join('');
-      return; }
+      sopLukis(); return; }
     if(!d.items.length) return startK();
     $('s2').classList.remove('hide'); drawQ(); }
+  function sopLukis(){ $('sopQ').innerHTML=S.sopQ.map(function(q,i){ return '<div style="margin-top:12px"><b>'+(i+1)+'. '+esc(q.q)+'</b>'+q.o.map(function(o,k){ return '<label class="opt"><input type="radio" name="sq'+i+'" value="'+k+'">'+esc(o)+'</label>'; }).join('')+'</div>'; }).join(''); }
   function startK(){ V.akademi('start').then(function(r){ S=r.data; draw(); },function(e){ ban('b-no',esc(msgOf(e))); }); }
   function optList(name,opts,sel){ return opts.map(function(o,k){ return '<label class="opt'+(sel===k?' on':'')+'"><input type="radio" name="'+name+'" value="'+k+'"'+(sel===k?' checked':'')+'>'+esc(o)+'</label>'; }).join(''); }
   function rankList(i,opts){ var ord=RK[i]||(RK[i]=opts.map(function(_,k){return k;}));
@@ -94,7 +94,7 @@ textarea{width:100%;min-height:78px;padding:11px;border:1px solid #d5dce6;border
   $('qs').addEventListener('change',function(e){ var l=e.target.closest('.opt'); if(l){ l.parentNode.querySelectorAll('.opt').forEach(function(x){ x.classList.toggle('on',x===l); }); } });
   $('sopGo').onclick=function(){ var a=S.sopQ.map(function(_,i){ var c=document.querySelector('input[name=sq'+i+']:checked'); return c?+c.value:-1; });
     if(a.indexOf(-1)>=0) return say('m1','Jawab semua 5 soalan.');
-    V.akademi('sop',{answers:a}).then(function(r){ if(!r.data.passed) return say('m1',r.data.msg); startK(); },function(e){ say('m1',msgOf(e)); }); };
+    V.akademi('sop',{answers:a,sid:S.sopSid}).then(function(r){ if(!r.data.passed){ if(r.data.sopQ){ S.sopQ=r.data.sopQ; S.sopSid=r.data.sopSid; sopLukis(); $('sopQ').scrollIntoView({behavior:'smooth',block:'start'}); } return say('m1',r.data.msg); } startK(); },function(e){ say('m1',msgOf(e)); }); };
   $('sub').onclick=function(){ if(!confirm('Hantar semua jawapan? Jawapan tidak boleh diubah selepas dihantar.')) return; $('sub').disabled=true; say('m2','Menghantar…',true);
     V.akademi('submit').then(function(r){ S=r.data; draw(); scrollTo({top:0,behavior:'smooth'}); },function(e){ $('sub').disabled=false; say('m2',msgOf(e)); }); };
   app.auth().onAuthStateChanged(function(u){

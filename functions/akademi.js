@@ -1,5 +1,5 @@
 /* MYRIDERKU — AKADEMI RIDER (kos rendah, adil, keputusan akhir oleh Pasukan MYRIDERKU).
-   Langkah: (1) Taklimat SOP + 5 soalan semak (lulus 4/5)  (2) 4 soalan KBAT rawak (Aplikasi, Analisis, Menilai, Mencipta),
+   Langkah: (1) Taklimat SOP + 5 soalan semak rawak daripada 15, pilihan dikocok (lulus 4/5)  (2) 4 soalan KBAT rawak (Aplikasi, Analisis, Menilai, Mencipta),
    format PILIH + ALASAN, setiap satu disusuli "Bagaimana jika…" (ubah satu fakta → uji konsistensi)  (3) skor automatik
    6 dimensi (sama untuk semua calon) + rumusan AI pilihan (1 panggilan, jika AI diaktifkan)  (4) Admin lulus/tolak; calon boleh cuba semula.
    TIADA ujian personaliti, analisis muka/suara atau diagnosis psikologi. AI tidak menolak sesiapa secara automatik.
@@ -9,6 +9,7 @@
 'use strict';
 const { HttpsError } = require('firebase-functions/v2/https');
 const { tx } = require('./lib/tx');
+const { BANK2, SOP2 } = require('./akademi-soalan');
 const DIMS = { saf: 'Kesedaran keselamatan', int: 'Kejujuran & integriti', tgj: 'Tanggungjawab', kom: 'Komunikasi & layanan', ptb: 'Pertimbangan & penyelesaian masalah', ini: 'Inisiatif & kreativiti' };
 const LV = { apl: 'Mengaplikasi', ana: 'Menganalisis', nil: 'Menilai', cip: 'Mencipta' };
 const text = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -29,17 +30,17 @@ const SOP_Q = [
   { q: 'Makanan tertumpah sedikit dalam beg semasa perjalanan.', o: ['Hantar sahaja tanpa beritahu', 'Ambil gambar, maklumkan pelanggan & lapor melalui app', 'Buang dan tandakan selesai', 'Balik ke kedai tanpa maklumkan sesiapa'], a: 1 },
   { q: 'Bilakah anda tekan KUTIP TUNAI?', o: ['Sebelum bertolak dari kedai', 'Selepas menerima tunai yang tepat daripada pelanggan', 'Pada hujung hari', 'Tidak perlu ditekan'], a: 1 },
   { q: 'Alamat pelanggan tidak jelas dan GPS menunjuk tempat lain.', o: ['Tinggalkan barang di mana-mana', 'Hubungi pelanggan melalui app untuk sahkan lokasi', 'Batalkan terus', 'Teka sendiri rumah yang paling dekat'], a: 1 },
-];
+].concat(SOP2);
 
 /* Bank situasi KBAT. Setiap pilihan munasabah; w = sumbangan kepada dimensi (pelayan sahaja). nil = susun keutamaan (rank = susunan ideal). */
 const BANK = [
   // ---------- MENGAPLIKASI ----------
   { id: 'a1', lv: 'apl', q: 'Hujan lebat. Pelanggan minta cepat kerana makanan untuk anak kecil. Jalan biasa anda mula banjir. Apa tindakan pertama anda?',
-    o: [['Redah jalan banjir supaya cepat sampai', { ini: 1 }], ['Cari jalan lain yang selamat & maklumkan pelanggan anggaran masa baharu', { saf: 2, kom: 2, ptb: 2 }], ['Tunggu hujan reda tanpa maklumkan sesiapa', { saf: 1 }], ['Batalkan pesanan kerana cuaca', { saf: 1 }]],
-    fu: { q: 'Bagaimana jika pelanggan kata dia akan beri rating 1 bintang jika lewat lagi 10 minit?', o: [['Tetap ikut jalan selamat & terangkan dengan sopan', { saf: 2, kom: 2, int: 1 }], ['Redah juga jalan banjir', { ini: 1 }], ['Matikan telefon supaya tidak diganggu', {}]] } },
+    o: [['Redah jalan banjir supaya cepat sampai', {}], ['Cari jalan lain yang selamat & maklumkan pelanggan anggaran masa baharu', { saf: 2, kom: 2, ptb: 2 }], ['Tunggu hujan reda tanpa maklumkan sesiapa', { saf: 1 }], ['Batalkan pesanan kerana cuaca', { saf: 1 }]],
+    fu: { q: 'Bagaimana jika pelanggan kata dia akan beri rating 1 bintang jika lewat lagi 10 minit?', o: [['Tetap ikut jalan selamat & terangkan dengan sopan', { saf: 2, kom: 2, int: 1 }], ['Redah juga jalan banjir', {}], ['Matikan telefon supaya tidak diganggu', {}]] } },
   { id: 'a2', lv: 'apl', q: 'Anda sampai di kedai, tetapi satu item dalam pesanan sudah habis stok. Pelanggan belum tahu.',
     o: [['Ambil item yang ada sahaja & terus hantar', { tgj: 1 }], ['Minta kedai/pelanggan sahkan pengganti atau batal item melalui app', { kom: 2, tgj: 2, ptb: 2 }], ['Belikan item lain yang serupa guna duit sendiri tanpa tanya', { ini: 1 }], ['Tolak pesanan dan pergi', {}]],
-    fu: { q: 'Bagaimana jika pelanggan tidak menjawab panggilan selepas 3 kali cubaan?', o: [['Tinggalkan mesej dalam app, ikut arahan sistem & maklumkan kedai', { kom: 2, tgj: 2, ptb: 1 }], ['Ambil keputusan sendiri tanpa rekod', { ini: 1 }], ['Batalkan terus pesanan', {}]] } },
+    fu: { q: 'Bagaimana jika pelanggan tidak menjawab panggilan selepas 3 kali cubaan?', o: [['Tinggalkan mesej dalam app, ikut arahan sistem & maklumkan kedai', { kom: 2, tgj: 2, ptb: 1 }], ['Ambil keputusan sendiri tanpa rekod', {}], ['Batalkan terus pesanan', {}]] } },
   { id: 'a3', lv: 'apl', q: 'Bateri telefon anda tinggal 10% dan anda sedang membawa pesanan tunai.',
     o: [['Teruskan dan harap cukup', {}], ['Aktifkan penjimat bateri, maklumkan pelanggan & pastikan sempat tekan KUTIP TUNAI', { tgj: 2, kom: 1, ptb: 2 }], ['Matikan app sehingga sampai', { tgj: 0 }], ['Singgah cas 30 minit tanpa maklumkan', { saf: 1 }]],
     fu: { q: 'Bagaimana jika telefon mati sebaik anda menerima tunai?', o: [['Simpan tunai berasingan, cas segera & tekan KUTIP TUNAI/lapor kepada Pasukan MYRIDERKU', { int: 2, tgj: 2 }], ['Anggap selesai & lupakan', {}], ['Guna tunai dahulu, kira kemudian', {}]] } },
@@ -85,7 +86,7 @@ const BANK = [
   { id: 'c4', lv: 'cip', q: 'Pada waktu sunyi (2–5 petang), anda tiada pesanan. Pilih cara paling berkesan untuk guna masa itu.',
     o: [['Tunggu berhampiran kawasan kedai yang ramai pesanan petang', { ini: 2, ptb: 1 }], ['Bantu promosikan kedai tempatan dengan pautan anda', { ini: 2, kom: 1 }], ['Rehat & servis motosikal untuk syif malam', { saf: 2, tgj: 1 }], ['Menunggang tanpa tujuan mencari pelanggan', {}]],
     fu: { q: 'Bagaimana jika rider lain mengajak berlumba motosikal untuk hilangkan bosan?', o: [['Tolak — keselamatan dan reputasi lebih penting', { saf: 2, tgj: 1 }], ['Sekali-sekala tidak mengapa', {}], ['Ikut asalkan tiada orang nampak', {}]] } },
-];
+].concat(BANK2);
 const byId = {}; BANK.forEach((b) => { byId[b.id] = b; });
 
 module.exports = (db, requireAuth, isAdmin, opts) => {
@@ -94,6 +95,7 @@ module.exports = (db, requireAuth, isAdmin, opts) => {
   const val = async (p) => (await db.ref(p).once('value')).val();
   const rnd = (n) => Math.floor(Math.random() * n);
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const berat = (o) => Object.values(o[1] || {}).reduce((s, v) => s + v, 0);
   const requireAdmin = (req) => { if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.'); return req.auth.uid; };
   const riderOf = (uid) => val('riders/' + uid);
 
@@ -103,19 +105,26 @@ module.exports = (db, requireAuth, isAdmin, opts) => {
     return { i, lv: LV[b.lv], t: b.t || 'pick', q: b.q, o: it.ord.map((k) => b.o[k][0]), a: it.a || null,
       fu: it.a ? { q: b.fu.q, o: it.ford.map((k) => b.fu.o[k][0]), a: it.fa || null } : null };
   });
+  /* Soalan taklimat: 5 rawak, pilihan dikocok, disimpan di pelayan supaya jawapan dipadankan dengan set yang dipaparkan. */
+  const sopBaru = () => ({ sid: String(now()) + rnd(1e6), q: shuffle(SOP_Q.map((_, i) => i)).slice(0, 5).map((i) => ({ i, ord: shuffle(SOP_Q[i].o.map((_, k) => k)) })) });
+  const sopView = (s) => ({ sopSid: s.sid, sopQ: s.q.map((x) => ({ q: SOP_Q[x.i].q, o: x.ord.map((k) => SOP_Q[x.i].o[k]) })) });
+  async function sopSet(uid) { let out = null; await tx(db.ref('akademi/' + uid + '/sopSes'), (x) => { out = x || sopBaru(); return out; }); return out; }
   async function me(req) {
     const uid = requireAuth(req) || req.auth.uid; const [r, a] = await Promise.all([riderOf(uid), val('akademi/' + uid)]);
     if (!r) throw new HttpsError('failed-precondition', 'Akaun Rider tidak ditemui.');
     const x = a || {}, s = x.sess || null;
-    return { status: x.status || 'none', tries: x.tries || 0, maxTries: MAX_TRIES, retryAt: x.status === 'rejected' ? (x.decidedAt || 0) + RETRY_MS : null, note: x.status === 'rejected' || x.status === 'passed' ? (x.note || '') : '',
-      sop: SOP_TEXT, sopQ: SOP_Q.map((q) => ({ q: q.q, o: q.o })), sopDone: !!x.sopAt, items: s && x.status === 'draft' ? view(s) : [], minWords: MIN_WORDS, dims: DIMS };
+    const sq = x.sopAt ? { sopSid: null, sopQ: [] } : sopView(x.sopSes || await sopSet(uid));
+    return Object.assign({ status: x.status || 'none', tries: x.tries || 0, maxTries: MAX_TRIES, retryAt: x.status === 'rejected' ? (x.decidedAt || 0) + RETRY_MS : null, note: x.status === 'rejected' || x.status === 'passed' ? (x.note || '') : '',
+      sop: SOP_TEXT, sopDone: !!x.sopAt, items: s && x.status === 'draft' ? view(s) : [], minWords: MIN_WORDS, dims: DIMS }, sq);
   }
   async function sop(req) {
-    const uid = req.auth.uid, ans = (req.data || {}).answers;
-    if (!Array.isArray(ans) || ans.length !== SOP_Q.length) throw new HttpsError('invalid-argument', 'Jawab semua soalan taklimat.');
-    const ok = SOP_Q.filter((q, i) => Number(ans[i]) === q.a).length;
-    if (ok < 4) return { passed: false, score: ok, msg: 'Betul ' + ok + '/5. Baca semula taklimat dan cuba lagi (perlu 4/5).' };
-    await db.ref('akademi/' + uid + '/sopAt').set(now());
+    const uid = req.auth.uid, ans = (req.data || {}).answers, sid = String((req.data || {}).sid || ''), ses = await val('akademi/' + uid + '/sopSes');
+    /* Halaman lama tidak menghantar sid: set dikekalkan apabila gagal supaya soalan di skrinnya masih sepadan. */
+    if (!ses || (sid && sid !== ses.sid)) throw new HttpsError('failed-precondition', 'Soalan taklimat sudah bertukar. Muat semula halaman ini untuk melihat soalan terkini.');
+    if (!Array.isArray(ans) || ans.length !== ses.q.length) throw new HttpsError('invalid-argument', 'Jawab semua soalan taklimat.');
+    const ok = ses.q.filter((x, i) => x.ord[Number(ans[i])] === SOP_Q[x.i].a).length;
+    if (ok < 4) { const s = sid ? sopBaru() : ses; if (sid) await db.ref('akademi/' + uid + '/sopSes').set(s); return Object.assign({ passed: false, score: ok, msg: 'Betul ' + ok + '/5. Hampir! Baca semula taklimat, kemudian jawab soalan baharu ini (perlu 4/5).' }, sopView(s)); }
+    await db.ref('akademi/' + uid).update({ sopAt: now(), sopSes: null });
     return { passed: true, score: ok };
   }
   async function start(req) {
@@ -126,7 +135,10 @@ module.exports = (db, requireAuth, isAdmin, opts) => {
     if (x.status === 'draft' && x.sess) return me(req);
     if (x.status === 'rejected') { if ((x.tries || 0) >= MAX_TRIES) throw new HttpsError('failed-precondition', 'Had cubaan dicapai. Hubungi Pasukan Sokongan MYRIDERKU.'); if (now() < (x.decidedAt || 0) + RETRY_MS) throw new HttpsError('failed-precondition', 'Anda boleh cuba semula selepas 24 jam.'); }
     const used = Object.keys(x.used || {});
-    const items = Object.keys(LV).map((lv) => { const L = BANK.filter((b) => b.lv === lv), fresh = L.filter((b) => used.indexOf(b.id) < 0), b = (fresh.length ? fresh : L)[rnd((fresh.length ? fresh : L).length)];
+    /* Satu soalan setiap aras, belum pernah dijawab calon ini; set mesti menguji keselamatan DAN kejujuran. */
+    const undi = () => Object.keys(LV).map((lv) => { const L = BANK.filter((b) => b.lv === lv), fresh = L.filter((b) => used.indexOf(b.id) < 0); return (fresh.length ? fresh : L)[rnd((fresh.length ? fresh : L).length)]; });
+    let set = undi(); for (let n = 0; n < 60 && !cukup(set); n++) set = undi();
+    const items = set.map((b) => {
       return { id: b.id, ord: shuffle(b.o.map((_, k) => k)), ford: shuffle(b.fu.o.map((_, k) => k)) }; });
     const up = { status: 'draft', sess: { items, at: now() } }; items.forEach((it) => { up['used/' + it.id] = now(); });
     await db.ref('akademi/' + uid).update(up);
@@ -152,7 +164,9 @@ module.exports = (db, requireAuth, isAdmin, opts) => {
   function score(items) {
     const got = {}, max = {}; Object.keys(DIMS).forEach((k) => { got[k] = 0; max[k] = 0; });
     const add = (w, f) => Object.keys(w || {}).forEach((k) => { got[k] += (w[k] || 0) * f; });
-    const addMax = (opts2) => Object.keys(DIMS).forEach((k) => { max[k] += Math.max(...opts2.map((o) => (o[1] || {})[k] || 0)); });
+    /* Ukuran penuh = jawapan TERBAIK soalan itu (jika seri, yang dipilih calon). Pilihan lain tidak menaikkan ukuran, supaya calon yang menjawab semuanya dengan baik sentiasa mendapat skor penuh. */
+    const jum = (o) => Object.values(o[1] || {}).reduce((s, v) => s + v, 0);
+    const addMax = (L, dipilih) => { const top = Math.max(...L.map(jum)), r = jum(dipilih) === top ? dipilih : L.find((o) => jum(o) === top); Object.keys(r[1]).forEach((k) => { max[k] += r[1][k]; }); };
     const flags = [];
     items.forEach((it) => {
       const b = byId[it.id];
@@ -160,17 +174,19 @@ module.exports = (db, requireAuth, isAdmin, opts) => {
         const chosen = it.a.pick.map((p) => it.ord[p]);   // indeks asal mengikut susunan calon
         const dist = chosen.reduce((s, k, pos) => s + Math.abs(pos - b.rank.indexOf(k)), 0), f = Math.max(0, 1 - dist / 8);
         b.o.forEach((o) => add(o[1], f)); b.o.forEach((o) => Object.keys(o[1]).forEach((k) => { max[k] += o[1][k]; }));
-      } else { const k0 = it.ord[it.a.pick]; add(b.o[k0][1], 1); addMax(b.o); }
-      const kf = it.ford[it.fa.pick], fw = b.fu.o[kf][1]; add(fw, 1); addMax(b.fu.o);
+      } else { const k0 = it.ord[it.a.pick]; add(b.o[k0][1], 1); addMax(b.o, b.o[k0]); }
+      const kf = it.ford[it.fa.pick], fw = b.fu.o[kf][1]; add(fw, 1); addMax(b.fu.o, b.fu.o[kf]);
       const best = Math.max(...b.fu.o.map((o) => Object.values(o[1]).reduce((s, v) => s + v, 0))), mine = Object.values(fw).reduce((s, v) => s + v, 0);
       if (mine < best / 2) flags.push('Pendirian berubah apabila fakta diubah (' + LV[b.lv] + ')');
     });
-    const dims = {}; Object.keys(DIMS).forEach((k) => { dims[k] = max[k] ? Math.max(1, Math.round(1 + 4 * got[k] / max[k])) : null; });
+    const dims = {}; Object.keys(DIMS).forEach((k) => { dims[k] = max[k] ? Math.min(5, Math.max(1, Math.round(1 + 4 * got[k] / max[k]))) : null; });
     const vals = Object.values(dims).filter((v) => v != null), avg = vals.length ? +(vals.reduce((s, v) => s + v, 0) / vals.length).toFixed(1) : 0;
     if (dims.saf != null && dims.saf <= 2) flags.push('Kesedaran keselamatan rendah');
     if (dims.int != null && dims.int <= 2) flags.push('Integriti rendah dalam pilihan');
     return { dims, avg, flags, rec: avg >= 3.5 && !flags.some((f) => /keselamatan|Integriti/.test(f)) ? 'Disyorkan' : avg >= 2.8 ? 'Semak teliti' : 'Tidak disyorkan' };
   }
+  const uji = (b, k) => (b.t === 'rank' ? b.o : b.o.slice().sort((x, y) => berat(y) - berat(x)).slice(0, 1)).concat(b.fu.o.slice().sort((x, y) => berat(y) - berat(x)).slice(0, 1)).some((o) => o[1][k] > 0);
+  const cukup = (L) => ['saf', 'int'].every((k) => L.some((b) => uji(b, k)));
   /* 🤖 Bimbingan mengikut dua dimensi terendah; tidak mendedahkan kunci jawapan. */
   const PETUA = { saf: 'letakkan nyawa dan keselamatan di hadapan segalanya', int: 'pilih jalan yang jujur walaupun tiada siapa melihat', tgj: 'selesaikan masalah sampai habis dan laporkan jika tersilap',
     kom: 'maklumkan pelanggan awal dengan sopan', ptb: 'fikirkan kesan setiap pilihan sebelum memilih', ini: 'cuba cari jalan yang lebih baik, bukan sekadar menunggu' };
@@ -237,6 +253,6 @@ module.exports = (db, requireAuth, isAdmin, opts) => {
   const OPS = { me, sop, start, answer, submit }, ADMIN_OPS = { adminList, adminGet, adminDecide };
   const api = {};
   api.akademi = async (req) => { requireAuth(req); const op = String((req.data || {}).op || ''); if (ADMIN_OPS[op]) return ADMIN_OPS[op](req); if (OPS[op]) return OPS[op](req); throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.'); };
-  api._ = { BANK, SOP_Q, score };
+  api._ = { BANK, SOP_Q, score, cukup };
   return api;
 };

@@ -26,6 +26,8 @@ let AIOK = true; const fakeAi = async () => (AIOK ? { ok: true, text: '{"ringkas
 let T0 = Date.now();
 const A = require('../akademi.js')(db, (req) => { if (!req.auth) throw new Error('unauth'); return req.auth.uid; }, (req) => !!(req.auth && req.auth.admin), { push: fakePush, aiEval: fakeAi, now: () => T0 });
 const K = (uid, op, d, admin) => A.akademi({ auth: { uid, admin: !!admin }, data: Object.assign({ op }, d || {}) });
+/* Taklimat: jawab n soalan dengan betul mengikut set di pelayan */
+const sopJawab = async (uid, betul) => { const m = await K(uid, 'me'), ses = await val('akademi/' + uid + '/sopSes'); if (!ses) return { passed: true }; return K(uid, 'sop', { sid: m.sopSid, answers: ses.q.map((x, i) => { const b = x.ord.indexOf(A._.SOP_Q[x.i].a); return i < betul ? b : (b + 1) % 4; }) }); };
 const WHY = 'saya akan utamakan keselamatan dan maklumkan pelanggan dengan jujur';
 /* Jawab semua dengan pilihan "terbaik" (ikut kunci pelayan) atau "terburuk". */
 async function answerAll(uid, best) {
@@ -53,8 +55,10 @@ async function answerAll(uid, best) {
   });
   await T('Taklimat SOP: <4/5 gagal; 4/5 lulus; tidak boleh mula KBAT sebelum lulus SOP', async () => {
     await fails(K('AK1', 'start'), 'failed-precondition');
-    expect((await K('AK1', 'sop', { answers: [0, 0, 1, 1, 1] })).passed === false, 'gagal');
-    expect((await K('AK1', 'sop', { answers: [1, 1, 1, 1, 0] })).passed === true, 'lulus');
+    const m0 = await K('AK1', 'me'), g = await sopJawab('AK1', 3); expect(g.passed === false && g.sopQ.length === 5 && g.sopSid !== m0.sopSid, 'gagal → set soalan baharu');
+    expect((await K('AK1', 'me')).sopSid === g.sopSid, 'set kekal sehingga dijawab'); await fails(K('AK1', 'sop', { sid: m0.sopSid, answers: [0, 0, 0, 0, 0] }), 'failed-precondition');
+    const lama = (await val('akademi/AK1/sopSes')).q.map((x) => (x.ord.indexOf(A._.SOP_Q[x.i].a) + 1) % 4); expect((await K('AK1', 'sop', { answers: lama })).passed === false && (await val('akademi/AK1/sopSes')).sid === g.sopSid, 'halaman lama tanpa sid: set kekal');
+    expect((await sopJawab('AK1', 4)).passed === true, 'lulus');
   });
   await T('Mula: 4 soalan (satu setiap aras KBAT), pilihan dikocok, susulan tersembunyi sehingga soalan utama dijawab; tiada kunci skor dihantar', async () => {
     const m = await K('AK1', 'start');
@@ -76,7 +80,7 @@ async function answerAll(uid, best) {
     expect((await val('akademi/AK1/ai/ringkasan')) && PUSH.some((x) => x[0] === 'ADMIN'), 'ai/notif');
   });
   await T('Calon jawapan tidak selamat → skor rendah, bendera keselamatan/integriti/konsistensi; AI tidak aktif → tetap boleh dihantar (semakan manusia)', async () => {
-    AIOK = false; await K('AK2', 'sop', { answers: [1, 1, 1, 1, 1] }); await K('AK2', 'start'); await answerAll('AK2', false);
+    AIOK = false; await sopJawab('AK2', 5); await K('AK2', 'start'); await answerAll('AK2', false);
     await K('AK2', 'submit'); const sc = await val('akademi/AK2/score');
     expect(sc.rec === 'Tidak disyorkan' && sc.flags.some((f) => /keselamatan/.test(f)) && sc.flags.some((f) => /Pendirian berubah/.test(f)) && !(await val('akademi/AK2/ai')), JSON.stringify(sc));
   });
@@ -102,7 +106,7 @@ async function answerAll(uid, best) {
     let ON = true; const B = require('../akademi.js')(db, (r) => r.auth.uid, (r) => !!(r.auth && r.auth.admin), { push: fakePush, aiEval: fakeAi, now: () => T0, auto: async () => { if (ON === 'ralat') throw new Error('x'); return ON; } });
     const KB = (uid, op) => B.akademi({ auth: { uid }, data: { op } });
     await db.ref().update({ 'riders/AK5': { name: 'Lima', approved: false }, 'riders/AK6': { name: 'Enam', approved: false }, 'kyc/AK6/status': 'approved' });
-    const naik = async (u, best) => { await K(u, 'sop', { answers: [1, 1, 1, 1, 1] }); await K(u, 'start'); await answerAll(u, best); PUSH.length = 0; return KB(u, 'submit'); };
+    const naik = async (u, best) => { await sopJawab(u, 5); await K(u, 'start'); await answerAll(u, best); PUSH.length = 0; return KB(u, 'submit'); };
     let m = await naik('AK5', false);
     expect(m.status === 'rejected' && /cubaan seterusnya/.test(m.note) && m.note.length <= 300 && m.tries === 1 && m.retryAt > T0, JSON.stringify([m.status, m.note, m.tries]));
     expect(!PUSH.some((x) => x[0] === 'ADMIN') && !(await val('akademiQueue/AK5')), 'Admin tidak diganggu');
@@ -113,6 +117,16 @@ async function answerAll(uid, best) {
     T0 += 25 * 3600e3; m = await naik('AK5', false); expect(m.status === 'submitted' && m.tries === 3 && PUSH.some((x) => x[0] === 'ADMIN'), 'cubaan 3 → manusia');
     expect((await K('ADM', 'adminList', {}, true)).list.find((x) => x.uid === 'AK5').auto === false, 'giliran Admin');
     for (const s of [false, 'ralat']) { ON = s; const u = s ? 'AK8' : 'AK7'; await db.ref('riders/' + u).set({ name: u, approved: false }); expect((await naik(u, false)).status === 'submitted', 'suis ' + s); }
+  });
+  await T('Bank soalan: 40 situasi (10 setiap aras), id unik, format sah, satu jawapan jelas terbaik; 15 soalan taklimat; calon sempurna sentiasa lulus saringan', async () => {
+    const B = A._.BANK, sum = (o) => Object.values(o[1]).reduce((x, v) => x + v, 0);
+    expect(B.length === 40 && new Set(B.map((b) => b.id)).size === 40 && ['apl', 'ana', 'nil', 'cip'].every((l) => B.filter((b) => b.lv === l).length === 10), 'bilangan');
+    for (const b of B) { expect(b.o.length === 4 && b.fu.o.length === 3 && (b.lv === 'nil') === (b.t === 'rank') && (!b.t || b.rank.slice().sort().join() === '0,1,2,3'), 'format ' + b.id);
+      const f = b.fu.o.map(sum).sort((x, y) => y - x); expect(f[0] > f[1] && f[0] >= 3, 'susulan ' + b.id); }
+    expect(A._.SOP_Q.length === 15 && A._.SOP_Q.every((q) => q.o.length === 4 && new Set(q.o).size === 4 && q.a >= 0), 'taklimat');
+    const L = ['apl', 'ana', 'nil', 'cip'].map((l) => B.filter((b) => b.lv === l)), best = (o) => { const s = o.map(sum); return s.indexOf(Math.max(...s)); };
+    let set = 0, sah = 0; for (const p of L[0]) for (const q of L[1]) for (const r of L[2]) for (const c of L[3]) { const sc = A._.score([p, q, r, c].map((b) => ({ id: b.id, ord: [0, 1, 2, 3], ford: [0, 1, 2], a: { pick: b.t ? b.rank : best(b.o) }, fa: { pick: best(b.fu.o) } }))); set++; if (A._.cukup([p, q, r, c])) sah++; if (sc.rec !== 'Disyorkan' || sc.avg !== 5) throw new Error('tidak adil: ' + [p.id, q.id, r.id, c.id] + ' ' + JSON.stringify(sc)); }
+    expect(set === 10000 && sah > 7000, 'set yang menguji keselamatan & kejujuran: ' + sah); console.log('set sah: ' + sah + ' / ' + set);
   });
   await T('Callable akademi berdaftar di index (perlu log masuk)', async () => {
     await db.ref('riders/AK9').set({ name: 'X' }); const r = await call('akademi', 'AK9', { op: 'me' }); expect(r && r.status === 'none', JSON.stringify(r).slice(0, 120));
