@@ -1,13 +1,28 @@
-const CACHE = 'myriderku-v96-513';
-const SHELL = ['./', './customer.html', './customer-track.html', './manifest-rider.webmanifest', './rider.html', './admin.html', './admin-pro.html', './admin-pro-radar.js?v=2', './vendor.html', './manifest-vendor.webmanifest', './app.css?v=mg-mg2', './theme.css?v=mg-mg2', './myriderku-brand.css?v=mg-mg2', './myriderku-ui.css?v=mg', './myriderku-ceria.css?v=mg', './myriderku-v37.css?v=38-mg', './myriderku-v38-design.css?v=39-mg', './myriderku-v41-fixes.css?v=41-mg','./myriderku-v43-complete.css?v=44-mg', './myriderku-v52-fixes.css?v=52-mg', './myriderku-v66-premium-ui.css?v=66-mg', './theme.js?v=mg', './common.js?v=111-mg', './customer-shop.html', './firebase-config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './manifest-admin.webmanifest', './icon-customer-v6-192.png', './icon-customer-v6-512.png', './icon-rider-v6-192.png', './icon-rider-v6-512.png', './icon-vendor-v6-192.png', './icon-vendor-v6-512.png', './icon-admin-v6-192.png', './icon-admin-v6-512.png', './apple-touch-icon-customer-v6.png', './apple-touch-icon-rider-v6.png', './apple-touch-icon-vendor-v6.png', './apple-touch-icon-admin-v6.png', './icon-customer-v6-maskable-512.png', './icon-rider-v6-maskable-512.png', './icon-vendor-v6-maskable-512.png', './icon-admin-v6-maskable-512.png', './v81-callables.js?v=146', './k1-pay.js?v=8', './myriderku-pro.js?v=42-ui', './mrk-hidup.js?v=24', './mrk-copy.js?v=8', './myriderku-mascot.svg', './mrk-icons.js?v=1', './mrk-install.js?v=7', './myriderku-chat.js?v=93', './pembimbing.html', './komuniti.html', './health-check.js?v=80', './myriderku-standard.js?v=1', './myriderku-v88-callable-fix.css?v=87', './repair.html', './myriderku-admin-radar-v65.css?v=65-mg', './myriderku-v75-role-redesign.css?v=75-mg2', './myriderku-v93-brand.css?v=1', './vendor-2026.css?v=3-mg2', './rider-2026.css?v=1-mg2', './favicon.svg', './myriderku-brand-2027.css?v=1', './myriderku-ui-2028.css?v=20', './myriderku-admin-2027.css?v=1', './myriderku-console-2027.css?v=1', './myriderku-mark-tile.png', './myriderku-logo.png', './myriderku-logo-w.png', './rider-os.js?v=11', './rider-os.css?v=7', './rider-os-gate.jpg', './rider-os-helm.png', './mrk-loc.js?v=2', './mrk-grow.js?v=8', './mrk-hebahan.js?v=3', './mrk-sokongan.js?v=4', './mrk-tuntutan.js?v=4', './mrk-kedaipro.js?v=2','./mrk-alert.js?v=5', './mrk-sound.js?v=5', './kedai-dicari.html', './customer-home.js?v=1-mg', './akaun.html', './pasar.html', './wrapped.html', './menu-harian.html', './peta-rider.html', './wrapped-app.js?v=6', './mrk-ref.js?v=4', './mrk-kad.js?v=3', './mrk-wrapped.js?v=1', './pasar.js?v=2', './akaun.js?v=9', './akaun-auth.js?v=3-mg', './qrcode.js?v=1', './promo-kedai.js?v=9', './kongsi-jejak.js?v=6', './wallet-history.js?v=5', './home-c.jpg', './home-v.jpg', './home-r.jpg'];
-const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
+const CACHE = 'myriderku-v96-514';
+/* Pasang RINGAN: hanya halaman utama app ini. Dahulu 107 fail (≈2 MB, termasuk Admin & Rider) dimuat turun ke setiap telefon pada setiap versi baharu.
+   Fail lain disimpan apabila benar-benar digunakan. */
+const UTAMA = ({ r: './rider.html', v: './vendor.html', a: './admin.html' })[new URL('./', self.location).pathname.split('/').filter(Boolean).pop()] || './customer.html';
+const SHELL = [UTAMA, './icon-192.png'];
+const HALAMAN = /(\.html|\/)$/i, GAMBAR = /\.(png|jpe?g|webp|svg|webmanifest)$/i;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.concat(CDN).map(u => c.add(u)))));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE), buka = await clients.matchAll({ type: 'window', includeUncontrolled: true }).catch(() => []);
+    const kini = buka.map(w => new URL(w.url)).filter(u => u.origin === location.origin && u.href.startsWith(self.registration.scope)).map(u => u.origin + u.pathname);   // halaman yang sedang dibuka
+    await Promise.allSettled([...new Set(SHELL.map(u => new URL(u, self.location).href).concat(kini))].map(u => c.add(u)));
+  })());
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== STATIK).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    /* Bawa halaman & gambar dari versi lama (tanpa muat turun) supaya app tidak kosong/lambat sejurus selepas kemas kini. Halaman tetap rangkaian dahulu. */
+    const c = await caches.open(CACHE), lama = (await caches.keys()).filter(k => k !== CACHE && k !== STATIK && /^myriderku-/.test(k));
+    for (const k of lama) {
+      try { const o = await caches.open(k); for (const q of await o.keys()) { const u = new URL(q.url); if (u.origin === location.origin && !u.search && (HALAMAN.test(u.pathname) || GAMBAR.test(u.pathname)) && !(await c.match(q))) { const r = await o.match(q); if (r) await c.put(q, r); } } } catch (_) {}
+    }
+    await Promise.all((await caches.keys()).filter(k => k !== CACHE && k !== STATIK).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 self.addEventListener('push', e => {
   let p = {};
@@ -47,15 +62,22 @@ const rangkaianDulu = (req, cn, fb) => {
     .then(h => h || net.catch(() => (fb ? caches.match(fb) : undefined)))   // tiada salinan: terus tunggu rangkaian; luar talian: halaman utama
     .then(r => r || Response.error()));
 };
+/* Fail ?v= yang sudah tersimpan disemak SEKALI bagi setiap versi app (dahulu setiap kali app dibuka, ≈70 permintaan). */
+const semakSekali = async (req, ambil) => {
+  try { const c = await caches.open(CACHE), k = new URL('./__semak__?u=' + encodeURIComponent(req.url), self.location).href;
+    if (await c.match(k)) return;
+    const r = await ambil(); if (r && r.ok) await c.put(k, new Response('1')); } catch (_) {}
+};
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
-  if (req.mode === 'navigate') { e.respondWith(rangkaianDulu(req, CACHE, './customer.html')); return; }
+  if (req.mode === 'navigate') { e.respondWith(rangkaianDulu(req, CACHE, UTAMA)); return; }
   if (url.origin === location.origin) {
     if (/[?&]v=/.test(url.search) && /\.(js|css|png|svg|webp|jpg|woff2?)$/i.test(url.pathname)) {
       e.respondWith(caches.match(req).then(hit => {
-        const net = fetch(req).then(r => { if (r.ok) { simpan(STATIK, req, r); buangVersiLama(req); } return r; });
-        if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+        const ambil = () => fetch(req).then(r => { if (r.ok) { simpan(STATIK, req, r); buangVersiLama(req); } return r; });
+        if (hit) { e.waitUntil(semakSekali(req, ambil)); return hit; }
+        const net = ambil();
         return net.catch(() => caches.match(req, { ignoreSearch: true }));
       }));
       return;
@@ -68,12 +90,11 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  // Leaflet CDN: cache dahulu, kemas kini di latar
+  // Leaflet CDN: cache dahulu (kekal merentas deploy)
   if (url.hostname === 'cdnjs.cloudflare.com') {
-    e.respondWith(caches.match(req).then(hit => {
-      const net = fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; }).catch(() => hit);
-      return hit || net;
-    }));
+    if (!/\/\d+\.\d+/.test(url.pathname)) return;   // hanya fail bernombor versi (tidak berubah)
+    e.respondWith(caches.match(url.href).then(hit => hit || fetch(url.href, { mode: 'cors', credentials: 'omit' })
+      .then(r => { simpan(STATIK, url.href, r); return r; }).catch(() => fetch(req))));
   }
   // peta, laluan, alamat, cuaca: terus ke rangkaian (data langsung)
 });

@@ -17,7 +17,7 @@
 button,a.b{display:block;width:100%;text-align:center;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;margin:8px 0;cursor:pointer;text-decoration:none;background:var(--pri);color:#fff}
 button.g,a.b.g{background:transparent;color:var(--txt);border:2px solid var(--line)}button.r{background:#c0262d}
 button:disabled{opacity:.6}pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#0001;padding:8px;border-radius:10px;max-height:200px;overflow:auto}
-</style><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+</style><link rel="stylesheet" href="leaflet/leaflet.min.css?v=194">
 <link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script>
@@ -98,7 +98,7 @@ async function run(){
     }
   }
   // 8. Peta
-  try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js');add('ok','Peta (Leaflet)','Dimuat')}catch(e){add('bad','Peta (Leaflet)',e.message,'Semak internet; cdnjs mungkin disekat.')}
+  try{await loadScript('leaflet/leaflet.min.js?v=194');add('ok','Peta (Leaflet)','Dimuat')}catch(e){add('bad','Peta (Leaflet)',e.message,'Semak internet; laman mungkin disekat.')}
   try{await to(fetch('https://a.tile.openstreetmap.org/0/0/0.png',{mode:'no-cors'}));add('ok','Jubin peta OpenStreetMap','Boleh dicapai')}catch(e){add('warn','Jubin peta OpenStreetMap',e.message,'Peta mungkin kosong.')}
   // 9. GPS
   if(!navigator.geolocation)add('bad','GPS','Peranti/pelayar tidak sokong');

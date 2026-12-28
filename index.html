@@ -176,11 +176,11 @@ a{color:inherit}img{max-width:100%;display:block}
 .lv-fd{position:absolute;bottom:-40px;font-size:26px;opacity:0;animation:lvFd 11s linear infinite}
 .lv-road{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#0000,#0000 40%,rgba(20,33,61,.07) 40%)}
 .lv-hero.t-malam .lv-road{background:linear-gradient(#0000,#0000 40%,rgba(255,255,255,.08) 40%)}
-.lv-road i{position:absolute;left:0;right:0;bottom:12px;height:3px;background:repeating-linear-gradient(90deg,rgba(211,18,42,.35) 0 22px,#0000 22px 46px);animation:lvRoad 1.2s linear infinite}
-.lv-rider{position:absolute;bottom:14px;left:-70px;font-size:34px;display:inline-flex;animation:lvRide 14s linear infinite}.lv-rider span{display:inline-block;transform:scaleX(-1);animation:lvBump .45s ease-in-out infinite alternate}
+.lv-road i{position:absolute;left:0;right:-46px;bottom:12px;height:3px;background:repeating-linear-gradient(90deg,rgba(211,18,42,.35) 0 22px,#0000 22px 46px);animation:lvRoad 1.2s linear infinite}
+.lv-rider{position:absolute;bottom:14px;left:0;width:100%;will-change:transform;font-size:34px;display:inline-flex;animation:lvRide 14s linear infinite}.lv-rider span{display:inline-block;transform:scaleX(-1);animation:lvBump .45s ease-in-out infinite alternate}
 .lv-rider b{font-size:17px;margin:-6px 0 0 -12px}
-@keyframes lvRide{0%{left:-70px}100%{left:calc(100% + 70px)}}@keyframes lvBump{to{transform:scaleX(-1) translateY(-3px)}}
-@keyframes lvRoad{to{background-position:-46px 0}}@keyframes lvSky{to{transform:translateY(10px) rotate(8deg)}}
+@keyframes lvRide{0%{transform:translateX(-70px)}100%{transform:translateX(calc(100% + 70px))}}@keyframes lvBump{to{transform:scaleX(-1) translateY(-3px)}}
+@keyframes lvRoad{to{transform:translateX(-46px)}}@keyframes lvSky{to{transform:translateY(10px) rotate(8deg)}}
 @keyframes lvFd{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:.5}80%{opacity:.35}100%{transform:translateY(-560px) rotate(25deg);opacity:0}}
 .lv-chip{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:6px 12px;border-radius:999px;background:#E8F8EE;color:#0b6b33;font:800 13px Inter,system-ui;text-decoration:none;border:1px solid #bfe8cf}
 .lv-dot{width:9px;height:9px;border-radius:50%;background:#16a34a;display:inline-block;margin-right:8px;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:lvPulse 1.6s infinite}.lv-chip .lv-dot{margin-right:0}

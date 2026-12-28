@@ -1,7 +1,7 @@
 /* Ujian service worker: notis kaya (gambar pengirim, gambar besar, 2 butang) & klik butang. sw.js SEBENAR dijalankan dengan 'self' tiruan. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const L = {}, shown = [], opened = []; let clientsList = [];
-const self = { addEventListener: (t, f) => { L[t] = f; }, registration: { showNotification: (t, o) => { shown.push([t, o]); return Promise.resolve(); } }, clients: { claim: () => {} }, skipWaiting: () => {} };
+const self = { location: 'https://x/c/sw.js', addEventListener: (t, f) => { L[t] = f; }, registration: { showNotification: (t, o) => { shown.push([t, o]); return Promise.resolve(); } }, clients: { claim: () => {} }, skipWaiting: () => {} };
 const ctx = { self, caches: { open: async () => ({ addAll: async () => {} }), keys: async () => [] }, clients: { matchAll: async () => clientsList, openWindow: async (u) => { opened.push(u); } }, location: { origin: 'https://x' }, fetch: () => {}, URL, console };
 vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(__dirname, '../../sw.js'), 'utf8'), ctx);
 const res = [], ok = (c, m) => res.push((c ? 'PASS ' : 'FAIL ') + m);
