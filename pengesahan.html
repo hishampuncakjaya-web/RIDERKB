@@ -20,9 +20,9 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:13.5px;margin-top:12px}.chk input{width:22px;height:22px;flex:none;margin-top:1px}
 </style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=22">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=23">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
-</head><body class="pg-sub">
+<style>.jkI{display:block;width:100%;box-sizing:border-box;min-height:46px;border:1px solid #D0D5DD;border-radius:12px;padding:10px 12px;font:inherit;background:#fff;color:#101828}</style></head><body class="pg-sub">
 <div class="wrap"><header class="hero"><a href="rider.html">‹ Kembali ke app Rider</a><h1>🪪 Pengesahan Identiti Rider</h1>
 <p>Untuk keselamatan pelanggan, peniaga dan Rider sendiri, setiap Rider MYRIDERKU wajib mengesahkan identiti dengan maklumat asli sebelum menerima pesanan.</p></header>
 <main class="c">
@@ -154,7 +154,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
     bx.innerHTML='<b>🚗 Jenis kenderaan disahkan: '+(cur==='Kereta'?'🚗 Kereta':'🛵 Motor')+'</b>'
       +(m?'<div class="mut" style="margin-top:6px">⏳ Permohonan Kereta ('+esc(m.plate)+' · '+esc(m.model)+') sedang disemak Pasukan Pengesahan.</div>'
       :cur==='Kereta'?'<div class="mut" style="margin-top:6px">Anda boleh menerima job Kereta dan job biasa.</div><button class="btn gry" type="button" id="jkM" style="margin-top:8px">Tukar ke Motor</button>'
-      :'<div class="mut" style="margin-top:6px">Ada kereta? Mohon untuk menerima job Kereta (bungkusan besar) juga. Lesen kelas D/DA diperlukan.</div><input id="jkP" placeholder="No. plat kereta (cth DAB 1234)" maxlength="12" style="margin-top:8px;text-transform:uppercase"><input id="jkV" placeholder="Jenama, model & warna (cth Perodua Myvi putih)" maxlength="60" style="margin-top:6px"><button class="btn" type="button" id="jkK" style="margin-top:8px">Mohon pengesahan Kereta</button>')
+      :'<div class="mut" style="margin-top:6px">Ada kereta? Mohon untuk menerima job Kereta (bungkusan besar) juga. Lesen kelas D/DA diperlukan.</div><input id="jkP" placeholder="No. plat kereta (cth DAB 1234)" maxlength="12" class="jkI" style="margin-top:8px;text-transform:uppercase"><input id="jkV" placeholder="Jenama, model & warna (cth Perodua Myvi putih)" maxlength="60" class="jkI" style="margin-top:8px"><button class="btn" type="button" id="jkK" style="margin-top:8px">Mohon pengesahan Kereta</button>')
       +'<div class="mut" id="jkMsg" style="margin-top:6px"></div>';
     var go=function(d){ V.kyc('jenisMinta',d).then(function(r){ S=r.data; jkFill(S); },function(e){ $('jkMsg').textContent=msgOf(e); }); };
     if($('jkK')) $('jkK').onclick=function(){ go({jenis:'Kereta',plate:$('jkP').value,model:$('jkV').value}); };

@@ -13,6 +13,7 @@
     '#mrkFk.ok{background:linear-gradient(135deg,#EEFBF3,#E2F6EA);border-color:#B9E6CA}#mrkFk.warn{background:#FFF8E6;border-color:#F1D48A}' +
     '#mrkFk .i{font-size:26px;flex:none}#mrkFk .t{flex:1;min-width:0}#mrkFk .k{font:800 11px system-ui;letter-spacing:.06em;color:#8A1F2D;text-transform:uppercase}#mrkFk b{display:block;font-size:15px}#mrkFk .s{color:#5f4a4d;font-size:12.5px}' +
     '#mrkFk button{flex:none;border:0;border-radius:12px;padding:11px 14px;min-height:44px;background:#D3122A;color:#fff;font:800 13.5px system-ui;cursor:pointer}' +
+    '@media(max-width:480px){#mrkFk{flex-wrap:wrap}#mrkFk .t{flex:1 1 60%}#mrkFk button{flex:1 1 100%}}' +
     'img.mrk-broken{visibility:hidden}';
   function card(x) {
     var w = document.getElementById('mrkFk');

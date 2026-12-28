@@ -311,3 +311,21 @@ html body:not(#_x) header.hd:not(#_y) .sm{color:rgba(255,255,255,.8)!important}
 
 /* Butang sedang menghantar / sudah dihantar: tidak boleh ditekan lagi */
 button:disabled,button[aria-busy="true"],a[aria-disabled="true"]{opacity:.55!important;cursor:not-allowed!important;pointer-events:none}
+
+/* ---------- v96-520: halaman kecil (Servis, E-baucar, Langganan, Cabutan, Beramai, Bazar, Borong) ---------- */
+html body.pg-pasar{margin:0!important}
+html body:not(#_x) .ps-hero:not(#_y):before,html body:not(#_x) .ps-hero:not(#_y):after{display:none!important}
+html body:not(#_x) .ps-hero:not(#_y),html body:not(#_x) .ps-hero:not(#_y) b,html body:not(#_x) .ps-hero:not(#_y) a{color:#fff!important}
+html body:not(#_x) .ps-hero:not(#_y) span{color:#FFE8E3!important;line-height:1.5!important}
+html body:not(#_x) .ps-hero:not(#_y) span b{display:inline!important;font-size:inherit!important}
+html body header.hero .tag{border-radius:999px;padding:4px 10px}
+html body.role-rider .r26-links.acts>.mrkI{display:none!important}
+html body.role-vendor:not(#_x):not(#_y) #mrkSokongan{margin-top:14px!important}
+@media(max-width:400px){html body.role-vendor:not(#_x) .stats .stat.k-money b{font-size:13px!important;letter-spacing:-.4px!important}html body.role-vendor:not(#_x) .stats .stat{padding:12px 8px!important}}
+html body .cb-hero:not(#_y) span b,html body .bz-hero:not(#_y) span b{display:inline!important;font-size:inherit!important}
+html body.role-admin .lv-wrap{margin-bottom:14px!important}
+html:not([data-theme="dark"]):has(>body.role-customer){background:#F5F6F8!important}
+html body.role-customer #mrkFk{margin-left:16px!important;margin-right:16px!important}
+html body:not(.role-admin) .acts>.mrkI{display:none!important}
+#v>.mrkI,#v .btn+.mrkI{display:none!important}
+html[data-theme="dark"] body.role-vendor .order-compact .mut{color:#A9B4C6!important}

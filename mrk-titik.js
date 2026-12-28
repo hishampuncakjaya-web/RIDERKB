@@ -9,7 +9,7 @@
   function link(id, href, ic, b, sm) {
     var g = document.getElementById('proGrid'); if (!g || document.getElementById(id)) return;
     var a = document.createElement('a'); a.id = id; a.href = href; a.style.cssText = 'display:flex;align-items:center;gap:10px;text-decoration:none;' + CSS;
-    a.innerHTML = '<span style="font-size:24px">' + ic + '</span><span style="flex:1"><b>' + b + '</b><br><small style="color:#8A7A78">' + sm + '</small></span><span>›</span>'; g.after(a);
+    a.innerHTML = '<span style="flex:none;width:38px;height:38px;border-radius:12px;background:#FFF1EC;display:flex;align-items:center;justify-content:center;font-size:19px">' + ic + '</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px;line-height:1.25">' + b + '</b><small style="display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:#667085">' + sm + '</small></span><span>›</span>'; g.after(a);
   }
   async function panel() {
     var box = document.getElementById('tkCard');
@@ -19,7 +19,7 @@
       box.innerHTML = '<b>📍 Jadi Titik Ambil MYRIDERKU</b><div style="color:#8A7A78;font-size:13px;margin:4px 0">Simpan parcel pelanggan di kedai anda. Penerima datang mengambil dengan kod — lebih ramai pelanggan masuk ke kedai.</div>' + (r.sebab ? '<div style="color:#B42318;font-size:13px">Ditolak: ' + esc(r.sebab) + '</div>' : '')
         + '<label style="display:block;font-size:12.5px;margin-top:6px">Waktu buka</label><input id="tkJ" maxlength="60" placeholder="Cth: 9 pagi – 10 malam setiap hari" style="width:100%">'
         + '<label style="display:block;font-size:12.5px;margin-top:6px">Had parcel disimpan serentak</label><input id="tkM" type="number" min="5" max="200" value="30" style="width:100%">'
-        + '<label style="display:flex;gap:6px;font-size:13px;margin-top:6px"><input type="checkbox" id="tkS" style="width:auto">Saya akan simpan parcel dengan selamat dan serah hanya kepada penerima yang memberi kod betul.</label>'
+        + '<label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45;margin-top:10px"><input type="checkbox" id="tkS" style="flex:none;width:22px!important;height:22px!important;min-height:0!important;margin:0!important;padding:0!important;appearance:auto!important;-webkit-appearance:checkbox!important;accent-color:#D3122A">Saya akan simpan parcel dengan selamat dan serah hanya kepada penerima yang memberi kod betul.</label>'
         + '<div id="tkE" style="color:#B42318;font-size:13px"></div><button type="button" class="btn" id="tkGo" style="width:100%;margin-top:6px">Mohon jadi Titik Ambil</button>';
       return;
     }

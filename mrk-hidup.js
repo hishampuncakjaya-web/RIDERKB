@@ -162,7 +162,7 @@
     var url = (o && o.url) || (location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/customer-shop.html' + (x.v ? '?kedai=' + encodeURIComponent(x.v) : ''));
     if (W.MRPro && MRPro.share && W.MRKCopy) return MRPro.share({ title: '⚡ Kongsi Flash Sale', sheetTitle: 'Kongsi Flash Sale', kind: 'flash', ctx: ctx, url: url });
     if (!o || !o._ld) {   // muat helaian kongsi (semua platform) hanya bila diperlukan
-      var need = [!W.MRKCopy && 'mrk-copy.js?v=8', !W.MRPro && 'myriderku-pro.js?v=43'].filter(Boolean), n = need.length;
+      var need = [!W.MRKCopy && 'mrk-copy.js?v=9', !W.MRPro && 'myriderku-pro.js?v=43'].filter(Boolean), n = need.length;
       var done = function () { if (--n <= 0) kongsiFlash(fl, end, Object.assign({}, o || {}, { _ld: 1 })); };
       need.forEach(function (src) { var sc = d.createElement('script'); sc.src = src; sc.onload = done; sc.onerror = done; d.head.appendChild(sc); });
       return;
@@ -334,7 +334,7 @@
         ['Nak jimat sikit hari ini?', 'Harga makan di luar makin naik.', 'Bajet bulanan cepat habis.', 'BOSS tak keseorangan.', 'Item bertanda Promosi dan diskaun ada di bawah.', 'Pilih yang berdiskaun, tekan + Tambah']];
       var hasOff = its.some(function (y) { return y.pct || y.was; }), hp = HP[hasOff ? new Date().getHours() % 3 : new Date().getHours() % 2];
       box.innerHTML = '<div class="h"><b>✨ Untuk Anda</b><small>' + (x.personal ? 'dipilih ikut pesanan anda' : 'pilihan popular berhampiran') + '</small></div>'
-        + '<div class="hp"><b>' + hp[0] + '</b> ' + hp[1] + ' ' + hp[2] + ' ' + hp[3] + ' <b>' + hp[4] + '</b> 👉 <b>' + hp[5] + '</b></div>'
+        + '<details class="hp"><summary style="list-style:none;cursor:pointer"><b>' + hp[0] + ' ›</b></summary>' + hp[1] + ' ' + hp[2] + ' ' + hp[3] + ' <b>' + hp[4] + '</b> 👉 <b>' + hp[5] + '</b></details>'
         + (rec.length ? '<div class="tk"><div><i></i>Seseorang baru pesan <b>' + esc(rec[0].n) + '</b> di ' + esc(rec[0].shop) + ' · ' + ago(rec[0].at) + '</div></div>' : '')
         + '<div class="g">' + its.map(function (y, i) {
           var f = y.end && y.end > Date.now(), tg = y.why && y.why[0], sub = [];
@@ -343,7 +343,7 @@
           var h = hue(y.n), im = y.img ? '<img loading="lazy" alt="' + esc(y.n) + '" src="' + esc(y.img) + '">'
             : '<div style="position:absolute;inset:0;background:linear-gradient(135deg,hsl(' + h + ',85%,62%),hsl(' + ((h + 40) % 360) + ',80%,48%))"></div><span class="em" style="position:relative">' + emo(y.n) + '</span><span class="nm" style="position:relative">' + esc(y.n) + '</span>';
           var fl = f ? '<div class="fl">⏳ <span data-end="' + y.end + '">' + cdT(y.end) + '</span>' + (y.left != null ? ' · ' + (y.left <= 5 ? '🔥 Tinggal ' + y.left + '!' : 'baki ' + y.left) : '') + (y.left != null ? '<div class="bar"><i style="width:' + Math.max(8, Math.min(100, 100 - y.left * 8)) + '%"></i></div>' : '') + '</div>' : '';
-          return '<div class="c mh-press" data-i="' + i + '" style="animation-delay:' + (i * 70) + 'ms"><div class="im">' + im
+          return '<div class="c mh-press" data-i="' + i + '" style="animation-delay:' + (i * 70) + 'ms"><div class="im" data-nk>' + im
             + (tg ? (tg = tg.replace(/Harga promosi/, 'Promosi'), '') + '<span class="mh-tgx' + (/Flash|promosi/.test(tg) ? ' f' : '') + '">' + esc(tg) + '</span>' : '') + (y.pct ? '<span class="mh-off">-' + y.pct + '%</span>' : '') + fl + '</div>'
             + '<div class="bd"><b>' + esc(y.n) + '</b><small>' + esc(y.shop) + '</small>' + (sub.length ? '<small>' + sub.join(' · ') + '</small>' : '')
             + '<div class="pr"><span class="p">' + rm(y.price) + (y.was ? '<s>' + rm(y.was) + '</s>' : '') + '</span><button type="button" class="ad" data-add="' + i + '">+ Tambah</button></div></div></div>'; }).join('') + '</div>';

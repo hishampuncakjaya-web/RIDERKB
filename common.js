@@ -6,7 +6,8 @@
   if(configured){
     try{ firebase.initializeApp(fbc);   // app lalai (diperlukan oleh push messaging)
       /* V61: sesi log masuk berasingan bagi rider/vendor/admin supaya tak perlu log keluar bila tukar app. Customer kekal pada app lalai. */
-      const role=(/\/(rider|vendor|admin)(\.html)?\/?$/.exec(location.pathname)||[])[1]; const fb=role?firebase.initializeApp(fbc,role):firebase.app();
+      const role=window.MRK_APP_ROLE||(/\/(rider|vendor|admin)(\.html)?\/?$/.exec(location.pathname)||[])[1];   /* halaman kecil Rider/Vendor (cth. Peta Permintaan) menetapkan MRK_APP_ROLE supaya guna log masuk app itu */
+      const fb=role?firebase.initializeApp(fbc,role):firebase.app();
       if(cfg.appCheckKey&&firebase.appCheck){ try{ firebase.appCheck(fb).activate(cfg.appCheckKey,true) }catch(e){ console.warn('AppCheck',e) } }
       db=fb.database(); auth=fb.auth?fb.auth():null; }
     catch(e){ console.error('Firebase',e); db=null; }

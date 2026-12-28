@@ -23,6 +23,13 @@
       { q: function () { return $('#proKom'); }, k: 'kom', ik: '💬', t: 'Komuniti MYRIDERKU', hook: 'Apa cerita rakan Rider hari ini?',
         par: 'Bekerja seorang diri di jalan kadang-kadang terasa sunyi. Ramai Rider rasa begitu. Komuniti menghubungkan anda dengan rakan Rider dan kedai sekitar.' },
       { q: function () { return $('#cdLink'); }, k: 'kom', ik: '💡', t: 'Kotak Cadangan', hook: 'Ada idea untuk MYRIDERKU? Kami baca setiap satu', pautan: true },
+      { q: function () { return $('#jmC'); }, k: 'dapat', ik: '🔧', t: 'Jaga Motor', hook: 'Bila kali terakhir motor diservis?',
+        par: 'Motor yang rosak di tengah jalan bermakna job terhenti. Ramai Rider terlupa tarikh servis kerana sibuk bekerja. Rekod sekali, kami ingatkan bila tiba masanya.' },
+      { q: function () { return $('#mpcRv'); }, k: 'kom', ik: '⭐', t: 'Nilai Kedai', hook: 'Kedai mana paling mesra dengan Rider?' },
+      { q: function () { return $('#syC'); }, k: 'bantu', ik: '👨‍👩‍👧', t: 'Kongsi Syif dengan Keluarga', hook: 'Keluarga selalu tertanya anda di mana?',
+        par: 'Keluarga di rumah risau, tetapi susah menjawab telefon semasa menunggang. Kita semua ada orang yang menunggu kita pulang 🤍' },
+      { q: function () { return $('#spC'); }, k: 'bantu', ik: '🛟', t: 'Selamat Pulang', hook: 'Pulang lewat malam ini?',
+        par: 'Jalan sunyi, telefon pula hampir habis bateri. Ramai Rider pernah rasa begitu. Tetapkan masa pulang, dan kami semak keadaan anda.' },
       { q: function () { return $('#mrkSokongan'); }, k: 'bantu', ik: '🎧', t: 'Pasukan Sokongan', hook: 'Ada soalan atau masalah? Kami sedia membantu', pautan: true },
       { q: function () { return $('#mrkTuntutan'); }, k: 'bantu', ik: '📋', t: 'Pusat Tuntutan', hook: 'Ada tuntutan yang perlu diselesaikan?', pautan: true }
     ]

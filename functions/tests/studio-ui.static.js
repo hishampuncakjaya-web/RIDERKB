@@ -15,7 +15,7 @@ const { chromium } = require('playwright');
   const ok = (c, m) => { res.push((c ? 'PASS ' : 'FAIL ') + m); };
   await p.evaluate(() => MRPro.fab('customer', { bottom: 210 }));
   await p.waitForSelector('.mrp-fab', { timeout: 6000 }).then(() => ok(true, 'FAB muncul bila AI aktif')).catch(() => ok(false, 'FAB muncul'));
-  const bx = await p.locator('.mrp-fab').boundingBox(); ok(bx && bx.x + bx.width <= 390 && bx.y > 400, 'FAB di kanan bawah dalam skrin ' + JSON.stringify(bx));
+  const bx = await p.locator('.mrp-fab').boundingBox(); ok(bx && bx.x >= 300 && 390 - bx.x >= 34 && bx.y > 400 && bx.y + bx.height <= 800, 'FAB di kanan bawah (mengintip di tepi, sekurang-kurangnya 34px kelihatan) ' + JSON.stringify(bx));
   await p.locator('.mrp-fab').click(); await p.waitForSelector('.mrp-chips [data-st]', { timeout: 5000 }).then(() => ok(true, 'Klik FAB buka MYRIDERKU AI + cip Studio')).catch(() => ok(false, 'AI sheet'));
   await p.locator('.mrp-chips [data-st]').click();
   await p.waitForSelector('#stGo'); ok(true, 'Studio Promosi dibuka dari AI');
@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
   // vendor refShop
   await p.evaluate(() => { document.querySelectorAll('.mrp-ov').forEach(e => e.remove()); CALLS.length = 0; MRPro.studio({ role: 'vendor', url: 'https://x.test/customer-shop.html?kedai=V1', refShop: true }); });
   await p.locator('#stGo').click(); await p.waitForFunction(() => CALLS.some(c => c[0] === 'aiAsk'));
-  const c2 = await p.evaluate(() => CALLS.find(c => c[0] === 'aiAsk')); ok(/kedai=V1&ref=MRV1/.test(c2[2]) && c2[1] === 'vendor', 'Vendor: pautan kedai + kod rujukan');
+  const c2 = await p.evaluate(() => CALLS.find(c => c[0] === 'aiAsk')); ok((/kedai=V1&ref=MRV1/.test(c2[2]) || /\/r\/MRV1\?k=V1/.test(c2[2])) && c2[1] === 'vendor', 'Vendor: pautan kedai + kod rujukan');
   // AI gagal → templat
   await p.evaluate(() => { document.querySelectorAll('.mrp-ov').forEach(e => e.remove()); MYRIDERKU_V81.aiAsk = () => Promise.reject(new Error('MYRIDERKU AI belum diaktifkan.')); MRPro.studio({ role: 'rider' }); });
   await p.locator('#stGo').click(); await p.waitForFunction(() => document.querySelector('#stO').value.length > 5);

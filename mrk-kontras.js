@@ -16,7 +16,8 @@
       var s = getComputedStyle(n);
       if (s.backgroundImage && s.backgroundImage !== 'none') {   // gradien: guna warna pertama; gambar sebenar: biar
         if (/url\(/.test(s.backgroundImage) || !/gradient/.test(s.backgroundImage)) return null;
-        var st = s.backgroundImage.match(/rgba?\([^)]*\)/g) || [], sum = 0, k = 0;   // purata semua hentian legap (bukan hentian pertama sahaja)
+        var lyr = s.backgroundImage, li = lyr.lastIndexOf('linear-gradient('); if (li > 0) lyr = lyr.slice(li);   // hiasan radial (cth. bulan kuning) di atas gradien utama tidak dikira sebagai latar
+        var st = lyr.match(/rgba?\([^)]*\)/g) || [], sum = 0, k = 0;   // purata semua hentian legap (bukan hentian pertama sahaja)
         for (var j = 0; j < st.length; j++) { var g = lum(st[j]); if (g && g.a > 0.5) { sum += g.l; k++; } }
         if (k) return sum / k;
       }
@@ -36,17 +37,18 @@
       for (var i = 0; i < all.length; i++) {
         var e = all[i];
         if (e.tagName === 'SCRIPT' || e.tagName === 'STYLE' || e.tagName === 'svg' || !e.offsetParent && getComputedStyle(e).position !== 'fixed') continue;
+        if (e.closest('[data-nk]')) continue;   // teks di atas gambar/gradien adik-beradik: warna sudah ditetapkan
         if (!own(e) && !(e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' || e.tagName === 'SELECT')) continue;
         var cs = getComputedStyle(e), fg = lum(cs.color); if (!fg || fg.a < 0.5) continue;
         var bg = bgOf(e); if (bg == null) continue;
         var cr = (Math.max(fg.l, bg) + 0.05) / (Math.min(fg.l, bg) + 0.05);
         if (cr < 2.2) e.style.setProperty('color', bg > 0.18 ? '#101828' : '#F2F4F7', 'important');
-        else if (cr < 3.2) e.style.setProperty('color', bg > 0.18 ? '#475467' : '#D0D5DD', 'important');   // kelabu pudar → kelabu jelas (hierarki dikekalkan)
+        else if (cr < 3.2 && fg.l < 0.8) e.style.setProperty('color', bg > 0.18 ? '#475467' : '#D0D5DD', 'important');   // kelabu pudar → kelabu jelas (hierarki dikekalkan)
       }
       // 🎨 Ikon SVG: ikon pucat di atas latar pucat (atau gelap atas gelap) → warna ikon jelas
       var sv = d.body ? d.body.getElementsByTagName('svg') : [];
       for (var q = 0; q < sv.length; q++) {
-        var v = sv[q], R = v.getBoundingClientRect(); if (R.width < 10 || R.height < 10 || R.width > 80) continue;
+        var v = sv[q], R = v.getBoundingClientRect(); if (v.closest('[data-nk]') || R.width < 10 || R.height < 10 || R.width > 80) continue;
         var sh = v.querySelector('path,circle,rect,line,polyline,polygon') || v, ss = getComputedStyle(sh);
         var col = ss.stroke && ss.stroke !== 'none' ? ss.stroke : (ss.fill && ss.fill !== 'none' ? ss.fill : null), ic = lum(col); if (!ic || ic.a < 0.5) continue;
         var b2 = bgOf(v.parentElement); if (b2 == null) continue;

@@ -52,6 +52,7 @@
     + 'html.mrk-hd .hd-pulse{display:inline-block;animation:hdBreath 1.8s ease-in-out infinite}'
     + 'html.mrk-hd .hd-glow{animation:hdGlow 1.4s ease-in-out infinite}'
     + 'html.mrk-hd .hd-shim{color:transparent!important;background:linear-gradient(90deg,#eceff4 0,#f8f9fb 40px,#eceff4 80px);background-size:360px 100%;border-radius:8px;animation:hdShim 1.2s linear infinite}'
+    + 'html.mrk-hd .card.hd-shim{color:#667085!important;text-align:center}'
     + 'html.mrk-hd :is(button,.btn,.hbtn,a.ch-card,.mrp-row,.mpc-go,.mpc-chip,[role=button]):not(:disabled){transition:transform .12s ease,filter .12s ease}'
     + 'html.mrk-hd :is(button,.btn,.hbtn,a.ch-card,.mrp-row,.mpc-go,.mpc-chip,[role=button]):not(:disabled):active{transform:scale(.95);filter:brightness(.96)}'
     + 'html.mrk-hd .ch-row{scroll-behavior:smooth}'

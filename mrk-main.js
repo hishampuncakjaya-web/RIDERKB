@@ -4,6 +4,7 @@
   'use strict';
   var d = document, app = d.getElementById('app'), Q = new URLSearchParams(location.search);
   var V = function () { return window.MYRIDERKU_V81; };
+  var AU = function () { return (window.RKB && RKB.auth) || firebase.auth(); };   // ikut log masuk app yang membuka halaman (?as=rider|vendor)
   var call = function (op, data) { return V().mainan(op, data || {}).then(function (r) { return r.data || {}; }); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var msg = function (e) { return (e && (e.message || (e.details && e.details.message))) || 'Ralat. Cuba lagi.'; };
@@ -193,7 +194,7 @@
       else if (navigator.share) navigator.share({ text: text, url: url }).catch(function () {});
     }).catch(function (e) { toast(msg(e)); });
   }
-  function login() { if (window.MRAuth && MRAuth.open) MRAuth.open({ reason: 'Daftar untuk bermain & masuk liga' }); else location.href = 'akaun.html?next=' + encodeURIComponent(location.pathname + location.search); }
+  function login() { if (window.MRK_APP_ROLE) { location.href = window.MRK_APP_ROLE + '.html'; return; } if (window.MRAuth && MRAuth.open) MRAuth.open({ reason: 'Daftar untuk bermain & masuk liga' }); else location.href = 'akaun.html?next=' + encodeURIComponent(location.pathname + location.search); }
 
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -210,7 +211,7 @@
   });
 
   function refresh() {
-    var u = firebase.auth().currentUser; S.member = !!(u && !u.isAnonymous);
+    var u = AU().currentUser; S.member = !!(u && !u.isAnonymous);
     var p = S.member ? call('status') : call('liga', { jenis: 'individu' });
     return p.then(function (r) {
       if (!r.enabled) { app.innerHTML = '<div class="c"><h2>🎮 Main & Menang</h2><p class="mut">Ciri ini akan dibuka tidak lama lagi.</p></div>'; return; }
@@ -221,9 +222,9 @@
   function start() {
     if (!V() || !V().mainan) { app.innerHTML = '<div class="c mut">Sambungan belum sedia. Muat semula halaman.</div>'; return; }
     var k = Q.get('c');
-    var p = (firebase.auth().currentUser ? Promise.resolve() : (window.RKB && RKB.ensureGuestAuth ? Promise.resolve(RKB.ensureGuestAuth()).catch(function () {}) : Promise.resolve()));
+    var p = (AU().currentUser ? Promise.resolve() : (window.RKB && RKB.ensureGuestAuth ? Promise.resolve(RKB.ensureGuestAuth()).catch(function () {}) : Promise.resolve()));
     p.then(function () { return k ? call('lihatCabar', { kod: k }).then(function (c) { if (c.enabled) S.cabar = c; }).catch(function (e) { toast(msg(e)); }) : null; }).then(refresh);
   }
   var first = true, lastU = null;
-  firebase.auth().onAuthStateChanged(function (u) { var id = u ? u.uid + (u.isAnonymous ? 'a' : '') : ''; if (first) { first = false; lastU = id; return start(); } if (id !== lastU) { lastU = id; refresh(); } });
+  AU().onAuthStateChanged(function (u) { var id = u ? u.uid + (u.isAnonymous ? 'a' : '') : ''; if (first) { first = false; lastU = id; return start(); } if (id !== lastU) { lastU = id; refresh(); } });
 })();

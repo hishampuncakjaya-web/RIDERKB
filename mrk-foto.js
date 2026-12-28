@@ -24,7 +24,7 @@
       + '#mfSheet .b{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-weight:800;font-size:15px;margin-top:8px;cursor:pointer}'
       + '#mfSheet .b1{background:linear-gradient(135deg,#DC2626,#F97316);color:#fff}#mfSheet .b2{background:#F2F4F7;color:#101828}#mfSheet .b:disabled{opacity:.55}'
       + '#mfAjak{position:fixed;left:12px;right:12px;bottom:84px;z-index:9000;background:#fff;color:#101828;border-radius:16px;padding:12px 12px 12px 14px;box-shadow:0 10px 30px rgba(16,24,40,.25);display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.4}'
-      + '#mfAjak b{display:block;font-size:14px}#mfAjak .go{flex:none;border:0;border-radius:12px;background:#DC2626;color:#fff;font-weight:800;padding:9px 12px}#mfAjak .x{flex:none;border:0;background:none;font-size:18px;color:#98A2B3;padding:4px}'
+      + '#mfAjak b{display:block;font-size:14px;line-height:1.3}@media(max-width:480px){#mfAjak .ds{display:none}}#mfAjak .go{flex:none;border:0;border-radius:12px;background:#DC2626;color:#fff;font-weight:800;padding:9px 12px}#mfAjak .x{flex:none;border:0;background:none;font-size:18px;color:#98A2B3;padding:4px}'
       + '.mf-jejak{display:flex;align-items:center;gap:12px;margin:0 0 8px}.mf-jejak i{flex:none;width:56px;height:56px;border-radius:50%;background:#F2F4F7 center/cover no-repeat;border:2px solid #22C55E}.mf-jejak small{display:block;color:#667085;font-size:12px}';
     document.head.appendChild(s);
   };
@@ -103,7 +103,7 @@
     try { if (Date.now() - (+localStorage.getItem(k) || 0) < 864e5) return; } catch (e) {}
     var R = S.role === 'rider', a = document.createElement('div'); a.id = 'mfAjak';
     a.innerHTML = '<div style="font-size:26px">' + (R ? '📸' : '🏪') + '</div><div style="flex:1"><b>' + (f && f.status === 'ditolak' ? (R ? 'Foto anda perlu ditukar' : 'Logo perlu ditukar') : (R ? 'Pelanggan lebih yakin bila nampak wajah anda' : 'Kedai berlogo nampak lebih dipercayai'))
-      + '</b>' + (R ? 'Tambah foto gaya pasport — lebih banyak pelanggan berani tempah.' : 'Tambah logo kedai anda — pelanggan lebih mudah kenal.') + '</div><button class="go" type="button">Tambah</button><button class="x" type="button" aria-label="Tutup">✕</button>';
+      + '</b><span class="ds">' + (R ? 'Tambah foto gaya pasport — lebih banyak pelanggan berani tempah.' : 'Tambah logo kedai anda — pelanggan lebih mudah kenal.') + '</span></div><button class="go" type="button">Tambah</button><button class="x" type="button" aria-label="Tutup">✕</button>';
     a.querySelector('.go').onclick = function () { a.remove(); buka(); };
     a.querySelector('.x').onclick = function () { a.remove(); try { localStorage.setItem(k, String(Date.now())); } catch (e) {} };
     document.body.appendChild(a);
