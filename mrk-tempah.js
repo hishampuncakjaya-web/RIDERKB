@@ -15,7 +15,7 @@
     + '#tmS .h{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 6px}#tmS .h button{width:46px;height:46px;border:0;border-radius:50%!important;background:#F2F4F7;color:#101828;font-size:22px;cursor:pointer;flex:none}#tmS .h b{font-size:20px;line-height:1.25;color:#101828}#tmS .k{flex:1;overflow:auto;padding:6px 16px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}'
     + '#tmS .acw{position:static}#tmS .acw input{width:100%;box-sizing:border-box;min-height:54px;font-size:16px}#tmS .acl{position:static!important;box-shadow:none!important;border:0!important;max-height:none!important;margin-top:112px!important;background:#fff!important}#tmS .r{position:absolute;left:16px;right:16px;display:grid;gap:0}#tmS .r button{display:flex;align-items:center;gap:12px;min-height:52px;border:0;border-bottom:1px solid #EAECF0;border-radius:0!important;background:#fff;color:#101828;font:700 15px Inter,system-ui,sans-serif;text-align:left;cursor:pointer;padding:4px}#tmS .r i{font-style:normal;font-size:20px;width:28px;text-align:center}'
     + '#tmS .tmE{color:#B42318;font-weight:600;font-size:14px;margin:8px 0 0}#tmS .tmE:empty{display:none}#tmS .w[hidden]{display:none}#tmS .fold{margin-top:14px}'
-    + '#mapWrap.tm-p .fsbar .pins{display:none!important}#mapWrap:not(.tm-p) #tmOk{display:none}#mapWrap.fs .fsHint{font-size:16px;font-weight:800;color:#101828!important;text-align:center;padding:4px 0 8px}#tmOk:disabled{background:#475467!important;opacity:1}'; d.head.appendChild(st); if (location.hash === '#profil') d.body.classList.add('tm-profil');
+    + '#mapWrap.tm-p #bL2,#mapWrap.tm-p .fsHint{display:none!important}#mapWrap.fs .fsbar .pins{display:flex!important;gap:8px}#mapWrap.fs #bP2,#mapWrap.fs #bD2{flex:1;min-height:50px;border-radius:14px!important;font-weight:800;font-size:14.5px;background:#fff!important;border:2px solid #067647!important;color:#054F31!important}#mapWrap.fs #bD2{border-color:#B42318!important;color:#912018!important}#mapWrap.fs #bP2[aria-pressed=true]{background:#067647!important;color:#fff!important}#mapWrap.fs #bD2[aria-pressed=true]{background:#B42318!important;color:#fff!important}#tmQ{font-size:15.5px;font-weight:800;line-height:1.35;color:#101828;text-align:center;padding:2px 0 8px}#mapWrap:not(.tm-p) #tmQ{display:none}#tmOk{background:#101828!important}body:has(#mapWrap.fs) .mrp-toast{pointer-events:none!important;width:max-content;max-width:88vw!important;bottom:auto!important;top:calc(84px + env(safe-area-inset-top))!important}body:has(#mapWrap.fs) .mrp-fab{display:none!important}#tmF,#tmU{position:absolute;z-index:1200;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:#101828;font:800 15px/1 inherit;font-family:inherit;box-shadow:0 4px 16px rgba(16,24,40,.28)}#tmF{right:14px}#tmU{left:14px}#tmF[hidden],#tmU[hidden]{display:none!important}#mapWrap:not(.tm-p) #tmOk{display:none}#mapWrap.fs .fsHint{font-size:16px;font-weight:800;color:#101828!important;text-align:center;padding:4px 0 8px}#tmOk:disabled{background:#475467!important;opacity:1}'; d.head.appendChild(st); if (location.hash === '#profil') d.body.classList.add('tm-profil');
 
   /* ---------- Susun semula ---------- */
   var pw = $('#pick').closest('.acw') || $('#pick'), dw = $('#drop').closest('.acw') || $('#drop'), gd = $('#gDrop');
@@ -39,7 +39,31 @@
   }
   var H = $('#routeH'); if (H) H.textContent = '📍 Apa yang BOSS perlukan?';
   var V = d.createElement('button'); V.id = 'tmV'; V.type = 'button'; V.setAttribute('aria-label', 'Buka peta'); $('#mapWrap').appendChild(V); V.onclick = function () { var k = kurang(); if (k) buka(k); else fs(true); };
-  $('#bP2').textContent = '📍 Ubah ambil'; $('#bD2').textContent = '🏁 Ubah hantar';
+  $('#bP2').textContent = 'Gerak pin Ambil'; $('#bD2').textContent = 'Gerak pin Hantar';
+  /* ⌖ Fokus semula: kedua-dua pin muat dalam ruang kosong antara butang atas dan panel bawah. Muncul hanya bila peta sudah lari daripada pin. */
+  var FK = d.createElement('button'); FK.type = 'button'; FK.id = 'tmF'; FK.hidden = true; FK.textContent = '⌖ Fokus semula'; $('#mapWrap').appendChild(FK);
+  var pts = function () { return [S.pick, S.drop].filter(Boolean); }, bawah = function () { return $('.fsbar').offsetHeight + 24; };
+  function fokus() { var L0 = pts(); if (!L0.length) return $('#bL').click(); if (L0.length < 2) return map.setView(L0[0], 16); map.fitBounds(L.latLngBounds(L0), { paddingTopLeft: [44, 100], paddingBottomRight: [44, bawah() + 56], maxZoom: 17 }); }
+  function fkSemak() {
+    var on = $('#mapWrap').classList.contains('fs'), L0 = pts(), z = map.getSize(), q = L0.map(function (x) { return map.latLngToContainerPoint(x); });
+    var luar = q.some(function (c) { return c.x < 16 || c.x > z.x - 16 || c.y < 56 || c.y > z.y - bawah(); }), kecil = q.length === 2 && map.getZoom() < 15 && q[0].distanceTo(q[1]) < 60;
+    FK.hidden = !(on && L0.length && (luar || kecil)); FK.style.bottom = (bawah() + 8) + 'px';
+  }
+  FK.onclick = function (e) { e.stopPropagation(); fokus(); }; map.on('moveend zoomend resize', fkSemak); new MutationObserver(function () { setTimeout(fkSemak, 350); }).observe($('#mapWrap'), { attributes: true, attributeFilter: ['class'] });
+  /* 🇲🇾 Pagar peta: pin tersilap tekan tidak boleh melompat ke luar Malaysia; bila peta terlalu jauh, tekanan pertama hanya mendekatkan peta. */
+  var KW = [[[1.15, 99.5], [6.8, 104.65]], [[0.8, 109.4], [7.5, 119.4]]].map(function (b) { return L.latLngBounds(b); }), lama = null;
+  var dalam = function (ll) { return KW.some(function (b) { return b.contains(ll); }); }, kata = function (a) { if (g.MRPro && MRPro.toast) MRPro.toast(a[Math.floor(Math.random() * a.length)]); };
+  map.options.maxBoundsViscosity = 1; map.setMaxBounds([[-0.5, 98.2], [8.8, 120.5]]); map.setMinZoom(6);
+  var UD = d.createElement('button'); UD.type = 'button'; UD.id = 'tmU'; UD.hidden = true; UD.textContent = '↩ Undur'; $('#mapWrap').appendChild(UD);
+  function tahan(w, ll, seret) {   // true = jangan gerakkan pin
+    if (!dalam(ll)) { kata(['Tempat itu di luar Malaysia 🤍 Pin kekal di tempat asal.', 'Tertekan jauh ya? Tidak apa 🤍 Pin tidak berubah.']); return true; }
+    if (map.getZoom() < 13) { kata(['Peta masih jauh. Kami dekatkan dahulu, kemudian ' + (seret ? 'seret' : 'tekan') + ' sekali lagi 🤍', 'Dekat sikit supaya tepat 🤍 ' + (seret ? 'Seret' : 'Tekan') + ' sekali lagi di tempatnya.']); map.setView(ll, map.getZoom() < 9 ? 11 : 15); return true; }
+    var o = S[w === 'pick' ? 'drop' : 'pick']; if (o && map.distance(o, ll) > 250e3) { kata(['Kedua-dua tempat terlalu jauh, melebihi 250 km 🤍 Pilih yang lebih dekat ya.']); return true; }
+    lama = S[w] ? { w: w, ll: S[w], t: $('#' + w).value } : null; setTimeout(udSemak, 0); return false;
+  }
+  function udSemak() { UD.hidden = !(peta && lama); UD.style.bottom = ($('.fsbar').offsetHeight + 32) + 'px'; }
+  UD.onclick = function (e) { e.stopPropagation(); if (!lama) return; var x = lama; lama = null; peta = x.w; setPoint(x.w, x.ll, x.t, { tap: true }); map.panTo(x.ll); udSemak(); if (/^Memuat/.test(x.t)) reverse(x.ll).then(function (n) { if (S[x.w] === x.ll) $('#' + x.w).value = n; }); };
+  var QM = d.createElement('div'); QM.id = 'tmQ'; QM.setAttribute('role', 'status'); $('.fsbar').insertBefore(QM, $('.fsbar').firstChild);
   var ok = d.createElement('button'); ok.id = 'tmOk'; ok.type = 'button'; ok.className = 'tm-b'; $('.fsbar').appendChild(ok); ok.onclick = function () { tutupPeta(); };
 
   /* ---------- Helaian pilih tempat ---------- */
@@ -60,15 +84,22 @@
   new MutationObserver(function () { sh.querySelector('.tmE').textContent = $('#err').textContent; }).observe($('#err'), { childList: true, characterData: true, subtree: true });
 
   /* ---------- Tunjuk di peta ---------- */
-  function mulaPeta(w) { peta = w; $('#mapWrap').classList.add('tm-p'); fsAsal(true); pinArm = true; setMode(w); pinLock(); petaAyat(false); var o = S[w] || S.pick || S.drop; if (o) setTimeout(function () { map.setView(o, Math.max(map.getZoom(), 15)); }, 120); }
-  function petaAyat(ada) { $('.fsHint').textContent = ada ? 'Betul tempat ini? Tekan tempat lain atau seret pin untuk ubah' : 'Tekan pada peta: ' + AY[peta].p; ok.disabled = !ada; ok.textContent = ada ? '✓ Guna tempat ini' : 'Pilih tempat di peta dahulu'; }
-  function tutupPeta(balik) { if (!peta) return; peta = null; pinArm = false; pinLock(); $('#mapWrap').classList.remove('tm-p'); $('.fsHint').textContent = 'Nak ubah? Pilih yang mana'; fsAsal(false); if (!balik) { try { if (history.state && history.state.mrkTp) history.back(); } catch (e) {} } lukis(); setTimeout(function () { gd2.scrollIntoView({ block: 'center' }); }, 60); lanjut(); }
+  function mulaPeta(w) { peta = w; $('#mapWrap').classList.add('tm-p'); fsAsal(true); pinArm = true; setMode(w); pinLock(); petaAyat(!!S[w]); var o = S[w] || S.pick || S.drop; if (o) setTimeout(function () { map.setView(o, Math.max(map.getZoom(), 15)); }, 120); }
+  function petaAyat(ada) {
+    var w = peta === 'pick' ? 'pin AMBIL (hijau)' : 'pin HANTAR (merah)'; QM.textContent = ada ? 'Tekan peta atau seret untuk gerakkan ' + w : 'Tekan pada peta: ' + AY[peta].p;
+    ok.disabled = !ada; ok.textContent = !ada ? 'Pilih tempat di peta dahulu' : S.pick && S.drop ? '✓ Siap, guna kedua-dua tempat' : '✓ Guna tempat ini';
+    $('#bP2').setAttribute('aria-pressed', peta === 'pick'); $('#bD2').setAttribute('aria-pressed', peta === 'drop');
+    ['pick', 'drop'].forEach(function (k) { var m = markers[k]; if (!m || m._tm) return; m._tm = 1; m.on('dragstart', function () { if (peta) { peta = k; setMode(k); petaAyat(true); } }); });   // seret mana-mana pin: butangnya terus aktif
+  }
+  function tukarPin(w) { if (!peta) { try { history.pushState({ mrkTp: 1 }, ''); } catch (e) {} return mulaPeta(w); } peta = w; pinArm = true; setMode(w); pinLock(); petaAyat(!!S[w]); if (S[w]) map.panTo(S[w]); }
+  function tutupPeta(balik) { if (!peta) return; peta = null; lama = null; udSemak(); pinArm = false; pinLock(); $('#mapWrap').classList.remove('tm-p'); $('#bP2').removeAttribute('aria-pressed'); $('#bD2').removeAttribute('aria-pressed'); $('.fsHint').textContent = 'Nak ubah? Pilih yang mana'; fsAsal(false); if (!balik) { try { if (history.state && history.state.mrkTp) history.back(); } catch (e) {} } lukis(); setTimeout(function () { gd2.scrollIntoView({ block: 'center' }); }, 60); lanjut(); }
   function lanjut() { var k = kurang(); if (k) setTimeout(function () { if (sh.hidden && !peta && kurang() === k) buka(k); }, 420); }
   var plAsal = pinLocked; pinLocked = function () { return !peta && plAsal(); };   /* semasa memilih, pin bebas ditekan & diseret sehingga "Guna tempat ini" */
   var fsAsal = fs; fs = function (on) { if (!on && peta) return tutupPeta(); fsAsal(on); if (on) $('.fsHint').textContent = 'Nak ubah? Pilih yang mana'; };
-  $('#bP2').onclick = function () { try { history.pushState({ mrkTp: 1 }, ''); } catch (e) {} mulaPeta('pick'); }; $('#bD2').onclick = function () { try { history.pushState({ mrkTp: 1 }, ''); } catch (e) {} mulaPeta('drop'); };
+  $('#bP2').onclick = function () { tukarPin('pick'); }; $('#bD2').onclick = function () { tukarPin('drop'); };
 
-  var spAsal = setPoint; setPoint = function (w) {
+  var spAsal = setPoint; setPoint = function (w, ll) {
+    if (ll && !dalam(ll)) { kata(['Tempat itu di luar Malaysia 🤍 Cuba pilih tempat lain ya.']); return; }
     var r = spAsal.apply(this, arguments);
     if (peta) { if (w === peta) { pinArm = true; setMode(w); pinLock(); petaAyat(true); } } else if (!sh.hidden && w === kini) { setTimeout(function () { tutup(); lanjut(); }, 140); }
     lukis(); return r;
@@ -112,5 +143,5 @@
   /* butang terapung lain tidak menutup harga & Seterusnya semasa pelanggan sedang mengisi */
   if (g.IntersectionObserver) new IntersectionObserver(function (e) { d.body.classList.toggle('tm-l', e[0].isIntersecting || S.step > 0); }, { rootMargin: '0px 0px -25% 0px' }).observe(card.closest('section') || card);
   g.RKTabSame = function () { try { if (S.step !== 0) show(0); } catch (e) {} (H || card).scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  g.MRKTempah = { buka: buka, tutup: tutup, kini: function () { return kini; } };
+  g.MRKTempah = { buka: buka, tutup: tutup, kini: function () { return kini; }, tahan: tahan };
 })(window, document);

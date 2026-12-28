@@ -554,11 +554,12 @@ function setPoint(which,latlng,label,opt){
   else{
     const m=L.marker(latlng,{icon:mkIcon(which==='pick'?'#10b981':'#D3122A'),draggable:true}).addTo(map);
     m.on('dragend',async()=>{
-      const p=m.getLatLng(); S[which]=[p.lat,p.lng]; S.noFit=true;
+      const p=m.getLatLng(), ll=[p.lat,p.lng]; if(window.MRKTempah&&MRKTempah.tahan(which,ll,true)){ m.setLatLng(S[which]); return }
+      S[which]=ll; S.noFit=true;
       $('#'+which).value='Memuatkan alamat...';
       route();                                   // jarak + harga dikira semula
       pinArm=false; pinLock();                   // pin lekat semula
-      $('#'+which).value=await reverse(S[which]); // nama lokasi auto
+      const nm=await reverse(ll); if(S[which]===ll) $('#'+which).value=nm; // nama lokasi auto (abaikan jika pin sudah berubah)
     });
     markers[which]=m;
   }
@@ -574,11 +575,11 @@ function fit(){
   else map.setView(pts[0],Math.max(map.getZoom(),15));
 }
 map.on('click',async e=>{
-  if(pinLocked()){ if(window.MRPro&&MRPro.toast) MRPro.toast(Math.random()<.5?'📌 Pin dah lekat 🤍 Nak ubah? Tekan Ubah ambil atau Ubah hantar dahulu.':'📌 Jangan risau, pin kekal di situ. Tekan Ubah ambil atau Ubah hantar kalau nak tukar 🤍'); return }
+  if(pinLocked()){ if(window.MRPro&&MRPro.toast) MRPro.toast(Math.random()<.5?'📌 Pin dah lekat 🤍 Nak ubah? Tekan Gerak pin Ambil atau Gerak pin Hantar dahulu.':'📌 Jangan risau, pin kekal di situ. Tekan Gerak pin Ambil atau Gerak pin Hantar kalau nak tukar 🤍'); return }
+  const w=S.mode, ll=[e.latlng.lat,e.latlng.lng]; if(window.MRKTempah&&MRKTempah.tahan(w,ll)) return;
   pinArm=false;
-  const w=S.mode, ll=[e.latlng.lat,e.latlng.lng];
   setPoint(w,ll,'Memuatkan alamat...',{tap:true});
-  $('#'+w).value = await reverse(ll);
+  const nm=await reverse(ll); if(S[w]===ll) $('#'+w).value=nm;
 });
 const _nc={}, _sleep=ms=>new Promise(r=>setTimeout(r,ms)); let _nlast=0;
 async function nomi(url,key){            // cache + jarak minimum 1.1s antara permintaan
@@ -1300,7 +1301,7 @@ show(0); price(); autoDetect();
 try{ const last=localStorage.getItem('rkb-last');
   if(last&&RKB.ok) RKB.db.ref('orders/'+last+'/status').once('value').then(v=>{const st=v.val(); if(st&&st!=='selesai'&&st!=='batal') $('#install').insertAdjacentHTML('beforebegin',`<a href="customer-track.html?id=${last}" style="display:block;margin:14px 18px 0;background:#0b2a4a;border:1px solid #3b82f6;border-radius:16px;padding:12px 14px;color:#93c5fd;font-weight:800;text-decoration:none;text-align:center">📡 Order aktif anda: ${st} · tekan untuk jejak</a>`)}).catch(()=>{}) }catch(_){}
 </script>
-<script src="mrk-tempah.js?v=1"></script>
+<script src="mrk-tempah.js?v=2"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=81"></script>
 <style>
