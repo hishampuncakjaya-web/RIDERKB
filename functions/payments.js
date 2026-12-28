@@ -165,7 +165,7 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
   }
 
   /* ---------- Bayaran lewat / berganda (wang diterima tetapi pesanan tidak boleh diteruskan) ---------- */
-  const LATE_TXT = { paid_after_cancel: 'Dibayar selepas pesanan dibatalkan', double_payment: 'Bayaran berganda (pesanan sudah dibayar)', order_missing: 'Pesanan tidak ditemui' };
+  const LATE_TXT = { paid_after_cancel: 'Dibayar selepas pesanan dibatalkan', double_payment: 'Bayaran berganda (pesanan sudah dibayar)', order_missing: 'Pesanan tidak ditemui', cancelled_after_paid: 'Pesanan dibatalkan selepas dibayar', rejected_after_paid: 'Kedai menolak pesanan yang sudah dibayar' };
   /** null = bayaran sah untuk pesanan ini; selain itu sebab wang perlu dipulangkan. */
   function lateReason(o, out, payId) {
     if (!o) return 'order_missing';
@@ -176,15 +176,57 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
   }
   async function flagRefund(payId, p, path, o, reason) {
     const at = Date.now(), amount = p.amountSen / 100;
-    await db.ref('payments/' + payId + '/refund').set({ state: 'needed', reason, amountSen: p.amountSen, at });
+    if (!/^man_/.test(payId)) await db.ref('payments/' + payId + '/refund').set({ state: 'needed', reason, amountSen: p.amountSen, at });
     await db.ref('refundQueue/' + payId).set({ state: 'needed', reason, amountSen: p.amountSen, orderId: p.orderId || null, ref: (o && o.ref) || null, uid: p.uid, purpose: p.purpose, vendorUid: p.vendorUid || null, at });
     if (o) await db.ref(path + '/lateRefund').set({ payId, amount, state: 'needed', reason, at });
     const cust = (await db.ref('customers/' + p.uid).once('value')).val() || {};
     await db.ref('reports').push({ type: 'refund', from: 'Sistem bayaran', name: cust.name || '', phone: cust.phone || '', ref: (o && o.ref) || p.orderId || '', orderId: p.orderId || null, payId, t: at,
-      msg: '💸 ' + LATE_TXT[reason] + ': RM' + amount.toFixed(2) + ' diterima melalui Billplz. Pulangkan kepada pelanggan dan rekod di Admin Kewangan › Bayaran Perlu Dipulangkan.' });
+      msg: '💸 ' + LATE_TXT[reason] + ': RM' + amount.toFixed(2) + ' diterima' + (/^man_/.test(payId) ? ' (Transfer/QR)' : ' melalui Billplz') + '. Pulangkan kepada pelanggan dan rekod di Admin Kewangan › Bayaran Perlu Dipulangkan.' });
     console.warn('Bayaran perlu dipulangkan', payId, reason);
     if (secrets.notisRefund) await Promise.resolve().then(() => secrets.notisRefund(payId, (o && o.ref) || p.orderId || payId)).catch(() => {});   // notis Admin sahaja
   }
+  /** Pesanan SUDAH dibayar tetapi dibatalkan / ditolak → masuk senarai "Perlu Dipulangkan" SEKALI sahaja. Tiada wang bergerak di sini:
+      Admin memulangkan dan merekod rujukan bank. Dikecualikan (sudah pulang sendiri): kredit, E-baucar dan Tolong Belikan bayar dahulu. */
+  api.semakPulang = async (orderId, vendorUid) => {
+    const path = vendorUid ? 'vorders/' + vendorUid + '/' + orderId : 'orders/' + orderId;
+    const o = (await db.ref(path).once('value')).val();
+    if (!o || !['batal', 'ditolak'].includes(o.status) || o.paymentStatus !== 'paid' || o.pay === 'cash') return { perlu: false };
+    if (!vendorUid && o.marketplace && o.marketplace.vendorUid) return api.semakPulang(o.marketplace.oid || orderId, o.marketplace.vendorUid);   // wang direkod pada pesanan kedai
+    const st = String((o.payment && o.payment.status) || '');
+    if (['verified_kredit', 'verified_ebaucar'].includes(st) || (o.tb && o.tb.prepaid)) return { perlu: false, reason: 'pulang-sendiri' };
+    let key, p;
+    if (o.paymentId) {
+      key = String(o.paymentId); p = (await db.ref('payments/' + key).once('value')).val();
+      if (!p || p.refund) return { perlu: false, reason: p ? 'sudah' : 'tiada-rekod' };
+    } else {
+      if (st !== 'verified_manual') return { perlu: false, reason: 'tiada-rekod' };
+      key = 'man_' + orderId; p = { amountSen: Math.round(Number(o.payment.amountDue) * 100), orderId, uid: o.customerUid || null, purpose: vendorUid ? 'marketplace' : 'order', vendorUid: vendorUid || null };
+    }
+    if (!(p.amountSen > 0)) return { perlu: false, reason: 'tiada-rekod' };
+    const reason = o.status === 'ditolak' ? 'rejected_after_paid' : 'cancelled_after_paid';
+    let baru = false;
+    await tx(db.ref('refundQueue/' + key), (cur) => { baru = false; if (cur !== null && cur.purpose) return; baru = true;   // tanpa 'purpose' = percubaan terganggu → siapkan
+      return { state: 'needed', reason, amountSen: p.amountSen, orderId, at: Date.now() }; });
+    if (!baru) return { perlu: false, reason: 'sudah' };
+    await L.postEntry(db, L.entryId(key, 'refund_due'), { orderId, kind: 'refund_due', account: 'platform', amountSen: -p.amountSen, status: 'recorded', note: 'Perlu dipulangkan kepada pelanggan (' + reason + ')' });
+    await flagRefund(key, p, path, o, reason);
+    return { perlu: true, key, rm: p.amountSen / 100 };
+  };
+  /** Cron: tangkap pembatalan yang terlepas. Hanya kes SELEPAS sapuan pertama; kes lama tidak disentuh (perlu semakan & kelulusan Pengasas). */
+  api.sapuPulang = async (now) => {
+    let mula = 0;
+    await tx(db.ref('penjaga/pulangMula'), (c) => { mula = Number(c) || now; return mula; });
+    const [os, vs] = await Promise.all(['orders', 'vorders'].map(async (p) => (await db.ref(p).once('value')).val() || {}));
+    let n = 0;
+    const satu = async (id, o, v) => {
+      if (!o || o.paymentStatus !== 'paid' || !['batal', 'ditolak'].includes(o.status)) return;
+      const t = o.t || {}; if (Math.max(+t.batal || 0, +t.ditolak || 0, +o.cancelledAt || 0) < mula) return;
+      try { if ((await api.semakPulang(id, v)).perlu) n++; } catch (e) { console.error('sapuPulang', id, e.message); }
+    };
+    for (const [id, o] of Object.entries(os)) await satu(id, o, null);
+    for (const [v, l] of Object.entries(vs)) for (const [id, o] of Object.entries(l || {})) await satu(id, o, v);
+    return { n };
+  };
   async function dropOpen(orderId, payId) {
     if (!orderId) return;
     await tx(db.ref('payOpen/' + orderId), (cur) => { if (cur === null || cur.payId === payId) return null; return; });
@@ -246,14 +288,16 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
   api.adminPaymentRefund = async (req) => {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
     const d = req.data || {}, payId = String(d.payId || ''), reference = String(d.reference || '').trim().slice(0, 60);
-    if (!/^pay_[A-Za-z0-9]{6,40}$/.test(payId)) throw new HttpsError('invalid-argument', 'ID bayaran tidak sah.');
+    const man = /^man_[A-Za-z0-9_-]{1,120}$/.test(payId);   // Transfer/QR: tiada rekod payments/, rekod penuh pada refundQueue
+    if (!man && !/^pay_[A-Za-z0-9]{6,40}$/.test(payId)) throw new HttpsError('invalid-argument', 'ID bayaran tidak sah.');
     if (reference.length < 4) throw new HttpsError('invalid-argument', 'Masukkan no. rujukan pindahan bank pemulangan.');
-    const p = (await db.ref('payments/' + payId).once('value')).val();
-    if (!p || !p.refund) throw new HttpsError('not-found', 'Bayaran ini tidak memerlukan pemulangan.');
+    const p = (await db.ref((man ? 'refundQueue/' : 'payments/') + payId).once('value')).val();
+    if (!p || !(man || p.refund)) throw new HttpsError('not-found', 'Bayaran ini tidak memerlukan pemulangan.');
     const sen = Math.round(Number(d.amount) * 100);
     if (!(sen > 0 && sen <= p.amountSen)) throw new HttpsError('invalid-argument', 'Amaun pemulangan mesti antara RM0.01 dan RM' + (p.amountSen / 100).toFixed(2) + '.');
     let ok = false; const at = Date.now();
-    await tx(db.ref('payments/' + payId), (cur) => {
+    if (man) await tx(db.ref('refundQueue/' + payId), (cur) => { ok = false; if (cur === null) return null; if (cur.state !== 'needed') return; ok = true; return Object.assign({}, cur, { state: 'done', refundedSen: sen, reference, by: req.auth.uid, doneAt: at }); });
+    else await tx(db.ref('payments/' + payId), (cur) => {
       if (cur === null) return null; if (!cur.refund || cur.refund.state !== 'needed') return;
       cur.status = 'refunded'; cur.refund = Object.assign({}, cur.refund, { state: 'done', refundedSen: sen, reference, by: req.auth.uid, doneAt: at }); ok = true; return cur;
     });

@@ -89,7 +89,7 @@ html body #locLock.unsaved{color:#b45309!important;font-weight:800}
 html body .v-esc{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff8e1;border:1.5px solid #f5b400;color:#3d2c00!important;font-size:13px;font-weight:700;line-height:1.45}
 html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!important}
 </style>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-jana-tip.js?v=3" defer></script><script src="mrk-install.js?v=7" defer></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-info.js?v=3" defer></script><script src="mrk-jana-tip.js?v=3" defer></script><script src="mrk-install.js?v=7" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=23">
 <link rel="stylesheet" href="mrk-kemas.css?v=1">
 <style>html body.lc-on:not(#_x) header.hd:not(#_y) a.hbtn.vq:not(#_r):not(#_z){display:none!important}</style>
@@ -1015,8 +1015,8 @@ function paintSales(){
   const cnt={};ORDERS.forEach(o=>{if(o.status==='selesai'&&doneAt(o)>=t0-29*864e5)Object.values(o.items||{}).forEach(i=>{cnt[i.n]=(cnt[i.n]||0)+(+i.q||0)})});
   const tp=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
   $('#top').innerHTML=tp.length?tp.map(([n,q],i)=>`<div class="row"><span>${i+1}. ${esc(n)}</span><span>${esc(q)} unit</span></div>`).join(''):'<div class="mut">Belum ada data.</div>';
-  const P=Object.values(payouts).sort((a,b)=>b.t-a.t),last=P.length?Math.max(...P.map(p=>+p.upto||0)):0,un=calc(ORDERS,last,Infinity);
-  $('#pay').innerHTML=`<div class="row"><span>Belum dibayar kepada anda</span><span>${rm(un.net)}</span></div><div class="mut" style="margin:4px 0 8px">${un.n} order selesai selepas bayaran terakhir. Pasukan MYRIDERKU akan merekod bayaran.</div>`+(P.length?P.slice(0,10).map(p=>`<div class="row"><span>${esc(new Date(p.t).toLocaleDateString('ms-MY'))}${p.note?' · '+esc(p.note):''}</span><span>${rm(p.amt)}</span></div>`).join(''):'<div class="mut">Belum ada rekod bayaran.</div>');
+  const P=Object.values(payouts).sort((a,b)=>b.t-a.t),last=P.length?Math.max(...P.map(p=>+p.upto||0)):0,un=MRKBakiKedai.kira(ORDERS,last);
+  $('#pay').innerHTML=(un.n?`<div class="row"><span>Menunggu bayaran bank</span><span>${rm(un.net)}</span></div><div class="mut" style="margin:4px 0 8px">${un.n} jualan. Pasukan MYRIDERKU akan membayar dan merekodnya di sini.</div>`:'')+(un.tunggu>0?`<div class="row"><span>Dalam perjalanan ke wallet kedai</span><span>${rm(un.tunggu)}</span></div>`:'')+'<div class="mut" style="margin:4px 0 8px">Jualan online dan tunai yang dihantar Rider masuk ke wallet kedai. Tunai Ambil Sendiri terus di tangan anda 🤍</div>'+(P.length?P.slice(0,10).map(p=>`<div class="row"><span>${esc(new Date(p.t).toLocaleDateString('ms-MY'))}${p.note?' · '+esc(p.note):''}</span><span>${rm(p.amt)}</span></div>`).join(''):'<div class="mut">Belum ada rekod bayaran.</div>');
 }
 function paintMore(){
   try{ if(window.MRKWaktu&&!paintMore._wt){ paintMore._wt=1; MRKWaktu.editor($('#wtBox')); } }catch(_){}   /* ⏰ Waktu Berniaga & Cuti */
@@ -1090,7 +1090,7 @@ function imgNudge(){ const el=document.getElementById('imgNudge'); if(!el) retur
 <script src="mrk-main-pintu.js?v=2"></script>
 <script src="mrk-percaya.js?v=8" defer></script>
 <script src="mrk-foto.js?v=4"></script><script>window.MRKFoto&&MRKFoto.app('vendor')</script>
-<script src="mrk-pos.js?v=1"></script><script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-vendor.js?v=4"></script>
+<script src="mrk-baki-kedai.js?v=1"></script><script src="mrk-pos.js?v=1"></script><script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-vendor.js?v=4"></script>
 <script src="mrk-sambut.js?v=1"></script>
 <script src="mrk-solat.js?v=8" defer></script><script src="mrk-semangat.js?v=1" defer></script><script src="mrk-lembut.js?v=10"></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-tanyakedai.js?v=7" defer></script>
 <script src="mrk-qrjemput.js?v=10" defer></script>

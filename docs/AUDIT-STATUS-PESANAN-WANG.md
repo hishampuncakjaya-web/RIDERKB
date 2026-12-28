@@ -50,7 +50,21 @@ Lajur "Bukti": **Emulator** = berlaku apabila fungsi sebenar dijalankan. **Kod**
 
 Penjaga Tersekat boleh mengesan kunci wallet M4 selepas pesanan ditutup, tetapi tidak melepaskannya.
 
-## 4. Cadangan pembaikan (belum dibuat, perlu kelulusan)
+## 4. Cadangan pembaikan
+
+**Status 28 Dis 2026: M1, M2, M3 dan M4 sudah dibina dan lulus ujian emulator di cawangan kerja. BELUM masuk LIVE.** M5–M9 belum dibuat.
+
+| Kod | Apa yang dibina | Fail |
+|---|---|---|
+| M1 | Pesanan berbayar yang batal/ditolak masuk "Bayaran perlu dipulangkan" sekali sahaja (Transfer/QR dan FPX). Kredit, E-baucar dan Tolong Belikan dikecualikan kerana pulang sendiri. Sapuan harian menangkap yang terlepas | `payments.js` semakPulang, sapuPulang |
+| M2 | Online belum bayar tidak lagi dikira tunai. Pesanan ditandakan, Admin diberitahu, dan upah masuk selepas bayaran sah | `settle.js`, `penjaga.js` |
+| M3 | Hanya jualan yang tiada laluan wallet dikira "belum dibayar". Admin dan Vendor guna kiraan yang sama | `mrk-baki-kedai.js` |
+| M4 | Tugas Rider, tukar status dan padam melalui server: baki dikunci/dilepaskan, komisen dikira sekali, pemulangan dibuat dan tindakan diaudit | `adminpesanan.js`, `admin.html` |
+| **M10** (ditemui semasa membina) | TINGGI. Pesanan kedai dibayar **online** dan dihantar Rider: Rider ditolak RM1.05 dan tidak dibayar upah RM3.95, kerana bayaran direkod pada pesanan kedai, bukan pesanan penghantaran. Dibaiki | `settle.js` settleDelivery |
+
+**Had:** Firebase Rules tidak diubah, jadi akaun Admin masih mempunyai kebenaran menulis terus ke `orders`. Paparan Admin baharu tidak lagi menggunakannya. Kes lama sebelum pembaikan tidak disentuh.
+
+Cadangan asal:
 
 Tiada cadangan di bawah mengubah kadar 79/19/2, harga atau markup.
 
@@ -68,6 +82,7 @@ Tiada cadangan di bawah mengubah kadar 79/19/2, harga atau markup.
 **Sudah dijalankan (emulator, bukan bukti LIVE):**
 - `functions/tests/audit-status-wang.semak.js`: 7 semakan betul, 10 menunjukkan masalah (M1–M5, sebahagian M6, dan M8).
 - `k1pay.test.js` 16/16 dan `audit-wang.test.js` 5/5.
+- Selepas pembaikan: `wang-selamat.test.js` (M1–M4 dan M10) lulus semua. `audit-status-wang.semak.js` kini menunjukkan 3 masalah yang tinggal (M5, M6, M8).
 
 **Perlu dijalankan selepas pembaikan:**
 1. Batal/tolak selepas bayar, bagi Transfer/QR, FPX, e-baucar dan kredit: masuk senarai tepat sekali.

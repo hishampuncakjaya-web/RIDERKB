@@ -20,7 +20,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', 
     const au = () => ({ currentUser: u, onAuthStateChanged: (f) => { setTimeout(() => f(u), 50); return () => {}; }, onIdTokenChanged() {}, setPersistence: () => Promise.resolve(), getRedirectResult: () => Promise.resolve({}), signOut() {} }); au.Auth = { Persistence: { LOCAL: 1 } };
     const fn = (n) => (d) => Promise.resolve({ data: n === 'adminListCustomers' ? [{ uid: 'C1', name: 'nama akaun lain', phone: '0100000001', email: 'pelanggan@contoh.my', status: 'active' }] : n === 'penjaga' && d && d.op === 'gantung' ? { list: [{ id: 'satu1', ref: 'RKB-UJI1', status: 'diterima', at: t, rm: 9, pay: 'cash', rider: 'rider ujian', kunci: 9, halang: null }] } : {} });
     const a = { auth: au, database: db, functions: () => ({ httpsCallable: fn }), name: 'x', options: {} }; window.firebase = { apps: [a], initializeApp: () => a, app: () => a, auth: au, database: db, functions: () => a.functions() };
-    let v; Object.defineProperty(window, 'MYRIDERKU_V81', { configurable: true, get: () => v, set: (x) => { v = x; if (x) { x.penjaga = (op, d) => fn('penjaga')(Object.assign({ op }, d)); x.adminListCustomers = () => fn('adminListCustomers')(); } } });
+    let v; Object.defineProperty(window, 'MYRIDERKU_V81', { configurable: true, get: () => v, set: (x) => { v = x; if (x) { x.penjaga = (op, d) => { if (['tugas', 'status', 'padam'].includes(op)) { (window.__p = window.__p || []).push(Object.assign({ op }, d)); return window.__tolak ? Promise.reject({ code: 'functions/failed-precondition', message: window.__tolak }) : Promise.resolve({ data: { ok: true, pulang: op === 'status' ? 5 : 0 } }); } return fn('penjaga')(Object.assign({ op }, d)); }; x.adminListCustomers = () => fn('adminListCustomers')(); } } });
   }, cfg || (adm && adm[1]));
   await p.goto('http://localhost:' + s.address().port + '/admin.html?tab=order&f=aktif', { waitUntil: 'load' }).catch(() => {});
   await p.waitForSelector('#tgBox [data-bt] .ssO', { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(800);
@@ -36,6 +36,16 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', 
   const D = await tx('#list [data-ok="dua22"]');
   ok('pesanan kedai: kedai, pemilik, akaun, barang, belum ada Rider, sudah dibayar', /KEDAI UJIAN/.test(D) && /PEMILIK UJIAN/.test(D) && /kedai@contoh\.my · Aktif/.test(D) && /2× Nasi/.test(D) && /BELUM ADA RIDER/.test(D) && /Sudah dibayar/.test(D), D.slice(0, 600));
   if (process.env.OUT) await p.screenshot({ path: process.env.OUT + '/s3.png' });
+  /* 🔒 Wang ikut status: tugas / status / padam melalui server, bukan tulisan terus */
+  const M = await p.evaluate(async () => {
+    const tidur = (n) => new Promise((r) => setTimeout(r, n)), T = [], K = '#list [data-ok="dua22"] '; window.prompt = () => 'uji batal'; window.confirm = () => true; window.__p = [];
+    const pilih = async (a, v) => { const e = document.querySelector(K + '[data-a="' + a + '"]'); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); await tidur(150); T.push((document.querySelector('#toast,.toast') || {}).textContent || ''); };
+    await pilih('assign', 'R1'); await pilih('status', 'batal'); document.querySelector(K + '[data-a="del"]').click(); await tidur(150);
+    window.__tolak = 'Bayaran pelanggan belum disahkan.'; await pilih('status', 'selesai');
+    return { p: window.__p, T, st: document.querySelector(K + '[data-a="status"]').value };
+  });
+  ok('tugas, status & padam dihantar ke server dengan ID pesanan', M.p.map((x) => x.op + ':' + x.orderId + ':' + (x.riderUid || x.ke || '')).join() === 'tugas:dua22:R1,status:dua22:batal,padam:dua22:,status:dua22:selesai' && M.p[1].sebab === 'uji batal', JSON.stringify(M));
+  ok('jika ditolak: sebab dipaparkan & pilihan kembali kepada status sebenar', /belum disahkan/.test(M.T[2]) && M.st === 'baru' && /Perlu Dipulangkan/.test(M.T[1]), JSON.stringify(M));
   ok('tulisan butang jelas (bukan putih atas putih)', await p.evaluate(() => [...document.querySelectorAll('.ssB')].every((e) => { const c = getComputedStyle(e); return c.color !== c.backgroundColor; })));
   for (const [k, n] of [['v', 'KEDAI UJIAN'], ['c', null]]) { await p.evaluate((x) => document.querySelector('#list [data-ok="dua22"] [data-ssk="' + x + '"]').click(), k); await p.waitForTimeout(400); ok('butang Akaun membuka profil: ' + k, await p.evaluate((x) => { const d = [...document.body.children].filter((e) => e.style.zIndex === '99999').pop(); const t = d && d.innerText.toUpperCase(); if (d) d.remove(); return !!t && (!x || t.includes(x)); }, n)); }
   await p.evaluate(() => { osShut(); }); await p.waitForTimeout(300); await p.evaluate(() => { document.querySelector('#vLiveList details[data-sv]').open = true; }); await p.waitForTimeout(400);

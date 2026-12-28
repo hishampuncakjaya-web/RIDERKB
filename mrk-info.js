@@ -40,8 +40,8 @@
     'a[href="admin-sokongan.html"].hbtn': ['Chat', 'Balas mesej pengguna yang menghubungi Admin dalam app.'],
     'a[href="admin-komuniti.html"].hbtn': ['Komuniti', 'Pantau dan sederhanakan hantaran komuniti.'],
     'a[href="admin-ai.html"].hbtn': ['AI & Prestasi', 'Tetapan pembantu AI dan mata prestasi Rider.'],
-    '[data-a="assign"]': ['Tugaskan rider', 'Pilih Rider untuk pesanan ini. Status bertukar kepada "diterima" dan Rider dimaklumkan.'],
-    '[data-a="status"]': ['Tukar status', 'Ubah status pesanan secara manual. Gunakan hanya jika perlu (contohnya Rider terlupa tekan selesai).'],
+    '[data-a="assign"]': ['Tugaskan rider', 'Pilih Rider untuk pesanan ini. Status bertukar kepada "diterima", baki Rider dikunci untuk pesanan tunai dan Rider dimaklumkan.'],
+    '[data-a="status"]': ['Tukar status', 'Untuk keadaan tertentu sahaja, contohnya Rider terlupa tekan selesai. Wallet dan baki dikunci dikemas kini sendiri mengikut status.'],
     '[data-a="del"]': ['Padam', 'Padam pesanan selamanya. Gunakan hanya untuk pesanan ujian / palsu. Untuk pesanan sebenar, tukar status kepada batal.'],
     '#csv': ['Eksport CSV', 'Muat turun senarai pesanan sebagai fail Excel/CSV.']
   };

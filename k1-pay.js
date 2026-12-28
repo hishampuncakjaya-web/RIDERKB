@@ -56,7 +56,7 @@
       if (!d.payment) { box.innerHTML = ''; return; }
       if (lr) {
         box.innerHTML = '<div class="k1p"><h3>' + (lr.state === 'done' ? '✅ Wang telah dipulangkan' : '💸 Bayaran akan dipulangkan') + '</h3>' +
-          '<div>Pesanan <b class="ref">#' + esc(ref) + '</b> ' + (lr.reason === 'double_payment' ? 'sudah dibayar sebelum ini, jadi bayaran kedua anda' : 'telah dibatalkan sebelum bayaran anda diterima, jadi bayaran') + ' sebanyak <b>' + esc(rm(lr.state === 'done' && lr.refunded ? lr.refunded : lr.amount)) + '</b> ' +
+          '<div>Pesanan <b class="ref">#' + esc(ref) + '</b> ' + (lr.reason === 'double_payment' ? 'sudah dibayar sebelum ini, jadi bayaran kedua anda' : (/^(cancelled|rejected)_after_paid$/.test(lr.reason) ? (lr.reason === 'rejected_after_paid' ? 'tidak dapat disediakan oleh kedai, jadi bayaran' : 'telah dibatalkan, jadi bayaran') : 'telah dibatalkan sebelum bayaran anda diterima, jadi bayaran')) + ' sebanyak <b>' + esc(rm(lr.state === 'done' && lr.refunded ? lr.refunded : lr.amount)) + '</b> ' +
           (lr.state === 'done' ? 'telah dipulangkan oleh MYRIDERKU ke akaun anda.' : 'akan dipulangkan oleh Pasukan MYRIDERKU. Anda tidak perlu buat apa-apa — Pasukan MYRIDERKU akan menghubungi anda jika perlu.') + '</div></div>';
         stop(); return;
       }

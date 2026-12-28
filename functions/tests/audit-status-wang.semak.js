@@ -20,7 +20,7 @@ const siap = async (id) => { await call('riderUpdateOrderStatus', 'R1', { orderI
 const reset = async (o, v) => { await db.ref().set({ settings: { finance: { formulaStart: 1, autoApplyWallet: true } }, customers: { C1: { name: 'Uji' } }, riders: { R1: { approved: true, online: true, t: now, wallet: 100, walletReserved: 0, name: 'Uji' } }, vendors: { VENDOR1: { approved: true, shop: 'Uji', wallet: 0 } }, vshops: { VENDOR1: { name: 'Uji', lat: 6.1, lng: 102.2, open: true } }, orders: o || null, vorders: v ? { VENDOR1: v } : null }); };
 const vo = (x) => ({ ref: 'KDI', createdAt: now, customerUid: 'C1', vendorUid: 'VENDOR1', name: 'Uji', status: 'baru', items: { i0: { n: 'Nasi', q: 1, p: 10, cp: 11 } }, sub: 10, markup: 1, total: 11, delivery: false, escrow: 1, formula: fin.FORMULA_VERSION, ...x });
 /* sama seperti vUnpaid dalam admin.html */
-const belumBayar = async () => Object.values((await val('vorders/VENDOR1')) || {}).filter((o) => o.status === 'selesai').reduce((a, o) => a + o.sub, 0);
+const belumBayar = async () => require('../../mrk-baki-kedai.js').kira(Object.values((await val('vorders/VENDOR1')) || {}), 0).net;   // kiraan sebenar admin.html & vendor.html
 
 (async () => {
   /* 1-3 */
@@ -51,8 +51,8 @@ const belumBayar = async () => Object.values((await val('vorders/VENDOR1')) || {
   const O = await call('adminOverview', 'A', {}, ADMIN), rf = O.actions.find((z) => z.k === 'refund');
   for (const [id, p] of [['order_bayar', 'orders/order_bayar'], ['vorder_bayar', 'vorders/VENDOR1/vorder_bayar']]) { const o = await val(p); l = await led(id); say(!!(await val('refundQueue')), (id === 'order_bayar' ? 'Pelanggan batal' : 'Kedai tolak') + ' SELEPAS bayaran disahkan: masuk senarai pulang wang?', 'status=' + o.status + ', paymentStatus=' + o.paymentStatus + ', ledger: ' + l.map((e) => e.kind + ' ' + e.amountSen).join(',') + '; Perlu Dipulangkan=' + (rf ? rf.n : 0)); }
   /* Admin tukar status terus */
-  for (const st of ['selesai', 'batal']) { await reset({ order_adm: del({ ...cash, ...terima }) }); await db.ref('riders/R1/walletReserved').set(5); await db.ref('orders/order_adm').update({ status: st, ['t/' + st]: now });
-    w = await val('riders/R1'); l = await led('order_adm'); say(st === 'selesai' ? l.length > 0 && !w.walletReserved : !w.walletReserved, 'Admin tukar status → ' + st + ' dari admin.html', 'ledger ' + l.length + ' entri; wallet Rider masih dikunci RM' + w.walletReserved); }
+  for (const st of ['selesai', 'batal']) { await reset({ order_adm: del({ ...cash, ...terima }) }); await db.ref('riders/R1/walletReserved').set(5); await db.ref('orders/order_adm').update({ walletReservedBy: 'R1', walletReservedAmount: 5, need: 5 }); await call('penjaga', 'A', { op: 'status', orderId: 'order_adm', ke: st, sebab: 'uji audit' }, ADMIN);
+    w = await val('riders/R1'); l = await led('order_adm'); say(st === 'selesai' ? l.length > 0 && !w.walletReserved : !w.walletReserved, 'Admin tukar status → ' + st + ' dari admin.html (melalui server)', 'ledger ' + l.length + ' entri; baki dikunci RM' + (w.walletReserved || 0)); }
   /* bayaran Vendor berganda */
   await reset(null, { vorder_on: vo({ pay: 'online', paymentStatus: 'paid', status: 'siap', chk: { i0: 1 } }) }); await call('updateVendorOrderStatus', 'VENDOR1', { orderId: 'vorder_on', action: 'complete' });
   w = await val('vendors/VENDOR1/wallet'); say(!(w > 0 && (await belumBayar()) > 0), 'Jualan online: wallet Vendor dikredit DAN Admin "Kira bayaran" masih kata belum dibayar', 'wallet RM' + w + ' + belum dibayar RM' + (await belumBayar()));

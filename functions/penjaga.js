@@ -3,7 +3,7 @@
      pengeluaran, bank, pengesahan identiti, bayaran dipulangkan, resit Transfer/QR, pesanan tergantung,
      tunai belum selesai, pesanan kedai tergantung, BAKI WALLET DIKUNCI TANPA PESANAN AKTIF (Rider/Vendor),
      ganjaran Affiliate menunggu, tuntutan lewat SLA.
-   Imbasan TIDAK menggerakkan wang, melepaskan kunci atau menukar status. Pengecualian: op 'tutup' (tutup.js), hanya atas arahan Admin.
+   Imbasan TIDAK menggerakkan wang, melepaskan kunci atau menukar status. Pengecualian: op 'tutup' (tutup.js) dan 'tugas'|'status'|'padam' (adminpesanan.js), hanya atas arahan Admin.
    Callable `penjaga`: Admin {op:'senarai'|'tunda'}; pengguna {op:'saya', role} (status permohonan sendiri).
    Cron `penjagaScan`: simpan ringkasan penjaga/snap, push Admin bila ada perkara kritikal baharu,
    maklumkan pengguna SEKALI bila permohonan mereka melepasi tempoh biasa. Suis: penjagaTersekat (lalai MATI). */
@@ -23,6 +23,7 @@ const RULES = {
   refund:  { h: 48, sev: 'crit', label: 'Bayaran dipulangkan belum diproses', href: 'admin-kewangan.html#rfCard' },
   proof:   { h: 0.5, sev: 'crit', label: 'Resit Transfer/QR belum disahkan', href: 'admin-kewangan.html#k1card' },
   order:   { h: 3, sev: 'crit', label: 'Pesanan tergantung (tiada kemas kini)', href: 'admin.html?tab=order' },
+  settle:  { h: 0, sev: 'crit', label: 'Pesanan online selesai tetapi bayaran belum disahkan (upah Rider belum masuk)', href: 'admin.html?tab=order' },
   cash:    { h: 24, sev: 'warn', label: 'Isu tunai belum diselesaikan', href: 'admin.html?tab=order' },
   vorder:  { h: 12, sev: 'warn', label: 'Pesanan kedai tergantung', href: 'admin.html?tab=kedai' },
   lock_r:  { h: 0, sev: 'crit', label: 'Baki wallet Rider dikunci tanpa pesanan aktif', href: 'admin.html?tab=rider' },
@@ -36,7 +37,7 @@ const USER_LBL = { wd_req: 'Permohonan pengeluaran', wd_app: 'Pengeluaran sedang
 
 module.exports = function (db, requireAuth, isAdmin, deps) {
   const { feat, push, claims } = deps || {};
-  const tutup = require('./tutup')(db, { push });
+  const tutup = require('./tutup')(db, { push }), pesanan = require('./adminpesanan')(db, (deps || {}).wang || {});
   const val = async (ref) => (await ref.once('value')).val() || {};
   const need = (req) => { if (!req.auth) throw new HttpsError('unauthenticated', 'Sila log masuk.'); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.'); };
 
@@ -67,6 +68,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       if (o.walletReservedBy && !o.walletReservationReleased && !FINAL.includes(o.status)) rHeld[o.walletReservedBy] = r2((rHeld[o.walletReservedBy] || 0) + r2(o.walletReservedAmount || o.need || 0));
       if (['diterima', 'diambil'].includes(o.status)) add('order', id, last, { ref, uid: o.riderUid, role: 'rider', text: 'Status: ' + o.status });
       if (o.payHold && o.payment && o.payment.status === 'proof_submitted' && o.status === 'baru') add('proof', id, (o.payment.proof && +o.payment.proof.at) || o.createdAt, { ref, uid: o.customerUid, text: 'RM' + r2(o.payment.amountDue).toFixed(2) });
+      if (o.settleHold && !o.settlement) add('settle', id, o.settleHold.at, { ref, uid: o.riderUid, role: 'rider', text: 'Sahkan bayaran pelanggan dahulu' });
       if (o.cashIssue && !o.cashIssue.resolvedAt && !FINAL.includes(o.status)) add('cash', id, o.cashIssue.at, { ref, text: 'Tunai RM' + r2(o.cashIssue.due).toFixed(2) });
     }
     for (const [v, list] of Object.entries(vorders)) for (const [id, o] of Object.entries(list || {})) {
@@ -125,6 +127,8 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     /* 🧹 Tutup pesanan tergantung: tutup.js (satu pesanan, arahan Admin; ditolak jika wang sudah bergerak) */
     if (op === 'gantung') return tutup.senarai(now);
     if (op === 'tutup') return tutup.tutup(d.id, d.sebab, req.auth.uid, now);
+    /* 🧑‍💼 Tugas Rider / tukar status / padam dari Admin: adminpesanan.js (wang sentiasa ikut status) */
+    if (pesanan.OPS.includes(op)) return pesanan.jalan(op, d, req.auth.uid);
     throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
   };
 

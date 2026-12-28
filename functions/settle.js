@@ -21,10 +21,14 @@ module.exports = (db, isAdmin, pb) => {
     const o = (await db.ref('orders/' + orderId).once('value')).val();
     if (!o || o.status !== 'selesai' || !o.riderUid) return { settled: false, reason: 'not-complete' };
     if (o.settlement && o.settlement.version) return { settled: false, reason: 'already', settlement: o.settlement };
+    /* Pesanan online: bayaran mesti SAH dahulu. Pesanan kedai membayar pada vorders, bukan pada pesanan penghantaran. Online belum dibayar BUKAN tunai. */
+    const mk = o.marketplace && o.marketplace.vendorUid ? o.marketplace : null;
+    const online = o.pay === 'online' && (paidOnline(o) || (!!mk && (await db.ref('vorders/' + mk.vendorUid + '/' + (mk.oid || orderId) + '/paymentStatus').once('value')).val() === 'paid'));
     const c = await cfg();
     // Pesanan sebelum tarikh kuat kuasa formula kekal dengan nilai tersimpan (tiada penyelesaian semula).
     if (!c.formulaStart) return { settled: false, reason: 'formula-not-active' };          // Pengasas belum mengaktifkan formula baharu
     if (Number(o.createdAt) < Number(c.formulaStart)) return { settled: false, reason: 'before-formula-start' };
+    if (o.pay === 'online' && !online) { await db.ref('orders/' + orderId + '/settleHold').set({ reason: 'unpaid-online', at: Date.now() }); return { settled: false, reason: 'unpaid-online' }; }   // Penjaga Tersekat memaklumkan Admin
     const fare = o.fare != null ? Number(o.fare) : Math.max(0, Number(o.price || 0) - Number(o.rainFee || 0));
     // 2% tambang (Keputusan Pengasas, Dis 2026 — "ganti bila kosong"): Affiliate PELANGGAN didahulukan; jika pelanggan tiada
     // Affiliate layak, 2% itu diberi kepada Affiliate yang menjemput RIDER. Rider kekal 79%, MYRIDERKU minimum 19% — sama seperti formula asal.
@@ -35,7 +39,7 @@ module.exports = (db, isAdmin, pb) => {
     }
     const sp = fin.splitDelivery({ fare, rainFee: o.rainFee || 0, tip: o.tip || 0, eligibleMentor: !!mentorUid });
     const s = sp.sen, rid = o.riderUid, base = { orderId, formula: sp.version };
-    const auto = c.autoApplyWallet === true, online = paidOnline(o);
+    const auto = c.autoApplyWallet === true;
     // Keputusan Pengasas (Dis 2026): wallet Rider berubah AUTOMATIK sebaik order selesai (pendapatan online / caj platform order tunai),
     // seperti app penghantaran utama. Suis kecemasan Admin: settings/finance/riderAutoApply = false.
     const riderAuto = auto || c.riderAutoApply !== false;
@@ -51,7 +55,7 @@ module.exports = (db, isAdmin, pb) => {
     await Promise.all(posts);
     if (mentorUid && s.mentor > 0) await pb.recordReward({ mentorUid, menteeUid, orderId, kind: mentorKind, amountSen: s.mentor, formula: sp.version, note: mentorKind === 'mentor_rider_fare_2pct' ? (mentorUid === o.customerUid ? 'Affiliate Rider (Affiliate juga pelanggan pesanan ini)' : 'Affiliate Rider (pelanggan tiada Affiliate)') : undefined });
     const settlement = { version: sp.version, at: Date.now(), mentorUid: mentorUid || null, mentorKind: mentorUid ? mentorKind : null, ...sp.rm, mode: online ? 'online' : 'cash', autoApplied: riderAuto };
-    await db.ref('orders/' + orderId + '/settlement').set(settlement);
+    await db.ref('orders/' + orderId).update({ settlement, settleHold: null });
     if (riderAuto) {
       for (const k of online ? ['rider_earning', 'rider_tip'] : ['rider_commission_due']) {
         const id = L.entryId(orderId, k);
@@ -120,9 +124,9 @@ module.exports = (db, isAdmin, pb) => {
     ]);
     if (vMentor && s.vendorMentor > 0) await pb.recordReward({ mentorUid: vMentor, menteeUid: vendorUid, orderId, kind: 'mentor_mk_vendor_10pct', amountSen: s.vendorMentor, formula: sp.version });
     if (cMentor && s.customerMentor > 0) await pb.recordReward({ mentorUid: cMentor, menteeUid: o.customerUid, orderId, kind: 'mentor_mk_customer_5pct', amountSen: s.customerMentor, formula: sp.version });
-    const settlement = { version: sp.version, at: Date.now(), ...sp.rm, ...(posSen > 0 ? { pos: posSen / 100 } : {}), vendorMentorUid: vMentor || null, customerMentorUid: cMentor || null, mode: online ? 'online' : 'cash' };
+    const settlement = { version: sp.version, at: Date.now(), ...sp.rm, ...(posSen > 0 ? { pos: posSen / 100 } : {}), vendorMentorUid: vMentor || null, customerMentorUid: cMentor || null, mode: online ? 'online' : 'cash', ...(online ? { wallet: false } : {}) };   // wallet: jualan sudah masuk wallet kedai?
     await ref.child('settlement').set(settlement);
-    if (online && c.autoApplyWallet === true) await L.applyEntry(db, L.entryId(orderId, 'vendor_sale'), 'auto');
+    if (online && c.autoApplyWallet === true) { await L.applyEntry(db, L.entryId(orderId, 'vendor_sale'), 'auto'); await ref.child('settlement/wallet').set(true); }
     if (online && c.autoApplyWallet === true && posSen > 0) await L.applyEntry(db, L.entryId(orderId, 'vendor_postage'), 'auto');
     return { settled: true, settlement };
   };
@@ -140,7 +144,7 @@ module.exports = (db, isAdmin, pb) => {
     for (const id of [...new Set(ids)]) {
       const e = (await db.ref('ledger/' + id).once('value')).val();
       if (!e || !e.applyTo || String(e.account).startsWith('mentor:')) { out[id] = 'skip'; continue; } // ganjaran guna adminReviewReward
-      try { const r = await L.applyEntry(db, id, req.auth.uid); out[id] = r.applied ? 'applied' : (r.reason || 'duplicate'); } catch (err) { out[id] = 'error: ' + err.message; }
+      try { const r = await L.applyEntry(db, id, req.auth.uid); out[id] = r.applied ? 'applied' : (r.reason || 'duplicate'); if (e.kind === 'vendor_sale' && e.vendorUid && (r.applied || r.duplicate || r.reason === 'already-applied')) await db.ref('vorders/' + e.vendorUid + '/' + e.orderId + '/settlement/wallet').set(true); } catch (err) { out[id] = 'error: ' + err.message; }
     }
     return { ok: true, results: out };
   };
