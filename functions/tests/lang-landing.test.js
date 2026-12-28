@@ -3,7 +3,7 @@
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright'); } })();
 const path = require('path');
 const FILE = 'file://' + path.join(__dirname, '..', '..', 'index.html');
-const KEKAL = new Set(['MYRIDERKU', 'WhatsApp', 'Facebook', 'Telegram', 'Rider', 'Vendor', 'Admin', '⋮', '🌐 English', '🌐 Bahasa Melayu', 'English', 'Bahasa Melayu']);
+const KEKAL = new Set(['MYRIDERKU', 'WhatsApp', 'Facebook', 'Telegram', 'TikTok', 'Instagram', 'Rider', 'Vendor', 'Admin', '⋮', '🌐 English', '🌐 Bahasa Melayu', 'English', 'Bahasa Melayu']);
 const results = []; const T = async (n, f) => { try { await f(); results.push(['PASS', n]); } catch (e) { results.push(['FAIL', n, e.message]); } };
 (async () => {
   const b = await chromium.launch();

@@ -28,4 +28,6 @@ MYRIDERKU berfungsi terus dari pelayar Chrome sebagai app web (PWA) tanpa Play S
 ## Maklumat
 - [Keselamatan](https://myriderku.com/selamat.html)
 - [Privasi](https://myriderku.com/privasi.html)
+- TikTok rasmi: https://www.tiktok.com/@myriderku
+- Instagram rasmi: https://www.instagram.com/myriderku/
 - Hubungi: ohmyriderku@gmail.com
