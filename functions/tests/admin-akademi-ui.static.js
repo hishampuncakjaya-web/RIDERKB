@@ -1,0 +1,32 @@
+/* Admin → Akademi Rider: butang Lulus / Minta cuba semula, maklum balas dan alasan calon. Data tiruan. GAMBAR=folder. */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..');
+let bad = 0; const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) bad++; };
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const D = { uid: 'R1', name: 'Calon Ujian', status: 'submitted', submittedAt: 1, tries: 1, dims: { saf: 'Keselamatan' }, score: { avg: 3.2, rec: 'Semak teliti', dims: { saf: 3 }, flags: [] }, items: [1, 2, 3, 4].map((n) => ({ lv: 'Menilai', q: 'Soalan ' + n, pick: 'Pilihan ' + n, why: 'Alasan calon ' + n, fuQ: 'Susulan ' + n, fuPick: 'Pilih ' + n, fuWhy: 'Sebab ' + n })) };
+const server = http.createServer((q, r) => fs.readFile(path.join(ROOT, q.url.split('?')[0]), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(b); }));
+server.listen(0, async () => {
+  const b = await chromium.launch(), G = process.env.GAMBAR, err = [], dlg = [];
+  const c = await b.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' }), p = await c.newPage();
+  p.on('pageerror', (e) => err.push(e.message)); p.on('dialog', (d) => { dlg.push(d.message()); d.accept(); });
+  const js = (body) => (x) => x.fulfill({ contentType: 'text/javascript', body });
+  await p.route((u) => u.hostname !== 'localhost', (x) => x.abort()); await p.route(/firebase-config/, js('window.RKB_CFG={firebase:{},admins:["a@b.c"]}'));
+  await p.route(/v81-callables/, js('window.__c=[];window.MYRIDERKU_V81={akademi:function(o,d){__c.push([o,d]);if(o==="adminList")return Promise.resolve({data:{list:window.__siap?[]:[{uid:"R1",name:"Calon Ujian",submittedAt:1,tries:1,avg:3.2,rec:"Semak teliti",status:"submitted"}]}});if(o==="adminGet")return Promise.resolve({data:window.__D});return new Promise(function(y,n){setTimeout(function(){if(window.__gagal)return n(new Error("Rekod tidak dalam status menunggu semakan."));if(!d.pass&&!d.note)return n(new Error("Nyatakan sebab"));window.__siap=1;y({data:{ok:true,activated:false}})},600)})}}'));
+  await p.addInitScript((d) => { window.__D = d; const a = { auth: () => ({ onAuthStateChanged: (f) => setTimeout(() => f({ uid: 'u', email: 'a@b.c', emailVerified: true })) }) }; window.firebase = { initializeApp: () => a, app: () => a }; }, D);
+  const U = 'http://localhost:' + server.address().port + '/admin-akademi.html?uid=R1', put = () => p.evaluate(() => window.__c.filter((x) => x[0] === 'adminDecide'));
+  await p.goto(U); await p.waitForSelector('#ok'); await p.waitForTimeout(700);
+  if (G) await p.screenshot({ path: G + '/d1.png', fullPage: true });
+  const st = () => p.textContent('#st');
+  await p.tap('.lvq >> nth=2'); ok('Tekan soalan: alasan calon dipaparkan', await p.isVisible('text=Alasan calon 3'));
+  await p.tap('#no'); ok('Tanpa nota: dibimbing terus, tiada panggilan', /Pilih satu nota/.test(await st()) && (await put()).length === 0);
+  if (G) await p.screenshot({ path: G + '/d2.png' });
+  await p.tap('.nota button >> nth=0'); ok('Nota siap mengisi kotak', /keselamatan/.test(await p.inputValue('#nt')));
+  await p.evaluate(() => { window.__gagal = 1; }); await p.tap('#no'); ok('Sedang menyimpan dipaparkan serta-merta, butang dikunci', /Menyimpan/.test(await st()) && await p.isDisabled('#no') && await p.isDisabled('#ok'));
+  await p.waitForTimeout(800); ok('Ralat dipaparkan di bawah butang, boleh tekan lagi, nota kekal', /Belum disimpan/.test(await st()) && !(await p.isDisabled('#no')) && !!(await p.inputValue('#nt')));
+  await p.evaluate(() => { window.__gagal = 0; }); await p.tap('#no'); await p.waitForTimeout(900);
+  const L = await put(); ok('Berjaya: keputusan disahkan pada skrin', L.length === 2 && L[1][1].pass === false && /sudah disimpan/.test(await p.textContent('#det')) && /24 jam/.test(await p.textContent('#det')) && /Tiada calon/.test(await p.textContent('#list')));
+  if (G) await p.screenshot({ path: G + '/d3.png' });
+  await p.goto(U); await p.waitForSelector('#ok'); await p.waitForTimeout(500); await p.tap('#ok'); await p.waitForTimeout(900);
+  const L2 = await put(); ok('Lulus: sekali hantar, langkah seterusnya jelas', L2.length === 1 && L2[0][1].pass === true && /lulus Akademi/.test(await p.textContent('#det')) && await p.isVisible('a[href="admin-pengesahan.html"]'));
+  ok('Tiada popup atau ralat JavaScript, muat skrin', !dlg.length && !err.length && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (err.length || dlg.length) console.log(err, dlg);
+  await b.close(); server.close(); process.exit(bad ? 1 : 0);
+});

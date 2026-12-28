@@ -19,6 +19,7 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;padding:10px;font:inherit}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:50}#zoom img{max-width:96vw;max-height:94vh}
 .dim{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0}.dim b{color:var(--navy)}.qa{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;line-height:1.5}.qa .lv{font-size:11px;font-weight:800;color:var(--red)}.why{background:#f8f9fc;border-radius:8px;padding:8px;margin-top:4px;font-style:italic}
+.st{margin-top:10px;border-radius:12px;padding:11px 13px;font-weight:700;line-height:1.5}.st.hide{display:none}.st.ok{background:#e3f6ea;color:#11643a}.st.w{background:#fff4e5;color:#7a4a00}.st.bad{background:#fde3e6;color:#9b0d1b}.nota{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.nota button{border:1.5px solid #d5dce6;background:#fff;color:#14213d;border-radius:999px;padding:9px 13px;font:700 13px system-ui;cursor:pointer}
 </style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-console-2027.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=23">
@@ -61,12 +62,27 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
       +((s.flags||[]).length?'<div class="warn">⚑ '+s.flags.map(esc).join('<br>⚑ ')+'</div>':'');
     h+=a?'<h3>Rumusan AI (panduan sahaja)</h3><div class="qa">'+esc(a.ringkasan)+(a.kekuatan&&a.kekuatan.length?'<br><b>Kekuatan:</b> '+a.kekuatan.map(esc).join('; '):'')+(a.perhatian&&a.perhatian.length?'<br><b>Perhatian:</b> '+a.perhatian.map(esc).join('; '):'')+(a.bukti&&a.bukti.length?'<br><b>Bukti:</b> “'+a.bukti.map(esc).join('”, “')+'”':'')+'</div>':'<div class="mut" style="margin-top:8px">Rumusan AI tidak tersedia (AI tidak aktif) — semak jawapan di bawah.</div>';
     h+='<h3>Jawapan calon</h3>'+d.items.map(function(q,i){ return '<div class="qa"><div class="lv">'+esc(q.lv)+'</div><b>'+(i+1)+'. '+esc(q.q)+'</b><div>➜ '+esc(q.pick||'-')+'</div><div class="why">'+esc(q.why)+'</div><div style="margin-top:8px"><b>Bagaimana jika:</b> '+esc(q.fuQ)+'</div><div>➜ '+esc(q.fuPick||'-')+'</div><div class="why">'+esc(q.fuWhy)+'</div></div>'; }).join('');
-    if(d.status==='submitted') h+='<h3>Keputusan</h3><textarea id="nt" placeholder="Maklum balas kepada calon (wajib jika minta cuba semula)"></textarea><div><button class="btn g" id="ok" type="button">✅ Lulus</button><button class="btn r" id="no" type="button">↺ Minta cuba semula</button></div>';
+    if(d.status==='submitted') h+='<h3>Keputusan</h3><div class="mut">Nota kepada calon (wajib jika minta cuba semula). Tekan untuk isi terus:</div><div class="nota" id="nota">'+NOTA.map(function(x,i){ return '<button type="button" data-n="'+i+'">'+esc(x[0])+'</button>'; }).join('')+'</div><textarea id="nt" maxlength="300" placeholder="Atau tulis nota sendiri…"></textarea><div><button class="btn g" id="ok" type="button">✅ Lulus</button><button class="btn r" id="no" type="button">↺ Minta cuba semula</button></div><div id="st" class="st hide" role="status" aria-live="polite"></div>';
     else if(d.note) h+='<div class="mut">Nota: '+esc(d.note)+'</div>';
     $('det').innerHTML=h; $('det').classList.remove('hide'); $('det').scrollIntoView({behavior:'smooth'});
-    if($('ok')){ $('ok').onclick=function(){ decide(true); }; $('no').onclick=function(){ decide(false); }; }
+    if($('ok')){ $('ok').onclick=function(){ decide(true); }; $('no').onclick=function(){ decide(false); };
+      $('nota').onclick=function(e){ var b=e.target.closest('[data-n]'); if(!b) return; $('nt').value=NOTA[+b.getAttribute('data-n')][1]; st('ok','Nota sudah diisi. Sekarang tekan “↺ Minta cuba semula”.'); }; }
   },err); }
-  function decide(pass){ V.akademi('adminDecide',{uid:D.uid,pass:pass,note:$('nt').value}).then(function(){ $('det').classList.add('hide'); load(); },err); }
+  var NOTA=[['🦺 Keselamatan dahulu','Terima kasih kerana mencuba 🤍 Utamakan keselamatan diri dan orang lain sebelum meneruskan penghantaran. Baca semula taklimat keselamatan, kemudian cuba lagi ya.'],
+    ['📞 Komunikasi','Terima kasih kerana mencuba 🤍 Maklumkan pelanggan dengan sopan apabila ada kelewatan atau masalah. Baca semula bahagian komunikasi, kemudian cuba lagi ya.'],
+    ['💵 Kejujuran','Terima kasih kerana mencuba 🤍 Urusan wang dan barang pelanggan mesti sentiasa jujur dan direkod dalam app. Baca semula taklimat, kemudian cuba lagi ya.'],
+    ['✍️ Alasan kurang jelas','Terima kasih kerana mencuba 🤍 Terangkan sebab bagi setiap jawapan dengan ayat anda sendiri supaya kami lebih memahami cara anda berfikir. Cuba lagi ya.']];
+  function st(k,t){ var e=$('st'); if(!e) return; e.className='st '+k; e.textContent=t; e.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  var sibuk=false;
+  function decide(pass){ if(sibuk) return; var n=$('nt').value.trim(), uid=D.uid, nama=String(D.name||'Calon').toUpperCase();
+    if(!pass&&!n){ st('w','Pilih satu nota di atas atau tulis sendiri dahulu, supaya calon tahu apa yang perlu diperbaiki 🤍'); return; }
+    sibuk=true; $('ok').disabled=$('no').disabled=true; st('w','⏳ Menyimpan keputusan… jangan tutup halaman ini.');
+    var lambat=setTimeout(function(){ if(sibuk) st('w','⏳ Pelayan mengambil masa lebih lama daripada biasa. Tunggu sebentar lagi…'); },8000);
+    var siap=function(){ clearTimeout(lambat); sibuk=false; };
+    V.akademi('adminDecide',{uid:uid,pass:pass,note:n}).then(function(r){ siap(); if(!D||D.uid!==uid) return load();
+      $('det').innerHTML='<h2>'+(pass?'🎓 ':'↺ ')+esc(nama)+(pass?' lulus Akademi':' diminta mencuba semula')+'</h2><div class="st ok">✅ Keputusan sudah disimpan. '+(pass?(r.data&&r.data.activated?'Akaun Rider ini kini aktif.':'Jika akaunnya belum aktif, ia akan aktif sebaik identitinya disahkan.'):'Calon boleh mencuba lagi selepas 24 jam dengan soalan lain.')+'</div>'+(pass?'<a class="btn" href="admin-pengesahan.html">🪪 Buka Pengesahan Identiti</a>':'');
+      $('det').scrollIntoView({behavior:'smooth'}); load(); },
+    function(e){ siap(); if(!$('ok')) return; $('ok').disabled=$('no').disabled=false; st('bad','Belum disimpan: '+String((e&&e.message)||'sambungan terputus').replace(/^.*?:\s*/,'')+' Semak internet dan tekan sekali lagi.'); }); }
   $('tabs').onclick=function(e){ var b=e.target.closest('[data-s]'); if(!b) return; cur=b.getAttribute('data-s'); Array.prototype.forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); }); load(); };
   $('list').onclick=function(e){ var r=e.target.closest('[data-u]'); if(r) open(r.getAttribute('data-u')); };
   app.auth().onAuthStateChanged(function(u){
