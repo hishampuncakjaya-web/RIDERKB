@@ -54,7 +54,8 @@ server.listen(0, async () => {
   if (G) await p.screenshot({ path: G + '/b2.png' });
   ok('Mesej WhatsApp lengkap dengan pautan', /Maklumat Bank anda belum diisi[\s\S]*bank\.html\?as=rider/.test(await p.evaluate(() => MRKWaBiz.tulis('idBank', 'Ali'))));
   k = await kv({ fullName: 'Ali Bin Abu', bankName: 'ali bin  abu', bankStatus: 'verified' }); ok('Admin: disahkan, nama sama', /ALI BIN/.test(k.t) && /Bank disahkan/.test(k.t) && !/Tidak sama/.test(k.t));
-  k = await kv({ fullName: 'Ali Bin Abu', bankName: 'Siti', bankStatus: 'pending' }); ok('Admin: nama bank berbeza ditanda', /Tidak sama dengan nama MyKad/.test(k.t) && /Menunggu semakan/.test(k.t));
+  k = await kv({ fullName: 'Ali Bin Abu', bankName: 'Siti', bankStatus: 'pending' }); ok('Admin: nama bank berbeza ditanda', /Tidak sama dengan nama MyKad/.test(k.t) && /Giliran Admin/.test(k.t) && /Semak & sahkan bank/.test(k.t));
+  if (G) await p.screenshot({ path: G + '/b4.png' });
   ok('App Rider: ruang + panggilan ada', /id="bankAjak"/.test(fs.readFileSync(path.join(ROOT, 'rider.html'), 'utf8')) && /MRKBankAjak\(\$\('#bankAjak'\)\)/.test(fs.readFileSync(path.join(ROOT, 'rider.html'), 'utf8')));
   ok('Tiada ralat JavaScript', !err.length); if (err.length) console.log(err);
   await b.close(); server.close(); process.exit(bad ? 1 : 0);

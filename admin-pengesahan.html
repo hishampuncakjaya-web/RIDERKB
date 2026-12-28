@@ -80,9 +80,9 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
   $('list').onclick=function(e){ var r=e.target.closest('[data-u]'); if(r) open(r.dataset.u); };
   /* 💳 Bank: Rider mengisinya di Maklumat Bank, bukan dalam borang identiti. Kini wajib sebelum hantar (kyc.js); permohonan lama mungkin masih kosong. */
   function kvBank(d,w){
-    var n=function(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }, B={pending:['⏳ Menunggu semakan bank','#7a4a00'],verified:['✅ Bank disahkan','#15803d'],rejected:['Ditolak, menunggu pembetulan','#9b0d1b']}[d.bankStatus], t=function(x,c){ return '<span style="text-transform:none;letter-spacing:0;font-size:12.5px;margin-top:3px;color:'+c+'">'+x+'</span>'; };
+    var n=function(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }, B={pending:['⏳ Sudah diisi. Giliran Admin mengesahkan bank','#7a4a00'],verified:['✅ Bank disahkan','#15803d'],rejected:['Ditolak, menunggu pembetulan','#9b0d1b']}[d.bankStatus], t=function(x,c){ return '<span style="text-transform:none;letter-spacing:0;font-size:12.5px;margin-top:3px;color:'+c+'">'+x+'</span>'; };
     if(!d.bankName) return kv('Akaun bank','Belum diisi oleh Rider'+t('Permohonan ini dihantar sebelum bank diwajibkan. Minta Rider mengisinya; pengeluaran wang disekat selagi belum disahkan.','#55607A')+(w?'<a class="btn w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/'+w+'"'+MRKWaBiz.atr('bank',d,d.fullName)+'>💬 Minta Rider isi bank</a>':''));
-    return kv('Nama pemegang akaun bank',esc(String(d.bankName).toUpperCase())+(B?t(B[0],B[1]):'')+(d.fullName&&n(d.fullName)!==n(d.bankName)?t('⚠️ Tidak sama dengan nama MyKad. Semak dahulu.','#9b0d1b'):''));
+    return kv('Nama pemegang akaun bank',esc(String(d.bankName).toUpperCase())+(B?t(B[0],B[1]):'')+(d.fullName&&n(d.fullName)!==n(d.bankName)?t('⚠️ Tidak sama dengan nama MyKad. Semak dahulu.','#9b0d1b'):'')+(d.bankStatus==='pending'?'<a class="btn" style="margin-top:8px" href="admin-kewangan.html#bkCard">🏦 Semak & sahkan bank</a>':''));
   }
   function kv(l,v){ return '<div class="kv"><span>'+esc(l)+'</span><b>'+(v||'<span class="mut">—</span>')+'</b></div>'; }
   function open(uid){ $('det').classList.remove('hide'); $('det').innerHTML='Memuatkan…'; $('det').scrollIntoView({behavior:'smooth'});
