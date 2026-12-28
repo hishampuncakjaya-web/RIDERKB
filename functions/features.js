@@ -15,6 +15,8 @@ const FEATURES = [
     needs: 'Akaun Billplz + kunci API, X-Signature dan Collection ID dalam Secret Manager.' },
   { k: 'pengeluaran', label: 'Pengeluaran Wallet (Rider & Vendor)', built: true, def: true,
     needs: 'Sudah berfungsi. Hentikan hanya untuk kecemasan.' },
+  { k: 'keluarHarian', label: '💵 Keluar Harian (pengeluaran serendah RM10, sekali sehari; mohon sebelum 3 petang dibayar hari yang sama)', built: true, def: false,
+    needs: 'Permohonan yang masuk sebelum 3 petang mesti Admin bayar pada hari itu juga (termasuk hujung minggu), selebihnya esok. Matikan jika tiada Admin bertugas. Kelulusan Admin dan akaun bank disahkan kekal wajib.' },
   { k: 'prestasi', label: 'Prestasi, Peringkat & Ranking', built: true, def: true,
     needs: 'Sudah berfungsi (data sebenar). Hentikan hanya jika perlu.' },
   { k: 'komuniti', label: 'Komuniti: Suapan, Profil & Notifikasi', built: true, def: true,

@@ -1371,6 +1371,10 @@ const safe = (f) => { try { const v = f(); return v === "BELUM_DITETAPKAN" ? "" 
 const bank = require("./bank")(db, requireAuth, isAdmin);
 const payments = require("./payments")(db, requireAuth, isAdmin, {
   bankOf: (uid) => bank.verifiedBank(uid),
+  keluarHarian: () => feat.isOn("keluarHarian"),   /* 💵 minimum RM10, sekali sehari, masa bayaran jelas (suis, lalai MATI) */
+  notisKeluar: (w, ok) => push.toUser(w.uid, [w.role === 'mentor' ? 'customer' : w.role], ok
+    ? { title: '💵 Duit anda sudah dihantar', body: 'RM' + (w.netSen / 100).toFixed(2) + ' dalam perjalanan ke akaun bank anda. Terima kasih atas usaha anda 🤍', url: 'pengeluaran.html?as=' + w.role, tag: 'wd' }
+    : { title: 'Pengeluaran perlu disemak semula', body: 'Duit anda selamat dan sudah dipulangkan ke wallet. Tekan untuk lihat sebabnya 🤍', url: 'pengeluaran.html?as=' + w.role, tag: 'wd' }),
   notisRefund: (payId, ref) => push.toAdmins({ title: '💸 Bayaran perlu dipulangkan', body: 'Pesanan ' + String(ref).slice(0, 40) + ': bayaran lewat atau berganda. Sila pulangkan kepada pelanggan.', url: 'admin-kewangan.html#rfCard', tag: 'rf-' + payId, utama: true }, 'refund'),
   onOrderPaid: (orderId, vendorUid) => k1.releaseExternal(orderId, vendorUid, "billplz"),
   apiKey: () => safe(() => BILLPLZ_API_KEY.value()), xKey: () => safe(() => BILLPLZ_XSIGN_KEY.value()),
@@ -1422,6 +1426,7 @@ exports.adminPaymentRefund = onCall({ region: REGION }, async (req) => {
 });
 exports.withdrawRequest = onCall({ region: REGION }, async (req) => {
   await feat.require("pengeluaran", "Pengeluaran wallet dihentikan sementara oleh Pasukan MYRIDERKU. Baki anda selamat.");
+  if (req.data && req.data.op === "info") return payments.withdrawInfo(req);
   const r = await payments.withdrawRequest(req);   // logik pengeluaran tidak diubah; notifikasi Admin hanya selepas berjaya
   await push.toAdmins({ title: '💸 Permohonan pengeluaran', body: 'Ada permohonan pengeluaran wallet baharu untuk disemak.', url: 'admin-kewangan.html', tag: 'adm-wd' }, 'withdraw');
   return r;

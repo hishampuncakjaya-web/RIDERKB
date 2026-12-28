@@ -308,6 +308,24 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
   /* ---------------- Pengeluaran (Rider / Vendor / Pembimbing) ---------------- */
   const WALLET = { rider: 'riders/', vendor: 'vendors/', mentor: 'pembimbing/' };
 
+  /* 💵 Keluar Harian (suis keluarHarian, lalai MATI): minimum RM10, sekali sehari setiap akaun, dan masa bayaran yang jelas.
+     Kunci harian withdrawHari/{role}/{uid} = { day, id, at } (pelayan sahaja). Permohonan yang ditolak tidak dikira. */
+  const MYT = 8 * 36e5, hariMYT = (t) => new Date(t + MYT).toISOString().slice(0, 10), CUTOFF = 15;
+  const harian = async () => !!(secrets.keluarHarian && await secrets.keluarHarian());
+  const janji = (t) => { const d = new Date(t + MYT); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + (d.getUTCHours() < CUTOFF ? 1 : 2)) - MYT - 1; };   // hujung hari ini / esok
+  async function kunciSibuk(k) {
+    if (!k || k.day !== hariMYT(Date.now())) return false;
+    const st = (await db.ref('withdrawals/' + k.id + '/status').once('value')).val();
+    return st ? st !== 'rejected' : Date.now() - k.at < 6e4;             // tiada rekod selepas 1 minit = percubaan terputus
+  }
+  api.withdrawInfo = async (req) => {
+    const uid = requireAuth(req), role = String((req.data || {}).role || '');
+    if (!Object.keys(WALLET).includes(role)) throw new HttpsError('invalid-argument', 'Jenis akaun tidak sah.');
+    const ps = (await db.ref('settings/payments').once('value')).val() || {}, on = await harian(), now = Date.now();
+    return { harian: on, min: on ? 10 : Number(ps.withdrawMin || 20), fee: Number(ps.withdrawFee || 0), cutoff: CUTOFF,
+      sudah: on && await kunciSibuk((await db.ref('withdrawHari/' + role + '/' + uid).once('value')).val()), bayarSebelum: on ? janji(now) : null, esok: on && hariMYT(janji(now)) !== hariMYT(now) };
+  };
+
   api.withdrawRequest = async (req) => {
     const uid = requireAuth(req), d = req.data || {};
     const role = Object.keys(WALLET).includes(d.role) ? d.role : null;
@@ -317,7 +335,8 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     if (!secrets.bankOf) throw new HttpsError('failed-precondition', 'Modul Maklumat Bank tidak tersedia.');
     const { bankCode, accountNo, accountName } = await secrets.bankOf(uid);
     const ps = (await db.ref('settings/payments').once('value')).val() || {};
-    const minW = Number(ps.withdrawMin || 20), feeRm = Number(ps.withdrawFee || 0);
+    const hari = await harian();
+    const minW = hari ? 10 : Number(ps.withdrawMin || 20), feeRm = Number(ps.withdrawFee || 0);
     if (!(amount >= minW && amount <= 5000)) throw new HttpsError('invalid-argument', `Amaun pengeluaran mesti antara RM${minW} dan RM5000.`);
     const net = fin.withdrawalNet(amount, feeRm);                         // caj ditanggung pemohon
     const path = WALLET[role] + uid;
@@ -328,7 +347,12 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
     const available = r2((+node.wallet || 0) - (+node.walletReserved || 0) - minKeep);
     if (amount > available) throw new HttpsError('failed-precondition', `Baki boleh dikeluarkan RM${Math.max(0, available).toFixed(2)}.`);
     const id = 'wd_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
-    await db.ref('withdrawals/' + id).set({ uid, role, amountSen: net.sen.amount, feeSen: net.sen.fee, netSen: net.sen.net, bankCode, accountNo, accountName, status: 'requested', createdAt: Date.now() });
+    if (hari) {                                                          // sekali sehari: tuntut kunci secara atomik (dua tekan serentak → satu sahaja)
+      const kr = db.ref('withdrawHari/' + role + '/' + uid), lama = (await kr.once('value')).val(), now = Date.now(); let ok = !(await kunciSibuk(lama));
+      if (ok) await tx(kr, (c) => { ok = !c || (lama && c.id === lama.id); return ok ? { day: hariMYT(now), id, at: now } : undefined; });
+      if (!ok) throw new HttpsError('failed-precondition', 'Permohonan hari ini sudah diterima 🤍 Pengeluaran boleh dibuat sekali sehari. Jumpa lagi esok, ya.');
+    }
+    await db.ref('withdrawals/' + id).set({ ...(hari ? { bayarSebelum: janji(Date.now()) } : {}), uid, role, amountSen: net.sen.amount, feeSen: net.sen.fee, netSen: net.sen.net, bankCode, accountNo, accountName, status: 'requested', createdAt: Date.now() });
     // Tahan amaun segera (elak pengeluaran berganda); dipulangkan jika ditolak.
     const hold = L.entryId(id, 'withdraw_hold');
     await L.postEntry(db, hold, { orderId: id, kind: 'withdraw_hold', account: role + ':' + uid, amountSen: -net.sen.amount, status: 'recorded', applyTo: { path, field: 'wallet' } });
@@ -338,7 +362,7 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
       await db.ref('withdrawals/' + id).update({ status: 'rejected', reason: 'Baki tidak mencukupi' });
       throw new HttpsError('failed-precondition', 'Baki tidak mencukupi.');
     }
-    return { ok: true, id, amount: net.rm.amount, fee: net.rm.fee, net: net.rm.net, status: 'requested' };
+    return { ok: true, id, amount: net.rm.amount, fee: net.rm.fee, net: net.rm.net, status: 'requested', ...(hari ? { bayarSebelum: janji(Date.now()) } : {}) };
   };
 
   api.adminReviewWithdrawal = async (req) => {
@@ -382,6 +406,7 @@ module.exports = (db, requireAuth, isAdmin, secrets) => {
       await L.postEntry(db, L.entryId(id, 'withdraw_paid'), { orderId: id, kind: 'withdraw_paid', account: w.role + ':' + w.uid, amountSen: w.netSen, status: 'recorded', note: 'Dibayar ' + (d.reference || '') + '; caj RM' + (w.feeSen / 100).toFixed(2) + ' ditanggung pemohon' });
       if (w.feeSen > 0) await L.postEntry(db, L.entryId(id, 'withdraw_fee'), { orderId: id, kind: 'withdraw_fee', account: w.role + ':' + w.uid, amountSen: w.feeSen, status: 'recorded' });
     }
+    if (action !== 'approve' && secrets.notisKeluar && await harian()) { try { await secrets.notisKeluar(w, action === 'mark-paid'); } catch (e) { console.error('notisKeluar', e); } }
     return { ok: true, id, status: next[1] };
   };
 
