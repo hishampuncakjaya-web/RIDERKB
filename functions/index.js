@@ -94,7 +94,9 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
   if (!o0 || !r0) fail("not-found");
   if (r0.approved !== true || r0.suspended === true || r0.online !== true) fail("rider-ineligible");
   if (o0.status !== "baru" || o0.riderUid) fail("already-claimed");
-  if (o0.customerUid && o0.customerUid === uid) fail("self-order");   // anti-pakatan: Rider tidak boleh menerima pesanan akaun sendiri
+  /* Pesanan akaun sendiri: disekat, kecuali suis pesananSendiri HIDUP (keputusan Pengasas). Kiraan wang sama seperti pesanan lain;
+     tidak dikira dalam ranking, Mata Prestasi atau mata VIP, dan tiada tuntutan / laporan "belum terima" terhadap diri sendiri. */
+  if (o0.customerUid && o0.customerUid === uid && !(await feat.isOn("pesananSendiri"))) fail("self-order");
   if (o0.payHold) fail("unpaid");
   if (!canSee(d0, uid, Date.now())) fail("not-offered");
   if (await feat.isOn("hadJarakRider") && !dalamHad(o0, r0)) fail("jauh");   /* 📏 had jarak Rider 15 km (suis hadJarakRider) */
@@ -607,6 +609,7 @@ exports.customerConfirmReceipt = onCall({ region: REGION }, async (req) => {
     if (order === null) return order; // [P1]
     if (order.customerUid !== uid || order.status !== 'selesai') return;
     if (order.conf) return;
+    if (value === 'issue' && order.riderUid === uid) return;   // Rider hantar pesanan sendiri: tiada laporan terhadap diri sendiri
     order.conf = { v: value, t: Date.now() };
     if (value === 'issue') order.conf.m = message;
     applied = true;
@@ -616,6 +619,7 @@ exports.customerConfirmReceipt = onCall({ region: REGION }, async (req) => {
     const snap = await orderRef.once('value');
     const order = snap.val();
     if (order && order.customerUid !== uid) throw new HttpsError('permission-denied', 'Anda bukan pemilik pesanan ini.');
+    if (order && value === 'issue' && order.riderUid === uid) throw new HttpsError('failed-precondition', 'Pesanan ini anda hantar sendiri, jadi laporan belum terima tidak diperlukan.');
     if (order && order.conf) throw new HttpsError('already-exists', 'Pengesahan atau laporan telah dihantar.');
     if (order && order.status !== 'selesai') throw new HttpsError('failed-precondition', 'Pengesahan hanya tersedia selepas pesanan selesai.');
     throw new HttpsError('not-found', 'Pesanan tidak ditemui.');

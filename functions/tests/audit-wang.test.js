@@ -80,6 +80,16 @@ const L = require('../lib/ledger');
     await fails(call('acceptOrder', 'C1', { orderId: x.id }), 'failed-precondition', /akaun anda sendiri/);
     await call('acceptOrder', 'R1', { orderId: x.id });
   });
+  await T('PESANAN SENDIRI: suis HIDUP → boleh diterima, kunci wallet biasa; tiada laporan/tuntutan terhadap diri sendiri; suis MATI → disekat', async () => {
+    const x = await ORDER('C1'); await flag('pesananSendiri', true);
+    await call('acceptOrder', 'C1', { orderId: x.id });
+    const o = await val('orders/' + x.id); expect(o.status === 'diterima' && o.riderUid === 'C1', o.status);
+    expect((await val('riders/C1/walletReserved') || 0) === (o.pay === 'cash' ? o.need : 0), 'kunci ' + (await val('riders/C1/walletReserved')) + ' need ' + o.need);
+    await db.ref('orders/' + x.id + '/status').set('selesai');
+    await fails(call('customerConfirmReceipt', 'C1', { orderId: x.id, value: 'issue', message: 'belum terima barang ini' }), 'failed-precondition', /hantar sendiri/);
+    await flag('pesananSendiri', false);
+    const y = await ORDER('C1'); await fails(call('acceptOrder', 'C1', { orderId: y.id }), 'failed-precondition', /akaun anda sendiri/);
+  });
   const pass = results.filter((r) => r[0] === 'PASS').length;
   results.forEach((r) => console.log(r[0] + '  ' + r[1] + (r[2] ? '\n      ' + r[2] : '')));
   console.log(`\nJUMLAH AUDIT ANTI-PENIPUAN: ${pass}/${results.length} PASS (emulator sahaja — bukan bukti LIVE)`);

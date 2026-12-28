@@ -37,10 +37,10 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       if (x.k === 'm') {
         const v = x.v || (await val('mkIndex/' + id + '/vendorUid')); if (!v) return;
         const o = await val('vorders/' + v + '/' + id);
-        if (o && o.customerUid === uid && o.status === 'selesai' && !o.refunded) { pts += Math.floor(+o.total || 0); n++; }
+        if (o && o.customerUid === uid && o.status === 'selesai' && !o.refunded && (await val('orders/' + id + '/riderUid')) !== uid) { pts += Math.floor(+o.total || 0); n++; }
       } else {
         const o = await val('orders/' + id);
-        if (o && o.customerUid === uid && o.status === 'selesai' && !o.refunded && !o.marketplace) { pts += Math.floor(+o.price || 0); n++; }
+        if (o && o.customerUid === uid && o.status === 'selesai' && !o.refunded && !o.marketplace && o.riderUid !== uid) { pts += Math.floor(+o.price || 0); n++; }
       }
     }));
     return { pts, n };
