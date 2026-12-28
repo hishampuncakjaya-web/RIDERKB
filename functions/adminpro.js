@@ -82,7 +82,7 @@ module.exports = (db, isAdmin, deps) => {
       if (!r || typeof r !== 'object') continue;
       if (r.approved === true && r.suspended !== true) ridersApproved++;
       if (isOn(r)) { ridersOnline++; if (r.lat != null && r.lng != null) online.push({ name: s(r.name, 30), lat: +r.lat, lng: +r.lng }); }
-      if (pend(r)) ridersPending.push({ id: u, ref: s(r.name || 'Rider baharu', 40), at: +r.createdAt || 0, text: s(r.plate || r.vehicle || '', 20) });
+      if (pend(r)) ridersPending.push({ id: u, ref: s(r.name || 'Rider baharu', 40), at: +r.reg || +r.createdAt || 0, text: s(r.plate || r.vehicle || '', 20) });
       add(S.riders, r.createdAt, 1);
       if (+r.createdAt > now - 2 * DAY) recent.push({ at: +r.createdAt, kind: 'user', ref: s(r.name, 40), status: 'daftar', label: 'Rider mendaftar', who: '', href: 'admin.html?tab=rider' });
     }
@@ -106,6 +106,18 @@ module.exports = (db, isAdmin, deps) => {
     }
 
     /* Laporan / SOS */
+    /* 🧭 Giliran siapa? Hanya yang benar-benar menunggu Admin dikira sebagai kerja; selebihnya "giliran Rider" dan sistem yang mengingatkan (kyc.remindDaily) */
+    const calon = [], siap = [], akdSemak = [];
+    await Promise.all(ridersPending.map(async (p) => {
+      const [ks, as, rm] = await Promise.all([val(db.ref('kyc/' + p.id + '/status')), val(db.ref('akademi/' + p.id + '/status')), val(db.ref('kycRemind/' + p.id))]);
+      if (ks === 'submitted') return;   // sudah ada dalam "Pengesahan identiti menunggu semakan"
+      const it = { id: p.id, ref: p.ref, at: p.at, text: p.text };
+      if (ks === 'approved' && as === 'passed') return siap.push(it);
+      if (ks === 'approved' && as === 'submitted') return akdSemak.push(it);
+      const st = ks === 'approved' ? (as === 'rejected' ? 'akx' : 'ak0') : ks === 'rejected' ? 'idx' : ks === 'draft' ? 'id1' : 'id0', x = rm || {}, sama = (x.lk || 'id') === (ks === 'approved' ? 'ak' : 'id');
+      calon.push({ ...it, st, n: sama ? +x.n || 0 : 0, last: +x.at || 0, senyap: sama && (+x.n || 0) >= 5 && now - (+x.at || 0) > 14 * DAY });
+    }));
+    calon.sort((a, b) => b.at - a.at);
     const reps = Object.entries(reports).map(([id, r]) => ({ id, ref: s(r.ref, 30), at: +r.t || 0, text: s(r.msg, 120), type: s(r.type, 20) })).sort((a, b) => b.at - a.at);
     for (const r of reps.slice(0, 20)) if (r.at > now - 2 * DAY) recent.push({ at: r.at, kind: 'report', ref: r.ref, status: r.type, label: r.type === 'sos' ? 'SOS' : r.type === 'refund' ? 'Bayaran perlu dipulangkan' : 'Laporan', who: '', href: 'admin.html' });
 
@@ -131,7 +143,8 @@ module.exports = (db, isAdmin, deps) => {
       { k: 'bank', label: 'Maklumat bank menunggu pengesahan', sev: 'info', n: Object.keys(bankPend).length, items: [], href: 'admin-kewangan.html#bkCard' },
       { k: 'vendor', label: 'Vendor baharu menunggu kelulusan', sev: 'info', n: vendorsPending.length, items: top(vendorsPending), href: 'admin.html?tab=vendor&f=wait' },
       { k: 'kyc', label: 'Pengesahan identiti Rider menunggu semakan', sev: 'warn', n: Object.keys(kycQ || {}).length, items: [], href: 'admin-pengesahan.html' },
-      { k: 'rider', label: 'Rider baharu menunggu kelulusan', sev: 'info', n: ridersPending.length, items: top(ridersPending), href: 'admin.html?tab=rider&f=wait' },
+      { k: 'rider', label: 'Rider baharu menunggu kelulusan', sev: 'info', n: siap.length, items: top(siap), href: 'admin.html?tab=rider&f=wait' },
+      { k: 'akd', label: 'Jawapan Akademi Rider menunggu semakan', sev: 'warn', n: akdSemak.length, items: top(akdSemak), href: 'admin-akademi.html' },
       { k: 'reward', label: 'Ganjaran Affiliate menunggu kelulusan', sev: 'info', n: rewards.length, items: top(rewards), href: 'admin-kewangan.html#rwCard' },
       { k: 'fraud', label: 'Bendera anti-penipuan', sev: 'warn', n: Object.keys(flags).length, items: [], href: 'admin-kewangan.html#ffCard' },
     ];
@@ -168,7 +181,7 @@ module.exports = (db, isAdmin, deps) => {
     return {
       ok: true, at: now, days,
       kpi: { customers: customersN, riders: ridersApproved, ridersOnline, vendors: vendorsActive, wa, ...k },
-      actions, series: S, recent: recent.slice(0, 40), online: online.slice(0, 300),
+      actions, calon: calon.slice(0, 60), series: S, recent: recent.slice(0, 40), online: online.slice(0, 300),
       note: 'Pendapatan = bahagian MYRIDERKU dalam ledger (platform_fare + platform_markup) bagi pesanan selepas formula Pengasas diaktifkan.',
     };
   };

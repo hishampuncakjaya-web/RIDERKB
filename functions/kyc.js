@@ -341,12 +341,36 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   };
 
   /* ---------- Peringatan bimbingan (Rider belum hantar pengesahan) ---------- */
+  /* Hook → Problem → Agitate → Relatable → Solution → CTA; berselang-seli supaya tidak membosankan */
+  const AKINGAT = {
+    mula: [['🎉 Identiti anda sudah lulus!', 'Tinggal Akademi Rider sahaja. Selagi belum dijawab, akaun belum boleh menerima pesanan. Ramai berdebar bila dengar perkataan ujian 🤍 Taklimat ada untuk dibaca dahulu. Tekan untuk mula.'],
+      ['🛵 Satu langkah lagi, jangan berhenti di sini', 'Akademi Rider anda masih menunggu, dan sayang kalau usaha anda terhenti sedekat ini. Hari sibuk memang mudah buat kita terlupa 🤍 Baca taklimat, kemudian jawab. Tekan untuk teruskan.'],
+      ['🌤️ Tempat anda masih ada', 'Identiti sudah lulus, cuma Akademi belum siap. Tanpanya kami belum boleh mengaktifkan akaun. Semua Rider melalui langkah ini 🤍 Tekan untuk buka Akademi.']],
+    semula: [['🤍 Mahu cuba Akademi sekali lagi?', 'Jawapan kali lepas belum lulus, jadi akaun belum boleh diaktifkan. Ramai yang perlu mencuba lebih sekali. Baca semula taklimat, kemudian jawab dengan tenang. Tekan untuk cuba.'],
+      ['🌱 Sikit lagi, anda boleh', 'Akademi boleh dicuba semula sekarang. Sayang kalau usaha anda berhenti hanya kerana satu cubaan 🤍 Tekan untuk baca taklimat dan cuba lagi.']]
+  };
   async function remindOne(uid, by) {
     const [r, k] = await Promise.all([riderOf(uid), val('kyc/' + uid)]);
     const st = (k && k.status) || 'none';
-    if (!r || r.approved === true || !['none', 'draft', 'rejected'].includes(st)) return { sent: false, reason: 'tidak perlu' };
-    let ok = false; await db.ref('kycRemind/' + uid).transaction((x) => { x = x || { n: 0, at: 0 }; ok = false; if (Date.now() - (x.at || 0) < 20 * 3600e3) return; ok = true; return { n: (x.n || 0) + 1, at: Date.now(), by: by || 'auto' }; });
+    if (!r || r.approved === true) return { sent: false, reason: 'Rider ini sudah aktif' };
+    let ak = '';   // 🎓 identiti lulus tetapi Akademi belum siap: dahulu Rider di langkah ini tidak pernah diingatkan
+    if (st === 'approved') {
+      const a = (await val('akademi/' + uid)) || {}, as = a.status || 'none';
+      if (as === 'submitted') return { sent: false, reason: 'giliran Admin: semak jawapan Akademi' };
+      if (as === 'passed') return { sent: false, reason: 'giliran Admin: aktifkan Rider' };
+      if (as === 'rejected' && (a.tries || 0) >= 3) return { sent: false, reason: 'had cubaan Akademi dicapai, hubungi Rider sendiri' };
+      if (as === 'rejected' && Date.now() - (a.decidedAt || 0) < 24 * 3600e3) return { sent: false, reason: 'Rider perlu tunggu 24 jam sebelum mencuba semula' };
+      ak = as === 'rejected' ? 'semula' : 'mula';
+    } else if (!['none', 'draft', 'rejected'].includes(st)) return { sent: false, reason: 'giliran Admin: semak identiti' };
+    const lk = ak ? 'ak' : 'id';   // langkah berubah = Rider bergerak ke hadapan → kiraan peringatan bermula semula
+    let ok = false; await db.ref('kycRemind/' + uid).transaction((x) => { x = x || { n: 0, at: 0 }; ok = false; if (Date.now() - (x.at || 0) < 20 * 3600e3) return; ok = true; return { n: ((x.lk || 'id') === lk ? (x.n || 0) : 0) + 1, at: Date.now(), by: by || 'auto', lk }; });
     if (!ok) return { sent: false, reason: 'sudah diingatkan dalam 20 jam lepas' };
+    if (ak) {
+      const m = AKINGAT[ak][Math.floor(Math.random() * AKINGAT[ak].length)];
+      if (deps.push) await deps.push.toUser(uid, ['rider'], { title: m[0], body: m[1], url: 'akademi.html', tag: 'akademi-remind' }).catch(() => {});
+      await audit('reminded', uid, by || 'system', 'Akademi (' + ak + ')');
+      return { sent: true, todo: ['Akademi Rider'], wa: false };
+    }
     const t = todo(k), left = t.length ? 'Tinggal ' + t.length + ' langkah: ' + t.slice(0, 3).join(', ') + (t.length > 3 ? '…' : '') + '.' : 'Semua langkah lengkap — tekan Hantar.';
     if (deps.push) await deps.push.toUser(uid, ['rider'], { title: st === 'rejected' ? '⚠️ Betulkan pengesahan identiti anda' : '🪪 Akaun Rider anda hampir siap!', body: left + ' Tekan untuk teruskan.', url: 'pengesahan.html', tag: 'kyc-remind' }).catch(() => {});
     let wa = false;   // 💬 WhatsApp percuma jika Rider mesej kod dalam 24 jam lepas; gagal = notifikasi app tetap dihantar
@@ -355,12 +379,16 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     return { sent: true, todo: t, wa };
   }
   async function adminRemind(req) { requireAdmin(req); const uid = String((req.data || {}).uid || ''); if (!/^[A-Za-z0-9_-]{1,128}$/.test(uid)) throw new HttpsError("invalid-argument", "Rider tidak sah."); return remindOne(uid, req.auth.uid); }
-  /** Jadual harian: ingatkan Rider belum lulus (maks 3 kali seorang, akaun ≤ 30 hari). */
+  /** Jadual harian: ingatkan Rider belum lulus (maks 5 kali setiap langkah, makin jarang: selang 1, 2, 4, 7 & 14 hari). Selepas itu sistem berhenti; akaun TIDAK dipadam. */
+  const SELANG = [0, 2, 4, 7, 14].map((d) => d * 864e5 - (d ? 4 * 3600e3 : 0));
   api.remindDaily = async () => {
     const R = (await val('riders')) || {}, cut = Date.now() - 30 * 864e5; let sent = 0;
     for (const u of Object.keys(R)) {
       const r = R[u]; if (!r || r.approved === true || (r.createdAt && r.createdAt < cut)) continue;
-      const x = (await val('kycRemind/' + u)) || {}; if ((x.n || 0) >= 3) continue;
+      const x = (await val('kycRemind/' + u)) || {}; const n = x.n || 0;
+      if (r.approved === false || r.suspended === true || r.archived === true) continue;   // digantung: bukan calon
+      const naik = (x.lk || 'id') === 'id' && (await val('kyc/' + u + '/status')) === 'approved';   // sudah naik ke Akademi: kiraan baharu
+      if (!naik && (n >= SELANG.length || Date.now() - (x.at || 0) < SELANG[n])) continue;
       if ((await remindOne(u, 'auto')).sent) sent++; if (sent >= 200) break;
     }
     return { sent };

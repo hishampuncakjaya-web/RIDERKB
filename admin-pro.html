@@ -235,7 +235,7 @@ var INTERNAL={dashboard:'Dashboard Utama',radar:'Radar Langsung',tindakan:'Perlu
 var D=null, cur='dashboard', range=7, map=null;
 function drawNav(){
   /* Isyarat setiap menu: kiraan perkara menunggu tindakan (merah = kritikal) — data sebenar adminOverview */
-  var MAP={selamat:'rider',proof:'qr',refund:'refund',wd:'wd',wdbad:'wd',bank:'verify',reward:'komisen',fraud:'kewangan',kyc:'kyc',vendor:'vendor',rider:'rider',claim:'tuntutan',stuck:'penjaga',sos:'aduan',wait:'order',cash:'order',ebc:'cabutan',kp:'kedaipro'};
+  var MAP={selamat:'rider',proof:'qr',refund:'refund',wd:'wd',wdbad:'wd',bank:'verify',reward:'komisen',fraud:'kewangan',kyc:'kyc',vendor:'vendor',rider:'rider',akd:'rider',claim:'tuntutan',stuck:'penjaga',sos:'aduan',wait:'order',cash:'order',ebc:'cabutan',kp:'kedaipro'};
   var FIN=['proof','refund','wd','wdbad','reward','fraud','bank','cash','ebc','kp'];
   var badge={tindakan:D?D.actions.reduce(function(s,a){return s+a.n},0):0}, crit={}, go={}, gn={};
   var aim=function(k,a){ if(a.href&&a.n>(gn[k]||0)){ gn[k]=a.n; go[k]=a.href } };   /* menu bernombor → terus ke perkara yang perlu diurus */
@@ -338,6 +338,7 @@ function kpi(ic,lb,v,s,hl){var h=KH[lb], c='<div class="card kpi'+(h?' go':'')+'
 /* ⓘ Perlu Tindakan: apa maksud & apa perlu Admin buat */
 var AI={kyc:['🪪 Pengesahan identiti Rider','Calon Rider sudah hantar MyKad, selfie, lesen dan gambar kenderaan.','Tekan baris ini → semak setiap gambar padan dengan maklumat → tekan <b>Lulus</b>, atau <b>Tolak</b> dengan sebab yang jelas supaya Rider boleh betulkan.'],
  rider:['🛵 Rider baharu menunggu kelulusan','Rider sudah lulus identiti (dan Akademi) tetapi akaun belum diaktifkan.','Buka tab Rider → tekan <b>✅ Aktifkan rider</b>. Rider terus boleh menerima pesanan.'],
+ akd:['🎓 Jawapan Akademi Rider','Rider sudah menjawab Akademi dan menunggu keputusan.','Buka → baca jawapan → <b>Lulus</b>. Jika identiti juga lulus, akaun Rider diaktifkan terus.'],
  vendor:['🏪 Vendor baharu menunggu kelulusan','Peniaga baru mendaftar kedai.','Buka tab Vendor → semak nama kedai, telefon & alamat → tekan <b>Lulus</b>. Jika meragukan, WhatsApp mereka dahulu.'],
  proof:['🧾 Resit Transfer/QR','Pelanggan sudah bayar melalui Transfer/QR dan muat naik resit. Rider BELUM dicari sehingga Admin sahkan.','Buka app bank → pastikan duit sebenar masuk dengan jumlah yang sama → tekan <b>Sahkan</b>. Jika tiada duit masuk, tekan <b>Tolak</b>. Jangan sahkan berdasarkan gambar resit sahaja.'],
  bank:['🏦 Maklumat bank','Pengguna menghantar akaun bank untuk terima bayaran / pengeluaran.','Pastikan <b>nama akaun sama dengan nama pengguna</b> → <b>Sahkan</b>. Nama berbeza → <b>Tolak</b> (elak penipuan).'],
@@ -413,7 +414,16 @@ function titik(muat){
 function vTindakan(){ return '<div class="ph"><div><h1>Perlu Tindakan</h1><p>Semua kerja Admin yang tertunggak, dikumpul daripada data sebenar. Tekan untuk terus ke modul berkaitan.</p></div><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button></div>'+
   (function(){ var L=D.actions.filter(function(a){return a.n}).sort(function(a,b){return (b.sev==='crit')-(a.sev==='crit')||b.n-a.n}), Z=D.actions.filter(function(a){return !a.n});
     return (L.length?'':'<div class="card"><div class="cb"><b>✅ Tiada kerja tertunggak.</b> Semua beres.</div></div>')+'<div class="g2e">'+L.map(ACT).join('')+'</div>'+
-      (Z.length?'<details class="card" style="margin-top:12px"><summary class="cb" style="cursor:pointer">✓ '+Z.length+' perkara lain sudah beres (tekan untuk lihat)</summary><div class="cb">'+Z.map(function(a){return '<div>✓ '+esc(a.label)+'</div>'}).join('')+'</div></details>':''); })() }
+      (Z.length?'<details class="card" style="margin-top:12px"><summary class="cb" style="cursor:pointer">✓ '+Z.length+' perkara lain sudah beres (tekan untuk lihat)</summary><div class="cb">'+Z.map(function(a){return '<div>✓ '+esc(a.label)+'</div>'}).join('')+'</div></details>':'') + CALON(); })() }
+/* 🧭 Giliran Rider: calon yang belum siap. Bukan kerja Admin; sistem mengingatkan sendiri (selang 2, 4, 7, 14 hari; maks 5 kali). */
+var CST={id0:'Belum mula pengesahan identiti',id1:'Identiti separuh siap, belum tekan Hantar',idx:'Identiti perlu dibetulkan',ak0:'Identiti lulus, Akademi belum siap',akx:'Perlu cuba Akademi sekali lagi'};
+function CALON(){ var L=D.calon||[]; if(!L.length) return '';
+  var satu=function(c){
+    return '<li><span class="ft"><b>'+esc(String(c.ref||'').toUpperCase())+'</b><small>'+esc(CST[c.st]||'')+'</small><small>'+(c.n?'📩 Diingatkan '+Math.min(c.n,5)+'/5 · terakhir '+ago(c.last):'📩 Peringatan pertama: 10:37 pagi berikutnya')+'</small></span>'+'</li>'; };
+  var A=L.filter(function(c){return !c.senyap}), B=L.filter(function(c){return c.senyap});
+  return '<div class="card" style="margin-top:14px"><div class="ch"><h3><span class="badge">'+A.length+'</span>🌱 Giliran Rider</h3><a class="btn" href="admin.html?tab=rider&f=wait">Hubungi'+I('chevR')+'</a></div><div class="cb"><div class="note" style="padding:0 0 8px">Mereka belum siap mendaftar. <b>Tuan tidak perlu buat apa-apa</b>: sistem mengingatkan sendiri sampai 5 kali. Bila siap, nama mereka naik ke senarai kerja. Nak bantu sendiri? Tekan <b>Hubungi</b>.</div>'+
+    (A.length?'<ul class="feed">'+A.map(satu).join('')+'</ul>':'')+
+    (B.length?'<details style="margin-top:8px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">🌙 Lama senyap ('+B.length+')</summary><div class="note" style="padding:0 0 8px">Sudah diingatkan 5 kali tanpa kemajuan. Akaun masih disimpan; bila mereka sambung, nama muncul semula.</div><ul class="feed">'+B.map(satu).join('')+'</ul></details>':'')+'</div></div>'; }
 function ACT(a){ return '<div class="card'+(a.sev==='crit'&&a.n?' crit-glow':'')+'"><div class="ch"><h3><span class="badge '+a.sev+'">'+a.n+'</span>'+esc(a.label)+'</h3><a class="btn" href="'+esc(a.href)+'">Buka'+I('chevR')+'</a></div><div class="cb">'+
     ((a.items||[]).length?'<ul class="feed">'+a.items.map(function(it){return '<li><span class="ft">'+(it.ref?'<b>'+esc(RF(it.ref,a.k))+'</b>':'')+'<small>'+esc(a.k==='rider'?String(it.text||'').toUpperCase():it.text||'')+'</small></span><span class="tm">'+ago(it.at)+'</span></li>'}).join('')+'</ul>':'<div class="note" style="padding:0">'+(a.n?'Buka modul untuk butiran.':'Tiada — beres ✓')+'</div>')+(a.k==='wa'&&a.n?'<button class="btn" type="button" data-wab style="margin-top:12px;width:100%;justify-content:center">✔ Semua sudah dibalas, tandakan beres</button>':'')+'</div></div>' }
 /* 💬 Tandakan mesej WhatsApp "Baru" sebagai Selesai terus dari Perlu Tindakan. Mesej kekal dalam Peti Masuk; aduan / minta admin tidak disentuh. */

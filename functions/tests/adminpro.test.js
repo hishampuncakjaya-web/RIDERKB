@@ -29,6 +29,7 @@ const A = (r, k) => r.actions.find((x) => x.k === k);
       R1: { approved: true, name: 'Hakim', online: true, t: now - 5000, lat: 3.14, lng: 101.69, phone: '0123456789', createdAt: now - 10 * DAY },
       R2: { approved: true, name: 'Offline', online: true, t: now - 10 * MIN, lat: 3.1, lng: 101.6, createdAt: now - 10 * DAY },
       R3: { name: 'Baharu', plate: 'ABC123', createdAt: now - 2 * MIN },
+      T1: { name: 'Siap', reg: now - DAY }, T2: { name: 'Jawab', reg: now - DAY }, T3: { name: 'Kelas', reg: now - DAY }, T4: { name: 'Senyap', reg: now - 60 * DAY },
       R4: { name: 'Digantung', suspended: true, createdAt: now - 20 * DAY },
       R5: { name: 'Gantung Butang', approved: false, createdAt: now - 20 * DAY },
     },
@@ -51,6 +52,8 @@ const A = (r, k) => r.actions.find((x) => x.k === k);
       L4: { kind: 'mentor_order', account: 'mentor:C2', amountSen: 25, at: now - 5 * MIN, orderId: 'o4', status: 'pending' },
       L5: { kind: 'platform_fare', account: 'platform', amountSen: 999, at: now - 40 * DAY, orderId: 'o8', status: 'recorded' },
     },
+    kyc: { T1: { status: 'approved' }, T2: { status: 'approved' }, T3: { status: 'approved' }, T4: { status: 'draft' } }, akademi: { T1: { status: 'passed' }, T2: { status: 'submitted' } },
+    kycRemind: { T3: { n: 4, at: now - DAY }, T4: { n: 5, at: now - 20 * DAY } },
     reports: { p1: { type: 'sos', ref: 'RKB-A3', msg: 'Tolong', t: now - MIN, phone: '0129999999' } },
     withdrawals: { w1: { status: 'requested', role: 'rider', uid: 'R1', amountSen: 5000, createdAt: now - MIN, bank: { acct: '1234567890' } } },
     refundQueue: { pay1: { state: 'needed', orderId: 'o7', amountSen: 1500, at: now - MIN } },
@@ -98,7 +101,8 @@ const A = (r, k) => r.actions.find((x) => x.k === k);
     expect(A(O, 'refund').href === 'admin-kewangan.html#rfCard' && A(O, 'rider').href === 'admin.html?tab=rider&f=wait', 'pautan');
     expect(A(O, 'foto') && A(O, 'foto').n === 1 && A(O, 'foto').href === 'admin.html?tab=rider&foto=1', 'foto menunggu dalam Perlu Tindakan');
     expect(A(O, 'kyc').n === 1 && A(O, 'kyc').href === 'admin-pengesahan.html', 'pengesahan identiti dalam Perlu Tindakan');
-    expect(A(O, 'vendor').items[0].ref === 'Kedai Baharu' && A(O, 'rider').items.length === 1, 'vendor/rider baharu (gantung tidak dikira)');
+    expect(A(O, 'vendor').items[0].ref === 'Kedai Baharu' && A(O, 'rider').n === 1 && A(O, 'rider').items[0].ref === 'Siap' && A(O, 'akd').n === 1, 'vendor/rider baharu (gantung tidak dikira)');
+    const cl = Object.fromEntries(O.calon.map((x) => [x.ref, x])); expect(O.calon.length === 3 && cl.Baharu.st === 'id0' && cl.Baharu.n === 0 && cl.Kelas.st === 'ak0' && cl.Kelas.n === 0 && cl.Senyap.senyap === true, 'giliran Rider: ' + JSON.stringify(O.calon));
   });
   await T('Siri 30 hari + peta Rider online + aktiviti', async () => {
     expect(O.days.length === 30 && O.series.orders.length === 30, 'panjang siri');

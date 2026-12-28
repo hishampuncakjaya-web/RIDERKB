@@ -171,7 +171,7 @@ async function fillAll(uid, extra) {
     await fails(k2.kyc({ auth: { uid: 'R9' }, data: { op: 'upload', kind: 'ic', image: IMG } }), 'failed-precondition', /belum diaktifkan/);
   });
 
-  await T('Bimbingan: Rider belum hantar nampak senarai langkah tinggal; Admin "Ingatkan Rider" (had 20 jam); jadual harian maks 3 kali', async () => {
+  await T('Bimbingan: Rider belum hantar nampak senarai langkah tinggal; Admin "Ingatkan Rider" (had 20 jam); jadual harian makin jarang, maks 5 kali, termasuk Akademi', async () => {
     await db.ref('riders/R7').set({ name: 'Rider Tujuh', phone: '0107777777', createdAt: Date.now() });
     const me = await K('R7', { op: 'me' }); expect(Array.isArray(me.todo) && me.todo.length === 9 && me.todo[0] === 'Maklumat MyKad', JSON.stringify(me.todo));
     await fails(K('R7', { op: 'adminRemind', uid: 'R7' }), 'permission-denied');
@@ -184,7 +184,15 @@ async function fillAll(uid, extra) {
     const W = []; await db.ref('kyc/R7').set({ status: 'draft', phone: { code: '123456', at: 1 } }); await db.ref('kycRemind/R7').set({ n: 0, at: 0 });
     const k4 = require('../kyc')(db, () => {}, () => false, { cld: { cloudName: () => CLOUD, apiKey: () => KEY, apiSecret: () => SECRET }, wa: async (x, t) => { W.push(t); throw new Error('Meta gagal'); } });
     const d4 = await k4.remindDaily(); expect(d4.sent >= 1 && W.length >= 1 && W[0].length === 8 && (await val('kycRemind/R7/n')) === 1, 'WhatsApp gagal tidak menghalang: ' + JSON.stringify([d4, W]));
-    await db.ref('kycRemind/R7').set({ n: 3, at: 0 }); const d2 = await k3.remindDaily(); expect((await val('kycRemind/R7/n')) === 3, 'maks 3 kali');
+    await db.ref('kycRemind/R7').set({ n: 5, at: 0 }); await k3.remindDaily(); expect((await val('kycRemind/R7/n')) === 5, 'maks 5 kali');
+    const H = 864e5; await db.ref('kycRemind/R7').set({ n: 1, at: Date.now() - H }); await k3.remindDaily(); expect((await val('kycRemind/R7/n')) === 1, 'selang 2 hari belum cukup');
+    await db.ref('kycRemind/R7').set({ n: 1, at: Date.now() - 2 * H }); await k3.remindDaily(); expect((await val('kycRemind/R7/n')) === 2, 'selang 2 hari cukup');
+    // identiti lulus, Akademi belum: kiraan baharu dan pautan ke Akademi
+    const P = []; const k5 = require('../kyc')(db, () => {}, () => false, { cld: { cloudName: () => CLOUD, apiKey: () => KEY, apiSecret: () => SECRET }, push: { toUser: async (u, r, m) => { P.push([u, m]); } } });
+    await db.ref('kyc/R7/status').set('approved'); await db.ref('kycRemind/R7').set({ n: 5, at: Date.now() - 2 * H }); await k5.remindDaily();
+    const p7 = P.filter((x) => x[0] === 'R7'); expect(p7.length === 1 && p7[0][1].url === 'akademi.html' && (await val('kycRemind/R7/n')) === 1 && (await val('kycRemind/R7/lk')) === 'ak', JSON.stringify(p7));
+    for (const st of ['submitted', 'passed']) { await db.ref('akademi/R7').set({ status: st }); await db.ref('kycRemind/R7').set({ n: 1, at: 0, lk: 'ak' }); P.length = 0; await k5.remindDaily(); expect(!P.filter((x) => x[0] === 'R7').length, 'giliran Admin, Rider tidak diganggu: ' + st); }
+    await db.ref('akademi/R7').remove(); await db.ref('riders/R7/approved').set(false); P.length = 0; await k5.remindDaily(); expect(!P.filter((x) => x[0] === 'R7').length, 'digantung tidak diingatkan');
   });
 
   await T('🚗 Jenis kenderaan: wajib dalam KYC; Kereta disahkan Admin → kenderaan/{uid}; job Kereta hanya pemandu Kereta (dispatch + acceptOrder)', async () => {
