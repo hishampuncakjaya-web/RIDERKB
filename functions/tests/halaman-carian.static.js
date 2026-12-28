@@ -9,5 +9,6 @@ for (const f of F) { const s = rd(f), t = s.match(/<title>(.*?)<\/title>/)[1], d
   ok(f + ': dalam sitemap dan dipaut dari laman utama', map.includes('/' + f) && idx.includes('href="' + f));
   ok(f + ': tiada harga, komisen atau dakwaan palsu', !/RM ?\d|komisen|commission|markup|nombor satu|terbaik di|no\.? ?1|dijamin|guaranteed/i.test(tx));
   ok(f + ': pautan dalaman wujud', [...s.matchAll(/href="([a-z-]+\.html)/g)].every((m) => fs.existsSync(path.join(R, m[1])))); }
+ok('Versi Inggeris: hreflang dua hala ke halaman yang boleh diindeks', idx.includes('hreflang="en" href="https://myriderku.com/delivery-malaysia.html"') && rd('delivery-malaysia.html').includes('hreflang="ms" href="https://myriderku.com/"') && !map.includes('?lang='));
 ok('Tajuk dan penerangan unik', T.size === F.length && Ds.size === F.length);
 process.exit(bad ? 1 : 0);

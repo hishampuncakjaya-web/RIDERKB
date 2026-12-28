@@ -73,7 +73,7 @@ for (const p of P) {
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'MYRIDERKU', item: D }, { '@type': 'ListItem', position: 2, name: p.nama, item: url }] },
     { '@type': 'FAQPage', mainEntity: q.map(([n, a]) => ({ '@type': 'Question', name: n, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
   fs.writeFileSync(p.f, `<!doctype html><html lang="${p.l}"><head><meta charset="utf-8"><script src="mrk-ref.js?v=6"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${e(p.t)}</title><meta name="description" content="${e(p.d)}"><link rel="canonical" href="${url}">
+<title>${e(p.t)}</title><meta name="description" content="${e(p.d)}"><link rel="canonical" href="${url}">${url.endsWith('/delivery-malaysia.html') ? `<link rel="alternate" hreflang="ms" href="https://myriderku.com/"><link rel="alternate" hreflang="en" href="${url}"><link rel="alternate" hreflang="x-default" href="https://myriderku.com/">` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="MYRIDERKU"><meta property="og:title" content="${e(p.t)}"><meta property="og:description" content="${e(p.d)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${D}og-kongsi.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFF4EF"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="preload" as="image" href="${p.img}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
