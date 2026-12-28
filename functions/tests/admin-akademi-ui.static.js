@@ -13,7 +13,8 @@ server.listen(0, async () => {
   await p.route(/v81-callables/, js('window.__c=[];window.MYRIDERKU_V81={akademi:function(o,d){__c.push([o,d]);if(o==="adminList")return Promise.resolve({data:{list:window.__siap?[]:[{uid:"R1",name:"Calon Ujian",submittedAt:1,tries:1,avg:3.2,rec:"Semak teliti",status:"submitted"}]}});if(o==="adminGet")return Promise.resolve({data:window.__D});return new Promise(function(y,n){setTimeout(function(){if(window.__gagal)return n(new Error("Rekod tidak dalam status menunggu semakan."));if(!d.pass&&!d.note)return n(new Error("Nyatakan sebab"));window.__siap=1;y({data:{ok:true,activated:false}})},600)})}}'));
   await p.addInitScript((d) => { window.__D = d; const a = { auth: () => ({ onAuthStateChanged: (f) => setTimeout(() => f({ uid: 'u', email: 'a@b.c', emailVerified: true })) }) }; window.firebase = { initializeApp: () => a, app: () => a }; }, D);
   const U = 'http://localhost:' + server.address().port + '/admin-akademi.html?uid=R1', put = () => p.evaluate(() => window.__c.filter((x) => x[0] === 'adminDecide'));
-  await p.goto(U); await p.waitForSelector('#ok'); await p.waitForTimeout(700);
+  await p.goto(U.split('?')[0]); await p.waitForSelector('.buka'); if (G) await p.screenshot({ path: G + '/d0.png' });
+  await p.tap('.buka'); await p.waitForSelector('#ok'); await p.waitForTimeout(700); ok('Butang pada kad calon membuka jawapan & keputusan', await p.isVisible('#no') && /Semak/.test(await p.textContent('.buka')));
   if (G) await p.screenshot({ path: G + '/d1.png', fullPage: true });
   const st = () => p.textContent('#st');
   await p.tap('.lvq >> nth=2'); ok('Tekan soalan: alasan calon dipaparkan', await p.isVisible('text=Alasan calon 3'));
