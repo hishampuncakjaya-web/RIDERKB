@@ -313,7 +313,9 @@ window.RKB_openChrome=function(){ var l=location; location.href='intent://'+l.ho
     if(standalone()) return;
     try{ if(sessionStorage.getItem('rkb_skip_install')==='1') return }catch(e){}
     var hard=(mode===true||mode==='hard');
-    var K=/vendor/i.test(appName)?'v':/rider/i.test(appName)?'r':/admin/i.test(appName)?'a':'c';
+    var nm=String(appName||'').replace(/myriderku/ig,'');   // buang jenama dahulu: 'MYRIDERKU' sendiri mengandungi 'RIDER'
+    var K=/admin/i.test(nm)?'a':/vendor/i.test(nm)?'v':/rider/i.test(nm)?'r':'c';
+    if(K==='a') hard=false;   // Admin mesti sentiasa boleh masuk melalui pelayar
     var C={
       v:{i:'🏪',h:'Kedai anda boleh terima pesanan walaupun anda sibuk di dapur.',p:'Pesanan melalui WhatsApp mudah terlepas — mesej bertimbun, alamat tak jelas, pelanggan tertunggu.',a:'Satu pesanan terlepas, pelanggan beralih ke kedai lain… dan mungkin tidak kembali.',r:'Ramai peniaga kecil rasa begini — semua kena buat sendiri.',s0:'Dengan app MYRIDERKU Vendor:',s:['🔔 Pesanan baharu berbunyi terus di telefon','🛵 Rider tempatan ambil & hantar untuk anda','📊 Jualan & bayaran direkod kemas'],cta:'Pasang & mula terima pesanan'},
       r:{i:'🛵',h:'Masa lapang anda boleh jadi pendapatan hari ini.',p:'Tunggu job dalam group WhatsApp — siapa cepat dia dapat, selalu terlepas.',a:'Minyak habis berpusing, tapi job tak kunjung tiba.',r:'Ramai rider pernah rasa begini. Anda tidak keseorangan.',s0:'Dengan app MYRIDERKU Rider:',s:['🔔 Job berdekatan berbunyi terus di telefon','🗺️ Lokasi ambil & hantar jelas','💰 Upah & wallet direkod telus, tip 100% milik anda'],cta:'Pasang & mula terima job'},
@@ -333,12 +335,12 @@ window.RKB_openChrome=function(){ var l=location; location.href='intent://'+l.ho
       +'<button id="rkgGo" type="button" style="display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;font:inherit;font-weight:900;font-size:17px;box-shadow:0 10px 22px rgba(200,16,46,.3)">'+(ios?'Lihat cara pasang':window.RKB_notChrome()?'🌐 Buka dalam Chrome untuk pasang':C.cta)+'</button>'
       +'<div style="font-size:12.5px;color:#667085;margin-top:7px">✓ Percuma &nbsp;✓ Tiada yuran pendaftaran</div>'
       +'<div id="rkgHelp" style="background:#FDECEE;border-radius:14px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:#4A0B13;margin-top:12px">'+help+'</div>'
-      +(hard?'':'<button id="rkgSkip" type="button" style="margin-top:12px;width:100%;background:#fff;border:2px solid #D3122A;border-radius:16px;color:#4A0B13;font:inherit;font-weight:800;font-size:15px;min-height:48px">Teruskan di pelayar ›</button>')
+      +('<button id="rkgSkip" type="button" style="'+(hard?'display:none;':'')+'margin-top:12px;width:100%;background:#fff;border:2px solid #D3122A;border-radius:16px;color:#4A0B13;font:inherit;font-weight:800;font-size:15px;min-height:48px">Teruskan di pelayar ›</button>')
       +'</div>';
     document.body.appendChild(g);
     var go=g.querySelector('#rkgGo');
     if(!ios&&window.RKB_notChrome()) g.querySelector('#rkgHelp').innerHTML='Pelayar ini tidak menyokong pemasangan app. Tekan butang di atas untuk buka dalam <b>Google Chrome</b>, kemudian tekan <b>Pasang</b>. Tiada Chrome? Pasang <b>Google Chrome</b> dari Play Store dahulu.';
-    go.onclick=function(){ if(!ios&&window.RKB_notChrome()){ window.RKB_openChrome(); return; } dip=dip||window.__dip; if(!dip){ if(window.MRKInstall) MRKInstall.open(); else g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #D3122A'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
+    go.onclick=function(){ if(!ios&&window.RKB_notChrome()){ window.RKB_openChrome(); return; } dip=dip||window.__dip; if(!dip){ if(sk) sk.style.display=''; /* telefon tidak menawarkan pemasangan: jangan kunci pengguna di luar */ if(window.MRKInstall) MRKInstall.open(); else g.querySelector('#rkgHelp').style.boxShadow='0 0 0 2px #D3122A'; return; } dip.prompt(); (dip.userChoice||Promise.resolve()).then(function(){ dip=window.__dip=null }).catch(function(){}); };
     var sk=g.querySelector('#rkgSkip'); if(sk) sk.onclick=function(){ try{ sessionStorage.setItem('rkb_skip_install','1') }catch(e){} g.remove() };
     window.addEventListener('appinstalled',function(){ g.querySelector('#rkgHelp').innerHTML='✅ Dah dipasang! Tutup halaman ini dan buka app dari skrin utama.'; go.style.display='none'; if(sk) sk.style.display='none' });
   };

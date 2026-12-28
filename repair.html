@@ -61,7 +61,7 @@ async function run(){
   try{localStorage.setItem('_t','1');localStorage.removeItem('_t');add('ok','Storan pelayar','localStorage berfungsi')}catch(e){add('bad','Storan pelayar','localStorage disekat (mod peribadi?)','Guna pelayar biasa.')}
   add('info','Mod app',(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'Dipasang (PWA)':'Dalam pelayar');
   // 2. Fail projek
-  var files=['index.html','customer.html','customer-track.html','customer-shop.html','rider.html','vendor.html','admin.html','common.js?v=mg','v81-callables.js','firebase-config.js','theme.js?v=mg','sw.js','health-check.js','myriderku-standard.js','app.css?v=mg-mg2','theme.css?v=mg-mg2','myriderku-v87-fixes.css?v=mg','myriderku-admin-radar-v65.css?v=mg'],missing=[],txt={};
+  var files=['index.html','customer.html','customer-track.html','customer-shop.html','rider.html','vendor.html','admin.html','common.js?v=116-mg','v81-callables.js','firebase-config.js','theme.js?v=mg','sw.js','health-check.js','myriderku-standard.js','app.css?v=mg-mg2','theme.css?v=mg-mg2','myriderku-v87-fixes.css?v=mg','myriderku-admin-radar-v65.css?v=mg'],missing=[],txt={};
   await Promise.all(files.map(async function(f){try{var r=await get(f);if(!r.ok)missing.push(f+' ('+r.status+')');else if(/\.(js|css)$/.test(f))txt[f]=await r.text()}catch(e){missing.push(f+' ('+e.message+')')}}));
   add(missing.length?'bad':'ok','Fail projek ('+files.length+')',missing.length?'Hilang: '+missing.join(', '):'Semua fail wujud di server',missing.length?'Deploy semula frontend melalui Cloud Shell (skrip golive).':'');
   // 3. Versi
@@ -69,7 +69,7 @@ async function run(){
   var swv=(sw.match(/CACHE\s*=\s*'([^']+)'/)||[])[1]||'';
   if(swv)EXPECT=swv.replace(/^myriderku-/,'');
   add(swv?'ok':'warn','Versi app di server',swv||'Tidak dapat dibaca','Deploy semula frontend melalui Cloud Shell.');
-  var br=txt['v81-callables.js']||'',cm=txt['common.js?v=mg']||'';
+  var br=txt['v81-callables.js']||'',cm=txt['common.js?v=116-mg']||'';
   add(br.indexOf('MYRIDERKU_V81')>=0&&cm.indexOf('MYRIDERKU_V81')>=0?'ok':'bad','Jambatan fungsi (V81)',br&&cm.indexOf('MYRIDERKU_V81')>=0?'Ada dalam common.js dan v81-callables.js':'Tiada dalam fail server','Punca ralat "MYRIDERKU_V81 is not defined". Deploy semula frontend melalui Cloud Shell.');
   // 4. Config Firebase
   var cfg=null;try{await loadScript('firebase-config.js?_r='+Date.now());cfg=window.RKB_CFG&&window.RKB_CFG.firebase}catch(e){}
