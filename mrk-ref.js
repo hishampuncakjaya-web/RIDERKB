@@ -37,6 +37,24 @@
   var kadP = null;
   g.MRKKadSedia = function () { return kadP || (kadP = new Promise(function (ok, tak) { if (g.MRKKad) return ok(g.MRKKad); var s = d.createElement('script'); s.src = '/mrk-kad.js?v=3'; s.onload = function () { g.MRKKad ? ok(g.MRKKad) : tak(new Error('kad')); }; s.onerror = function () { kadP = null; s.remove(); tak(new Error('kad')); }; d.head.appendChild(s); })); };
 
+  /* 📲 Satu app, satu ikon: selepas "Install" ditekan, telefon perlu masa menyiapkannya. Ketikan kedua dalam 3 minit tidak memasang salinan lagi. */
+  try {
+    var B = g.BeforeInstallPromptEvent && g.BeforeInstallPromptEvent.prototype, asalP = B && B.prompt, KP = 'mrk_psg_' + ((/\/([crva])\//.exec(location.pathname) || [])[1] || 'x');
+    var tunggu = function () {
+      var e = d.getElementById('mrkPasang') || d.createElement('div'), en = false; try { en = localStorage.getItem('mrk_lang') === 'en'; } catch (x) {} e.id = 'mrkPasang'; e.setAttribute('role', 'status');
+      e.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:2147483600;background:#14213D;color:#fff;border-radius:16px;padding:13px 16px;font:700 14.5px/1.45 Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+      e.textContent = en ? '⏳ Your app is being installed. Please wait about a minute, then check your home screen 🤍' : '⏳ App anda sedang dipasang. Tunggu kira-kira seminit, kemudian lihat di skrin utama ya 🤍';
+      d.body.appendChild(e); clearTimeout(tunggu.t); tunggu.t = setTimeout(function () { e.remove(); }, 9000);
+    };
+    if (asalP) B.prompt = function () {
+      var ev = this, lalu = 0; try { lalu = Date.now() - (+localStorage.getItem(KP) || 0); } catch (x) { lalu = 9e9; }
+      if (lalu >= 0 && lalu < 18e4) { tunggu(); return Promise.resolve({ outcome: 'dismissed' }); }
+      var r = asalP.apply(ev, arguments);
+      try { ev.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { try { localStorage.setItem(KP, Date.now()); } catch (x) {} tunggu(); } }, function () {}); } catch (x) {}
+      return r;
+    };
+  } catch (e) {}
+
   // Tangkap kod orang yang menjemput di mana-mana halaman (dituntut selepas log masuk)
   try { var m = /[?&]ref=([A-Za-z0-9]{4,16})/.exec(location.search); if (m && !admin) localStorage.setItem('mrk_ref', m[1].toUpperCase()); } catch (e) {}
 
