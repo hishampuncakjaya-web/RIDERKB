@@ -5,7 +5,7 @@
    Ayat kongsi: Hook → Problem → Agitate → Relatable → Solution → CTA (MRKCopy 'solat' / 'masjid').
    Paparan: cip kecil di kanan atas header (nama + kiraan masa); tekan → kad penuh dalam laci bawah. Slot "Ditaja" kekal di halaman utama.
    Semua app: Pelanggan, Kedai, Rider, Vendor dan Admin memaparkan cip yang sama (dipasang sendiri di bawah fail ini). Di luar app Pelanggan: tiada slot
-   Ditaja / butang pesan, dan lokasi hanya dibaca jika sudah dibenarkan (tiada permintaan izin mengejut). "Kecilkan jadi ikon" untuk sesiapa yang tidak memerlukannya.
+   Ditaja / butang pesan; izin lokasi diminta paling banyak sekali sehari. "Kecilkan jadi ikon" untuk sesiapa yang tidak memerlukannya.
    API: MRKSolat.card(el) · MRKSolat.masjid() */
 (function (g) {
   'use strict';
@@ -39,6 +39,10 @@
     if (senyap) { if (!navigator.permissions) return cb(null); navigator.permissions.query({ name: 'geolocation' }).then(function (q) { if (q.state === 'granted') kesan(cb); else cb(null); }, function () { cb(null); }); return; }
     navigator.geolocation.getCurrentPosition(function (p) { cb(zonDari(p.coords.latitude, p.coords.longitude)); }, function () { cb(null); }, { timeout: 8000, maximumAge: 18e5, enableHighAccuracy: false });
   }
+  /* Di luar app Pelanggan: izin lokasi diminta automatik paling banyak sekali sehari (jika pengguna menutup soalan itu, tidak didesak). */
+  function sudahMinta() { try { var k = 'mrk_solat_izin', t = +localStorage.getItem(k) || 0; if (Date.now() - t < 864e5) return true; localStorage.setItem(k, Date.now()); } catch (e) {} return false; }
+  /* Cip ditekan tanpa zon: kesan automatik dahulu; senarai zon hanya jika lokasi tidak dapat dibaca. */
+  function autoPilih(cb) { var c = d.querySelector('#slChip small'); if (c) c.textContent = 'Mengesan…'; kesan(function (z) { if (z) { simpan(z, false); cb(z); } else { if (c) c.textContent = 'Pilih kawasan'; pilihZon(cb); } }); }
   var manual = function () { try { return localStorage.getItem('mrk_zon_m') === '1'; } catch (e) { return false; } };
   var simpan = function (z, m) { try { localStorage.setItem('mrk_zon', z); if (m) localStorage.setItem('mrk_zon_m', '1'); else localStorage.removeItem('mrk_zon_m'); } catch (e) {} };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -120,7 +124,7 @@
     var z = zon();
     if (!z || (!manual() && !el.__sk)) {
       return flags().then(function (f) { if (!f.waktuSolat) return; el.__sk = 1;
-        kesan(function (az) { if (az) { if (az !== z) simpan(az, false); card(el); } else if (z) card(el); else tanya(el); }, !PLG); });
+        kesan(function (az) { if (az) { if (az !== z) simpan(az, false); card(el); } else if (z) card(el); else tanya(el); }, !PLG && sudahMinta()); });
     }
     if (!z) { tanya(el); return; }
     return papar(el, z);
@@ -128,7 +132,7 @@
   function tanya(el) {
     {
       flags().then(function (f) { if (!f.waktuSolat) return;
-        if (cip('Waktu Solat', 'Pilih kawasan', false, function () { pilihZon(function () { card(el); }); })) { el.innerHTML = ''; return; }
+        if (cip('Waktu Solat', 'Pilih kawasan', false, function () { autoPilih(function (z) { papar(el, z); }); })) { el.innerHTML = ''; return; }
         el.innerHTML = '<div class="sl-c"><div class="sl-h"><div><small>🕌 Waktu Solat · e-Solat JAKIM</small><div class="sl-n">Lokasi tidak dapat dikesan</div><small>Benarkan akses lokasi untuk waktu solat automatik, atau pilih zon.</small></div></div><div class="sl-a"><button type="button" data-zz>📍 Pilih zon</button></div></div>';
         el.querySelector('[data-zz]').onclick = function () { pilihZon(function () { card(el); }); };
       }).catch(function () {});
