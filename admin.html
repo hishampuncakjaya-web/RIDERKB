@@ -133,13 +133,13 @@
       </div>
     </div>
     <div data-tab="order">
+      <div id="tgBox"></div>
       <div id="vendorLiveMonitor" class="card" style="margin:0 0 14px;border:1px solid #42617f;background:linear-gradient(135deg,#172b43,#203b58);color:#fff">
   <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><b style="font-size:16px">🏪 Pemantauan Pesanan Vendor — LIVE</b><div style="font-size:12px;opacity:.8;margin-top:3px">Data masa nyata daripada Firebase · paparan Admin sahaja</div></div><span id="vLiveUpdated" style="font-size:11px;opacity:.8">Menunggu data…</span></div>
   <div id="vLiveStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px;margin:12px 0"></div>
   <div id="vLiveList" style="display:grid;gap:7px"><div style="font-size:13px;opacity:.8">Memuatkan pesanan vendor…</div></div>
 </div>
 
-      <div id="tgBox"></div>
       <div class="chips" id="flt"></div>
       <input id="q" placeholder="Cari ref / nama / telefon / rider…">
       <div id="list"></div>
@@ -158,7 +158,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js?v=117-mg"></script>
-<script src="mrk-sound.js?v=5"></script>
+<script src="mrk-sound.js?v=5"></script><script src="mrk-susul.js?v=1"></script>
 <script src="map-controls.js?v=91"></script>
 <script src="v81-callables.js?v=184"></script>
 <script src="mrk-copy.js?v=9"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=43"></script><script src="mrk-pencapaian.js?v=6"></script>
@@ -194,7 +194,7 @@ function renderVendorLive(){
  const counts={baru:0,diterima:0,siap:0,selesai:0,masalah:0};all.forEach(o=>{if(counts[o.status]!==undefined)counts[o.status]++;if(['ditolak','batal'].includes(o.status))counts.masalah++});
  const stat=$('#vLiveStats'),list=$('#vLiveList');if(!stat||!list)return;
  stat.innerHTML=[['Aktif',active.length,'#0ea5e9'],['Menunggu Vendor',counts.baru,'#f59e0b'],['Sedang Disediakan',counts.diterima,'#3b82f6'],['Sedia Diambil',counts.siap,'#16a34a'],['Selesai',counts.selesai,'#94a3b8'],['Ditolak / Batal',counts.masalah,'#ef4444']].map(x=>`<div style="padding:9px;border-radius:10px;background:#ffffff12;border:1px solid #ffffff20"><div style="font-size:22px;font-weight:800;color:${x[2]}">${x[1]}</div><div style="font-size:11px;opacity:.9">${x[0]}</div></div>`).join('');
- const shown=all.slice(0,30);list.innerHTML=shown.length?shown.map(o=>{const st=VLIVE_STATUS[o.status]||[String(o.status||'Tidak diketahui'),'#64748b'];const vendor=(vendors[o.uid]&&(vendors[o.uid].shop||vendors[o.uid].name))||o.shop||'Vendor';const when=o.createdAt?new Date(+o.createdAt).toLocaleString('ms-MY'):'Masa tidak direkod';return `<div style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:9px 10px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff18"><div style="min-width:0"><b>${esc(o.ref||o.id)}</b> · ${esc(vendor)}<div style="font-size:11px;opacity:.8;margin-top:3px">${esc(String(o.name||'Pelanggan').toUpperCase())} · ${when}${o.reason?' · Sebab: '+esc(o.reason):''}</div><div style="font-size:11px;margin-top:3px;font-weight:700">${adminWang(o)}</div>${o.pos?`<div style="font-size:11px;margin-top:3px;color:#FDBA74;font-weight:700">📦 POS ke ${esc(o.pos.negeri||'')} ${esc(o.pos.poskod||'')} · ${o.pos.awb?esc(o.pos.kurier||'')+' '+esc(o.pos.awb)+(o.pos.dipos?' · dipos '+new Date(+o.pos.dipos).toLocaleDateString('ms-MY'):''):'belum ada No. Jejak'}${o.pos.terima?' · ✅ '+(o.pos.terima.by==='auto7'?'auto 7 hari':'Diterima pelanggan'):''}</div>`:''}</div><span style="white-space:nowrap;padding:5px 8px;border-radius:99px;background:${st[1]}22;color:${st[1]};font-size:11px;font-weight:800">${st[0]}</span></div>`}).join(''):'<div style="font-size:13px;opacity:.8">Belum ada pesanan marketplace vendor.</div>';
+ const shown=all.slice(0,30);list.innerHTML=shown.length?shown.map(o=>{const st=VLIVE_STATUS[o.status]||[String(o.status||'Tidak diketahui'),'#64748b'];const vendor=(vendors[o.uid]&&(vendors[o.uid].shop||vendors[o.uid].name))||o.shop||'Vendor';const when=o.createdAt?new Date(+o.createdAt).toLocaleString('ms-MY'):'Masa tidak direkod';return `<div style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:9px 10px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff18"><div style="min-width:0;flex:1 1 200px"><b>${esc(o.ref||o.id)}</b> · ${esc(vendor)}<div style="font-size:11px;opacity:.8;margin-top:3px">${esc(String(o.name||'Pelanggan').toUpperCase())} · ${when}${o.reason?' · Sebab: '+esc(o.reason):''}</div><div style="font-size:11px;margin-top:3px;font-weight:700">${adminWang(o)}</div>${o.pos?`<div style="font-size:11px;margin-top:3px;color:#FDBA74;font-weight:700">📦 POS ke ${esc(o.pos.negeri||'')} ${esc(o.pos.poskod||'')} · ${o.pos.awb?esc(o.pos.kurier||'')+' '+esc(o.pos.awb)+(o.pos.dipos?' · dipos '+new Date(+o.pos.dipos).toLocaleDateString('ms-MY'):''):'belum ada No. Jejak'}${o.pos.terima?' · ✅ '+(o.pos.terima.by==='auto7'?'auto 7 hari':'Diterima pelanggan'):''}</div>`:''}</div><span style="white-space:nowrap;padding:5px 8px;border-radius:99px;background:${st[1]}22;color:${st[1]};font-size:11px;font-weight:800">${st[0]}</span><details class="ssD" data-sv="${esc(o.id)}"${svBuka.has(o.id)?' open':''} style="flex:1 1 100%"><summary>📇 Butiran &amp; hubungi</summary>${svBuka.has(o.id)?susul(orders[o.id]||null,o.id,o.uid,o):''}</details></div>`}).join(''):'<div style="font-size:13px;opacity:.8">Belum ada pesanan marketplace vendor.</div>';
  const up=$('#vLiveUpdated');if(up)up.textContent='Dikemas kini '+new Date().toLocaleTimeString('ms-MY');
 }
 
@@ -748,6 +748,13 @@ document.addEventListener('click',async e=>{ const b=e.target.closest('[data-kr]
   try{ const r=await MYRIDERKU_V81.kyc('adminRemind',{uid:b.dataset.kr}); const d=r.data||{}; toast(d.sent?'Notifikasi panduan dihantar ke telefon Rider'+(d.todo&&d.todo.length?' (tinggal '+d.todo.length+' langkah)':''):'Tidak dihantar: '+(d.reason||'-')); }
   catch(err){ toast('Gagal: '+(err.message||err.code)); } b.disabled=false; });
 function loadKyc(){ try{ MYRIDERKU_V81.akademi('adminList',{status:'all'}).then(r=>{ AKD=(r.data&&r.data.statusMap)||{}; window.__akdOK=!!(r.data&&r.data.statusMap); try{ render() }catch(e){} }).catch(()=>{}); }catch(e){} try{ MYRIDERKU_V81.kyc('adminList',{status:'submitted'}).then(r=>{ KYC=(r.data&&r.data.statusMap)||{}; const n=(r.data&&r.data.list||[]).length; window.__kycN=r.data&&r.data.statusMap?n:null; try{ render() }catch(e){} }).catch(()=>{}); }catch(e){} }
+/* 📇 Butiran & hubungi Pelanggan / Penerima / Kedai / Rider (mrk-susul.js) */
+function susul(o,id,vu,voB){ const mk=(o&&o.marketplace)||{}, u=vu||mk.vendorUid||'', vo=voB||(u&&(vendorLiveOrders[u]||{})[mk.oid||id])||null;
+  const cu=(o||vo||{}).customerUid; if(cu&&!customerAccounts.length&&!susul.c){ susul.c=1; loadCustomerAccounts().then(()=>{ render(); renderVendorLive(); }); }
+  return MRKSusul.html(o,id,{customer:customerAccounts.find(c=>c.uid===cu),vendorUid:u,contact:contacts[id],rider:o&&riders[o.riderUid],vendor:u?{...(vshops[u]&&vshops[u].name?{shop:vshops[u].name}:{}),...(vendors[u]||{})}:null,vo}); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-ssk]'); if(!b) return; const u=b.dataset.ssu, k=b.dataset.ssk; if(k==='c') customerProfile(u); else if(k==='r'){ riders[u]?riderProfile(u):toast('Akaun Rider ini tiada dalam rekod.'); } else { vendors[u]?adminShop(u,vendors[u]):toast('Akaun kedai ini tiada dalam rekod.'); } });
+const svBuka=new Set();
+document.addEventListener('toggle',e=>{ const d=e.target; if(d.matches&&d.matches('details[data-sv]')) { if(!d.open) svBuka.delete(d.dataset.sv); else if(!svBuka.has(d.dataset.sv)){ svBuka.add(d.dataset.sv); renderVendorLive(); } } },true);
 function render(){
   if(!started) return;
   const L=list(), per=stats(L);
@@ -758,16 +765,11 @@ function render(){
   const ropts=Object.entries(riders).filter(([u,r])=>r.approved===true).map(([u,r])=>`<option value="${u}">${esc(r.name?String(r.name).toUpperCase():u)}</option>`).join('');
   $('#list').innerHTML=V.length?V.map(o=>`<details class="card order-compact"${openK===o.k?' open':''} data-ok="${o.k}"><summary class="order-summary"><span class="osL"><b>#${esc(o.ref)}</b><small>${new Date(o.createdAt).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})} · ${esc(o.service||'')} · ${rm(o.price)}</small><small class="osR">${esc(String((o.pick||{}).addr||'').slice(0,26))} → ${esc(String((o.drop||{}).addr||'').slice(0,26))}</small></span><span class="osS"><span class="badge b-${esc(o.status)}">${esc(o.status)}</span><span class="osX" aria-hidden="true">›</span><span class="osC">✕ Tutup</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap"><span>${(()=>{ const c=RKB.confState(o); if(!c) return ''; const far=(o.doneDist!=null&&o.doneDist>(+RKB.cfg.dropRadiusM||300))||o.doneGps===false; return '<span class="badge '+(c.k==='issue'?'b-batal':'b-'+(c.k==='ok'?'selesai':'diterima'))+'">'+esc(c.t)+'</span> '+(far?'<span class="badge b-batal">📍 '+(o.doneGps===false?'tiada GPS masa selesai':'selesai '+o.doneDist+' m dari lokasi hantar')+'</span> ':'') })()}${o.status==='baru'&&o.pay==='cash'&&(+o.need||0)>maxW?'<span class="badge b-batal">⚠️ tiada rider layak (perlu '+rm(o.need)+')</span> ':''}${isAct(o)&&(!o.riderLoc||Date.now()-o.riderLoc.t>60000)&&!(riders[o.riderUid]&&nowS()-(riders[o.riderUid].t||0)<60000)?'<span class="badge b-batal">⚠️ rider tiada isyarat</span> ':''}<span class="badge b-${o.status}">${o.status}</span></span></div>
     <div class="mut" style="margin:4px 0 8px">${new Date(o.createdAt).toLocaleString('ms-MY')} · ${esc(o.service)} · ${esc(vehIc(o.vehicle))} · ${(+o.km||0).toFixed(1)} KM · <b>${rm(o.price)}</b> <span class="mut">(Rider ${rm(RKB.riderPay(o))} · Dana Operasi ${rm(RKB.platCut(o))})</span></div>
-    <div class="row"><span>Ambil</span><span>${esc(o.pick.addr)}</span></div>
-    <div class="row"><span>Hantar</span><span>${esc(o.drop.addr)}</span></div>
-    <div class="row"><span>Nota</span><span>${esc(String(o.notes||'-').replace(/\[#U=[\d.]+;K=[\d.]+;S=[\d.]+\]\s?/,''))}</span></div>
-    <div class="row"><span>Pelanggan</span><span>${esc(String(o.name||'').toUpperCase())} · ${esc(PH(o))}</span></div>
-    <div class="row"><span>Rider</span><span>${esc(String(o.riderName||'Belum ada').toUpperCase())}</span></div>
+    ${susul(o,o.k)}
     <div class="acts">
       <select data-k="${o.k}" data-a="assign" style="flex:1 1 140px"><option value="">Tugaskan rider…</option>${ropts}</select>
       <select data-k="${o.k}" data-a="status" style="flex:1 1 120px">${['baru','diterima','diambil','selesai','batal'].map(x=>`<option ${x===o.status?'selected':''}>${x}</option>`).join('')}</select>
       <a class="btn sm osB" target="_blank" href="customer-track.html?id=${o.k}">📡 Jejak</a>
-      <a class="btn sm osB osW" target="_blank" href="https://wa.me/${RKB.tel(PH(o))}"${wbA('pesanan',o,o.name)}>💬 WhatsApp</a>
       <button class="btn sm osB osD" data-a="del" data-k="${o.k}">🗑️ Padam</button>
     </div></div></details>`).join(''):'<div class="card mut" style="text-align:center">Tiada order.</div>';
   const rq=(($('#rQ')||{}).value||'').trim().toLowerCase(), rf=($('#rF')||{}).value||'';
@@ -1272,4 +1274,4 @@ html body.role-admin #radarCard .radar-map-legend{bottom:26px!important}
 })();
 </script>
 <script src="mrk-hidup-app.js?v=7"></script><script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-admin.js?v=2"></script>
-<script src="mrk-tutup.js?v=1" defer></script><script src="mrk-solat.js?v=8" defer></script><script src="mrk-lembut.js?v=10"></script><script src="mrk-wabiz.js?v=8"></script></body></html>
+<script src="mrk-tutup.js?v=2" defer></script><script src="mrk-solat.js?v=8" defer></script><script src="mrk-lembut.js?v=10"></script><script src="mrk-wabiz.js?v=8"></script></body></html>
