@@ -22,6 +22,7 @@
     b.type = 'button'; b.id = 'mrkKongsi'; b.textContent = L;
     b.style.cssText = 'min-height:44px;padding:0 16px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;line-height:1;flex:none;cursor:pointer;margin-left:auto;' + (gelap ? 'border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff' : 'border:1.5px solid #E3D3CF;background:#fff;color:#1D1517');
     if (gelap) { h.style.display = 'flex'; h.style.alignItems = 'center'; h.style.gap = '10px'; }
+    else { var l = h.querySelector('a:last-of-type'); if (l) { l.style.marginLeft = 'auto'; b.style.marginLeft = '12px'; } }
     b.onclick = function () {
       var t = A[i++ % A.length] + '\nhttps://myriderku.com/' + f + '.html'; if (window.MRKRef) t = window.MRKRef.t(t);
       var wa = function () { location.href = 'https://wa.me/?text=' + encodeURIComponent(t); };
