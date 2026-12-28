@@ -92,6 +92,7 @@ const near = { lat: 6.1254, lng: 102.2381 };
     SENT = [];
     await db.ref('vshops/V1/img').set('https://res.cloudinary.com/demo/image/upload/kedai.jpg');
     await call('updateVendorOrderStatus', 'V1', { orderId: MK, action: 'accept', prepMinutes: 15 });
+    { const sp = +(await db.ref('orders/' + MK + '/siapPada').once('value')).val(); expect(Math.abs(sp - Date.now() - 15 * 60000) < 60000, 'siapPada = masa terima + 15 minit'); }
     const km = to(TOK('c1')).find((m) => /Kedai sedang menyediakan/.test(m.data.title) && /customer-shop\.html\?v=V1&o=mkINLINE0001$/.test(m.data.url));
     expect(km, JSON.stringify(SENT.map((m) => m.data.title)));
     expect(km.data.who === 'https://res.cloudinary.com/demo/image/upload/kedai.jpg' && /Lihat pesanan/.test(km.data.acts) && Object.values(km.data).every((v) => typeof v === 'string'), '🖼️ logo kedai + butang; semua medan data FCM rentetan: ' + JSON.stringify(km.data));

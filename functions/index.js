@@ -192,6 +192,7 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
   const orderId = cleanId(req.data && req.data.orderId);
   const action = String(req.data && req.data.action || "");
   const prep = Math.max(0, Math.min(240, Math.round(Number(req.data && req.data.prepMinutes) || 0)));
+  const siapPada0 = Date.now() + prep * 60000;
   const reason = String(req.data && req.data.reason || "").trim().slice(0, 120);
   const transitions = {
     accept: [["baru"], "diterima"],
@@ -346,9 +347,10 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
   if (ownsDel(del.val())) {
     const up = { vendorStatus: next };
     if (action === "accept") up.vendorCheck = { done: 0, total: Object.keys((snapshot && snapshot.items) || {}).length };
+    if (action === "accept" && prep > 0) up.siapPada = siapPada0;   /* 🍳 anggaran siap kedai, untuk Rider (paparan sahaja) */
     await db.ref("orders/" + orderId).update(up);
   }
-  await syncParts(uid, orderId, ownsDel(del.val()) ? { vendorStatus: next, ...(action === "accept" ? { vendorCheck: { done: 0, total: Object.keys((snapshot && snapshot.items) || {}).length } } : {}) } : null, ["cancel", "reject"].includes(action));
+  await syncParts(uid, orderId, ownsDel(del.val()) ? { vendorStatus: next, ...(action === "accept" ? { ...(prep > 0 ? { siapPada: siapPada0 } : {}), vendorCheck: { done: 0, total: Object.keys((snapshot && snapshot.items) || {}).length } } : {}) } : null, ["cancel", "reject"].includes(action));
   if (offerFor) for (const id of offerFor) {
     const dv = id === orderId ? del.val() : (await db.ref("orders/" + id).once("value")).val();
     if (dv) await dispatchApi.offer(id, Object.assign({}, dv, { vendorStatus: next })).catch((e) => console.error("offer", id, e));
@@ -855,7 +857,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       tb: o.tb && typeof o.tb === "object" ? { kedai: String(o.tb.kedai || "").slice(0, 80), list: (o.tb.list || []).slice(0, 20), had: Number(o.tb.had || 0), gantiN: String(o.tb.gantiN || ""), resit: assigned && o.tb.resit ? o.tb.resit : null, prepaid: o.tb.prepaid === true, tuntut: assigned && o.tb.tuntut ? { state: o.tb.tuntut.state, rider: o.tb.tuntut.rider == null ? null : o.tb.tuntut.rider, autoAt: o.tb.tuntut.autoAt } : null } : null,
       // Status kedai (Marketplace) supaya Rider nampak bila barang boleh diambil — tiada data peribadi kedai.
       marketplace: !!(o.marketplace && o.marketplace.vendorUid),
-      vendorStatus: o.marketplace ? String(o.vendorStatus || "") : null,
+      vendorStatus: o.marketplace ? String(o.vendorStatus || "") : null, siapPada: assigned ? Number(o.siapPada || 0) || null : null,
       vendorCheck: o.marketplace && o.vendorCheck ? { done: Number(o.vendorCheck.done || 0), total: Number(o.vendorCheck.total || 0) } : null
     };
   }

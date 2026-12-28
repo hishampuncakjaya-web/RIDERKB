@@ -190,6 +190,8 @@ const FEATURES = [
   { k: 'skorPercaya', label: '🛡️ Skor Kepercayaan Pelanggan (Rider lapor dengan bukti; Admin sahkan; akaun berisiko bayar online sahaja buat sementara; lencana Pelanggan dipercayai untuk Rider)', built: true, def: false,
     needs: 'Semak laporan di Admin › Skor Kepercayaan. Laporan hanya memberi kesan selepas Admin mengesahkannya.' },
   { k: 'kenderaanKereta', label: '🚗 Job Kereta hanya untuk pemandu Kereta disahkan (hidupkan selepas sekurang-kurangnya seorang pemandu Kereta diluluskan di Pengesahan Identiti)', built: true, def: false },
+  { k: 'modBertugas', label: '🗺️ Mod Bertugas (peta penuh Rider semasa membawa pesanan: arahan belok, hentian 1-2-3, anggaran sampai & siap, SOS sentiasa kelihatan)', built: true, def: false,
+    needs: 'Tiada. Paparan sahaja; peta & laluan percuma (OpenStreetMap/OSRM). Google Maps dan Waze kekal satu tekan.' },
   { k: 'garajSaya', label: '🚘 Garaj Saya (Rider simpan beberapa kenderaan yang disahkan sekali; tukar motosikal ↔ kereta dengan satu tekan; dikunci semasa ada pesanan aktif)', built: true, def: false,
     needs: 'Tambang, upah, komisen & wallet tidak berubah. Bila HIDUP, job Kereta hanya untuk Rider yang sedang menggunakan Kereta disahkan, jadi pastikan ada pemandu Kereta diluluskan. Semak permohonan di Pengesahan Identiti › Garaj.' },
   { k: 'garajBarang', label: '🛻 Garaj: terima pendaftaran pikap, van & lori (wajib bukti Lesen Pembawa A daripada APAD; job jenis ini belum dibuka)', built: true, def: false,

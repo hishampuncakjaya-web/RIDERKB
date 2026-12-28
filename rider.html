@@ -104,7 +104,7 @@ html body .mrk-cash.bad small{color:#b42318!important}
 .mrk-box .mrk-amt{font-size:40px;font-weight:900;color:#7A0B1A;line-height:1.1}
 .mrk-box p{margin:0 0 4px;color:#475569;font-size:14px}
 </style>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-jana-tip.js?v=1" defer></script><script src="mrk-journey.js?v=33" defer></script><script src="mrk-sokong.js?v=2" defer></script><script src="mrk-install.js?v=7" defer></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-jana-tip.js?v=2" defer></script><script src="mrk-journey.js?v=33" defer></script><script src="mrk-sokong.js?v=2" defer></script><script src="mrk-install.js?v=7" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=23">
 <style>html body.lc-on:not(#_x) header.hd:not(#_y) a.hbtn.vq:not(#_r):not(#_z){display:none!important}</style>
 <link rel="stylesheet" href="mrk-fon.css?v=1">
@@ -842,12 +842,13 @@ function updSelf(){
 window.RKB_RIDER={ get user(){return user}, get me(){return me}, get orders(){return orders}, get online(){return online}, get selfPos(){return selfPos},
   get lastFix(){return lastFix}, get gpsErr(){return gpsErr}, get gpsStarting(){return gpsStarting}, get jobCur(){return jobCur}, db, rm,
   eligible, riderExtras, acceptOrder, queueJob, nextJob:()=>nextJob(), skip:()=>$('#jSkip').onclick(), toggleOnline:()=>$('#onBtn').onclick(),
+  get contacts(){return contacts}, get spd(){return spd}, get sedia(){return !first}, kad:k=>card({k,...orders[k]}), klik:e=>$('#list').onclick(e), buka:k=>{ tab='aktif'; render(); ocOpen(k) }, sos:k=>sendSos(k), tunai:o=>cashDue(o),   // 🗺️ Mod Bertugas (mrk-tugas.js)
   showTab:t=>{ tab=t; render() }, onJob:null, silent:null };
 }
 </script>
 <link rel="stylesheet" href="rider-os.css?v=9">
 <link rel="stylesheet" href="mrk-kemas.css?v=1">
-<script src="rider-os.js?v=14"></script><script src="mrk-aktif.js?v=1"></script><script src="mrk-garaj.js?v=1"></script>
+<script src="rider-os.js?v=14"></script><script src="mrk-aktif.js?v=1"></script><script src="mrk-garaj.js?v=1"></script><script src="mrk-tugas.js?v=1"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=81"></script>
 <style>
@@ -857,7 +858,7 @@ window.RKB_RIDER={ get user(){return user}, get me(){return me}, get orders(){re
 <script>
 (()=>{
  const attached=new WeakSet();
- function setup(c){if(attached.has(c)||(c.closest&&c.closest('#rosRadar')))return;   // peta Rider OS mempunyai kawalan sendiri
+ function setup(c){if(attached.has(c)||(c.closest&&c.closest('#rosRadar,#mtX')))return;   // peta Rider OS mempunyai kawalan sendiri
 attached.add(c);let last=0,lastTouchGesture=0,old=null,exit=null;
   const excluded=e=>e.target&&e.target.closest&&e.target.closest('.leaflet-marker-icon,.leaflet-interactive,.leaflet-popup,.leaflet-control');
   const invalidate=()=>{try{const id=c._leaflet_id;const map=id&&window.L&&L.Map&&L.Map._instances&&L.Map._instances[id];if(map)map.invalidateSize({pan:false});}catch(_){}};
