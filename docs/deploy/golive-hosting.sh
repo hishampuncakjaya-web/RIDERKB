@@ -91,6 +91,14 @@ if node .github/deploy/smoke.mjs "https://$SITE.web.app" && swok; then
   echo "✅ BERJAYA: Firebase Hosting LIVE kini $SWVER (commit $(git rev-parse --short HEAD))."
   echo "Rules: TIDAK DIUBAH | Functions: TIDAK DIUBAH | API Vercel: TIDAK DIUBAH | Billplz: TIDAK DIUBAH"
   echo "Jika perlu undur: versi sebelum disimpan dalam $RBFILE"
+  # 🔎 IndexNow (percuma): maklumkan Bing dan enjin carian lain bahawa halaman awam sudah dikemas kini. Kegagalan tidak menjejaskan deploy.
+  python3 - "7208fb28c8497a27a30712d8cef8bb01" <<'PY' || echo "IndexNow: tidak dapat dimaklumkan kali ini (deploy tetap berjaya)."
+import sys, re, json, urllib.request
+k = sys.argv[1]; u = re.findall(r'<loc>([^<]+)</loc>', open('sitemap.xml', encoding='utf8').read())
+b = json.dumps({'host': 'myriderku.com', 'key': k, 'keyLocation': 'https://myriderku.com/' + k + '.txt', 'urlList': u}).encode()
+r = urllib.request.urlopen(urllib.request.Request('https://api.indexnow.org/indexnow', b, {'Content-Type': 'application/json; charset=utf-8'}), timeout=20)
+print('IndexNow: %d halaman dimaklumkan (HTTP %d).' % (len(u), r.status))
+PY
 else
   echo "Ujian LIVE gagal — undur Hosting ke versi sebelum: $PREV" >&2
   curl -fsS -X POST -H "Authorization: Bearer $(gcloud auth print-access-token --quiet)" "https://firebasehosting.googleapis.com/v1beta1/sites/$SITE/channels/live/releases?versionName=$PREV" >/dev/null || stop "Rollback automatik gagal. Versi sebelum: $PREV (Firebase Console → Hosting → Release history → Rollback)."

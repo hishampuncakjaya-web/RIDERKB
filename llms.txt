@@ -11,6 +11,13 @@ MYRIDERKU berfungsi terus dari pelayar Chrome sebagai app web (PWA) tanpa Play S
 - [App Rider: daftar & terima tugasan berdekatan](https://myriderku.com/rider.html)
 - [App Vendor: daftar kedai percuma](https://myriderku.com/vendor.html)
 
+## Panduan
+- [Runner & hantar barang](https://myriderku.com/runner.html): cara tempah runner, apa yang boleh dihantar
+- [Penghantaran makanan](https://myriderku.com/hantar-makanan.html): pesan dari kedai tempatan
+- [Kerja rider](https://myriderku.com/kerja-rider.html): syarat, dokumen dan langkah mendaftar
+- [Jual online](https://myriderku.com/jual-online.html): daftar kedai percuma untuk peniaga
+- [Local delivery in Malaysia (English)](https://myriderku.com/delivery-malaysia.html)
+
 ## Pasaran & servis
 - [Pasar MYRIDERKU](https://myriderku.com/pasar.html)
 - [Pasar Borong](https://myriderku.com/borong.html)

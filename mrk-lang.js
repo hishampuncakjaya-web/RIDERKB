@@ -50,7 +50,7 @@
     '(atau butang Pasang dalam app).': '(or the Install button in the app).', 'Ikon MYRIDERKU akan muncul di skrin utama telefon.': 'The MYRIDERKU icon will appear on your home screen.',
     'Sertai MYRIDERKU Hari Ini': 'Join MYRIDERKU Today', 'Sama ada anda pelanggan, peniaga atau rider, MYRIDERKU memudahkan urusan anda.': 'Whether you are a customer, business or rider, MYRIDERKU makes it easy.',
     'Daftar Sekarang': 'Join Now', 'Lihat Kedai': 'See Shops', '© MYRIDERKU · Platform komuniti & penghantaran tempatan Malaysia.': '© MYRIDERKU · Malaysia’s local community & delivery platform.',
-    'Komuniti': 'Community', 'Jejak pesanan': 'Track order', 'Kedai ikut kawasan': 'Shops by area', 'Admin': 'Admin',
+    'Komuniti': 'Community', 'Jejak pesanan': 'Track order', 'Kedai ikut kawasan': 'Shops by area', 'Panduan': 'Guides', 'English guide': 'Delivery in Malaysia', 'Runner & hantar barang': 'Runner & parcels', 'Penghantaran makanan': 'Food delivery', 'Kerja rider': 'Rider work', 'Jual online': 'Sell online', 'Admin': 'Admin',
     'Pesan dari kedai tempatan.': 'Order from local shops.', 'Dihantar rider tempatan.': 'Delivered by local riders.',
     'Keluar beli sendiri makan masa, minyak dan parking — kadang-kadang kedai dah tutup bila sampai. Kita semua pernah begitu. Di MYRIDERKU, pesan dari peniaga di kawasan anda dan rider tempatan hantar ke pintu.': 'Going out to buy things costs time, fuel and parking — sometimes the shop is closed when you arrive. We have all been there. On MYRIDERKU, order from businesses in your area and a local rider delivers to your door.',
     'Nak cuba, tapi masih ragu? 🤍': 'Want to try, but still unsure? 🤍',
