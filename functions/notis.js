@@ -44,7 +44,12 @@ const R = {   // [ [Problem + Agitate + Relatable...], [CTA...] ]
   ingat: [['Tarikh begini mudah terlupa bila sibuk. Bila terlepas, urusan jadi lebih susah, dan semua orang pernah.', 'Urusan kecil yang tertangguh boleh jadi beban nanti. Kita semua pernah begitu.'], ['Tekan untuk semak 👉']],
   pagi: [['Hari yang lambat bermula, peluang awal pun terlepas. Kita semua ada pagi yang berat.'], ['Buka app 👉']],
   video: [['Penat menghasilkan video, tetapi tak pasti ada yang melihat. Ramai pembikin rasa begitu.'], ['Lihat video anda 👉']],
+  foto_ok: [['Pintu diketuk orang yang tak dikenali, sesiapa pun ragu. Kita semua begitu, dan kini mereka lebih tenang.'], ['Buka app 👉']],
+  tt_siap: [['Selagi belum pasti sampai, hati memang tak tenang. Kita semua begitu, dan sekarang boleh lega.'], ['Lihat butiran 👉']],
   /* Fakta dahulu */
+  foto_semula: [['Tanpa foto, pelanggan belum dapat mengenali anda. Perkara begini biasa berlaku, dan bukan salah anda.'], ['Ambil foto baharu 👉']],
+  wd_ok: [['Menunggu duit hasil penat sendiri memang mendebarkan. Kita semua pernah rasa.'], ['Lihat butiran 👉']],
+  tt_tiba: [['Parcel yang lama menunggu boleh melambatkan urusan penerima. Ramai yang terlupa berkongsi kod bila sibuk.'], ['Kongsi kod ambil 👉', 'Lihat butiran 👉']],
   offer: [['Tawaran yang terlepas tak berulang, dan semua Rider pernah alami. Berhenti di tempat selamat dahulu ya.', 'Job berlalu bila telefon tak disemak. Setiap Rider pernah. Utamakan keselamatan anda dahulu.'], ['Lihat tawaran 👉']],
   r_tunggu: [['Pelanggan masih menunggu, dan rezeki pun boleh berlalu. Setiap Rider pernah terlepas. Berhenti di tempat selamat dahulu ya.'], ['Buka app 👉']],
   tiba: [['Kalau tiada orang menyambut, barang pun tertangguh. Ramai yang tak perasan bila sibuk.'], ['Tekan untuk jejak 👉']],
@@ -61,7 +66,7 @@ const R = {   // [ [Problem + Agitate + Relatable...], [CTA...] ]
   lambat: [['Menunggu tanpa jawapan memang meletihkan, dan sesiapa pun akan risau. Bukan salah anda.'], ['Buka app 👉']],
   urusan: [['Bila sibuk, berita penting mudah terlepas dan urusan pun tertangguh. Kita semua pernah.'], ['Tekan untuk semak 👉']]
 };
-const DAHULU = /^(offer|r_tunggu|tiba|r_batal|v_batal|batal|tolak|betulkan|cb_ingat|cb_urus|wang|borong|cadangan|pos|lencana|lambat|urusan|lewat|menang)$/;
+const DAHULU = /^(foto_semula|wd_ok|tt_tiba|offer|r_tunggu|tiba|r_batal|v_batal|batal|tolak|betulkan|cb_ingat|cb_urus|wang|borong|cadangan|pos|lencana|lambat|urusan|lewat|menang)$/;
 const ORANG = /^(kom|sup|siaran|pasar|heb|tanya|adm)[-_]/;   // ayat orang lain / Admin / sudah lengkap
 const OK = /diluluskan|disahkan|Anda kini|kini Titik Ambil/i, TOLAK = /ditolak|disekat|tidak diluluskan|perlu cuba semula|^Status /i;
 /* Jenis: msg.k (jelas) didahulukan; selain itu ikut tag yang sudah sedia ada. null = jangan tambah apa-apa. */
@@ -71,6 +76,9 @@ function jenis(m) {
   if (/^🏅 Lencana baharu/.test(t)) return 'lencana';
   if (g !== 'pasar-adm' && ORANG.test(g) || /ujian/i.test(t)) return null;
   if (TOLAK.test(t)) return 'tolak';
+  if (g === 'foto') return /diluluskan/.test(t) ? 'foto_ok' : 'foto_semula';
+  if (g === 'wd') return /dihantar/.test(t) ? 'wd_ok' : 'wang';
+  if (/^titik-/.test(g)) return /telah diambil/.test(t) ? 'tt_siap' : 'tt_tiba';
   if (/^offer-/.test(g)) return 'offer';
   if (/^ptr-/.test(g)) return 'r_tunggu';
   if (/^cbi-/.test(g)) return 'cb_ingat';
