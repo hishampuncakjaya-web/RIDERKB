@@ -175,7 +175,8 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}) },{once:true}); setTimeout(function(){ navigator.serviceWorker.register('sw.js').catch(function(){}) },3000); }</script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=23">
 <link rel="stylesheet" href="mrk-fon.css?v=1">
-<script src="mrk-keluar.js?v=2"></script></head>
+<script src="mrk-keluar.js?v=2"></script><style>.rc-ft .rc-vh{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}.rc-vh button{min-height:58px;text-align:left;border:2px solid #E4E7EC;background:#fff;color:#14213d;border-radius:14px;padding:8px 11px;font-family:inherit;cursor:pointer}.rc-vh b{display:block;font-size:15px}.rc-vh small{display:block;font-size:12.5px;font-weight:600;color:#475467;margin-top:2px;line-height:1.3}.rc-vh button[aria-pressed=true]{border-color:#C8102E;background:#FFF1F3}</style>
+</head>
 <body data-percaya-ft class="role-customer">
 <div class="wrap">
 <header>
@@ -606,15 +607,16 @@ function clearPoint(w){ S[w]=null; if(markers[w]){ map.removeLayer(markers[w]); 
 /* Kad laluan Ambil/Hantar: papar alamat semasa, tekan baris untuk pilih pin, butang ⇄ untuk tukar. */
 let _rcSig='';
 function drawRC(){
-  const pv=$('#pick').value.trim(), dv=$('#drop').value.trim(), rv=$('#recv').value.trim(), sig=[pv,dv,rv,S.mode,S.km,!!S.pick,!!S.drop].join('|');
+  const pv=$('#pick').value.trim(), dv=$('#drop').value.trim(), rv=$('#recv').value.trim(), sig=[pv,dv,rv,S.mode,S.km,!!S.pick,!!S.drop,S.vehicle,CAR_EXTRA].join('|');
   if(sig===_rcSig) return; _rcSig=sig;
   const P=$('#rcPv'), D=$('#rcDv');
   P.textContent=pv||'Pilih lokasi ambil'; P.classList.toggle('ph',!pv);
   D.textContent=dv||'Pilih destinasi'; D.classList.toggle('ph',!dv);
   $('#rcR').textContent=rv?'👤 '+rv:'+ Tambah penerima (jika bukan anda)';
   $('#rcP').classList.toggle('on',S.mode==='pick'); $('#rcD').classList.toggle('on',S.mode==='drop');
-  $('#rcFt').innerHTML=S.pick&&S.drop&&S.km!=null?`<span>📏 ${(+S.km).toFixed(1)} km</span><span>🛵 ${esc(S.vehicle)}</span>`:'';
+  $('#rcFt').innerHTML=S.pick&&S.drop&&S.km!=null?`<span>📏 ${(+S.km).toFixed(1)} km</span><div class="rc-vh" role="group" aria-label="Pilih kenderaan">${[['Motor','🏍️','Barang kecil & makanan'],['Kereta','🚗','Barang besar · +RM'+rmx(CAR_EXTRA)]].map(v=>`<button type="button" data-vh="${v[0]}" aria-pressed="${S.vehicle===v[0]}"><b>${v[1]} ${v[0]}</b><small>${v[2]}</small></button>`).join('')}</div>`:'';
 }
+$('#rcFt').onclick=e=>{ const b=e.target.closest('[data-vh]'); if(!b) return; const o=document.querySelector('.opt[data-v="'+b.dataset.vh+'"]'); if(o) o.click(); drawRC() };   /* 🚗 kenderaan boleh dipilih terus di langkah pertama; sumber tunggal kekal butang .opt */
 setInterval(()=>{ if(S.step===0) drawRC() },600);
 $('#rcP').onclick=()=>{ armPin('pick'); const el=$('#pick'); el.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>{ try{el.focus({preventScroll:true})}catch(_){} },350); drawRC() };
 $('#rcD').onclick=e=>{ armPin('drop'); const tgt=e.target.closest('#rcR')?$('#recv'):$('#drop'); tgt.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(()=>{ try{tgt.focus({preventScroll:true})}catch(_){} },350); drawRC() };
