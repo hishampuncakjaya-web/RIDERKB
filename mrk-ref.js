@@ -41,7 +41,21 @@
   try { var m = /[?&]ref=([A-Za-z0-9]{4,16})/.exec(location.search); if (m && !admin) localStorage.setItem('mrk_ref', m[1].toUpperCase()); } catch (e) {}
 
   var n = g.navigator || {};
-  try { if (n.share) { var asalS = n.share.bind(n); n.share = function (o) { try { if (o) { var c = {}; ['files', 'title', 'text', 'url'].forEach(function (k) { if (o[k] !== undefined) c[k] = o[k]; }); c.text = t(c.text); c.url = t(c.url); if (c.text === undefined) delete c.text; if (c.url === undefined) delete c.url; o = c; } } catch (e) {} return asalS(o); }; } } catch (e) {}
+  /* Facebook, Instagram & TikTok membuang ayat bila GAMBAR dikongsi: salin ayat dahulu dan tunjuk cara tampal. */
+  function nota() {
+    try { var e = d.getElementById('mrkTampal') || d.createElement('div'), en = localStorage.getItem('mrk_lang') === 'en'; e.id = 'mrkTampal'; e.setAttribute('role', 'status');
+      e.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2147483000;background:#14213D;color:#fff;border-radius:16px;padding:13px 16px;font:700 14.5px/1.45 Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+      e.textContent = en ? '✅ Caption & link copied. If the text box is empty (Facebook, Instagram), long-press it and tap Paste 🤍' : '✅ Ayat & pautan sudah disalin. Jika kotak tulisan kosong (Facebook, Instagram), tekan lama di situ → Tampal 🤍';
+      e.onclick = function () { e.remove(); }; d.body.appendChild(e); clearTimeout(nota.t); nota.t = setTimeout(function () { e.remove(); }, 15000); } catch (x) {}
+  }
+  function salinDulu(o) {
+    if (!o || !o.files || !o.files.length || !o.text || !n.clipboard || !n.clipboard.writeText) return null;
+    var tx = o.text + (o.url && o.text.indexOf(o.url) < 0 ? '\n' + o.url : ''), p;
+    try { p = n.clipboard.writeText(tx).then(nota, function () {}); } catch (e) { return null; }
+    if (/iPhone|iPad|iPod/i.test(n.userAgent || '')) return null;   // iOS: kongsi mesti serta-merta selepas ketikan
+    return Promise.race([p, new Promise(function (r) { setTimeout(r, 400); })]).then(function () { return asalS(o); });
+  }
+  var asalS; try { if (n.share) { asalS = n.share.bind(n); n.share = function (o) { try { if (o) { var c = {}; ['files', 'title', 'text', 'url'].forEach(function (k) { if (o[k] !== undefined) c[k] = o[k]; }); c.text = t(c.text); c.url = t(c.url); if (c.text === undefined) delete c.text; if (c.url === undefined) delete c.url; o = c; } } catch (e) {} return salinDulu(o) || asalS(o); }; } } catch (e) {}
   try { if (n.clipboard && n.clipboard.writeText) { var asalC = n.clipboard.writeText.bind(n.clipboard); n.clipboard.writeText = function (s) { return asalC(t(s)); }; } } catch (e) {}
   try { var asalO = g.open; g.open = function (u) { var a = [].slice.call(arguments); if (typeof u === 'string') a[0] = pautan(u); return asalO.apply(g, a); }; } catch (e) {}
   var klik = function (e) { var a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a) return; var h = a.getAttribute('href'), b = pautan(h); if (b !== h) a.setAttribute('href', b); };

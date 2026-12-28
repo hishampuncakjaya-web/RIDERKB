@@ -342,6 +342,24 @@
         x.fillRect(cx - r * .12, my + r * .65, r * .24, r * .4); rr(cx - r * .55, my + r * 1.02, r * 1.1, r * .3, 10); x.fill();
         x.shadowColor = 'transparent'; star(cx, my - r * .18, r * .34, '#8E0B15'); x.restore();
       };
+      var panelKisah = function (atas, bawah) {
+        var ph = Math.min(bawah - atas, 330), K = kisahKad((o.title || '') + ' ' + (o.kicker || '')); if (ph < 180) return false;
+        var py = atas + (bawah - atas - ph) / 2, qs = Math.min(ph - 56, 230), ada = !!(g.qrcode && o.url), tx = 118, tw = W - 236;
+        rr(80, py, W - 160, ph, 28); x.fillStyle = 'rgba(255,255,255,.09)'; x.fill(); x.strokeStyle = 'rgba(242,201,76,.55)'; x.lineWidth = 2; x.stroke();
+        if (ada) try {
+          var qr = g.qrcode(0, 'M'); qr.addData(String(o.url)); qr.make();
+          var n = qr.getModuleCount(), cell = Math.floor((qs - 24) / n), q0 = 108, qw = cell * n + 24, qy = py + (ph - qw) / 2;
+          rr(q0, qy, qw, qw, 16); x.fillStyle = '#fff'; x.fill(); x.fillStyle = '#111';
+          for (var a = 0; a < n; a++) for (var b = 0; b < n; b++) if (qr.isDark(a, b)) x.fillRect(q0 + 12 + b * cell, qy + 12 + a * cell, cell, cell);
+          tx = q0 + qw + 32; tw = W - 112 - tx;
+        } catch (e) { ada = false; }
+        var h1 = ph > 250 ? 38 : 32, h2 = ph > 250 ? 29 : 25, L1, L2, t;
+        do { x.font = '900 ' + h1 + 'px' + F; L1 = wrap(K[0], tw, 3); x.font = '600 ' + h2 + 'px' + F; L2 = wrap(K[1], tw, 6); t = L1.length * (h1 + 7) + 10 + L2.length * (h2 + 9); if (t <= ph - 36 && L2.join('').slice(-1) !== '…' && L1.join('').slice(-1) !== '…') break; h1 -= 1; h2 -= 1; } while (h2 > 18);
+        var ty = py + (ph - t) / 2 + h1 * .82;
+        x.fillStyle = GOLD; x.font = '900 ' + h1 + 'px' + F; L1.forEach(function (l, i) { x.fillText(l, tx, ty + i * (h1 + 7)); });
+        ty += L1.length * (h1 + 7) + 8; x.fillStyle = CREAM; x.font = '600 ' + h2 + 'px' + F; L2.forEach(function (l, i) { x.fillText(l, tx, ty + i * (h2 + 9)); });
+        return ada;
+      };
       var draw = function (pic) {
         // Latar: merah gelap ke biru tua + cahaya di belakang lambang
         var T = PTH[th], bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, T[0]); bg.addColorStop(.55, T[1]); bg.addColorStop(1, T[2]);
@@ -360,16 +378,16 @@
         x.fillStyle = GOLD; x.fillText(tag, W - 78 - tw + 22, 114);
         var y;
         if (pic) {
-          var ph = 470, iw = W - 160; x.save(); rr(80, 175, iw, ph, 28); x.clip();
+          var ph = type === 'post' && !o.qr ? (String(o.body || '').trim() || o.stars > 0 ? 330 : 350) : 470, iw = W - 160; x.save(); rr(80, 175, iw, ph, 28); x.clip();
           var sc = Math.max(iw / pic.width, ph / pic.height), sw = iw / sc, sh = ph / sc; x.drawImage(pic, (pic.width - sw) / 2, (pic.height - sh) / 2, sw, sh, 80, 175, iw, ph); x.restore();
-          x.strokeStyle = GOLD; x.lineWidth = 4; rr(80, 175, iw, ph, 28); x.stroke(); y = 720;
+          x.strokeStyle = GOLD; x.lineWidth = 4; rr(80, 175, iw, ph, 28); x.stroke(); y = ph === 470 ? 720 : 175 + ph + 38;
         } else if (type === 'post') {
           x.fillStyle = goldGrad(230, 500); x.font = '900 300px Georgia, serif'; x.textAlign = 'center'; x.fillText('“', cx, 520); x.textAlign = 'left'; y = 560;
         } else { if (type === 'cup') cup(345, 135); else medal(330, 128); y = 640; }
         if (type !== 'post') { x.fillStyle = GOLD; x.font = '900 34px' + F; x.textAlign = 'center'; x.fillText('★  T A H N I A H  ★', cx, y); x.textAlign = 'left'; y += 20; }
         // Tajuk
-        var title = String(o.title || 'Pencapaian MYRIDERKU'), tsz = fit(title, '900', 88, 900, 56);
-        var tl = wrap(title, 920, 2); x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 12;
+        var title = String(o.title || 'Pencapaian MYRIDERKU'), tsz = fit(title, '900', 88, 900, 56), mt = type === 'post' && !o.qr ? 4 : 2;
+        var tl = wrap(title, 920, mt); if (mt === 4 && (tl.length > 3 || /…$/.test(tl[3] || ''))) { tsz = 46; x.font = '900 46px' + F; tl = wrap(title, 920, 4); } x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 12;
         y += center(tl, y + tsz * .8, tsz + 6) + 10; x.shadowColor = 'transparent';
         // Bintang ulasan
         if (o.stars > 0) { for (var s = 0; s < 5; s++) star(cx - 140 + s * 70, y + 30, 28, s < o.stars ? GOLD : 'rgba(255,255,255,.25)'); y += 80; }
@@ -386,15 +404,17 @@
         // Riben nama
         var who = String(o.foot || '').replace(/^—\s*/, '').trim();
         if (who) {
-          var ry = Math.min(Math.max(y + 30, type === 'post' ? 860 : 960), o.role || o.date ? 1000 : 1050); x.font = '900 44px' + F; var nwid = Math.min(820, x.measureText(who.toUpperCase()).width + 140);
+          var ry = Math.min(Math.max(y + (type === 'post' && !o.qr ? 18 : 30), type === 'post' ? (o.qr ? 860 : 0) : 960), o.role || o.date ? 1000 : 1050); x.font = '900 44px' + F; var nwid = Math.min(820, x.measureText(who.toUpperCase()).width + 140);
           x.fillStyle = '#8E0B15'; x.beginPath(); x.moveTo(cx - nwid / 2 - 40, ry + 10); x.lineTo(cx - nwid / 2 + 10, ry + 10); x.lineTo(cx - nwid / 2 + 10, ry + 80); x.lineTo(cx - nwid / 2 - 40, ry + 80); x.lineTo(cx - nwid / 2 - 15, ry + 45); x.closePath(); x.fill();
           x.beginPath(); x.moveTo(cx + nwid / 2 + 40, ry + 10); x.lineTo(cx + nwid / 2 - 10, ry + 10); x.lineTo(cx + nwid / 2 - 10, ry + 80); x.lineTo(cx + nwid / 2 + 40, ry + 80); x.lineTo(cx + nwid / 2 + 15, ry + 45); x.closePath(); x.fill();
           rr(cx - nwid / 2, ry, nwid, 80, 12); x.fillStyle = goldGrad(ry, ry + 80); x.fill();
           x.fillStyle = '#3A0A0E'; x.textAlign = 'center'; fit(who.toUpperCase(), '900', 44, nwid - 60, 26); x.fillText(who.toUpperCase(), cx, ry + 55);
           var sub = [o.role, o.date ? 'Diterima ' + o.date : ''].filter(Boolean).join('  •  ');
           if (sub) { x.fillStyle = CREAM; x.font = '700 28px' + F; x.fillText(sub, cx, ry + 122); }
-          x.textAlign = 'left';
+          x.textAlign = 'left'; y = ry + (sub ? 135 : 92);
         }
+        // Kad siaran: ruang yang tinggal diisi kisah ringkas + QR (tiada kad kosong; QR berfungsi walaupun Facebook membuang ayat)
+        var isi = type === 'post' && !o.qr && panelKisah(y + 24, 1148);
         // Cop disahkan
         x.fillStyle = 'rgba(255,244,210,.75)'; x.font = '700 24px' + F; x.textAlign = 'center';
         x.fillText(o.stamp || (type === 'post' ? 'Dikongsi dari Komuniti MYRIDERKU' : '✔  Disahkan daripada rekod sebenar MYRIDERKU'), cx, 1185); x.textAlign = 'left';
@@ -409,8 +429,8 @@
         var fy = 1212; rr(70, fy, W - 140, 86, 43); x.fillStyle = goldGrad(fy, fy + 86); x.fill();
         x.fillStyle = '#2A0A0E'; x.font = '800 27px' + F; x.textAlign = 'center';
         var alamat = String(o.url || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')).replace(/^https?:\/\//, '').replace(/\/index\.html$/, '').slice(0, 44);
-        if (type === 'post' && !o.qr) {   // gambar tak boleh ditekan: tunjukkan di mana pautannya
-          x.fillText('👇 Tekan pautan di bawah gambar · percuma', cx, fy + 37, W - 190);
+        if (type === 'post' && !o.qr) {   // gambar tak boleh ditekan: tunjukkan cara membukanya
+          x.fillText(isi ? 'Imbas QR atau buka di telefon · percuma' : 'Buka di telefon · percuma', cx, fy + 37, W - 190);
           x.font = '700 23px' + F; x.fillText(alamat, cx, fy + 68, W - 190);
         } else x.fillText('Sertai saya di MYRIDERKU  ›  ' + alamat, cx, fy + 54, W - 190);
         x.textAlign = 'left';
@@ -428,8 +448,28 @@
   /** Kongsi kad: gambar (Web Share fail / muat turun) + pautan jemputan sebenar pengguna jika ada. */
   /* Ayat kongsi: Hook → Problem → Agitate → Relatable → Solution → CTA; berganti setiap kongsi. */
   var SEBELUM = {};
+  function gilir(k, a) { var i = Math.floor(Math.random() * a.length); if (a.length > 1 && i === SEBELUM[k]) i = (i + 1) % a.length; SEBELUM[k] = i; return a[i]; }
+  function topikIni(t) { return /rider|penghantaran|menghantar/i.test(String(t || '').replace(/myriderku/ig, '')) ? 'r' : /kedai|peniaga|berniaga|juadah|masakan/i.test(t || '') ? 'k' : ''; }
+  /* Kisah ringkas atas kad: [Hook, Problem → Agitate → Relatable → Solution]; CTA = QR & kaki kad */
+  function kisahKad(t) {
+    var en = false; try { en = localStorage.getItem('mrk_lang') === 'en'; } catch (e) {}
+    if (en) return gilir('kk-en', [
+      ['Who lives nearby and is working hard today?', 'Many small shops and riders go unnoticed, and their income slips away. We all know someone like that. On MYRIDERKU, you order and a local rider delivers.'],
+      ['Craving something, but no time to go out?', 'Rain and busy days keep us at home, and nearby shops go quiet. We have all been there. On MYRIDERKU, order from your phone and a rider delivers.']]);
+    var tp = topikIni(t);
+    if (tp === 'r') return gilir('kk-r', [
+      ['Siapa yang berpanas dan berhujan untuk kita?', 'Ramai rider jarang dikenali, dan penat mereka mudah dipandang biasa. Kita semua ada kawan begitu. Di MYRIDERKU, setiap pesanan anda memberi kerja kepada rider tempatan.'],
+      ['Kenal orang yang sedang mencari rezeki?', 'Ada yang rajin, tetapi tidak tahu mula dari mana, dan hari terus berlalu. Kita semua pernah begitu. Di MYRIDERKU, daftar rider percuma dan masa pilih sendiri.'],
+      ['Di sebalik helmet itu, ada keluarga yang menunggu', 'Kita jarang nampak penat mereka, lalu terlupa berterima kasih. Ramai antara kita begitu. Di MYRIDERKU, anda boleh pesan, jejak dan beri ulasan kepada rider.']]);
+    if (tp === 'k') return gilir('kk-k', [
+      ['Kedai jiran sedap, tapi siapa yang tahu?', 'Ramai peniaga kecil hanya menunggu orang lalu, dan modal mereka yang menanggung. Kita semua ada kedai kegemaran begitu. Di MYRIDERKU, pesan dari telefon dan rider hantar.'],
+      ['Bila kali terakhir kita beli dari jiran sendiri?', 'Hari sibuk buat kita terlupa, dan kedai mereka makin sunyi. Bukan salah sesiapa. Di MYRIDERKU, kedai berdekatan boleh dipesan dari telefon.']]);
+    return gilir('kk-u', [
+      ['Siapa jiran kita yang sedang mencari rezeki?', 'Ramai peniaga kecil dan rider belum dikenali, lalu rezeki mereka terlepas. Kita semua kenal orang begitu. Di MYRIDERKU, anda pesan dan rider tempatan hantar.'],
+      ['Teringin sesuatu, tapi tak sempat keluar?', 'Hujan dan hari sibuk buat kita tangguh, dan kedai dekat rumah pun sunyi. Kita semua pernah begitu. Di MYRIDERKU, pesan dari telefon dan rider hantar.'],
+      ['Satu pesanan kecil, siapa yang gembira?', 'Kadang kita lupa kedai dan rider di sekeliling kita, dan mereka terus menunggu. Ramai yang begitu. Di MYRIDERKU, sokong mereka semudah memesan dari telefon.']]);
+  }
   function ajak(tajuk, url) {
-    var P = function (k, a) { var i = Math.floor(Math.random() * a.length); if (a.length > 1 && i === SEBELUM[k]) i = (i + 1) % a.length; SEBELUM[k] = i; return a[i]; };
     var en = false; try { en = localStorage.getItem('mrk_lang') === 'en'; } catch (e) {}
     var T = en ? [
       ['Ever wished your neighbourhood looked out for each other more? 🤍', 'Good food nearby, but no time to go and get it? 🤍'],
@@ -447,7 +487,7 @@
       ['Tekan sini tengok, percuma', 'Jom tengok dulu, percuma']
     ];
     /* Ikut topik cerita: kisah rider → ajakan rider; kisah kedai → ajakan kedai */
-    var topik = /rider|penghantaran|menghantar/i.test(tajuk || '') ? 'r' : /kedai|peniaga|berniaga|juadah|masakan/i.test(tajuk || '') ? 'k' : '';
+    var topik = topikIni(tajuk);
     if (!en && topik === 'r') T = [
       ['Pernah tak terfikir siapa yang hantar makanan sampai ke pintu kita? 🤍', 'Kenal orang dekat kita yang cari pendapatan di jalan raya? 🤍'],
       ['Ramai rider berpanas dan berhujan, tetapi jarang dikenali jiran sendiri.'],
@@ -465,20 +505,21 @@
       ['Sertai sekarang, daftar percuma', 'Jom sertai, sokong kedai jiran']
     ];
     var j = Math.floor(Math.random() * T[1].length);   // Problem & Agitate sepasang
-    return (tajuk ? tajuk + '\n\n' : '') + '*' + P('h', T[0]) + '*\n' + T[1][j] + ' ' + T[2][j] + ' ' + P('r', T[3]) + '\n\n' + P('s', T[4]) + '\n\n👉 *' + P('c', T[5]) + ':*\n' + url;
+    return (tajuk ? tajuk + '\n\n' : '') + '*' + gilir('h', T[0]) + '*\n' + T[1][j] + ' ' + T[2][j] + ' ' + gilir('r', T[3]) + '\n\n' + gilir('s', T[4]) + '\n\n👉 *' + gilir('c', T[5]) + ':*\n' + url;
   }
   function shareCard(o) {
     var s = sheet('Kongsi kad', '<div class="mrp-c mrp-note">Menyediakan kad…</div>');
     var urlP = (api().pembimbingDashboard ? api().pembimbingDashboard().then(function (r) { return r.data && r.data.url; }).catch(function () { return null; }) : Promise.resolve(null));
     urlP.then(function (ref) {
       var url = o.linkUrl || ref || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + '/index.html';   // linkUrl: pautan khusus (cth. kedai sendiri)
-      return makeCard(Object.assign({}, o, { url: url })).then(function (k) {
+      return loadQR().then(function () { return makeCard(Object.assign({}, o, { url: g.MRKRef ? MRKRef.t(url) : url })); }).then(function (k) {
         var file = k.blob && typeof File === 'function' ? new File([k.blob], 'myriderku.png', { type: 'image/png' }) : null;
         var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
         s.bd.innerHTML = '<div class="mrp-c"><img src="' + k.dataUrl + '" alt="Kad kongsi" style="width:100%;border-radius:14px;display:block"></div>'
           + (canFile ? '<button type="button" class="mrp-row" data-f="1"><span class="mrp-i">' + I('share', 18) + '</span><span><b>Kongsi gambar</b> ke WhatsApp, TikTok, Instagram…</span>›</button>' : '')
           + '<a class="mrp-row" download="myriderku.png" href="' + k.dataUrl + '" style="text-decoration:none;color:inherit"><span class="mrp-i">' + I('img', 18) + '</span><span><b>Muat turun gambar</b></span>›</a>'
           + '<button type="button" class="mrp-row" data-l="1"><span class="mrp-i">' + I('copy', 18) + '</span><span><b>Kongsi pautan</b>' + (ref ? ' (pautan jemputan anda)' : '') + '</span>›</button>'
+          + (canFile ? '<p class="mrp-note"><b>Berkongsi ke Facebook?</b> Facebook membuang ayat apabila gambar dikongsi, jadi ayat & pautan disalin untuk anda. Tekan lama kotak tulisan → <b>Tampal (Paste)</b>.</p>' : '')
           + '<p class="mrp-note">Kad dijana dalam telefon anda. Perkongsian dibuat secara manual melalui akaun media sosial anda sendiri.</p>';
         s.bd.addEventListener('click', function (e) {
           var khas = o.shareText || o.linkUrl;   // kad kedai sendiri dsb. kekal dengan ayatnya
