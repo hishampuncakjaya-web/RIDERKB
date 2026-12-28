@@ -1189,7 +1189,11 @@ exports.rajaJemput = onCall({ region: REGION }, async (req) => samaran.bersih(aw
 const untukM = require("./untuk")(db, requireAuth, isAdmin, { feat, push });
 exports.untukAnda = onCall({ region: REGION }, untukM.api.untukAnda);
 /* 📅 Peringatan Penting + 🤲 doa (ingat.js) — suis peringatanPenting, lalai MATI. Tiada wang. */
-const wabot = require("./wabot")(db, { feat, isAdmin, operasi, onBatal: afterBatal });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
+const semangat = require("./semangat")(db, requireAuth, { feat, push, isAdmin, accountCreated: async (uid) => Date.parse((await getAuth().getUser(uid)).metadata.creationTime) });   /* 🤍 Sambutan & Semangat (suis sambutanSemangat, lalai MATI) */
+exports.semangat = onCall({ region: REGION }, semangat.api);
+exports.semangatHarian = onSchedule({ schedule: "17 11 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await semangat.daily(Date.now()); });
+const wabot = require("./wabot")(db, { feat, isAdmin, operasi, onBatal: afterBatal, semangat: semangat.balasWa });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
+semangat.setWa(wabot);
 push.setWa((m) => wabot.amaran('*' + m.title + '*\n' + (m.body || '') + (m.tambah ? '\n' + m.tambah : ''), { url: m.url, utama: m.utama === true }));   // 🔔 semua notis Admin turut ke WhatsApp pemilik (suis waPlus)
 exports.sosRider = onCall({ region: REGION }, require("./sos")(db, requireAuth, { push }));   // 🆘
 exports.waHook = onRequest({ region: REGION }, wabot.hook);

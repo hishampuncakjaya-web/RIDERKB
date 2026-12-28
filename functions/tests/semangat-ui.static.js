@@ -1,0 +1,21 @@
+/* Kad Sambutan & Semangat dalam app SEBENAR (Firebase distub). GAMBAR=folder. */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..');
+let bad = 0; const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) bad++; };
+const A = require('../semangat.js')({}, () => {}, {}).AYAT;
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const server = http.createServer((q, r) => { const u = q.url.split('?')[0]; if (u === '/' || /^\/(rider|vendor|customer-shop)\.html$/.test(u)) { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#eef"><h1>App</h1><input id="i"><nav class="nav"><button data-n="menu" onclick="window.__m=1">Menu</button></nav><script>var U={uid:"u1"},a={auth:function(){return{onAuthStateChanged:function(f){setTimeout(function(){f(U)})}}}};window.firebase={app:function(){return a}};window.__c=[];window.MYRIDERKU_V81={semangat:function(o,d){__c.push([o,d]);return Promise.resolve({data:{enabled:true,kad:o==="mula"?JSON.parse(decodeURIComponent(location.search.slice(1))):null}})}};if(/fokus/.test(location.hash))document.getElementById("i").focus()</script><script src="/mrk-semangat.js"></script>'); }
+  fs.readFile(path.join(ROOT, u), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(u)] || 'text/plain' }); r.end(b); }); });
+server.listen(0, async () => {
+  const b = await chromium.launch(), G = process.env.GAMBAR, base = 'http://localhost:' + server.address().port;
+  const buka = async (hal, k, hash) => { const c = await b.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), p = await c.newPage(); p.err = []; p.on('pageerror', (e) => p.err.push(e.message)); await p.clock.install(); await p.goto(base + hal + '?' + encodeURIComponent(JSON.stringify(k)) + (hash || '')); await p.clock.runFor(7000); return p; };
+  const kad = (r, x) => Object.assign({ k: 'd0', t: A[r].d0[0][0], b: A[r].d0[0][1], cta: 'Teruskan', url: r + '.html', wa: 'SEMANGAT ABCDEFGH' }, x);
+  await Promise.all([
+    (async () => { const p = await buka('/rider.html', kad('rider', { url: 'pengesahan.html', cta: 'Siapkan pengesahan' })); await p.clock.runFor(1000);
+      ok('Rider: kad dipaparkan, ditanda dilihat, peranan betul', await p.isVisible('#smgOv') && JSON.stringify(await p.evaluate(() => __c.map((x) => [x[0], x[1].role]))) === '[["mula","rider"],["lihat","rider"]]');
+      ok('WhatsApp ke nombor rasmi dengan kod', /wa\.me\/601139900099\?text=SEMANGAT%20ABCDEFGH$/.test(await p.getAttribute('#smgOv .w', 'href')) && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (G) await p.screenshot({ path: G + '/s-rider.png' }); await p.tap('#smgOv .h'); await p.clock.runFor(200); ok('Hentikan mesej: disimpan & kad ditutup', !(await p.$('#smgOv')) && await p.evaluate(() => __c.some((x) => x[0] === 'henti')) && !p.err.length); })(),
+    (async () => { const p = await buka('/vendor.html', kad('vendor', { url: 'vendor.html#menu', cta: 'Tambah produk' })); await p.clock.runFor(1000); if (G) await p.screenshot({ path: G + '/s-vendor.png' }); await p.tap('#smgOv .u'); ok('Vendor: Tambah produk terus membuka tab Menu', await p.evaluate(() => window.__m === 1) && !(await p.$('#smgOv'))); })(),
+    (async () => { const p = await buka('/customer-shop.html', kad('customer', { url: 'customer-shop.html' }), '#fokus'); ok('Sedang menaip: kad tidak mengganggu', !(await p.$('#smgOv'))); await p.evaluate(() => document.activeElement.blur()); await p.clock.runFor(5000); ok('Skrin lapang: kad keluar', await p.isVisible('#smgOv')); if (G) await p.screenshot({ path: G + '/s-cust.png' }); await p.tap('#smgOv .n'); ok('Nanti dahulu menutup kad', !(await p.$('#smgOv'))); })(),
+    (async () => { const p = await buka('/customer-shop.html', null); ok('Tiada kad untuk pengguna lama', !(await p.$('#smgOv'))); })()]);
+  await b.close(); server.close(); process.exit(bad ? 1 : 0);
+});

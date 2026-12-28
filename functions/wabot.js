@@ -81,6 +81,8 @@ module.exports = (db, deps) => {
     const r = await send(w.from, SU('kycingat', f, 'Tekan pautan ini, siapkan dan tekan *Hantar untuk semakan* 👉 ' + base + 'pengesahan.html')).catch(() => null);
     return !!(r && r.ok);
   }
+  /** Hantar hanya jika nombor ini mesej kita dalam 24 jam lepas (percuma). */
+  const jikaBuka = async (no, txt) => (/^\d{8,15}$/.test(String(no)) && (await inWin(sidOf(no))) && !(await val('wa/blok/' + sidOf(no))) ? send(no, txt) : { ok: false, why: 'tetingkap' });
   const bertugas = async () => { const B = (await val('wa/rider')) || {}; return Object.values(B).filter((b) => b && nowF() - Number(b.at || 0) <= W24).length; };
   /* Meta hanya membenarkan mesej percuma dalam 24 jam selepas pemilik menghantar mesej. Di luar tempoh itu amaran DISIMPAN (wa/admQ)
      dan diberi sekali gus sebaik pemilik taip apa-apa. Had 40 sejam; SOS dan laporan penting (o.utama) tidak dihadkan. */
@@ -271,6 +273,9 @@ module.exports = (db, deps) => {
         await send(waId, jemputTeks(nm, base));
         return 'jemput';
       }
+      /* 🤍 "SEMANGAT <kod>" daripada butang kad sambutan app (suis sambutanSemangat) */
+      const smg = /^\s*semangat\s+([A-Za-z0-9]{8})\s*$/i.exec(raw);
+      if (smg && deps.semangat && mode !== 'dengar') { const j = await deps.semangat(waId, smg[1].toUpperCase()); if (j) { await send(waId, j); return 'semangat'; } }
       /* 🟢 Rider Daftar Masuk Bertugas: ON / OFF dari nombor Rider berdaftar (suis riderBertugas) — membuka tetingkap 24 jam supaya amaran job percuma */
       const onm = /^\s*(on|off)\s*$/i.exec(raw);
       if (onm && await feat.isOn('riderBertugas')) {
@@ -489,5 +494,5 @@ module.exports = (db, deps) => {
     return Promise.all(out);
   }
 
-  return { hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder, amaran, jagaTetingkap, amaranRider, bertugas, ingatKyc };
+  return { jikaBuka, hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder, amaran, jagaTetingkap, amaranRider, bertugas, ingatKyc };
 };

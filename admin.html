@@ -159,7 +159,7 @@
 <script src="common.js?v=117-mg"></script>
 <script src="mrk-sound.js?v=5"></script>
 <script src="map-controls.js?v=91"></script>
-<script src="v81-callables.js?v=183"></script>
+<script src="v81-callables.js?v=184"></script>
 <script src="mrk-copy.js?v=9"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=43"></script><script src="mrk-pencapaian.js?v=6"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>RKB.gateInstall('MYRIDERKU Admin')</script>
@@ -367,7 +367,7 @@ $('#vendors').onclick=async e=>{
     if(a==='ed'){ await adminEdit(u,v); return }   // ✏️ terus dari kad (tanpa buka Lihat kedai dahulu)
     if(a==='shop'){ await adminShop(u,v); return }
     if(a==='kat'){ katProf(u); return }
-    if(a==='ok'){ await db.ref('vendors/'+u+'/approved').set(true); toast('Vendor diluluskan ✅') }
+    if(a==='ok'){ await db.ref('vendors/'+u+'/approved').set(true); toast('Vendor diluluskan ✅'); try{ MYRIDERKU_V81.semangat('lulus',{uid:u}).catch(()=>{}) }catch(_){} }
     if(a==='ark'){ await archiveVendor(u,v); return }
     if(a==='unark'){ if(!confirm('Pulihkan '+(v.shop||'vendor')+'? Vendor kembali ke status Digantung; tekan Aktifkan untuk membuka semula.'))return;
       await db.ref().update({['vendors/'+u+'/suspended']:null,['vendors/'+u+'/archived']:null,['vendors/'+u+'/archivedAt']:null,['vendors/'+u+'/approved']:false,
