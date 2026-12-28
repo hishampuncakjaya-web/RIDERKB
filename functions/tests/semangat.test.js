@@ -23,6 +23,9 @@ const val = async (p) => (await db.ref(p).once('value')).val();
     expect(!(await call('C2', 'mula')).kad && !(await call('TT', 'mula', {}, 'anonymous')).kad && !(await call('RS', 'mula', { role: 'rider' })).kad && !(await call('C1', 'mula', { role: 'vendor' })).kad);
     expect(!(await val('semangat/u/C2')) && !(await val('semangat/u/TT')) && !(await val('semangat/u/RS')) && !(await val('semangat/u/C1/vendor'))); });
   await T('Akaun lama yang baru mendaftar Rider dianggap Rider baharu; CTA ke pengesahan', async () => { const k = (await call('R1', 'mula', { role: 'rider' })).kad; expect(k.url === 'pengesahan.html', JSON.stringify(k)); await call('R1', 'lihat', { role: 'rider' }); });
+  await T('Pautan WhatsApp kembali ke alamat app yang pengguna guna; alamat asing ditolak', async () => {
+    const org = (o) => M.api({ auth: { uid: 'C1', token: { firebase: { sign_in_provider: 'password' } } }, data: { op: 'mula' }, rawRequest: { headers: { origin: o } } }), kod = await val('semangat/u/C1/customer/kod');
+    await org('https://jahat.my'); expect(/web\.app/.test(await M.balasWa('60123456789', kod, 's1'))); await org('https://myriderku.com'); expect(/👉 https:\/\/myriderku\.com\/customer-shop/.test(await M.balasWa('60123456789', kod, 's1')) && (await val('wa/asal/s1')) === 'https://myriderku.com'); await db.ref('wa').remove(); });
   await T('WhatsApp: kod menyambung nombor sendiri; kod palsu tidak menyambung apa-apa', async () => {
     const kod = await val('semangat/u/C1/customer/kod'), j = await M.balasWa('60123456789', kod); expect(/👉 https/.test(j) && (await val('semangat/u/C1/customer/wa')) === '60123456789');
     const s = JSON.stringify(await val('semangat')); expect(/👉/.test(await M.balasWa('60199999999', 'ZZZZZZZZ')) && JSON.stringify(await val('semangat')) === s); });

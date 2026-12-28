@@ -11,7 +11,7 @@
 'use strict';
 const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
-const { pick } = require('./lembut');
+const { pick } = require('./lembut'), asal = require('./asal');
 const HARI = 864e5, UID = /^[A-Za-z0-9_-]{1,128}$/, PERANAN = ['rider', 'vendor', 'customer'], KOD = /^[A-HJ-NP-Z2-9]{8}$/;
 const TETAP_HARI = 3, BUANG = 60;
 
@@ -82,8 +82,8 @@ module.exports = (db, requireAuth, deps) => {
 
   async function hantar(uid, r, m, c) {
     if (push && push.toUser) await Promise.resolve(push.toUser(uid, [r], { title: m[0], body: m[1], url: c[1], tag: 'semangat-' + r })).catch(() => {});
-    const no = await val('semangat/u/' + uid + '/' + r + '/wa');
-    if (no && wabot && await waHidup()) await Promise.resolve(wabot.jikaBuka(no, '*' + m[0] + '*\n\n' + m[1] + '\n\n' + c[0] + ' 👉 ' + base + c[1])).catch(() => {});
+    const x = (await val('semangat/u/' + uid + '/' + r)) || {}, no = x.wa, o = asal.sah(x.o), b = o ? o + '/' : base;
+    if (no && wabot && await waHidup()) await Promise.resolve(wabot.jikaBuka(no, '*' + m[0] + '*\n\n' + m[1] + '\n\n' + c[0] + ' 👉 ' + b + c[1])).catch(() => {});
   }
 
   async function api(req) {
@@ -101,13 +101,14 @@ module.exports = (db, requireAuth, deps) => {
     if (prov === 'anonymous' || (await val('semangat/off/' + uid))) return { enabled: true };
     const ref = db.ref('semangat/u/' + uid + '/' + r), p = await rekod(r, uid);
     if (sekat(p) || (r !== 'customer' && !p)) return { enabled: true };
-    let x = await val('semangat/u/' + uid + '/' + r);
+    let x = await val('semangat/u/' + uid + '/' + r); const o = asal.daripada(req);
+    if (x && o && x.o !== o) await ref.update({ o });   // alamat app terkini pengguna
     if (op === 'lihat') { if (x) await ref.update(d.k === 'c' ? { cv: t } : { d0: x.d0 || t }); return { enabled: true }; }
     if (!x) {
       const reg = Number(p && p.reg) || 0, lahir = await Promise.resolve(deps.accountCreated(uid)).catch(() => 0) || 0;
       if (t - Math.max(reg, lahir) > TETAP_HARI * HARI) return { enabled: true };   // pengguna lama: tiada mesej
       const kod = Array.from(crypto.randomBytes(8), (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
-      const c = await ref.transaction((v) => (v ? undefined : { at: t, kod })); x = c.snapshot.val() || { at: t, kod };
+      const c = await ref.transaction((v) => (v ? undefined : { at: t, kod, o })); x = c.snapshot.val() || { at: t, kod };
       if (c.committed) await db.ref('semangat/kod/' + kod).set({ u: uid, r });
     }
     const wa = x.kod && await waHidup() ? 'SEMANGAT ' + x.kod : null;
@@ -151,12 +152,13 @@ module.exports = (db, requireAuth, deps) => {
   }
 
   /** 💬 "SEMANGAT <KOD>" dari WhatsApp pengguna sendiri → balasan mesra + langkah seterusnya. Kod membuktikan akaun ini milik nombor itu. */
-  async function balasWa(waId, kod) {
+  async function balasWa(waId, kod, sid) {
     if (!(await on())) return null;
     const k = KOD.test(kod || '') ? await val('semangat/kod/' + kod) : null, r = k && PERANAN.includes(k.r) ? k.r : 'customer', p = k ? await rekod(r, k.u) : null;
-    if (k && !sekat(p)) await db.ref('semangat/u/' + k.u + '/' + r + '/wa').set(waId);
+    const o = k && asal.sah(await val('semangat/u/' + k.u + '/' + r + '/o')), b = o ? o + '/' : base;
+    if (k && !sekat(p)) { await db.ref('semangat/u/' + k.u + '/' + r + '/wa').set(waId); if (o && sid) await db.ref('wa/asal/' + sid).set(o); }
     const m = pick(AYAT[r].d0), c = k ? cta(r, p, r === 'vendor' ? await gerak(r, k.u) : null) : ['Lihat MYRIDERKU', ''];
-    return '*' + m[0] + '*\n\n' + m[1] + '\n\n' + c[0] + ' 👉 ' + base + c[1] + '\n\nAda soalan? Taip sahaja di sini, kami sedia membantu 😊';
+    return '*' + m[0] + '*\n\n' + m[1] + '\n\n' + c[0] + ' 👉 ' + b + c[1] + '\n\nAda soalan? Taip sahaja di sini, kami sedia membantu 😊';
   }
   return { api, daily, balasWa, setWa: (w) => { wabot = w; }, AYAT, _: { KOD } };
 };

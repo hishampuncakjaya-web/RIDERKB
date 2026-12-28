@@ -206,7 +206,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (!editable(k)) return { code: k.phone && k.phone.code, phone: r.phone || '' };
     let code = k.phone && k.phone.code;
     if (!code || Date.now() - (k.phone.at || 0) > 7 * 864e5) code = String(crypto.randomInt(100000, 1000000));
-    await db.ref('kyc/' + uid).update({ phone: { code, at: Date.now(), num: digits(r.phone).slice(0, 15) }, status: k.status || 'draft', updatedAt: Date.now() });
+    await db.ref('kyc/' + uid).update({ phone: { code, at: Date.now(), num: digits(r.phone).slice(0, 15), o: require('./asal').daripada(req) }, status: k.status || 'draft', updatedAt: Date.now() });
     return { code, phone: r.phone || '' };
   }
 

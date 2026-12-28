@@ -7,6 +7,7 @@
 'use strict';
 const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
+const asal = require('./asal');
 const waNo = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '6' + d; else if (d.startsWith('1')) d = '60' + d; return /^60\d{8,11}$/.test(d) ? d : ''; };
 const sidOf = (waId) => crypto.createHash('sha256').update('mrk-wa:' + String(waId)).digest('hex').slice(0, 24);
 /* kunci akses Meta (EAA…) yang tersalah hantar ke bot tidak disimpan dalam pangkalan data */
@@ -68,17 +69,19 @@ module.exports = (db, deps) => {
       if (!b || !no || !r.approved || r.suspended === true || nowF() - Number(b.at || 0) > W24 || sidOf(no) !== b.sid || !(await inWin(b.sid))) continue;
       const hr = Math.floor(nowF() / 3600e3), c = await db.ref('wa/rcap/' + u).transaction((v) => (v && v.h === hr ? (v.n >= 6 ? undefined : { h: hr, n: v.n + 1 }) : { h: hr, n: 1 }));
       if (!c.committed) continue;
-      await send(no, String(txt).slice(0, 800).replace(/\n(?=[^\n]*$)/, '\n\n' + KW('r_tunggu') + '\n\n') + '\n' + base + 'rider.html').catch(() => {}); n++;
+      await send(no, String(txt).slice(0, 800).replace(/\n(?=[^\n]*$)/, '\n\n' + KW('r_tunggu') + '\n\n') + '\n' + (await tapak(sidOf(no))) + 'rider.html').catch(() => {}); n++;
     }
     return n;
   }
+  /** Alamat app yang nombor ini gunakan (wa/asal/{sid}, pelayan sahaja); tidak diketahui → alamat lalai. */
+  const tapak = async (sid) => { const o = asal.sah(await val('wa/asal/' + sid)); return o ? o + '/' : base; };
   /** 🪪 Ingatkan calon Rider melalui WhatsApp: hanya nombor yang disahkan sepadan dan masih dalam 24 jam selepas kod dihantar (percuma). */
   async function ingatKyc(k, tinggal) {
     const w = k && k.phone && k.phone.wa;
     if (!w || w.sama !== true || !/^\d{9,15}$/.test(String(w.from || '')) || nowF() - Number(w.at || 0) > W24) return false;
     if (!(await on()) || (await val('settings/waBot/mode')) === 'dengar') return false;
     const t = (tinggal || []).slice(0, 12), f = t.length ? 'Permohonan Rider anda belum dihantar lagi. Tinggal:\n' + t.map((x) => '○ ' + x).join('\n') : 'Semua maklumat sudah lengkap, cuma butang Hantar belum ditekan.';
-    const r = await send(w.from, SU('kycingat', f, 'Tekan pautan ini, siapkan dan tekan *Hantar untuk semakan* 👉 ' + base + 'pengesahan.html')).catch(() => null);
+    const o = asal.sah(k.phone.o), r = await send(w.from, SU('kycingat', f, 'Tekan pautan ini, siapkan dan tekan *Hantar untuk semakan* 👉 ' + (o ? o + '/' : await tapak(sidOf(w.from))) + 'pengesahan.html')).catch(() => null);
     return !!(r && r.ok);
   }
   /** Hantar hanya jika nombor ini mesej kita dalam 24 jam lepas (percuma). */
@@ -97,7 +100,7 @@ module.exports = (db, deps) => {
       const hr = Math.floor(nowF() / 3600e3), c = await db.ref('wa/admCap').transaction((v) => (v && v.h === hr ? (v.n >= HAD_ADM ? undefined : { h: hr, n: v.n + 1 }) : { h: hr, n: 1 }));
       if (!c.committed) return simpan(txt);
     }
-    const r = await send(no, '🔔 *Amaran MYRIDERKU*\n' + String(txt).slice(0, 900) + (o.url ? '\n👉 ' + (/^https?:/.test(o.url) ? '' : base) + o.url : '') + (baki < 4 * 3600e3 ? '\n\n⏳ Balas *OK* supaya amaran tidak terhenti.' : '')).catch(() => null);
+    const r = await send(no, '🔔 *Amaran MYRIDERKU*\n' + String(txt).slice(0, 900) + (o.url ? '\n👉 ' + (/^https?:/.test(o.url) ? '' : await tapak(sidOf(no))) + o.url : '') + (baki < 4 * 3600e3 ? '\n\n⏳ Balas *OK* supaya amaran tidak terhenti.' : '')).catch(() => null);
     return r && r.ok ? r : simpan(txt);
   }
   /** Amaran yang tersimpan semasa tetingkap tertutup: ambil & kosongkan (sekali sahaja). */
@@ -141,12 +144,12 @@ module.exports = (db, deps) => {
       return { ok: false, status: r.status, why };
     } catch (e) { return { ok: false, why: 'rangkaian' }; }
   }
-  const linkOf = (q) => {
+  const linkOf = (q, b) => {
     const p = new URLSearchParams();
     if (q.pk) { p.set('pk', q.pk.lat + ',' + q.pk.lng); p.set('pa', clean(q.pk.a || 'Lokasi ambil', 200)); }
     if (q.dk) { p.set('dk', q.dk.lat + ',' + q.dk.lng); p.set('da', clean(q.dk.a || 'Lokasi hantar', 200)); }
     p.set('src', 'wa'); if (q.id) p.set('w', q.id);   // w = rujukan entri Peti Masuk (status pesanan dihantar semula ke WhatsApp ini)   // teks chat TIDAK dimasukkan sebagai nota barang (customer tulis barang sendiri dalam app)
-    return base + 'customer.html?' + p.toString();
+    return (b || base) + 'customer.html?' + p.toString();
   };
 
   /** Proses satu mesej masuk. Pulangkan tindakan (untuk ujian). */
@@ -155,6 +158,7 @@ module.exports = (db, deps) => {
     const seen = await db.ref('wa/seen/' + String(m.id || '').replace(/[.#$/[\]]/g, '_').slice(0, 120)).transaction((v) => (v ? undefined : t));
     if (!seen.committed) return 'ulang';
     const sid = sidOf(waId); if (await val('wa/blok/' + sid)) return 'disekat';
+    const base = await tapak(sid);   // semua pautan dalam balasan ini kembali ke alamat app yang pengguna guna
     if (op) await op.sapuMalas();   // ⏱️ setiap mesej masuk turut mencetuskan sapuan Pesanan Tanpa Rider (berdikit 2 minit)
     await db.ref('wa/last/' + sid).set(t);   // masa mesej terakhir customer (tetingkap 24 jam Meta untuk balasan admin)
     const mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas'   /* lalai AUTO; 'lokasi' = bot urus mesej LOKASI sahaja (AMBIL → minta HANTAR → pautan); semua teks oleh Meta AI; 'dengar' = rekod sahaja */, reply = async (txt, loc, btn) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
@@ -188,7 +192,7 @@ module.exports = (db, deps) => {
       else { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, pk: s.pk, dk: L, n: '', at: t, st: 'baru' }); s.q = q.key; }
       await ref.set(s); await db.ref('wa/u/' + sid).set({ pk: s.pk, dk: L, at: t });   // laluan terakhir (untuk ULANG)
       if (mode !== 'dengar') {   // AUTO / LOKASI: terus hantar pautan tempahan siap (tiada harga dalam mesej; caj dipaparkan dalam app sebelum customer sahkan)
-        const qv = Object.assign({ id: s.q }, (await val('wa/q/' + s.q)) || {}), r = await send(waId, '✔ Lokasi AMBIL & HANTAR diterima.\n' + SU('siap', 'Selepas disahkan, rider dicari secara automatik & BOSS boleh jejak secara langsung 🛵', 'Tekan pautan ini, isi barang, semak caj & tekan Sahkan:\n👉 ' + linkOf(qv)));
+        const qv = Object.assign({ id: s.q }, (await val('wa/q/' + s.q)) || {}), r = await send(waId, '✔ Lokasi AMBIL & HANTAR diterima.\n' + SU('siap', 'Selepas disahkan, rider dicari secara automatik & BOSS boleh jejak secara langsung 🛵', 'Tekan pautan ini, isi barang, semak caj & tekan Sahkan:\n👉 ' + linkOf(qv, base)));
         await db.ref('wa/q/' + s.q).update(r.ok ? { st: 'dihantar', sentAt: t, auto: true, err: null } : { err: r.why || ('http ' + r.status) });
         return 'dk-auto';
       }
@@ -205,7 +209,7 @@ module.exports = (db, deps) => {
       if (n >= 0 && s.li === n && t - (s.liAt || 0) < 120e3) return;
       if (n < 0 && t - (s.nAt || 0) < 120e3) return;   // peringatan umum paling kerap 2 minit sekali (customer tidak dibiarkan lama tanpa balasan)
       let next, btn = true;
-      if (s.q) { const qv = Object.assign({ id: s.q }, (await val('wa/q/' + s.q)) || {}); if (qv.pk && qv.dk) btn = false; next = qv.pk && qv.dk ? 'Pautan tempahan BOSS 👉 ' + linkOf(qv) + '\nTekan, tulis barang, semak caj & Sahkan. Untuk tempahan baharu, hantar lokasi AMBIL baharu (📎 → Lokasi).' : 'Untuk tempahan baharu, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL.'; }
+      if (s.q) { const qv = Object.assign({ id: s.q }, (await val('wa/q/' + s.q)) || {}); if (qv.pk && qv.dk) btn = false; next = qv.pk && qv.dk ? 'Pautan tempahan BOSS 👉 ' + linkOf(qv, base) + '\nTekan, tulis barang, semak caj & Sahkan. Untuk tempahan baharu, hantar lokasi AMBIL baharu (📎 → Lokasi).' : 'Untuk tempahan baharu, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL.'; }
       else if (s.pk) next = '✔ Lokasi AMBIL sudah diterima.\n2️⃣ Tekan *Hantar lokasi* di bawah & pilih tempat barang DIHANTAR. Kami terus sediakan pautan tempahan siap 😊';
       else next = s.nAt ? 'Bila BOSS dah sedia, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL ya. Jangan risau, kami sentiasa sedia membantu 🙏' : LANGKAH;   // langkah penuh sekali sahaja; selepas itu peringatan ringkas
       const tag = n >= 0 ? NIAT[n][2] : ''; if ((tag === 'tk' && s.q) || tag === 'daftar') next = '';   // terima kasih selepas pautan / pendaftaran rider/vendor: tiada peringatan tempahan
@@ -242,7 +246,8 @@ module.exports = (db, deps) => {
         const hit = (await db.ref('kyc').orderByChild('phone/code').equalTo(kc[1]).once('value')).val() || {}, uid = Object.keys(hit)[0];
         const k = uid && hit[uid], num = String((k && k.phone && k.phone.num) || '').replace(/\D/g, ''), sama = !!num && num.slice(-9) === waId.slice(-9);
         if (uid && k.status !== 'approved') await db.ref('kyc/' + uid + '/phone/wa').set({ at: t, from: waId, sama });
-        if (mode !== 'dengar') await send(waId, uid ? SU('kyc', '✔ Kod pengesahan Rider diterima' + (sama ? ' & nombor WhatsApp sepadan dengan akaun anda' : '') + '. Permohonan anda BELUM dihantar lagi.', 'Kembali ke halaman ini, lengkapkan yang tinggal dan tekan *Hantar untuk semakan*. Selepas itu barulah kami boleh menyemak 👉 ' + base + 'pengesahan.html') : SU('kyctiada', 'Kod pengesahan tidak dijumpai 🙏', 'Buka app Rider → Pengesahan Identiti → tekan butang WhatsApp sekali lagi untuk kod baharu 👉 ' + base + 'rider.html'));
+        const ko = k && asal.sah(k.phone.o), kb = ko ? ko + '/' : base; if (ko && sama) await db.ref('wa/asal/' + sid).set(ko);
+        if (mode !== 'dengar') await send(waId, uid ? SU('kyc', '✔ Kod pengesahan Rider diterima' + (sama ? ' & nombor WhatsApp sepadan dengan akaun anda' : '') + '. Permohonan anda BELUM dihantar lagi.', 'Kembali ke halaman ini, lengkapkan yang tinggal dan tekan *Hantar untuk semakan*. Selepas itu barulah kami boleh menyemak 👉 ' + kb + 'pengesahan.html') : SU('kyctiada', 'Kod pengesahan tidak dijumpai 🙏', 'Buka app Rider → Pengesahan Identiti → tekan butang WhatsApp sekali lagi untuk kod baharu 👉 ' + base + 'rider.html'));
         return uid ? 'kyc' : 'kyc-tiada';
       }
       /* 0) Arahan ringkas WhatsApp Plus: ULANG (laluan terakhir) & MENU <kedai> — dijawab bot dalam mod AUTO & LOKASI */
@@ -251,7 +256,7 @@ module.exports = (db, deps) => {
         if (!u || !u.pk || !u.dk) { await reply(SU('ulangtiada', 'Selepas tempahan WhatsApp pertama, BOSS boleh taip *ULANG* bila-bila masa.', 'Tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL 👇'), true, true); return 'ulang-tiada'; }
         const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, pk: u.pk, dk: u.dk, n: 'ULANG', at: t, st: 'baru' });
         s = { pk: u.pk, dk: u.dk, at: t, q: q.key }; await ref.set(s);
-        const r = await reply(SU('ulang', 'Laluan sama seperti tempahan lepas:\n📍 AMBIL: ' + clean(u.pk.a || 'lokasi ambil', 80) + '\n🏁 HANTAR: ' + clean(u.dk.a || 'lokasi hantar', 80), 'Tekan pautan, tulis barang, semak caj & Sahkan:\n👉 ' + linkOf(Object.assign({ id: q.key }, u))), true);
+        const r = await reply(SU('ulang', 'Laluan sama seperti tempahan lepas:\n📍 AMBIL: ' + clean(u.pk.a || 'lokasi ambil', 80) + '\n🏁 HANTAR: ' + clean(u.dk.a || 'lokasi hantar', 80), 'Tekan pautan, tulis barang, semak caj & Sahkan:\n👉 ' + linkOf(Object.assign({ id: q.key }, u), base)), true);
         await q.update(r && r.ok ? { st: 'dihantar', sentAt: t, auto: true } : { err: (r && r.why) || 'gagal' });
         return 'ulang';
       }
@@ -275,7 +280,7 @@ module.exports = (db, deps) => {
       }
       /* 🤍 "SEMANGAT <kod>" daripada butang kad sambutan app (suis sambutanSemangat) */
       const smg = /^\s*semangat\s+([A-Za-z0-9]{8})\s*$/i.exec(raw);
-      if (smg && deps.semangat && mode !== 'dengar') { const j = await deps.semangat(waId, smg[1].toUpperCase()); if (j) { await send(waId, j); return 'semangat'; } }
+      if (smg && deps.semangat && mode !== 'dengar') { const j = await deps.semangat(waId, smg[1].toUpperCase(), sid); if (j) { await send(waId, j); return 'semangat'; } }
       /* 🟢 Rider Daftar Masuk Bertugas: ON / OFF dari nombor Rider berdaftar (suis riderBertugas) — membuka tetingkap 24 jam supaya amaran job percuma */
       const onm = /^\s*(on|off)\s*$/i.exec(raw);
       if (onm && await feat.isOn('riderBertugas')) {
@@ -401,7 +406,7 @@ module.exports = (db, deps) => {
     if (op === 'mod') { await db.ref('settings/waBot/mode').set(['balas', 'lokasi'].includes(d.v) ? d.v : 'dengar'); return { ok: true }; }
     const q = id && await val('wa/q/' + id); if (!q) throw new HttpsError('not-found', 'Tiada.');
     if (op === 'pautan') {
-      const link = linkOf(Object.assign({ id }, q)), txt = SU('siap', 'Tempahan BOSS sudah kami sediakan. Selepas disahkan, BOSS boleh jejak rider secara langsung 🛵', 'Tekan pautan ini, semak & tekan Sahkan (caj dipaparkan sebelum BOSS sahkan' + (q.pay === 'online' ? '; pilih Bayar Online di skrin bayaran' : '') + '):\n👉 ' + link);
+      const link = linkOf(Object.assign({ id }, q), await tapak(q.sid)), txt = SU('siap', 'Tempahan BOSS sudah kami sediakan. Selepas disahkan, BOSS boleh jejak rider secara langsung 🛵', 'Tekan pautan ini, semak & tekan Sahkan (caj dipaparkan sebelum BOSS sahkan' + (q.pay === 'online' ? '; pilih Bayar Online di skrin bayaran' : '') + '):\n👉 ' + link);
       const r = await send(q.phone, txt); if (r.ok && q.pk && q.dk) await db.ref('wa/u/' + q.sid).set({ pk: q.pk, dk: q.dk, at: nowF() }); await db.ref('wa/q/' + id).update({ st: r.ok ? 'dihantar' : q.st, sentAt: r.ok ? nowF() : null, err: r.ok ? null : (r.why || ('http ' + r.status)) });
       return { ok: r.ok, link, why: r.ok ? null : (r.why || 'Meta menolak (semak token / tetingkap 24 jam)') };
     }
@@ -446,17 +451,18 @@ module.exports = (db, deps) => {
     if (nowF() - (q.at || 0) > 24 * 3600e3) return { ok: false };
     const tx = await db.ref('wa/ord/' + oid).transaction((v) => (v ? undefined : { q: w, sid: q.sid, at: nowF() }));
     if (!tx.committed) return { ok: true };
+    const oa = asal.daripada(req); if (oa) await db.ref('wa/asal/' + q.sid).set(oa);   // alamat app yang pelanggan ini guna
     await db.ref('wa/q/' + w).update({ ord: oid, st: 'app' });
     await db.ref('wa/os/' + q.sid).set(oid);   // pesanan WhatsApp terakhir (arahan BATAL)
     if (o.status === 'jadual' && q.phone && (await val('settings/waBot/mode')) !== 'dengar' && await inWin(q.sid)) {   // 📅 tempahan berjadual
-      await send(q.phone, msgJadual(o, oid)); return { ok: true };
+      await send(q.phone, msgJadual(o, oid, await tapak(q.sid))); return { ok: true };
     }
     if (op && q.phone && (await val('settings/waBot/mode')) !== 'dengar' && await inWin(q.sid) && (await op.riderOnline()) === 0)   // 🛵 jujur: tiada Rider bertugas sekarang
       await send(q.phone, '🙏 Tempahan BOSS diterima. Buat masa ini *tiada Rider bertugas*; kami sedang cuba dapatkan Rider untuk BOSS.\n\n' + KS('masa') + '\n\nKalau tidak mahu menunggu, taip *BATAL* bila-bila masa — tiada bayaran dikenakan.' + ((await feat.isOn('batalTanpaRider')) ? '\nJika tiada Rider dalam ' + (await op.jam()).had + ' minit, pesanan dibatalkan secara automatik.' : ''));
     return { ok: true };
   }
   /** Pencetus pesanan (sama seperti push): status ke WhatsApp customer + amaran pesanan baharu kepada pemilik. Tiada harga dalam mesej. */
-  function msgJadual(o, id) {
+  function msgJadual(o, id, base) {
     return '📅 Terima kasih BOSS! ' + KW('o_jadual') + '\n\nTempahan BOSS telah *dijadualkan*:\n🗓️ *' + require('./tempahjadual').label(o.jadualAt) + '*\nKami akan mula carikan Rider 30 minit sebelum masa itu dan maklumkan BOSS di sini 😊\nNak tukar masa atau batal? 👉 ' + base + 'customer-track.html?id=' + encodeURIComponent(id) + '\n(atau taip *BATAL*)';
   }
   async function onOrder(id, b, a) {
@@ -465,8 +471,8 @@ module.exports = (db, deps) => {
     if ((!b || !b.status) && a.status && !a.marketplace) out.push(amaran('🆕 Pesanan baharu ' + String(a.ref || id).slice(0, 30) + '. Pantau di Admin.'));
     const L = await val('wa/ord/' + id);
     if (L && L.q && (await val('settings/waBot/mode')) !== 'dengar') {
-      const trk = base + 'customer-track.html?id=' + encodeURIComponent(id), M = {
-        jadual: msgJadual(a, id),
+      const tp = await tapak(L.sid || sidOf(L.phone || '')), trk = tp + 'customer-track.html?id=' + encodeURIComponent(id), M = {
+        jadual: msgJadual(a, id, tp),
         ...(b.status === 'jadual' && a.status === 'baru' ? { baru: '⏰ Tempahan berjadual BOSS kini *aktif* — kami sedang carikan Rider untuk BOSS.\n' + KW('o_jadual') + (a.jadualHujan ? '\n🌧️ Hujan dikesan di lokasi, jadi caj hujan *RM2* telah ditambah (jumlah kini RM' + (Number(a.price) || 0).toFixed(2) + ').' : '') + '\nJejak 👉 ' + trk } : {}),
         diterima: require('./lembut').pick(['🛵 Rider sudah dijumpai & dalam perjalanan ke lokasi AMBIL.', '🛵 Berita baik BOSS! Rider tempatan sedang menuju ke lokasi AMBIL 🤍', '🛵 Pesanan BOSS di tangan yang baik. Rider dalam perjalanan ke lokasi AMBIL.']) + '\n\n' + KW('o_diterima') + '\n\nJejak secara langsung 👉 ' + trk,   // 🤍 berubah setiap kali
         diambil: require('./lembut').pick(['📦 Barang sudah diambil. Rider sedang menghantar ke lokasi BOSS.', '📦 Barang dalam perjalanan ke BOSS, dibawa dengan berhati-hati 🤍', '📦 Sekejap lagi sampai 🤍 Rider sedang menghantar ke lokasi BOSS.']) + '\n\n' + KW('o_diambil') + '\n\nJejak sampai ke pintu 👉 ' + trk,

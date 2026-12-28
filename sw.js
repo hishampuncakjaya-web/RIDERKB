@@ -1,4 +1,4 @@
-const CACHE = 'myriderku-v96-541';
+const CACHE = 'myriderku-v96-542';
 /* Pasang RINGAN: hanya halaman utama app ini. Dahulu 107 fail (≈2 MB, termasuk Admin & Rider) dimuat turun ke setiap telefon pada setiap versi baharu.
    Fail lain disimpan apabila benar-benar digunakan. */
 const UTAMA = ({ r: './rider.html', v: './vendor.html', a: './admin.html' })[new URL('./', self.location).pathname.split('/').filter(Boolean).pop()] || './customer.html';
@@ -37,9 +37,10 @@ self.addEventListener('push', e => {
     return self.registration.showNotification(d.title || 'MYRIDERKU', opt);
   }));
 });
+const SINI = u => String(u).replace(/^https:\/\/((www\.)?myriderku\.com|riderkb-fe7e1\.(web\.app|firebaseapp\.com))(?=\/|$)/, location.origin);   // notis dibuka di alamat app yang dipasang (log masuk kekal)
 self.addEventListener('notificationclick', e => {
   const nd = e.notification.data || {}, act = e.action && (nd.acts || []).find(x => x.a === e.action);
-  const url = (act && act.u) || nd.url || 'rider.html';   // butang: buka halaman berkaitan (tindakan sebenar tetap disahkan dalam app)
+  const url = SINI((act && act.u) || nd.url || 'rider.html');   // butang: buka halaman berkaitan (tindakan sebenar tetap disahkan dalam app)
   e.notification.close();
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     const page = url.split('?')[0].split('/').pop();

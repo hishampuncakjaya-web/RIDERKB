@@ -25,5 +25,9 @@ const ev = (o) => { let p; o.waitUntil = (x) => { p = x; }; return [o, () => p];
   let nav = null; clientsList = [{ url: 'https://x/customer-shop.html', focus: function () { return this; }, navigate: async (u) => { nav = u; return null; } }];
   [e, w] = ev({ notification: note, action: 'a0' }); L.notificationclick(e); await w();
   ok(nav === 'https://x/customer-shop.html?v=V&o=O', 'App sudah terbuka → butang bawa ke pesanan itu');
+  clientsList = []; opened.length = 0;
+  for (const u of ['https://riderkb-fe7e1.web.app/rider.html?a=1', 'https://myriderku.com/', 'https://myriderku.com.jahat.my/x']) { [e, w] = ev({ notification: { data: { url: u }, close: () => {} }, action: '' }); L.notificationclick(e); await w(); }
+  ok(opened[0] === 'https://x/rider.html?a=1' && opened[1] === 'https://x/', 'Notis dibuka di alamat app yang dipasang (kekal log masuk)');
+  ok(opened[2] === 'https://myriderku.com.jahat.my/x', 'Alamat lain tidak disamakan dengan alamat rasmi');
   res.forEach((r) => console.log(r)); const f = res.filter((r) => r.startsWith('FAIL')).length; console.log(`\nJUMLAH NOTIS KAYA SW: ${res.length - f}/${res.length} PASS`); process.exit(f ? 1 : 0);
 })();
