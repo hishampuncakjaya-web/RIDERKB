@@ -30,6 +30,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
   <div id="app" class="hide">
     <div id="ban" class="banner"></div>
     <div id="baki" class="card hide" aria-live="polite"></div>
+    <div id="bankAjak"></div>
 
     <div class="card" id="s1"><h2><span class="n" data-n="1">1</span>Maklumat diri</h2>
       <div class="mut">Mesti sama seperti dalam MyKad anda.</div>
@@ -94,7 +95,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>(function(){ var c=window.RKB_CFG.firebase; firebase.initializeApp(c); firebase.initializeApp(c,'rider'); window.MYRIDERKU_ROLE='rider'; })();</script>
-<script src="v81-callables.js?v=183"></script>
+<script src="mrk-bank-ajak.js?v=1"></script><script src="v81-callables.js?v=183"></script>
 <script>
 (function(){
   var app=firebase.app('rider'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, S=null, busy=false;
@@ -126,7 +127,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
       approved:['b-ok','✅ Identiti anda telah disahkan. Terima kasih!'],
       rejected:['b-no','Permohonan perlu dibetulkan: '+(s.rejectReason||'')+' — Betulkan bahagian berkaitan dan hantar semula.']}[st]||['b-none',''];
     if(s.legacy&&st==='none') T=['b-none','Akaun Rider anda sudah aktif. Sila lengkapkan pengesahan identiti untuk kekal aktif dan menepati syarat keselamatan MYRIDERKU.'];
-    b.className='banner '+T[0]; b.textContent=T[1];
+    b.className='banner '+T[0]; b.textContent=T[1]; if(locked()&&window.MRKBankAjak) MRKBankAjak($('bankAjak'));   // sudah dihantar: masa sesuai isi bank
     $('fn').value=$('fn').value||s.fullName||''; $('ic').placeholder=s.icLast4?'Disimpan: ••••••••'+s.icLast4+' (isi semula hanya jika mahu tukar)':'900101-03-1234';
     var tanda=[].slice.call(document.querySelectorAll('#cls input:checked')).map(function(x){return x.value}); if(!tanda.length) tanda=dr.cls&&dr.cls.length?dr.cls:(s.licenseClass||[]);
     $('cls').innerHTML=(s.licClasses||[]).map(function(c){ return '<label><input type="checkbox" value="'+esc(c)+'"'+(tanda.indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>'; }).join('');

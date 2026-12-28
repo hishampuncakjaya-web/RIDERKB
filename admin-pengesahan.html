@@ -78,6 +78,12 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
     }).catch(function(e){ $('list').textContent=(e&&e.message)||'Ralat'; }); }
   $('tabs').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; cur=b.dataset.s; [].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x===b)}); $('det').classList.add('hide'); load(); };
   $('list').onclick=function(e){ var r=e.target.closest('[data-u]'); if(r) open(r.dataset.u); };
+  /* 💳 Bank: Rider mengisinya di Maklumat Bank, bukan dalam borang identiti. Tidak menghalang kelulusan identiti; wajib sebelum pengeluaran. */
+  function kvBank(d,w){
+    var n=function(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }, B={pending:['⏳ Menunggu semakan bank','#7a4a00'],verified:['✅ Bank disahkan','#15803d'],rejected:['Ditolak, menunggu pembetulan','#9b0d1b']}[d.bankStatus], t=function(x,c){ return '<span style="text-transform:none;letter-spacing:0;font-size:12.5px;margin-top:3px;color:'+c+'">'+x+'</span>'; };
+    if(!d.bankName) return kv('Akaun bank','Belum diisi oleh Rider'+t('Boleh isi bila-bila masa. Wajib sebelum pengeluaran wang, tetapi tidak menghalang kelulusan identiti.','#55607A')+(w?'<a class="btn w" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/'+w+'"'+MRKWaBiz.atr('bank',d,d.fullName)+'>💬 Minta Rider isi bank</a>':''));
+    return kv('Nama pemegang akaun bank',esc(String(d.bankName).toUpperCase())+(B?t(B[0],B[1]):'')+(d.fullName&&n(d.fullName)!==n(d.bankName)?t('⚠️ Tidak sama dengan nama MyKad. Semak dahulu.','#9b0d1b'):''));
+  }
   function kv(l,v){ return '<div class="kv"><span>'+esc(l)+'</span><b>'+(v||'<span class="mut">—</span>')+'</b></div>'; }
   function open(uid){ $('det').classList.remove('hide'); $('det').innerHTML='Memuatkan…'; $('det').scrollIntoView({behavior:'smooth'});
     V.kyc('adminGet',{uid:uid}).then(function(r){ D=r.data; draw(); },function(e){ $('det').textContent=(e&&e.message)||'Ralat'; }); }
@@ -94,7 +100,7 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
     h+='<h3>Akaun</h3><div class="grid">'+kv('Nama akaun',esc(String(a.name||'').toUpperCase()))+kv('Telefon akaun',esc(a.phone))+kv('E-mel',MRKWaBiz.mel(a.email,MRKWaBiz.atr('identiti',d,a.name)))+kv('Didaftar',esc(dt(a.reg)))+kv('Telefon (model)',esc((n.devices||[]).map(function(x){return x.ua}).filter(Boolean).slice(0,3).join(' · '))||'<span class="mut">belum direkod</span>')+kv('Rangkaian internet sama',n.sameIpCount?(+n.sameIpCount)+' akaun lain <span class="mut">(rangkaian telco/WiFi dikongsi adalah biasa — bukan bukti)</span>':'Tiada')+'</div>';
     h+='<div style="margin-top:8px">'+(w?'<a class="btn w" target="_blank" rel="noopener" href="https://wa.me/'+w+'"'+MRKWaBiz.atr('identiti',d,a.name)+'>💬 WhatsApp</a><a class="btn w" href="tel:'+esc(a.phone)+'">📞 Telefon / video call</a>':'')+'</div>';
     h+='<h3>Maklumat identiti</h3><div class="grid">'+kv('Nama penuh (MyKad)',esc(d.fullName))+kv('MyKad (4 digit akhir)',d.icLast4?'••••••••'+esc(d.icLast4):'')+kv('Tahun lahir',d.dobYear?esc(d.dobYear)+' (umur ~'+(new Date().getFullYear()-d.dobYear)+')':'')+
-      kv('Nama pemegang akaun bank',d.bankName?esc(d.bankName)+' <span class="chip">'+esc(d.bankStatus)+'</span>':'')+kv('Lesen',esc(lic)+(expSoon?' <span class="chip bad">hampir tamat</span>':''))+kv('No. plat',esc(String(d.plate||'').toUpperCase()))+kv('Kenderaan',esc(d.vehicle))+kv('Jenis kenderaan',d.jenis?(d.jenis==='Kereta'?'🚗 Kereta':'🛵 Motor'):'<span class="chip bad">belum dipilih</span>')+
+      kvBank(d,w)+kv('Lesen',esc(lic)+(expSoon?' <span class="chip bad">hampir tamat</span>':''))+kv('No. plat',esc(String(d.plate||'').toUpperCase()))+kv('Kenderaan',esc(d.vehicle))+kv('Jenis kenderaan',d.jenis?(d.jenis==='Kereta'?'🚗 Kereta':'🛵 Motor'):'<span class="chip bad">belum dipilih</span>')+
       kv('Waris / kecemasan',em.name?esc(String(em.name||'').toUpperCase())+' ('+esc(em.rel)+')<br>'+esc(em.phone):'')+kv('Kod WhatsApp',d.phone&&d.phone.code?'<span style="font:900 18px ui-monospace,monospace;letter-spacing:2px">'+esc(d.phone.code)+'</span><br>'+(d.phone.wa?'<span style="color:#15803d;font-weight:700">✔ Diterima bot WhatsApp '+new Date(d.phone.wa.at).toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' daripada +'+esc(d.phone.wa.from)+(d.phone.wa.sama?' (sepadan dengan akaun)':'</span><br><span style="color:#b91c1c;font-weight:700">⚠ Nombor WhatsApp BERBEZA daripada akaun')+'</span><br>':'')+'<span class="mut">Padankan dengan mesej WhatsApp daripada '+esc(a.phone)+'</span>':'')+
       kv('Media sosial (pilihan)',soc)+kv('Persetujuan privasi',esc(dt(d.consentAt)))+kv('Dihantar',esc(dt(d.submittedAt))+(d.submits>1?' (kali ke-'+(+d.submits)+')':''))+'</div>';
     h+='<h3>Dokumen <span class="mut">(pautan sementara, tamat '+esc(new Date(d.expiresAt).toLocaleTimeString('ms-MY'))+')</span></h3><div class="imgs">'+Object.keys(d.kinds).map(function(k){ var im=d.imgs[k];
@@ -128,5 +134,5 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
 })();
 </script>
 <script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-admin2.js?v=7"></script>
-<script src="mrk-wabiz.js?v=7"></script><script src="mrk-lembut.js?v=10" defer></script>
+<script src="mrk-wabiz.js?v=8"></script><script src="mrk-lembut.js?v=10" defer></script>
 </body></html>
