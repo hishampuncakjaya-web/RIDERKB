@@ -3,7 +3,7 @@
      pengeluaran, bank, pengesahan identiti, bayaran dipulangkan, resit Transfer/QR, pesanan tergantung,
      tunai belum selesai, pesanan kedai tergantung, BAKI WALLET DIKUNCI TANPA PESANAN AKTIF (Rider/Vendor),
      ganjaran Affiliate menunggu, tuntutan lewat SLA.
-   TIDAK menggerakkan wang, tidak melepaskan kunci, tidak menukar status pesanan. Admin selesaikan di halaman sedia ada.
+   Imbasan TIDAK menggerakkan wang, melepaskan kunci atau menukar status. Pengecualian: op 'tutup' (tutup.js), hanya atas arahan Admin.
    Callable `penjaga`: Admin {op:'senarai'|'tunda'}; pengguna {op:'saya', role} (status permohonan sendiri).
    Cron `penjagaScan`: simpan ringkasan penjaga/snap, push Admin bila ada perkara kritikal baharu,
    maklumkan pengguna SEKALI bila permohonan mereka melepasi tempoh biasa. Suis: penjagaTersekat (lalai MATI). */
@@ -36,6 +36,7 @@ const USER_LBL = { wd_req: 'Permohonan pengeluaran', wd_app: 'Pengeluaran sedang
 
 module.exports = function (db, requireAuth, isAdmin, deps) {
   const { feat, push, claims } = deps || {};
+  const tutup = require('./tutup')(db, { push });
   const val = async (ref) => (await ref.once('value')).val() || {};
   const need = (req) => { if (!req.auth) throw new HttpsError('unauthenticated', 'Sila log masuk.'); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.'); };
 
@@ -121,6 +122,9 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       await db.ref('penjaga/snap').remove();
       return { ok: true, until: now + hrs * H };
     }
+    /* 🧹 Tutup pesanan tergantung: tutup.js (satu pesanan, arahan Admin; ditolak jika wang sudah bergerak) */
+    if (op === 'gantung') return tutup.senarai(now);
+    if (op === 'tutup') return tutup.tutup(d.id, d.sebab, req.auth.uid, now);
     throw new HttpsError('invalid-argument', 'Operasi tidak sah.');
   };
 
