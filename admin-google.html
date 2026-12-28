@@ -28,6 +28,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
 .pg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}.pg:first-child{border-top:0}.pg b{font-size:14px}.pg .mut{margin-top:2px}.pg .pill{margin:0;white-space:nowrap;font-size:12px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.bar .btn{flex:1 1 150px;min-height:46px;margin:0;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}html body:not(#_x):not(#_y):not(#_z) main .btn.pt{background:#fff!important;color:var(--navy)!important;border:1px solid #d9c9cb!important;box-shadow:none!important}main a.btn{display:inline-flex!important;align-items:center;min-height:44px;text-decoration:none}main .hero details{margin:4px 0 0}main .hero summary{padding:8px 0}main th,main td{padding-left:8px!important;padding-right:8px!important}
 .stp{margin:0;padding-left:20px;line-height:1.65}.stp li{margin-bottom:12px}.mel{display:block;margin:6px 0;padding:10px;background:#f1f3f8;border-radius:9px;word-break:break-all;font:600 13px ui-monospace,monospace}
+.mta{all:unset;display:table;cursor:pointer;color:#B10F22;font-weight:700;text-decoration:underline;text-underline-offset:2px;padding:8px 0}.tnj{background:#FFF4EF;border-radius:12px;padding:12px;margin:0 0 12px;line-height:1.6;font-size:14px}.tnj .btn{margin:10px 0 0}
 </style></head><body class="mrk-console">
 <body class="mrk-console">
 <header><a href="admin-pro.html">‹ Admin Pro</a><b>Status Google</b></header>
@@ -69,7 +70,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
     $('isi').innerHTML='<div class="kpi3"><div><b>'+ada+' / '+P.length+'</b><span>halaman dalam Google</span></div><div><b>'+d.total.n+'</b><span>dipaparkan, 28 hari</span></div><div><b>'+d.total.c+'</b><span>diklik, 28 hari</span></div></div>'
       +'<div class="bar"><button class="btn r" id="peta" type="button">Hantar semula peta laman</button><button class="btn pt" id="segar" type="button">Semak semula</button></div>'
       +'<div class="card"><h2>Halaman kita</h2>'+P.map(function(x){ var k=x.u.replace('https://myriderku.com/',''), s=ST[x.s]||ST.gagal;
-        return '<div class="pg"><div><b>'+esc(NAMA[k]||k)+'</b><div class="mut">'+(x.at?'Google datang '+dt(x.at):'Google belum datang')+(x.s==='ada'?'':' · <a target="_blank" rel="noopener" href="'+SC.replace('?','/inspect?')+'&id='+encodeURIComponent(x.u)+'">Minta sendiri</a>')+'</div></div><span class="pill '+s[0]+'">'+s[1]+'</span></div>' }).join('')+'</div>'
+        return '<div class="pg"><div><b>'+esc(NAMA[k]||k)+'</b><div class="mut">'+(x.at?'Google datang '+dt(x.at):'Google belum datang')+(x.s==='ada'?'':'<button class="mta" type="button" data-u="'+esc(x.u)+'">Minta sendiri</button>')+'</div></div><span class="pill '+s[0]+'">'+s[1]+'</span></div>' }).join('')+'</div>'
       +jadual('Apa yang orang cari',d.kata||[],String)+jadual('Dari negara mana',d.negara||[],neg)
       +((d.kata||[]).length?'':'<div class="card mut">Google menyembunyikan perkataan carian apabila jumlahnya masih kecil. Ia akan muncul di sini apabila lebih ramai mencari kita.</div>')
       +'<div class="mut" style="padding:0 4px 20px;line-height:1.6">Peta laman: '+d.peta.n+' halaman, dihantar '+dt(d.peta.at)+(d.peta.err?', '+d.peta.err+' ralat':', tiada ralat')+(d.peta.auto?' (dihantar semula sendiri)':'')+'.<br>Disemak '+dt(d.at)+'. Google menentukan sendiri bila ia melawat setiap halaman.</div>';
@@ -79,6 +80,10 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
   document.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return;
     if(b.id==='cuba'||b.id==='segar') return muat(true);
     if(b.id==='salin'){ navigator.clipboard.writeText($('mel').textContent).then(function(){ b.textContent='Sudah disalin ✓' },function(){ getSelection().selectAllChildren($('mel')) }); return; }
+    if(b.dataset.u){ var u=b.dataset.u, d=document.createElement('div'); d.className='tnj';
+      var tunjuk=function(ok){ d.innerHTML=(ok?'<b>Alamat sudah disalin ✓</b>':'<b>Salin alamat ini:</b><span class="mel">'+esc(u)+'</span>')+'<div>Di Google: tampal di kotak <b>Inspect any URL</b> paling atas, tekan Enter, kemudian <b>Request indexing</b>.</div><a class="btn" target="_blank" rel="noopener" href="'+SC+'">Buka Search Console</a>'; };
+      document.querySelectorAll('.tnj').forEach(function(x){ x.remove() }); b.closest('.pg').after(d);
+      (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){ tunjuk(true) },function(){ tunjuk(false) }); return; }
     if(b.id==='peta'){ b.disabled=true; b.textContent='Menghantar…'; V.adminGoogle('peta').then(function(r){ if(r.data.need) return lukis(r.data); b.textContent='Sudah dihantar kepada Google ✓' },function(er){ b.disabled=false; b.textContent='Cuba hantar sekali lagi'; alert(er.message) }); } });
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);

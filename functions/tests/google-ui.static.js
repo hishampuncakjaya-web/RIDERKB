@@ -28,6 +28,10 @@ server.listen(0, async () => {
   ok('Teks carian selamat (tiada HTML)', (await p.textContent('#isi')).includes('<b>runner'));
   ok('Nama negara dipaparkan', (await p.textContent('#isi')).includes('Malaysia'));
   if (G) await p.screenshot({ path: G + '/g1.png', fullPage: true });
+  await p.click('.pg .mta'); await p.waitForSelector('.tnj a');
+  const pautan = await p.$$eval('#isi a', (x) => x.map((e) => e.href));
+  ok('Minta sendiri: panduan muncul, pautan Google yang sah sahaja', pautan.length === 1 && pautan[0] === 'https://search.google.com/search-console?resource_id=sc-domain%3Amyriderku.com' && /Inspect any URL/.test(await p.textContent('.tnj')));
+  if (G) await p.screenshot({ path: G + '/g3.png' });
   await p.click('#peta'); await p.waitForTimeout(100);
   ok('Butang hantar peta laman berfungsi', (await p.textContent('#peta')).includes('Sudah dihantar') && await p.evaluate(() => window.__c.some((x) => x[0] === 'peta')));
   await p.evaluate(() => { window.__D = { ok: true, need: 'api', email: 'sistem@demo.test', project: 'demo' }; });
