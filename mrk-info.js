@@ -39,7 +39,7 @@
     'a[href="admin-hebahan.html"].hbtn': ['Hebahan', 'Hantar pengumuman kepada Rider, Kedai atau pelanggan dalam app.'],
     'a[href="admin-sokongan.html"].hbtn': ['Chat', 'Balas mesej pengguna yang menghubungi Admin dalam app.'],
     'a[href="admin-komuniti.html"].hbtn': ['Komuniti', 'Pantau dan sederhanakan hantaran komuniti.'],
-    'a[href="admin-ai.html"].hbtn': ['AI & Prestasi', 'Tetapan pembantu AI dan mata prestasi Rider.'],
+    'a[href="admin-ai.html"].hbtn': ['MYRIDERKU AI', 'Tetapan pembantu AI. Prestasi Rider dan Vendor ada di menu Admin Pro.'],
     '[data-a="assign"]': ['Tugaskan rider', 'Pilih Rider untuk pesanan ini. Status bertukar kepada "diterima", baki Rider dikunci untuk pesanan tunai dan Rider dimaklumkan.'],
     '[data-a="status"]': ['Tukar status', 'Untuk keadaan tertentu sahaja, contohnya Rider terlupa tekan selesai. Wallet dan baki dikunci dikemas kini sendiri mengikut status.'],
     '[data-a="del"]': ['Padam', 'Padam pesanan selamanya. Gunakan hanya untuk pesanan ujian / palsu. Untuk pesanan sebenar, tukar status kepada batal.'],
