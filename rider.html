@@ -199,8 +199,8 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="common.js?v=117-mg"></script><script src="mrk-rider-nav.js?v=2"></script><script src="mrk-rider-semak.js?v=1"></script>
 <script src="mrk-sound.js?v=5"></script>
 <script src="mrk-alert.js?v=5"></script>
-<script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=181"></script><script src="mrk-standby.js?v=2"></script>
+<script src="map-controls.js?v=91"></script>
+<script src="v81-callables.js?v=182"></script><script src="mrk-standby.js?v=2"></script>
 <script src="mrk-pantas.js?v=1"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-selesa.js?v=3" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=2" defer></script><script src="mrk-pencapaian.js?v=6"></script>
 <script>(function(){try{((window.RKB&&RKB.auth)||firebase.auth()).onAuthStateChanged(function(u){if(u&&window.MRKNilai)setTimeout(function(){MRKNilai.rider(document.getElementById("nrSlot"));if(window.MRKSyif)MRKSyif.rider(document.getElementById("sySlot"));if(window.MRKSelamat)MRKSelamat.rider(document.getElementById("sySlot"));if(window.MRKMotor)MRKMotor.rider(document.getElementById("sySlot"))},1500)})}catch(_){}})();</script>
 <script>(function sb(n){ if(window.MRKStandby&&window.MYRIDERKU_V81&&document.getElementById('sbBox')){ MRKStandby.card(document.getElementById('sbBox')); if(window.MRKPantas) MRKPantas.zon(document.getElementById('zsBox')); return; } if(n<40) setTimeout(function(){sb(n+1)},500); })(0);</script>
@@ -319,7 +319,7 @@ function kycPend(){ MYRIDERKU_V81.kyc('me').then(r=>{ const k=r.data||{}; kycSt=
 /* Rider lama (diluluskan sebelum pengesahan diwajibkan): peringatan lembut, akaun TIDAK dikunci. */
 function kycNudge(){ if(kycSt!==null||document.getElementById('kycNudge')) return; kycSt='?';
   MYRIDERKU_V81.kyc('me').then(r=>{ const k=r.data||{}; kycSt=k.status;
-    if(k.status==='approved'&&k.jenisSah!=='Kereta'&&!k.jenisMinta&&!localStorage.getItem('mrk_jk_x')){ const j=document.createElement('a'); j.id='kycNudge'; j.href='pengesahan.html';   /* 🚗 jemput pemandu kereta mohon job Kereta */
+    if(k.status==='approved'&&k.jenisSah!=='Kereta'&&!k.jenisMinta&&!(window.MRKGaraj&&MRKGaraj.on)&&!localStorage.getItem('mrk_jk_x')){ const j=document.createElement('a'); j.id='kycNudge'; j.href='pengesahan.html';   /* 🚗 jemput pemandu kereta mohon job Kereta */
       j.style.cssText='display:block;margin:10px 12px 0;padding:12px 14px;border-radius:14px;background:#EFF8FF;color:#175CD3;font-weight:800;text-decoration:none;border:1px solid #B2DDFF';
       j.innerHTML='🚗 Ada kereta? Mohon pengesahan untuk terima job Kereta juga. <span data-x style="float:right;opacity:.6">✕</span>'; j.onclick=e=>{ if(e.target.dataset.x!==undefined){ e.preventDefault(); localStorage.setItem('mrk_jk_x','1'); j.remove(); } };
       const a=$('#app'); a.insertBefore(j,a.firstChild); return; }
@@ -745,7 +745,7 @@ function dutyCheck(){
   if(act&&Date.now()-lastBeep>15000){ lastBeep=Date.now(); RKB.beep() }
 }
 const finishing=new Set(); let proofK=null, proofT='D';
-$('#prof').onclick=async e=>{ e.preventDefault();
+$('#prof').onclick=async e=>{ e.preventDefault(); if(window.MRKGaraj&&MRKGaraj.on){ MRKGaraj.open(); return }   // 🚘 plat ikut kenderaan yang disahkan
   const old=document.getElementById('plateDialog'); if(old) old.remove();
   const dlg=document.createElement('div'); dlg.id='plateDialog'; dlg.className='modal'; dlg.innerHTML='<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="plateTitle"><h3 id="plateTitle">No. plat kenderaan</h3><p class="mut">Nombor ini akan dipaparkan kepada pelanggan.</p><label for="plateValue">No. pendaftaran</label><input id="plateValue" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Contoh: PPK 1533"><div class="acts"><button type="button" class="btn gry" id="plateCancel">Batal</button><button type="button" class="btn" id="plateSave">Simpan</button></div></div>';
   document.body.appendChild(dlg); const field=dlg.querySelector('#plateValue'); field.value=me.plate||''; field.focus();
@@ -845,9 +845,9 @@ window.RKB_RIDER={ get user(){return user}, get me(){return me}, get orders(){re
   showTab:t=>{ tab=t; render() }, onJob:null, silent:null };
 }
 </script>
-<link rel="stylesheet" href="rider-os.css?v=8">
+<link rel="stylesheet" href="rider-os.css?v=9">
 <link rel="stylesheet" href="mrk-kemas.css?v=1">
-<script src="rider-os.js?v=13"></script><script src="mrk-aktif.js?v=1"></script>
+<script src="rider-os.js?v=14"></script><script src="mrk-aktif.js?v=1"></script><script src="mrk-garaj.js?v=1"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=81"></script>
 <style>
@@ -883,6 +883,6 @@ attached.add(c);let last=0,lastTouchGesture=0,old=null,exit=null;
 <script src="mrk-main-pintu.js?v=2"></script>
 <script src="mrk-percaya.js?v=8" defer></script>
 <script src="mrk-foto.js?v=4"></script><script>window.MRKFoto&&MRKFoto.app('rider')</script>
-<script src="mrk-sambut.js?v=1"></script><script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-rider.js?v=2"></script>
+<script src="mrk-sambut.js?v=1"></script><script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-rider.js?v=3"></script>
 <script src="mrk-lembut.js?v=9"></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-qrjemput.js?v=10" defer></script>
 </body></html>

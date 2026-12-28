@@ -14,7 +14,7 @@ body.ros-on:not(.ros-cmd) #rosMain{display:none}
 .ros-plate:before,.ros-plate:after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6e7a8,#8c7222);top:6px}
 .ros-plate:before{left:6px}.ros-plate:after{right:6px}
 .ros-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.ros-hd .id{flex:1;min-width:0}.ros-hd b{font-size:16px;letter-spacing:.6px}.ros-hd small{display:block;color:#aab4cc;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ros-hd .id{flex:1;min-width:0}.ros-hd b{font-size:14px;letter-spacing:.2px}.ros-hd small{display:block;color:#aab4cc;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ros-tier{font-size:10.5px;font-weight:800;color:#4A0B13;background:linear-gradient(180deg,#f3dc84,#D3122A);padding:4px 9px;border-radius:8px;letter-spacing:.6px;text-transform:uppercase}
 .ros-led{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:middle;background:#7b8399}
 .ros-led.on{background:#40d97a;box-shadow:0 0 9px #40d97a}
@@ -190,3 +190,5 @@ body.ros-gate-on{overflow:hidden}
 .ros-mn{flex:0 0 auto;width:42px;height:42px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ros-mn:active{transform:scale(.94)}
 .ros-hd .id{min-width:0}
+
+.ros-stats small{display:block;line-height:1.35}

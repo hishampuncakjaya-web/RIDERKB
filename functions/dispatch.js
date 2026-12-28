@@ -39,7 +39,7 @@ module.exports = (db, requireAuth, isOn, kegemaran) => {
     if (!order || !order.pick) return { candidates: 0 };
     const riders = (await db.ref('riders').once('value')).val() || {};
     // 🚗 Suis kenderaanKereta HIDUP: job Kereta hanya pemandu Kereta disahkan (kenderaan/{uid}, pelayan sahaja). MATI: tingkah laku asal.
-    const ketat = order.vehicle === 'Kereta' && !!(isOn && await isOn('kenderaanKereta'));
+    const ketat = order.vehicle === 'Kereta' && !!(isOn && (await isOn('kenderaanKereta') || await isOn('garajSaya')));   // 🚘 Garaj Saya: ikut kenderaan yang SEDANG digunakan
     const kend = ketat ? ((await db.ref('kenderaan').once('value')).val() || {}) : {};
     const now = Date.now(), need = Number(order.need || 0);
     const rv = +((await db.ref('settings/operasi/radius').once('value')).val()), RAD = [3, 5, 7, 10, 15].includes(rv) ? rv : 15;   // 📏 jarak carian (Admin: 3/5/7/10/15 km)

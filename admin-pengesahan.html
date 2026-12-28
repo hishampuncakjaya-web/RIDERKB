@@ -28,7 +28,7 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
   <div id="gate" class="card">Memeriksa sesi Admin… (log masuk di <a href="admin-pro.html">Admin Pro</a> dahulu)</div>
   <div id="app" class="hide">
     <div class="card" id="listCard"><h2>Permohonan</h2>
-      <div class="tabs" id="tabs"><button data-s="submitted" class="on">Menunggu semakan <span id="nq"></span></button><button data-s="rejected">Ditolak</button><button data-s="approved">Diluluskan</button><button data-s="jenis">🚗 Mohon Kereta <span id="nj"></span></button></div>
+      <div class="tabs" id="tabs"><button data-s="submitted" class="on">Menunggu semakan <span id="nq"></span></button><button data-s="rejected">Ditolak</button><button data-s="approved">Diluluskan</button><button data-s="jenis">🚗 Mohon Kereta <span id="nj"></span></button><button data-s="garaj">🚘 Garaj <span id="ng"></span></button></div>
       <div id="list" class="mut">Memuatkan…</div>
       <div class="mut" id="cldNote"></div>
     </div>
@@ -41,7 +41,7 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=181"></script>
+<script src="v81-callables.js?v=182"></script>
 <script>
 (function(){
   var app=firebase.app('admin'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, cur='submitted', D=null;
@@ -55,7 +55,21 @@ textarea{width:100%;min-height:70px;border:1px solid #d5dce6;border-radius:10px;
         +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-jok="'+esc(x.uid)+'" type="button">✅ Lulus</button><button class="btn gry" data-jno="'+esc(x.uid)+'" type="button">Tolak</button></div></div>'; }).join(''):'<div class="mut">Tiada permohonan.</div>'; },err); }
   document.addEventListener('click',function(e){ var a=e.target.closest('[data-jok],[data-jno]'); if(!a) return; var ok=!!a.dataset.jok, u=a.dataset.jok||a.dataset.jno;
     if(!confirm(ok?'Luluskan Kereta? Pastikan lesen D/DA sah dan plat sepadan.':'Tolak permohonan ini?')) return; a.disabled=true; V.kyc('adminJenis',{uid:u,ok:ok}).then(loadJenis,err); });
-  function load(){ if(cur==='jenis') return loadJenis(); loadJenis(); $('list').textContent='Memuatkan…';
+  /* 🚘 Garaj Saya: kenderaan tambahan Rider — semak gambar, plat, kelas lesen dan permit */
+  var bukaImg=function(u,t){ return u?'<figure><img src="'+esc(u)+'" alt="'+esc(t)+'" data-gz="1" referrerpolicy="no-referrer"><figcaption>'+esc(t)+'</figcaption></figure>':''; };
+  function loadGaraj(){ if(!V.garaj) return Promise.resolve(); return V.garaj('adminSenarai',{}).then(function(r){ var L=r.data.list||[]; $('ng').textContent=L.length?'('+L.length+')':''; if(cur!=='garaj') return;
+      $('list').innerHTML=L.length?L.map(function(x){ var tm=x.licExp&&Date.parse(x.licExp)-Date.now()<60*864e5;
+        return '<div class="card" style="margin:8px 0"><b>'+x.i+' '+esc(x.n)+' · '+esc(x.plate)+'</b><div class="mut">'+esc(x.fullName||x.name)+' · '+esc(x.model)+' · dihantar '+esc(dt(x.at))+'</div>'
+        +'<div class="grid">'+kv('Lesen dalam rekod',esc(x.lic.join(', '))+(x.licExp?' · tamat '+esc(x.licExp)+(tm?' <span class="chip bad">hampir tamat</span>':''):''))+kv('Lesen diperlukan',esc(x.perlu.join(' atau ')))+(x.kelas?kv('Kelas lesen baharu',esc(x.kelas)+' <span class="chip w">semak gambar lesen</span>'):'')+(x.permit?kv('Lesen Pembawa A (APAD)',esc(x.permit)+' · tamat '+esc(x.permitExp)):'')+'</div>'
+        +(x.lain?'<div class="warn">⚠️ No. plat ini juga didaftarkan oleh '+(+x.lain)+' Rider lain. Mungkin kenderaan keluarga; tanya Rider dahulu.</div>':'')
+        +'<div class="imgs">'+(bukaImg(x.imgs.kend,'Kenderaan')||'<div class="mut">Gambar tidak dapat dipaparkan.</div>')+bukaImg(x.imgs.lesen,'Lesen')+bukaImg(x.imgs.permit,'Permit')+'</div>'
+        +'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn g" style="background:#067647!important" data-gok="'+esc(x.id)+'" data-gu="'+esc(x.uid)+'" type="button">✅ Lulus</button><button class="btn r" style="background:#fff!important;color:#B42318!important;border:1.5px solid #FDA29B" data-gno="'+esc(x.id)+'" data-gu="'+esc(x.uid)+'" type="button">Tolak</button></div></div>'; }).join(''):'<div class="mut">Tiada kenderaan menunggu semakan.</div>'; },function(e){ if(cur==='garaj') $('list').textContent=(e&&e.message)||'Ralat'; }); }
+  document.addEventListener('click',function(e){ if(e.target.dataset&&e.target.dataset.gz){ var z=document.createElement('div'); z.id='zoom'; z.innerHTML='<img src="'+esc(e.target.src)+'" referrerpolicy="no-referrer">'; z.onclick=function(){ z.remove(); }; document.body.appendChild(z); return; }
+    var a=e.target.closest('[data-gok],[data-gno]'); if(!a) return; var ok=!!a.dataset.gok, p={uid:a.dataset.gu,id:a.dataset.gok||a.dataset.gno,ok:ok};
+    if(ok){ if(!confirm('Luluskan kenderaan ini? Pastikan plat, lesen dan permit (jika ada) sudah disemak.')) return; }
+    else { p.sebab=(prompt('Sebab (Rider akan nampak). Cth: No. plat dalam gambar kabur, sila ambil semula.')||'').trim(); if(p.sebab.length<5) return; }
+    a.disabled=true; V.garaj('adminPutus',p).then(loadGaraj,function(x){ a.disabled=false; err(x); }); });
+  function load(){ if(cur==='garaj') return loadGaraj(); loadGaraj(); if(cur==='jenis') return loadJenis(); loadJenis(); $('list').textContent='Memuatkan…';
     return V.kyc('adminList',{status:cur}).then(function(r){ var d=r.data;
       if(cur==='submitted') $('nq').textContent=d.list.length?'('+d.list.length+')':'';
       $('cldNote').textContent=d.uploadReady?'':'⚠️ Cloudinary belum ditetapkan: Rider tidak boleh memuat naik dokumen dan gambar tidak boleh dipaparkan.';

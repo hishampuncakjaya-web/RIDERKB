@@ -94,7 +94,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>(function(){ var c=window.RKB_CFG.firebase; firebase.initializeApp(c); firebase.initializeApp(c,'rider'); window.MYRIDERKU_ROLE='rider'; })();</script>
-<script src="v81-callables.js?v=181"></script>
+<script src="v81-callables.js?v=182"></script>
 <script>
 (function(){
   var app=firebase.app('rider'), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)}, S=null, busy=false;
@@ -151,6 +151,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
     var bx=$('jkBox'); if(!bx){ bx=document.createElement('div'); bx.id='jkBox'; bx.className='card'; $('app').insertBefore(bx,$('app').firstChild); }
     if(!(s.status==='approved'||s.legacy)){ bx.style.display='none'; return; } bx.style.display='';
     var cur=s.jenisSah||'Motor', m=s.jenisMinta;
+    if(window.GARAJ_ON){ bx.innerHTML='<b>🚘 Tambah atau tukar kenderaan di Garaj Saya</b><div class="mut" style="margin:6px 0 10px">Sahkan setiap kenderaan sekali sahaja, kemudian tukar bila-bila masa.</div><a class="btn" href="rider.html?garaj=1" style="text-decoration:none;display:inline-flex;align-items:center">Buka Garaj Saya</a>'; return; }
     bx.innerHTML='<b>🚗 Jenis kenderaan disahkan: '+(cur==='Kereta'?'🚗 Kereta':'🛵 Motor')+'</b>'
       +(m?'<div class="mut" style="margin-top:6px">⏳ Permohonan Kereta ('+esc(m.plate)+' · '+esc(m.model)+') sedang disemak Pasukan Pengesahan.</div>'
       :cur==='Kereta'?'<div class="mut" style="margin-top:6px">Anda boleh menerima job Kereta dan job biasa.</div><button class="btn gry" type="button" id="jkM" style="margin-top:8px">Tukar ke Motor</button>'
@@ -160,6 +161,7 @@ input[type=text],input[type=tel],input[type=date],input[type=url]{width:100%;pad
     if($('jkK')) $('jkK').onclick=function(){ go({jenis:'Kereta',plate:$('jkP').value,model:$('jkV').value}); };
     if($('jkM')) $('jkM').onclick=function(){ if(confirm('Tukar ke Motor? Anda tidak lagi menerima job Kereta.')) go({jenis:'Motor'}); };
   }
+  try{ V.featureFlags().then(function(r){ var f=r&&r.data&&r.data.flags; if(f&&f.garajSaya){ window.GARAJ_ON=true; if(S&&S.status) jkFill(S); } },function(){}); }catch(_){}
   function load(){ return V.kyc('me').then(function(r){ S=r.data; $('msg').classList.add('hide'); $('app').classList.remove('hide'); drMuat(); draw(); }); }
   function fields(){
     var d={}, v=function(i){return $(i).value.trim()};

@@ -76,8 +76,8 @@
 <script src="firebase-config.js"></script>
 <script src="common.js?v=117-mg"></script>
 <script src="mrk-sound.js?v=5"></script>
-<script src="map-controls.js?v=90"></script>
-<script src="v81-callables.js?v=181"></script><script src="mrk-bajet.js?v=3"></script>
+<script src="map-controls.js?v=91"></script>
+<script src="v81-callables.js?v=182"></script><script src="mrk-bajet.js?v=3"></script>
 <script src="k1-pay.js?v=8"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script src="kongsi-jejak.js?v=6"></script>
@@ -204,7 +204,7 @@ else{
       riderMk.bindPopup(`<div class="rider-detail-popup"><b>🛵 ${esc(RKB.up(o.riderName)||'Rider')}</b><hr><b>Status:</b> ${o.status==='diambil'?'Dalam perjalanan ke anda':'Menuju lokasi ambil'}<br><b>Telefon:</b> ${o.riderPhone?`<a href="tel:${esc(String(o.riderPhone))}">${esc(o.riderPhone)}</a>`:'Tidak tersedia'}<br><b>Kenderaan:</b> ${esc(o.vehicle||'Motor')}<br><b>No. pendaftaran:</b> ${esc(o.riderPlate||'Tidak direkod')}<br><b>Kelajuan:</b> ${gpsFresh&&o.riderLoc.spd!=null?esc(String(o.riderLoc.spd))+' km/j':'—'}<br><b>Lokasi GPS:</b> ${gpsFresh?'Terkini':'Lokasi tidak terkini'}<br><b>Kemas kini:</b> ${esc(RKB.ago(o.riderLoc.t))}</div>`);
     } else if(riderMk){ map.removeLayer(riderMk); riderMk=null; }
     try{ if(window.MRKFoto&&!over) MRKFoto.jejak(id,o,$('#rinfo')); }catch(_){}
-    $('#rinfo').innerHTML=(!over&&o.riderName)?'✅ <b>Rider disahkan</b> · '+esc(RKB.up(o.riderName))+(o.riderPlate?' · 🛵 '+esc(o.riderPlate):'')+(o.arrivedAt&&o.status==='diterima'?'<br>📍 <b>Rider dah sampai di lokasi ambil</b>':'')+(o.arrivedDropAt&&o.status==='diambil'?'<br>📍 <b>Rider dah sampai di lokasi anda</b>':''):'';
+    $('#rinfo').innerHTML=(!over&&o.riderName)?'✅ <b>Rider disahkan</b> · '+esc(RKB.up(o.riderName))+(o.riderPlate?' · '+(o.riderKend==='Kereta'?'🚗':'🛵')+' '+esc(o.riderPlate):'')+(o.arrivedAt&&o.status==='diterima'?'<br>📍 <b>Rider dah sampai di lokasi ambil</b>':'')+(o.arrivedDropAt&&o.status==='diambil'?'<br>📍 <b>Rider dah sampai di lokasi anda</b>':''):'';
     if(chg){ const msg={diterima:RKB.say('Rider dah terima order anda 🛵','Rider doh terima order demo 🛵'),diambil:RKB.say('Barang dah diambil, rider menuju ke lokasi anda 📦','Barang doh ambik, rider tengah mari 📦'),selesai:RKB.say('Order anda dah sampai! 🎉','Doh sampai! 🎉'),batal:'Order dibatalkan'}[o.status]; if(msg) notify('MYRIDERKU · #'+o.ref,msg) }
     if(o.arrivedAt&&!prevArr&&wasSt!==null&&o.status==='diterima') notify('MYRIDERKU · #'+o.ref,'Rider dah sampai di lokasi ambil 📍');
     prevArr=o.arrivedAt||null;

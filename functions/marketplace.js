@@ -307,7 +307,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     if (!['diterima', 'diambil'].includes(o.status)) throw new HttpsError('failed-precondition', 'Pesanan tidak aktif.');
     if (!ix) return { ok: true, vendor: false };            // bukan pesanan marketplace — tiada Vendor untuk dimaklumkan
     await db.ref('vorders/' + ix.vendorUid + '/' + orderId).update({
-      riderUid: uid, riderName: text(o.riderName, 80), riderPhone: text(o.riderPhone, 24), riderPlate: text(o.riderPlate, 24),
+      riderUid: uid, riderName: text(o.riderName, 80), riderPhone: text(o.riderPhone, 24), riderPlate: text(o.riderPlate, 24), ...(o.riderKend ? { riderKend: text(o.riderKend, 20) } : {}),
       riderStatus: o.status, riderLoc: { lat: +lat.toFixed(6), lng: +lng.toFixed(6), t: Date.now() },
     });
     return { ok: true, vendor: true };

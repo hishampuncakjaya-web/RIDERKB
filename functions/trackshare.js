@@ -43,7 +43,7 @@ module.exports = (db, requireAuth, isAdmin) => {
   api.publicView = (o, rc, now) => {
     now = now || Date.now();
     const st = String(o.status || ''), t = o.t || {};
-    const out = { st, ref: String(o.ref || '').slice(0, 20), svc: String(o.service || '').slice(0, 40), veh: o.vehicle === 'Kereta' ? 'Kereta' : 'Motor',
+    const out = { st, ref: String(o.ref || '').slice(0, 20), svc: String(o.service || '').slice(0, 40), veh: (o.riderKend || o.vehicle) === 'Kereta' ? 'Kereta' : 'Motor',
       at: { dibuat: o.createdAt || null, diterima: t.diterima || o.acceptedAt || null, tibaAmbil: o.arrivedAt || null, diambil: t.diambil || o.pickedAt || null, tibaHantar: o.arrivedDropAt || null, selesai: t.selesai || null },
       rc: rc || null };
     if (o.hadiah) out.hadiah = { dari: String(o.hadiah.dari || '').slice(0, 40), ucapan: String(o.hadiah.ucapan || '').slice(0, 200) };   // kad ucapan untuk penerima (tiada harga)

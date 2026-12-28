@@ -166,7 +166,16 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (!KINDS[kind]) throw new HttpsError('invalid-argument', 'Jenis dokumen tidak sah.');
     const r = await riderOf(uid), k = (await val('kyc/' + uid)) || {};
     if (!editable(k)) throw new HttpsError('failed-precondition', 'Dokumen tidak boleh ditukar semasa disemak atau selepas disahkan.');
-    const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(img);
+    const doc = await simpan(uid, kind, img);
+    const old = k.docs && k.docs[kind] && k.docs[kind].pid;
+    await db.ref('kyc/' + uid).update({ ['docs/' + kind]: doc, updatedAt: Date.now(), status: k.status || 'draft' });
+    if (old && old !== doc.pid) destroy(cfg(), old).catch(() => {});      // gambar lama yang diganti dipadam
+    return mine(Object.assign({}, k, { status: k.status || 'draft', docs: Object.assign({}, k.docs, { [kind]: { pid: doc.pid } }) }), r);
+  }
+
+  /** Simpan satu gambar dokumen ke Cloudinary PERIBADI (dikongsi dengan garaj.js). Pulangkan { pid, format, bytes, at }. */
+  async function simpan(uid, kind, img) {
+    img = String(img || ''); const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(img);
     if (!m || img.length > MAX_DATAURL) throw new HttpsError('invalid-argument', 'Gambar tidak sah atau terlalu besar.');
     const c = cfg(); if (!c.ok) throw new HttpsError('failed-precondition', NO_CLD);
     let over = false;
@@ -184,10 +193,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       throw new HttpsError('unavailable', 'Gambar tidak dapat dimuat naik sekarang. Cuba lagi sebentar.');
     }
     if (up.type && up.type !== 'authenticated') throw new HttpsError('internal', 'Jenis simpanan dokumen tidak sah.');
-    const old = k.docs && k.docs[kind] && k.docs[kind].pid;
-    await db.ref('kyc/' + uid).update({ ['docs/' + kind]: { pid: up.public_id, format: String(up.format || m[1]).slice(0, 8), bytes: +up.bytes || 0, at: Date.now() }, updatedAt: Date.now(), status: k.status || 'draft' });
-    if (old && old !== up.public_id) destroy(c, old).catch(() => {});      // gambar lama yang diganti dipadam
-    return mine(Object.assign({}, k, { status: k.status || 'draft', docs: Object.assign({}, k.docs, { [kind]: { pid: up.public_id } }) }), r);
+    return { pid: up.public_id, format: String(up.format || m[1]).slice(0, 8), bytes: +up.bytes || 0, at: Date.now() };
   }
 
   /** Kod 6 digit untuk dihantar oleh Rider melalui WhatsApp ke nombor Admin (bukti pemilik nombor, kos sifar). */
@@ -364,6 +370,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   async function jenisMinta(req) {
     const uid = req.auth.uid, d = req.data || {}, r = await riderOf(uid), k = (await val('kyc/' + uid)) || {};
     if (!JENIS.includes(d.jenis)) throw new HttpsError('invalid-argument', 'Pilih jenis kenderaan: Motor atau Kereta.');
+    if (!editable(k) && deps.garajOn && await deps.garajOn()) throw new HttpsError('failed-precondition', 'Kini lebih mudah: buka Garaj Saya di app Rider untuk tambah atau tukar kenderaan 🤍');
     if (editable(k)) return save({ auth: req.auth, data: { jenis: d.jenis } });   // KYC belum dihantar: simpan terus dalam draf
     if (d.jenis === 'Motor') { await db.ref().update({ ['kenderaan/' + uid]: 'Motor', ['kyc/' + uid + '/jenis']: 'Motor', ['kyc/' + uid + '/jenisMinta']: null, ['jenisQueue/' + uid]: null }); return mine(Object.assign({}, k, { jenis: 'Motor', jenisMinta: null }), Object.assign({}, r, { _kend: 'Motor' })); }   // turun taraf: tiada risiko
     if ((await val('kenderaan/' + uid)) === 'Kereta') return mine(k, Object.assign({}, r, { _kend: 'Kereta' }));
@@ -394,6 +401,14 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (ADMIN_OPS[op]) return ADMIN_OPS[op](req);
     if (OPS[op]) return OPS[op](req);
     throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.');
+  };
+  /** Dokumen peribadi untuk garaj.js: simpan, pautan sementara (10 minit), padam. */
+  api.docs = {
+    simpan,
+    pautan: (p) => { const c = cfg(), ts = Math.floor(Date.now() / 1000); if (!p || !p.pid || !c.ok) return null;
+      const q = { public_id: p.pid, format: p.format || 'jpg', type: 'authenticated', timestamp: ts, expires_at: ts + URL_TTL_S };
+      return BASE() + '/v1_1/' + c.cloudName + '/image/download?' + new URLSearchParams(Object.assign({}, q, { api_key: c.apiKey, signature: sign(q, c.apiSecret) })).toString(); },
+    padam: (p) => { const c = cfg(); if (p && p.pid && c.ok) destroy(c, p.pid).catch(() => {}); }
   };
   api._ = { icDob, ageAt, social };
   return api;

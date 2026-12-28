@@ -85,16 +85,20 @@
   function head(t) {
     var m = me(), tier = S.perf && S.perf.me && S.perf.me.tier;
     return '<div class="ros-hd">' + (window.MRKLaci ? '<button type="button" class="ros-mn" aria-label="Buka menu">☰</button>' : '') + '<div class="id"><b>' + t + '</b><small>' + esc(m.name || 'Rider') + (m.plate ? ' · ' + esc(m.plate) : '') + '</small></div>'
-      + (tier ? '<span class="ros-tier">' + esc(tier.n || tier.k || '') + '</span>' : '')
+      + (tier && t !== 'COMMAND CENTRE' ? '<span class="ros-tier">' + esc(tier.n || tier.k || '') + '</span>' : '')
       + (t === 'COMMAND CENTRE' ? (function () { var on = online(), st = opening || G('gpsStarting');   // suis ONLINE/OFFLINE sentiasa nampak (fungsi sama: #onBtn → startGps/stopGps)
         return '<button type="button" id="rosSwT" class="ros-pw' + (on ? ' on' : '') + (st ? ' st' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Tukar ONLINE / OFFLINE"' + (st ? ' disabled' : '') + '>'
           + '<span class="tx">' + (st ? 'GPS…' : on ? 'ONLINE' : 'OFFLINE') + '</span><span class="kn">⏻</span></button>'; })() : '') + '</div>';
   }
 
+  /* 🚘 Garaj Saya (mrk-garaj.js): kenderaan yang sedang digunakan + peringkat, satu baris di bawah kepala */
+  function jalur() { var t = S.perf && S.perf.me && S.perf.me.tier, h = t ? '<span class="ros-tier">' + esc(t.n || t.k || '') + '</span>' : ''; return window.MRKGaraj && MRKGaraj.on ? MRKGaraj.bar(h) : h ? '<div style="margin:-2px 0 10px">' + h + '</div>' : ''; }
+  document.addEventListener('mrk-garaj', function () { try { if (S.on && S.view === 'cmd') draw(true); } catch (_) {} });
+
   /* ---------- COMMAND ---------- */
   var opening = false;
   function cmd() {
-    var on = online(), a = activeJob(), h = head('COMMAND CENTRE');
+    var on = online(), a = activeJob(), h = head('COMMAND CENTRE') + jalur();
     if (!on) {
       var m = me(), gpsErr = G('gpsErr') || '', net = navigator.onLine, starting = opening || G('gpsStarting');
       h += '<div class="ros-plate ros-st"><span class="ros-led"></span><b>OFFLINE</b> — Pintu terkunci. Pesanan tidak diterima.</div>' + akt()
@@ -141,7 +145,7 @@
     var far = list.reduce(function (m, x) { return Math.max(m, x.d); }, 0), range = far <= 3 ? 3 : far <= 5 ? 5 : far <= 10 ? 10 : 15;
     S.range = range;
     if (!S.map || S.map.getContainer() !== el) {
-      if (S.map) { try { S.map.remove(); } catch (e) {} }
+      if (S.map) { try { S.map.stop(); S.map.remove(); } catch (e) {} }
       S.mk = {}; S.meM = null; S.rings = null; S.keys = null; S.follow = true;
       S.map = LF.map(el, { zoomControl: false, attributionControl: true }).setView(me0 || [6.1254, 102.2381], 15);
       LF.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(S.map);

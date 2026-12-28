@@ -19,6 +19,7 @@
     kump: [{ k: 'dapat', ik: '💰', t: 'Tambah Pendapatan' }, { k: 'kom', ik: '🤝', t: 'Komuniti' }, { k: 'bantu', ik: '🛟', t: 'Bantuan' }],
     baris: [
       { q: function () { return $('#jnLink'); }, k: 'dapat', ik: '📈', t: 'Jana Pendapatan', hook: 'Nak lebih banyak job setiap hari?', pautan: true },
+      { q: function () { return $('#gjLink'); }, k: 'dapat', ik: '🚘', t: 'Garaj Saya', hook: 'Nak tukar motosikal kepada kereta hari ini?', pautan: true },
       { q: function () { return $('#ptLink'); }, k: 'dapat', ik: '🗺️', t: 'Peta Permintaan', hook: 'Tak tahu nak tunggu job di mana?', pautan: true },
       { q: function () { return $('#proKom'); }, k: 'kom', ik: '💬', t: 'Komuniti MYRIDERKU', hook: 'Apa cerita rakan Rider hari ini?',
         par: 'Bekerja seorang diri di jalan kadang-kadang terasa sunyi. Ramai Rider rasa begitu. Komuniti menghubungkan anda dengan rakan Rider dan kedai sekitar.' },

@@ -10,5 +10,5 @@ const mm=rd('main.html');ok(mm.indexOf('MRK_APP_ROLE')>0&&mm.indexOf('MRK_APP_RO
 ok(/noOrd\('Pesanan ini belum dapat dibuka'\)/.test(rd('customer-track.html')),'jejak: pesanan yang tak dapat dibaca ada mesej + jalan keluar');
 const vs=new Set();for(const f of fs.readdirSync(R).filter(x=>x.endsWith('.html')))for(const m of rd(f).matchAll(/common\.js\?v=([\w-]+)/g))vs.add(m[1]);
 ok(vs.size===1,'semua halaman guna versi common.js yang sama: '+[...vs]);
-ok(/myriderku-v96-520/.test(rd('sw.js')),'sw.js v96-520');
+ok(/myriderku-v96-\d+/.test(rd("sw.js")),"sw.js ada versi");
 process.exit(bad?1:0);

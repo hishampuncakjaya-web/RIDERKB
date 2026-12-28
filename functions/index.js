@@ -69,6 +69,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
     "unpaid": "Bayaran pesanan ini belum disahkan oleh Pasukan Pengesahan.",
     "not-offered": "Pesanan ini sedang ditawarkan kepada Rider terdekat. Cuba lagi dalam 1 minit.",
     "vehicle": "Pesanan ini memerlukan Kereta. Hanya pemandu Kereta yang disahkan boleh menerimanya.",
+    "lesen": "Lesen memandu anda sudah tamat tempoh. Perbaharui lesen dan hubungi Pasukan Sokongan MYRIDERKU, ya 🤍",
     "penuh": "Anda sudah ada 2 job aktif. Selesaikan satu dahulu sebelum menerima job baharu.",
     "jauh": "Pesanan ini lebih " + HAD_KM + " km dari lokasi anda. Hidupkan lokasi dan pilih pesanan berdekatan supaya pelanggan tidak menunggu lama 🤍"
   };
@@ -88,6 +89,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
   if (!canSee(d0, uid, Date.now())) fail("not-offered");
   if (await feat.isOn("hadJarakRider") && !dalamHad(o0, r0)) fail("jauh");   /* 📏 had jarak Rider 15 km (suis hadJarakRider) */
   if (o0.vehicle === "Kereta" && await feat.isOn("kenderaanKereta") && (await db.ref("kenderaan/" + uid).get()).val() !== "Kereta") fail("vehicle");   /* 🚗 job Kereta: pemandu Kereta disahkan sahaja */
+  const kend = await feat.isOn("garajSaya") ? await garaj.terima(uid, o0.vehicle) : null; if (kend && kend.err) fail(kend.err);   /* 🚘 Garaj Saya: kenderaan & plat yang sedang digunakan */
   if (await feat.isOn("hantarBerkumpulan") && await require("./kumpul").penuh(db, uid)) fail("penuh");   /* 🧺 maks 2 job aktif (adil kepada pelanggan) */
   const need = o0.pay === "cash" ? money(o0.need || 0) : 0;
 
@@ -124,7 +126,7 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
       order.riderUid = uid;
       order.riderName = String(r0.name || "").slice(0, 80);
       order.riderPhone = String(r0.phone || "").slice(0, 24);
-      order.riderPlate = String(r0.plate || "").slice(0, 24);
+      order.riderPlate = String(kend ? kend.plate : r0.plate || "").slice(0, 24); if (kend) order.riderKend = kend.j;
       order.t = Object.assign({}, order.t || {}, { diterima: now });
       if (need > 0) {
         order.walletReservedBy = uid;
@@ -1489,7 +1491,8 @@ exports.imgRetention = onSchedule({ schedule: "17 3 * * *", timeZone: "Asia/Kual
 /* Akademi Rider: taklimat SOP + soalan KBAT pilih & alasan; keputusan akhir oleh Pasukan MYRIDERKU. */
 const akademi = require("./akademi")(db, requireAuth, isAdmin, { push, aiEval: (sys, u) => ai.evalText(sys, u) });
 exports.akademi = onCall({ region: REGION, timeoutSeconds: 60 }, akademi.akademi);
-const kyc = require("./kyc")(db, requireAuth, isAdmin, { cld: cldCreds, push, linked: (u) => pb.linked(u), wa: (k, t) => wabot.ingatKyc(k, t) });
+const kyc = require("./kyc")(db, requireAuth, isAdmin, { cld: cldCreds, push, linked: (u) => pb.linked(u), wa: (k, t) => wabot.ingatKyc(k, t), garajOn: () => feat.isOn("garajSaya") });
+const garaj = require("./garaj")(db, requireAuth, isAdmin, { feat, push, docs: kyc.docs });   /* 🚘 Garaj Saya (suis garajSaya) */
 exports.kycRemind = onSchedule({ schedule: "37 10 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await kyc.remindDaily(); });
 exports.cartRemind = onSchedule({ schedule: "41 12,19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await troli.remind(); });
 exports.langgananJana = onSchedule({ schedule: "23 13 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await langganan.api.jana(); });
@@ -1497,6 +1500,7 @@ exports.repeatRemind = onSchedule({ schedule: "41 7,10,16 * * *", timeZone: "Asi
 exports.jadualRemind = onSchedule({ schedule: "5 7,14 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await jadual.remind(); });
 exports.superGeraiDaily = onSchedule({ schedule: "21 3 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 540 }, async () => { await gerai.recompute(); });
 exports.kyc = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, kyc.kyc);
+exports.garaj = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, garaj.garaj);
 exports.tgAutoPost = onSchedule({ schedule: "7 10 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 120 }, async () => { await seo.tgAutoPost(); });
 exports.k1ExpireUnpaid = onSchedule({ schedule: "every 1 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION, secrets: PAY_SECRETS }, async () => { const now = Date.now(); await k1.expireDue(now); await payments.sweepOpenBills(now); });
 exports.productImageSign = onCall({ region: REGION, secrets: IMG_SECRETS }, images.productImageSign);
