@@ -1,0 +1,27 @@
+/* Admin Pro lancar: kemas kini senyap (peta & skrol kekal), menu ditutup oleh butang Kembali, muat pada skrin telefon. Data & Firebase tiruan. */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '../..');
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2' };
+const D = { at: Date.now(), kpi: { ordersToday: 0, shopToday: 0, active: 1, waiting: 0, ridersOnline: 1, riders: 5, revenueTodaySen: 0, revenueMonthSen: 0, customers: 6, vendors: 3, doneToday: 0, valueTodaySen: 0 }, series: { orders: Array(30).fill(1), shop: Array(30).fill(0), revenueSen: Array(30).fill(20), valueSen: Array(30).fill(100), customers: Array(30).fill(1) }, days: Array.from({ length: 30 }, (_, i) => '2026-12-' + String(i + 1).padStart(2, '0')), recent: [], online: [{ name: 'UJIAN', lat: 6.12, lng: 102.24 }], note: 'x',
+  actions: Array.from({ length: 9 }, (_, i) => ({ k: 'k' + i, n: i < 7 ? 1 : 0, label: 'Perkara ujian ' + i, sev: 'info', href: '#', items: [{ ref: 'U' + i, text: 'ujian', at: Date.now() }] })) };
+http.createServer((q, r) => fs.readFile(path.join(ROOT, q.url.split('?')[0]), (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(q.url.split('?')[0])] || 'x/y' }); r.end(b); })).listen(0, async function () {
+  const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 360, height: 760 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' }), p = await c.newPage(); let bad = 0; const err = [], ok = (n, x) => { console.log((x ? 'PASS ' : 'FAIL ') + n); if (!x) bad++; };
+  p.on('pageerror', (e) => err.push(e.message)); const js = (body) => (x) => x.fulfill({ contentType: 'text/javascript', body });
+  await p.route((u) => u.hostname !== 'localhost', (x) => x.abort()); await p.route(/firebase-config/, js('window.RKB_CFG={firebase:{}}')); await p.route(/v81-callables/, js('window.MYRIDERKU_V81=new Proxy({adminOverview:()=>{window.__n=(window.__n||0)+1;__D.at=Date.now();return Promise.resolve({data:JSON.parse(JSON.stringify(__D))})}},{get:(t,k)=>t[k]||(()=>new Promise(()=>{}))})'));
+  await p.addInitScript((D) => { window.__D = D; const si = window.setInterval; window.setInterval = (f, t) => si(f, t === 30000 ? 400 : t); const u = { uid: 'u', email: 'ujian' }, a = { onAuthStateChanged: (f) => setTimeout(() => f(u), 30), currentUser: u }, app = { auth: () => a, database: () => ({ ref: () => ({}) }), functions: () => ({}) }; window.firebase = { initializeApp: () => app, app: () => app, auth: () => a, database: app.database, functions: app.functions }; }, D);
+  await p.goto('about:blank'); await p.goto('http://localhost:' + this.address().port + '/admin-pro.html'); await p.waitForSelector('#map.leaflet-container'); await p.waitForTimeout(500);
+  await p.evaluate(() => { window.__m = document.getElementById('map'); window.__k = document.querySelector('.kpi'); scrollTo(0, 700); }); await p.waitForTimeout(1000);
+  ok('data sama: dashboard tidak dilukis semula', await p.evaluate(() => window.__n > 2 && document.contains(window.__k)));
+  const y = await p.evaluate(() => { window.__y = scrollY; __D.kpi.ordersToday = 7; return scrollY; }); await p.waitForTimeout(900);
+  ok('data berubah: angka baharu, peta & skrol kekal', await p.evaluate(() => document.querySelector('.kpi .v').textContent === '7' && document.getElementById('map') === window.__m && document.querySelectorAll('#map path.leaflet-interactive').length === 1 && Math.abs(scrollY - window.__y) < 3 && scrollY > 300) && y > 300);
+  await p.evaluate(() => scrollTo(0, 0)); await p.click('#mb'); await p.waitForTimeout(350); const buka = () => p.evaluate(() => document.body.classList.contains('drawer')); ok('menu dibuka', await buka());
+  await p.goBack(); await p.waitForTimeout(350); ok('butang Kembali menutup menu, app kekal', !(await buka()) && /admin-pro/.test(p.url()));
+  await p.click('#mb'); await p.waitForTimeout(350); await p.click('#nav a[data-k=tindakan]'); await p.waitForTimeout(400); ok('pilih menu: halaman dibuka, menu tertutup', !(await buka()) && (await p.textContent('.ph h1')) === 'Perlu Tindakan');
+  await p.evaluate(() => { scrollTo(0, 400); window.__y = scrollY; const d = document.querySelector('#view details'); d.open = true; __D.actions[0].n = 5; }); await p.waitForTimeout(900);
+  ok('Perlu Tindakan: tidak melompat ke atas, laci kekal terbuka', await p.evaluate(() => scrollY === window.__y && scrollY > 100 && document.querySelector('#view details').open && document.querySelector('#view .badge').textContent === '5'));
+  await p.goBack(); await p.waitForTimeout(400); ok('Kembali: pulang ke Dashboard', (await p.textContent('.ph h1')).includes('Admin') && /admin-pro/.test(p.url()));
+  await p.evaluate(() => scrollTo(0, 0)); await p.click('#mb'); await p.waitForTimeout(300); await p.touchscreen.tap(350, 500); await p.waitForTimeout(400); ok('ketik di luar: menu tertutup', !(await buka()));
+  await p.click('#rf'); await p.waitForTimeout(400); ok('Muat semula: butang sedia semula', await p.evaluate(() => !document.getElementById('rf').disabled));
+  ok('muat dalam skrin telefon', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); ok('tiada ralat JavaScript ' + err, !err.length);
+  if (process.env.GAMBAR) { await p.click('#mb'); await p.waitForTimeout(400); await p.screenshot({ path: process.env.GAMBAR }); }
+  await b.close(); process.exit(bad ? 1 : 0);
+});

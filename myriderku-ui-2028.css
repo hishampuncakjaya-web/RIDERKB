@@ -112,7 +112,21 @@ html body.pg-adminpro .ttl{min-width:88px}
   html body.pg-adminpro .ph>div:nth-child(2){display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;width:100%}html body.pg-adminpro .ph>div:nth-child(2) .btn{justify-content:center;width:100%;min-width:0;padding:0 8px}
 }
 @media (min-width:861px){html body.pg-adminpro #thm2{display:none}}
+/* menu sisi: tulisan jelas, sasaran jari selesa, gerakan lembut */
+html body.pg-adminpro .brand small{color:#FFB4BD!important}html body.pg-adminpro .av{color:#fff!important}
+html body.pg-adminpro .grp{color:#C6CEDF!important}html body.pg-adminpro .ng-h small:not(.ng-n),html body.pg-adminpro .sbf{color:#B9C2D6!important}html body.pg-adminpro .ng-c{color:#C6CEDF!important}
+html body.pg-adminpro .ng+.ng{border-top:1px solid rgba(255,255,255,.07);margin-top:4px;padding-top:4px}
+html body.pg-adminpro .ng:not(.tutup) .ng-h .grp{padding:12px}html body.pg-adminpro .ng:not(.tutup) .ng-c{grid-row:1}
+html body.pg-adminpro .btn,html body.pg-adminpro .it,html body.pg-adminpro .ng-h{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html body.pg-adminpro .btn.pusing svg{animation:apPusing .8s linear infinite}@keyframes apPusing{to{transform:rotate(360deg)}}
+@media (max-width:860px){
+  html body.pg-adminpro .sb{width:min(300px,84vw);height:100dvh;padding-bottom:env(safe-area-inset-bottom);will-change:transform;transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility 0s .24s;visibility:hidden}
+  html body.pg-adminpro.drawer .sb{visibility:visible;transition:transform .24s cubic-bezier(.2,.8,.2,1)}html body.pg-adminpro.drawer{overflow:hidden}
+  html body.pg-adminpro .nav{overscroll-behavior:contain}html body.pg-adminpro .it{min-height:46px;font-size:14.5px}html body.pg-adminpro .ng-h{min-height:52px}
+  html body.pg-adminpro .scrim{display:block;position:fixed;inset:0;background:rgba(5,10,20,.45);z-index:35;opacity:0;pointer-events:none;transition:opacity .24s}html body.pg-adminpro.drawer .scrim{opacity:1;pointer-events:auto}
+}
 /* kad angka: sama tinggi, angka sebaris, anak panah di penjuru */
+html body.pg-adminpro #live.off{color:#9B1C1C}[data-theme=dark] body.pg-adminpro #live.off{color:#FCA5A5}
 html body.pg-adminpro .kpis{grid-auto-rows:1fr}
 @media (max-width:1200px){html body.pg-adminpro .kpis>:last-child:nth-child(odd){grid-column:1/-1}}
 html body.pg-adminpro .kpis>a{display:block;min-width:0;height:100%}

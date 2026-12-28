@@ -126,7 +126,7 @@ body.typing{padding-bottom:24px}
 .rc-tx{flex:1;min-width:0;display:block}
 .rc-tx small{display:block;font-size:12.5px;font-weight:700;color:#64748b!important;margin-bottom:1px}
 .rc-tx b{display:block;font-size:16px;font-weight:800;color:#0d1b2e!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rc-tx b.ph{color:#94a3b8!important;font-weight:700}
+.rc-tx b.ph{color:#64748b!important;font-weight:700}
 .rc-tx i{display:inline-block;font-style:normal;font-size:12.5px;font-weight:700;margin-top:4px;color:#7A0B1A!important;background:#F7F0E9;border-radius:99px;padding:3px 10px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-ch{font-size:22px;color:#94a3b8;flex:0 0 auto;padding-right:4px}
 .rc-mid{position:relative;height:18px;margin:0 8px 0 64px}
@@ -171,7 +171,7 @@ html body .pins .pin.d.on{background:#fdecee!important;color:#be123c!important;b
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-info.js?v=2" defer></script><script src="mrk-jana-tip.js?v=1" defer></script><script src="mrk-install.js?v=7" defer></script>
 <script>/* Daftar service worker awal: ralat skrip lain (cth. peta gagal dimuat) tidak boleh menghalang app dipasang. */
 if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}) },{once:true}); setTimeout(function(){ navigator.serviceWorker.register('sw.js').catch(function(){}) },3000); }</script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=21">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=22">
 <link rel="stylesheet" href="mrk-fon.css?v=1">
 <script src="mrk-keluar.js?v=2"></script></head>
 <body data-percaya-ft class="role-customer">
@@ -1360,7 +1360,7 @@ var f=function(){var ms=tg-Date.now();if(ms<=0){el.textContent='🎲 Keputusan h
   b.textContent='🕖 MYRIDERKU beroperasi '+d.label+' setiap hari. '+(tj?'BOSS masih boleh 📅 Jadualkan tempahan untuk waktu operasi — pilih masa di skrin terakhir 🙏':'Tempahan baharu boleh dibuat semula dalam waktu operasi 🙏');
   var h=document.querySelector('header'); if(h&&h.parentNode) h.parentNode.insertBefore(b,h.nextSibling); else document.body.prepend(b); }).catch(function(){}); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();</script>
-<script src="mrk-percaya.js?v=7" defer></script>
+<script src="mrk-percaya.js?v=8" defer></script>
 <script src="mrk-solat.js?v=6" defer></script>
 <script>addEventListener("load",function(){ (function go(n){ if(!window.MRKSolat||!window.MYRIDERKU_V81){ if(n<40) setTimeout(function(){go(n+1)},300); return } MRKSolat.card(document.getElementById("slCard")); if(/[?&]masjid=1/.test(location.search)) MRKSolat.masjid(); else if(/[?&]sumbang=1/.test(location.search)) MRKSolat.sumbang(); })(0) });</script>
 <script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-cust.js?v=1"></script>

@@ -153,7 +153,7 @@ a.kpiA{display:block;text-decoration:none;color:inherit}a.kpiA .kpi{cursor:point
   .tb.mob td::before{content:attr(data-l);font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;text-align:left}.tb.mob td.num{text-align:right}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-install.js?v=7" defer></script>
-<link rel="stylesheet" href="myriderku-ui-2028.css?v=21">
+<link rel="stylesheet" href="myriderku-ui-2028.css?v=22">
 <link rel="stylesheet" href="mrk-fon.css?v=1">
 </head>
 <body class="pg-adminpro">
@@ -254,8 +254,14 @@ $('nav').addEventListener('click',function(e){ var h=e.target.closest('.ng-h'); 
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('mrk-admin-theme',t)}catch(_){}$('thm').innerHTML=I(t==='dark'?'sun':'moon');if(D&&cur==='dashboard')drawCharts();if(D&&cur==='analitik')drawAnalytics()}
 $('thm').onclick=$('thm2').onclick=function(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')};
 $('mb').innerHTML=I('menu');$('bell').innerHTML=I('bell');$('sbtn').innerHTML=I('search');$('srch').insertAdjacentHTML('afterbegin',I('search'));
-$('mb').onclick=function(){ if(matchMedia('(max-width:860px)').matches) document.body.classList.toggle('drawer'); else { document.body.classList.toggle('mini'); try{localStorage.setItem('mrk-admin-mini',document.body.classList.contains('mini')?'1':'')}catch(_){} setTimeout(function(){if(map)map.invalidateSize()},250) } };
-$('scrim').onclick=function(){document.body.classList.remove('drawer')};
+/* Laci menu telefon: butang Kembali menutup menu (bukan app); skrin belakang tidak bergerak */
+function laci(on,dariBalik){ var c=document.body.classList; if(on===c.contains('drawer')) return; c.toggle('drawer',on);
+  if(on){ try{history.pushState({apLaci:1},'')}catch(_){} } else if(!dariBalik&&history.state&&history.state.apLaci) history.back() }
+addEventListener('popstate',function(){ laci(false,true) });
+$('mb').onclick=function(){ if(matchMedia('(max-width:860px)').matches) laci(!document.body.classList.contains('drawer')); else { document.body.classList.toggle('mini'); try{localStorage.setItem('mrk-admin-mini',document.body.classList.contains('mini')?'1':'')}catch(_){} setTimeout(function(){if(map)map.invalidateSize()},250) } };
+$('scrim').onclick=function(){laci(false)};
+$('nav').addEventListener('click',function(e){ var a=e.target.closest('a[href^="#"]'); if(!a||!document.body.classList.contains('drawer')) return; e.preventDefault(); var h=a.getAttribute('href');
+  document.body.classList.remove('drawer'); if(h===(location.hash||'#dashboard')){ history.back(); return } if(history.state&&history.state.apLaci) location.replace(h); else location.hash=h });
 try{ if(localStorage.getItem('mrk-admin-mini')) document.body.classList.add('mini') }catch(_){}
 $('bell').onclick=function(){location.hash='#tindakan'};
 $('prof').onclick=function(e){ if(e.target.closest('#pm a,#pm button')) return; $('pm').classList.toggle('hide') };
@@ -391,10 +397,16 @@ function drawMap(){
   if(!window.L||!$('map')) return; if(map){ map.remove(); map=null }
   map=L.map('map',{zoomControl:true,attributionControl:false}).setView([4.2,102.0],6);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
-  var pts=(D.online||[]).filter(function(r){return isFinite(r.lat)&&isFinite(r.lng)});
-  pts.forEach(function(r){ L.circleMarker([r.lat,r.lng],{radius:7,color:'#fff',weight:2,fillColor:'#0E9F6E',fillOpacity:1}).addTo(map).bindTooltip(esc(r.name||'Rider')) });
-  if(pts.length) map.fitBounds(pts.map(function(r){return [r.lat,r.lng]}),{padding:[30,30],maxZoom:14});
+  titik(true);
   setTimeout(function(){ if(map) map.invalidateSize() },200);
+}
+/* Hanya titik rider dikemas kini; pandangan peta yang Admin pilih tidak diubah */
+var LAP=null;
+function titik(muat){
+  if(LAP) LAP.remove(); LAP=L.layerGroup().addTo(map);
+  var pts=(D.online||[]).filter(function(r){return isFinite(r.lat)&&isFinite(r.lng)});
+  pts.forEach(function(r){ L.circleMarker([r.lat,r.lng],{radius:7,color:'#fff',weight:2,fillColor:'#0E9F6E',fillOpacity:1}).addTo(LAP).bindTooltip(esc(r.name||'Rider')) });
+  if(muat&&pts.length) map.fitBounds(pts.map(function(r){return [r.lat,r.lng]}),{padding:[30,30],maxZoom:14});
 }
 function vTindakan(){ return '<div class="ph"><div><h1>Perlu Tindakan</h1><p>Semua kerja Admin yang tertunggak, dikumpul daripada data sebenar. Tekan untuk terus ke modul berkaitan.</p></div><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button></div>'+
   (function(){ var L=D.actions.filter(function(a){return a.n}).sort(function(a,b){return (b.sev==='crit')-(a.sev==='crit')||b.n-a.n}), Z=D.actions.filter(function(a){return !a.n});
@@ -509,7 +521,17 @@ function loadAudit(){ V.adminAuditLog().then(function(r){ table($('tbx'),{rows:r
     {k:'action',t:'Tindakan',v:function(x){return x.action},h:function(x){return '<b>'+esc(x.action)+'</b>'}},{k:'detail',t:'Butiran',v:function(x){return x.detail},h:function(x){return esc(x.detail)}},
     {k:'by',t:'Oleh',v:function(x){return x.by},h:function(x){return '<span class="mono">'+esc(x.by||'sistem')+'</span>'}}]}) },function(e){ $('tbx').innerHTML='<div class="cb"><div class="empty" style="background:#FDE8E8;color:var(--crit)">'+esc(e.message||'Ralat')+'</div></div>' }) }
 /* ---------- penghala ---------- */
-function bindCommon(){ var rf=$('rf'); if(rf) rf.onclick=function(){ rf.disabled=true; load().then(function(){ rf.disabled=false }) };
+/* Kemas kini senyap: tiada kelipan, kedudukan skrol, laci terbuka dan peta dikekalkan; tiada lukisan semula jika data sama */
+var SIG='';
+function tanda(){ var x={}; Object.keys(D||{}).forEach(function(k){ if(k!=='at') x[k]=D[k] }); return cur+range+new Date().getDate()+Math.floor(Date.now()/3e5)+JSON.stringify(x) }
+function segar(){ var v=$('view'), t=tanda(), p=v.querySelector('.ph p');
+  if(['dashboard','tindakan','aktiviti'].indexOf(cur)<0||!v.querySelector('.ph')) return route();
+  if(t===SIG){ if(cur==='dashboard'&&p) p.textContent=p.textContent.replace(/dikemas kini .*$/,'dikemas kini '+new Date(D.at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})); return }
+  SIG=t; var y=scrollY, buka=[].map.call(v.querySelectorAll('details'),function(d){return d.open}), m=$('map'), el=document.createElement('div');
+  el.innerHTML=cur==='dashboard'?vDashboard():cur==='tindakan'?vTindakan():vAktiviti(); el.querySelectorAll('.fade').forEach(function(x){x.classList.remove('fade')});
+  el.querySelectorAll('details').forEach(function(d,i){ if(buka[i]) d.open=true }); var baru=el.querySelector('#map'); if(baru&&m&&map) baru.replaceWith(m);
+  v.replaceChildren.apply(v,[].slice.call(el.childNodes)); if(cur==='dashboard'){ drawCharts(); if(map) titik(); else drawMap() } bindCommon(); scrollTo(0,y) }
+function bindCommon(){ var rf=$('rf'); if(rf) rf.onclick=function(){ rf.disabled=true; rf.classList.add('pusing'); V.adminOverview().then(function(r){ D=r.data; bellSet(); drawNav(); segar() },function(){ liveSet('off') }).then(function(){ var b=$('rf'); if(b){ b.disabled=false; b.classList.remove('pusing') } }) };
   var rg=$('rg'); if(rg) rg.onclick=function(e){ var b=e.target.closest('[data-r]'); if(!b) return; range=+b.dataset.r; rg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)}); if(cur==='dashboard') drawCharts(); else drawAnalytics() } }
 function route(){
   var h=(location.hash||'#dashboard').slice(1); if(!INTERNAL[h]) h='dashboard'; cur=h; document.body.classList.remove('drawer');
@@ -524,7 +546,7 @@ function route(){
   else if(h==='billplz'){ v.innerHTML=vBp(); if(TX.rows&&TX.src==='billplz') drawBp(); else loadTx('billplz') }
   else if(h==='audit'){ v.innerHTML=vAudit(); loadAudit() }
   else if(h==='radar'){ v.innerHTML='<div id="rkbox"></div>'; if(window.MRKRadar&&window.L) MRKRadar.mount($('rkbox'),{db:firebase.app('admin').database()}); else v.innerHTML='<div class="content"><div class="card"><div class="cb">Peta tidak dapat dimuatkan. Semak sambungan internet dan cuba lagi.</div></div></div>' }
-  bindCommon(); window.scrollTo(0,0);
+  bindCommon(); SIG=D?tanda():''; window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
 var LASTN=null, LASTK={};
@@ -547,9 +569,8 @@ auth.onAuthStateChanged(function(u){
   $('pem').textContent=u.email||''; $('av').textContent=String(u.email||'A').charAt(0).toUpperCase();
   setTheme(document.documentElement.dataset.theme||'light'); sys(); route(); load();
   /* Kemas kini setiap 30 saat di SEMUA halaman (lencana & loceng); paparan dilukis semula hanya untuk Dashboard/Tindakan/Aktiviti */
-  setInterval(function(){ if(document.hidden) return; liveSet('sync'); V.adminOverview().then(function(r){ D=r.data; bellSet(); drawNav();
-    if(['dashboard','tindakan','aktiviti'].indexOf(cur)<0) return;
-    if(cur==='dashboard'){ /* kemas kini senyap tanpa menetapkan semula peta */ var v=$('view'),y=scrollY; if(map){map.remove();map=null} v.innerHTML=vDashboard(); drawCharts(); drawMap(); bindCommon(); scrollTo(0,y) } else route() }).catch(function(){ liveSet('off') }) },30000);
+  setInterval(function(){ if(document.hidden||document.body.classList.contains('drawer')) return; liveSet('sync'); V.adminOverview().then(function(r){ D=r.data; bellSet(); drawNav();
+    if(['dashboard','tindakan','aktiviti'].indexOf(cur)<0) return; segar() }).catch(function(){ liveSet('off') }) },30000);
 });
 })();
 </script>
