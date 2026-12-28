@@ -136,7 +136,7 @@ const P = '60123456789';
     expect((await M.sambung({ auth: { uid: 'C2' }, data: { orderId: 'O1', w } })).ok === false, 'bukan pemilik pesanan');
     expect((await M.sambung({ auth: { uid: 'C1' }, data: { orderId: 'O1', w } })).ok === true && (await db.ref('wa/ord/O1/q').once('value')).val() === w, 'sambung');
     n0 = SENT.length; await M.onOrder('O1', { status: 'baru' }, { status: 'diterima' }); await M.onOrder('O1', { status: 'baru' }, { status: 'diterima' });
-    expect(SENT.length === n0 + 1 && SENT[n0].to === P5 && /Rider sudah dijumpai/.test(SENT[n0].text.body), 'status diterima sekali sahaja');
+    expect(SENT.length === n0 + 1 && SENT[n0].to === P5 && /lokasi AMBIL/.test(SENT[n0].text.body), 'status diterima sekali sahaja');
     await M.onOrder('O1', { status: 'diambil' }, { status: 'selesai' }); const fin = SENT[SENT.length - 1].text.body;
     expect(/penilaian/.test(fin) && /ULANG/.test(fin) && !/RM\s?\d/.test(fin), 'selesai: terima kasih + penilaian, tiada harga');
     expect(!/JEMPUT nama kedai/.test(fin), 'notis jemput MATI → tiada baris');
