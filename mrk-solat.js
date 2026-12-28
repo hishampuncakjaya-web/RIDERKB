@@ -4,11 +4,18 @@
    Masjid: senarai penerima Sumbang Hidangan berjenis "Surau / masjid" yang disahkan Admin → aliran pesanan kedai biasa.
    Ayat kongsi: Hook → Problem → Agitate → Relatable → Solution → CTA (MRKCopy 'solat' / 'masjid').
    Paparan: cip kecil di kanan atas header (nama + kiraan masa); tekan → kad penuh dalam laci bawah. Slot "Ditaja" kekal di halaman utama.
+   Semua app: Pelanggan, Kedai, Rider, Vendor dan Admin memaparkan cip yang sama (dipasang sendiri di bawah fail ini). Di luar app Pelanggan: tiada slot
+   Ditaja / butang pesan, dan lokasi hanya dibaca jika sudah dibenarkan (tiada permintaan izin mengejut). "Kecilkan jadi ikon" untuk sesiapa yang tidak memerlukannya.
    API: MRKSolat.card(el) · MRKSolat.masjid() */
 (function (g) {
   'use strict';
   if (g.MRKSolat) return;
   var d = document;
+  var PLG = !!d.getElementById('slCard') || /\/customer(\.html)?\/?$/.test(location.pathname), LP = (/\/(rider|vendor|admin-pro|admin|customer-shop)(\.html)?\/?$/.exec(location.pathname) || [])[1] || '';
+  var kecil = function () { try { return localStorage.getItem('mrk_solat_kecil') === '1'; } catch (e) { return false; } };
+  var JAGA = { rider: ['Singgah sebentar jika perlu 🤍 Matikan enjin, minum air dan rehatkan badan dahulu.', 'Jalan tidak lari ke mana. Rehat yang cukup membawa anda pulang dengan selamat 🤍', 'Pelanggan faham jika anda beritahu awal 🤍 Tidak perlu tergesa-gesa di jalan.'],
+    vendor: ['Rancang sedikit awal supaya pesanan tidak bertimbun ketika anda berhenti rehat 🤍', 'Kedai boleh menunggu sebentar. Kesihatan dan ketenangan anda juga penting 🤍', 'Bergilir dengan rakan sekerja, supaya semua dapat berhenti seketika 🤍'],
+    admin: ['Rider dan peniaga mungkin lambat membalas pada waktu ini. Beri mereka sedikit masa 🤍', 'Berhenti sekejap, tarik nafas, kemudian sambung semula 🤍'] }, JG = null;
   var Z = [['Johor', [['JHR01', 'Pulau Aur, Pulau Pemanggil'], ['JHR02', 'Johor Bahru, Kota Tinggi, Mersing, Kulai'], ['JHR03', 'Kluang, Pontian'], ['JHR04', 'Batu Pahat, Muar, Segamat, Tangkak']]],
     ['Kedah', [['KDH01', 'Kota Setar, Kubang Pasu, Pokok Sena'], ['KDH02', 'Kuala Muda, Yan, Pendang'], ['KDH03', 'Padang Terap, Sik'], ['KDH04', 'Baling'], ['KDH05', 'Bandar Baharu, Kulim'], ['KDH06', 'Langkawi'], ['KDH07', 'Puncak Gunung Jerai']]],
     ['Kelantan', [['KTN01', 'Kota Bharu, Bachok, Pasir Mas, Pasir Puteh, Tumpat, Tanah Merah, Machang, Kuala Krai'], ['KTN02', 'Gua Musang, Jeli, Lojing']]],
@@ -27,8 +34,9 @@
   /* 📍 Kesan zon automatik: bandar utama setiap zon JAKIM → zon paling hampir. Zon khas puncak gunung (KDH07, PRK07, SBH06, SWK09) tidak dipilih automatik. */
   var PT = 'JHR01:2.45,104.52|JHR02:1.493,103.741;1.738,103.9;2.431,103.84;1.663,103.601|JHR03:2.025,103.333;1.487,103.39|JHR04:1.855,102.933;2.044,102.569;2.515,102.816;2.267,102.545|KDH01:6.125,100.368;6.268,100.422;6.17,100.52|KDH02:5.647,100.488;5.8,100.38;5.99,100.47|KDH03:6.25,100.61;5.81,100.73|KDH04:5.677,100.917|KDH05:5.365,100.562;5.21,100.49|KDH06:6.326,99.843|KTN01:6.125,102.238;6.05,102.14;5.76,102.22;5.53,102.2;5.8,102.15;5.83,102.4;6.05,102.4;6.2,102.17;6.03,102.29|KTN02:4.88,101.97;5.7,101.84;4.6,101.47|MLK01:2.19,102.25;2.38,102.21;2.31,102.43|NGS01:2.47,102.23;2.81,102.4|NGS02:2.94,102.07;2.74,102.25;2.59,102.09|NGS03:2.726,101.942;2.52,101.8;2.82,101.8|PHG01:2.79,104.16|PHG02:3.808,103.326;3.49,103.39;3.05,103.08|PHG03:3.45,102.42;3.94,102.36;3.59,102.77;3.25,102.45;3.73,102.55|PHG04:3.52,101.91;3.79,101.86;4.18,102.05|PHG05:3.33,101.86;3.35,101.83|PHG06:4.47,101.38;3.42,101.79;3.71,101.74|PLS01:6.441,100.199;6.43,100.27;6.66,100.32|PNG01:5.414,100.329;5.4,100.37;5.36,100.46;5.17,100.48|PRK01:4.2,101.26;3.83,101.4;3.68,101.52|PRK02:4.598,101.09;4.77,100.94;4.47,101.04;4.31,101.15;4.82,101.07|PRK03:5.43,101.13;5.1,100.97;5.7,100.99|PRK04:5.55,101.35|PRK05:4.03,101.02;4.23,100.63;4.22,100.7;4.36,100.98;3.99,100.78;4.47,100.91|PRK06:4.85,100.74;5.13,100.49;5.01,100.54;5.22,100.69|SBH01:5.839,118.117|SBH02:5.89,117.56;5.63,117.13|SBH03:5.03,118.33;4.48,118.61;4.69,118.25|SBH04:4.24,117.89;4.42,117.48|SBH05:6.88,116.84;6.49,116.75;6.71,117.03|SBH07:5.98,116.074;5.95,116.66;6.35,116.43;6.18,116.23;5.73,115.93|SBH08:5.34,116.16;5.67,116.36;5.04,116.44|SBH09:5.35,115.75;5.08,115.55;5.12,115.95;5.57,115.6|SWK01:4.75,115.01;4.85,115.41|SWK02:4.4,113.991;4.18,114.32;3.81,113.77|SWK03:3.17,113.04;2.88,112.85;2.7,113.78|SWK04:2.288,111.83;2.9,112.09;2.01,112.93;2.1,112.15|SWK05:2.13,111.52;2.16,111.63;2.02,111.92;2.53,111.43|SWK06:1.24,111.46;1.41,111.53;1.74,111.34;1.04,111.83|SWK07:1.17,110.57;1.46,110.49;1.38,110.75|SWK08:1.554,110.359;1.42,110.15;1.67,109.85|SGR01:3.073,101.518;3.107,101.607;3.25,101.65;2.99,101.79;2.69,101.74;3.56,101.66;3.32,101.58|SGR02:3.34,101.25;3.68,100.99;3.42,101.17|SGR03:3.045,101.446;2.81,101.5;3.0,101.39|TRG01:5.33,103.137;5.21,103.21|TRG02:5.74,102.49;5.52,102.74|TRG03:5.07,103.01|TRG04:4.76,103.42;4.23,103.42|WLY01:3.139,101.687;2.926,101.696|WLY02:5.28,115.24';
   function zonDari(lat, lng) { var best = null, bd = 1e9; PT.split('|').forEach(function (z) { var p = z.split(':'); p[1].split(';').forEach(function (c) { var q = c.split(','), dy = lat - q[0], dx = (lng - q[1]) * Math.cos(lat * Math.PI / 180), dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = p[0]; } }); }); return Math.sqrt(bd) * 111 < 150 ? best : null; }
-  function kesan(cb) {
+  function kesan(cb, senyap) {
     if (!navigator.geolocation) return cb(null);
+    if (senyap) { if (!navigator.permissions) return cb(null); navigator.permissions.query({ name: 'geolocation' }).then(function (q) { if (q.state === 'granted') kesan(cb); else cb(null); }, function () { cb(null); }); return; }
     navigator.geolocation.getCurrentPosition(function (p) { cb(zonDari(p.coords.latitude, p.coords.longitude)); }, function () { cb(null); }, { timeout: 8000, maximumAge: 18e5, enableHighAccuracy: false });
   }
   var manual = function () { try { return localStorage.getItem('mrk_zon_m') === '1'; } catch (e) { return false; } };
@@ -51,7 +59,10 @@
     + '.sl-sh h3{margin:0 0 8px;font:900 18px system-ui}.sl-sh .st{font:800 13px system-ui;color:#667085;margin:12px 0 4px}.sl-sh .zo{display:block;width:100%;text-align:left;border:1px solid #E7EAF0;background:#fff;border-radius:12px;padding:9px 11px;margin:5px 0;font:600 13.5px system-ui;color:#14213d;cursor:pointer}.sl-sh .zo b{color:#1F6F6A;margin-right:6px}'
     + '.sl-m{border:1px solid #E7EAF0;border-radius:14px;padding:11px 12px;margin:8px 0}.sl-m b{font-size:15px}.sl-m .mt{font:600 12.5px system-ui;color:#667085;margin:3px 0 8px}.sl-m .bt{display:flex;gap:8px}.sl-m .bt a,.sl-m .bt button{flex:1;border:0;border-radius:11px;padding:9px;font:800 13px system-ui;text-align:center;text-decoration:none;cursor:pointer}.sl-m .p{background:#1F6F6A;color:#fff}.sl-m .k{background:#EEF4F3;color:#0F3D3E}'
     + '.sl-chip{position:absolute;right:10px;bottom:16px;z-index:2;max-width:42%;text-align:left;border:1px solid rgba(255,255,255,.32);background:rgba(15,61,62,.92);color:#fff;border-radius:14px;padding:7px 9px;min-height:44px;font:800 13px/1.25 system-ui,Inter,sans-serif;cursor:pointer;white-space:nowrap}.sl-chip small{display:block;font-size:11.5px;font-weight:600;color:#D5EBE8;margin-top:1px}.sl-chip.dkt{background:#FDE68A;border-color:#FDE68A;color:#0F3D3E}.sl-chip.dkt small{color:#0F3D3E}.sl-chip:active{transform:scale(.97)}'
-    + '@media(max-width:345px){.wrap>header h1 img{height:26px!important}}'
+    + '.sl-chip.sl-rv,.sl-chip.sl-kd,.sl-chip.sl-ap{max-width:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 11px;border-radius:12px;font-size:12.5px}.sl-rv small,.sl-kd small,.sl-ap small{margin:0!important;font-size:12px!important}.sl-chip.sl-rv{top:12px;bottom:auto;right:12px}'
+    + 'html body header.hd>.sl-chip.sl-kd{position:static;order:1;flex:0 0 auto}#slBar{display:flex;justify-content:flex-end;padding:10px 14px 0}.sl-chip.sl-ap{position:static}.sl-chip.kc{min-width:44px;justify-content:center;padding:7px}'
+    + '.sl-j{margin:12px 2px 0;font:600 14.5px/1.55 system-ui,Inter,sans-serif;color:#344054}.sl-kk{display:block;width:100%;border:0;background:none;color:#667085;font:600 13px system-ui;padding:12px 6px 2px;min-height:44px;cursor:pointer}'
+    + '.sl-kd small{display:none}@media(max-width:345px){.sl-rv small{display:none!important}.wrap>header h1 img{height:26px!important}}'
     + '.sl-sh .sl-c .sl-h small{color:#D5EBE8!important;opacity:1}.sl-sh .sl-c{margin:0;box-shadow:none}.sl-tj .sl-t{margin:12px 16px 0;background:#0F3D3E;padding:11px 13px;border-radius:14px}'
     + '.sl-hp{background:#F3FAF9;border-radius:14px;padding:12px;font:600 14px/1.55 system-ui;color:#14213d}.sl-hp p{margin:0 0 6px}';
   function css() { if (d.getElementById('slCss')) return; var s = d.createElement('style'); s.id = 'slCss'; s.textContent = CSS; d.head.appendChild(s); }
@@ -90,11 +101,16 @@
   }
 
   /* ---------- Cip di header ---------- */
+  function tapak() {
+    if (LP !== 'admin-pro') return d.querySelector('.wrap > header') || d.querySelector('header.hd');
+    var b = d.getElementById('slBar'), v = d.getElementById('view'); if (!b && v) { b = d.createElement('div'); b.id = 'slBar'; v.parentNode.insertBefore(b, v); } return b;
+  }
   function cip(a, b, dkt, buka) {
-    var h = d.querySelector('.wrap > header'), c = d.getElementById('slChip'); if (!h) return false;
+    var h = tapak(), c = d.getElementById('slChip'), kc = kecil(); if (!h) return false;
     if (!c) { c = d.createElement('button'); c.type = 'button'; c.id = 'slChip'; c.setAttribute('aria-haspopup', 'dialog'); if (getComputedStyle(h).position === 'static') h.style.position = 'relative'; h.appendChild(c); }
-    var t = '<span>🕌 ' + esc(a) + '</span><small>' + esc(b) + '</small>'; if (c.__t !== t) { c.__t = t; c.innerHTML = t; }
-    c.className = 'sl-chip' + (dkt ? ' dkt' : ''); c.setAttribute('aria-label', 'Waktu solat: ' + a + ', ' + b + '. Tekan untuk semua waktu.'); c.onclick = buka; return true;
+    if (c.parentNode !== h) h.appendChild(c);
+    var t = kc ? '<span>🕌</span>' : '<span>🕌 ' + esc(a) + '</span><small>' + esc(PLG ? b : b.replace(' minit lagi', 'm lagi')) + '</small>'; if (c.__t !== t) { c.__t = t; c.innerHTML = t; }
+    c.className = 'sl-chip' + (PLG ? '' : ' sl-' + (LP === 'customer-shop' ? 'kd' : LP === 'admin-pro' ? 'ap' : 'rv')) + (kc ? ' kc' : '') + (dkt && !kc ? ' dkt' : ''); c.setAttribute('aria-label', 'Waktu solat: ' + a + ', ' + b + '. Tekan untuk semua waktu.'); c.onclick = buka; return true;
   }
   var BK = null;   // kad penuh yang sedang terbuka
   /* ---------- Kad Waktu Solat ---------- */
@@ -104,7 +120,7 @@
     var z = zon();
     if (!z || (!manual() && !el.__sk)) {
       return flags().then(function (f) { if (!f.waktuSolat) return; el.__sk = 1;
-        kesan(function (az) { if (az) { if (az !== z) simpan(az, false); card(el); } else if (z) card(el); else tanya(el); }); });
+        kesan(function (az) { if (az) { if (az !== z) simpan(az, false); card(el); } else if (z) card(el); else tanya(el); }, !PLG); });
     }
     if (!z) { tanya(el); return; }
     return papar(el, z);
@@ -130,7 +146,9 @@
         var hh = Math.floor(left / 60), mm = Math.floor(left % 60);
         var fri = new Date(Date.now() + 8 * 36e5).getUTCDay() === 5;
         var ada = cip(nxN.replace(' (esok)', '') + ' ' + h12(nxT || '').replace(/ .*/, ''), hh ? hh + 'j ' + mm + 'm lagi' : mm + ' minit lagi', left <= 15, function () {
-          var s = sheet('<div data-kad></div><button type="button" data-x class="zo" style="text-align:center;margin-top:12px">Tutup</button>');
+          var jg = JAGA[LP.split('-')[0]]; JG = jg ? (g.MRKLembut && g.MRKLembut.pick ? g.MRKLembut.pick('solat', jg) : jg[Math.floor(Math.random() * jg.length)]) : '';
+          var s = sheet('<div data-kad></div>' + (JG ? '<p class="sl-j">' + esc(JG) + '</p>' : '') + '<button type="button" data-x class="zo" style="text-align:center;margin-top:12px">Tutup</button><button type="button" class="sl-kk">' + (kecil() ? 'Paparkan semula masa di atas skrin' : 'Kecilkan jadi ikon sahaja') + '</button>');
+          s.el.querySelector('.sl-kk').onclick = function () { try { if (kecil()) localStorage.removeItem('mrk_solat_kecil'); else localStorage.setItem('mrk_solat_kecil', '1'); } catch (e) {} s.close(); draw(); };
           BK = s.el.querySelector('[data-kad]'); BK.__tutup = s.close; draw();
         });
         var bx = ada ? (BK && d.body.contains(BK) ? BK : null) : el;
@@ -140,7 +158,7 @@
         bx.innerHTML = '<div class="sl-c"><div class="sl-h"><div><small>🕌 ' + esc(zLabel(z).split(', ').slice(0, 2).join(', ')) + (w.hijri ? ' · ' + esc(w.hijri) + ' H' : '') + (manual() ? '' : ' · 📍 auto') + '</small><div class="sl-n">' + esc(nxN) + ' <em>' + esc(h12(nxT || '')) + '</em></div><small>dalam ' + (hh ? hh + ' jam ' : '') + mm + ' minit</small></div><button type="button" class="sl-z" data-zz>' + esc(z) + ' ▾</button></div>'
           + '<div class="sl-r">' + list.map(function (p) { return '<div class="' + (nx && nx[0] === p[0] ? 'on' : '') + '">' + p[1] + '<b>' + esc(w[p[0]]) + '</b></div>'; }).join('') + '</div>'
           + '<div class="sl-s">Imsak ' + esc(w.imsak || '-') + ' · Sumber: ' + esc(x.sumber) + '</div>'
-          + '<div class="sl-a"><a href="customer-shop.html">' + (nx && (nx[0] === 'maghrib' || nx[0] === 'asar') ? '🍽️ Pesan sebelum Maghrib' : '🍽️ Pesan dari kedai') + '</a>'
+          + '<div class="sl-a">' + (PLG ? '<a href="customer-shop.html">' + (nx && (nx[0] === 'maghrib' || nx[0] === 'asar') ? '🍽️ Pesan sebelum Maghrib' : '🍽️ Pesan dari kedai') + '</a>' : '')
           + '<button type="button" class="gh" data-mj hidden>' + (fri ? '🤲 Moreh Jumaat' : '🤲 Sumbang ke Masjid') + '</button><button type="button" class="gh" data-sh>📣 Kongsi</button></div><div data-tj></div></div>';
         bx.querySelector('[data-zz]').onclick = function () {
           var pilih = function () { pilihZon(function () { clearInterval(tick); card(el); }); };
@@ -152,7 +170,7 @@
       };
       draw(); tick = setInterval(function () { if (!d.body.contains(el)) return clearInterval(tick); draw(); }, 30000);
       /* satu slot tajaan daripada Iklan Kedai berbayar */
-      if (V().kedaiPro && TJ === null) V().kedaiPro('tajaan', {}).then(function (q) { var L = ((q && q.data) || {}).list || []; TJ = L[0] || false; if (TJ) tj(el, !!d.getElementById('slChip')); }).catch(function () { TJ = false; });
+      if (PLG && V().kedaiPro && TJ === null) V().kedaiPro('tajaan', {}).then(function (q) { var L = ((q && q.data) || {}).list || []; TJ = L[0] || false; if (TJ) tj(el, !!d.getElementById('slChip')); }).catch(function () { TJ = false; });
     }).catch(function () {});
   }
   var TJ = null;
@@ -194,5 +212,10 @@
   }
   function masjid() { sumbang({ masjid: true }); }
 
+  /* App lain: pasang sendiri. Kerja utama dimuatkan dahulu. */
+  if (!PLG && LP) addEventListener('load', function () {
+    var el = d.createElement('div'); el.hidden = true; d.body.appendChild(el);
+    (function go(n) { if (!V() || !V().solat || !g.firebase || !(g.firebase.apps || []).length) { if (n < 40) setTimeout(function () { go(n + 1); }, 500); return; } card(el); })(0);
+  });
   g.MRKSolat = { card: card, masjid: masjid, sumbang: sumbang, pilihZon: pilihZon, ZON: Z };
 })(window);
