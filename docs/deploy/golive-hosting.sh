@@ -17,6 +17,11 @@ say(){ printf '\n▶ %s\n' "$*"; }
 stop(){ printf '\n✖ DIHENTIKAN: %s\n' "$*" >&2; exit 1; }
 
 say "1/7 Semak akses Google Cloud & Firebase"
+# Cloud Shell kadang-kadang "terlupa" akaun aktif walaupun masih log masuk → pilih semula jika hanya ada SATU akaun.
+if [ -z "$(gcloud config get-value account 2>/dev/null)" ]; then
+  AK="$(gcloud auth list --format='value(account)' 2>/dev/null || true)"
+  if [ -n "$AK" ] && [ "$(printf '%s\n' "$AK" | wc -l)" = 1 ]; then gcloud config set account "$AK" >/dev/null 2>&1; else stop "Belum log masuk. Jalankan: gcloud auth login"; fi
+fi
 gcloud config set project "$PROJECT" >/dev/null
 gcloud projects describe "$PROJECT" >/dev/null 2>&1 || stop "Akaun Google ini tiada akses kepada projek $PROJECT. Log masuk dengan akaun pemilik projek."
 if command -v firebase >/dev/null 2>&1; then FB=(firebase); else FB=(npx -y firebase-tools@14); fi
