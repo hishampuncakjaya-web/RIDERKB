@@ -116,6 +116,7 @@
     ulang:['ulang',function(op,d){var o=d||{};o.op=op;return o}],
     gerai:['gerai',function(op,d){var o=d||{};o.op=op;return o}],
     adminKpi:['adminKpi',function(d){return d||{}}],
+    adminGoogle:['adminGoogle',function(op,d){var o=d||{};o.op=op;return o}],
     rumah:['rumah',function(op,d){var o=d||{};o.op=op;return o}],
     jadual:['jadual',function(op,d){var o=d||{};o.op=op;return o}],
     petaRider:['petaRider',function(d){return d||{}}],

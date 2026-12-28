@@ -1417,6 +1417,8 @@ const adminPro = require("./adminpro")(db, isAdmin, { claims: (t) => tuntutan.ap
 exports.adminOverview = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminOverview);
 exports.adminTransactions = onCall({ region: REGION, timeoutSeconds: 60 }, adminPro.adminTransactions);
 exports.adminAuditLog = onCall({ region: REGION }, adminPro.adminAuditLog);
+/* 🔎 Status Google (google.js): halaman dalam Google, prestasi carian, hantar semula sitemap — Admin sahaja. */
+exports.adminGoogle = onCall({ region: REGION, timeoutSeconds: 60 }, require("./google")(db, isAdmin).adminGoogle);
 exports.adminPaymentRefunds = onCall({ region: REGION }, payments.adminPaymentRefunds);
 exports.adminPaymentRefund = onCall({ region: REGION }, async (req) => {
   const r = await payments.adminPaymentRefund(req);   // logik pemulangan tidak diubah
