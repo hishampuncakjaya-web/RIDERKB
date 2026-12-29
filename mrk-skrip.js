@@ -220,10 +220,10 @@
       + 'Subject: ' + nm + ' — ' + k.v + '.\n'
       + 'Character: ' + who + '.\n' + VISUAL_QUALITY + '\n' + 'Keep exactly the same face, age, skin tone, hijab/style, outfit and accessories in every scene.\n'
       + 'Spoken language: ' + lg[1] + ', warm and natural tone, lip-sync if a person speaks.\n\n'
-      + 'Scene 1 (' + tm[0] + ') HOOK — grab attention instantly, close-up, expressive reaction. Line: "' + s.hook + '"\n'
-      + 'Scene 2 (' + tm[1] + ') PROBLEM — show the everyday frustration realistically. Line: "' + s.masalah + '"\n'
-      + 'Scene 3 (' + tm[2] + ') SOLUTION — show ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'the product/service clearly, then a local delivery rider arriving at the door') + '. Line: "' + s.sol + '"\n'
-      + 'Scene 4 (' + tm[3] + ') CALL TO ACTION — person smiles at camera holding a smartphone. Line: "' + s.cta + '"\n\n'
+      + 'Scene 1 (' + tm[0] + ') HOOK — ' + vm.camera + '. ' + actedLine('hook', s.hook) + '\n'
+      + 'Scene 2 (' + tm[1] + ') PROBLEM — show the everyday frustration realistically. ' + actedLine('problem', s.masalah) + '\n'
+      + 'Scene 3 (' + tm[2] + ') SOLUTION — show ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'the product/service clearly, then a local delivery rider arriving at the door') + '. ' + actedLine('solution', s.sol) + '\n'
+      + 'Scene 4 (' + tm[3] + ') CALL TO ACTION — person smiles at camera holding a smartphone. ' + actedLine('cta', s.cta) + '\n\n'
       + 'Rules: no prices, no discount claims, no logos or brand names drawn on clothing, bags or signs (the official MYRIDERKU logo is added afterwards), delivery rider wears a plain red jacket, no on-screen text or subtitles, no medical or income guarantees, family-friendly, Islamic-modest clothing, halal-friendly setting.'
       + (o.gambar ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : '');
     var skrip = '🎣 HOOK: ' + s.hook + '\n😩 MASALAH: ' + s.masalah + '\n😣 BAYANGKAN*: ' + s.agit + '\n🤝 KITA SAMA*: ' + s.rel + '\n✅ PENYELESAIAN: ' + s.sol + '\n👉 CTA: ' + s.cta + '\n\n* Untuk video percuma 6 babak sahaja (Google Flow guna 4 babak).';
@@ -233,14 +233,14 @@
     var tags = ['#MYRIDERKU', ROLETAG[o.role] || '', camel(prod), o.shop ? camel(o.shop) : '', LL ? '' : tag, LL ? LL.tg : '#PenghantaranTempatan #SokongPeniagaTempatan'].filter(Boolean).join(' ').split(' ').filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' ');
     var kap = s.hook + '\n\n' + [s.masalah, s.agit, s.rel].filter(Boolean).join(' ') + line + '\n\n' + s.sol + '\n\n' + s.cta + (o.url ? '\n👉 ' + o.url : '') + '\n\n' + tags;
     /* Google Flow (Veo) menjana 8 saat setiap klip → 2 klip × 8s, setiap klip 2 ayat sahaja supaya tidak tergesa-gesa */
-    var head = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
+    var head = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + art + 'Subject: ' + nm + ' — ' + k.v + '.\n'
       + 'Character: ' + who + '.\n' + VISUAL_QUALITY + '\n' + 'Keep exactly the same face, age, skin tone, hijab/style, outfit and setting in both clips.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly and clearly, lip-sync if a person speaks.\n\n';
     var rules = '\n\nRules: no prices, no discount claims, no logos or brand names drawn on clothing, bags or signs (the official MYRIDERKU logo is added afterwards), delivery rider wears a plain red jacket, no on-screen text or subtitles, no medical or income guarantees, family-friendly, Islamic-modest clothing, halal-friendly setting.';
     var p1 = head + 'Clip 1 of 2.\n0-4s HOOK — ' + vm.camera + '. ' + actedLine('hook', s.hook) + '\n4-8s PROBLEM — distinct everyday frustration. ' + actedLine('problem', s.masalah) + rules;
     var p2 = head + 'Clip 2 of 2 (continues clip 1).\n0-5s SOLUTION — ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'show the product clearly, then a local delivery rider arriving at the door') + '. ' + actedLine('solution', s.sol) + '\n5-8s CALL TO ACTION — smiles at camera holding a smartphone. ' + actedLine('cta', s.cta) + rules
       + (o.gambar ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : '');
     /* 4 prompt — 1 babak = 1 klip 8 saat (had Flow), 1 ayat sahaja, watak & tempat sama untuk semua klip */
-    var head4 = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
+    var head4 = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + art + 'Subject: ' + nm + ' — ' + k.v + '.\n'
       + 'Character: ' + who + '.\n' + VISUAL_QUALITY + '\n' + 'IMPORTANT: exactly the same face, age, skin tone, hijab/style, outfit, accessories and location in all 4 clips. Do not recast or alter the person between clips.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly, lip-sync if a person speaks. Say the line once only.\n\n';
     var sol4 = o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : o.kat === 'vendor' ? 'a home seller neatly packs an order and hands it to a local delivery rider with a smile' : 'show the product clearly and attractively, then a local delivery rider hands it over at the door';
     var P4 = [['HOOK', vm.camera + ', expressive reaction to camera', s.hook, 'hook'],
