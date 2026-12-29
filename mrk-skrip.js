@@ -155,6 +155,8 @@
     'a calm Malay Muslim man in his 30s, neat beard, black kopiah, long-sleeved maroon jubah, gentle smile',
     'a Malay Muslim delivery rider in his 20s, plain red riding jacket with long sleeves, plain red helmet in hand, neat appearance'];
   var persona = function (w) { if (!w) return 'no on-screen person (voice-over narrator only)'; var g2 = w === 'R' ? (Math.random() < .55 ? 'P' : 'L') : w; return g2 === 'P' ? pick(MUSLIMAH, 'wp') : pick(MUSLIMIN, 'wl'); };
+  /* Premium photorealistic casting guidance for Flow/Veo; model output is not guaranteed. */
+  var VISUAL_QUALITY = 'Casting and visual quality: exceptionally photogenic, naturally attractive Malaysian/Southeast Asian adult with authentic Malay features, balanced facial proportions, expressive eyes, genuine warm smile, confident relaxed posture and polished grooming. Real human appearance, high-end Malaysian commercial campaign, photorealistic skin texture with natural pores, realistic anatomy, natural hands and teeth, consistent facial identity. Flattering soft key light, natural skin tones, crisp eye focus, cinematic but believable color grading, professional lens and stable camera movement. Avoid waxy plastic skin, beauty-filter look, uncanny faces, exaggerated makeup, distorted eyes, malformed hands, extra fingers, duplicate people, identity drift, outfit changes, cartoon or CGI appearance.';
   var LOG = { std: ['Standard', 'standard Malaysian Malay'], utara: ['Utara', 'Northern Malaysian (Kedah/Penang) Malay dialect'], kel: ['Kelantan', 'Kelantanese Malay dialect'], ns: ['N. Sembilan', 'Negeri Sembilan Malay dialect'] };
   var CSS = '.sk-ov{position:fixed;inset:0;z-index:2147480100;background:rgba(15,27,61,.55);display:flex;align-items:flex-end;justify-content:center}'
     + '.sk-s{background:#fff;color:#0F1B3D;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'
@@ -188,7 +190,7 @@
     var w = WATAK[o.watak] || WATAK.tiada, gy = GAYA[o.gaya] || GAYA.ugc, lg = LL ? [0, LL.sp] : (LOG[o.log] || LOG.std), who = !w[1] ? persona(null) : persona(w[1]) + '. Modest Islamic appearance: aurat fully covered, loose non-transparent clothing, polite gestures, no physical contact between men and women';
     var prompt = 'Create a vertical 9:16 video, about ' + t + ' seconds, ' + gy[1] + ', set in Malaysia.\n'
       + 'Subject: ' + nm + ' — ' + k.v + '.\n'
-      + 'Character: ' + who + '. Keep the same character and look in every scene.\n'
+      + 'Character: ' + who + '.\n' + VISUAL_QUALITY + '\n' + 'Keep exactly the same face, age, skin tone, hijab/style, outfit and accessories in every scene.\n'
       + 'Spoken language: ' + lg[1] + ', warm and natural tone, lip-sync if a person speaks.\n\n'
       + 'Scene 1 (' + tm[0] + ') HOOK — grab attention instantly, close-up, expressive reaction. Line: "' + s.hook + '"\n'
       + 'Scene 2 (' + tm[1] + ') PROBLEM — show the everyday frustration realistically. Line: "' + s.masalah + '"\n'
@@ -204,14 +206,14 @@
     var kap = s.hook + '\n\n' + [s.masalah, s.agit, s.rel].filter(Boolean).join(' ') + line + '\n\n' + s.sol + '\n\n' + s.cta + (o.url ? '\n👉 ' + o.url : '') + '\n\n' + tags;
     /* Google Flow (Veo) menjana 8 saat setiap klip → 2 klip × 8s, setiap klip 2 ayat sahaja supaya tidak tergesa-gesa */
     var head = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
-      + 'Character: ' + who + '. Same character, same outfit and same setting as the other clip.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly and clearly, lip-sync if a person speaks.\n\n';
+      + 'Character: ' + who + '.\n' + VISUAL_QUALITY + '\n' + 'Keep exactly the same face, age, skin tone, hijab/style, outfit and setting in both clips.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly and clearly, lip-sync if a person speaks.\n\n';
     var rules = '\n\nRules: no prices, no discount claims, no logos or brand names drawn on clothing, bags or signs (the official MYRIDERKU logo is added afterwards), delivery rider wears a plain red jacket, no on-screen text or subtitles, no medical or income guarantees, family-friendly, Islamic-modest clothing, halal-friendly setting.';
     var p1 = head + 'Clip 1 of 2.\n0-4s HOOK — close-up, expressive reaction to camera. Line: "' + s.hook + '"\n4-8s PROBLEM — show the everyday frustration realistically. Line: "' + s.masalah + '"' + rules;
     var p2 = head + 'Clip 2 of 2 (continues clip 1).\n0-5s SOLUTION — ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'show the product clearly, then a local delivery rider arriving at the door') + '. Line: "' + s.sol + '"\n5-8s CALL TO ACTION — smiles at camera holding a smartphone. Line: "' + s.cta + '"' + rules
       + (o.gambar ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : '');
     /* 4 prompt — 1 babak = 1 klip 8 saat (had Flow), 1 ayat sahaja, watak & tempat sama untuk semua klip */
     var head4 = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
-      + 'Character: ' + who + '. IMPORTANT: exactly the same character, outfit, hairstyle/hijab and location in all 4 clips of this series.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly, lip-sync if a person speaks. Say the line once only.\n\n';
+      + 'Character: ' + who + '.\n' + VISUAL_QUALITY + '\n' + 'IMPORTANT: exactly the same face, age, skin tone, hijab/style, outfit, accessories and location in all 4 clips. Do not recast or alter the person between clips.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly, lip-sync if a person speaks. Say the line once only.\n\n';
     var sol4 = o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : o.kat === 'vendor' ? 'a home seller neatly packs an order and hands it to a local delivery rider with a smile' : 'show the product clearly and attractively, then a local delivery rider hands it over at the door';
     var P4 = [['HOOK', 'close-up, expressive surprised reaction straight to camera, grab attention in the first second', s.hook],
       ['PROBLEM', 'show the everyday frustration realistically, slightly tired expression', s.masalah],
