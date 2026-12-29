@@ -145,7 +145,7 @@
     var ov = d.createElement('div'); ov.className = 'vk-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = '<div class="vk-s"><div class="vk-h"><b>🎞️ Video Kilat</b><button type="button" class="vk-x" aria-label="Tutup">✕</button></div>'
       + '<p class="vk-p">Siap dalam beberapa saat — terus kongsi ke WhatsApp Status, TikTok atau Reels. Percuma, dijana dalam telefon anda.</p>'
-      + '<label class="vk-l">1. Gambar (pilihan, sehingga 5)</label><div class="vk-ph" id="vkPh"></div><input type="file" id="vkF" accept="image/*" multiple hidden>'
+      + '<label class="vk-l">1. Gambar produk / model (pilihan, sehingga 5)</label><div class="vk-ph" id="vkPh"></div><input type="file" id="vkF" accept="image/*" multiple hidden><p class="vk-n">Tip: untuk memaparkan model manusia sebenar dalam video percuma, muat naik foto model Malaysia/Asia Tenggara yang anda miliki hak penggunaannya. Susun foto model dahulu, kemudian gambar produk. Versi percuma menggerakkan foto yang dimuat naik — ia tidak mencipta wajah AI baharu.</p>'
       + '<label class="vk-l">2. Format</label><div class="vk-ch" id="vkAr"><button type="button" data-v="916" class="on">📱 9:16 Status/Reels</button><button type="button" data-v="169">🖥️ 16:9 Facebook</button></div>'
       + '<label class="vk-l">3. Durasi</label><div class="vk-ch" id="vkDu"><button type="button" data-v="5">5s</button><button type="button" data-v="8">8s</button><button type="button" data-v="10" class="on">10s</button><button type="button" data-v="15">15s</button><button type="button" data-v="20">20s</button></div>'
       + '<label class="vk-l">4. Muzik latar (percuma)</label><div class="vk-ch" id="vkMu"><button type="button" data-v="">🔇 Tiada</button><button type="button" data-v="ceria" class="on">😄 Ceria</button><button type="button" data-v="santai">🌙 Santai</button><button type="button" data-v="bertenaga">⚡ Bertenaga</button></div>'
@@ -155,7 +155,7 @@
       + '<div id="vkRk"><label class="vk-l" for="vkT">Tajuk</label><input class="vk-in" id="vkT" maxlength="60">'
       + '<label class="vk-l" for="vkS">Ayat kecil</label><input class="vk-in" id="vkS" maxlength="80"></div>'
       + '<button type="button" class="vk-go" id="vkGo">🎬 Jana Video</button><div class="vk-m" id="vkM" aria-live="polite"></div><div id="vkOut"></div>'
-      + '<p class="vk-n">Gunakan gambar milik anda sendiri. Semak video sebelum dikongsi; perkongsian dibuat melalui akaun anda sendiri.</p></div>';
+      + '<p class="vk-n">Gunakan gambar produk/model yang anda miliki atau mempunyai kebenaran untuk digunakan. Semak wajah, produk, teks dan QR sebelum dikongsi; perkongsian dibuat melalui akaun anda sendiri.</p></div>';
     d.body.appendChild(ov); d.documentElement.style.overflow = 'hidden';
     var $ = function (id) { return ov.querySelector('#' + id); }, msg = function (t) { $('vkM').textContent = t || ''; };
     $('vkT').value = o0.title || df.t; $('vkS').value = o0.sub || df.s;
