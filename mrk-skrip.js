@@ -195,7 +195,7 @@
     solution: 'VOICE: natural Malaysian voice, clear and reassuring. INTONATION: steady mid pitch that rises slightly on the benefit, then settles confidently. EMOTION: helpful optimism and trust. DELIVERY: moderate pace, emphasize MYRIDERKU and the practical benefit, clean lip-sync.',
     cta: 'VOICE: natural Malaysian voice with a friendly smile audible in the voice. INTONATION: brighter upward energy on the invitation, decisive emphasis on the action, warm finish. EMOTION: confident invitation, never pushy. DELIVERY: concise, upbeat, pronounce MYRIDERKU clearly, leave a short beat at the end.'
   };
-  var actedLine = function (scene, line) { return 'DIALOGUE (say these exact words): "' + line + '"\\n' + ACTING[scene]; };
+  var actedLine = function (scene, line) { return 'DIALOGUE (say these exact words): "' + line + '"\n' + ACTING[scene]; };
 
   /* teka kategori dari nama produk (untuk produk Affiliate / Vendor yang dipilih) */
   var guessKat = function (n) { n = String(n || '').toLowerCase();
@@ -215,8 +215,8 @@
     var dur = o.dur || 12, sc = dur <= 8 ? [2, 2, 2, 2] : [3, 3, 3, 3], t = 0, tm = sc.map(function (x) { var a = t; t += x; return a + '-' + t + 's'; });
     var w = WATAK[o.watak] || WATAK.tiada, gy = GAYA[o.gaya] || GAYA.ugc, lg = LL ? [0, LL.sp] : (LOG[o.log] || LOG.std), who = !w[1] ? persona(null) : persona(w[1]) + '. Modest Islamic appearance: aurat fully covered, loose non-transparent clothing, polite gestures, no physical contact between men and women';
     var vm = visualMix(o.kat || 'app');
-    var art = 'Fresh visual direction: location ' + vm.place + '; camera ' + vm.camera + '; character action ' + vm.action + '; lighting ' + vm.light + '; mood ' + vm.mood + '. Avoid a repetitive static talking-head composition.\\n';
-    var prompt = 'Create a vertical 9:16 video, about ' + t + ' seconds, ' + gy[1] + ', set in Malaysia.\\n' + art
+    var art = 'Fresh visual direction: location ' + vm.place + '; camera ' + vm.camera + '; character action ' + vm.action + '; lighting ' + vm.light + '; mood ' + vm.mood + '. Avoid a repetitive static talking-head composition.\n';
+    var prompt = 'Create a vertical 9:16 video, about ' + t + ' seconds, ' + gy[1] + ', set in Malaysia.\n' + art
       + 'Subject: ' + nm + ' — ' + k.v + '.\n'
       + 'Character: ' + who + '.\n' + VISUAL_QUALITY + '\n' + 'Keep exactly the same face, age, skin tone, hijab/style, outfit and accessories in every scene.\n'
       + 'Spoken language: ' + lg[1] + ', warm and natural tone, lip-sync if a person speaks.\n\n'
@@ -236,8 +236,8 @@
     var head = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
       + 'Character: ' + who + '.\n' + VISUAL_QUALITY + '\n' + 'Keep exactly the same face, age, skin tone, hijab/style, outfit and setting in both clips.\n' + 'Spoken language: ' + lg[1] + ', warm and natural, speak slowly and clearly, lip-sync if a person speaks.\n\n';
     var rules = '\n\nRules: no prices, no discount claims, no logos or brand names drawn on clothing, bags or signs (the official MYRIDERKU logo is added afterwards), delivery rider wears a plain red jacket, no on-screen text or subtitles, no medical or income guarantees, family-friendly, Islamic-modest clothing, halal-friendly setting.';
-    var p1 = head + 'Clip 1 of 2.\\n0-4s HOOK — ' + vm.camera + '. ' + actedLine('hook', s.hook) + '\\n4-8s PROBLEM — distinct everyday frustration. ' + actedLine('problem', s.masalah) + rules;
-    var p2 = head + 'Clip 2 of 2 (continues clip 1).\\n0-5s SOLUTION — ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'show the product clearly, then a local delivery rider arriving at the door') + '. ' + actedLine('solution', s.sol) + '\\n5-8s CALL TO ACTION — smiles at camera holding a smartphone. ' + actedLine('cta', s.cta) + rules
+    var p1 = head + 'Clip 1 of 2.\n0-4s HOOK — ' + vm.camera + '. ' + actedLine('hook', s.hook) + '\n4-8s PROBLEM — distinct everyday frustration. ' + actedLine('problem', s.masalah) + rules;
+    var p2 = head + 'Clip 2 of 2 (continues clip 1).\n0-5s SOLUTION — ' + (o.kat === 'rider' ? 'riding a motorcycle and delivering an order with a smile' : 'show the product clearly, then a local delivery rider arriving at the door') + '. ' + actedLine('solution', s.sol) + '\n5-8s CALL TO ACTION — smiles at camera holding a smartphone. ' + actedLine('cta', s.cta) + rules
       + (o.gambar ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : '');
     /* 4 prompt — 1 babak = 1 klip 8 saat (had Flow), 1 ayat sahaja, watak & tempat sama untuk semua klip */
     var head4 = 'Create a vertical 9:16 video, 8 seconds, ' + gy[1] + ', set in Malaysia.\n' + 'Subject: ' + nm + ' — ' + k.v + '.\n'
@@ -247,8 +247,8 @@
       ['PROBLEM', 'a distinct everyday situation, empathetic expression', s.masalah, 'problem'],
       ['SOLUTION', sol4 + ', ' + vm.action, s.sol, 'solution'],
       ['CALL TO ACTION', 'direct-to-camera invitation with a smartphone, friendly and confident', s.cta, 'cta']].map(function (x, i) {
-      return head4 + 'Clip ' + (i + 1) + ' of 4 — ' + x[0] + ': ' + x[1] + '.\\n' + actedLine(x[3], x[2]) + rules
-        + (o.gambar && i >= 2 ? '\\nUse my uploaded product photo as the exact reference for the product\\'s look.' : ''); });
+      return head4 + 'Clip ' + (i + 1) + ' of 4 — ' + x[0] + ': ' + x[1] + '.\n' + actedLine(x[3], x[2]) + rules
+        + (o.gambar && i >= 2 ? '\nUse my uploaded product photo as the exact reference for the product\\'s look.' : ''); });
     return { s: s, prompt: prompt, p1: p1, p2: p2, p4: P4, skrip: skrip, kap: kap, visual: vm, acting: ACTING };
   }
 
