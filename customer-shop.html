@@ -115,7 +115,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=117-mg"></script>
 <script src="mrk-sound.js?v=5"></script>
 <script src="akaun-auth.js?v=4-mg"></script>
-<script src="mrk-pos.js?v=1" defer></script><script src="mrk-baki.js?v=1" defer></script><script src="v81-callables.js?v=184"></script><script src="mrk-selesa.js?v=3" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=2" defer></script>
+<script src="mrk-pos.js?v=1" defer></script><script src="mrk-baki.js?v=1" defer></script><script src="v81-callables.js?v=185"></script><script src="mrk-selesa.js?v=3" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=2" defer></script>
 <script src="mrk-hebahan.js?v=4"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -287,8 +287,16 @@ async function home(){
   const eta=k=>k==null?null:Math.round(15+k*3);
   const card=([u,s])=>{ const k=km(s), e=eta(k);
     return `<button class="mk-card shop ${s.open?'':'off'}" data-u="${esc(u)}" type="button">${coverHtml(u,s,'mk-cover')}${s.promo?`<span class="mk-pr">${SV(IC.tag,12)} ${esc(String(s.promo).slice(0,28))}</span>`:''}<span class="mk-st ${s.open?'on':''}">${s.open?'Buka':'Tutup'}</span><div class="mk-bd">${kqBadge(u)}<div class="mk-row"><b class="mk-nm">${esc(RKB.up(s.name))}</b>${rateTag(s)}</div>${SG[u]?'<span class="sg">🏅 SUPER GERAI</span>':''}${PN?MRKPantas.badge(PN,u):''}<div class="mk-mt">${esc(s.cat||'Kedai')}</div>${window.MRKWaktu&&MRKWaktu.label(s)?`<div class="mk-mt" style="color:${s.open?'#11683a':'#B42318'};font-weight:700">${esc(MRKWaktu.label(s))}</div>`:''}<div class="mk-mt">${k!=null?`${SV(IC.pin,12)} ${k.toFixed(1)} km`:''}${s.open&&PN&&MRKPantas.etaTxt(PN,u)?` &nbsp;${SV(IC.clock,12)} ${MRKPantas.etaTxt(PN,u)}`:e!=null&&s.open?` &nbsp;${SV(IC.clock,12)} ~${e} min`:''}</div></div></button>` };
+  /* 🍽️ Cari dalam menu: hanya bila tiada kedai dibuka yang sepadan, 15 kedai terdekat, sekali sahaja setiap lawatan (jimat data) */
+  let mnN=null, mnT=null;
+  const mnAda=u=>{ const w=query.split(/\s+/).filter(Boolean); return !!(mnN&&mnN[u]&&mnN[u].some(n=>w.every(x=>n.includes(x)))) };
+  const mnMuat=()=>{ if(mnN||mnT||query.length<3) return; mnT=setTimeout(async()=>{ const L=E.filter(x=>x[1].open).sort((a,b)=>(km(a[1])??999)-(km(b[1])??999)).slice(0,15), R={};
+      await Promise.all(L.map(async([u])=>{ try{ R[u]=Object.values((await RKB.db.ref('vmenu/'+u).once('value')).val()||{}).filter(m=>m&&m.n).map(m=>String(m.n).toLowerCase()) }catch(_){ R[u]=[] } }));
+      mnN=R; const i=$('#bizSearch'); if(!i||!query) return; const f=document.activeElement===i, p=i.selectionStart, y=scrollY; draw(); scrollTo(0,y); if(f){ const n=$('#bizSearch'); n.focus(); try{ n.setSelectionRange(p,p) }catch(_){} } },500) };
   const draw=()=>{
-    let filtered=E.filter(([u,s])=>(activeCat==='Semua'||String(s.cat||'').toLowerCase()===activeCat.toLowerCase())&&(!query||[s.name,s.cat,s.addr,s.desc,s.promo].join(' ').toLowerCase().includes(query)));
+    const diKat=s=>activeCat==='Semua'||String(s.cat||'').toLowerCase()===activeCat.toLowerCase();
+    let filtered=E.filter(([u,s])=>diKat(s)&&(!query||[s.name,s.cat,s.addr,s.desc,s.promo].join(' ').toLowerCase().includes(query))), dariMenu=false;
+    if(query&&!filtered.some(x=>x[1].open)){ mnMuat(); const M=E.filter(([u,s])=>s.open&&diKat(s)&&mnAda(u)); if(M.length){ dariMenu=true; filtered=filtered.concat(M) } }
     const cmp={rec:(a,b)=>(!!b[1].open-!!a[1].open)||(((KQ[b[0]]||{}).l?1:0)-((KQ[a[0]]||{}).l?1:0))||(!!b[1].promo-!!a[1].promo)||((km(a[1])??99)-(km(b[1])??99))||String(a[1].name).localeCompare(String(b[1].name)),
       near:(a,b)=>(!!b[1].open-!!a[1].open)||((km(a[1])??999)-(km(b[1])??999)),az:(a,b)=>String(a[1].name).localeCompare(String(b[1].name))}[sort];
     filtered=filtered.slice().sort(cmp);
@@ -298,6 +306,7 @@ async function home(){
       const HL=hx?hx.hl+' '+hx.em:'Pesan dari kedai tempatan, dihantar rider tempatan.', LD=hx?hx.lead:'Keluar beli sendiri makan masa, minyak dan parking. Kita semua pernah begitu. Di sini, pilih kedai berdekatan, bayar, dan rider tempatan hantar ke pintu.';
       h+=`<div class="mk-hp" style="position:relative;background:linear-gradient(135deg,#FFF4EC,#FDECEE);border:1px solid #F6D5CF;border-radius:18px;padding:11px 44px 11px 14px;margin:2px 0 12px"><details><summary style="list-style:none;cursor:pointer;font-weight:800;font-size:14.5px;line-height:1.35;color:#4A0B13">${esc(HL)} ›</summary><div style="font-size:13.5px;line-height:1.5;color:#475467;margin-top:5px">${esc(LD)}</div><div style="font-size:13.5px;font-weight:800;color:#9B0D1B;margin-top:6px">👇 Pilih kedai di bawah & pesan sekarang</div></details><button type="button" aria-label="Tutup" onclick="sessionStorage.setItem('mk-hp-x','1');this.parentNode.remove()" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.06);font-size:13px;cursor:pointer">✕</button></div>`; }
     h+=`<div class="mk-cats">${cats.map(c=>`<button type="button" class="mk-cat ${c===activeCat?'on':''}" data-cat="${esc(c)}"><span>${SV(IC[c]||IC['Lain-lain'],24)}</span>${esc(c.split(' & ')[0])}</button>`).join('')}</div>`;
+    h+=`<a href="pasar.html${query?'?q='+encodeURIComponent(query):''}" style="display:flex;align-items:center;gap:10px;min-height:44px;margin:2px 0 12px;padding:8px 14px;border-radius:14px;background:#fff;border:1px solid #EFE4E0;color:#14213d;font-weight:800;font-size:14px;text-decoration:none"><span style="flex:1">🛍️ ${window.MRKLangApp&&MRKLangApp.on()?(query?'Search '+esc(query)+' in the Marketplace':'Preloved items? See the Marketplace'):(query?'Cari '+esc(query)+' di Pasar':'Cari barang terpakai? Lihat Pasar')}</span><span aria-hidden="true">›</span></a>`;
     if(last) h+=`<a class="mk-track" href="customer-shop.html?v=${encodeURIComponent(last.v)}&o=${encodeURIComponent(last.o)}">${SV(IC.track,18)} <b>Pesanan anda sedang berjalan</b><span>Lihat status ›</span></a>`;
     if(!query&&activeCat==='Semua'){
       if(FF.menuKegemaran&&window.MRKFav&&RKB.auth&&RKB.auth.currentUser&&!RKB.auth.currentUser.isAnonymous) h+='<button type="button" class="pk-card" id="fvBtn" onclick="MRKFav.open(function(v,i){location.href=\'customer-shop.html?kedai=\'+encodeURIComponent(v)+\'&p=\'+encodeURIComponent(i)})"><span class="pk-i">❤️</span><span><b>Menu Kegemaran</b><small>Menu yang anda simpan · tahu bila ada Flash Sale</small></span><i>›</i></button>';
@@ -311,6 +320,7 @@ async function home(){
     h+=`<div class="mk-sort"><span class="mk-h" style="margin:0">${open.length} kedai dibuka</span><div>${[['rec','Disyorkan'],['near','Terdekat'],['az','A–Z']].map(([k,l])=>`<button type="button" class="mk-chip ${sort===k?'on':''}" data-sort="${k}">${l}</button>`).join('')}</div></div>`;
     if(!me) h+=`<button type="button" class="mk-loc" id="mkLoc">${SV(IC.pin,16)} Guna lokasi saya untuk jarak & anggaran masa</button>`;
     if(query) jnCek();
+    if(dariMenu) h+=`<div class="mut" style="margin:0 0 8px;font-weight:700">🍽️ Ada "${esc(query)}" dalam menu kedai ini</div>`;
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini — cuba kata lain atau lihat kategori lain. 🔍</div>'+(query&&JN===true?'<div class="card" id="jnC" style="text-align:center"><b>Kedai yang BOSS cari belum ada? 😔</b><div class="mut" style="margin:4px 0 8px">Jom jemput mereka sertai MYRIDERKU — mesej jemputan siap, hantar dari telefon BOSS sendiri.</div><a class="btn" href="kedai-dicari.html">🏪 Jemput kedai</a></div>':'');
     if(!query&&activeCat==='Semua') h+='<div id="pmBox"></div><div id="bjBox"></div><div id="thBox"></div>';   /* alat tambahan duduk di bawah senarai kedai (kerja utama di atas) */
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;

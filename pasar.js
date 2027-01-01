@@ -10,7 +10,7 @@
   var condT = function (x) { return x.cat === 'Jawatan Kosong' ? 'Gaji' : x.cat === 'Rumah & Bilik Sewa' ? 'Sewa' : x.cat === 'Hartanah Dijual' ? 'Harga jual' : x.cond ? (x.cond === 'baru' ? 'Baru' : 'Terpakai') : 'Yuran'; };
   var V = function () { return window.MYRIDERKU_V81; };
   var Q = new URLSearchParams(location.search);
-  var S = { tab: 'beli', cat: Q.get('cat') || '', q: '', cats: [], near: false, geo: null, unread: 0 };
+  var S = { tab: 'beli', cat: Q.get('cat') || '', q: (Q.get('q') || '').trim().slice(0, 60), cats: [], near: false, geo: null, unread: 0 };
   var box = $('#ps');
   function toast(t) { var e = $('#psToast'); e.textContent = t; e.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { e.hidden = true; }, 3500); }
   function errMsg(e) { return String((e && e.message) || e || 'Ralat').replace(/^[a-z-]+:\s*/i, ''); }

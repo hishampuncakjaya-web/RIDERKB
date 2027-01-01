@@ -459,6 +459,7 @@ async function riderStatus(uid, data, admin) {
     if (order.payHold) { outcome = 'unpaid'; return; }   // bayaran online belum disahkan
     if (strict && action === 'pickup' && !order.pickPhoto) { outcome = 'no-pick-proof'; return; }
     if (strict && action === 'complete' && !order.dropPhoto && !order.dropCode) { outcome = 'no-drop-proof'; return; }
+    if (!admin && action === 'complete' && order.pinSalah && !order.dropPhoto && !order.dropCode) { outcome = 'no-drop-proof'; return; }   // 📍 luar pin: bukti sentiasa wajib
     if (action === 'complete' && order.pay === 'cash' && !(data.cashConfirmed === true)) { outcome = 'cash-unconfirmed'; return; }
     if (action === 'complete' && order.tb && order.tb.prepaid && !order.tb.resit) { outcome = 'no-tb-resit'; return; }   // 🛍️ bayar dahulu: resit wajib sebelum Selesai   // Rider wajib sahkan tunai diterima
     if (action === 'pickup' && order.marketplace && order.marketplace.vendorUid) {   // Rider ambil hanya selepas kedai sahkan semua item & tanda Siap
@@ -870,7 +871,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       name: assigned ? String(o.name || "").slice(0, 80) : "",   // nama pelanggan hanya selepas Rider terima (privasi tawaran)
       t: o.t && typeof o.t === "object" ? o.t : {},
       offered: !!(disp[id] && disp[id].candidates && disp[id].candidates[uid] != null),
-      pickPhoto: o.pickPhoto || null, dropPhoto: o.dropPhoto || null, dropCode: o.dropCode || null, parcel: o.parcel && typeof o.parcel === "object" ? { jenisN: String(o.parcel.jenisN || "").slice(0, 40), nilai: Number(o.parcel.nilai) || 0 } : null, arrivedAt: o.arrivedAt || null, arrivedDropAt: o.arrivedDropAt || null,
+      pickPhoto: o.pickPhoto || null, dropPhoto: o.dropPhoto || null, dropCode: o.dropCode || null, pinSalah: assigned && o.pinSalah ? { at: Number(o.pinSalah.at || 0), lat: Number(o.pinSalah.lat), lng: Number(o.pinSalah.lng) } : null, pinBantuan: assigned && o.pinBantuan ? { at: Number(o.pinBantuan.at || 0) } : null, parcel: o.parcel && typeof o.parcel === "object" ? { jenisN: String(o.parcel.jenisN || "").slice(0, 40), nilai: Number(o.parcel.nilai) || 0 } : null, arrivedAt: o.arrivedAt || null, arrivedDropAt: o.arrivedDropAt || null,
       titik: o.titik && typeof o.titik === "object" ? { nama: String(o.titik.nama || "").slice(0, 60), jam: String(o.titik.jam || "").slice(0, 60) } : null,
       tb: o.tb && typeof o.tb === "object" ? { kedai: String(o.tb.kedai || "").slice(0, 80), list: (o.tb.list || []).slice(0, 20), had: Number(o.tb.had || 0), gantiN: String(o.tb.gantiN || ""), resit: assigned && o.tb.resit ? o.tb.resit : null, prepaid: o.tb.prepaid === true, tuntut: assigned && o.tb.tuntut ? { state: o.tb.tuntut.state, rider: o.tb.tuntut.rider == null ? null : o.tb.tuntut.rider, autoAt: o.tb.tuntut.autoAt } : null } : null,
       // Status kedai (Marketplace) supaya Rider nampak bila barang boleh diambil — tiada data peribadi kedai.
@@ -1294,6 +1295,7 @@ const pencapaianApi = require("./pencapaian")(db, requireAuth, isAdmin, { feat }
 exports.pencapaian = onCall({ region: REGION }, pencapaianApi.pencapaian);   /* 🏆 Lencana Pencapaian Kedai */
 exports.nilaiRider = onCall({ region: REGION }, pencapaianApi.nilaiRider);
 exports.masaSedia = onCall({ region: REGION }, pencapaianApi.masaSedia);   /* ⏱️ Masa Sedia Kedai */   /* ⭐ Vendor Nilai Rider */
+exports.pinSalah = onCall({ region: REGION }, require("./pinsalah")(db, requireAuth, { isOn: (k) => feat.isOn(k), push, txn }).pinSalah);   /* 📍 Pin lokasi salah (Rider) */
 exports.petunjuk = onCall({ region: REGION, timeoutSeconds: 60, secrets: ["CLOUDINARY_API_SECRET"] }, require("./petunjuk")(db, requireAuth, { feat, media: social.media }).petunjuk);   /* 📍 Petunjuk Lokasi Rumah */
 const tolong = require("./tolong")(db, requireAuth, isAdmin, { feat, media: social.media, push });
 exports.tolong = onCall({ region: REGION, timeoutSeconds: 60 }, tolong.api.tolong);
