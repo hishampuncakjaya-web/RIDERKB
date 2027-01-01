@@ -193,6 +193,12 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
   <button class="x" id="installX" type="button" aria-label="Tutup">✕</button>
 </div>
 
+<a id="mrAtas" href="#tempahH"><span class="i" aria-hidden="true">🛵</span><span class="t"><b>Minta Rider</b><small id="mrAtasS">Ada barang nak dihantar atau diambil? 🤍</small></span><span class="p" aria-hidden="true">›</span></a>
+<style>html body a#mrAtas{display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:13px 16px;border-radius:18px;background:#C8102E;color:#fff;text-decoration:none;box-shadow:0 8px 20px rgba(200,16,46,.25)}#mrAtas .i{font-size:28px;line-height:1}#mrAtas .t{flex:1;min-width:0}html body #mrAtas b{display:block;font-size:18px;color:#fff}html body #mrAtas small{display:block;font-size:13.5px;margin-top:2px;color:#fff}#mrAtas .p{font-size:26px;line-height:1}body.fokus #mrAtas{display:none!important}</style>
+<script>(function(){ var a=document.getElementById('mrAtas'), A=['Ada barang nak dihantar atau diambil? 🤍','Barang tertinggal? Rider boleh tolong ambilkan 🤍','Tak sempat keluar? Kami bantu hantarkan 🤍'], n=0;
+  try{ n=(+localStorage.getItem('mr_atas')||0)%A.length; localStorage.setItem('mr_atas',n+1) }catch(_){} document.getElementById('mrAtasS').textContent=A[n];
+  a.onclick=function(e){ e.preventDefault(); var s=0, h=document.getElementById('tempahH'), ke=function(b){ if(!s) h.scrollIntoView({block:'start',behavior:b}) };
+    ke('auto'); ['touchstart','wheel'].forEach(function(x){ addEventListener(x,function(){ s=1 },{once:true,passive:true}) }); setTimeout(ke,500,'auto'); setTimeout(ke,1500,'auto') }; })();</script>
 <div id="cHome"></div>
 <div id="slCard"></div><div id="proGrid" style="margin:12px 16px 0"><a href="customer-shop.html">Kedai</a> · <a href="pembimbing.html">Affiliate</a> · <a href="bank.html?as=customer">Maklumat Bank</a> · <a href="customer-rewards.html">Rewards</a></div>
 <div id="cNear"></div>
