@@ -112,9 +112,20 @@ const P = '60123456789';
   await T('Bot di luar waktu: lokasi & teks dijawab waktu operasi sekali (3 jam); BATAL tetap berfungsi', async () => {
     await db.ref('wa/s').set(null); NOW = myt(1); SENT.length = 0; const Q = '60198765432';
     expect(await waLoc(Q) === 'tutup' && /7 pagi – 7 malam/.test(last()), last());
-    const n = SENT.length; expect(await wa(Q, 'hai') === 'tutup' && SENT.length === n);   // tidak diulang dalam 3 jam
+    const n = SENT.length; expect(await wa(Q, 'hai') === 'tutup' && SENT.length === n);   // tidak diulang dalam 15 minit
     expect(!(await db.ref('wa/q').orderByChild('phone').equalTo(Q).once('value')).exists());
     expect(String(await wa(Q, 'batal')).startsWith('batal-'));
+  });
+  await T('Malam: soalan lazim & pendaftaran dijawab, aduan dapat bantuan & masuk Peti Masuk, tiada spam, tiada tempahan', async () => {
+    await db.ref('wa/s').set(null); NOW = myt(22); SENT.length = 0; const M = '60177000111', N2 = '60177000222';
+    expect(await wa(M, 'nak jadi rider') === 'tutup' && SENT.length === 1 && /rider/i.test(last()) && !/sedang berehat, tempahan/.test(last()), last());
+    await wa(M, 'nak jadi rider'); expect(SENT.length === 1, 'soalan sama berulang');
+    await wa(M, 'berapa caj?'); expect(SENT.length === 2 && /7 pagi – 7 malam/.test(last()) && /Caj/.test(last()), last());
+    await wa(M, 'hai'); expect(SENT.length === 3 && /7 pagi – 7 malam/.test(last()), last()); await wa(M, 'hello'); expect(SENT.length === 3, 'spam');
+    NOW += 16 * 60e3; await wa(M, 'hai'); expect(SENT.length === 4, 'selepas 15 minit dijawab semula');
+    expect(SENT.every((x) => !x.text || x.text.body.length < 1500) && !(await db.ref('wa/q').orderByChild('phone').equalTo(M).once('value')).exists(), 'tiada entri');
+    const n = SENT.length; await wa(N2, 'saya nak buat aduan'); expect(SENT.length > n, 'aduan dijawab');
+    expect(Object.values((await db.ref('wa/q').orderByChild('phone').equalTo(N2).once('value')).val() || {}).filter((q) => q.ho).length === 1, 'Peti Masuk');
   });
   await T('Mesej batal auto kepada WhatsApp pelanggan jelas (tiada Rider 30 minit, tiada bayaran)', async () => {
     NOW = myt(13); SENT.length = 0; const sid = WA.sidOf('60111222333');

@@ -250,7 +250,7 @@
       ['SOLUTION', sol4 + ', ' + vm.action, s.sol, 'solution'],
       ['CALL TO ACTION', 'direct-to-camera invitation with a smartphone, friendly and confident', s.cta, 'cta']].map(function (x, i) {
       return head4 + 'Clip ' + (i + 1) + ' of 4 — ' + x[0] + ': ' + x[1] + '.\n' + actedLine(x[3], x[2]) + rules
-        + (o.gambar && i >= 2 ? '\nUse my uploaded product photo as the exact reference for the product\\'s look.' : ''); });
+        + (o.gambar && i >= 2 ? '\nUse my uploaded product photo as the exact reference for the product\'s look.' : ''); });
     return { s: s, prompt: prompt, p1: p1, p2: p2, p4: P4, skrip: skrip, kap: kap, visual: vm, acting: ACTING };
   }
 

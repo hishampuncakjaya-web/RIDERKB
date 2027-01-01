@@ -219,9 +219,20 @@ module.exports = (db, deps) => {
       await ref.set(s);
     };
     const nota = async (id, txt) => db.ref('wa/q/' + id).transaction((q) => { if (!q) return q; q.n = clean((q.n ? q.n + ' | ' : '') + txt, 600); if (/online|fpx|transfer|bank/i.test(txt)) q.pay = 'online'; else if (/tunai|cash/i.test(txt)) q.pay = 'tunai'; if (HANDOFF.test(txt)) q.ho = true; q.at2 = t; return q; });
-    /* 🕖 Di luar waktu operasi: maklumkan sekali setiap 3 jam, tiada tempahan dimulakan */
+    /* 🌙 Waktu rehat: pelanggan tidak dibiarkan senyap. Soalan lazim & pendaftaran tetap dijawab, aduan diberi nombor pemilik; tiada tempahan dimulakan.
+       Elak spam: soalan sama 2 minit sekali, peringatan umum 15 minit sekali. */
+    const malam = async (label) => {
+      const body = m.type === 'text' && m.text ? String(m.text.body || '') : '', ho = HANDOFF.test(body), n = ho ? -2 : NIAT.findIndex((x) => x[0].test(body));
+      const kunci = ho ? 'ho' : n >= 0 ? 'n' + n : 'umum', jeda = kunci === 'umum' ? 15 * 60e3 : 120e3;
+      const g = await db.ref('wa/malam/' + sid + '/' + kunci).transaction((v) => (v && t - v < jeda ? undefined : t)); if (!g.committed) return;
+      if (ho) { await db.ref('wa/q').push().set({ sid, phone: waId, name, n: clean(body, 600), at: t, st: 'baru', teks: true, ho: true }); await amaran('Mesej waktu rehat daripada ' + (name || 'customer') + ': "' + clean(body, 200) + '". Sila semak WhatsApp.'); return send(waId, await hoTxt()); }
+      const buka = 'Tempahan dibuka semula dalam waktu operasi (' + label + ') 🤍';
+      return send(waId, n >= 0 ? muat([jawabNiat(n), NIAT[n][2] === 'daftar' || NIAT[n][2] === 'tk' ? '' : buka], NIAT[n][1]) : sapa(body, name) + '\n' + SU('tutup', op.tutupMsg(label), 'Sementara itu, BOSS boleh lihat kedai & menu dahulu 👉 ' + base + 'customer-shop.html'));
+    };
+    /* 🕖 Di luar waktu operasi: maklumkan (mod dengar/lokasi: sekali setiap 3 jam), tiada tempahan dimulakan */
     const tutup = async () => {
       const os = op ? await op.status() : { buka: true }; if (os.buka) return false;
+      if (mode === 'balas') { await malam(os.label); return true; }
       const g = await db.ref('wa/tutup/' + sid).transaction((v) => (v && t - v < 3 * 3600e3 ? undefined : t));
       if (g.committed && mode !== 'dengar') await send(waId, sapa('', name) + '\n' + SU('tutup', op.tutupMsg(os.label), 'Mesej BOSS sudah kami terima. Hubungi kami semula dalam waktu operasi ya 😊'));
       return true;
