@@ -1,4 +1,4 @@
-/* 📦 MYRIDERKU — Pos ke Negeri Lain (suis posVendor). Vendor pos sendiri guna akaun kurier (cth. EasyParcel).
+/* 📦 MYRIDERKU — Pos ke Negeri Lain (suis posVendor). Vendor pos sendiri guna akaun kurier.
    Paparan sahaja: caj pos & pengesahan dikira di PELAYAN (kedaiPos / createMarketplaceOrder). Tiada harga tekaan di sini.
    Corak: Hook → Problem → Agitate → Relatable → Solution → CTA, nada kasih sayang. */
 (function () {
@@ -90,7 +90,7 @@
     if (dv && !p.dv) h += '<div class="mp-mut" style="margin-top:10px">Atau pos sendiri dan isi No. Jejak:</div>';
     if (p.dv) { /* No. Jejak diisi sendiri oleh Delyva */ }
     else if (o.status === 'siap') h += '<div class="mp-row" style="margin-top:8px"><select data-mpk="' + esc(id) + '">' + KUR.map(function (k) { return '<option' + (p.kurier === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select><input data-mpa="' + esc(id) + '" placeholder="No. Jejak" value="' + esc(p.awb || '') + '" maxlength="30"></div><button type="button" class="btn full" data-mph="' + esc(id) + '" style="margin-top:8px">' + (p.awb ? '💾 Kemas kini No. Jejak' : '📮 Sudah pos — simpan No. Jejak') + '</button>';
-    else if (o.status === 'diterima' || o.status === 'baru') h += '<div class="mp-mut" style="margin-top:6px">Sahkan item dan tanda <b>Siap</b>, kemudian pos guna akaun kurier anda (cth. EasyParcel) dan masukkan No. Jejak di sini.</div>';
+    else if (o.status === 'diterima' || o.status === 'baru') h += '<div class="mp-mut" style="margin-top:6px">Sahkan item dan tanda <b>Siap</b>, kemudian pos guna akaun kurier anda dan masukkan No. Jejak di sini.</div>';
     return h + '</div>';
   }
   document.addEventListener('click', function (e) {
@@ -107,7 +107,7 @@
       var d = r && r.data; if (!d || !d.enabled) { el.innerHTML = ''; return; }
       var p = d.pos || {};
       el.innerHTML = '<details class="card mp-box"' + (p.on ? '' : '') + '><summary style="cursor:pointer;font-weight:800">📦 Pos ke Negeri Lain ' + (p.on ? '<span style="color:#067647">· AKTIF</span>' : '') + '</summary>' +
-        '<div class="mp-mut" style="margin-top:6px">Ada pelanggan di negeri lain yang rindu produk anda? Tanpa pos, mereka terpaksa cari kedai lain dan anda terlepas jualan. Ramai peniaga kecil pun begitu 🤍 Kini anda boleh pos sendiri guna akaun kurier anda (cth. EasyParcel), dan caj pos yang anda tetapkan dibayar oleh pelanggan, 100% untuk anda.</div>' +
+        '<div class="mp-mut" style="margin-top:6px">Ada pelanggan di negeri lain yang rindu produk anda? Tanpa pos, mereka terpaksa cari kedai lain dan anda terlepas jualan. Ramai peniaga kecil pun begitu 🤍 Kini anda boleh pos sendiri guna akaun kurier anda, dan caj pos yang anda tetapkan dibayar oleh pelanggan, 100% untuk anda.</div>' +
         '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mpOn" style="width:22px;height:22px"' + (p.on ? ' checked' : '') + '> Buka pos untuk kedai saya</label>' +
         '<div class="mp-row"><div><label>Caj pos Semenanjung (RM)</label><input id="mpSm" inputmode="decimal" placeholder="Kosong = tidak hantar" value="' + (p.sm != null ? p.sm : '') + '"></div><div><label>Sabah / Sarawak / Labuan (RM)</label><input id="mpSs" inputmode="decimal" placeholder="Kosong = tidak hantar" value="' + (p.ss != null ? p.ss : '') + '"></div></div>' +
         '<div class="mp-mut" style="margin-top:6px">Tip: semak harga sebenar di akaun kurier anda dahulu, kemudian tetapkan caj yang menampung bungkusan biasa kedai anda.</div>' +

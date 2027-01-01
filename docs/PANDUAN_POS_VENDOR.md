@@ -5,7 +5,7 @@ Tanpa pos, mereka terpaksa mencari kedai lain dan anda terlepas jualan. Ramai pe
 Kini kedai anda boleh mengepos terus kepada pelanggan, dan caj pos yang anda tetapkan dibayar oleh pelanggan, 100% untuk anda.
 
 ## Sekali sahaja: sediakan
-1. Daftar akaun kurier anda sendiri secara percuma, contohnya EasyParcel atau Delyva. Pilih yang paling murah untuk anda.
+1. Daftar akaun kurier anda sendiri. Jika sambungan Delyva sudah dibuka oleh MYRIDERKU, lihat bahagian Delyva di bawah.
 2. Semak harga sebenar untuk bungkusan biasa kedai anda, ke Semenanjung dan ke Sabah/Sarawak.
 3. Dalam app Vendor, buka **📦 Pos ke Negeri Lain**, tandakan **Buka pos untuk kedai saya**, isi caj pos, kemudian tekan **Simpan**.
    - Biarkan kosong untuk kawasan yang anda tidak mahu hantar.
