@@ -1,0 +1,51 @@
+/* Ujian: mesej pelanggan WhatsApp tidak menemui jalan buntu (wabot.js) — Firebase Emulator sahaja, Meta API distub.
+   Jalankan: FIREBASE_DATABASE_EMULATOR_HOST=127.0.0.1:9000 node tests/wabot-buntu.test.js */
+'use strict';
+const PROJECT = 'demo-myriderku', DBHOST = process.env.FIREBASE_DATABASE_EMULATOR_HOST || '127.0.0.1:9000';
+const admin = require('firebase-admin'); admin.initializeApp({ projectId: PROJECT, databaseURL: `http://${DBHOST}?ns=${PROJECT}` });
+const db = admin.database(), crypto = require('crypto');
+let SENT = [], BUKA = true, NOW = Date.parse('2027-01-05T04:00:00Z'), n = 0, ROSAK = false;
+const env = { WA_APP_SECRET: 's', WA_VERIFY_TOKEN: 'v', WA_ACCESS_TOKEN: 't', WA_PHONE_NUMBER_ID: '1' }, ADM = '60111111111';
+const M = require('../wabot.js')(db, { env, now: () => NOW, isAdmin: () => true, feat: { isOn: async (k) => k === 'waBot' || k === 'waPlus' },
+  operasi: { status: async () => { if (ROSAK) throw new Error('ujian'); return { buka: BUKA, label: '7:00 pagi – 7:00 malam' }; }, tutupMsg: (l) => 'Kami berehat (' + l + ').', sapuMalas: async () => {}, batal: async () => 'ok', riderOnline: async () => 1 },
+  fetch: async (u, o) => { const b = JSON.parse(o.body); SENT.push({ to: b.to, t: b.interactive ? b.interactive.body.text : b.text.body }); return { ok: true, status: 200, json: async () => ({}) }; } });
+const R = []; const ok = (c, m) => { if (!c) throw new Error(m || 'gagal'); };
+const T = async (nm, f) => { await db.ref().set(null); await db.ref('settings/waBot').set({ mode: 'balas', adm: ADM }); await db.ref('wa/last/' + M.sidOf(ADM)).set(NOW); BUKA = true; ROSAK = false; SENT = []; try { await f(); R.push(1); console.log('PASS ', nm); } catch (e) { R.push(0); console.log('FAIL ', nm, '—', String(e.message).slice(0, 300)); } };
+const P = '60123456789', teks = (b) => ({ type: 'text', text: { body: b } });
+const hantar = async (m, jarak) => { NOW += jarak || 5000; const k = SENT.length; await M.handle(Object.assign({ from: P, id: 'w' + (++n) }, m), { profile: { name: 'Ujian' } }); const b = SENT.slice(k); return { cust: b.filter((x) => x.to === P).map((x) => x.t).join('\n'), adm: b.filter((x) => x.to === ADM).map((x) => x.t).join('\n'), n: b.filter((x) => x.to === P).length }; };
+const peti = async () => Object.values((await db.ref('wa/q').once('value')).val() || {});
+(async () => {
+  await T('Mesej suara dijawab, direkod dan Admin dimaklumkan', async () => { const r = await hantar({ type: 'audio', audio: { id: 'a1', mime_type: 'audio/ogg' } }); ok(r.cust, 'tiada jawapan'); ok(r.adm, 'Admin tidak tahu'); ok((await peti()).some((q) => q.ho && q.med), 'tiada rekod'); });
+  await T('Video & kenalan dijawab; reaksi emoji tidak mengganggu', async () => { ok((await hantar({ type: 'video', video: { id: 'v' } })).cust); ok(!(await hantar({ type: 'reaction', reaction: { emoji: '👍' } })).cust); });
+  await T('Aduan pada mesej KEDUA memaklumkan Admin', async () => { await hantar(teks('hai')); const r = await hantar(teks('saya nak buat aduan')); ok(r.cust); ok(r.adm, 'Admin tidak tahu'); });
+  await T('"Rider belum sampai" bukan dijawab dengan iklan tempahan', async () => { await hantar(teks('hai')); const r = await hantar(teks('kenapa rider belum sampai lagi')); ok(r.adm, 'Admin tidak tahu'); ok(!/Selepas BOSS tekan Sahkan/.test(r.cust), r.cust); });
+  await T('Masalah dengan pesanan aktif → pautan jejak pesanan itu', async () => { await db.ref('orders/O1').set({ status: 'baru', ref: 'RKB-1' }); await db.ref('wa/os/' + M.sidOf(P)).set('O1'); const r = await hantar(teks('order saya lambat sangat')); ok(/customer-track\.html\?id=O1/.test(r.cust), r.cust); ok(r.adm); });
+  await T('Nak makan → pautan kedai', async () => { const r = await hantar(teks('nak order nasi ayam')); ok(/customer-shop\.html/.test(r.cust), r.cust); });
+  await T('Sapaan pertama memberi jalan tempah tanpa perlu kongsi lokasi', async () => { const r = await hantar(teks('hai')); ok(/customer\.html/.test(r.cust), r.cust); });
+  await T('Waktu operasi dijawab dengan waktu sebenar', async () => { const r = await hantar(teks('pukul berapa buka')); ok(/7:00 pagi/.test(r.cust), r.cust); });
+  await T('Bot tak faham dua kali → serah kepada Admin, sekali sahaja', async () => { await hantar(teks('hai')); await hantar(teks('xyz satu')); const r = await hantar(teks('xyz dua')); ok(r.cust && r.adm, JSON.stringify(r)); const r2 = await hantar(teks('xyz tiga')); ok(!r2.adm, 'Admin diganggu berulang'); });
+  await T('Admin tidak dibanjiri: aduan berulang dalam 10 minit = satu amaran', async () => { let a = 0; for (const x of ['barang rosak', 'salah barang', 'refund']) if ((await hantar(teks(x))).adm) a++; ok(a === 1, 'amaran=' + a); ok((await peti()).some((q) => /barang rosak/.test(q.n) && /refund/.test(q.n)), 'butiran hilang'); });
+  await T('Waktu malam: suara & masalah tetap direkod, dijawab, Admin tahu', async () => { BUKA = false; const r = await hantar({ type: 'audio', audio: { id: 'a2' } }); ok(r.cust && r.adm, JSON.stringify(r)); NOW += 11 * 60e3; const k = await hantar(teks('duit saya belum pulang')); ok(k.cust && k.adm, JSON.stringify(k)); });
+  await T('Mod LOKASI/DENGAR: bot diam tetapi Admin tetap tahu aduan', async () => { await db.ref('settings/waBot/mode').set('dengar'); const r = await hantar(teks('saya kena tipu')); ok(!r.cust); ok(r.adm); });
+  await T('Ralat pelayan: pelanggan tetap dijawab & mesej direkod', async () => { ROSAK = true; const body = { entry: [{ changes: [{ value: { contacts: [], messages: [Object.assign({ from: P, id: 'rosak1' }, teks('hai'))] } }] }] }, raw = Buffer.from(JSON.stringify(body)); let code; const err = console.error; console.error = () => {}; await M.hook({ method: 'POST', headers: { 'x-hub-signature-256': 'sha256=' + crypto.createHmac('sha256', 's').update(raw).digest('hex') }, rawBody: raw }, { status(c) { code = c; return this; }, send() { return this; } }); console.error = err; ok(code === 200); ok(SENT.some((x) => x.to === P), 'pelanggan senyap'); ok((await peti()).some((q) => /hai/.test(q.n)), 'mesej hilang'); });
+  await T('Soalan biasa tidak tersalah jadi aduan', async () => { for (const x of ['berapa lama sampai', 'macam mana nak tempah', 'nak jadi rider', 'terima kasih', 'boleh hantar barang ke pejabat?']) { await db.ref('wa').set(null); await db.ref('wa/last/' + M.sidOf(ADM)).set(NOW); const r = await hantar(teks(x)); ok(r.cust, x + ': senyap'); ok(!r.adm, x + ': ' + r.adm); } });
+  await T('PERJALANAN PENUH: hai → ambil → hantar → pautan → tempah → Rider → selesai → tempah lagi', async () => {
+    const sid = M.sidOf(P), loc = (a, b) => ({ type: 'location', location: { latitude: a, longitude: b } });
+    const ubah = async (a) => { const b = (await db.ref('orders/PJ').once('value')).val(), c = Object.assign({}, b, a); await db.ref('orders/PJ').set(c); NOW += 60e3; const k = SENT.length; await M.onOrder('PJ', b, c); return SENT.slice(k).filter((x) => x.to === P).map((x) => x.t).join('\n'); };
+    let r = await hantar(teks('hai')); ok(/Hantar lokasi/.test(r.cust), '1 sapaan');
+    r = await hantar(loc(6.12, 102.23)); ok(/DIHANTAR/.test(r.cust), '2 ambil');
+    r = await hantar(loc(6.13, 102.25)); const u = /https:\S+customer\.html\?\S+/.exec(r.cust); ok(u, '3 pautan'); const w = new URL(u[0]).searchParams.get('w'); ok(w, '3 w');
+    r = await hantar(teks('2 nasi ayam')); ok((await peti()).some((q) => /2 nasi ayam/.test(q.n)), '4 nota');
+    await db.ref('orders/PJ').set({ status: 'baru', ref: 'RKB-9', customerUid: 'C1' }); NOW += 60e3;
+    ok((await M.sambung({ auth: { uid: 'C1' }, data: { orderId: 'PJ', w } })).ok, '5 sambung'); ok(!(await M.sambung({ auth: { uid: 'LAIN' }, data: { orderId: 'PJ', w } })).ok, '5 orang lain');
+    r = await hantar(teks('bila rider sampai')); ok(/mencarikan Rider/.test(r.cust) && /id=PJ/.test(r.cust) && !/Hantar lokasi/.test(r.cust), '6 ' + r.cust);
+    ok(/Rider/.test(await ubah({ status: 'diterima' })), '7 diterima'); ok(/tiba/.test(await ubah({ arrivedAt: 1 })), '8 tiba'); ok(await ubah({ status: 'diambil' }), '9 diambil');
+    r = await hantar(teks('status')); ok(/sedang dihantar/.test(r.cust), '10 ' + r.cust);
+    r = await hantar(teks('tolong letak di pondok pengawal')); ok(r.cust && r.adm, '11 arahan semasa penghantaran'); ok(!(await hantar(teks('ok'))).cust, '12 ok');
+    const akhir = await ubah({ status: 'selesai' }); ok(/penilaian/.test(akhir), '13 selesai'); ok(!/🤲|insya|alhamdulillah|rezeki/i.test(akhir), '13 agama');
+    NOW += 3600e3; r = await hantar(teks('nak hantar barang')); ok(/Hantar lokasi/.test(r.cust), '14 tempah lagi: ' + r.cust);
+  });
+  await T('Tempah terus dalam app dari sapaan → status tetap sampai ke WhatsApp', async () => { const r = await hantar(teks('hai')), u = /https:\S+customer\.html\?\S+/.exec(r.cust); const w = new URL(u[0]).searchParams.get('w'); ok(w, u[0]); await db.ref('orders/A1').set({ status: 'baru', customerUid: 'C2' }); ok((await M.sambung({ auth: { uid: 'C2' }, data: { orderId: 'A1', w } })).ok); const k = SENT.length; await M.onOrder('A1', { status: 'baru' }, { status: 'diterima' }); ok(SENT.slice(k).some((x) => x.to === P)); });
+  await T('Batal selepas tempah → disahkan kepada pelanggan', async () => { await db.ref('orders/B1').set({ status: 'baru', ref: 'B' }); await db.ref('wa/os/' + M.sidOf(P)).set('B1'); ok(/dibatalkan/.test((await hantar(teks('batal'))).cust)); });
+  await db.ref().set(null); console.log('JUMLAH: ' + R.filter(Boolean).length + '/' + R.length + ' PASS'); process.exit(R.every(Boolean) ? 0 : 1);
+})();

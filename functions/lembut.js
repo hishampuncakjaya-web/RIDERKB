@@ -12,7 +12,7 @@ const P = {
     ['📦 Dalam perjalanan ke anda', 'Barang sudah diambil. Sekejap lagi sampai 🤍'],
     ['📦 Hampir sampai!', 'Rider sedang menghantar pesanan anda. Terima kasih kerana menunggu 🤍']],
   r_selesai: [['✅ Pesanan selesai', 'Terima kasih kerana bersama MYRIDERKU 🤍 Sudi nilai Rider anda?'],
-    ['✅ Selamat sampai!', 'Semoga urusan anda dipermudahkan 🤲 Penilaian anda sangat bermakna untuk Rider.'],
+    ['✅ Selamat sampai!', 'Semoga urusan anda dipermudahkan 🤍 Penilaian anda sangat bermakna untuk Rider.'],
     ['✅ Siap, terima kasih!', 'Setiap pesanan anda menyokong Rider tempatan 🤍 Nilai perjalanan ini?']],
   r_batal: [['🚫 Pesanan dibatalkan', 'Pesanan anda telah dibatalkan. Maaf atas kesulitan 🙏 Kami sedia membantu bila-bila masa.'],
     ['🚫 Pesanan dibatalkan', 'Maaf, pesanan ini tidak dapat diteruskan 🙏 Tiada apa yang hilang, cuba lagi bila anda bersedia.']],
