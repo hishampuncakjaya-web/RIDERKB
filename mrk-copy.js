@@ -245,7 +245,7 @@
   }
   /* Hero laman utama mengikut situasi (tiada sejarah: sentiasa sepadan dengan masa semasa, berubah setiap lawatan). */
   var HERO = [
-    ['Lapar tengah hari?', 'Kedai tempatan hantar ke pintu.', 'tghari'], ['Minum petang tanpa keluar rumah.', 'Kuih & kopi dari kedai berdekatan.', 'petang'], ['Lapar malam-malam?', 'Masih ada kedai berdekatan yang buka.', 'malam'],
+    ['Lapar tengah hari?', 'Kedai tempatan hantar ke pintu.', 'tghari'], ['Minum petang tanpa keluar rumah.', 'Kuih & kopi dari kedai berdekatan.', 'petang'], ['Esok nak makan apa?', 'Tengok menu malam ini, pesan mulai 7 pagi.', 'malam'], ['Esok nak makan apa?', 'Tengok menu sekarang, pesan mulai 7 pagi.', 'lewat'],
     ['Sarapan belum sempat?', 'Pesan dari kedai pagi berhampiran.', 'pagi'], ['Jumaat yang ceria.', 'Belanja keluarga dari kedai tempatan.', 'jumaat'], ['Hujung minggu, rehat saja.', 'Biar rider tempatan yang hantar.', 'hujung'],
     ['Juadah berbuka, tanpa bersesak.', 'Pra-pesan dari bazar & kedai berdekatan.', 'berbuka'], ['Pesan dari kedai tempatan.', 'Dihantar rider tempatan.']];
   function hero() {

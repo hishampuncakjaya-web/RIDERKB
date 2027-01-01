@@ -72,7 +72,7 @@
   /* Hero English: Hook → Masalah → Penyelesaian → CTA, ikut situasi MYT (tag daripada MRKCopy.sit). */
   var HERO = [
     ['Lunchtime hunger?', 'Local shops deliver to your door.', 'tghari'], ['Afternoon tea, without leaving home.', 'Snacks & coffee from nearby shops.', 'petang'],
-    ['Late-night cravings?', 'Some nearby shops are still open.', 'malam'], ['No time for breakfast?', 'Order from a morning shop nearby.', 'pagi'],
+    ['What shall we eat tomorrow?', 'Browse menus tonight, order from 7 am.', 'malam'], ['What shall we eat tomorrow?', 'Browse menus now, order from 7 am.', 'lewat'], ['No time for breakfast?', 'Order from a morning shop nearby.', 'pagi'],
     ['Blessed Friday.', 'Treat your family from local shops.', 'jumaat'], ['Weekend? Just relax.', 'Let a local rider do the delivery.', 'hujung'],
     ['Iftar treats, without the crowds.', 'Pre-order from the bazaar & nearby shops.', 'berbuka'], ['Order from local shops.', 'Delivered by local riders.']];
   var LEAD = ['Going out to buy things costs time, fuel and parking — sometimes the shop is closed when you arrive. We have all been there. On MYRIDERKU, pick a nearby shop, pay, and track your rider live.',

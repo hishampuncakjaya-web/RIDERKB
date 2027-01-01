@@ -7,7 +7,7 @@ const D = 'https://myriderku.com/', e = (s) => String(s).replace(/&/g, '&amp;').
 const UMUM = [['Adakah MYRIDERKU beroperasi di kawasan saya?', 'MYRIDERKU dibina untuk seluruh Malaysia, dan pejabat kami di Kota Bharu, Kelantan. Rider dan kedai bergantung pada siapa yang telah menyertai di kawasan anda. Buka app untuk melihat yang berdekatan.'],
   ['Pukul berapa MYRIDERKU beroperasi?', 'Setiap hari, 7 pagi hingga 7 malam.']];
 const P = [
-  { f: 'runner.html', l: 'ms', img: 'home-r.jpg', alt: 'Rider MYRIDERKU bersedia menghantar barang', nama: 'Runner & hantar barang', servis: 'Khidmat runner dan penghantaran barang',
+  { f: 'runner.html', l: 'ms', img: 'home-r.jpg?v=2', alt: 'Rider MYRIDERKU bersedia menghantar barang', nama: 'Runner & hantar barang', servis: 'Khidmat runner dan penghantaran barang',
     t: 'Runner Kota Bharu & Seluruh Malaysia: Hantar Barang | MYRIDERKU',
     d: 'Cari runner di Kota Bharu atau kawasan anda? Hantar barang dan dokumen dengan rider tempatan. Lihat harga sebelum sahkan, bayar tunai atau online, dan jejak sampai.',
     h: 'Barang perlu sampai hari ini, tetapi anda tak sempat keluar?',
@@ -26,7 +26,7 @@ const P = [
     bh: 'Mengapa pesan dari kedai tempatan?', b: ['Masakan yang anda sudah kenal rasanya', 'Wang anda kembali kepada jiran sendiri', 'Rider menerima 100% tip anda', 'Bantuan dalam Bahasa Melayu melalui WhatsApp'],
     cta: 'Lihat kedai berdekatan', u: 'customer-shop.html',
     q: [['Perlu muat turun dari Play Store?', 'Tidak perlu. MYRIDERKU dibuka terus dalam Chrome dan boleh dipasang ke skrin utama telefon anda.'], ['Bagaimana jika kedai kegemaran saya belum ada?', 'Anda boleh menjemput kedai itu melalui app. Pendaftaran peniaga adalah percuma.'], ['Boleh bayar tunai?', 'Boleh. Tunai dibayar kepada Rider selepas pesanan sampai, mengikut jumlah dalam app.']] },
-  { f: 'kerja-rider.html', l: 'ms', img: 'home-r.jpg', alt: 'Rider tempatan MYRIDERKU', nama: 'Kerja rider', servis: 'Peluang menjadi Rider tempatan',
+  { f: 'kerja-rider.html', l: 'ms', img: 'home-r.jpg?v=2', alt: 'Rider tempatan MYRIDERKU', nama: 'Kerja rider', servis: 'Peluang menjadi Rider tempatan',
     t: 'Kerja Rider: Daftar Percuma, Masa Sendiri | MYRIDERKU',
     d: 'Cari kerja rider dengan masa sendiri? Daftar sebagai Rider MYRIDERKU secara percuma. Lihat syarat, dokumen yang diperlukan dan langkah sehingga akaun diaktifkan.',
     h: 'Cari kerja rider yang ikut masa anda sendiri?',
@@ -84,7 +84,7 @@ for (const p of P) {
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <link rel="stylesheet" href="mrk-fon.css?v=1"><style>${CSS}</style><script src="mrk-kongsi.js?v=1" defer></script></head><body>
 <header class="w top"><b><a href="./">MY<i>RIDER</i>KU</a></b><a href="${p.u}">${en ? 'Open app' : 'Buka app'}</a></header>
-<main><div class="hero"><div class="w"><img src="${p.img}" alt="${e(p.alt)}" width="${{ 'home-r.jpg': 660, 'home-c.jpg': 580, 'home-v.jpg': 600 }[p.img]}" height="492" fetchpriority="high"><div><p class="cr"><a href="./">MYRIDERKU</a> › ${e(p.nama)}</p><h1>${e(p.h)}</h1><p class="kis">${e(p.k)}</p><a class="btn" href="${p.u}">${e(p.cta)}</a></div></div></div>
+<main><div class="hero"><div class="w"><img src="${p.img}" alt="${e(p.alt)}" width="${{ 'home-r.jpg?v=2': 660, 'home-c.jpg': 580, 'home-v.jpg': 600 }[p.img]}" height="492" fetchpriority="high"><div><p class="cr"><a href="./">MYRIDERKU</a> › ${e(p.nama)}</p><h1>${e(p.h)}</h1><p class="kis">${e(p.k)}</p><a class="btn" href="${p.u}">${e(p.cta)}</a></div></div></div>
 <section class="w"><h2>${e(p.sh)}</h2><ol${p.s.length === 3 ? ' class="t3"' : ''}>${p.s.map(([a, b]) => `<li><div><b>${e(a)}</b><span>${e(b)}</span></div></li>`).join('')}</ol></section>
 <section class="tone"><div class="w"><h2>${e(p.bh)}</h2><ul>${p.b.map((x) => `<li>${e(x)}</li>`).join('')}</ul></div></section>
 ${p.x ? `<section class="w"><h2>${e(p.xh)}</h2><div class="tip">${p.x.map(([a, b]) => `<div><h3>${e(a)}</h3><p>${e(b)}</p></div>`).join('')}</div></section>\n` : ''}<section class="${p.x ? 'tone' : 'w'}">${p.x ? '<div class="w">' : ''}<h2>${en ? 'Questions people ask' : 'Soalan yang sering ditanya'}</h2>${q.map(([n, a]) => `<details><summary>${e(n)}</summary><p>${e(a)}</p></details>`).join('')}${p.x ? '</div>' : ''}</section>
