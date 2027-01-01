@@ -17,6 +17,14 @@ Kini kedai anda boleh mengepos terus kepada pelanggan, dan caj pos yang anda tet
 4. Pilih kurier, masukkan **No. Jejak**, kemudian tekan **📮 Sudah pos — simpan No. Jejak**. Pelanggan terus dapat notifikasi.
 5. Pesanan selesai apabila pelanggan tekan **Diterima**, atau automatik 7 hari selepas dipos. Bayaran barang dan caj pos kemudian masuk ke wallet kedai.
 
+## Lebih mudah: sambung Delyva (apabila dibuka oleh MYRIDERKU)
+1. Daftar di portal Delyva, tambah kredit, dan salin **kunci API** anda.
+2. Dalam app Vendor, buka kad **🚚 Delyva**, tampal kunci dan isi alamat tempat kurier mengambil bungkusan. Jangan hantar kunci ini melalui chat.
+3. Selepas pesanan pos ditanda **Siap**, isi berat, tekan **Banding harga kurier**, pilih kurier dan tekan **Tempah**.
+4. Muat turun label, tampal pada bungkusan, dan serahkan kepada kurier. No. Jejak dan status masuk sendiri.
+
+Kos kurier ditolak daripada kredit Delyva kedai anda, bukan daripada wallet MYRIDERKU. Jika Delyva tidak disambung, cara biasa di atas kekal boleh digunakan.
+
 ## Perlu tahu
 - Pos dibayar **online sahaja**. Tiada tunai.
 - Jika berat sebenar lebih daripada yang anda jangka, kos tambahan kurier ditanggung oleh kedai. Tetapkan caj pos yang mencukupi.

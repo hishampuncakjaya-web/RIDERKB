@@ -29,7 +29,7 @@
       '<label>Telefon penerima</label><input id="mpT" type="tel" maxlength="20" value="' + esc(o.ph || '') + '">' +
       '<label>Alamat pos penuh</label><input id="mpA" maxlength="250" placeholder="No rumah, jalan, taman, bandar">' +
       '<div class="mp-row"><div><label>Poskod</label><input id="mpP" inputmode="numeric" maxlength="5" placeholder="43000"></div><div><label>Negeri</label><select id="mpS"></select></div></div>' +
-      '<div class="mp-mut" style="margin-top:8px">💳 Pos dibayar online sahaja. Selepas bungkusan sampai, tekan <b>Diterima</b>. Jika anda terlupa, pesanan selesai sendiri 7 hari selepas dipos.</div>';
+      '<div class="mp-mut" style="margin-top:8px">🔒 Nama, telefon dan alamat ini dikongsi dengan kedai dan kurier untuk penghantaran sahaja.<br>💳 Pos dibayar online sahaja. Selepas bungkusan sampai, tekan <b>Diterima</b>. Jika anda terlupa, pesanan selesai sendiri 7 hari selepas dipos.</div>';
     var addrBox = document.getElementById('addrBox'); (addrBox ? addrBox.parentNode : modeEl.parentNode).insertBefore(box, addrBox ? addrBox.nextSibling : null);
     var z = document.getElementById('mpZ'), st = document.getElementById('mpS');
     var fillNeg = function () { st.innerHTML = NEG[z.value].map(function (n) { return '<option>' + n + '</option>'; }).join(''); upd(); };
@@ -57,17 +57,20 @@
   }
 
   /* ---------- Pelanggan: kad pesanan pos ---------- */
+  var SEMAK = {};
   function orderView(el, o, v, id) {
     if (!el || !o || !o.pos) return; addCss();
     var p = o.pos, big = document.querySelector('#view .big, .card .big');
     if (o.status === 'siap' && big) big.textContent = p.dipos ? '📦 Sudah dipos — dalam perjalanan' : '📦 Kedai sedang mengepos';
     var h = '<div class="card mp-box" style="margin-top:8px"><b>📦 Pos ke ' + esc(p.negeri) + '</b><div class="mp-mut">' + esc(p.nama) + ' · ' + esc(p.alamat) + ', ' + esc(p.poskod) + '</div>' +
       '<div class="row" style="margin-top:6px"><span>Caj pos (termasuk dalam jumlah)</span><span>' + rm(p.rm) + '</span></div>';
+    if (p.dv) h += '<div style="margin-top:8px;font-weight:700">🚚 ' + esc(p.dv.txt) + '</div>';
     if (p.awb) h += '<div style="margin-top:8px;font-weight:700">' + esc(p.kurier) + '</div><div class="mp-awb"><span>' + esc(p.awb) + '</span><button type="button" class="btn gry sm" id="mpCp">📋 Salin</button></div><div class="mp-mut">Salin No. Jejak dan semak di laman atau app kurier ' + esc(p.kurier) + '.</div>';
     else if (o.status !== 'selesai') h += '<div class="mp-mut" style="margin-top:6px">Kedai akan mengepos dan memasukkan No. Jejak di sini. Anda akan dapat notifikasi 🤍</div>';
     if (p.dipos && o.status === 'siap') h += '<button type="button" class="btn full" id="mpOk" style="margin-top:10px">✅ Bungkusan sudah sampai — Diterima</button>';
     if (o.status === 'selesai') h += '<div class="mp-mut" style="margin-top:6px">✅ Diterima. Terima kasih kerana menyokong peniaga tempatan 🤍</div>';
     el.innerHTML = h + '</div>';
+    if (p.dv && o.status === 'siap' && !SEMAK[id] && V() && V().kedaiDelyva) { SEMAK[id] = 1; V().kedaiDelyva('jejak', { v: v, orderId: id }).catch(function () {}); }   // status terkini; paparan dilukis semula oleh data langsung
     var cp = document.getElementById('mpCp'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(p.awb); cp.textContent = '✅ Disalin'; } catch (_) {} };
     var ok = document.getElementById('mpOk'); if (ok) ok.onclick = function () {
       if (!confirm('Bungkusan sudah sampai dengan baik? Bayaran akan dilepaskan kepada kedai.')) return;
@@ -83,7 +86,10 @@
     var p = o.pos;
     var h = '<div class="mp-box"><b>📦 POS ke ' + esc(p.negeri) + ' · ' + rm(p.rm) + ' untuk kurier</b><div class="mp-mut" style="margin-top:4px">' + esc(p.nama) + ' · ' + esc(p.tel) + '<br>' + esc(p.alamat) + ', ' + esc(p.poskod) + ' ' + esc(p.negeri) + '</div>';
     if (p.awb) h += '<div class="mp-awb"><span>' + esc(p.kurier) + ' · ' + esc(p.awb) + '</span></div><div class="mp-mut">Selesai bila pelanggan tekan Diterima, atau automatik 7 hari selepas dipos.</div>';
-    if (o.status === 'siap') h += '<div class="mp-row" style="margin-top:8px"><select data-mpk="' + esc(id) + '">' + KUR.map(function (k) { return '<option' + (p.kurier === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select><input data-mpa="' + esc(id) + '" placeholder="No. Jejak" value="' + esc(p.awb || '') + '" maxlength="30"></div><button type="button" class="btn full" data-mph="' + esc(id) + '" style="margin-top:8px">' + (p.awb ? '💾 Kemas kini No. Jejak' : '📮 Sudah pos — simpan No. Jejak') + '</button>';
+    var dv = window.MRKDelyva ? MRKDelyva.order(o, id) : ''; h += dv;
+    if (dv && !p.dv) h += '<div class="mp-mut" style="margin-top:10px">Atau pos sendiri dan isi No. Jejak:</div>';
+    if (p.dv) { /* No. Jejak diisi sendiri oleh Delyva */ }
+    else if (o.status === 'siap') h += '<div class="mp-row" style="margin-top:8px"><select data-mpk="' + esc(id) + '">' + KUR.map(function (k) { return '<option' + (p.kurier === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select><input data-mpa="' + esc(id) + '" placeholder="No. Jejak" value="' + esc(p.awb || '') + '" maxlength="30"></div><button type="button" class="btn full" data-mph="' + esc(id) + '" style="margin-top:8px">' + (p.awb ? '💾 Kemas kini No. Jejak' : '📮 Sudah pos — simpan No. Jejak') + '</button>';
     else if (o.status === 'diterima' || o.status === 'baru') h += '<div class="mp-mut" style="margin-top:6px">Sahkan item dan tanda <b>Siap</b>, kemudian pos guna akaun kurier anda (cth. EasyParcel) dan masukkan No. Jejak di sini.</div>';
     return h + '</div>';
   }

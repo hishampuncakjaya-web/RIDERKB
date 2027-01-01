@@ -330,7 +330,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="mrk-sound.js?v=5"></script>
 <script src="akaun-auth.js?v=4-mg"></script>
 <script src="map-controls.js?v=91"></script>
-<script src="v81-callables.js?v=185"></script>
+<script src="v81-callables.js?v=186"></script>
 <script src="mrk-wrapped.js?v=3" data-role="customer" defer></script>
 <script src="mrk-fokus.js?v=2"></script><script src="mrk-copy.js?v=9"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=43"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=6"></script><script src="mrk-vidkilat.js?v=11"></script><script src="mrk-kesan.js?v=3" data-role="customer"></script><script src="mrk-ingat.js?v=3"></script><script src="mrk-pek.js?v=4"></script><script src="mrk-sebar.js?v=2"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=19"></script><script src="mrk-hidup.js?v=25"></script>
 <script src="mrk-loc.js?v=4"></script>
@@ -395,11 +395,11 @@ if(window.MRKHidup){ MRKHidup.grid(document.getElementById('proGrid'));
     var kp=function(){ if(!RKB.ok) return; RKB.db.ref('shops').once('value').then(function(sn){ var C={}; (RKB.CATS||[]).forEach(function(c){C[c.id]=c.e});
       var pr=Object.values(sn.val()||{}).filter(function(s){return s&&s.open&&s.promo&&s.suspended!==true&&s.active!==false}).sort(function(){return Math.random()-.5}).slice(0,3)
         .map(function(s){return {shop:s.name,cat:s.cat,promo:s.promo,e:C[s.cat]||'🏪'}});
-      if(pr.length&&!/[?&]pk=/.test(location.search)) MRKHidup.promo({promos:pr,delay:1800,go:function(){location.href='customer-shop.html'}}); }).catch(function(){}); };
+      if(pr.length&&!/[?&](pk|minta)=/.test(location.search)) MRKHidup.promo({promos:pr,delay:1800,go:function(){location.href='customer-shop.html'}}); }).catch(function(){}); };
     V.flash('list',{}).then(function(r){ var x=r&&r.data, its=x&&x.enabled?(x.items||[]).filter(function(i){return i&&i.left>0&&i.end>Date.now()}).map(function(i){return Object.assign({},i,{pv:RKB.vPrice(i.p),pv0:RKB.vPrice(i.base)})}):[];
       if(!its.length) return kp();
       MRKHidup.live({flash:its,tile:'Beli di Kedai',strip:document.getElementById('proGrid')});
-      if(!/[?&]pk=/.test(location.search)) MRKHidup.promo({flash:its,delay:1800,go:function(){location.href='customer-shop.html'}}) },kp); })(0); }
+      if(!/[?&](pk|minta)=/.test(location.search)) MRKHidup.promo({flash:its,delay:1800,go:function(){location.href='customer-shop.html'}}) },kp); })(0); }
 if(window.MRPro&&MRPro.fab) MRPro.fab('customer',{bottom:210});   /* MYRIDERKU AI terapung */
 /* Jemput Peniaga untuk Pelanggan: dipaparkan hanya bila suis Admin jemputPeniaga AKTIF (tiada butang hiasan). */
 (function tryInv(n){ const V=window.MYRIDERKU_V81; if(!V||!V.featureFlags){ if(n<20) setTimeout(()=>tryInv(n+1),500); return; }
@@ -1282,6 +1282,7 @@ drawQN(); drawPay();
 show(0); price(); autoDetect();
 /* dari customer-shop.html: ?pk=lat,lng&pa=alamat kedai&dk=lat,lng&da=alamat hantar&n=nota */
 (function(){ try{ const q=new URLSearchParams(location.search), ll=s=>{ const a=String(s||'').split(',').map(Number); return a.length===2&&isFinite(a[0])&&isFinite(a[1])?a:null }, pk=ll(q.get('pk')), dk=ll(q.get('dk'));
+  if(q.get('minta')) [300,1300,2600].forEach(ms=>setTimeout(()=>{ try{ if(!window.__mintaSentuh) document.getElementById('tempahH').scrollIntoView({block:'start'}) }catch(_){} },ms)), ['touchstart','wheel','keydown'].forEach(e=>addEventListener(e,()=>{window.__mintaSentuh=1},{once:true,passive:true}));   // 🛵 Minta Rider dari app lain: terus ke borang
   if(!pk){ if(q.get('pasar')&&q.get('n')){ $('#notes').value=q.get('n').slice(0,600); S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); syncPC(); syncTB(); } return; }   // Pasar MYRIDERKU: nota barang sahaja
   setPoint('pick',pk,(q.get('pa')||'Kedai').slice(0,200)); if(dk) setPoint('drop',dk,(q.get('da')||'Lokasi hantar').slice(0,200));
   if(q.get('n')&&q.get('src')!=='wa') $('#notes').value=q.get('n').slice(0,600);   // WhatsApp: teks chat bukan senarai barang
