@@ -51,6 +51,15 @@
       }).join('');
     }).catch(function (e) { var el = $('#psList'); if (el) el.innerHTML = '<div class="ps-card">Tak dapat memuatkan Pasar: ' + esc(errMsg(e)) + '</div>'; });
   }
+  /* ---------- Kongsi iklan (kod Affiliate dimasukkan oleh mrk-ref.js) ---------- */
+  var KG = { aku: [['Barang ini masih elok, cuma kami sudah jarang guna.', 'Sayang kalau tersimpan sahaja. Mungkin anda atau kawan sedang mencarinya 🤍'], ['Saya sedang mencari rumah baharu untuk barang ini.', 'Daripada terbiar, lebih baik ia membantu orang lain. Kita semua ada barang begini 🤍']],
+    lain: [['Ternampak iklan ini dan teringat kepada anda.', 'Mencari barang yang sesuai memang penat. Mungkin ini yang dicari 🤍'], ['Ada sesiapa sedang mencari barang ini?', 'Kadang-kadang ia terlepas pandang. Tolong panjangkan kepada yang memerlukan 🤍']], n: 0 };
+  function kongsi(id, t, area, aku) {
+    var A = aku ? KG.aku : KG.lain, k = A[KG.n++ % A.length], x = k[0] + '\n\n🛍️ *' + t + '*' + (area ? '\n📍 ' + area : '') + '\n\n' + k[1] + '\n\nLihat gambar & chat terus 👉 https://myriderku.com/pasar.html?id=' + encodeURIComponent(id);
+    if (window.MRKRef) x = MRKRef.t(x);
+    var wa = function () { location.href = 'https://wa.me/?text=' + encodeURIComponent(x); };
+    if (navigator.share) navigator.share({ text: x }).catch(function (e) { if (e && e.name !== 'AbortError') wa(); }); else wa();
+  }
   /* ---------- Butiran ---------- */
   function detail(id) {
     box.innerHTML = '<div class="ps-card ps-mut">Memuatkan…</div>';
@@ -62,6 +71,7 @@
         '<div class="ps-mut">' + esc(x.cat) + ' · ' + condT(x) + ' · 📍 ' + esc(x.area) + ' · ' + ago(x.at) + ' lalu · ' + (x.views || 0) + ' tontonan</div>' +
         (x.st === 'terjual' ? '<div class="ps-st x" style="margin-top:6px">TERJUAL</div>' : '') +
         '<p style="white-space:pre-wrap;margin:12px 0">' + esc(x.d || '') + '</p><div class="ps-mut">Penjual: <b>' + esc(x.n) + '</b>' + (x.ejen ? ' <span class="ps-st" style="background:#ECFDF3;color:#067647">✅ Ejen Berdaftar ' + esc(x.ejen.ren) + ' · ' + esc(x.ejen.agensi) + '</span>' : '') + '</div>' +
+        (x.st === 'aktif' ? '<button class="ps-btn' + (r.mine ? '' : ' g') + '" type="button" data-kg="' + esc(x.id) + '" data-aku="' + (r.mine ? 1 : '') + '" data-t="' + esc(x.t) + '" data-ar="' + esc(x.area) + '">↗ Kongsi iklan ini</button>' : '') +
         (r.mine ? '<button class="ps-btn g" type="button" data-tab="mine">Urus iklan ini di Iklan saya</button>' :
           (x.st === 'aktif' ? '<button class="ps-btn" id="psChat" type="button">💬 Chat ' + (x.cat === 'Jawatan Kosong' ? 'majikan' : x.cat === 'Rumah & Bilik Sewa' || x.cat === 'Hartanah Dijual' ? (x.ejen ? 'ejen' : 'pemilik') : 'penjual') + '</button>' + (KL.indexOf(x.cat) >= 0 ? '' : '<a class="ps-btn g" style="display:block;text-align:center;text-decoration:none" href="customer.html?pasar=1&n=' + encodeURIComponent('Pasar MYRIDERKU: ' + x.t) + '">🛵 Tempah Rider hantar barang</a>') : '') +
           (x.cat === 'Jawatan Kosong' ? '<div class="ps-safe" style="border-color:#B42318"><b>⚠️ Awas penipuan kerja:</b> Majikan sebenar TIDAK meminta yuran, deposit, pembelian produk atau tugasan "like/follow". Jangan serah IC, akaun bank atau kata laluan. Laporkan iklan yang mencurigakan.</div>' : (x.cat === 'Rumah & Bilik Sewa' || x.cat === 'Hartanah Dijual') ? '<div class="ps-safe" style="border-color:#B42318"><b>⚠️ Awas:</b> Semak pendaftaran ejen di laman rasmi LPPEH dan hak milik hartanah sebelum membayar. Lihat rumah/bilik dan sahkan pemilik sebelum membayar sebarang deposit. Minta perjanjian sewa bertulis.</div>' : '') +
@@ -109,7 +119,7 @@
       $('#fGo').onclick = function () {
         var b = this, d = { t: $('#fT').value, p: +$('#fP').value, cat: $('#fC').value, cond: $('#fK').value, pt: $('#fPt').value, area: $('#fA').value, d: $('#fD').value, img: imgs };
         if (!imgs.length && d.cat !== 'Jawatan Kosong') return toast('Sertakan sekurang-kurangnya 1 gambar.');
-        var go = function () { b.disabled = true; b.textContent = 'Memuat naik…'; call('create', d).then(function (r) { try { sessionStorage.removeItem('ps_draf'); } catch (_) {} toast('✅ Iklan diterbitkan'); detail(r.id); }).catch(function (e) { b.disabled = false; b.textContent = 'Terbitkan iklan'; toast(errMsg(e)); }); };
+        var go = function () { b.disabled = true; b.textContent = 'Memuat naik…'; call('create', d).then(function (r) { try { sessionStorage.removeItem('ps_draf'); } catch (_) {} toast('✅ Iklan diterbitkan. Kongsikan supaya lebih ramai nampak 🤍'); detail(r.id); }).catch(function (e) { b.disabled = false; b.textContent = 'Terbitkan iklan'; toast(errMsg(e)); }); };
         member().then(function () { if ($('#fL').checked && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { d.lat = p.coords.latitude; d.lng = p.coords.longitude; go(); }, go, { timeout: 8000 }); else go(); })
           .catch(function (e) { if (e && e.code === 'busy') return; toast('Iklan anda masih ada di sini 🤍 Log masuk bila sedia untuk menerbitkannya.'); });
       };
@@ -147,7 +157,7 @@
         el.className = 'ps-card';
         el.innerHTML = r.items.map(function (x) {
           return '<div class="ps-row" data-id="' + esc(x.id) + '"><img src="' + esc(x.img[0] || '') + '" alt=""><div><b>' + esc(x.t) + '</b><span>' + rm(x.p) + ' · ' + (x.views || 0) + ' tontonan · <i class="ps-st ' + (x.st === 'aktif' ? '' : 'x') + '">' + esc(L[x.st] || x.st) + '</i></span></div></div>' +
-            '<div style="display:flex;gap:6px;margin:6px 0 8px">' + (x.st === 'aktif' ? (S.tj ? '<button class="ps-chip" data-tj="' + esc(x.id) + '" type="button">' + (x.boost ? '⭐ Dilanjutkan' : '⭐ Tonjolkan') + '</button>' : '') + '<button class="ps-chip" data-st="terjual" data-i="' + esc(x.id) + '" type="button">✔ Terjual</button><button class="ps-chip" data-st="tarik" data-i="' + esc(x.id) + '" type="button">Tarik</button>' :
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px">' + (x.st === 'aktif' ? '<button class="ps-chip" data-kg="' + esc(x.id) + '" data-aku="1" data-t="' + esc(x.t) + '" data-ar="' + esc(x.area) + '" type="button">↗ Kongsi</button>' + (S.tj ? '<button class="ps-chip" data-tj="' + esc(x.id) + '" type="button">' + (x.boost ? '⭐ Dilanjutkan' : '⭐ Tonjolkan') + '</button>' : '') + '<button class="ps-chip" data-st="terjual" data-i="' + esc(x.id) + '" type="button">✔ Terjual</button><button class="ps-chip" data-st="tarik" data-i="' + esc(x.id) + '" type="button">Tarik</button>' :
               (x.st === 'terjual' || x.st === 'tarik') ? '<button class="ps-chip" data-st="aktif" data-i="' + esc(x.id) + '" type="button">↻ Aktifkan semula</button>' : '') + '</div>';
         }).join('');
       });
@@ -188,6 +198,7 @@
   box.addEventListener('click', function (e) {
     var t = e.target.closest('[data-tab]'); if (t) return go(t.dataset.tab);
     var c = e.target.closest('[data-cat]'); if (c) { S.cat = c.dataset.cat; return beli(); }
+    var kg = e.target.closest('[data-kg]'); if (kg) return kongsi(kg.dataset.kg, kg.dataset.t, kg.dataset.ar, kg.dataset.aku);
     var tj = e.target.closest('[data-tj]'); if (tj) return tonjol(tj.dataset.tj);
     var s = e.target.closest('[data-st]'); if (s) { s.disabled = true; return call('update', { id: s.dataset.i, st: s.dataset.st }).then(function () { toast('Dikemas kini'); mine(); }).catch(function (er) { s.disabled = false; toast(errMsg(er)); }); }
     var th = e.target.closest('[data-tid]'); if (th) return thread(th.dataset.tid);

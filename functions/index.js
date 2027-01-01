@@ -1148,7 +1148,7 @@ const { onValueWritten } = require("firebase-functions/v2/database");
 const RTDB_INSTANCE = process.env.RTDB_INSTANCE || "riderkb-fe7e1-default-rtdb";
 exports.pushOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onOrder(e.params.id, e.data.before.val(), e.data.after.val()));
 exports.pushOnDispatch = onValueWritten({ ref: "/dispatch/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onDispatch(e.params.id, e.data.before.val(), e.data.after.val()));
-exports.pushOnVorder = onValueWritten({ ref: "/vorders/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onVorder(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()));
+exports.pushOnVorder = onValueWritten({ ref: "/vorders/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => Promise.all([push.onVorder(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()), wabot.onVorder(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()).catch((x) => console.error('waOnVorder', x))]));
 /* Gambar Komuniti → Cloudinary (socialmedia.js). Nilai Cloudinary dibaca secara malas (ditakrif di bawah, bahagian Gambar produk). */
 /* Kunci Cloudinary dibersihkan (tanda petik, ruang, awalan NAMA=, CLOUDINARY_URL) — satu sumber untuk semua modul. */
 const cldCreds = require("./lib/cldcred").wrap({ cloudName: () => CLOUDINARY_CLOUD_NAME.value(), apiKey: () => CLOUDINARY_API_KEY.value(), apiSecret: () => CLOUDINARY_API_SECRET.value() });
@@ -1550,4 +1550,4 @@ exports.productImagesOnMenu = onValueWritten({ ref: "/vmenu/{v}/{id}", instance:
 
 /* Backend Vercel: tiada pencetus RTDB → jalankan pengendali push yang sama selepas setiap fungsi (lib/inline-triggers.js).
    Tidak aktif di Firebase Functions (pencetus sebenar pushOnOrder/pushOnDispatch/pushOnVorder digunakan di sana). */
-require("./lib/inline-triggers").wrapExports(exports, db, { onOrder: (id, b, a) => Promise.all([push.onOrder(id, b, a), wabot.onOrder(id, b, a).catch((e) => console.error('waOnOrder', e))]), onDispatch: push.onDispatch, onVorder: push.onVorder });
+require("./lib/inline-triggers").wrapExports(exports, db, { onOrder: (id, b, a) => Promise.all([push.onOrder(id, b, a), wabot.onOrder(id, b, a).catch((e) => console.error('waOnOrder', e))]), onDispatch: push.onDispatch, onVorder: (v, id, b, a) => Promise.all([push.onVorder(v, id, b, a), wabot.onVorder(v, id, b, a).catch((e) => console.error('waOnVorder', e))]) });

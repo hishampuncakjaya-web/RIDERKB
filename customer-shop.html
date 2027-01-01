@@ -115,7 +115,7 @@ body{padding-bottom:90px}
 <script src="common.js?v=117-mg"></script>
 <script src="mrk-sound.js?v=5"></script>
 <script src="akaun-auth.js?v=4-mg"></script>
-<script src="mrk-pos.js?v=3" defer></script><script src="mrk-baki.js?v=1" defer></script><script src="v81-callables.js?v=186"></script><script src="mrk-selesa.js?v=3" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=2" defer></script>
+<script src="mrk-pos.js?v=3" defer></script><script src="mrk-baki.js?v=1" defer></script><script src="v81-callables.js?v=187"></script><script src="mrk-selesa.js?v=3" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=2" defer></script>
 <script src="mrk-hebahan.js?v=4"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-alert.js?v=5"></script>
@@ -134,6 +134,9 @@ const Q=new URLSearchParams(location.search);
 /* MYRIDERKU Affiliate (Product Affiliate): pautan produk ?kedai=..&p=..&aff=KOD → diingati 7 hari untuk kedai itu sahaja.
    Komisen dikira & disahkan di pelayan (kadar ditetapkan Vendor); harga pelanggan TIDAK berubah. */
 const PAFFK='mrk_paff';
+/* 💬 Datang dari pautan WhatsApp: status pesanan kedai dihantar semula ke WhatsApp yang sama (sekali guna) */
+{ const w=Q.get('w'); if(Q.get('src')==='wa'&&/^[A-Za-z0-9_-]{6,40}$/.test(w||'')) try{ sessionStorage.setItem('mrk_waw',w) }catch(_){} }
+const waKedai=(v,id)=>{ try{ const w=sessionStorage.getItem('mrk_waw'); if(!w||!MYRIDERKU_V81.waSambung) return; sessionStorage.removeItem('mrk_waw'); MYRIDERKU_V81.waSambung(id,w,v).catch(()=>{}) }catch(_){} };
 { const a=String(Q.get('aff')||'').toUpperCase(), k=Q.get('kedai'); if(/^[A-Z0-9]{4,20}$/.test(a)&&/^[A-Za-z0-9_-]{6,128}$/.test(k||'')) try{ localStorage.setItem(PAFFK,JSON.stringify({c:a,v:k,t:Date.now()})) }catch(_){} }
 { const vd=Q.get('vd'); if(/^[A-Za-z0-9_-]{6,40}$/.test(vd||'')) try{ const x=JSON.parse(localStorage.getItem(PAFFK)||'null'); if(x&&x.v===Q.get('kedai')){ x.vd=vd; localStorage.setItem(PAFFK,JSON.stringify(x)) } }catch(_){} }
 const affVdFor=v=>{ try{ const x=JSON.parse(localStorage.getItem(PAFFK)||'null'); return x&&x.v===v&&x.vd&&Date.now()-x.t<7*864e5?x.vd:null }catch(_){ return null } };
@@ -831,6 +834,7 @@ async function place(st,s){
     VC={v:null,code:null,pct:0,min:0}; SCH=null; PK=null; if(GR.host) GR={gid:null,host:false,data:null};
     try{ saveReorder(uid,{...cart},Object.values(its).map(i=>i.q+'× '+i.n).join(', ')) }catch(_){}
     try{ localStorage.setItem('rkb',JSON.stringify({n:nm,p:ph})); localStorage.setItem('rkb-lastsend',String(Date.now())); localStorage.setItem(SK,JSON.stringify({v:uid,o:id})) }catch(_){}
+    waKedai(uid,id);
     track(uid,id);
   }catch(e){
     // tulisan tertunda mungkin sudah sampai

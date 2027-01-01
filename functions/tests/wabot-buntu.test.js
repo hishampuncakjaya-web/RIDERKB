@@ -46,6 +46,28 @@ const peti = async () => Object.values((await db.ref('wa/q').once('value')).val(
     NOW += 3600e3; r = await hantar(teks('nak hantar barang')); ok(/Hantar lokasi/.test(r.cust), '14 tempah lagi: ' + r.cust);
   });
   await T('Tempah terus dalam app dari sapaan → status tetap sampai ke WhatsApp', async () => { const r = await hantar(teks('hai')), u = /https:\S+customer\.html\?\S+/.exec(r.cust); const w = new URL(u[0]).searchParams.get('w'); ok(w, u[0]); await db.ref('orders/A1').set({ status: 'baru', customerUid: 'C2' }); ok((await M.sambung({ auth: { uid: 'C2' }, data: { orderId: 'A1', w } })).ok); const k = SENT.length; await M.onOrder('A1', { status: 'baru' }, { status: 'diterima' }); ok(SENT.slice(k).some((x) => x.to === P)); });
+  await T('PESANAN KEDAI: pautan → pesan → diterima → siap → Rider → selesai, semua ke WhatsApp', async () => {
+    const sid = M.sidOf(P), w = (x) => new URL(/https:\S+customer-shop\.html\?\S+/.exec(x)[0]).searchParams.get('w');
+    let r = await hantar(teks('nak order nasi ayam')); const w1 = w(r.cust); ok(w1, 'tiada w: ' + r.cust);
+    await db.ref('vshops/K1').set({ name: 'Kedai Ujian' }); await db.ref('vorders/K1/V1').set({ status: 'baru', ref: 'KDI-V1', customerUid: 'C1', pay: 'online', notes: '[HANTAR] x' });
+    ok(!(await M.sambung({ auth: { uid: 'LAIN' }, data: { orderId: 'V1', w: w1, v: 'K1' } })).ok, 'orang lain'); ok(!(await M.sambung({ auth: { uid: 'C1' }, data: { orderId: 'V1', w: w1, v: 'K2' } })).ok, 'kedai lain');
+    SENT = []; ok((await M.sambung({ auth: { uid: 'C1' }, data: { orderId: 'V1', w: w1, v: 'K1' } })).ok, 'sambung'); ok(/v=K1&o=V1/.test(SENT[0].t) && !/RM/.test(SENT[0].t), SENT[0].t);
+    const ubah = async (a, v) => { const ref = db.ref('vorders/' + (v || 'K1') + '/V1'), b = (await ref.once('value')).val(), c = Object.assign({}, b, a); await ref.set(c); const k = SENT.length; await M.onVorder(v || 'K1', 'V1', b, c); return SENT.slice(k).filter((x) => x.to === P).map((x) => x.t).join('|'); };
+    ok((await peti()).some((q) => q.ord === 'V1' && q.st === 'app'), 'pesanan masuk Peti Masuk'); r = await hantar(teks('status')); ok(/pengesahan kedai/.test(r.cust) && /o=V1/.test(r.cust), r.cust);
+    ok(/KEDAI UJIAN/.test(await ubah({ status: 'diterima' })), 'diterima'); ok(!(await ubah({ x: 1 })), 'tiada status baharu = senyap'); ok(/siap/.test(await ubah({ status: 'siap' })), 'siap');
+    const k = SENT.length; await M.onOrder('V1', null, { status: 'baru', marketplace: true }); await M.onOrder('V1', { status: 'baru' }, { status: 'diambil', marketplace: true }); ok(SENT.slice(k).filter((x) => x.to === P).length === 1, 'rider diambil');
+    const k2 = SENT.length; await M.onOrder('V1', { status: 'diambil' }, { status: 'batal', cancelledBy: 'admin', marketplace: true }); ok(!SENT.slice(k2).some((x) => /tiada sebarang bayaran/.test(x.t)), 'dakwaan bayaran palsu');
+    r = await hantar(teks('batal')); ok(/o=V1/.test(r.cust) && !/telah \*dibatalkan/.test(r.cust), 'batal: ' + r.cust);
+    const k3 = SENT.length; await M.onOrder('V1', { status: 'diambil' }, { status: 'selesai', marketplace: true }); await ubah({ status: 'selesai' }); ok(SENT.slice(k3).filter((x) => x.to === P).length === 1, 'selesai sekali sahaja');
+    r = await hantar(teks('nak order nasi ayam'), 3 * 3600e3); ok(w(r.cust) && w(r.cust) !== w1, 'pesanan kedua perlu rekod baharu');
+  });
+  await T('Melihat kedai pada waktu malam tidak menyemakkan Peti Masuk, tetapi pautan tetap bersambung', async () => { BUKA = false; const r = await hantar(teks('nak makan')); const u = /https:\S+customer-shop\.html\?\S+/.exec(r.cust); ok(u, r.cust); const w = new URL(u[0]).searchParams.get('w'); ok(w); ok(!(await peti()).length, 'rekod kosong'); await db.ref('vorders/K1/V9').set({ status: 'baru', customerUid: 'C1' }); ok((await M.sambung({ auth: { uid: 'C1' }, data: { orderId: 'V9', w, v: 'K1' } })).ok); ok((await peti()).length === 1); });
+  await T('PESANAN KEDAI ditolak / batal: jujur tentang bayaran; ambil sendiri tiada Rider', async () => {
+    for (const [o, st, rx, tak] of [[{ pay: 'online', notes: '[HANTAR] ' }, 'ditolak', /bantu semak bayaran/, /tiada sebarang bayaran/], [{ pay: 'cash', notes: '[HANTAR] ' }, 'batal', /dibatalkan/, /bayaran/], [{ pay: 'cash', notes: '[AMBIL SENDIRI] ' }, 'siap', /singgah ambil/, /Rider/]]) {
+      await db.ref('wa').set({ last: { [M.sidOf(P)]: NOW }, q: { Q: { sid: M.sidOf(P), phone: P } }, ord: { V2: { q: 'Q', sid: M.sidOf(P), v: 'K1' } } }); SENT = [];
+      await M.onVorder('K1', 'V2', Object.assign({ status: 'baru' }, o), Object.assign({ status: st }, o)); ok(SENT.length === 1 && rx.test(SENT[0].t) && !tak.test(SENT[0].t), st + ': ' + JSON.stringify(SENT)); }
+    SENT = []; await M.onVorder('LAIN', 'V2', { status: 'baru' }, { status: 'siap' }); ok(!SENT.length, 'kedai lain');
+  });
   await T('Batal selepas tempah → disahkan kepada pelanggan', async () => { await db.ref('orders/B1').set({ status: 'baru', ref: 'B' }); await db.ref('wa/os/' + M.sidOf(P)).set('B1'); ok(/dibatalkan/.test((await hantar(teks('batal'))).cust)); });
   await db.ref().set(null); console.log('JUMLAH: ' + R.filter(Boolean).length + '/' + R.length + ' PASS'); process.exit(R.every(Boolean) ? 0 : 1);
 })();
