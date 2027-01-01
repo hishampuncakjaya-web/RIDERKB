@@ -188,6 +188,8 @@ const FEATURES = [
     needs: 'Formula tambang, komisen & wallet tidak berubah. Guna peta percuma OSRM; jika tidak menjawab, semakan dilangkau. Deploy app terkini dahulu sebelum hidupkan.' },
   { k: 'posVendor', label: '📦 Pos ke Negeri Lain (Vendor pos sendiri guna akaun kurier seperti EasyParcel; pelanggan bayar online caj pos kedai; selesai bila pelanggan tekan Diterima atau auto 7 hari)', built: true, def: false,
     needs: 'Formula komisen tidak berubah. Caj pos 100% kepada Vendor (entri ledger vendor_postage). Bayaran online sahaja. MYRIDERKU tidak keluar modal.' },
+  { k: 'delyvaPos', label: '🚚 Sambung Delyva (Vendor sambung akaun Delyva sendiri: banding harga kurier, tempah, cetak label dan No. Jejak masuk automatik dalam pesanan pos)', built: true, def: false,
+    needs: 'Perlu suis Pos ke Negeri Lain. Kos kurier ditolak oleh Delyva daripada kredit Delyva Vendor; wallet, komisen & caj pos MYRIDERKU tidak berubah. Uji dengan akaun demo Delyva dahulu.' },
   { k: 'beliGunaBaki', label: '🪙 Beli Guna Baki (pelanggan guna kredit sedia ada daripada Tolong Belikan untuk pesanan kedai, bayar online; tiada tambah nilai, tiada pindahan)', built: true, def: false,
     needs: 'Harga, markup, komisen & bahagian Vendor tidak berubah. Kredit ialah wang yang sudah dibayar pelanggan kepada MYRIDERKU. Kredit kekal jika pesanan batal.' },
   { k: 'hantarBerkumpulan', label: '🧺 Hantar Berkumpulan (job baharu dari kedai yang sama ditawarkan dahulu kepada Rider yang masih di kedai; lencongan pelanggan maks 2 km; maks 2 job aktif seorang)', built: true, def: false,

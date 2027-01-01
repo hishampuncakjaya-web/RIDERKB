@@ -1233,7 +1233,7 @@ exports.riderPagi = onSchedule({ schedule: "53 6 * * *", timeZone: "Asia/Kuala_L
   await Promise.all(ids.map((u) => push.toUser(u, ["rider"], { title: "🌅 Selamat pagi Rider MYRIDERKU!", body: "Taip ON di WhatsApp MYRIDERKU & tekan Online dalam app untuk mula terima job hari ini.", url: "rider.html", tag: "pagi" }).catch(() => {})));
   return null;
 });
-exports.operasiSapu = onSchedule({ schedule: "31 19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await wabot.jagaTetingkap(push).catch((e) => console.error("jagaTetingkap", e)); await operasi.sapu(true); try { await posApi.sapu(); } catch (e) { console.error("posSapu", e); } });   // 🚫 sapuan harian selepas tutup (sandaran kepada sapuan malas)
+exports.operasiSapu = onSchedule({ schedule: "31 19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await wabot.jagaTetingkap(push).catch((e) => console.error("jagaTetingkap", e)); await operasi.sapu(true); try { await delyvaApi.sapu(); } catch (e) { console.error("delyva sapu", e); } try { await posApi.sapu(); } catch (e) { console.error("posSapu", e); } });   // 🚫 sapuan harian selepas tutup (sandaran kepada sapuan malas)
 exports.ingatHarian = onSchedule({ schedule: "23 8 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await ingat.daily(Date.now()); });
 const ramal = require("./ramal")(db, requireAuth, { feat, push });   /* 📈 Ramalan Sibuk · 🗓️ Pelan Makan */
 exports.ramalanSibuk = onCall({ region: REGION }, ramal.ramalanSibuk);
@@ -1330,8 +1330,10 @@ exports.skorKedai = onSchedule({ schedule: "17 4 * * *", timeZone: "Asia/Kuala_L
 const ebaucarM = require("./ebaucar")(db, requireAuth, isAdmin, { feat, push, cld: cldCreds });
 exports.ebaucar = onCall({ region: REGION }, ebaucarM.api.ebaucar);   // 🎁 E-baucar Hadiah
 const sibukApi = require("./sibuk")(db, requireAuth, { feat });
-const posApi = require("./pos")(db, requireAuth, { feat, push, settle: () => settleApi, cop: () => cop });   // 📦 Pos Vendor ke negeri lain (suis posVendor)
+const posApi = require("./pos")(db, requireAuth, { feat, push, settle: () => settleApi, cop: () => cop, tahan: (v, id) => delyvaApi.tahan(v, id) });   // 📦 Pos Vendor ke negeri lain (suis posVendor)
 exports.kedaiPos = onCall({ region: REGION }, posApi.kedaiPos);
+const delyvaApi = require("./delyva")(db, requireAuth, { feat, push, pos: () => posApi });   // 🚚 Delyva: akaun kurier Vendor sendiri (suis delyvaPos)
+exports.kedaiDelyva = onCall({ region: REGION }, delyvaApi.kedaiDelyva);
 exports.kedaiSibuk = onCall({ region: REGION }, sibukApi.kedaiSibuk);
 exports.resit = onCall({ region: REGION }, require("./resit")(db, requireAuth, { feat }).resit);
 const mk = require("./marketplace")(db, requireAuth, isAdmin, { feat, baki: { guna: (...a) => tolong.gunaKedai(...a), lepas: (...a) => tolong.lepasKedai(...a), release: (o, v) => k1.releaseExternal(o, v, "kredit") }, sibuk: sibukApi, pos: posApi, kualiti, ebaucar: Object.assign({}, ebaucarM, { release: (o, v) => k1.releaseExternal(o, v, "ebaucar") }), beramai, cabutan: { noteAff: (...a) => cabutan.noteAff(...a) }, affVid, flash, voucher, troli, vip, borong: { forOrder: (a) => borong.forOrder(a) }, servis: { forOrder: (a) => servis.forOrder(a) }, hadiah: { forOrder: (a) => hadiah.forOrder(a), noteOrder: (i, o) => hadiah.noteOrder(i, o) }, jadual: { check: (a) => jadual.check(a), indexOrder: (...a) => jadual.indexOrder(...a) }, katering: { forOrder: (a) => katering.forOrder(a), reserve: (...a) => katering.reserve(...a), release: (...a) => katering.release(...a), orderCancelled: (id) => katering.orderCancelled(id) } });   // jadual: ditakrif selepas grup (suis ciri)

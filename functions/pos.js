@@ -74,8 +74,26 @@ module.exports = (db, requireAuth, deps) => {
     if (!(await on())) return { n: 0 };
     const L = (await db.ref('posPending').orderByChild('at').endAt(Date.now() - AUTO_MS).limitToFirst(200).once('value')).val() || {};
     let n = 0;
-    for (const [id, x] of Object.entries(L)) { if (x && x.v && await selesai(x.v, id, 'auto7')) n++; }
+    for (const [id, x] of Object.entries(L)) { if (x && x.v && !(deps.tahan && await deps.tahan(x.v, id)) && await selesai(x.v, id, 'auto7')) n++; }
     return { n };
+  };
+
+  /** Simpan kurier + No. Jejak dan tanda pesanan sebagai "dipos" (oleh Vendor, atau oleh sambungan Delyva bila kurier mengambil bungkusan). */
+  api.catat = async (uid, id, kurier, awb) => {
+    const ref = db.ref('vorders/' + uid + '/' + id); let out = 'not-found';
+    await ref.transaction((o) => {
+      if (o === null) { out = 'not-found'; return o; }
+      if (!o.pos) { out = 'bukan-pos'; return; }
+      if (o.status !== 'siap') { out = 'status'; return; }
+      const now = Date.now();
+      o.pos = Object.assign({}, o.pos, { kurier, awb, dipos: o.pos.dipos || now, ubah: now });
+      out = 'ok'; return o;
+    });
+    if (out !== 'ok') throw new HttpsError('failed-precondition', { 'not-found': 'Pesanan tidak ditemui.', 'bukan-pos': 'Ini bukan pesanan pos.', status: 'Tanda pesanan "Siap" dahulu (semua item disahkan) sebelum memasukkan No. Jejak.' }[out]);
+    const o = (await ref.once('value')).val();
+    await db.ref('posPending/' + id).set({ v: uid, at: o.pos.dipos });
+    if (deps.push) Promise.resolve(deps.push.toUser(o.customerUid, ['customer'], { title: '📦 Pesanan anda sudah dipos', body: kurier + ' · No. Jejak ' + awb + '. Tekan "Diterima" bila bungkusan sampai.', url: '/customer-shop.html' })).catch(() => {});
+    return { ok: true, kurier, awb };
   };
 
   api.kedaiPos = async (req) => {
@@ -114,20 +132,7 @@ module.exports = (db, requireAuth, deps) => {
       const kurier = KURIER.includes(d.kurier) ? d.kurier : null; if (!kurier) throw new HttpsError('invalid-argument', 'Pilih kurier.');
       const awb = String(d.awb || '').trim().toUpperCase().replace(/\s+/g, '');
       if (!/^[A-Z0-9-]{6,30}$/.test(awb)) throw new HttpsError('invalid-argument', 'No. Jejak tidak sah (6–30 huruf/nombor).');
-      const ref = db.ref('vorders/' + uid + '/' + id); let out = 'not-found';
-      await ref.transaction((o) => {
-        if (o === null) { out = 'not-found'; return o; }
-        if (!o.pos) { out = 'bukan-pos'; return; }
-        if (o.status !== 'siap') { out = 'status'; return; }
-        const now = Date.now();
-        o.pos = Object.assign({}, o.pos, { kurier, awb, dipos: o.pos.dipos || now, ubah: now });
-        out = 'ok'; return o;
-      });
-      if (out !== 'ok') throw new HttpsError('failed-precondition', { 'not-found': 'Pesanan tidak ditemui.', 'bukan-pos': 'Ini bukan pesanan pos.', status: 'Tanda pesanan "Siap" dahulu (semua item disahkan) sebelum memasukkan No. Jejak.' }[out]);
-      const o = (await ref.once('value')).val();
-      await db.ref('posPending/' + id).set({ v: uid, at: o.pos.dipos });
-      if (deps.push) Promise.resolve(deps.push.toUser(o.customerUid, ['customer'], { title: '📦 Pesanan anda sudah dipos', body: kurier + ' · No. Jejak ' + awb + '. Tekan "Diterima" bila bungkusan sampai.', url: '/customer-shop.html' })).catch(() => {});
-      return { ok: true, kurier, awb };
+      return api.catat(uid, id, kurier, awb);
     }
     throw new HttpsError('invalid-argument', 'Operasi tidak dikenali.');
   };
