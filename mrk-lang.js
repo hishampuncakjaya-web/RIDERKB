@@ -10,7 +10,7 @@
     'Lihat Kedai Berdekatan': 'See Nearby Shops', '📲 Pasang app MYRIDERKU (percuma, tanpa Play Store)': '📲 Install the MYRIDERKU app (free, no Play Store)', 'Kongsi': 'Share',
     'Tempah terus melalui WhatsApp': 'Book directly via WhatsApp', 'Kongsi lokasi ambil & hantar, kami uruskan selebihnya.': 'Share your pickup & drop-off locations, we handle the rest.',
     'Lihat kedai tanpa perlu daftar. Akaun hanya diperlukan semasa membuat pesanan.': 'Browse shops without signing up. An account is only needed when you order.',
-    'Pilih pintu anda': 'Choose your door', 'Saya nak pesan': 'I want to order', 'Beli dari kedai berdekatan & jejak rider': 'Buy from nearby shops & track your rider',
+    'Pilihan': 'Options', 'Pilih pintu anda': 'Choose your door', 'Saya nak pesan': 'I want to order', 'Beli dari kedai berdekatan & jejak rider': 'Buy from nearby shops & track your rider',
     'Saya ada kedai': 'I have a shop', 'Kedai online anda sendiri': 'Your own online shop', 'Saya nak jadi rider': 'I want to be a rider', 'Pendapatan ikut masa anda': 'Earn on your own schedule',
     'Kenapa orang pilih MYRIDERKU?': 'Why people choose MYRIDERKU',
     'Penat keluar beli sendiri. Kedai sedap tapi tiada siapa tahu. Rider menunggu job yang tak menentu. Kita semua pernah lalui. MYRIDERKU menyatukan pelanggan, peniaga dan rider tempatan dalam satu platform — semua pihak untung.': 'Tired of going out to buy things yourself. Great shops nobody knows about. Riders waiting for jobs that never come. We have all been there. MYRIDERKU brings customers, local businesses and local riders together on one platform — everyone wins.',
