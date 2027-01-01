@@ -85,6 +85,21 @@
   }
   function login(email, pw) { return A().signInWithEmailAndPassword(email, pw).then(function (r) { return r.user; }); }
 
+  /* 🤝 Sesi app Vendor / Rider pada telefon yang SAMA: pemilik boleh guna akaun itu dengan satu tekan (tanpa taip semula kata laluan).
+     Hanya sesi sah Firebase Authentication yang masih aktif pada telefon ini; tiada kata laluan atau token disimpan oleh kod ini. */
+  function samar(u) { var e = String((u && u.email) || ''), i = e.indexOf('@'); return i > 0 ? e.slice(0, Math.min(2, i)) + '•••' + e.slice(i) : String((u && u.displayName) || ''); }
+  function sesiLain() {
+    return Promise.all([['vendor', 'akaun Kedai'], ['rider', 'akaun Rider']].map(function (x) {
+      return new Promise(function (r) {
+        var t = setTimeout(function () { r(null); }, 2500), ap;
+        try { try { ap = firebase.app(x[0]); } catch (e) { ap = firebase.initializeApp(firebase.app().options, x[0]); }
+          var off = ap.auth().onAuthStateChanged(function (u) { clearTimeout(t); setTimeout(function () { off(); }, 0); r(isMember(u) ? { u: u, l: x[1] } : null); }, function () { clearTimeout(t); r(null); });
+        } catch (e) { clearTimeout(t); r(null); }
+      });
+    })).then(function (L) { var ada = {}; return L.filter(function (x) { if (!x || ada[x.u.uid]) return false; ada[x.u.uid] = 1; return true; }); });
+  }
+  function guna(x) { var a = A(); return x.u.getIdToken(true).then(function () { return a.updateCurrentUser(x.u); }).then(function () { return a.currentUser; }); }
+
   /* Kembali daripada aliran halaman penuh Google */
   function resumeRedirect() {
     var a = A(); if (!a || !a.getRedirectResult) return;
@@ -144,6 +159,7 @@
         + '<div class="mra-hd"><div class="mra-tt" id="mraT" role="heading" aria-level="2"></div><button class="mra-x" type="button" aria-label="Tutup">✕</button></div>'
         + '<p class="why">' + (o.reason ? esc(o.reason) : '<b>Tukar telefon, semua pesanan hilang?</b> Resit, alamat & ganjaran yang dikumpul lesap begitu sahaja — ramai pernah alaminya. Dengan akaun MYRIDERKU, semuanya tersimpan selamat & ikut anda ke mana-mana telefon. <b>Percuma &amp; pantas.</b>') + '</p>'
         + '<div class="seg" role="tablist"><button type="button" data-m="daftar" role="tab">Daftar baharu</button><button type="button" data-m="masuk" role="tab">Log masuk</button></div>'
+        + '<div id="mraS2"></div>'
         + '<button class="g" type="button" id="mraG">' + GLOGO + '<span>Teruskan dengan Google</span></button>'
         + '<div class="or">atau dengan e-mel</div>'
         + '<form id="mraF" novalidate>'
@@ -171,7 +187,7 @@
       function close(v, err) { openNow = false; w.remove(); d.removeEventListener('keydown', key); if (err) rej(err); else res(v); }
       function key(e) { if (e.key === 'Escape' && !busy) close(null, { code: 'cancelled' }); }
       d.addEventListener('keydown', key);
-      function lock(b) { busy = b; Q('#mraGo').disabled = b; Q('#mraG').disabled = b; }
+      function lock(b) { busy = b; w.querySelectorAll('[data-s2]').forEach(function (x) { x.disabled = b; }); Q('#mraGo').disabled = b; Q('#mraG').disabled = b; }
       function done(u) { return after(u, Q('#mraN').value.trim() || o.name).then(function (u2) { close(u2); toast(mode === 'daftar' ? 'Akaun berjaya didaftarkan ✓' : 'Log masuk berjaya ✓'); }); }
       function fail(e) {
         lock(false); say(msg(e));
@@ -184,6 +200,11 @@
       });
       Q('.mra-x').onclick = function () { if (!busy) close(null, { code: 'cancelled' }); };
       Q('#mraV').onclick = function () { var p = Q('#mraP'), sh = p.type === 'password'; p.type = sh ? 'text' : 'password'; this.textContent = sh ? 'Sembunyi' : 'Tunjuk'; this.setAttribute('aria-label', sh ? 'Sembunyikan kata laluan' : 'Tunjuk kata laluan'); };
+      sesiLain().then(function (L) {
+        if (!w.isConnected || !L.length) return;
+        Q('#mraS2').innerHTML = L.map(function (x, i) { return '<button class="go" style="margin:0 0 10px" type="button" data-s2="' + i + '">Guna ' + x.l + ' saya<small style="display:block;font-weight:500;font-size:12.5px;color:#fff">' + esc(samar(x.u)) + '</small></button>'; }).join('');
+        Q('#mraS2').onclick = function (e) { var b = e.target.closest('[data-s2]'); if (!b || busy) return; lock(true); mode = 'masuk'; say('Log masuk…', true); guna(L[+b.dataset.s2]).then(done).catch(fail); };
+      });
       Q('#mraG').onclick = function () { if (busy) return; lock(true); say('Membuka Google…', true); viaGoogle().then(done).catch(fail); };
       Q('#mraF').onsubmit = function (e) {
         e.preventDefault(); if (busy) return;
