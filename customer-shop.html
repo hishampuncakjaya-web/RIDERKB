@@ -125,7 +125,7 @@ body{padding-bottom:90px}
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=9"></script>
 <script src="mrk-waktu.js?v=3"></script><script src="mrk-standby.js?v=2"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-suara.js?v=1"></script><script src="mrk-lang.js?v=15"></script><script src="mrk-lang-app.js?v=4"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-peta.js?v=1"></script><script src="mrk-hidup.js?v=25"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-roda.js?v=1"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-suara.js?v=1"></script><script src="mrk-lang.js?v=15"></script><script src="mrk-lang-app.js?v=4"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-peta.js?v=1"></script><script src="mrk-hidup.js?v=25"></script>
 <script src="myriderku-chat.js?v=93"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -322,13 +322,14 @@ async function home(){
     if(query) jnCek();
     if(dariMenu) h+=`<div class="mut" style="margin:0 0 8px;font-weight:700">🍽️ Ada "${esc(query)}" dalam menu kedai ini</div>`;
     h+=open.length?`<div class="mk-grid">${open.map(card).join('')}</div>`:'<div class="card mut" style="text-align:center">Tiada kedai dibuka untuk carian ini — cuba kata lain atau lihat kategori lain. 🔍</div>'+(query&&JN===true?'<div class="card" id="jnC" style="text-align:center"><b>Kedai yang BOSS cari belum ada? 😔</b><div class="mut" style="margin:4px 0 8px">Jom jemput mereka sertai MYRIDERKU — mesej jemputan siap, hantar dari telefon BOSS sendiri.</div><a class="btn" href="kedai-dicari.html">🏪 Jemput kedai</a></div>':'');
-    if(!query&&activeCat==='Semua') h+='<div id="pmBox"></div><div id="bjBox"></div><div id="thBox"></div>';   /* alat tambahan duduk di bawah senarai kedai (kerja utama di atas) */
+    if(!query&&activeCat==='Semua') h+='<div id="pmBox"></div><div id="rdBox"></div><div id="bjBox"></div><div id="thBox"></div>';   /* alat tambahan duduk di bawah senarai kedai (kerja utama di atas) */
     if(closed.length) h+=`<div class="mk-h">Tutup sekarang</div><div class="mk-grid">${closed.map(card).join('')}</div>`;
     view(h);
     if(activeCat!=='Semua') jkKad(activeCat,me);
     if(window.MRKHijau&&document.getElementById('thBox')&&RKB.auth&&RKB.auth.currentUser&&!RKB.auth.currentUser.isAnonymous){ loadFF().then(()=>{ if(FF.tanpaPlastik) MRKHijau.mount(document.getElementById('thBox')); }).catch(()=>{}); }
     if(window.MRKPelan&&document.getElementById('pmBox')&&RKB.auth&&RKB.auth.currentUser&&!RKB.auth.currentUser.isAnonymous){ loadFF().then(()=>{const b=document.getElementById('pmBox'); if(!b||!FF.pelanMakan) return; b.innerHTML='<button type="button" class="pk-card"><span class="pk-i">🗓️</span><span><b>Pelan Makan Mingguan</b><small>Susun menu Isnin–Ahad · peringatan waktu makan</small></span><i>›</i></button>'; b.firstChild.onclick=()=>MRKPelan.open((v,i)=>{location.href='customer-shop.html?kedai='+encodeURIComponent(v)+'&p='+encodeURIComponent(i)});}).catch(()=>{}); }
-    if(window.MRKBajet&&document.getElementById('bjBox')){ loadFF().then(()=>MRKBajet.mount(document.getElementById('bjBox'),me,async(v,id)=>{ await openShop(v); if(menu[id]&&uid===v){ cart[id]=1; drawMenu(); toast('💰 Ditambah ke troli. Semak & checkout.') } },!!FF.bajetSaya)).catch(()=>{}); }
+    if(window.MRKRoda&&document.getElementById('rdBox')){ loadFF().then(()=>{ if(FF.rodaMakan) MRKRoda.mount(document.getElementById('rdBox'),{loc:()=>me&&{lat:+me[0],lng:+me[1]},set:l=>{ me=[+l.lat.toFixed(5),+l.lng.toFixed(5)]; try{ localStorage.setItem('rkb-geo',JSON.stringify(me)) }catch(_){} },pesan:async(v,id)=>{ await openShop(v); if(menu[id]&&uid===v){ cart[id]=1; drawMenu(); toast('🎡 Ditambah ke troli. Semak & pesan ya 🤍') } }}) }).catch(()=>{}); }
+    if(window.MRKBajet&&document.getElementById('bjBox')){ loadFF().then(()=>MRKBajet.mount(document.getElementById('bjBox'),me&&{lat:me[0],lng:me[1]},async(v,id)=>{ await openShop(v); if(menu[id]&&uid===v){ cart[id]=1; drawMenu(); toast('💰 Ditambah ke troli. Semak & checkout.') } },!!FF.bajetSaya)).catch(()=>{}); }
     /* ✨ Suasana hidup — data sebenar sahaja */
     if(window.MRKHidup&&!query&&activeCat==='Semua'){ try{
       MRKHidup.search($('#bizSearch'),[...new Set([...open.map(([,s])=>s.name),...FL.items.map(x=>x.n),...promos.map(([,s])=>s.promo)])].filter(Boolean).map(x=>String(x).slice(0,32)).sort(()=>Math.random()-.5));
