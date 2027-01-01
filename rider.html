@@ -600,12 +600,14 @@ $('#list').onclick=async e=>{
       const o=orders[k]||{}, fd=tooFar(o);
       if(fd!=null){ toast('Anda masih '+fd+' m dari lokasi hantar (had '+dropR()+' m). '+(PS&&!o.pinSalah?'Pin salah? Tekan "📍 Pin lokasi salah"':'Hantar dulu, baru tekan selesai.')); b.disabled=false; return }
       let cashOk=false;
-      if(o.pay==='cash'){ const c=await cashAsk(o); if(c==='nopay'){ await reportNoPay(k); b.disabled=false; return } if(c!=='ok'){ b.disabled=false; return } cashOk=true; }
+      if(o.pay==='cash'){ const c=await cashAsk({k,...o}); if(c==='nopay'){ await reportNoPay(k); b.disabled=false; return } if(c!=='ok'){ b.disabled=false; return } cashOk=true; }
       const dm=dropDistM(o); finishing.add(k);
       try{ await MYRIDERKU_V81.riderStatus(k,'complete',Object.assign({doneGps:dm!=null,doneDist:dm==null?null:dm},cashOk?{cashConfirmed:true}:{})); }
       catch(err){ finishing.delete(k); toast('Gagal: '+(err.code||err.message)); render(); return }
       showDone(k);
     } else {
+      const op={k,...orders[k]};
+      if(kePos(op)&&op.pay==='cash'){ const c=await cashAsk(op); if(c!=='ok'){ b.disabled=false; if(c==='nopay') toast('Jangan bawa parcel dahulu. Hubungi penghantar untuk tambang, kerana tiada pelanggan di kaunter 🤍'); return } }   // 📮 tunai wajib di tangan sebelum bergerak ke kaunter
       try{ await MYRIDERKU_V81.riderStatus(k,'pickup'); }
       catch(err){ toast('Gagal: '+(err.message||err.code)); render(); return }
       toast('Barang diambil. Menuju lokasi hantar 🛵');
