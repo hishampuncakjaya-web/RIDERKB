@@ -377,7 +377,15 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
           await reply(SU('jejak', '📦 Pesanan *' + String(od.ref || oid).slice(0, 30) + '*: ' + (ST[od.status] || 'sedang diuruskan.'), 'Lihat kedudukan terkini 👉 ' + url)); return 'status';
         }
         if (aktif && ni0 < 0 && BIASA.test(body)) return 'baik';   // "ok" selepas menempah: tiada apa perlu dijawab
-        if (aktif && (ni0 < 0 || (NIAT[ni0][3] === 'cara' && !/\b(macam ?mana|camne|cara|guna)\b/i.test(body)))) return aduan(body, { sebab: 'Mesej tentang pesanan' });   // cth. "tolong letak di pondok pengawal"
+        if (aktif && (ni0 < 0 || (NIAT[ni0][3] === 'cara' && !/\b(macam ?mana|camne|cara|guna)\b/i.test(body)))) {
+          /* 💬 Terus kepada Rider/Kedai melalui sembang pesanan (suis arahanRider); jika tidak boleh, cara lama: Peti Masuk Admin */
+          const ke = deps.arahan && mode !== 'dengar' ? await deps.arahan(oid, body).catch((e) => { console.error('arahan', e); return null; }) : null;
+          if (ke) {
+            const wq = await val('wa/ord/' + oid + '/q'); if (wq) await nota(wq, '💬 ' + body);
+            await reply(require('./lembut').pick(ke === 'rider' ? ['✅ Pesan BOSS sudah masuk ke app Rider 🤍', '✅ Baik BOSS, Rider boleh lihat pesan ini dalam app sekarang 🤍'] : ke === 'vendor' ? ['✅ Pesan BOSS sudah masuk ke app kedai 🤍', '✅ Baik BOSS, kedai boleh lihat pesan ini dalam app sekarang 🤍'] : ['✅ Pesan BOSS sudah disimpan. Ia dipaparkan sebaik sahaja Rider menerima pesanan 🤍', '✅ Baik BOSS, kami simpan pesan ini untuk Rider yang menerima pesanan nanti 🤍']) + '\n\nPerlukan bantuan kami? Taip *admin* 👉');
+            return 'arahan-' + ke;
+          }
+          return aduan(body, { sebab: 'Mesej tentang pesanan' }); }   // cth. "tolong letak di pondok pengawal"
       }
       if (!/https?:\/\/\S*customer-track/i.test(raw) && await tutup()) return 'tutup';
       /* 1) Mesej ringkasan pesanan dari app (ada pautan Jejak) → sudah dalam sistem; rekod sahaja, tiada tempahan pendua */
@@ -576,6 +584,14 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
     }
     return Promise.all(out);
   }
+  /** 💬 Balasan Rider/Kedai dalam sembang → WhatsApp pelanggan (pesanan yang disambung sahaja, dalam tetingkap 24 jam). Pautan dibuang demi keselamatan. */
+  async function keCust(id, role, teks) {
+    if (!(await on()) || !(await plus()) || (await val('settings/waBot/mode')) === 'dengar') return false;
+    const L = await val('wa/ord/' + id); if (!L || !L.q || !(await inWin(L.sid))) return false;
+    const q = (await val('wa/q/' + L.q)) || {}; if (!q.phone) return false;
+    const x = clean(String(teks).replace(/(https?:\/\/|www\.)\S+/gi, '(pautan dibuang)'), 500);
+    const r = await send(q.phone, ({ rider: '🛵 *Rider BOSS:*', vendor: '🏪 *Kedai:*', admin: '💙 *Pasukan MYRIDERKU:*' }[role] || '💬') + '\n' + x + '\n\nBalas sahaja di sini 🤍'); return !!r.ok;
+  }
   async function hantarStatus(id, L, ev) {
     if (!ev.length) return null;
     const q = (await val('wa/q/' + L.q)) || {}; if (!q.phone || !(await inWin(L.sid))) return null;
@@ -600,5 +616,5 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
     return M[a.status] ? hantarStatus(id, L, [[a.status === 'selesai' ? 'selesai' : 'k_' + a.status, M[a.status]]]) : null;
   }
 
-  return { jikaBuka, hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder, onVorder, amaran, jagaTetingkap, amaranRider, bertugas, ingatKyc };
+  return { jikaBuka, hook, api, handle, sigOk, linkOf, sidOf, sambung, onOrder, onVorder, keCust, amaran, jagaTetingkap, amaranRider, bertugas, ingatKyc };
 };

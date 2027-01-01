@@ -11,7 +11,7 @@ const ID = /^[A-Za-z0-9_-]{6,128}$/;
 const FINAL = ['selesai', 'batal', 'ditolak'];
 const CLOSE_MS = 24 * 3600 * 1000;
 
-module.exports = (db, requireAuth, isAdmin) => {
+module.exports = (db, requireAuth, isAdmin, selepas) => {
   async function participants(orderId) {
     const [o, mk] = await Promise.all([db.ref('orders/' + orderId).once('value'), db.ref('mkIndex/' + orderId).once('value')]);
     const ord = o.val(), idx = mk.val();
@@ -27,7 +27,7 @@ module.exports = (db, requireAuth, isAdmin) => {
     const status = (ord && ord.status) || (vo && vo.status) || '';
     const doneAt = (ord && (ord.completedAt || ord.cancelledAt || (ord.t && (ord.t.selesai || ord.t.batal)))) || (vo && (vo.doneAt || vo.updatedAt)) || 0;
     const closed = FINAL.includes(status) && doneAt && Date.now() - Number(doneAt) > CLOSE_MS;
-    return { p, closed, ref: (ord && ord.ref) || (vo && vo.ref) || '' };
+    return { p, closed, ord: !!ord, vendorUid: vo ? vendorUid : null, ref: (ord && ord.ref) || (vo && vo.ref) || '' };
   }
   async function who(req, orderId) {
     const uid = requireAuth(req);
@@ -37,7 +37,15 @@ module.exports = (db, requireAuth, isAdmin) => {
     if (!role) throw new HttpsError('permission-denied', 'Anda bukan peserta pesanan ini.');
     return { uid, role, info };
   }
-  const api = {};
+  async function simpan(orderId, uid, role, text, info) {
+    const at = Date.now();
+    const ref = db.ref('chats/' + orderId + '/m').push();
+    await ref.set({ from: uid, role, text, at });
+    await db.ref('chats/' + orderId + '/last').set({ from: uid, role, text: text.slice(0, 80), at, ref: info.ref });
+    if (selepas) await selepas(orderId, uid, role, text, info);
+    return { ok: true, id: ref.key, at };
+  }
+  const api = { peserta: participants, simpan };
   api.chatSend = async (req) => {
     const d = req.data || {}, orderId = String(d.orderId || '');
     const { uid, role, info } = await who(req, orderId);
@@ -48,11 +56,7 @@ module.exports = (db, requireAuth, isAdmin) => {
     let ok = false;
     await tx(rl, (last) => { const now = Date.now(); if (last && now - Number(last) < 800) { ok = false; return; } ok = true; return now; });
     if (!ok) throw new HttpsError('resource-exhausted', 'Terlalu pantas. Cuba sebentar lagi.');
-    const at = Date.now();
-    const ref = db.ref('chats/' + orderId + '/m').push();
-    await ref.set({ from: uid, role, text, at });
-    await db.ref('chats/' + orderId + '/last').set({ from: uid, role, text: text.slice(0, 80), at, ref: info.ref });
-    return { ok: true, id: ref.key, at };
+    return simpan(orderId, uid, role, text, info);
   };
   api.chatFetch = async (req) => {
     const d = req.data || {}, orderId = String(d.orderId || ''), since = Number(d.since) || 0;

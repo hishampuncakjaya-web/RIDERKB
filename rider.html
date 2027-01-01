@@ -210,7 +210,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script>
 <script src="mrk-fokus.js?v=2"></script><script src="mrk-copy.js?v=10"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=43"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=6"></script><script src="mrk-ke.js?v=1"></script><script src="mrk-vidkilat.js?v=11"></script><script src="mrk-kesan.js?v=3" data-role="rider"></script><script src="mrk-ingat.js?v=3"></script><script src="mrk-pek.js?v=4"></script><script src="mrk-online.js?v=1"></script><script src="mrk-sebar.js?v=2"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=19"></script>
 <script src="wallet-history.js?v=5"></script>
-<script src="myriderku-chat.js?v=93"></script>
+<script src="myriderku-chat.js?v=94"></script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,hav}=RKB;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.add('hide'),3200)}
@@ -342,7 +342,7 @@ async function refreshRiderOrders(){
     window.__hadJ=(res&&res.data&&res.data.hadKm)?{hadKm:res.data.hadKm,perluLokasi:!!res.data.perluLokasi}:null;   // 📏 had jarak Rider (suis hadJarakRider)
     const prev=new Set(Object.keys(orders).filter(k=>orders[k].status==='baru'));
     const was=orders;
-    orders=incoming;
+    orders=incoming; setTimeout(chatQ,0);
     /* Pesanan yang SEDANG dibawa Rider ini dibatalkan (pelanggan/Admin) → pop up + bunyi "Pesanan dibatalkan". */
     if(!first) Object.keys(orders).forEach(k=>{ const p=was[k], o=orders[k];
       if(p&&o&&o.riderUid&&['diterima','diambil'].includes(p.status)&&o.status==='batal'){
@@ -511,7 +511,7 @@ function card(o){
   ${mine(o)?cashBox(o):''}
   <div class="row"><span>Ambil</span><span>${esc(o.pick.addr)}</span></div>
   <div class="row"><span>Hantar</span><span>${esc(o.drop.addr)}</span></div>
-  <div class="row"><span>Nota</span><span>${esc(o.notes||'-')}</span></div>
+  <div class="row"><span>Nota</span><span>${esc(o.notes||'-')}</span></div>${o.arahan&&o.arahan.t?`<div style="margin:8px 0;padding:10px 12px;border-radius:14px;background:#FFF7E0;color:#3b2a00;border:1px solid #F2D58A"><b>💬 Pesan daripada pelanggan</b><div style="white-space:pre-line;overflow-wrap:anywhere;margin:4px 0 8px">${esc(o.arahan.t)}</div><button class="btn blu sm" data-a="chat" data-k="${o.k}">Balas</button></div>`:''}
   ${mine(o)&&o.status!=='selesai'?mkList(o):''}
   <div class="row"><span>Pelanggan</span><span>${o.name?esc(RKB.up(o.name))+'<br>':''}${o.status==='selesai'?'nombor disembunyikan':(ph?`<a href="tel:+${esc(RKB.tel(ph))}">${esc(String(ph).replace(/^\+?60/,'0'))}</a>`:'nombor dipaparkan selepas anda terima')}${rv&&o.status!=='selesai'?'<br>Penerima: '+esc(rv)+(C.recvPhone?` · <a href="tel:+${esc(RKB.tel(C.recvPhone))}">${esc(String(C.recvPhone).replace(/^60/,'0'))}</a>`:''):''}</span></div>${o.parcel?`<div class="row"><span>Barang</span><span>📦 ${esc(o.parcel.jenisN)} · nilai diisytihar RM${(+o.parcel.nilai||0).toFixed(2)}<br><small>Semak bungkusan & ambil gambar semasa ambil. Jangan buka bungkusan.</small></span></div>`:''}
   ${o.tb?`<div class="row tb-row"><span>🛍️ Tolong Belikan</span><span><b>${esc(o.tb.kedai)}</b><br>${(o.tb.list||[]).map(x=>'• '+esc(x.n)+(x.q?' ('+esc(x.q)+')':'')).join('<br>')}<br><b>Had belanja RM${(+o.tb.had).toFixed(2)}</b> · Jika tiada: ${esc(o.tb.gantiN)}${o.tb.prepaid?`<br>🛡️ <b>Pelanggan sudah bayar kepada MYRIDERKU.</b> Beli guna wang anda ≤ had, hantar resit — dibayar balik ke wallet selepas pelanggan sahkan (atau automatik 30 minit). Jangan kutip wang barang.`:''}${o.tb.resit?`<br>🧾 Resit dihantar: <b>RM${(+o.tb.resit.rm).toFixed(2)}</b>`:''}${o.tb.tuntut?`<br>💰 Bayaran balik barang: <b>${o.tb.tuntut.state==='dibayar'?'RM'+(+o.tb.tuntut.rider).toFixed(2)+' masuk wallet ✓':o.tb.tuntut.state==='adu'?'dibekukan — pelanggan lapor masalah, Pasukan menyemak':'menunggu pengesahan pelanggan'}</b>`:''}</span></div>`:''}
@@ -546,6 +546,9 @@ document.addEventListener('click',e=>{ const s=e.target.closest&&e.target.closes
 /* 🧺 Hantar Berkumpulan (riderOffers.kumpul) + 🛡️ lencana Pelanggan dipercayai (percaya.lencana) — paparan sahaja */
 let PC={on:false,ok:{}}, OFR={}, pcKey='', pcAt=0, ofrRef=null, PH=false, PS=false;   /* 📍 PH = suis petunjukLokasi */
 try{ MYRIDERKU_V81.featureFlags().then(r=>{ const F=(r&&r.data&&r.data.flags)||{}; PH=!!F.petunjukLokasi; PS=!!F.pinSalah; if(PH||PS) render() }).catch(()=>{}) }catch(_){}
+/* 💬 Notis mesej: rider.html?chat=<id> membuka sembang pesanan (sekali) */
+const CHQ=new URLSearchParams(location.search).get('chat'); let chDone=false;
+function chatQ(){ if(chDone||!/^[A-Za-z0-9_-]{6,128}$/.test(CHQ||'')||!orders[CHQ]||!window.MRChat) return; chDone=true; try{ history.replaceState(null,'',location.pathname) }catch(_){} MRChat.open(CHQ,{title:orders[CHQ].name||'Pelanggan'}) }
 function ofrWatch(){ if(ofrRef||!user) return; ofrRef=db.ref('riderOffers/'+user.uid); ofrRef.on('value',s=>{ OFR=s.val()||{}; render() },()=>{}); }
 function pcLoad(L){ const ids=L.map(o=>o.k).filter(Boolean).slice(0,20), key=ids.join(',');
   if(!ids.length||(key===pcKey&&Date.now()-pcAt<120000)) return; pcKey=key; pcAt=Date.now();

@@ -18,7 +18,7 @@
     '#mrc .sd{width:46px;height:46px;border-radius:50%;border:0;background:#D3122A;color:#fff;font-size:19px;cursor:pointer}#mrc .sd:disabled{opacity:.4}#mrc .er{color:#D3122A;font-size:12px;padding:0 14px 6px;background:#fff}';
   var ROLE = { customer: 'Pelanggan', rider: 'Rider', vendor: 'Kedai', admin: 'Sokongan MYRIDERKU' };
   var QUICK = {
-    customer: ['Saya dah tunggu di lokasi', 'Boleh call saya bila sampai', 'Terima kasih!', 'Di mana anda sekarang?'],
+    customer: ['Saya dah tunggu di lokasi', 'Tolong telefon bila sampai', 'Letak di pondok pengawal', 'Terima kasih!', 'Di mana anda sekarang?'],
     rider: ['Saya dalam perjalanan 🛵', 'Saya dah sampai 📍', 'Lokasi tepat di mana?', 'Barang dah diambil'],
     vendor: ['Pesanan sedang disediakan 👨‍🍳', 'Pesanan dah siap ✅', 'Item habis, boleh tukar?', 'Terima kasih!'],
     admin: ['Kami sedang semak', 'Terima kasih atas maklum balas']

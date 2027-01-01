@@ -868,6 +868,7 @@ exports.listRiderOrders = onCall({ region: REGION }, async (req) => {
       cashIssue: assigned && o.cashIssue ? { at: Number(o.cashIssue.at || 0), resolvedAt: Number(o.cashIssue.resolvedAt || 0) || null } : null,
       riderPay: Number(o.riderPay || 0),
       notes: assigned ? String(o.notes || "").slice(0, 300) : "",
+      arahan: assigned && o.arahan ? { t: String(o.arahan.t || "").slice(0, 500), at: Number(o.arahan.at || 0) } : null,   // 💬 arahan pelanggan
       name: assigned ? String(o.name || "").slice(0, 80) : "",   // nama pelanggan hanya selepas Rider terima (privasi tawaran)
       t: o.t && typeof o.t === "object" ? o.t : {},
       offered: !!(disp[id] && disp[id].candidates && disp[id].candidates[uid] != null),
@@ -1045,7 +1046,8 @@ const dispatchApi = require("./dispatch")(db, requireAuth, (k) => feat.isOn(k), 
 exports.riderKegemaran = onCall({ region: REGION }, kegemaranApi.riderKegemaran);
 exports.riderDeclineOrder = onCall({ region: REGION }, dispatchApi.riderDeclineOrder);
 
-const chat = require("./chat")(db, requireAuth, isAdmin);
+const arahan = require("./arahan")(db, { isOn: (k) => feat.isOn(k), push: (u, r, m) => push.toUser(u, r, m), keWa: (id, r, t) => wabot.keCust(id, r, t), peserta: (id) => chat.peserta(id), simpan: (...x) => chat.simpan(...x) });   /* 💬 Arahan Terus kepada Rider (suis arahanRider, lalai MATI) */
+const chat = require("./chat")(db, requireAuth, isAdmin, arahan.baru);
 exports.chatSend = onCall({ region: REGION }, chat.chatSend);
 exports.chatFetch = onCall({ region: REGION }, chat.chatFetch);
 
@@ -1146,7 +1148,7 @@ exports.adminPush = onCall({ region: REGION }, push.api.adminPush);
    ralat push tidak menjejaskan tempahan. */
 const { onValueWritten } = require("firebase-functions/v2/database");
 const RTDB_INSTANCE = process.env.RTDB_INSTANCE || "riderkb-fe7e1-default-rtdb";
-exports.pushOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onOrder(e.params.id, e.data.before.val(), e.data.after.val()));
+exports.pushOnOrder = onValueWritten({ ref: "/orders/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => Promise.all([push.onOrder(e.params.id, e.data.before.val(), e.data.after.val()), arahan.onOrder(e.params.id, e.data.before.val(), e.data.after.val()).catch((x) => console.error('arahan', x))]));
 exports.pushOnDispatch = onValueWritten({ ref: "/dispatch/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => push.onDispatch(e.params.id, e.data.before.val(), e.data.after.val()));
 exports.pushOnVorder = onValueWritten({ ref: "/vorders/{v}/{id}", instance: RTDB_INSTANCE, region: REGION }, (e) => Promise.all([push.onVorder(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()), wabot.onVorder(e.params.v, e.params.id, e.data.before.val(), e.data.after.val()).catch((x) => console.error('waOnVorder', x))]));
 /* Gambar Komuniti → Cloudinary (socialmedia.js). Nilai Cloudinary dibaca secara malas (ditakrif di bawah, bahagian Gambar produk). */
@@ -1212,7 +1214,7 @@ exports.untukAnda = onCall({ region: REGION }, untukM.api.untukAnda);
 const semangat = require("./semangat")(db, requireAuth, { feat, push, isAdmin, accountCreated: async (uid) => Date.parse((await getAuth().getUser(uid)).metadata.creationTime) });   /* 🤍 Sambutan & Semangat (suis sambutanSemangat, lalai MATI) */
 exports.semangat = onCall({ region: REGION }, semangat.api);
 exports.semangatHarian = onSchedule({ schedule: "17 11 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await semangat.daily(Date.now()); });
-const wabot = require("./wabot")(db, { feat, isAdmin, operasi, onBatal: afterBatal, semangat: semangat.balasWa, notis: (m) => push.toAdmins(m, 'wa') });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
+const wabot = require("./wabot")(db, { feat, isAdmin, operasi, onBatal: afterBatal, semangat: semangat.balasWa, arahan: arahan.dariWa, notis: (m) => push.toAdmins(m, 'wa') });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
 semangat.setWa(wabot);
 push.setWa((m) => wabot.amaran('*' + m.title + '*\n' + (m.body || '') + (m.tambah ? '\n' + m.tambah : ''), { url: m.url, utama: m.utama === true }));   // 🔔 semua notis Admin turut ke WhatsApp pemilik (suis waPlus)
 exports.sosRider = onCall({ region: REGION }, require("./sos")(db, requireAuth, { push }));   // 🆘
@@ -1550,4 +1552,4 @@ exports.productImagesOnMenu = onValueWritten({ ref: "/vmenu/{v}/{id}", instance:
 
 /* Backend Vercel: tiada pencetus RTDB → jalankan pengendali push yang sama selepas setiap fungsi (lib/inline-triggers.js).
    Tidak aktif di Firebase Functions (pencetus sebenar pushOnOrder/pushOnDispatch/pushOnVorder digunakan di sana). */
-require("./lib/inline-triggers").wrapExports(exports, db, { onOrder: (id, b, a) => Promise.all([push.onOrder(id, b, a), wabot.onOrder(id, b, a).catch((e) => console.error('waOnOrder', e))]), onDispatch: push.onDispatch, onVorder: (v, id, b, a) => Promise.all([push.onVorder(v, id, b, a), wabot.onVorder(v, id, b, a).catch((e) => console.error('waOnVorder', e))]) });
+require("./lib/inline-triggers").wrapExports(exports, db, { onOrder: (id, b, a) => Promise.all([push.onOrder(id, b, a), arahan.onOrder(id, b, a).catch((e) => console.error('arahan', e)), wabot.onOrder(id, b, a).catch((e) => console.error('waOnOrder', e))]), onDispatch: push.onDispatch, onVorder: (v, id, b, a) => Promise.all([push.onVorder(v, id, b, a), wabot.onVorder(v, id, b, a).catch((e) => console.error('waOnVorder', e))]) });

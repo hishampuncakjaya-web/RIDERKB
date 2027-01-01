@@ -79,7 +79,7 @@
 <script src="map-controls.js?v=91"></script>
 <script src="v81-callables.js?v=187"></script><script src="mrk-bajet.js?v=3"></script>
 <script src="k1-pay.js?v=9"></script>
-<script src="myriderku-chat.js?v=93"></script>
+<script src="myriderku-chat.js?v=94"></script>
 <script src="kongsi-jejak.js?v=6"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>
@@ -160,7 +160,7 @@ else{
           :(o.status==='diterima'||o.status==='diambil'?'<div class="mut" style="margin-top:8px">⏳ Menunggu Rider membeli & menghantar resit…</div>':''))
         +(o.tb.prepaid?tbTuntutH(o,f):'');
       if(tb.dataset.h!==tbH){ tb.dataset.h=tbH; tb.innerHTML=tbH } }   // lukis semula hanya bila berubah (butang kekal boleh ditekan)
-    if(o.riderUid&&window.MRChat) MRChat.attach(id,{title:o.riderName||'Rider'});
+    if(o.riderUid&&window.MRChat){ const cQ=!window.__chQ&&new URLSearchParams(location.search).get('chat')==='1'; window.__chQ=1; MRChat[cQ?'open':'attach'](id,{title:o.riderName||'Rider'}) }
     if(o.riderUid&&o.riderUid!==window.__pcR&&window.MRKPercaya){ window.__pcR=o.riderUid; MRKPercaya.lencana(document.getElementById('pcSahR'),'rider',id) }
     const wa=RKB.tel(o.riderPhone||RKB.cfg.waNumber), c=[];
     if(!over&&o.riderPhone) c.push(`<a class="btn blu sm" href="tel:+${wa}">📞 Call ${rn}</a>`);
