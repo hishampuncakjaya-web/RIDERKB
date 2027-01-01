@@ -51,6 +51,8 @@ async function beforeOrder(db, req, uid, pay) {
   await cashLimit(db, uid, pay);
   if (pay === 'cash' && typeof module.exports.trust === 'function' && await module.exports.trust(uid))   // 🛡️ Skor Kepercayaan (percaya.js)
     throw new HttpsError('failed-precondition', 'Bayaran Tunai tidak tersedia buat sementara untuk akaun anda. Sila pilih bayaran online. Hubungi Pasukan Sokongan MYRIDERKU jika ini satu kesilapan.', { reason: 'TRUST_CASH_OFF' });
+  if (pay === 'cash' && typeof module.exports.perluSah === 'function' && await module.exports.perluSah(uid, () => hasDone(db, uid)))   // ✅ Sahkan nombor melalui WhatsApp (sahno.js)
+    throw new HttpsError('failed-precondition', 'Satu langkah lagi 🤍 Sahkan nombor telefon anda melalui WhatsApp (percuma, sekali sahaja) untuk bayar tunai, atau pilih bayaran online.', { reason: 'PHONE_VERIFY' });
 }
 
 /** Rekod selepas pesanan berjaya disimpan (kegagalan rekod tidak membatalkan pesanan). */

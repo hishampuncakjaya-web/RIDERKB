@@ -169,6 +169,7 @@ module.exports = (db, deps) => {
     const base = await tapak(sid);   // semua pautan dalam balasan ini kembali ke alamat app yang pengguna guna
     const lk = (x) => String(x).split('https://riderkb-fe7e1.web.app/').join(base).split('{WAKTU}').join(waktuOp); let waktuOp = '7 pagi – 7 malam';
     if (op) await op.sapuMalas();   // ⏱️ setiap mesej masuk turut mencetuskan sapuan Pesanan Tanpa Rider (berdikit 2 minit)
+    if (deps.sah && m.type === 'text' && m.text) { const js = await deps.sah(waId, sid, m.text.body); if (js) { await db.ref('wa/last/' + sid).set(t); await send(waId, js); return 'sah'; } }   // ✅ pengesahan nombor telefon (sahno.js): dijawab dalam semua mod
     await db.ref('wa/last/' + sid).set(t);   // masa mesej terakhir customer (tetingkap 24 jam Meta untuk balasan admin)
     /* 🛍️ Pautan kedai membawa w = rekod WhatsApp ini, supaya status pesanan kedai turut dihantar ke sini (satu rekod → satu pesanan) */
     const kedaiW = async (x) => {

@@ -175,7 +175,7 @@ html body .v-esc.ok{background:#ecfdf3;border-color:#12b76a;color:#5D0813!import
     <div class="mut" style="display:flex;justify-content:space-between"><span id="sgCnt">0/120</span><span id="sgBaki"></span></div>
     <div id="sgMsg" class="mut" style="min-height:18px;margin-top:6px"></div><button class="btn sm" id="sgGo" type="button">Hantar siaran</button><div id="sgList" style="margin-top:8px"></div></div>
   <div id="cbBox"></div>
-  <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div></div>
+  <div class="card v26-menu"><h3>Menu &amp; Stok <span class="mut" id="mCount"></span></h3><div id="mlist"></div><div id="tongV"></div></div>
   <div class="card hide" id="vvCard"><h3>🎬 Video Affiliate tentang kedai anda</h3><div class="mut">Video ini dibuat oleh MYRIDERKU Affiliate dan diluluskan oleh Pasukan Pengesahan, kemudian dipaparkan di halaman kedai anda. Jika video mengelirukan, tekan Lapor.</div><div id="vvList"></div></div>
  </div>
  <div data-p="sales" class="pad hide">
@@ -220,7 +220,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="common.js?v=117-mg"></script>
 <script src="mrk-sound.js?v=5"></script>
 <script src="map-controls.js?v=91"></script>
-<script src="v81-callables.js?v=187"></script>
+<script src="v81-callables.js?v=188"></script>
 <script src="mrk-wrapped.js?v=3" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=4"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=3"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=3"></script><script src="mrk-standby.js?v=2"></script>
@@ -823,7 +823,7 @@ $('#mlist').onclick=async e=>{
     if(b.dataset.m==='aff')affSheet(id);
     if(b.dataset.m==='more')moreSheet(id);
     if(b.dataset.m==='fsstop'&&confirm('Hentikan Flash Sale "'+m.n+'"?')){ await MYRIDERKU_V81.flash('stop',{item:id}); toast('Flash Sale dihentikan'); loadVFlash(); }
-    if(b.dataset.m==='del'&&confirm('Padam "'+m.n+'"?'))await ref.remove();
+    if(b.dataset.m==='del') await MRKTong.padam('menu',id,m.n,()=>ref.remove());
   }catch(err){toast('Gagal: '+(err.code||err.message))}
 };
 $('#addI').onclick=()=>itemModal(null);
@@ -1095,4 +1095,5 @@ function imgNudge(){ const el=document.getElementById('imgNudge'); if(!el) retur
 <script src="mrk-sambut.js?v=1"></script>
 <script src="mrk-solat.js?v=9" defer></script><script src="mrk-semangat.js?v=1" defer></script><script src="mrk-lembut.js?v=10"></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-tanyakedai.js?v=7" defer></script>
 <script src="mrk-qrjemput.js?v=10" defer></script>
-<script src="mrk-alat.js?v=2" defer></script><script src="mrk-gambar.js?v=1" defer></script></body></html>
+<script src="mrk-alat.js?v=2" defer></script><script src="mrk-gambar.js?v=1" defer></script><script src="mrk-tong.js?v=1" defer></script>
+</body></html>

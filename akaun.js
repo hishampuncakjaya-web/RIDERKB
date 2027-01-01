@@ -12,7 +12,7 @@
   /* Suis ciri (cache sesi; disegarkan sekali dari pelayan, kemudian menu dilukis semula) */
   var FF = (function () { try { var c = JSON.parse(sessionStorage.getItem('mrk_ff') || 'null'); return (c && c.f) || {}; } catch (e) { return {}; } })();
   var ffOn = function (k) { return !!FF[k]; };
-  setTimeout(function () { try { V().featureFlags().then(function (r) { var f = (r && r.data && r.data.flags) || {}; var ch = !!f.aktivitiSaya !== !!FF.aktivitiSaya; FF = f; try { sessionStorage.setItem('mrk_ff', JSON.stringify({ at: Date.now(), f: f })); } catch (e) {} if (ch && $('akMenu').innerHTML) draw(); }).catch(function () {}); } catch (e) {} }, 300);
+  setTimeout(function () { try { V().featureFlags().then(function (r) { var f = (r && r.data && r.data.flags) || {}; var sah0 = !!FF.sahTelefon, ch = !!f.aktivitiSaya !== !!FF.aktivitiSaya; FF = f; try { sessionStorage.setItem('mrk_ff', JSON.stringify({ at: Date.now(), f: f })); } catch (e) {} ch = ch || !!f.sahTelefon !== sah0; if (ch && $('akMenu').innerHTML) draw(); }).catch(function () {}); } catch (e) {} }, 300);
 
   function ls(k, def) { try { var v = localStorage.getItem(k); return v == null ? def : v; } catch (e) { return def; } }
   function addrGet() { try { return JSON.parse(ls(ADDRK, '{}')) || {}; } catch (e) { return {}; } }
@@ -39,7 +39,7 @@
     var s = MRPro.sheet('Maklumat peribadi', '<div class="ak-f">'
       + '<label for="akfN">Nama penuh</label><input id="akfN" maxlength="100" autocomplete="name" value="' + esc(P.name || l.n || '') + '">'
       + '<label for="akfP">No. telefon</label><input id="akfP" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="Contoh: 0123456789" value="' + esc(phoneShowRaw(P.phone || l.p || '')) + '"' + (lock ? ' disabled' : '') + '>'
-      + (lock ? '<div class="ak-note">Nombor ini telah disahkan dan tidak boleh diubah di sini.</div>' : '')
+      + (lock ? '<div class="ak-note">Nombor ini telah disahkan. Untuk menukarnya, tekan “Nombor anda sudah disahkan” di halaman Akaun.</div>' : '')
       + '<label for="akfA">Alamat penuh</label><textarea id="akfA" rows="3" maxlength="300" autocomplete="street-address" placeholder="No. rumah, jalan, taman/kampung, poskod dan bandar">' + esc(P.address || '') + '</textarea>'
       + '<button type="button" class="ak-btn" id="akfS">Simpan</button><div class="ak-msg" id="akfM" aria-live="polite"></div></div>');
     var b = s.bd.querySelector('#akfS'), m = s.bd.querySelector('#akfM');
@@ -131,6 +131,7 @@
       ['Akaun', [
         acctRow(),
         { k: 'edit', ic: '👤', t: 'Maklumat peribadi', s: 'Nama, telefon & alamat' },
+        ffOn('sahTelefon') && window.MRKSah && window.MRAuth && MRAuth.isMember(CU) ? { k: 'sah', ic: '✅', t: P.verified ? 'Nombor anda sudah disahkan' : 'Betulkah ini nombor anda?', s: P.verified ? phoneShow(P.phone) + ' · Tekan untuk tukar nombor' : 'Sahkan percuma melalui WhatsApp, sekali sahaja' } : null,
         { k: 'loc', ic: '📍', t: 'Lokasi saya', s: loc ? [loc.main, loc.sub].filter(Boolean).join(' · ') : 'Pilih lokasi' },
         { k: 'addr', ic: '🏠', t: 'Alamat tersimpan', s: nA ? nA + ' alamat (Rumah / Pejabat)' : 'Belum ada' }
       ]],
@@ -156,6 +157,7 @@
   ACT.track = function () { toast('Belum ada pesanan untuk dijejak di telefon ini.'); };
   ACT.rewards = function () { toast('Ganjaran & VIP akan datang. Coins dan VIP akan dikira daripada pesanan sebenar apabila dilancarkan.'); };
   ACT.edit = edit;
+  ACT.sah = function () { MRKSah.buka({ phone: P.phone, siap: function (p) { P.phone = p; P.verified = true; drawCard(); draw(); } }); };
   ACT.acct = function () { if (window.MRAuth) acctSheet(); };
   ACT.loc = function () { if (window.MRKLoc) MRKLoc.pick(); };
   ACT.addr = addrSheet;

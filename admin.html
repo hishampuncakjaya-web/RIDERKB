@@ -80,7 +80,7 @@
         <div class="acts"><button class="btn gry sm" id="shLoc" type="button">📍 Pilih lokasi di peta</button></div>
         <div class="mut" id="shLocT" style="margin-top:6px">Lokasi belum dipilih</div>
         <div class="acts"><button class="btn sm" id="shSave" type="button">💾 Simpan kedai</button></div>
-        <div id="shl" style="margin-top:12px"></div></div>
+        <div id="shl" style="margin-top:12px"></div><div id="tongA"></div></div>
       </div>
       <div data-tab="customer" class="hide">
         <div class="card" style="margin-top:0">
@@ -160,7 +160,7 @@
 <script src="common.js?v=117-mg"></script>
 <script src="mrk-sound.js?v=5"></script><script src="mrk-baki-kedai.js?v=1"></script><script src="mrk-susul.js?v=1"></script>
 <script src="map-controls.js?v=91"></script>
-<script src="v81-callables.js?v=187"></script>
+<script src="v81-callables.js?v=188"></script>
 <script src="mrk-copy.js?v=10"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=43"></script><script src="mrk-pencapaian.js?v=6"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script>RKB.gateInstall('MYRIDERKU Admin')</script>
@@ -878,7 +878,7 @@ $('#riders').onclick=async e=>{
       try{ await auth.sendPasswordResetEmail(em); if(em!==r.email) await db.ref('riders/'+u+'/email').set(em); toast('🔑 Pautan reset dihantar ke '+em) }
       catch(er){ toast(er.code==='auth/user-not-found'?'E-mel ini tiada akaun':er.code==='auth/invalid-email'?'Format e-mel tak betul':'Gagal: '+er.code) }
     }
-    if(a==='del'&&confirm('Padam profil rider ini?')){ await db.ref('riders/'+u).remove() }
+    if(a==='del') await MRKTong.padam('rider',u,(riders[u]||{}).name,()=>db.ref('riders/'+u).remove())
     if(a==='top'||a==='ded'){
       const v=parseFloat(prompt((a==='top'?'Tambah':'Tolak')+' wallet (RM):',''));
       if(!v||v<=0) return; const amt=a==='top'?v:-v, note=prompt('Catatan (pilihan):','')||'';
@@ -1007,7 +1007,7 @@ async function customerProfile(uid){
   const ph=String(x.phone||'').replace(/\D/g,''), wa=ph?(ph.startsWith('0')?'6'+ph:ph):'';
   d.innerHTML=`<div style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 24px">
    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">👤 ${customerEsc(x.name?UPN(x.name):'Profil belum lengkap')}</b><button class="btn gry sm" data-x="1">✕ Tutup</button></div>
-   <div class="mut" style="margin:6px 0 8px">${x.status==='blocked'?'⛔ Disekat'+(x.blockReason?' · '+customerEsc(x.blockReason):''):'✅ Aktif'} · ${x.profileComplete?'Profil lengkap':'Profil belum lengkap'}</div>
+   <div class="mut" style="margin:6px 0 8px">${x.status==='blocked'?'⛔ Disekat'+(x.blockReason?' · '+customerEsc(x.blockReason):''):'✅ Aktif'} · ${x.profileComplete?'Profil lengkap':'Profil belum lengkap'}${x.sah?' · ✅ Nombor disahkan':''}</div>
    ${row('Telefon',customerEsc(x.phone||'-'))}${row('Alamat',customerEsc(x.address||'Belum diisi'))}${row('Mendaftar',dt(x.createdAt))}${x.blockedAt?row('Disekat pada',dt(x.blockedAt)):''}${row('UID','<small>'+customerEsc(uid)+'</small>')}
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn gry sm" data-ced="1" type="button">✏️ Ubah maklumat</button>${ph?`<a class="btn sm" href="tel:${customerEsc(x.phone)}" style="text-decoration:none">📞 Panggil</a><a class="btn gry sm" href="https://wa.me/${wa}" data-wst="${waStC(x)}" data-wnm="${customerEsc(String(x.name||'').trim())}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a>`:''}</div>
    <b>🧾 Sejarah pesanan</b><div id="cpOrd" class="mut" style="margin-top:6px">Memuatkan…</div></div>`;
@@ -1154,7 +1154,7 @@ function renderShops(){
   $('#shl').innerHTML=E.length?E.map(([k,x])=>{const c=RKB.CATS.find(c=>c.id===x.cat)||{e:'',n:x.cat};return `<div class="row" style="align-items:center;${x.active===false?'opacity:.5':''}"><span>${c.e} <b>${esc(String(x.name||'').toUpperCase())}</b><br><small class="mut">${esc(c.n)}${x.days?' · hari: '+x.days.split(',').map(d=>DAYS[+d]).join(','):''}${x.hours?' · '+esc(x.hours):''}</small></span><span><button class="btn gry sm" data-s="tog" data-k="${k}">${x.active===false?'Papar':'Sembunyi'}</button> <button class="btn gry sm" data-s="del" data-k="${k}">🗑️</button></span></div>`}).join(''):'<div class="mut">Belum ada kedai pilihan.</div>';
 }
 $('#shl').onclick=async e=>{ const b=e.target.closest('[data-s]'); if(!b) return; const k=b.dataset.k;
-  try{ if(b.dataset.s==='tog') await db.ref('shops/'+k+'/active').set(shopsA[k].active===false); else if(confirm('Padam kedai ini?')) await db.ref('shops/'+k).remove() }catch(err){ toast('Gagal: '+err.code) } };
+  try{ if(b.dataset.s==='tog') await db.ref('shops/'+k+'/active').set(shopsA[k].active===false); else await MRKTong.padam('kedai',k,shopsA[k].name,()=>db.ref('shops/'+k).remove()) }catch(err){ toast('Gagal: '+err.code) } };
 let hazards={}, hmk={}, addMode=false;
 function renderHaz(){
   $('#hazl').innerHTML=Object.keys(hazards).length?Object.entries(hazards).map(([k,h])=>`<div class="row" style="align-items:center"><span>${h.type==='speedtrap'?'🚔':'📷'} ${esc(h.label||'')}${h.limit?' · '+h.limit+' km/j':''}</span><span><button class="btn gry sm" data-h="${k}">🗑️</button></span></div>`).join(''):'<div class="mut">Belum ada. Rider juga dapat data kamera daripada OpenStreetMap secara automatik (tak lengkap).</div>';
@@ -1279,4 +1279,5 @@ html body.role-admin #radarCard .radar-map-legend{bottom:26px!important}
 })();
 </script>
 <script src="mrk-hidup-app.js?v=7"></script><script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-admin.js?v=2"></script>
-<script src="mrk-tutup.js?v=2" defer></script><script src="mrk-solat.js?v=9" defer></script><script src="mrk-lembut.js?v=10"></script><script src="mrk-wabiz.js?v=8"></script></body></html>
+<script src="mrk-tutup.js?v=2" defer></script><script src="mrk-solat.js?v=9" defer></script><script src="mrk-lembut.js?v=10"></script><script src="mrk-wabiz.js?v=8"></script><script src="mrk-tong.js?v=1" defer></script>
+</body></html>
