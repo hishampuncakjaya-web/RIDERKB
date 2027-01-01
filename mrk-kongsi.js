@@ -24,7 +24,7 @@
     if (gelap) { h.style.display = 'flex'; h.style.alignItems = 'center'; h.style.gap = '10px'; }
     else { var l = h.querySelector('a:last-of-type'); if (l) { l.style.marginLeft = 'auto'; b.style.marginLeft = '12px'; } }
     b.onclick = function () {
-      var t = A[i++ % A.length] + '\nhttps://myriderku.com/' + f + '.html'; if (window.MRKRef) t = window.MRKRef.t(t);
+      var t = A[i++ % A.length] + '\nhttps://myriderku.com/' + f + '.html' + (f === 'pasar' ? '?jual=1' : ''); if (window.MRKRef) t = window.MRKRef.t(t);
       var wa = function () { location.href = 'https://wa.me/?text=' + encodeURIComponent(t); };
       if (navigator.share) navigator.share({ text: t }).catch(function (e) { if (e && e.name !== 'AbortError') wa(); });
       else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { b.textContent = en ? 'Copied ✓' : 'Disalin ✓'; setTimeout(function () { b.textContent = L; }, 2000); }).catch(wa);

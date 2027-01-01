@@ -18,7 +18,7 @@
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); return m < 60 ? Math.max(1, m) + ' min' : m < 1440 ? Math.round(m / 60) + ' jam' : Math.round(m / 1440) + ' hari'; }
   function member() { return window.MRAuth ? MRAuth.require({ reason: 'Log masuk untuk menjual atau menghubungi penjual di Pasar.' }) : Promise.resolve(firebase.auth().currentUser); }
   function head() {
-    return '<div class="ps-hero"><b>Barang lama masih elok? Jadikan duit. 💰</b><span>Barang terperap di stor makan ruang, jual online pula risau berurusan dengan orang jauh — kita semua pernah begitu. Di Pasar MYRIDERKU, jual-beli dengan jiran sekitar, chat dalam app, dan Rider MYRIDERKU boleh hantar.</span></div>' +
+    return (S.tab === 'beli' ? '<div class="ps-hero"><b>Barang lama masih elok? Jadikan duit.</b><span>Ia makan ruang di stor, sedangkan ada yang sedang mencarinya. Kita semua pernah begitu 🤍 Iklankan, kemudian chat terus dalam app.</span><button type="button" class="ps-ikl" data-tab="jual">➕ Iklankan barang, percuma</button></div>' : '') +
       '<div class="ps-tabs">' + [['beli', '🛒 Beli'], ['jual', '➕ Jual barang'], ['mine', '📦 Iklan saya'], ['inbox', '💬 Mesej' + (S.unread ? ' <span class="ps-badge">' + S.unread + '</span>' : '')]].map(function (t) {
         return '<button type="button" data-tab="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
   }
@@ -77,9 +77,9 @@
     var max = 1280, q = 0.82, out; for (var i = 0; i < 8; i++) { var k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < 340000) return ok(out); max = Math.round(max * 0.8); q = Math.max(0.5, q - 0.07); } no(new Error('besar')); }; im.src = r.result; }; r.readAsDataURL(file); }); }
   function jual() {
-    member().then(function () {
+    Promise.resolve().then(function () {   /* borang dibuka terus; log masuk hanya semasa Terbitkan */
       imgs = [];
-      box.innerHTML = head() + '<div class="ps-card ps-f"><b>Iklankan barang anda</b><div class="ps-mut">Ambil gambar, tulis harga, siap. Pembeli sekitar anda chat terus dalam app — tak perlu dedah nombor telefon. Percuma, iklan aktif 30 hari.</div>' +
+      box.innerHTML = head() + '<div class="ps-card ps-f"><b>Iklankan barang anda</b><div class="ps-mut">Ambil gambar, tulis harga, siap. Pembeli chat dalam app, jadi nombor telefon anda tak perlu didedahkan. Percuma, aktif 30 hari. Log masuk hanya semasa menerbitkan.</div>' +
         '<label>Gambar sebenar (1–3)</label><input id="fImg" type="file" accept="image/*" multiple><div class="ps-thumbs" id="fTh"></div>' +
         '<label>Tajuk</label><input id="fT" maxlength="70" placeholder="cth. Kipas berdiri KDK, elok">' +
         '<label>Harga (RM)</label><input id="fP" type="number" inputmode="decimal" min="1" max="20000" step="0.5">' +
@@ -99,15 +99,19 @@
         $('#fImg').previousElementSibling.textContent = j ? 'Gambar / poster (pilihan, maks 3)' : 'Gambar sebenar (1–3)'; };
       var fco = $('#fC').onchange; $('#fC').onchange = function () { fco.call(this); var h = this.value === 'Rumah & Bilik Sewa' || this.value === 'Hartanah Dijual'; $('#ejBox').hidden = !h;
         if (h && !S.ejT) { S.ejT = 1; call('ejenSaya').then(function (r) { var e = r.ejen; if (e) $('#ejSt').innerHTML = '<div class="ps-safe">' + (e.status === 'lulus' ? '✅ Anda Ejen Berdaftar (' + esc(e.ren) + ').' : e.status === 'menunggu' ? '⏳ Permohonan sedang disemak oleh Pasukan Pengesahan.' : 'Ditolak: ' + esc(e.sebab || '')) + '</div>'; }).catch(function () {}); } };
-      $('#ejGo').onclick = function () { var b = this; b.disabled = true; call('ejen', { nama: $('#ejN').value, ren: $('#ejR').value, agensi: $('#ejA').value, setuju: $('#ejS').checked }).then(function () { toast('✅ Permohonan dihantar kepada Pasukan MYRIDERKU.'); $('#ejSt').innerHTML = '<div class="ps-safe">⏳ Permohonan sedang disemak oleh Pasukan Pengesahan.</div>'; }).catch(function (e) { b.disabled = false; toast(errMsg(e)); }); };
+      $('#ejGo').onclick = function () { var b = this; b.disabled = true; member().then(function () { return call('ejen', { nama: $('#ejN').value, ren: $('#ejR').value, agensi: $('#ejA').value, setuju: $('#ejS').checked }); }).then(function () { toast('✅ Permohonan dihantar kepada Pasukan MYRIDERKU.'); $('#ejSt').innerHTML = '<div class="ps-safe">⏳ Permohonan sedang disemak oleh Pasukan Pengesahan.</div>'; }).catch(function (e) { b.disabled = false; toast(errMsg(e)); }); };
+      var DR = ['fT', 'fP', 'fA', 'fD'], simpan = function () { try { var o = {}; DR.forEach(function (k) { o[k] = $('#' + k).value; }); sessionStorage.setItem('ps_draf', JSON.stringify(o)); } catch (_) {} };
+      try { var lama = JSON.parse(sessionStorage.getItem('ps_draf') || '{}'); DR.forEach(function (k) { if (lama[k]) $('#' + k).value = lama[k]; }); } catch (_) {}
+      DR.forEach(function (k) { $('#' + k).addEventListener('input', simpan); });   /* teks tidak hilang jika halaman dimuat semula selepas log masuk */
       if (S.cat && S.cats.indexOf(S.cat) >= 0) { $('#fC').value = S.cat; $('#fC').onchange(); }
       $('#fImg').onchange = function () { var fs = [].slice.call(this.files || [], 0, 3); imgs = []; $('#fTh').innerHTML = '';
         Promise.all(fs.map(compress)).then(function (a) { imgs = a; $('#fTh').innerHTML = a.map(function (d) { return '<img src="' + d + '" alt="">'; }).join(''); }).catch(function () { toast('Gambar tidak dapat diproses. Cuba gambar lain.'); }); };
       $('#fGo').onclick = function () {
         var b = this, d = { t: $('#fT').value, p: +$('#fP').value, cat: $('#fC').value, cond: $('#fK').value, pt: $('#fPt').value, area: $('#fA').value, d: $('#fD').value, img: imgs };
         if (!imgs.length && d.cat !== 'Jawatan Kosong') return toast('Sertakan sekurang-kurangnya 1 gambar.');
-        var go = function () { b.disabled = true; b.textContent = 'Memuat naik…'; call('create', d).then(function (r) { toast('✅ Iklan diterbitkan'); detail(r.id); }).catch(function (e) { b.disabled = false; b.textContent = 'Terbitkan iklan'; toast(errMsg(e)); }); };
-        if ($('#fL').checked && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { d.lat = p.coords.latitude; d.lng = p.coords.longitude; go(); }, go, { timeout: 8000 }); else go();
+        var go = function () { b.disabled = true; b.textContent = 'Memuat naik…'; call('create', d).then(function (r) { try { sessionStorage.removeItem('ps_draf'); } catch (_) {} toast('✅ Iklan diterbitkan'); detail(r.id); }).catch(function (e) { b.disabled = false; b.textContent = 'Terbitkan iklan'; toast(errMsg(e)); }); };
+        member().then(function () { if ($('#fL').checked && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { d.lat = p.coords.latitude; d.lng = p.coords.longitude; go(); }, go, { timeout: 8000 }); else go(); })
+          .catch(function (e) { if (e && e.code === 'busy') return; toast('Iklan anda masih ada di sini 🤍 Log masuk bila sedia untuk menerbitkannya.'); });
       };
     }).catch(function () { S.tab = 'beli'; beli(); });
   }
@@ -198,8 +202,11 @@
       if (u && !u.isAnonymous) call('inbox').then(function (x) { S.unread = x.unread || 0; var b = document.querySelector('[data-tab="inbox"]'); if (b && S.unread) b.innerHTML = '💬 Mesej <span class="ps-badge">' + S.unread + '</span>'; }).catch(function () {});
       if (Q.get('t')) return thread(Q.get('t'));
       if (Q.get('id')) return detail(Q.get('id'));
-      go(Q.get('mine') ? 'mine' : 'beli');
-    }).catch(function () { off(); });
+      go(Q.get('mine') ? 'mine' : Q.get('jual') ? 'jual' : 'beli');
+    }).catch(function () {
+      box.innerHTML = '<div class="ps-card"><b>Talian perlahan sekejap. Bukan salah anda 🤍</b><div class="ps-mut">Pasar belum sempat dibuka. Semua iklan masih ada.</div><button class="ps-btn" type="button" id="psLagi">Cuba sekali lagi</button></div>';
+      $('#psLagi').onclick = function () { this.disabled = true; this.textContent = 'Membuka…'; start(); };
+    });
   }
   var a = firebase.auth(); var once = a.onAuthStateChanged(function () { once(); start(); });
 })();

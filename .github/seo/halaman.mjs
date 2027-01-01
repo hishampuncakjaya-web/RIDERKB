@@ -82,7 +82,7 @@ for (const p of P) {
 <meta property="og:type" content="website"><meta property="og:site_name" content="MYRIDERKU"><meta property="og:title" content="${e(p.t)}"><meta property="og:description" content="${e(p.d)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${D}og-kongsi.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFF4EF"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="preload" as="image" href="${p.img}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
-<link rel="stylesheet" href="mrk-fon.css?v=1"><style>${CSS}</style><script src="mrk-kongsi.js?v=1" defer></script></head><body>
+<link rel="stylesheet" href="mrk-fon.css?v=1"><style>${CSS}</style><script src="mrk-kongsi.js?v=2" defer></script></head><body>
 <header class="w top"><b><a href="./">MY<i>RIDER</i>KU</a></b><a href="${p.u}">${en ? 'Open app' : 'Buka app'}</a></header>
 <main><div class="hero"><div class="w"><img src="${p.img}" alt="${e(p.alt)}" width="${{ 'home-r.jpg?v=2': 660, 'home-c.jpg': 580, 'home-v.jpg': 600 }[p.img]}" height="492" fetchpriority="high"><div><p class="cr"><a href="./">MYRIDERKU</a> › ${e(p.nama)}</p><h1>${e(p.h)}</h1><p class="kis">${e(p.k)}</p><a class="btn" href="${p.u}">${e(p.cta)}</a></div></div></div>
 <section class="w"><h2>${e(p.sh)}</h2><ol${p.s.length === 3 ? ' class="t3"' : ''}>${p.s.map(([a, b]) => `<li><div><b>${e(a)}</b><span>${e(b)}</span></div></li>`).join('')}</ol></section>
