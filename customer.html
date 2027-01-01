@@ -1293,7 +1293,7 @@ show(0); price(); autoDetect();
   if(q.get('minta')) [300,1300,2600].forEach(ms=>setTimeout(()=>{ try{ if(!window.__mintaSentuh) document.getElementById('tempahH').scrollIntoView({block:'start'}) }catch(_){} },ms)), ['touchstart','wheel','keydown'].forEach(e=>addEventListener(e,()=>{window.__mintaSentuh=1},{once:true,passive:true}));   // 🛵 Minta Rider dari app lain: terus ke borang
   const keKaunter=q.get('pos')==='1', jadiPos=()=>{ if(!keKaunter) return; S.service='Bungkusan / Pos'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); syncPC(); syncTB();
     if(!$('#notes').value.trim()) $('#notes').value='Parcel sudah dibungkus dan berlabel pos (caj pos sudah dibayar). Tolong serahkan di kaunter pos dan ambil gambar resit serahan.';
-    const s0=document.getElementById('steps'); if(s0&&!document.getElementById('posNota')) s0.insertAdjacentHTML('afterend','<div id="posNota" style="margin:12px 16px 10px;background:#FFF4EC;border:1.5px solid #F3C3B5;border-radius:16px;padding:12px 14px;color:#3B0D14;font-weight:600;line-height:1.45">📦 <b>Ke negeri lain:</b> pilih <b>kaunter pos</b> sebagai lokasi HANTAR, dan pastikan label pos sudah dilekatkan pada parcel 🤍</div>') };   // Rider bawa parcel berlabel ke kaunter; tambang biasa
+    const s0=document.getElementById('steps'); if(s0&&!document.getElementById('posNota')) s0.insertAdjacentHTML('afterend','<div id="posNota" style="margin:12px 16px 10px;background:#FFF4EC;border:1.5px solid #F3C3B5;border-radius:16px;padding:12px 14px;color:#3B0D14;font-weight:600;line-height:1.45">📦 <b>Ke negeri lain:</b> pilih <b>kaunter pos</b> sebagai lokasi HANTAR, dan pastikan label pos sudah dilekatkan pada parcel 🤍<br>Tambang Rider dikira sampai kaunter sahaja. Caj pos dibayar berasingan kepada kurier.</div>') };   // Rider bawa parcel berlabel ke kaunter; tambang biasa
   if(!pk) jadiPos();
   if(!pk){ if(q.get('pasar')&&q.get('n')){ $('#notes').value=q.get('n').slice(0,600); S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); syncPC(); syncTB(); } return; }   // Pasar MYRIDERKU: nota barang sahaja
   setPoint('pick',pk,(q.get('pa')||'Kedai').slice(0,200)); if(dk) setPoint('drop',dk,(q.get('da')||'Lokasi hantar').slice(0,200));
@@ -1316,7 +1316,7 @@ show(0); price(); autoDetect();
 try{ const last=localStorage.getItem('rkb-last');
   if(last&&RKB.ok) RKB.db.ref('orders/'+last+'/status').once('value').then(v=>{const st=v.val(); if(st&&st!=='selesai'&&st!=='batal') $('#install').insertAdjacentHTML('beforebegin',`<a href="customer-track.html?id=${last}" style="display:block;margin:14px 18px 0;background:#0b2a4a;border:1px solid #3b82f6;border-radius:16px;padding:12px 14px;color:#93c5fd;font-weight:800;text-decoration:none;text-align:center">📡 Order aktif anda: ${st} · tekan untuk jejak</a>`)}).catch(()=>{}) }catch(_){}
 </script>
-<script src="mrk-tempah.js?v=2"></script><script src="mrk-minta-rider.js?v=2"></script>
+<script src="mrk-tempah.js?v=2"></script><script src="mrk-minta-rider.js?v=3"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=81"></script>
 <style>
