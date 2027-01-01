@@ -18,6 +18,8 @@ const J = {
     ['Kadang-kadang tunai tak cukup, dan urusan pun terhenti di pintu. Ramai yang pernah 🤍', 'Hal bayaran memang buat kita berhati-hati, sebab tersilap memang merisaukan. Wajar sangat 🤍']],
   kawasan: [['Risau kawasan BOSS tak dapat dihantar?', 'Nak pastikan kawasan BOSS ada dalam liputan?'],
     ['Dah sediakan barang, tiba-tiba tak boleh dihantar. Memang membazir masa, dan sesiapa pun akan kecewa 🤍', 'Meneka jarak hanya buat kita ragu dan tertangguh. Ramai yang bertanya soalan sama 🤍']],
+  pos: [['Nak hantar barang ke negeri lain, BOSS? 📦', 'Ada barang untuk orang jauh, BOSS? 📦'],
+    ['Nak ke kaunter kena keluar dan beratur, dan bila sibuk ia terus tertangguh. Ramai yang begitu 🤍', 'Barang dah siap dibungkus, tetapi tak sempat keluar. Orang di sana pun menunggu, dan kita semua pernah 🤍']],
   cara: [['Baru pertama kali guna, BOSS? Kami tunjukkan 😊', 'Mudah je BOSS, kami bimbing satu-satu 😊'],
     ['Benda baharu selalu nampak susah, lalu kita tangguhkan. Semua orang pernah rasa begitu 🤍', 'Tersilap langkah buat kita malas nak cuba lagi. Bukan salah BOSS, semua orang belajar perlahan-lahan 🤍']],
   ambil: [['Satu langkah lagi BOSS 😊', 'Bagus, separuh jalan sudah siap 😊'],

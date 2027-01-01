@@ -22,6 +22,13 @@ const peti = async () => Object.values((await db.ref('wa/q').once('value')).val(
   await T('Masalah dengan pesanan aktif → pautan jejak pesanan itu', async () => { await db.ref('orders/O1').set({ status: 'baru', ref: 'RKB-1' }); await db.ref('wa/os/' + M.sidOf(P)).set('O1'); const r = await hantar(teks('order saya lambat sangat')); ok(/customer-track\.html\?id=O1/.test(r.cust), r.cust); ok(r.adm); });
   await T('Nak makan → pautan kedai', async () => { const r = await hantar(teks('nak order nasi ayam')); ok(/customer-shop\.html/.test(r.cust), r.cust); });
   await T('Sapaan pertama memberi jalan tempah tanpa perlu kongsi lokasi', async () => { const r = await hantar(teks('hai')); ok(/customer\.html/.test(r.cust), r.cust); });
+  await T('Pos ke negeri lain: pautan kaunter pos, dua bayaran jelas, tiada harga, Admin tidak diganggu', async () => {
+    for (const x of ['boleh hantar barang ke negeri lain?', 'nak pos barang', 'boleh pos kuih ke johor', 'ada kurier tak', 'hantar barang ke sabah berapa', 'boleh hantar seluruh Malaysia ke']) for (const dulu of [false, true]) {
+      await db.ref('wa').set(null); await db.ref('wa/last/' + M.sidOf(ADM)).set(NOW); if (dulu) await hantar(teks('hai'));
+      const r = await hantar(teks(x)); ok(/customer\.html\?pos=1/.test(r.cust) && /dua bayaran berasingan/.test(r.cust) && !/RM\s?\d/.test(r.cust) && r.cust.length <= 1024 && !r.adm, x + ' → ' + r.cust); } });
+  await T('Hantar tempatan & soalan lain tidak dijawab sebagai pos', async () => {
+    for (const x of ['hantar barang ke pejabat', 'tolong ambil barang di pejabat pos', 'nak hantar parcel ke rumah kawan', 'nak order nasi ayam', 'berapa caj', 'nak jadi rider', 'kawasan mana ada']) {
+      await db.ref('wa').set(null); await db.ref('wa/last/' + M.sidOf(ADM)).set(NOW); const r = await hantar(teks(x)); ok(r.cust && !/pos=1/.test(r.cust), x + ' → ' + r.cust); } });
   await T('Waktu operasi dijawab dengan waktu sebenar', async () => { const r = await hantar(teks('pukul berapa buka')); ok(/7:00 pagi/.test(r.cust), r.cust); });
   await T('Bot tak faham dua kali → serah kepada Admin, sekali sahaja', async () => { await hantar(teks('hai')); await hantar(teks('xyz satu')); const r = await hantar(teks('xyz dua')); ok(r.cust && r.adm, JSON.stringify(r)); const r2 = await hantar(teks('xyz tiga')); ok(!r2.adm, 'Admin diganggu berulang'); });
   await T('Admin tidak dibanjiri: aduan berulang dalam 10 minit = satu amaran', async () => { let a = 0; for (const x of ['barang rosak', 'salah barang', 'refund']) if ((await hantar(teks(x))).adm) a++; ok(a === 1, 'amaran=' + a); ok((await peti()).some((q) => /barang rosak/.test(q.n) && /refund/.test(q.n)), 'butiran hilang'); });

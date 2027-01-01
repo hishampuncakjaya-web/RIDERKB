@@ -85,7 +85,10 @@
 <script>
 function mrkKod(id,el,pc){ try{ if(!el||el.dataset.done||!window.MYRIDERKU_V81||!MYRIDERKU_V81.bukti) return; el.dataset.done='1';
   MYRIDERKU_V81.bukti('kod',{orderId:id}).then(r=>{ const k=r.data&&r.data.kod; if(!k) return; el.classList.remove('hide');
-    el.innerHTML='<div style="font-weight:800">🔐 Kod serahan: <span style="font-size:22px;letter-spacing:4px">'+k+'</span></div><div class="mut" style="font-size:12.5px;margin-top:2px">'+(pc?'📦 Hantar kod ini kepada <b>penerima</b> (butang “Kongsi jejak kepada penerima” menghantarnya terus). Penerima memberi kod kepada Rider selepas menyemak barang.':'Beri kod ini kepada Rider <b>hanya selepas</b> anda menerima dan menyemak barang. Jangan kongsi lebih awal.')+'</div>' }).catch(()=>{}) }catch(_){} }
+    el.innerHTML='<div style="font-weight:800">🔐 Kod serahan: <span style="font-size:22px;letter-spacing:4px">'+k+'</span></div><div class="mut" style="font-size:12.5px;margin-top:2px">'+(pc?'📦 Hantar kod ini kepada <b>penerima</b> (butang “Kongsi jejak kepada penerima” menghantarnya terus). Penerima memberi kod kepada Rider selepas menyemak barang.':'Beri kod ini kepada Rider <b>hanya selepas</b> anda menerima dan menyemak barang. Jangan kongsi lebih awal.')+'</div>';
+    /* 📮 Ke kaunter pos: tiada penerima di kaunter, jadi Rider guna gambar bukti dan bukan kod */
+    if(pc&&MYRIDERKU_V81.hantar) MYRIDERKU_V81.hantar('penerima',{orderId:id}).then(q=>{ if(!/^KAUNTER POS/i.test((q.data&&q.data.nama)||'')) return;
+      el.innerHTML='<div style="font-weight:800">📮 Barang anda menuju ke kaunter pos</div><div class="mut" style="font-size:12.5px;margin-top:2px">Tiada kod perlu diberi. Rider mengambil gambar sebagai bukti apabila barang sampai di kaunter 🤍</div>'; window.__kePos=true; const b=document.querySelector('#shr'); if(b) b.classList.add('hide') }).catch(()=>{}) }).catch(()=>{}) }catch(_){} }
 RKB.installFab('MYRIDERKU');RKB.customerTabs('jejak')</script>
 <script>
 const $=s=>document.querySelector(s), {esc,rm,ST}=RKB;
@@ -216,7 +219,7 @@ else{
       if(chg&&o.status==='selesai') RKB.beep({kind:'done',title:'✅ Pesanan selesai',body:'Pesanan #'+(o.ref||'')+' telah selesai',tag:'t-'+id+'-selesai'});   /* Selesai ada skrin sendiri (#done) */
       if(chg&&A) MRKAlert.show(Object.assign({beep:true,id:'t-'+id+'-'+o.status,primary:{label:'Lihat jejak pesanan',fn:()=>scrollTo({top:0,behavior:'smooth'})},close:'Tutup'},A));
       if(o.arrivedAt&&o.status==='diterima'&&wasSt!==null&&!window.__arrShown){ window.__arrShown=1; MRKAlert.show({ beep:true,kind:'arrive',id:'t-'+id+'-tiba',tone:'info',icon:'📍',kicker:'Rider telah tiba',title:rn2+' sampai di lokasi ambil',sub:'Barang akan diambil sebentar lagi.',close:'OK'}); } }
-    $('#again2').classList.toggle('hide',!over); $('#shr').classList.toggle('hide',over); drawConf(); drawRate(); loadProof(); drawPayC();
+    $('#again2').classList.toggle('hide',!over); $('#shr').classList.toggle('hide',over||!!window.__kePos); drawConf(); drawRate(); loadProof(); drawPayC();
     const rows=[['Servis',o.service],['Kenderaan',o.vehicle],['Ambil',o.pick.addr],['Hantar',o.drop.addr],['Jarak',(+o.km||0).toFixed(1)+' KM'],['Bayaran',o.pay==='online'?'Transfer / QR':(()=>{ const mk=!!(o.marketplace&&o.marketplace.vendorUid), due=Math.round(((+o.price||0)+(+o.tip||0)+(mk?(+o.itemEst||0):0))*100)/100, it=(+o.itemEst&&!mk)?' + harga barang ikut resit (≈ '+rm(o.itemEst)+')':'';
       return o.cashCollectedAt?'Tunai '+rm(o.cashCollected||due)+' diterima Rider ✓':['batal'].includes(o.status)?'Tunai':'💵 Tunai · sediakan '+rm(due)+it+' untuk Rider'; })()],['Nota',o.notes||'-'],[o.status==='selesai'?'Harga akhir':'Jumlah tambang',rm(o.price)+(+o.rainFee?' (termasuk caj hujan '+rm(o.rainFee)+')':'')]];
     $('#sum').innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><span>${esc(r[1])}</span></div>`).join('');
