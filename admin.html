@@ -754,6 +754,15 @@ function susul(o,id,vu,voB){ const mk=(o&&o.marketplace)||{}, u=vu||mk.vendorUid
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-ssk]'); if(!b) return; const u=b.dataset.ssu, k=b.dataset.ssk; if(k==='c') customerProfile(u); else if(k==='r'){ riders[u]?riderProfile(u):toast('Akaun Rider ini tiada dalam rekod.'); } else { vendors[u]?adminShop(u,vendors[u]):toast('Akaun kedai ini tiada dalam rekod.'); } });
 const svBuka=new Set();
 document.addEventListener('toggle',e=>{ const d=e.target; if(d.matches&&d.matches('details[data-sv]')) { if(!d.open) svBuka.delete(d.dataset.sv); else if(!svBuka.has(d.dataset.sv)){ svBuka.add(d.dataset.sv); renderVendorLive(); } } },true);
+/* 💳 Kaedah & status bayaran, punca batal, dan pecahan upah (rekod sebenar jika sudah dikira; jika belum, anggaran) */
+function wangO(o){
+  const S=o.settlement&&o.settlement.version?o.settlement:null, on=o.pay==='online', mk=!!(o.marketplace&&o.marketplace.vendorUid), ps=String(o.paymentStatus||'').toLowerCase(), rf=/refund/.test(ps)||!!o.refundedAt;
+  const BT={admin:'Admin',customer:'Pelanggan',vendor:'Kedai',rider:'Rider',system:'Sistem',sistem_tiada_rider:'Sistem (tiada Rider)'};
+  return {kaedah:on?'Online':'Tunai',
+    status:rf?'Dipulangkan':on?(ps==='paid'||(S&&S.mode==='online')?'Sudah dibayar':mk?'Lihat pesanan kedai':o.payment&&o.payment.proof?'Resit menunggu semakan':'Belum dibayar'):o.status==='selesai'?'Tunai diserah kepada Rider':o.status==='batal'?'Tiada bayaran':'Bayar semasa terima',
+    batal:o.status==='batal'?(BT[o.cancelledBy]||(o.cancelledBy?String(o.cancelledBy):'Tidak direkod'))+(o.batalSebab?' · '+String(o.batalSebab).replace(/_/g,' '):o.reason?' · '+String(o.reason).replace(/^(Dibatalkan (Admin|kedai)|Ditutup Admin): */i,'').slice(0,100):''):'',
+    rider:S&&S.rider!=null?+S.rider:RKB.riderPay(o), kami:S&&S.platform!=null?+S.platform:RKB.platCut(o), aff:S?+S.mentor||0:'', sumber:S?'Rekod':'Anggaran'};
+}
 function render(){
   if(!started) return;
   const L=list(), per=stats(L);
@@ -763,7 +772,7 @@ function render(){
   const V=L.filter(o=>(filter==='semua'||(filter==='aktif'?!['baru','selesai','batal','dibatalkan','ditolak','tolak'].includes(o.status):o.status===filter))&&(!s||[o.ref,o.name,PH(o),o.riderName].join(' ').toLowerCase().includes(s)));
   const ropts=Object.entries(riders).filter(([u,r])=>r.approved===true).map(([u,r])=>`<option value="${u}">${esc(r.name?String(r.name).toUpperCase():u)}</option>`).join('');
   $('#list').innerHTML=V.length?V.map(o=>`<details class="card order-compact"${openK===o.k?' open':''} data-ok="${o.k}"><summary class="order-summary"><span class="osL"><b>#${esc(o.ref)}</b><small>${new Date(o.createdAt).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})} · ${esc(o.service||'')} · ${rm(o.price)}</small><small class="osR">${esc(String((o.pick||{}).addr||'').slice(0,26))} → ${esc(String((o.drop||{}).addr||'').slice(0,26))}</small></span><span class="osS"><span class="badge b-${esc(o.status)}">${esc(o.status)}</span><span class="osX" aria-hidden="true">›</span><span class="osC">✕ Tutup</span></span></summary><div class="order-details"><div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap"><span>${(()=>{ const c=RKB.confState(o); if(!c) return ''; const far=(o.doneDist!=null&&o.doneDist>(+RKB.cfg.dropRadiusM||300))||o.doneGps===false; return '<span class="badge '+(c.k==='issue'?'b-batal':'b-'+(c.k==='ok'?'selesai':'diterima'))+'">'+esc(c.t)+'</span> '+(far?'<span class="badge b-batal">📍 '+(o.doneGps===false?'tiada GPS masa selesai':'selesai '+o.doneDist+' m dari lokasi hantar')+'</span> ':'') })()}${o.pinSalah?'<a class="badge b-diterima" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+(+o.pinSalah.lat)+','+(+o.pinSalah.lng)+'">📍 Pin salah'+(o.pinSalah.dist!=null?' · '+(+o.pinSalah.dist)+' m':'')+' · lihat lokasi sebenar</a> ':''}${o.pinBantuan&&isAct(o)?'<span class="badge b-batal">🆘 Rider minta bantuan lokasi</span> ':''}${o.status==='baru'&&o.pay==='cash'&&(+o.need||0)>maxW?'<span class="badge b-batal">⚠️ tiada rider layak (perlu '+rm(o.need)+')</span> ':''}${isAct(o)&&(!o.riderLoc||Date.now()-o.riderLoc.t>60000)&&!(riders[o.riderUid]&&nowS()-(riders[o.riderUid].t||0)<60000)?'<span class="badge b-batal">⚠️ rider tiada isyarat</span> ':''}<span class="badge b-${o.status}">${o.status}</span></span></div>
-    <div class="mut" style="margin:4px 0 8px">${new Date(o.createdAt).toLocaleString('ms-MY')} · ${esc(o.service)} · ${esc(vehIc(o.vehicle))} · ${(+o.km||0).toFixed(1)} KM · <b>${rm(o.price)}</b> <span class="mut">(Rider ${rm(RKB.riderPay(o))} · Dana Operasi ${rm(RKB.platCut(o))})</span></div>
+    <div class="mut" style="margin:4px 0 8px">${new Date(o.createdAt).toLocaleString('ms-MY')} · ${esc(o.service)} · ${esc(vehIc(o.vehicle))} · ${(+o.km||0).toFixed(1)} KM · <b>${rm(o.price)}</b> ${(w=>`<span class="mut">(${w.sumber}: Rider ${rm(w.rider)} · Dana Operasi ${rm(w.kami)}${+w.aff?" · Affiliate "+rm(w.aff):""})</span><br>💳 <b>${w.kaedah}</b> · ${esc(w.status)}${w.batal?`<br>🚫 Dibatalkan oleh: <b>${esc(w.batal)}</b>`:""}`)(wangO(o))}</div>
     ${susul(o,o.k)}
     <div class="acts">
       <select data-k="${o.k}" data-a="assign" style="flex:1 1 140px"><option value="">Tugaskan rider…</option>${ropts}</select>
@@ -929,9 +938,9 @@ $('#list').onclick=async e=>{
   if(confirm('Padam order ini selamanya?')) try{ { await adminPesanan('padam',{orderId:b.dataset.k}); try{osShut()}catch(_){} toast('Order dipadam') } }catch(err){ toast(pesananRalat(err)) }
 };
 $('#csv').onclick=()=>{
-  const rows=[['Ref','Masa','Status','Servis','Kenderaan','Ambil','Hantar','KM','RM','Upah rider','Dana Operasi','Pelanggan','Telefon','Rider']];
-  list().forEach(o=>rows.push([o.ref,new Date(o.createdAt).toLocaleString('ms-MY'),o.status,o.service,o.vehicle,o.pick.addr,o.drop.addr,o.km,o.price,RKB.riderPay(o),RKB.platCut(o),o.name,PH(o),o.riderName||'']));
-  const csv=rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const rows=[['Ref','Masa','Status','Servis','Kenderaan','Ambil','Hantar','KM','RM','Upah rider','Dana Operasi','Affiliate','Sumber kiraan','Kaedah bayaran','Status bayaran','Dibatalkan oleh','Tarikh selesai','Pelanggan','Telefon','Rider']];
+  list().forEach(o=>{const w=wangO(o); rows.push([o.ref,new Date(o.createdAt).toLocaleString('ms-MY'),o.status,o.service,o.vehicle,o.pick.addr,o.drop.addr,o.km,o.price,w.rider,w.kami,w.aff,w.sumber,w.kaedah,w.status,w.batal,o.t&&+o.t.selesai?new Date(+o.t.selesai).toLocaleString('ms-MY'):'',o.name,PH(o),o.riderName||''])});
+  const csv=rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/^[=+\-@]/,typeof c==='number'?'$&':"'$&").replace(/"/g,'""')+'"').join(',')).join('\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})); a.download='order-rider-kb.csv'; a.click();
 };
 

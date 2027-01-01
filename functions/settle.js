@@ -154,12 +154,15 @@ module.exports = (db, isAdmin, pb) => {
     if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.');
     const d = req.data || {}, from = Number(d.from) || 0, to = Number(d.to) || Date.now();
     const snap = await db.ref('ledger').orderByChild('at').startAt(from).endAt(to).limitToLast(5000).once('value');
-    const byKind = {}, byStatus = {};
+    const byKind = {}, byStatus = {}; let rekod = 0;
     for (const e of Object.values(snap.val() || {})) {
-      byKind[e.kind] = (byKind[e.kind] || 0) + e.amountSen;
       byStatus[e.status] = (byStatus[e.status] || 0) + 1;
+      /* Jualan kedai tunai: 'vendor_sale' hanyalah rekod (tiada kesan wallet). Dengan escrow Rider, wang sebenar ialah 'vendor_cod_sale' → jangan kira dua kali. */
+      let kind = e.kind;
+      if (kind === 'vendor_sale' && !e.applyTo) { if (/^COD escrow/.test(e.note || '')) { rekod++; continue; } kind = 'vendor_sale_tunai'; }
+      byKind[kind] = (byKind[kind] || 0) + e.amountSen;
     }
-    return { from, to, totalsSen: byKind, countByStatus: byStatus };
+    return { from, to, totalsSen: byKind, countByStatus: byStatus, rekodSahaja: rekod };
   };
 
   return api;

@@ -1,5 +1,6 @@
 /* Ujian: 💬 Status balasan Peti Masuk WhatsApp + 💸 amaran wang tersangkut (penjaga.js) melalui index.js & webhook sebenar — Firebase Emulator sahaja. */
 'use strict';
+const fs = require('fs');
 const PROJECT = 'demo-myriderku', crypto = require('crypto');
 const DBHOST = process.env.FIREBASE_DATABASE_EMULATOR_HOST || '127.0.0.1:9000';
 process.env.GCLOUD_PROJECT = PROJECT; process.env.FUNCTIONS_EMULATOR = 'true';
@@ -63,5 +64,21 @@ const H = 3600e3, now = Date.now();
   await T('Pesanan belum diagihkan dikesan; siap, lama, batal dan ditahan tidak', async () => expect(k('agih') === 'VEN001_vorTiada1,ordSangkut,ordTiada1', k('agih')));
   await T('Semua ditanda kritikal (Admin diberitahu)', async () => expect(S.filter((x) => ['bayar', 'agih'].includes(x.cat)).every((x) => x.sev === 'crit' && x.label && x.text), 'sev'));
   await T('Imbasan tidak mengubah wallet, ledger, bayaran atau pesanan', async () => expect(JSON.stringify([await val('riders'), await val('vendors'), await val('ledger'), await val('payments'), await val('orders'), await val('vorders')]) === sebelum, 'berubah'));
+
+  /* 📘 M5: ringkasan ledger tidak mengira jualan tunai dua kali */
+  await db.ref('ledger').set({ a: led({ kind: 'vendor_sale', amountSen: 1000, note: 'COD escrow: dibayar dari wallet Rider semasa serahan (vendor_cod_sale)' }), b: led({ kind: 'vendor_cod_sale', amountSen: 1000, status: 'applied', applyTo: to }),
+    c: led({ kind: 'vendor_sale', amountSen: 700, status: 'applied', applyTo: to }), d: led({ kind: 'vendor_sale', amountSen: 300, note: 'Ambil Sendiri tunai: dikutip terus oleh kedai' }), e: led({ kind: 'platform_fare', amountSen: 105 }) });
+  await T('Ringkasan ledger: jualan COD sekali sahaja, online & Ambil Sendiri berasingan', async () => { const r = await call('adminLedgerSummary', 'A1', { from: now - 9 * H }, ADMIN), t = r.totalsSen; expect(t.vendor_cod_sale === 1000 && t.vendor_sale === 700 && t.vendor_sale_tunai === 300 && t.platform_fare === 105 && r.rekodSahaja === 1 && r.countByStatus.recorded === 3, JSON.stringify(r)); });
+  /* 💳 M6/M7: fungsi paparan SEBENAR daripada admin.html */
+  const src = fs.readFileSync(__dirname + '/../../admin.html', 'utf8'), W = new Function('RKB', src.slice(src.indexOf('function wangO(o){'), src.indexOf('function render(){\n  if(!started)')) + 'return wangO')({ riderPay: () => 4, platCut: () => 1 });
+  const sama = (n, x, e) => T('Paparan: ' + n, async () => { const w = W(x); for (const q in e) expect(w[q] === e[q], q + '=' + w[q]); });
+  await sama('tunai selesai guna rekod sebenar', { pay: 'cash', status: 'selesai', settlement: { version: 1, rider: 3.95, platform: 0.95, mentor: 0.1, mode: 'cash' } }, { kaedah: 'Tunai', status: 'Tunai diserah kepada Rider', rider: 3.95, kami: 0.95, aff: 0.1, sumber: 'Rekod' });
+  await sama('belum dikira = anggaran', { pay: 'cash', status: 'baru' }, { rider: 4, kami: 1, sumber: 'Anggaran', status: 'Bayar semasa terima', batal: '' });
+  await sama('online belum bayar', { pay: 'online', status: 'baru' }, { kaedah: 'Online', status: 'Belum dibayar' });
+  await sama('online resit menunggu', { pay: 'online', status: 'baru', payment: { proof: {} } }, { status: 'Resit menunggu semakan' });
+  await sama('online sudah bayar', { pay: 'online', status: 'diambil', paymentStatus: 'paid' }, { status: 'Sudah dibayar' });
+  await sama('pesanan kedai online', { pay: 'online', status: 'baru', marketplace: { vendorUid: 'v' } }, { status: 'Lihat pesanan kedai' });
+  await sama('dibatalkan kedai', { pay: 'cash', status: 'batal', cancelledBy: 'vendor', reason: 'Dibatalkan kedai: habis stok' }, { status: 'Tiada bayaran', batal: 'Kedai · habis stok' });
+  await sama('batal tanpa rekod', { pay: 'cash', status: 'batal' }, { batal: 'Tidak direkod' });
   for (const r of results) console.log(r.join('  ')); const p = results.filter((r) => r[0] === 'PASS').length; console.log('JUMLAH: ' + p + '/' + results.length + ' PASS'); process.exit(p === results.length ? 0 : 1);
 })();
