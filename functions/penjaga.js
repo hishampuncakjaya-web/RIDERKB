@@ -2,13 +2,14 @@
    Mengimbas perkara yang menunggu terlalu lama supaya tiada wang / permohonan "tersekat tanpa sesiapa perasan":
      pengeluaran, bank, pengesahan identiti, bayaran dipulangkan, resit Transfer/QR, pesanan tergantung,
      tunai belum selesai, pesanan kedai tergantung, BAKI WALLET DIKUNCI TANPA PESANAN AKTIF (Rider/Vendor),
-     ganjaran Affiliate menunggu, tuntutan lewat SLA.
+     ganjaran Affiliate menunggu, tuntutan lewat SLA, bayaran diterima tetapi belum masuk wallet, pesanan selesai yang wangnya belum diagihkan.
    Imbasan TIDAK menggerakkan wang, melepaskan kunci atau menukar status. Pengecualian: op 'tutup' (tutup.js) dan 'tugas'|'status'|'padam' (adminpesanan.js), hanya atas arahan Admin.
    Callable `penjaga`: Admin {op:'senarai'|'tunda'}; pengguna {op:'saya', role} (status permohonan sendiri).
    Cron `penjagaScan`: simpan ringkasan penjaga/snap, push Admin bila ada perkara kritikal baharu,
    maklumkan pengguna SEKALI bila permohonan mereka melepasi tempoh biasa. Suis: penjagaTersekat (lalai MATI). */
 const { HttpsError } = require('firebase-functions/v2/https');
 
+const L = require('./lib/ledger');
 const H = 3600e3, DAY = 24 * H;
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const sk = (k) => String(k).replace(/[.#$/[\]:]/g, '_');
@@ -24,6 +25,8 @@ const RULES = {
   proof:   { h: 0.5, sev: 'crit', label: 'Resit Transfer/QR belum disahkan', href: 'admin-kewangan.html#k1card' },
   order:   { h: 3, sev: 'crit', label: 'Pesanan tergantung (tiada kemas kini)', href: 'admin.html?tab=order' },
   settle:  { h: 0, sev: 'crit', label: 'Pesanan online selesai tetapi bayaran belum disahkan (upah Rider belum masuk)', href: 'admin.html?tab=order' },
+  bayar:   { h: 0.5, sev: 'crit', label: 'Bayaran sudah diterima tetapi wallet / rekod belum dikemas kini', href: 'admin-kewangan.html' },
+  agih:    { h: 0.5, sev: 'crit', label: 'Pesanan sudah selesai tetapi wang belum diagihkan', href: 'admin.html?tab=order' },
   cash:    { h: 24, sev: 'warn', label: 'Isu tunai belum diselesaikan', href: 'admin.html?tab=order' },
   vorder:  { h: 12, sev: 'warn', label: 'Pesanan kedai tergantung', href: 'admin.html?tab=kedai' },
   lock_r:  { h: 0, sev: 'crit', label: 'Baki wallet Rider dikunci tanpa pesanan aktif', href: 'admin.html?tab=rider' },
@@ -50,6 +53,11 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       val(db.ref('riders').orderByChild('walletReserved').startAt(0.01)), val(db.ref('vendors').orderByChild('walletReserved').startAt(0.01)),
       val(db.ref('ledger').orderByChild('status').equalTo('pending')),
     ]);
+    /* 💸 Wang tersangkut (baca sahaja): 60 hari terakhir */
+    const mula = now - 60 * DAY;
+    const [dibayar, led, fin] = await Promise.all([val(db.ref('payments').orderByChild('status').equalTo('paid')), val(db.ref('ledger').orderByChild('at').startAt(mula)), val(db.ref('settings/finance'))]);
+    const kuatkuasa = Number(fin.formulaStart) || 0, masaT = (o) => Math.max(+o.createdAt || 0, ...Object.values(o.t && typeof o.t === 'object' ? o.t : {}).map(Number).filter(Boolean));
+    const perluAgih = (o) => kuatkuasa && o.status === 'selesai' && !o.settleHold && !(o.settlement && o.settlement.version) && Number(o.createdAt) >= kuatkuasa && Number(o.createdAt) >= mula;
     const out = [];
     const add = (cat, id, at, x) => { const R = RULES[cat]; const age = now - (+at || 0); if (!at || age < R.h * H) return; out.push(Object.assign({ key: cat + ':' + id, cat, id, at: +at, ageH: Math.floor(age / H), sev: R.sev, label: R.label, href: R.href }, x)); };
     const rm = (sen) => 'RM' + ((+sen || 0) / 100).toFixed(2);
@@ -60,6 +68,13 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     for (const [uid, t] of Object.entries(kycQ)) add('kyc', uid, +t, { uid, role: 'rider', text: 'Dihantar' });
     for (const [id, r] of Object.entries(refQ)) add('refund', id, r.at, { uid: r.uid, ref: s(r.ref || r.orderId, 30), text: rm(r.amountSen) + ' · ' + s(r.reason, 60) });
 
+    for (const [id, p] of Object.entries(dibayar)) {
+      if (!p || !(+p.paidAt >= mula)) continue;
+      const top = p.purpose === 'topup' ? led[L.entryId(id, 'topup')] : null, masuk = led[L.entryId(id, 'payment_in')];
+      if (masuk && (p.purpose !== 'topup' || (top && top.status === 'applied'))) continue;
+      add('bayar', id, p.paidAt, { uid: p.uid, role: p.role, ref: s(p.orderId || id, 30), text: rm(Number.isInteger(p.baseSen) ? p.baseSen : p.amountSen) + ' · ' + (p.purpose === 'topup' ? 'Topup belum masuk wallet' : 'Bayaran pesanan belum lengkap direkod') });
+    }
+
     /* Kunci wallet: jumlah kunci aktif sebenar daripada pesanan yang belum muktamad. */
     const rHeld = {}, vHeld = {};
     for (const [id, o] of Object.entries(orders)) {
@@ -68,10 +83,13 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       if (o.walletReservedBy && !o.walletReservationReleased && !FINAL.includes(o.status)) rHeld[o.walletReservedBy] = r2((rHeld[o.walletReservedBy] || 0) + r2(o.walletReservedAmount || o.need || 0));
       if (['diterima', 'diambil'].includes(o.status)) add('order', id, last, { ref, uid: o.riderUid, role: 'rider', text: 'Status: ' + o.status });
       if (o.payHold && o.payment && o.payment.status === 'proof_submitted' && o.status === 'baru') add('proof', id, (o.payment.proof && +o.payment.proof.at) || o.createdAt, { ref, uid: o.customerUid, text: 'RM' + r2(o.payment.amountDue).toFixed(2) });
+      if (o.riderUid && perluAgih(o)) add('agih', id, last, { ref, uid: o.riderUid, role: 'rider', text: 'Upah / komisen belum dikira' });
+      else if (o.settlement && o.settlement.autoApplied === true && +o.settlement.at >= mula && ['rider_earning', 'rider_tip', 'rider_commission_due'].some((k) => { const e = led[L.entryId(id, k)]; return e && e.applyTo && ['recorded', 'applying'].includes(e.status); })) add('agih', id, o.settlement.at, { ref, uid: o.riderUid, role: 'rider', text: 'Sudah dikira, belum masuk wallet Rider' });
       if (o.settleHold && !o.settlement) add('settle', id, o.settleHold.at, { ref, uid: o.riderUid, role: 'rider', text: 'Sahkan bayaran pelanggan dahulu' });
       if (o.cashIssue && !o.cashIssue.resolvedAt && !FINAL.includes(o.status)) add('cash', id, o.cashIssue.at, { ref, text: 'Tunai RM' + r2(o.cashIssue.due).toFixed(2) });
     }
     for (const [v, list] of Object.entries(vorders)) for (const [id, o] of Object.entries(list || {})) {
+      if (o && typeof o === 'object' && perluAgih(o)) add('agih', v + '_' + id, masaT(o), { ref: s(o.ref || id, 30), uid: v, role: 'vendor', text: 'Jualan kedai belum dikira' });
       if (!o || typeof o !== 'object' || FINAL.includes(o.status)) continue;
       if (+o.vLock > 0 && !o.vLockReleased) vHeld[v] = r2((vHeld[v] || 0) + r2(o.vLock));
       if (o.payHold) continue;   // belum dibayar — dikendalikan tamat masa K1

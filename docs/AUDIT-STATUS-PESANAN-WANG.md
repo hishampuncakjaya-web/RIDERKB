@@ -52,7 +52,7 @@ Penjaga Tersekat boleh mengesan kunci wallet M4 selepas pesanan ditutup, tetapi 
 
 ## 4. Cadangan pembaikan
 
-**Status 28 Dis 2026: M1, M2, M3 dan M4 sudah dibina dan lulus ujian emulator di cawangan kerja. Kini LIVE (backend 8fc4ebd, v96-547), tetapi belum diuji dengan pesanan sebenar.** M5–M9 belum dibuat.
+**Status 28 Dis 2026: M1, M2, M3 dan M4 sudah dibina dan lulus ujian emulator di cawangan kerja. Kini LIVE (backend 8fc4ebd, v96-547), tetapi belum diuji dengan pesanan sebenar.** M8 dan M9: amaran (baca sahaja) sudah dibina dalam Penjaga Tersekat, menunggu merge. M5–M7 belum dibuat.
 
 | Kod | Apa yang dibina | Fail |
 |---|---|---|

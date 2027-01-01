@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 const asal = require('./asal');
+const HADN = 3000;   // aksara nota dalam Peti Masuk
 const waNo = (p) => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '6' + d; else if (d.startsWith('1')) d = '60' + d; return /^60\d{8,11}$/.test(d) ? d : ''; };
 const sidOf = (waId) => crypto.createHash('sha256').update('mrk-wa:' + String(waId)).digest('hex').slice(0, 24);
 /* kunci akses Meta (EAA…) yang tersalah hantar ke bot tidak disimpan dalam pangkalan data */
@@ -146,7 +147,7 @@ module.exports = (db, deps) => {
     try {
       const r = await fetchF('https://graph.facebook.com/v21.0/' + encodeURIComponent(env.WA_PHONE_NUMBER_ID) + '/messages', { method: 'POST', headers: { Authorization: 'Bearer ' + env.WA_ACCESS_TOKEN, 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.assign({ messaging_product: 'whatsapp', to: String(to) }, msg)) });
-      if (r.ok) return { ok: true, status: r.status };
+      if (r.ok) { let mid = ''; try { mid = String((((await r.json()) || {}).messages || [])[0].id || ''); } catch (e) { /* tiada id */ } return { ok: true, status: r.status, mid }; }
       let why = 'http ' + r.status;   // simpan sebab sebenar Meta (tanpa token) supaya admin tahu apa perlu dibaiki
       try { const j = await r.json(), e = j && j.error; if (e) why += ' · (#' + (e.code || '?') + (e.error_subcode ? '/' + e.error_subcode : '') + ') ' + clean((e.error_data && e.error_data.details) || e.message || '', 160); } catch (_) {}
       return { ok: false, status: r.status, why };
@@ -228,7 +229,7 @@ module.exports = (db, deps) => {
     const aduan = async (body, o) => {
       o = o || {}; let id = s.q || s.tq;
       if (id) { await nota(id, body); await db.ref('wa/q/' + id).update({ ho: true, at2: t }); }
-      else { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, n: clean(body, 600), at: t, st: 'baru', teks: true, ho: true }); id = q.key; s = Object.assign(s, { tq: id }); }
+      else { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, n: clean(body, HADN), at: t, st: 'baru', teks: true, ho: true }); id = q.key; s = Object.assign(s, { tq: id }); }
       if (o.med) await db.ref('wa/q/' + id + '/med').push(o.med);
       s.at = t; s.ser = t; await ref.set(s);
       const { oid, od, aktif, url } = await pesanan();
@@ -259,7 +260,7 @@ module.exports = (db, deps) => {
       if (n >= 0) { s.li = n; s.liAt = t; } else s.nAt = t;
       await ref.set(s);
     };
-    const nota = async (id, txt) => db.ref('wa/q/' + id).transaction((q) => { if (!q) return q; q.n = clean((q.n ? q.n + ' | ' : '') + txt, 600); if (/online|fpx|transfer|bank/i.test(txt)) q.pay = 'online'; else if (/tunai|cash/i.test(txt)) q.pay = 'tunai'; if (HANDOFF.test(txt)) q.ho = true; q.at2 = t; return q; });
+    const nota = async (id, txt) => db.ref('wa/q/' + id).transaction((q) => { if (!q) return q; { const j = clean((q.n ? q.n + ' | ' : '') + txt, 9000); q.n = j.length > HADN ? '…' + j.slice(-HADN) : j; }   /* mesej TERBARU sentiasa disimpan */ if (/online|fpx|transfer|bank/i.test(txt)) q.pay = 'online'; else if (/tunai|cash/i.test(txt)) q.pay = 'tunai'; if (HANDOFF.test(txt)) q.ho = true; q.at2 = t; return q; });
     /* 🌙 Waktu rehat: pelanggan tidak dibiarkan senyap. Soalan lazim & pendaftaran tetap dijawab, aduan diberi nombor pemilik; tiada tempahan dimulakan.
        Elak spam: soalan sama 2 minit sekali, peringatan umum 15 minit sekali. */
     const malam = async (label) => {
@@ -293,7 +294,7 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
           : SU('fail', 'Kiriman BOSS telah diterima. Admin MYRIDERKU akan menyemak & membalas di sini secepat mungkin 🙏', 'Kalau ada butiran tambahan, tulis di sini ya 👇') });
     }
     if (m.type === 'text' && m.text && m.text.body) {
-      const body = clean(m.text.body, 600), raw = String(m.text.body).slice(0, 4000);
+      const body = clean(m.text.body, HADN), raw = String(m.text.body).slice(0, 4000);
       /* 0a) Pengesahan telefon Rider (dari pengesahan.html): padankan kod dengan permohonan KYC → direkod untuk Admin; BUKAN pelanggan (tiada sapaan tempahan) */
       const kc = /Pengesahan Rider MYRIDERKU\.?\s*Kod saya:\s*(\d{6})/i.exec(raw);
       if (kc) {
@@ -432,10 +433,19 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
   }
   /** Jaring keselamatan: ralat semasa memproses → mesej tetap direkod, pelanggan dijawab, Admin dimaklumkan. */
   async function selamat(m) {
-    const no = String(m.from || ''), sid = sidOf(no), n = clean((m.text && m.text.body) || ('[' + (m.type || 'mesej') + ']'), 600); if (!/^\d{8,15}$/.test(no) || await val('wa/blok/' + sid)) return;
+    const no = String(m.from || ''), sid = sidOf(no), n = clean((m.text && m.text.body) || ('[' + (m.type || 'mesej') + ']'), HADN); if (!/^\d{8,15}$/.test(no) || await val('wa/blok/' + sid)) return;
     await db.ref('wa/q').push().set({ sid, phone: no, name: '', n, at: nowF(), st: 'baru', teks: true, ho: true, err: 'ralat sistem' });
     if ((await val('settings/waBot/mode')) !== 'dengar') await send(no, SU('penting', 'Mesej BOSS sudah kami terima, dan Admin akan membalas di sini secepat mungkin 🙏', 'Nak terus menempah? Buka app 👉 ' + base + 'customer.html?src=wa'));
     await beritahu('⚠️ Bot WhatsApp menghadapi ralat', 'Mesej pelanggan perlu dijawab sendiri: "' + n.slice(0, 200) + '". Buka Peti Masuk WhatsApp di Admin.');
+  }
+  const kunciMid = (m) => crypto.createHash('sha256').update(String(m)).digest('hex').slice(0, 32);
+  /** ✓ dihantar / ✓✓ sampai / ✓✓ dibaca / gagal: hanya untuk balasan Admin yang direkod dalam Peti Masuk. */
+  async function statusMesej(x) {
+    const T = { sent: 1, delivered: 2, read: 3, failed: 4 }, st = String((x && x.status) || ''); if (!T[st] || !x.id) return;
+    const km = 'wa/mid/' + kunciMid(x.id), r = await val(km); if (!r || !r.q || !r.k || !(await val('wa/q/' + r.q + '/bl/' + r.k))) return;
+    await db.ref('wa/q/' + r.q + '/bl/' + r.k + '/st').transaction((v) => ((T[v] || 0) >= T[st] ? undefined : st));
+    if (st === 'read' || st === 'failed') await db.ref(km).remove();
+    if (st === 'failed') await db.ref('wa/q/' + r.q).update({ ho: true, err: clean((((x.errors || [])[0] || {}).title) || 'Meta gagal menghantar', 120) });
   }
   /** HTTP: GET pengesahan Meta; POST mesej (tandatangan wajib). Sentiasa balas 200 dengan cepat untuk POST yang sah. */
   async function hook(req, res) {
@@ -453,6 +463,7 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
     try {
       for (const e of (body && body.entry) || []) for (const c of e.changes || []) {
         const v = c.value || {}, contacts = v.contacts || [];
+        for (const x of (v.statuses || []).slice(0, 50)) await statusMesej(x).catch((er) => console.error('waStatus', er && er.message));
         for (const m of (v.messages || []).slice(0, 20)) {
           try { await handle(m, contacts.find((x) => x.wa_id === m.from) || contacts[0]); }
           catch (er) { console.error('waHook', er); await selamat(m).catch((e2) => console.error('waSelamat', e2)); }   // satu mesej gagal tidak menjejaskan yang lain
@@ -468,7 +479,7 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
     const d = (req && req.data) || {}, op = String(d.op || 'senarai'), id = String(d.id || '').replace(/[.#$/[\]]/g, '').slice(0, 40);
     if (op === 'senarai') {
       const all = (await val('wa/q')) || {}, last = (await val('wa/last')) || {}, mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas';
-      const rows = Object.entries(all).map(([k, q]) => Object.assign({ id: k, link: (q.pk || q.dk) ? linkOf(Object.assign({ id: k }, q)) : null, lastIn: last[q.sid] || null }, q)).sort((a, b) => b.at - a.at).slice(0, 60);
+      const rows = Object.entries(all).map(([k, q]) => Object.assign({ id: k, link: (q.pk || q.dk) ? linkOf(Object.assign({ id: k }, q)) : null, lastIn: last[q.sid] || null }, q)).sort((a, b) => Math.max(b.at || 0, b.at2 || 0) - Math.max(a.at || 0, a.at2 || 0)).slice(0, 60);
       return { ok: true, rows, mode, tel: (await val('settings/waBot/tel')) || '', adm: (await val('settings/waBot/adm')) || '', admBaki: await (async () => { const n = await admNo(); return n ? Math.max(0, await bakiTetingkap(n)) : 0; })(), admSimpan: Object.keys((await val('wa/admQ')) || {}).length, plus: await plus(), on: await on(), ready: !!(env.WA_ACCESS_TOKEN && env.WA_PHONE_NUMBER_ID && env.WA_APP_SECRET && env.WA_VERIFY_TOKEN && !/BELUM|^x$/.test(env.WA_ACCESS_TOKEN)) };
     }
     if (op === 'tel') {   // nombor telefon pemilik untuk kes perlu keputusan ('' = tiada; bot guna "admin akan membalas")
@@ -501,7 +512,8 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
       if (!li || nowF() - li > 24 * 3600e3 - 60e3) return { ok: false, why: 'Sudah lebih 24 jam sejak mesej terakhir customer. Meta tidak benarkan balasan bebas; tunggu customer mesej semula atau guna Chat (telefon).' };
       const r = await send(q.phone, teks);
       if (!r.ok) { await db.ref('wa/q/' + id).update({ err: r.why || ('http ' + r.status) }); return { ok: false, why: r.why || 'Meta menolak' }; }
-      await db.ref('wa/q/' + id + '/bl').push({ t: nowF(), teks, by: (req.auth && req.auth.uid) || 'admin' });
+      const bk = db.ref('wa/q/' + id + '/bl').push(); await bk.set({ t: nowF(), teks, by: (req.auth && req.auth.uid) || 'admin', st: 'sent' });
+      if (r.mid) await db.ref('wa/mid/' + kunciMid(r.mid)).set({ q: id, k: bk.key, t: nowF() }).catch(() => {});   // untuk ✓✓ sampai / dibaca
       await db.ref('wa/q/' + id).update({ err: null, ho: null });
       return { ok: true };
     }
@@ -520,6 +532,10 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
       } catch (e) { return { ok: false, why: 'rangkaian' }; }
     }
     if (op === 'tolak') { await db.ref('wa/q/' + id).update({ st: 'tolak', at3: nowF() }); return { ok: true }; }
+    if (op === 'sudah') {   // Admin sudah membalas melalui app WhatsApp / telefon: ditanda sendiri (tiada mesej dihantar)
+      await db.ref('wa/q/' + id + '/bl').push({ t: nowF(), teks: '', luar: true, by: (req.auth && req.auth.uid) || 'admin' });
+      await db.ref('wa/q/' + id).update({ ho: null }); return { ok: true };
+    }
     if (op === 'selesai') { await db.ref('wa/q/' + id).update({ st: 'selesai', at3: nowF() }); return { ok: true }; }
     if (op === 'sekat') { await db.ref().update({ ['wa/blok/' + q.sid]: nowF(), ['wa/q/' + id + '/st']: 'disekat' }); return { ok: true }; }
     throw new HttpsError('invalid-argument', 'Op tidak sah.');
