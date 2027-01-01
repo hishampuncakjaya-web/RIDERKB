@@ -194,6 +194,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 </div>
 
 <a id="mrAtas" href="#tempahH"><span class="i" aria-hidden="true">🛵</span><span class="t"><b>Minta Rider</b><small id="mrAtasS">Ada barang nak dihantar atau diambil? 🤍</small></span><span class="p" aria-hidden="true">›</span></a>
+<button id="mrJauhB" type="button" onclick="window.MRKMintaRider&&MRKMintaRider.jauh()"><span style="flex:1;text-align:left">📦 Hantar ke negeri lain</span><span aria-hidden="true">›</span></button><style>html body #mrJauhB{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:calc(100% - 32px);min-height:48px;margin:8px 16px 0;padding:10px 16px;border:1.5px solid #F3C3B5;border-radius:16px;background:#FFF4EC;color:#8E0B20;font-weight:800;font-size:15px;line-height:1.3;font-family:inherit;cursor:pointer}body.fokus #mrJauhB{display:none!important}</style>
 <style>html body a#mrAtas{display:flex;align-items:center;gap:12px;margin:12px 16px 0;padding:13px 16px;border-radius:18px;background:#C8102E;color:#fff;text-decoration:none;box-shadow:0 8px 20px rgba(200,16,46,.25)}#mrAtas .i{font-size:28px;line-height:1}#mrAtas .t{flex:1;min-width:0}html body #mrAtas b{display:block;font-size:18px;color:#fff}html body #mrAtas small{display:block;font-size:13.5px;margin-top:2px;color:#fff}#mrAtas .p{font-size:26px;line-height:1}body.fokus #mrAtas{display:none!important}</style>
 <script>(function(){ var a=document.getElementById('mrAtas'), A=['Ada barang nak dihantar atau diambil? 🤍','Barang tertinggal? Rider boleh tolong ambilkan 🤍','Tak sempat keluar? Kami bantu hantarkan 🤍'], n=0;
   try{ n=(+localStorage.getItem('mr_atas')||0)%A.length; localStorage.setItem('mr_atas',n+1) }catch(_){} document.getElementById('mrAtasS').textContent=A[n];
@@ -1290,10 +1291,14 @@ show(0); price(); autoDetect();
 /* dari customer-shop.html: ?pk=lat,lng&pa=alamat kedai&dk=lat,lng&da=alamat hantar&n=nota */
 (function(){ try{ const q=new URLSearchParams(location.search), ll=s=>{ const a=String(s||'').split(',').map(Number); return a.length===2&&isFinite(a[0])&&isFinite(a[1])?a:null }, pk=ll(q.get('pk')), dk=ll(q.get('dk'));
   if(q.get('minta')) [300,1300,2600].forEach(ms=>setTimeout(()=>{ try{ if(!window.__mintaSentuh) document.getElementById('tempahH').scrollIntoView({block:'start'}) }catch(_){} },ms)), ['touchstart','wheel','keydown'].forEach(e=>addEventListener(e,()=>{window.__mintaSentuh=1},{once:true,passive:true}));   // 🛵 Minta Rider dari app lain: terus ke borang
+  const keKaunter=q.get('pos')==='1', jadiPos=()=>{ if(!keKaunter) return; S.service='Bungkusan / Pos'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); syncPC(); syncTB();
+    if(!$('#notes').value.trim()) $('#notes').value='Parcel sudah dibungkus dan berlabel pos (caj pos sudah dibayar). Tolong serahkan di kaunter pos dan ambil gambar resit serahan.';
+    const s0=document.getElementById('steps'); if(s0&&!document.getElementById('posNota')) s0.insertAdjacentHTML('afterend','<div id="posNota" style="margin:12px 16px 10px;background:#FFF4EC;border:1.5px solid #F3C3B5;border-radius:16px;padding:12px 14px;color:#3B0D14;font-weight:600;line-height:1.45">📦 <b>Ke negeri lain:</b> pilih <b>kaunter pos</b> sebagai lokasi HANTAR, dan pastikan label pos sudah dilekatkan pada parcel 🤍</div>') };   // Rider bawa parcel berlabel ke kaunter; tambang biasa
+  if(!pk) jadiPos();
   if(!pk){ if(q.get('pasar')&&q.get('n')){ $('#notes').value=q.get('n').slice(0,600); S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); syncPC(); syncTB(); } return; }   // Pasar MYRIDERKU: nota barang sahaja
   setPoint('pick',pk,(q.get('pa')||'Kedai').slice(0,200)); if(dk) setPoint('drop',dk,(q.get('da')||'Lokasi hantar').slice(0,200));
   if(q.get('n')&&q.get('src')!=='wa') $('#notes').value=q.get('n').slice(0,600);   // WhatsApp: teks chat bukan senarai barang
-  S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); syncPC(); syncTB();
+  S.service='Ambil & Hantar'; $$('.svc').forEach(x=>x.classList.toggle('on',x.dataset.s===S.service)); syncItem(); drawQN(); syncPC(); syncTB(); jadiPos();
   /* HALAMAN TEMPAHAN PANTAS: pautan siap (WhatsApp / kedai) → mod fokus: sorok menu kedai, promosi & pop-up; hanya borang yang sudah terisi */
   document.body.classList.add('fokus');
   if(!document.getElementById('fokusSt')) document.head.insertAdjacentHTML('beforeend','<style id="fokusSt">body.fokus #install,body.fokus #cHome,body.fokus #proGrid,body.fokus #cNear,body.fokus #proKom,body.fokus #shopnote,body.fokus #again,body.fokus #tempahH,body.fokus #proGrid~a[id$="Link"],body.fokus #proGrid~div[id$="Link"]{display:none!important}#preFillNote{margin:12px 16px 10px;background:#ecfdf5;border:1.5px solid #10b981;border-radius:16px;padding:12px 14px;color:#065f46}#preFillNote b{display:block;font-size:17px;margin-bottom:6px}#preFillNote .r{display:flex;gap:6px;margin:3px 0;font-weight:600}#preFillNote .r span:last-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#preFillNote .k{margin-top:8px;font-weight:800;color:#b45309}#preFillNote a{display:inline-block;margin-top:8px;color:#0369a1;font-weight:700;font-size:13px}</style>');
@@ -1311,7 +1316,7 @@ show(0); price(); autoDetect();
 try{ const last=localStorage.getItem('rkb-last');
   if(last&&RKB.ok) RKB.db.ref('orders/'+last+'/status').once('value').then(v=>{const st=v.val(); if(st&&st!=='selesai'&&st!=='batal') $('#install').insertAdjacentHTML('beforebegin',`<a href="customer-track.html?id=${last}" style="display:block;margin:14px 18px 0;background:#0b2a4a;border:1px solid #3b82f6;border-radius:16px;padding:12px 14px;color:#93c5fd;font-weight:800;text-decoration:none;text-align:center">📡 Order aktif anda: ${st} · tekan untuk jejak</a>`)}).catch(()=>{}) }catch(_){}
 </script>
-<script src="mrk-tempah.js?v=2"></script>
+<script src="mrk-tempah.js?v=2"></script><script src="mrk-minta-rider.js?v=2"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=81"></script>
 <style>
