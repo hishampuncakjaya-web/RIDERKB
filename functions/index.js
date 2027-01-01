@@ -523,6 +523,7 @@ async function riderStatus(uid, data, admin) {
   if (action === 'complete') {
     try { await settleApi.escrowRiderMarkup(orderId); } catch (e) { console.error('escrowRiderMarkup', orderId, e); }
     try { await settleApi.settleDelivery(orderId); } catch (e) { console.error('settleDelivery', orderId, e); }
+    if (ord && ord.marketplace && ord.marketplace.vendorUid) { const mp = ord.marketplace; if (!(mp.parts > 1) || (await db.ref('vorders/' + mp.vendorUid + '/' + (mp.oid || orderId) + '/riderStatus').once('value')).val() === 'selesai') await siapAuto.rekod(mp.vendorUid, mp.oid || orderId); }   // ✅ kedai terlupa tekan Selesai: diselesaikan 2 jam kemudian
     try { await tolong.onSelesai(orderId); } catch (e) { console.error('tbSelesai', orderId, e); }    /* Kedai Dicari (P0): rekod permintaan sebenar SELEPAS wang selesai; ralat tidak menjejaskan pesanan. Trigger RTDB tidak berjalan di Vercel. */
     try { await grow.onOrderDone(orderId); } catch (e) { console.error('growOnOrderDone', orderId, e); }
     if (ord && ord.marketplace && ord.marketplace.vendorUid && !(ord.marketplace.parts > 1)) await cop.onDone(ord.marketplace.vendorUid, ord.marketplace.oid || orderId);   // 🎫 Kad Cop (tidak pernah melempar)
@@ -1132,7 +1133,7 @@ const tjd = require("./tempahjadual")(db, { feat, isAdmin, jam: () => operasi.ja
     await push.toAdmins({ title: "📅 Masa tempahan ditukar", body: String(o.ref || id).slice(0, 30) + " → " + bila, url: "admin-ciri.html#tjCard", tag: "tj-" + id }, "ptr").catch(() => {});
   } });
 exports.tempahJadual = onCall({ region: REGION }, tjd.api);
-exports.featureFlags = onCall({ region: REGION }, async (req) => { await operasi.sapuMalas(); return feat.api.featureFlags(req); });
+exports.featureFlags = onCall({ region: REGION }, async (req) => { await operasi.sapuMalas(); await siapAuto.sapu(false).catch((e) => console.error("siapAuto", e)); return feat.api.featureFlags(req); });
 /* Komuniti MYRIDERKU (modul berasingan; tiada kaitan dengan tempahan/pembayaran/wallet). */
 /* Notifikasi push telefon (FCM) — fail-closed sehingga Admin tetapkan kunci Web Push & aktifkan suis pushTelefon. */
 const push = require("./push")(db, isAdmin, feat);
@@ -1221,6 +1222,7 @@ exports.sosRider = onCall({ region: REGION }, require("./sos")(db, requireAuth, 
 const sahno = require("./sahno")(db, { isOn: (k) => feat.isOn(k), txn, norm: normalizeMsisdn, providerOf: custGuard.providerOf });   /* ✅ Pengesahan nombor melalui WhatsApp (suis sahTelefon + sahTunai, lalai MATI) */
 custGuard.perluSah = sahno.perlu;
 const tong = require("./tong")(db, { isOn: (k) => feat.isOn(k), isAdmin, txn });   /* 🗑️ Tong Sampah 30 hari (suis tongSampah, lalai MATI) */
+const siapAuto = require("./siapauto")(db, { isOn: (k) => feat.isOn(k), settle: () => settleApi, cop: () => cop, syncParts, push });   /* ✅ Pesanan kedai selesai sendiri 2 jam selepas dihantar (suis selesaiKedaiAuto, lalai MATI) */
 exports.tongSampah = onCall({ region: REGION }, tong.api);
 exports.sahNombor = onCall({ region: REGION }, sahno.api);
 exports.waHook = onRequest({ region: REGION }, wabot.hook);
@@ -1240,7 +1242,7 @@ exports.riderPagi = onSchedule({ schedule: "53 6 * * *", timeZone: "Asia/Kuala_L
   await Promise.all(ids.map((u) => push.toUser(u, ["rider"], { title: "🌅 Selamat pagi Rider MYRIDERKU!", body: "Taip ON di WhatsApp MYRIDERKU & tekan Online dalam app untuk mula terima job hari ini.", url: "rider.html", tag: "pagi" }).catch(() => {})));
   return null;
 });
-exports.operasiSapu = onSchedule({ schedule: "31 19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await wabot.jagaTetingkap(push).catch((e) => console.error("jagaTetingkap", e)); await operasi.sapu(true); try { await delyvaApi.sapu(); } catch (e) { console.error("delyva sapu", e); } try { await tong.sapu(); } catch (e) { console.error("tong sapu", e); } try { await posApi.sapu(); } catch (e) { console.error("posSapu", e); } });   // 🚫 sapuan harian selepas tutup (sandaran kepada sapuan malas)
+exports.operasiSapu = onSchedule({ schedule: "31 19 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await wabot.jagaTetingkap(push).catch((e) => console.error("jagaTetingkap", e)); await operasi.sapu(true); try { await delyvaApi.sapu(); } catch (e) { console.error("delyva sapu", e); } try { await tong.sapu(); } catch (e) { console.error("tong sapu", e); } try { await siapAuto.sapu(true); } catch (e) { console.error("siapAuto sapu", e); } try { await posApi.sapu(); } catch (e) { console.error("posSapu", e); } });   // 🚫 sapuan harian selepas tutup (sandaran kepada sapuan malas)
 exports.ingatHarian = onSchedule({ schedule: "23 8 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await ingat.daily(Date.now()); });
 const ramal = require("./ramal")(db, requireAuth, { feat, push });   /* 📈 Ramalan Sibuk · 🗓️ Pelan Makan */
 exports.ramalanSibuk = onCall({ region: REGION }, ramal.ramalanSibuk);

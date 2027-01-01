@@ -124,6 +124,7 @@ const FEATURES = [
   { k: 'sumbangMasjid', label: '🕌🤲 Sumbang Juadah ke Masjid (pintu khas Sumbang Hidangan untuk surau/masjid disahkan: moreh, iftar, kenduri — perlukan Sumbang Hidangan HIDUP)', built: true, def: false },
   { k: 'buktiPercaya', label: '✅ Bukti Kepercayaan (angka sebenar di laman utama, lencana Kedai/Rider disahkan, masa balas Chat Admin, halaman Jaminan — angka disembunyi jika belum cukup)', built: true, def: false },
   { k: 'pinSalah', label: '📍 Pin Lokasi Salah (Rider tidak lagi tersekat jika pin pelanggan salah: hubungi pelanggan, pilih sebab, bukti wajib, kemudian selesaikan; Admin & pelanggan dimaklumkan; upah & komisen tidak berubah)', built: true, def: false },
+  { k: 'selesaiKedaiAuto', label: '✅ Pesanan Kedai Selesai Sendiri (2 jam selepas Rider menghantar, jika kedai terlupa tekan Selesai; ditahan jika ada tuntutan terbuka)', built: true, def: false, needs: '' },
   { k: 'tongSampah', label: '🗑️ Tong Sampah 30 Hari (menu Kedai, profil Rider dan kedai yang terpadam boleh dipulihkan dalam 30 hari)', built: true, def: false, needs: '' },
   { k: 'sahTelefon', label: '✅ Sahkan Nombor melalui WhatsApp (percuma: pelanggan hantar kod ke WhatsApp MYRIDERKU; satu nombor untuk satu akaun)', built: true, def: false, needs: 'Bot WhatsApp mesti AKTIF.' },
   { k: 'sahTunai', label: '🛡️ Wajib Sahkan Nombor untuk Tunai (akaun yang belum pernah ada pesanan selesai sahaja; bayar online tidak terjejas; dilangkau jika Bot WhatsApp tutup)', built: true, def: false, needs: 'Sahkan Nombor melalui WhatsApp mesti AKTIF dan sudah diuji.' },
