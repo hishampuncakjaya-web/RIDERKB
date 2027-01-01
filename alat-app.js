@@ -1,8 +1,8 @@
 /* 🎨 Alat Percuma MYRIDERKU — halaman alat.html. Semua dalam telefon: tiada log masuk, tiada pelayan, kos sifar. */
 (function (g, d) {
   'use strict';
-  var $ = function (s) { return d.querySelector(s); }, R = (/[?&]r=([a-z]+)/.exec(location.search) || [])[1] || 'umum', akhir = {};
-  var pilih = function (k, a) { var i = Math.floor(Math.random() * a.length); if (a.length > 1 && i === akhir[k]) i = (i + 1) % a.length; akhir[k] = i; return a[i]; };
+  var $ = function (s) { return d.querySelector(s); }, R = (/[?&]r=([a-z]+)/.exec(location.search) || [])[1] || 'umum', lepas = [];
+  var pilih = function (k, a) { return a[Math.floor(Math.random() * a.length)]; };
   var ganti = function (t, o) { return t.replace(/\{(\w+)\}/g, function (_, k) { return o[k] || ''; }); };
   function salin(t, b, siap) { var ok = function () { var l = b.dataset.l || (b.dataset.l = b.textContent); b.textContent = siap || 'Disalin'; setTimeout(function () { b.textContent = l; }, 1800); }, lama = function () { var a = d.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; d.body.appendChild(a); a.select(); try { d.execCommand('copy'); ok(); } catch (_) {} a.remove(); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, lama); else lama(); }
 
@@ -27,7 +27,10 @@
     $('#ayE').textContent = ''; var o = { n: n }, f = function (k) { var t = ganti(pilih(st.k + st.b + k, L[k]), o); return t.charAt(0).toLocaleUpperCase() + t.slice(1); }, x = $('#ayX').value.trim(), kw = $('#ayT').value.trim(), dlm = hantar || $('#ayM').checked;
     var cta = dlm ? (ms ? (hantar ? 'Minta Rider di sini 👉 ' : 'Cari kami di MYRIDERKU 👉 ') + 'https://myriderku.com/' + (hantar ? 'customer.html?minta=1' : 'customer-shop.html') : (hantar ? 'Book a rider here 👉 ' : 'Find us on MYRIDERKU 👉 ') + 'https://myriderku.com/' + (hantar ? 'customer.html?minta=1' : 'customer-shop.html')) : pilih('cta' + st.b, ms ? ['Berminat? Mesej saya, tanya dahulu pun tak apa.', 'Mesej saya untuk maklumat lanjut.'] : ['Interested? Message me, questions are welcome.', 'Message me for details.']);
     if (dlm && g.MRKRef) cta = g.MRKRef.t(cta);
-    $('#ayO').hidden = false; $('#ayO').value = [f('h'), [f('m'), f('a'), f('r')].join(' '), [f('s'), x ? '✅ ' + x : '', kw ? '📍 ' + kw : ''].filter(Boolean).join('\n'), cta].join('\n\n'); $('#ayO').style.height = 'auto'; $('#ayO').style.height = $('#ayO').scrollHeight + 4 + 'px'; $('#ayA').hidden = false; $('#ayG').textContent = 'Tukar ayat lain';
+    var susun = function () { return [f('h'), [f('m'), f('a'), f('r')].join(' '), [f('s'), x ? '✅ ' + x : '', kw ? '📍 ' + kw : ''].filter(Boolean).join('\n'), cta].join('\n\n'); }, hasil = susun(), cuba = 0;
+    while (cuba++ < 40 && lepas.indexOf(hasil) >= 0) hasil = susun();   /* 12 ayat terakhir tidak diulang */
+    lepas.push(hasil); if (lepas.length > 12) lepas.shift();
+    $('#ayO').hidden = false; $('#ayO').value = hasil; $('#ayO').style.height = 'auto'; $('#ayO').style.height = $('#ayO').scrollHeight + 4 + 'px'; $('#ayA').hidden = false; $('#ayG').textContent = 'Tukar ayat lain';
   }
   $('#ayG').onclick = jana; $('#ayS').onclick = function () { salin($('#ayO').value, this); };
   $('#ayW').onclick = function () { g.open('https://wa.me/?text=' + encodeURIComponent($('#ayO').value), '_blank', 'noopener'); };
