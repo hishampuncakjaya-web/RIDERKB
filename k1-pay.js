@@ -77,7 +77,7 @@
         (d.billplz ? (fee ? '<div class="fpxf" data-fpxf><div><span>Jumlah pesanan</span><b>' + esc(amt) + '</b></div><div><span>Caj pemprosesan FPX / Kad</span><b>' + esc(rm(fee.fee)) + '</b></div><div class="t"><span>Jumlah bayaran FPX</span><b>' + esc(rm(fee.total)) + '</b></div></div>' : '') +
           '<button class="bt go" type="button" data-fpx>' + esc(p.billAt ? '🏦 Sambung bayar FPX / Kad' + (fee ? ' · ' + rm(fee.total) : '') : fpxLbl(fee)) + '</button>' +
           (p.billAt ? '<div class="st wait">Bil FPX anda sudah dibuka. Tekan butang di atas untuk sambung bayar bil yang SAMA (tiada bil kedua). Bil ditutup automatik bila masa tamat.</div>' : '') +
-          '<small>Disahkan automatik oleh bank.' + (fee ? ' Caj pemprosesan ditanggung pembayar; Transfer/QR manual di bawah tiada caj ini.' : '') + ' Atau bayar manual di bawah:</small>' : '') +
+          '<small>Disahkan automatik oleh bank.' + (fee ? '' : '') + ' Atau bayar manual di bawah:</small>' : '') +
         (p.duitAt ? '<div class="st good" style="font-weight:800">💚 Bayaran anda telah dikesan masuk. Pasukan MYRIDERKU sedang membuat pengesahan akhir — tiada tindakan lain diperlukan. Terima kasih BOSS!</div>' : '') +
         (t.qr ? '<img class="qr" src="' + esc(t.qr) + '" alt="DuitNow QR MYRIDERKU">' +
           '<button class="bt go" type="button" data-saveqr>💾 Simpan QR ke galeri</button>' +

@@ -3,7 +3,7 @@
    V93 menambah:
      - 4 callable yang dipanggil halaman LIVE tetapi hilang daripada GitHub (marketplace.js).
      - Formula kewangan rasmi Pengasas + ledger idempotent (lib/finance.js, lib/ledger.js, settle.js).
-       DIKAWAL: tiada perubahan wang/riderPay sehingga Admin menetapkan settings/finance.formulaStart.
+       Formula B untuk SEMUA pesanan baharu (Jan 2027); settings/finance.formulaStart kekal untuk pesanan lama.
      - Penghantaran automatik kepada Rider terdekat (dispatch.js).
      - Universal Program Pembimbing (pembimbing.js).
      - Pembayaran Billplz fail-closed, topup, pengeluaran, rekonsiliasi (payments.js).
@@ -353,39 +353,8 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
   return { ok: true, orderId, action };
 });
 
-/** Admin-only server-side wallet adjustment; every adjustment is logged. */
-exports.adminAdjustRiderWallet = onCall({ region: REGION }, async (req) => {
-  if (!isAdmin(req)) throw new HttpsError("permission-denied", "Admin sahaja.");
-  const uid = String(req.data && req.data.riderUid || "");
-  const amount = Number(req.data && req.data.amount);
-  const note = String(req.data && req.data.note || "").trim().slice(0, 160);
-  if (!uid || !Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 10000) {
-    throw new HttpsError("invalid-argument", "UID atau jumlah pelarasan tidak sah.");
-  }
-  let result = null;
-  const id = `fn_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
-  /* Niat direkod dahulu: jika sambungan terputus selepas wallet berubah, jejaknya tetap ada untuk semakan. */
-  const jejak = db.ref("adminAudit").push();
-  await jejak.set({ action: "laras_wallet", ref: uid, amount, note, by: req.auth.uid, at: Date.now(), logId: id, keadaan: "mula" });
-  const t = await txn(db.ref("riders/" + uid), (rider) => {
-    result = null;
-    if (rider === null) return rider;
-    const bal = money(rider.wallet || 0);
-    const held = money(rider.walletReserved || 0);
-    const next = Math.round((bal + amount) * 100) / 100;
-    if (next < held || next < 0) return;
-    rider.wallet = next;
-    result = { balance: next };
-    return rider;
-  });
-  if (!t.committed || !result) { await jejak.update({ keadaan: "ditolak" }); throw new HttpsError("failed-precondition", "Pelarasan gagal; baki tidak boleh kurang daripada jumlah COD yang ditempah."); }
-  await db.ref("walletLog/" + uid + "/" + id).set({ amount, balanceAfter: result.balance, note, by: req.auth.uid, at: Date.now(), source: "admin-function" });
-  await jejak.update({ keadaan: "siap" });
-  return { ok: true, ...result };
-});
-
-
-
+/** Pelarasan wallet oleh Admin: melalui lejar (kewangan.js) — tepat sekali, ada sebab dan rekod audit. */
+exports.adminAdjustRiderWallet = onCall({ region: REGION }, (req) => kewangan.larasWallet(req));
 
 /** Jumlah tunai yang WAJIB dikutip Rider daripada pelanggan (tambang + caj hujan + tip; + harga produk kedai bagi pesanan Marketplace).
     Pesanan 'beli barang' biasa: harga barang ikut resit sebenar (itemEst hanya anggaran) — tidak dimasukkan di sini. */
@@ -723,13 +692,11 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   if(await feat.isOn("semakJarak"))await require("./lib/geo").semakJalan({km:kmF,a:pick,b:drop,vehicle,upah:fin.deliveryFare,maks:HAD[vehicle],HttpsError});   // 🛣️ jarak jalan disahkan server
   const fare=fin.deliveryFare(kmF,vehicle),rainFee=rain?2:0;
   const price=Math.round((fare+rainFee)*100)/100;                        // jumlah dibayar Customer (tanpa tip) — sama seperti LIVE
-  const fcfg=(await db.ref("settings/finance").once("value")).val()||{};
-  const newFormula=!!fcfg.formulaStart&&Date.now()>=Number(fcfg.formulaStart);
   const cfg=await db.ref("publicConfig/walletMinCash").once("value"),minCash=Math.max(0,Number(cfg.val())||0),need=pay==="cash"?Math.max(Math.round((fare+(rain?2:0)+itemEst)*100)/100,minCash):0;   // Escrow: kunci ≥ jumlah dibayar pelanggan (tambang+hujan+barang) & ≥ paras minimum
   const now=Date.now(),ref=text(src.ref,30)||("RKB-"+orderId.slice(0,4).toUpperCase());
   const order={ref,createdAt:now,status:"baru",customerUid:uid,service,vehicle,pick,drop,notes:text(src.notes,600),name:customer.name,km:Math.round(kmF*10)/10,...(kv.laras?{kmLaras:kv.laras}:{}),rain,rainFee,fare,tip:0,price,pay,itemEst,need,...(pay==="cash"?{escrow:1}:{}),
-    riderPay:newFormula?fin.splitDelivery({fare,rainFee}).rm.rider:Math.round(price*80)/100,     // formula baharu hanya selepas formulaStart
-    formula:newFormula?fin.FORMULA_VERSION:"legacy-80",...(pc?{parcel:pc.parcel}:{}),...(pc&&pc.titik?{titik:pc.titik}:{}),...(tb?{tb:tb.tb}:{})};
+    riderPay:fin.splitDelivery({fare,rainFee}).rm.rider,     // Formula B (keputusan Pengasas): semua pesanan baharu
+    formula:fin.FORMULA_VERSION,...(pc?{parcel:pc.parcel}:{}),...(pc&&pc.titik?{titik:pc.titik}:{}),...(tb?{tb:tb.tb}:{})};
   if(jd)Object.assign(order,{status:"jadual",jadualAt:jd.jadualAt});   // 📅 tiada tawaran Rider sehingga 30 minit sebelum masa
   if(pay==="online")Object.assign(order,K1.holdFields("tempah",order,now));   // bayar dahulu: tiada tawaran Rider sehingga Pasukan Pengesahan sahkan
   const phoneKey=customer.phone.replace(/[^0-9]/g,"");
@@ -1262,7 +1229,7 @@ exports.hot = onCall({ region: REGION }, hot.api.hot);
 const tuntutan = require("./tuntutan")(db, requireAuth, isAdmin, { feat, push, media: social.media });
 exports.tuntutan = onCall({ region: REGION, timeoutSeconds: 60 }, tuntutan.api.tuntutan);
 const penjaga = require("./penjaga")(db, requireAuth, isAdmin, { feat, push, claims: (t) => tuntutan.api.openSummary(t),
-  wang: { isOn: (k) => feat.isOn(k), rider: (u, d) => riderStatus(u, d, true), clear: (id) => dispatchApi.clearOffers(id), offer: (id, o) => dispatchApi.offer(id, o), pulang: (id, v) => pulangkan(id, v) } });
+  wang: { isOn: (k) => feat.isOn(k), rider: (u, d) => riderStatus(u, d, true), clear: (id) => dispatchApi.clearOffers(id), offer: (id, o) => dispatchApi.offer(id, o), pulang: (id, v) => pulangkan(id, v) }, sambung: (t) => payments.sambungSemua(t) });
 const borong = require("./borong")(db, requireAuth, isAdmin, { feat, kawasan, media: social.media, push });
 exports.borong = onCall({ region: REGION, timeoutSeconds: 60 }, borong.api.borong);
 const cadangan = require("./cadangan")(db, requireAuth, isAdmin, { feat, media: social.media, push });
@@ -1297,7 +1264,11 @@ exports.kedaiPro = onCall({ region: REGION, timeoutSeconds: 60 }, kedaipro.api.k
 const bukti = require("./bukti")(db, requireAuth, { feat, media: social.media });
 exports.bukti = onCall({ region: REGION, timeoutSeconds: 60 }, bukti.api.bukti);
 exports.penjaga = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB" }, penjaga.api.penjaga);
-exports.penjagaScan = onSchedule({ schedule: "13 9,14,20 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300 }, async () => { await payments.sapuPulang(Date.now()).catch((e) => console.error("sapuPulang", e)); await penjaga.api.scheduled(); });
+exports.penjagaScan = onSchedule({ schedule: "13 9,14,20 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, memory: "512MiB", timeoutSeconds: 300 }, async () => {
+  const now = Date.now(), cuba = (n, p) => Promise.resolve().then(p).catch((e) => console.error(n, e));   // sandaran jika cron luar (k1ExpireUnpaid) terhenti
+  await cuba("expireDue", () => k1.expireDue(now)); await cuba("k1.sambung", () => k1.sambung(now)); await cuba("padanBil", () => payments.padanBil(now)); await cuba("sweepOpenBills", () => payments.sweepOpenBills(now));
+  await payments.sapuPulang(Date.now()).catch((e) => console.error("sapuPulang", e)); await penjaga.api.scheduled();
+  await cuba("kewangan.harian", () => kewangan.harian(Date.now())); });
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
@@ -1387,7 +1358,8 @@ const payments = require("./payments")(db, requireAuth, isAdmin, {
     ? { title: '💵 Duit anda sudah dihantar', body: 'RM' + (w.netSen / 100).toFixed(2) + ' dalam perjalanan ke akaun bank anda. Terima kasih atas usaha anda 🤍', url: 'pengeluaran.html?as=' + w.role, tag: 'wd' }
     : { title: 'Pengeluaran perlu disemak semula', body: 'Duit anda selamat dan sudah dipulangkan ke wallet. Tekan untuk lihat sebabnya 🤍', url: 'pengeluaran.html?as=' + w.role, tag: 'wd' }),
   notisRefund: (payId, ref) => push.toAdmins({ title: '💸 Bayaran perlu dipulangkan', body: 'Pesanan ' + String(ref).slice(0, 40) + ': wang pelanggan perlu dipulangkan. Tekan untuk lihat sebab dan jumlah.', url: 'admin-kewangan.html#rfCard', tag: 'rf-' + payId, utama: true }, 'refund'),
-  onOrderPaid: (orderId, vendorUid) => k1.releaseExternal(orderId, vendorUid, "billplz"),
+  balikGanjaran: (orderId) => pb.reverseOrderRewards(orderId, "refund"),
+  onOrderPaid: (orderId, vendorUid, payId) => k1.releaseExternal(orderId, vendorUid, "billplz", payId),
   apiKey: () => safe(() => BILLPLZ_API_KEY.value()), xKey: () => safe(() => BILLPLZ_XSIGN_KEY.value()),
   collectionId: () => safe(() => BILLPLZ_COLLECTION_ID.value()), payoutCollectionId: () => safe(() => BILLPLZ_PAYOUT_COLLECTION_ID.value()),
   sandbox: () => BILLPLZ_SANDBOX.value(),
@@ -1429,14 +1401,12 @@ exports.adminAuditLog = onCall({ region: REGION }, adminPro.adminAuditLog);
 /* 🔎 Status Google (google.js): halaman dalam Google, prestasi carian, hantar semula sitemap — Admin sahaja. */
 exports.adminGoogle = onCall({ region: REGION, timeoutSeconds: 60 }, require("./google")(db, isAdmin).adminGoogle);
 exports.adminPaymentRefunds = onCall({ region: REGION }, payments.adminPaymentRefunds);
-exports.adminPaymentRefund = onCall({ region: REGION }, async (req) => {
-  const r = await payments.adminPaymentRefund(req);   // logik pemulangan tidak diubah
-  try {   // MYRIDERKU Affiliate: balikkan ganjaran yang belum dibayar bagi pesanan yang direfund
-    const p = (await db.ref("payments/" + String((req.data || {}).payId || "")).once("value")).val();
-    if (p && p.orderId) r.affiliate = await pb.reverseOrderRewards(p.orderId, "refund");
-  } catch (e) { console.error("reverseOrderRewards", e); }
-  return r;
-});
+exports.adminPaymentRefund = onCall({ region: REGION }, payments.adminPaymentRefund);   // ganjaran Affiliate dibalikkan di dalam (balikGanjaran), boleh disambung jika terputus
+exports.adminPulangAduan = onCall({ region: REGION }, payments.adminPulangAduan);
+/* 🧮 Pusat Kewangan (kewangan.js): penyata bulanan, kedudukan wang, semakan keseimbangan, bayaran manual kedai. */
+const kewangan = require("./kewangan")(db, isAdmin, { push: (m) => push.toAdmins(m, "penjaga") });
+exports.adminKewangan = onCall({ region: REGION, timeoutSeconds: 120, memory: "512MiB" }, kewangan.adminKewangan);
+exports.adminBayarKedai = onCall({ region: REGION }, kewangan.bayarKedai);
 exports.withdrawRequest = onCall({ region: REGION }, async (req) => {
   await feat.require("pengeluaran", "Pengeluaran wallet dihentikan sementara oleh Pasukan MYRIDERKU. Baki anda selamat.");
   if (req.data && req.data.op === "info") return payments.withdrawInfo(req);
@@ -1520,7 +1490,7 @@ exports.superGeraiDaily = onSchedule({ schedule: "21 3 * * *", timeZone: "Asia/K
 exports.kyc = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, kyc.kyc);
 exports.garaj = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, garaj.garaj);
 exports.tgAutoPost = onSchedule({ schedule: "7 10 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 120 }, async () => { await seo.tgAutoPost(); });
-exports.k1ExpireUnpaid = onSchedule({ schedule: "every 1 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION, secrets: PAY_SECRETS }, async () => { const now = Date.now(); await k1.expireDue(now); await payments.sweepOpenBills(now); });
+exports.k1ExpireUnpaid = onSchedule({ schedule: "every 1 minutes", timeZone: "Asia/Kuala_Lumpur", region: REGION, secrets: PAY_SECRETS }, async () => { const now = Date.now(); await k1.expireDue(now); await k1.sambung(now).catch((e) => console.error("k1.sambung", e)); await payments.sambungSemua(now).catch((e) => console.error("sambungSemua", e)); await payments.sweepOpenBills(now); });
 exports.productImageSign = onCall({ region: REGION, secrets: IMG_SECRETS }, images.productImageSign);
 exports.productImagesSet = onCall({ region: REGION, secrets: IMG_SECRETS, timeoutSeconds: 60 }, images.productImagesSet);
 exports.adminImageStatus = onCall({ region: REGION, secrets: IMG_SECRETS }, images.adminImageStatus);

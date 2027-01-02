@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
     <div class="card"><b>Mohon pengeluaran</b>
       <div id="hInfo" class="hide" style="background:#ECFDF3;border:1px solid #A6F4C5;color:#054F31;border-radius:12px;padding:12px;margin-bottom:6px;font-size:14px;line-height:1.5"></div><label for="amt">Amaun (RM)</label><input id="amt" type="number" min="1" step="0.01" inputmode="decimal">
       <label>Dibayar ke akaun bank</label><div id="bankBox" class="mut">Memuatkan maklumat bank…</div>
-      <div class="mut" style="margin-top:8px">Caj pemindahan (jika ada) ditanggung pemohon dan ditolak daripada amaun. Amaun ditahan serta-merta dan dipulangkan jika permohonan ditolak. Bayaran diproses selepas kelulusan Pasukan Pengesahan.</div>
+      <div class="mut" style="margin-top:8px">Tiada caj pengeluaran, anda terima jumlah penuh 💚 Amaun ditahan serta-merta dan dipulangkan jika permohonan ditolak. Bayaran diproses selepas kelulusan Pasukan Pengesahan.</div>
       <button class="btn" id="go" type="button">Hantar permohonan</button><div class="mut" id="res" style="margin-top:8px"></div></div>
     <div class="card"><b>Sejarah pengeluaran</b><table><thead><tr><th>Tarikh</th><th>Amaun</th><th>Bersih</th><th>Status</th></tr></thead><tbody id="hist"></tbody></table></div>
   </div>
@@ -42,7 +42,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
   window.__as=as; window.__ap=ap;
 })();
 </script>
-<script src="v81-callables.js?v=189"></script>
+<script src="v81-callables.js?v=190"></script>
 <script>
 (function(){
   var as=window.__as, ap=window.__ap, app=ap?firebase.app(ap):firebase.app(), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};

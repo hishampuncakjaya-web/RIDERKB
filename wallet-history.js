@@ -19,6 +19,12 @@
   };
   var hm = function (t) { return new Date(t).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }); };
   var KIND = {
+    admin_adjust: ['Pelarasan oleh Pasukan MYRIDERKU', 'Ada soalan? Hubungi kami melalui Sokongan'],
+    vendor_postage: ['Caj pos dibayar pelanggan order', '100% untuk kedai'],
+    vendor_markup_due: ['Pelarasan jualan Ambil Sendiri order', 'Tunai dikutip terus oleh kedai; wallet dilaraskan automatik'],
+    vendor_sale: ['Jualan online order', 'Masuk ke wallet kedai'],
+    vendor_cod_sale: ['Jualan tunai order', 'Dibayar semasa Rider mengambil barang'],
+    tb_item_rider: ['Bayaran balik barang order', 'Harga barang Tolong Belikan dipulangkan kepada Rider'],
     rider_earning: ['Pendapatan order', 'Bayaran online dikreditkan ke wallet'],
     rider_commission_due: ['Pelarasan order tunai', 'Tunai dikutip daripada pelanggan; wallet dilaraskan automatik'],
     rider_tip: ['Tip pelanggan order', 'Tip 100% untuk Rider'],

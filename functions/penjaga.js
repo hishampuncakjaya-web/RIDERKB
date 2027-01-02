@@ -10,6 +10,7 @@
 const { HttpsError } = require('firebase-functions/v2/https');
 const kunci = require('./lib/kunci');
 
+const F = require('./lib/finance');
 const L = require('./lib/ledger');
 const H = 3600e3, DAY = 24 * H;
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
@@ -48,6 +49,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   /** baiki=true: sambung pelepasan baki yang sudah direkod tetapi terputus di tengah jalan (lib/kunci.js; tepat sekali). */
   async function scan(now, baiki) {
     now = now || Date.now();
+    if (baiki && (deps || {}).sambung) await deps.sambung(now).catch((e) => console.error('sambung', e.message));   // 💸 bayaran / pengeluaran yang terputus (payments.sambungSemua)
     let [wdReq, wdApp, bankP, kycQ, refQ, orders, vorders, riders, vendors, ledP] = await Promise.all([
       val(db.ref('withdrawals').orderByChild('status').equalTo('requested')), val(db.ref('withdrawals').orderByChild('status').equalTo('approved')),
       val(db.ref('bankAccounts').orderByChild('status').equalTo('pending')), val(db.ref('kycQueue')),
@@ -60,8 +62,8 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     /* 💸 Wang tersangkut (baca sahaja): 60 hari terakhir */
     const mula = now - 60 * DAY;
     const [dibayar, led, fin] = await Promise.all([val(db.ref('payments').orderByChild('status').equalTo('paid')), val(db.ref('ledger').orderByChild('at').startAt(mula)), val(db.ref('settings/finance'))]);
-    const kuatkuasa = Number(fin.formulaStart) || 0, masaT = (o) => Math.max(+o.createdAt || 0, ...Object.values(o.t && typeof o.t === 'object' ? o.t : {}).map(Number).filter(Boolean));
-    const perluAgih = (o) => kuatkuasa && o.status === 'selesai' && !o.settleHold && !(o.settlement && o.settlement.version) && Number(o.createdAt) >= kuatkuasa && Number(o.createdAt) >= mula;
+    const masaT = (o) => Math.max(+o.createdAt || 0, ...Object.values(o.t && typeof o.t === 'object' ? o.t : {}).map(Number).filter(Boolean));
+    const perluAgih = (o) => o.status === 'selesai' && !o.settleHold && !(o.settlement && o.settlement.version) && !F.kuatkuasa(o, fin) && Number(o.createdAt) >= mula;
     const out = [];
     const add = (cat, id, at, x) => { const R = RULES[cat]; const age = now - (+at || 0); if (!at || age < R.h * H) return; out.push(Object.assign({ key: cat + ':' + id, cat, id, at: +at, ageH: Math.floor(age / H), sev: R.sev, label: R.label, href: R.href }, x)); };
     const rm = (sen) => 'RM' + ((+sen || 0) / 100).toFixed(2);

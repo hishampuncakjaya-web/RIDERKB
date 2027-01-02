@@ -63,8 +63,13 @@ html body:not(#_x) table.kt td:last-child:not([colspan]){display:flex!important;
       <div class="kv"><label>Nama bank<input id="pBank" maxlength="60" style="width:100%;padding:8px"></label><label>No. akaun<input id="pAcc" maxlength="40" inputmode="numeric" style="width:100%;padding:8px"></label><label>Nama pemegang akaun<input id="pName" maxlength="80" style="width:100%;padding:8px"></label></div>
       <div style="margin-top:8px"><img id="pQrP" alt="QR semasa" style="max-width:160px;display:none;border:1px solid var(--line);border-radius:10px"> <label class="mut">Gambar DuitNow QR baharu (pilihan) <input type="file" id="pQr" accept="image/*"></label> <label class="mut"><input type="checkbox" id="pQrX"> Buang QR</label></div>
       <div style="margin-top:8px"><button class="btn g" id="pSave" type="button">Simpan akaun bayaran</button> <span class="mut" id="pMsg"></span></div></div>
+    <div class="card" id="paCard"><h2>🤝 Pulangan aduan</h2><div class="mut">Pelanggan kecewa walaupun pesanan sudah selesai? Semak pesanan, pilih jumlah, dan masukkan ke senarai pulangan di atas.</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><input id="paId" placeholder="ID pesanan" autocomplete="off" aria-label="ID pesanan"><button class="btn g" id="paGo" type="button">Semak</button></div><div id="paMsg" style="margin-top:6px;font-weight:700" aria-live="polite"></div><div id="paIsi"></div></div>
+    <div class="card" id="pkCard"><h2>🧮 Pusat Kewangan</h2><div class="mut">Setiap hari, sistem membandingkan semua wallet dengan lejar. Jika ada baki berubah tanpa rekod, anda dimaklumkan.</div>
+      <div id="pkSemak"><div class="mut">Memuatkan…</div></div><div style="margin-top:8px"><button class="btn g" id="pkGo" type="button">🔍 Semak sekarang</button></div>
+      <h3>📄 Penyata bulanan</h3><div style="display:flex;gap:8px"><input id="pkBulan" type="month" aria-label="Bulan penyata"><button class="btn g" id="pkKira" type="button">Kira</button></div><div id="pkPny"></div></div>
     <div class="card" id="finCard"><h2>Status formula kewangan</h2><div id="fin" class="kv"></div>
-      <div class="warn" style="margin-top:10px">Formula Pengasas (Rider 79% · MYRIDERKU 19% · Affiliate 2% jika layak, atau 79/21/0; marketplace 10% + 5% daripada bahagian MYRIDERKU) <b>hanya berkuat kuasa bagi pesanan yang dicipta selepas tarikh aktif</b>. Sebelum diaktifkan, pesanan kekal menggunakan kiraan LIVE semasa (rider 80%) tanpa potongan ledger. <b>autoApplyWallet</b> = wallet rider/vendor berubah serta-merta; jika mati, entri ledger direkod dan Admin menggunakannya secara manual.</div>
+      <div class="warn" style="margin-top:10px"><b>Semua pesanan baharu menggunakan Formula B</b>: Rider 79% · MYRIDERKU 19% · Affiliate 2%, atau 79/21/0 tanpa Affiliate. Marketplace: 10% + 5% daripada bahagian MYRIDERKU. Tarikh aktif di atas hanya untuk pesanan lama. <b>autoApplyWallet</b> = hasil jualan online terus masuk wallet Kedai; jika mati, ia direkod dan Admin mengkreditkannya sendiri.</div>
       <div style="margin-top:8px"><button class="btn r" id="actF" type="button">Aktifkan formula Pengasas (mulai sekarang)</button><button class="btn" id="togA" type="button">Tukar autoApplyWallet</button><button class="btn" id="togR" type="button">Tukar wallet Rider auto</button></div><div id="finMsg" class="mut" style="margin-top:8px;font-size:13.5px;font-weight:700"></div></div>
     <div class="card"><h2>Ringkasan ledger (30 hari)</h2><div id="led" class="kv"></div><div style="margin-top:8px"><button class="btn g" id="rec" type="button">Rekonsiliasi bayaran Billplz tertunggak</button> <span class="mut" id="recMsg"></span></div></div>
     <div class="card" id="afCard"><h2>👥 Senarai MYRIDERKU Affiliate (Pembimbing) <span class="mut" id="afN"></span></h2><input id="afQ" placeholder="Cari nama / kod / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px"><div id="af" class="mut">Memuatkan…</div></div>
@@ -75,7 +80,7 @@ html body:not(#_x) table.kt td:last-child:not([colspan]){display:flex!important;
     <div class="card" id="bkCard"><h2>Pengesahan Maklumat Bank</h2><div class="mut">Semak nama pemegang akaun sama dengan nama berdaftar. Pengeluaran hanya dibenarkan ke akaun yang disahkan. Setiap perubahan oleh pengguna perlu disahkan semula.</div>
       <div style="margin:8px 0"><select id="bkSt"><option value="pending">Menunggu pengesahan</option><option value="verified">Disahkan</option><option value="rejected">Ditolak</option></select></div>
       <table class="kt"><thead><tr><th>Dikemas kini</th><th>Nama berdaftar</th><th>Bank / Akaun</th><th>Nama pemegang</th><th></th></tr></thead><tbody id="bk"></tbody></table></div>
-    <div class="card" id="wdCard"><h2>Permohonan pengeluaran</h2><div id="wdBad"></div><style>@keyframes wdP{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}#wdBad .note{animation:wdP 1.6s infinite}@media (prefers-reduced-motion:reduce){#wdBad .note{animation:none}}</style><div class="mut">Caj pengeluaran ditanggung pemohon. API Payment Order hanya digunakan jika <code>settings/payments.payoutApiEnabled</code> = true; jika tidak, bayar secara manual dan tekan "Tanda dibayar" dengan rujukan bank.</div>
+    <div class="card" id="wdCard"><h2>Permohonan pengeluaran</h2><div id="wdBad"></div><style>@keyframes wdP{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}#wdBad .note{animation:wdP 1.6s infinite}@media (prefers-reduced-motion:reduce){#wdBad .note{animation:none}}</style><div class="mut">Tiada caj kepada pemohon; kos bank direkod sebagai kos MYRIDERKU. API Payment Order hanya digunakan jika <code>settings/payments.payoutApiEnabled</code> = true; jika tidak, bayar secara manual dan tekan "Tanda dibayar" dengan rujukan bank.</div>
       <table class="kt"><thead><tr><th>Masa</th><th>Peranan</th><th>Bank / Akaun</th><th>Jumlah</th><th>Caj</th><th>Bersih</th><th>Status</th><th></th></tr></thead><tbody id="wd"></tbody></table></div>
   </div>
 </main>
@@ -85,7 +90,8 @@ html body:not(#_x) table.kt td:last-child:not([colspan]){display:flex!important;
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=189"></script>
+<script src="v81-callables.js?v=190"></script>
+<script src="mrk-pusat-kewangan.js?v=1" defer></script>
 <script>
 (function(){
   var app=firebase.app('admin'), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -94,7 +100,7 @@ html body:not(#_x) table.kt td:last-child:not([colspan]){display:flex!important;
   var err=function(e){alert((e&&e.message)||'Ralat')};
   var fin={};
   function loadFin(){ return db.ref('settings/finance').once('value').then(function(s){ fin=s.val()||{};
-    $('fin').innerHTML='<div>Formula<b class="'+(fin.formulaStart?'on':'off')+'">'+(fin.formulaStart?'AKTIF sejak '+esc(dt(fin.formulaStart)):'BELUM AKTIF (LIVE 80%)')+'</b></div><div>autoApplyWallet<b class="'+(fin.autoApplyWallet?'on':'off')+'">'+(fin.autoApplyWallet?'HIDUP':'MATI')+'</b></div><div>Wallet Rider auto (pendapatan online / caj platform tunai)<b class="'+(fin.riderAutoApply!==false?'on':'off')+'">'+(fin.riderAutoApply!==false?'HIDUP':'MATI')+'</b></div><div>Versi formula<b>'+esc(fin.formulaVersion||'founder-2026-12-v1')+'</b></div>';
+    $('fin').innerHTML='<div>Formula<b class="'+(fin.formulaStart?'on':'off')+'">'+(fin.formulaStart?'AKTIF sejak '+esc(dt(fin.formulaStart)):'pesanan baharu sahaja')+'</b></div><div>autoApplyWallet<b class="'+(fin.autoApplyWallet?'on':'off')+'">'+(fin.autoApplyWallet?'HIDUP':'MATI')+'</b></div><div>Wallet Rider auto (pendapatan online / caj platform tunai)<b class="'+(fin.riderAutoApply!==false?'on':'off')+'">'+(fin.riderAutoApply!==false?'HIDUP':'MATI')+'</b></div><div>Versi formula<b>'+esc(fin.formulaVersion||'founder-2026-12-v1')+'</b></div>';
     $('actF').disabled=!!fin.formulaStart; $('actF').textContent=fin.formulaStart?'✓ Formula Pengasas sudah AKTIF (sejak '+dt(fin.formulaStart)+')':'Aktifkan formula Pengasas (mulai sekarang)';
     var a=!!fin.autoApplyWallet, r=fin.riderAutoApply!==false;
     $('togA').textContent='Wallet Vendor auto (autoApplyWallet): '+(a?'HIDUP':'MATI')+' — tekan untuk '+(a?'MATIKAN':'HIDUPKAN');
@@ -135,19 +141,40 @@ html body:not(#_x) table.kt td:last-child:not([colspan]){display:flex!important;
     withdraw_release:['Tahanan dilepaskan','Duit yang ditahan dipulangkan semula ke wallet (permohonan ditolak / dibatalkan). Jika sama dengan "Pengeluaran ditahan", tiada duit hilang.','↩️'],
     withdraw_paid:['Pengeluaran dibayar','Duit telah dipindahkan ke akaun bank pengguna.','🏦'],
     withdraw_fee:['Caj pengeluaran','Caj bank bagi pengeluaran.','🧾'],
+    gateway_cost:['Kos gerbang bayaran','Caj Billplz yang ditanggung MYRIDERKU.','🧾'],
+    withdraw_cost:['Kos pindahan bank','Caj bank bagi pengeluaran, ditanggung MYRIDERKU.','🧾'],
+    payment_refund:['Dipulangkan kepada pelanggan','Duit yang sudah dipindahkan semula kepada pelanggan.','↩️'],
+    refund_tutup:['Pulangan ditutup / dibatalkan','Baki pulangan yang tidak lagi perlu dibayar, dengan sebab.','📕'],
+    vendor_postage:['Caj pos Kedai','Caj pos yang dibayar pelanggan, 100% untuk Kedai.','📦'],
+    vendor_payout_manual:['Bayaran manual Kedai','Jualan lama yang dibayar terus ke bank Kedai.','🏦'],
+    admin_adjust:['Pelarasan oleh Admin','Wallet dibetulkan oleh Admin, dengan sebab dalam rekod audit.','🛡️'],
+    kedaipro_in:['Hasil Vendor Pro & Tonjolan','Bayaran langganan dan tonjolan kedai.','⭐'],
+    ebaucar_in:['E-baucar dibeli','Duit E-baucar yang dipegang sehingga digunakan.','🎁'],
+    ebaucar_use:['E-baucar digunakan','Nilai E-baucar yang dipakai pelanggan (rekod).','🎁'],
+    tb_item_rider:['Bayaran balik barang Rider','Harga barang Tolong Belikan dipulangkan kepada Rider.','🛍️'],
+    tb_baki_kredit:['Baki Tolong Belikan','Baki had belanja yang menjadi kredit pelanggan (rekod).','💳'],
+    tb_kredit_pulang:['Kredit dipulangkan ke bank','Kredit Tolong Belikan yang dipindahkan kepada pelanggan.','↩️'],
+    mentor_fare_2pct:['Ganjaran Affiliate (penghantaran)','Ganjaran menunggu atau sudah diluluskan.','🤝'],
+    mentor_rider_fare_2pct:['Ganjaran Affiliate (Rider)','Ganjaran kerana menjemput Rider.','🤝'],
+    mentor_mk_vendor_10pct:['Ganjaran Affiliate (Kedai)','Ganjaran kerana menjemput Kedai.','🤝'],
+    mentor_mk_customer_5pct:['Ganjaran Affiliate (pelanggan)','Ganjaran daripada pembelian pelanggan.','🤝'],
+    product_aff:['Komisen produk Affiliate','Komisen produk yang ditetapkan oleh Kedai.','📣'],
     refund_due:['Perlu refund','Pelanggan perlu dipulangkan duit.','⚠️'],
     refund:['Refund','Duit dipulangkan kepada pelanggan.','↩️'],
     refunded:['Sudah direfund','Refund telah selesai.','✅']};
   function loadRf(){ return V.adminPaymentRefunds().then(function(r){ var rows=r.data.rows||[], need=rows.filter(function(x){return x.state==='needed'}).length;
     $('rfN').textContent=need?'('+need+' perlu tindakan)':'';
     $('rf').innerHTML=rows.map(function(x){ return '<tr><td>'+esc(dt(x.at))+'</td><td>#'+esc(x.ref||x.orderId||'')+'</td><td>'+esc(String(x.name||'').toUpperCase())+'<br><span class="mut">'+esc(x.phone)+'</span></td><td>'+esc(x.reasonText)+'</td><td>RM'+(+x.amount).toFixed(2)+'</td>'+
-      '<td>'+(x.state==='done'?'✅ Dipulangkan RM'+(+x.refunded).toFixed(2)+'<br><span class="mut">'+esc(x.reference||'')+'</span>':'<b style="color:#b45309">PERLU DIPULANGKAN</b>')+'</td>'+
-      '<td>'+(x.state==='needed'?'<button class="btn g" data-rf="'+esc(x.payId)+'" data-amt="'+(+x.amount).toFixed(2)+'">Tanda dipulangkan</button>':'')+'</td></tr>'; }).join('')||'<tr><td colspan="7" class="mut">Tiada bayaran perlu dipulangkan ✅</td></tr>'; }); }
-  $('rf').onclick=function(e){ var b=e.target.closest('[data-rf]'); if(!b) return;
+      '<td>'+(x.state==='done'?'✅ Dipulangkan RM'+(+x.refunded).toFixed(2)+'<br><span class="mut">'+esc(x.reference||'')+'</span>':'<b style="color:#b45309">PERLU DIPULANGKAN'+(+x.refunded>0?' (baki RM'+(+x.baki).toFixed(2)+')':'')+'</b>')+'</td>'+
+      '<td>'+(x.state==='needed'?'<button class="btn g" data-rf="'+esc(x.payId)+'" data-amt="'+(+(x.baki!=null?x.baki:x.amount)).toFixed(2)+'">Tanda dipulangkan</button>'+(+x.refunded>0?' <button class="btn" data-rft="'+esc(x.payId)+'" data-amt="'+(+x.baki).toFixed(2)+'">Tutup baki</button>':''):'')+'</td></tr>'; }).join('')||'<tr><td colspan="7" class="mut">Tiada bayaran perlu dipulangkan ✅</td></tr>'; }); }
+  window.MRKMuatPulang=loadRf;
+  $('rf').onclick=function(e){ var t=e.target.closest('[data-rft]'); if(t){ var sb=(prompt('Baki RM'+t.dataset.amt+' tidak akan dipulangkan. Sebab (sekurang-kurangnya 8 huruf):')||'').trim(); if(!sb) return;
+      t.disabled=true; V.adminPaymentRefund(t.dataset.rft,0,'',{tutup:true,sebab:sb}).then(function(){ loadRf(); loadLed().catch(function(){}); },function(x){ t.disabled=false; err(x); }); return; }
+    var b=e.target.closest('[data-rf]'); if(!b) return;
     var amt=prompt('Amaun yang DIPULANGKAN kepada pelanggan (RM):',b.dataset.amt); if(amt===null) return;
     var ref=prompt('No. rujukan pindahan bank pemulangan:'); if(!ref) return;
     b.disabled=true; V.adminPaymentRefund(b.dataset.rf,Number(amt),ref).then(function(){ loadRf(); loadLed().catch(function(){}); },function(x){ b.disabled=false; err(x); }); };
-  $('rec').onclick=function(){ $('rec').disabled=true; V.adminReconcilePayments().then(function(r){ $('recMsg').textContent=JSON.stringify(r.data); },function(e){ $('recMsg').textContent=e.message; }).then(function(){ $('rec').disabled=false; loadLed(); }); };
+  $('rec').onclick=function(){ $('rec').disabled=true; V.adminReconcilePayments().then(function(r){ var d=r.data||{}; $('recMsg').textContent='✅ Selesai disemak'+(d.checked!=null?': '+d.checked+' bil':'')+'.'; },function(e){ $('recMsg').textContent=e.message; }).then(function(){ $('rec').disabled=false; loadLed(); }); };
   var RWK={mentor_fare_2pct:'Penghantaran (pelanggan)',mentor_rider_fare_2pct:'Penghantaran (Rider dijemput)',mentor_mk_customer_5pct:'Beli-belah (pelanggan)',mentor_mk_vendor_10pct:'Kedai (vendor)',product_aff:'Komisen produk'};
   var AVPL={tiktok:'TikTok',youtube:'YouTube',facebook:'Facebook',instagram:'Instagram'}, avSt='pending';
   function loadAv(){ return V.affVideo('adminList',{status:avSt}).then(function(r){ var L=(r.data&&r.data.videos)||[]; $('avN').textContent=avSt==='pending'?'('+L.length+')':'(diluluskan: '+L.length+')';
@@ -300,7 +327,9 @@ html body:not(#_x) table.kt td:last-child:not([colspan]){display:flex!important;
     if(k==='ok'){ var ref=document.querySelector('[data-ref="'+CSS.escape(id)+'"]').value.trim(), amt=+document.querySelector('[data-amt="'+CSS.escape(id)+'"]').value;
       if(ref.replace(/[^A-Za-z0-9]/g,'').length<4) return alert('Isi rujukan transaksi bank (sekurang-kurangnya 4 huruf/nombor).');
       if(!confirm('Sahkan RM'+amt.toFixed(2)+' telah DITERIMA dalam akaun MYRIDERKU (rujukan '+ref+')?')) return;
-      b.disabled=true; V.adminVerifyPayment(id,ref,amt,b.dataset.v).then(function(){ loadK1(); loadLed().catch(function(){}); },function(x){ b.disabled=false; err(x); }); return; }
+      b.disabled=true; var sah=function(sebab){ return V.adminVerifyPayment(id,ref,amt,b.dataset.v,sebab).then(function(){ loadK1(); loadLed().catch(function(){}); },function(x){
+        if(!sebab&&/RUJUKAN SUDAH DIGUNAKAN/i.test((x&&x.message)||'')){ var s=(prompt(x.message+'\n\nJika benar satu pindahan untuk beberapa pesanan, tulis sebabnya:')||'').trim(); if(s.length>=8) return sah(s); b.disabled=false; return; }
+        b.disabled=false; err(x); }); }; sah(); return; }
     if(k==='no'){ var why=(prompt('Sebab resit ditolak (dipaparkan kepada pelanggan; pelanggan diberi 10 minit):')||'').trim(); if(why.length<3) return;
       b.disabled=true; V.adminRejectPaymentProof(id,why,b.dataset.v).then(loadK1,function(x){ b.disabled=false; err(x); }); } };
   var qrData='';
@@ -325,7 +354,7 @@ html body:not(#_x) table.kt td:last-child:not([colspan]){display:flex!important;
     if(!u||!u.emailVerified||admins.indexOf(String(u.email||'').toLowerCase())<0){ $('gate').classList.remove('hide'); $('app').classList.add('hide'); return; }
     $('gate').classList.add('hide'); $('app').classList.remove('hide');
     padStart();
-    Promise.all([loadK1(),loadPay(),loadFin(),loadLed(),loadRw(),loadAf(),loadAv(),loadWd(),loadBk(),loadRf()]).catch(err).then(keKad);
+    Promise.all([loadK1(),loadPay(),loadFin(),loadLed(),loadRw(),loadAf(),loadAv(),loadWd(),loadBk(),loadRf(),window.MRKPusatKewangan&&MRKPusatKewangan.muat()]).catch(err).then(keKad);
     keKad();
   });
 })();

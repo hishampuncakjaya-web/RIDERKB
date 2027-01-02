@@ -173,7 +173,7 @@
     var html = '<div class="mrp-bal"><small>' + esc(opts.label || 'Baki Wallet') + '</small>' + (typeof bal === 'number' && isFinite(bal) ? '<b>RM ' + bal.toFixed(2) + '</b>' : '<b class="ld" data-wbal>Memuatkan baki…</b>') + '<small class="mrp-bs" data-wsub>' + esc(opts.sub || (typeof bal === 'number' ? 'Dikira oleh sistem (ledger pelayan)' : 'Ganjaran Pembimbing yang telah diluluskan')) + '</small></div>'
       + '<div class="mrp-c">'
       + (opts.onHistory ? '<button type="button" class="mrp-row" data-hist="1"><span class="mrp-i">' + I('clock', 18) + '</span><span>Sejarah Transaksi<small>Semua pergerakan wallet &amp; pendapatan order, ikut tarikh</small></span><span class="mrp-pill" style="background:#ecfdf3;color:#7A0B1A">BAHARU</span></button>' : '')
-      + (role === 'customer' ? '' : row('bank', 'Keluarkan', 'Ke akaun bank anda — caj pengeluaran ditanggung pemohon', wd))
+      + (role === 'customer' ? '' : row('bank', 'Keluarkan', 'Ke akaun bank anda — tiada caj pengeluaran', wd))
       + row('clock', 'Status Pengeluaran', 'Rekod permohonan pengeluaran & status', wd)
       + row('bank', 'Maklumat Bank', 'Akaun untuk menerima pendapatan — disahkan oleh Pasukan Pengesahan', 'bank.html?as=' + (role === 'rider' || role === 'vendor' ? role : 'customer'))
       + (role === 'customer' ? row('gift', 'Ganjaran Jemputan', 'Lihat ganjaran Jemput & Promosi anda', 'pembimbing.html#ganjaran') : '')
@@ -199,7 +199,7 @@
     var api0 = window.MYRIDERKU_V81;
     if (opts.topup && (role === 'rider' || role === 'vendor') && api0 && api0.featureFlags) api0.featureFlags().then(function (r) {
       var f = (r && (r.data || r) || {}).flags || {}, slot = s.bd.querySelector('[data-tuslot]');
-      if (slot && f.topup === true && f.bayaranOnline === true) slot.innerHTML = '<button type="button" class="mrp-row" data-topup="1"><span class="mrp-i">' + I('plus', 18) + '</span><span>Top Up<small>Tambah baki melalui FPX (Billplz) — caj pemprosesan ditanggung pembayar</small></span></button>';
+      if (slot && f.topup === true && f.bayaranOnline === true) slot.innerHTML = '<button type="button" class="mrp-row" data-topup="1"><span class="mrp-i">' + I('plus', 18) + '</span><span>Top Up<small>Tambah baki melalui FPX (Billplz) — tiada caj tambahan</small></span></button>';
     }).catch(function () {});
     s.bd.addEventListener('click', function (e) { var h = e.target.closest('[data-hist]'); if (h) { s.close(); opts.onHistory(); return; }
       var tu = e.target.closest('[data-topup]'); if (tu) { topup(role, tu); return; } var b = e.target.closest('[data-soon]'); if (b) toast(b.dataset.soon + ' akan datang. Belum diaktifkan.'); });

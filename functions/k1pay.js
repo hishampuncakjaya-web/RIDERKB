@@ -22,7 +22,6 @@ const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 const { tx } = require('./lib/tx');
 const fin = require('./lib/finance');
-const OF = require('./lib/onlinefee');
 const L = require('./lib/ledger');
 
 const BILL_MS = 60 * 60000, PAY_MS = 15 * 60000, REJECT_MS = 10 * 60000, OVERDUE_MS = 10 * 60000, URL_TTL_S = 600;
@@ -32,7 +31,7 @@ const NOT_SET = 'BELUM_DITETAPKAN';
 const r2 = (n) => Math.round(Number(n || 0) * 100) / 100;
 const ID_RE = /^[A-Za-z0-9_-]{6,100}$/, UID_RE = /^[A-Za-z0-9_-]{6,128}$/;
 const text = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-const normRef = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 40);
+const RJ = require('./lib/rujukan'), normRef = RJ.norm, PAJAK = 90e3;   // lebih lama daripada had masa fungsi (60 s)
 const mytDay = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 
 /** Jumlah yang mesti dibayar Customer (dikira di pelayan). */
@@ -88,7 +87,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   };
 
   /** Lepaskan pegangan selepas bayaran disahkan; tawarkan kepada Rider (Tempah). */
-  async function release(loc, how, ref, amount, by) {
+  async function release(loc, how, ref, amount, by, payId) {
     let out = 'not-found', snap = null;
     await tx(db.ref(loc.path), (o) => {
       if (o === null) { out = 'not-found'; return null; }
@@ -98,7 +97,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       if (['batal', 'ditolak'].includes(o.status)) { out = 'cancelled'; return; }
       if (how === 'manual' && Math.abs(r2(amount) - r2(o.payment.amountDue)) > 0.001) { out = 'amount'; return; }
       const now = Date.now();
-      o.payHold = null; o.paymentStatus = 'paid';
+      o.payHold = null; o.paymentStatus = 'paid'; if (payId) o.paymentId = payId;   // ditulis serentak: sambungan tidak tersalah anggap bayaran berganda
       o.payment = Object.assign({}, o.payment, { status: how === 'manual' ? 'verified_manual' : 'verified_' + how, verified: true, verifiedAt: now, verifiedRef: text(ref, 60), verifiedBy: by || null });
       out = 'ok'; snap = o; return o;
     });
@@ -118,9 +117,9 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     const p = o.payment || null;
     const pub = (await val('publicConfig/payment')) || {};
     const bpOn = !!(deps.billplzOn && await deps.billplzOn().catch(() => false));
-    /* Caj FPX/Kad dipapar SEBELUM Customer menekan butang Billplz (tiada caj untuk Transfer/QR manual). */
+    /* Pelanggan membayar tepat jumlah pesanan: kos gerbang ditanggung MYRIDERKU (lib/onlinefee.js). */
     let fpx = null;
-    if (bpOn && p && p.amountDue > 0) { const base = fin.toSen(p.amountDue), fee = OF.feeSen(base, await OF.read(db)); fpx = { fee: fee / 100, total: (base + fee) / 100 }; }
+    if (bpOn && p && p.amountDue > 0) { fpx = { fee: 0, total: fin.toRm(fin.toSen(p.amountDue)) }; }
     return {
       orderId: String(d.orderId), ref: o.ref || null, kind: loc.kind, pay: o.pay, status: o.status, paymentStatus: o.paymentStatus || null,
       payment: p ? { status: p.status, amountDue: p.amountDue, payBy: p.payBy, rejectReason: p.rejectReason || null, verified: !!p.verified, proofAt: (p.proof && p.proof.at) || null, billAt: p.billAt || null } : null,
@@ -228,18 +227,48 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (normRef(reference).length < 4) throw new HttpsError('invalid-argument', 'Isi rujukan transaksi bank (sekurang-kurangnya 4 huruf/nombor).');
     if (!Number.isFinite(amount) || amount <= 0) throw new HttpsError('invalid-argument', 'Jumlah tidak sah.');
     const loc = await locate(orderId, d.vendorUid); loc.orderId = orderId;
+    const pr = loc.o.payment || {}, sama = (o) => !!o && o.paymentStatus === 'paid' && (o.payment || {}).status === 'verified_manual' && normRef((o.payment || {}).verifiedRef) === normRef(reference);
+    const lama = await val('k1Kerja/' + orderId);
+    if (lama && Date.now() - (+lama.at || 0) < PAJAK) throw new HttpsError('aborted', 'Pengesahan pesanan ini sedang diproses. Tunggu sebentar.');
+    if (lama) { await kesanManual(orderId); if (sama(loc.o)) return { ok: true, orderId, status: 'verified_manual', kind: loc.kind }; }   // percubaan terdahulu terputus: sudah disambung
+    const t = await RJ.tuntut(db, reference, orderId, d.sebab, async (k) => { const x = await locate(k).catch(() => null); return !!x && sama(x.o); });
+    let dulu = false;
+    await tx(db.ref('k1Kerja/' + orderId), (c) => { dulu = c !== null; if (dulu) return; return { kind: loc.kind, vendorUid: loc.vendorUid || null, amount, reference, by, at: Date.now(), ...(d.sebab ? { sebab: text(d.sebab, 160) } : {}) }; });
+    if (dulu) throw new HttpsError('aborted', 'Pengesahan pesanan ini sedang diproses. Tunggu sebentar.');
     const r = await release(loc, 'manual', reference, amount, by);
     if (r.out !== 'ok') {
-      const msg = { amount: 'Jumlah diterima tidak sama dengan jumlah perlu dibayar (RM' + r2((loc.o.payment || {}).amountDue).toFixed(2) + '). Semak semula.', already: 'Pesanan ini sudah disahkan dibayar.', cancelled: 'Pesanan telah dibatalkan. Uruskan secara manual dengan Customer.', 'no-hold': 'Pesanan ini bukan pesanan Transfer/QR yang menunggu bayaran.' };
+      await db.ref('k1Kerja/' + orderId).remove(); await t.lepas();
+      const msg = { amount: 'Jumlah diterima tidak sama dengan jumlah perlu dibayar (RM' + r2(pr.amountDue).toFixed(2) + '). Semak semula.', already: 'Pesanan ini sudah disahkan dibayar.', cancelled: 'Pesanan telah dibatalkan. Uruskan secara manual dengan Customer.', 'no-hold': 'Pesanan ini bukan pesanan Transfer/QR yang menunggu bayaran.' };
       throw new HttpsError('failed-precondition', msg[r.out] || ('Status bayaran tidak membenarkan pengesahan (' + r.out + ').'));
     }
-    await db.ref('payQueue/' + orderId).remove();
-    const sen = fin.toSen(amount);
-    await L.postEntry(db, L.entryId(orderId, 'payment_in'), { orderId, kind: 'payment_in', account: 'platform', amountSen: sen, status: 'recorded', note: 'Transfer/QR disahkan oleh Pasukan Pengesahan · ruj ' + reference + ' (' + loc.kind + ')' });
-    const nref = normRef(reference); if (nref.length >= 4) await db.ref('paymentRefs/' + nref + '/' + orderId).set(Date.now());
-    await audit('verified', orderId, amount, by, reference);
-    if (loc.kind === 'tempah' && deps.offer) await deps.offer(orderId, r.order).catch((e) => console.error('offer selepas bayaran', orderId, e));
+    await kesanManual(orderId);
     return { ok: true, orderId, status: 'verified_manual', kind: loc.kind };
+  };
+
+  /** Kesan selepas pengesahan manual (lejar, indeks, tawaran Rider). k1Kerja/{id} kekal sehingga semua siap, jadi boleh disambung. */
+  async function kesanManual(orderId) {
+    const j = await val('k1Kerja/' + orderId); if (!j) return false;
+    const o = await val(j.kind === 'kedai' ? 'vorders/' + j.vendorUid + '/' + orderId : 'orders/' + orderId);
+    if (o && o.paymentStatus === 'paid' && (o.payment || {}).status === 'verified_manual') {
+      const nref = normRef(j.reference);
+      await db.ref('payQueue/' + orderId).remove();
+      await L.postEntry(db, L.entryId(orderId, 'payment_in'), { orderId, kind: 'payment_in', account: 'platform', amountSen: fin.toSen(j.amount), status: 'recorded', note: 'Transfer/QR disahkan oleh Pasukan Pengesahan · ruj ' + j.reference + ' (' + j.kind + ')' });
+      if (nref.length >= 4) await db.ref('paymentRefs/' + nref + '/' + orderId).set(Date.now());
+      if (j.kind === 'tempah' && deps.offer && !o.riderUid && o.status === 'baru') await deps.offer(orderId, o).catch((e) => console.error('offer selepas bayaran', orderId, e));
+      await audit('verified', orderId, j.amount, j.by, j.reference + (j.sebab ? ' · rujukan berkongsi: ' + j.sebab : ''));
+    }
+    else await db.ref('paymentRefSah/' + normRef(j.reference) + '/' + orderId).remove();   // pengesahan tidak sempat berlaku: rujukan dibebaskan
+    await db.ref('k1Kerja/' + orderId).remove();
+    return true;
+  }
+  /** Cron / Penjaga: sambung pengesahan manual yang terputus. */
+  api.sambung = async (now) => {
+    let n = 0;
+    for (const [id, j] of Object.entries((await val('k1Kerja')) || {})) {
+      if ((now || Date.now()) - (+(j || {}).at || 0) < PAJAK) continue;
+      try { if (await kesanManual(id)) n++; } catch (e) { console.error('k1 sambung', id, e.message); }
+    }
+    return n;
   };
 
   api.adminRejectPaymentProof = async (req) => {
@@ -334,10 +363,14 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   };
 
   /** Billplz (jika diaktifkan kelak) — dipanggil SELEPAS callback disahkan pelayan. */
-  api.releaseExternal = async (orderId, vendorUid, provider) => {
+  api.releaseExternal = async (orderId, vendorUid, provider, payId) => {
     const loc = await locate(orderId, vendorUid); loc.orderId = orderId;
-    if (!loc.o.payHold) return { out: 'no-hold' };
-    const r = await release(loc, provider || 'billplz', provider || 'billplz', null, 'system');
+    if (!loc.o.payHold) {
+      /* Sambungan selepas terputus: pesanan sudah dilepaskan oleh bayaran ini tetapi belum sempat ditawarkan kepada Rider. */
+      if (payId && loc.o.paymentId === payId && loc.kind === 'tempah' && loc.o.status === 'baru' && !loc.o.riderUid && deps.offer && !(await val('dispatch/' + orderId))) await deps.offer(orderId, loc.o).catch(() => {});
+      return { out: 'no-hold' };
+    }
+    const r = await release(loc, provider || 'billplz', provider || 'billplz', null, 'system', payId);
     if (r.out === 'ok') {
       await db.ref('payQueue/' + orderId).remove();
       if (loc.kind === 'tempah' && deps.offer) await deps.offer(orderId, r.order).catch(() => {});

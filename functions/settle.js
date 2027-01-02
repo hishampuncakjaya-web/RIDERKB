@@ -26,8 +26,7 @@ module.exports = (db, isAdmin, pb) => {
     const online = o.pay === 'online' && (paidOnline(o) || (!!mk && (await db.ref('vorders/' + mk.vendorUid + '/' + (mk.oid || orderId) + '/paymentStatus').once('value')).val() === 'paid'));
     const c = await cfg();
     // Pesanan sebelum tarikh kuat kuasa formula kekal dengan nilai tersimpan (tiada penyelesaian semula).
-    if (!c.formulaStart) return { settled: false, reason: 'formula-not-active' };          // Pengasas belum mengaktifkan formula baharu
-    if (Number(o.createdAt) < Number(c.formulaStart)) return { settled: false, reason: 'before-formula-start' };
+    const belum = fin.kuatkuasa(o, c); if (belum) return { settled: false, reason: belum };   // pesanan lama sebelum Formula B
     if (o.pay === 'online' && !online) { await db.ref('orders/' + orderId + '/settleHold').set({ reason: 'unpaid-online', at: Date.now() }); return { settled: false, reason: 'unpaid-online' }; }   // Penjaga Tersekat memaklumkan Admin
     const fare = o.fare != null ? Number(o.fare) : Math.max(0, Number(o.price || 0) - Number(o.rainFee || 0));
     // 2% tambang (Keputusan Pengasas, Dis 2026 — "ganti bila kosong"): Affiliate PELANGGAN didahulukan; jika pelanggan tiada
@@ -109,8 +108,7 @@ module.exports = (db, isAdmin, pb) => {
     try { await pb.recordProductAff(vendorUid, orderId); } catch (e) { console.error('recordProductAff', orderId, e); }   // Product Affiliate: tidak bergantung pada formulaStart
     if (o.settlement && o.settlement.version) return { settled: false, reason: 'already' };
     const c = await cfg();
-    if (!c.formulaStart) return { settled: false, reason: 'formula-not-active' };          // Pengasas belum mengaktifkan formula baharu
-    if (Number(o.createdAt) < Number(c.formulaStart)) return { settled: false, reason: 'before-formula-start' };
+    const belum = fin.kuatkuasa(o, c); if (belum) return { settled: false, reason: belum };   // pesanan lama sebelum Formula B
     const [vMentor, cMentor] = await Promise.all([pb.eligibleMentorOf(vendorUid), pb.eligibleMentorOf(o.customerUid)]);
     const sp = fin.splitMarketplace({ sub: o.sub || 0, markup: o.markup || 0, small: o.small || 0, vendorMentor: !!vMentor, customerMentor: !!cMentor });
     const s = sp.sen, base = { orderId, formula: sp.version, vendorUid };

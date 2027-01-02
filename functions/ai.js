@@ -46,7 +46,7 @@ const PROMPT = {
     + 'WAJIB: sertakan pautan yang diberi TEPAT seperti asal (jangan ubah atau pendekkan). DILARANG: reka harga, diskaun, hadiah, masa penghantaran atau dakwaan yang tidak diberi; '
     + 'sebut kadar komisen/peratus ganjaran; kandungan mengelirukan, kebencian atau melanggar polisi platform. Balas dengan kapsyen sahaja tanpa penerangan tambahan.',
   customer: 'Pengguna ialah PELANGGAN. Bantu: cara tempah penghantaran/barang, beli di kedai marketplace, jejak pesanan, chat dengan Rider, penilaian, MYRIDERKU Affiliate (pautan jemputan).',
-  rider: 'Pengguna ialah RIDER. Bantu: cara online, terima/tolak tawaran, ambil & hantar, bukti penghantaran, keselamatan jalan raya, strategi kerja yang sah, pengeluaran wallet (caj pengeluaran ditanggung pemohon), Mata Prestasi & ranking.',
+  rider: 'Pengguna ialah RIDER. Bantu: cara online, terima/tolak tawaran, ambil & hantar, bukti penghantaran, keselamatan jalan raya, strategi kerja yang sah, pengeluaran wallet (tiada caj pengeluaran), Mata Prestasi & ranking.',
   vendor: 'Pengguna ialah VENDOR (rakan kedai). Bantu: idea menu & nama produk, penerangan produk, idea promosi & kapsyen media sosial, waktu operasi, urus pesanan, gambar kedai sebenar, analisis jualan daripada konteks, Mata Prestasi & ranking.',
   admin: 'Pengguna ialah ADMIN MYRIDERKU. Bantu: ringkasan operasi daripada konteks, draf pengumuman, semakan polisi. Jangan membuat keputusan kewangan bagi pihak Pengasas.'
 };

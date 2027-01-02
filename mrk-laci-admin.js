@@ -19,7 +19,7 @@
         st: function () { return v('#sBase') ? { t: 'Asas RM' + v('#sBase') + ' · ' + v('#sFree') + ' km · RM' + v('#sPer') + '/km lebihan' } : { t: 'Upah asas, jarak & caj tambahan' }; } },
       { q: kad('#sBank'), k: 'wang', ik: '📲', t: 'Bayaran Transfer / QR', par: 'Butiran akaun yang pelanggan lihat bila memilih Transfer/QR. Butiran yang salah bermakna wang pelanggan tersalah hantar, jadi semak dua kali.',
         st: function () { return v('#sBank') ? { t: v('#sBank') } : { t: 'Belum ditetapkan' }; } },
-      { q: kad('#sFeeRm'), k: 'wang', ik: '🏦', t: 'Caj FPX / Kad (Billplz)', par: 'Caj pemprosesan ditanggung pembayar dan dipaparkan sebagai baris berasingan sebelum bayar.',
+      { q: kad('#sFeeRm'), k: 'wang', ik: '🏦', t: 'Kos gerbang bayaran', par: 'Semua caj ditanggung MYRIDERKU, pengguna tidak dikenakan apa-apa. Isi kos sebenar supaya untung bersih dalam penyata tepat.',
         st: function () { return { t: 'RM' + (v('#sFeeRm') || '0') + ' + ' + (v('#sFeePct') || '0') + '%' }; } },
       { q: kad('#sDana'), k: 'wang', ik: '💼', t: 'Dana Operasi & Markup', par: 'Bahagian MYRIDERKU. Hanya Admin yang melihat bahagian ini; Rider, Vendor dan Pelanggan tidak.',
         st: function () { return v('#sDana') ? { t: 'Dana Operasi ' + v('#sDana') + '%' } : { t: 'Bahagian MYRIDERKU' }; } },

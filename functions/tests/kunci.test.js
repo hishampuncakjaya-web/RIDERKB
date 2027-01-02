@@ -75,7 +75,7 @@ const R1 = (w, h, more) => ({ R1: { approved: true, online: true, wallet: w, wal
 
   await asas({ riders: R1(100, 50) });
   await Promise.all(Array.from({ length: 6 }, () => adm('adminAdjustRiderWallet', { riderUid: 'R1', amount: 2.5, note: 'uji' })));
-  const log = Object.values(await val('walletLog/R1')).map((l) => l.balanceAfter).sort((p, q) => p - q);
+  const log = Object.values(await val('riders/R1/walletApplied')).map((l) => l.b / 100).sort((p, q) => p - q);
   ok('6 pelarasan serentak: jumlah & sejarah tepat', (await val('riders/R1/wallet')) === 115 && log.join() === '102.5,105,107.5,110,112.5,115', log);
   ok('pelarasan di bawah kunci ditolak', /Pelarasan gagal/.test(await cuba(adm('adminAdjustRiderWallet', { riderUid: 'R1', amount: -70 }))) && (await val('riders/R1/wallet')) === 115);
 

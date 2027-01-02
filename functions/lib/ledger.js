@@ -14,6 +14,7 @@
    Kesan wallet: transaksi pada nod pemilik (riders/<uid>, vendors/<uid>, pembimbing/<uid>) yang juga menyimpan penanda
    walletApplied/<entryId>; penanda dalam transaksi yang sama menjamin entri hanya dikenakan SEKALI. */
 'use strict';
+const crypto = require('crypto');
 const { tx } = require('./tx');
 
 const ID_RE = /^[A-Za-z0-9_-]{3,160}$/;
@@ -35,38 +36,43 @@ async function postEntry(db, id, entry) {
 /** Kenakan entri pada wallet tepat sekali. Status mesti 'recorded' (dengan applyTo) atau 'approved'. */
 async function applyEntry(db, id, by, guard) {
   const ref = db.ref('ledger/' + id);
-  let claimed = null, reason = 'not-found', resume = false;
+  const baru = crypto.randomBytes(9).toString('hex');
+  let claimed = null, reason = 'not-found';
   await tx(ref, (e) => {
-    claimed = null; resume = false;
+    claimed = null;
     if (e === null) return e;                               // cache kosong pada panggilan pertama; jangan batal
     if (!e.applyTo || !e.applyTo.path) { reason = 'no-wallet-effect'; return; }
     if (e.status === 'applied') { reason = 'already-applied'; return; }
     if (!['recorded', 'approved', 'applying'].includes(e.status)) { reason = 'status-' + e.status; return; }
-    resume = e.status === 'applying';                      // hanya percubaan TERGANGGU boleh mempunyai tanda wallet yang sah
+    /* applyToken: rahsia entri ini (lejar tidak boleh dibaca pengguna), sama bagi semua percubaan serentak / sambungan.
+       applyLama: percubaan terganggu daripada versi lama yang tiada token. */
+    if (!e.applyToken) { if (e.status === 'applying') e.applyLama = true; e.applyToken = baru; }
     e.status = 'applying'; e.applyingAt = Date.now(); if (by) e.applyingBy = by;
     claimed = e; return e;
   });
   if (!claimed) return { applied: false, reason };
   const { path, field } = claimed.applyTo;
+  const sahTanda = (m) => !!m && Number(m.a) === claimed.amountSen && (m.k ? m.k === claimed.applyToken : claimed.applyLama === true);
   let balanceAfter = null, duplicate = false, insufficient = false, wrote = false;
   const w = await tx(db.ref(path), (node) => {
     wrote = false;
     if (node === null) return null;                         // cache kosong pada panggilan pertama: biar pelayan beri nilai sebenar (elak pepijat null-first)
     const marks = node.walletApplied || {};
-    /* ANTI-PENIPUAN: tanda walletApplied hanya dipercayai untuk pemulihan percubaan terganggu ('applying') DAN mesti sepadan
-       dengan amaun entri. Tanda yang dicipta sendiri oleh pemilik akaun (cth. untuk mengelak tolakan komisen) diabaikan. */
-    if (marks[id] && resume && Number(marks[id].a) === claimed.amountSen) { duplicate = true; return node; }
+    /* ANTI-PENIPUAN: tanda walletApplied hanya dipercayai jika ia membawa token entri ini DAN sepadan dengan amaunnya.
+       Tanda yang dicipta sendiri oleh pemilik akaun (cth. untuk mengelak tolakan komisen) diabaikan.
+       Panggilan serentak berkongsi token yang sama, jadi panggilan kedua sentiasa mengenali tanda panggilan pertama. */
+    if (sahTanda(marks[id])) { duplicate = true; balanceAfter = Number.isFinite(marks[id].b) ? marks[id].b / 100 : null; return node; }
     duplicate = false; insufficient = false;
     const cur = Math.round(Number(node[field] || 0) * 100);
     const next = cur + claimed.amountSen;
     if (guard && typeof guard.minAfterSen === 'function' && next < guard.minAfterSen(node)) { insufficient = true; return; } // baki tidak cukup → batal
     node[field] = next / 100;
-    marks[id] = { a: claimed.amountSen, t: Date.now(), b: next };   // b = baki selepas (sen) untuk Sejarah Transaksi
+    marks[id] = { a: claimed.amountSen, t: Date.now(), b: next, k: claimed.applyToken };   // b = baki selepas (sen) untuk Sejarah Transaksi
     node.walletApplied = marks;
     balanceAfter = node[field]; wrote = true;
     return node;
   });
-  if (insufficient) { await ref.update({ status: 'void', voidReason: 'insufficient-balance', voidAt: Date.now() }); return { applied: false, reason: 'insufficient' }; }
+  if (insufficient) { await tx(ref, (e) => { if (e === null) return e; if (e.status !== 'applying') return; return Object.assign(e, { status: 'void', voidReason: 'insufficient-balance', voidAt: Date.now() }); }); return { applied: false, reason: 'insufficient' }; }
   if (!w.committed) throw new Error('Wallet tidak dapat dikemas kini untuk ' + id);
   if (!wrote && !duplicate) {                               // nod wallet tidak wujud → jangan tanda 'applied'
     await ref.update({ status: claimed.status === 'applying' ? 'recorded' : claimed.status, applyError: 'wallet-node-missing' });

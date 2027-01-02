@@ -44,6 +44,7 @@ const RESIT = 'data:image/jpeg;base64,' + Buffer.from('resit-' + 'y'.repeat(300)
     'vorders/VEND01/o5': vo('CUST04', 'selesai', 99, { i0: { id: 'm1', n: 'Nasi Kerabu', q: 9 } }, 20 * 24 * H),   // di luar 7 hari
     'vorders/VEND02/p1': vo('CUST05', 'selesai', 7, { i0: { id: 'x', n: 'Roti', q: 1 } }, 5 * H),
   });
+  const ledLain = async () => { const l = Object.fromEntries(Object.entries((await val('ledger')) || {}).filter(([, e]) => e.kind !== 'kedaipro_in')); return Object.keys(l).length ? l : null; };   // hasil langganan kini direkod dalam lejar
   const W0 = JSON.stringify([await val('vendors/VEND01/wallet'), await val('vendors/VEND02/wallet'), await val('ledger')]);
   await T('Suis MATI: Vendor tidak boleh guna; pelanggan tidak nampak tajaan', async () => {
     await fails(K('VEND01', { op: 'laporan' }), 'failed-precondition', /belum diaktifkan/);
@@ -69,15 +70,16 @@ const RESIT = 'data:image/jpeg;base64,' + Buffer.from('resit-' + 'y'.repeat(300)
     const s = (await K('VEND01', { op: 'saya' })).list; expect(s[0].id === ad1 && s[0].status === 'menunggu', JSON.stringify(s));
     const P = await K('VEND01', { op: 'pakej' }); expect(P.pay.acc === '1234567890' && P.harga.iklan.d7 === 25 && P.kawasan.length > 3, 'pakej');
   });
-  await T('Hanya Admin boleh lulus; Lulus → iklan aktif 7 hari, hasil direkod, wallet & ledger TIDAK berubah', async () => {
+  await T('Hanya Admin boleh lulus; Lulus → iklan aktif 7 hari, hasil direkod (lejar kedaipro_in), wallet TIDAK berubah', async () => {
     await fails(K('VEND01', { op: 'a_lulus', id: ad1 }), 'permission-denied');
     const r = await K('A1', { op: 'a_lulus', id: ad1 }, ADMIN);
     const a = await val('iklan/' + ad1);
     expect(a && a.uid === 'VEND01' && Math.abs(a.end - a.start - 7 * 24 * H) < 1000 && r.end === a.end, JSON.stringify(a));
     const ym = new Date(Date.now() + 8 * H).toISOString().slice(0, 7).replace('-', '');
+    const hl = Object.values((await val('ledger')) || {}).filter((e) => e.kind === 'kedaipro_in'); expect(hl.length === 1 && hl[0].amountSen === 2500 && !hl[0].applyTo, 'lejar hasil ' + JSON.stringify(hl));
     expect((await val('kpHasil/' + ym + '/' + ad1)).sen === 2500, 'hasil');
     await fails(K('A1', { op: 'a_lulus', id: ad1 }, ADMIN), 'failed-precondition', /sudah diproses/);
-    expect(JSON.stringify([await val('vendors/VEND01/wallet'), await val('vendors/VEND02/wallet'), await val('ledger')]) === W0, 'wallet/ledger berubah!');
+    expect(JSON.stringify([await val('vendors/VEND01/wallet'), await val('vendors/VEND02/wallet'), await ledLain()]) === W0, 'wallet/ledger berubah!');
   });
   await T('Pelanggan nampak kedai ditaja dalam kawasan sahaja; paparan & klik dikira', async () => {
     const L = (await K('CUST01', { op: 'tajaan', area: 'kota-bharu' })).list;
@@ -128,7 +130,7 @@ const RESIT = 'data:image/jpeg;base64,' + Buffer.from('resit-' + 'y'.repeat(300)
     await K('VEND02', { op: 'batal', id: r.id });
     expect((await val('kpReq/' + r.id + '/status')) === 'batal', 'batal');
     await fails(K('VEND02', { op: 'batal', id: r.id }), 'failed-precondition');
-    expect(JSON.stringify([await val('vendors/VEND01/wallet'), await val('vendors/VEND02/wallet'), await val('ledger')]) === W0, 'wallet/ledger berubah!');
+    expect(JSON.stringify([await val('vendors/VEND01/wallet'), await val('vendors/VEND02/wallet'), await ledLain()]) === W0, 'wallet/ledger berubah!');
   });
   await flag('iklanKedai', false); await flag('vendorPro', false);
   const pass = results.filter((r) => r[0] === 'PASS').length;

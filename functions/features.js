@@ -41,7 +41,7 @@ const FEATURES = [
   { k: 'pushTelefon', label: 'Notifikasi Push ke Telefon (FCM)', built: true, def: false,
     needs: 'Masukkan kunci Web Push (VAPID) di Admin Komuniti › Notifikasi Telefon, kemudian aktifkan.' },
   { k: 'topup', label: 'Top Up Wallet Rider & Vendor (Billplz FPX, RM10–RM1000)', built: true, def: false,
-    needs: 'Sudah dibina (butang Top Up dalam Wallet Rider & Vendor; dikreditkan selepas webhook Billplz sah; caj pemprosesan ditanggung pembayar). Perlu kunci Billplz & Bayaran Online AKTIF. Top up manual melalui Admin kekal.' },
+    needs: 'Sudah dibina (butang Top Up dalam Wallet Rider & Vendor; dikreditkan selepas webhook Billplz sah; tiada caj kepada pengguna). Perlu kunci Billplz & Bayaran Online AKTIF. Top up manual melalui Admin kekal.' },
   { k: 'kedaiDicari', label: 'Kedai Dicari (permintaan sebenar: pesanan Tempah & carian tanpa hasil)', built: true, def: false,
     needs: 'Sudah dibina. Nama hanya dipaparkan selepas Pasukan Pengesahan lulus di Admin › Kedai Dicari.' },
   { k: 'sokongKedai', label: 'Sokong Kedai & Cadang Kedai Baharu (pelanggan)', built: true, def: false,

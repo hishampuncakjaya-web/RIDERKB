@@ -222,9 +222,9 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   // --- Admin: panel kewangan ---
   const ca=await ctx(), pa=await ca.newPage(); watch(pa); DBG=async()=>JSON.stringify(await pa.evaluate(()=>({gate:document.getElementById('gate').textContent,fin:document.getElementById('fin').textContent,wd:document.getElementById('wd').textContent.slice(0,200),led:document.getElementById('led').textContent.slice(0,200)})))+' alerts:'+alerts.join('|');
   await T('Admin: panel memerlukan sesi Admin (tanpa log masuk → gate)', async()=>{ await pa.goto('http://127.0.0.1:8088/admin-kewangan.html'); await pa.waitForTimeout(1500); ok(await pa.isVisible('#gate')&&!(await pa.isVisible('#app'))); });
-  await T('Admin: status formula BELUM AKTIF dipaparkan; pengeluaran rider tersenarai', async()=>{
+  await T('Admin: status formula (pesanan baharu sentiasa Formula B) dipaparkan; pengeluaran rider tersenarai', async()=>{
     await pa.evaluate(e=>firebase.app('admin').auth().signInWithEmailAndPassword(e,'AdminRahsia1!'),ADMIN_EMAIL);
-    await pa.waitForFunction(()=>/BELUM AKTIF/.test(document.getElementById('fin').textContent)&&/RM50\.00/.test(document.getElementById('wd').textContent),null,{timeout:30000}); });
+    await pa.waitForFunction(()=>/pesanan baharu sahaja/.test(document.getElementById('fin').textContent)&&/RM50\.00/.test(document.getElementById('wd').textContent),null,{timeout:30000}); });
   await T('Admin: lulus → status manual (API Payment Order mati) → tanda dibayar dengan rujukan', async()=>{
     say(null); await pa.click('#wd button[data-w="approve"]'); await pa.waitForSelector('#wd button[data-w="mark-paid"]',{timeout:20000});
     ok(/manual/.test(await pa.textContent('#wd')),'manual'); say('FT-REF-001'); await pa.click('#wd button[data-w="mark-paid"]');
@@ -316,7 +316,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await setv('sFeeRm','11'); await p3.evaluate(()=>document.getElementById('sSave').click()); await p3.waitForTimeout(800);
     ok((await dbGet('settings/payments/onlineFeeRm'))==null,'kadar di luar had tidak disimpan');
     await setv('sFeeRm','1'); await setv('sFeePct','1.5');
-    ok(/RM1\.30.*RM21\.30/.test(await p3.textContent('#sFeeEx')),'contoh caj: '+await p3.textContent('#sFeeEx'));
+    ok(/bayar RM20\.00.*MYRIDERKU RM1\.30/.test(await p3.textContent('#sFeeEx')),'contoh caj: '+await p3.textContent('#sFeeEx'));
     await p3.evaluate(()=>document.getElementById('sSave').click());
     await p3.waitForFunction(()=>/Disimpan/.test(document.getElementById('sInfo').textContent),null,{timeout:20000});
     ok((await dbGet('settings/payments/onlineFeeRm'))===1&&(await dbGet('settings/payments/onlineFeePct'))===1.5,'kadar disimpan');

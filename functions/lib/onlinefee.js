@@ -1,10 +1,11 @@
-/* MYRIDERKU — Caj pemprosesan bayaran dalam talian (Billplz FPX/Kad), keputusan Pengasas 18 Dis 2026:
-   "caj untuk semua bayaran billplz" — caj ditanggung PEMBAYAR, bukan MYRIDERKU.
+/* MYRIDERKU — Kos gerbang bayaran dan pindahan bank.
+   KEPUTUSAN PENGASAS (Jan 2027): semua caj berkaitan MYRIDERKU dan gerbang bayaran DITANGGUNG OLEH MYRIDERKU dan direkod
+   sebagai perbelanjaan. Pelanggan membayar tepat jumlah pesanan; Rider, Vendor dan Affiliate menerima penuh amaun pengeluaran.
+   (Menggantikan keputusan 18 Dis 2026 yang mengenakan caj kepada pembayar.)
 
-   - Kadar ditetapkan Admin di settings/payments: onlineFeeRm (RM tetap) + onlineFeePct (% amaun). Lalai 0 → tiada caj.
-   - Caj ialah baris BERASINGAN di atas amaun asal. Ia TIDAK masuk ke formula komisen (79/19/2), bahagian Vendor,
-     wallet atau penyelesaian — semua itu kekal dikira daripada amaun asal.
-   - Tunai/COD dan Transfer/QR manual TIDAK dikenakan caj ini. */
+   - settings/payments.onlineFeeRm + onlineFeePct = KADAR KOS SEBENAR Billplz yang ditetapkan Admin → lejar 'gateway_cost'.
+   - settings/payments.withdrawFee = kos pindahan bank setiap pengeluaran → lejar 'withdraw_cost'.
+   - Kos tidak menyentuh formula 79/19/2, wallet atau penyelesaian. Tanpa kadar (0), tiada kos direkod. */
 'use strict';
 
 const LIMIT_RM = 10, LIMIT_PCT = 5;
@@ -17,15 +18,17 @@ function norm(p) {
   return { rm: Math.round(clamp(num(p.onlineFeeRm), 0, LIMIT_RM) * 100) / 100, pct: Math.round(clamp(num(p.onlineFeePct), 0, LIMIT_PCT) * 100) / 100 };
 }
 
-/** Caj dalam sen bagi amaun asal baseSen. */
-function feeSen(baseSen, c) {
+/** Kos gerbang dalam sen bagi amaun baseSen. */
+function kosSen(baseSen, c) {
   c = c || { rm: 0, pct: 0 };
   const b = Math.max(0, Math.round(num(baseSen)));
   return Math.max(0, Math.round(Math.round(c.rm * 100) + (b * c.pct) / 100));
 }
+/** Kos pindahan bank bagi satu pengeluaran (sen). */
+const kosKeluar = (p) => Math.round(clamp(num((p || {}).withdrawFee), 0, LIMIT_RM) * 100);
 
 async function read(db) {
   return norm((await db.ref('settings/payments').once('value')).val());
 }
 
-module.exports = { norm, feeSen, read, LIMIT_RM, LIMIT_PCT };
+module.exports = { norm, kosSen, kosKeluar, read, LIMIT_RM, LIMIT_PCT };

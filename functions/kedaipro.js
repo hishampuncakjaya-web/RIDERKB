@@ -247,6 +247,9 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
         }
         Object.assign(up, { ['kpReq/' + id + '/status']: 'lulus', ['kpReq/' + id + '/by']: by, ['kpReq/' + id + '/doneAt']: now, ['kpReq/' + id + '/start']: start, ['kpReq/' + id + '/end']: end,
           ['kpHasil/' + ym(now) + '/' + id]: { sen: r.sen, type: r.type, uid: r.uid, at: now } });
+        const L = require('./lib/ledger'), RJ = require('./lib/rujukan');
+        if (RJ.norm(r.ref).length >= 4) await RJ.tuntut(db, r.ref, 'KP_' + id, d.sebab);   // satu rujukan bank = satu bayaran
+        await L.postEntry(db, L.entryId('KP_' + id, 'kedaipro_in'), { orderId: 'KP_' + id, kind: 'kedaipro_in', account: 'platform', amountSen: Math.round(+r.sen || 0), status: 'recorded', note: PKG_N[r.pkg] + ' · ruj ' + (r.ref || '-') });
         await db.ref().update(up);
         await db.ref('adminAudit').push({ at: now, by, action: 'kedaipro_lulus', ref: id, amountSen: r.sen, type: r.type });
         if (push) push.toUser(r.uid, r.type === 'tonjol' ? ['customer', 'vendor'] : ['vendor'], { title: r.type === 'tonjol' ? '⭐ Iklan Pasar anda kini ditonjolkan' : r.type === 'pro' ? '📊 Vendor Pro aktif' : '📣 Iklan kedai anda aktif', body: 'Aktif sehingga ' + new Date(end + 8 * 3600e3).toISOString().slice(0, 10) + '.' }).catch(() => {});

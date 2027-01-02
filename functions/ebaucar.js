@@ -100,8 +100,9 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
         if (e.status !== 'semak') pre('E-baucar ini tidak menunggu pengesahan.');
         const jumlah = Number(d.jumlah), ruj = s(d.ruj || e.ruj, 60);
         if (Math.abs(jumlah - e.bayar) > 0.001) pre('Jumlah diterima mesti tepat RM' + e.bayar.toFixed(2) + '.');
-        await db.ref().update({ ['ebc/' + k + '/status']: 'aktif', ['ebc/' + k + '/sahAt']: t, ['ebc/' + k + '/tamat']: t + SAH_MS, ['ebc/' + k + '/sahBy']: by, ['ebc/' + k + '/nota']: null, ['ebcSemak/' + k]: null });
+        const RJ = require('./lib/rujukan'); if (RJ.norm(ruj).length >= 4) await RJ.tuntut(db, ruj, 'EB_' + k, d.sebab);   // satu rujukan bank = satu bayaran
         await L.postEntry(db, L.entryId('EB_' + k, 'ebaucar_in'), { orderId: 'EB_' + k, kind: 'ebaucar_in', account: 'platform', amountSen: Math.round(e.bayar * 100), status: 'recorded', note: 'E-baucar Hadiah dibeli (nilai RM' + e.nilai.toFixed(2) + ' + caj RM' + e.caj.toFixed(2) + ') · ruj ' + ruj });
+        await db.ref().update({ ['ebc/' + k + '/status']: 'aktif', ['ebc/' + k + '/sahAt']: t, ['ebc/' + k + '/tamat']: t + SAH_MS, ['ebc/' + k + '/sahBy']: by, ['ebc/' + k + '/nota']: null, ['ebcSemak/' + k]: null });
         await audit(by, 'ebaucar_sah', k, { rm: e.bayar, ruj });
         if (push) push.toUser(e.beli, ['customer'], { title: '🎁 E-baucar anda aktif!', body: 'Kongsi pautan kepada ' + e.untuk + ' sekarang.', url: 'ebaucar.html', tag: 'eb-' + k }).catch(() => {});
         return { ok: true };

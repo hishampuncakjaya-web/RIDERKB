@@ -86,7 +86,7 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
   /* Permohonan pengeluaran yang BELUM diluluskan ke akaun yang tidak lagi sah (bank ditolak / ditukar) dibatalkan
      dan amaun yang ditahan dipulangkan ke wallet (ledger withdraw_release, sekali sahaja). Yang sudah diluluskan dibiarkan
      untuk Pasukan Kewangan (mungkin wang sudah dipindahkan). */
-  const L = require('./lib/ledger'), WALLET = { rider: 'riders/', vendor: 'vendors/', mentor: 'pembimbing/' };
+  const keluar = require('./lib/keluar')(db), WALLET = keluar.WALLET;
   async function releasePending(uid, reason, by, acc) {
     const all = (await db.ref('withdrawals').orderByChild('uid').equalTo(uid).once('value')).val() || {};
     let n = 0;
@@ -94,11 +94,11 @@ module.exports = (db, requireAuth, isAdmin, opts = {}) => {
       if (!w || w.status !== 'requested' || !WALLET[w.role]) continue;
       if (acc && (w.accountNo !== acc.accountNo || w.bankCode !== acc.bankCode)) continue;   // hanya ke akaun yang ditolak
       let ok = false;
+      await keluar.mula(id, uid);
       await tx(db.ref('withdrawals/' + id), (c) => { if (!c) return c; if (c.status !== 'requested') { ok = false; return; } ok = true; c.status = 'rejected'; c.rejectedAt = Date.now(); c.by = by || 'sistem'; c.note = reason; return c; });
       if (!ok) continue;
-      const back = L.entryId(id, 'withdraw_release');
-      await L.postEntry(db, back, { orderId: id, kind: 'withdraw_release', account: w.role + ':' + uid, amountSen: w.amountSen, status: 'recorded', note: reason, applyTo: { path: WALLET[w.role] + uid, field: 'wallet' } });
-      await L.applyEntry(db, back, by || 'sistem');
+      await keluar.lepas(id, w, by || 'sistem', reason);                // dipulangkan hanya jika wang pernah ditahan
+      await keluar.siap(id);
       n++;
     }
     return n;

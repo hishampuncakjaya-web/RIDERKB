@@ -82,4 +82,14 @@ function withdrawalNet(amountRm, feeRm) {
   return { sen: { amount: a, fee: f, net: a - f }, rm: { amount: toRm(a), fee: toRm(f), net: toRm(a - f) } };
 }
 
-module.exports = { FORMULA_VERSION, RATES, toSen, toRm, deliveryFare, splitDelivery, splitMarketplace, withdrawalNet };
+/** Formula B berkuat kuasa untuk pesanan ini? (sebab jika tidak). Pesanan lama ikut tarikh aktif Admin; pesanan baharu sentiasa Formula B.
+    SEMUA_B: mulai tarikh ini setiap pesanan kedai / penghantaran bertanda Formula B diselesaikan walaupun tarikh aktif belum ditetapkan. */
+const SEMUA_B = Date.UTC(2027, 0, 2, 16);
+function kuatkuasa(o, cfg) {
+  const mula = Number(cfg && cfg.formulaStart) || 0, dibuat = Number(o && o.createdAt) || 0;
+  if (mula && dibuat >= mula) return '';
+  if (o && o.formula === FORMULA_VERSION && dibuat >= SEMUA_B) return '';
+  return mula ? 'before-formula-start' : 'formula-not-active';
+}
+
+module.exports = { kuatkuasa, SEMUA_B, FORMULA_VERSION, RATES, toSen, toRm, deliveryFare, splitDelivery, splitMarketplace, withdrawalNet };

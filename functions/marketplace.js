@@ -340,11 +340,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       ...(cash && o.escrow === 1 ? { escrow: 1, vendorSub: r2(o.sub), mkShare: r2((+o.markup || 0) + (+o.small || 0)) } : {}),
       split: fin.splitDelivery({ fare, eligibleMentor: false }).rm, formula: fin.FORMULA_VERSION,
     };
-    const fc = (await db.ref('settings/finance').once('value')).val() || {};
-    const newFormula = !!fc.formulaStart && Date.now() >= Number(fc.formulaStart);
-    order.riderPay = newFormula ? order.split.rider : r2(fare * 0.8);   // formula baharu hanya selepas formulaStart
-    order.formula = newFormula ? fin.FORMULA_VERSION : 'legacy-80';
-    if (!newFormula) delete order.split;
+    order.riderPay = order.split.rider;   // Formula B (keputusan Pengasas): semua pesanan baharu
     const claim = await tx(db.ref('orders/' + orderId), (cur) => (cur !== null ? undefined : order));
     const rcv = o.hadiah ? { recv: o.hadiah.nama, recvPhone: o.hadiah.tel } : o.sumbang ? { recv: o.sumbang.nama, recvPhone: (((await db.ref('sumbangP/' + o.sumbang.id + '/tel').once('value')).val()) || '') } : {};
     if (claim.committed) await db.ref('orderContacts/' + orderId).set(Object.assign({ customerUid: o.customerUid, phone: o.phone, phoneKey: o.phoneKey || '' }, rcv));
