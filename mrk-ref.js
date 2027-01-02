@@ -35,7 +35,7 @@
 
   /* 🏆 Enjin kad dimuat bila perlu sahaja */
   var kadP = null;
-  g.MRKKadSedia = function () { return kadP || (kadP = new Promise(function (ok, tak) { if (g.MRKKad) return ok(g.MRKKad); var s = d.createElement('script'); s.src = '/mrk-kad.js?v=3'; s.onload = function () { g.MRKKad ? ok(g.MRKKad) : tak(new Error('kad')); }; s.onerror = function () { kadP = null; s.remove(); tak(new Error('kad')); }; d.head.appendChild(s); })); };
+  g.MRKKadSedia = function () { return kadP || (kadP = new Promise(function (ok, tak) { if (g.MRKKad) return ok(g.MRKKad); var s = d.createElement('script'); s.src = '/mrk-kad.js?v=4'; s.onload = function () { g.MRKKad ? ok(g.MRKKad) : tak(new Error('kad')); }; s.onerror = function () { kadP = null; s.remove(); tak(new Error('kad')); }; d.head.appendChild(s); })); };
 
   /* 📲 Satu app, satu ikon: selepas "Install" ditekan, telefon perlu masa menyiapkannya. Ketikan kedua dalam 3 minit tidak memasang salinan lagi. */
   try {
