@@ -79,7 +79,7 @@ a.kpiA{display:block;text-decoration:none;color:inherit}a.kpiA .kpi{cursor:point
 .kpi .s{font-size:12px;color:var(--mut);font-weight:600}.kpi .s b{color:var(--ink)}
 .kpi.hl{background:linear-gradient(145deg,#4A0B13,#16305f);border-color:#4A0B13;color:#fff}.kpi.hl .lb,.kpi.hl .s{color:#B8C4DA}.kpi.hl .s b{color:#fff}.kpi.hl .ic{background:rgba(211,18,42,.16);color:var(--yellow)}.kpi.hl .v{color:var(--yellow)}
 .up{color:var(--ok)!important}.dn{color:var(--crit)!important}
-.g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-bottom:16px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-bottom:16px}.g2.sg{grid-template-columns:minmax(0,1fr)}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
 .g2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
 .act{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;border:1px solid var(--line);margin-bottom:8px;cursor:pointer;background:var(--panel)}
 .act:hover{border-color:#c2cde0;background:var(--panel2)}
@@ -376,7 +376,9 @@ function feed(rows,max){ if(!rows.length) return '<div class="note" style="paddi
   return '<ul class="feed">'+rows.slice(0,max).map(function(r){var f=FI[r.kind]||['activity',''];return '<li><span class="fi">'+I(f[0])+'</span><span class="ft"><b>'+esc(r.label)+'</b>'+(r.ref?' <span class="mono" style="color:var(--mut)">'+esc(RF(r.ref,r.kind))+'</span>':'')+'<small>'+esc(r.who?String(r.who).toUpperCase():f[1])+'</small></span><span class="tm">'+ago(r.at)+'</span></li>'}).join('')+'</ul>' }
 function vDashboard(){
   var k=D.kpi, S=D.series, h=new Date().getHours(), hi=h<12?'Selamat pagi':h<15?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam', need=D.actions.reduce(function(s,a){return s+a.n},0);
-  return '<div class="ph"><div><h1>'+hi+', Admin</h1><p>'+new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · dikemas kini '+new Date(D.at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+'</p></div><div style="display:flex;gap:8px"><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button><a class="btn pri" href="#radar">'+I('map')+'Radar Langsung</a></div></div>'+
+  /* 🔔 Kerja Admin di atas sekali apabila ada yang menunggu; jika tiada, kekal di bawah kad ringkasan */
+  var kerja='<div class="card"><div class="ch"><h3>'+I('bell')+'Perlu Tindakan</h3><span class="sub">'+(need?need+' perkara':'Tiada')+'</span></div><div class="cb">'+actRows()+'</div></div>';
+  return '<div class="ph"><div><h1>'+hi+', Admin</h1><p>'+new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · dikemas kini '+new Date(D.at).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})+'</p></div><div style="display:flex;gap:8px"><button class="btn" id="rf" type="button">'+I('refresh')+'Muat semula</button><a class="btn pri" href="#radar">'+I('map')+'Radar Langsung</a></div></div>'+(need?'<div id="kerja" style="margin-bottom:16px">'+kerja+'</div>':'')+
   '<div class="kpis">'+
     kpi('list','Tempahan hari ini',NUM(k.ordersToday+k.shopToday),'<b>'+NUM(k.ordersToday)+'</b> penghantaran · <b>'+NUM(k.shopToday)+'</b> kedai')+
     (k.wa?'<a href="admin-wa.html" style="text-decoration:none;color:inherit">'+kpi('msg','WhatsApp hari ini',NUM(k.wa.today),(k.wa.baru?'<b style="color:#f87171">'+NUM(k.wa.baru)+' perlu tindakan</b>'+(k.wa.ho?' · '+k.wa.ho+' minta admin':'')+(k.wa.err?' · '+k.wa.err+' gagal hantar':''):'✔ Tiada tertunggak')+' · <b>'+NUM(k.wa.dihantar)+'</b> pautan dihantar'+(k.wa.app?' · '+k.wa.app+' dalam app':'')+' · Buka Peti Masuk ›',!!k.wa.baru)+'</a>':'')+
@@ -388,7 +390,7 @@ function vDashboard(){
     kpi('check','Selesai hari ini',NUM(k.doneToday),'tempahan penghantaran selesai')+
     kpi('wallet','Nilai pesanan selesai hari ini',RM(k.valueTodaySen),'tambang + tip + jualan kedai')+
   '</div>'+
-  '<div class="g2"><div class="card"><div class="ch"><h3>'+I('bell')+'Perlu Tindakan</h3><span class="sub">'+(need?need+' perkara':'Tiada')+'</span></div><div class="cb">'+actRows()+'</div></div>'+
+  (need?'<div class="g2 sg">':'<div class="g2">'+kerja)+
     '<div class="card"><div class="ch"><h3>'+I('map')+'Live Operations</h3><a class="btn" href="#radar">'+I('ext')+'Radar penuh</a></div><div class="cb"><div id="map"></div><div class="ministat"><div><b>'+NUM(k.ridersOnline)+'</b><span>Rider online</span></div><div><b>'+NUM(k.active)+'</b><span>Dalam perjalanan</span></div><div><b>'+NUM(k.waiting)+'</b><span>Menunggu dispatch</span></div></div></div></div></div>'+
   '<div class="g2"><div class="card"><div class="ch"><h3>'+I('chart')+'Tempahan & pendapatan</h3><div class="seg" id="rg"><button type="button" data-r="7"'+(range===7?' class="on"':'')+'>7 hari</button><button type="button" data-r="30"'+(range===30?' class="on"':'')+'>30 hari</button></div></div><div class="cb"><div class="lg"><span><i style="background:'+C().navy+'"></i>Penghantaran</span><span><i style="background:'+C().y+'"></i>Kedai</span></div><div id="c1"></div><div class="lg" style="margin-top:6px"><span><i style="background:'+C().ok+'"></i>Pendapatan MYRIDERKU</span></div><div id="c2"></div></div></div>'+
     '<div class="card"><div class="ch"><h3>'+I('activity')+'Aktiviti terkini</h3><a class="btn" href="#aktiviti">Semua</a></div><div class="cb">'+feed(D.recent,9)+'</div></div></div>'+
