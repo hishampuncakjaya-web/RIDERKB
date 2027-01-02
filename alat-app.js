@@ -50,7 +50,7 @@
   var mati = false; try { var ff = JSON.parse(sessionStorage.getItem('mrk_ff') || 'null'); mati = !!(ff && ff.f && ff.f.videoKilat === false); } catch (_) {}
   if (mati) $('#dVideo').hidden = true;
   var peranan = /^(rider|vendor)$/.test(R) ? R : 'customer';
-  function muatVideo() { return sedia = sedia || skrip('mrk-copy.js?v=10').then(function () { return Promise.all([skrip('qrcode.js?v=1').catch(function () {}), skrip('mrk-vidkilat.js?v=12'), skrip('mrk-vidfix.js?v=1').catch(function () {}), skrip('mrk-skrip.js?v=' + d.body.dataset.sk)]); }).catch(function (e) { sedia = null; throw e; }); }
+  function muatVideo() { return sedia = sedia || skrip('mrk-copy.js?v=10').then(function () { return Promise.all([skrip('qrcode.js?v=1').catch(function () {}), skrip('mrk-vidkilat.js?v=13'), skrip('mrk-vidfix.js?v=1').catch(function () {}), skrip('mrk-skrip.js?v=' + d.body.dataset.sk)]); }).catch(function (e) { sedia = null; throw e; }); }
   g.MRKAlatVideo = function (o) { return muatVideo().then(function () { o.role = peranan; g.MRKVidKilat.open(o); }); };   // dipakai Studio: gambar cerita → video siap
   kumpulanTekan('#vdK', function (v, b) { b.disabled = true; muatVideo().then(function () { b.disabled = false; if (v === 'skrip') g.MRKSkrip.open({ role: peranan, kat: R === 'affiliate' || R === 'pasar' ? R : undefined }); else g.MRKVidKilat.open({ role: peranan }); }).catch(function () { b.disabled = false; $('#vdE').textContent = 'Alat video belum dapat dibuka. Semak internet dan cuba sekali lagi ya 🤍'; }); });
   var k = location.hash && $(location.hash); if (k && k.tagName === 'DETAILS') k.open = true;

@@ -138,6 +138,7 @@
     });
   }
 
+  function potong4(im) { var w = im.naturalWidth / 2, h = im.naturalHeight / 2, t = .025, z = Math.min(1, 1280 / Math.max(w, h)); return [0, 1, 2, 3].map(function (n) { var k = d.createElement('canvas'); k.width = Math.round(w * (1 - 2 * t) * z); k.height = Math.round(h * (1 - 2 * t) * z); k.getContext('2d').drawImage(im, (n % 2 + t) * w, ((n > 1 ? 1 : 0) + t) * h, w * (1 - 2 * t), h * (1 - 2 * t), 0, 0, k.width, k.height); return { im: k, u: k.toDataURL('image/jpeg', .7) }; }); }
   function open(o0) {
     o0 = o0 || {}; var role = DEF[o0.role] ? o0.role : 'customer', df = DEF[role];
     if (!d.getElementById('vkCss')) { var s = d.createElement('style'); s.id = 'vkCss'; s.textContent = CSS; d.head.appendChild(s); }
@@ -145,7 +146,7 @@
     var ov = d.createElement('div'); ov.className = 'vk-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = '<div class="vk-s"><div class="vk-h"><b>🎞️ Video Kilat</b><button type="button" class="vk-x" aria-label="Tutup">✕</button></div>'
       + '<p class="vk-p">Siap dalam beberapa saat — terus kongsi ke WhatsApp Status, TikTok atau Reels. Percuma, dijana dalam telefon anda.</p>'
-      + '<label class="vk-l">1. Gambar (pilihan, sehingga 5)</label><div class="vk-ph" id="vkPh"></div><input type="file" id="vkF" accept="image/*" multiple hidden>'
+      + '<label class="vk-l">1. Gambar (pilihan, sehingga 5)</label><div class="vk-ph" id="vkPh"></div><button type="button" class="vk-x" id="vkPt" hidden style="width:100%;height:auto;min-height:48px;padding:8px 14px;margin-top:8px;font-weight:800;font-size:14px">▦ Gambar ada 4 panel? Pisahkan jadi 4 babak</button><input type="file" id="vkF" accept="image/*" multiple hidden>'
       + '<label class="vk-l">2. Format</label><div class="vk-ch" id="vkAr"><button type="button" data-v="916" class="on">📱 9:16 Status/Reels</button><button type="button" data-v="169">🖥️ 16:9 Facebook</button></div>'
       + (drama ? '<div id="vkDr"><label class="vk-l">💬 Ayat setiap babak (boleh diubah)</label>' + [0, 1, 2, 3].map(function (i) { return '<input class="vk-in" id="vkD' + i + '" maxlength="90" style="margin-bottom:6px" aria-label="Ayat babak ' + (i + 1) + '" placeholder="Babak ' + (i + 1) + ' (boleh kosong)" value="' + esc(drama[i] || '') + '">'; }).join('') + '</div>' : '')
       + '<label class="vk-l">3. Durasi</label><div class="vk-ch" id="vkDu"><button type="button" data-v="5">5s</button><button type="button" data-v="8">8s</button><button type="button" data-v="10" class="on">10s</button><button type="button" data-v="15">15s</button><button type="button" data-v="20">20s</button></div>'
@@ -167,8 +168,10 @@
     if ($('vkRn')) $('vkRn').onclick = auto;
     var modeUi = function () { var bb = st.mode !== 'ringkas'; $('vkBb').style.display = bb ? '' : 'none'; $('vkRk').style.display = bb ? 'none' : ''; $('vkCr').style.display = st.mode === 'cerita' ? '' : 'none'; };
     modeUi(); if (drama) $('vkBb').style.display = $('vkRk').style.display = 'none';
-    var drawPh = function () { var h = ''; for (var i = 0; i < 5; i++) { var im = st.imgs[i]; h += im ? '<div class="on" data-i="' + i + '" style="background-image:url(' + im.u + ')"><i>✕</i></div>' : '<div data-add="1">' + (i === st.imgs.length ? '＋' : '') + '</div>'; } $('vkPh').innerHTML = h; };
-    drawPh();
+    var drawPh = function () { var h = ''; for (var i = 0; i < 5; i++) { var im = st.imgs[i]; h += im ? '<div class="on" data-i="' + i + '" style="background-image:url(' + im.u + ')"><i>✕</i></div>' : '<div data-add="1">' + (i === st.imgs.length ? '＋' : '') + '</div>'; } $('vkPh').innerHTML = h; $('vkPt').style.display = !drama && st.imgs.length === 1 ? '' : 'none'; };
+    $('vkPt').hidden = false; drawPh();
+    /* ▦ Papan cerita 2x2 (cth. daripada Gemini): dipotong kepada 4, kemudian dibuka semula sebagai drama dengan satu ayat bagi setiap babak */
+    $('vkPt').onclick = function () { var P; try { P = potong4(st.imgs[0].im); } catch (e) { return msg('Gambar ini belum dapat dipisahkan. Cuba pilih dari galeri ya 🤍'); } var o = {}; for (var k in o0) o[k] = o0[k]; o.cerita = ['', '', '', '']; o.imgs = P; o.imgUrl = null; o.autoGo = false; close(); open(o); };
     if (o0.imgUrl) { var im0 = new Image(); im0.crossOrigin = 'anonymous'; im0.onload = function () { st.imgs.unshift({ im: im0, u: o0.imgUrl }); drawPh(); }; im0.src = o0.imgUrl; }   // gambar produk dipilih (Cloudinary, CORS)
     $('vkPh').onclick = function (e) { var t = e.target.closest('[data-i]'); if (t) { var k = +t.getAttribute('data-i'); if (/^blob:/.test(st.imgs[k].u)) URL.revokeObjectURL(st.imgs[k].u); st.imgs.splice(k, 1); drawPh(); return; } if (st.imgs.length < 5) $('vkF').click(); };
     $('vkF').onchange = function () { var fs = [].slice.call(this.files || [], 0, 5 - st.imgs.length); this.value = ''; Promise.all(fs.map(loadImg)).then(function (a) { a.forEach(function (r) { if (r) st.imgs.push(r); }); drawPh(); }); };
