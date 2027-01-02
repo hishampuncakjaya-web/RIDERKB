@@ -33,3 +33,9 @@ Undur: keluarkan folder daripada senarai dalam `build-hosting.mjs`, atau jalanka
 - SOS kekal merah. Ambil = hijau, Hantar = terakota (peta, senarai, petunjuk, Rider OS).
 - Wallet = kad hutan bertepi emas; Rider OS = emas atas hutan. Log keluar dipindah ke penjuru atas supaya kerja utama naik.
 - Diuji dengan Firebase tiruan dan data contoh; bukan bukti STAGING atau LIVE.
+
+## Modul 3 — app Vendor (v96-604)
+- Folder aktif: `ZAMRUD = ['c','r','v']`. Undur: buang `'v'` dan deploy semula.
+- Bar bawah hutan, jualan hari ini beremas, graf zamrud, mod gelap hijau, butang menu sebaris pada telefon kecil.
+- Laporan Kedai: ralat teknikal diganti ayat mesra + "Cuba lagi" (`mrk-kedaipro.js`).
+- Diuji dengan Firebase tiruan dan data contoh; bukan bukti STAGING atau LIVE.

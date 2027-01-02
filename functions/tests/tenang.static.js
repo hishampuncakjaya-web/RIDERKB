@@ -13,9 +13,11 @@ import('file://' + path.join(R, '.github/deploy/tenang.mjs')).then(({ warna, tuk
   let rosak = 0; for (const f of fs.readdirSync(R).filter((x) => x.endsWith('.js'))) { try { new (require('vm').Script)(warna(baca(f), f)); } catch (e) { rosak++; console.log(f, e.message); } } ok('semua skrip masih sah', !rosak);
   ok('gaya zamrud disuntik sekali, paling akhir', c.split('mrk-zamrud.css').length === 2 && c.indexOf('mrk-zamrud.css') > c.indexOf('mrk-fon.css') && !warna(baca('admin.html'), 'admin.html').includes('mrk-zamrud.css'));
 const B = baca('.github/deploy/build-hosting.mjs'), r = warna(baca('rider.html'), 'rider.html'), o = warna(baca('rider-os.css'), 'rider-os.css'), oj = warna(baca('rider-os.js'), 'rider-os.js');
-  ok('hanya app yang diluluskan (Pelanggan, Rider)', /const ZAMRUD = \['c', 'r'\]/.test(B));
+  ok('hanya app yang diluluskan (Pelanggan, Rider, Vendor)', /const ZAMRUD = \['c', 'r', 'v'\]/.test(B));
   ok('Rider: tema disuntik, SOS kekal merah', r.includes('mrk-zamrud.css') && warna(baca('mrk-rider-nav.js'), 'mrk-rider-nav.js').includes('background:#D92D20'));
   ok('Rider OS: tiada merah lama, tulisan emas jelas', !/#(D3122A|4A0B13)|211,18,42/i.test(o + oj) && /#rosTabs button\.on\{color:#E7C069\}/.test(o));
   ok('Rider OS: titik Ambil dan Hantar berbeza', /#40D97A"><\/i><div><b>AMBIL/.test(oj) && /#E58A5F"><\/i><div><b>HANTAR/.test(oj));
+  const v = warna(baca('vendor.html'), 'vendor.html'), v2 = warna(baca('vendor-2026.css'), 'vendor-2026.css');
+  ok('Vendor: tema disuntik, merah lama tiada', v.includes('mrk-zamrud.css') && !/#(D3122A|4A0B13)/i.test(v + v2));
   process.exit(G ? 1 : 0);
 });

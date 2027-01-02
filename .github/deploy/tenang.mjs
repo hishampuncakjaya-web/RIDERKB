@@ -3,7 +3,7 @@
    Rupa komponen (kad, butang, kepala) ditetapkan dalam SATU fail: mrk-zamrud.css.
    KEKAL merah: ralat, SOS, batal (makna), logo/gambar, serta kad & poster kongsi (identiti rasmi). */
 import fs from 'node:fs'; import path from 'node:path';
-export const VERSI = 'z2';
+export const VERSI = 'z3';
 /* Poster, kad dan kod QR kongsi: identiti rasmi dikekalkan. */
 const KEKAL_FAIL = /^(mrk-kad|mrk-kadqr|mrk-studio|mrk-studio-media|mrk-vidkilat|mrk-gambar|promo-kedai|qrcode|admin.*)\.(js|html|css)$/;
 /* Merah bermakna "ralat / bahaya" dan merah jambu hati: tidak ditukar. */
@@ -33,7 +33,7 @@ function warnaBlok(t) {
 const OS = { '13233F': '0B3527', D3122A: 'E7C069', '4A0B13': '0A3B2A', '06112A': '06281D', '12244C': '0E4A35', '14264F': '0E4A35', '08132E': '082E21', '13213C': '0A3B2A', '0D1B2E': '082E21', '2A3150': '1D4A39', '39415A': '2C5A49', FF2A2A: '12895C', A30000: '07543A', FF4B4B: '12895C', '8D0000': '07543A', '2A0606': '0A3B2A', '120412': '06281D', FFB3B3: 'F8E3AE', FF8A8A: 'F8E3AE', FF9A9A: 'F8E3AE', FF3B3B: 'E7C069', '2A1018': '082E21' };
 const os = (t) => t.replace(/#D3122A("><\/i><div><b>AMBIL)/g, '#40D97A$1').replace(/#D3122A("><\/i><div><b>HANTAR)/g, '#E58A5F$1').replace(/rgba\(74,11,19/g, 'rgba(10,59,42').replace(/rgba\(6,10,25/g, 'rgba(4,24,17').replace(/#aab4cc/gi, '#CFE3D9').replace(/#([0-9a-fA-F]{6})\b/g, (m, x) => OS[x.toUpperCase()] ? '#' + OS[x.toUpperCase()] : m).replace(/rgba\(211,\s*18,\s*42/g, 'rgba(231,192,105').replace(/#600\b/g, '#8A5A0B')
   .replace(/\{[^{}]*background:(?:#E7C069|linear-gradient\([^)]*#E7C069\))[^{}]*\}/g, (b) => b.replace(/([;{]color:)#fff\b/, '$1#1E1403'));
-const GAYA = '<link rel="stylesheet" href="mrk-zamrud.css?v=2">';
+const GAYA = '<link rel="stylesheet" href="mrk-zamrud.css?v=3">';
 /** Tukar warna dalam teks satu fail. Peraturan CSS dengan pemilih ralat/SOS dilangkau. */
 export function warna(t, fail = '') {
   const n = path.basename(fail);

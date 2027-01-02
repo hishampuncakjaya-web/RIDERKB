@@ -57,7 +57,7 @@
         h+='</div>';
       }
       box.innerHTML=h; wire(P);
-    }catch(e){ box.innerHTML=/belum diaktifkan/i.test(e.message||'')?'':'<div class="card kp-er">'+esc(e.message)+'</div>'; }
+    }catch(e){ box.innerHTML=/belum diaktifkan/i.test(e.message||'')?'':'<div class="card">'+(e instanceof TypeError?'Nak tengok prestasi kedai? Laporan belum sempat dimuat, bukan salah anda 🤍 Jualan anda selamat.':esc(e.message))+'<br><button type="button" class="btn sm gry" data-ul style="margin-top:8px">Cuba lagi</button></div>'; var u=box.querySelector('[data-ul]'); if(u) u.onclick=function(){ u.disabled=true; paint(); }; }
   }
   function wire(P){
     var sel=null, d=box.querySelector('#kpD'); if(d) d.onchange=function(){ S.days=+d.value; paint(); };
