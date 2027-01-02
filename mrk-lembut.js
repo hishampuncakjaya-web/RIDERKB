@@ -461,6 +461,19 @@
     }).observe(d.body, { childList: true, subtree: true, characterData: true });
   }
   if (d.body) mula(); else d.addEventListener('DOMContentLoaded', mula);
+  /* 📶 Internet lemah: enjin app gagal dimuat → jangan biarkan "Memuatkan…" selama-lamanya. Beri ayat mesra dan butang Cuba lagi. */
+  function tersangkut() {
+    if (g.firebase || !d.querySelector('script[src*="firebasejs"]') || d.getElementById('mrkSangkut')) return;
+    var w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, null), n, L = [];
+    while ((n = w.nextNode())) { var e = n.parentElement; if (/^\s*(Memuat|Loading)/.test(n.nodeValue) && e && !/^(SCRIPT|STYLE|OPTION|BUTTON)$/.test(e.tagName) && e.childNodes.length === 1 && e.offsetWidth > 180) L.push(e); }
+    if (!L.length) return;
+    var o = kisah('Failed to fetch', 'net'), b = d.createElement('button');
+    L[0].textContent = o.h + (/[.!?]$/.test(o.h) ? ' ' : '. ') + (EN ? 'This page hasn’t finished loading. It happens to all of us 🤍 Check your data or Wi-Fi, then try again.' : 'Halaman ini belum sempat dimuat. Semua orang pernah mengalaminya 🤍 Semak data atau Wi-Fi, kemudian cuba lagi ya.');
+    b.id = 'mrkSangkut'; b.type = 'button'; b.textContent = EN ? 'Try again' : 'Cuba lagi'; b.onclick = function () { b.disabled = true; location.reload(); };
+    b.style.cssText = 'display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:12px 0 0;border:0;border-radius:14px;background:#C8102E;color:#fff;font:800 15px Inter,system-ui,sans-serif;cursor:pointer';
+    L[0].appendChild(b); L.slice(1).forEach(function (e) { e.textContent = EN ? 'Not loaded yet' : 'Belum dimuat'; });
+  }
+  if (d.readyState === 'complete') setTimeout(tersangkut, 400); else g.addEventListener('load', function () { setTimeout(tersangkut, 400); });
   g.MRKLembut = { lembut: lembut, pick: pick, jenis: jenis, kisah: kisah, ayat: ayat, RALAT: RALAT, RALAT_EN: RALAT_EN, jaya: jaya, kisahJaya: kisahJaya, JAYA: JAYA, JAYA_EN: JAYA_EN, jenisKosong: jenisKosong, KOSONG: KOSONG, KOSONG_EN: KOSONG_EN, KOSONG_ADM: KOSONG_ADM, jenisAdmin: jenisAdmin, BORANG: BORANG, AJAK: AJAK };
 })(window, document);
 

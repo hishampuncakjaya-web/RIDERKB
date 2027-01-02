@@ -33,5 +33,13 @@ html body .at-hd:has(.mrk-nv){display:grid;grid-template-columns:44px 1fr;column
 /* ‹ Semua kedai / ‹ Ubah pesanan di dalam halaman Kedai */
 html body button#bk.btn.gry.sm{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px!important;border:1px solid #EAD9D5!important;background:#fff!important;color:#8B0F1E!important;font-weight:800;box-shadow:0 2px 8px rgba(74,11,19,.08)!important;touch-action:manipulation;transition:transform .12s ease}
 html body button#bk.btn.gry.sm:active{transform:scale(.95)}
+/* 👍 Mudah ditekan dengan ibu jari: kawasan sentuh ±44px, rupa kekal */
+.mrk-hp-x::after{content:"";position:absolute;inset:-7px}
+html body .mrk-hp-h{padding:11px 0;margin:-11px 0}html body .mrk-hp details[open]>.mrk-hp-h{margin-bottom:-6px}
+html body:not(#_x):not(#_w) header.hd:not(#_y):not(#_z) .hbtn{height:40px!important;min-height:40px!important}
+html body .at-tabs button{min-height:42px}html body.pg-komuniti .nav button{min-width:56px;min-height:46px;justify-content:center;touch-action:manipulation}
+html body #akn .ak-ed{min-height:44px}
+html body .ft-cols a{display:flex;align-items:center;min-height:38px}
+html body .lang-sw{min-height:38px}
 /* Pertukaran halaman lembut, dibuat oleh pelayar sendiri (telefon lama: tiada kesan) */
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}}
