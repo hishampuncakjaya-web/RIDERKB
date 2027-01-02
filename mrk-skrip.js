@@ -340,7 +340,9 @@
       if (bukanKita($('skN').value)) { $('skM').textContent = 'Alat ini khas untuk promosi di MYRIDERKU 🤍 Tulis nama produk atau kedai anda sendiri ya.'; $('skN').focus(); return; }
       $('skM').textContent = '';
       urlP.then(function (u0) { var u = st.url || u0;
-        res = build({ lang: st.lang, kat: st.kat, gaya: st.gaya, watak: st.watak, cara: st.cara, log: st.log, dur: st.dur, nama: $('skN').value, shop: st.shop, role: role, gambar: st.gambar, url: u });
+        var opsB = { lang: st.lang, kat: st.kat, gaya: st.gaya, watak: st.watak, cara: st.cara, log: st.log, dur: st.dur, nama: $('skN').value, shop: st.shop, role: role, gambar: st.gambar, url: u }, dulu = res && res.dlg.join(), cubaB = 0;
+        do res = build(opsB); while (dulu === res.dlg.join() && cubaB++ < 25);   // 🎲 mesti beri cerita berbeza
+        if (dulu === res.dlg.join()) $('skM').textContent = 'Pilihan ini ada satu cerita sahaja. Cuba 🎲 Rawak atau topik lain ya 🤍';
 
         /* 📤 Kongsi ke media sosial pengguna — pautan MYRIDERKU mereka sendiri disertakan. TikTok/Instagram/Threads tiada pautan kongsi web untuk video: kapsyen disalin dahulu, kemudian app dibuka. */
         var su = encodeURIComponent(u || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')), stx = encodeURIComponent(res.kap);
