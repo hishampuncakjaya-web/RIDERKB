@@ -39,3 +39,8 @@ Undur: keluarkan folder daripada senarai dalam `build-hosting.mjs`, atau jalanka
 - Bar bawah hutan, jualan hari ini beremas, graf zamrud, mod gelap hijau, butang menu sebaris pada telefon kecil.
 - Laporan Kedai: ralat teknikal diganti ayat mesra + "Cuba lagi" (`mrk-kedaipro.js`).
 - Diuji dengan Firebase tiruan dan data contoh; bukan bukti STAGING atau LIVE.
+
+## Modul 4 — Komuniti & Affiliate (Pembimbing) (v96-605)
+- Halaman dikongsi dalam c/, r/, v/. Nombor loceng emas, butang kedua (`.btn.o`) putih, undian pudina, Liga hutan + emas.
+- Affiliate: penerangan panjang masuk laci; ayat tanpa janji pendapatan; butang susun produk menunjukkan pilihan sebenar; tiada lebihan pada 360px.
+- Tiada perubahan pada formula ganjaran, komisen atau kelulusan. Diuji dengan data contoh sahaja.

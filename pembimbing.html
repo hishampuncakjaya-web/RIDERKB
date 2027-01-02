@@ -66,6 +66,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 #qrM .bx{background:#fff;border-radius:22px;padding:20px;max-width:340px;width:100%;text-align:center}
 #qrM img.q{width:240px;height:240px;image-rendering:pixelated;margin:10px auto;display:block}
 .vbx#vbx{margin:14px 14px 0;border-radius:20px}.vbx{background:linear-gradient(135deg,#FFF7ED,#FFE4E6);border:1px solid #FBCFE8}.vbx .vh{font-weight:900;font-size:19px;color:#7A1020}.vbx .vp{margin:6px 0 8px;font-size:14px}.vbx .vl{margin:0 0 10px;padding-left:18px;font-size:13.5px;line-height:1.5}.vbx .vl li{margin-bottom:6px}.vbx .vs{background:#fff;border-radius:12px;padding:10px;font-size:13.5px;margin-bottom:10px}.vbx .vs b{color:#7A1020}
+.vbx .vd{margin-top:10px;font-size:13.5px}.vbx .vd summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.vbx .vd p{margin:0 0 8px}.vbx .btns{grid-template-columns:1fr}.vbx .vd summary:after{content:"›";margin-left:auto;font-size:22px;transform:rotate(90deg)}.vbx .vd[open] summary:after{transform:rotate(-90deg)}#lgGo .btns{grid-template-columns:1fr 1fr}.btns>.btn{min-width:0;white-space:normal!important;line-height:1.25}#ppList .l>span{display:block}
 .nudge{position:fixed;left:12px;right:12px;bottom:16px;z-index:60;background:#1F0A0E;color:#fff;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px}.nudge .btns{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}.nudge .x{float:right;background:none;border:0;color:#fff;font-size:18px}
 </style>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -76,22 +77,24 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 <script defer src="mrk-nav.js?v=1"></script>
 </head><body data-percaya-ft class="pg-pembimbing">
 <div class="wrap">
-<header class="hero"><nav class="mrk-nv" aria-label="Navigasi"><a class="nv nv-b" id="back" href="customer.html" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a><a class="nv nv-h" href="customer.html" aria-label="Utama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7M6.2 9.8V19h11.6V9.8M10 19v-4.6h4V19"/></svg></a></nav><h1>MYRIDERKU Affiliate</h1><p id="intro">Kongsi MYRIDERKU dengan kawan dan kedai kegemaran anda.</p><span class="tag">Bina rangkaian. Jana pendapatan. Berkembang bersama.</span></header>
+<header class="hero"><nav class="mrk-nv" aria-label="Navigasi"><a class="nv nv-b" id="back" href="customer.html" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a><a class="nv nv-h" href="customer.html" aria-label="Utama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7M6.2 9.8V19h11.6V9.8M10 19v-4.6h4V19"/></svg></a></nav><h1>MYRIDERKU Affiliate</h1><p id="intro">Kongsi MYRIDERKU dengan kawan dan kedai kegemaran anda.</p><span class="tag">Bina rangkaian. Bantu jiran. Berkembang bersama.</span></header>
 <div class="how" aria-label="Cara ia berfungsi">
   <div><span class="n">1</span><b>Kongsi</b><small>Hantar pautan atau tunjuk kod QR anda</small></div>
   <div><span class="n">2</span><b>Rakan daftar</b><small>Kod anda direkod bila mereka log masuk</small></div>
   <div><span class="n">3</span><b>Ganjaran</b><small>Dikira sistem, dibayar selepas semakan Pasukan Pengesahan</small></div>
 </div>
 <div class="card vbx" id="vbx">
-  <div class="vh">💸 Telefon anda boleh jadi sumber pendapatan</div>
-  <div class="vp">Setiap hari kawan-kawan anda <b>tetap</b> pesan makanan & barang — tapi duitnya pergi ke orang lain. <b>Kenapa bukan anda?</b></div>
-  <ul class="vl">
-    <li>🔁 <b>Ganjaran berulang, bukan sekali</b> — setiap kali rakan yang daftar melalui pautan anda membuat pesanan, anda dapat ganjaran. Kongsi sekali, terima berkali-kali.</li>
-    <li>🏪 <b>Promosi kedai = tolong orang kampung</b> — kedai dapat pelanggan, kawan dapat makanan dihantar, pelanggan baharu itu direkod untuk anda.</li>
-    <li>🛡️ <b>Telus</b> — setiap klik, pendaftaran & pesanan dikira daripada data sebenar dan boleh disemak di tab Ganjaran.</li>
-  </ul>
+  <div class="vh">Kenal kedai sedap yang masih sepi?</div>
+  <div class="vp">Satu pautan daripada anda boleh bantu mereka dikenali 🤍</div>
   <div class="vs" id="vSt">Memuatkan prestasi anda…</div>
-  <div class="btns"><button class="btn" type="button" id="vGo">📲 Kongsi sekarang — ambil 10 saat</button></div>
+  <div class="btns"><button class="btn" type="button" id="vGo">📲 Kongsi pautan saya</button></div>
+  <details class="vd"><summary>Macam mana ia membantu saya dan jiran?</summary>
+    <p>Ramai peniaga kecil pandai memasak, tetapi tiada masa untuk promosi. Jika tiada siapa tahu, kedai boleh terlepas pelanggan. Kita semua ada kedai kegemaran begitu 🤍</p>
+    <ul class="vl">
+      <li>🏪 <b>Bantu kedai tempatan:</b> kedai mendapat peluang pelanggan baharu, kawan mendapat pilihan yang dekat.</li>
+      <li>🔁 <b>Ganjaran untuk pesanan yang layak:</b> direkod apabila rakan yang mendaftar melalui pautan anda memesan, kemudian disemak oleh Pasukan Pengesahan.</li>
+      <li>🛡️ <b>Telus:</b> klik, pendaftaran dan pesanan dikira daripada data sebenar. Semak bila-bila masa di tab Ganjaran.</li>
+    </ul></details>
 </div>
 <nav class="tabs" id="tabs" role="tablist">
   <button type="button" data-t="liga" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Liga</button>
@@ -164,7 +167,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   <section id="p-produk" class="hide">
     <div class="card"><div class="h2">Promosi produk, dapat komisen</div>
       <div class="mut">Kedai memilih produk dan menetapkan komisen sendiri. Kongsi pautan produk; bila pembeli membeli melalui pautan anda dan pesanan selesai, komisen direkod untuk anda (disemak oleh Pasukan Pengesahan). Harga pembeli tidak berubah.</div>
-      <input class="srch" id="ppQ" type="search" placeholder="Cari produk atau kedai" autocomplete="off" aria-label="Cari produk"><div id="ppSort" style="display:flex;gap:6px;overflow-x:auto;margin:8px 0 4px"><button type="button" class="btn sm" data-pso="earn">💰 Komisen tertinggi</button><button type="button" class="btn sm" data-pso="near" style="background:#64748b">📍 Terdekat</button><button type="button" class="btn sm" data-pso="open" style="background:#64748b">🟢 Buka sekarang</button></div><div class="mut" id="ppSM" style="font-size:12px;min-height:14px"></div>
+      <input class="srch" id="ppQ" type="search" placeholder="Cari produk atau kedai" autocomplete="off" aria-label="Cari produk"><div id="ppSort" style="display:flex;gap:6px;overflow-x:auto;margin:8px 0 4px"><button type="button" class="btn sm" data-pso="earn">💰 Komisen tertinggi</button><button type="button" class="btn sm gry" data-pso="near">📍 Terdekat</button><button type="button" class="btn sm gry" data-pso="open">🟢 Buka sekarang</button></div><div class="mut" id="ppSM" style="font-size:12px;min-height:14px"></div>
       <div id="ppList" style="margin-top:8px"><div class="mut">Memuatkan produk…</div></div></div>
   </section>
 
@@ -262,7 +265,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   var PSO='earn', MYLL=null;
   function kmTo(x){ if(!MYLL||x.lat==null) return null; var R=6371,dLa=(x.lat-MYLL[0])*Math.PI/180,dLo=(x.lng-MYLL[1])*Math.PI/180,a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(MYLL[0]*Math.PI/180)*Math.cos(x.lat*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2); return 2*R*Math.asin(Math.sqrt(a)); }
   $('ppSort').onclick=function(e){ var b=e.target.closest('[data-pso]'); if(!b) return; var k=b.getAttribute('data-pso');
-    var set=function(){ PSO=k; [].forEach.call($('ppSort').querySelectorAll('[data-pso]'),function(y){ y.style.background=y.getAttribute('data-pso')===PSO?'':'#64748b'; }); drawProds(); };
+    var set=function(){ PSO=k; [].forEach.call($('ppSort').querySelectorAll('[data-pso]'),function(y){ y.classList.toggle('gry',y.getAttribute('data-pso')!==PSO); }); drawProds(); };
     if(k==='near'&&!MYLL){ if(!navigator.geolocation){ $('ppSM').textContent='Lokasi tidak disokong pada peranti ini.'; return; } $('ppSM').textContent='📍 Mendapatkan lokasi anda…';
       navigator.geolocation.getCurrentPosition(function(p){ MYLL=[p.coords.latitude,p.coords.longitude]; $('ppSM').textContent=''; set(); },function(){ $('ppSM').textContent='Lokasi tidak dibenarkan. Benarkan lokasi untuk lihat produk terdekat.'; },{enableHighAccuracy:false,timeout:10000,maximumAge:300000}); return; }
     set(); };

@@ -33,9 +33,9 @@ html body:not(#_z):not(#_y):not(#_x) .rkt a.on *{color:#fff!important}
 html body:not(#_z):not(#_y):not(#_x) .rkt .off{opacity:.62}
 
 /* ---------- Butang ---------- */
-html body:not(#_z):not(#_y):not(#_x):not(.role-admin) :is(.btn:not(.gry):not(.blu):not(.back):not(.wa):not(.red):not(.out),.btn.grn,button.primary,.next,.cta){background:var(--z-btn)!important;color:#fff!important;border:1.5px solid var(--z-g2)!important;box-shadow:0 8px 18px rgba(11,107,71,.24)!important}
+html body:not(#_z):not(#_y):not(#_x):not(.role-admin) :is(.btn:not(.gry):not(.blu):not(.back):not(.wa):not(.red):not(.out):not(.o),.btn.grn,button.primary,.next,.cta){background:var(--z-btn)!important;color:#fff!important;border:1.5px solid var(--z-g2)!important;box-shadow:0 8px 18px rgba(11,107,71,.24)!important}
 html body:not(#_z):not(#_y):not(#_x) .btn:disabled{opacity:.55;box-shadow:none!important}
-html body:not(#_z):not(#_y):not(#_x):not(.role-admin) :is(.btn.back,.btn.gry){background:var(--z-k)!important;color:var(--z-e)!important;border:1.5px solid var(--z-l)!important;box-shadow:0 2px 6px rgba(6,40,29,.06)!important}
+html body:not(#_z):not(#_y):not(#_x):not(.role-admin) :is(.btn.back,.btn.gry,.btn.o){background:var(--z-k)!important;color:var(--z-e)!important;border:1.5px solid var(--z-l)!important;box-shadow:0 2px 6px rgba(6,40,29,.06)!important}
 
 /* ---------- Laman utama Pelanggan ---------- */
 html body:not(#_z) a#mrAtas{background:var(--z-btn)!important;border:1.5px solid var(--z-g2);box-shadow:0 8px 20px rgba(11,107,71,.26)!important}
@@ -97,3 +97,19 @@ html:not([data-theme=dark]) body:not(#_z):not(#_y):not(#_x).role-vendor .v26-sum
 html[data-theme="dark"] body.role-vendor:not(#_z):not(#_y){--p:#12895C;--p2:#2EB27E;--bg:#071A13;--sf:#0D281E;--sf2:#113226;--bd:#1F4536;--bd2:#2C5A49;--sb:#133528;--sb2:#184131;--navbg:rgba(9,32,24,.96);--int:#8FE0BC;--inb:#0F3527;background:#071A13!important}
 html[data-theme="dark"]:has(body.role-vendor):not(#_z){background:#071A13!important}
 @media (max-width:389px){html body:not(#_z):not(#_y).role-vendor .v26-mi .acts{flex-wrap:nowrap;gap:5px!important}html body:not(#_z):not(#_y):not(#_x).role-vendor .v26-mi .acts .btn.sm{padding-left:8px!important;padding-right:8px!important;font-size:12.5px!important;white-space:nowrap}}
+
+/* ---------- Komuniti & Affiliate (modul 4) ---------- */
+html body:not(#_z):not(#_y).pg-komuniti :is(#bellN,#navN){background:var(--z-g2)!important;color:#1E1403!important}
+html body:not(#_z):not(#_y).pg-komuniti .cabB{border:1.5px solid var(--z-g2)!important}
+html body:not(#_z):not(#_y).pg-komuniti .cabB>span:first-child,html body:not(#_z):not(#_y).pg-komuniti .cabB>span:first-child *{color:var(--z-g2)!important}
+html body:not(#_z):not(#_y).pg-komuniti .poll button{color:var(--z-t)!important;opacity:1}
+html body:not(#_z):not(#_y).pg-komuniti .poll button i{background:#D9EFE3}
+html body:not(#_z):not(#_y).pg-komuniti .poll button.my{border:1.5px solid var(--z-e)}
+html body:not(#_z):not(#_y).pg-komuniti .ni .ic{background:var(--z-m)}
+html body:not(#_z):not(#_y).pg-komuniti .post .hd .mut{color:#5F7168!important}
+html body:not(#_z):not(#_y).pg-pembimbing .vbx{background:linear-gradient(135deg,#fff,#FBF3DD)!important;border:1px solid #E7D3A0!important}
+html body:not(#_z):not(#_y).pg-pembimbing .vbx .vh{color:var(--z-f)}
+html body:not(#_z):not(#_y).pg-pembimbing .btn:not(.gry) :is(svg,i,span){color:inherit!important}
+html body:not(#_z):not(#_y):not(#_x).pg-pembimbing .card.lg-hero{background:linear-gradient(135deg,#0E4A35,#06281D)!important;border:1.5px solid var(--z-g2)!important}
+html body:not(#_z):not(#_y):not(#_x).pg-pembimbing .card.lg-hero .big{color:var(--z-g3)!important}
+html body:not(#_z):not(#_y).pg-pembimbing .lg-bar i{background:linear-gradient(90deg,#12895C,#E7C069)}

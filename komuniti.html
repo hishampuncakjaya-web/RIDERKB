@@ -116,7 +116,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
   <section id="v-ev" class="hide">
     <div class="notice"><b>Kegiatan Sosial MYRIDERKU</b> untuk gotong-royong, bantuan dan aktiviti kemasyarakatan. Penyertaan secara sukarela. <b>Tiada kutipan wang atau derma</b> melalui app.</div>
     <div class="card" style="margin-top:10px"><b>Anjurkan kegiatan</b>
-      <input type="text" id="eTitle" maxlength="80" placeholder="Tajuk (cth. Gotong-royong surau)" style="margin-top:8px">
+      <input type="text" id="eTitle" maxlength="80" placeholder="Tajuk (cth. Gotong-royong taman)" style="margin-top:8px">
       <textarea id="eDesc" maxlength="600" placeholder="Penerangan ringkas" style="margin-top:8px"></textarea>
       <input type="text" id="ePlace" maxlength="120" placeholder="Tempat" style="margin-top:8px">
       <div class="cmp-row" style="margin-top:8px"><select id="eArea" style="flex:1"></select><input type="datetime-local" id="eAt" style="flex:1"></div>
@@ -486,7 +486,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
 
   app.auth().onAuthStateChanged(function(u){
     if(!u){ $('msg').classList.remove('mut'); $('msg').style.textAlign='center'; $('msg').innerHTML='<div style="font-size:40px;line-height:1">🤝</div><div style="font:900 19px/1.3 system-ui,sans-serif;margin:8px 0 6px;color:#14213D">Jiran, peniaga & rider kawasan anda — semua di sini.</div>'
-      +'<div class="mut" style="line-height:1.55;text-align:left">Kedai baharu buka, gotong-royong surau, menu istimewa hari ini — semuanya tenggelam dalam group WhatsApp yang bertimbun. Bila tahu, dah terlepas. Kita semua pernah begitu.</div>'
+      +'<div class="mut" style="line-height:1.55;text-align:left">Kedai baharu buka, gotong-royong taman, menu istimewa hari ini — semuanya tenggelam dalam group WhatsApp yang bertimbun. Bila tahu, dah terlepas. Kita semua pernah begitu.</div>'
       +'<div style="margin:10px 0;padding:10px 12px;border-radius:14px;background:#F0FAF4;border:1px solid #CDEBD8;color:#14532D;font-size:14px;line-height:1.5;text-align:left">✅ Komuniti MYRIDERKU: ikuti kedai & rider kegemaran, sertai kegiatan setempat, undi & beri pendapat — percuma dan dimoderasi.</div>'
       +'<a class="btn full" href="'+(AS==='customer'?'customer.html':AS+'.html')+'">👉 Log masuk & sertai komuniti</a>'; return; }
     S('status').then(function(st){ ST=st;

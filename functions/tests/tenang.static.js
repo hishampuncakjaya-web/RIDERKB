@@ -19,5 +19,8 @@ const B = baca('.github/deploy/build-hosting.mjs'), r = warna(baca('rider.html')
   ok('Rider OS: titik Ambil dan Hantar berbeza', /#40D97A"><\/i><div><b>AMBIL/.test(oj) && /#E58A5F"><\/i><div><b>HANTAR/.test(oj));
   const v = warna(baca('vendor.html'), 'vendor.html'), v2 = warna(baca('vendor-2026.css'), 'vendor-2026.css');
   ok('Vendor: tema disuntik, merah lama tiada', v.includes('mrk-zamrud.css') && !/#(D3122A|4A0B13)/i.test(v + v2));
+  const km = baca('komuniti.html'), af = baca('pembimbing.html');
+  ok('Komuniti: tema disuntik, contoh neutral semua agama', warna(km, 'komuniti.html').includes('mrk-zamrud.css') && !/surau|masjid/i.test(km));
+  ok('Affiliate: tiada janji pendapatan pada kad ajakan, laci dan butang wujud', warna(af, 'pembimbing.html').includes('mrk-zamrud.css') && !/sumber pendapatan|Kenapa bukan anda|terima berkali-kali|Jana pendapatan/.test(af) && af.includes('id="vGo"') && af.includes('class="vd"'));
   process.exit(G ? 1 : 0);
 });
