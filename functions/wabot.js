@@ -22,8 +22,13 @@ const { hook: HK, kisah: KS, susun: SU, HAD: HADWA } = require('./ayatbot');   /
 const KAD = '(ic|i\\.?c\\.?|mykad|my kad|kad pengenalan|selfie|lesen( memandu)?)';
 const DOK = new RegExp('^(?!.*\\b(tertinggal|tinggal|hilang|ambilkan|pejabat|jpn|jpj|ke rumah|alamat)\\b)(?=.*\\b' + KAD + '\\b)(?=.*\\b(gambar|hantar|bagi|send|upload|muat ?naik|sini|sana|mana|macam ?mana|mcm ?mana|cara|perlu|semak|rider|daftar|ini|ni|saya|depan|belakang)\\b)', 'i');
 const DOK_JW = 'Untuk menjaga privasi BOSS, gambar MyKad, selfie, lesen dan maklumat bank dimuat naik di halaman rasmi MYRIDERKU sahaja, *bukan dalam chat ini* 🤍\n\nMuat naik di sini:\n👉 https://riderkb-fe7e1.web.app/pengesahan.html';
+const BANTU = {   // jawapan kedua apabila soalan sama diulang (fakta langkah sebenar dalam app)
+  rider: 'Temuduga Rider dibuat *dalam app*, bukan dalam chat ini. Jom ikut satu-satu 🤍\n\n1️⃣ Buka https://riderkb-fe7e1.web.app/rider.html\n2️⃣ Tekan *Daftar rider baru*\n3️⃣ Lengkapkan maklumat & pengesahan identiti\n4️⃣ Jawab Akademi Rider\n\nTersangkut di langkah mana? Balas nombornya sahaja.',
+  vendor: 'Pendaftaran kedai dibuat *dalam app*. Jom ikut satu-satu 🤍\n\n1️⃣ Buka https://riderkb-fe7e1.web.app/vendor.html\n2️⃣ Tekan *Daftar vendor baru*\n3️⃣ Lengkapkan maklumat kedai & tunggu semakan Admin\n\nTersangkut di langkah mana? Balas nombornya sahaja.'
+};
 const NIAT = [   // [corak, SOLUTION (fakta), tag, topik kisah]
   [DOK, DOK_JW, 'daftar', 'kyc'],
+  [/^(?!.*\b(hantar|ambil|ambik|kirim|pos)\b).*\b(ada|ade|join|masuk|sertai|link|pautan|nak)\b.{0,25}\b(group|grup|kumpulan)\b|\b(group|grup) (whatsapp|wasap|wassap|ws|telegram|rider|vendor)\b/i, 'Tempat berkumpul rasmi kami ialah *Komuniti MYRIDERKU* dalam app. Di situ Rider, peniaga & pelanggan boleh berkongsi cerita dan bertanya 😊\n\n👉 https://riderkb-fe7e1.web.app/komuniti.html\n\nNak jadi Rider atau buka kedai? Tulis *nak jadi rider* atau *nak buka kedai* di sini.', 'daftar', ''],
   [/\b(jadi|nak jadi|daftar|mohon|sertai|join|buka) (vendor|kedai|peniaga|seller|merchant)\b|\b(jual|niaga|berniaga) (dalam|di|kat|guna) (app|myriderku)\b|\bvendor\b/i, 'Pendaftaran Vendor dibuat terus dalam app Vendor MYRIDERKU. Admin akan menyemak & mengaktifkan kedai BOSS 😊\n\nTekan *Daftar vendor baru* & lengkapkan maklumat kedai:\n👉 https://riderkb-fe7e1.web.app/vendor.html', 'daftar', 'vendor'],
   [/\b(jadi|nak jadi|mohon|minta|cari|ada) (kerja|rider|runner|driver)\b|\b(daftar|join|sertai|jawatan|kekosongan|temuduga) ?(rider|runner)?\b|\bkerja (hantar|rider|runner)\b/i, 'Pendaftaran & temuduga Rider dibuat terus dalam app Rider MYRIDERKU. Lengkapkan maklumat & pengesahan identiti, kemudian ikuti Akademi Rider. Admin akan menyemak permohonan BOSS 😊\n\nTekan *Daftar rider baru*:\n👉 https://riderkb-fe7e1.web.app/rider.html', 'daftar', 'rider'],
   [/\b(waktu|masa) (operasi|kerja|bertugas)\b|\b(pukul|jam|bila|masih|dah|hari ini|hari ni)\b.{0,20}\b(buka|tutup|operasi)\b|\bbuka (tak|ke|lagi|pukul|jam|hari)\b/i, 'Kami beroperasi *{WAKTU}* setiap hari 😊', '', ''],
@@ -254,7 +259,13 @@ module.exports = (db, deps) => {
       if (n < 0 && s.ser && !mahu) { if (t - (s.nAt || 0) < 10 * 60e3) return; const r = await reply('✔ Mesej BOSS sudah dicatat. Admin akan membalas di sini secepat mungkin 🤍'); if (r && r.ok) { s.nAt = t; await ref.set(s); } return; }   // sudah diserah: jangan ajak tempah lagi
       if (n < 0 && !s.q && !mahu && !BIASA.test(body) && (s.tf = (s.tf || 0) + 1) >= 2) return aduan(body, { sebab: 'Bot belum dapat membantu. Mesej terakhir' });   // dua kali tak faham → serah kepada manusia
       if (n < 0) await ref.set(s);
-      if (n >= 0 && s.li === n && t - (s.liAt || 0) < 120e3) return;
+      if (n >= 0 && s.li === n && t - (s.liAt || 0) < 120e3) {   // soalan sama diulang = mungkin tersangkut: bantu sekali, kemudian serah kepada Admin sekali; selepas itu senyap (elak spam)
+        s.ul = (s.ul || 0) + 1; s.liAt = t; await ref.set(s);
+        if (s.ul === 1) { await reply(SU('siap', BANTU[NIAT[n][3]] || 'BOSS dah terima jawapan kami tadi? Kalau belum jelas, tulis bahagian mana yang tersangkut.', 'Nak bercakap dengan Admin? Tulis *ADMIN* di sini 👇')); return; }
+        if (s.ul === 2) return aduan(body, { sebab: 'Mesej yang sama diulang, mungkin tersangkut' });
+        return;
+      }
+      if (n >= 0) s.ul = 0;
       if (n < 0 && t - (s.nAt || 0) < 120e3) return;   // peringatan umum paling kerap 2 minit sekali (customer tidak dibiarkan lama tanpa balasan)
       let next, btn = true;
       if (s.q) { const qv = Object.assign({ id: s.q }, (await val('wa/q/' + s.q)) || {}); if (qv.pk && qv.dk) btn = false; next = qv.pk && qv.dk ? 'Pautan tempahan BOSS 👉 ' + linkOf(qv, base) + '\nTekan, tulis barang, semak caj & Sahkan. Untuk tempahan baharu, hantar lokasi AMBIL baharu (📎 → Lokasi).' : 'Untuk tempahan baharu, tekan *Hantar lokasi* di bawah & pilih tempat barang DIAMBIL.'; }

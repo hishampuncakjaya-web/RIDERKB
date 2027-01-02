@@ -44,6 +44,14 @@ const peti = async () => Object.values((await db.ref('wa/q').once('value')).val(
     await rs(); await hantar(teks('nak jadi rider')); let r = await hantar({ type: 'image', image: { id: 'i1', mime_type: 'image/jpeg' } }); ok(DOK.test(r.cust), 'gambar calon → ' + r.cust); ok(r.adm, 'Admin tidak tahu'); ok(!JSON.stringify(await peti()).includes('"i1"'), 'rujukan gambar kad disimpan');
     await rs(); r = await hantar({ type: 'image', image: { id: 'i2', caption: 'IC depan' } }); ok(DOK.test(r.cust), r.cust);
     await rs(); r = await hantar({ type: 'image', image: { id: 'i3' } }); ok(r.cust && !DOK.test(r.cust), 'gambar biasa → ' + r.cust); });
+  await T('Calon mengulang ayat sama: dibantu langkah demi langkah, kemudian Admin dimaklumkan, tiada spam', async () => {
+    await db.ref('wa').set(null); await db.ref('wa/last/' + M.sidOf(ADM)).set(NOW); const x = 'Assalamualaikum, saya berminat untuk menjalani temuduga sebagai Rider MYRIDERKU', R = [];
+    for (let i = 0; i < 5; i++) { NOW += 5e3; R.push(await hantar(teks(x))); }
+    ok(/rider\.html/.test(R[0].cust), R[0].cust); ok(/1️⃣/.test(R[1].cust) && /dalam app/.test(R[1].cust) && R[1].cust.length <= 1024, 'kedua: ' + R[1].cust); ok(R[2].cust && R[2].adm, 'ketiga: Admin'); ok(!R[3].cust && !R[3].adm && !R[4].cust, 'spam');
+    ok(!/fe7e1/.test(R[0].cust + R[1].cust), 'alamat lama'); });
+  await T('Soalan group: dijawab Komuniti, bukan langkah tempahan', async () => {
+    for (const x of ['Ade group whatsapp', 'ada group rider tak', 'link group']) { await db.ref('wa').set(null); await db.ref('wa/last/' + M.sidOf(ADM)).set(NOW); const r = await hantar(teks(x)); ok(/komuniti\.html/.test(r.cust) && !/Hantar lokasi/.test(r.cust), x + ' → ' + r.cust); }
+    await db.ref('wa').set(null); await db.ref('wa/last/' + M.sidOf(ADM)).set(NOW); const r = await hantar(teks('nak hantar barang untuk group surau')); ok(!/komuniti\.html/.test(r.cust), r.cust); });
   await T('PERJALANAN PENUH: hai → ambil → hantar → pautan → tempah → Rider → selesai → tempah lagi', async () => {
     const sid = M.sidOf(P), loc = (a, b) => ({ type: 'location', location: { latitude: a, longitude: b } });
     const ubah = async (a) => { const b = (await db.ref('orders/PJ').once('value')).val(), c = Object.assign({}, b, a); await db.ref('orders/PJ').set(c); NOW += 60e3; const k = SENT.length; await M.onOrder('PJ', b, c); return SENT.slice(k).filter((x) => x.to === P).map((x) => x.t).join('\n'); };
