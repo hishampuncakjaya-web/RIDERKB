@@ -692,7 +692,8 @@ $('#olist').addEventListener('change',async e=>{
   catch(err){ c.checked=!c.checked; toast('Gagal: '+(err.message||err.code)); } finally{ c.disabled=false; }
 });
 /* 📸 Bukti Serahan (suis cegahTuntutan): gambar bungkusan semasa Siap — dimampatkan, dimuat naik oleh pelayan ke Cloudinary. */
-window.__BK=null; setTimeout(()=>{ try{ if(MYRIDERKU_V81.bukti) MYRIDERKU_V81.bukti('status',{}).then(r=>{ window.__BK=r.data||null }).catch(()=>{}) }catch(_){} },2500);
+/* 📸 Status dibaca selepas log masuk (bukan sekali semasa muka surat dibuka) dan dicuba semula jika talian gagal. */
+window.__BK=null; (function bk(n){ setTimeout(()=>{ if(window.__BK||n>40) return; try{ if(!user||!MYRIDERKU_V81.bukti) return bk(n+(user?1:0)); MYRIDERKU_V81.bukti('status',{}).then(r=>{ window.__BK=r.data||null }).catch(()=>{ bk(n+1) }) }catch(_){ bk(n+1) } },n?5000:2500) })(0);
 function packShot(id){ return new Promise((res,rej)=>{ const i=document.createElement('input'); i.type='file'; i.accept='image/*'; i.setAttribute('capture','environment');
   i.onchange=async()=>{ try{ const f=i.files&&i.files[0]; if(!f) return rej(new Error('Tiada gambar dipilih.')); const d=await RKB.compressImg(f,900,.6); await MYRIDERKU_V81.bukti('siap',{orderId:id,img:d}); res() }catch(er){ rej(er) } };
   i.addEventListener('cancel',()=>rej(new Error('Gambar bungkusan diperlukan sebelum menanda Siap.'))); i.click() }) }

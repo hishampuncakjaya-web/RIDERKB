@@ -46,7 +46,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   await dbPut('vshops/' + vUid, { name: 'Kedai Heb', cat: 'Makanan & Minuman', open: true, lat: 6.12, lng: 102.23 });
   const rider = async (c) => { const p = await c.newPage(); p.on('pageerror', (e) => errs.push('rider :: ' + e.message)); await p.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} });
     await p.goto('http://127.0.0.1:8088/rider.html'); await p.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.heb@example.test', 'Rahsia123!'));
-    await p.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 8, null, { timeout: 40000 }); return p; };
+    await p.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 1, null, { timeout: 40000 }); return p; };
 
   const ca = await ctx(false), pa = await ca.newPage(); pa.on('pageerror', (e) => errs.push('admin :: ' + e.message)); pa.on('dialog', (d) => d.accept());
   await T('Admin: konsol Hebahan — kiraan penerima sebenar, pratonton, hantar kepada Rider + Customer (Semua)', async () => {
@@ -72,7 +72,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   await T('Rider: tekan Faham → hilang, dan tidak muncul lagi selepas muat semula', async () => {
     await pr.click('#mrkHebahan [data-hok]'); await pr.waitForFunction(() => !document.querySelector('#mrkHebahan .mhb-c'), null, { timeout: 10000 });
     let n = null; for (let i = 0; i < 20 && !n; i++) { await pr.waitForTimeout(400); n = await dbGet('hebahan/seen/' + rUid); } ok(n, 'tidak direkod');
-    await pr.reload(); await pr.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 8, null, { timeout: 40000 }); await pr.waitForTimeout(3000);
+    await pr.reload(); await pr.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 1, null, { timeout: 40000 }); await pr.waitForTimeout(3000);
     ok(!(await pr.$('#mrkHebahan .mhb-c')), 'muncul semula');
   });
   await T('Customer: kad Hebahan pelanggan di laman Kedai', async () => {

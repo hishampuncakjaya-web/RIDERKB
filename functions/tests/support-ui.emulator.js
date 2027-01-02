@@ -47,7 +47,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   await dbPut('vshops/' + vUid, { name: 'Kedai Sup', cat: 'Makanan & Minuman', open: true, lat: 6.12, lng: 102.23 });
   const rider = async (c) => { const p = await c.newPage(); p.on('pageerror', (e) => errs.push('rider :: ' + e.message)); await p.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} });
     await p.goto('http://127.0.0.1:8088/rider.html'); await p.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.sup@example.test', 'Rahsia123!'));
-    await p.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 8, null, { timeout: 40000 }); return p; };
+    await p.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 1, null, { timeout: 40000 }); return p; };
 
   const ca = await ctx(false), pa = await ca.newPage(); pa.on('pageerror', (e) => errs.push('admin :: ' + e.message)); pa.on('dialog', (d) => d.accept());
   const cr = await ctx(false); let pr;

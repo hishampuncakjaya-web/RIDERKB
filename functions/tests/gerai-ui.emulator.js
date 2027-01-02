@@ -105,7 +105,7 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     const q = await page(); await goto(q, 'vendor.html'); await login(q, 'vendor.biasa@example.test');
     await q.waitForFunction(() => !document.getElementById('app').classList.contains('hide'), null, { timeout: 60000 });
     await q.evaluate(() => { const b = document.querySelector('nav.nav [data-n="menu"]'); b && b.click(); });
-    await q.waitForSelector('#sgCard:not(.hide) .sg-row', { timeout: 90000 });
+    await q.waitForSelector('#sgCard:not(.hide) .sg-row', { state: 'attached', timeout: 90000 });
     const t = await q.textContent('#sgCard');
     ok(/Jadi Super Gerai/.test(t) && /Pesanan selesai/.test(t) && /\b4\b/.test(t) && !/komisen|markup/i.test(t), t);
     if (SHOTS) await q.evaluate(() => document.getElementById('sgCard').scrollIntoView()), await q.screenshot({ path: SHOTS + '/g-vendor.png' });

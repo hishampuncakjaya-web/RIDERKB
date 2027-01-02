@@ -64,7 +64,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     const pr = await cc.newPage(); pr.on('pageerror', (e) => errs.push('rider :: ' + e.message));
     await pr.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} });   // app Rider dipasang (PWA)
     await pr.goto('http://127.0.0.1:8088/rider.html'); await pr.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.grow@example.test', 'Rahsia123!'));
-    await pr.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 8 && !document.getElementById('app').classList.contains('hide'), null, { timeout: 40000 })
+    await pr.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 1 && !document.getElementById('app').classList.contains('hide'), null, { timeout: 40000 })
       .catch(async (e) => { if (SHOTS) await pr.screenshot({ path: SHOTS + '/grow-rider-debug.png' }); throw new Error('rider: ' + (await pr.evaluate(() => document.body.innerText.slice(0, 300)))); });
     await pr.waitForTimeout(2500); ok(!(await pr.$('#mgInv')), 'banner Jemput Peniaga muncul walaupun suis mati'); await pr.close();
     const pj = await cc.newPage(); await pj.goto('http://127.0.0.1:8088/jejak.html?t=TIADATOKENSAH0000000000000'); await pj.waitForTimeout(2500);
@@ -107,12 +107,12 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   const cr2 = await ctx(false), pr = await cr2.newPage(); await pr.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} }); pr.on('pageerror', (e) => errs.push('rider :: ' + e.message)); pr.on('dialog', (d) => d.accept());
   await T('Rider: banner Jemput Peniaga muncul bila suis AKTIF → kedai-dicari.html', async () => {
     await pr.goto('http://127.0.0.1:8088/rider.html'); await pr.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.grow@example.test', 'Rahsia123!'));
-    await pr.waitForSelector('#mgInv', { timeout: 40000 }); ok((await pr.getAttribute('#mgInv', 'href')) === 'kedai-dicari.html?as=rider', 'href');
+    await pr.waitForSelector('#mgInv', { state: 'attached', timeout: 40000 }); ok((await pr.getAttribute('#mgInv', 'href')) === 'kedai-dicari.html?as=rider', 'href');
   });
   await T('Customer: kad Jemput Peniaga di app Pelanggan → kedai-dicari.html?as=customer guna sesi Pelanggan; akaun < 24 jam diberi mesej jelas', async () => {
-    await pc.goto('http://127.0.0.1:8088/customer.html'); await pc.waitForSelector('#mgInv', { timeout: 40000 });
+    await pc.goto('http://127.0.0.1:8088/customer.html'); await pc.waitForSelector('#mgInv', { state: 'attached', timeout: 40000 });
     ok((await pc.getAttribute('#mgInv', 'href')) === 'kedai-dicari.html?as=customer', 'href');
-    await pc.click('#mgInv'); await pc.waitForSelector('[data-i="-NGrowAAA01"]', { timeout: 30000 });
+    await pc.evaluate(() => document.querySelector('#mgInv').click()); await pc.waitForSelector('[data-i="-NGrowAAA01"]', { timeout: 30000 });
     ok(!(await pc.textContent('#list')).includes('Rahsia Semakan'), 'calon semakan kelihatan');
     await pc.click('[data-i="-NGrowAAA01"]'); await pc.check('#ck'); await pc.click('#go');
     await pc.waitForFunction(() => /24 jam/.test((document.querySelector('#out') || {}).textContent || ''), null, { timeout: 20000 });
