@@ -20,7 +20,10 @@
           ".validate": "false"
         }
       },
-      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true",
+      ".indexOn": [
+        "walletReserved"
+      ]
     },
     "riders": {
       "$uid": {
@@ -33,9 +36,20 @@
           ".validate": "false"
         }
       },
-      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true",
+      ".indexOn": [
+        "walletReserved"
+      ]
     },
-    "duta": { "w": { "$wk": { ".indexOn": ["p"] } } },
+    "duta": {
+      "w": {
+        "$wk": {
+          ".indexOn": [
+            "p"
+          ]
+        }
+      }
+    },
     "vshops": {
       "$uid": {
         ".read": true,
@@ -150,7 +164,8 @@
       ".indexOn": [
         "status",
         "riderUid",
-        "customerUid"
+        "customerUid",
+        "createdAt"
       ]
     },
     "vorders": {
@@ -314,7 +329,9 @@
       }
     },
     "affVideos": {
-      ".indexOn": ["status"]
+      ".indexOn": [
+        "status"
+      ]
     },
     "mkIndex": {
       ".read": false,
@@ -324,15 +341,57 @@
       ".read": false,
       ".write": false
     },
-    "bankAccounts": {".read": false, ".write": false, ".indexOn": ["status"]},
-    "support": {".read": false, ".write": false, "t": {".indexOn": ["meta/at"]}},
-    "payQueue": {".read": false, ".write": false},
-    "paymentProofs": {".read": false, ".write": false},
-    "paymentRefs": {".read": false, ".write": false},
-    "paymentAudit": {".read": false, ".write": false},
-    "payRL": {".read": false, ".write": false},
-    "bankAudit": {".read": false, ".write": false},
-    "bankRL": {".read": false, ".write": false},
+    "bankAccounts": {
+      ".read": false,
+      ".write": false,
+      ".indexOn": [
+        "status"
+      ]
+    },
+    "support": {
+      ".read": false,
+      ".write": false,
+      "t": {
+        ".indexOn": [
+          "meta/at"
+        ],
+        "$key": {
+          "m": {
+            ".indexOn": [
+              "at"
+            ]
+          }
+        }
+      }
+    },
+    "payQueue": {
+      ".read": false,
+      ".write": false
+    },
+    "paymentProofs": {
+      ".read": false,
+      ".write": false
+    },
+    "paymentRefs": {
+      ".read": false,
+      ".write": false
+    },
+    "paymentAudit": {
+      ".read": false,
+      ".write": false
+    },
+    "payRL": {
+      ".read": false,
+      ".write": false
+    },
+    "bankAudit": {
+      ".read": false,
+      ".write": false
+    },
+    "bankRL": {
+      ".read": false,
+      ".write": false
+    },
     "withdrawals": {
       ".read": "((auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)) || (auth != null && query.orderByChild == 'uid' && query.equalTo == auth.uid)",
       ".write": false,
@@ -400,6 +459,171 @@
     "imgUsage": {
       ".read": false,
       ".write": false
+    },
+    "refundQueue": {
+      ".indexOn": [
+        "state",
+        "uid"
+      ]
+    },
+    "tbTuntut": {
+      ".indexOn": [
+        "state",
+        "rid"
+      ]
+    },
+    "tbKedai": {
+      ".indexOn": [
+        "n"
+      ]
+    },
+    "kyc": {
+      ".indexOn": [
+        "status",
+        "phone/code"
+      ]
+    },
+    "kycAudit": {
+      ".indexOn": [
+        "uid"
+      ]
+    },
+    "fotoProfil": {
+      ".indexOn": [
+        "status"
+      ]
+    },
+    "samaran": {
+      "u": {
+        ".indexOn": [
+          "at"
+        ]
+      }
+    },
+    "wa": {
+      "q": {
+        ".indexOn": [
+          "st",
+          "at",
+          "phone"
+        ]
+      }
+    },
+    "hebahan": {
+      "msgs": {
+        ".indexOn": [
+          "at"
+        ]
+      }
+    },
+    "berita": {
+      "ev": {
+        ".indexOn": [
+          "at"
+        ]
+      }
+    },
+    "iklan": {
+      ".indexOn": [
+        "end",
+        "uid"
+      ]
+    },
+    "kpReq": {
+      ".indexOn": [
+        "status"
+      ]
+    },
+    "kpReqU": {
+      "$uid": {
+        ".indexOn": [
+          ".value"
+        ]
+      }
+    },
+    "claimsU": {
+      "$uid": {
+        ".indexOn": [
+          ".value"
+        ]
+      }
+    },
+    "cadangan": {
+      ".indexOn": [
+        "status",
+        "at"
+      ]
+    },
+    "cadanganU": {
+      "$uid": {
+        ".indexOn": [
+          ".value"
+        ]
+      }
+    },
+    "cabutan": {
+      ".indexOn": [
+        "status",
+        "at",
+        "org"
+      ]
+    },
+    "cabutanAff": {
+      "$kod": {
+        ".indexOn": [
+          "at"
+        ]
+      }
+    },
+    "pasar": {
+      "items": {
+        ".indexOn": [
+          "at"
+        ]
+      }
+    },
+    "posPending": {
+      ".indexOn": [
+        "at"
+      ]
+    },
+    "borongS": {
+      ".indexOn": [
+        "status"
+      ]
+    },
+    "bRfq": {
+      ".indexOn": [
+        "status"
+      ]
+    },
+    "svcS": {
+      ".indexOn": [
+        "status"
+      ]
+    },
+    "titikS": {
+      ".indexOn": [
+        "status"
+      ]
+    },
+    "sumbangLog": {
+      "$id": {
+        ".indexOn": [
+          "at",
+          "uid"
+        ]
+      }
+    },
+    "grup": {
+      ".indexOn": [
+        "at"
+      ]
+    },
+    "beramai": {
+      ".indexOn": [
+        "at"
+      ]
     }
   }
 }
