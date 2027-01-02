@@ -16,3 +16,10 @@ html body.role-vendor .v26-empty{text-align:center;padding:22px 16px!important}
 html body.role-vendor .v26-empty-i{font-size:34px;margin-bottom:6px}
 /* Sasaran sentuh minimum 44px untuk butang utama */
 html body.role-rider .btn:not(.sm),html body.role-vendor .btn:not(.sm){min-height:44px}
+
+/* Notis atas app Rider: ayat, tindakan dan butang tutup sebaris */
+html body.role-rider #kycNudge .kn-r{display:flex;align-items:center;gap:10px}
+html body.role-rider #kycNudge .kn-t{flex:1;min-width:0}
+html body.role-rider #kycNudge .kn-go{flex:none;background:#0B6B47;color:#fff!important;border-radius:999px;padding:9px 14px;font-size:13.5px}
+html body.role-rider #kycNudge [data-x]{flex:none;width:40px;height:40px;margin:0 -6px 0 -4px;border:0;border-radius:50%;background:transparent;color:#7A4A00;font-size:17px;cursor:pointer}
+html body.role-rider .r26-links.acts:not(#_x)>a:not(#_r):not(.hide){display:flex!important}

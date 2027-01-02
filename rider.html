@@ -322,7 +322,7 @@ function kycNudge(){ if(kycSt!==null||document.getElementById('kycNudge')) retur
   MYRIDERKU_V81.kyc('me').then(r=>{ const k=r.data||{}; kycSt=k.status;
     if(k.status==='approved'&&k.jenisSah!=='Kereta'&&!k.jenisMinta&&!(window.MRKGaraj&&MRKGaraj.on)&&!localStorage.getItem('mrk_jk_x')){ const j=document.createElement('a'); j.id='kycNudge'; j.href='pengesahan.html';   /* 🚗 jemput pemandu kereta mohon job Kereta */
       j.style.cssText='display:block;margin:10px 12px 0;padding:12px 14px;border-radius:14px;background:#EFF8FF;color:#175CD3;font-weight:800;text-decoration:none;border:1px solid #B2DDFF';
-      j.innerHTML='🚗 Ada kereta? Mohon pengesahan untuk terima job Kereta juga. <span data-x style="float:right;opacity:.6">✕</span>'; j.onclick=e=>{ if(e.target.dataset.x!==undefined){ e.preventDefault(); localStorage.setItem('mrk_jk_x','1'); j.remove(); } };
+      j.innerHTML='<span class="kn-r"><span class="kn-t">Ada kereta? Mohon pengesahan dan terima job Kereta juga.</span><b class="kn-go">Mohon</b><button type="button" data-x aria-label="Tutup notis">✕</button></span>'; j.onclick=e=>{ if(e.target.closest('[data-x]')){ e.preventDefault(); localStorage.setItem('mrk_jk_x','1'); j.remove(); } };
       const a=$('#app'); a.insertBefore(j,a.firstChild); return; }
     if(k.status==='approved'||k.status==='submitted') return;
     const d=document.createElement('a'); d.id='kycNudge'; d.href='pengesahan.html';
@@ -861,7 +861,7 @@ window.RKB_RIDER={ get user(){return user}, get me(){return me}, get orders(){re
 }
 </script>
 <link rel="stylesheet" href="rider-os.css?v=9">
-<link rel="stylesheet" href="mrk-kemas.css?v=1">
+<link rel="stylesheet" href="mrk-kemas.css?v=2">
 <script src="rider-os.js?v=14"></script><script src="mrk-aktif.js?v=1"></script><script src="mrk-garaj.js?v=1"></script><script src="mrk-tugas.js?v=3"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=81"></script>
@@ -894,10 +894,10 @@ attached.add(c);let last=0,lastTouchGesture=0,old=null,exit=null;
 </script>
 <script>window.addEventListener('beforeunload',()=>{try{if(riderFeedTimer)clearInterval(riderFeedTimer)}catch(e){}});</script>
 <script src="mrk-cadangan.js?v=2"></script>
-<script src="mrk-hidup-app.js?v=7"></script>
+<script src="mrk-hidup-app.js?v=8"></script>
 <script src="mrk-main-pintu.js?v=2"></script>
 <script src="mrk-percaya.js?v=8" defer></script>
 <script src="mrk-foto.js?v=4"></script><script>window.MRKFoto&&MRKFoto.app('rider')</script>
 <script src="mrk-sambut.js?v=1"></script><script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-rider.js?v=3"></script>
-<script src="mrk-solat.js?v=9" defer></script><script src="mrk-semangat.js?v=1" defer></script><script src="mrk-lembut.js?v=12"></script><script src="mrk-bank-ajak.js?v=1"></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-qrjemput.js?v=10" defer></script><script src="mrk-minta-rider.js?v=3" defer></script>
+<script src="mrk-solat.js?v=9" defer></script><script src="mrk-semangat.js?v=1" defer></script><script src="mrk-lembut.js?v=12"></script><script src="mrk-bank-ajak.js?v=1"></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-qrjemput.js?v=11" defer></script><script src="mrk-minta-rider.js?v=3" defer></script>
 <script src="mrk-alat.js?v=2" defer></script></body></html>

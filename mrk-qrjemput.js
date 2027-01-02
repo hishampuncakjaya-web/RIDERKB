@@ -21,7 +21,7 @@
   }
   function css() {
     if (d.getElementById('qjCss')) return; var s = d.createElement('style'); s.id = 'qjCss';
-    s.textContent = '#qjBtn{position:fixed;right:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:2400;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border:0!important;border-radius:50%!important;padding:0!important;background:#101828!important;color:#fff!important;opacity:1!important;box-shadow:0 8px 22px rgba(16,24,40,.3)!important;cursor:pointer;transition:opacity .2s,transform .2s}'
+    s.textContent = '#qjBtn{position:fixed;right:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:2400;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border:0!important;border-radius:50%!important;padding:0!important;background:#0B6B47!important;color:#fff!important;opacity:1!important;box-shadow:0 8px 22px rgba(16,24,40,.3)!important;cursor:pointer;transition:opacity .2s,transform .2s}'
       + '#qjBtn.off{opacity:0!important;transform:scale(.6);pointer-events:none}'
       + '#qjBtn svg{width:24px;height:24px}'
       + '#qjS{position:fixed;inset:0;z-index:9500;background:#fff;color:#101828;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;overflow:auto}'
@@ -78,10 +78,11 @@
     /* Boleh diseret ke mana-mana; melekat ke tepi; kedudukan diingati */
     b.style.setProperty('touch-action', 'none', 'important');
     var PK = 'mrk_qj_pos', st = null, moved = false, side = 'r';
-    var put = function (bt, x) { bt = Math.max(16, Math.min(innerHeight - 70, bt)); b.style.setProperty('bottom', bt + 'px', 'important');
+    var put = function (bt, x) { bt = Math.max(16, Math.min(Math.max(92, innerHeight * .5), bt));   // separuh bawah skrin sahaja: tidak menutup notis & kad kerja di atas
+      b.style.setProperty('bottom', bt + 'px', 'important');
       if (x != null) { b.style.setProperty('left', Math.max(4, Math.min(innerWidth - 52, x)) + 'px', 'important'); b.style.setProperty('right', 'auto', 'important'); }
       else { b.style.setProperty(side === 'l' ? 'left' : 'right', '10px', 'important'); b.style.setProperty(side === 'l' ? 'right' : 'left', 'auto', 'important'); } };
-    try { var sv = JSON.parse(localStorage.getItem(PK) || 'null'); if (sv) { side = sv.s; put(sv.b); } } catch (e) {}
+    try { var sv = JSON.parse(localStorage.getItem(PK) || 'null'); if (sv) { side = sv.s; if (sv.b <= innerHeight * .5) put(sv.b); } } catch (e) {}
     b.addEventListener('pointerdown', function (e) { var r = b.getBoundingClientRect(); st = { x: e.clientX, y: e.clientY, l: r.left, b: innerHeight - r.bottom }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
     b.addEventListener('pointermove', function (e) { if (!st) return; var dx = e.clientX - st.x, dy = st.y - e.clientY; if (Math.abs(dx) + Math.abs(dy) > 8) moved = true; if (moved) put(st.b + dy, st.l + dx); });
     var drop = function () { if (!st) return; st = null; if (!moved) return; var r = b.getBoundingClientRect(); side = r.left + r.width / 2 < innerWidth / 2 ? 'l' : 'r'; var bt = innerHeight - r.bottom; put(bt);

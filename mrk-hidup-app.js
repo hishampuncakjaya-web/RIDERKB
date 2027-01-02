@@ -45,7 +45,7 @@
   };
 
   var CSS = '@keyframes hdUp{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}'
-    + '@keyframes hdBreath{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.06)}}'
+    + '@keyframes hdBreath{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.94;transform:scale(1.03)}}'
     + '@keyframes hdGlow{0%,100%{box-shadow:0 0 0 0 rgba(232,51,63,.0),0 4px 14px rgba(15,27,61,.08)}50%{box-shadow:0 0 0 5px rgba(232,51,63,.28),0 6px 20px rgba(232,51,63,.22)}}'
     + '@keyframes hdShim{0%{background-position:-180px 0}100%{background-position:180px 0}}'
     + 'html.mrk-hd .hd-in{animation:hdUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--hd-d,0ms)}'

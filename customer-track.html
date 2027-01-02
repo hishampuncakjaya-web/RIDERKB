@@ -385,7 +385,7 @@ function jnTunjuk(){ try{ const t=+localStorage.getItem('mrk-jn')||0; if(Date.no
     d.innerHTML='<b>Ada kedai kegemaran BOSS yang belum ada dalam MYRIDERKU? 🏪</b><div style="margin:4px 0 8px;color:#555">Jemput mereka — mesej siap, hantar dari telefon BOSS sendiri 🤝</div><a href="kedai-dicari.html" style="display:inline-block;background:#f05a28;color:#fff;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700">Jemput sekarang</a><button type="button" aria-label="Tutup" style="position:absolute;top:6px;right:8px;border:0;background:none;font-size:20px">✕</button>';
     d.querySelector('button').onclick=()=>d.remove(); document.body.appendChild(d); }).catch(()=>{}); }catch(_){} }
 </script>
-<script src="mrk-hidup-app.js?v=7"></script>
+<script src="mrk-hidup-app.js?v=8"></script>
 <script>/* ⏱️ Semasa pesanan menunggu Rider, ping pelayan setiap 2 minit → panggil Rider minit ke-5 & batal auto tepat pada masanya (tiada data dihantar) */
 setInterval(function(){ try{ if(document.hidden||!window.__ordW) return; var V=window.MYRIDERKU_V81; if(V&&V.waktuOperasi) V.waktuOperasi('status').catch(function(){}); }catch(_){} },120000);</script>
 <script src="mrk-percaya.js?v=8" defer></script>

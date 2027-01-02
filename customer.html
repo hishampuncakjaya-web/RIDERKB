@@ -1391,7 +1391,7 @@ var f=function(){var ms=tg-Date.now();if(ms<=0){el.textContent='🎲 Keputusan h
 (function(){var V=window.MYRIDERKU_V81,g=document.getElementById('proGrid');if(!V||!V.featureFlags||!g)return;V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};if(!f.pasar||document.getElementById('klLink'))return;var a=document.createElement('div');a.id='klLink';a.style.cssText='display:flex;gap:8px;margin:10px 0';a.innerHTML=[['Jawatan Kosong','💼','Jawatan Kosong'],['Rumah & Bilik Sewa','🏠','Rumah Sewa'],['Kelas & Tuisyen','📚','Kelas']].map(function(x){return '<a href="pasar.html?cat='+encodeURIComponent(x[0])+'" style="flex:1;text-align:center;padding:10px 6px;border-radius:14px;background:#fff;border:1px solid #EFE4E0;color:#162033;text-decoration:none;font-weight:700;font-size:13px"><span style="font-size:22px;display:block">'+x[1]+'</span>'+x[2]+'</a>'}).join('');(document.getElementById('swLink')||document.getElementById('svLink')||g).after(a)}).catch(function(){})})();
 </script>
 <script src="mrk-cadangan.js?v=2"></script>
-<script src="mrk-hidup-app.js?v=7"></script>
+<script src="mrk-hidup-app.js?v=8"></script>
 <script src="mrk-main-pintu.js?v=2"></script>
 <script src="mrk-ringkas.js?v=1"></script>
 <script>/* 🕖 Waktu Operasi: banner bila di luar waktu (suis waktuOperasi) — maklumat sahaja, backend yang menolak tempahan */
@@ -1405,7 +1405,7 @@ var f=function(){var ms=tg-Date.now();if(ms<=0){el.textContent='🎲 Keputusan h
 <script src="mrk-solat.js?v=9" defer></script>
 <script>addEventListener("load",function(){ (function go(n){ if(!window.MRKSolat||!window.MYRIDERKU_V81){ if(n<40) setTimeout(function(){go(n+1)},300); return } MRKSolat.card(document.getElementById("slCard")); if(/[?&]masjid=1/.test(location.search)) MRKSolat.masjid(); else if(/[?&]sumbang=1/.test(location.search)) MRKSolat.sumbang(); })(0) });</script>
 <script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-cust.js?v=1"></script>
-<script src="mrk-semangat.js?v=1" defer></script><script src="mrk-lembut.js?v=12"></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-qrjemput.js?v=10" defer></script>
+<script src="mrk-semangat.js?v=1" defer></script><script src="mrk-lembut.js?v=12"></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-qrjemput.js?v=11" defer></script>
 <script src="mrk-alat.js?v=2" defer></script><script src="mrk-sah.js?v=1" defer></script>
 </body>
 </html>
