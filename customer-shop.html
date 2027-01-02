@@ -126,7 +126,7 @@ body{padding-bottom:90px}
 <script src="qrcode.js?v=1"></script>
 <script src="promo-kedai.js?v=9"></script>
 <script src="mrk-waktu.js?v=3"></script><script src="mrk-standby.js?v=2"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-roda.js?v=1"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-suara.js?v=1"></script><script src="mrk-lang.js?v=16"></script><script src="mrk-lang-app.js?v=6"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-peta.js?v=1"></script><script src="mrk-hidup.js?v=26"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-pilihan.js?v=1"></script><script src="mrk-roda.js?v=1"></script><script src="mrk-petunjuk.js?v=1"></script><script src="mrk-suara.js?v=1"></script><script src="mrk-lang.js?v=16"></script><script src="mrk-lang-app.js?v=6"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-peta.js?v=1"></script><script src="mrk-hidup.js?v=26"></script>
 <script src="myriderku-chat.js?v=94"></script>
 <script>RKB.installFab('MYRIDERKU');RKB.customerTabs('kedai')</script>
 <script>
@@ -400,6 +400,14 @@ async function openShop(u){
   await Promise.all([loadVouch(u),loadFF()]); if(VC.v!==u) VC={v:null,code:null,pct:0,min:0};
   drawMenu();
 }
+/* 🎨 Saiz & Warna (suis pilihanProduk): satu pilihan bagi setiap unit dalam troli */
+let PV={};
+const plOn=k=>!!(FF.pilihanProduk&&!PK&&window.MRKPilihan&&menu[k]&&!menu[k].cb&&MRKPilihan.kumpulan(menu[k]).length);
+const plOf=k=>plOn(k)?(PV[uid+'|'+k]||[]).filter(s=>MRKPilihan.sah(menu[k],s)).slice(0,cart[k]||0):[];
+const plSync=()=>{ Object.keys(menu).forEach(k=>{ const a=plOf(k); if(a.length) PV[uid+'|'+k]=a; else delete PV[uid+'|'+k] }) };
+const plKurang=()=>Object.keys(cart).find(k=>plOn(k)&&plOf(k).length<cart[k]);
+function plLengkap(ok,batal){ const k=plKurang(); if(!k) return ok(); const a=plOf(k), b=cart[k]-a.length; MRKPilihan.buka(menu[k],b,(s,semua)=>{ PV[uid+'|'+k]=a.concat(Array.from({length:semua?b:1},()=>s)); plLengkap(ok,batal) },batal) }
+const plData=()=>{ const o={}; Object.keys(cart).forEach(k=>{ if(plOn(k)) o[k]=plOf(k) }); return Object.keys(o).length?{pilih:o}:{} };
 const items=()=>Object.entries(menu).filter(([k,m])=>m&&m.on!==false&&m.n&&(!m.cb||(cbInfo(m)&&!cbInfo(m).bad))).sort((a,b)=>String(a[1].c||'~').localeCompare(String(b[1].c||'~'))||String(a[1].n).localeCompare(String(b[1].n)));
 function sums(){ let sub=0, total=0, markup=0,n=0; Object.entries(cart).forEach(([k,q])=>{ const m=menu[k]; if(m){ const bb=bbOn(k,m), b0=base(m), unit=bb?BB.p:b0, customer=bb?r2(BB.p+r2(RKB.vPrice(b0)-b0)):r2(unit+mkOf(m,unit)); sub+=unit*q; total+=customer*q; markup+=(customer-unit)*q; n+=q } }); sub=r2(sub); markup=r2(markup); total=r2(total);
   /* 🎟️ Baucar Kedai — sama dengan pelayan (marketplace.priceCart): diskaun % pada harga Vendor (bukan item Flash), markup kekal atas harga asal */
@@ -687,7 +695,7 @@ const pdm=()=>PDA[uid]||(PDA[uid]={});
 function pdSave(){ try{ sessionStorage.setItem('mrk_pd',JSON.stringify(PDA)) }catch(_){} }
 function pdLine(){ if(!FF.tagMakanan||!window.MRKBajet) return ''; const a=Object.keys(cart).filter(k=>pdm()[k]!=null&&menu[k]&&MRKBajet.boleh(menu[k])).map(k=>menu[k].n.slice(0,30)+': '+MRKBajet.PC[pdm()[k]]); return a.length?'🌶️ '+a.join('; ')+'. ':'' }
 function cpOfNew(k){ cart[k]=1; const c=cpOf(k); delete cart[k]; return c }
-function addonItems(){ if(!FF.tambahSekali||PK) return []; return Object.entries(menu).filter(([k,m])=>m&&!cart[k]&&m.on!==false&&m.st!==0&&m.n&&+m.p>0&&vpOf(m)<=8).sort((a,b)=>base(a[1])-base(b[1])).slice(0,4) }
+function addonItems(){ if(!FF.tambahSekali||PK) return []; return Object.entries(menu).filter(([k,m])=>m&&!cart[k]&&!plOn(k)&&m.on!==false&&m.st!==0&&m.n&&+m.p>0&&vpOf(m)<=8).sort((a,b)=>base(a[1])-base(b[1])).slice(0,4) }
 /* ⭐ Ulasan Google: dipapar kepada SEMUA pelanggan selepas menilai (tidak ditapis ikut bintang — dasar Google). */
 function gReview(){ const u=(window.RKB&&RKB.cfg&&RKB.cfg.reviewUrl)||''; if(!/^https:\/\/(g\.page|maps\.app\.goo\.gl|www\.google\.com|search\.google\.com)\//.test(u)) return ''; return `<div class="mut" style="margin-top:10px;line-height:1.55">Ulasan jujur anda di Google (boleh sertakan gambar) membantu jiran lain menemui peniaga tempatan.</div><a class="btn gry" target="_blank" rel="noopener" href="${esc(u)}" style="display:block;text-align:center;text-decoration:none;margin-top:8px">⭐ Tulis ulasan di Google</a>` }
 async function loadVouch(v){ VL=[]; try{ const k='mrk-recent-shops', L=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x!==v); L.unshift(v); localStorage.setItem(k,JSON.stringify(L.slice(0,12))) }catch(_){} try{ const V=window.MYRIDERKU_V81; if(!V||!V.voucher) return; const r=await V.voucher('list',{v}); if(r.data.enabled) VL=r.data.items||[] }catch(_){}
@@ -720,6 +728,7 @@ async function grStart(){
 let SBK=false, TGF=null;   /* 🚦 kedai sibuk · 🏷️ penapis tag */
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-tgf]'); if(!b) return; TGF=TGF===b.dataset.tgf?null:b.dataset.tgf; drawMenu() });
 function drawMenu(){
+  plSync();
   const rv=Array.isArray(shop.reviews)?shop.reviews:Object.values(shop.reviews||{});
   setTimeout(()=>{ window.MRKPercaya&&MRKPercaya.lencana(document.getElementById('pcSahK'),'kedai',uid) },0);
   const I=items(); let cat=null, h=`<button class="btn gry sm" id="bk" type="button">‹ Semua kedai</button><div class="sp-hero"><div class="sp-tools"><button type="button" id="shB" aria-label="Kongsi kedai ini">${SV(IC.share,20)}</button><button type="button" id="favB" class="${isFav(uid)?'on':''}" aria-label="Kedai kegemaran" aria-pressed="${isFav(uid)}">${SV(IC.heart,22)}</button></div>${coverHtml(uid,shop,'sp-cov')}<div class="sp-in"><h2>${esc(RKB.up(shop.name))}</h2><div id="pcSahK"></div><div class="sp-mt">${SG[uid]?'<span class="sg" title="Dikira dari pesanan sebenar 30 hari: penilaian tinggi & jarang tolak pesanan">🏅 SUPER GERAI</span>':''}${rateTag(shop)}<span>${esc(shop.cat||'')}</span></div>${shop.addr?`<div class="sp-ad">${SV(IC.pin,13)} ${esc(shop.addr)}</div>`:''}${shop.promo?`<div class="sp-pr">${SV(IC.tag,13)} ${esc(shop.promo)}</div>`:''}</div></div>${rv.length?`<div class="sp-rv">${rv.slice(0,5).map(r=>`<div class="sp-r"><div>${STAR.repeat(Math.max(1,Math.min(5,+r.s||0)))}</div><p>${esc(r.c)}</p><span>${esc(r.n)}</span></div>`).join('')}</div>`:''}`;
@@ -733,7 +742,7 @@ function drawMenu(){
   if(SBK) h+=`<div class="card" style="background:#FFF4E5;border:1px solid #F3D3A1;margin:8px 0">🚦 <b>Kedai sedang sibuk</b><div class="mut">Kedai sedang menyediakan banyak pesanan. Anda boleh pilih menu sekarang dan hantar pesanan dalam beberapa minit.</div></div>`;
   if(FF.tagMakanan&&window.MRKBajet){ const has=MRKBajet.TAGS.filter(t=>I.some(([,m])=>m.tg&&m.tg[t[0]]===true)); if(has.length){ h+=`<div class="vc-row">${has.map(t=>`<button type="button" class="vc-chip ${TGF===t[0]?'on':''}" data-tgf="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('')}</div>`; if(TGF) I.splice(0,I.length,...I.filter(([,m])=>m.tg&&m.tg[TGF]===true)) } }
   h+=I.length?'<div class="card">'+I.map(([k,m])=>{ const out=m.st===0, q=cart[k]||0, fz=fsOk(m), max=Math.min(m.st>0?Math.min(99,m.st):99, fz?+m.fs.qty:99), pr=vpOf(m), was=fz||(m.pp!=null&&+m.pp<+m.p)?RKB.vPrice(+m.p):0;
-    return `<div class="it" data-pid="${esc(k)}">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${FF.tagMakanan&&window.MRKBajet&&m.tg?`<div>${MRKBajet.chips(m)}</div>`:''}${FF.tagMakanan&&window.MRKBajet&&q&&MRKBajet.boleh(m)?`<button type="button" data-pdk="${esc(k)}" style="margin:4px 0;border:1px solid #f3b6a8;background:#fff8f5;color:#9a2a12;border-radius:999px;padding:5px 10px;font:800 12px system-ui">🌶️ ${pdm()[k]!=null?esc(MRKBajet.PC[pdm()[k]]):'Pilih tahap pedas'} · Ubah</button>`:''}${fz?`<div class="fs-tag">⚡ Flash Sale · tamat <span data-fsend="${+m.fs.end}">${left(+m.fs.end)}</span></div>`:''}${m.cb&&cbInfo(m)&&!cbInfo(m).bad?`<div class="mut" style="font-weight:700;color:#7a4a00">🍱 ${esc(cbInfo(m).nm)}</div>`:''}${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${m.cb&&cbInfo(m)&&!cbInfo(m).bad&&cbInfo(m).sumC>pr?`<s class="mut">${rm(cbInfo(m).sumC)}</s> <span class="fs-tag" style="display:inline-block">Jimat ${rm(r2(cbInfo(m).sumC-pr))}</span> `:''}${was&&!m.cb?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
+    return `<div class="it" data-pid="${esc(k)}">${m.img&&m.img[0]?`<img src="${esc(m.img[0])}" alt="${esc(m.n)}" loading="lazy" style="width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 76px">`:``}<div style="min-width:0"><div class="nm">${esc(m.n)}</div>${FF.tagMakanan&&window.MRKBajet&&m.tg?`<div>${MRKBajet.chips(m)}</div>`:''}${FF.tagMakanan&&window.MRKBajet&&q&&MRKBajet.boleh(m)?`<button type="button" data-pdk="${esc(k)}" style="margin:4px 0;border:1px solid #f3b6a8;background:#fff8f5;color:#9a2a12;border-radius:999px;padding:5px 10px;font:800 12px system-ui">🌶️ ${pdm()[k]!=null?esc(MRKBajet.PC[pdm()[k]]):'Pilih tahap pedas'} · Ubah</button>`:''}${fz?`<div class="fs-tag">⚡ Flash Sale · tamat <span data-fsend="${+m.fs.end}">${left(+m.fs.end)}</span></div>`:''}${m.cb&&cbInfo(m)&&!cbInfo(m).bad?`<div class="mut" style="font-weight:700;color:#7a4a00">🍱 ${esc(cbInfo(m).nm)}</div>`:''}${plOn(k)?(q?`<button type="button" data-plu="${esc(k)}" style="margin:4px 0;border:1px solid #ABEFC6;background:#F6FEF9;color:#05603A;border-radius:12px;padding:8px 10px;min-height:40px;font:800 12.5px system-ui;text-align:left;overflow-wrap:anywhere">🎨 ${esc(MRKPilihan.ringkas(plOf(k))||'Pilih '+MRKPilihan.kumpulan(m).map(x=>x.n).join(' & '))} · Ubah</button>`:`<div class="mut">🎨 ${esc(MRKPilihan.kumpulan(m).map(x=>x.n+': '+x.o.join(', ')).join(' · '))}</div>`):''}${m.d?`<div class="mut">${esc(m.d)}</div>`:''}<div>${m.cb&&cbInfo(m)&&!cbInfo(m).bad&&cbInfo(m).sumC>pr?`<s class="mut">${rm(cbInfo(m).sumC)}</s> <span class="fs-tag" style="display:inline-block">Jimat ${rm(r2(cbInfo(m).sumC-pr))}</span> `:''}${was&&!m.cb?`<s class="mut">${rm(was)}</s> `:''}<b>${rm(pr)}</b>${out?' · <b style="color:#ef4444">HABIS</b>':m.st>0&&m.st<=5?` · <span class="mut">tinggal ${esc(m.st)}</span>`:''}</div></div>
     <div class="qty">${out?'':`<button data-k="${esc(k)}" data-d="-1" type="button" ${q?'':'disabled'} aria-label="Kurang">−</button><b>${q}</b><button data-k="${esc(k)}" data-d="1" type="button" ${q>=max?'disabled':''} aria-label="Tambah">+</button>`}</div></div>` }).join('')+'</div>':'<div class="card mut">Kedai ini belum ada menu.</div>';
   h+='<div id="jpBox"></div><div id="vidBox"></div>';
   view(h); cartBar(); shopVideos(uid); cxFill(); if(FF.menuKegemaran&&window.MRKFav) MRKFav.decorate(uid); if(FF.akademiVendor&&window.MRKAkademiV) MRKAkademiV.badge(uid,document.getElementById("ttl")); if(FF.jawapanKedai&&window.MRKFaq) MRKFaq.kedai(uid,document.getElementById("jpBox"));
@@ -745,7 +754,11 @@ function drawMenu(){
   { const u=uid, s=shop; $('#favB').onclick=()=>{ const on=togFav(u), b=$('#favB'); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on) }; $('#shB').onclick=()=>shareShop(u,s) }
   folBtn();
   $('#v').onclick=e=>{ const pe=e.target.closest('[data-pdk]'); if(pe){ const k=pe.dataset.pdk; MRKBajet.pilihPedas(menu[k]&&menu[k].n,pdm()[k],i=>{ pdm()[k]=i; pdSave(); const y=scrollY; drawMenu(); scrollTo({top:y}) }); return }
-    const b=e.target.closest('button[data-k]'); if(!b||b.disabled) return; const k=b.dataset.k, was=cart[k]||0, q=Math.max(0,was+(+b.dataset.d)); if(q) cart[k]=q; else { delete cart[k]; delete pdm()[k]; pdSave() } const y=scrollY; drawMenu(); scrollTo({top:y}); saveTroli();
+    const semula=()=>{ const y=scrollY; drawMenu(); scrollTo({top:y}); saveTroli() }, pu=e.target.closest('[data-plu]');
+    if(pu){ const k=pu.dataset.plu, lama=PV[uid+'|'+k]; delete PV[uid+'|'+k]; plLengkap(semula,()=>{ if(lama) PV[uid+'|'+k]=lama; semula() }); return }
+    const b=e.target.closest('button[data-k]'); if(!b||b.disabled) return;
+    if(+b.dataset.d>0&&plOn(b.dataset.k)){ const k=b.dataset.k; MRKPilihan.buka(menu[k],1,s=>{ PV[uid+'|'+k]=plOf(k).concat([s]); cart[k]=(cart[k]||0)+1; semula() }); return }
+    const k=b.dataset.k, was=cart[k]||0, q=Math.max(0,was+(+b.dataset.d)); if(q) cart[k]=q; else { delete cart[k]; delete pdm()[k]; pdSave() } const y=scrollY; drawMenu(); scrollTo({top:y}); saveTroli();
     /* 🌶️ kali pertama tambah item yang membenarkan pilihan pedas → tanya tahap */
     if(!was&&q&&FF.tagMakanan&&window.MRKBajet&&MRKBajet.boleh(menu[k])&&pdm()[k]==null) MRKBajet.pilihPedas(menu[k].n,null,i=>{ pdm()[k]=i; pdSave(); const y2=scrollY; drawMenu(); scrollTo({top:y2}) }) };
   { const vb=document.querySelector('.vc-row'); if(vb) vb.onclick=e=>{ const c=e.target.closest('[data-vc]'); if(!c) return; const x=VL.find(z=>z.code===c.dataset.vc); if(!x) return; VC=VC.code===x.code?{v:null,code:null,pct:0,min:0}:{v:uid,code:x.code,pct:x.pct,min:x.min}; toast(VC.code?'Baucar '+x.code+' dipilih'+(sums().save?'':' — belanja minimum RM'+(+x.min).toFixed(2)):'Baucar dibuang'); const y=scrollY; drawMenu(); scrollTo({top:y}) } }
@@ -766,10 +779,11 @@ function cartBar(){ const s=sums(), b=$('#cartbar'); b.classList.toggle('hide',!
 /* ---------- Pesan ---------- */
 const phoneOk=v=>{ let d=String(v).replace(/\D/g,''); if(d.startsWith('60')) d='0'+d.slice(2); return /^01\d{8,9}$/.test(d)||/^0[3-9]\d{7,8}$/.test(d) };
 function checkout(){
-  const s=sums(); if(!s.n) return; $('#cartbar').classList.add('hide');
+  const s=sums(); if(!s.n) return; if(plKurang()) return plLengkap(checkout,()=>drawMenu());
+  $('#cartbar').classList.add('hide');
   let nm='',ph=''; try{ const d=JSON.parse(localStorage.getItem('rkb')||'null')||{}; nm=d.n||''; ph=d.p||'' }catch(_){}
   let mode='ambil', pay='cash';
-  const lines=Object.entries(cart).map(([k,q])=>`<div class="row checkout-item"><span>${q}× ${esc(menu[k].n)}</span><strong>${rm(cpOf(k)*q)}</strong></div>`).join('')+(s.save?`<div class="row checkout-item vc-line"><span>🎟️ Baucar ${esc(s.code)} (ditanggung kedai)</span><strong>−${rm(s.save)}</strong></div>`:'');
+  const lines=Object.entries(cart).map(([k,q])=>`<div class="row checkout-item"><span>${q}× ${esc(menu[k].n)}${plOn(k)?`<br><small>🎨 ${esc(MRKPilihan.ringkas(plOf(k)))}</small>`:''}</span><strong>${rm(cpOf(k)*q)}</strong></div>`).join('')+(s.save?`<div class="row checkout-item vc-line"><span>🎟️ Baucar ${esc(s.code)} (ditanggung kedai)</span><strong>−${rm(s.save)}</strong></div>`:'');
   view(`<button class="btn gry sm" id="bk" type="button">‹ Ubah pesanan</button>
   ${KAUNTER?'<div class="card" style="background:#ECFDF3;border-color:#ABEFC6"><b>🧾 Pesan di Kaunter</b><div class="mut">Anda di kedai — pilih <b>Ambil Sendiri</b>, bayar di telefon dan tunggu nama/nombor pesanan dipanggil. Tak perlu beratur.</div></div>':''}
   <div class="card checkout-summary"><div class="big">${esc(RKB.up(shop.name))}</div><div class="checkout-lines">${lines}</div><div class="checkout-total"><span>Jumlah produk</span><strong>${rm(s.total)}</strong></div><div id="feeRow"></div></div>
@@ -812,10 +826,11 @@ async function place(st,s){
     if(o.val()!==true&&SCH==null){ b.disabled=false; refreshFee(); return err('Maaf, kedai baru sahaja tutup.') }
     menu=m.val()||{}; const bad=Object.entries(cart).find(([k,q])=>{ const x=menu[k]; return !x||x.on===false||(!PK&&(x.st===0||(x.st>0&&q>x.st))) });
     if(bad){ b.disabled=false; refreshFee(); toast('Stok berubah, sila semak semula pesanan.'); drawMenu(); return }
+    if(plKurang()){ b.disabled=false; refreshFee(); toast('Pilihan saiz atau warna baru berubah. Jom pilih semula ya 🤍'); drawMenu(); return }
   }catch(e){}
   const S2=sums(), TS=firebase.database.ServerValue.TIMESTAMP, its={};
   Object.entries(cart).forEach(([k,q],i)=>{ const m=menu[k]; its['i'+i]={n:String(m.n).slice(0,60),q,p:r2(base(m)),id:k.slice(0,40)} });
-  const pendingKey='rkb-marketplace-pending', fingerprint=JSON.stringify({vendor:uid,items:its,mode:st.mode,pay:st.pay,phone:ph});
+  const pendingKey='rkb-marketplace-pending', fingerprint=JSON.stringify({vendor:uid,items:its,...plData(),mode:st.mode,pay:st.pay,phone:ph});
   let pending=null; try{ pending=JSON.parse(localStorage.getItem(pendingKey)||'null') }catch(_){}
   const id=pending&&pending.fingerprint===fingerprint&&Date.now()-pending.at<600000?pending.id:RKB.newId();
   try{ localStorage.setItem(pendingKey,JSON.stringify({id,fingerprint,at:Date.now()})) }catch(_){}
@@ -830,7 +845,7 @@ async function place(st,s){
     // Customer menulis terus ke vorders/orders.
     await RKB.ensureGuestAuth();
     if(!window.MYRIDERKU_V81||typeof window.MYRIDERKU_V81.createMarketplaceOrder!=='function') throw new Error('Jambatan fungsi marketplace belum dimuat. Muat semula halaman.');
-    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',...(POSD?{pos:POSD}:{}),...(window.MRKBaki&&MRKBaki.data()?{gunaBaki:true}:{}),...(KAUNTER&&st.mode!=='hantar'&&SCH==null?{kaunter:true}:{}),...(document.getElementById('tpC')&&document.getElementById('tpC').checked?{tp:true}:{}),aff:affFor(uid),affVd:affVdFor(uid)},cabFor()?{cab:cabFor()}:{},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},bbAct()?{bbr:BB.id}:{},EBC?{ebc:EBC}:{},TM?{tmk:TM.k}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
+    await Promise.race([window.MYRIDERKU_V81.createMarketplaceOrder(Object.assign({vendorUid:uid,orderId:id,order:od,delivery:st.mode==='hantar',...plData(),...(POSD?{pos:POSD}:{}),...(window.MRKBaki&&MRKBaki.data()?{gunaBaki:true}:{}),...(KAUNTER&&st.mode!=='hantar'&&SCH==null?{kaunter:true}:{}),...(document.getElementById('tpC')&&document.getElementById('tpC').checked?{tp:true}:{}),aff:affFor(uid),affVd:affVdFor(uid)},cabFor()?{cab:cabFor()}:{},window.__giftOpt?window.__giftOpt():{},S2.save?{voucher:S2.code}:{},bbAct()?{bbr:BB.id}:{},EBC?{ebc:EBC}:{},TM?{tmk:TM.k}:{},SCH!=null?{sched:{at:SCH}}:{},PK?{pukal:{id:PK.id}}:{})),new Promise((_,r)=>setTimeout(()=>r({code:'TIMEOUT'}),15000))]);
     try{ localStorage.removeItem(pendingKey) }catch(_){}
     if(SCH!=null&&LG.on) lgSave({vendorUid:uid,delivery:st.mode==='hantar',order:od},SCH);
     if(bbAct()) BB=null;
@@ -896,7 +911,7 @@ function track(u,id){
     pSt=o.status; if(window.MRChat&&!['ditolak','batal'].includes(o.status)) MRChat.attach(id,{title:(sh&&sh.name)||'Kedai'});
     // Customer hanya nampak harga jualan akhir. cp = harga seunit Customer (pelayan). Pesanan lama tanpa cp: guna polisi semasa jika jumlahnya sepadan, jika tidak paparkan kuantiti sahaja.
     const IL=Object.values(o.items||{}), cpOf=i=>i.cp!=null?+i.cp:RKB.vPrice(+i.p||0), fits=IL.every(i=>i.cp!=null)||Math.abs(IL.reduce((a,i)=>a+cpOf(i)*(+i.q||0),0)-(+o.total||0))<0.011;
-    const its=IL.map(i=>`<div class="row"><span>${esc(i.q)}× ${esc(i.n)}</span><span>${fits?rm(r2(cpOf(i)*(+i.q||0))):''}</span></div>`).join('');
+    const its=IL.map(i=>`<div class="row"><span>${esc(i.q)}× ${esc(i.n)}${i.pl?`<br><small>🎨 ${esc(i.pl)}</small>`:''}</span><span>${fits?rm(r2(cpOf(i)*(+i.q||0))):''}</span></div>`).join('');
     const fin=['selesai','ditolak','batal'].includes(o.status); if(fin){ try{ const l=JSON.parse(localStorage.getItem(SK)||'null'); if(l&&l.o===id) localStorage.removeItem(SK) }catch(_){} }
     let h=`<div class="card"><div class="mut">#${esc(o.ref)} · ${esc(sh?sh.name:'')}</div><div class="big">${esc(o.payHold&&o.status==='baru'?'💳 Menunggu bayaran disahkan':(ST_L[o.status]||o.status))}</div>${o.status==='diterima'&&o.prep?`<div class="mut">Anggaran siap ≈ ${esc(o.prep)} minit</div>`:''}${o.reason?`<div class="mut">Sebab: ${esc(o.reason)}</div>`:''}</div>`;
     if(o.sched&&!fin) h+=`<div class="card jd-trk">🗓️ <b>Pra-pesanan untuk ${esc(jdLbl(+o.sched.at))}</b>${o.sched.kind==='berbuka'?' · 🌙 sebelum berbuka':o.sched.kind==='sahur'?' · 🌙 sahur':''}<div class="mut" style="margin-top:4px">${o.status!=='baru'?'Kedai sedang memproses pesanan anda.':o.preOk?'✅ Disahkan oleh kedai — akan disediakan mengikut masa.':o.payHold?'Bayaran perlu disahkan dahulu.':'Menunggu kedai mengesahkan pra-pesanan.'}</div></div>`;

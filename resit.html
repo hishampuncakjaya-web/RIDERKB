@@ -42,7 +42,7 @@ td.n,th.n{text-align:right;white-space:nowrap}.tot td{border:0;font-weight:700}.
       <div><b>${esc(x.kedai)}</b>${x.alamatKedai?`<div class="mut">${esc(x.alamatKedai)}</div>`:''}</div>
       <div style="margin-top:8px" class="mut">Pelanggan: <b style="color:#14213d">${esc(x.pelanggan)}</b> · ${esc(x.jenis)}${x.alamat?`<br>Alamat: ${esc(x.alamat)}`:''}<br>Tarikh pesanan: ${dt(x.dibuat)}</div>
       <table><tr><th>Item</th><th class="n">Kuantiti</th><th class="n">Harga</th><th class="n">Jumlah</th></tr>
-      ${x.items.map(i=>`<tr><td>${esc(i.n)}</td><td class="n">${i.q}</td><td class="n">${rm(i.harga)}</td><td class="n">${rm(i.jumlah)}</td></tr>`).join('')}
+      ${x.items.map(i=>`<tr><td>${esc(i.n)}${i.pl?'<br><small>🎨 '+esc(i.pl)+'</small>':''}</td><td class="n">${i.q}</td><td class="n">${rm(i.harga)}</td><td class="n">${rm(i.jumlah)}</td></tr>`).join('')}
       <tr class="tot"><td colspan="3">Jumlah item</td><td class="n">${rm(x.kasar)}</td></tr>
       ${x.upah?`<tr class="tot"><td colspan="3">Upah penghantaran</td><td class="n">${rm(x.upah)}</td></tr>`:''}
       ${x.diskaun?`<tr class="tot"><td colspan="3">Diskaun</td><td class="n">−${rm(x.diskaun)}</td></tr>`:''}

@@ -182,6 +182,8 @@ const FEATURES = [
   { k: 'bajetSaya', label: '💰 Bajet Saya (pelanggan taip bajet → menu kedai buka berdekatan yang muat termasuk anggaran upah hantar)', built: true, def: false,
     needs: 'Harga daripada fungsi harga rasmi pelayan; upah ialah anggaran, jumlah sebenar dikira semasa checkout.' },
   { k: 'rodaMakan', label: '🎡 Nak Makan Apa Hari Ini? (roda kategori → menu sebenar kedai makanan yang sedang buka berdekatan; tiada hadiah, baucar atau wang)', built: true, def: false },
+  { k: 'pilihanProduk', label: '🎨 Saiz & Warna Produk (Vendor senaraikan saiz/warna; pelanggan pilih semasa memesan; semua pilihan berharga sama)', built: true, def: false,
+    needs: 'Sudah dibina. Harga, markup, komisen & wallet tidak disentuh. Stok dikongsi oleh semua pilihan.' },
   { k: 'setCombo', label: '🍱 Set Combo Vendor (vendor bina set daripada menu sendiri; pelanggan jimat; markup MYRIDERKU = jumlah markup komponen)', built: true, def: false,
     needs: 'Diskaun set ditanggung Vendor. Set lebih mahal daripada jumlah komponen ditolak pelayan.' },
   { k: 'riderKegemaran', label: '❤️ Rider Kegemaran (pelanggan tanda Rider selepas pesanan selesai; tawaran pertama kepada Rider kegemaran ≤ 5 km)', built: true, def: false,

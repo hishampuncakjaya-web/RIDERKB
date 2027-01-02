@@ -17,7 +17,7 @@ module.exports = (db, requireAuth, deps) => {
     const o = oS.val(), s = sS.val() || {};
     if (!o || o.customerUid !== uid) throw new HttpsError('not-found', 'Pesanan tidak dijumpai.');
     if (!(o.status === 'selesai' || (o.riderStatus === 'selesai' && o.status !== 'batal' && o.status !== 'ditolak'))) throw new HttpsError('failed-precondition', 'Resit tersedia selepas pesanan selesai.');
-    const items = Object.values(o.items || {}).map((x) => ({ n: String(x.n || '').slice(0, 60), q: +x.q || 0, harga: r2(x.cp), jumlah: r2((+x.cp || 0) * (+x.q || 0)) }));
+    const items = Object.values(o.items || {}).map((x) => ({ n: String(x.n || '').slice(0, 60), q: +x.q || 0, harga: r2(x.cp), jumlah: r2((+x.cp || 0) * (+x.q || 0)), ...(x.pl ? { pl: String(x.pl).slice(0, 300) } : {}) }));
     const kasar = r2(items.reduce((a, x) => a + x.jumlah, 0)), upah = o.delivery ? r2(o.fee) : 0;
     const jumlah = r2((o.payment && +o.payment.amountDue > 0) ? +o.payment.amountDue + (+o.kredit || 0) : (+o.total || 0) + upah);   // 🪙 kredit ialah bayaran, bukan diskaun
     const diskaun = Math.max(0, r2(kasar + upah - jumlah));

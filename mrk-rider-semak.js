@@ -12,7 +12,7 @@
     var a = barang(o); if (!a.length) return '';
     var t = tanda[o.k] || {};
     return a.map(function (x, i) {
-      var isi = '<span style="min-width:34px">' + (+x.q || 0) + ' ×</span><span>' + esc(x.n) + '</span>';
+      var isi = '<span style="min-width:34px">' + (+x.q || 0) + ' ×</span><span>' + esc(x.n) + (x.pl ? '<br><small>🎨 ' + esc(x.pl) + '</small>' : '') + '</span>';
       return boleh ? '<label style="display:flex;gap:10px;align-items:center;padding:7px 0;font-weight:700;cursor:pointer"><input type="checkbox" data-semak="' + esc(o.k) + '" data-i="' + i + '"' + (t[i] ? ' checked' : '') + ' style="width:24px;height:24px;flex:0 0 24px;margin:0">' + isi + '</label>'
         : '<div style="display:flex;gap:10px;padding:3px 0;font-weight:700">' + isi + '</div>';
     }).join('');

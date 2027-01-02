@@ -225,7 +225,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 <script src="mrk-wrapped.js?v=3" data-role="vendor" defer></script>
 <script src="mrk-hebahan.js?v=4"></script>
 <script src="mrk-sokongan.js?v=4"></script><script src="mrk-tuntutan.js?v=4"></script><script src="mrk-kedaipro.js?v=4"></script><script src="mrk-laporan.js?v=1"></script><script src="mrk-waktu.js?v=3"></script><script src="mrk-standby.js?v=2"></script>
-<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-sokong.js?v=2"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-selesa.js?v=3" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=2" defer></script><script src="mrk-pencapaian.js?v=6"></script>
+<script src="mrk-pantas.js?v=1"></script><script src="mrk-bajet.js?v=3"></script><script src="mrk-pilihan.js?v=1"></script><script src="mrk-sokong.js?v=2"></script><script src="mrk-akses.js?v=1"></script><script src="mrk-selesa.js?v=3" defer></script><script src="mrk-ramal.js?v=1" defer></script><script src="mrk-maju.js?v=1" defer></script><script src="mrk-jaga.js?v=2" defer></script><script src="mrk-pencapaian.js?v=6"></script>
 <script>(function(){try{((window.RKB&&RKB.auth)||firebase.auth()).onAuthStateChanged(function(u){if(!u||!window.MRKLencana)return;setTimeout(function(){MRKLencana.vendor(document.getElementById("lenSlot"),(typeof shop!=="undefined"&&shop&&shop.name)||"");if(window.MRKSedia)MRKSedia.vendor(document.getElementById("lenSlot"));if(window.MRKRehat)MRKRehat.vendor(document.getElementById("lenSlot"));if(window.MRKRamal)MRKRamal.vendor(document.getElementById("lenSlot"));if(window.MRKAras)MRKAras.vendor(document.getElementById("lenSlot"));if(window.MRKAkademiV)MRKAkademiV.vendor(document.getElementById("lenSlot"));if(window.MRKFaq)MRKFaq.vendor(document.getElementById("lenSlot"))},1500);var V=window.MYRIDERKU_V81;if(V&&V.featureFlags)V.featureFlags().then(function(r){var f=(r&&r.data&&r.data.flags)||{};window.VFF=Object.assign(window.VFF||{},f);if(f.posterHarian&&!document.getElementById("psBtn")){var sl=document.getElementById("lenSlot"),pb=document.createElement("button");pb.id="psBtn";pb.type="button";pb.className="mpc-go";pb.style.margin="10px 0";pb.textContent="📣 Poster Status Hari Ini";pb.onclick=function(){MRKPoster.open((typeof shop!=="undefined"&&shop&&shop.name)||"",(typeof menu!=="undefined"&&menu)||{},u.uid)};sl.appendChild(pb)}if(f.nilaiRiderVendor&&typeof paintOrders==="function")try{paintOrders()}catch(_){}}).catch(function(){})})}catch(_){}})();</script>
 <script src="mrk-alert.js?v=5"></script>
 <script>window.MRKGrow&&MRKGrow.claimHook()</script>
@@ -414,7 +414,7 @@ function popNew(){
                :['🏃 Pelanggan ambil sendiri', o.pay==='cash'?'💵 Kutip tunai di kedai':(o.paymentStatus==='paid'?'✅ Dibayar':'💳 Online')],
       ...(()=>{ const walkCash=!del&&o.pay==='cash'; const r2=n=>Math.round(n*100)/100;
         const coll=walkCash&&o.escrow===1?r2(subOf(o)+(+o.markup||0)+(+o.small||0)):getOf(o);
-        return walkCash?{amountLabel:'Kutip daripada pelanggan',amount:rm(coll)}:{amountLabel:'Masuk ke wallet kedai',amount:rm(getOf(o))}; })(), rows:L.slice(0,6).map(i=>[(+i.q||1)+'× '+i.n, rm((+i.p||0)*(+i.q||0))]).concat(L.length>6?[['+'+(L.length-6)+' item lagi','']]:[]),
+        return walkCash?{amountLabel:'Kutip daripada pelanggan',amount:rm(coll)}:{amountLabel:'Masuk ke wallet kedai',amount:rm(getOf(o))}; })(), rows:L.slice(0,6).map(i=>[(+i.q||1)+'× '+i.n+(i.pl?' (🎨 '+i.pl+')':''), rm((+i.p||0)*(+i.q||0))]).concat(L.length>6?[['+'+(L.length-6)+' item lagi','']]:[]),
       note:pre?'Butang Terima dibuka pada '+jdTime(+o.sched.at-36e5)+' (60 minit sebelum slot). Sahkan sekarang supaya pelanggan tahu pesanan diterima.':shop&&!shop.open?'Kedai anda sedang ditutup. Pesanan ini masih menunggu jawapan anda.':'',
       primary:pre?{label:'✅ Sahkan pra-pesanan', fn:()=>{ goOrder(o.id); const b=[...document.querySelectorAll('#olist [data-a="pok"]')].find(x=>x.dataset.id===o.id); if(b) b.click(); }}:{label:'✅ Terima pesanan', fn:()=>{ goOrder(o.id); const b=[...document.querySelectorAll('#olist [data-a="acc"]')].find(x=>x.dataset.id===o.id); if(b) b.click(); }},
       secondary:{label:'Lihat butiran pesanan', fn:()=>goOrder(o.id)}, close:'Tutup (jawab kemudian)' });
@@ -636,6 +636,7 @@ function paintOrders(){
   $('#ohist').innerHTML=old.length?'<details class="card v26-hist"'+(hWasOpen?' open':'')+'><summary>Sejarah terkini <span class="mut">('+old.length+' pesanan selesai / batal)</span></summary>'+old.map(card).join('')+'</details>':'';
   openIds.forEach(id=>{ const d=[...document.querySelectorAll('#olist details.oc,#ohist details.oc')].find(x=>x.dataset.oid===id); if(d) d.open=true; });
 }
+const plTag=i=>i&&i.pl?`<br><b style="color:#7a4a00">🎨 ${esc(i.pl)}</b>`:'';   /* saiz & warna pilihan pelanggan */
 function sumItems(o){ const L=Object.values(o.items||{}); if(!L.length) return ''; const f=L.slice(0,2).map(i=>(+i.q||1)+'× '+i.n).join(', '); return L.length>2?f+' +'+(L.length-2)+' lagi':f; }
 function card(o){
   const chk=o.chk||{}, ik=Object.keys(o.items||{}), nChk=ik.filter(k=>chk[k]).length, allChk=ik.length>0&&nChk===ik.length;
@@ -645,8 +646,8 @@ function card(o){
   const items=waitR
     ? '<div class="warn" style="background:#FFF7E0;border:1px solid #EFD27F;border-radius:12px;padding:10px;margin-bottom:6px;font-size:13px;line-height:1.5"><b>⏳ Menunggu Rider terima tugasan.</b> Jangan sediakan dahulu — anda akan dapat <b>pop up</b> sebaik Rider terima. Ini mengelakkan makanan terbuang jika tiada Rider.</div>'+ik.map(k=>{const i=o.items[k];return `<div class="it"><span>${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`}).join('')
     : o.status==='diterima'
-    ? '<div class="mut" style="margin-bottom:4px"><b>Sahkan setiap item satu persatu</b> semasa disediakan ('+nChk+'/'+ik.length+')</div>'+ik.map(k=>{const i=o.items[k];return `<label class="it" style="cursor:pointer;align-items:center"><span><input type="checkbox" data-chk="${esc(k)}" data-id="${esc(o.id)}" ${chk[k]?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></label>`}).join('')
-    : ik.map(k=>{const i=o.items[k];return `<div class="it"><span>${chk[k]?'✅ ':''}${esc(i.q)}× ${esc(i.n)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`}).join('');
+    ? '<div class="mut" style="margin-bottom:4px"><b>Sahkan setiap item satu persatu</b> semasa disediakan ('+nChk+'/'+ik.length+')</div>'+ik.map(k=>{const i=o.items[k];return `<label class="it" style="cursor:pointer;align-items:center"><span><input type="checkbox" data-chk="${esc(k)}" data-id="${esc(o.id)}" ${chk[k]?'checked':''} style="width:20px;height:20px;vertical-align:middle;margin-right:8px">${esc(i.q)}× ${esc(i.n)}${plTag(i)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></label>`}).join('')
+    : ik.map(k=>{const i=o.items[k];return `<div class="it"><span>${chk[k]?'✅ ':''}${esc(i.q)}× ${esc(i.n)}${plTag(i)}</span><span>${rm((+i.p||0)*(+i.q||0))}</span></div>`}).join('');
   const w=['baru','diterima'].includes(o.status)?mismatch(o,menu):[];
   let acts='';
   if(o.status==='baru')acts=JDW(o)
@@ -932,6 +933,7 @@ function itemModal(id){
   <div class="mut" id="imgHelp">Pilih gambar dari galeri atau kamera (JPG, PNG atau WebP). Gambar besar dikecilkan secara automatik sebelum dimuat naik.</div>
   <div id="imgPreview" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"></div>
   <button class="btn gry sm" id="imgClear" type="button">Kosongkan gambar pilihan</button>
+  ${window.VFF&&VFF.pilihanProduk&&window.MRKPilihan&&!m.cb?MRKPilihan.borang(m):''}
   <label for="mc">Kategori (pilihan)</label><input id="mc" maxlength="30" enterkeyhint="next" value="${esc(m.c||'')}">
   <label for="md">Penerangan (pilihan)</label><input id="md" maxlength="120" enterkeyhint="done" value="${esc(m.d||'')}">
   ${window.VFF&&VFF.tagMakanan&&window.MRKBajet?MRKBajet.tagForm(m):''}
@@ -972,6 +974,7 @@ function itemModal(id){
     const v={n:n.slice(0,60),p:Math.round(p*100)/100,st,on:m.on!==false,pp:pp===null?null:Math.round(pp*100)/100,c:d.querySelector('#mc').value.trim().slice(0,30)||null,d:d.querySelector('#md').value.trim().slice(0,120)||null,aff:(function(x){x=parseInt(x,10);return x>=1&&x<=30?x:null})(d.querySelector('#maf').value)};
     if(d.querySelector('#mrb')) v.rb=d.querySelector('#mrb').checked?true:null;
     if(d.querySelector('[data-tg]')) v.tg=MRKBajet.tagRead(d);   /* 🏷️ Tag Makanan */
+    if(d.querySelector('#plF')){ const x=MRKPilihan.baca(d); if(x.ralat){ er.textContent=x.ralat; d.querySelector('#plF').open=true; return } v.pl=x.pl }   /* 🎨 Saiz & warna */
     const btn=d.querySelector('#msv');btn.disabled=true;btn.textContent='Menyimpan…';
     try{
       // 1) Butiran produk (tanpa medan gambar — gambar hanya ditulis oleh pelayan selepas disahkan).

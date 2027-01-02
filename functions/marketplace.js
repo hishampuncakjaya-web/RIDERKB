@@ -108,6 +108,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const bbIn = (d.bbr && deps.beramai && !sv && !bo && !d.pukal) ? await deps.beramai.resolve(d.bbr, uid, vendorUid) : null;   // 👥 Beli Beramai
     if (bbIn && vcIn) throw new HttpsError('failed-precondition', 'Harga Beli Beramai tidak boleh digabung dengan baucar.');
     const priced = sv ? priceCart(sv.menu, src.items, { flash: false, maxQ: sv.maxQ || 10, noStock: true }) : bo ? priceCart(bo.menu, src.items, { flash: false, maxQ: 10000, noStock: true }) : priceCart(menuS.val() || {}, src.items, pk ? { flash: false, maxQ: 1000, noStock: true } : { flash: flashOn, voucher: vcIn, deal: bbIn, combo: comboOn });
+    if (!sv && !bo && deps.feat && await deps.feat.isOn('pilihanProduk')) require('./pilihan').pakai(menuS.val() || {}, priced.items, d.pilih);   // 🎨 saiz & warna (teks sahaja, harga tidak disentuh)
     if (bbIn && !Object.values(priced.items).some((x) => x.bb)) throw new HttpsError('failed-precondition', 'Item Beli Beramai tiada dalam troli.');
     if (vcIn && !priced.vc) throw new HttpsError('failed-precondition', 'Belanja minimum untuk baucar "' + vcIn.code + '" ialah RM' + vcIn.min.toFixed(2) + '.');
     const posIn = deps.pos ? await deps.pos.forOrder({ d, shop, pay: ['cash', 'online'].includes(src.pay) ? src.pay : null, delivery }) : null;   // 📦 Pos Vendor (kadar kedai, dikira pelayan)
@@ -326,7 +327,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const parts = (o.pay !== 'cash' && +o.riders > 1) ? Math.min(5, Math.round(+o.riders)) : 1;   // 🍱 pukal: beberapa rider (bayar online sahaja)
     const order = {
       ref: 'RKB-' + orderId.slice(0, 4).toUpperCase(), createdAt: Date.now(), status: 'baru', customerUid: o.customerUid,
-      mkItems: Object.values(o.items || {}).slice(0, 40).map((x) => ({ n: text(x.n, 60), q: +x.q || 0 })),   // 🧾 senarai barang untuk Rider (nama & bilangan sahaja, TIADA harga)
+      mkItems: Object.values(o.items || {}).slice(0, 40).map((x) => ({ n: text(x.n, 60), q: +x.q || 0, ...(x.pl ? { pl: text(x.pl, 300) } : {}) })),   // 🧾 senarai barang untuk Rider (nama & bilangan sahaja, TIADA harga)
       service: o.borong ? 'Bungkusan / Pos' : 'Tapau Makanan', vehicle: veh, marketplace: Object.assign({ vendorUid, ref: o.ref }, parts > 1 ? { oid: orderId, part: 1, parts } : {}),
       pick: { lat: +sh.lat, lng: +sh.lng, addr: text(sh.name + (sh.addr ? ', ' + sh.addr : ''), 200) },
       drop: { lat: +o.lat, lng: +o.lng, addr: text(o.addr, 200) },

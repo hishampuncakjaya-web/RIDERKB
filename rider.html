@@ -197,7 +197,7 @@ if('serviceWorker' in navigator)addEventListener('load',function(){navigator.ser
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="common.js?v=117-mg"></script><script src="mrk-rider-nav.js?v=2"></script><script src="mrk-rider-semak.js?v=1"></script>
+<script src="common.js?v=117-mg"></script><script src="mrk-rider-nav.js?v=2"></script><script src="mrk-rider-semak.js?v=2"></script>
 <script src="mrk-sound.js?v=5"></script>
 <script src="mrk-alert.js?v=5"></script>
 <script src="map-controls.js?v=91"></script>
@@ -499,7 +499,7 @@ function riderEarningsRows(o){
 }
 /* 🧾 Senarai barang pesanan kedai (nama & bilangan sahaja, tiada harga) supaya tiada barang tertinggal. */
 const mkList=o=>{ const a=Object.values(o.mkItems||{}).filter(x=>x&&x.n); if(!a.length) return ''; const n=a.reduce((t,x)=>t+(+x.q||0),0);
-  return `<div style="margin:8px 0;padding:11px;border-radius:12px;background:#FFF8E6;border:1px solid #F5DFA0;color:#3a2a12"><b>🧾 ${n} barang untuk dibawa</b>${window.MRKSemak?MRKSemak.senarai(o,o.status==='diterima'):a.map(x=>`<div style="display:flex;gap:10px;padding:3px 0;font-weight:700"><span style="min-width:34px">${+x.q||0} ×</span><span>${esc(x.n)}</span></div>`).join('')}${o.marketplace&&o.marketplace.parts>1?'<small>Senarai keseluruhan pesanan — dikongsi beberapa rider.</small>':(o.status==='diterima'?'<small>Tanda setiap barang sebelum tinggalkan kedai 🤍</small>':'')}</div>`; };
+  return `<div style="margin:8px 0;padding:11px;border-radius:12px;background:#FFF8E6;border:1px solid #F5DFA0;color:#3a2a12"><b>🧾 ${n} barang untuk dibawa</b>${window.MRKSemak?MRKSemak.senarai(o,o.status==='diterima'):a.map(x=>`<div style="display:flex;gap:10px;padding:3px 0;font-weight:700"><span style="min-width:34px">${+x.q||0} ×</span><span>${esc(x.n)}${x.pl?'<br><small>🎨 '+esc(x.pl)+'</small>':''}</span></div>`).join('')}${o.marketplace&&o.marketplace.parts>1?'<small>Senarai keseluruhan pesanan — dikongsi beberapa rider.</small>':(o.status==='diterima'?'<small>Tanda setiap barang sebelum tinggalkan kedai 🤍</small>':'')}</div>`; };
 const RST={baru:'Baru',diterima:'Ke kedai',diambil:'Dalam penghantaran',selesai:'Selesai',batal:'Dibatalkan'};
 function waA(j,o,x){ try{ return window.MRKWaApp?MRKWaApp.atr(j,o,x):'' }catch(e){ return '' } }   /* 💬 mesej WhatsApp siap; kad tetap berjalan jika skrip gagal */
 function card(o){
