@@ -1,0 +1,27 @@
+/* Ujian pelayar: butang MYRIDERKU AI terapung boleh diseret & mengelak butang lain (statik, backend distub). Jalankan: node functions/tests/fab-drag.static.js */
+const { spawn } = require('child_process'); const path = require('path'); const SRV = spawn('python3', ['-m', 'http.server', '8233'], { cwd: path.join(__dirname, '../..'), stdio: 'ignore' }); process.on('exit', () => SRV.kill());
+const { chromium } = require('playwright');
+(async () => { await new Promise((r) => setTimeout(r, 1200));
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true }), res = [], errs = [];
+  const ok = (c, m) => res.push((c ? 'PASS ' : 'FAIL ') + m); p.on('pageerror', (e) => errs.push(e.message));
+  await p.goto('http://127.0.0.1:8233/index.html', { waitUntil: 'domcontentloaded' }).catch(() => {});
+  await p.setContent('<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/myriderku-ui-2028.css"></head><body style="margin:0;height:800px"><div id="panel" style="position:fixed;left:16px;right:16px;bottom:60px;display:flex;gap:8px"><button style="flex:1;height:60px">Pin Ambil</button><button style="flex:1;height:60px">Pin Hantar</button><button id="loc" style="width:60px;height:60px">🎯</button></div></body></html>');
+  await p.evaluate(() => { localStorage.clear(); sessionStorage.clear(); window.MYRIDERKU_V81 = { aiStatus: () => Promise.resolve({ data: { active: true } }) }; });
+  await p.addScriptTag({ url: '/myriderku-pro.js' }); await p.evaluate(() => MRPro.fab('customer', { bottom: 64 }));
+  await p.waitForSelector('.mrp-fab', { timeout: 8000 });
+  const over = () => p.evaluate(() => { const a = document.querySelector('.mrp-fab').getBoundingClientRect(); return [...document.querySelectorAll('#panel button')].some((x) => { const r = x.getBoundingClientRect(); return !(a.right <= r.left || a.left >= r.right || a.bottom <= r.top || a.top >= r.bottom); }); });
+  await p.waitForTimeout(3000);
+  ok(!(await over()), 'Butang AI berganjak sendiri supaya tidak menutup butang panel (asal: atas butang 🎯)');
+  const bx = await p.locator('.mrp-fab').boundingBox();
+  await p.evaluate(([x0, y0]) => { const f = document.querySelector('.mrp-fab'), ev = (t, x, y) => f.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 1, pointerType: 'touch', clientX: x, clientY: y }));
+    ev('pointerdown', x0, y0); for (let i = 1; i <= 10; i++) ev('pointermove', x0 + (60 - x0) * i / 10, y0 + (260 - y0) * i / 10); ev('pointerup', 60, 260); f.click(); }, [bx.x + 27, bx.y + 27]);
+  await p.waitForTimeout(300); const bx2 = await p.locator('.mrp-fab').boundingBox();
+  ok(bx2.x < 40 && Math.abs(bx2.y + bx2.height / 2 - 260) < 40, 'Seret ke kiri atas → melekat di tepi kiri pada ketinggian dilepaskan ' + JSON.stringify(bx2));
+  ok(await p.evaluate(() => (JSON.parse(localStorage.getItem('mrp_fab_p_customer') || '{}')).s === 'l'), 'Kedudukan diingati');
+  ok(!(await p.evaluate(() => !!document.querySelector('.mrp-ov'))), 'Seretan (termasuk klik selepas seret) tidak membuka AI');
+  await p.locator('.mrp-fab').click(); ok(await p.waitForSelector('.mrp-ov', { timeout: 4000 }).then(() => true).catch(() => false), 'Tekan biasa masih membuka MYRIDERKU AI');
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+  ok(!errs.length, 'Tiada ralat JS ' + errs.join(';'));
+  res.forEach((r) => console.log(r)); const f = res.filter((r) => r.startsWith('FAIL')).length;
+  console.log(`\nJUMLAH BUTANG AI: ${res.length - f}/${res.length} PASS`); await b.close(); process.exit(f ? 1 : 0);
+})();

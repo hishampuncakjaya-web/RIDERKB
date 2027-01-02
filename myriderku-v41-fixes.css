@@ -8,11 +8,11 @@ button:disabled{cursor:not-allowed;filter:saturate(.55)}
 /* Rider: enforce readable contrast even on legacy inline-colour elements */
 body.role-rider .card,body.role-rider .ridercard{color:#182e4a}
 body.role-rider .card :is(p,span,div,strong,b,small,label,a):not(.badge):not(.on-dot):not(.off-dot){text-shadow:none}
-body.role-rider .modal .mbox{background:#102b22!important;color:#f2f8f3!important;border:1px solid #d9a638!important;box-shadow:0 18px 55px #0006}
-body.role-rider .modal .mbox :is(h1,h2,h3,p,span,div,strong,b,small,label){color:#f2f8f3!important}
+body.role-rider .modal .mbox{background:#2B1014!important;color:#F8F5F2!important;border:1px solid #d9a638!important;box-shadow:0 18px 55px #0006}
+body.role-rider .modal .mbox :is(h1,h2,h3,p,span,div,strong,b,small,label){color:#F8F5F2!important}
 body.role-rider .modal .mbox .btn:not(.gry){background:linear-gradient(135deg,#f0b85d,#d9912f)!important;color:#182e4a!important}
-body.role-rider .modal .mbox .btn.gry{background:#1b4033!important;color:#f2f8f3!important;border:1px solid #527260!important}
-body.role-rider .ridercard :is(.mut,small){color:#e4f0e8!important}
+body.role-rider .modal .mbox .btn.gry{background:#401B20!important;color:#F8F5F2!important;border:1px solid #725256!important}
+body.role-rider .ridercard :is(.mut,small){color:#F0EAE4!important}
 body.role-rider .ridercard .btn.gry{background:#203c54!important;color:#fff!important;border-color:#52718b!important}
 body.role-rider #onBtn,body.role-rider #onBtn.btn.gry{min-height:52px;font-weight:850}
 body.role-rider .tab,body.role-rider .tabs .tab{color:#263c52!important;background:#fffdf7!important}

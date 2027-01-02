@@ -1,0 +1,103 @@
+--- staging-v89-1/functions/index.js
++++ functions-candidates/functions-index.V92_CANDIDATE.js
+@@ -1,3 +1,11 @@
++/* MYRIDERKU — CALON backend V92 (SANDBOX). BELUM di-deploy, BUKAN index.js produksi.
++   Asas: origin/staging-v89-1:functions/index.js (sumber backend terkini dalam repo, keputusan D2).
++   Perubahan (lihat functions-candidates/backend-V92.patch):
++   [P1] Pembaikan transaksi RTDB "null-first": riderUpdateOrderStatus, riderMarkArrival,
++        adminAdjustRiderWallet, customerConfirmReceipt, verifyWhatsAppOtp tidak lagi membatalkan
++        transaksi apabila dipanggil kali pertama dengan nilai cache null.
++   [P2] Tambah listCustomerOrders & customerCancelOrder (customer-callables.CANDIDATE.js).
++   TIADA perubahan formula harga / riderPay / caj hujan / caj kenderaan (kekal seperti sumber asal). */
+ const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
+ const { defineSecret } = require("firebase-functions/params");
+ const crypto = require("crypto");
+@@ -201,7 +209,9 @@
+   }
+   let result = null;
+   const tx = await db.ref("/").transaction((root) => {
+-    if (!root || !root.riders || !root.riders[uid]) return;
++    result = null;
++    if (root === null) return root; // [P1]
++    if (!root.riders || !root.riders[uid]) return;
+     const rider = root.riders[uid];
+     const bal = money(rider.wallet || 0);
+     const held = money(rider.walletReserved || 0);
+@@ -233,7 +243,9 @@
+   if (!transitions[action]) throw new HttpsError('invalid-argument', 'Tindakan Rider tidak sah.');
+   let outcome = 'not-found';
+   const tx = await db.ref('/').transaction((root) => {
+-    if (!root || !root.orders || !root.orders[orderId]) { outcome='not-found'; return; }
++    if (root === null) return root; // [P1] panggilan pertama boleh null (cache kosong) — jangan batal
++    outcome = 'not-found';
++    if (!root.orders || !root.orders[orderId]) { outcome='not-found'; return; }
+     const order = root.orders[orderId];
+     if (order.riderUid !== uid) { outcome='forbidden'; return; }
+     const [expected, next] = transitions[action];
+@@ -272,17 +284,20 @@
+   const kind = String(req.data && req.data.kind || '');
+   if (!['pickup','drop'].includes(kind)) throw new HttpsError('invalid-argument','Lokasi ketibaan tidak sah.');
+   const ref = db.ref('orders/' + orderId);
++  let marked = false;
+   const tx = await ref.transaction(order => {
+-    if (!order || order.riderUid !== uid) return;
++    marked = false;
++    if (order === null) return order; // [P1]
++    if (order.riderUid !== uid) return;
+     if (kind === 'pickup' && order.status === 'diterima' && !order.arrivedAt) {
+-      order.arrivedAt = Date.now(); order.t = Object.assign({}, order.t || {}, { arrived: order.arrivedAt }); return order;
++      order.arrivedAt = Date.now(); order.t = Object.assign({}, order.t || {}, { arrived: order.arrivedAt }); marked = true; return order;
+     }
+     if (kind === 'drop' && order.status === 'diambil' && !order.arrivedDropAt) {
+-      order.arrivedDropAt = Date.now(); order.t = Object.assign({}, order.t || {}, { arrivedDrop: order.arrivedDropAt }); return order;
++      order.arrivedDropAt = Date.now(); order.t = Object.assign({}, order.t || {}, { arrivedDrop: order.arrivedDropAt }); marked = true; return order;
+     }
+     return;
+   });
+-  if (!tx.committed) throw new HttpsError('failed-precondition','Ketibaan tidak dapat direkodkan. Semak pemilikan dan status pesanan.');
++  if (!tx.committed || !marked) throw new HttpsError('failed-precondition','Ketibaan tidak dapat direkodkan. Semak pemilikan dan status pesanan.');
+   return { ok:true, orderId, kind };
+ });
+ 
+@@ -307,15 +322,18 @@
+     throw new HttpsError('permission-denied', 'Akaun Customer disekat. Pengesahan pesanan tidak dibenarkan.');
+   }
+   const orderRef = db.ref('orders/' + orderId);
++  let applied = false;
+   const tx = await orderRef.transaction((order) => {
+-    if (!order) return;
++    applied = false;
++    if (order === null) return order; // [P1]
+     if (order.customerUid !== uid || order.status !== 'selesai') return;
+     if (order.conf) return;
+     order.conf = { v: value, t: Date.now() };
+     if (value === 'issue') order.conf.m = message;
++    applied = true;
+     return order;
+   });
+-  if (!tx.committed) {
++  if (!tx.committed || !applied) {
+     const snap = await orderRef.once('value');
+     const order = snap.val();
+     if (order && order.customerUid !== uid) throw new HttpsError('permission-denied', 'Anda bukan pemilik pesanan ini.');
+@@ -604,7 +622,9 @@
+   const otpRef = db.ref("privatePhoneOtp/" + tempUid);
+   let outcome = "invalid";
+   const tx = await otpRef.transaction(v => {
+-    if (!v || v.phone !== phone || v.verified || Number(v.expiresAt) < Date.now() || Number(v.attempts || 0) >= 5) {
++    outcome = "expired";
++    if (v === null) return v; // [P1]
++    if (v.phone !== phone || v.verified || Number(v.expiresAt) < Date.now() || Number(v.attempts || 0) >= 5) {
+       outcome = "expired"; return;
+     }
+     const expected = String(v.digest || ""), actual = otpDigest(tempUid, phone, otp);
+@@ -641,3 +661,9 @@
+   return { ok:true, verified:true, customToken, uid:customerUid, existingAccount:customerUid !== tempUid,
+     profileComplete:existing.profileComplete===true, name:existing.name||"", address:existing.address||"" };
+ });
++
++
++/* [P2] Callable Customer calon — sejarah merentas peranti & pembatalan pesanan. */
++const customerCallables = require("./customer-callables.CANDIDATE");
++exports.listCustomerOrders = onCall({ region: REGION }, (req) => customerCallables.listCustomerOrders(db, requireAuth(req), req.data));
++exports.customerCancelOrder = onCall({ region: REGION }, (req) => customerCallables.customerCancelOrder(db, requireAuth(req), req.data));

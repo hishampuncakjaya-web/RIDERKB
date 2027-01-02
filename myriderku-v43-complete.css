@@ -1,5 +1,5 @@
 /* MYRIDERKU V43 COMPLETE — responsive UI and contrast corrections */
-:root{--v43-navy:#182E4A;--v43-green:#167B49;--v43-gold:#E7A64B;--v43-cream:#FFFCF6;--v43-ink:#182E4A;--v43-muted:#5D7084;--v43-line:#D6DEE6}
+:root{--v43-navy:#182E4A;--v43-green:#7B1623;--v43-gold:#E7A64B;--v43-cream:#FFFCF6;--v43-ink:#182E4A;--v43-muted:#5D7084;--v43-line:#D6DEE6}
 html{scroll-behavior:smooth}body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,a,input,select,textarea{touch-action:manipulation}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #2B83D6!important;outline-offset:2px!important}
@@ -25,11 +25,11 @@ body.role-admin .admin-rider-main{min-width:0!important}
 body.role-admin .admin-rider-name{font-size:16px!important;font-weight:850!important;line-height:1.4!important;color:#182E4A!important;overflow-wrap:anywhere}
 body.role-admin .admin-rider-meta{font-size:13px!important;line-height:1.55!important;color:#5D7084!important;margin-top:6px!important;overflow-wrap:anywhere;word-break:normal!important}
 body.role-admin .admin-rider-wallet{font-size:14px!important;color:#52677B!important;margin-top:9px!important}
-body.role-admin .admin-rider-wallet strong{color:#116B47!important;font-size:17px!important}
+body.role-admin .admin-rider-wallet strong{color:#6B111D!important;font-size:17px!important}
 body.role-admin .admin-rider-orders{font-size:13px!important;font-weight:750!important;color:#294760!important;margin-top:7px!important}
 body.role-admin .admin-rider-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;min-width:0!important}
 body.role-admin .admin-rider-actions .btn{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;min-height:44px!important;height:auto!important;padding:9px 7px!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;writing-mode:horizontal-tb!important;line-height:1.25!important;font-size:12px!important;text-align:center!important}
-body.role-admin .admin-rider-actions .btn.grn{background:#167B49!important;color:#fff!important}
+body.role-admin .admin-rider-actions .btn.grn{background:#7B1623!important;color:#fff!important}
 body.role-admin .admin-rider-actions .btn.gry{background:#EEF3F7!important;color:#203A54!important;border:1px solid #CCD7E1!important}
 body.role-admin .admin-rider-actions .btn.danger{background:#FFF1F0!important;color:#A52A2A!important;border:1px solid #EFC5C1!important}
 body.role-admin .row{align-items:flex-start!important;gap:10px!important}
@@ -40,20 +40,20 @@ body.role-admin .row{align-items:flex-start!important;gap:10px!important}
 body.role-customer{background:#F4F0E5;color:#182E4A}
 body.role-customer h1,body.role-customer h2,body.role-customer h3{color:#182E4A}
 body.role-customer .mut,body.role-customer small{color:#65788B}
-body.role-customer .rain{background:#173A2B!important;border:1px solid #5C8A53!important;color:#F7FFF8!important}
-body.role-customer .rain b,body.role-customer .rain span,body.role-customer .rain div{color:#F7FFF8!important}
+body.role-customer .rain{background:#3A171C!important;border:1px solid #8A535A!important;color:#FDFBF9!important}
+body.role-customer .rain b,body.role-customer .rain span,body.role-customer .rain div{color:#FDFBF9!important}
 body.role-customer .rain input{accent-color:#E7A64B}
 body.role-customer .popt{background:#FFFCF6!important;color:#29445F!important;border:1px solid #CCD7E1!important}
-body.role-customer .popt.on{background:#167B49!important;color:#fff!important;border-color:#167B49!important}
+body.role-customer .popt.on{background:#7B1623!important;color:#fff!important;border-color:#7B1623!important}
 body.role-customer .opt{background:#FFFCF6!important;color:#29445F!important}
-body.role-customer .opt.on{background:#E8F3EA!important;color:#125B3B!important;border-color:#167B49!important}
+body.role-customer .opt.on{background:#F3EEE8!important;color:#5B121C!important;border-color:#7B1623!important}
 body.role-customer .bar{z-index:1800!important;background:linear-gradient(180deg,rgba(244,240,229,.97),#F4F0E5 28%)!important;border-top:1px solid #D9DFE4!important;box-shadow:0 -8px 24px #182e4a1a;padding:12px 14px calc(12px + env(safe-area-inset-bottom))!important}
 body.role-customer .price{background:#FFF0D7!important;border:1px solid #E7A64B!important;color:#182E4A!important}
 body.role-customer .price small{color:#65788B!important}
 body.role-customer .price .km{color:#435A70!important}
 body.role-customer .price b{color:#182E4A!important}
 body.role-customer .btn{background:linear-gradient(135deg,#E7A64B,#D98C24)!important;color:#182E4A!important;border:1px solid #C98220}
-body.role-customer .btn.wa,body.role-customer .btn.grn{background:#167B49!important;color:#fff!important}
+body.role-customer .btn.wa,body.role-customer .btn.grn{background:#7B1623!important;color:#fff!important}
 body.role-customer .btn.back{background:#FFFCF6!important;color:#182E4A!important}
 body.role-customer .fsBtn{top:10px!important;bottom:auto!important;right:10px!important;z-index:1200!important}
 body.role-customer #mapWrap.fs .fsBtn{top:calc(10px + env(safe-area-inset-top))!important}
@@ -69,17 +69,17 @@ body.role-rider .ridercard{background:#FFFCF6!important;color:#182E4A!important;
 body.role-rider .ridercard .mut{color:#5D7084!important}
 body.role-rider #onTxt{color:#182E4A!important;font-size:19px;font-weight:900}
 body.role-rider #earn,body.role-rider #wal{color:#334B63!important;font-weight:650}
-body.role-rider #prof,body.role-rider #topup{color:#167B49!important}
+body.role-rider #prof,body.role-rider #topup{color:#7B1623!important}
 body.role-rider .tabs{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
 body.role-rider .tab{flex:0 0 auto;white-space:nowrap}
-body.role-rider .mbox{background:#10271F!important;color:#F4FFF7!important;border:1px solid #D3A13B;box-shadow:0 18px 50px #0005}
-body.role-rider .mbox .row{border-color:#345447}
-body.role-rider .mbox .row span:first-child{color:#B8D0C1!important}
-body.role-rider .mbox .row span:last-child{color:#F7FFF8!important}
-body.role-rider #jMeta,body.role-rider #jN,body.role-rider #jP,body.role-rider #jD,body.role-rider #jPay{color:#F4FFF7!important}
-body.role-rider #jPrice{color:#F4FFF7!important;font-size:clamp(30px,9vw,40px)!important}
-body.role-rider #dM{color:#E8F1EB!important}
-body.role-rider .modal .btn.gry{background:#203A30!important;color:#F5FFF8!important;border:1px solid #456455}
+body.role-rider .mbox{background:#271013!important;color:#FDFAF6!important;border:1px solid #D3A13B;box-shadow:0 18px 50px #0005}
+body.role-rider .mbox .row{border-color:#543438}
+body.role-rider .mbox .row span:first-child{color:#D0B8BB!important}
+body.role-rider .mbox .row span:last-child{color:#FDFBF9!important}
+body.role-rider #jMeta,body.role-rider #jN,body.role-rider #jP,body.role-rider #jD,body.role-rider #jPay{color:#FDFAF6!important}
+body.role-rider #jPrice{color:#FDFAF6!important;font-size:clamp(30px,9vw,40px)!important}
+body.role-rider #dM{color:#F1EDE8!important}
+body.role-rider .modal .btn.gry{background:#3A2023!important;color:#FDFAF7!important;border:1px solid #644549}
 body.role-rider .modal .btn.grn{background:linear-gradient(135deg,#E7A64B,#D98C24)!important;color:#182E4A!important}
 body.role-rider .modal .acts{display:flex;gap:10px}
 body.role-rider .modal .acts .btn{min-height:54px}
@@ -96,23 +96,23 @@ body.role-vendor .card h3{color:#182E4A!important}
 body.role-vendor .mut{color:#5D7084!important}
 body.role-vendor .nav{background:#FFFCF6!important;border-top:1px solid #D6DEE6!important;box-shadow:0 -6px 18px #182e4a14}
 body.role-vendor .nav button{color:#65788B!important}
-body.role-vendor .nav button.on{background:#E8F3EA!important;color:#125B3B!important}
+body.role-vendor .nav button.on{background:#F3EEE8!important;color:#5B121C!important}
 body.role-vendor input,body.role-vendor select,body.role-vendor textarea{background:#FFFCF6!important;color:#182E4A!important;border-color:#BECAD5!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 
 /* V44 contrast hotfix — customer booking screen */
 body.role-customer .fold{
-  background:#123326!important;
-  border:1px solid #426B55!important;
-  color:#F8FFF9!important;
+  background:#331216!important;
+  border:1px solid #6B4247!important;
+  color:#FDFCFA!important;
   border-radius:18px!important;
 }
 body.role-customer .fold>summary,
 body.role-customer .fold>summary *{
-  color:#F8FFF9!important;
+  color:#FDFCFA!important;
   opacity:1!important;
-  -webkit-text-fill-color:#F8FFF9!important;
+  -webkit-text-fill-color:#FDFCFA!important;
 }
 body.role-customer .fold>summary{
   display:block!important;
@@ -123,10 +123,10 @@ body.role-customer .fold>summary{
   cursor:pointer!important;
 }
 body.role-customer .fold>summary::-webkit-details-marker{display:none}
-body.role-customer .fold[open]>summary{border-bottom:1px solid #426B55}
+body.role-customer .fold[open]>summary{border-bottom:1px solid #6B4247}
 body.role-customer .fold .fb,
 body.role-customer .fold .fb *{
-  color:#F0F8F2!important;
+  color:#F8F4F0!important;
   opacity:1!important;
 }
 body.role-customer .fold .fb{
@@ -134,9 +134,9 @@ body.role-customer .fold .fb{
 }
 body.role-customer .fold .fb button,
 body.role-customer .fold .fb .chip{
-  color:#183B2C!important;
-  background:#F8FFF9!important;
-  border:1px solid #B9D2C1!important;
+  color:#3B181D!important;
+  background:#FDFCFA!important;
+  border:1px solid #D2B9BC!important;
 }
 body.role-customer #gPick .mut,
 body.role-customer #gDrop .mut,
@@ -150,7 +150,7 @@ body.role-customer #lg,
 body.role-customer #th{
   color:#24445B!important;
   background:#FFFDF7!important;
-  border:1.5px solid #385A4B!important;
+  border:1.5px solid #5A383D!important;
   opacity:1!important;
   -webkit-text-fill-color:#24445B!important;
 }
@@ -158,11 +158,11 @@ body.role-customer .foot{
   line-height:1.55!important;
 }
 body.role-customer #rainTxt{
-  color:#F7FFF8!important;
+  color:#FDFBF9!important;
   opacity:1!important;
 }
 body.role-customer #rainBox b,
 body.role-customer #rainBox span{
-  color:#F7FFF8!important;
-  -webkit-text-fill-color:#F7FFF8!important;
+  color:#FDFBF9!important;
+  -webkit-text-fill-color:#FDFBF9!important;
 }

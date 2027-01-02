@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MYRIDERKU — Pilihan ikon app</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F6F8FB;color:#0F172A}
+.wrap{max-width:860px;margin:0 auto;padding:34px 22px 50px}
+h1{font-size:28px;letter-spacing:-.03em;margin:0 0 6px}h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#64748B;margin:36px 0 14px}
+p{color:#64748B;margin:0 0 6px;font-size:14px;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+/* ---------- ikon ---------- */
+.ico{--s:170px;width:var(--s);height:var(--s);border-radius:calc(var(--s)*.23);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Poppins,sans-serif;isolation:isolate;margin:0 auto;box-shadow:0 calc(var(--s)*.06) calc(var(--s)*.16) rgba(11,27,61,.25)}
+.ico::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.28),transparent 55%);z-index:-1}
+.wm{font-weight:800;letter-spacing:-.045em;line-height:1;font-size:calc(var(--s)*.168);white-space:nowrap}
+.wm .i{position:relative;display:inline-block}
+.wm .i::after{content:"";position:absolute;left:50%;top:-.42em;width:.36em;height:.36em;transform:translateX(-50%) rotate(45deg);border-radius:50% 50% 0 50%;background:var(--pin)}
+.role{margin-top:calc(var(--s)*.07);font-weight:800;font-size:calc(var(--s)*.125);letter-spacing:.01em;line-height:1}
+.mk{width:calc(var(--s)*.44);height:calc(var(--s)*.44);margin-bottom:calc(var(--s)*.05)}
+.wm2{font-weight:800;letter-spacing:-.04em;font-size:calc(var(--s)*.15);line-height:1}
+.c{background:linear-gradient(150deg,#FFD84D,#F5B70A);color:#0B1B3D;--pin:#0B1B3D}
+.r{background:linear-gradient(150deg,#1B3A80,#0B1B3D 70%);color:#fff;--pin:#F5C518}
+.v{background:linear-gradient(150deg,#16A06C,#0B6B47);color:#fff;--pin:#F5C518}
+.a{background:linear-gradient(150deg,#2A2F3A,#0B0E14 70%);color:#fff;--pin:#F5C518}
+.r .role,.a .role{color:#F5C518}.v .role{color:#D9FBE9}
+.cap{text-align:center;font-size:13px;font-weight:600;margin-top:10px}
+/* skrin utama */
+.home{border-radius:30px;padding:26px 18px 30px;background:linear-gradient(160deg,#3B5BDB,#C2255C 60%,#F08C00);display:grid;grid-template-columns:repeat(4,1fr);gap:22px 10px;max-width:420px;margin:0 auto}
+.home .cell{text-align:center;color:#fff;font:500 11px Inter;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.home .ico{--s:64px;margin-bottom:6px;text-shadow:none}
+.opt{background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:22px;margin-bottom:18px}
+.opt h3{margin:0 0 4px;font-size:18px;letter-spacing:-.02em}.opt .grid{margin-top:16px}
+@media (max-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="wrap">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="mark" viewBox="0 0 100 100"><path d="M16 78V32l29 30 27-28" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="22" r="12" fill="var(--pin)"/></symbol>
+</defs></svg>
+
+<h1>Pilihan ikon app MYRIDERKU</h1>
+<p>Dua pilihan gaya. Kedua-duanya memaparkan nama <b>myriderku</b> dan nama app, dengan warna berani dan kemas. Ciri khas jenama: <b>titik huruf "i" ialah pin lokasi</b>, tanda destinasi penghantaran.</p>
+
+<div class="opt"><h3>Pilihan A · Nama jenama sebagai ikon</h3><p>Nama besar dan jelas di tengah, nama app di bawah. Paling mudah dikenali dari jauh.</p>
+<div class="grid">
+ <div><div class="ico c"><div class="wm">myr<span class="i">ı</span>derku</div><div class="role">Customer</div></div><div class="cap">MYRIDERKU Customer</div></div>
+ <div><div class="ico r"><div class="wm">myr<span class="i">ı</span>derku</div><div class="role">Rider</div></div><div class="cap">MYRIDERKU Rider</div></div>
+ <div><div class="ico v"><div class="wm">myr<span class="i">ı</span>derku</div><div class="role">Vendor</div></div><div class="cap">MYRIDERKU Vendor</div></div>
+ <div><div class="ico a"><div class="wm">myr<span class="i">ı</span>derku</div><div class="role">Admin</div></div><div class="cap">MYRIDERKU Admin</div></div>
+</div></div>
+
+<div class="opt"><h3>Pilihan B · Logo M besar + nama</h3><p>Logo M-laluan besar di atas, nama jenama dan nama app di bawah.</p>
+<div class="grid">
+ <div><div class="ico c"><svg class="mk" style="color:#0B1B3D"><use href="#mark"/></svg><div class="wm2">myriderku</div><div class="role" style="font-size:calc(var(--s)*.085)">Customer</div></div><div class="cap">MYRIDERKU Customer</div></div>
+ <div><div class="ico r"><svg class="mk" style="color:#fff"><use href="#mark"/></svg><div class="wm2">myriderku</div><div class="role" style="font-size:calc(var(--s)*.085)">Rider</div></div><div class="cap">MYRIDERKU Rider</div></div>
+ <div><div class="ico v"><svg class="mk" style="color:#fff"><use href="#mark"/></svg><div class="wm2">myriderku</div><div class="role" style="font-size:calc(var(--s)*.085)">Vendor</div></div><div class="cap">MYRIDERKU Vendor</div></div>
+ <div><div class="ico a"><svg class="mk" style="color:#fff"><use href="#mark"/></svg><div class="wm2">myriderku</div><div class="role" style="font-size:calc(var(--s)*.085)">Admin</div></div><div class="cap">MYRIDERKU Admin</div></div>
+</div></div>
+
+<h2>Saiz sebenar di skrin telefon</h2>
+<div class="home">
+ <div class="cell"><div class="ico c"><div class="wm">myr<span class="i">ı</span>derku</div><div class="role">Customer</div></div>A · Customer</div>
+ <div class="cell"><div class="ico r"><div class="wm">myr<span class="i">ı</span>derku</div><div class="role">Rider</div></div>A · Rider</div>
+ <div class="cell"><div class="ico v"><div class="wm">myr<span class="i">ı</span>derku</div><div class="role">Vendor</div></div>A · Vendor</div>
+ <div class="cell"><div class="ico a"><div class="wm">myr<span class="i">ı</span>derku</div><div class="role">Admin</div></div>A · Admin</div>
+ <div class="cell"><div class="ico c"><svg class="mk" style="color:#0B1B3D"><use href="#mark"/></svg><div class="wm2">myriderku</div><div class="role" style="font-size:calc(var(--s)*.085)">Customer</div></div>B · Customer</div>
+ <div class="cell"><div class="ico r"><svg class="mk" style="color:#fff"><use href="#mark"/></svg><div class="wm2">myriderku</div><div class="role" style="font-size:calc(var(--s)*.085)">Rider</div></div>B · Rider</div>
+ <div class="cell"><div class="ico v"><svg class="mk" style="color:#fff"><use href="#mark"/></svg><div class="wm2">myriderku</div><div class="role" style="font-size:calc(var(--s)*.085)">Vendor</div></div>B · Vendor</div>
+ <div class="cell"><div class="ico a"><svg class="mk" style="color:#fff"><use href="#mark"/></svg><div class="wm2">myriderku</div><div class="role" style="font-size:calc(var(--s)*.085)">Admin</div></div>B · Admin</div>
+</div>
+</div></body></html>

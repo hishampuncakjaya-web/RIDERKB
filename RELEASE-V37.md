@@ -1,5 +1,7 @@
 # MYRIDERKU V37 — Premium role-based interface
 
+> **⚠️ Nota keluaran lama.** Jangan tampal atau deploy Rules mengikut arahan di sini. Lihat amaran di `FIREBASE-SETUP.md`.
+
 ## Perubahan V37
 - Lapisan CSS baharu `myriderku-v37.css` dengan tema khusus mengikut peranan.
 - Customer dan Marketplace: Fresh Green + White + Warm neutral.

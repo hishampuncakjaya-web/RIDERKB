@@ -1,5 +1,5 @@
 /* Gaya CERIA (happy go lucky). Hanya aktif bila <html data-style="ceria">. Klasik = tanpa fail ini. */
-html[data-style="ceria"]{--cy:#ffd93d;--cp:#ff5d8f;--co:#ff9f1c;--cb:#4d96ff;--cg:#2ecc71;--cv:#8e5bff;--ink:#2b2350}
+html[data-style="ceria"]{--cy:#ffd93d;--cp:#ff5d8f;--co:#ff9f1c;--cb:#4d96ff;--cg:#CC2E43;--cv:#8e5bff;--ink:#2b2350}
 @keyframes cBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes cWig{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
 html[data-style="ceria"] h1,html[data-style="ceria"] h2,html[data-style="ceria"] h3,html[data-style="ceria"] .btn,html[data-style="ceria"] .tag,html[data-style="ceria"] .stat b,html[data-style="ceria"] .price b,html[data-style="ceria"] .big{font-family:"Fredoka","Baloo 2",ui-rounded,system-ui,sans-serif}
@@ -17,7 +17,7 @@ html[data-style="ceria"] body:not(.role-admin) .mut,html[data-style="ceria"] bod
 html[data-style="ceria"] body:not(.role-admin) h2{color:var(--ink);font-weight:700}
 /* Butang bulat timbul */
 html[data-style="ceria"] .btn{border:2.5px solid var(--ink)!important;border-radius:99px!important;box-shadow:0 5px 0 var(--ink)!important;text-shadow:none!important;background:linear-gradient(135deg,var(--cp),var(--co))!important;color:#fff!important;transition:transform .1s,box-shadow .1s}
-html[data-style="ceria"] .btn.grn,html[data-style="ceria"] .btn.wa{background:linear-gradient(135deg,#27ae60,#6bdc8b)!important}
+html[data-style="ceria"] .btn.grn,html[data-style="ceria"] .btn.wa{background:linear-gradient(135deg,#AE2739,#DC6B7A)!important}
 html[data-style="ceria"] .btn.blu{background:linear-gradient(135deg,#3b82f6,#7cb4ff)!important}
 html[data-style="ceria"] .btn.gry{background:#fff!important;color:var(--ink)!important}
 html[data-style="ceria"] .btn:active{transform:translateY(4px)!important;box-shadow:0 1px 0 var(--ink)!important}
@@ -27,7 +27,7 @@ html[data-style="ceria"] body:not(.role-admin) .svc{border:2.5px solid var(--ink
 html[data-style="ceria"] .svc:nth-child(4n+1){background:#fff1b8}
 html[data-style="ceria"] .svc:nth-child(4n+2){background:#ffd6e3}
 html[data-style="ceria"] .svc:nth-child(4n+3){background:#d3e6ff}
-html[data-style="ceria"] .svc:nth-child(4n+4){background:#d4f7dc}
+html[data-style="ceria"] .svc:nth-child(4n+4){background:#F4E6D7}
 html[data-style="ceria"] body:not(.role-admin) .svc.on{border:3px solid var(--ink);box-shadow:0 7px 0 var(--cp);animation:cWig .6s ease 1}
 /* Harga, langkah, label, input */
 html[data-style="ceria"] body:not(.role-admin) .price{background:var(--cy);border:2.5px solid var(--ink);border-radius:26px;box-shadow:0 5px 0 var(--ink)}
@@ -41,7 +41,7 @@ html[data-style="ceria"] body:not(.role-admin) input:focus,html[data-style="ceri
 html[data-style="ceria"] body:not(.role-admin) .nav{background:#fff;border-top:3px solid var(--ink)}
 html[data-style="ceria"] body:not(.role-admin) .nav button.on{background:var(--cy);color:var(--ink);border-radius:99px}
 html[data-style="ceria"] .ridercard{background:linear-gradient(150deg,#fff,#fff6d6)!important}
-html[data-style="ceria"] .ridercard #earn{background:#d4f7dc;border:2px solid var(--ink)}
+html[data-style="ceria"] .ridercard #earn{background:#F4E6D7;border:2px solid var(--ink)}
 html[data-style="ceria"] .ridercard #wal{background:#fff1b8;border:2px solid var(--ink)}
 /* Admin kekal gelap, tapi berwarna-warni */
 html[data-style="ceria"] body.role-admin .stat{border:2.5px solid var(--ac);border-left-width:6px;border-radius:24px}

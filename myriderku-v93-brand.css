@@ -1,0 +1,30 @@
+/* MYRIDERKU V93 — lapisan jenama akhir (dimuat paling akhir).
+   Royal Red #D3122A · Putih · Metallic Gold #D3122A · Dark Navy #4A0B13.
+   Hanya warna; tiada perubahan susun atur. */
+:root{--mr-red:#D3122A;--mr-red-d:#9B0D1B;--mr-gold:#D3122A;--mr-gold-d:#9B0D1B;--mr-navy:#4A0B13;--mr-navy2:#6B0F1B;--mr-soft:#FDEFE7;--mr-goldsoft:#FDECEE}
+
+/* Kepala portal */
+html body.role-customer .hd,html body.role-customer .wrap>header{background:linear-gradient(130deg,#4A0B13 0%,#6B0F1B 62%,#2C5A85 100%)!important;color:#fff!important}
+html body.role-rider .hd{background:linear-gradient(130deg,#4A0B13 0%,#6B0F1B 58%,#9B0D1B 100%)!important;color:#fff!important;box-shadow:0 12px 28px rgba(74,11,19,.22)!important}
+html body.role-vendor .hd,html body.role-vendor header.hd{background:linear-gradient(130deg,#4A0B13 0%,#6B0F1B 55%,#9B0D1B 100%)!important;color:#fff!important;box-shadow:0 12px 28px rgba(74,11,19,.22)!important}
+html body.role-admin .hd{background:linear-gradient(112deg,#05070d 0%,#4A0B13 60%,#3b2f0c 100%)!important}
+html body .hd .tag{border-color:rgba(211,18,42,.7)!important;background:rgba(211,18,42,.16)!important;color:#fff!important}
+
+/* Butang utama */
+html body:not(.role-admin) .btn:not(.gry):not(.blu):not(.back):not(.wa){background:linear-gradient(135deg,#E8333F,#9B0D1B)!important;box-shadow:0 7px 16px rgba(211,18,42,.20)!important;color:#fff!important}
+html body:not(.role-admin) .btn.grn{background:linear-gradient(135deg,#E8333F,#9B0D1B)!important}
+
+/* Tab, navigasi bawah, pilihan */
+html body .tab.on{background:#D3122A!important;color:#fff!important;border-color:#D3122A!important}
+html body .rkt a.on,html body.role-customer .rkt a.on{background:#FDEFE7!important;color:#D3122A!important;border-color:#F3C2C6!important}
+html body .nav button.on,html body.role-vendor .nav button.on,html body.role-rider .nav button.on,html body.role-customer .nav button.on{background:#FDEFE7!important;color:#D3122A!important;box-shadow:inset 0 0 0 1px #f3c4c4!important}
+html body .svc.on,html body.role-customer .svc.on{background:#FDEFE7!important;border:2px solid #D3122A!important;color:#4A0B13!important;box-shadow:0 9px 22px rgba(211,18,42,.12)!important}
+html body .pin.on.p,html body .opt.on,html body .popt.on{background:#FDEFE7!important;color:#9B0D1B!important;border-color:#D3122A!important}
+html body:not(.role-admin) .price{background:#FDECEE!important;border-color:#F5CBAE!important;color:#4A0B13!important}
+
+/* Fokus boleh-akses */
+html body input:focus,html body textarea:focus,html body select:focus{outline:3px solid rgba(211,18,42,.22)!important;border-color:#D3122A!important}
+html body button:focus-visible,html body a:focus-visible,html body input:focus-visible,html body select:focus-visible,html body textarea:focus-visible{outline:3px solid #D3122A!important;outline-offset:3px!important}
+
+/* Butang sekunder (Balik) — teks gelap, sempadan emas, sentiasa kelihatan */
+html body:not(.role-admin) .btn.back,html body:not(.role-admin) .btn.gry{background:#fff!important;color:#4A0B13!important;border:1.5px solid #D3122A!important;box-shadow:none!important}

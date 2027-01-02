@@ -1,0 +1,179 @@
+/* MYRIDERKU Rider Classic — "Rider Pro" 2026 (lapisan terakhir; halaman Rider sahaja, mod Classic).
+   Bahasa reka bentuk sama dengan Vendor: latar neutral, kad putih bergaris halus, satu warna utama (biru gelap jenama),
+   warna hanya untuk makna (status), tipografi sistem. :not(#_r) menambah kekhususan untuk mengatasi lapisan lama.
+   Tiada perubahan logik; semua ID/kelas sedia ada dikekalkan. Rider OS (opt-in) tidak disentuh. */
+html body.role-rider{
+  --p:#4A0B13; --p2:#1E3A8A; --bg:#F4F5F7; --sf:#FFFFFF; --bd:#E4E7EC; --tx:#101828; --mt:#667085; --sb:#F2F4F7;
+  --ok:#12B76A; --okt:#027A48; --okb:#ECFDF3; --wr:#F79009; --wrt:#B54708; --wrb:#FFFAEB; --er:#F04438; --ert:#B42318; --erb:#FEF3F2;
+  --in:#2E90FA; --int:#175CD3; --inb:#EFF8FF; --r:14px; --hd:#4A0B13; --sf2:#FCFCFD; --bd2:#D0D5DD; --sb2:#EAECF0; --tx2:#475467; --mt2:#98A2B3; --navbg:rgba(255,255,255,.96);
+  background:var(--bg)!important; color:var(--tx)!important;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif!important;
+  -webkit-font-smoothing:antialiased;
+}
+html body.role-rider *{text-shadow:none!important}
+html body.role-rider :is(h1,h2,h3,b,strong,button,.btn,input,select,textarea){font-family:inherit!important}
+html body.role-rider .mut:not(#_r){color:var(--mt)!important}
+
+/* ---------- Header ---------- */
+html body.role-rider header.hd:not(#_r){background:var(--hd)!important;background-image:none!important;border-radius:0!important;padding:16px 16px 14px!important;box-shadow:none!important;color:#fff!important}
+html body.role-rider header.hd::before,html body.role-rider header.hd::after{display:none!important}
+html body.role-rider header.hd .tag:not(#_r){background:transparent!important;border:0!important;padding:0!important;color:rgba(255,255,255,.6)!important;font-size:11px!important;font-weight:600!important;letter-spacing:1.2px!important;box-shadow:none!important}
+html body.role-rider header.hd h1:not(#_r){font-size:20px!important;font-weight:700!important;letter-spacing:-.2px!important;line-height:1.2!important;margin:4px 0 2px!important;color:#fff!important}
+html body.role-rider header.hd #who:not(#_r){color:rgba(255,255,255,.7)!important;font-size:13px!important;font-weight:500!important}
+html body.role-rider header.hd>div:has(>.hbtn.vq){display:flex!important;flex-wrap:wrap;gap:8px!important;margin-top:12px;padding-right:52px}
+html body.role-rider header.hd .hbtn.vq:not(#_r){display:inline-flex!important;align-items:center;gap:6px;width:auto!important;height:32px!important;min-height:32px!important;min-width:0!important;padding:0 12px!important;border-radius:8px!important;font-size:12.5px!important;font-weight:600!important;color:#fff!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important}
+html body.role-rider header.hd .hbtn.vq.hide{display:none!important}
+html body.role-rider header.hd .hbtn.vq i{display:none}
+
+/* ---------- Kad & butang asas ---------- */
+html body.role-rider .card:not(#_r){background:var(--sf)!important;background-image:none!important;border:1px solid var(--bd)!important;border-radius:var(--r)!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important;color:var(--tx)!important}
+html body.role-rider .btn:not(#_r){background:var(--p)!important;background-image:none!important;color:#fff!important;border:1px solid var(--p)!important;border-radius:10px!important;box-shadow:none!important;font-weight:600!important;letter-spacing:0!important;transform:none!important;text-transform:none!important}
+html body.role-rider .btn.grn:not(#_r){background:var(--ok)!important;border-color:var(--ok)!important}
+html body.role-rider .btn.blu:not(#_r){background:var(--p)!important;border-color:var(--p)!important}
+html body.role-rider .btn.gry:not(#_r){background:var(--sf)!important;color:var(--tx)!important;border:1px solid var(--bd2)!important}
+html body.role-rider .btn:disabled:not(#_r){background:var(--sb2)!important;border-color:var(--sb2)!important;color:#667085!important;opacity:1!important}
+html body.role-rider .btn[data-a=sos]:not(#_r){color:var(--ert)!important;border-color:#FDA29B!important}
+html body.role-rider .btn[data-a=tolak]:not(#_r){color:var(--ert)!important;border-color:#FDA29B!important}
+
+/* ---------- Kad status Rider ---------- */
+html body.role-rider .ridercard.r26-card:not(#_r){display:block!important;padding:14px!important;background:var(--sf)!important;color:var(--tx)!important;border:1px solid var(--bd)!important;border-radius:var(--r)!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important}
+html body.role-rider .r26-status{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html body.role-rider .r26-status>div{min-width:0}
+html body.role-rider #onTxt:not(#_r){display:flex;align-items:center;gap:8px;font-size:16px!important;font-weight:700!important;color:var(--tx)!important}
+html body.role-rider #onTxt .on-dot,html body.role-rider #onTxt .off-dot{width:8px!important;height:8px!important;border-radius:50%;display:inline-block;flex:none;animation:none!important;margin:0!important}
+html body.role-rider #onTxt .on-dot{background:var(--ok)!important;box-shadow:0 0 0 3px var(--okb)!important}
+html body.role-rider #onTxt .off-dot{background:var(--mt2)!important;box-shadow:0 0 0 3px var(--sb)!important}
+html body.role-rider #onSub{font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.role-rider #onBtn:not(#_r){flex:0 0 auto!important;width:auto!important;min-height:40px!important;padding:0 16px!important;font-size:14px!important;border-radius:10px!important;margin:0!important}
+html body.role-rider #onBtn.gry:not(#_r){color:var(--ert)!important;border-color:#FDA29B!important}
+
+html body.role-rider #earn.r26-earn:not(#_r){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0!important;padding:0!important;background:transparent!important;border:0!important;color:var(--tx)!important;font-weight:400!important}
+html body.role-rider .r26-k{border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--sf2);display:flex;flex-direction:column;gap:2px;min-width:0}
+html body.role-rider .r26-k small{font-size:11.5px;color:var(--mt);font-weight:500}
+html body.role-rider .r26-k b{font-size:16px;font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums;letter-spacing:-.2px;white-space:nowrap}
+html body.role-rider .r26-k span{font-size:11.5px;color:var(--mt)}
+
+html body.role-rider #wal.r26-wal:not(#_r){display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;margin:8px 0 0!important;padding:12px!important;border-radius:12px!important;background:var(--sb)!important;border:1px solid var(--bd)!important;color:var(--tx)!important;font-weight:400!important}
+html body.role-rider .r26-wl{display:flex;flex-direction:column}
+html body.role-rider .r26-wl small{font-size:11.5px;color:var(--mt);font-weight:500}
+html body.role-rider .r26-wl b{font-size:20px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+html body.role-rider .r26-wr{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mt)}
+html body.role-rider .r26-wr b{color:var(--tx);font-weight:600}
+html body.role-rider #walHist:not(#_r){grid-row:1;grid-column:2;font-size:13px;font-weight:600;color:var(--int)!important;text-decoration:none}
+
+html body.role-rider .r26-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
+html body.role-rider .r26-links a:not(#_r){display:inline!important;margin:0!important;font-size:13px!important;font-weight:600!important;color:var(--int)!important;text-decoration:none}
+html body.role-rider .r26-links .btn:not(#_r){flex:0 0 auto!important;width:auto!important;min-height:32px!important;height:32px;padding:0 10px!important;font-size:12.5px!important;border-radius:8px!important;margin:0!important}
+html body.role-rider .r26-links #tstSnd{margin-left:auto!important}
+
+/* ---------- Alat (grid) & Komuniti ---------- */
+html body.role-rider #proGrid .mrp-grid{gap:8px!important}
+html body.role-rider #proGrid .mrp-t:not(#_r){background:var(--sf)!important;background-image:none!important;border:1px solid var(--bd)!important;border-radius:12px!important;box-shadow:none!important;min-height:84px!important;padding:12px 4px!important;color:var(--tx)!important;font-size:12px!important;font-weight:500!important;gap:8px!important}
+html body.role-rider #proGrid .mrp-i:not(#_r){width:36px!important;height:36px!important;border-radius:10px!important;background:var(--sb)!important;background-image:none!important;box-shadow:none!important;color:var(--p)!important;border:0!important}
+html body.role-rider #proGrid .mrp-i svg{width:20px;height:20px}
+html body.role-rider #proGrid .mrp-i *{stroke:var(--p)!important}
+html body.role-rider #proKom .mrp-kom{border-radius:var(--r);box-shadow:none;border-color:var(--bd)}
+html body.role-rider #proKom .mrp-kh .mrp-i{background:var(--sb);color:var(--p)}
+html body.role-rider #proKom .mrp-kh b{color:var(--tx)!important;font-size:15px}
+html body.role-rider #proKom .mrp-kb{background:var(--p)}
+html body.role-rider #proKom .mrp-kb.z{background:var(--sb);color:var(--mt)}
+html body.role-rider #proKom .mrp-kc a{background:var(--sf);border:1px solid var(--bd2);border-radius:8px;font:600 12.5px/1.2 inherit;color:var(--tx)}
+
+/* ---------- Tab (kawalan bersegmen) ---------- */
+html body.role-rider .tabs#tabs:not(#_r){position:sticky;top:0;z-index:500;display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 16px 0!important;padding:4px!important;background:var(--sb2)!important;border:0!important;border-radius:12px!important;box-shadow:none!important;backdrop-filter:none!important}
+html body.role-rider #tabs .tab:not(#_r){display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px!important;padding:0 6px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:var(--tx2)!important;font-size:14px!important;font-weight:600!important;box-shadow:none!important;white-space:nowrap}
+html body.role-rider #tabs .tab.on:not(#_r){background:var(--sf)!important;color:var(--tx)!important;box-shadow:0 1px 3px rgba(16,24,40,.12)!important}
+html body.role-rider .r26-n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--bd2);color:var(--tx);font-size:11.5px;font-weight:700;display:inline-grid;place-items:center}
+html body.role-rider .tab.on .r26-n{background:var(--p);color:#fff}
+
+/* ---------- Peta ---------- */
+html body.role-rider #mapbox #map{border-radius:var(--r)!important;border:1px solid var(--bd)!important;box-shadow:none!important}
+html body.role-rider .r26-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 2px 4px;font-size:12px;color:var(--mt)}
+html body.role-rider .r26-legend span{display:inline-flex;align-items:center;gap:5px}
+html body.role-rider .r26-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* ---------- Kad order ---------- */
+html body.role-rider #list details.order-compact:not(#_r){border:1px solid var(--bd)!important;border-left:3px solid var(--mt2)!important;border-radius:12px!important;box-shadow:none!important;padding:0!important;overflow:hidden;margin:0 0 8px!important;background:var(--sf)!important}
+html body.role-rider #list details.order-compact:has(.rs-baru){border-left-color:var(--wr)!important}
+html body.role-rider #list details.order-compact:has(.rs-diterima){border-left-color:var(--in)!important}
+html body.role-rider #list details.order-compact:has(.rs-diambil){border-left-color:var(--p)!important}
+html body.role-rider #list details.order-compact:has(.rs-selesai){border-left-color:var(--ok)!important}
+html body.role-rider summary.r26-sum:not(#_r){display:flex!important;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px!important;list-style:none;cursor:pointer;background:transparent!important;min-height:0!important}
+html body.role-rider summary.r26-sum::-webkit-details-marker{display:none}
+html body.role-rider .r26-sl{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+html body.role-rider .r26-r1{display:flex;align-items:center;gap:8px}
+html body.role-rider .r26-r1 b{font-size:14.5px;font-weight:700;color:var(--tx)}
+html body.role-rider .r26-rt{position:relative;display:block;padding-left:16px;font-size:13px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.role-rider .r26-rt i{position:absolute;left:2px;top:5px;width:7px;height:7px;border-radius:50%}
+html body.role-rider .r26-dp{background:var(--ok)}
+html body.role-rider .r26-dd{background:var(--er)}
+html body.role-rider .r26-rt:has(.r26-dp)::after{content:'';position:absolute;left:5px;top:13px;height:12px;border-left:1px dashed var(--mt2)}
+html body.role-rider .r26-r3{font-size:12px;color:var(--mt)}
+html body.role-rider .r26-sr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
+html body.role-rider .r26-sr>b{font-size:16px;font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums}
+html body.role-rider .r26-tag{font-size:11px;font-weight:500;padding:1px 7px;border-radius:6px;background:var(--sb);color:var(--tx2);border:1px solid var(--bd)}
+html body.role-rider .r26-tag.paid{background:var(--okb);color:var(--okt);border-color:#ABEFC6}
+html body.role-rider .r26-sr .order-summary-hint:not(#_r){font-size:12px!important;font-weight:600!important;color:var(--int)!important;background:transparent!important;border:0!important;padding:0!important}
+html body.role-rider .r26-st{font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--sb);color:var(--tx2);white-space:nowrap}
+html body.role-rider .r26-st.rs-baru{background:var(--wrb);color:var(--wrt);border-color:#FEDF89}
+html body.role-rider .r26-st.rs-diterima{background:var(--inb);color:var(--int);border-color:#B2DDFF}
+html body.role-rider .r26-st.rs-diambil{background:#EEF4FF;color:#3538CD;border-color:#C7D7FE}
+html body.role-rider .r26-st.rs-selesai{background:var(--okb);color:var(--okt);border-color:#ABEFC6}
+html body.role-rider .r26-sec{margin:16px 2px 6px!important;font-size:12px!important;font-weight:600!important;letter-spacing:.6px;text-transform:uppercase}
+html body.role-rider .r26-empty{text-align:center;padding:22px 16px!important;font-size:13px}
+html body.role-rider .r26-empty b{display:block;font-size:15px;font-weight:600;color:var(--tx);margin-bottom:4px}
+
+/* ---------- Popup butiran order ---------- */
+html body #ocPop .ocp-sh:not(#_r){background:var(--sf,#fff)!important;border:0!important;border-radius:18px 18px 0 0!important}
+html body.role-rider #ocPop .ocp-hd b{font-size:17px!important;font-weight:700}
+html body.role-rider #ocPop .ocp-x:not(#_r){width:36px;height:36px;border-radius:10px;background:var(--sb)!important;color:var(--tx)!important;font-size:16px;font-weight:600}
+html body.role-rider #ocPop .ocp-bd>div:first-child:has(.badge){display:none!important}
+html body.role-rider #ocPop .row:not(#_r){display:flex;justify-content:space-between;gap:14px;padding:10px 0!important;border-bottom:1px solid var(--bd)!important;font-size:14px}
+html body.role-rider #ocPop .row>span:first-child{color:var(--mt);flex:0 0 auto;font-weight:500}
+html body.role-rider #ocPop .row>span:last-child,html body.role-rider #ocPop .row>b{text-align:right}
+html body.role-rider #ocPop .acts:not(#_r){display:flex!important;flex-wrap:wrap;gap:8px!important;margin-top:12px!important}
+html body.role-rider #ocPop .acts .btn.full:not(#_r){flex:1 1 100%;min-height:48px!important;font-size:15px!important}
+html body.role-rider #ocPop .acts .btn.sm:not(#_r){flex:1 1 calc(50% - 4px);min-height:40px!important;font-size:13.5px!important;display:inline-flex;align-items:center;justify-content:center}
+html body.role-rider #ocPop details.more>summary{list-style:none;text-align:center}
+html body.role-rider #ocPop details.more>summary::-webkit-details-marker{display:none}
+
+/* ---------- Modal order baru ---------- */
+html body.role-rider #job .mbox:not(#_r){background:var(--sf)!important;color:var(--tx)!important;border:0!important;border-radius:18px!important;box-shadow:0 20px 40px rgba(16,24,40,.25)!important;padding:18px!important}
+html body.role-rider #job .mbox *:not(.btn){color:inherit}
+html body.role-rider .r26-jh{display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:700;color:var(--tx);margin-bottom:4px}
+html body.role-rider .r26-pulse{width:10px;height:10px;border-radius:50%;background:var(--wr);box-shadow:0 0 0 0 rgba(247,144,9,.6);animation:r26p 1.2s ease-out infinite}
+@keyframes r26p{to{box-shadow:0 0 0 12px rgba(247,144,9,0)}}
+html body.role-rider #jMeta:not(#_r){color:var(--mt)!important;font-size:13px}
+html body.role-rider #job .row:not(#_r){display:flex;justify-content:space-between;gap:14px;padding:10px 0!important;border-bottom:1px solid var(--bd)!important;font-size:14px}
+html body.role-rider #job .row>span:first-child{color:var(--mt)!important;flex:0 0 auto}
+html body.role-rider #job .row>span:last-child{text-align:right;color:var(--tx)!important}
+html body.role-rider .r26-jl{color:var(--mt)!important;font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+html body.role-rider #jPrice:not(#_r){color:var(--tx)!important;font-size:32px!important;font-weight:700!important;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+html body.role-rider #job .acts .btn:not(#_r){min-height:50px!important;font-size:15px!important}
+
+/* ---------- Modal selesai ---------- */
+html body.role-rider #done .mbox .btn{min-height:46px!important}
+
+/* ---------- Log masuk / borang ---------- */
+html body.role-rider input:not([type=checkbox]):not([type=radio]):not([type=file]):not(#_r),html body.role-rider select:not(#_r),html body.role-rider textarea:not(#_r){border:1px solid var(--bd2)!important;border-radius:10px!important;background:var(--sf)!important;color:var(--tx)!important;box-shadow:none!important}
+html body.role-rider input:focus,html body.role-rider select:focus,html body.role-rider textarea:focus{border-color:var(--p2)!important;outline:3px solid rgba(46,144,250,.18)!important}
+html body.role-rider label:not(#_r){font-weight:600!important;color:var(--tx2)!important}
+@media (max-width:360px){html body.role-rider #earn.r26-earn{grid-template-columns:1fr 1fr}}
+/* v41-fixes mewarnakan semua teks .mbox hampir putih (untuk tema gelap lama) — tajuk modal perlu warna jelas */
+html body.role-rider #job .r26-jh:not(#_r),html body.role-rider #job .r26-jh *:not(.r26-pulse):not(#_r){color:var(--tx)!important}
+html body.role-rider #app>.pad:has(#proGrid):not(#_r){padding-top:12px!important}
+
+/* ---------- Tema gelap (butang "Tema" berfungsi) ---------- */
+html[data-theme="dark"] body.role-rider{
+  --p:#3D6BE0; --p2:#5B8DEF; --bg:#0B111C; --sf:#121A29; --sf2:#162034; --bd:#253149; --bd2:#34425E; --tx:#E8ECF4; --tx2:#C2CADA; --mt:#98A2B3; --mt2:#6B778C;
+  --sb:#1A2438; --sb2:#1F2A40; --hd:#4A0B13; --navbg:rgba(18,26,41,.96);
+  --okb:#0E2A1F; --okt:#6CE9A6; --wrb:#2E2310; --wrt:#FDB022; --erb:#2D1515; --ert:#FDA29B; --inb:#0F2240; --int:#84CAFF;
+  color-scheme:dark;
+}
+html[data-theme="dark"] body.role-rider .card:not(#_r){box-shadow:none!important}
+html body.role-rider #styBtn{display:none!important} /* gaya Ceria/Klasik digantikan reka bentuk 2026 pada halaman ini */
+html body.role-rider #proKom .mrp-kom:not(#_r){background:var(--sf)!important;border-color:var(--bd)!important}
+html body.role-rider #proKom .mrp-kh small,html body.role-rider #proKom .mrp-kl,html body.role-rider #proKom .mrp-kl a,html body.role-rider #proKom .mrp-kl span{color:var(--mt)!important}
+html[data-theme="dark"]:has(body.role-rider){background:#0B111C!important}
+html body.role-rider .wrap:not(#_r){background:transparent!important}
+html[data-theme="dark"] body.role-rider:not(#_r){background:#0B111C!important;color:var(--tx)!important}

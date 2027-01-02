@@ -1,0 +1,11 @@
+PASS | Senarai SHELL service worker sepadan dengan semua aset tempatan index.html
+PASS | Versi semasa (myr-customer-v4) aktif & mengawal halaman
+PASS | Deploy versi baharu: SW dikemas kini & notis "Versi baharu" dipaparkan (tiada muat semula paksa)
+PASS | Cache lama app dipadam (≤5 s) & tidak hidup semula; cache baharu dicipta; cache LIVE root tidak disentuh
+PASS | Butang "Muat semula" memuatkan kod terkini (bukan versi lama dari cache)
+PASS | Luar talian selepas kemas kini: app dibuka daripada cache baharu
+PASS | Sambungan pulih: banner hilang & notis "dipulihkan" dipaparkan
+PASS | Tiada respons API/Firebase/peta dalam cache
+PASS | Tiada ralat JavaScript
+
+JUMLAH: 9/9 PASS (kemas kini SW)

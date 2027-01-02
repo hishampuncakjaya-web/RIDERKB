@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin-
+Disallow: /a/
+Disallow: /pengeluaran.html
+Disallow: /bayaran.html
+Disallow: /bank.html
+Disallow: /resit.html
+
+Sitemap: https://myriderku.com/sitemap.xml
+Sitemap: https://myriderku-backend.vercel.app/sitemap.xml

@@ -1,0 +1,405 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "publicConfig": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+    },
+    "system": {
+      "maintenance": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+      }
+    },
+    "vendors": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": "auth != null && ((auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true) || (auth.uid == $uid && newData.child('approved').val() == data.child('approved').val() && newData.child('suspended').val() == data.child('suspended').val() && newData.child('wallet').val() == data.child('wallet').val() && newData.child('walletReserved').val() == data.child('walletReserved').val() && newData.child('walletLog').val() == data.child('walletLog').val()))",
+        "walletApplied": {
+          ".validate": "false"
+        }
+      },
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+    },
+    "riders": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": "auth != null && ((auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true) || (auth.uid == $uid && newData.child('approved').val() == data.child('approved').val() && newData.child('suspended').val() == data.child('suspended').val() && newData.child('wallet').val() == data.child('wallet').val() && newData.child('walletReserved').val() == data.child('walletReserved').val() && newData.child('walletLog').val() == data.child('walletLog').val()))",
+        "approved": {
+          ".validate": "newData.val() != true || data.val() == true || data.val() == false || root.child('akademi/' + $uid + '/status').val() == 'passed'"
+        },
+        "walletApplied": {
+          ".validate": "false"
+        }
+      },
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+    },
+    "duta": { "w": { "$wk": { ".indexOn": ["p"] } } },
+    "vshops": {
+      "$uid": {
+        ".read": true,
+        ".write": "auth != null && ((auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true) || (auth.uid == $uid && newData.child('approved').val() == data.child('approved').val() && newData.child('suspended').val() == data.child('suspended').val()))",
+        "rating": {
+          ".validate": "newData.val() == data.val()"
+        },
+        "reviews": {
+          ".validate": "newData.val() == data.val()"
+        },
+        "coverV": {
+          ".validate": "newData.val() == data.val()"
+        }
+      },
+      ".read": true
+    },
+    "vmenu": {
+      "$uid": {
+        ".read": true,
+        ".write": "auth != null && (auth.uid == $uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        "$item": {
+          "img": {
+            ".validate": "newData.hasChildren() || newData.val() === data.val()",
+            "$i": {
+              ".validate": "newData.val() === data.val()"
+            }
+          },
+          "imageUrls": {
+            ".validate": "newData.hasChildren() || newData.val() === data.val()",
+            "$i": {
+              ".validate": "newData.val() === data.val()"
+            }
+          },
+          "cloudinaryPublicIds": {
+            ".validate": "newData.hasChildren() || newData.val() === data.val()",
+            "$i": {
+              ".validate": "newData.val() === data.val()"
+            }
+          },
+          "imageCount": {
+            ".validate": "newData.val() === data.val()"
+          },
+          "productId": {
+            ".validate": "newData.val() === data.val()"
+          },
+          "updatedAt": {
+            ".validate": "newData.val() === data.val()"
+          }
+        }
+      },
+      ".read": true
+    },
+    "shops": {
+      ".read": true,
+      "$shopId": {
+        ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+      }
+    },
+    "hazards": {
+      ".read": true,
+      "$hazardId": {
+        ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+      }
+    },
+    "orders": {
+      "$orderId": {
+        ".read": "auth != null && (data.child('customerUid').val() == auth.uid || data.child('riderUid').val() == auth.uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true",
+        "riderLoc": {
+          ".write": "auth != null && root.child('orders/'+$orderId+'/riderUid').val() == auth.uid && (root.child('orders/'+$orderId+'/status').val() == 'diterima' || root.child('orders/'+$orderId+'/status').val() == 'diambil')",
+          ".validate": "newData.hasChildren(['lat','lng','t']) && newData.child('lat').isNumber() && newData.child('lat').val() >= -90 && newData.child('lat').val() <= 90 && newData.child('lng').isNumber() && newData.child('lng').val() >= -180 && newData.child('lng').val() <= 180 && newData.child('t').isNumber() && newData.child('t').val() <= now + 300000",
+          "lat": {
+            ".validate": true
+          },
+          "lng": {
+            ".validate": true
+          },
+          "t": {
+            ".validate": true
+          },
+          "spd": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 300"
+          },
+          "acc": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "hd": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "rating": {
+          ".write": "auth != null && !data.exists() && root.child('orders/'+$orderId+'/customerUid').val() == auth.uid && root.child('orders/'+$orderId+'/status').val() == 'selesai'",
+          ".validate": "newData.hasChildren(['stars','t']) && newData.child('stars').isNumber() && newData.child('stars').val() >= 1 && newData.child('stars').val() <= 5 && newData.child('stars').val() % 1 == 0 && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000",
+          "stars": {
+            ".validate": true
+          },
+          "t": {
+            ".validate": true
+          },
+          "c": {
+            ".validate": "newData.isString() && newData.val().length <= 140"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true",
+      ".indexOn": [
+        "status",
+        "riderUid",
+        "customerUid"
+      ]
+    },
+    "vorders": {
+      "$vendorUid": {
+        "$orderId": {
+          ".read": "auth != null && (auth.uid == $vendorUid || data.child('customerUid').val() == auth.uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+          ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+        },
+        ".read": "auth != null && (auth.uid == $vendorUid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".indexOn": [
+          "createdAt"
+        ]
+      },
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+    },
+    "vpayouts": {
+      "$vendorUid": {
+        ".read": "auth != null && (auth.uid == $vendorUid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+      },
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+    },
+    "walletLog": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+      }
+    },
+    "orderContacts": {
+      "$orderId": {
+        ".read": "auth != null && (root.child('orders').child($orderId).child('riderUid').val() == auth.uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+      },
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+    },
+    "proofs": {
+      "$orderId": {
+        ".read": "auth != null && (root.child('orders').child($orderId).child('riderUid').val() == auth.uid || root.child('orders').child($orderId).child('customerUid').val() == auth.uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+      },
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+    },
+    "proofsP": {
+      "$orderId": {
+        ".read": "auth != null && (root.child('orders').child($orderId).child('riderUid').val() == auth.uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+      },
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+    },
+    "fcmTokens": {
+      "$role": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid == $uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+          "$token": {
+            ".write": "auth != null && (auth.uid == $uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))"
+          }
+        }
+      }
+    },
+    "reports": {
+      "$reportId": {
+        ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true",
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() == auth.uid) || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))"
+      },
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+    },
+    "settings": {
+      ".read": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true",
+      ".write": "auth != null && auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true"
+    },
+    "customers": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": false
+      },
+      ".read": "(auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)",
+      ".write": false
+    },
+    "privatePhoneOtp": {
+      ".read": false,
+      ".write": false
+    },
+    "privatePhoneOtpPhoneIndex": {
+      ".read": false,
+      ".write": false
+    },
+    "customerPhoneIndex": {
+      ".read": false,
+      ".write": false
+    },
+    "ratelimit": {
+      ".read": false,
+      ".write": false
+    },
+    "customerOrderReviews": {
+      ".read": false,
+      ".write": false
+    },
+    "payments": {
+      ".read": "(auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)",
+      ".write": false,
+      "$paymentId": {
+        ".read": "auth != null && (data.child('uid').val() === auth.uid || data.child('customerUid').val() === auth.uid)"
+      },
+      ".indexOn": [
+        "status"
+      ]
+    },
+    "ledger": {
+      ".read": "(auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)",
+      ".write": false,
+      ".indexOn": [
+        "status",
+        "orderId",
+        "at"
+      ]
+    },
+    "pembimbing": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": false
+      },
+      ".read": "(auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)"
+    },
+    "referrals": {
+      "$mentorUid": {
+        ".read": "auth != null && (auth.uid == $mentorUid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": false,
+        ".indexOn": [
+          "at"
+        ]
+      }
+    },
+    "refCodes": {
+      ".read": false,
+      ".write": false
+    },
+    "refClicks": {
+      ".read": "(auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)",
+      ".write": false
+    },
+    "refClickGuard": {
+      ".read": false,
+      ".write": false
+    },
+    "fraudFlags": {
+      ".read": "(auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)",
+      ".write": false,
+      ".indexOn": [
+        "status"
+      ]
+    },
+    "dispatch": {
+      ".read": "(auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)",
+      ".write": false
+    },
+    "riderOffers": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true))",
+        ".write": false
+      }
+    },
+    "affVideos": {
+      ".indexOn": ["status"]
+    },
+    "mkIndex": {
+      ".read": false,
+      ".write": false
+    },
+    "billIndex": {
+      ".read": false,
+      ".write": false
+    },
+    "bankAccounts": {".read": false, ".write": false, ".indexOn": ["status"]},
+    "support": {".read": false, ".write": false, "t": {".indexOn": ["meta/at"]}},
+    "payQueue": {".read": false, ".write": false},
+    "paymentProofs": {".read": false, ".write": false},
+    "paymentRefs": {".read": false, ".write": false},
+    "paymentAudit": {".read": false, ".write": false},
+    "payRL": {".read": false, ".write": false},
+    "bankAudit": {".read": false, ".write": false},
+    "bankRL": {".read": false, ".write": false},
+    "withdrawals": {
+      ".read": "((auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)) || (auth != null && query.orderByChild == 'uid' && query.equalTo == auth.uid)",
+      ".write": false,
+      "$id": {
+        ".read": "auth != null && data.child('uid').val() === auth.uid"
+      },
+      ".indexOn": [
+        "status",
+        "uid",
+        "createdAt"
+      ]
+    },
+    "promoKit": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.email == 'mnhzuan@gmail.com' && auth.token.email_verified == true)"
+    },
+    "chats": {
+      ".read": false,
+      ".write": false,
+      "$orderId": {
+        "m": {
+          ".indexOn": [
+            "at"
+          ]
+        }
+      }
+    },
+    "vcover": {
+      ".read": false,
+      ".write": false
+    },
+    "perf": {
+      ".read": false,
+      ".write": false
+    },
+    "ai": {
+      ".read": false,
+      ".write": false,
+      "log": {
+        ".indexOn": [
+          "at"
+        ]
+      }
+    },
+    "social": {
+      ".read": false,
+      ".write": false
+    },
+    "push": {
+      ".read": false,
+      ".write": false
+    },
+    "imgPending": {
+      ".read": false,
+      ".write": false
+    },
+    "imgRL": {
+      ".read": false,
+      ".write": false
+    },
+    "imgTrash": {
+      ".read": false,
+      ".write": false
+    },
+    "imgUsage": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}

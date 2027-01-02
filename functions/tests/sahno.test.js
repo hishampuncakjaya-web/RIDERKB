@@ -1,0 +1,57 @@
+/* Ujian: ✅ Pengesahan nombor melalui WhatsApp (sahno.js) melalui index.js & webhook sebenar — Firebase Emulator sahaja. */
+'use strict';
+const PROJECT = 'demo-myriderku', crypto = require('crypto');
+const DBHOST = process.env.FIREBASE_DATABASE_EMULATOR_HOST || '127.0.0.1:9000';
+process.env.GCLOUD_PROJECT = PROJECT; process.env.FUNCTIONS_EMULATOR = 'true';
+process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT, databaseURL: `http://${DBHOST}?ns=${PROJECT}` });
+Object.assign(process.env, { WA_ACCESS_TOKEN: 'token-uji', WA_PHONE_NUMBER_ID: '123', WA_VERIFY_TOKEN: 'x', WA_APP_SECRET: 'rahsia-ujian', WA_OTP_PEPPER: 'p', BILLPLZ_SANDBOX: 'true',
+  AI_API_KEY: 'BELUM_DITETAPKAN', BILLPLZ_API_KEY: 'BELUM_DITETAPKAN', BILLPLZ_XSIGN_KEY: 'BELUM_DITETAPKAN' });
+const CLD = require('./cld-stub'); CLD.install(); CLD.configure();
+const keluar = []; const f0 = global.fetch;
+global.fetch = async (u, o) => { if (/graph\.facebook\.com/.test(String(u))) { const b = JSON.parse((o && o.body) || '{}'); keluar.push((b.text && b.text.body) || JSON.stringify(b)); return { ok: true, status: 200, json: async () => ({ messages: [{ id: 'x' }] }), text: async () => '{}' }; } return f0(u, o); };
+const fn = require('../index.js'), guard = require('../lib/custguard');
+const db = require('firebase-admin/database').getDatabase();
+const ADMIN = { email: /const ADMIN_EMAIL = "([^"]+)"/.exec(require('fs').readFileSync(__dirname + '/../index.js', 'utf8'))[1], email_verified: true };
+const results = [], T = async (n, f) => { try { await f(); results.push(['PASS', n]); } catch (e) { results.push(['FAIL', n, String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')]); } };
+const expect = (c, m) => { if (!c) throw new Error(m); };
+const EMAIL = { firebase: { sign_in_provider: 'password' } }, ANON = { firebase: { sign_in_provider: 'anonymous' } };
+const call = (n, uid, data, token) => fn[n].run({ auth: { uid, token: token || EMAIL }, data: data || {}, rawRequest: { headers: {} } });
+const fails = async (p, re) => { try { await p; } catch (e) { if (!re.test(e.message)) throw new Error('mesej: ' + e.message); return e; } throw new Error('tidak ditolak'); };
+const val = async (p) => (await db.ref(p).once('value')).val();
+const flag = async (k, on) => { await call('adminFeatureFlags', 'A1', { set: { [k]: on }, confirm: on ? 'AKTIF' : 'HENTI' }, ADMIN); await new Promise((r) => setTimeout(r, 900)); };
+let n = 0;
+const wa = async (from, text, palsu) => {
+  const raw = Buffer.from(JSON.stringify({ object: 'whatsapp_business_account', entry: [{ changes: [{ value: { contacts: [{ profile: { name: 'UJI' } }], messages: [{ id: 'm' + (++n), from, type: 'text', text: { body: text } }] } }] }] }));
+  let st = 200; const res = { status: (s) => { st = s; return res; }, send: () => res, json: () => res, end: () => res, set: () => res, sendStatus: (s) => { st = s; return res; } };
+  keluar.length = 0;
+  await fn.waHook({ method: 'POST', rawBody: raw, query: {}, headers: { 'x-hub-signature-256': 'sha256=' + crypto.createHmac('sha256', palsu ? 'lain' : 'rahsia-ujian').update(raw).digest('hex') } }, res);
+  return { st, t: keluar.join('\n') };
+};
+const mula = (u, phone) => call('sahNombor', u, { op: 'mula', phone }), teks = (k) => 'Salam MYRIDERKU, sahkan nombor saya: ' + k;
+const P1 = '60110000001', P2 = '60110000002';
+(async () => {
+  await db.ref().set(null);
+  for (const [u, p] of [['CUST01', P1], ['CUST02', P1], ['CUST03', P2]]) await db.ref('customers/' + u).set({ name: 'UJI', phone: p, address: 'Alamat ujian', profileComplete: true, createdAt: 1 });
+  await T('Suis MATI: tiada kod, pesanan tunai tidak disekat', async () => { await fails(mula('CUST01', P1), /belum dibuka/); await guard.beforeOrder(db, { auth: { token: EMAIL } }, 'CUST01', 'cash'); });
+  await flag('waBot', true); await flag('sahTelefon', true);
+  let k;
+  await T('Tetamu perlu log masuk dahulu', () => fails(call('sahNombor', 'TETAMU', { op: 'mula', phone: P1 }, ANON), /log masuk/));
+  await T('Kod dikeluarkan; kod lama terbatal', async () => { const a = (await mula('CUST01', P1)).kod; k = (await mula('CUST01', P1)).kod; expect(/^SAH-[A-Z2-9]{6}$/.test(k) && a !== k, k); const r = await wa(P1, teks(a)); expect(/tamat|digunakan/.test(r.t), r.t); expect(!(await val('customers/CUST01/phoneVerified')), 'kod lama diterima'); });
+  await T('Tandatangan palsu ditolak', async () => { const r = await wa(P1, teks(k), true); expect(r.st === 401, r.st); expect(!(await val('customers/CUST01/phoneVerified')), 'disahkan'); });
+  await T('Dihantar dari nombor lain: tidak disahkan', async () => { const r = await wa(P2, teks(k)); expect(/tidak sama/.test(r.t), r.t); expect(!(await val('customers/CUST01/phoneVerified')), 'disahkan'); expect((await call('sahNombor', 'CUST01', { op: 'semak' })).sebab === 'nombor', 'sebab'); });
+  await T('Nombor betul: disahkan', async () => { k = (await mula('CUST01', P1)).kod; const r = await wa(P1, teks(k.toLowerCase())); expect(/sudah disahkan/.test(r.t) && /BATAL SAH/.test(r.t), r.t); expect((await call('sahNombor', 'CUST01', { op: 'semak' })).sah, 'semak'); expect((await val('customerPhoneIndex/' + P1)) === 'CUST01', 'indeks'); });
+  await T('Kod yang sama tidak boleh diguna semula', async () => { const r = await wa(P1, teks(k)); expect(/tamat|digunakan/.test(r.t), r.t); });
+  await T('Satu nombor, satu akaun', async () => { const r = await wa(P1, teks((await mula('CUST02', P1)).kod)); expect(/akaun MYRIDERKU yang lain/.test(r.t), r.t); expect(!(await val('customers/CUST02/phoneVerified')), 'dua akaun'); });
+  await T('BATAL SAH membuang pengesahan & melepaskan nombor', async () => { const r = await wa(P1, 'batal sah'); expect(/dibatalkan/.test(r.t), r.t); expect(!(await val('customers/CUST01/phoneVerified')) && !(await val('customerPhoneIndex/' + P1)), 'masih sah'); });
+  await T('Kod tamat 15 minit', async () => { const c = (await mula('CUST03', P2)).kod; await db.ref('wa/sah/' + c.slice(4) + '/luput').set(1); const r = await wa(P2, teks(c)); expect(/tamat/.test(r.t), r.t); });
+  await T('Akaun disekat tidak boleh', async () => { const c = (await mula('CUST03', P2)).kod; await db.ref('customers/CUST03/status').set('blocked'); const r = await wa(P2, teks(c)); expect(/Admin/.test(r.t) && !(await val('customers/CUST03/phoneVerified')), r.t); await db.ref('customers/CUST03/status').set('active'); });
+  await flag('sahTunai', true);
+  const G = (u, pay) => guard.beforeOrder(db, { auth: { token: EMAIL } }, u, pay);
+  await T('sahTunai: Tunai akaun baharu perlu sah; online tidak', async () => { const e = await fails(G('CUST03', 'cash'), /Sahkan nombor/); expect(e.details && e.details.reason === 'PHONE_VERIFY', 'reason'); await G('CUST03', 'online'); });
+  await T('Pelanggan lama (ada pesanan selesai) tidak disekat', async () => { await db.ref('orders/ORDLAMA1/status').set('selesai'); await db.ref('custOrders/CUST02/ORDLAMA1').set({ k: 'o', pay: 'cash', at: 1 }); await G('CUST02', 'cash'); });
+  await T('Selepas disahkan, Tunai dibenarkan', async () => { await wa(P2, teks((await mula('CUST03', P2)).kod)); await G('CUST03', 'cash'); });
+  await T('Tukar nombor: nombor lama dilepaskan', async () => { const r = await wa('60110000009', teks((await mula('CUST03', '0110000009')).kod)); expect(/sudah disahkan/.test(r.t), r.t); expect((await val('customers/CUST03/phone')) === '60110000009' && !(await val('customerPhoneIndex/' + P2)), 'nombor'); });
+  await T('Had: terlalu banyak permintaan kod', async () => { await fails((async () => { for (let i = 0; i < 7; i++) await mula('CUST01', P1); })(), /berehat/); });
+  await T('Bot tutup: pelanggan tidak tersekat', async () => { await flag('waBot', false); await G('CUST01', 'cash'); });
+  for (const r of results) console.log(r.join('  ')); const p = results.filter((r) => r[0] === 'PASS').length; console.log('JUMLAH: ' + p + '/' + results.length + ' PASS'); process.exit(p === results.length ? 0 : 1);
+})();

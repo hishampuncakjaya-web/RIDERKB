@@ -1,0 +1,45 @@
+/* MYRIDERKU — 🔤 Fon seragam (satu keluarga fon untuk semua halaman).
+   Sebelum ini tema "ceria" meminta Fredoka (tidak pernah dimuatkan → telefon guna fon sistem) untuk tajuk/butang/harga,
+   manakala teks biasa guna Inter → dua fon bercampur. Fail ini dimuat TERAKHIR di setiap halaman dan menetapkan Inter
+   untuk semua teks (:not(#mrk-fon) menaikkan keutamaan supaya mengatasi gaya lama yang guna !important). Emoji kekal berwarna (fon emoji dalam senarai sandaran); kod/monospace tidak disentuh. */
+:root{--mrk-fon:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+html body:not(#mrk-fon),html body *:not(#mrk-fon):not(code):not(pre):not(kbd):not(samp):not(svg):not(svg *){font-family:var(--mrk-fon)!important}
+html body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"cv11","ss01"}
+/* Nombor harga & kiraan sejajar (lebar digit sama) */
+html body :is(.price,.p,.rm,.harga,.amt,.total,.stat b,.kpi .v,s){font-variant-numeric:tabular-nums}
+/* ‹ ⌂ Kembali & Utama: satu rupa di semua halaman (tindakan: mrk-nav.js). .i = sebaris dengan tajuk · .t = atas latar terang */
+.mrk-nv{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}
+.mrk-nv.i{display:contents}
+html body .mrk-nv a.nv{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 44px;box-sizing:border-box;width:44px;height:44px;min-height:44px;margin:0!important;padding:0!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.3)!important;background:rgba(255,255,255,.14)!important;color:#fff!important;opacity:1!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);text-decoration:none!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .12s ease}
+html body .mrk-nv a.nv:active{transform:scale(.9);background:rgba(255,255,255,.3)!important}
+html body .mrk-nv a.nv:focus-visible{outline:3px solid #FFD27A;outline-offset:2px}
+html body .mrk-nv.t a.nv{background:#fff!important;border-color:#EAD9D5!important;color:#8B0F1E!important;box-shadow:0 2px 8px rgba(74,11,19,.1)}
+html body .mrk-nv.t a.nv:active{background:#FBEDEA!important}
+.mrk-nv .nv svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.mrk-nv .nv-b{order:-1}.mrk-nv .nv-b svg{margin-left:-2px}.mrk-nv .nv-h{order:5}
+.mrk-nv.i+.tag,.mrk-nv.i+.bell{margin-left:auto}
+html body header.hd>.mrk-nv.i~h1{flex:1;min-width:0;margin:0;font-size:19px!important;line-height:1.2;text-align:left}
+html body header.hd:has(>.mrk-nv.i){display:flex!important;align-items:center;gap:10px;flex-wrap:nowrap}
+html body header.hd #mrkKongsi.kg{order:4;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;padding:0;border-radius:50%!important;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:800;cursor:pointer;touch-action:manipulation;transition:transform .12s ease}
+html body header.hd #mrkKongsi.kg:active{transform:scale(.9)}#mrkKongsi.kg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+html body header>a[href="admin-pro.html"]{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);white-space:nowrap;touch-action:manipulation}
+html body .at-hd:has(.mrk-nv){display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center}.at-hd .nv{grid-row:1/3}
+@media print{.mrk-nv{display:none!important}}
+/* Tempat laci kisah & ulasan disimpan awal supaya skrin tidak melompat semasa memuat */
+@media (scripting:enabled){[data-hparsc]:not(:has(.mrk-hp)){height:76px;overflow:hidden;opacity:0}}
+@media (scripting:enabled){.rkt-t{height:var(--t,63px)}#rkTabs+.rkt-t{display:none}
+#cHome:empty{min-height:441px;animation:mrkLepas .01s 5s forwards}#proGrid:has(>a:first-child){min-height:125px;animation:mrkLepas .01s 5s forwards}}
+@keyframes mrkLepas{to{min-height:0}}   /* jika enjin gagal dimuat, ruang simpanan dilepaskan selepas 5 saat */
+/* ‹ Semua kedai / ‹ Ubah pesanan di dalam halaman Kedai */
+html body button#bk.btn.gry.sm{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px!important;border:1px solid #EAD9D5!important;background:#fff!important;color:#8B0F1E!important;font-weight:800;box-shadow:0 2px 8px rgba(74,11,19,.08)!important;touch-action:manipulation;transition:transform .12s ease}
+html body button#bk.btn.gry.sm:active{transform:scale(.95)}
+/* 👍 Mudah ditekan dengan ibu jari: kawasan sentuh ±44px, rupa kekal */
+.mrk-hp-x::after{content:"";position:absolute;inset:-7px}
+html body .mrk-hp-h{padding:11px 0;margin:-11px 0}html body .mrk-hp details[open]>.mrk-hp-h{margin-bottom:-6px}
+html body:not(#_x):not(#_w) header.hd:not(#_y):not(#_z) .hbtn{height:40px!important;min-height:40px!important}
+html body .at-tabs button{min-height:42px}html body.pg-komuniti .nav button{min-width:56px;min-height:46px;justify-content:center;touch-action:manipulation}
+html body #akn .ak-ed{min-height:44px}
+html body .ft-cols a{display:flex;align-items:center;min-height:38px}
+html body .lang-sw{min-height:38px}
+/* Pertukaran halaman lembut, dibuat oleh pelayar sendiri (telefon lama: tiada kesan) */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}}

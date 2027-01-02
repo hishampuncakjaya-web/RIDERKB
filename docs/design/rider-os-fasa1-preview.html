@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><title>Rider OS — Lakaran FASA 1 (contoh reka bentuk)</title>
+<style>
+:root{--red:#D70000;--gold:#D4AF37;--navy:#0B1B3D;--ink:#06112a;--w:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1b1f2a;font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;color:#fff;padding:28px}
+h1{font-size:26px;color:var(--gold);letter-spacing:.5px}
+.sub{color:#c9cfdc;font-size:14px;margin:6px 0 22px}
+.row{display:flex;gap:26px;flex-wrap:wrap}
+.cap{width:360px}.cap b{display:block;color:var(--gold);font-size:15px;margin:10px 0 2px}.cap span{color:#c9cfdc;font-size:12.5px;line-height:1.45}
+.ph{width:360px;height:760px;border-radius:38px;background:var(--ink);border:3px solid #3a3f4d;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.demo{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(212,175,55,.18);color:var(--gold);border:1px solid var(--gold);font-size:9.5px;font-weight:700;letter-spacing:.6px;padding:3px 8px;border-radius:20px;z-index:9;white-space:nowrap}
+.plate{background:linear-gradient(180deg,#14264f,#0B1B3D);border:1.5px solid rgba(212,175,55,.55);border-radius:14px;position:relative}
+.plate:before,.plate:after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6e7a8,#8c7222);top:6px}
+.plate:before{left:6px}.plate:after{right:6px}
+.top{padding:38px 16px 10px;display:flex;align-items:center;gap:10px}
+.top .id{flex:1}.top .id b{font-size:15px;letter-spacing:.5px}.top .id small{display:block;color:#aab4cc;font-size:11px}
+.tier{font-size:10px;font-weight:800;color:var(--navy);background:linear-gradient(180deg,#f3dc84,var(--gold));padding:4px 8px;border-radius:8px;letter-spacing:.6px}
+.led{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:64px;background:#08132e;border-top:1.5px solid rgba(212,175,55,.5);display:flex}
+.tabs div{flex:1;text-align:center;font-size:9.5px;font-weight:700;color:#8792ad;padding-top:9px;letter-spacing:.4px}
+.tabs div i{display:block;width:22px;height:22px;margin:0 auto 4px;border-radius:6px;border:2px solid currentColor}
+.tabs .on{color:var(--gold)}.tabs .on i{background:rgba(212,175,55,.2)}
+/* skrin 1 */
+.vault{position:absolute;left:50%;top:150px;transform:translateX(-50%);width:270px;height:270px;border-radius:50%;
+ background:radial-gradient(circle at 40% 35%,#56607a,#272e42 55%,#141a2b);border:10px solid #8a6f22;box-shadow:inset 0 0 0 6px #2a2f3d,0 0 40px rgba(215,0,0,.25)}
+.bolt{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3bf,#a8862a)}
+.wheel{position:absolute;inset:60px;border-radius:50%;border:9px solid var(--gold);box-shadow:0 0 0 3px #3b2f0d inset}
+.wheel:before,.wheel:after{content:"";position:absolute;left:50%;top:-14px;bottom:-14px;width:9px;margin-left:-4.5px;background:var(--gold);border-radius:5px}
+.wheel:after{transform:rotate(90deg)}
+.hub{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff4b4b,#8d0000);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px}
+.go{position:absolute;left:24px;right:24px;top:460px;height:58px;border-radius:16px;background:linear-gradient(180deg,#ff2a2a,#a30000);border:2px solid var(--gold);text-align:center;line-height:54px;font-weight:900;letter-spacing:1.5px;font-size:16px;box-shadow:0 8px 22px rgba(215,0,0,.45)}
+.chk{position:absolute;left:24px;right:24px;top:538px;font-size:12px;color:#c9cfdc;line-height:1.9}
+.chk b{color:#fff}.ok{color:#40d97a}.wait{color:var(--gold)}
+/* skrin 2 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px}
+.stats .plate{padding:10px 8px 8px;text-align:center}.stats b{display:block;font-size:17px;color:var(--gold)}.stats small{font-size:9.5px;color:#aab4cc;letter-spacing:.3px}
+.radar{position:relative;width:300px;height:300px;margin:14px auto 0;border-radius:50%;
+ background:radial-gradient(circle,rgba(64,217,122,.07) 0 30%,transparent 30.5%),repeating-radial-gradient(circle,transparent 0 48px,rgba(212,175,55,.35) 49px 50px),radial-gradient(circle,#0d2a1f,#061512);border:3px solid var(--gold)}
+.sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,rgba(64,217,122,.55),rgba(64,217,122,0) 70deg,transparent 360deg)}
+.cross:before,.cross:after{content:"";position:absolute;background:rgba(212,175,55,.3)}
+.cross:before{left:50%;top:0;bottom:0;width:1px}.cross:after{top:50%;left:0;right:0;height:1px}
+.me{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 0 0 6px rgba(215,0,0,.25)}
+.blip{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px rgba(215,0,0,.3),0 0 16px #ff3b3b}
+.blab{position:absolute;font-size:9.5px;font-weight:700;color:#fff;background:rgba(215,0,0,.85);padding:2px 6px;border-radius:6px;white-space:nowrap}
+.rng{position:absolute;font-size:9px;color:rgba(212,175,55,.8);left:50%;transform:translateX(-50%)}
+.status{margin:12px 14px 0;padding:10px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.status b{color:#40d97a;letter-spacing:1px}
+.aud{display:flex;gap:6px;margin:10px 14px 0}
+.aud div{flex:1;font-size:9.5px;text-align:center;padding:7px 2px;border-radius:10px;border:1.5px solid rgba(212,175,55,.5);color:#dfe3ee}
+.aud .x{color:#8792ad;border-color:#39415a}
+/* skrin 3 */
+.dim{position:absolute;inset:0;background:rgba(6,10,25,.72)}
+.alert{position:absolute;left:14px;right:14px;top:96px;border-radius:20px;background:linear-gradient(180deg,#2a0606,#120412);border:2.5px solid var(--red);box-shadow:0 0 0 4px rgba(215,0,0,.25),0 0 40px rgba(215,0,0,.5);padding:16px}
+.siren{display:flex;align-items:center;gap:10px}
+.siren .lamp{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ff9a9a,#d70000 60%,#600);box-shadow:0 0 22px #ff2a2a}
+.siren b{font-size:19px;letter-spacing:2px;color:#fff}.siren small{display:block;font-size:10.5px;color:#ffb3b3;letter-spacing:.5px}
+.route{margin-top:14px;padding:12px}
+.pt{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.35}.pt+.pt{margin-top:12px}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:3px;flex:none}
+.pt small{display:block;color:#aab4cc;font-size:10.5px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.facts div{text-align:center;padding:9px 4px;border-radius:12px;background:#0b1b3d;border:1.5px solid rgba(212,175,55,.45)}
+.facts b{display:block;font-size:16px;color:var(--gold)}.facts small{font-size:9.5px;color:#aab4cc}
+.timer{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:12px;color:#dfe3ee}
+.ring{width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--gold) 0 70%,#2a3150 70% 100%);display:flex;align-items:center;justify-content:center}
+.ring span{width:44px;height:44px;border-radius:50%;background:#120412;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px}
+.slide{margin-top:16px;height:62px;border-radius:31px;background:#0b1b3d;border:2px solid var(--gold);position:relative;overflow:hidden}
+.slide .fill{position:absolute;left:0;top:0;bottom:0;width:20%;background:linear-gradient(90deg,rgba(64,217,122,.35),rgba(64,217,122,.05))}
+.knob{position:absolute;left:5px;top:5px;width:52px;height:52px;border-radius:50%;background:linear-gradient(180deg,#ff2a2a,#a30000);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+.slide em{position:absolute;right:20px;top:0;line-height:58px;font-style:normal;font-weight:800;letter-spacing:1.2px;font-size:13px;color:var(--gold)}
+.dec{text-align:center;margin-top:12px;font-size:12px;color:#aab4cc;text-decoration:underline}
+.voice{margin-top:12px;font-size:10.5px;color:#ffb3b3;text-align:center;font-style:italic}
+/* skrin 4 */
+.sec{margin:10px 14px 0;padding:12px 14px}
+.sec h3{font-size:11px;color:var(--gold);letter-spacing:1px;margin-bottom:8px}
+.tg{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.tg:last-child{border:0}.tg small{display:block;font-size:10px;color:#8f9ab4}
+.sw{width:42px;height:24px;border-radius:12px;background:#39415a;position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#cfd5e2}
+.sw.on{background:var(--red)}.sw.on:after{left:21px;background:#fff}
+.bar{height:8px;border-radius:4px;background:#39415a;position:relative;margin-top:8px}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:90%;border-radius:4px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.seg{display:flex;gap:8px;margin-top:4px}.seg div{flex:1;text-align:center;padding:10px 4px;border-radius:12px;font-size:12px;font-weight:800;border:1.5px solid #39415a;color:#aab4cc}
+.seg .on{border-color:var(--gold);color:var(--navy);background:linear-gradient(180deg,#f3dc84,var(--gold))}
+.btn{margin:12px 14px 0;height:46px;border-radius:14px;border:2px solid var(--gold);text-align:center;line-height:42px;font-weight:800;font-size:13px;letter-spacing:.8px;background:#0b1b3d;color:var(--gold)}
+.note{position:absolute;left:14px;right:14px;bottom:74px;font-size:10px;color:#8f9ab4;line-height:1.4}
+</style></head><body>
+<h1>MYRIDERKU RIDER OS — Lakaran FASA 1</h1>
+<div class="sub">Contoh reka bentuk untuk semakan Pengasas · Royal Fusion (Merah #D70000 · Emas #D4AF37 · Navy #0B1B3D) · <b style="color:#fff">Semua nombor & nama dalam gambar ialah CONTOH, bukan data sebenar.</b> Dalam app sebenar semua angka datang dari Firebase.</div>
+<div class="row">
+
+<!-- 1. PINTU BESI / OFFLINE -->
+<div><div class="ph"><div class="demo">CONTOH REKA BENTUK</div>
+  <div class="top"><div class="id"><b>COMMAND CENTRE</b><small>Rider · KB-0000 (contoh)</small></div><span class="tier">EMAS</span></div>
+  <div class="plate" style="margin:4px 14px;padding:10px 12px;font-size:12px"><span class="led" style="background:#7b8399"></span><b>OFFLINE</b> — Pintu terkunci. Pesanan tidak diterima.</div>
+  <div class="vault">
+    <div class="bolt" style="left:50%;top:-4px;margin-left:-9px"></div><div class="bolt" style="left:50%;bottom:-4px;margin-left:-9px"></div>
+    <div class="bolt" style="top:50%;left:-4px;margin-top:-9px"></div><div class="bolt" style="top:50%;right:-4px;margin-top:-9px"></div>
+    <div class="bolt" style="left:30px;top:30px"></div><div class="bolt" style="right:30px;top:30px"></div><div class="bolt" style="left:30px;bottom:30px"></div><div class="bolt" style="right:30px;bottom:30px"></div>
+    <div class="wheel"></div><div class="hub">M</div></div>
+  <div class="go">⏻  BUKA PINTU · ONLINE</div>
+  <div class="chk"><b>Semakan sistem sebelum ONLINE</b><br>
+    <span class="ok">✔</span> Akaun Rider diluluskan<br><span class="ok">✔</span> Sambungan internet<br><span class="wait">◌</span> Mencari isyarat GPS…<br><span class="ok">✔</span> Bunyi amaran sedia (uji di Profil)</div>
+  <div class="tabs"><div class="on"><i></i>COMMAND</div><div><i></i>PESANAN</div><div><i></i>KOMUNITI</div><div><i></i>ARENA</div><div><i></i>PROFIL</div></div>
+</div><div class="cap"><b>1 · Pintu Besi (OFFLINE)</b><span>Tekan butang, pintu berputar dan terbuka, kemudian ONLINE hanya selepas GPS sebenar dikesan. Tiada GPS, tiada ONLINE.</span></div></div>
+
+<!-- 2. COMMAND / RADAR -->
+<div><div class="ph"><div class="demo">CONTOH REKA BENTUK</div>
+  <div class="top"><div class="id"><b>COMMAND CENTRE</b><small>Rider · KB-0000 (contoh)</small></div><span class="tier">EMAS</span></div>
+  <div class="stats"><div class="plate"><b>6</b><small>PESANAN HARI INI</small></div><div class="plate"><b>RM 48</b><small>PENDAPATAN HARI INI</small></div><div class="plate"><b>1,240</b><small>MATA PRESTASI</small></div></div>
+  <div class="radar"><div class="sweep"></div><div class="cross" style="position:absolute;inset:0"></div>
+    <span class="rng" style="top:2px">3 km</span><span class="rng" style="top:52px">2 km</span><span class="rng" style="top:102px">1 km</span>
+    <div class="me"></div>
+    <div class="blip" style="left:196px;top:86px"></div><div class="blab" style="left:150px;top:62px">PESANAN · 1.4 km</div>
+  </div>
+  <div class="plate status"><span><span class="led" style="background:#40d97a;box-shadow:0 0 8px #40d97a"></span><b>ONLINE · MENGIMBAS</b></span><span style="color:#aab4cc">GPS ±8 m</span></div>
+  <div class="aud"><div>🚨 Siren ON</div><div>🤖 Suara ON</div><div class="x">⚙ Mekanikal OFF</div><div>🔊 90%</div></div>
+  <div class="note">Radar memaparkan pesanan SEBENAR berhampiran sahaja. Tiada Rider pesaing palsu, tiada lokasi rekaan.</div>
+  <div class="tabs"><div class="on"><i></i>COMMAND</div><div><i></i>PESANAN</div><div><i></i>KOMUNITI</div><div><i></i>ARENA</div><div><i></i>PROFIL</div></div>
+</div><div class="cap"><b>2 · Command Centre (ONLINE)</b><span>Radar GPS sebenar dengan sapuan hijau. Panel statistik daripada data sebenar (pesanan, pendapatan, Mata Prestasi). Kadar komisen tidak dipaparkan.</span></div></div>
+
+<!-- 3. SASARAN DIKESAN -->
+<div><div class="ph"><div class="demo">CONTOH REKA BENTUK</div>
+  <div class="top"><div class="id"><b>COMMAND CENTRE</b><small>Rider · KB-0000 (contoh)</small></div><span class="tier">EMAS</span></div>
+  <div class="radar" style="margin-top:30px"><div class="sweep"></div><div class="me"></div><div class="blip" style="left:196px;top:86px"></div></div>
+  <div class="dim"></div>
+  <div class="alert">
+    <div class="siren"><div class="lamp"></div><div><b>SASARAN DIKESAN</b><small>PESANAN BAHARU BERHAMPIRAN ANDA</small></div></div>
+    <div class="plate route">
+      <div class="pt"><span class="dot" style="background:var(--gold)"></span><div><b>AMBIL · Kedai Contoh</b><small>Jalan Contoh, Kota Bharu · 1.4 km dari anda</small></div></div>
+      <div class="pt"><span class="dot" style="background:var(--red)"></span><div><b>HANTAR · Pelanggan</b><small>Taman Contoh · 3.2 km dari kedai</small></div></div>
+    </div>
+    <div class="facts"><div><b>RM 7.90</b><small>UPAH ANDA</small></div><div><b>4.6 km</b><small>JUMLAH JARAK</small></div><div><b>COD</b><small>BAYARAN</small></div></div>
+    <div class="timer"><div class="ring"><span>42</span></div><div><b style="color:var(--gold)">KEUTAMAAN ANDA</b><br>Anda Rider terdekat. Selepas 60 saat pesanan dibuka kepada Rider lain.</div></div>
+    <div class="slide"><div class="fill"></div><div class="knob">›</div><em>LERET UNTUK TERIMA</em></div>
+    <div class="dec">Tolak pesanan ini</div>
+    <div class="voice">🔊 "AMARAN! AMARAN! PESANAN BAHARU! RIDER, SILA SEMAK DAN TERIMA PESANAN!"</div>
+  </div>
+  <div class="tabs"><div class="on"><i></i>COMMAND</div><div><i></i>PESANAN</div><div><i></i>KOMUNITI</div><div><i></i>ARENA</div><div><i></i>PROFIL</div></div>
+</div><div class="cap"><b>3 · Sasaran Dikesan + Slide to Accept</b><span>Siren WEE-OO (maks 3 kitaran), lampu merah berkelip, kemudian suara robot. Berhenti serta-merta jika pesanan diambil Rider lain. Leret penuh untuk terima, supaya tiada tersentuh tanpa sengaja.</span></div></div>
+
+<!-- 4. TETAPAN AUDIO -->
+<div><div class="ph"><div class="demo">CONTOH REKA BENTUK</div>
+  <div class="top"><div class="id"><b>PROFIL · TETAPAN</b><small>Rider · KB-0000 (contoh)</small></div><span class="tier">EMAS</span></div>
+  <div class="plate sec"><h3>PAPARAN</h3><div class="seg"><div class="on">RIDER OS</div><div>RIDER CLASSIC</div></div>
+    <div style="font-size:10px;color:#8f9ab4;margin-top:6px">Tukar bila-bila masa. Pesanan & data tidak hilang.</div></div>
+  <div class="plate sec"><h3>BUNYI AMARAN</h3>
+    <div class="tg"><span>Siren Kecemasan<small>WEE-OO bila pesanan baharu</small></span><span class="sw on"></span></div>
+    <div class="tg"><span>Suara Robot<small>Suara Melayu percuma (telefon)</small></span><span class="sw on"></span></div>
+    <div class="tg"><span>Bunyi Mekanikal<small>Pintu, butang, radar</small></span><span class="sw"></span></div>
+    <div class="tg"><span>Ulang Amaran<small>Maksimum 3 kali</small></span><span style="color:var(--gold);font-weight:800">3×</span></div>
+    <div style="font-size:12.5px;margin-top:8px">Kelantangan amaran app <b style="float:right;color:var(--gold)">90%</b></div><div class="bar"><i></i></div>
+    <div style="font-size:10px;color:#8f9ab4;margin-top:6px">Kelantangan sistem telefon tidak diubah. Mod senyap dihormati.</div></div>
+  <div class="btn">▶ UJI BUNYI</div>
+  <div class="tabs"><div><i></i>COMMAND</div><div><i></i>PESANAN</div><div><i></i>KOMUNITI</div><div><i></i>ARENA</div><div class="on"><i></i>PROFIL</div></div>
+</div><div class="cap"><b>4 · Tetapan Audio & Pilihan Paparan</b><span>Rider pilih Rider OS atau Rider Classic (lalai Classic untuk Rider baharu). Semua suis audio seperti arahan Tuan.</span></div></div>
+
+</div></body></html>

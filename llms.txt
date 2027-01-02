@@ -1,0 +1,34 @@
+# MYRIDERKU
+
+> MYRIDERKU ialah aplikasi tempatan Malaysia yang menghubungkan pelanggan, peniaga kecil (Vendor) dan rider kejiranan. Pelanggan boleh memesan makanan, barang runcit dan barangan kedai tempatan, atau meminta rider menghantar barang. Platform tempatan untuk seluruh Malaysia; ketersediaan kedai dan rider bergantung pada kawasan. Pangkalan: Kota Bharu, Kelantan. Waktu operasi: 7 pagi hingga 7 malam setiap hari.
+
+MYRIDERKU berfungsi terus dari pelayar Chrome sebagai app web (PWA) tanpa Play Store. Pendaftaran peniaga dan rider adalah percuma; akaun disahkan oleh Pasukan MYRIDERKU sebelum aktif. Bayaran pesanan boleh dibuat secara tunai atau dalam talian. Rider menerima 100% tip.
+
+## App
+- [Laman utama](https://myriderku.com/): pengenalan, soalan lazim, cara pasang
+- [App Pelanggan: penghantaran & runner](https://myriderku.com/customer.html)
+- [Kedai tempatan: makanan, runcit & lagi](https://myriderku.com/customer-shop.html)
+- [App Rider: daftar & terima tugasan berdekatan](https://myriderku.com/rider.html)
+- [App Vendor: daftar kedai percuma](https://myriderku.com/vendor.html)
+
+## Panduan
+- [Runner & hantar barang](https://myriderku.com/runner.html): cara tempah runner, apa yang boleh dihantar
+- [Penghantaran makanan](https://myriderku.com/hantar-makanan.html): pesan dari kedai tempatan
+- [Kerja rider](https://myriderku.com/kerja-rider.html): syarat, dokumen dan langkah mendaftar
+- [Jual online](https://myriderku.com/jual-online.html): daftar kedai percuma untuk peniaga
+- [Local delivery in Malaysia (English)](https://myriderku.com/delivery-malaysia.html)
+
+## Pasaran & servis
+- [Pasar MYRIDERKU](https://myriderku.com/pasar.html)
+- [Pasar Borong](https://myriderku.com/borong.html)
+- [Bazar Ramadan](https://myriderku.com/bazar.html)
+- [Servis Rumah](https://myriderku.com/servis.html)
+- [Menu Harian](https://myriderku.com/menu-harian.html)
+
+## Maklumat
+- [Keselamatan](https://myriderku.com/selamat.html)
+- [Privasi](https://myriderku.com/privasi.html)
+- TikTok rasmi: https://www.tiktok.com/@myriderku
+- Instagram rasmi: https://www.instagram.com/myriderku/
+- Facebook rasmi: https://www.facebook.com/share/1AEaQcBN9z/
+- Hubungi: ohmyriderku@gmail.com

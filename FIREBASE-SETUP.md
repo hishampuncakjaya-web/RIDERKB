@@ -1,5 +1,11 @@
 # Setup Firebase (sekali sahaja, ±10 minit)
 
+> **⚠️ Panduan lama. Jangan ikut arahan "tampal `database.rules.json`" di bawah tanpa semakan.**
+> - Rules LIVE sudah dipasang dan tertutup. Jangan padam, tampal atau publish Rules tanpa kelulusan Pengasas dan salinan sandaran Rules LIVE.
+> - Jangan jalankan `firebase deploy` tanpa `--only`. Deploy harian hanya melalui `docs/deploy/golive-hosting.sh` (hosting sahaja).
+> - Fail `v20`, `v22`, `previous` dan `v60` ialah rekod lama. Ia lebih longgar dan tidak boleh dipasang semula.
+> - `database.rules.json` kini salinan `rules-candidates/database.rules.V93_CANDIDATE.json`. Semak Rules LIVE dengan `rules-candidates/semak-rules-produksi.sh` (baca sahaja).
+
 Projek: **RiderKB** (`riderkb-fe7e1`)
 
 ## 1. Realtime Database
