@@ -5,6 +5,7 @@
    DITAHAN jika: ada tuntutan pelanggan yang masih terbuka, online belum dibayar, bayaran sudah dipulangkan, atau ada Rider (pesanan pukal) belum siap.
    Hanya pesanan yang dihantar SELEPAS suis dihidupkan. Tiada formula, kadar atau syarat wallet diubah. */
 'use strict';
+const { sekali } = require('./lib/tx');
 const TEMPOH = 2 * 3600e3, LUPUT = 30 * 864e5, ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 module.exports = (db, deps) => {
@@ -28,7 +29,7 @@ module.exports = (db, deps) => {
     const c = o.customerUid ? await val('claimsO/' + id + '_' + o.customerUid) : null;
     if (c && await val('claimsOpen/' + c)) return 'tahan';
     let ok = false;
-    await db.ref('vorders/' + v + '/' + id).transaction((x) => {
+    await sekali(db.ref('vorders/' + v + '/' + id), (x) => {
       ok = false; if (x === null) return x;
       if (x.status !== 'siap' || x.riderStatus !== 'selesai') return;
       x.status = 'selesai'; x.t = Object.assign({}, x.t || {}, { selesai: nowF() }); x.selesaiAuto = true; ok = true; return x;

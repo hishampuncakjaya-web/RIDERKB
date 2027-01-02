@@ -8,6 +8,7 @@
    TIDAK mengubah komisen, wallet, settlement atau harga. Minit ke-15: amaran Admin (WhatsApp pemilik + push) & tawaran semula kepada Rider. Had batal pilihan Admin 30/60/90 minit (lalai 60),
    Admin boleh Lanjutkan 30 minit / Batal sekarang (kad 🚨 Pesanan Tanpa Rider). Suis: waktuOperasi (lalai HIDUP — arahan Pengasas), batalTanpaRider (lalai MATI). */
 'use strict';
+const { sekali } = require('./lib/tx');
 const { HttpsError } = require('firebase-functions/v2/https');
 const MY = 8 * 3600e3, MIN = 60e3;
 const AMARAN = 15 * MIN, HADS = [30, 60, 90], AWALS = [5, 10, 15];   // amaran Admin minit ke-15; panggil Rider pada minit 5/10/15 (lalai 5); had batal 30/60/90 (lalai 60)
@@ -47,7 +48,7 @@ module.exports = (db, deps) => {
   async function batal(oid, oleh, syarat) {
     let out = 'not-found';
     const J = oleh === 'sistem_tiada_rider' ? await jam() : null, hMyt = (ts) => new Date(Number(ts) + 8 * 3600e3).getUTCHours();
-    const tx = await db.ref('orders/' + oid).transaction((o) => {
+    const tx = await sekali(db.ref('orders/' + oid), (o) => {
       if (o === null) { out = 'not-found'; return o; }
       if (o.status === 'batal') { out = 'already'; return; }
       if (kedai(o)) { out = 'kedai'; return; }

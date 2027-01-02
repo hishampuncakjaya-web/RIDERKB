@@ -5,6 +5,7 @@
    Tiada ledger, komisen, settlement atau baki wallet diubah. */
 'use strict';
 const { HttpsError } = require('firebase-functions/v2/https');
+const kunciP = require('./lib/kunci');
 const FINAL = ['selesai', 'batal', 'dibatalkan', 'tolak', 'ditolak'], MIN = 3 * 3600e3;
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const s = (v, n) => String(v == null ? '' : v).slice(0, n);
@@ -45,23 +46,22 @@ module.exports = (db, deps) => {
     id = String(id || ''); sebab = s(sebab, 200).trim();
     if (!/^[A-Za-z0-9_-]{1,100}$/.test(id)) throw new HttpsError('invalid-argument', 'ID pesanan tidak sah.');
     if (sebab.length < 5) throw new HttpsError('invalid-argument', 'Tulis sebab ringkas (sekurang-kurangnya 5 huruf).');
-    let out = 'Pesanan tidak ditemui.', done = null;
-    const t = await db.ref('/').transaction((root) => {
-      out = 'Pesanan tidak ditemui.'; done = null;
-      if (root === null) return root;                          // cache kosong: tunggu nilai sebenar
-      const o = root.orders && root.orders[id]; if (!o) return;
-      const v = voRef(id, o), vo = v && root.vorders && root.vorders[v[0]] ? root.vorders[v[0]][v[1]] : null;
-      out = halang(o, vo, now); if (out) return;
-      const lama = o.status || null, k = kunci(o), rider = k > 0 && root.riders && root.riders[o.walletReservedBy];
-      if (rider) rider.walletReserved = Math.max(0, r2((Number(rider.walletReserved) || 0) - k));
-      if (o.walletReservedBy && !o.walletReservationReleased) { o.walletReservationReleased = true; o.walletReservationReleasedAt = now; }
-      const beku = now - akhir(o);
+    let done = null;
+    const v = voRef(id, (await val('orders/' + id)) || {}), vo = v ? await val('vorders/' + v[0] + '/' + v[1]) : null;
+    const r = await kunciP.ubah(db, id, (o, _t, lepas) => {
+      done = null;
+      const x = halang(o, vo, now); if (x) return x;
+      const lama = o.status || null, beku = now - akhir(o), k = kunciP.lepasSemua(o, now, lepas);
       o.status = 'batal'; o.cancelledBy = 'admin'; o.reason = 'Ditutup Admin: ' + sebab; o.t = Object.assign({}, o.t || {}, { batal: now }); o.tutup = { at: now, by, dari: lama };
-      if (vo && !FINAL.includes(vo.status)) { vo.status = 'batal'; vo.reason = o.reason; vo.stk = false; vo.t = Object.assign({}, vo.t || {}, { batal: now }); o.vendorStatus = 'batal'; }
-      done = { ref: s(o.ref || id, 30), dari: lama, lepas: rider ? k : 0, uid: o.customerUid || null, beku };
-      return root;
+      if (vo && !FINAL.includes(vo.status)) o.vendorStatus = 'batal';
+      done = { ref: s(o.ref || id, 30), dari: lama, lepas: k, uid: o.customerUid || null, beku };
+      return null;
     });
-    if (!t.committed || !done) throw new HttpsError('failed-precondition', out || 'Pesanan tidak dapat ditutup. Cuba lagi.');
+    if (r.sebab || !done) throw new HttpsError('failed-precondition', r.sebab === 'not-found' ? 'Pesanan tidak ditemui.' : r.sebab || 'Pesanan tidak dapat ditutup. Cuba lagi.');
+    if (vo) {
+      const x = await kunciP.batalKedai(db, v[0], v[1], r.order.reason, now);
+      if (x && x.paymentStatus === 'paid' && (deps || {}).pulang) await deps.pulang(v[1], v[0]);   // bayaran masuk tepat semasa ditutup → senarai "Perlu Dipulangkan"
+    }
     await db.ref('adminAudit').push({ action: 'tutup_pesanan', ref: id, note: sebab, dari: done.dari, lepas: done.lepas, by, at: now });
     await db.ref('penjaga/snap').remove();
     /* Pelanggan dimaklumkan hanya jika pesanan itu masih baharu (<24 jam); pesanan lama ditutup senyap supaya tidak mengelirukan. */

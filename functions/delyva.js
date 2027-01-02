@@ -10,6 +10,7 @@
    - Tempahan tidak boleh berganda: satu kunci idempotency bagi setiap pesanan, diguna semula jika talian terputus.
    - Status diambil terus daripada Delyva, bukan daripada data yang dihantar orang luar. */
 'use strict';
+const { sekali } = require('./lib/tx');
 const crypto = require('crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 
@@ -83,7 +84,7 @@ module.exports = (db, requireAuth, deps) => {
   }
 
   const buang = async (v, id) => {
-    await db.ref('vorders/' + v + '/' + id).transaction((o) => { if (!o || !o.pos || o.pos.dipos) return o; const p = Object.assign({}, o.pos); delete p.dv; delete p.awb; delete p.kurier; o.pos = p; return o; });
+    await sekali(db.ref('vorders/' + v + '/' + id), (o) => { if (!o || !o.pos || o.pos.dipos) return o; const p = Object.assign({}, o.pos); delete p.dv; delete p.awb; delete p.kurier; o.pos = p; return o; });
     await db.ref().update({ ['delyvaJob/' + id]: null, ['delyvaAktif/' + id]: null });
   };
 
@@ -95,7 +96,7 @@ module.exports = (db, requireAuth, deps) => {
     if (TIADA.includes(c) && !(o && o.pos && o.pos.dipos)) { await buang(v, id); return { batal: true, code: c }; }
     let baharu = false;
     await db.ref('delyvaJob/' + id).transaction((j) => { if (!j) return j; baharu = Number(j.code) !== c; j.code = c; j.awb = awb; j.segar = now; return j; });
-    await db.ref('vorders/' + v + '/' + id).transaction((x) => { if (!x || !x.pos) return x; x.pos = Object.assign({}, x.pos, { kurier: job.kurier, dv: { code: c, txt: teks(c), at: now } }, awb ? { awb } : {}); return x; });
+    await sekali(db.ref('vorders/' + v + '/' + id), (x) => { if (!x || !x.pos) return x; x.pos = Object.assign({}, x.pos, { kurier: job.kurier, dv: { code: c, txt: teks(c), at: now } }, awb ? { awb } : {}); return x; });
     await db.ref('delyvaAktif/' + id).set(TAMAT.includes(c) ? null : { v, at: now });
     if (awb.length >= 6 && o && o.status === 'siap' && !(o.pos && o.pos.dipos) && (c >= 500 && c !== 900)) await deps.pos().catat(v, id, job.kurier, awb).catch((e) => console.warn('delyva catat', id, e.message));
     if (baharu && o && (c === 700 || c === 1000) && o.status === 'siap' && deps.push) Promise.resolve(deps.push.toUser(o.customerUid, ['customer'], { title: '🏠 Bungkusan anda sudah sampai?', body: 'Kurier memaklumkan bungkusan sudah dihantar. Semak dengan tenang, kemudian tekan "Diterima" ya 🤍', url: '/customer-shop.html' })).catch(() => {});
@@ -166,7 +167,7 @@ module.exports = (db, requireAuth, deps) => {
     const o = await val('vorders/' + uid + '/' + id); if (!o || !o.pos) throw new HttpsError('failed-precondition', 'Ini bukan pesanan pos.');
     const job = await val('delyvaJob/' + id);
     if (op === 'harga' || op === 'tempah') {
-      if (o.status !== 'siap') throw new HttpsError('failed-precondition', 'Tanda pesanan "Siap" dahulu (semua item disahkan).');
+      if (o.status !== 'siap') throw new HttpsError('failed-precondition', 'Sahkan semua item, kemudian tanda pesanan "Siap" dahulu.');
       if (job && job.st === 'ok') { if (op === 'tempah') return { ok: true, already: true, awb: job.awb || '', kurier: job.kurier, rm: job.rm }; throw new HttpsError('failed-precondition', 'Kurier sudah ditempah untuk pesanan ini.'); }
       if (o.pos.awb || o.pos.dipos) throw new HttpsError('failed-precondition', 'Pesanan ini sudah ada No. Jejak.');
     }

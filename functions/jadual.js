@@ -11,6 +11,7 @@
    Paparan menyebut "anggaran — rujuk jadual waktu solat rasmi". Data: settings/ramadan, jadualIdx/{orderId} = {v, at}.
    Suis Admin: jadualPesanan, modRamadan (lalai MATI). */
 'use strict';
+const { sekali } = require('./lib/tx');
 const { HttpsError } = require('firebase-functions/v2/https');
 const { vPrice } = require('./marketplace');
 const { activeFs } = require('./flash');
@@ -132,7 +133,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       const v = requireAuth(req), id = String(d.orderId || '');
       if (!ID.test(id)) throw new HttpsError('invalid-argument', 'ID pesanan tidak sah.');
       let out = 'nf', o0 = null;
-      await db.ref('vorders/' + v + '/' + id).transaction((o) => {
+      await sekali(db.ref('vorders/' + v + '/' + id), (o) => {
         if (o === null) return o;
         if (o.status !== 'baru' || !o.sched) { out = 'bad'; return; }
         if (o.payHold) { out = 'unpaid'; return; }

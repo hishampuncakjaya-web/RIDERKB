@@ -9,6 +9,7 @@
      - Pembayaran Billplz fail-closed, topup, pengeluaran, rekonsiliasi (payments.js).
    Formula LIVE asal (riderPay 80%) kekal untuk pesanan sebelum formulaStart. */
 const { tx } = require('./lib/tx'); const txn = tx;
+const kunci = require('./lib/kunci');   // kunci per pesanan (tiada transaksi akar)
 const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret, defineString, defineBoolean } = require("firebase-functions/params");
 const crypto = require("crypto");
@@ -158,38 +159,25 @@ exports.acceptOrder = onCall({ region: REGION }, async (req) => {
 exports.releaseCodReservation = onCall({ region: REGION }, async (req) => {
   const uid = requireAuth(req);
   const orderId = cleanId(req.data && req.data.orderId);
-  let outcome = "not-found";
-  const tx = await db.ref("/").transaction((root) => {
-    if (!root) return root;
-    const order = root.orders && root.orders[orderId];
-    if (!order) { outcome = "not-found"; return; }
-    if (order.riderUid !== uid && !isAdmin(req)) {
-      outcome = "forbidden"; return;
-    }
-    if (order.pay !== "cash" || !order.walletReservedBy || order.walletReservationReleased) {
-      outcome = "nothing-to-release"; return root;
-    }
-    const rider = root.riders && root.riders[order.walletReservedBy];
-    if (!rider) { outcome = "rider-not-found"; return; }
-    const amount = money(order.walletReservedAmount || order.need || 0);
-    const held = money(rider.walletReserved || 0);
-    rider.walletReserved = Math.max(0, Math.round((held - amount) * 100) / 100);
+  const r = await kunci.ubah(db, orderId, (order, now, lepas) => {
+    if (order.riderUid !== uid && !isAdmin(req)) return "forbidden";
+    if (order.pay !== "cash" || !order.walletReservedBy || order.walletReservationReleased) return "nothing-to-release";
+    /* Kunci melindungi wang pelanggan & kedai: ia hanya boleh dilepaskan selepas pesanan ditutup. */
+    if (!["selesai", "batal", "dibatalkan", "tolak", "ditolak"].includes(order.status)) return "active";
+    lepas(money(order.walletReservedAmount || order.need || 0));
     order.walletReservationReleased = true;
-    order.walletReservationReleasedAt = Date.now();
-    root.riders[order.walletReservedBy] = rider;
-    root.orders[orderId] = order;
-    outcome = "released";
-    return root;
+    order.walletReservationReleasedAt = now;
+    return null;
   });
-  if (!tx.committed && outcome !== "nothing-to-release") {
+  if (r.sebab && r.sebab !== "nothing-to-release") {
     const messages = {
       "not-found": "Pesanan tidak ditemui.",
       "forbidden": "Tidak dibenarkan.",
-      "rider-not-found": "Rekod Rider tidak ditemui."
+      "active": "Pesanan ini masih berjalan. Baki dilepaskan sendiri apabila pesanan selesai atau dibatalkan."
     };
-    throw new HttpsError("failed-precondition", messages[outcome] || "Tidak dapat melepaskan tempahan Wallet.");
+    throw new HttpsError("failed-precondition", messages[r.sebab] || "Tidak dapat melepaskan tempahan Wallet.");
   }
-  return { ok: true, released: outcome === "released" };
+  return { ok: true, released: !r.sebab };
 });
 
 /**
@@ -250,35 +238,26 @@ exports.updateVendorOrderStatus = onCall({ region: REGION }, async (req) => {
   let outcome = "not-owned", snapshot = null;
   /* --- Batal selepas diterima dengan pesanan penghantaran wujud: atomik merentas vorders, orders & wallet Rider --- */
   if (action === "cancel" && ownsDel(delivery0)) {
-    const t = await db.ref("/").transaction((root) => {
-      if (root === null) return root;
-      outcome = "not-owned"; snapshot = null;
-      const vo = root.vorders && root.vorders[uid] && root.vorders[uid][orderId];
-      const od = root.orders && root.orders[orderId];
-      if (!vo || !od) { outcome = "not-owned"; return; }
-      if (!allowed.includes(String(vo.status))) { outcome = "bad-transition"; return; }
-      if (PICKED.includes(od.status)) { outcome = "picked"; return; }
-      if (vo.status !== "baru" && vo.paymentStatus === "paid") { outcome = "paid"; return; }   // tiada polisi refund automatik — Admin uruskan
-      const now = Date.now();
-      vo.status = "batal"; vo.reason = reason || "Dibatalkan kedai"; vo.stk = false; vo.t = Object.assign({}, vo.t || {}, { batal: now });
-      if (od.status !== "batal") {
+    const voA = (await vref.once("value")).val(), sebabB = reason || "Dibatalkan kedai";
+    if (!voA) outcome = "not-owned";
+    else if (!allowed.includes(String(voA.status))) outcome = "bad-transition";
+    else if (voA.status !== "baru" && voA.paymentStatus === "paid") outcome = PICKED.includes(delivery0.status) ? "picked" : "paid";   // tiada polisi refund automatik — Admin uruskan
+    else {
+      /* orders/{id} ialah penentu: sama ada Rider sempat "Ambil" dahulu, atau kedai sempat batal dahulu. Tidak mungkin kedua-duanya. */
+      const r = await kunci.ubah(db, orderId, (od, now, lepas) => {
+        if (!ownsDel(od)) return "not-owned";
+        if (PICKED.includes(od.status)) return "picked";
+        if (od.status === "batal") return null;
         od.status = "batal"; od.vendorStatus = "batal"; od.cancelledBy = "vendor"; od.reason = "Dibatalkan kedai: " + (reason || "tiada sebab");
         od.t = Object.assign({}, od.t || {}, { batal: now });
-        if (od.pay === "cash" && od.walletReservedBy && !od.walletReservationReleased) {   // lepaskan tempahan COD (sama seperti releaseCodReservation)
-          const rider = root.riders && root.riders[od.walletReservedBy];
-          if (rider) {
-            const amount = money(od.walletReservedAmount || od.need || 0), held = money(rider.walletReserved || 0);
-            rider.walletReserved = Math.max(0, Math.round((held - amount) * 100) / 100);
-            root.riders[od.walletReservedBy] = rider;
-          }
-          od.walletReservationReleased = true; od.walletReservationReleasedAt = now;
-        }
-      }
-      root.vorders[uid][orderId] = vo; root.orders[orderId] = od;
-      snapshot = vo; outcome = "updated"; return root;
-    });
-    if (!t.committed || outcome !== "updated") {
-      throw new HttpsError("failed-precondition", { "not-owned": "Pesanan ini bukan milik kedai anda.", "bad-transition": "Status pesanan telah berubah atau tindakan tidak dibenarkan.", picked: "Rider sudah mengambil barang. Pesanan tidak boleh dibatalkan lagi — hubungi Pasukan Sokongan MYRIDERKU jika ada masalah.", paid: PAID_MSG }[outcome] || "Status tidak dapat dikemas kini.");
+        if (od.pay === "cash") kunci.lepasSemua(od, now, lepas);   // lepaskan tempahan COD
+        return null;
+      });
+      outcome = r.sebab || "updated";
+      if (!r.sebab) snapshot = await kunci.batalKedai(db, uid, orderId, sebabB, Date.now());
+    }
+    if (outcome !== "updated") {
+      throw new HttpsError("failed-precondition", { "not-owned": "Pesanan ini bukan milik kedai anda.", "not-found": "Pesanan ini bukan milik kedai anda.", "bad-transition": "Status pesanan telah berubah atau tindakan tidak dibenarkan.", picked: "Rider sudah mengambil barang. Pesanan tidak boleh dibatalkan lagi — hubungi Pasukan Sokongan MYRIDERKU jika ada masalah.", paid: PAID_MSG }[outcome] || "Status tidak dapat dikemas kini.");
     }
     dispatchApi.clearOffers(orderId).catch((e) => console.error("clearOffers", orderId, e));
     await pulangkan(orderId, uid);
@@ -384,26 +363,24 @@ exports.adminAdjustRiderWallet = onCall({ region: REGION }, async (req) => {
     throw new HttpsError("invalid-argument", "UID atau jumlah pelarasan tidak sah.");
   }
   let result = null;
-  const tx = await db.ref("/").transaction((root) => {
+  const id = `fn_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+  /* Niat direkod dahulu: jika sambungan terputus selepas wallet berubah, jejaknya tetap ada untuk semakan. */
+  const jejak = db.ref("adminAudit").push();
+  await jejak.set({ action: "laras_wallet", ref: uid, amount, note, by: req.auth.uid, at: Date.now(), logId: id, keadaan: "mula" });
+  const t = await txn(db.ref("riders/" + uid), (rider) => {
     result = null;
-    if (root === null) return root; // [P1]
-    if (!root.riders || !root.riders[uid]) return;
-    const rider = root.riders[uid];
+    if (rider === null) return rider;
     const bal = money(rider.wallet || 0);
     const held = money(rider.walletReserved || 0);
     const next = Math.round((bal + amount) * 100) / 100;
     if (next < held || next < 0) return;
     rider.wallet = next;
-    const logRef = root.walletLog || (root.walletLog = {});
-    const list = logRef[uid] || (logRef[uid] = {});
-    const id = `fn_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
-    list[id] = { amount, balanceAfter: next, note, by: req.auth.uid, at: Date.now(), source: "admin-function" };
-    root.riders[uid] = rider;
-    root.walletLog[uid] = list;
     result = { balance: next };
-    return root;
+    return rider;
   });
-  if (!tx.committed || !result) throw new HttpsError("failed-precondition", "Pelarasan gagal; baki tidak boleh kurang daripada jumlah COD yang ditempah.");
+  if (!t.committed || !result) { await jejak.update({ keadaan: "ditolak" }); throw new HttpsError("failed-precondition", "Pelarasan gagal; baki tidak boleh kurang daripada jumlah COD yang ditempah."); }
+  await db.ref("walletLog/" + uid + "/" + id).set({ amount, balanceAfter: result.balance, note, by: req.auth.uid, at: Date.now(), source: "admin-function" });
+  await jejak.update({ keadaan: "siap" });
   return { ok: true, ...result };
 });
 
@@ -448,45 +425,35 @@ async function riderStatus(uid, data, admin) {
   if (!transitions[action]) throw new HttpsError('invalid-argument', 'Tindakan Rider tidak sah.');
   const strict = !admin && await bukti.api.on();   // 📸 Fasa A: bukti ambil & serahan wajib (pelayan)
   let outcome = 'not-found';
-  const tx = await db.ref('/').transaction((root) => {
-    if (root === null) return root; // [P1] panggilan pertama boleh null (cache kosong) — jangan batal
-    outcome = 'not-found';
-    if (!root.orders || !root.orders[orderId]) { outcome='not-found'; return; }
-    const order = root.orders[orderId];
-    if (order.riderUid !== uid) { outcome='forbidden'; return; }
+  /* Bacaan awal: pesanan kedai & kewujudan rekod Rider. Kedai hanya boleh membatalkan melalui orders/{id} yang sama (kunci.ubah), jadi tiada perlumbaan. */
+  const [awal, adaRider] = await Promise.all([db.ref('orders/' + orderId).once('value'), db.ref('riders/' + uid + '/name').once('value').then(async (x) => x.exists() || (await db.ref('riders/' + uid).once('value')).exists())]);
+  const mk0 = (awal.val() || {}).marketplace, vo = mk0 && mk0.vendorUid && action === 'pickup' ? (await db.ref('vorders/' + mk0.vendorUid + '/' + (mk0.oid || orderId)).once('value')).val() : null;   // pukal: bahagian 2..n merujuk pesanan kedai asal
+  const u = await kunci.ubah(db, orderId, (order, now, lepas) => {
+    if (order.riderUid !== uid) return 'forbidden';
     const [expected, next] = transitions[action];
-    if (order.status !== expected) { outcome='bad-transition'; return; }
-    if (order.payHold) { outcome = 'unpaid'; return; }   // bayaran online belum disahkan
-    if (strict && action === 'pickup' && !order.pickPhoto) { outcome = 'no-pick-proof'; return; }
-    if (strict && action === 'complete' && !order.dropPhoto && !order.dropCode) { outcome = 'no-drop-proof'; return; }
-    if (!admin && action === 'complete' && order.pinSalah && !order.dropPhoto && !order.dropCode) { outcome = 'no-drop-proof'; return; }   // 📍 luar pin: bukti sentiasa wajib
-    if (action === 'complete' && order.pay === 'cash' && !(data.cashConfirmed === true)) { outcome = 'cash-unconfirmed'; return; }
-    if (action === 'complete' && order.tb && order.tb.prepaid && !order.tb.resit) { outcome = 'no-tb-resit'; return; }   // 🛍️ bayar dahulu: resit wajib sebelum Selesai   // Rider wajib sahkan tunai diterima
+    if (order.status !== expected) return 'bad-transition';
+    if (order.payHold) return 'unpaid';   // bayaran online belum disahkan
+    if (strict && action === 'pickup' && !order.pickPhoto) return 'no-pick-proof';
+    if (strict && action === 'complete' && !order.dropPhoto && !order.dropCode) return 'no-drop-proof';
+    if (!admin && action === 'complete' && order.pinSalah && !order.dropPhoto && !order.dropCode) return 'no-drop-proof';   // 📍 luar pin: bukti sentiasa wajib
+    if (action === 'complete' && order.pay === 'cash' && !(data.cashConfirmed === true)) return 'cash-unconfirmed';
+    if (action === 'complete' && order.tb && order.tb.prepaid && !order.tb.resit) return 'no-tb-resit';   // 🛍️ bayar dahulu: resit wajib sebelum Selesai   // Rider wajib sahkan tunai diterima
     if (action === 'pickup' && order.marketplace && order.marketplace.vendorUid) {   // Rider ambil hanya selepas kedai sahkan semua item & tanda Siap
-      const vo = root.vorders && root.vorders[order.marketplace.vendorUid] && root.vorders[order.marketplace.vendorUid][order.marketplace.oid || orderId];   // pukal: bahagian 2..n merujuk pesanan kedai asal
-      if (!vo || !['siap', 'selesai'].includes(vo.status)) { outcome = vo && ['batal', 'ditolak'].includes(vo.status) ? 'vendor-cancelled' : 'vendor-not-ready'; return; }
+      if (!vo || !['siap', 'selesai'].includes(vo.status)) return vo && ['batal', 'ditolak'].includes(vo.status) ? 'vendor-cancelled' : 'vendor-not-ready';
     }
-    const now = Date.now();
     order.status = next;
     order.t = Object.assign({}, order.t || {}, { [next]: now });
     if (action === 'pickup' && escrowVendorPay(order) > 0 && !order.vendorPaidAt) {
       // Escrow: barang diserahkan → harga asal kedai dibayar daripada wang Rider yang DIKUNCI (tukar kunci kepada bayaran).
-      const rider = root.riders && root.riders[uid];
-      if (!rider) { outcome = 'rider-not-found'; return; }
-      const pay = escrowVendorPay(order), held = money(rider.walletReserved || 0);
-      rider.walletReserved = Math.max(0, Math.round((held - pay) * 100) / 100);
+      if (!adaRider) return 'rider-not-found';
+      const pay = escrowVendorPay(order); lepas(pay);
       order.walletReservedAmount = Math.max(0, Math.round((money(order.walletReservedAmount || 0) - pay) * 100) / 100);
       order.vendorPaidAt = now;
-      root.riders[uid] = rider;
     }
     if (action === 'complete') {
-      const rider = root.riders && root.riders[uid];
       if (order.pay === 'cash' && order.walletReservedBy === uid && !order.walletReservationReleased) {
-        if (!rider) { outcome='rider-not-found'; return; }
-        const held = money(rider.walletReserved || 0);
-        const amount = money(order.walletReservedAmount || order.need || 0);
-        rider.walletReserved = Math.max(0, Math.round((held - amount) * 100) / 100);
-        root.riders[uid] = rider;
+        if (!adaRider) return 'rider-not-found';
+        lepas(money(order.walletReservedAmount || order.need || 0));
         order.walletReservationReleased = true;
         order.walletReservationReleasedAt = now;
       }
@@ -498,16 +465,17 @@ async function riderStatus(uid, data, admin) {
       order.doneGps = data.doneGps === true;
       if (Number.isFinite(Number(data.doneDist))) order.doneDist = Math.max(0, Number(data.doneDist));
     }
-    root.orders[orderId] = order; outcome='updated'; return root;
+    return null;
   });
-  if (!tx.committed || outcome !== 'updated') {
+  outcome = u.sebab;
+  if (outcome) {
     const msg = { unpaid: 'Bayaran pelanggan sedang disahkan oleh Pasukan MYRIDERKU. Tunggu sebentar ya 🤍', 'not-found':'Pesanan tidak ditemui.', forbidden:'Pesanan ini bukan milik anda.', 'bad-transition':'Status pesanan telah berubah.', 'rider-not-found':'Rekod Rider tidak ditemui.',
       'vendor-not-ready':'Kedai belum mengesahkan semua item dan menanda pesanan Siap. Tunggu kedai sebelum mengambil barang.', 'vendor-cancelled':'Pesanan ini telah dibatalkan oleh kedai.',
       'cash-unconfirmed':'Sahkan dahulu bahawa anda sudah menerima tunai daripada pelanggan.', 'no-tb-resit':'Hantar gambar resit belian dahulu sebelum menanda Selesai.',
       'no-pick-proof':'Ambil gambar barang dahulu sebelum menanda barang diambil.', 'no-drop-proof':'Ambil gambar bukti hantar atau masukkan kod serahan pelanggan dahulu.' };
     throw new HttpsError('failed-precondition', msg[outcome] || 'Status gagal dikemas kini.');
   }
-  const ord = tx.snapshot.val() && tx.snapshot.val().orders ? tx.snapshot.val().orders[orderId] : null;
+  const ord = u.order;
   if (ord && ord.marketplace && ord.marketplace.vendorUid) {
     const mp = ord.marketplace, oid = mp.oid || orderId;
     if (mp.parts > 1) {   // 🍱 pukal: status Rider 'selesai' hanya bila SEMUA bahagian selesai

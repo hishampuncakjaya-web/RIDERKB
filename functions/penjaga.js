@@ -3,11 +3,12 @@
      pengeluaran, bank, pengesahan identiti, bayaran dipulangkan, resit Transfer/QR, pesanan tergantung,
      tunai belum selesai, pesanan kedai tergantung, BAKI WALLET DIKUNCI TANPA PESANAN AKTIF (Rider/Vendor),
      ganjaran Affiliate menunggu, tuntutan lewat SLA, bayaran diterima tetapi belum masuk wallet, pesanan selesai yang wangnya belum diagihkan.
-   Imbasan TIDAK menggerakkan wang, melepaskan kunci atau menukar status. Pengecualian: op 'tutup' (tutup.js) dan 'tugas'|'status'|'padam' (adminpesanan.js), hanya atas arahan Admin.
+   Imbasan TIDAK menggerakkan wang atau menukar status. Pengecualian: pelepasan kunci yang sudah direkod tetapi terputus (lib/kunci.js); op 'tutup' (tutup.js) dan 'tugas'|'status'|'padam' (adminpesanan.js), hanya atas arahan Admin.
    Callable `penjaga`: Admin {op:'senarai'|'tunda'}; pengguna {op:'saya', role} (status permohonan sendiri).
    Cron `penjagaScan`: simpan ringkasan penjaga/snap, push Admin bila ada perkara kritikal baharu,
    maklumkan pengguna SEKALI bila permohonan mereka melepasi tempoh biasa. Suis: penjagaTersekat (lalai MATI). */
 const { HttpsError } = require('firebase-functions/v2/https');
+const kunci = require('./lib/kunci');
 
 const L = require('./lib/ledger');
 const H = 3600e3, DAY = 24 * H;
@@ -40,19 +41,22 @@ const USER_LBL = { wd_req: 'Permohonan pengeluaran', wd_app: 'Pengeluaran sedang
 
 module.exports = function (db, requireAuth, isAdmin, deps) {
   const { feat, push, claims } = deps || {};
-  const tutup = require('./tutup')(db, { push }), pesanan = require('./adminpesanan')(db, (deps || {}).wang || {});
+  const tutup = require('./tutup')(db, { push, pulang: ((deps || {}).wang || {}).pulang }), pesanan = require('./adminpesanan')(db, (deps || {}).wang || {});
   const val = async (ref) => (await ref.once('value')).val() || {};
   const need = (req) => { if (!req.auth) throw new HttpsError('unauthenticated', 'Sila log masuk.'); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.'); };
 
-  async function scan(now) {
+  /** baiki=true: sambung pelepasan baki yang sudah direkod tetapi terputus di tengah jalan (lib/kunci.js; tepat sekali). */
+  async function scan(now, baiki) {
     now = now || Date.now();
-    const [wdReq, wdApp, bankP, kycQ, refQ, orders, vorders, riders, vendors, ledP] = await Promise.all([
+    let [wdReq, wdApp, bankP, kycQ, refQ, orders, vorders, riders, vendors, ledP] = await Promise.all([
       val(db.ref('withdrawals').orderByChild('status').equalTo('requested')), val(db.ref('withdrawals').orderByChild('status').equalTo('approved')),
       val(db.ref('bankAccounts').orderByChild('status').equalTo('pending')), val(db.ref('kycQueue')),
       val(db.ref('refundQueue').orderByChild('state').equalTo('needed')), val(db.ref('orders')), val(db.ref('vorders')),
       val(db.ref('riders').orderByChild('walletReserved').startAt(0.01)), val(db.ref('vendors').orderByChild('walletReserved').startAt(0.01)),
       val(db.ref('ledger').orderByChild('status').equalTo('pending')),
     ]);
+    const putus = baiki ? Object.keys(orders).filter((id) => orders[id] && orders[id].kunciOp) : [];
+    if (putus.length) { for (const id of putus) await kunci.flush(db, id); riders = await val(db.ref('riders').orderByChild('walletReserved').startAt(0.01)); }
     /* 💸 Wang tersangkut (baca sahaja): 60 hari terakhir */
     const mula = now - 60 * DAY;
     const [dibayar, led, fin] = await Promise.all([val(db.ref('payments').orderByChild('status').equalTo('paid')), val(db.ref('ledger').orderByChild('at').startAt(mula)), val(db.ref('settings/finance'))]);
@@ -129,7 +133,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
     if (op === 'saya') return mine(req, d, now);
     need(req);
     if (op === 'senarai') {
-      const items = await withSnooze(await scan(now), now), sm = summarize(items, now);
+      const items = await withSnooze(await scan(now, true), now), sm = summarize(items, now);
       await db.ref('penjaga/snap').set(sm);
       return { ok: true, at: now, n: sm.n, crit: sm.crit, rules: Object.fromEntries(Object.entries(RULES).map(([k, r]) => [k, { h: r.h, label: r.label, sev: r.sev }])), items: items.slice(0, 300) };
     }
@@ -172,7 +176,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   /** Cron: snap + push Admin (perkara kritikal baharu sahaja) + maklum pengguna sekali bila permohonan lewat. */
   api.scheduled = async () => {
     if (!(await feat.isOn('penjagaTersekat'))) return { skipped: 'off' };
-    const now = Date.now(), items = await withSnooze(await scan(now), now), sm = summarize(items, now);
+    const now = Date.now(), items = await withSnooze(await scan(now, true), now), sm = summarize(items, now);
     await db.ref('penjaga/snap').set(sm);
     const sent = await val(db.ref('penjaga/sent')), up = {};
     for (const [k, t] of Object.entries(sent)) if (now - (+t || 0) > 14 * DAY) up['penjaga/sent/' + k] = null;

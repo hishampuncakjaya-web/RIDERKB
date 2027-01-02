@@ -7,6 +7,7 @@
    (Tunai sahaja) dengan formula sedia ada dan pelanggan dimaklumkan. Tunai sahaja (bayar dahulu tidak serasi dengan jadual).
    Pelanggan boleh tukar masa / batal percuma sehingga 30 minit sebelum masa. */
 'use strict';
+const { sekali } = require('./lib/tx');
 const { HttpsError } = require('firebase-functions/v2/https');
 const MIN = 60e3, MY = 8 * 3600e3, HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
 const ID = /^[A-Za-z0-9_-]{1,128}$/;
@@ -80,7 +81,7 @@ module.exports = function (db, deps) {
         const wet = await Promise.resolve(hujan(o)).catch(() => false);
         if (wet) patch = await deps.kiraHujan(o);
       }
-      const tx = await db.ref('orders/' + id).transaction((x) => {
+      const tx = await sekali(db.ref('orders/' + id), (x) => {
         if (x === null) return x;   // null pertama: biar pelayan beri nilai sebenar
         if (x.status !== 'jadual') return;
         x.status = 'baru'; x.dibuatAt = x.dibuatAt || x.createdAt; x.createdAt = t; x.jadualAktif = t;
@@ -115,7 +116,7 @@ module.exports = function (db, deps) {
       if (Number(o.jadualUbah || 0) >= 5) throw new HttpsError('failed-precondition', 'Masa sudah ditukar 5 kali. Sila batal & buat tempahan baharu.');
       const at = Number(d.at), e = await semak(at); if (e) throw new HttpsError('invalid-argument', e);
       let ok = false;
-      await db.ref('orders/' + id).transaction((x) => { if (x === null) return x; if (x.status !== 'jadual' || x.customerUid !== uid) return; x.jadualAt = at; x.jadualUbah = Number(x.jadualUbah || 0) + 1; ok = true; return x; }).then((r) => { ok = r.committed && !!r.snapshot.val() && r.snapshot.val().jadualAt === at; });
+      await sekali(db.ref('orders/' + id), (x) => { if (x === null) return x; if (x.status !== 'jadual' || x.customerUid !== uid) return; x.jadualAt = at; x.jadualUbah = Number(x.jadualUbah || 0) + 1; ok = true; return x; }).then((r) => { ok = r.committed && !!r.snapshot.val() && r.snapshot.val().jadualAt === at; });
       if (!ok) throw new HttpsError('failed-precondition', 'Tempahan ini sudah aktif.');
       await db.ref('operasi/jadualIngat/' + id).remove();
       if (deps.onTukar) await Promise.resolve(deps.onTukar(id, label(at))).catch(() => {});

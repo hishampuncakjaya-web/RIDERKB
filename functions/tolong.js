@@ -17,6 +17,7 @@
    4. Aduan dalam 30 minit (barang tak sama / tak cukup) → wang dibekukan; Pasukan Pengesahan putuskan jumlah kepada Rider,
       selebihnya menjadi kredit pelanggan. Semua entri ledger ID tetap (selamat diulang). */
 'use strict';
+const { sekali } = require('./lib/tx');
 const { HttpsError } = require('firebase-functions/v2/https');
 
 const SVC = 'Beli Barang / Pasar';
@@ -132,7 +133,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   /** Lepaskan wang: Rider +rmRider (bayaran balik barang), pelanggan kredit (had − rmRider). Sekali sahaja (transaksi + ID ledger tetap). */
   async function bayar(orderId, oleh, rmRider, nota) {
     let o = null, ok = false;
-    await db.ref('orders/' + orderId).transaction((c) => {
+    await sekali(db.ref('orders/' + orderId), (c) => {
       if (c === null) return null;
       const t = c.tb && c.tb.tuntut; ok = false;
       if (!t || !['tunggu', 'adu'].includes(t.state)) return;

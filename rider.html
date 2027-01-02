@@ -282,9 +282,9 @@ auth.onAuthStateChanged(u=>{
     if(u.email&&me.email!==u.email) db.ref('riders/'+u.uid+'/email').set(u.email).catch(()=>{});
     if((!me.name||!me.phone)&&!registering&&!prompted){
       prompted=true;
-      const n=prompt('Nama anda (pelanggan akan nampak):',(u.email||'').split('@')[0])||(u.email||'').split('@')[0];
+      const n=(me.approved===true&&me.name)||prompt('Nama anda (pelanggan akan nampak):',(u.email||'').split('@')[0])||(u.email||'').split('@')[0];
       const ph=prompt('No. telefon anda (cth 0123456789):')||'';
-      await db.ref('riders/'+u.uid).update({name:n,phone:ph,reg:Date.now()}); return;
+      await db.ref('riders/'+u.uid).update(me.approved===true&&me.name?{phone:ph}:{name:n,phone:ph,reg:Date.now()}).catch(()=>{}); return;
     }
     if(me.approved===true){
       RKB.pushInit('rider',u);

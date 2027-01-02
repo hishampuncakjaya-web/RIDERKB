@@ -10,6 +10,7 @@
    5. Penyelesaian: formula komisen sedia ada (splitMarketplace) TIDAK diubah. Caj pos 100% kepada Vendor melalui entri
       ledger berasingan 'vendor_postage' (ID tetap → tiada gandaan), dikenakan pada wallet sama seperti vendor_sale. */
 'use strict';
+const { sekali } = require('./lib/tx');
 const { HttpsError } = require('firebase-functions/v2/https');
 
 const ZON = { sm: 'Semenanjung', ss: 'Sabah / Sarawak / Labuan' };
@@ -54,7 +55,7 @@ module.exports = (db, requireAuth, deps) => {
   const selesai = async (v, id, by) => {
     const ref = db.ref('vorders/' + v + '/' + id);
     let ok = false;
-    await ref.transaction((o) => {
+    await sekali(ref, (o) => {
       ok = false;
       if (o === null) return o;
       if (!o.pos || !o.pos.dipos || o.status !== 'siap') return;
@@ -81,7 +82,7 @@ module.exports = (db, requireAuth, deps) => {
   /** Simpan kurier + No. Jejak dan tanda pesanan sebagai "dipos" (oleh Vendor, atau oleh sambungan Delyva bila kurier mengambil bungkusan). */
   api.catat = async (uid, id, kurier, awb) => {
     const ref = db.ref('vorders/' + uid + '/' + id); let out = 'not-found';
-    await ref.transaction((o) => {
+    await sekali(ref, (o) => {
       if (o === null) { out = 'not-found'; return o; }
       if (!o.pos) { out = 'bukan-pos'; return; }
       if (o.status !== 'siap') { out = 'status'; return; }

@@ -2,7 +2,7 @@
 const test = require('node:test'), A = require('node:assert'), fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../..');
 function muat(p, en) {
-  const d = { addEventListener() {}, body: null }, w = { alert() {} }, ls = { getItem: k => (k === 'mrk_lang' && en ? 'en' : null) };
+  const d = { addEventListener() {}, body: null }, w = { alert() {}, addEventListener() {} }, ls = { getItem: k => (k === 'mrk_lang' && en ? 'en' : null) };
   new Function('window', 'document', 'location', 'localStorage', 'sessionStorage', 'navigator', fs.readFileSync(R + '/mrk-lembut.js', 'utf8'))(w, d, { pathname: p }, ls, { getItem: () => null, setItem() {} }, { userAgent: '' });
   w.MRKLembut.w = w; return w.MRKLembut;
 }
