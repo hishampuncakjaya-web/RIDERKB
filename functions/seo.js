@@ -17,6 +17,8 @@ module.exports = (db, opts) => {
   const fetchFn = opts.fetch || ((...a) => fetch(...a));
   const env = opts.env || process.env;
   const api = {};
+  /* 🌙 Suis 'buka' ialah milik kedai; penghantaran Rider ikut Waktu Operasi. Di luar waktu → beritahu pelanggan dengan jujur. */
+  const rehat = async () => { try { const o = opts.operasi && await opts.operasi(); return o && o.on && !o.buka ? String(o.label || '') : ''; } catch (_) { return ''; } };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
   const rm = (n) => 'RM' + (Math.round(Number(n) * 100) / 100).toFixed(2);
@@ -49,6 +51,7 @@ module.exports = (db, opts) => {
       res.set('Cache-Control', 'public, max-age=300');
       return res.status(404).send('<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Kedai tidak ditemui · MYRIDERKU</title></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:40px 16px"><h1>Kedai tidak ditemui</h1><p>Kedai ini mungkin sudah ditutup.</p><p><a href="' + esc(landing + 'customer-shop.html') + '">Lihat kedai lain di MYRIDERKU</a></p></body></html>');
     }
+    const malam = await rehat();
     const name = clean(s.name, 80), cat = clean(s.cat, 40), addr = clean(s.addr, 140), desc0 = clean(s.desc, 220);
     const I = items(menu), top = I.slice(0, 40);
     const rating = s.rating && +s.rating.count > 0 ? { avg: +s.rating.avg, count: +s.rating.count } : null;
@@ -75,17 +78,17 @@ module.exports = (db, opts) => {
       + '<title>' + esc(name) + ' — tempah & hantar · MYRIDERKU</title><meta name="description" content="' + esc(desc) + '"><link rel="canonical" href="' + esc(canon) + '">'
       + '<meta property="og:type" content="website"><meta property="og:site_name" content="MYRIDERKU"><meta property="og:title" content="' + esc(name + ' · Tempah di MYRIDERKU') + '">'
       + '<meta property="og:description" content="' + esc(desc) + '"><meta property="og:url" content="' + esc(canon) + '"><meta property="og:image" content="' + esc(img) + '"><meta property="og:locale" content="ms_MY">'
-      + '<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#C8102E">'
+      + '<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0D5A3B">'
       + '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>'
-      + '<style>body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#FFF8F4;color:#0F1B3D}.hd{background:linear-gradient(135deg,#C8102E,#7A0A16 60%,#0F1B3D);color:#fff;padding:18px 16px 22px}.hd a{color:#fff;text-decoration:none;font-weight:900;letter-spacing:.5px}'
+      + '<style>body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F5FAF7;color:#0A3B2A}.hd{background:linear-gradient(135deg,#0D5A3B,#0A3B2A 60%,#0A3B2A);color:#fff;padding:18px 16px 22px}.hd a{color:#fff;text-decoration:none;font-weight:900;letter-spacing:.5px}'
       + '.cv{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:18px;margin-top:14px}h1{font-size:24px;margin:14px 0 4px}.mt{opacity:.9;font-size:14px;line-height:1.5}.w{max-width:640px;margin:0 auto;padding:0 14px 110px}'
-      + 'ul{list-style:none;margin:14px 0;padding:0;background:#fff;border-radius:18px;box-shadow:0 4px 14px rgba(15,27,61,.06)}li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #f3e9e4}li:last-child{border:0}li.out{opacity:.5}'
-      + 'li img,.ph{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#FFF1EE;display:grid;place-items:center;font-size:26px}li div{flex:1;min-width:0}li b{display:block;font-size:15px}li small{display:block;color:#5b6479;font-size:12.5px;margin-top:2px}li em{font-style:normal;font-weight:900;color:#C8102E;white-space:nowrap}'
-      + '.cta{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(255,248,244,.96);box-shadow:0 -6px 18px rgba(15,27,61,.08)}.cta a{display:block;max-width:612px;margin:0 auto;text-align:center;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;font-weight:900;font-size:17px;padding:15px;border-radius:16px;text-decoration:none}'
-      + '.ft{color:#5b6479;font-size:12.5px;text-align:center;line-height:1.6}.ft a{color:#C8102E}</style></head><body>'
+      + 'ul{list-style:none;margin:14px 0;padding:0;background:#fff;border-radius:18px;box-shadow:0 4px 14px rgba(10,59,42,.06)}li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #E1EDE6}li:last-child{border:0}li.out{opacity:.5}'
+      + 'li img,.ph{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#E6F2EB;display:grid;place-items:center;font-size:26px}li div{flex:1;min-width:0}li b{display:block;font-size:15px}li small{display:block;color:#5b6479;font-size:12.5px;margin-top:2px}li em{font-style:normal;font-weight:900;color:#0D5A3B;white-space:nowrap}'
+      + '.cta{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(245,250,247,.96);box-shadow:0 -6px 18px rgba(10,59,42,.08)}.cta a{display:block;max-width:612px;margin:0 auto;text-align:center;background:linear-gradient(135deg,#14784F,#0D5A3B);color:#fff;font-weight:900;font-size:17px;padding:15px;border-radius:16px;text-decoration:none}'
+      + '.ft{color:#5b6479;font-size:12.5px;text-align:center;line-height:1.6}.ft a{color:#0D5A3B}</style></head><body>'
       + '<div class="hd"><div class="w" style="padding-bottom:0"><a href="' + esc(landing) + '">MYRIDERKU</a>'
       + (s.coverV || httpsImg(s.thumb) ? '<img class="cv" src="' + esc(img) + '" alt="' + esc(name) + '">' : '')
-      + '<h1>' + esc(name) + '</h1><div class="mt">' + [cat, addr].filter(Boolean).map(esc).join(' · ') + (rating ? '<br>★ ' + esc(rating.avg) + ' (' + esc(rating.count) + ' penilaian)' : '') + (s.open ? '<br>🟢 Dibuka sekarang' : '<br>⏸️ Tutup buat masa ini') + '</div>'
+      + '<h1>' + esc(name) + '</h1><div class="mt">' + [cat, addr].filter(Boolean).map(esc).join(' · ') + (rating ? '<br>★ ' + esc(rating.avg) + ' (' + esc(rating.count) + ' penilaian)' : '') + (s.open ? '<br>🟢 Dibuka sekarang' : '<br>⏸️ Tutup buat masa ini') + (malam ? '<br>🌙 Rider sedang berehat. Penghantaran disambung ' + esc(malam) + ' 🤍' : '') + '</div>'
       + (desc0 ? '<p class="mt">' + esc(desc0) + '</p>' : '') + '</div></div>'
       + '<div class="w">' + (top.length ? '<ul>' + top.map(row).join('') + '</ul>' + (I.length > top.length ? '<p class="ft">+' + (I.length - top.length) + ' lagi dalam app</p>' : '') : '<p class="ft" style="margin-top:20px">Menu akan dikemas kini tidak lama lagi.</p>')
       + '<p class="ft">Harga seperti dalam app MYRIDERKU. Caj penghantaran dikira ikut jarak semasa membuat pesanan.<br><a href="' + esc(landing + 'customer-shop.html') + '">Lihat kedai lain</a> · <a href="' + esc(landing) + '">Tentang MYRIDERKU</a></p></div>'

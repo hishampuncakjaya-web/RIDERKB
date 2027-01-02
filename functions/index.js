@@ -992,9 +992,9 @@ exports.vendorSetCover = onCall({ region: REGION }, shops.vendorSetCover);
 exports.shopCover = onRequest({ region: REGION }, shops.shopCover);
 /* Enjin Pertumbuhan Auto (seo.js): halaman kedai SEO + pratonton pautan, sitemap auto, siaran Telegram harian (fail-closed). */
 /* Halaman Kawasan & Kategori (kawasan.js): /k, /k/<kawasan>, /k/<kawasan>/<kategori> — data kedai sebenar, masuk sitemap. */
-const kawasan = require("./kawasan")(db, { landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/" });
+const kawasan = require("./kawasan")(db, { operasi: () => operasi.status(), landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/" });
 exports.areaPage = onRequest({ region: REGION }, kawasan.areaPage);
-const seo = require("./seo")(db, { landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/", kawasan });
+const seo = require("./seo")(db, { operasi: () => operasi.status(), landing: process.env.APP_LANDING_URL || "https://riderkb-fe7e1.web.app/", kawasan });
 exports.shopPage = onRequest({ region: REGION }, seo.shopPage);
 exports.sitemap = onRequest({ region: REGION }, seo.sitemap);
 exports.robotsTxt = onRequest({ region: REGION }, seo.robotsTxt);

@@ -45,6 +45,8 @@ module.exports = (db, opts) => {
   opts = opts || {};
   const landing = opts.landing || 'https://riderkb-fe7e1.web.app/';
   const api = {};
+  /* 🌙 Suis 'buka' ialah milik kedai; penghantaran Rider ikut Waktu Operasi. Di luar waktu → beritahu pelanggan dengan jujur. */
+  const rehat = async () => { try { const o = opts.operasi && await opts.operasi(); return o && o.on && !o.buka ? String(o.label || '') : ''; } catch (_) { return ''; } };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
   const rm = (n) => 'RM' + (Math.round(Number(n) * 100) / 100).toFixed(2);
@@ -83,12 +85,12 @@ module.exports = (db, opts) => {
 
   const page = (o) => '<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
     + '<title>' + esc(o.title) + '</title><meta name="description" content="' + esc(o.desc) + '"><link rel="canonical" href="' + esc(o.canon) + '">'
-    + '<meta property="og:type" content="website"><meta property="og:site_name" content="MYRIDERKU"><meta property="og:title" content="' + esc(o.title) + '"><meta property="og:description" content="' + esc(o.desc) + '"><meta property="og:url" content="' + esc(o.canon) + '"><meta property="og:image" content="' + esc(landing + 'home-c.jpg') + '"><meta property="og:locale" content="ms_MY"><meta name="theme-color" content="#C8102E">'
+    + '<meta property="og:type" content="website"><meta property="og:site_name" content="MYRIDERKU"><meta property="og:title" content="' + esc(o.title) + '"><meta property="og:description" content="' + esc(o.desc) + '"><meta property="og:url" content="' + esc(o.canon) + '"><meta property="og:image" content="' + esc(landing + 'home-c.jpg') + '"><meta property="og:locale" content="ms_MY"><meta name="theme-color" content="#0D5A3B">'
     + o.ld.map((x) => '<script type="application/ld+json">' + JSON.stringify(x).replace(/</g, '\\u003c') + '</script>').join('')
-    + '<style>body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#FFF8F4;color:#0F1B3D}.hd{background:linear-gradient(135deg,#C8102E,#7A0A16 60%,#0F1B3D);color:#fff;padding:18px 0 22px}.hd a{color:#fff;text-decoration:none}.br{font-size:12.5px;opacity:.85}.br a{text-decoration:underline}'
-    + 'h1{font-size:24px;margin:12px 0 4px}.mt{opacity:.92;font-size:14px;line-height:1.5}.w{max-width:680px;margin:0 auto;padding:0 14px}.ch{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.ch a{background:#fff;border:1px solid #f0dcd5;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:#0F1B3D;text-decoration:none}.ch a.on{background:#C8102E;color:#fff;border-color:#C8102E}'
-    + '.c{display:flex;gap:12px;background:#fff;border-radius:18px;padding:12px;margin:10px 0;box-shadow:0 4px 14px rgba(15,27,61,.06);text-decoration:none;color:inherit}.c img,.ph{width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none;background:#FFF1EE;display:grid;place-items:center;font-size:30px}.c div{flex:1;min-width:0}.c b{font-size:16px;display:block}.c small{display:block;color:#5b6479;font-size:12.5px;margin-top:2px;line-height:1.45}.c i{font-style:normal;font-weight:800;color:#C8102E}'
-    + '.ft{color:#5b6479;font-size:12.5px;text-align:center;line-height:1.6;padding:16px 0 40px}.ft a{color:#C8102E}.cta{display:block;text-align:center;background:linear-gradient(135deg,#E8333F,#9B0D1B);color:#fff;font-weight:900;font-size:16px;padding:14px;border-radius:16px;text-decoration:none;margin:16px 0}</style></head><body>'
+    + '<style>body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F5FAF7;color:#0A3B2A}.hd{background:linear-gradient(135deg,#0D5A3B,#0A3B2A 60%,#0A3B2A);color:#fff;padding:18px 0 22px}.hd a{color:#fff;text-decoration:none}.br{font-size:12.5px;opacity:.85}.br a{text-decoration:underline}'
+    + 'h1{font-size:24px;margin:12px 0 4px}.mt{opacity:.92;font-size:14px;line-height:1.5}.w{max-width:680px;margin:0 auto;padding:0 14px}.ch{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.ch a{background:#fff;border:1px solid #CFE3D9;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:#0A3B2A;text-decoration:none}.ch a.on{background:#0D5A3B;color:#fff;border-color:#0D5A3B}'
+    + '.c{display:flex;gap:12px;background:#fff;border-radius:18px;padding:12px;margin:10px 0;box-shadow:0 4px 14px rgba(10,59,42,.06);text-decoration:none;color:inherit}.c img,.ph{width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none;background:#E6F2EB;display:grid;place-items:center;font-size:30px}.c div{flex:1;min-width:0}.c b{font-size:16px;display:block}.c small{display:block;color:#5b6479;font-size:12.5px;margin-top:2px;line-height:1.45}.c i{font-style:normal;font-weight:800;color:#0D5A3B}'
+    + '.ft{color:#5b6479;font-size:12.5px;text-align:center;line-height:1.6;padding:16px 0 40px}.ft a{color:#0D5A3B}.cta{display:block;text-align:center;background:linear-gradient(135deg,#14784F,#0D5A3B);color:#fff;font-weight:900;font-size:16px;padding:14px;border-radius:16px;text-decoration:none;margin:16px 0}</style></head><body>'
     + '<div class="hd"><div class="w"><a href="' + esc(landing) + '" style="font-weight:900;letter-spacing:.5px">MYRIDERKU</a><div class="br">' + o.crumbs + '</div><h1>' + esc(o.h1) + '</h1><div class="mt">' + o.sub + '</div></div></div>'
     + '<div class="w">' + o.body + '<p class="ft">Harga seperti dalam app MYRIDERKU. Caj penghantaran dikira ikut jarak semasa membuat pesanan.<br><a href="' + esc(landing + 'customer-shop.html') + '">Semua kedai</a> · <a href="' + esc(landing) + '">Tentang MYRIDERKU</a></p></div></body></html>';
   const nf = (res, landingUrl) => { res.set('Cache-Control', 'public, max-age=300'); return res.status(404).send('<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tiada kedai lagi · MYRIDERKU</title></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:40px 16px"><h1>Belum ada kedai di sini</h1><p>Kedai di kawasan ini belum menyertai MYRIDERKU.</p><p><a href="' + esc(landingUrl + 'kedai-dicari.html') + '">Cadangkan kedai kegemaran anda</a></p></body></html>'); };
@@ -97,13 +99,13 @@ module.exports = (db, opts) => {
     res.set('Content-Type', 'text/html; charset=utf-8');
     const O = origin(req);
     const a = String((req.query && req.query.a) || '').toLowerCase(), c = String((req.query && req.query.c) || '').toLowerCase();
-    const { A, by } = await index();
+    const { A, by } = await index(), rl = await rehat(), malam = rl ? ' · 🌙 Rider sedang berehat, penghantaran disambung ' + rl : '';
     if (!a) {   // senarai kawasan
       const L = Object.keys(by).filter((k) => A[k]).sort((p, q) => by[q].length - by[p].length);
       if (!L.length) return nf(res, landing);
       const body = L.map((k) => '<a class="c" href="' + esc(O + '/k/' + k) + '"><span class="ph">📍</span><div><b>' + esc(A[k].n) + '</b><small>' + by[k].length + ' kedai · ' + by[k].filter(([, s]) => s.open).length + ' dibuka sekarang</small></div></a>').join('');
       res.set('Cache-Control', 'public, max-age=300, s-maxage=900');
-      return res.status(200).send(page({ title: 'Kedai & penghantaran ikut kawasan · MYRIDERKU', desc: 'Senarai kedai tempatan yang boleh ditempah dan dihantar oleh rider MYRIDERKU di ' + L.map((k) => A[k].n).join(', ') + '.', canon: O + '/k', h1: 'Kedai ikut kawasan', sub: 'Pilih kawasan anda — semua kedai di bawah boleh ditempah terus dari telefon.', crumbs: '', body,
+      return res.status(200).send(page({ title: 'Kedai & penghantaran ikut kawasan · MYRIDERKU', desc: 'Senarai kedai tempatan yang boleh ditempah dan dihantar oleh rider MYRIDERKU di ' + L.map((k) => A[k].n).join(', ') + '.', canon: O + '/k', h1: 'Kedai ikut kawasan', sub: 'Pilih kawasan anda — semua kedai di bawah boleh ditempah terus dari telefon.' + malam, crumbs: '', body,
         ld: [{ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: L.map((k, i) => ({ '@type': 'ListItem', position: i + 1, name: A[k].n, url: O + '/k/' + k })) }] }));
     }
     if (!SLUG.test(a) || !A[a] || !(by[a] || []).length) return nf(res, landing);
@@ -128,7 +130,7 @@ module.exports = (db, opts) => {
     const canon = O + '/k/' + a + (c ? '/' + c : '');
     const crumbs = [['/k', 'Kawasan'], ['/k/' + a, area]].concat(c ? [['/k/' + a + '/' + c, catN]] : []);
     res.set('Cache-Control', 'public, max-age=300, s-maxage=900');
-    return res.status(200).send(page({ title: h1 + ' · MYRIDERKU', desc, canon, h1, sub: list.length + ' kedai · ' + nOpen + ' dibuka sekarang', body: chips + rows.map((x) => x.html).join('') + '<a class="cta" href="' + esc(landing + 'customer-shop.html') + '" rel="nofollow">🛵 Buka app & tempah</a>',
+    return res.status(200).send(page({ title: h1 + ' · MYRIDERKU', desc, canon, h1, sub: list.length + ' kedai · ' + nOpen + ' dibuka sekarang' + malam, body: chips + rows.map((x) => x.html).join('') + '<a class="cta" href="' + esc(landing + 'customer-shop.html') + '" rel="nofollow">🛵 Buka app & tempah</a>',
       crumbs: crumbs.map(([u, n], i) => i === crumbs.length - 1 ? esc(n) : '<a href="' + esc(O + u) + '">' + esc(n) + '</a>').join(' › '),
       ld: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: h1, itemListElement: rows.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: O + '/s/' + encodeURIComponent(x.k), name: clean(x.s.name, 80) })) },
         { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([u, n], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: O + u })) }] }));
