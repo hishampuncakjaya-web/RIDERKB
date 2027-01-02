@@ -18,7 +18,12 @@ const ORDER = /customer-track\.html\?id=([A-Za-z0-9_-]{4,40})/;
 const COORD = /(?:[?&](?:q|query|ll|destination|daddr|saddr|waypoints)=|@)(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/g;
 /* Balasan bijak (tanpa AI, tanpa harga rekaan): jawab soalan lazim & bimbing customer ke langkah seterusnya */
 const { hook: HK, kisah: KS, susun: SU, HAD: HADWA } = require('./ayatbot');   // 💬 Hook → Problem → Agitate → Relatable, bergilir
+/* 🪪 MyKad, selfie & lesen calon Rider: dimuat naik dalam app sahaja, bukan dalam chat. "IC tertinggal, tolong ambilkan" kekal sebagai tempahan. */
+const KAD = '(ic|i\\.?c\\.?|mykad|my kad|kad pengenalan|selfie|lesen( memandu)?)';
+const DOK = new RegExp('^(?!.*\\b(tertinggal|tinggal|hilang|ambilkan|pejabat|jpn|jpj|ke rumah|alamat)\\b)(?=.*\\b' + KAD + '\\b)(?=.*\\b(gambar|hantar|bagi|send|upload|muat ?naik|sini|sana|mana|macam ?mana|mcm ?mana|cara|perlu|semak|rider|daftar|ini|ni|saya|depan|belakang)\\b)', 'i');
+const DOK_JW = 'Untuk menjaga privasi BOSS, gambar MyKad, selfie, lesen dan maklumat bank dimuat naik di halaman rasmi MYRIDERKU sahaja, *bukan dalam chat ini* 🤍\n\nMuat naik di sini:\n👉 https://riderkb-fe7e1.web.app/pengesahan.html';
 const NIAT = [   // [corak, SOLUTION (fakta), tag, topik kisah]
+  [DOK, DOK_JW, 'daftar', 'kyc'],
   [/\b(jadi|nak jadi|daftar|mohon|sertai|join|buka) (vendor|kedai|peniaga|seller|merchant)\b|\b(jual|niaga|berniaga) (dalam|di|kat|guna) (app|myriderku)\b|\bvendor\b/i, 'Pendaftaran Vendor dibuat terus dalam app Vendor MYRIDERKU. Admin akan menyemak & mengaktifkan kedai BOSS 😊\n\nTekan *Daftar vendor baru* & lengkapkan maklumat kedai:\n👉 https://riderkb-fe7e1.web.app/vendor.html', 'daftar', 'vendor'],
   [/\b(jadi|nak jadi|mohon|minta|cari|ada) (kerja|rider|runner|driver)\b|\b(daftar|join|sertai|jawatan|kekosongan|temuduga) ?(rider|runner)?\b|\bkerja (hantar|rider|runner)\b/i, 'Pendaftaran & temuduga Rider dibuat terus dalam app Rider MYRIDERKU. Lengkapkan maklumat & pengesahan identiti, kemudian ikuti Akademi Rider. Admin akan menyemak permohonan BOSS 😊\n\nTekan *Daftar rider baru*:\n👉 https://riderkb-fe7e1.web.app/rider.html', 'daftar', 'rider'],
   [/\b(waktu|masa) (operasi|kerja|bertugas)\b|\b(pukul|jam|bila|masih|dah|hari ini|hari ni)\b.{0,20}\b(buka|tutup|operasi)\b|\bbuka (tak|ke|lagi|pukul|jam|hari)\b/i, 'Kami beroperasi *{WAKTU}* setiap hari 😊', '', ''],
@@ -290,6 +295,8 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
     const JM = { image: '📎 Gambar', document: '📎 Fail', audio: '🎤 Mesej suara', voice: '🎤 Mesej suara', video: '🎬 Video', contacts: '👤 Kenalan', order: '🛒 Pesanan katalog', unsupported: '📩 Mesej yang tidak dapat dibaca sistem' };
     if (JM[m.type]) {   // rujukan media sahaja (fail kekal di Meta, tiada Base64 dalam RTDB); Admin lihat / dengar di Peti Masuk
       const md = m[m.type] || {}, suara = /^🎤/.test(JM[m.type]), med = isPlus && md.id ? { mid: clean(md.id, 80), mime: clean(md.mime_type, 60), cap: clean(md.caption || md.filename || '', 200), t } : null;
+      const kad = (m.type === 'image' || m.type === 'document') && (new RegExp('\\b' + KAD + '\\b', 'i').test(String(md.caption || md.filename || '')) || (s.li != null && NIAT[s.li] && /^(kyc|rider)$/.test(NIAT[s.li][3])));   // kapsyen menyebut kad, atau dia baru bertanya tentang menjadi Rider
+      if (kad) return aduan('📎 Mungkin dokumen peribadi calon Rider (minta muat naik dalam app)', { ret: 'media', sebab: 'Calon Rider menghantar gambar dalam chat', jawab: SU('kyc', 'Gambar BOSS sudah sampai. ' + DOK_JW, 'BOSS boleh padam gambar tadi daripada chat ini. Tersangkut? Tulis di sini, kami bantu 👇') });
       return aduan(JM[m.type] + (md.caption ? ': ' + clean(md.caption, 200) : ''), { med, ret: 'media', sebab: 'Kiriman baharu',
         jawab: suara ? SU('fail', 'Mesej suara BOSS sudah kami terima. Admin akan mendengar & membalas di sini secepat mungkin 🙏', 'Nak jawapan lebih cepat? Taip ringkas apa yang BOSS perlukan di sini 👇')
           : SU('fail', 'Kiriman BOSS telah diterima. Admin MYRIDERKU akan menyemak & membalas di sini secepat mungkin 🙏', 'Kalau ada butiran tambahan, tulis di sini ya 👇') });
