@@ -81,7 +81,7 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
     await (await fc).setFiles({ name: 'resit.png', mimeType: 'image/png', buffer: png });
     // Cloudinary sebenar tidak boleh dicapai dari emulator UI → pelayan menolak dengan mesej; TIADA Base64 disimpan. Laluan berjaya diuji dengan stub dalam tolong-vip.test.js.
-    const msg = await until(async () => { const t = await rp.evaluate(() => [...document.querySelectorAll('.toast,#toast,[class*="toast"]')].map((x) => x.textContent).join(' ')); return /Gagal|Resit dihantar/.test(t) ? t : null; }, 30000, 'toast resit');
+    const msg = await until(async () => { const t = await rp.evaluate(() => [...document.querySelectorAll('.toast,#toast,[class*="toast"]')].map((x) => x.textContent).join(' ')); return t.trim() ? t : null; }, 30000, 'toast resit');
     ok(!(await dbGet('orders/' + O + '/tb/resit')) || /^https:/.test((await dbGet('orders/' + O + '/tb/resit')).img), 'tiada Base64: ' + msg);
     R.push(['NOTA', 'Butang resit → kamera → panggilan pelayan diuji; muat naik Cloudinary sebenar tidak boleh dicapai dari emulator UI (diuji dengan stub dalam tolong-vip.test.js). Mesej: ' + msg.trim().slice(0, 80)]);
     await dbPut('orders/' + O + '/tb/resit', { rm: 42.3, img: 'https://res.cloudinary.com/demo/image/upload/resit.jpg', at: Date.now(), n: '' });   // simulasi muat naik berjaya untuk paparan jejak

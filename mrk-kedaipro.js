@@ -60,17 +60,20 @@
     }catch(e){ box.innerHTML=/belum diaktifkan/i.test(e.message||'')?'':'<div class="card">'+(e instanceof TypeError?'Nak tengok prestasi kedai? Laporan belum sempat dimuat, bukan salah anda 🤍 Jualan anda selamat.':esc(e.message))+'<br><button type="button" class="btn sm gry" data-ul style="margin-top:8px">Cuba lagi</button></div>'; var u=box.querySelector('[data-ul]'); if(u) u.onclick=function(){ u.disabled=true; paint(); }; }
   }
   function wire(P){
-    var sel=null, d=box.querySelector('#kpD'); if(d) d.onchange=function(){ S.days=+d.value; paint(); };
+    /* paparan dilukis semula bila jualan berubah: pilihan pakej & no. rujukan pengguna dikekalkan */
+    var sel=S.sel||null, rf=box.querySelector('#kpRef'), ar=box.querySelector('#kpA'); if(rf){ rf.value=S.ref||''; rf.oninput=function(){ S.ref=rf.value; }; } if(ar){ if(S.area!=null) ar.value=S.area; if(ar.selectedIndex<0) ar.value=''; ar.onchange=function(){ S.area=ar.value; }; }
+    function pilih(){ var g=box.querySelector('#kpGo'), b=sel&&box.querySelector('[data-t="'+sel.type+'"] [data-pk="'+sel.pkg+'"]'); if(!b){ sel=null; return; } box.querySelectorAll('[data-pk]').forEach(function(x){ x.classList.toggle('on',x===b); }); if(g){ g.disabled=false; g.textContent='📎 Muat naik resit & hantar ('+rm(P.harga[sel.type][sel.pkg])+')'; } }
+    pilih();
+    var d=box.querySelector('#kpD'); if(d) d.onchange=function(){ S.days=+d.value; paint(); };
     box.onclick=async function(e){
       var kb=e.target.closest('[data-kb]'); if(kb){ if(!confirm('Batalkan permohonan ini?')) return; try{ await V().kedaiPro('batal',{id:kb.dataset.kb}); paint(); }catch(er){ alert(er.message); } return; }
-      var b=e.target.closest('[data-pk]'); if(b){ box.querySelectorAll('[data-pk]').forEach(function(x){ x.classList.toggle('on',x===b); }); sel={type:b.parentNode.dataset.t,pkg:b.dataset.pk};
-        var g=box.querySelector('#kpGo'); if(g){ g.disabled=false; g.textContent='📎 Muat naik resit & hantar ('+rm(P.harga[sel.type][sel.pkg])+')'; } return; }
+      var b=e.target.closest('[data-pk]'); if(b){ sel=S.sel={type:b.parentNode.dataset.t,pkg:b.dataset.pk}; pilih(); return; }
       if(e.target.id==='kpGo'&&sel){
         var i=document.createElement('input'); i.type='file'; i.accept='image/*';
         i.onchange=async function(){ var er=box.querySelector('#kpEr'), g=box.querySelector('#kpGo'); try{ var f=i.files&&i.files[0]; if(!f) return; g.disabled=true; g.textContent='Menghantar…';
           var img=await window.RKB.compressImg(f,1200,.7), a=box.querySelector('#kpA');
           await V().kedaiPro('mohon',{type:sel.type,pkg:sel.pkg,area:sel.type==='iklan'&&a?a.value:'',ref:(box.querySelector('#kpRef')||{}).value||'',resit:img});
-          paint(); }catch(x){ g.disabled=false; g.textContent='Cuba lagi'; er.textContent=x.message; } };
+          S.sel=null; S.ref=''; paint(); }catch(x){ g.disabled=false; g.textContent='Cuba lagi'; er.textContent=x.message; } };
         i.click(); }
     };
   }

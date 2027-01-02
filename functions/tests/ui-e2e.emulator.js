@@ -115,13 +115,13 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await dbPut('riders/'+rUid+'/phone','0123456789'); await dbPut('riders/'+rUid+'/plate','DAB 1234');
     await dbPut('fraudFlags/fxA',{type:'self-referral',uid:rUid,code:'MRUJI01',at:Date.now()-5000,status:'baru'}); await dbPut('fraudFlags/fxB',{type:'self-referral',uid:rUid,code:'MRUJI01',at:Date.now(),status:'baru'});
     await pb.goto('http://127.0.0.1:8088/admin-kewangan.html'); await pb.evaluate(e=>firebase.app('admin').auth().signInWithEmailAndPassword(e,'AdminRahsia1!'),ADMIN_EMAIL);
-    await pb.waitForFunction(()=>/512345678901/.test(document.getElementById('bk').textContent)&&/Rider: Rider Ujian/.test(document.getElementById('bk').textContent),null,{timeout:30000});
+    await pb.waitForFunction(()=>/512345678901/.test(document.getElementById('bk').textContent)&&/Rider: Rider Ujian/i.test(document.getElementById('bk').textContent),null,{timeout:30000});
     if(SH) await pb.screenshot({path:SH+'/bank-admin-sahkan.png',fullPage:true});
     say(null); await pb.click('#bk button[data-b="verify"]');
     await pb.waitForFunction(()=>/Tiada rekod/.test(document.getElementById('bk').textContent),null,{timeout:20000});
     // Bendera anti-penipuan: identiti pengguna dipaparkan & rekod berulang dikumpulkan
     const card=pb.locator('#ff .ffc',{hasText:'MRUJI01'});
-    await pb.waitForFunction(()=>{ const c=[...document.querySelectorAll('#ff .ffc')].find(x=>/MRUJI01/.test(x.textContent)); const t=c?c.textContent:''; return /Cuba guna kod jemputan sendiri/.test(t)&&/Rider Ujian/.test(t)&&/0123456789/.test(t)&&/DAB 1234/.test(t)&&/×2/.test(t); },null,{timeout:30000});
+    await pb.waitForFunction(()=>{ const c=[...document.querySelectorAll('#ff .ffc')].find(x=>/MRUJI01/.test(x.textContent)); const t=c?c.textContent:''; return /Cuba guna kod jemputan sendiri/.test(t)&&/Rider Ujian/i.test(t)&&/0123456789/.test(t)&&/DAB 1234/.test(t)&&/×2/.test(t); },null,{timeout:30000});
     ok(await card.count()===1,'dikumpulkan jadi satu kad'); ok(/wa\.me\/60123456789/.test(await card.innerHTML()),'butang WhatsApp');
     if(SH) await card.screenshot({path:SH+'/fraud-identiti.png'});
     await card.locator('button[data-f="1"]').click(); await pb.waitForFunction(()=>!/MRUJI01/.test(document.getElementById('ff').textContent),null,{timeout:20000});
@@ -740,7 +740,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-os-radar.png'});
     await prp.waitForSelector('#rosAlert:not(.hide) #rosSl',{timeout:30000});
     ok(await prp.isHidden('#job'),'modal Classic digantikan');
-    ok(/Kedai Radar ROS1/.test(await prp.textContent('#rosAlert'))&&/UPAH ANDA/.test(await prp.textContent('#rosAlert')),'butiran pesanan sebenar');
+    ok(/Kedai Radar ROS1/i.test(await prp.textContent('#rosAlert'))&&/UPAH ANDA/.test(await prp.textContent('#rosAlert')),'butiran pesanan sebenar');
     ok(!/%|komisen/i.test(await prp.textContent('#rosAlert')),'tiada kadar komisen dipaparkan');
     if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-os-sasaran.png'});
     const kb=await prp.$('#rosKn').then(e=>e.boundingBox()), sb=await prp.$('#rosSl').then(e=>e.boundingBox());

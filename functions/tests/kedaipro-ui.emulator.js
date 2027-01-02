@@ -80,7 +80,7 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await v.waitForFunction(() => /Laporan Kedai/.test((document.querySelector('[data-p="sales"]') || {}).textContent || ''), null, { timeout: 30000 });
     const t = await v.textContent('[data-p="sales"]');
     ok(/RM30\.00/.test(t) && /Nasi Kerabu/.test(t) && /Vendor Pro/.test(t) && /1234567890/.test(t) && /Iklankan kedai anda/.test(t), t.slice(0, 400));
-    ok(!/Kuih Akok/.test(t), 'menu tak laku sepatutnya Pro sahaja');
+    ok(!/Kuih Akok/i.test(t), 'menu tak laku sepatutnya Pro sahaja');
     await v.click('[data-p="sales"] [data-pk="d7"]');
     ok(/Muat naik resit/.test(await v.textContent('#kpGo')) && !(await v.$eval('#kpGo', (b) => b.disabled)), 'butang resit');
     await wait(900); if (SHOTS) await v.screenshot({ path: SHOTS + '/kp-vendor.png', fullPage: true });
@@ -88,7 +88,7 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     /* Vendor Pro: laporan lanjutan */
     await dbPut('vendorPro/' + vUid, { until: now + 30 * 864e5, since: now });
     await v.evaluate(() => MRKKedaiPro.paint());
-    await v.waitForFunction(() => /PRO/.test(document.querySelector('[data-p="sales"]').textContent) && /Kuih Akok/.test(document.querySelector('[data-p="sales"]').textContent), null, { timeout: 20000 });
+    await v.waitForFunction(() => /PRO/.test(document.querySelector('[data-p="sales"]').textContent) && /Kuih Akok/i.test(document.querySelector('[data-p="sales"]').textContent), null, { timeout: 20000 });
     await wait(1500); ok((await v.$$('[data-p="sales"] .kp-h')).length === 1, 'laporan berganda selepas dimuat semula');
     const t2 = await v.textContent('[data-p="sales"]'); ok(/paling sibuk/.test(t2) && /Pelanggan berulang/.test(t2) && /Vendor Pro aktif sehingga/.test(t2), t2.slice(0, 500));
     await wait(900); if (SHOTS) await v.screenshot({ path: SHOTS + '/kp-vendor-pro.png', fullPage: true });

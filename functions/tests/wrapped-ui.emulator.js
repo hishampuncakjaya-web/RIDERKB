@@ -98,9 +98,9 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     ok(!/RM\s?\d/.test(await p.textContent('#wr')), 'wang dipapar');
     if (SHOTS) await p.screenshot({ path: SHOTS + '/w-kad.png' });
   });
-  await T('Wrapped: suis MATI → mesej "Belum dibuka", tiada angka', async () => {
+  await T('Wrapped: suis MATI → mesej "Hampir siap", tiada angka', async () => {
     await flag('wrapped', false); await goto(p, 'wrapped.html?r=customer');
-    await p.waitForFunction(() => /Belum dibuka/.test(document.body.textContent), null, { timeout: 90000 });
+    await p.waitForFunction(() => /Hampir siap/.test(document.body.textContent), null, { timeout: 90000 });
     await flag('wrapped', true);
   });
   await T('Pelekat QR Ulasan: 8 pelekat dengan QR; pautan tidak sah ditolak', async () => {

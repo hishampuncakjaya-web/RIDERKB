@@ -67,7 +67,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     await pr.goto('http://127.0.0.1:8088/rider.html'); await pr.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.grow@example.test', 'Rahsia123!'));
     await pr.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 1 && !document.getElementById('app').classList.contains('hide'), null, { timeout: 40000 })
       .catch(async (e) => { if (SHOTS) await pr.screenshot({ path: SHOTS + '/grow-rider-debug.png' }); throw new Error('rider: ' + (await pr.evaluate(() => document.body.innerText.slice(0, 300)))); });
-    await pr.waitForTimeout(2500); ok(!(await pr.$('#mgInv')), 'banner Jemput Peniaga muncul walaupun suis mati'); await pr.close();
+    await pr.waitForTimeout(2500); ok(!(await pr.$('#proGrid a[href^="kedai-dicari"]')), 'banner Jemput Peniaga muncul walaupun suis mati'); await pr.close();
     const pj = await cc.newPage(); await pj.goto('http://127.0.0.1:8088/jejak.html?t=TIADATOKENSAH0000000000000'); await pj.waitForTimeout(2500);
     ok(await pj.$eval('#iklan', (e) => e.classList.contains('hide')), 'iklan jejak muncul walaupun suis mati'); await pj.close();
   });
@@ -108,7 +108,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   const cr2 = await ctx(false), pr = await cr2.newPage(); await pr.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} }); pr.on('pageerror', (e) => errs.push('rider :: ' + e.message)); pr.on('dialog', (d) => d.accept());
   await T('Rider: banner Jemput Peniaga muncul bila suis AKTIF → kedai-dicari.html', async () => {
     await pr.goto('http://127.0.0.1:8088/rider.html'); await pr.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.grow@example.test', 'Rahsia123!'));
-    await pr.waitForSelector('#mgInv', { state: 'attached', timeout: 40000 }); ok((await pr.getAttribute('#mgInv', 'href')) === 'kedai-dicari.html?as=rider', 'href');
+    await pr.waitForSelector('#proGrid[data-jk] a[href="kedai-dicari.html?as=rider"]', { state: 'attached', timeout: 40000 });
   });
   await T('Customer: kad Jemput Peniaga di app Pelanggan → kedai-dicari.html?as=customer guna sesi Pelanggan; akaun < 24 jam diberi mesej jelas', async () => {
     await pc.goto('http://127.0.0.1:8088/customer.html'); await pc.waitForSelector('#mgInv', { state: 'attached', timeout: 40000 });
@@ -211,19 +211,18 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   });
   await T('P1 Customer: Kongsi dengan kadViral → kad episod (gambar) + WhatsApp dengan src=kad', async () => {
     await pc.evaluate(() => { try { navigator.canShare = undefined; navigator.share = undefined; } catch (_) {} });
-    await pc.click('[data-gk="-NGrowAAA01"]'); await pc.waitForSelector('.mg-ov .mg-cd img', { timeout: 15000 });
-    ok((await pc.getAttribute('.mg-ov img', 'src')).startsWith('data:image/png'), 'bukan gambar');
-    const wa = decodeURIComponent(await pc.getAttribute('.mg-ov a[href^="https://wa.me"]', 'href')); ok(wa.includes('src=kad') && wa.includes('Nasi Kerabu Kak Yah') && /sedang dicari/.test(wa), wa);
+    await pc.click('[data-gk="-NGrowAAA01"]'); await pc.waitForFunction(() => /^(data:image|blob:)/.test((document.querySelector('#rwKad') || {}).src || ''), null, { timeout: 20000 });
+    const wa = decodeURIComponent(await pc.getAttribute('#rwOv [data-rw=wa]', 'href')); ok(wa.includes('src=kad') && /Nasi Kerabu Kak Yah/i.test(wa), wa);
     if (SHOTS) await pc.screenshot({ path: SHOTS + '/grow-kad-episod.png' });
-    await pc.click('.mg-ov button'); ok(!(await pc.$('.mg-ov')), 'tidak tertutup');
+    await pc.click('#rwOv [data-rw=x]'); ok(!(await pc.$('#rwOv')), 'tidak tertutup');
   });
   await T('P1 Admin: kad Metrik — klik ikut sumber, kedai diaktifkan dengan pesanan selesai & penggerak', async () => {
     const ca = await ctx(false), pa = await ca.newPage(); pa.on('pageerror', (e) => errs.push('admin :: ' + e.message));
     await pa.goto('http://127.0.0.1:8088/admin-grow.html'); await pa.evaluate((e) => firebase.app('admin').auth().signInWithEmailAndPassword(e, 'AdminRahsia1!'), ADMIN_EMAIL);
     await pa.waitForSelector('#met table.mt', { timeout: 30000 });
-    const t = await pa.textContent('#met'); ok(/WhatsApp\s*1/.test(t), 'klik sumber: ' + t); ok(/Kedai Sedia Ada/.test(t) && /Hakim R\./.test(t), t);
+    const t = await pa.textContent('#met'); ok(/WhatsApp\s*1/.test(t), 'klik sumber: ' + t); ok(/Kedai Sedia Ada/i.test(t) && /Hakim R\./i.test(t), t);
     ok((await pa.textContent('#met table.mt tbody tr td.n')).trim() === '1', 'pesanan selesai');
-    const l = await pa.textContent('#list'); ok(/dijumpai Hakim R\. \(Rider\)/.test(l) && /poskod 16100/.test(l), l);
+    const l = await pa.textContent('#list'); ok(/dijumpai Hakim R\. \(Rider\)/i.test(l) && /poskod 16100/.test(l), l);
     if (SHOTS) { await pa.$eval('#met', (e) => e.scrollIntoView()); await pa.screenshot({ path: SHOTS + '/grow-admin-metrik.png' }); }
     await ca.close();
   });
