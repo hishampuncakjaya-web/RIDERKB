@@ -35,10 +35,11 @@ html body.pg-pt{margin:0;min-height:100vh;background:#F2F4F8!important;color:#16
 .pt-mut{color:#6B7690;font-size:12.5px;line-height:1.5;margin-top:12px}
 .pt-me-mk{width:16px;height:16px;border-radius:50%;background:#1E3A8A;border:3px solid #fff;box-shadow:0 0 0 2px #1E3A8A}
 </style>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="mrk-fon.css?v=2">
+<script defer src="mrk-nav.js?v=1"></script>
 </head>
 <body class="pg-pt">
-<main id="pt"><div class="pt-hero"><a href="rider.html">‹ App Rider</a><h1>🗺️ Peta Permintaan</h1><p>Tunggu job di tempat sunyi membazir masa dan minyak. Ini kawasan yang sedang perlukan rider, dikira daripada pesanan sebenar — dikemas kini setiap minit.</p></div>
+<main id="pt"><div class="pt-hero"><nav class="mrk-nv" aria-label="Navigasi"><a class="nv nv-b" href="rider.html" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a><a class="nv nv-h" href="rider.html" aria-label="Utama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7M6.2 9.8V19h11.6V9.8M10 19v-4.6h4V19"/></svg></a></nav><h1>🗺️ Peta Permintaan</h1><p>Tunggu job di tempat sunyi membazir masa dan minyak. Ini kawasan yang sedang perlukan rider, dikira daripada pesanan sebenar — dikemas kini setiap minit.</p></div>
 <div class="pt-pad" id="ptB"><div class="pt-mut">Memuatkan…</div></div></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -100,6 +101,6 @@ html body.pg-pt{margin:0;min-height:100vh;background:#F2F4F8!important;color:#16
   RKB.auth.onAuthStateChanged(function(u){ if(done) return; if(!u||u.isAnonymous){ B.innerHTML='<div class="pt-a"><b>Log masuk di App Rider dahulu.</b><div class="pt-mut"><a class="pt-go" href="rider.html">‹ Ke App Rider</a></div></div>'; return; } done=true; start(); });
 })();
 </script>
-<script src="mrk-lembut.js?v=10" defer></script>
+<script src="mrk-lembut.js?v=11" defer></script>
 </body>
 </html>

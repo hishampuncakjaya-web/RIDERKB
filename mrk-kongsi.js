@@ -17,20 +17,19 @@
   };
   function mula() {
     var f = (location.pathname.split('/').pop() || '').replace(/\.html$/, ''), A = S[f], h = document.querySelector('header');
-    if (!A || !h || document.getElementById('mrkKongsi')) return;
-    var en = f === 'delivery-malaysia', L = en ? 'Share' : 'Kongsi', gelap = h.classList.contains('hd'), i = Date.now() % A.length, b = document.createElement('button');
-    b.type = 'button'; b.id = 'mrkKongsi'; b.textContent = L;
-    b.style.cssText = 'min-height:44px;padding:0 16px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;line-height:1;flex:none;cursor:pointer;margin-left:auto;' + (gelap ? 'border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff' : 'border:1.5px solid #E3D3CF;background:#fff;color:#1D1517');
-    if (gelap) { h.style.display = 'flex'; h.style.alignItems = 'center'; h.style.gap = '10px'; }
-    else { var l = h.querySelector('a:last-of-type'); if (l) { l.style.marginLeft = 'auto'; b.style.marginLeft = '12px'; } }
+    var b = document.getElementById('mrkKongsi'); if (!A || !h || b && b.onclick) return;   // kepala gelap: butang sudah ada dalam HTML supaya tajuk tidak melompat
+    var en = f === 'delivery-malaysia', L = en ? 'Share' : 'Kongsi', gelap = h.classList.contains('hd'), i = Date.now() % A.length;
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'mrkKongsi'; b.textContent = L;
+      b.style.cssText = 'min-height:44px;padding:0 16px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;line-height:1;flex:none;cursor:pointer;margin-left:auto;' + 'border:1.5px solid #E3D3CF;background:#fff;color:#1D1517';
+      var l = h.querySelector('a:last-of-type'); if (l) { l.style.marginLeft = 'auto'; b.style.marginLeft = '12px'; }
+      h.appendChild(b); }
     b.onclick = function () {
       var t = A[i++ % A.length] + '\nhttps://myriderku.com/' + f + '.html' + (f === 'pasar' ? '?jual=1' : ''); if (window.MRKRef) t = window.MRKRef.t(t);
       var wa = function () { location.href = 'https://wa.me/?text=' + encodeURIComponent(t); };
       if (navigator.share) navigator.share({ text: t }).catch(function (e) { if (e && e.name !== 'AbortError') wa(); });
-      else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { b.textContent = en ? 'Copied ✓' : 'Disalin ✓'; setTimeout(function () { b.textContent = L; }, 2000); }).catch(wa);
+      else if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { var asal = b.innerHTML; if (/✓/.test(asal)) return; b.textContent = gelap ? '✓' : en ? 'Copied ✓' : 'Disalin ✓'; setTimeout(function () { b.innerHTML = asal; }, 2000); }).catch(wa);
       else wa();
     };
-    h.appendChild(b);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mula); else mula();
 })();

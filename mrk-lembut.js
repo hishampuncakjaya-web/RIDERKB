@@ -93,12 +93,14 @@
     ['isi', /^(sila )?(pilih|tulis|isi|taip|masukkan|nyatakan|tandakan|terangkan|sertakan|muat naik|tetapkan|susun|sahkan)\b|tambah sekurang|sekurang-kurangnya|diperlukan|tidak sah|terlalu (pendek|panjang|besar)|\bmesti\b|kosong\.?$/i],
     ['maaf', /^\W*(gagal|ralat|error|internal|tidak berjaya|tidak dapat|tak dapat|http \d+|something went wrong|firebase:)|\binternal\b|\bgagal\b/i]
   ];
+  var SDK = /^(Cannot read propert.*|firebase is not defined|Firebase Authentication tidak tersedia\.?|Sistem belum tersedia\b.*)$/i;
   function jenis(t) {   // kunci RALAT, atau '' jika bukan ralat (mesej biasa, kejayaan, mesej yang sudah lembut)
     var s = String(t == null ? '' : t).trim();
     if (!s || s.length > 260 || /🤍|🙏|[✅✓✔🎉]|\bSOS\b|\b999\b/.test(s)) return '';
     if (/\bberjaya\b/i.test(s) && !/(tidak|belum) berjaya/i.test(s)) return '';
     if (/^terima kasih|^tiada perubahan/i.test(s)) return '';
     if (/^[\u2190-\u2BFF\uD83C-\uDBFF]/.test(s) && !/^(⚠|⛔|🚦)/.test(s)) return '';
+    if (!g.firebase && SDK.test(s)) return 'net';   // enjin app belum sempat dimuat kerana internet lemah; ralat lain tidak disorok
     for (var i = 0; i < POLA.length; i++) if (POLA[i][1].test(s)) {
       var k = POLA[i][0];
       if (ADM && /^(sekat|lulus|baki|bayar|stok|sibuk)$/.test(k)) return /^\W*(gagal|ralat|tidak dapat)/i.test(s) ? 'maaf' : '';   // ayat untuk pelanggan tidak sesuai kepada Admin
@@ -109,7 +111,7 @@
   }
   function fakta(t) {   // buang awalan "Gagal:"; kod teknikal → '' (guna masalah lalai)
     var s = String(t).trim().replace(/^(⚠️?|⛔|🚦)\s*/, '').replace(/^(gagal|ralat|tidak berjaya|tidak dapat (memuatkan|dibuka)|tak dapat memuatkan)[^:.]{0,30}:\s*/i, '').trim();
-    if (!s || /^(gagal|ralat|error|internal|tidak berjaya|ralat dalaman)\b.{0,16}$/i.test(s) || /\b(auth|functions|storage|database|messaging)\/[a-z]|PERMISSION|HTTP \d|undefined|\bnull\b|Error\b|^Firebase:|failed to|load failed|^\S*_\S*$/.test(s) || /^[a-z]+(-[a-z]+)*$/.test(s)) return '';
+    if (!s || /^(gagal|ralat|error|internal|tidak berjaya|ralat dalaman)\b.{0,16}$/i.test(s) || /\b(auth|functions|storage|database|messaging)\/[a-z]|PERMISSION|HTTP \d|undefined|\bnull\b|is not defined|^Firebase Auth|^Sistem belum tersedia|Error\b|^Firebase:|failed to|load failed|^\S*_\S*$/.test(s) || /^[a-z]+(-[a-z]+)*$/.test(s)) return '';
     return /[.!?)…]$/.test(s) ? s : s + '.';
   }
   function kisah(t, k) {
@@ -434,7 +436,8 @@
   function sebaris(el, tek) {
     if (!el || el.nodeType !== 1 || el.childNodes.length !== 1 || el.firstChild.nodeType !== 3 || /^(SCRIPT|STYLE|TEXTAREA|OPTION|BUTTON|A)$/.test(el.tagName)) return;
     if (el.closest(TOAST) || el.closest('#mrkRalat')) return;
-    var t = el.textContent; if (t === el.__lb || !(tek ? TEK.test(t.trim()) : el.matches(RUANG))) return;
+    var t = el.textContent; if (t === el.__lb || !(tek ? (TEK.test(t.trim()) || (!g.firebase && SDK.test(t.trim()))) : el.matches(RUANG))) return;
+    if (!g.firebase && SDK.test(t.trim()) && /^(SPAN|SMALL|B)$/.test(el.tagName)) { el.textContent = el.__lb = EN ? 'Slow connection. Please try again shortly 🤍' : 'Internet perlahan. Cuba sebentar lagi ya 🤍'; return; }   // ruang sempit: ayat pendek
     var o = kisah(t), J = !o && jaya(t) === 'emel' ? kisahJaya(t, 'emel') : null; if (!o && !J) return; el.__lb = o ? ayat(o) : J.h + ' ' + J.f + ' ' + J.r + ' ' + J.s; el.textContent = el.__lb;
   }
   function kosong(root) {
