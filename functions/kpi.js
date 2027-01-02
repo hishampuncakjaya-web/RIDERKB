@@ -23,7 +23,7 @@ module.exports = (db, isAdmin, deps) => {
     const W = days * DAY, from = now - W, prevFrom = now - 2 * W;
     const [A, shops, arch, riders, ordAll] = await Promise.all([
       kawasan.areas(), val('vshops').then((x) => x || {}), val('settings/vendorArchive').then((x) => x || {}), val('riders').then((x) => x || {}),
-      db.ref('orders').orderByChild('status').equalTo('selesai').once('value').then((x) => x.val() || {}),
+      db.ref('orders').orderByChild('createdAt').startAt(now - HORIZON - 30 * DAY).once('value').then((x) => x.val() || {}),
     ]);
     const areaOf = (s) => kawasan.areaOf(s, A) || 'lain';
     const ev = {};                 // uid → [t...]
@@ -34,7 +34,7 @@ module.exports = (db, isAdmin, deps) => {
 
     // Pesanan Tempah/Hantar (bukan marketplace) + semua penghantaran untuk kiraan rider ikut kawasan
     for (const o of Object.values(ordAll)) {
-      if (!o || typeof o !== 'object') continue;
+      if (!o || typeof o !== 'object' || o.status !== 'selesai') continue;
       const t = tOf(o); if (t < now - HORIZON) continue;
       const a = areaOf({ lat: o.pick && o.pick.lat, lng: o.pick && o.pick.lng, addr: o.pick && o.pick.addr });
       if (!o.marketplace) {

@@ -38,10 +38,10 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       s.pantas = dec >= MIN_N && s.acc >= 90 && s.can <= 5 && s.prep != null && s.prep <= 20;
       kedai[v] = s;
     }));
-    const os = (await db.ref('orders').orderByChild('status').equalTo('selesai').once('value')).val() || {};
+    const os = (await db.ref('orders').orderByChild('createdAt').startAt(from).once('value')).val() || {};
     const wait = [], perKm = [], cells = {};
     for (const o of Object.values(os)) {
-      if (!o) continue; const t = o.t || {}, c = +o.createdAt || 0; if (c < from) continue;
+      if (!o || o.status !== 'selesai') continue; const t = o.t || {}, c = +o.createdAt || 0; if (c < from) continue;
       if (t.diterima && t.diterima > c) { const m = (t.diterima - c) / 60e3; if (m <= 120) wait.push(m); }
       if (t.diambil && t.selesai && ok(o.pick) && ok(o.drop)) { const d = km(+o.pick.lat, +o.pick.lng, +o.drop.lat, +o.drop.lng), m = (t.selesai - t.diambil) / 60e3; if (d >= 0.5 && m >= 1 && m <= 180) perKm.push(m / d); }
       if (ok(o.pick)) {

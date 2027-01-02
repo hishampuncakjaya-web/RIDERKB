@@ -21,7 +21,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     const A = await kawasan.areas(), areaOf = kawasan.areaOf;
     const from = now - 30 * DAY;
     const [vend, shops, cand, ordS] = await Promise.all([val('vendors'), val('vshops'), val('grow/cand'),
-      db.ref('orders').orderByChild('status').equalTo('selesai').once('value').then((s) => s.val() || {})]);
+      db.ref('orders').orderByChild('createdAt').startAt(from - 30 * DAY).once('value').then((s) => s.val() || {})]);
     const Z = {}; const z = (k) => Z[k] || (Z[k] = { kedai: 0, buka: 0, pesanan: 0, rider: new Set(), pelanggan: new Set(), minta: 0, sokong: 0 });
     for (const k of Object.keys(A)) z(k);
     for (const [v, sh] of Object.entries(shops || {})) {
