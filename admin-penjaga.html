@@ -59,10 +59,17 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
       return '<div class="grp">'+esc(L[0].label)+' ('+L.length+') <span class="mut" style="font-weight:600">· had '+(R.h>=1?R.h+' jam':R.h>0?Math.round(R.h*60)+' minit':'serta-merta')+'</span></div>'
         +L.map(function(x){ return '<div class="row sev-'+esc(x.sev)+'" data-k="'+esc(x.key)+'"><b>'+esc(x.ref||x.id)+'</b>'+(x.role?'<span class="pill">'+esc(RL[x.role]||x.role)+'</span>':'')+'<span class="pill'+(x.sev==='crit'?' late':'')+'">'+esc(age(x.ageH,x.cat))+'</span>'
           +'<div class="l">'+esc(x.text)+'</div>'+(x.snoozed?'<div class="l">⏸ Ditunda hingga '+esc(new Date(x.snoozed.until).toLocaleString('ms-MY'))+' — '+esc(x.snoozed.note)+'</div>':'')
-          +'<div style="margin-top:6px"><a class="lk" href="'+esc(x.href)+'">Buka ›</a>'+(x.snoozed?'':'<button class="lk" type="button" data-t="1" style="color:#5f6b7f">Tunda</button>')+'</div><div class="er"></div></div>'; }).join(''); }).join('');
+          +'<div style="margin-top:6px"><a class="lk" href="'+esc(x.cat==='vorder'?'admin.html?tab=order':x.href)+'" data-buka="1">Buka ›</a>'+(x.snoozed?'':'<button class="lk" type="button" data-t="1" style="color:#5f6b7f">Tunda</button>')+'</div><div class="er"></div></div>'; }).join(''); }).join('');
   }
   function load(){ $('lst').innerHTML='<div class="mut">Mengimbas…</div>'; return A('senarai').then(function(r){ DATA=r; render(); }).catch(function(e){ $('lst').innerHTML='<div class="card er">'+esc(e.message)+'</div>'; }); }
   $('tabs').onclick=function(e){ var b=e.target.closest('[data-s]'); if(!b) return; st=b.dataset.s; [].forEach.call(this.children,function(x){ x.classList.toggle('on',x===b); }); render(); };
+  /* 🎯 Bawa Admin terus ke perkara itu (admin.html → tujuKe) */
+  function simpanTuju(x){ var t={at:Date.now(),uid:x.uid||''}, p=String(x.id||'').indexOf('_');
+    if(x.cat==='lock_r'||x.cat==='lock_v') t.tab=x.cat==='lock_r'?'rider':'vendor';
+    else if(x.cat==='vorder'||(x.cat==='agih'&&x.role==='vendor')){ t.kedai=1; t.oid=x.id.slice(p+1); }
+    else if(/^(order|agih|settle|cash|proof)$/.test(x.cat)) t.oid=x.id; else return;
+    try{ sessionStorage.setItem('mrk_tuju',JSON.stringify(t)); }catch(e){} }
+  $('lst').addEventListener('click',function(e){ var a=e.target.closest('[data-buka]'); if(!a) return; var k=a.closest('[data-k]').dataset.k, x=DATA.items.filter(function(i){return i.key===k})[0]; if(x) simpanTuju(x); });
   $('lst').onclick=function(e){ var b=e.target.closest('[data-t]'); if(!b) return; var row=b.closest('[data-k]');
     var note=prompt('Catatan tindakan (wajib) — contoh: "Sudah hubungi vendor, tunggu penyata":'); if(note==null) return;
     var hrs=confirm('Tunda 72 jam? (Batal = 24 jam)')?72:24;
