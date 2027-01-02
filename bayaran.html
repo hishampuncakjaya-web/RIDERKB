@@ -3,14 +3,14 @@
 <meta name="robots" content="noindex"><meta name="theme-color" content="#D3122A"><title>MYRIDERKU · Status Bayaran</title>
 <style>
 :root{--red:#D3122A;--gold:#D3122A;--navy:#4A0B13}body{margin:0;background:#f6f7fb;color:#14213d;font:15px system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center}
-.card{background:#fff;border-radius:18px;padding:26px;max-width:420px;width:92%;text-align:center;border-top:5px solid var(--red);box-shadow:0 8px 30px #0b1b3d14}
+.card{box-sizing:border-box;background:#fff;border-radius:18px;padding:26px;max-width:420px;width:92%;text-align:center;border-top:5px solid var(--red);box-shadow:0 8px 30px #0b1b3d14}
 .ic{font-size:52px}.big{font-size:22px;font-weight:900;margin:8px 0}.mut{color:#5f6b7f;font-size:13px;line-height:1.6}.btn{display:inline-block;margin-top:16px;padding:12px 18px;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none;font-weight:800}
 </style><link rel="stylesheet" href="myriderku-v93-brand.css?v=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script>
 <link rel="stylesheet" href="mrk-fon.css?v=4">
 </head><body>
-<div class="card"><div class="ic" id="ic">⏳</div><div class="big" id="t">Mengesahkan bayaran…</div><div class="mut" id="d">Status disahkan oleh pelayan MYRIDERKU melalui callback Billplz, bukan oleh paparan ini.</div><a class="btn" id="b" href="customer.html">Kembali</a></div>
+<div class="card"><div class="ic" id="ic">⏳</div><div class="big" id="t">Mengesahkan bayaran…</div><div class="mut" id="d">Terima kasih kerana menunggu 🤍 Kami sedang menyemak pengesahan daripada bank.</div><a class="btn" id="b" href="customer.html">Kembali</a></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
@@ -42,7 +42,13 @@
       show('⏳','Mengesahkan bayaran…'); setTimeout(poll,3000);
     }).catch(function(e){ show('⚠️','Tidak dapat menyemak bayaran',(e&&e.message)||''); });
   }
-  firebase.auth().onAuthStateChanged(function(u){ if(u) poll(); else show('🔒','Sila buka semula dari app MYRIDERKU','Sesi log masuk tidak dijumpai pada pelayar ini.'); });
+  firebase.auth().onAuthStateChanged(function(u){ if(u) poll(); else tiadaSesi(); });
+  /* 🔑 Log masuk disimpan berasingan bagi setiap alamat. Selepas membayar, pelanggan yang masih guna alamat lama dibawa SEKALI ke alamat itu untuk melihat status; rekod bayaran tidak disentuh. */
+  function tiadaSesi(){
+    if(/(^|\.)myriderku\.com$/.test(location.hostname)&&!/[?&]sesi=/.test(location.search)){ location.replace('https://riderkb-fe7e1.web.app/bayaran.html'+location.search+'&sesi=lama'); return; }
+    show('🤍','Jom lihat status bayaran anda','Risau selepas membayar? Kami faham. Bayaran disahkan terus antara bank dan MYRIDERKU, walaupun halaman ini ditutup. Buka app dan log masuk untuk melihat statusnya. Jangan bayar dua kali ya.','Buka app & log masuk');
+    if(/^riderkb-fe7e1\./.test(location.hostname)) $('b').href='https://myriderku.com/customer.html';
+  }
 })();
 </script>
 <script src="mrk-lembut.js?v=12" defer></script>
