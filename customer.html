@@ -341,7 +341,7 @@ if('serviceWorker' in navigator){ addEventListener('load',function(){ navigator.
 <script src="map-controls.js?v=91"></script>
 <script src="v81-callables.js?v=189"></script>
 <script src="mrk-wrapped.js?v=3" data-role="customer" defer></script>
-<script src="mrk-fokus.js?v=2"></script><script src="mrk-copy.js?v=10"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=43"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=6"></script><script src="mrk-vidkilat.js?v=11"></script><script src="mrk-kesan.js?v=3" data-role="customer"></script><script src="mrk-ingat.js?v=3"></script><script src="mrk-pek.js?v=4"></script><script src="mrk-sebar.js?v=2"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=20"></script><script src="mrk-hidup.js?v=26"></script>
+<script src="mrk-fokus.js?v=2"></script><script src="mrk-copy.js?v=10"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=43"></script><script src="mrk-gerak.js?v=1"></script><script src="mrk-laci.js?v=6"></script><script src="mrk-vidkilat.js?v=12"></script><script src="mrk-kesan.js?v=3" data-role="customer"></script><script src="mrk-ingat.js?v=3"></script><script src="mrk-pek.js?v=4"></script><script src="mrk-sebar.js?v=2"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=20"></script><script src="mrk-hidup.js?v=26"></script>
 <script src="mrk-loc.js?v=4"></script>
 <script src="customer-home.js?v=4"></script>
 <script>
@@ -714,12 +714,20 @@ function parts(){
 }
 function calc(){ return parts().total }
 const rmx=n=>(+n%1?(+n).toFixed(2):String(+n));
+/* 🗺️ Had jarak Rider (arahan Pengasas; sama seperti HAD dalam functions/lib/geo.js): Motor 30 km, Kereta 60 km. Jangan paparkan harga yang akan ditolak;
+   butang utama membawa pelanggan ke pilihan yang betul: tukar ke Kereta, atau Rider serah di kaunter pos. */
+const HAD_MOTOR=30, HAD_KERETA=60, jauh=()=>S.km==null?'':S.km>HAD_KERETA?'pos':S.km>HAD_MOTOR&&S.vehicle==='Motor'?'kereta':'';
+const JAUH_AY={ pos:['Jauhnya kiriman ini 🤍 Rider boleh ambil barang anda dan serahkan di kaunter pos berdekatan.','Tempat ini terlalu jauh untuk seorang Rider 🤍 Biar Rider ambil di tempat anda dan serahkan di kaunter pos.'],
+  kereta:['Jauh juga perjalanan ini 🤍 Motor membawa sehingga 30 km sahaja, supaya Rider selamat di jalan. Kereta lebih sesuai.','Untuk jarak lebih 30 km, kami utamakan keselamatan Rider 🤍 Pilih Kereta supaya barang sampai dengan selesa.'] };
+let jauhAyat='', jauhJ='';
 function price(){
-  const p=parts();
-  $('#priceTxt').textContent=S.km==null?'—':'RM '+p.total.toFixed(2);
+  const p=parts(), J=jauh(), nx=$('#next');
+  if(J!==jauhJ){ jauhJ=J; jauhAyat=J?(window.MRKLembut?MRKLembut.pick('jauh'+J,JAUH_AY[J]):JAUH_AY[J][0]):'' }
+  if(S.step===0&&!postSend){ if(J){ nx.textContent=J==='pos'?'📦 Serah di kaunter pos ›':'🚗 Tukar ke Kereta ›'; nx.dataset.jauh='1' } else if(nx.dataset.jauh){ delete nx.dataset.jauh; nx.textContent='Seterusnya ›' } }
+  $('#priceTxt').textContent=S.km==null||J?'—':'RM '+p.total.toFixed(2);
   $('#kmTxt').textContent = S.km==null?'Jarak belum dikira':'Jarak: '+S.km.toFixed(1)+' KM'+etaTxt();
-  $('#brkTxt').textContent = S.km==null?'Pilih lokasi ambil dan hantar untuk mengira tambang':'Asas RM'+rmx(p.base)+(p.extra?' + jarak RM'+rmx(p.extra):'')+(p.car?' + kereta RM'+rmx(p.car):'')+(p.rain?' + hujan RM'+rmx(p.rain):'');
-  $('#fsInfo').textContent = S.km==null?'Menunggu pengiraan laluan':(S.km.toFixed(1)+' KM'+etaTxt()+'  ·  RM '+p.total.toFixed(2)+(S.est?' (anggaran)':''));
+  $('#brkTxt').textContent = J?jauhAyat:S.km==null?'Pilih lokasi ambil dan hantar untuk mengira tambang':'Asas RM'+rmx(p.base)+(p.extra?' + jarak RM'+rmx(p.extra):'')+(p.car?' + kereta RM'+rmx(p.car):'')+(p.rain?' + hujan RM'+rmx(p.rain):'');
+  $('#fsInfo').textContent = S.km==null?'Menunggu pengiraan laluan':(J?S.km.toFixed(1)+' KM · terlalu jauh untuk '+(J==='pos'?'Rider':'Motor'):S.km.toFixed(1)+' KM'+etaTxt()+'  ·  RM '+p.total.toFixed(2)+(S.est?' (anggaran)':''));
 }
 /* 🌧️ Caj hujan hanya jika hujan JELAS (kelulusan Pengasas 2 Jan 2027): ≥0.5 mm dalam 15 minit, atau ribut petir dengan hujan. Renyai / hujan sudah berhenti = tiada caj.
    Peraturan sama: functions/tempahjadual.js. */
@@ -767,9 +775,10 @@ function show(n){
   secs.forEach((x,i)=>x.classList.toggle('on',i===n));
   stEls.forEach((x,i)=>{x.classList.toggle('on',i===n);x.classList.toggle('done',i<n);x.querySelector('i').textContent=i<n?'✓':i+1});
   $('#back').style.display=n?'block':'none';
-  const nx=$('#next'); nx.disabled=false; nx.classList.remove('pulse'); nx.textContent=['Seterusnya ›','Semak tempahan ›','🛵 Cari Rider Sekarang'][n]; nx.classList.toggle('wa',n===LAST);
+  const nx=$('#next'); nx.disabled=false; nx.classList.remove('pulse'); delete nx.dataset.jauh; nx.textContent=['Seterusnya ›','Semak tempahan ›','🛵 Cari Rider Sekarang'][n]; nx.classList.toggle('wa',n===LAST);
   $('#err').textContent=''; $('#reas').textContent=n===LAST?'Lepas ni anda boleh jejak rider secara live 📍':'';
   if(n===0) setTimeout(()=>{ map.invalidateSize(); if(S.pick&&S.drop) fit() },60);
+  if(n===0) price();
   if(n===LAST) summary();
   try{ payLbl(); }catch(_){}
   scrollTo({top:0,behavior:'smooth'});
@@ -799,6 +808,8 @@ function valid(){
 $('#next').onclick=async()=>{
   if(geoBusy){ const nx=$('#next'); nx.disabled=true; try{ await geoBusy }catch(_){} geoBusy=null; nx.disabled=false }
   if(postSend){ if(postSend==='new') location.reload(); else location.href=postSend; return }
+  if(S.step===0&&jauh()==='kereta'){ const k=document.querySelector('.opt[data-v="Kereta"]'); if(k) k.click(); return }
+  if(S.step===0&&jauh()==='pos'){ location.href='customer.html?pos=1&minta=1'+(S.pick?'&pk='+S.pick.map(x=>(+x).toFixed(6)).join(',')+'&pa='+encodeURIComponent($('#pick').value.slice(0,200)):''); return }   // 📦 terlalu jauh: Rider ke kaunter pos
   const e=valid(); if(e){$('#err').textContent=e;return}
   if(S.step===1){try{localStorage.setItem('rkb',JSON.stringify({n:$('#name').value,p:$('#phone').value}))}catch(_){}}
   if(S.step<LAST) show(S.step+1); else send();
@@ -1328,7 +1339,7 @@ show(0); price(); autoDetect();
 try{ const last=localStorage.getItem('rkb-last');
   if(last&&RKB.ok) RKB.db.ref('orders/'+last+'/status').once('value').then(v=>{const st=v.val(); if(st&&st!=='selesai'&&st!=='batal') $('#install').insertAdjacentHTML('beforebegin',`<a href="customer-track.html?id=${last}" style="display:block;margin:14px 18px 0;background:#0b2a4a;border:1px solid #3b82f6;border-radius:16px;padding:12px 14px;color:#93c5fd;font-weight:800;text-decoration:none;text-align:center">📡 Order aktif anda: ${st} · tekan untuk jejak</a>`)}).catch(()=>{}) }catch(_){}
 </script>
-<script src="mrk-tempah.js?v=3"></script><script src="mrk-minta-rider.js?v=3"></script>
+<script src="mrk-tempah.js?v=4"></script><script src="mrk-minta-rider.js?v=3"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=81"></script>
 <style>

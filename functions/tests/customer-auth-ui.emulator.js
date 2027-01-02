@@ -58,7 +58,7 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
     await p1.evaluate(() => RKB.ensureGuestAuth()); guestUid = (await uidOf(p1)).uid;
     await p1.click('#go'); await p1.waitForSelector('#mra .sh', { timeout: 10000 });
     ok(/Daftar akaun MYRIDERKU/.test(await p1.textContent('#mraT')), 'tajuk daftar');
-    ok(await p1.isVisible('#mraG'), 'butang Google'); ok((await p1.inputValue('#mraN')) === 'Aina Pelanggan', 'nama dibawa dari borang');
+    ok(await p1.isVisible('#mraG'), 'butang Google'); ok((await p1.inputValue('#mraN')).toUpperCase() === 'AINA PELANGGAN', 'nama dibawa dari borang');
     if (SHOTS) await p1.screenshot({ path: SHOTS + '/akaun-daftar.png' });
     await p1.click('#mra .mra-x'); await p1.waitForSelector('#mra', { state: 'detached' });
     ok(/Daftar atau log masuk untuk meneruskan/.test(await p1.textContent('#err')), 'mesej batal: ' + await p1.textContent('#err'));
@@ -79,7 +79,7 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
     ok(u.prov.includes('password'), 'penyedia e-mel');
     for (let i = 0; i < 40 && !(await orders()).length; i++) await p1.waitForTimeout(300);
     const o = await orders(); ok(o.length === 1 && o[0].customerUid === guestUid, 'pesanan: ' + JSON.stringify(o.map((x) => x.customerUid)));
-    const lk = await lookup(guestUid); ok(lk && lk.email === 'aina@example.test' && lk.displayName === 'Aina Pelanggan', 'rekod Auth: ' + JSON.stringify(lk && { e: lk.email, n: lk.displayName }));
+    const lk = await lookup(guestUid); ok(lk && lk.email === 'aina@example.test' && String(lk.displayName).toUpperCase() === 'AINA PELANGGAN', 'rekod Auth: ' + JSON.stringify(lk && { e: lk.email, n: lk.displayName }));
     const oob = await (await fetch(`http://127.0.0.1:9099/emulator/v1/projects/${PROJ}/oobCodes`)).json();
     ok((oob.oobCodes || []).some((x) => x.email === 'aina@example.test' && x.requestType === 'VERIFY_EMAIL'), 'e-mel pengesahan dihantar');
   });

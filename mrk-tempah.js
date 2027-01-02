@@ -59,7 +59,7 @@
   function tahan(w, ll, seret) {   // true = jangan gerakkan pin
     if (!dalam(ll)) { kata(['Tempat itu di luar Malaysia 🤍 Pin kekal di tempat asal.', 'Tertekan jauh ya? Tidak apa 🤍 Pin tidak berubah.']); return true; }
     if (map.getZoom() < 13) { kata(['Peta masih jauh. Kami dekatkan dahulu, kemudian ' + (seret ? 'seret' : 'tekan') + ' sekali lagi 🤍', 'Dekat sikit supaya tepat 🤍 ' + (seret ? 'Seret' : 'Tekan') + ' sekali lagi di tempatnya.']); map.setView(ll, map.getZoom() < 9 ? 11 : 15); return true; }
-    var o = S[w === 'pick' ? 'drop' : 'pick']; if (o && map.distance(o, ll) > 250e3) { kata(['Kedua-dua tempat terlalu jauh, melebihi 250 km 🤍 Pilih yang lebih dekat ya.']); return true; }
+    var o = S[w === 'pick' ? 'drop' : 'pick']; if (o && map.distance(o, ll) > 250e3) { kata(['Dua tempat ini terlalu jauh antara satu sama lain 🤍 Pilih yang lebih dekat ya.']); return true; }
     lama = S[w] ? { w: w, ll: S[w], t: $('#' + w).value } : null; setTimeout(udSemak, 0); return false;
   }
   function udSemak() { UD.hidden = !(peta && lama); UD.style.bottom = ($('.fsbar').offsetHeight + 32) + 'px'; }

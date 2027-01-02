@@ -149,8 +149,9 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || !addr) throw new HttpsError('invalid-argument', 'Lokasi penghantaran tidak sah.');
       if (!(km > 0 && km <= 60)) throw new HttpsError('invalid-argument', 'Jarak penghantaran tidak sah.');
       const kv = GEO.kmSah(km, shop, { lat, lng }); km = kv.km; if (kv.laras) kmLaras = kv.laras;   // anti-manipulasi: jarak ≥ garis lurus kedai→pelanggan
-      if (km > 60) throw new HttpsError('invalid-argument', 'Jarak penghantaran tidak sah.');
-      if (deps.feat && await deps.feat.isOn('semakJarak')) await GEO.semakJalan({ km, a: shop, b: { lat, lng }, vehicle: bo ? bo.vehicle : 'Motor', upah: fin.deliveryFare, maks: 60, HttpsError });   // 🛣️ jarak jalan disahkan server
+      const kend = bo ? bo.vehicle : 'Motor', hadK = GEO.HAD[kend];
+      if (km > hadK) throw new HttpsError('invalid-argument', 'Kedai ini lebih ' + hadK + ' km dari lokasi anda, terlalu jauh untuk Rider 🤍 Pilih Ambil Sendiri, atau Pos jika kedai menyediakannya.');
+      if (deps.feat && await deps.feat.isOn('semakJarak')) await GEO.semakJalan({ km, a: shop, b: { lat, lng }, vehicle: bo ? bo.vehicle : 'Motor', upah: fin.deliveryFare, maks: hadK, HttpsError });   // 🛣️ jarak jalan disahkan server
       fee = fin.deliveryFare(km, bo ? bo.vehicle : 'Motor');   // borong: produk besar → tambang Kereta sedia ada
       if (tag && Math.abs(Number(tag[1]) - fee) > 0.011) throw new HttpsError('failed-precondition', 'Upah penghantaran telah berubah. Sila semak semula.');
       if (nRiders > 1) fee = r2(fee * nRiders);   // 🍱 pukal besar: setiap rider = satu penghantaran penuh (upah & formula biasa)

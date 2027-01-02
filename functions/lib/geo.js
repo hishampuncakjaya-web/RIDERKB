@@ -11,6 +11,9 @@ function kmSah(clientKm, a, b) {
   const lurus = Math.ceil(lurusKm(a, b) * 10) / 10, c = Math.round(Number(clientKm) * 10) / 10;
   return lurus > c ? { km: lurus, laras: { klien: c, lurus } } : { km: c, laras: null };
 }
+/** Had jarak satu perjalanan (arahan Pengasas 2 Jan 2027): Rider tidak membawa terlalu jauh. Sama dengan HAD_MOTOR / HAD_KERETA dalam app. */
+const HAD = { Motor: 30, Kereta: 60 };
+const ayatJauh = (v) => (v === 'Motor' ? 'Motor membawa sehingga ' + HAD.Motor + ' km sahaja supaya Rider selamat di jalan 🤍 Pilih Kereta atau tempat yang lebih dekat.' : 'Perjalanan ini terlalu jauh untuk seorang Rider (had ' + HAD.Kereta + ' km) 🤍 Rider boleh ambil barang anda dan serahkan di kaunter pos berdekatan.');
 /* 🛣️ Semakan jarak jalan (suis semakJarak): server tanya laluan sendiri daripada peta percuma yang sama dengan app. */
 const HOS = ['https://router.project-osrm.org/route/v1/driving/', 'https://routing.openstreetmap.de/routed-car/route/v1/driving/'];
 const net = { fetch: null };   // ujian sahaja: gantikan fetch
@@ -32,9 +35,10 @@ async function jalanKm(a, b) {
  *  pelanggan lihat angka baharu dan sahkan sendiri. Peta tidak menjawab → cara lama kekal (pulang tanpa ralat). */
 async function semakJalan({ km, a, b, vehicle, upah, maks, HttpsError }) {
   const jalan = await jalanKm(a, b);
-  if (!jalan || jalan > (maks || 250) || jalan <= km) return;
+  if (!jalan || jalan <= km) return;
+  if (jalan > (maks || 250)) throw new HttpsError('failed-precondition', 'Jarak jalan sebenar ialah ' + jalan.toFixed(1) + ' km. ' + ayatJauh(vehicle));   // dahulu dilepaskan tanpa semakan
   const baru = upah(jalan, vehicle);
   if (baru - upah(km, vehicle) <= 0.5) return;
   throw new HttpsError('failed-precondition', 'Bukan salah anda 🤍 Jarak jalan sebenar ialah ' + jalan.toFixed(1) + ' km, jadi upah rider RM' + baru.toFixed(2) + '. Sila semak semula sebelum menghantar.', { kmBaru: jalan, upah: baru });
 }
-module.exports = { lurusKm, kmSah, jalanKm, semakJalan, net };
+module.exports = { HAD, ayatJauh, lurusKm, kmSah, jalanKm, semakJalan, net };

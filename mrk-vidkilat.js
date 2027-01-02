@@ -72,7 +72,7 @@
           x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 40; x.shadowOffsetY = 18; x.fillStyle = '#000'; x.beginPath(); x.roundRect ? x.roundRect(cx, cy, w, h, 28) : x.rect(cx, cy, w, h); x.fill(); x.restore(); x.save(); x.beginPath(); x.roundRect ? x.roundRect(cx, cy, w, h, 28) : x.rect(cx, cy, w, h); x.clip(); x.drawImage(im, cx, cy, w, h); x.restore(); }
         else cover(im, z * pb, dx, dy); };
       var TRN = ['fade', 'push', 'zoom', 'flash'];
-      var SC = o.scenes && (o.scenes.length === 3 || o.scenes.length === 5) ? o.scenes : null, NS = SC ? SC.length : 3, TAG = NS === 5 ? ['', 'MASALAH', 'BAYANGKAN', 'KITA SAMA', 'PENYELESAIAN'] : ['', 'MASALAH', 'PENYELESAIAN'];
+      var SC = o.scenes && (o.scenes.length >= 3 && o.scenes.length <= 5) ? o.scenes : null, NS = SC ? SC.length : 3, TAG = NS === 5 ? ['', 'MASALAH', 'BAYANGKAN', 'KITA SAMA', 'PENYELESAIAN'] : NS === 4 ? ['', '', '', ''] : ['', 'MASALAH', 'PENYELESAIAN'];   // 4 = drama (satu ayat bagi setiap gambar)
       var ctaT = SC ? Math.max(2, T * .25) : Math.max(1.6, Math.min(3, T * .3)), bodyT = T - ctaT, seg = bodyT / n;
       var frame = function (t) {
         // latar: gambar (Ken Burns + resap silang) atau gradien jenama
@@ -141,15 +141,16 @@
   function open(o0) {
     o0 = o0 || {}; var role = DEF[o0.role] ? o0.role : 'customer', df = DEF[role];
     if (!d.getElementById('vkCss')) { var s = d.createElement('style'); s.id = 'vkCss'; s.textContent = CSS; d.head.appendChild(s); }
-    var st = { imgs: [], ar: '916', dur: 10, url: o0.url || null, mode: o0.mode || (o0.skrip || g.MRKSkrip ? 'babak' : 'ringkas'), mood: 'ceria' }, blobUrl = null;
+    var st = { imgs: [], ar: '916', dur: 10, url: o0.url || null, mode: o0.mode || (o0.skrip || g.MRKSkrip ? 'babak' : 'ringkas'), mood: 'ceria' }, blobUrl = null, drama = o0.cerita || null; if (drama) { st.mode = 'drama'; st.dur = 20; st.imgs = (o0.imgs || []).slice(0, 4); }
     var ov = d.createElement('div'); ov.className = 'vk-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = '<div class="vk-s"><div class="vk-h"><b>🎞️ Video Kilat</b><button type="button" class="vk-x" aria-label="Tutup">✕</button></div>'
       + '<p class="vk-p">Siap dalam beberapa saat — terus kongsi ke WhatsApp Status, TikTok atau Reels. Percuma, dijana dalam telefon anda.</p>'
       + '<label class="vk-l">1. Gambar (pilihan, sehingga 5)</label><div class="vk-ph" id="vkPh"></div><input type="file" id="vkF" accept="image/*" multiple hidden>'
       + '<label class="vk-l">2. Format</label><div class="vk-ch" id="vkAr"><button type="button" data-v="916" class="on">📱 9:16 Status/Reels</button><button type="button" data-v="169">🖥️ 16:9 Facebook</button></div>'
+      + (drama ? '<div id="vkDr"><label class="vk-l">💬 Ayat setiap babak (boleh diubah)</label>' + [0, 1, 2, 3].map(function (i) { return '<input class="vk-in" id="vkD' + i + '" maxlength="90" style="margin-bottom:6px" aria-label="Ayat babak ' + (i + 1) + '" placeholder="Babak ' + (i + 1) + ' (boleh kosong)" value="' + esc(drama[i] || '') + '">'; }).join('') + '</div>' : '')
       + '<label class="vk-l">3. Durasi</label><div class="vk-ch" id="vkDu"><button type="button" data-v="5">5s</button><button type="button" data-v="8">8s</button><button type="button" data-v="10" class="on">10s</button><button type="button" data-v="15">15s</button><button type="button" data-v="20">20s</button></div>'
       + '<label class="vk-l">4. Muzik latar (percuma)</label><div class="vk-ch" id="vkMu"><button type="button" data-v="">🔇 Tiada</button><button type="button" data-v="ceria" class="on">😄 Ceria</button><button type="button" data-v="santai">🌙 Santai</button><button type="button" data-v="bertenaga">⚡ Bertenaga</button></div>'
-      + '<label class="vk-l">5. Jenis video</label><div class="vk-ch" id="vkMo"><button type="button" data-v="babak"' + (st.mode === 'babak' ? ' class="on"' : '') + '>🎬 4 Babak</button><button type="button" data-v="cerita"' + (st.mode === 'cerita' ? ' class="on"' : '') + '>💬 6 Babak (cerita)</button><button type="button" data-v="ringkas"' + (st.mode === 'ringkas' ? ' class="on"' : '') + '>✨ Ringkas</button></div>'
+      + '<label class="vk-l"' + (drama ? ' hidden' : '') + '>5. Jenis video</label><div class="vk-ch" id="vkMo"><button type="button" data-v="babak"' + (st.mode === 'babak' ? ' class="on"' : '') + '>🎬 4 Babak</button><button type="button" data-v="cerita"' + (st.mode === 'cerita' ? ' class="on"' : '') + '>💬 6 Babak (cerita)</button><button type="button" data-v="ringkas"' + (st.mode === 'ringkas' ? ' class="on"' : '') + '>✨ Ringkas</button></div>'
       + '<div id="vkBb"><label class="vk-l" for="vkH">🎣 Hook</label><input class="vk-in" id="vkH" maxlength="80"><label class="vk-l" for="vkMs">😩 Masalah</label><input class="vk-in" id="vkMs" maxlength="90"><div id="vkCr"><label class="vk-l" for="vkAg">😣 Bayangkan (Agitate)</label><input class="vk-in" id="vkAg" maxlength="90"><label class="vk-l" for="vkRl">🤝 Kita sama (Relatable)</label><input class="vk-in" id="vkRl" maxlength="90"></div><label class="vk-l" for="vkPy">✅ Penyelesaian</label><input class="vk-in" id="vkPy" maxlength="110"><label class="vk-l" for="vkC">👉 CTA</label><input class="vk-in" id="vkC" maxlength="70">'
       + (g.MRKSkrip ? '<button type="button" class="vk-x" id="vkRn" style="width:auto;padding:0 14px;margin-top:8px;font-weight:800;font-size:13.5px">🎲 Skrip lain (auto)</button>' : '') + '</div>'
       + '<div id="vkRk"><label class="vk-l" for="vkT">Tajuk</label><input class="vk-in" id="vkT" maxlength="60">'
@@ -162,10 +163,10 @@
     var KAT = { rider: 'rider', vendor: 'makanan', customer: 'app' };
     var fill = function (sk) { if (!sk) return; $('vkH').value = sk.hook || ''; $('vkMs').value = sk.masalah || ''; $('vkPy').value = sk.sol || ''; $('vkC').value = sk.cta || ''; $('vkAg').value = sk.agit || ''; $('vkRl').value = sk.rel || ''; };
     var auto = function () { if (g.MRKSkrip) fill(g.MRKSkrip.build({ kat: o0.kat || KAT[role], nama: o0.nama || '', lang: o0.lang }).s); };
-    if (o0.skrip) fill(o0.skrip); else auto();
+    if (o0.skrip) fill(o0.skrip); else auto(); if (drama) { $('vkC').value = o0.cta || 'Cari kami di MYRIDERKU ya!'; $('vkMo').style.display = 'none'; [].forEach.call($('vkDu').children, function (c) { c.classList.toggle('on', c.getAttribute('data-v') === '20'); }); }
     if ($('vkRn')) $('vkRn').onclick = auto;
     var modeUi = function () { var bb = st.mode !== 'ringkas'; $('vkBb').style.display = bb ? '' : 'none'; $('vkRk').style.display = bb ? 'none' : ''; $('vkCr').style.display = st.mode === 'cerita' ? '' : 'none'; };
-    modeUi();
+    modeUi(); if (drama) $('vkBb').style.display = $('vkRk').style.display = 'none';
     var drawPh = function () { var h = ''; for (var i = 0; i < 5; i++) { var im = st.imgs[i]; h += im ? '<div class="on" data-i="' + i + '" style="background-image:url(' + im.u + ')"><i>✕</i></div>' : '<div data-add="1">' + (i === st.imgs.length ? '＋' : '') + '</div>'; } $('vkPh').innerHTML = h; };
     drawPh();
     if (o0.imgUrl) { var im0 = new Image(); im0.crossOrigin = 'anonymous'; im0.onload = function () { st.imgs.unshift({ im: im0, u: o0.imgUrl }); drawPh(); }; im0.src = o0.imgUrl; }   // gambar produk dipilih (Cloudinary, CORS)
@@ -180,8 +181,8 @@
     $('vkGo').onclick = function () {
       var b = this; b.disabled = true; $('vkOut').innerHTML = ''; msg('Menyediakan…');
       var AC = g.AudioContext || g.webkitAudioContext, ac = null; if (st.mood && AC) { try { ac = new AC(); if (ac.resume) ac.resume(); } catch (e) { ac = null; } }   // dicipta semasa ketikan (syarat pelayar untuk bunyi)
-      var bb = st.mode !== 'ringkas', cr = st.mode === 'cerita', sc = !bb ? null : cr ? [$('vkH').value.trim(), $('vkMs').value.trim(), $('vkAg').value.trim(), $('vkRl').value.trim(), $('vkPy').value.trim()] : [$('vkH').value.trim(), $('vkMs').value.trim(), $('vkPy').value.trim()];
-      if (bb && sc.some(function (v) { return !v; })) { b.disabled = false; try { ac && ac.close(); } catch (e) {} return msg('Lengkapkan semua babak (atau tekan 🎲 Skrip lain).'); }
+      var bb = st.mode !== 'ringkas', cr = st.mode === 'cerita', sc = !bb ? null : drama ? [0, 1, 2, 3].map(function (i) { return $('vkD' + i).value.trim(); }) : cr ? [$('vkH').value.trim(), $('vkMs').value.trim(), $('vkAg').value.trim(), $('vkRl').value.trim(), $('vkPy').value.trim()] : [$('vkH').value.trim(), $('vkMs').value.trim(), $('vkPy').value.trim()];
+      if (bb && !drama && sc.some(function (v) { return !v; })) { b.disabled = false; try { ac && ac.close(); } catch (e) {} return msg('Lengkapkan semua babak (atau tekan 🎲 Skrip lain).'); }
       var dur = cr && st.dur < 15 ? 20 : bb && st.dur < 8 ? 8 : st.dur;   // 6 babak perlu ≥15s supaya sempat dibaca
       var r0url = null;
       var logoP = new Promise(function (ok) { var li = new Image(); li.onload = function () { ok(li); }; li.onerror = function () { ok(null); }; li.src = '/myriderku-logo-w.png'; });

@@ -704,7 +704,7 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const text=(v,n)=>String(v==null?"":v).trim().slice(0,n);
   const point=p=>{const lat=Number(p&&p.lat),lng=Number(p&&p.lng);if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180)throw new HttpsError("invalid-argument","Lokasi tidak sah.");return{lat,lng,addr:text(p.addr,200)};};
   const phone=text(ci.phone,20),km=Number(src.km),vehicle=text(src.vehicle,20),service=text(src.service,40),pay=text(src.pay,20);
-  if(!phone||!Number.isFinite(km)||km<=0||km>250||!["Motor","Kereta"].includes(vehicle)||!["cash","online"].includes(pay)||!service)throw new HttpsError("invalid-argument","Maklumat tempahan tidak lengkap atau tidak sah.");
+  if(!phone||!Number.isFinite(km)||km<=0||!["Motor","Kereta"].includes(vehicle)||!["cash","online"].includes(pay)||!service)throw new HttpsError("invalid-argument","Maklumat tempahan tidak lengkap atau tidak sah.");
   const verifiedSnap = await db.ref("customers/" + uid).once("value");
   const customer = verifiedSnap.val() || {};
   if (customer.status === "blocked") throw new HttpsError("permission-denied", "Akaun Customer disekat oleh Pasukan MYRIDERKU.");
@@ -718,9 +718,9 @@ exports.createCustomerOrder = onCall({ region: REGION }, async (req) => {
   const pc=await hantar.api.forOrder(src,vehicle,service);   // 📦 Hantar Barang & Dokumen (null bila suis MATI / servis lain)
   const tb=await tolong.forOrder(src,service,pay,uid);   // 🛍️ Tolong Belikan (null bila suis MATI / servis lain): had belanja = itemEst
   const itemEst=tb?tb.itemEst:(pay==="cash"?money(src.itemEst||0):0),rain=!jd&&src.rain===true;   // berjadual: caj hujan disemak semasa pengaktifan
-  const kv=require("./lib/geo").kmSah(km,pick,drop),kmF=kv.km;   // anti-manipulasi: jarak tambang ≥ garis lurus ambil→hantar (klien tidak boleh pendekkan)
-  if(kmF>250)throw new HttpsError("invalid-argument","Jarak terlalu jauh.");
-  if(await feat.isOn("semakJarak"))await require("./lib/geo").semakJalan({km:kmF,a:pick,b:drop,vehicle,upah:fin.deliveryFare,maks:250,HttpsError});   // 🛣️ jarak jalan disahkan server
+  const{HAD,ayatJauh}=require("./lib/geo"),kv=require("./lib/geo").kmSah(km,pick,drop),kmF=kv.km;   // anti-manipulasi: jarak tambang ≥ garis lurus ambil→hantar (klien tidak boleh pendekkan)
+  if(kmF>HAD[vehicle])throw new HttpsError("invalid-argument",ayatJauh(vehicle));   // Motor 30 km, Kereta 60 km
+  if(await feat.isOn("semakJarak"))await require("./lib/geo").semakJalan({km:kmF,a:pick,b:drop,vehicle,upah:fin.deliveryFare,maks:HAD[vehicle],HttpsError});   // 🛣️ jarak jalan disahkan server
   const fare=fin.deliveryFare(kmF,vehicle),rainFee=rain?2:0;
   const price=Math.round((fare+rainFee)*100)/100;                        // jumlah dibayar Customer (tanpa tip) — sama seperti LIVE
   const fcfg=(await db.ref("settings/finance").once("value")).val()||{};
