@@ -196,7 +196,7 @@ module.exports = (db, deps) => {
     };
     const mv = (await val('settings/waBot/mode')), mode = mv === 'dengar' || mv === 'lokasi' ? mv : 'balas'   /* lalai AUTO; 'lokasi' = bot urus mesej LOKASI sahaja (AMBIL → minta HANTAR → pautan); semua teks oleh Meta AI; 'dengar' = rekod sahaja */, reply = async (txt, loc, btn) => {   // kegagalan hantar direkod pada entri Peti Masuk supaya admin nampak sebabnya
       if (!(mode === 'balas' || (mode === 'lokasi' && loc))) return null;
-      const id = s && (s.q || s.tq), r = await send(waId, (await kedaiW(lk(txt))).split('customer.html?src=wa').join('customer.html?src=wa' + (id ? '&w=' + id : '')).replace(/(customer\.html\?src=wa&w=[\w-]+)(&src=wa)?/g, '$1'), btn);   // w = status pesanan dihantar semula ke WhatsApp ini
+      const id = s && (s.q || s.tq), r = await send(waId, await tiket((await kedaiW(lk(txt))).split('customer.html?src=wa').join('customer.html?src=wa' + (id ? '&w=' + id : '')).replace(/(customer\.html\?src=wa&w=[\w-]+)(&src=wa)?/g, '$1'), waId, sid, name, btn ? 1024 : 4000), btn);   // w = status pesanan dihantar semula ke WhatsApp ini
       if (!r.ok && id) await db.ref('wa/q/' + id).update({ err: r.why || ('http ' + r.status) }).catch(() => {});
       return r;
     };
@@ -225,7 +225,7 @@ module.exports = (db, deps) => {
       else { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, pk: s.pk, dk: L, n: '', at: t, st: 'baru' }); s.q = q.key; }
       await ref.set(s); await db.ref('wa/u/' + sid).set({ pk: s.pk, dk: L, at: t });   // laluan terakhir (untuk ULANG)
       if (mode !== 'dengar') {   // AUTO / LOKASI: terus hantar pautan tempahan siap (tiada harga dalam mesej; caj dipaparkan dalam app sebelum customer sahkan)
-        const qv = Object.assign({ id: s.q }, (await val('wa/q/' + s.q)) || {}), r = await send(waId, '✔ Lokasi AMBIL & HANTAR diterima.\n' + SU('siap', 'Selepas disahkan, rider dicari secara automatik & BOSS boleh jejak secara langsung 🛵', 'Tekan pautan ini, isi barang, semak caj & tekan Sahkan:\n👉 ' + linkOf(qv, base)));
+        const qv = Object.assign({ id: s.q }, (await val('wa/q/' + s.q)) || {}), r = await send(waId, await tiket('✔ Lokasi AMBIL & HANTAR diterima.\n' + SU('siap', 'Selepas disahkan, rider dicari secara automatik & BOSS boleh jejak secara langsung 🛵', 'Tekan pautan ini, isi barang, semak caj & tekan Sahkan:\n👉 ' + linkOf(qv, base)), waId, sid, name));
         await db.ref('wa/q/' + s.q).update(r.ok ? { st: 'dihantar', sentAt: t, auto: true, err: null } : { err: r.why || ('http ' + r.status) });
         return 'dk-auto';
       }
@@ -333,6 +333,13 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
         const r = await reply(SU('ulang', 'Laluan sama seperti tempahan lepas:\n📍 AMBIL: ' + clean(u.pk.a || 'lokasi ambil', 80) + '\n🏁 HANTAR: ' + clean(u.dk.a || 'lokasi hantar', 80), 'Tekan pautan, tulis barang, semak caj & Sahkan:\n👉 ' + linkOf(Object.assign({ id: q.key }, u), base)), true);
         await q.update(r && r.ok ? { st: 'dihantar', sentAt: t, auto: true } : { err: (r && r.why) || 'gagal' });
         return 'ulang';
+      }
+      /* PAUTAN: pautan baharu dengan tiket baharu (Masuk Sekali Tekan) */
+      if (/^\s*pautan( baharu| baru)?[\s.!]*$/i.test(raw) && feat && await feat.isOn('masukWa')) {
+        const qv = s.q ? await val('wa/q/' + s.q) : null, siap = !!(qv && qv.pk && qv.dk);
+        if (!s.q && !s.tq) { const q = db.ref('wa/q').push(); await q.set({ sid, phone: waId, name, n: 'PAUTAN', at: t, st: 'baru', teks: true }); s = Object.assign(s, { at: t, tq: q.key }); await ref.set(s); }
+        await reply('Ini pautan baharu untuk BOSS 🤍\n👉 ' + (siap ? linkOf(Object.assign({ id: s.q }, qv), base) : base + 'customer.html?src=wa') + '\nSemak caj, kemudian tekan Sahkan.', true);
+        return 'pautan-baharu';
       }
       const mn = /^\s*menu\s+(.{2,60})$/i.exec(raw.trim());
       if (isPlus && mn) {
@@ -457,6 +464,7 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
     if ((await val('settings/waBot/mode')) !== 'dengar') await send(no, SU('penting', 'Mesej BOSS sudah kami terima, dan Admin akan membalas di sini secepat mungkin 🙏', 'Nak terus menempah? Buka app 👉 ' + base + 'customer.html?src=wa'));
     await beritahu('⚠️ Bot WhatsApp menghadapi ralat', 'Mesej pelanggan perlu dijawab sendiri: "' + n.slice(0, 200) + '". Buka Peti Masuk WhatsApp di Admin.');
   }
+  const tiket = (txt, no, sid, nama, had) => (deps.masuk ? deps.masuk(txt, no, sid, nama, had) : Promise.resolve(txt));   // 🔑 Masuk Sekali Tekan (masukwa.js)
   const kunciMid = (m) => crypto.createHash('sha256').update(String(m)).digest('hex').slice(0, 32);
   /** ✓ dihantar / ✓✓ sampai / ✓✓ dibaca / gagal: hanya untuk balasan Admin yang direkod dalam Peti Masuk. */
   async function statusMesej(x) {
@@ -522,7 +530,7 @@ if (ho) return aduan(body, { sebab: 'Mesej waktu rehat' });
     const q = id && await val('wa/q/' + id); if (!q) throw new HttpsError('not-found', 'Tiada.');
     if (op === 'pautan') {
       const link = linkOf(Object.assign({ id }, q), await tapak(q.sid)), txt = SU('siap', 'Tempahan BOSS sudah kami sediakan. Selepas disahkan, BOSS boleh jejak rider secara langsung 🛵', 'Tekan pautan ini, semak & tekan Sahkan (caj dipaparkan sebelum BOSS sahkan' + (q.pay === 'online' ? '; pilih Bayar Online di skrin bayaran' : '') + '):\n👉 ' + link);
-      const r = await send(q.phone, txt); if (r.ok && q.pk && q.dk) await db.ref('wa/u/' + q.sid).set({ pk: q.pk, dk: q.dk, at: nowF() }); await db.ref('wa/q/' + id).update({ st: r.ok ? 'dihantar' : q.st, sentAt: r.ok ? nowF() : null, err: r.ok ? null : (r.why || ('http ' + r.status)) });
+      const r = await send(q.phone, await tiket(txt, q.phone, q.sid, q.name)); if (r.ok && q.pk && q.dk) await db.ref('wa/u/' + q.sid).set({ pk: q.pk, dk: q.dk, at: nowF() }); await db.ref('wa/q/' + id).update({ st: r.ok ? 'dihantar' : q.st, sentAt: r.ok ? nowF() : null, err: r.ok ? null : (r.why || ('http ' + r.status)) });
       return { ok: r.ok, link, why: r.ok ? null : (r.why || 'Meta menolak (semak token / tetingkap 24 jam)') };
     }
     if (op === 'balas') {   // 💬 Admin balas dari nombor rasmi MYRIDERKU (Cloud API), direkod pada entri

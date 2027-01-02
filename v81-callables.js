@@ -84,6 +84,7 @@
     jemputDekat:['jemputDekat',function(op,d){var o=d||{};o.op=op;return o}],
     tongSampah:['tongSampah',function(op,d){return Object.assign({op:op},d||{})}],
     sahNombor:['sahNombor',function(op,phone){return phone?{op:op,phone:phone}:{op:op}}],
+    masukWa:['masukWa',function(op,t){return {op:op,t:t}}],
     waSambung:['waSambung',function(orderId,w,v){return v?{orderId:orderId,w:w,v:v}:{orderId:orderId,w:w}}],
     peringatan:['peringatan',function(op,d){var o=d||{};o.op=op;return o}],
     dutaTerimaKasih:['dutaTerimaKasih',function(op,d){var o=d||{};o.op=op;return o}],

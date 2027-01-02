@@ -15,7 +15,7 @@
 
   function isMember(u) { return !!(u && !u.isAnonymous); }
   function providers(u) { return u && u.providerData ? u.providerData.map(function (p) { return p && p.providerId; }).filter(Boolean) : []; }
-  function providerLabel(u) { var p = providers(u); return p.indexOf('google.com') >= 0 ? (p.indexOf('password') >= 0 ? 'Google & e-mel' : 'Google') : (p.indexOf('password') >= 0 ? 'E-mel' : 'Tetamu'); }
+  function providerLabel(u) { var p = providers(u); return p.indexOf('google.com') >= 0 ? (p.indexOf('password') >= 0 ? 'Google & e-mel' : 'Google') : (p.indexOf('password') >= 0 ? 'E-mel' : u && /^wa_/.test(u.uid || '') ? 'WhatsApp' : 'Tetamu'); }
 
   var MSG = {
     'auth/invalid-email': 'Format e-mel tidak sah.',

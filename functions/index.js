@@ -1183,7 +1183,7 @@ exports.untukAnda = onCall({ region: REGION }, untukM.api.untukAnda);
 const semangat = require("./semangat")(db, requireAuth, { base: (process.env.APP_LANDING_URL || "https://myriderku.com/").replace(/\/?$/, "/"), feat, push, isAdmin, accountCreated: async (uid) => Date.parse((await getAuth().getUser(uid)).metadata.creationTime) });   /* 🤍 Sambutan & Semangat (suis sambutanSemangat, lalai MATI) */
 exports.semangat = onCall({ region: REGION }, semangat.api);
 exports.semangatHarian = onSchedule({ schedule: "17 11 * * *", timeZone: "Asia/Kuala_Lumpur", region: REGION, timeoutSeconds: 300 }, async () => { await semangat.daily(Date.now()); });
-const wabot = require("./wabot")(db, { base: (process.env.APP_LANDING_URL || "https://myriderku.com/").replace(/\/?$/, "/"), feat, isAdmin, operasi, onBatal: afterBatal, semangat: semangat.balasWa, arahan: arahan.dariWa, sah: (...x) => sahno.dariWa(...x), notis: (m) => push.toAdmins(m, 'wa') });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
+const wabot = require("./wabot")(db, { base: (process.env.APP_LANDING_URL || "https://myriderku.com/").replace(/\/?$/, "/"), feat, isAdmin, operasi, onBatal: afterBatal, semangat: semangat.balasWa, arahan: arahan.dariWa, sah: (...x) => sahno.dariWa(...x), masuk: (...x) => masukwa.tampal(...x), notis: (m) => push.toAdmins(m, 'wa') });   /* 💬 Bot WhatsApp Tempahan (suis waBot, lalai MATI) */
 semangat.setWa(wabot);
 push.setWa((m) => wabot.amaran('*' + m.title + '*\n' + (m.body || '') + (m.tambah ? '\n' + m.tambah : ''), { url: m.url, utama: m.utama === true }));   // 🔔 semua notis Admin turut ke WhatsApp pemilik (suis waPlus)
 exports.sosRider = onCall({ region: REGION }, require("./sos")(db, requireAuth, { push }));   // 🆘
@@ -1193,6 +1193,8 @@ const tong = require("./tong")(db, { isOn: (k) => feat.isOn(k), isAdmin, txn });
 const siapAuto = require("./siapauto")(db, { isOn: (k) => feat.isOn(k), settle: () => settleApi, cop: () => cop, syncParts, push });   /* ✅ Pesanan kedai selesai sendiri 2 jam selepas dihantar (suis selesaiKedaiAuto, lalai MATI) */
 exports.tongSampah = onCall({ region: REGION }, tong.api);
 exports.sahNombor = onCall({ region: REGION }, sahno.api);
+const masukwa = require("./masukwa")(db, { isOn: (k) => feat.isOn(k), txn, buatToken: (uid) => getAuth().createCustomToken(uid, { customer: true }) });   /* 🔑 Masuk Sekali Tekan dari WhatsApp (suis masukWa, lalai MATI) */
+exports.masukWa = onCall({ region: REGION }, masukwa.api);
 exports.waHook = onRequest({ region: REGION }, wabot.hook);
 exports.waPeti = onCall({ region: REGION }, wabot.api);
 exports.jemputDekat = onCall({ region: REGION }, require("./jemputdekat")(db, { feat, isAdmin }).api);   /* 🏪 Jemput Kedai Berhampiran (OpenStreetMap, suis jemputDekat, lalai MATI) */
