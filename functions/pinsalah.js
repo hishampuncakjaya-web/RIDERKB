@@ -2,7 +2,7 @@
    Pin pelanggan salah → Rider dahulu tersekat (had 300 m) bersama barang. Kini Rider pemilik job boleh:
      • sampai  : sudah bersama pelanggan di lokasi sebenar. GPS, jarak dari pin asal dan sebab direkod; job diteruskan seperti biasa
                  dengan bukti WAJIB (gambar atau kod pelanggan), walaupun suis cegahTuntutan MATI (disemak di riderStatus).
-     • bantuan : pelanggan tidak menjawab / lokasi sebenar jauh → Admin diberitahu. Pesanan TIDAK berubah.
+     • bantuan : pelanggan tidak menjawab / lokasi sebenar jauh → Admin diberitahu. Pesanan TIDAK berubah. Boleh juga semasa mencari lokasi AMBIL.
    Tiada perubahan harga, upah, komisen, wallet atau pin asal. Pelanggan dan Admin diberitahu setiap kali (cegah salah guna).
    Data: orders/{id}/pinSalah, orders/{id}/pinBantuan, pinSalahKira/{rider}/{id} (pelayan sahaja). */
 'use strict';
@@ -28,20 +28,21 @@ module.exports = (db, requireAuth0, { isOn, push, txn }) => {
     const loc = titik(d), nota = clean(d.nota, 200), now = Date.now();
     if (op === 'sampai' && !loc) throw new HttpsError('failed-precondition', 'GPS belum dapat dikesan. Hidupkan lokasi telefon, kemudian cuba lagi.');
     if (op === 'sampai' && d.hubungi !== true) throw new HttpsError('failed-precondition', 'Hubungi pelanggan dahulu dan sahkan lokasi sebenar.');
-    let hasil = 'tiada', dist = null, o = null;
+    let hasil = 'tiada', dist = null, o = null, ambil = false;
     const t = await txn(db.ref('orders/' + id), (x) => {
       hasil = 'tiada'; if (x === null) return x;
       if (x.riderUid !== uid) { hasil = 'bukan'; return; }
-      if (x.status !== 'diambil') { hasil = 'status'; return; }
-      const p = x.drop || {}, ada = Number.isFinite(+p.lat) && Number.isFinite(+p.lng) && p.lat != null && p.lng != null;
+      ambil = op === 'bantuan' && x.status === 'diterima';   // belum ambil barang: jarak dikira dari pin ambil
+      if (x.status !== 'diambil' && !ambil) { hasil = 'status'; return; }
+      const p = (ambil ? x.pick : x.drop) || {}, ada = Number.isFinite(+p.lat) && Number.isFinite(+p.lng) && p.lat != null && p.lng != null;
       dist = loc && ada ? jarak(loc, { lat: +p.lat, lng: +p.lng }) : null;
       if (op === 'sampai') {
         if (x.pinSalah) { hasil = 'sudah'; o = x; return; }
         if (dist != null && dist <= HAD_M) { hasil = 'dekat'; return; }
         x.pinSalah = { at: now, by: uid, sebab, nota, lat: loc.lat, lng: loc.lng, dist };
       } else {
-        if (x.pinBantuan && now - (+x.pinBantuan.at || 0) < JEDA) { hasil = 'sudah'; o = x; return; }
-        x.pinBantuan = { at: now, by: uid, sebab, nota, loc, dist };
+        if (x.pinBantuan && now - (+x.pinBantuan.at || 0) < JEDA && (x.pinBantuan.tahap || 'hantar') === (ambil ? 'ambil' : 'hantar')) { hasil = 'sudah'; o = x; return; }
+        x.pinBantuan = { at: now, by: uid, sebab, nota, loc, dist, tahap: ambil ? 'ambil' : 'hantar' };
       }
       hasil = 'ok'; o = x; return x;
     });
@@ -58,8 +59,8 @@ module.exports = (db, requireAuth0, { isOn, push, txn }) => {
       }
       const r = (await db.ref('riders/' + uid).once('value')).val() || {}, ref = clean(o.ref || id, 30);
       const butir = senarai[sebab] + (dist != null ? ' · ' + teksJarak(dist) + ' dari pin' : '') + (nota ? ' · ' + nota : '') + (kali >= KERAP ? ' · ⚠️ Rider ini ' + kali + ' kali dalam 30 hari' : '');
-      await db.ref('reports').push({ t: now, type: op === 'sampai' ? 'pin' : 'pin_bantuan', from: 'rider', uid, orderId: id, ref, name: clean(r.name, 80), phone: clean(r.phone, 24), msg: (op === 'sampai' ? '📍 Pin salah: ' : '🆘 Rider perlukan bantuan lokasi: ') + butir, loc });
-      await push.toAdmins({ title: op === 'sampai' ? '📍 Pin lokasi pelanggan salah' : '🆘 Rider perlukan bantuan lokasi', body: 'Pesanan ' + ref + ': ' + butir + '.', url: 'admin.html?tab=order', tag: 'pin-' + op + '-' + id, utama: op === 'bantuan' }, 'pin').catch(() => {});
+      await db.ref('reports').push({ t: now, type: op === 'sampai' ? 'pin' : 'pin_bantuan', from: 'rider', uid, orderId: id, ref, name: clean(r.name, 80), phone: clean(r.phone, 24), msg: (op === 'sampai' ? '📍 Pin salah: ' : '🆘 Rider perlukan bantuan lokasi ' + (ambil ? 'AMBIL' : 'hantar') + ': ') + butir, loc });
+      await push.toAdmins({ title: op === 'sampai' ? '📍 Pin lokasi pelanggan salah' : '🆘 Rider perlukan bantuan lokasi ' + (ambil ? 'ambil' : 'hantar'), body: 'Pesanan ' + ref + ': ' + butir + '.', url: 'admin.html?tab=order', tag: 'pin-' + op + '-' + id, utama: op === 'bantuan' }, 'pin').catch(() => {});
       if (op === 'sampai') await push.toOrder(id, o.customerUid, { title: '📍 Rider di lokasi baharu anda', body: 'Rider memaklumkan dia sudah bersama anda, ' + (dist != null ? teksJarak(dist) + ' dari pin asal' : 'di luar pin asal') + '. Jika ini tidak betul, beritahu kami segera ya 🤍', url: 'customer-track.html?id=' + id, tag: 'pin-' + id, k: 'pin' }).catch(() => {});
     } catch (e) { console.error('pinSalah notis', id, e && e.message); }
     return { ok: true, dist };

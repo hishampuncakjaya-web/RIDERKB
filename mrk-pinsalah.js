@@ -21,24 +21,24 @@
   var radio = function (n, L) { return L.map(function (x) { return '<label><input type="radio" name="' + n + '" value="' + x[0] + '">' + esc(x[1]) + '</label>'; }).join(''); };
   function buka(c) {
     if (!V() || !V().pinSalah || document.querySelector('.ps-ov')) return; css();
-    var tel = String(c.phone || '').replace(/\D/g, '').replace(/^0/, '60'), ref = (c.o && c.o.ref) || '', h = pick(HOOK), mod = 'sampai';
-    var wa = 'Hai BOSS 🤍 Saya Rider MYRIDERKU untuk pesanan #' + ref + '. Saya sudah di pin, tetapi lokasinya nampak tidak tepat. Boleh kongsi lokasi semasa di WhatsApp? Terima kasih.';
+    var tel = String(c.phone || '').replace(/\D/g, '').replace(/^0/, '60'), ref = (c.o && c.o.ref) || '', A = !!(c.o && c.o.status === 'diterima'), h = pick(HOOK), mod = A ? 'bantuan' : 'sampai';   /* A = masih mencari lokasi AMBIL */
+    var wa = 'Hai BOSS 🤍 Saya Rider MYRIDERKU untuk pesanan #' + ref + '. Saya sudah di pin' + (A ? ' tempat ambil' : '') + ', tetapi lokasinya nampak tidak tepat. Boleh kongsi lokasi semasa di WhatsApp? Terima kasih.';
     var ov = document.createElement('div'); ov.className = 'ps-ov';
     var tutup = function () { ov.remove(); };
     var lukis = function () {
       var S = mod === 'sampai';
-      ov.innerHTML = '<div class="ps-sh" role="dialog" aria-modal="true" aria-label="Pin lokasi salah"><h3>' + esc(S ? h[0] : 'Kami bantu anda 🤍') + '</h3><p>' + esc(S ? h[1] : 'Admin akan nampak pesanan ini dan menghubungi anda. Simpan barang dengan selamat, jangan tinggalkannya dahulu ya.') + '</p>'
+      ov.innerHTML = '<div class="ps-sh" role="dialog" aria-modal="true" aria-label="Pin lokasi salah"><h3>' + esc(S ? h[0] : A ? h[0].replace('pelanggan di sana', 'tempat ambil di sana').replace('rumahnya', 'tempatnya') : 'Kami bantu anda 🤍') + '</h3><p>' + esc(S ? h[1] : A ? 'Bukan salah anda 🤍 Ramai Rider pernah lalui. Hubungi pelanggan dahulu untuk lokasi sebenar. Jika masih tidak jumpa, beritahu Admin dan tunggu di tempat selamat.' : 'Admin akan nampak pesanan ini dan menghubungi anda. Simpan barang dengan selamat, jangan tinggalkannya dahulu ya.') + '</p>'
         + (S ? '<h4>1. Hubungi pelanggan</h4>' + (tel ? '<div class="ps-2"><a class="ps-b" href="tel:+' + tel + '">📞 Telefon</a><a class="ps-b" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(wa) + '">💬 Minta lokasi</a></div>' : '<div class="ps-n">Nombor pelanggan belum tersedia. Guna Chat atau minta bantuan Admin.</div>')
           + '<div class="ps-n">Lokasi sebenar jauh? Minta bantuan Admin sebelum bergerak.</div><h4>2. Bila sudah bersama pelanggan, pilih sebab</h4>'
           + radio('psS', [['pin_tersilap', 'Pelanggan tersalah letak pin'], ['tukar_tempat', 'Pelanggan minta tempat lain'], ['pin_umum', 'Pin di tempat umum, bukan rumah'], ['lain', 'Lain-lain']])
           + '<label style="margin-top:6px"><input type="checkbox" id="psH">Saya sudah hubungi dan kini bersama pelanggan</label>'
-          : '<h4>Apa yang berlaku?</h4>' + radio('psS', [['tidak_jawab', 'Pelanggan tidak menjawab'], ['terlalu_jauh', 'Lokasi sebenar terlalu jauh'], ['alamat_tiada', 'Alamat tidak dijumpai'], ['lain', 'Lain-lain']]))
+          : (A && tel ? '<div class="ps-2"><a class="ps-b" href="tel:+' + tel + '">📞 Telefon</a><a class="ps-b" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(wa) + '">💬 Minta lokasi</a></div>' : '') + '<h4>Apa yang berlaku?</h4>' + radio('psS', [['tidak_jawab', 'Pelanggan tidak menjawab'], ['terlalu_jauh', 'Lokasi sebenar terlalu jauh'], ['alamat_tiada', 'Alamat tidak dijumpai'], ['lain', 'Lain-lain']]))
         + '<textarea id="psN" maxlength="200" aria-label="Catatan" placeholder="Catatan (pilihan)"></textarea><div class="ps-e" role="alert"></div>'
         + '<button type="button" class="ps-b go" id="psG">' + (S ? '📍 Saya bersama pelanggan' : '🆘 Hantar kepada Admin') + '</button>'
-        + '<div class="ps-2" style="margin-top:8px"><button type="button" class="ps-b" id="psT">' + (S ? '🆘 Bantuan Admin' : '‹ Kembali') + '</button><button type="button" class="ps-b" id="psX">Tutup</button></div>'
+        + '<div class="ps-2" style="margin-top:8px">' + (A ? '' : '<button type="button" class="ps-b" id="psT">' + (S ? '🆘 Bantuan Admin' : '‹ Kembali') + '</button>') + '<button type="button" class="ps-b" id="psX">Tutup</button></div>'
         + (S ? '<div class="ps-n">Lokasi, jarak dan sebab direkod. Pelanggan dan Admin dimaklumkan. Upah anda kekal sama.</div>' : '') + '</div>';
       var q = function (s) { return ov.querySelector(s); }, E = function (t) { q('.ps-e').textContent = t; };
-      q('#psX').onclick = tutup; q('#psT').onclick = function () { mod = S ? 'bantuan' : 'sampai'; lukis(); };
+      q('#psX').onclick = tutup; if (q('#psT')) q('#psT').onclick = function () { mod = S ? 'bantuan' : 'sampai'; lukis(); };
       q('#psG').onclick = function () {
         var b = this, r = q('input[name=psS]:checked'), p = c.pos && c.pos(), t = b.textContent;
         if (!r) return E('Pilih satu sebab dahulu ya.');
@@ -46,7 +46,7 @@
         if (S && !p) return E('GPS belum dikesan. Hidupkan lokasi telefon, kemudian cuba lagi.');
         b.disabled = true; b.textContent = 'Sekejap ya…'; E('');
         V().pinSalah(mod, { orderId: c.k, sebab: r.value, nota: q('#psN').value, hubungi: S, lat: p ? +p[0] : null, lng: p ? +p[1] : null }).then(function () {
-          tutup(); if (window.toast) toast(S ? 'Lokasi sebenar direkod 📍 Ambil gambar bukti atau minta kod pelanggan.' : 'Admin sudah dimaklumkan. Simpan barang dengan selamat ya 🤍');
+          tutup(); if (window.toast) toast(S ? 'Lokasi sebenar direkod 📍 Ambil gambar bukti atau minta kod pelanggan.' : A ? 'Admin sudah dimaklumkan. Tunggu di tempat selamat ya 🤍' : 'Admin sudah dimaklumkan. Simpan barang dengan selamat ya 🤍');
           if (c.siap) c.siap(S ? { at: Date.now(), lat: +p[0], lng: +p[1] } : null);
         }, function (e) { b.disabled = false; b.textContent = t; E((e && e.message) || 'Belum berjaya. Cuba lagi ya 🤍'); });
       };

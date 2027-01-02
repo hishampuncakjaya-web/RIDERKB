@@ -89,6 +89,16 @@ const L = require('../lib/ledger');
     expect(beza === Math.round((v1[0] - v0[0]) * 100) && beza < 0 && v1[1] === 0, JSON.stringify([w0, w1, v0, v1]));
     await fails(P('R1', 'sampai', a), 'failed-precondition', /belum selesai/);
   });
+  await T('AMBIL: bantuan dibenarkan sebelum barang diambil, jarak dari pin ambil, status & wang kekal; "sampai" ditolak', async () => {
+    const x = (await ORDER('C1')).id; await call('acceptOrder', 'R1', { orderId: x }); const o0 = await val('orders/' + x), w = JSON.stringify([await val('riders/R1/wallet'), await val('riders/R1/walletReserved')]);
+    await fails(P('R1', 'sampai', x), 'failed-precondition'); await fails(P('R2', 'bantuan', x), 'permission-denied');
+    await P('R1', 'bantuan', x, { lat: o0.pick.lat, lng: o0.pick.lng }); expect((await P('R1', 'bantuan', x)).already, 'berulang'); const o1 = await val('orders/' + x);
+    expect(o1.pinBantuan.tahap === 'ambil' && o1.pinBantuan.dist < 5, JSON.stringify(o1.pinBantuan));
+    for (const k of ['pick', 'drop', 'price', 'need', 'riderPay', 'status']) expect(JSON.stringify(o0[k]) === JSON.stringify(o1[k]), k + ' berubah');
+    expect(w === JSON.stringify([await val('riders/R1/wallet'), await val('riders/R1/walletReserved')]), 'wang berubah');
+    expect(Object.values(await val('reports')).some((r) => /lokasi AMBIL/.test(r.msg || '')), 'laporan');
+    await call('riderUpdateOrderStatus', 'R1', { orderId: x, action: 'pickup' }); expect(!(await P('R1', 'bantuan', x)).already, 'bantuan hantar patut dibenarkan selepas ambil'); await done(x).catch(() => {});
+  });
   await T('Kerap: kali ke-3 dalam 30 hari ditanda untuk Admin', async () => {
     await db.ref('pinSalahKira/R1').update({ lama00001: now - 40 * 864e5, baru00001: now - 864e5 }); const c = await SEDIA(); await P('R1', 'sampai', c);
     const m = Object.values(await val('reports')).filter((x) => x.orderId === c)[0].msg; expect(/3 kali/.test(m), m);
