@@ -1,0 +1,67 @@
+/* 💚 MYRIDERKU — DESIGN SYSTEM HIJAU ZAMRUD (satu sumber rupa untuk semua app; arahan Pengasas 2 Jan 2027).
+   Dimuat TERAKHIR oleh binaan (.github/deploy/tenang.mjs) pada folder app yang sudah diaktifkan sahaja.
+   Visual semata-mata: tiada logik, data, harga atau aliran. Merah hanya untuk ralat/SOS. */
+:root{
+  --z-d:#06281D;--z-f:#0A3B2A;--z-e:#0B6B47;--z-e2:#12895C;--z-m:#E8F5EE;--z-m2:#F4FAF7;   /* hutan · zamrud · pudina */
+  --z-g:#C99A3B;--z-g2:#E7C069;--z-g3:#F8E3AE;--z-gt:#4A3205;                               /* emas champagne */
+  --z-bg:#F5F8F7;--z-k:#FFFFFF;--z-l:#DCE7E1;--z-t:#10231B;--z-t2:#4B5F56;
+  --z-r:18px;--z-b:0 1px 2px rgba(6,40,29,.05),0 6px 18px rgba(6,40,29,.07);
+  --z-btn:linear-gradient(180deg,#12895C 0%,#0B6B47 52%,#07543A 100%);
+  --z-emas:linear-gradient(135deg,#F8E3AE 0%,#E7C069 55%,#D2A448 100%)}
+
+/* ---------- Kepala ---------- */
+html body:not(#_z):not(#_y):not(#_x) :is(header.hd,.wrap>header){background:radial-gradient(90% 150% at 92% 0%,rgba(46,178,126,.38),transparent 62%),linear-gradient(140deg,#0A3B2A 0%,#06281D 100%)!important;box-shadow:0 8px 22px rgba(6,40,29,.16)!important}
+html body:not(#_z):not(#_y):not(#_x) header.hd{border-bottom:2px solid var(--z-g2)!important}
+html body:not(#_z):not(#_y):not(#_x) .wrap>header:has(#locTag){position:relative;overflow:hidden;height:168px;box-sizing:border-box;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body:not(#_z):not(#_y):not(#_x) .wrap>header:has(#locTag):before{content:""!important;display:block!important;position:absolute!important;inset:auto 0 0 auto!important;width:146px!important;height:122px!important;border:0!important;border-radius:0!important;opacity:1!important;transform:none!important;box-shadow:none!important;background:url(mrk-zamrud-rider.webp) right bottom/146px 122px no-repeat!important;pointer-events:none}
+html body:not(#_z):not(#_y):not(#_x) .wrap>header:has(#locTag):after{content:""!important;display:block!important;position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:-1px!important;width:100%!important;height:42px!important;border:0!important;border-radius:0!important;opacity:1!important;transform:none!important;box-shadow:none!important;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 412 42' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%23C99A3B'/%3E%3Cstop offset='.25' stop-color='%23F8E3AE'/%3E%3Cstop offset='.55' stop-color='%23D2A448'/%3E%3Cstop offset='1' stop-color='%23F3D48C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 14C70 2 120 34 205 35 290 36 340 8 412 3V42H0Z' fill='url(%23g)'/%3E%3Cpath d='M0 20C70 8 120 38 205 39 290 40 340 15 412 11V42H0Z' fill='%23F5F8F7'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+html body:not(#_z):not(#_y):not(#_x) .wrap>header:has(#locTag)>div:not(.z-ic){position:relative;z-index:1}
+html body:not(#_z):not(#_y):not(#_x) #locTag{max-width:min(240px,calc(100vw - 176px));border:1px solid rgba(231,192,105,.75)!important;background:rgba(6,40,29,.45)!important;color:#fff!important;letter-spacing:.2px!important}
+#locTag #locTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.z-ic{position:absolute;right:10px;top:15px;z-index:2;gap:0}
+html body:not(#_z) .z-ic{display:flex!important}
+.z-ic a{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#fff;-webkit-tap-highlight-color:transparent}
+.z-ic a:active{background:rgba(255,255,255,.18)}
+.z-ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Bar menu atas ---------- */
+html body:not(#_z):not(#_y):not(#_x) .rkt{background:var(--z-bg)!important;border-bottom-color:transparent!important}
+html body:not(#_z):not(#_y):not(#_x) .rkt :is(a,.off){background:var(--z-k)!important;color:var(--z-t)!important;border:1px solid var(--z-l)!important;box-shadow:0 2px 6px rgba(6,40,29,.06)!important}
+html body:not(#_z):not(#_y):not(#_x) .rkt a.on{background:var(--z-btn)!important;color:#fff!important;border:1.5px solid var(--z-g2)!important;box-shadow:0 5px 12px rgba(11,107,71,.26)!important}
+html body:not(#_z):not(#_y):not(#_x) .rkt a.on *{color:#fff!important}
+html body:not(#_z):not(#_y):not(#_x) .rkt .off{opacity:.62}
+
+/* ---------- Butang ---------- */
+html body:not(#_z):not(#_y):not(#_x):not(.role-admin) :is(.btn:not(.gry):not(.blu):not(.back):not(.wa):not(.red):not(.out),.btn.grn,button.primary,.next,.cta){background:var(--z-btn)!important;color:#fff!important;border:1.5px solid var(--z-g2)!important;box-shadow:0 8px 18px rgba(11,107,71,.24)!important}
+html body:not(#_z):not(#_y):not(#_x) .btn:disabled{opacity:.55;box-shadow:none!important}
+html body:not(#_z):not(#_y):not(#_x):not(.role-admin) :is(.btn.back,.btn.gry){background:var(--z-k)!important;color:var(--z-e)!important;border:1.5px solid var(--z-l)!important;box-shadow:0 2px 6px rgba(6,40,29,.06)!important}
+
+/* ---------- Laman utama Pelanggan ---------- */
+html body:not(#_z) a#mrAtas{background:var(--z-btn)!important;border:1.5px solid var(--z-g2);box-shadow:0 8px 20px rgba(11,107,71,.26)!important}
+html body:not(#_z) #mrJauhB{background:var(--z-emas)!important;border:1px solid #D9B25C!important;color:#2B1D04!important;box-shadow:0 5px 14px rgba(201,154,59,.2)}
+html body:not(#_z):not(#_y) #cHome .ch-search{border:1px solid var(--z-l)!important;box-shadow:var(--z-b)!important;border-radius:999px!important}
+html body:not(#_z):not(#_y) #cHome .ch-search button{background:var(--z-btn)!important;border:1px solid var(--z-g2)!important;border-radius:999px!important;min-width:64px}
+html body:not(#_z):not(#_y) #cHome .ch-cats{gap:8px!important}
+html body:not(#_z):not(#_y) #cHome .ch-cat{background:linear-gradient(180deg,#fff,#EEF7F2);border:1px solid var(--z-l);border-radius:16px;box-shadow:0 2px 6px rgba(6,40,29,.06);padding:5px 2px 9px;gap:0!important;color:var(--z-t)!important;min-width:0}
+html body:not(#_z):not(#_y) #cHome .ch-cat i{background:transparent!important;box-shadow:none!important;width:42px!important;height:42px!important;color:var(--z-e)!important}
+html body:not(#_z):not(#_y) #cHome .ch-cat[href*="Hadiah"]{background:linear-gradient(180deg,#FFFDF7,#FBF0D6);border-color:#EBD7A6}
+html body:not(#_z):not(#_y) #cHome .ch-cat[href*="Hadiah"] i{color:#8A5A0B!important}
+html body:not(#_z):not(#_y) #cNear .ch-h>div>b:before{content:"";display:inline-block;width:24px;height:22px;margin-right:8px;vertical-align:-4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M3 10v11h18V10z' fill='%230B6B47'/%3E%3Cpath d='M3 1h18l2 8a3.6 3.6 0 0 1-7 1 4 4 0 0 1-8 0 3.6 3.6 0 0 1-7-1z' fill='%2312895C'/%3E%3Cpath d='M9 21v-6h6v6z' fill='%23F8E3AE'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Skrin kosong: gerai + siluet kampung & bandar yang neutral */
+html body:not(#_z):not(#_y) #cNear .ch-empty{border:1px solid var(--z-l)!important;color:var(--z-t2)!important;padding:16px 14px 20px 124px!important;text-align:left!important;min-height:118px;box-sizing:border-box;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 78'%3E%3Cpath d='M12 30v44h72V30z' fill='%23CFE6DA'/%3E%3Cpath d='M10 74h76v3H10z' fill='%230A3B2A'/%3E%3Cpath d='M20 44h24v30H20z' fill='%230B6B47'/%3E%3Cpath d='M53 44h23v17H53z' fill='%23fff' stroke='%230B6B47' stroke-width='3'/%3E%3Cg%3E%3Cpath d='M14 4h14l-4 26a9 9 0 0 1-18 0z' fill='%230B6B47'/%3E%3Cpath d='M28 4h14l-1 26a8.500 8.500 0 0 1-17 0z' fill='%23fff'/%3E%3Cpath d='M42 4h13l2 26a8 8 0 0 1-16 0z' fill='%230B6B47'/%3E%3Cpath d='M55 4h13l5 26a8 8 0 0 1-16 0z' fill='%23fff'/%3E%3Cpath d='M68 4h14l8 26a8.500 8.500 0 0 1-17 0z' fill='%230B6B47'/%3E%3C/g%3E%3C/svg%3E") 18px center/92px auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 50' preserveAspectRatio='none'%3E%3Cpath d='M0 50V34h14V22h12v12h16l12-10 12 10h20v6h34l16-14 16 14h40V28h12v-8h10v8h8v12h42l14-12 14 12h20V18h10v-8h12v8h8v22h22V26h14v24z' fill='%23D5EADF'/%3E%3C/svg%3E") center bottom/100% 44px no-repeat,linear-gradient(180deg,#fff,#F1F8F4)!important}
+html body:not(#_z):not(#_y) #cNear .ch-empty a{margin-top:4px!important;color:var(--z-e)!important}
+html body:not(#_z):not(#_y):not(#_x) .bar .price{position:relative;background:linear-gradient(180deg,#fff,#EFF7F3)!important;border:1px solid #CFE0D7!important;box-shadow:var(--z-b)!important;padding-right:10px!important}
+html body:not(#_z):not(#_y):not(#_x) .bar .price>b{background:var(--z-emas)!important;color:#1E1403!important;border-radius:14px;padding:9px 14px!important;font-size:23px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 3px 8px rgba(201,154,59,.25);white-space:nowrap}
+html body:not(#_z):not(#_y):not(#_x) .bar{background:linear-gradient(180deg,rgba(255,255,255,.94),#fff)!important;border-top:1px solid var(--z-l)!important}
+
+/* ---------- Kad, medan, fokus ---------- */
+html:not([data-theme=dark]) body:not(#_z):not(#_y).role-customer{background:var(--z-bg)!important}
+html:not([data-theme=dark]) body:not(#_z):not(#_y) :is(.card,.steps){border-color:var(--z-l)!important;box-shadow:var(--z-b)!important}
+html body:not(#_z):not(#_y):not(#_x) :is(input,textarea,select):focus{outline:3px solid rgba(18,137,92,.24)!important;border-color:var(--z-e)!important}
+html body:not(#_z) :is(a,button):focus-visible{outline:3px solid var(--z-g)!important;outline-offset:2px!important}
+html body:not(#_z) a.nv:focus-visible{outline-color:var(--z-g3)!important}
+@media (max-width:389px){html body:not(#_z):not(#_y) #cHome .ch-cats{gap:6px!important}html body:not(#_z):not(#_y) #cHome .ch-cat{font-size:10.5px!important;letter-spacing:-.25px}html body:not(#_z):not(#_y) #cNear .ch-h>div>b{font-size:16px!important}html body:not(#_z):not(#_y) #cNear .ch-h>div>b:before{width:20px;height:18px;margin-right:6px;vertical-align:-3px}}
+@media (max-width:350px){html body:not(#_z):not(#_y):not(#_x) .wrap>header:has(#locTag):before{opacity:.55!important}}
+@media (min-width:700px){html body:not(#_z):not(#_y):not(#_x) .wrap>header:has(#locTag):after{height:34px!important}}

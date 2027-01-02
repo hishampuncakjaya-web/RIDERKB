@@ -1,8 +1,9 @@
-/* 🌿 Warna tenang app PELANGGAN (folder c/ sahaja) — arahan Pengasas: merah terasa seperti amaran; guna warna kedamaian & kasih sayang.
-   Merah jenama → hijau teal lembut SEMASA BINA: tiada skrip tambahan di telefon; app Rider, Vendor, Admin dan laman utama tidak berubah.
+/* 💚 Tema HIJAU ZAMRUD MYRIDERKU (arahan Pengasas 2 Jan 2027). Dibina satu app pada satu masa; folder aktif ditetapkan dalam build-hosting.mjs.
+   Merah jenama → hijau zamrud SEMASA BINA: tiada skrip tambahan di telefon; folder app yang belum diaktifkan tidak berubah.
+   Rupa komponen (kad, butang, kepala) ditetapkan dalam SATU fail: mrk-zamrud.css.
    KEKAL merah: ralat, SOS, batal (makna), logo/gambar, serta kad & poster kongsi (identiti rasmi). */
 import fs from 'node:fs'; import path from 'node:path';
-export const VERSI = 't1';
+export const VERSI = 'z1';
 /* Poster, kad dan kod QR kongsi: identiti rasmi dikekalkan. */
 const KEKAL_FAIL = /^(mrk-kad|mrk-kadqr|mrk-studio|mrk-studio-media|mrk-vidkilat|mrk-gambar|promo-kedai|qrcode|admin.*|rider.*|vendor.*)\.(js|html|css)$/;
 /* Merah bermakna "ralat / bahaya" dan merah jambu hati: tidak ditukar. */
@@ -11,26 +12,29 @@ const MAKNA_RGB = new Set(['220,38,38', '239,68,68', '127,29,29', '255,93,143', 
 const PILIH_KEKAL = /\b(err|error|danger|ralat|bahaya|sos)\b/i;
 /* Pin HANTAR mesti berbeza daripada pin AMBIL (hijau): terakota lembut. */
 const HANTAR = '#C9683A';
-const TITIK = [[0, 0], [.1, .11], [.17, .17], [.33, .22], [.45, .262], [.56, .32], [.7, .52], [.86, .86], [1, 1]];
+const TITIK = [[0, 0], [.1, .09], [.17, .14], [.33, .2], [.45, .235], [.56, .29], [.7, .52], [.86, .86], [1, 1]];
 const aras = (l) => { for (let i = 1; i < TITIK.length; i++) if (l <= TITIK[i][0]) { const [a, b] = TITIK[i - 1], [c, d] = TITIK[i]; return b + (d - b) * (l - a) / (c - a); } return l; };
 const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const x = Math.max(r, g, b), n = Math.min(r, g, b), d = x - n, l = (x + n) / 2; if (!d) return [0, 0, l];
   const s = d / (1 - Math.abs(2 * l - 1)), h = x === r ? ((g - b) / d + 6) % 6 : x === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s, l]; };
 const rgb = (h, s, l) => [0, 8, 4].map((n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); });
 export function tukar(r, g, b) {
   const [h, s, l] = hsl(r, g, b);
+  if (h >= 16 && h <= 32 && l > .9 && s > .3) return rgb(44, .62, Math.min(l, .955));   /* pic lembut → champagne */
   if (!((h <= 16 || h >= 335) && s > .25 && r > g + 12)) return null;
-  return rgb(172, Math.min(s, l > .8 ? .42 : l < .2 ? .6 : .76), aras(l));
+  return rgb(l > .8 ? 150 : 156, Math.min(s, l > .8 ? .42 : l < .2 ? .66 : .82), aras(l));
 }
 const hex2 = (a) => '#' + a.map((n) => n.toString(16).padStart(2, '0')).join('').toUpperCase();
 function warnaBlok(t) {
   return t.replace(/#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?(?![0-9a-zA-Z_-])/g, (m, x, a) => { if (MAKNA.has(x.toUpperCase())) return m; const n = tukar(...[0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16))); return n ? hex2(n) + (a || '') : m; })
     .replace(/(rgba?\(\s*)(\d{1,3})(\s*[, ]\s*)(\d{1,3})(\s*[, ]\s*)(\d{1,3})(?=[\s,)\/])/g, (m, p, r, c1, g, c2, b) => { if (MAKNA_RGB.has([r, g, b].map(Number).join())) return m; const n = tukar(+r, +g, +b); return n ? p + n[0] + c1 + n[1] + c2 + n[2] : m; });
 }
+const GAYA = '<link rel="stylesheet" href="mrk-zamrud.css?v=1">';
 /** Tukar warna dalam teks satu fail. Peraturan CSS dengan pemilih ralat/SOS dilangkau. */
 export function warna(t, fail = '') {
   const n = path.basename(fail);
   t = t.replace(/(mkIcon\([^()\n]*)'#D3122A'/g, "$1'" + HANTAR + "'").replace(/((?:\.pin\.d(?:\.on)?|\.rc-ic\.d)\{[^}]*?)#D3122A/g, '$1' + HANTAR);
   if (!KEKAL_FAIL.test(n)) t = t.split(/(?<=\})/).map((b) => { const i = b.lastIndexOf('{'); return i > 0 && PILIH_KEKAL.test(b.slice(Math.max(0, i - 160), i)) && !/[;'"]\s*(var|const|let|function)\b/.test(b) ? b : warnaBlok(b); }).join('');
+  if (/\.html$/.test(n) && !KEKAL_FAIL.test(n) && t.includes('mrk-fon.css') && !t.includes('mrk-zamrud.css')) t = t.replace(/<\/head>/i, GAYA + '</head>');
   return t.replace(/(\.(?:css|js)\?v=[\w.-]+)/g, '$1-' + VERSI);   /* cache telefon: fail baharu dimuat semula */
 }
 export function folder(d) {
