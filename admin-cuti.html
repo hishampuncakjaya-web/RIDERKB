@@ -54,7 +54,7 @@ code{background:#f1f3f8;padding:1px 5px;border-radius:5px}
       var today=new Date(Date.now()+8*36e5).toISOString().slice(0,10);
       var L=Object.entries(x.hol||{}).sort(function(a,b){return a[0]<b[0]?-1:1});
       $('list').innerHTML=L.length?'<table><tr><th>Tarikh</th><th>Cuti</th><th>Negeri</th><th></th></tr>'+L.map(function(e){ var h=e[1], ng=Array.isArray(h.ng)?h.ng:Object.values(h.ng||{});
-        return '<tr style="'+(e[0]<today?'opacity:.5':'')+'"><td>'+esc(e[0])+'</td><td><b>'+esc(h.n)+'</b></td><td>'+(ng.indexOf('*')>=0?'<span class="pill p-on">Nasional</span>':esc(ng.join(', ')))+'</td><td><button class="btn r" data-del="'+esc(e[0])+'" type="button">Padam</button></td></tr>'; }).join('')+'</table>':'<div class="mut">Belum ada cuti umum. Tambah mengikut senarai rasmi.</div>';
+        return '<tr style="'+(e[0]<today?'opacity:.5':'')+'"><td>'+esc(e[0])+'</td><td><b>'+esc(h.n)+'</b></td><td>'+(ng.indexOf('*')>=0?'<span class="pill p-on">Nasional</span>':esc(ng.join(', ')))+'</td><td><button class="btn r bhy" data-del="'+esc(e[0])+'" type="button">Padam</button></td></tr>'; }).join('')+'</table>':'<div class="mut">Belum ada cuti umum. Tambah mengikut senarai rasmi.</div>';
     },function(e){ $('list').textContent=e.message; }); }
   $('nas').onchange=function(){ $('ngs').style.opacity=this.checked?.4:1; };
   $('add').onclick=function(){ var ng=$('nas').checked?['*']:[].slice.call($('ngs').querySelectorAll('input:checked')).map(function(i){return i.value});

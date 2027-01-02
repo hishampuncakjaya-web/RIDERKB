@@ -61,7 +61,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
     $('lst').innerHTML=L.map(function(r){ return '<div class="row" data-id="'+esc(r.id)+'" style="cursor:default"><div style="display:flex;gap:10px"><a href="'+esc(r.resit)+'" target="_blank" rel="noopener"><img class="thumb" src="'+esc(r.resit)+'" alt="Resit"></a><div style="flex:1">'
       +'<b>'+esc(String(r.shop||'').toUpperCase())+'</b><span class="pill">'+(r.type==='pro'?'📊 Vendor Pro':r.type==='tonjol'?'⭐ Tonjol Pasar':'📣 Iklan')+'</span><div class="l">'+esc(r.pkgN)+(r.type==='iklan'?' · '+esc(r.areaN):'')+' · <b>'+rm(r.rm)+'</b> · '+dt(r.at)+'</div>'
       +(r.ref?'<div class="l">Rujukan: '+esc(r.ref)+'</div>':'')+(r.sebab?'<div class="l">Sebab: '+esc(r.sebab)+'</div>':'')
-      +(st==='menunggu'?'<div style="margin-top:6px"><button class="btn" data-a="a_lulus" type="button">✅ Lulus (bayaran diterima)</button><button class="btn r" data-a="a_tolak" type="button">Tolak</button></div>':'')
+      +(st==='menunggu'?'<div style="margin-top:6px"><button class="btn" data-a="a_lulus" type="button">✅ Lulus (bayaran diterima)</button><button class="btn r bhy" data-a="a_tolak" type="button">Tolak</button></div>':'')
       +'<div class="er"></div></div></div></div>'; }).join('');
   }
   function load(){ $('lst').innerHTML='<div class="mut">Memuatkan…</div>'; return A('a_senarai',{status:['menunggu','lulus','tolak'].indexOf(st)>=0?st:'menunggu'}).then(function(r){ D=r; render(); }).catch(function(e){ $('lst').innerHTML='<div class="card er">'+esc(e.message)+'</div>'; }); }

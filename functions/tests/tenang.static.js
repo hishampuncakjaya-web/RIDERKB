@@ -11,9 +11,9 @@ import('file://' + path.join(R, '.github/deploy/tenang.mjs')).then(({ warna, tuk
   const L = (a) => a.map((v) => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
   ok('tulisan putih jelas atas butang (≥4.5)', 1.05 / (L(tukar(211, 18, 42)) + .05) >= 4.5);
   let rosak = 0; for (const f of fs.readdirSync(R).filter((x) => x.endsWith('.js'))) { try { new (require('vm').Script)(warna(baca(f), f)); } catch (e) { rosak++; console.log(f, e.message); } } ok('semua skrip masih sah', !rosak);
-  ok('gaya zamrud disuntik sekali, paling akhir', c.split('mrk-zamrud.css').length === 2 && c.indexOf('mrk-zamrud.css') > c.indexOf('mrk-fon.css') && !warna(baca('admin.html'), 'admin.html').includes('mrk-zamrud.css'));
+  ok('gaya zamrud disuntik sekali, paling akhir', c.split('mrk-zamrud.css').length === 2 && c.indexOf('mrk-zamrud.css') > c.indexOf('mrk-fon.css'));
 const B = baca('.github/deploy/build-hosting.mjs'), r = warna(baca('rider.html'), 'rider.html'), o = warna(baca('rider-os.css'), 'rider-os.css'), oj = warna(baca('rider-os.js'), 'rider-os.js');
-  ok('hanya app yang diluluskan (Pelanggan, Rider, Vendor)', /const ZAMRUD = \['c', 'r', 'v'\]/.test(B));
+  ok('app yang diluluskan (Pelanggan, Rider, Vendor, Admin)', /const ZAMRUD = \['c', 'r', 'v', 'a'\]/.test(B));
   ok('Rider: tema disuntik, SOS kekal merah', r.includes('mrk-zamrud.css') && warna(baca('mrk-rider-nav.js'), 'mrk-rider-nav.js').includes('background:#D92D20'));
   ok('Rider OS: tiada merah lama, tulisan emas jelas', !/#(D3122A|4A0B13)|211,18,42/i.test(o + oj) && /#rosTabs button\.on\{color:#E7C069\}/.test(o));
   ok('Rider OS: titik Ambil dan Hantar berbeza', /#40D97A"><\/i><div><b>AMBIL/.test(oj) && /#E58A5F"><\/i><div><b>HANTAR/.test(oj));
@@ -22,5 +22,9 @@ const B = baca('.github/deploy/build-hosting.mjs'), r = warna(baca('rider.html')
   const km = baca('komuniti.html'), af = baca('pembimbing.html');
   ok('Komuniti: tema disuntik, contoh neutral semua agama', warna(km, 'komuniti.html').includes('mrk-zamrud.css') && !/surau|masjid/i.test(km));
   ok('Affiliate: tiada janji pendapatan pada kad ajakan, laci dan butang wujud', warna(af, 'pembimbing.html').includes('mrk-zamrud.css') && !/sumber pendapatan|Kenapa bukan anda|terima berkali-kali|Jana pendapatan/.test(af) && af.includes('id="vGo"') && af.includes('class="vd"'));
+  const AD = fs.readdirSync(R).filter((f) => /^admin.*\.html$/.test(f)), ad = AD.map((f) => [f, warna(baca(f), f)]), cs = baca('mrk-zamrud.css');
+  ok('Admin: tema disuntik pada semua halaman (' + AD.length + ')', ad.every(([, t]) => t.includes('mrk-zamrud.css')));
+  ok('Admin: warna ralat kekal merah', ad.every(([, t]) => !/--red:/.test(t) || /--red:#B42318/.test(t)) && /\.btn\.bhy\{[^}]*#B42318/.test(cs));
+  ok('Admin: butang Tolak/Padam/Gantung/Sekat bertanda bahaya', AD.every((f) => !/class="btn [rg](?: hide)?"[^>]*>(?:Tolak|Padam|Gantung|Sekat|Sembunyikan|Keluarkan|Hentikan)/.test(baca(f))));
   process.exit(G ? 1 : 0);
 });

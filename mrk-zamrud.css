@@ -113,3 +113,16 @@ html body:not(#_z):not(#_y).pg-pembimbing .btn:not(.gry) :is(svg,i,span){color:i
 html body:not(#_z):not(#_y):not(#_x).pg-pembimbing .card.lg-hero{background:linear-gradient(135deg,#0E4A35,#06281D)!important;border:1.5px solid var(--z-g2)!important}
 html body:not(#_z):not(#_y):not(#_x).pg-pembimbing .card.lg-hero .big{color:var(--z-g3)!important}
 html body:not(#_z):not(#_y).pg-pembimbing .lg-bar i{background:linear-gradient(90deg,#12895C,#E7C069)}
+
+/* ---------- Admin (modul 5) ---------- */
+html:has(>body:is(.role-admin,.mrk-console,.pg-adminpro)){background:#F5F6F8!important}
+html[data-theme=dark]:has(>body.pg-adminpro){background:#071A13!important;--bg:#071A13;--panel:#0C261C;--panel2:#0A2018;--chip:#12352A;--line:#1E4334;--mut:#A3BAAF}
+/* Bahaya (Tolak, Padam, Gantung, Sekat) sentiasa merah: tidak boleh keliru dengan Lulus */
+html body:not(#_z):not(#_y):not(#_x):not(#_w) .btn.bhy{background:#fff!important;color:#B42318!important;border:1.5px solid #E9A9A2!important;box-shadow:none!important}
+html body:not(#_z):not(#_y):not(#_x):not(#_w) .btn.bhy *{color:inherit!important}
+/* Admin Pro: satu butang utama sahaja; yang lain putih */
+html body:not(#_z):not(#_y):not(#_x):not(#_w).pg-adminpro .btn:not(.pri):not(.bhy){background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+html body:not(#_z):not(#_y).pg-adminpro .aiB{background:var(--z-e)!important;color:#fff!important}
+html body:not(#_z):not(#_y):not(#_x):not(#_w).role-admin .btn:not(.gry):not(.blu):not(.danger):not(.osB):not(.red):not(.out):not(.back):not(.wa){background:var(--z-btn)!important;color:#fff!important;border:1.5px solid var(--z-g2)!important}
+html body:not(#_z):not(#_y).mrk-console>header{border-bottom:2px solid var(--z-g2)!important}
+html body:not(#_z):not(#_y):not(#_x):not(#_w).mrk-console .btn.w:not(.bhy){background:#fff!important;color:var(--z-e)!important;border:1.5px solid var(--z-l)!important;box-shadow:none!important}

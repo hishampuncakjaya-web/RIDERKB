@@ -63,7 +63,7 @@ label{display:block;font-weight:700;font-size:12.5px;margin:10px 0 4px}select,te
       +'<b>'+esc(String(r.nama||'').toUpperCase())+'</b>'+(M==='servis'?'<div class="l">'+esc((r.kat||[]).join(' · '))+'</div><div class="l">Tel: <b>'+esc(r.tel)+'</b> · Vendor: '+esc(String(r.kedai||'').toUpperCase())+' · '+r.servis+' servis · '+dt(r.at)+'</div>':'<div class="l">'+esc(r.addr)+'</div><div class="l">Buka: <b>'+esc(r.jam)+'</b> · had '+r.maks+' parcel · disimpan sekarang '+r.ada+' · diserah '+r.serah+' · '+dt(r.at)+'</div>')
       +(r.sebab?'<div class="l">Sebab: '+esc(r.sebab)+'</div>':'')
       +'<div style="margin-top:6px">'+(M==='servis'?'<button class="btn" data-p="1" type="button" style="background:#334155">👤 Profil</button>':'')+(st!=='lulus'?'<button class="btn" data-a="a_lulus" type="button">✅ Lulus</button>':'')
-      +(st==='menunggu'?'<button class="btn r" data-a="a_tolak" type="button">Tolak</button>':'')+(st==='lulus'?'<button class="btn r" data-a="a_gantung" type="button">Gantung</button>':'')+'</div>'
+      +(st==='menunggu'?'<button class="btn r bhy" data-a="a_tolak" type="button">Tolak</button>':'')+(st==='lulus'?'<button class="btn r bhy" data-a="a_gantung" type="button">Gantung</button>':'')+'</div>'
       +'<div class="er"></div></div></div></div>'; }).join('');
   }
   /* 👤 Profil penyedia servis — baca sahaja (servis a_profil). */

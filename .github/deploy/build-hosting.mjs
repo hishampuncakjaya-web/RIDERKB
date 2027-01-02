@@ -50,7 +50,7 @@ for (const d of Object.keys(APPS)) {
     } else fs.copyFileSync(path.join('_site', f), to);
   }
 }
-const ZAMRUD = ['c', 'r', 'v'];   /* app yang sudah bertema Hijau Zamrud (docs/deploy/ZAMRUD.md) */
+const ZAMRUD = ['c', 'r', 'v', 'a'];   /* app yang sudah bertema Hijau Zamrud (docs/deploy/ZAMRUD.md) */
 for (const d of ZAMRUD) console.log(`Hijau Zamrud ${d}/: ${tenang('_site/' + d)} fail`);
 /* Tukar konfigurasi API → firebase.json */
 const KNOWN = new Set(['headers', 'redirects', 'rewrites', 'cleanUrls', 'trailingSlashBehavior']);
