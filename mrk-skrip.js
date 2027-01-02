@@ -141,7 +141,7 @@
   /* 💬 Dialog hidup (BM): satu CERITA bersambung 4 klip × 8 saat, gaya orang berbual. 1 = bercerita seorang, 2 = dua orang berbual (A | B).
      12–23 patah perkataan setiap klip supaya muat 8 saat tanpa tergesa-gesa. Tiada harga, janji pendapatan atau dakwaan. {N} = produk/kedai. */
   var DLG = {
-    makanan: { t: ['a cosy modern Malaysian living room on a rainy late afternoon', 'a bright apartment kitchen with an empty dining table'], m: 'looks at the heavy rain outside the window and puts the car keys back down, sighing with a half smile', ps: 'opens a takeaway food box, steam rising, and reacts with real delight',
+    makanan: { t: ['a cosy modern Malaysian living room in the late afternoon', 'a bright apartment kitchen with an empty dining table'], m: 'looks out of the window and puts the car keys back down, sighing with a half smile', ps: 'opens a takeaway food box, steam rising, and reacts with real delight',
       1: [['Eh, korang pernah tak, tengah duduk-duduk, tiba-tiba teringin sangat nak makan {N}?', 'Aku dah capai kunci kereta dah… tengok-tengok hujan lebat pulak. Aduh, memang tak jadi keluarlah.', 'Lepas tu aku teringat MYRIDERKU. Pilih, tekan pesan, rider hantar sampai rumah. Laa, senang rupanya!', 'Hah, kalau korang pun tengah lapar, cubalah tengok dulu. Link aku letak kat bawah ni, ya.'],
         ['Jujur cakap… siapa je yang larat nak masak lepas balik kerja? Aku memang surrender.', 'Nak keluar balik pun malas. Dengan jem, dengan nak cari parking lagi. Haih, penat tau.', 'So aku buka MYRIDERKU, pesan {N}. Aku sempat mandi, rider pun sampai. Puas hati!', 'Korang cubalah sekali. Nanti cerita kat aku sedap ke tak, okey? Link ada kat bawah.']],
       2: [['Kau dah makan belum? Aku lapar gila ni. | Belum! Aku pun tengah fikir nak makan apa.', 'Nak keluar, panas terik. | Haah, semalam aku pusing tiga kali baru dapat parking, tau!', 'Eh, kita pesan {N} dalam MYRIDERKU jelah. | Boleh ke? Hah, pesan, pesan! Aku nak satu.', 'Tengok, tak payah keluar pun! | Lain kali kau pesan untuk aku jugak, ya. Link kat bawah!'],
@@ -206,6 +206,7 @@
     + '.sk-go{width:100%;margin-top:14px;border:0;border-radius:14px;padding:15px;font:800 16px system-ui;color:#fff;background:linear-gradient(135deg,#E8333F,#B3122A)}'
     + '.sk-c{margin-top:12px;border:1.5px solid #E3E7EF;border-radius:14px;padding:12px}.sk-c h4{margin:0 0 6px;font-size:14px}.sk-t{white-space:pre-wrap;font-size:13.5px;line-height:1.5;color:#1d2945;max-height:240px;overflow:auto}'
     + '.sk-a{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sk-a button,.sk-a a{border:1.5px solid #0F1B3D;background:#fff;color:#0F1B3D;border-radius:12px;padding:11px;font-weight:800;font-size:13.5px;text-align:center;text-decoration:none}.sk-a .pri{background:#0F1B3D;color:#fff}'
+    + '.sk-pc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sk-pc>div{border:1px solid #E3E7EF;border-radius:12px;padding:10px;background:#FFF9F5;color:#1D1517;min-width:0;overflow-wrap:anywhere}.sk-pc b{font-size:12.5px;color:#8E0D1C}.sk-pc p{margin:6px 0;font-size:13.5px;line-height:1.4}.sk-pc small{display:block;font-size:12px;line-height:1.35;color:#5F4B4E;margin-top:4px}'
     + '.sk-n{font-size:12px;color:#7A849A;margin-top:10px}.sk-m{font-size:13px;color:#178a4c;min-height:18px;margin-top:6px}';
   /* pilih tanpa ulang item yang sama berturut-turut (ingatan ringan dalam localStorage) */
   /* Anti-pengulangan: elak pilihan yang digunakan dalam 5 jana terakhir bagi setiap bank. */
@@ -229,6 +230,31 @@
   var camel = function (t) { var w = String(t || '').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 4); var h = w.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1).toLowerCase(); }).join(''); return h.length >= 3 && h.length <= 30 ? '#' + h : ''; };
   var ROLETAG = { customer: '#MYRIDERKUAffiliate', rider: '#RiderMYRIDERKU', vendor: '#KedaiDiMYRIDERKU' };
 
+  /* 🎬 Papan Cerita: gambaran babak 2 & 3 dalam BM bagi setiap topik (padanan DLG.m / DLG.ps) */
+  var PC = {
+    makanan: ['Pandang ke luar tingkap, letak semula kunci kereta', 'Buka bekas makanan dan tersenyum gembira'],
+    runcit: ['Buka bekas yang kosong ketika memasak, kemudian ketawa', 'Keluarkan barang dapur dari beg di atas meja'],
+    fesyen: ['Cuba beberapa pakaian di depan cermin, geleng kepala', 'Berdiri di depan cermin dengan pakaian baharu yang sopan'],
+    kecantikan: ['Picit botol yang hampir habis, ketawa tak percaya', 'Susun barang baharu dengan kemas di meja solek'],
+    servis: ['Raba poket dan beg, baru sedar ada barang tertinggal', 'Serahkan bungkusan kecil kepada rider berjaket merah'],
+    rider: ['Duduk atas motor yang berhenti, semak jadual minggu ini', 'Pakai helmet merah, senyum, kemudian bergerak dengan selamat'],
+    app: ['Pandang senarai urusan yang panjang, ketawa kecil', 'Pegang telefon, kemudian terima pesanan daripada rider di pintu'],
+    vendor: ['Pandang barang yang siap dibungkus dan telefon yang senyap', 'Tutup bungkusan dengan kemas, serahkan kepada rider'],
+    pasar: ['Melihat-lihat sekeliling, tak pasti di mana nak cari', 'Tunjuk barang tempatan yang baru dijumpai dengan gembira']
+  };
+  var KAM = ['Separuh badan, kamera mendekat perlahan', 'Separuh badan, telefon dipegang stabil', 'Dekat pada tangan dan barang', 'Dekat pada wajah, cahaya lembut'];
+  /* Alat ini untuk promosi MYRIDERKU sahaja: babak akhir sentiasa menyebut MYRIDERKU, dan nama platform lain tidak diterima. */
+  var TUTUP = { ms: ' Cari MYRIDERKU, ya.', en: ' Just look for MYRIDERKU.', zh: ' 搜索 MYRIDERKU 就可以了。', ta: ' MYRIDERKU-வில் பாருங்கள்.' };
+  var LAIN = /\b(grab(?! ?(&|n\b|and\b|a\b|it\b)) ?(food|mart|express|car)?|food ?panda|lala ?move|shopee( ?food)?|lazada|in ?drive|bungkus ?it|borzo|air ?asia( ?(ride|food))?|go ?jek|uber( ?eats)?|tik ?tok ?shop|carousell|mudah\.my|misi ?food|dahmakan|hungry ?panda)\b/i;
+  var bukanKita = function (n) { return LAIN.test(String(n || '')); };
+  function papan(kat, dlg, M, tempat, siapa) {
+    var c = PC[kat] || PC.app, D = DLG[kat] || DLG.app, aksi = [(M ? 'Sedang santai, terpandang kamera dan mula bercerita' : 'Tunjuk suasana harian, suara latar mula bercerita'), c[0], c[1], (M ? 'Mendekat, senyum dan mengajak dengan mesra' : 'Tunjuk skrin MYRIDERKU di telefon')];
+    var b = aksi.map(function (a, i) { return { t: ['🎣 Babak 1: Hook', '😩 Babak 2: Masalah', '✅ Babak 3: Penyelesaian', '👉 Babak 4: Ajakan'][i], a: a, k: KAM[i], d: dlg[i] }; });
+    return { b: b, teks: '🎬 PAPAN CERITA MYRIDERKU\n4 babak, 8 saat setiap satu, video menegak 9:16\n\n' + b.map(function (x) { return x.t + '\n🎭 Aksi: ' + x.a + '\n🎥 Kamera: ' + x.k + '\n💬 ' + x.d.replace(' | ', '\n💬 '); }).join('\n\n'),
+      imej: 'Create ONE image: a clean 2x2 storyboard grid with four equal vertical 9:16 panels and thin white gaps, read left to right, top to bottom. Photorealistic Malaysian advertisement for MYRIDERKU, a local community delivery app. Setting: ' + tempat + ', Malaysia.\n' + (M ? 'Same ' + (M.L.length > 1 ? 'two people' : 'person') + ' in every panel, identical face, hair or hijab and outfit: ' + siapa + '.\n' : 'No visible faces; hands and surroundings tell the story.\n')
+        + 'Panel 1: relaxing mid-activity, notices the camera, medium close-up.\nPanel 2: ' + D.m + ', medium shot.\nPanel 3: ' + D.ps + ', close shot on the hands and item.\nPanel 4: ' + (M ? 'warm inviting smile to the camera, close-up in soft light' : 'a hand holding a smartphone with a plain blank screen') + '.\nFresh natural colours, soft light, modest loose clothing, family-friendly. Fictional adults only, not resembling any celebrity. If I attached a product photo, keep that product exactly the same. No text, no captions, no logos, no prices, no other brands.' };
+  }
+
   function build(o) {
     var k = K[o.kat] || K.app, nm = (o.nama || '').trim() || (o.kat === 'rider' ? 'Rider MYRIDERKU' : /^(app|vendor|pasar)$/.test(o.kat) ? 'MYRIDERKU' : 'kedai kami'), f = function (t) { t = t.replace(/\{N\}/g, nm); return t.charAt(0).toUpperCase() + t.slice(1); };
     var s = { hook: f(pick(k.h, o.kat + 'h')), masalah: f(pick(k.m, o.kat + 'm')), sol: f(pick(k.p, o.kat + 'p')), cta: o.kat === 'rider' ? pick(RCTA, 'rc') : o.kat === 'vendor' ? pick(VCTA, 'vc') : pick(CTA, 'c'), agit: f(pick(k.a, o.kat + 'a')), rel: f(pick(k.r, o.kat + 'r')) };
@@ -239,6 +265,7 @@
     /* Dialog: BM = cerita bersambung; bahasa lain = ayat bank digabung supaya tidak terlalu pendek */
     var dua = !LL && w[1] && (o.cara === '2' || (o.cara !== '1' && Math.random() < .5)), M = model(w[1], dua ? 2 : 1, o.lang);
     var dlg = LL ? [s.hook + ' ' + s.rel, s.masalah + ' ' + s.agit, s.sol, s.cta] : pick(D[dua ? 2 : 1], o.kat + 'd' + (dua ? 2 : 1)).map(f);
+    if (!/myriderku/i.test(dlg[3])) { dlg = dlg.slice(); dlg[3] = dlg[3].replace(/\s+$/, '') + (TUTUP[LL ? o.lang : 'ms'] || TUTUP.ms); }   // babak penutup sentiasa MYRIDERKU
     var siapa = M ? M.L.map(function (x, i) { return (M.L.length > 1 ? 'Person ' + 'AB'[i] + ': ' : '') + x[0] + ', wearing ' + x[1]; }).join('. ') : '';
     var ia = M && M.j === 'L' ? 'He' : 'She';
     var kata = function (t) {
@@ -264,7 +291,7 @@
     var prod = (o.nama || '').trim(), line = prod && !/^(rider|app|vendor)$/.test(o.kat) ? '\n\n📍 ' + prod + (o.shop && o.shop !== prod ? ' — ' + o.shop : '') + (LL ? ', ' + LL.ln : ', kini di MYRIDERKU. Rider tempatan hantar terus ke rumah.') : '';
     var tags = ['#MYRIDERKU', ROLETAG[o.role] || '', camel(prod), o.shop ? camel(o.shop) : '', LL ? '' : tag, LL ? LL.tg : '#PenghantaranTempatan #SokongPeniagaTempatan'].filter(Boolean).join(' ').split(' ').filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' ');
     var kap = s.hook + '\n\n' + [s.masalah, s.agit, s.rel].filter(Boolean).join(' ') + line + '\n\n' + s.sol + '\n\n' + s.cta + (o.url ? '\n👉 ' + o.url : '') + '\n\n' + tags;
-    return { s: s, dlg: dlg, dua: !!dua, foto: foto, p4: P4, skrip: dlg.map(function (x, i) { return ['🎣', '😩', '✅', '👉'][i] + ' ' + x.replace(' | ', '\n     ↳ '); }).join('\n\n') + '\n\n— Untuk video percuma 6 babak —\n' + skrip, kap: kap };
+    return { papan: papan(o.kat, dlg, M, tempat, siapa), s: s, dlg: dlg, dua: !!dua, foto: foto, p4: P4, skrip: dlg.map(function (x, i) { return ['🎣', '😩', '✅', '👉'][i] + ' ' + x.replace(' | ', '\n     ↳ '); }).join('\n\n') + '\n\n— Untuk video percuma 6 babak —\n' + skrip, kap: kap };
   }
 
   function open(o0) {
@@ -273,8 +300,8 @@
     var st = { kat: o0.kat || (role === 'rider' ? 'rider' : role === 'vendor' ? 'makanan' : 'app'), gaya: 'ugc', watak: 'rawak', cara: 'rawak', log: 'std', lang: o0.lang || (function () { try { return localStorage.getItem('mrk_sk_lang') || 'ms'; } catch (e) { return 'ms'; } })(), dur: 12, gambar: role === 'vendor', url: o0.url || null }, res = null;
     var chips = function (id, obj, cur) { return '<div class="sk-ch" id="' + id + '">' + Object.keys(obj).map(function (k) { return '<button type="button" data-v="' + k + '"' + (k === cur ? ' class="on"' : '') + '>' + esc(obj[k].l || obj[k][0]) + '</button>'; }).join('') + '</div>'; };
     var ov = d.createElement('div'); ov.className = 'sk-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    ov.innerHTML = '<div class="sk-s"><div class="sk-h"><b>🎬 Skrip Video AI</b><button type="button" class="sk-x" aria-label="Tutup">✕</button></div>'
-      + '<p class="sk-p">Percuma & automatik: Hook → Masalah → Penyelesaian → CTA. Tekan satu butang, dapat prompt video, skrip dan kapsyen.</p>'
+    ov.innerHTML = '<div class="sk-s"><div class="sk-h"><b>🎬 Papan Cerita & Skrip Video</b><button type="button" class="sk-x" aria-label="Tutup">✕</button></div>'
+      + '<p class="sk-p">Khas untuk promosi MYRIDERKU, percuma. Tekan satu butang, dapat papan cerita 4 babak, arahan AI dan kapsyen.</p>'
       + '<button type="button" class="sk-x" id="skPp" style="width:100%;height:auto;padding:12px;font-weight:800;font-size:14px;margin-top:4px">🛍️ Pilih produk ' + (role === 'vendor' ? 'kedai saya' : 'Affiliate saya') + '</button><div id="skPl"></div>'
       + '<label class="sk-l" for="skN">Nama produk / kedai (pilihan)</label><input class="sk-in" id="skN" maxlength="50" placeholder="Contoh: Nasi Lemak Mak Long">'
       + '<label class="sk-l">🎯 Topik video (semua cara jana pendapatan melalui MYRIDERKU)</label>' + chips('skK', K, st.kat)
@@ -284,7 +311,7 @@
       + '<label class="sk-l">Watak</label>' + chips('skW', WATAK, st.watak)
       + '<label class="sk-l">💬 Cara bercakap (Bahasa Melayu)</label>' + chips('skD', CARA, st.cara)
       + '<label class="sk-l">Loghat</label>' + chips('skL', LOG, st.log)
-      + '<button type="button" class="sk-go" id="skGo">✨ Jana Skrip Automatik</button><div class="sk-m" id="skM" aria-live="polite"></div><div id="skOut"></div>'
+      + '<button type="button" class="sk-go" id="skGo">✨ Jana Papan Cerita</button><div class="sk-m" id="skM" aria-live="polite"></div><div id="skOut"></div>'
       + '<p class="sk-n">Prompt boleh ditampal ke Google Flow, Gemini atau Meta AI menggunakan akaun anda sendiri (ikut kuota & polisi platform itu). Video AI boleh tersilap — semak sebelum dikongsi.</p></div>';
     d.body.appendChild(ov); d.documentElement.style.overflow = 'hidden';
     var $ = function (id) { return ov.querySelector('#' + id); };
@@ -310,6 +337,8 @@
     var copy = function (t, m) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('skM').textContent = '✔ ' + m + ' disalin'; }).catch(function () { var ta = d.createElement('textarea'); ta.value = t; d.body.appendChild(ta); ta.select(); try { d.execCommand('copy'); $('skM').textContent = '✔ ' + m + ' disalin'; } catch (e) {} ta.remove(); }); };
     var urlP = st.url ? Promise.resolve(st.url) : (g.MYRIDERKU_V81 && MYRIDERKU_V81.pembimbingDashboard ? MYRIDERKU_V81.pembimbingDashboard().then(function (r) { return r && r.data && r.data.url || null; }).catch(function () { return null; }) : Promise.resolve(null));
     var gen = function () {
+      if (bukanKita($('skN').value)) { $('skM').textContent = 'Alat ini khas untuk promosi di MYRIDERKU 🤍 Tulis nama produk atau kedai anda sendiri ya.'; $('skN').focus(); return; }
+      $('skM').textContent = '';
       urlP.then(function (u0) { var u = st.url || u0;
         res = build({ lang: st.lang, kat: st.kat, gaya: st.gaya, watak: st.watak, cara: st.cara, log: st.log, dur: st.dur, nama: $('skN').value, shop: st.shop, role: role, gambar: st.gambar, url: u });
 
@@ -317,7 +346,10 @@
         var su = encodeURIComponent(u || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')), stx = encodeURIComponent(res.kap);
         var SOC = [['WhatsApp', '#25D366', 'https://wa.me/?text=' + stx], ['Facebook', '#1877F2', 'https://www.facebook.com/sharer/sharer.php?u=' + su], ['Telegram', '#229ED9', 'https://t.me/share/url?url=' + su + '&text=' + encodeURIComponent(res.kap.replace(u || '', ''))], ['X', '#0F1419', 'https://x.com/intent/post?text=' + stx], ['Threads', '#000', 'https://www.threads.net/intent/post?text=' + stx], ['TikTok', '#010101', 'https://www.tiktok.com/upload', 1], ['Instagram', '#E1306C', 'https://www.instagram.com/', 1], ['YouTube', '#FF0000', 'https://studio.youtube.com/', 1]];
         var chooser = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent('https://labs.google/fx/tools/flow');
-        $('skOut').innerHTML = '<div class="sk-c"><h4>📝 Dialog ' + (res.dua ? '(dua orang berbual)' : '') + '</h4><div class="sk-t">' + esc(res.skrip) + '</div><div class="sk-a"><button type="button" id="skR" style="grid-column:1/-1">🎲 Variasi lain</button></div></div>'
+        $('skOut').innerHTML = '<div class="sk-c" id="skPapan"><h4>🎬 Papan Cerita' + (res.dua ? ' (dua orang berbual)' : '') + '</h4><div class="sk-pc">' + res.papan.b.map(function (x) { return '<div><b>' + x.t + '</b><p>“' + esc(x.d).replace(' | ', '”<br>“') + '”</p><small>🎭 ' + esc(x.a) + '</small><small>🎥 ' + esc(x.k) + '</small></div>'; }).join('') + '</div>'
+          + '<div class="sk-n" style="margin:8px 0 0">Rakam sendiri dengan telefon ikut papan ini, atau salin arahan gambar ke alat AI pilihan anda. Jika guna AI, hidupkan label kandungan AI semasa menyiarkan.</div>'
+          + '<div class="sk-a"><button type="button" class="pri" id="skPs">📋 Salin papan cerita</button><button type="button" id="skPi">🖼️ Salin arahan gambar</button><button type="button" id="skR" style="grid-column:1/-1">🎲 Cerita lain</button></div>'
+          + '<details style="margin-top:8px"><summary style="min-height:44px;display:flex;align-items:center;font-weight:800;font-size:13.5px;cursor:pointer">📝 Lihat skrip penuh 6 babak</summary><div class="sk-t">' + esc(res.skrip) + '</div></details></div>'
           + (g.MRKVidKilat ? '<div class="sk-c" style="border-color:#22C55E"><h4>🆓 Versi 1 — Percuma (dijana dalam telefon)</h4><div class="sk-n" style="margin:0 0 6px">Pilih 4 babak atau 💬 6 babak (Hook → Masalah → Bayangkan → Kita sama → Penyelesaian → CTA) + muzik. Video ini menggerakkan gambar yang anda muat naik — bukan menjana wajah AI baharu. Tiada had, tiada akaun diperlukan.</div><div class="sk-a"><button type="button" class="pri" id="skV" style="grid-column:1/-1">🎞️ Jana Video Percuma</button></div></div>' : '')
           + '<div class="sk-c" style="border-color:#3B82F6"><h4>🌐 Versi 2 — Video realistik di Google Flow (akaun Google anda)</h4>'
           + '<div class="sk-n" style="margin:0 0 6px">Setiap babak ialah satu klip 8 saat.' + (res.foto ? ' Cipta gambar model dahulu supaya wajahnya cantik dan sama dalam semua klip.' : '') + '</div>'
@@ -331,7 +363,7 @@
           + '<div class="sk-c"><h4>#️⃣ Kapsyen + hashtag (berkisar MYRIDERKU)</h4><div class="sk-t">' + esc(res.kap) + '</div><div class="sk-a"><button type="button" id="skC">📋 Salin kapsyen</button>' + (navigator.share ? '<button type="button" id="skS">↗ Kongsi (app lain)</button>' : '<span></span>') + '</div>'
           + '<h4 style="margin:12px 0 6px">📤 Siarkan ke media sosial anda</h4><div id="skSo" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' + SOC.map(function (x, i) { return '<a href="' + esc(x[2]) + '" target="_blank" rel="noopener" data-so="' + i + '" style="background:' + x[1] + ';color:#fff;border-radius:12px;padding:10px 4px;text-align:center;font:800 12px system-ui;text-decoration:none">' + esc(x[0]) + '</a>'; }).join('') + '</div>'
           + '<div class="sk-n">TikTok, Instagram & YouTube: kapsyen disalin automatik — tampal semasa muat naik video anda. Siaran dibuat melalui akaun anda sendiri, ikut polisi setiap platform.</div></div>';
-        $('skR').onclick = gen;
+        $('skR').onclick = gen; $('skPs').onclick = function () { copy(res.papan.teks + (u ? '\n\n👉 ' + u : ''), 'Papan cerita'); this.textContent = '✓ Disalin'; }; $('skPi').onclick = function () { copy(res.papan.imej, 'Arahan gambar'); this.textContent = '✓ Disalin'; };
         /* 💾 Simpan gambar produk ke telefon (untuk dimuat naik ke Flow) — tidak membuka halaman baharu */
         if ($('skIm')) $('skIm').onclick = function () { var b = this; b.disabled = true; $('skM').textContent = 'Menyediakan gambar…';
           fetch(st.img).then(function (r) { if (!r.ok) throw new Error('x'); return r.blob(); }).then(function (bl) {
@@ -357,5 +389,5 @@
     else if (o0.auto) gen();
     else if (role !== 'rider' && g.MYRIDERKU_V81 && MYRIDERKU_V81.affiliateProducts) $('skPp').click();   // senarai produk dimuat sendiri — pengguna hanya pilih
   }
-  g.MRKSkrip = { open: open, build: build };
+  g.MRKSkrip = { open: open, build: build, bukanKita: bukanKita };
 })(window, document);
