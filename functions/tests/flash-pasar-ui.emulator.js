@@ -120,7 +120,7 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     await goto(cp, 'customer-shop.html'); await login(cp, 'pembeli.pasar@example.test');
     await cp.waitForSelector('.fs-card', { timeout: 30000 });
     const t = await cp.textContent('.fs-row');
-    ok(/Nasi Kerabu/.test(t) && /-30%/.test(t) && /RM\s?8\.00/.test(t) && /Baki 5/.test(t), t);   // harga pelanggan = 7 + RM1 markup
+    ok(/Nasi Kerabu/.test(t) && /-30%/.test(t) && /RM\s?8\.00/.test(t) && /(Baki|Tinggal) 5/.test(t), t);   // harga pelanggan = 7 + RM1 markup
     if (SHOTS) await cp.screenshot({ path: SHOTS + '/fp-customer-home.png' });
   });
   await T('Pelanggan: menu kedai guna harga Flash; jumlah troli = harga pelayan', async () => {

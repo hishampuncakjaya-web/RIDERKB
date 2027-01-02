@@ -791,6 +791,7 @@ function valid(){
     if(!window.TL){ const pe=pcErr(); if(pe) return pe; const te=tbErr(); if(te) return te; }
     if(!S.pick){ setMode('pick'); return 'Pilih lokasi ambil dahulu: taip alamat atau tekan peta.' }
     if(!S.drop){ setMode('drop'); return 'Pilih lokasi hantar pula: taip alamat atau tekan peta.' }
+    if(window.MRKPenerima){ const pe=MRKPenerima.semak(); if(pe) return pe }
     if(S.km==null) return 'Jarak laluan masih dikira. Tunggu sehingga jarak dipaparkan sebelum meneruskan.';
     if(weatherPending) return 'Semakan cuaca automatik sedang berjalan. Tunggu sebentar sebelum meneruskan.'
   }
@@ -997,7 +998,7 @@ async function send(){
   const minCash=+(RKB.cfg.walletMinCash??0);
   const pt=(ll,el)=>({lat:+ll[0].toFixed(6),lng:+ll[1].toFixed(6),addr:$(el).value.slice(0,200)});
   const order={ref,createdAt:firebase.database.ServerValue.TIMESTAMP,status:'baru',...(guestUser?{customerUid:guestUser.uid}:{}),service:S.service,vehicle:S.vehicle,pick:pt(S.pick,'#pick'),drop:pt(S.drop,'#drop'),
-    notes:$('#notes').value.trim().slice(0,600),name:$('#name').value.trim().slice(0,60),km:+(S.km??0).toFixed(1),rain:$('#rain').checked,price:calc(),
+    notes:(window.MRKPenerima?MRKPenerima.nota($('#notes').value.trim()):$('#notes').value.trim()).slice(0,600),name:$('#name').value.trim().slice(0,60),km:+(S.km??0).toFixed(1),rain:$('#rain').checked,price:calc(),
     pay:S.pay,itemEst:item,need:S.pay==='cash'?minCash+item:0};
   if(window.TJ_MODE&&window.TJ_AT){ order.jadualAt=window.TJ_AT; order.rain=false; }   // 📅 berjadual
   order.riderPay=RKB.r2(order.price*RKB.shares().rider/100);
@@ -1040,7 +1041,7 @@ async function send(){
   };
   const nx=$('#next'), setBtn=(t,dis)=>{ nx.textContent=t; nx.disabled=!!dis };
   const note=(html,bg)=>{ const old=$('#sendnote'); if(old) old.remove(); $('#sum').insertAdjacentHTML('afterend',`<div id="sendnote" style="margin-top:12px;background:${bg||'#3b1d0a'};border:1px solid #f59e0b;border-radius:14px;padding:12px;font-size:13px;line-height:1.5">${html}</div>`) };
-  const finish=()=>{ try{ localStorage.setItem('rkb-lastsend',String(Date.now())); localStorage.setItem('rkb-prev',JSON.stringify({service:S.service,vehicle:S.vehicle,pay:S.pay,notes:order.notes,itemEst:item,pick:order.pick,drop:order.drop})) }catch(_){} };
+  const finish=()=>{ try{ localStorage.setItem('rkb-lastsend',String(Date.now())); localStorage.setItem('rkb-prev',JSON.stringify({service:S.service,vehicle:S.vehicle,pay:S.pay,notes:$('#notes').value.trim().slice(0,600),itemEst:item,pick:order.pick,drop:order.drop})) }catch(_){} };
   if(window.TJ_MODE&&!window.TJ_AT){ $('#err').textContent='Pilih tarikh & masa untuk tempahan berjadual.'; return; }
   if(!RKB.ok){ $('#err').textContent='Sambungan Firebase belum tersedia. Pesanan tidak dihantar melalui WhatsApp sahaja kerana ia tidak akan direkodkan dalam sistem.'; return; }
   openWaTab();
@@ -1339,7 +1340,7 @@ show(0); price(); autoDetect();
 try{ const last=localStorage.getItem('rkb-last');
   if(last&&RKB.ok) RKB.db.ref('orders/'+last+'/status').once('value').then(v=>{const st=v.val(); if(st&&st!=='selesai'&&st!=='batal') $('#install').insertAdjacentHTML('beforebegin',`<a href="customer-track.html?id=${last}" style="display:block;margin:14px 18px 0;background:#0b2a4a;border:1px solid #3b82f6;border-radius:16px;padding:12px 14px;color:#93c5fd;font-weight:800;text-decoration:none;text-align:center">📡 Order aktif anda: ${st} · tekan untuk jejak</a>`)}).catch(()=>{}) }catch(_){}
 </script>
-<script src="mrk-tempah.js?v=4"></script><script src="mrk-minta-rider.js?v=3"></script>
+<script src="mrk-tempah.js?v=4"></script><script src="mrk-penerima.js?v=1"></script><script src="mrk-pos-borang.js?v=1"></script><script src="mrk-minta-rider.js?v=3"></script>
 <script src="myriderku-standard.js?v=1"></script>
 <script src="health-check.js?v=81"></script>
 <style>
