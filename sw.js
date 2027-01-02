@@ -1,4 +1,4 @@
-const CACHE = 'myriderku-v96-583';
+const CACHE = 'myriderku-v96-584';
 /* Pasang RINGAN: hanya halaman utama app ini. Dahulu 107 fail (≈2 MB, termasuk Admin & Rider) dimuat turun ke setiap telefon pada setiap versi baharu.
    Fail lain disimpan apabila benar-benar digunakan. */
 const UTAMA = ({ r: './rider.html', v: './vendor.html', a: './admin.html' })[new URL('./', self.location).pathname.split('/').filter(Boolean).pop()] || './customer.html';
