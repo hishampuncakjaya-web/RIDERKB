@@ -27,5 +27,11 @@ html body .at-hd:has(.mrk-nv){display:grid;grid-template-columns:44px 1fr;column
 @media print{.mrk-nv{display:none!important}}
 /* Tempat laci kisah & ulasan disimpan awal supaya skrin tidak melompat semasa memuat */
 @media (scripting:enabled){[data-hparsc]:not(:has(.mrk-hp)){height:76px;overflow:hidden;opacity:0}}
+@media (scripting:enabled){.rkt-t{height:var(--t,63px)}#rkTabs+.rkt-t{display:none}
+#cHome:empty{min-height:441px;animation:mrkLepas .01s 5s forwards}#proGrid:has(>a:first-child){min-height:125px;animation:mrkLepas .01s 5s forwards}}
+@keyframes mrkLepas{to{min-height:0}}   /* jika enjin gagal dimuat, ruang simpanan dilepaskan selepas 5 saat */
+/* ‹ Semua kedai / ‹ Ubah pesanan di dalam halaman Kedai */
+html body button#bk.btn.gry.sm{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px!important;border:1px solid #EAD9D5!important;background:#fff!important;color:#8B0F1E!important;font-weight:800;box-shadow:0 2px 8px rgba(74,11,19,.08)!important;touch-action:manipulation;transition:transform .12s ease}
+html body button#bk.btn.gry.sm:active{transform:scale(.95)}
 /* Pertukaran halaman lembut, dibuat oleh pelayar sendiri (telefon lama: tiada kesan) */
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}}

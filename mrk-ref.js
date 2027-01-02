@@ -7,6 +7,14 @@
 (function (g, d) {
   'use strict';
   if (g.MRKRef) return;
+  /* 🏠 Satu alamat rasmi: pelawat BAHARU yang datang melalui pautan/QR lama (riderkb-fe7e1…) dibawa ke halaman yang sama di myriderku.com.
+     Hanya jika tiada apa-apa tersimpan di alamat lama: pengguna yang sudah log masuk, app yang dipasang dan halaman Admin tidak diganggu. */
+  try {
+    if (/^riderkb-fe7e1\.(web\.app|firebaseapp\.com)$/.test(location.hostname) && g.top === g && !localStorage.length && !/\/(a\/|admin|repair|cek|bayaran)/.test(location.pathname)
+      && navigator.standalone !== true && !(g.matchMedia && matchMedia('(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui)').matches)) {
+      location.replace('https://myriderku.com' + location.pathname + location.search + location.hash);
+    }
+  } catch (e) {}
   var K = 'mrk_kodku', admin = /\/(a\/|admin)/.test(location.pathname);
   var baca = function () { try { return JSON.parse(localStorage.getItem(K) || 'null') || {}; } catch (e) { return {}; } };
   var kod = function () { var c = admin ? '' : String(baca().c || ''); return /^[A-Z0-9]{4,16}$/.test(c) ? c : ''; };
