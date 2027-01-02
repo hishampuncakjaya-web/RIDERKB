@@ -52,7 +52,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
   let live = { at: 0, data: null };
   async function compute(now) {
     if (live.data && now - live.at < LIVE_TTL) return live.data;
-    const [A, baru, diterima, diambil, riders] = await Promise.all([kawasan.areas(), byStatus('baru'), byStatus('diterima'), byStatus('diambil'), val('riders').then((x) => x || {})]);
+    const [A, baru, diterima, diambil, riders] = await Promise.all([kawasan.areas(), byStatus('baru'), byStatus('diterima'), byStatus('diambil'), db.ref('riders').orderByChild('online').equalTo(true).once('value').then((x) => x.val() || {})]);
     const P = await pola(A, now, false), h = hourOf(now);
     const z = {}; const get = (k) => (z[k] = z[k] || { waiting: 0, active: 0, riders: 0 });
     for (const o of Object.values(baru)) { if (o && !o.riderUid) { const p = ptOf(o), a = p && kawasan.areaOf(p, A); if (a) get(a).waiting++; } }

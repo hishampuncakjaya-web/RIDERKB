@@ -6,6 +6,7 @@
 'use strict';
 const { HttpsError } = require('firebase-functions/v2/https');
 const kunciP = require('./lib/kunci');
+const baca = require('./lib/baca');
 const FINAL = ['selesai', 'batal', 'dibatalkan', 'tolak', 'ditolak'], MIN = 3 * 3600e3;
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const s = (v, n) => String(v == null ? '' : v).slice(0, n);
@@ -34,7 +35,7 @@ module.exports = (db, deps) => {
 
   api.senarai = async (now) => {
     const out = [];
-    for (const [id, o] of Object.entries((await val('orders')) || {})) {
+    for (const [id, o] of Object.entries(await baca.belumFinal(db))) {
       if (!o || typeof o !== 'object' || FINAL.includes(o.status) || now - akhir(o) < MIN) continue;
       const v = voRef(id, o), vo = v ? await val('vorders/' + v[0] + '/' + v[1]) : null;
       out.push({ id, ref: s(o.ref || id, 30), status: s(o.status || 'tiada', 24), at: akhir(o), rm: r2(o.price), pay: o.pay === 'online' ? 'online' : 'cash', rider: s(o.riderName, 40), kunci: kunci(o), halang: halang(o, vo, now) });

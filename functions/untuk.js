@@ -14,6 +14,7 @@ const { HttpsError } = require('firebase-functions/v2/https');
 const { openNow } = require('./waktu');
 
 const UID = /^[A-Za-z0-9_-]{1,128}$/, IID = /^[A-Za-z0-9_-]{1,64}$/;
+const baca = require('./lib/baca');
 const DAY = 864e5, SCAN = 30 * 60e3, KEEP = 120 * DAY, POPD = 7 * DAY;
 const QUIET_MIN = 14 * DAY, QUIET_MAX = 90 * DAY, GAP = 30 * DAY, PER_RUN = 300;
 const r2 = (n) => Math.round((+n || 0) * 100) / 100;
@@ -40,7 +41,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
     let go = false;
     await db.ref('ua/lock').transaction((t) => { go = !!force || !(t && now - Number(t) < SCAN); return go ? now : undefined; });
     if (!go) return false;
-    const vo = (await val('vorders')) || {}, pop = {}, prof = {};
+    const vo = await baca.kedai(db, now - KEEP - 14 * DAY), pop = {}, prof = {};
     for (const [v, list] of Object.entries(vo)) {
       if (!UID.test(v)) continue;
       for (const o of Object.values(list || {})) {

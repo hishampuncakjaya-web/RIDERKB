@@ -37,7 +37,7 @@ module.exports = (db, requireAuth, isOn, kegemaran) => {
 
   api.offer = async (orderId, order) => {
     if (!order || !order.pick) return { candidates: 0 };
-    const riders = (await db.ref('riders').once('value')).val() || {};
+    const riders = (await db.ref('riders').orderByChild('online').equalTo(true).once('value')).val() || {};   // hanya Rider online dibaca
     // 🚗 Suis kenderaanKereta HIDUP: job Kereta hanya pemandu Kereta disahkan (kenderaan/{uid}, pelayan sahaja). MATI: tingkah laku asal.
     const ketat = order.vehicle === 'Kereta' && !!(isOn && (await isOn('kenderaanKereta') || await isOn('garajSaya')));   // 🚘 Garaj Saya: ikut kenderaan yang SEDANG digunakan
     const kend = ketat ? ((await db.ref('kenderaan').once('value')).val() || {}) : {};

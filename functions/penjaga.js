@@ -12,6 +12,7 @@ const kunci = require('./lib/kunci');
 
 const F = require('./lib/finance');
 const L = require('./lib/ledger');
+const baca = require('./lib/baca');
 const H = 3600e3, DAY = 24 * H;
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const sk = (k) => String(k).replace(/[.#$/[\]:]/g, '_');
@@ -46,17 +47,20 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   const val = async (ref) => (await ref.once('value')).val() || {};
   const need = (req) => { if (!req.auth) throw new HttpsError('unauthenticated', 'Sila log masuk.'); if (!isAdmin(req)) throw new HttpsError('permission-denied', 'Admin sahaja.'); };
 
-  /** baiki=true: sambung pelepasan baki yang sudah direkod tetapi terputus di tengah jalan (lib/kunci.js; tepat sekali). */
-  async function scan(now, baiki) {
+  /** penuh=true (cron harian): baca SEMUA pesanan & ingat kes lama (penjaga/lama). Selain itu: 60 hari terakhir + semua yang belum muktamad + kes lama yang diingat.
+      baiki=true: sambung pelepasan baki yang sudah direkod tetapi terputus di tengah jalan (lib/kunci.js; tepat sekali). */
+  async function scan(now, baiki, penuh) {
     now = now || Date.now();
+    const ingat = penuh ? null : await baca.segar(db, now), sejak = now - baca.HARI * DAY;
     if (baiki && (deps || {}).sambung) await deps.sambung(now).catch((e) => console.error('sambung', e.message));   // 💸 bayaran / pengeluaran yang terputus (payments.sambungSemua)
     let [wdReq, wdApp, bankP, kycQ, refQ, orders, vorders, riders, vendors, ledP] = await Promise.all([
       val(db.ref('withdrawals').orderByChild('status').equalTo('requested')), val(db.ref('withdrawals').orderByChild('status').equalTo('approved')),
       val(db.ref('bankAccounts').orderByChild('status').equalTo('pending')), val(db.ref('kycQueue')),
-      val(db.ref('refundQueue').orderByChild('state').equalTo('needed')), val(db.ref('orders')), val(db.ref('vorders')),
+      val(db.ref('refundQueue').orderByChild('state').equalTo('needed')), ingat ? baca.pesanan(db, sejak, ingat) : val(db.ref('orders')), ingat ? baca.kedai(db, sejak, ingat) : val(db.ref('vorders')),
       val(db.ref('riders').orderByChild('walletReserved').startAt(0.01)), val(db.ref('vendors').orderByChild('walletReserved').startAt(0.01)),
       val(db.ref('ledger').orderByChild('status').equalTo('pending')),
     ]);
+    if (baiki && !ingat) await db.ref('penjaga/lama').set(baca.lama(orders, vorders, now));
     const putus = baiki ? Object.keys(orders).filter((id) => orders[id] && orders[id].kunciOp) : [];
     if (putus.length) { for (const id of putus) await kunci.flush(db, id); riders = await val(db.ref('riders').orderByChild('walletReserved').startAt(0.01)); }
     /* 💸 Wang tersangkut (baca sahaja): 60 hari terakhir */
@@ -178,7 +182,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
   /** Cron: snap + push Admin (perkara kritikal baharu sahaja) + maklum pengguna sekali bila permohonan lewat. */
   api.scheduled = async () => {
     if (!(await feat.isOn('penjagaTersekat'))) return { skipped: 'off' };
-    const now = Date.now(), items = await withSnooze(await scan(now, true), now), sm = summarize(items, now);
+    const now = Date.now(), items = await withSnooze(await scan(now, true, true), now), sm = summarize(items, now);
     await db.ref('penjaga/snap').set(sm);
     const sent = await val(db.ref('penjaga/sent')), up = {};
     for (const [k, t] of Object.entries(sent)) if (now - (+t || 0) > 14 * DAY) up['penjaga/sent/' + k] = null;

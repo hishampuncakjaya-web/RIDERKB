@@ -9,6 +9,7 @@ const DAY = 864e5, MYT = 8 * 3600e3, ONLINE_MS = 120000, LONG_WAIT_MS = 10 * 600
 const dayStart = (t) => Math.floor((t + MYT) / DAY) * DAY - MYT;
 const dayKey = (t) => new Date(t + MYT).toISOString().slice(0, 10);
 const monthStart = (t) => { const d = new Date(t + MYT); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - MYT; };
+const baca = require('./lib/baca');
 const FINAL = ['selesai', 'batal', 'ditolak', 'dibatalkan', 'tolak'], JALAN = ['diterima', 'diambil'];
 const REVENUE = ['platform_fare', 'platform_markup'];          // bahagian MYRIDERKU (formula Pengasas, ledger)
 const r2 = (n) => Math.round((+n || 0) * 100) / 100;
@@ -23,8 +24,9 @@ module.exports = (db, isAdmin, deps) => {
   api.adminOverview = async (req) => {
     need(req);
     const now = Date.now(), d0 = dayStart(now), from = Math.min(d0 - 29 * DAY, monthStart(now)), m0 = monthStart(now);
+    const ingat = await baca.segar(db, now), sejak = now - baca.HARI * DAY;   // null = imbasan penuh harian belum ada → baca semua seperti dahulu
     const [orders, vordersAll, riders, vendors, customers, reports, wdReq, wdApp, refundQ, bankPend, ledger, ledgerPend, flags, kycQ] = await Promise.all([
-      val(db.ref('orders')), val(db.ref('vorders')), val(db.ref('riders')), val(db.ref('vendors')), val(db.ref('customers')),
+      ingat ? baca.pesanan(db, sejak, ingat) : val(db.ref('orders')), ingat ? baca.kedai(db, sejak, ingat) : val(db.ref('vorders')), val(db.ref('riders')), val(db.ref('vendors')), val(db.ref('customers')),
       val(db.ref('reports').limitToLast(200)),
       val(db.ref('withdrawals').orderByChild('status').equalTo('requested')), val(db.ref('withdrawals').orderByChild('status').equalTo('approved')),
       val(db.ref('refundQueue').orderByChild('state').equalTo('needed')), val(db.ref('bankAccounts').orderByChild('status').equalTo('pending')),

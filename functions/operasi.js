@@ -38,7 +38,7 @@ module.exports = (db, deps) => {
     if (s.on && !s.buka) throw new HttpsError('failed-precondition', tutupMsg(s.label));
   }
   async function riderOnline() {
-    const r = (await val('riders')) || {};
+    const r = (await db.ref('riders').orderByChild('online').equalTo(true).once('value')).val() || {};
     return Object.values(r).filter((x) => x && x.approved === true && x.suspended !== true && x.online === true).length;
   }
   const dibayar = (o) => o.paymentStatus === 'paid' || (o.payment && o.payment.status === 'paid');
