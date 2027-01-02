@@ -62,7 +62,7 @@ const at = (m, d, h) => Date.UTC(Y, m, d, h - 8, 0);   // waktu MYT
     expect(/RM9\.00/.test(r.body) && /RM3\.00/.test(r.body), 'harga bukan harga pelanggan app');   // 8+1, 2+1 (markup min RM1)
     expect(!/>Habis</.test(r.body) && !/RM16\.00/.test(r.body), 'item habis dipapar');
     expect(/"@type":"ItemList"/.test(r.body) && /"@type":"BreadcrumbList"/.test(r.body) && /rel="canonical" href="https:\/\/api\.contoh\.test\/k\/wakaf-bharu"/.test(r.body), 'SEO tag hilang');
-    expect(/\/s\/VNDR01/.test(r.body) && /★ 4\.6 \(12\)/.test(r.body), 'pautan/rating');
+    expect(/\/nasi-kerabu-kak-yah"/.test(r.body) && /★ 4\.6 \(12\)/.test(r.body), 'pautan/rating');
     expect(!/komisen|caj platform|markup/i.test(r.body), 'dedah dalaman');
   });
   await T('Kawasan + kategori /k/wakaf-bharu/runcit; kategori/kawasan tiada → 404 noindex', async () => {
@@ -85,7 +85,7 @@ const at = (m, d, h) => Date.UTC(Y, m, d, h - 8, 0);   // waktu MYT
   });
   await T('Sitemap memuatkan /k, /k/<kawasan> & /k/<kawasan>/<kategori>; robots benarkan /k', async () => {
     const s = await get('sitemap', {});
-    expect(/\/k<\/loc>/.test(s.body) && /\/k\/wakaf-bharu<\/loc>/.test(s.body) && /\/k\/wakaf-bharu\/runcit<\/loc>/.test(s.body) && /\/s\/VNDR01<\/loc>/.test(s.body), s.body.slice(0, 400));
+    expect(/\/k<\/loc>/.test(s.body) && /\/k\/wakaf-bharu<\/loc>/.test(s.body) && /\/k\/wakaf-bharu\/runcit<\/loc>/.test(s.body) && /\/nasi-kerabu-kak-yah<\/loc>/.test(s.body), s.body.slice(0, 400));
     expect(!/\/k\/bachok/.test(s.body), 'kawasan kosong dalam sitemap');
     const rb = await get('robotsTxt', {}); expect(/Allow: \/k/.test(rb.body), 'robots');
   });
