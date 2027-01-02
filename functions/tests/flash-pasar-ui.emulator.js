@@ -103,14 +103,14 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     await vp.reload(); await vp.waitForFunction(() => window.RKB && RKB.auth && RKB.auth.currentUser, null, { timeout: 30000 });
     await vp.waitForFunction(() => !document.getElementById('app').classList.contains('hide'), null, { timeout: 30000 });
     await vp.evaluate(() => { const b = document.querySelector('nav.nav [data-n="menu"]'); b && b.click(); });
-    await vp.waitForSelector('[data-m="flash"]', { timeout: 30000 });
-    await vp.evaluate(() => { const b = [...document.querySelectorAll('[data-m="flash"]')].find((x) => x.closest('.mi').textContent.includes('Nasi Kerabu')); b.click(); });
+    await vp.waitForSelector('#mlist [data-m="more"]', { state: 'attached', timeout: 30000 });   // Flash Sale kini dalam helaian "Lagi"
+    await vp.waitForFunction(() => { const s = document.querySelector('[data-mo="flash"]'); if (s) { s.click(); return true; } const x = document.querySelector('[data-mo="x"]'); if (x) { x.click(); return false; } const b = [...document.querySelectorAll('#mlist [data-m="more"]')].find((y) => /nasi kerabu/i.test(y.closest('.mi').textContent)); b && b.click(); return false; }, null, { timeout: 30000, polling: 700 });
     await vp.waitForSelector('#fsSheet #fsP');
     await vp.fill('#fsP', '7'); await vp.fill('#fsQ', '5');
     ok(/Diskaun 30%/.test(await vp.textContent('#fsMsg')), 'mesej diskaun: ' + await vp.textContent('#fsMsg'));
     if (SHOTS) await vp.screenshot({ path: SHOTS + '/fp-vendor-sheet.png' });
     await vp.click('#fsGo');
-    await vp.waitForSelector('[data-m="fsstop"]', { timeout: 30000 });
+    await vp.waitForFunction(() => /⚡ Flash RM/.test(document.querySelector('#mlist').textContent), null, { timeout: 30000 });
     ok(/⚡ Flash RM\s?7\.00 · terjual 0\/5/.test(await vp.textContent('#mlist')), 'status Flash di menu');
     const fs = await dbGet('vmenu/' + vUid + '/m1/fs'); ok(fs && fs.p === 7 && fs.qty === 5, JSON.stringify(fs));
     if (SHOTS) await vp.screenshot({ path: SHOTS + '/fp-vendor-menu.png' });
@@ -167,7 +167,7 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
   await T('Customer & Rider & Vendor: jubin Pasar di grid utama', async () => {
     const g = await page(); await goto(g, 'customer.html'); await g.waitForSelector('#proGrid', { timeout: 30000 }); await g.waitForTimeout(800);
     ok(/Pasar/.test(await g.textContent('#proGrid')), 'customer grid');
-    ok(/Pasar/.test(await vp.textContent('#proGrid')), 'vendor grid');
+    ok(/Pasar/.test(await vp.textContent('body')), 'vendor: pautan Pasar');
   });
   if (!BEFORE) await T('Tiada ralat JavaScript', async () => ok(!errs.length, errs.join(' ; ')));
   await br.close();

@@ -45,7 +45,7 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     formula: 'founder-2026-12-v1', t: { diterima: now - 200000, diambil: now - 60000 }, arrivedDropAt: now - 30000, pickPhoto: now - 70000 });
   await dbPut('orderContacts/' + O, { customerUid: cUid, phone: '60123456789', recv: '' });
   await dbPut('vorders/' + vUid + '/' + V, { ref: 'KDI-BK01', createdAt: now - 600000, customerUid: cUid, vendorUid: vUid, name: 'Pelanggan BK', phone: '0123456789', items: { i0: { id: 'm1', n: 'Nasi Ayam', q: 1, cp: 8.8 } },
-    chk: { i0: now }, sub: 8, total: 8.8, status: 'diterima', pay: 'online', paymentStatus: 'paid', delivery: true, t: { diterima: now - 300000 } });
+    chk: { i0: now }, sub: 8, total: 8.8, status: 'diterima', pay: 'online', paymentStatus: 'paid', delivery: true, riderUid: rUid, riderStatus: 'diterima', t: { diterima: now - 300000 } });
 
   const c1 = await ctx(), cp = await c1.newPage(); cp.on('pageerror', (e) => errs.push('track ' + e.message));
   let kod = null;
