@@ -20,7 +20,7 @@
   var kod = function () { var c = admin ? '' : String(baca().c || ''); return /^[A-Z0-9]{4,16}$/.test(c) ? c : ''; };
   // Halaman yang membawa urusan peribadi / wang: jangan sentuh
   var SKIP = /\/(admin[\w-]*|track|jejak|customer-track|resit|cek|bayaran|bank|pengeluaran|pengesahan|repair|syif)(\.html)?$/i;
-  var RE = /https?:\/\/(?:(?:(?:www\.)?myriderku\.com|riderkb-fe7e1\.(?:web\.app|firebaseapp\.com))(?!\.?[\w@:-])|(?:myriderku-backend\.vercel\.app|kedai\.myriderku\.com)\/s\/)[^\s"'<>]*/gi;
+  var RE = /https?:\/\/(?:(?:(?:www\.)?myriderku\.com|riderkb-fe7e1\.(?:web\.app|firebaseapp\.com))(?!\.?[\w@:-])|myriderku-backend\.vercel\.app\/s\/|kedai\.myriderku\.com\/(?!(?:k|r|api)(?![\w-]))(?=\w))[^\s"'<>]*/gi;
   function satu(u, c) {
     var ekor = (/[).,!;:*_~\]]+$/.exec(u) || [''])[0], x = ekor ? u.slice(0, -ekor.length) : u;
     var h = x.indexOf('#'), hash = h < 0 ? '' : x.slice(h); if (h >= 0) x = x.slice(0, h);

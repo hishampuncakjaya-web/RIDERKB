@@ -16,7 +16,7 @@ module.exports = (db, opts) => {
   const landing = opts.landing || 'https://riderkb-fe7e1.web.app/';
   const fetchFn = opts.fetch || ((...a) => fetch(...a));
   const env = opts.env || process.env;
-  const api = {};
+  const api = {}, NK = require('./namakedai')(db);
   /* 🌙 Suis 'buka' ialah milik kedai; penghantaran Rider ikut Waktu Operasi. Di luar waktu → beritahu pelanggan dengan jujur. */
   const rehat = async () => { try { const o = opts.operasi && await opts.operasi(); return o && o.on && !o.buka ? String(o.label || '') : ''; } catch (_) { return ''; } };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,7 +38,7 @@ module.exports = (db, opts) => {
   const shopLink = (k) => landing + 'customer-shop.html?kedai=' + encodeURIComponent(k);
 
   api.shopPage = async (req, res) => {
-    const k = String((req.query && req.query.k) || '');
+    const k0 = String((req.query && req.query.k) || ''), dn = await NK.cari(k0), k = dn || k0;   // nama kedai atau kod panjang
     const ref = String((req.query && req.query.ref) || '').toUpperCase();
     const O = origin(req);
     res.set('Content-Type', 'text/html; charset=utf-8');
@@ -51,18 +51,20 @@ module.exports = (db, opts) => {
       res.set('Cache-Control', 'public, max-age=300');
       return res.status(404).send('<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Kedai tidak ditemui · MYRIDERKU</title></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:40px 16px"><h1>Kedai tidak ditemui</h1><p>Kedai ini mungkin sudah ditutup.</p><p><a href="' + esc(landing + 'customer-shop.html') + '">Lihat kedai lain di MYRIDERKU</a></p></body></html>');
     }
+    await NK.untuk(k, s);
     const malam = await rehat();
     const name = clean(s.name, 80), cat = clean(s.cat, 40), addr = clean(s.addr, 140), desc0 = clean(s.desc, 220);
     const I = items(menu), top = I.slice(0, 40);
     const rating = s.rating && +s.rating.count > 0 ? { avg: +s.rating.avg, count: +s.rating.count } : null;
     const desc = clean(desc0 || (name + (cat ? ' — ' + cat : '') + (addr ? ' di ' + addr : '') + '. Tempah terus dari telefon, dihantar oleh rider tempatan MYRIDERKU.' + (I.length ? ' Menu: ' + I.slice(0, 5).map(([, m]) => clean(m.n, 30)).join(', ') + '.' : '')), 300);
     const img = s.coverV ? O + '/api/req/shopCover?u=' + encodeURIComponent(k) + '&v=' + encodeURIComponent(String(s.coverV)) : (httpsImg(s.thumb) || landing + 'home-c.jpg');
-    const canon = O + '/s/' + encodeURIComponent(k);
+    const canon = O + NK.laluan(k, s);
     const cta = CODE_RE.test(ref) ? O + '/r/' + ref + '?k=' + encodeURIComponent(k) : shopLink(k);
     /* 🔗 Pratonton Pautan Kedai: pautan kongsi = /s/<kedai>?go=1. Bot pratonton (Facebook, WhatsApp, Telegram, X…) baca og:* kedai ini;
        manusia terus ke kedai (klik ref masih dikira melalui /r/). Tanpa go=1 → laman SEO biasa. */
     const ua = String((req.headers && req.headers['user-agent']) || '');
-    if (String((req.query && req.query.go) || '') === '1' && !BOT_UA.test(ua)) {
+    const terus = String((req.query && req.query.go) || '') === '1' || (!!dn && CODE_RE.test(ref));   // /nama-kedai?ref=KOD juga terus ke kedai
+    if (terus && !BOT_UA.test(ua)) {
       res.set('Cache-Control', 'private, no-store');
       return res.redirect(302, CODE_RE.test(ref) ? cta : shopLink(k) + '&s=1');
     }
@@ -93,7 +95,7 @@ module.exports = (db, opts) => {
       + '<div class="w">' + (top.length ? '<ul>' + top.map(row).join('') + '</ul>' + (I.length > top.length ? '<p class="ft">+' + (I.length - top.length) + ' lagi dalam app</p>' : '') : '<p class="ft" style="margin-top:20px">Menu akan dikemas kini tidak lama lagi.</p>')
       + '<p class="ft">Harga seperti dalam app MYRIDERKU. Caj penghantaran dikira ikut jarak semasa membuat pesanan.<br><a href="' + esc(landing + 'customer-shop.html') + '">Lihat kedai lain</a> · <a href="' + esc(landing) + '">Tentang MYRIDERKU</a></p></div>'
       + '<div class="cta"><a href="' + esc(cta) + '" rel="nofollow">🛵 Tempah sekarang di MYRIDERKU</a></div></body></html>';
-    res.set('Cache-Control', 'public, max-age=300, s-maxage=900');
+    res.set('Cache-Control', terus ? 'private, no-store' : 'public, max-age=300, s-maxage=900');   // pautan kongsi: jangan simpan salinan bot untuk manusia
     return res.status(200).send(html);
   };
 
@@ -101,8 +103,8 @@ module.exports = (db, opts) => {
     const O = origin(req);
     const [all, arch] = await Promise.all([db.ref('vshops').once('value').then((x) => x.val() || {}), archived()]);
     const urls = ['<url><loc>' + esc(landing) + '</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>'];
-    Object.keys(all).filter((k) => UID.test(k) && visible(all[k], k, arch)).sort().slice(0, 45000)
-      .forEach((k) => urls.push('<url><loc>' + esc(O + '/s/' + encodeURIComponent(k)) + '</loc><changefreq>daily</changefreq><priority>0.8</priority></url>'));
+    const hidup = Object.keys(all).filter((k) => UID.test(k) && visible(all[k], k, arch)).sort().slice(0, 45000); await NK.semua(hidup.map((k) => [k, all[k]]));
+    hidup.forEach((k) => urls.push('<url><loc>' + esc(O + NK.laluan(k, all[k])) + '</loc><changefreq>daily</changefreq><priority>0.8</priority></url>'));
     if (opts.kawasan) { try { (await opts.kawasan.sitemapUrls(O)).forEach((u) => urls.push('<url><loc>' + esc(u) + '</loc><changefreq>daily</changefreq><priority>0.9</priority></url>')); } catch (e) { console.error('sitemap kawasan', e); } }
     res.set('Content-Type', 'application/xml; charset=utf-8'); res.set('Cache-Control', 'public, max-age=3600, s-maxage=21600');
     return res.status(200).send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.join('') + '</urlset>');
@@ -125,7 +127,7 @@ module.exports = (db, opts) => {
     const msgs = [];
     for (const k of Object.keys(all).sort()) {
       const s = all[k]; if (!UID.test(k) || !visible(s, k, arch)) continue;
-      const link = pub ? pub + '/s/' + encodeURIComponent(k) : shopLink(k);
+      const link = pub ? pub + NK.laluan(k, s) : shopLink(k);
       const I = items(menus[k]).filter(([, m]) => m.st !== 0);
       const fresh = I.filter(([id]) => !seenItems[k + '_' + id]);
       if (!seenShops[k]) {

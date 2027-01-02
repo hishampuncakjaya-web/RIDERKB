@@ -44,7 +44,7 @@ function areaOf(s, areas) {
 module.exports = (db, opts) => {
   opts = opts || {};
   const landing = opts.landing || 'https://riderkb-fe7e1.web.app/';
-  const api = {};
+  const api = {}, NK = require('./namakedai')(db);
   /* 🌙 Suis 'buka' ialah milik kedai; penghantaran Rider ikut Waktu Operasi. Di luar waktu → beritahu pelanggan dengan jujur. */
   const rehat = async () => { try { const o = opts.operasi && await opts.operasi(); return o && o.on && !o.buka ? String(o.label || '') : ''; } catch (_) { return ''; } };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -112,14 +112,14 @@ module.exports = (db, opts) => {
     let list = by[a];
     const cats = {}; list.forEach(([, s]) => { const n = clean(s.cat, 40); if (n) { const k = slugify(n); if (k) { cats[k] = cats[k] || { n, count: 0 }; cats[k].count++; } } });
     if (c) { if (!SLUG.test(c) || !cats[c]) return nf(res, landing); list = list.filter(([, s]) => slugify(clean(s.cat, 40)) === c); }
-    list = list.slice(0, 60);
+    list = list.slice(0, 60); await NK.semua(list);
     const menus = await Promise.all(list.map(([k]) => db.ref('vmenu/' + k).once('value').then((x) => x.val() || {})));
     const area = A[a].n, catN = c ? cats[c].n : '';
     const rows = list.map(([k, s], i) => {
       const I = Object.values(menus[i]).filter((m) => m && m.on !== false && m.n && +m.p > 0 && m.st !== 0).sort((p, q) => base(p) - base(q));
       const r = s.rating && +s.rating.count > 0 ? '★ ' + (+s.rating.avg).toFixed(1) + ' (' + (+s.rating.count) + ')' : '';
       const im = s.coverV ? O + '/api/req/shopCover?u=' + encodeURIComponent(k) + '&v=' + encodeURIComponent(String(s.coverV)) : httpsImg(s.thumb);
-      return { k, s, I, html: '<a class="c" href="' + esc(O + '/s/' + encodeURIComponent(k)) + '">' + (im ? '<img src="' + esc(im) + '" alt="' + esc(clean(s.name, 60)) + '" loading="lazy" width="76" height="76">' : '<span class="ph">🏪</span>')
+      return { k, s, I, html: '<a class="c" href="' + esc(O + NK.laluan(k, s)) + '">' + (im ? '<img src="' + esc(im) + '" alt="' + esc(clean(s.name, 60)) + '" loading="lazy" width="76" height="76">' : '<span class="ph">🏪</span>')
         + '<div><b>' + esc(clean(s.name, 80)) + '</b><small>' + [clean(s.cat, 40), r, s.open ? '🟢 Dibuka' : '⏸️ Tutup'].filter(Boolean).map(esc).join(' · ') + '</small>'
         + (I.length ? '<small>' + I.slice(0, 3).map((m) => esc(clean(m.n, 30)) + ' <i>' + esc(rm(vPrice(base(m)))) + '</i>').join(' · ') + '</small>' : '') + '</div></a>' };
     });
@@ -132,7 +132,7 @@ module.exports = (db, opts) => {
     res.set('Cache-Control', 'public, max-age=300, s-maxage=900');
     return res.status(200).send(page({ title: h1 + ' · MYRIDERKU', desc, canon, h1, sub: list.length + ' kedai · ' + nOpen + ' dibuka sekarang' + malam, body: chips + rows.map((x) => x.html).join('') + '<a class="cta" href="' + esc(landing + 'customer-shop.html') + '" rel="nofollow">🛵 Buka app & tempah</a>',
       crumbs: crumbs.map(([u, n], i) => i === crumbs.length - 1 ? esc(n) : '<a href="' + esc(O + u) + '">' + esc(n) + '</a>').join(' › '),
-      ld: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: h1, itemListElement: rows.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: O + '/s/' + encodeURIComponent(x.k), name: clean(x.s.name, 80) })) },
+      ld: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: h1, itemListElement: rows.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: O + NK.laluan(x.k, x.s), name: clean(x.s.name, 80) })) },
         { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([u, n], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: O + u })) }] }));
   };
 

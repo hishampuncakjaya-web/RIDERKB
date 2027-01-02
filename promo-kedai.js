@@ -10,8 +10,13 @@
   function appBase() { return location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com') + location.pathname.replace(/[^/]*$/, '').replace(/\/(?:c|r|v|a)\/$/, '/'); }
 
   /* Pautan pendek melalui API (klik dikira, terus ke kedai); jika API tiada → pautan terus ke kedai + ?ref= */
+  /* 🔗 Nama kedai dalam pautan (kedai.myriderku.com/kaklah-kitchen). Halaman beri data kedai melalui MRPromo.nama(); tiada nama → kod panjang. */
+  var NAMA = {};
+  function nama(uid, s) { var x = s && typeof s === 'object' ? s.slug : s; if (uid && /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(String(x || ''))) NAMA[uid] = x; }
+  function namaSemua(m) { for (var k in (m || {})) nama(k, m[k]); }
   function link(vuid, code) {
     var v = encodeURIComponent(vuid || ''), c = code ? encodeURIComponent(code) : '';
+    if (window.RKB_CFG && window.RKB_CFG.kedaiUrl && NAMA[vuid]) return apiBase() + '/' + NAMA[vuid] + (c ? '?ref=' + c : '?go=1');
     if (apiBase()) return apiBase() + '/s/' + v + '?go=1' + (c ? '&ref=' + c : '');   // 🔗 pratonton kedai sendiri di FB/WhatsApp; manusia terus ke kedai (ref dikira melalui /r/)
     return appBase() + 'customer-shop.html?kedai=' + v + '&s=1' + (c ? '&ref=' + c : '');   // s=1: lawatan dari pautan dikongsi (HOT 24)
   }
@@ -112,7 +117,7 @@
   function open(o) {
     css();
     var old = d.getElementById('mrpk'); if (old) old.remove();
-    var url = o.kaunter ? appBase() + 'customer-shop.html?kedai=' + encodeURIComponent(o.vuid || '') + '&kaunter=1' : link(o.vuid, o.code), sh = o.shop || {};   // 🧾 Pesan di Kaunter: pelanggan di kedai
+    var url = o.kaunter ? appBase() + 'customer-shop.html?kedai=' + encodeURIComponent(o.vuid || '') + '&kaunter=1' : link(o.vuid, o.code), sh = o.shop || {}; nama(o.vuid, o.shop);   // 🧾 Pesan di Kaunter: pelanggan di kedai
     var text = (window.MRKCopy ? MRKCopy.make('kedai', { nama: sh.name, tambah: sh.promo ? '🎁 ' + sh.promo : '' }).text : 'Jom pesan dari ' + (sh.name || 'kedai ini') + ' di MYRIDERKU!' + (sh.promo ? '\n🎁 ' + sh.promo : '')) + ' ';
     var w = d.createElement('div'); w.id = 'mrpk';
     w.innerHTML = '<div class="sh" role="dialog" aria-modal="true" aria-label="Promosi kedai">'
@@ -165,5 +170,5 @@
     return { close: done, url: url, poster: gen };
   }
 
-  window.MRPromo = { link: link, poster: poster, open: open };
+  window.MRPromo = { nama: nama, namaSemua: namaSemua, link: link, poster: poster, open: open };
 })();

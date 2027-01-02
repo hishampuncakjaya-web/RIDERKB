@@ -90,7 +90,7 @@ module.exports = (db, requireAuth, isAdmin, deps) => {
         return { n: String(m.n).slice(0, 40), cp: r2(vPrice(unit)), was: fs ? r2(vPrice(base(m))) : null, fs: !!fs, img: httpsImg(m) };
       }).sort((p, q) => (q.fs ? 1 : 0) - (p.fs ? 1 : 0) || p.cp - q.cp).slice(0, 3);
       if (!items.length) continue;
-      shops.push({ v, n: String(s.name).slice(0, 40), cat: String(s.cat || '').slice(0, 30), super: !!sg[v], rating: s.rating && +s.rating.count >= 3 ? { avg: Math.round(+s.rating.avg * 10) / 10, count: +s.rating.count } : null, items });
+      shops.push({ v, slug: /^[a-z0-9-]{3,40}$/.test(String(s.slug || '')) ? s.slug : null, n: String(s.name).slice(0, 40), cat: String(s.cat || '').slice(0, 30), super: !!sg[v], rating: s.rating && +s.rating.count >= 3 ? { avg: Math.round(+s.rating.avg * 10) / 10, count: +s.rating.count } : null, items });
     }
     const d = new Date(now + 8 * 3600e3);
     return { area: { k: slug, n: A[slug].n }, date: d.toISOString().slice(0, 10), shops };
