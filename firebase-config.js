@@ -7,7 +7,7 @@ window.RKB_CFG = {
   apiUrl: "https://myriderku-backend.vercel.app",
   /* Alamat pautan KONGSI kedai sahaja (bukan API, bayaran atau log masuk). Isi "https://kedai.myriderku.com" HANYA selepas domain itu lulus /api/health.
      Kosong = guna apiUrl. */
-  kedaiUrl: "",
+  kedaiUrl: "https://kedai.myriderku.com",
   firebase: {
     apiKey: "AIzaSyCLe-RqEQ3-KhEEa7HxdaKjUOFkcPr4bFg",
     authDomain: "riderkb-fe7e1.firebaseapp.com",
