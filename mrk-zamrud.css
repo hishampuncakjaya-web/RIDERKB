@@ -126,3 +126,19 @@ html body:not(#_z):not(#_y).pg-adminpro .aiB{background:var(--z-e)!important;col
 html body:not(#_z):not(#_y):not(#_x):not(#_w).role-admin .btn:not(.gry):not(.blu):not(.danger):not(.osB):not(.red):not(.out):not(.back):not(.wa){background:var(--z-btn)!important;color:#fff!important;border:1.5px solid var(--z-g2)!important}
 html body:not(#_z):not(#_y).mrk-console>header{border-bottom:2px solid var(--z-g2)!important}
 html body:not(#_z):not(#_y):not(#_x):not(#_w).mrk-console .btn.w:not(.bhy){background:#fff!important;color:var(--z-e)!important;border:1.5px solid var(--z-l)!important;box-shadow:none!important}
+
+/* ---------- Laman utama (modul 6) ---------- */
+html body:not(#_z):not(#_y).pg-laman .hd .logo img{content:url(myriderku-logo-w.png)}
+html body:not(#_z):not(#_y).pg-laman .hd .nav a{color:#E6F2EC!important}
+html body:not(#_z):not(#_y).pg-laman .hd .nav a:is(.on,:hover){color:var(--z-g2)!important}
+html body:not(#_z):not(#_y).pg-laman .hd .acts .b{background:var(--z-emas)!important;color:#1E1403!important;border:1px solid #E7C069!important}
+html body:not(#_z):not(#_y).pg-laman :is(a.minta-r,.b.g,#cariKb,.ct-cta,.dock a:first-child,.vk button){background:var(--z-btn)!important;color:#fff!important}
+html body:not(#_z):not(#_y).pg-laman :is(a.minta-r,.hcta .b.g,.dock a:first-child){border:1.5px solid var(--z-g2)!important}
+html body:not(#_z):not(#_y).pg-laman .hd .acts .b.g{background:var(--z-emas)!important;color:#1E1403!important}
+html body:not(#_z):not(#_y).pg-laman .ft-ct .ft-wa{background:var(--z-f)!important;border-color:var(--z-f)!important;color:#fff!important}
+html body:not(#_z):not(#_y).pg-laman :is(.join,.share){border:1.5px solid var(--z-g2)}
+html body:not(#_z):not(#_y).pg-laman :is(.join,.share) h3{color:var(--z-g3)}
+html body:not(#_z):not(#_y).pg-laman .lv-hero.t-tghari{background:linear-gradient(180deg,#E3F4EA 0%,#F7FCF9 70%,#fff)}
+html body:not(#_z):not(#_y).pg-laman .lv-hero:is(.t-pagi,.t-petang){background:linear-gradient(180deg,#FBF0D6 0%,#FFFCF5 70%,#fff)}
+html body:not(#_z):not(#_y).pg-laman .lv-hero.t-malam{background:linear-gradient(180deg,#06281D 0%,#0A3B2A 78%,#0E4A35)}
+html body:not(#_z):not(#_y).pg-laman .lv-hero.t-malam .hl em{color:var(--z-g2)}

@@ -13,7 +13,7 @@ import('file://' + path.join(R, '.github/deploy/tenang.mjs')).then(({ warna, tuk
   let rosak = 0; for (const f of fs.readdirSync(R).filter((x) => x.endsWith('.js'))) { try { new (require('vm').Script)(warna(baca(f), f)); } catch (e) { rosak++; console.log(f, e.message); } } ok('semua skrip masih sah', !rosak);
   ok('gaya zamrud disuntik sekali, paling akhir', c.split('mrk-zamrud.css').length === 2 && c.indexOf('mrk-zamrud.css') > c.indexOf('mrk-fon.css'));
 const B = baca('.github/deploy/build-hosting.mjs'), r = warna(baca('rider.html'), 'rider.html'), o = warna(baca('rider-os.css'), 'rider-os.css'), oj = warna(baca('rider-os.js'), 'rider-os.js');
-  ok('app yang diluluskan (Pelanggan, Rider, Vendor, Admin)', /const ZAMRUD = \['c', 'r', 'v', 'a'\]/.test(B));
+  ok('app yang diluluskan (Pelanggan, Rider, Vendor, Admin, laman utama)', /const ZAMRUD = \['c', 'r', 'v', 'a', '\.'\]/.test(B));
   ok('Rider: tema disuntik, SOS kekal merah', r.includes('mrk-zamrud.css') && warna(baca('mrk-rider-nav.js'), 'mrk-rider-nav.js').includes('background:#D92D20'));
   ok('Rider OS: tiada merah lama, tulisan emas jelas', !/#(D3122A|4A0B13)|211,18,42/i.test(o + oj) && /#rosTabs button\.on\{color:#E7C069\}/.test(o));
   ok('Rider OS: titik Ambil dan Hantar berbeza', /#40D97A"><\/i><div><b>AMBIL/.test(oj) && /#E58A5F"><\/i><div><b>HANTAR/.test(oj));
@@ -26,5 +26,9 @@ const B = baca('.github/deploy/build-hosting.mjs'), r = warna(baca('rider.html')
   ok('Admin: tema disuntik pada semua halaman (' + AD.length + ')', ad.every(([, t]) => t.includes('mrk-zamrud.css')));
   ok('Admin: warna ralat kekal merah', ad.every(([, t]) => !/--red:/.test(t) || /--red:#B42318/.test(t)) && /\.btn\.bhy\{[^}]*#B42318/.test(cs));
   ok('Admin: butang Tolak/Padam/Gantung/Sekat bertanda bahaya', AD.every((f) => !/class="btn [rg](?: hide)?"[^>]*>(?:Tolak|Padam|Gantung|Sekat|Sembunyikan|Keluarkan|Hentikan)/.test(baca(f))));
+  const teras = (t) => t.replace(/<link rel="stylesheet" href="mrk-zamrud[^>]*>/, '').replace(/#[0-9a-f]{6}(?:[0-9a-f]{2})?\b/gi, '#').replace(/rgba?\([^)]*\)/g, 'rgb').replace(/\?v=[\w.-]+/g, '');
+  const SEO = ['index', 'hantar-makanan', 'kerja-rider', 'jual-online', 'runner', 'delivery-malaysia', 'customer-shop', 'pasar'].map((x) => x + '.html');
+  ok('Laman utama & halaman carian: teks, pautan dan data Google tidak berubah', SEO.every((f) => teras(warna(baca(f), f)) === teras(baca(f))));
+  ok('Laman utama: butang Pasang app boleh dibaca, logo putih atas hijau', /id="pasangApp"[^>]*background:#fff[^>]*color:#4A0B13/.test(baca('index.html')) && cs.includes('myriderku-logo-w.png') && fs.existsSync(path.join(R, 'myriderku-logo-w.png')));
   process.exit(G ? 1 : 0);
 });

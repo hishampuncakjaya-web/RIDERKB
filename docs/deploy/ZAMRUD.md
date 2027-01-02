@@ -49,3 +49,7 @@ Undur: keluarkan folder daripada senarai dalam `build-hosting.mjs`, atau jalanka
 - Semua halaman `a/` (Admin, Admin Pro, konsol). Graf: Penghantaran hijau hutan, Kedai emas.
 - Kelas `bhy` = tindakan bahaya (Tolak, Padam, Gantung, Sekat): sentiasa putih dengan tulisan merah, supaya tidak keliru dengan Lulus. Wajib untuk butang bahaya baharu.
 - `--red` dalam halaman Admin kekal merah (ralat). Tiada perubahan logik, kebenaran atau wang.
+
+## Modul 6 — Laman utama & halaman carian (v96-607)
+- Akar laman ('.') ditukar selepas c/ r/ v/ a/ disalin. Logo putih rasmi atas kepala hijau; latar hero ikut waktu (pagi/petang champagne, tengah hari pudina, malam hutan).
+- Teks, pautan, JSON-LD, sitemap dan canonical tidak berubah (disemak dalam ujian).
