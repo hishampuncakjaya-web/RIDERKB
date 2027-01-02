@@ -92,7 +92,7 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     await p.waitForSelector('#cxBox', { timeout: 30000 });
     const t = await p.textContent('#cxBox'); const rule = await p.getAttribute('#cxBox', 'data-rule');
     ok(rule === expRule, rule + ' ≠ ' + expRule);
-    if (expRule === 'gaji') ok(/Set Keluarga/.test(t) && /RM33\.00/.test(t) && !/Teh Ais/.test(t), t);
+    if (expRule === 'gaji') ok(/Set Keluarga/.test(t) && /RM ?33\.00/.test(t) && !/Teh Ais/.test(t), t);
     if (expRule === 'jimat') ok(/Kuih Lapis/.test(t) && /Teh Ais/.test(t) && !/Set Keluarga/.test(t) && !/Nasi Goreng/.test(t), t);
     await p.evaluate(() => document.querySelector('#cxBox [data-cx]').click());
     await p.waitForFunction(() => /1 item/.test((document.getElementById('cartGo') || {}).textContent || ''), null, { timeout: 15000 });

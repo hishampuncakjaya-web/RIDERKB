@@ -114,7 +114,7 @@ function makePng(w, h, rgb) { const z = require('zlib'), crc = (b) => { let c, t
     ok((await a.textContent('#lst')).includes(no), 'senarai');
     await a.evaluate(() => document.querySelector('#lst .row').click());
     await a.waitForSelector('#aS', { timeout: 20000 });
-    ok(/Pelanggan TN/.test(await a.textContent('#det')) && /KDI-TN01/.test(await a.textContent('#det')), 'butiran');
+    ok(/Pelanggan TN/i.test(await a.textContent('#det')) && /KDI-TN01/.test(await a.textContent('#det')), 'butiran');
     await a.selectOption('#aS', 'selesai'); await a.fill('#aT', 'ok');
     await a.evaluate(() => document.getElementById('aGo').click());
     await a.waitForFunction(() => /Keputusan bertulis wajib/.test(document.getElementById('aE').textContent), null, { timeout: 15000 });

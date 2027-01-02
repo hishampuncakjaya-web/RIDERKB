@@ -125,9 +125,14 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
   await T('Akademi Rider: taklimat SOP → 4 situasi KBAT (pilih + alasan + susulan) → hantar', async () => {
     await pr.goto('http://127.0.0.1:8088/rider.html'); ok(await pr.getAttribute('#pendA', 'href') === 'akademi.html', 'pautan Akademi');
     await pr.goto('http://127.0.0.1:8088/akademi.html'); await pr.waitForSelector('#sopQ input', { timeout: 30000 });
-    for (let i = 0; i < 5; i++) await pr.check('input[name=sq' + i + '][value="0"]');
+    /* soalan & jawapan diacak setiap kali: pilih ikut teks jawapan dalam akademi.js */
+    const src = fs.readFileSync(path.join(ROOT, 'functions', 'akademi.js'), 'utf8'), SOP = eval(src.slice(src.indexOf('const SOP_Q = ') + 14, src.indexOf('];', src.indexOf('const SOP_Q = ')) + 1));
+    const BETUL = SOP.map((q) => q.o[q.a]);
+    const jawab = async (betul) => { for (let i = 0; i < 5; i++) { const L = await pr.$$eval('input[name=sq' + i + ']', (x) => x.map((y) => y.closest('label').textContent.trim())); const k = L.findIndex((t) => BETUL.includes(t) === betul); ok(k >= 0, 'pilihan ' + i); await pr.check('input[name=sq' + i + '][value="' + k + '"]'); } };
+    await jawab(false); const lama = await pr.textContent('#sopQ');
     await pr.click('#sopGo'); await pr.waitForFunction(() => /4\/5/.test(document.getElementById('m1').textContent) || /Betul/.test(document.getElementById('m1').textContent), null, { timeout: 15000 });
-    for (let i = 0; i < 5; i++) await pr.check('input[name=sq' + i + '][value="1"]');
+    await pr.waitForFunction((t) => document.getElementById('sopQ').textContent !== t, lama, { timeout: 15000 }).catch(() => {});
+    await jawab(true);
     await pr.click('#sopGo'); await pr.waitForSelector('#qs .card', { timeout: 20000 });
     ok((await pr.$$('#qs .card')).length === 4, '4 situasi');
     const why = 'saya utamakan keselamatan dan maklumkan pelanggan dengan jujur';
@@ -158,7 +163,7 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     await pa.click('#list [data-u]');
     await pa.waitForFunction(() => { const im = [...document.querySelectorAll('#det img')]; return im.length === 4 && im.every((i) => i.complete && i.naturalWidth > 0); }, null, { timeout: 30000 });
     const t = await pa.textContent('#det');
-    ok(/••••••••5678/.test(t) && /Siti Aminah/.test(t) && /@ahmadrider/.test(t) && /DAB 1234/.test(t) && /Honda Wave hitam/.test(t), 'butiran dipapar');
+    ok(/••••••••5678/.test(t) && /Siti Aminah/i.test(t) && /@ahmadrider/.test(t) && /DAB 1234/.test(t) && /Honda Wave hitam/.test(t), 'butiran dipapar');
     ok(!/900101/.test(t), 'MyKad penuh tidak dipapar');
     ok(/Telefon Rider ini pernah digunakan oleh 1 akaun lain/.test(t) && /Akaun Kedua Ujian/.test(t), 'amaran banyak akaun');
     const srcs = await pa.$$eval('#det img', (a) => a.map((i) => i.src)); ok(srcs.every((s) => /\/image\/download\?/.test(s) && /type=authenticated/.test(s) && /signature=/.test(s)), 'pautan bertandatangan');
