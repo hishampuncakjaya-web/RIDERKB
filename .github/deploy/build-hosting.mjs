@@ -50,7 +50,8 @@ for (const d of Object.keys(APPS)) {
     } else fs.copyFileSync(path.join('_site', f), to);
   }
 }
-console.log(`Warna tenang app Pelanggan: ${tenang('_site/c')} fail`);
+const ZAMRUD = ['c', 'r'];   /* app yang sudah bertema Hijau Zamrud (docs/deploy/ZAMRUD.md) */
+for (const d of ZAMRUD) console.log(`Hijau Zamrud ${d}/: ${tenang('_site/' + d)} fail`);
 /* Tukar konfigurasi API → firebase.json */
 const KNOWN = new Set(['headers', 'redirects', 'rewrites', 'cleanUrls', 'trailingSlashBehavior']);
 const unknown = Object.keys(cfg).filter((k) => !KNOWN.has(k)); if (unknown.length) throw new Error('Konfigurasi LIVE mempunyai medan tidak disokong: ' + unknown.join(', '));

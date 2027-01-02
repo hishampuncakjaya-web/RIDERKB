@@ -27,3 +27,9 @@ Logo, kad dan poster kongsi (`mrk-kad.js`) kekal identiti rasmi.
 | 5 | Laman utama & halaman SEO (akar) | fail akar dikongsi semua app | dibuat terakhir |
 
 Undur: keluarkan folder daripada senarai dalam `build-hosting.mjs`, atau jalankan `golive-hosting.sh` dengan commit lama.
+
+## Modul 2 — app Rider (v96-603)
+- Folder aktif: `ZAMRUD = ['c','r']` dalam `build-hosting.mjs`. Undur: buang `'r'` dan deploy semula.
+- SOS kekal merah. Ambil = hijau, Hantar = terakota (peta, senarai, petunjuk, Rider OS).
+- Wallet = kad hutan bertepi emas; Rider OS = emas atas hutan. Log keluar dipindah ke penjuru atas supaya kerja utama naik.
+- Diuji dengan Firebase tiruan dan data contoh; bukan bukti STAGING atau LIVE.
