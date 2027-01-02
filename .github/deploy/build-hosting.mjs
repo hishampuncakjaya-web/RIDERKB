@@ -3,7 +3,7 @@
    3) konfigurasi Hosting (headers/redirects/rewrites/cleanUrls) DISALIN daripada versi LIVE semasa, supaya tingkah laku tidak berubah.
    Keluaran: _site/, firebase.hosting.deploy.json, $GITHUB_OUTPUT prev_version. Gagal (exit 1) jika konfigurasi LIVE tidak dapat ditukar dengan selamat. */
 import fs from 'node:fs'; import path from 'node:path';
-import { SITE, LIVE, sh, get } from './common.mjs';
+import { SITE, LIVE, sh, get } from './common.mjs'; import { folder as tenang } from './tenang.mjs';
 const token = sh('gcloud auth print-access-token');
 let quota = '';
 // Log masuk gcloud manual (bukan kelayakan automatik Cloud Shell/akaun servis) memerlukan projek kuota: cuba semula dengan pengepala itu.
@@ -50,6 +50,7 @@ for (const d of Object.keys(APPS)) {
     } else fs.copyFileSync(path.join('_site', f), to);
   }
 }
+console.log(`Warna tenang app Pelanggan: ${tenang('_site/c')} fail`);
 /* Tukar konfigurasi API → firebase.json */
 const KNOWN = new Set(['headers', 'redirects', 'rewrites', 'cleanUrls', 'trailingSlashBehavior']);
 const unknown = Object.keys(cfg).filter((k) => !KNOWN.has(k)); if (unknown.length) throw new Error('Konfigurasi LIVE mempunyai medan tidak disokong: ' + unknown.join(', '));

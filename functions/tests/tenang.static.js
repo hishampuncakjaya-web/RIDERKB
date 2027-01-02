@@ -1,0 +1,16 @@
+/* 🌿 Warna tenang app Pelanggan (.github/deploy/tenang.mjs): jalankan `node tests/tenang.static.js`. */
+const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'); let G = 0; const ok = (n, c) => { if (!c) G++; console.log(c ? 'ok' : 'GAGAL', n); };
+import('file://' + path.join(R, '.github/deploy/tenang.mjs')).then(({ warna, tukar, VERSI }) => {
+  const baca = (f) => fs.readFileSync(path.join(R, f), 'utf8'), c = warna(baca('customer.html'), 'customer.html');
+  ok('merah jenama jadi hijau teal', /^#10/.test(warna('#D3122A')) && !/#D3122A/i.test(c));
+  ok('ralat & SOS kekal merah', warna('.err{color:#D3122A}') === '.err{color:#D3122A}' && warna('#B42318') === '#B42318');
+  ok('warna lain tidak disentuh', ['#E9B949', '#10B981', '#14213D', '#FFFFFF', '#F97316'].every((x) => warna(x) === x));
+  ok('pin hantar berbeza daripada pin ambil', /mkIcon\(which==='pick'\?'#10b981':'#C9683A'\)/.test(c) && /\.rc-ic\.d\{[^}]*#C9683A/.test(c));
+  ok('kad kongsi kekal identiti rasmi', /#D3122A/i.test(warna(baca('mrk-kad.js'), 'mrk-kad.js')));
+  ok('cache telefon dikemas', c.includes('theme.css?v=mg-mg2-' + VERSI));
+  const L = (a) => a.map((v) => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+  ok('tulisan putih jelas atas butang (≥4.5)', 1.05 / (L(tukar(211, 18, 42)) + .05) >= 4.5);
+  let rosak = 0; for (const f of fs.readdirSync(R).filter((x) => x.endsWith('.js'))) { try { new (require('vm').Script)(warna(baca(f), f)); } catch (e) { rosak++; console.log(f, e.message); } } ok('semua skrip masih sah', !rosak);
+  ok('hanya folder Pelanggan', /tenang\('_site\/c'\)/.test(baca('.github/deploy/build-hosting.mjs')));
+  process.exit(G ? 1 : 0);
+});
