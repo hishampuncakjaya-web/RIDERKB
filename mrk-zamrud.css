@@ -142,3 +142,10 @@ html body:not(#_z):not(#_y).pg-laman .lv-hero.t-tghari{background:linear-gradien
 html body:not(#_z):not(#_y).pg-laman .lv-hero:is(.t-pagi,.t-petang){background:linear-gradient(180deg,#FBF0D6 0%,#FFFCF5 70%,#fff)}
 html body:not(#_z):not(#_y).pg-laman .lv-hero.t-malam{background:linear-gradient(180deg,#06281D 0%,#0A3B2A 78%,#0E4A35)}
 html body:not(#_z):not(#_y).pg-laman .lv-hero.t-malam .hl em{color:var(--z-g2)}
+
+/* Tajuk bahagian Vendor/Rider pada mod gelap: kontras cukup untuk dibaca */
+html[data-theme="dark"] body.role-vendor:not(#_z):not(#_y):not(#_x) .v26-h{color:#B9D0C5!important}
+/* Kad putih Vendor pada mod gelap: tulisan warisan mesti gelap ("Kedai TUTUP", "Tetapan") */
+html[data-theme="dark"] body.role-vendor:not(#_z):not(#_y):not(#_x) #app .card:not([style*="background"]){color:#10231B}
+html[data-theme="dark"] body.role-vendor:not(#_z):not(#_y):not(#_x) #app .card:not([style*="background"]) .mut{color:#4D6359}
+html[data-theme="dark"] body.role-vendor:not(#_z):not(#_y):not(#_x) .lv-ik{color:#10231B}

@@ -171,6 +171,7 @@ async function loadFlash(v){ try{ const V=window.MYRIDERKU_V81; if(!V||!V.flash)
 const left=t=>{ const s=Math.max(0,Math.floor((t-Date.now())/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?h+'j '+m+'m':m+'m '+(s%60)+'s' };
 setInterval(()=>document.querySelectorAll('[data-fsend]').forEach(e=>{ e.textContent=left(+e.dataset.fsend) }),1000);
 const base=m=>(fsOk(m)&&!PK&&!m.cb)?+m.fs.p:(m.pp!=null&&+m.pp<+m.p)?+m.pp:+m.p;          // harga vendor (apa yang vendor terima)
+window.MRKBeritahuKedai=()=>document.getElementById('shB')&&uid&&shop&&shop.name&&window.MRPromo?{nama:String(shop.name).toUpperCase(),url:MRPromo.link(uid)}:null;   // 💬 kongsi kedai yang sedang dibuka
 let shops={}, uid=null, shop=null, menu={}, cart={}, off=null, geo=null;
 const SK='rkb-vlast';
 /* Pesan semula & Kedai kegemaran: disimpan dalam peranti ini sahaja (localStorage). Tiada tulisan baharu ke pangkalan data;
@@ -989,7 +990,7 @@ if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWo
 <script src="mrk-percaya.js?v=8" defer></script>
 <script src="mrk-profesor.js?v=1" defer></script><script src="myriderku-pro.js?v=44" defer></script>
 <script>addEventListener('DOMContentLoaded',function(){ if(window.MRPro&&MRPro.fab) MRPro.fab('customer',{bottom:210}); });   /* MYRIDERKU AI terapung */</script>
-<script src="mrk-solat.js?v=9" defer></script><script src="mrk-semangat.js?v=1" defer></script><script src="mrk-lembut.js?v=12"></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-tanyakedai.js?v=7" defer></script>
+<script src="mrk-solat.js?v=9" defer></script><script src="mrk-semangat.js?v=1" defer></script><script src="mrk-lembut.js?v=12"></script><script src="mrk-beritahu.js?v=1" defer></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-tanyakedai.js?v=7" defer></script>
 <script src="mrk-qrjemput.js?v=11" defer></script>
 <script>/* 🧭 Back seperti app: menu kedai → Back → senarai kedai → "Tekan Back sekali lagi untuk keluar" */
 (function(){ if(typeof openShop!=='function'||typeof home!=='function') return; var o=openShop, inShop=false;

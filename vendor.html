@@ -549,6 +549,7 @@ addEventListener('popstate',e=>{ const s=e.state||{}; if(s.mo||s.afs||s.mrkI||s.
 (function(){ if(!window.MRPro) return;
   const go=t=>vGo(t);
   const shopUrl=()=>window.MRPromo&&user?MRPromo.link(user.uid):location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')+location.pathname.replace(/[^/]*$/,'').replace(/\/(?:c|r|v|a)\/$/,'/')+'customer-shop.html?kedai='+encodeURIComponent(user?user.uid:'');
+  window.MRKBeritahuKedai=()=>user&&shop&&shop.name?{nama:String(shop.name).toUpperCase(),url:shopUrl()}:null;   // 💬 Beritahu kawan: pautan kedai sendiri
   const shareShop=async()=>{   // pautan kedai + kod rujukan Vendor sendiri, poster QR & statistik sebenar
     if(!user||!window.MRPromo) return MRPro.share({kind:'kedai',ctx:{nama:shop&&shop.name},title:'Kongsi kedai anda',sheetTitle:'Promosi & Media Sosial',url:shopUrl(),text:'Jom pesan dari '+((shop&&shop.name)||'kedai kami')+' di MYRIDERKU! 🛵'});
     let code=null,stats=null; try{ const r=await MYRIDERKU_V81.pembimbingDashboard(); const x=r.data||{}; code=x.code||null;
@@ -1098,7 +1099,7 @@ function imgNudge(){ const el=document.getElementById('imgNudge'); if(!el) retur
 <script src="mrk-foto.js?v=4"></script><script>window.MRKFoto&&MRKFoto.app('vendor')</script>
 <script src="mrk-baki-kedai.js?v=1"></script><script src="mrk-delyva.js?v=1"></script><script src="mrk-pos.js?v=3"></script><script src="mrk-minta-rider.js?v=3"></script><script src="mrk-laci-hp.js?v=6"></script><script src="mrk-laci-vendor.js?v=4"></script>
 <script src="mrk-sambut.js?v=1"></script>
-<script src="mrk-solat.js?v=9" defer></script><script src="mrk-semangat.js?v=1" defer></script><script src="mrk-lembut.js?v=12"></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-tanyakedai.js?v=7" defer></script>
+<script src="mrk-solat.js?v=9" defer></script><script src="mrk-semangat.js?v=1" defer></script><script src="mrk-lembut.js?v=12"></script><script src="mrk-beritahu.js?v=1" defer></script><script src="mrk-wa-app.js?v=3"></script><script src="mrk-tanyakedai.js?v=7" defer></script>
 <script src="mrk-qrjemput.js?v=11" defer></script>
 <script src="mrk-alat.js?v=2" defer></script><script src="mrk-gambar.js?v=1" defer></script><script src="mrk-tong.js?v=1" defer></script>
 </body></html>
