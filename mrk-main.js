@@ -186,7 +186,7 @@
   }
   function cabar(game) {
     call('cabar', { game: game }).then(function (r) {
-      var ab = String((window.RKB_CFG && RKB_CFG.apiUrl) || '').replace(/\/$/, ''), url = ab ? ab + '/api/req/cabarPage?k=' + r.kod : base() + 'main.html?c=' + r.kod;
+      var ab = String((window.RKB_CFG && (RKB_CFG.kedaiUrl || RKB_CFG.apiUrl)) || '').replace(/\/$/, ''), url = ab ? ab + '/api/req/cabarPage?k=' + r.kod : base() + 'main.html?c=' + r.kod;
       var text = ayat(fmt(r.skor), r.game);
       if (window.MRKKadSedia) MRKKadSedia().then(function (K) { K.tunjuk({ jenis: 'main', url: url, fail: 'cabar-kawan', tajuk: 'Skor ini milik anda. Siapa berani? 🏆', sub: 'Kongsikan kepada kawan yang dah lama tak bersembang. Satu cabaran kecil boleh rapatkan semula. 🤍',
         kad: { tema: 'biru', reben: 'Cabar Kawan', nama: r.game, tag: 'Boleh kalahkan skor ini?', angka: fmt(r.skor), unit: 'mata', tanda: ['30 saat', 'Terus main', 'Tanpa daftar dulu'] }, bangga: ['⚔️ *' + fmt(r.skor) + ' mata dalam ' + r.game + '!* Saya cabar anda.', '🔥 *Rekod saya: ' + fmt(r.skor) + ' mata (' + r.game + ').* Boleh kalahkan?'] }); }, function () { MRPro.share({ title: 'Cabar Kawan', sheetTitle: 'Cabar Kawan', text: text, url: url }); });

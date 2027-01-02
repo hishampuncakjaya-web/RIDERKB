@@ -22,8 +22,10 @@ module.exports = (db, opts) => {
   const rm = (n) => 'RM' + (Math.round(Number(n) * 100) / 100).toFixed(2);
   const base = (m) => ((m.pp != null && +m.pp < +m.p) ? +m.pp : +m.p);
   const httpsImg = (u) => (/^https:\/\/[^\s"'<>]{8,400}$/.test(String(u || '')) ? String(u) : '');
+  const KEDAI = String(process.env.KEDAI_URL || 'https://kedai.myriderku.com').replace(/\/$/, '');
   const origin = (req) => {
     const h = String((req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || '').split(',')[0].trim();
+    if (/\.vercel\.app$/i.test(h)) return KEDAI;   // satu alamat rasmi di Google & pautan kongsi
     return /^[A-Za-z0-9.-]+(:\d+)?$/.test(h) ? ((/^(localhost|127\.)/.test(h) ? 'http://' : 'https://') + h) : landing.replace(/\/$/, '');
   };
   const items = (menu) => Object.entries(menu || {}).filter(([, m]) => m && m.on !== false && m.n && +m.p > 0)

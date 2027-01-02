@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ms"><head><meta charset="utf-8"><script src="mrk-ref.js?v=8"></script><script src="mrk-lancar.js?v=8"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ms"><head><meta charset="utf-8"><script src="mrk-ref.js?v=9"></script><script src="mrk-lancar.js?v=8"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#4A0B13"><title>MYRIDERKU Affiliate</title>
 <meta name="description" content="Kenal kedai atau kawan yang patut dibantu? Mereka mungkin belum tahu cara bermula. Ramai yang begitu 🤍 Kongsi pautan MYRIDERKU Affiliate anda, seluruh Malaysia. Jom mula.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="MYRIDERKU"><meta property="og:title" content="MYRIDERKU Affiliate"><meta property="og:description" content="Kenal kedai atau kawan yang patut dibantu? Mereka mungkin belum tahu cara bermula. Ramai yang begitu 🤍 Kongsi pautan MYRIDERKU Affiliate anda, seluruh Malaysia. Jom mula."><meta property="og:image" content="https://myriderku.com/og-kongsi.jpg"><meta name="twitter:card" content="summary_large_image">
@@ -232,8 +232,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
 <script src="v81-callables.js?v=191"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="mrk-kadqr.js?v=3"></script>
-<script src="promo-kedai.js?v=9"></script>
-<script src="mrk-copy.js?v=10"></script><script src="mrk-vidkilat.js?v=13"></script><script src="mrk-pek.js?v=4"></script><script src="mrk-kesan.js?v=3" data-role="pembimbing"></script><script src="mrk-sebar.js?v=2"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=20"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=44"></script><script src="mrk-gerak.js?v=1"></script>
+<script src="promo-kedai.js?v=10"></script>
+<script src="mrk-copy.js?v=10"></script><script src="mrk-vidkilat.js?v=13"></script><script src="mrk-pek.js?v=4"></script><script src="mrk-kesan.js?v=3" data-role="pembimbing"></script><script src="mrk-sebar.js?v=2"></script><script src="mrk-gabung.js?v=5"></script><script src="mrk-skrip.js?v=20"></script><script src="mrk-vidfix.js?v=1"></script><script src="mrk-profesor.js?v=1"></script><script src="myriderku-pro.js?v=45"></script><script src="mrk-gerak.js?v=1"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)}, rm=function(n){return 'RM'+(+n||0).toFixed(2)};
@@ -397,7 +397,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   $('copyUrl').onclick=function(){ copy(URL0,'Pautan disalin ✓'); }; $('copyCode').onclick=function(){ copy(MYCODE,'Kod disalin ✓'); };
   $('qrBtn').onclick=function(){ qr(URL0,'Kod jemputan saya'); };
   try{ if(V.kadQr) V.kadQr({}).then(function(r){ if(r&&r.data&&r.data.enabled) $('kqBtn').style.display=''; },function(){}); }catch(_){}
-  $('kqBtn').onclick=function(){ if(!D||!window.MRKKadQR) return; MRKKadQR.open({code:MYCODE,apiB:(window.RKB_CFG||{}).apiUrl,landing:String(URL0).split('?')[0],stats:D.qr}); };   /* 📱 Kad QR Saya */
+  $('kqBtn').onclick=function(){ if(!D||!window.MRKKadQR) return; MRKKadQR.open({code:MYCODE,apiB:(window.RKB_CFG||{}).kedaiUrl||(window.RKB_CFG||{}).apiUrl,landing:String(URL0).split('?')[0],stats:D.qr}); };   /* 📱 Kad QR Saya */
 
   /* Kod QR untuk ditunjuk bersemuka (dijana dalam telefon; tiada servis luar) */
   function qr(link,title){
@@ -456,5 +456,5 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke
   if(a) a.onclick=function(){ MRKSkrip.open({role:role(),kat:role()==='rider'?'rider':'app',auto:true}); };
  }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',R); else R(); })();</script>
 <script src="mrk-percaya.js?v=8" defer></script>
-<script src="mrk-lembut.js?v=12"></script><script src="mrk-beritahu.js?v=1" defer></script><script src="mrk-qrjemput.js?v=11" defer></script>
+<script src="mrk-lembut.js?v=12"></script><script src="mrk-beritahu.js?v=1" defer></script><script src="mrk-qrjemput.js?v=12" defer></script>
 <script src="mrk-minta-rider.js?v=3" defer></script><script src="mrk-alat.js?v=2" defer></script></body></html>
