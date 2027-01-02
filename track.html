@@ -211,7 +211,7 @@ else{
   /* bukti hantar (gambar daripada rider) */
   function loadProof(){
     if(o.status!=='selesai'||proofDone) return; proofDone=true;
-    RKB.db.ref('proofs/'+id).once('value').then(s=>{ const v=s.val(); if(typeof v==='string'&&v.startsWith('data:image/')){ const b=$('#proof'); b.classList.remove('hide'); b.innerHTML='<div class="big" style="margin-bottom:8px">📷 Bukti hantar</div><img alt="Bukti hantar" style="width:100%;border-radius:14px" src="'+v+'">' } }).catch(()=>{});
+    RKB.db.ref('proofs/'+id).once('value').then(s=>{ const v=s.val(); if(typeof v==='string'&&(v.startsWith('data:image/')||v.startsWith('https://res.cloudinary.com/'))){ const b=$('#proof'); b.classList.remove('hide'); b.innerHTML='<div class="big" style="margin-bottom:8px">📷 Bukti hantar</div><img alt="Bukti hantar" style="width:100%;border-radius:14px" src="'+v+'">' } }).catch(()=>{});
   }
   setInterval(()=>{ if(o&&o.riderLoc&&(o.status==='diterima'||o.status==='diambil')) $('#sub').textContent='Lokasi rider dikemas kini '+RKB.ago(o.riderLoc.t) },10000);
 }

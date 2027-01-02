@@ -778,6 +778,7 @@ function render(){
       <select data-k="${o.k}" data-a="assign" style="flex:1 1 140px"><option value="">Tugaskan rider…</option>${ropts}</select>
       <select data-k="${o.k}" data-a="status" style="flex:1 1 120px">${['baru','diterima','diambil','selesai','batal'].map(x=>`<option ${x===o.status?'selected':''}>${x}</option>`).join('')}</select>
       <a class="btn sm osB" target="_blank" href="customer-track.html?id=${o.k}">📡 Jejak</a>
+      ${o.pickPhoto||o.dropPhoto||o.dropCode?`<button class="btn sm osB" type="button" data-bukti="${esc(o.k)}" data-ref="${esc(o.ref)}">📷 Lihat bukti</button>`:''}
       <button class="btn sm osB osD" data-a="del" data-k="${o.k}">🗑️ Padam</button>
     </div></div></details>`).join(''):'<div class="card mut" style="text-align:center">Tiada order.</div>';
   const rq=(($('#rQ')||{}).value||'').trim().toLowerCase(), rf=($('#rF')||{}).value||'';
@@ -792,6 +793,15 @@ function render(){
   lastBadges={order:L.filter(o=>o.status==='baru').length,rider:wait,vendor:Object.values(vendors).filter(v=>v.approved===undefined).length,peta:Object.keys(reps).length};
   drawTabs(lastBadges);
 }
+/* 📷 Gambar bukti Rider pada mana-mana pesanan (dahulu hanya kelihatan dalam Tuntutan). Baca sahaja, ikut rules sedia ada. */
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-bukti]'); if(!b) return; const k=b.dataset.bukti; b.disabled=true;
+  const baca=p=>db.ref(p).once('value').then(s=>({v:s.val()}),()=>({err:1}));
+  const [A,D,O]=await Promise.all([baca('proofsP/'+k),baca('proofs/'+k),baca('orders/'+k)]); b.disabled=false; const o=O.v||{};
+  const dt=t=>+t>1e12?new Date(+t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'', sah=v=>typeof v==='string'&&/^(https:\/\/res\.cloudinary\.com\/|data:image\/(jpeg|png|webp);base64,)/.test(v);
+  const blok=(t,x,at)=>`<h3 style="margin:16px 0 6px;font-size:16px">${t}</h3>`+(at?`<div class="mut" style="margin-bottom:8px">Direkod pelayan: ${esc(dt(at)||'ya')}</div>`:'')+(x.err?'<div class="mut">Gambar tidak dapat dibaca. Semak internet dan cuba lagi.</div>':sah(x.v)?`<img alt="${t}" src="${esc(x.v)}" style="display:block;width:100%;border-radius:12px;background:#F2F4F7">`:'<div class="mut">'+(at?'Gambar tiada lagi, mungkin sudah melepasi tempoh simpanan. Masa rekod kekal.':'Tiada gambar.')+'</div>');
+  const d=document.createElement('div'); d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center';
+  d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Bukti pesanan" style="background:#fff;color:#14213d;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b style="font-size:18px">📷 Bukti #${esc(b.dataset.ref)}</b><button class="btn gry sm" type="button" data-x>Tutup</button></div>${blok('Ambil barang',A,o.pickPhoto)}${blok('Hantar barang',D,o.dropPhoto)}${o.dropCode?`<div style="margin-top:14px">🔐 Kod serahan pelanggan disahkan${dt(o.dropCode)?': '+esc(dt(o.dropCode)):''}</div>`:''}</div>`;
+  d.onclick=ev=>{ if(ev.target===d||ev.target.closest('[data-x]')) d.remove() }; document.body.appendChild(d); });
 /* 👤 Admin lihat profil Rider — data sedia ada sahaja, baca sahaja, tiada perubahan data. */
 function riderProfile(u){
   const r=riders[u]||{}, ok=r.approved===true, P=(window.__rPer||{})[r.name], dt=t=>t?new Date(t).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'-';
