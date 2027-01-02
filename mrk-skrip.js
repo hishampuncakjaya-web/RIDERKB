@@ -342,7 +342,6 @@
       urlP.then(function (u0) { var u = st.url || u0;
         var opsB = { lang: st.lang, kat: st.kat, gaya: st.gaya, watak: st.watak, cara: st.cara, log: st.log, dur: st.dur, nama: $('skN').value, shop: st.shop, role: role, gambar: st.gambar, url: u }, dulu = res && res.dlg.join(), cubaB = 0;
         do res = build(opsB); while (dulu === res.dlg.join() && cubaB++ < 25);   // 🎲 mesti beri cerita berbeza
-        if (dulu === res.dlg.join()) $('skM').textContent = 'Pilihan ini ada satu cerita sahaja. Cuba 🎲 Rawak atau topik lain ya 🤍';
 
         /* 📤 Kongsi ke media sosial pengguna — pautan MYRIDERKU mereka sendiri disertakan. TikTok/Instagram/Threads tiada pautan kongsi web untuk video: kapsyen disalin dahulu, kemudian app dibuka. */
         var su = encodeURIComponent(u || location.origin.replace(/riderkb-fe7e1\.(web\.app|firebaseapp\.com)/,'myriderku.com')), stx = encodeURIComponent(res.kap);
@@ -380,7 +379,7 @@
         $('skC').onclick = function () { copy(res.kap, 'Kapsyen'); };
         if ($('skS')) $('skS').onclick = function () { navigator.share({ text: res.kap }).catch(function () {}); };
         if ($('skV')) $('skV').onclick = function () { var r = res; close(); g.MRKVidKilat.open({ role: role, title: r.s.hook, sub: r.s.sol.replace(/\s*—.*$/, '').slice(0, 80), url: st.url, skrip: r.s, kap: r.kap, lang: st.lang, mode: /^(rider|vendor|app)$/.test(st.kat) ? 'cerita' : 'babak', kat: st.kat, nama: $('skN').value, imgUrl: st.img }); };
-        $('skM').textContent = '✅ Siap. Tekan 🎲 untuk versi lain.';
+        $('skM').textContent = dulu === res.dlg.join() ? 'Pilihan ini ada satu cerita sahaja. Cuba 🎲 Rawak atau topik lain ya 🤍' : '✅ Siap. Tekan 🎲 untuk versi lain.';
         try { $('skOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
       });
     };
