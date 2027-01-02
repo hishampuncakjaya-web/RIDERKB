@@ -1,5 +1,6 @@
 /* Ujian pelayar 📊 COMMAND INTELLIGENCE (admin-grow) — emulator Auth+RTDB+Functions (TIADA produksi). */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+require('./_buka-laci');
 const { chromium } = require('playwright');
 const ROOT = process.env.ROOT || path.join(__dirname, '..', '..'), FB = process.env.FIREBASE_SDK_DIR;
 const SHOTS = process.env.SHOTS || '', TAG = process.env.BEFORE ? 'sebelum' : 'selepas', BEFORE = !!process.env.BEFORE;
