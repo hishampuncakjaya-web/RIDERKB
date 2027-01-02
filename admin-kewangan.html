@@ -18,6 +18,14 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"><link rel="stylesheet" href="myriderku-brand-2027.css?v=1"><link rel="stylesheet" href="myriderku-console-2027.css?v=1"><script src="mrk-icons.js?v=1i" defer></script><script src="mrk-info.js?v=4" defer></script>
 <link rel="stylesheet" href="myriderku-ui-2028.css?v=23">
 <link rel="stylesheet" href="mrk-fon.css?v=4">
+<style>/* 📱 Telefon: setiap baris jadual wang menjadi kad; Sahkan / Tolak / Bayar sentiasa kelihatan tanpa leret ke kanan */
+html body:not(#_x) #ff .ffa .btn.r,html body:not(#_x) table.kt .btn.r{background:#fff!important;color:#B42318!important;border:1.5px solid #F0B4AE!important;box-shadow:none!important}
+@media(max-width:700px){html body:not(#_x) table.kt,html body:not(#_x) table.kt tbody{display:block!important;width:100%!important;min-width:0!important;overflow:visible!important}html body:not(#_x) table.kt thead{display:none!important}
+html body:not(#_x) table.kt tr{display:block!important;padding:12px;border:1px solid #E6E8EE;border-radius:14px;margin:0 0 10px}
+html body:not(#_x) table.kt td{display:block!important;width:auto!important;min-width:0!important;border:0!important;padding:3px 0!important;white-space:normal!important;overflow-wrap:anywhere}
+html body:not(#_x) table.kt td[data-l]::before{content:attr(data-l) ": ";color:#667085;font-size:12.5px}
+html body:not(#_x) table.kt td input{min-height:44px;font-size:16px!important;box-sizing:border-box}html body:not(#_x) table.kt td>button{min-height:46px}html body:not(#_x) table.kt td img{max-width:100%!important}
+html body:not(#_x) table.kt td:last-child:not([colspan]){display:flex!important;flex-wrap:wrap;gap:8px;margin-top:8px}html body:not(#_x) table.kt td:last-child:empty{display:none!important}html body:not(#_x) table.kt td:last-child>button{flex:1 1 120px;margin:0!important}}</style>
 </head><body class="mrk-console">
 <header><a href="admin-pro.html">‹ Admin Pro</a><b>Kewangan · Ledger · Affiliate · Pengeluaran</b></header>
 <main>
@@ -46,11 +54,11 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
           <div class="mut" style="margin-top:6px">🔒 Kunci hanya dipapar sekali. Jana kunci baharu = kunci lama terus tidak sah. Sistem <b>tidak</b> sahkan bayaran secara automatik — Admin tetap tekan <b>Sahkan diterima</b>.</div>
         </div></details>
       </div>
-      <table><thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Jumlah</th><th>Status</th><th>Resit</th><th>Rujukan bank / Jumlah diterima</th><th></th></tr></thead><tbody id="k1"></tbody></table>
+      <table class="kt"><thead><tr><th>Pesanan</th><th>Pelanggan</th><th>Jumlah</th><th>Status</th><th>Resit</th><th>Rujukan bank / Jumlah diterima</th><th></th></tr></thead><tbody id="k1"></tbody></table>
       <details style="margin-top:8px"><summary class="mut">Jejak audit bayaran (30 terkini)</summary><div id="k1a" class="mut" style="line-height:1.7;margin-top:6px"></div></details></div>
     <div class="card" id="rfCard"><h2>💸 Bayaran perlu dipulangkan <span class="mut" id="rfN"></span></h2>
       <div class="mut">Wang FPX yang diterima selepas pesanan dibatalkan / bayaran berganda. Pulangkan melalui pindahan bank kepada pelanggan, kemudian rekod di sini (no. rujukan wajib). Tiada wang bergerak secara automatik.</div>
-      <table><thead><tr><th>Masa</th><th>Pesanan</th><th>Pelanggan</th><th>Sebab</th><th>Diterima</th><th>Status</th><th></th></tr></thead><tbody id="rf"></tbody></table></div>
+      <table class="kt"><thead><tr><th>Masa</th><th>Pesanan</th><th>Pelanggan</th><th>Sebab</th><th>Diterima</th><th>Status</th><th></th></tr></thead><tbody id="rf"></tbody></table></div>
     <div class="card"><h2>Akaun bayaran rasmi MYRIDERKU (dipaparkan kepada pelanggan)</h2>
       <div class="kv"><label>Nama bank<input id="pBank" maxlength="60" style="width:100%;padding:8px"></label><label>No. akaun<input id="pAcc" maxlength="40" inputmode="numeric" style="width:100%;padding:8px"></label><label>Nama pemegang akaun<input id="pName" maxlength="80" style="width:100%;padding:8px"></label></div>
       <div style="margin-top:8px"><img id="pQrP" alt="QR semasa" style="max-width:160px;display:none;border:1px solid var(--line);border-radius:10px"> <label class="mut">Gambar DuitNow QR baharu (pilihan) <input type="file" id="pQr" accept="image/*"></label> <label class="mut"><input type="checkbox" id="pQrX"> Buang QR</label></div>
@@ -60,22 +68,15 @@ header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1100px;m
       <div style="margin-top:8px"><button class="btn r" id="actF" type="button">Aktifkan formula Pengasas (mulai sekarang)</button><button class="btn" id="togA" type="button">Tukar autoApplyWallet</button><button class="btn" id="togR" type="button">Tukar wallet Rider auto</button></div><div id="finMsg" class="mut" style="margin-top:8px;font-size:13.5px;font-weight:700"></div></div>
     <div class="card"><h2>Ringkasan ledger (30 hari)</h2><div id="led" class="kv"></div><div style="margin-top:8px"><button class="btn g" id="rec" type="button">Rekonsiliasi bayaran Billplz tertunggak</button> <span class="mut" id="recMsg"></span></div></div>
     <div class="card" id="afCard"><h2>👥 Senarai MYRIDERKU Affiliate (Pembimbing) <span class="mut" id="afN"></span></h2><input id="afQ" placeholder="Cari nama / kod / telefon" style="width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px"><div id="af" class="mut">Memuatkan…</div></div>
-    <div class="card" id="rwCard"><h2>Ganjaran Affiliate menunggu kelulusan</h2><table><thead><tr><th>Masa</th><th>Affiliate</th><th>Jenis</th><th>Pesanan</th><th>Jumlah</th><th></th></tr></thead><tbody id="rw"></tbody></table></div>
+    <div class="card" id="rwCard"><h2>Ganjaran Affiliate menunggu kelulusan</h2><table class="kt"><thead><tr><th>Masa</th><th>Affiliate</th><th>Jenis</th><th>Pesanan</th><th>Jumlah</th><th></th></tr></thead><tbody id="rw"></tbody></table></div>
     <div class="card" id="avCard"><h2>🎬 Video Affiliate menunggu semakan <span class="mut" id="avN"></span></h2><div class="mut" style="margin:-4px 0 10px">Buka video dan semak sebelum lulus. Pastikan ia tentang kedai/produk yang dinyatakan, tidak mengelirukan, tiada kandungan tidak sopan, dan tidak menyalin logo atau nama syarikat lain. Video yang diluluskan dipaparkan di halaman kedai sebagai pautan.</div><div id="av"></div>
       <div style="margin-top:8px"><button class="btn g" id="avOk" type="button">Lihat yang diluluskan</button></div></div>
     <div class="card" id="ffCard"><h2>Bendera anti-penipuan</h2><div class="mut" style="margin:-4px 0 10px">Siapa pengguna terlibat, apa yang berlaku, dan tindakan. Rekod berulang daripada orang yang sama dikumpulkan.</div><div id="ff"></div></div>
-    <style>/* 📱 Telefon: setiap permohonan menjadi kad; butang Sahkan / Tolak / Bayar sentiasa kelihatan tanpa leret ke kanan */
-html body #bkCard .btn.r,html body #wdCard .btn.r{background:#fff!important;color:#B42318!important;border:1.5px solid #F0B4AE!important;box-shadow:none!important}
-@media(max-width:700px){#bkCard table,#wdCard table,#bkCard tbody,#wdCard tbody{display:block!important;width:100%!important;min-width:0!important}#bkCard thead,#wdCard thead{display:none!important}
-#bkCard tr,#wdCard tr{display:block!important;padding:12px;border:1px solid #E6E8EE;border-radius:14px;margin:0 0 10px}
-html body #bkCard td,html body #wdCard td{display:block!important;width:auto!important;min-width:0!important;border:0!important;padding:3px 0!important;white-space:normal!important;overflow-wrap:anywhere}
-#bkCard td[data-l]::before,#wdCard td[data-l]::before{content:attr(data-l) ": ";color:#667085;font-size:12.5px}
-#bkCard td:last-child:not([colspan]),#wdCard td:last-child:not([colspan]){display:flex!important;flex-wrap:wrap;gap:8px;margin-top:8px}#bkCard td:last-child>button,#wdCard td:last-child>button{flex:1 1 120px;min-height:46px;margin:0!important}}</style>
     <div class="card" id="bkCard"><h2>Pengesahan Maklumat Bank</h2><div class="mut">Semak nama pemegang akaun sama dengan nama berdaftar. Pengeluaran hanya dibenarkan ke akaun yang disahkan. Setiap perubahan oleh pengguna perlu disahkan semula.</div>
       <div style="margin:8px 0"><select id="bkSt"><option value="pending">Menunggu pengesahan</option><option value="verified">Disahkan</option><option value="rejected">Ditolak</option></select></div>
-      <table><thead><tr><th>Dikemas kini</th><th>Nama berdaftar</th><th>Bank / Akaun</th><th>Nama pemegang</th><th></th></tr></thead><tbody id="bk"></tbody></table></div>
+      <table class="kt"><thead><tr><th>Dikemas kini</th><th>Nama berdaftar</th><th>Bank / Akaun</th><th>Nama pemegang</th><th></th></tr></thead><tbody id="bk"></tbody></table></div>
     <div class="card" id="wdCard"><h2>Permohonan pengeluaran</h2><div id="wdBad"></div><style>@keyframes wdP{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 6px rgba(220,38,38,0)}}#wdBad .note{animation:wdP 1.6s infinite}@media (prefers-reduced-motion:reduce){#wdBad .note{animation:none}}</style><div class="mut">Caj pengeluaran ditanggung pemohon. API Payment Order hanya digunakan jika <code>settings/payments.payoutApiEnabled</code> = true; jika tidak, bayar secara manual dan tekan "Tanda dibayar" dengan rujukan bank.</div>
-      <table><thead><tr><th>Masa</th><th>Peranan</th><th>Bank / Akaun</th><th>Jumlah</th><th>Caj</th><th>Bersih</th><th>Status</th><th></th></tr></thead><tbody id="wd"></tbody></table></div>
+      <table class="kt"><thead><tr><th>Masa</th><th>Peranan</th><th>Bank / Akaun</th><th>Jumlah</th><th>Caj</th><th>Bersih</th><th>Status</th><th></th></tr></thead><tbody id="wd"></tbody></table></div>
   </div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -317,7 +318,7 @@ html body #bkCard td,html body #wdCard td{display:block!important;width:auto!imp
     setTimeout(function(){ t.style.boxShadow='' },7000); }
   addEventListener('hashchange',function(){ sentuh=false; keKad() });
   /* label lajur untuk paparan kad di telefon (diambil daripada tajuk jadual) */
-  ['bk','wd'].forEach(function(id){ var b=$(id), L=[].map.call(b.closest('table').querySelectorAll('th'),function(h){return h.textContent});
+  ['k1','rf','rw','bk','wd'].forEach(function(id){ var b=$(id), L=[].map.call(b.closest('table').querySelectorAll('th'),function(h){return h.textContent});
     new MutationObserver(function(){ b.querySelectorAll('tr').forEach(function(tr){ if(tr.children.length>1) [].forEach.call(tr.children,function(td,i){ if(L[i]&&td.dataset.l!==L[i]) td.dataset.l=L[i] }) }) }).observe(b,{childList:true}); });
   app.auth().onAuthStateChanged(function(u){
     var admins=(window.RKB_CFG.admins||[]);
