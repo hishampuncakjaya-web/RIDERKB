@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # MYRIDERKU — Tambah INDEKS carian sahaja dalam Firebase Rules LIVE (app lebih laju, kuota lebih jimat). Dijalankan oleh Pengasas di Google Cloud Shell.
 #   Tiada kebenaran baca/tulis berubah: skrip membandingkan semuanya dan berhenti jika ada selain indeks yang berbeza.
+#   Terus jalan tanpa soalan. Mahu ditanya dahulu: tambah --semak.
 #   Undur: bash rules-indeks.sh --undur <fail salinan lama>
 set -euo pipefail
 DB="${RULES_DB:-https://riderkb-fe7e1-default-rtdb.asia-southeast1.firebasedatabase.app}"; U="$DB/.settings/rules.json"; T=$(date +%Y%m%d-%H%M%S)-$$
@@ -38,7 +39,7 @@ if tanpa(R)!=tanpa(ASAL): sys.exit('Ada perubahan selain indeks, jadi dibatalkan
 open(sys.argv[2],'w',encoding='utf8').write(json.dumps(R,indent=2,ensure_ascii=False)+'\n'); print('Indeks ditambah:',n,'| kebenaran akses: TIDAK BERUBAH')
 P
 if python3 -c "import json,sys;sys.exit(0 if json.load(open('$L'))==json.load(open('$B')) else 1)"; then echo "✅ Semua indeks sudah ada. Tiada apa perlu dibuat."; exit 0; fi
-read -r -p "Tambah indeks sekarang? Taip YA: " J </dev/tty || J="${RULES_JAWAB:-}"; [ "$J" = YA ] || { echo "Dibatalkan. Tiada perubahan."; exit 0; }
+if [ "${1:-}" = "--semak" ]; then read -r -p "Tambah indeks sekarang? Taip YA: " J </dev/tty || J=""; [ "$J" = YA ] || { echo "Dibatalkan. Tiada perubahan."; exit 0; }; fi   # lalai: terus jalan (arahan Pengasas 2 Jan 2027); semakan "indeks sahaja" di atas tetap wajib lulus
 K=$(hantar "$B"); [ "$K" = 200 ] || { echo "❌ Ditolak ($K), Rules lama kekal:"; cat jawab.txt; exit 1; }
-ambil semak.tmp; python3 -c "import json,sys;sys.exit(0 if json.load(open('semak.tmp'))==json.load(open('$B')) else 1)" && echo "✅ INDEKS DITAMBAH & DISAHKAN. Undur: bash rules-indeks.sh --undur $L" || { echo "⚠️ Tidak sepadan. Undur: bash rules-indeks.sh --undur $L"; exit 1; }
+ambil semak.tmp; python3 -c "import json,sys;sys.exit(0 if json.load(open('semak.tmp'))==json.load(open('$B')) else 1)" && echo "✅ INDEKS DITAMBAH & DISAHKAN. Undur: bash rules-indeks.sh --undur $L" || { echo "⚠️ Tidak sepadan, memulihkan Rules lama..."; [ "$(hantar "$L")" = 200 ] && echo "↩️ RULES LAMA DIPULIHKAN" || echo "Pulihkan: bash rules-indeks.sh --undur $L"; exit 1; }
 rm -f semak.tmp jawab.txt
