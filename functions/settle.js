@@ -12,7 +12,7 @@ const { HttpsError } = require('firebase-functions/v2/https');
 const fin = require('./lib/finance');
 const L = require('./lib/ledger');
 
-module.exports = (db, isAdmin, pb) => {
+module.exports = (db, isAdmin, pb, deps) => {
   const api = {};
   const cfg = async () => (await db.ref('settings/finance').once('value')).val() || {};
   const paidOnline = (o) => o.pay === 'online' && o.paymentStatus === 'paid';
@@ -42,6 +42,8 @@ module.exports = (db, isAdmin, pb) => {
     // Keputusan Pengasas (Dis 2026): wallet Rider berubah AUTOMATIK sebaik order selesai (pendapatan online / caj platform order tunai),
     // seperti app penghantaran utama. Suis kecemasan Admin: settings/finance/riderAutoApply = false.
     const riderAuto = auto || c.riderAutoApply !== false;
+    /* 🛡️ PERKESO (suis perkesoRider, lalai MATI): daripada bahagian Rider tanpa tip. Formula di atas tidak berubah. */
+    const pks = deps && deps.perkeso ? await deps.perkeso.tempah(orderId, o, s.rider - s.tip) : 0;
     const posts = [];
     posts.push(L.postEntry(db, L.entryId(orderId, 'platform_fare'), { ...base, kind: 'platform_fare', account: 'platform', amountSen: s.platform, status: 'recorded' }));
     if (online) {
@@ -51,12 +53,13 @@ module.exports = (db, isAdmin, pb) => {
       posts.push(L.postEntry(db, L.entryId(orderId, 'rider_cash_collected'), { ...base, kind: 'rider_cash_collected', account: 'rider:' + rid, amountSen: s.customerTotal, status: 'recorded', note: 'Tunai dikutip Rider (tiada kesan wallet)' }));
       if (s.platform + s.mentor > 0) posts.push(L.postEntry(db, L.entryId(orderId, 'rider_commission_due'), { ...base, kind: 'rider_commission_due', account: 'rider:' + rid, amountSen: -(s.platform + s.mentor), status: 'recorded', applyTo: { path: 'riders/' + rid, field: 'wallet' } }));
     }
+    if (pks > 0) posts.push(L.postEntry(db, L.entryId(orderId, 'rider_perkeso'), { ...base, kind: 'rider_perkeso', account: 'rider:' + rid, amountSen: -pks, status: 'recorded', applyTo: { path: 'riders/' + rid, field: 'wallet' }, note: 'Caruman PERKESO Rider (wang amanah)' }));
     await Promise.all(posts);
     if (mentorUid && s.mentor > 0) await pb.recordReward({ mentorUid, menteeUid, orderId, kind: mentorKind, amountSen: s.mentor, formula: sp.version, note: mentorKind === 'mentor_rider_fare_2pct' ? (mentorUid === o.customerUid ? 'Affiliate Rider (Affiliate juga pelanggan pesanan ini)' : 'Affiliate Rider (pelanggan tiada Affiliate)') : undefined });
     const settlement = { version: sp.version, at: Date.now(), mentorUid: mentorUid || null, mentorKind: mentorUid ? mentorKind : null, ...sp.rm, mode: online ? 'online' : 'cash', autoApplied: riderAuto };
     await db.ref('orders/' + orderId).update({ settlement, settleHold: null });
     if (riderAuto) {
-      for (const k of online ? ['rider_earning', 'rider_tip'] : ['rider_commission_due']) {
+      for (const k of [...(online ? ['rider_earning', 'rider_tip'] : ['rider_commission_due']), 'rider_perkeso']) {
         const id = L.entryId(orderId, k);
         if ((await db.ref('ledger/' + id).once('value')).exists()) await L.applyEntry(db, id, 'auto');
       }

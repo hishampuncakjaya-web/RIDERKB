@@ -68,6 +68,8 @@ html body:not(#_x) table.kt td:last-child:not([colspan]){display:flex!important;
     <div class="card" id="pkCard"><h2>🧮 Pusat Kewangan</h2><div class="mut">Setiap hari, sistem membandingkan semua wallet dengan lejar. Jika ada baki berubah tanpa rekod, anda dimaklumkan.</div>
       <div id="pkSemak"><div class="mut">Memuatkan…</div></div><div style="margin-top:8px"><button class="btn g" id="pkGo" type="button">🔍 Semak sekarang</button></div>
       <h3>📄 Penyata bulanan</h3><div style="display:flex;gap:8px"><input id="pkBulan" type="month" aria-label="Bulan penyata"><button class="btn g" id="pkKira" type="button">Kira</button></div><div id="pkPny"></div></div>
+    <div class="card" id="pksCard"><h2>🛡️ Caruman PERKESO Rider</h2><div class="mut">Potongan, laporan bulanan dan bayaran kepada PERKESO. Tiada potongan selagi suis MATI.</div>
+      <div style="display:flex;gap:8px;margin-top:8px"><input id="pksBulan" type="month" aria-label="Bulan caruman"><button class="btn g" id="pksGo" type="button">Buka</button></div><div id="pksMsg" style="margin-top:6px;font-weight:700" aria-live="polite"></div><div id="pksIsi"></div></div>
     <div class="card" id="finCard"><h2>Status formula kewangan</h2><div id="fin" class="kv"></div>
       <div class="warn" style="margin-top:10px"><b>Semua pesanan baharu menggunakan Formula B</b>: Rider 79% · MYRIDERKU 19% · Affiliate 2%, atau 79/21/0 tanpa Affiliate. Marketplace: 10% + 5% daripada bahagian MYRIDERKU. Tarikh aktif di atas hanya untuk pesanan lama. <b>autoApplyWallet</b> = hasil jualan online terus masuk wallet Kedai; jika mati, ia direkod dan Admin mengkreditkannya sendiri.</div>
       <div style="margin-top:8px"><button class="btn r" id="actF" type="button">Aktifkan formula Pengasas (mulai sekarang)</button><button class="btn" id="togA" type="button">Tukar autoApplyWallet</button><button class="btn" id="togR" type="button">Tukar wallet Rider auto</button></div><div id="finMsg" class="mut" style="margin-top:8px;font-size:13.5px;font-weight:700"></div></div>
@@ -90,8 +92,9 @@ html body:not(#_x) table.kt td:last-child:not([colspan]){display:flex!important;
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>firebase.initializeApp(window.RKB_CFG.firebase); firebase.initializeApp(window.RKB_CFG.firebase,'admin'); window.MYRIDERKU_ROLE='admin';</script>
-<script src="v81-callables.js?v=190"></script>
+<script src="v81-callables.js?v=191"></script>
 <script src="mrk-pusat-kewangan.js?v=1" defer></script>
+<script src="mrk-perkeso.js?v=1" defer></script>
 <script>
 (function(){
   var app=firebase.app('admin'), db=app.database(), V=window.MYRIDERKU_V81, $=function(i){return document.getElementById(i)};
@@ -127,6 +130,8 @@ html body:not(#_x) table.kt td:last-child:not([colspan]){display:flex!important;
     platform_markup:['Bahagian MYRIDERKU (markup barang)','Untung syarikat daripada harga barang kedai.','🏷️'],
     rider_earning:['Pendapatan Rider','Upah Rider yang dikreditkan ke wallet Rider.','🛵'],
     rider_tip:['Tip untuk Rider','Tip pelanggan, 100% milik Rider.','💝'],
+    rider_perkeso:['Caruman PERKESO Rider','Potongan daripada pendapatan Rider. Wang amanah untuk dibayar kepada PERKESO, bukan hasil MYRIDERKU.','🛡️'],
+    perkeso_bayar:['Dibayar kepada PERKESO','Caruman Rider yang sudah dibayar kepada PERKESO.','🛡️'],
     rider_cash_collected:['Tunai dikutip Rider','Jumlah tunai yang Rider terima terus daripada pelanggan (duit ada di tangan Rider).','💵'],
     rider_commission_due:['Komisen ditolak dari wallet Rider','Bila Rider kutip tunai, bahagian MYRIDERKU ditolak daripada wallet Rider. Sebab itu nombornya tolak.','➖'],
     rider_markup_due:['Markup ditolak dari wallet Rider','Markup barang yang Rider kutip tunai, ditolak daripada wallet Rider.','➖'],

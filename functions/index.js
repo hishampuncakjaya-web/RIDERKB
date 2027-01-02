@@ -1268,7 +1268,8 @@ exports.penjagaScan = onSchedule({ schedule: "13 9,14,20 * * *", timeZone: "Asia
   const now = Date.now(), cuba = (n, p) => Promise.resolve().then(p).catch((e) => console.error(n, e));   // sandaran jika cron luar (k1ExpireUnpaid) terhenti
   await cuba("expireDue", () => k1.expireDue(now)); await cuba("k1.sambung", () => k1.sambung(now)); await cuba("padanBil", () => payments.padanBil(now)); await cuba("sweepOpenBills", () => payments.sweepOpenBills(now));
   await payments.sapuPulang(Date.now()).catch((e) => console.error("sapuPulang", e)); await penjaga.api.scheduled();
-  await cuba("kewangan.harian", () => kewangan.harian(Date.now())); });
+  await cuba("kewangan.harian", () => kewangan.harian(Date.now()));
+  await cuba("perkeso.harian", () => perkeso.harian(Date.now())); });
 /* MYRIDERKU Wrapped (wrapped.js): ringkasan tahunan peribadi dari pesanan selesai sebenar. Suis: wrapped. */
 const wrappedM = require("./wrapped")(db, requireAuth, isAdmin, { feat });
 exports.wrapped = onCall({ region: REGION }, wrappedM.api.wrapped);
@@ -1333,7 +1334,11 @@ const support = require("./support")(db, isAdmin, { push, vip });
 exports.support = onCall({ region: REGION, timeoutSeconds: 60 }, support.api.support);
 exports.adminSupport = onCall({ region: REGION, timeoutSeconds: 60 }, support.api.adminSupport);
 
-const settleApi = require("./settle")(db, isAdmin, pb);
+const perkeso = require("./perkeso")(db, requireAuth, isAdmin, { isOn: (k) => feat.isOn(k), rider: (u, m) => push.toUser(u, ["rider"], m), admin: (m) => push.toAdmins(m, "penjaga") });   /* 🛡️ Caruman PERKESO Rider (suis perkesoRider, lalai MATI) */
+featChecks.perkesoRider = () => perkeso.sedia();
+exports.perkesoSaya = onCall({ region: REGION }, perkeso.perkesoSaya);
+exports.adminPerkeso = onCall({ region: REGION }, perkeso.adminPerkeso);
+const settleApi = require("./settle")(db, isAdmin, pb, { perkeso });
 exports.adminApplyLedger = onCall({ region: REGION }, settleApi.adminApplyLedger);
 exports.adminLedgerSummary = onCall({ region: REGION }, settleApi.adminLedgerSummary);
 exports.adminSettleOrder = onCall({ region: REGION }, async (req) => {

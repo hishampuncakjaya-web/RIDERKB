@@ -27,6 +27,7 @@
     tb_item_rider: ['Bayaran balik barang order', 'Harga barang Tolong Belikan dipulangkan kepada Rider'],
     rider_earning: ['Pendapatan order', 'Bayaran online dikreditkan ke wallet'],
     rider_commission_due: ['Pelarasan order tunai', 'Tunai dikutip daripada pelanggan; wallet dilaraskan automatik'],
+    rider_perkeso: ['Caruman PERKESO order', 'Simpanan perlindungan anda. Tip tidak dipotong'],
     rider_tip: ['Tip pelanggan order', 'Tip 100% untuk Rider'],
     rider_vendor_pay: ['Bayaran kedai order', 'Harga kedai dibayar dari wallet semasa ambil barang (tunai dikutip daripada pelanggan)'],
     vendor_aff_fee: ['Komisen Affiliate order', 'Komisen produk ikut kadar yang anda tetapkan'],
@@ -88,13 +89,17 @@
   /* Bina senarai transaksi wallet daripada data sebenar. */
   function walletRows(node, log, orders) {
     var rows = [], ap = (node && node.walletApplied) || {};
+    /* SOCSO dipaparkan dalam baris pendapatan pesanan yang sama: amaun bersih + "SOCSO: RM0.05". */
+    var induk = function (ref) { return ['rider_earning', 'rider_commission_due'].map(function (k) { return ref + '__' + k; }).filter(function (k) { return ap[k] && +ap[k].a && +ap[k].t; })[0]; };
     Object.keys(ap).forEach(function (id) {
-      var m = ap[id] || {}, a = (+m.a || 0) / 100, t = +m.t || 0; if (!t || !a) return;
+      var m = ap[id] || {}, a = (+m.a || 0) / 100, t = +m.t || 0, pk = null; if (!t || !a) return;
+      if (/__rider_perkeso$/.test(id) && induk(id.slice(0, id.lastIndexOf('__')))) return;
+      if (/__(rider_earning|rider_commission_due)$/.test(id)) { pk = ap[id.slice(0, id.lastIndexOf('__')) + '__rider_perkeso']; if (pk && +pk.a) { a = Math.round(+m.a + +pk.a) / 100; t = Math.max(t, +pk.t || 0); } else pk = null; }
       var i = id.lastIndexOf('__'), ref = i > 0 ? id.slice(0, i) : id, kind = i > 0 ? id.slice(i + 2) : '';
       var k = KIND[kind] || ['Transaksi wallet', ''], o = orders && orders[ref];
       var tag = o && o.ref ? '#' + o.ref : (/^wd_/.test(ref) ? '' : '#' + ref.slice(-6).toUpperCase());
-      rows.push({ t: t, a: a, title: k[0] + (tag && /order/.test(k[0]) ? ' ' + tag : ''), desc: k[1], ic: kind === 'topup' || kind === 'wallet_topup' ? '💳' : kind === 'rider_vendor_pay' ? '🏪' : /withdraw/.test(kind) ? '🏦' : kind === 'rider_tip' ? '💚' : a < 0 ? '🧾' : '🛵',
-        known: m.b != null && isFinite(+m.b) ? (+m.b) / 100 : null });   // baki selepas sebenar (disimpan pelayan sejak Dis 2026)
+      rows.push({ t: t, a: a, title: k[0] + (tag && /order/.test(k[0]) ? ' ' + tag : ''), desc: k[1] + (pk ? ' · SOCSO: ' + rm(pk.a / 100) : ''), ic: kind === 'topup' || kind === 'wallet_topup' ? '💳' : kind === 'rider_vendor_pay' ? '🏪' : /withdraw/.test(kind) ? '🏦' : kind === 'rider_tip' ? '💚' : a < 0 ? '🧾' : '🛵',
+        known: pk ? (pk.b != null && isFinite(+pk.b) && +pk.t >= +m.t ? (+pk.b) / 100 : null) : m.b != null && isFinite(+m.b) ? (+m.b) / 100 : null });   // baki selepas sebenar (disimpan pelayan sejak Dis 2026)
     });
     Object.keys(log || {}).forEach(function (id) {
       var x = log[id] || {}, a = +x.amount || 0, t = +x.at || 0; if (!t || !a) return;

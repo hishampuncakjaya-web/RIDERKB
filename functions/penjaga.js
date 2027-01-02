@@ -90,7 +90,7 @@ module.exports = function (db, requireAuth, isAdmin, deps) {
       if (['diterima', 'diambil'].includes(o.status)) add('order', id, last, { ref, uid: o.riderUid, role: 'rider', text: 'Status: ' + o.status });
       if (o.payHold && o.payment && o.payment.status === 'proof_submitted' && o.status === 'baru') add('proof', id, (o.payment.proof && +o.payment.proof.at) || o.createdAt, { ref, uid: o.customerUid, text: 'RM' + r2(o.payment.amountDue).toFixed(2) });
       if (o.riderUid && perluAgih(o)) add('agih', id, last, { ref, uid: o.riderUid, role: 'rider', text: 'Upah / komisen belum dikira' });
-      else if (o.settlement && o.settlement.autoApplied === true && +o.settlement.at >= mula && ['rider_earning', 'rider_tip', 'rider_commission_due'].some((k) => { const e = led[L.entryId(id, k)]; return e && e.applyTo && ['recorded', 'applying'].includes(e.status); })) add('agih', id, o.settlement.at, { ref, uid: o.riderUid, role: 'rider', text: 'Sudah dikira, belum masuk wallet Rider' });
+      else if (o.settlement && o.settlement.autoApplied === true && +o.settlement.at >= mula && ['rider_earning', 'rider_tip', 'rider_commission_due', 'rider_perkeso'].some((k) => { const e = led[L.entryId(id, k)]; return e && e.applyTo && ['recorded', 'applying'].includes(e.status); })) add('agih', id, o.settlement.at, { ref, uid: o.riderUid, role: 'rider', text: 'Sudah dikira, belum masuk wallet Rider' });
       if (o.settleHold && !o.settlement) add('settle', id, o.settleHold.at, { ref, uid: o.riderUid, role: 'rider', text: 'Sahkan bayaran pelanggan dahulu' });
       if (o.cashIssue && !o.cashIssue.resolvedAt && !FINAL.includes(o.status)) add('cash', id, o.cashIssue.at, { ref, text: 'Tunai RM' + r2(o.cashIssue.due).toFixed(2) });
     }

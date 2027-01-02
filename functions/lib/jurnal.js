@@ -4,7 +4,7 @@
 'use strict';
 const AKAUN = {
   bank: ['Bank & gerbang bayaran', 'aset'], pelanggan: ['Wang pelanggan dipegang', 'liabiliti'], rider: ['Wallet Rider', 'liabiliti'], vendor: ['Wallet Kedai', 'liabiliti'], mentor: ['Wallet Affiliate', 'liabiliti'],
-  belum: ['Hasil pengguna belum dikreditkan', 'liabiliti'], ganjaran: ['Ganjaran Affiliate menunggu', 'liabiliti'], keluar: ['Pengeluaran dalam proses', 'liabiliti'], pulang: ['Pulangan perlu dibayar', 'liabiliti'],
+  belum: ['Hasil pengguna belum dikreditkan', 'liabiliti'], ganjaran: ['Ganjaran Affiliate menunggu', 'liabiliti'], keluar: ['Pengeluaran dalam proses', 'liabiliti'], perkeso: ['Caruman PERKESO Rider (amanah)', 'liabiliti'], pulang: ['Pulangan perlu dibayar', 'liabiliti'],
   h_komisen: ['Hasil penghantaran', 'hasil'], h_markup: ['Hasil barang kedai', 'hasil'], h_iklan: ['Hasil Iklan & Vendor Pro', 'hasil'], h_lain: ['Hasil lain', 'hasil'],
   k_gerbang: ['Kos gerbang bayaran', 'kos'], k_pindah: ['Kos pindahan bank', 'kos'], k_pulang: ['Pulangan aduan ditanggung MYRIDERKU', 'kos'], k_laras: ['Pelarasan Admin', 'kos'],
 };
@@ -26,6 +26,8 @@ function pasangan(id, e) {
     case 'ebaucar_caj': return arah('pelanggan', 'h_lain');
     case 'platform_fare': return arah('pelanggan', 'h_komisen');
     case 'platform_markup': return arah('pelanggan', 'h_markup');
+    case 'rider_perkeso': return milik ? arah('perkeso', milik) : null;
+    case 'perkeso_bayar': return ['perkeso', 'bank', Math.abs(n)];
     case 'refund_due': return [adu ? 'k_pulang' : 'pelanggan', 'pulang', Math.abs(n)];
     case 'refund_tutup': return ['pulang', adu ? 'k_pulang' : 'h_lain', Math.abs(n)];
     case 'payment_refund': return ['pulang', 'bank', Math.abs(n)];

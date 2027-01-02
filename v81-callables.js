@@ -70,6 +70,8 @@
     adminSettleOrder:['adminSettleOrder',function(p){return p}],
     adminReconcilePayments:['adminReconcilePayments',function(payId){return payId?{payId:payId}:{}}],
     adminKewangan:['adminKewangan',function(op,d){return Object.assign({op:op},d||{})}],
+    adminPerkeso:['adminPerkeso',function(op,d){return Object.assign({op:op},d||{})}],
+    perkesoSaya:['perkesoSaya',function(t){return t?{tahun:String(t)}:{}}],
     adminBayarKedai:['adminBayarKedai',function(d){return d||{}}],
     adminPulangAduan:['adminPulangAduan',function(op,d){return Object.assign({op:op},d||{})}],
     adminOverview:['adminOverview',function(){return {}}],
