@@ -1,5 +1,6 @@
 /* MYRIDERKU — Ujian UI (emulator): Servis Rumah + Titik Ambil. Tiada sambungan LIVE. */
 const http = require('http'), fs = require('fs'), path = require('path');
+require('./_buka-laci');
 const { chromium } = require('playwright');
 const ROOT = process.env.ROOT || path.join(__dirname, '..', '..'), FB = process.env.FIREBASE_SDK_DIR, SHOTS = process.env.SHOTS || '';
 const NS = 'demo-myriderku', PROJ = 'demo-myriderku';

@@ -3,6 +3,7 @@
    Jalankan (dari folder emulator yang firebase.json-nya menunjuk ke functions/, dengan CLOUDINARY_API_BASE=http://127.0.0.1:8091):
    FIREBASE_SDK_DIR=<node_modules/firebase/> firebase emulators:exec --only auth,database,functions --project demo-myriderku "node functions/tests/kyc-ui.emulator.js" */
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+require('./_buka-laci');
 const { chromium } = require('playwright');
 const ROOT = process.env.ROOT || path.join(__dirname, '..', '..'), FB = process.env.FIREBASE_SDK_DIR || path.dirname(require.resolve('firebase/package.json')) + '/';
 const SHOTS = process.env.SHOTS || null;
