@@ -720,6 +720,9 @@ function price(){
   $('#brkTxt').textContent = S.km==null?'Pilih lokasi ambil dan hantar untuk mengira tambang':'Asas RM'+rmx(p.base)+(p.extra?' + jarak RM'+rmx(p.extra):'')+(p.car?' + kereta RM'+rmx(p.car):'')+(p.rain?' + hujan RM'+rmx(p.rain):'');
   $('#fsInfo').textContent = S.km==null?'Menunggu pengiraan laluan':(S.km.toFixed(1)+' KM'+etaTxt()+'  ·  RM '+p.total.toFixed(2)+(S.est?' (anggaran)':''));
 }
+/* 🌧️ Caj hujan hanya jika hujan JELAS (kelulusan Pengasas 2 Jan 2027): ≥0.5 mm dalam 15 minit, atau ribut petir dengan hujan. Renyai / hujan sudah berhenti = tiada caj.
+   Peraturan sama: functions/tempahjadual.js. */
+const hujanJelas=c=>{c=c||{};const t=+c.interval>0?+c.interval:900,mm=Math.max(+c.precipitation||0,(+c.rain||0)+(+c.showers||0))*900/t;return mm>=0.5||(mm>0&&[95,96,99].includes(Number(c.weather_code)))};
 async function checkRain(){
   const seq=++weatherSeq, box=$('#rain'), label=$('#rainTxt');
   const validPoint=pt=>Array.isArray(pt)&&Number.isFinite(+pt[0])&&Number.isFinite(+pt[1]);
@@ -739,14 +742,13 @@ async function checkRain(){
     const points=[['ambil',S.pick],['hantar',S.drop]];
     const checks=await Promise.all(points.map(async([name,pt])=>{
       const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(pt[0])}&longitude=${encodeURIComponent(pt[1])}&current=precipitation,rain,showers,weather_code&timezone=Asia%2FKuala_Lumpur`;
-      const j=await fetchJson(url),c=j.current||{},code=Number(c.weather_code);
-      const wet=Number(c.precipitation||0)>0||Number(c.rain||0)>0||Number(c.showers||0)>0||[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code);
+      const j=await fetchJson(url),wet=hujanJelas(j.current);
       return{name,wet};
     }));
     if(seq!==weatherSeq)return;
     const wet=checks.some(x=>x.wet),places=checks.filter(x=>x.wet).map(x=>x.name==='ambil'?'lokasi ambil':'lokasi hantar');
     box.checked=wet;
-    label.textContent=wet?'🌧️ Hujan dikesan di '+places.join(' dan ')+' · Caj RM'+RAIN_EXTRA.toFixed(2)+' dimasukkan automatik.':'☀️ Tiada hujan dikesan di lokasi ambil dan hantar. Tiada caj hujan.';
+    label.textContent=wet?'🌧️ Hujan dikesan di '+places.join(' dan ')+' · Caj RM'+RAIN_EXTRA.toFixed(2)+' dimasukkan automatik.':'☀️ Tiada hujan jelas dikesan di lokasi ambil dan hantar. Tiada caj hujan.';
   }catch(e){
     if(seq!==weatherSeq)return;
     box.checked=false;weatherError=true;

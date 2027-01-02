@@ -17,6 +17,10 @@ function label(ts) {   // cth. "Sabtu 26/12, 10 pagi"
   return HARI[d.getUTCDay()] + ' ' + d.getUTCDate() + '/' + (d.getUTCMonth() + 1) + ', ' + (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + ' ' + w;
 }
 
+/* 🌧️ Caj hujan hanya jika hujan JELAS (kelulusan Pengasas 2 Jan 2027): ≥0.5 mm dalam 15 minit, atau ribut petir dengan hujan. Renyai / hujan sudah berhenti = tiada caj.
+   Peraturan sama: customer.html. */
+const hujanJelas=c=>{c=c||{};const t=+c.interval>0?+c.interval:900,mm=Math.max(+c.precipitation||0,(+c.rain||0)+(+c.showers||0))*900/t;return mm>=0.5||(mm>0&&[95,96,99].includes(Number(c.weather_code)))};
+
 module.exports = function (db, deps) {
   deps = deps || {};
   const nowF = deps.now || Date.now, feat = deps.feat, isAdmin = deps.isAdmin || (() => false);
@@ -37,16 +41,15 @@ module.exports = function (db, deps) {
   }
 
   /** Dipanggil oleh sapuan (malas ≤ 2 minit + cron): peringatan 60 minit & pengaktifan 30 minit sebelum masa. */
-  async function hujanDefault(o) {   // Open-Meteo (percuma, tanpa kunci) — kod cuaca sama seperti app Customer
+  async function hujanDefault(o) {   // Open-Meteo (percuma, tanpa kunci) — peraturan sama seperti app Customer
     const f = deps.fetch || (typeof fetch === 'function' ? fetch : null); if (!f) return false;
-    const KOD = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99];
     const one = async (p) => {
       if (!p || !Number.isFinite(+p.lat) || !Number.isFinite(+p.lng)) return false;
       const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(() => ac.abort(), 6000) : null;
       try {
         const r = await f('https://api.open-meteo.com/v1/forecast?latitude=' + (+p.lat) + '&longitude=' + (+p.lng) + '&current=precipitation,rain,showers,weather_code&timezone=Asia%2FKuala_Lumpur', ac ? { signal: ac.signal } : {});
         const c = ((await r.json()) || {}).current || {};
-        return Number(c.precipitation || 0) > 0 || Number(c.rain || 0) > 0 || Number(c.showers || 0) > 0 || KOD.includes(Number(c.weather_code));
+        return hujanJelas(c);
       } catch (e) { return false; } finally { if (tm) clearTimeout(tm); }   // gagal semak → tiada caj (memihak pelanggan)
     };
     const w = await Promise.all([one(o.pick), one(o.drop)]);
@@ -128,3 +131,4 @@ module.exports = function (db, deps) {
   return { api, semak, untukOrder, aktifkan, label };
 };
 module.exports.label = label;
+module.exports.hujanJelas = hujanJelas;
