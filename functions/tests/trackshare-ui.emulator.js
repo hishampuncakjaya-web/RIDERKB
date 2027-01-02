@@ -2,6 +2,7 @@
    Pelanggan & Vendor kongsi pautan bertoken; penerima buka jejak.html TANPA log masuk; privasi; kemas kini automatik; tamat.
    Jalankan: firebase emulators:exec --only auth,database,functions --project demo-myriderku "node functions/tests/trackshare-ui.emulator.js" */
 const http = require('http'), fs = require('fs'), path = require('path');
+require('./_buka-laci');
 const { chromium } = require('playwright');
 const ROOT = process.env.ROOT || path.join(__dirname, '..', '..'), FB = process.env.FIREBASE_SDK_DIR, SHOTS = process.env.SHOTS || '';
 const NS = 'demo-myriderku', PROJ = 'demo-myriderku';

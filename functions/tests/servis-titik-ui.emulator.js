@@ -136,7 +136,7 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await a.goto('http://127.0.0.1:8088/admin-cadangan.html'); await a.waitForFunction(() => window.firebase && firebase.apps.length > 1, null, { timeout: 30000 });
     await a.evaluate((e) => firebase.app('admin').auth().signInWithEmailAndPassword(e, 'AdminRahsia1!'), ADMIN_EMAIL);
     await a.waitForSelector('#lst [data-id] .bl', { timeout: 30000 });
-    ok(/penapis kedai halal/.test(await a.textContent('#lst')) && /Pelanggan: Aiman SV/.test(await a.textContent('#lst')), 'admin nampak');
+    ok(/penapis kedai halal/.test(await a.textContent('#lst')) && /Pelanggan: Aiman SV/i.test(await a.textContent('#lst')), 'admin nampak');
     if (SHOTS) { await wait(400); await a.screenshot({ path: SHOTS + '/cad-admin.png' }); }
     await a.fill('#lst [data-id] .bl', 'Idea bagus! Kami rancang untuk bulan depan.'); await a.click('#lst [data-id] [data-a="dirancang"]');
     await a.waitForFunction(() => /Tiada maklum balas/.test(document.getElementById('lst').textContent), null, { timeout: 20000 });

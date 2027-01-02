@@ -66,9 +66,9 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
     ok(dl.suggestedFilename() === 'poster-kedai-promo-kita.png', dl.suggestedFilename());
     if (SHOTS) await dl.saveAs(SHOTS + '/poster-kedai-promo-kita.png');
   });
-  await T('Pautan API (bila apiUrl ditetapkan) = /r/KOD?k=Vendor — klik dikira & terus ke kedai', async () => {
+  await T('Pautan API (bila apiUrl ditetapkan) = /s/Vendor?go=1&ref=KOD — klik dikira & terus ke kedai', async () => {
     const l = await pv.evaluate(([v, c]) => { window.RKB_CFG.apiUrl = 'https://api.contoh.test/'; const x = MRPromo.link(v, c); window.RKB_CFG.apiUrl = ''; return x; }, [vUid, vCode]);
-    ok(l === 'https://api.contoh.test/r/' + vCode + '?k=' + vUid, l);
+    ok(l === 'https://api.contoh.test/s/' + vUid + '?go=1&ref=' + vCode, l);
     await pv.click('#mrpk .mrpk-x'); ok(!(await pv.$('#mrpk')), 'helaian tidak ditutup');
   });
 

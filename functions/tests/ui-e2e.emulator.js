@@ -2,6 +2,7 @@
    FIREBASE_SDK_DIR=<node_modules/firebase/> firebase emulators:exec --only auth,database,functions --project demo-myriderku "node functions/tests/ui-e2e.emulator.js" */
 /* E2E pelayar V93 pada emulator (Auth+RTDB+Functions). Projek demo-myriderku — tiada sambungan produksi. */
 const http=require('http'),fs=require('fs'),path=require('path');
+require('./_buka-laci');
 const { chromium } = require('playwright');
 const ROOT=process.env.ROOT||require('path').join(__dirname,'..','..'), FB=process.env.FIREBASE_SDK_DIR||require('path').dirname(require.resolve('firebase/package.json'))+'/';
 const NS='demo-myriderku', PROJ='demo-myriderku', ADMIN_EMAIL='mnhzuan@gmail.com';

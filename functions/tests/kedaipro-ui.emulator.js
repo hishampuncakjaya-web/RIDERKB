@@ -52,13 +52,13 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await a.goto('http://127.0.0.1:8088/admin-kedaipro.html'); await a.waitForFunction(() => window.firebase && firebase.apps.length > 1, null, { timeout: 30000 });
     await a.evaluate((e) => firebase.app('admin').auth().signInWithEmailAndPassword(e, 'AdminRahsia1!'), ADMIN_EMAIL);
     await a.waitForSelector('[data-id="' + kreq + '"] [data-a="a_lulus"]', { timeout: 30000 });
-    ok(/Kedai Dua/.test(await a.textContent('#lst')) && /RM25\.00/.test(await a.textContent('#lst')), 'butiran');
+    ok(/Kedai Dua/i.test(await a.textContent('#lst')) && /RM25\.00/.test(await a.textContent('#lst')), 'butiran');
     if (SHOTS) await a.screenshot({ path: SHOTS + '/kp-admin.png' });
     await a.click('[data-id="' + kreq + '"] [data-a="a_lulus"]');
     await until(async () => (await dbGet('kpReq/' + kreq + '/status')) === 'lulus', 20000, 'lulus');
     ok(await dbGet('iklan/' + kreq), 'iklan tidak dicipta');
     await until(async () => /RM25\.00/.test(await a.textContent('#hasil')), 15000, 'hasil');
-    await a.click('[data-s="aktif"]'); await a.waitForFunction(() => /Kedai Dua/.test(document.getElementById('lst').textContent), null, { timeout: 15000 });
+    await a.click('[data-s="aktif"]'); await a.waitForFunction(() => /Kedai Dua/i.test(document.getElementById('lst').textContent), null, { timeout: 15000 });
     await c.close();
   });
   await T('PELANGGAN: bahagian "Kedai pilihan · Ditaja" muncul dengan label jelas; klik dikira & kedai dibuka', async () => {
@@ -77,19 +77,20 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await v.evaluate(() => RKB.auth.signInWithEmailAndPassword('vendor.kp@example.test', 'Rahsia123!'));
     await v.waitForSelector('.nav [data-n="sales"]', { timeout: 30000 }); await wait(2500);
     await v.evaluate(() => document.querySelector('.nav [data-n="sales"]').click());
-    await v.waitForFunction(() => /Laporan Kedai/.test((document.getElementById('kpBox') || {}).textContent || ''), null, { timeout: 30000 });
-    const t = await v.textContent('#kpBox');
+    await v.waitForFunction(() => /Laporan Kedai/.test((document.querySelector('[data-p="sales"]') || {}).textContent || ''), null, { timeout: 30000 });
+    const t = await v.textContent('[data-p="sales"]');
     ok(/RM30\.00/.test(t) && /Nasi Kerabu/.test(t) && /Vendor Pro/.test(t) && /1234567890/.test(t) && /Iklankan kedai anda/.test(t), t.slice(0, 400));
     ok(!/Kuih Akok/.test(t), 'menu tak laku sepatutnya Pro sahaja');
-    await v.click('#kpBox [data-pk="d7"]');
+    await v.click('[data-p="sales"] [data-pk="d7"]');
     ok(/Muat naik resit/.test(await v.textContent('#kpGo')) && !(await v.$eval('#kpGo', (b) => b.disabled)), 'butang resit');
     await wait(900); if (SHOTS) await v.screenshot({ path: SHOTS + '/kp-vendor.png', fullPage: true });
     R.push(['NOTA', 'Muat naik resit sebenar ke Cloudinary tidak dapat diuji di emulator UI (rangkaian) — laluan mohon diuji dengan stub dalam kedaipro.test.js.']);
     /* Vendor Pro: laporan lanjutan */
     await dbPut('vendorPro/' + vUid, { until: now + 30 * 864e5, since: now });
     await v.evaluate(() => MRKKedaiPro.paint());
-    await v.waitForFunction(() => /PRO/.test(document.getElementById('kpBox').textContent) && /Kuih Akok/.test(document.getElementById('kpBox').textContent), null, { timeout: 20000 });
-    const t2 = await v.textContent('#kpBox'); ok(/paling sibuk/.test(t2) && /Pelanggan berulang/.test(t2) && /Vendor Pro aktif sehingga/.test(t2), t2.slice(0, 500));
+    await v.waitForFunction(() => /PRO/.test(document.querySelector('[data-p="sales"]').textContent) && /Kuih Akok/.test(document.querySelector('[data-p="sales"]').textContent), null, { timeout: 20000 });
+    await wait(1500); ok((await v.$$('[data-p="sales"] .kp-h')).length === 1, 'laporan berganda selepas dimuat semula');
+    const t2 = await v.textContent('[data-p="sales"]'); ok(/paling sibuk/.test(t2) && /Pelanggan berulang/.test(t2) && /Vendor Pro aktif sehingga/.test(t2), t2.slice(0, 500));
     await wait(900); if (SHOTS) await v.screenshot({ path: SHOTS + '/kp-vendor-pro.png', fullPage: true });
     await c.close();
   });

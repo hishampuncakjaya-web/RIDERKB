@@ -3,6 +3,7 @@
    Admin mulakan chat dengan Vendor dari kad Admin; Customer boleh chat dari laman Kedai.
    Jalankan: firebase emulators:exec --only auth,database,functions --project demo-myriderku "node functions/tests/support-ui.emulator.js" */
 const http = require('http'), fs = require('fs'), path = require('path');
+require('./_buka-laci');
 const { chromium } = require('playwright');
 const ROOT = process.env.ROOT || path.join(__dirname, '..', '..'), FB = process.env.FIREBASE_SDK_DIR, SHOTS = process.env.SHOTS || '';
 const NS = 'demo-myriderku', PROJ = 'demo-myriderku';
