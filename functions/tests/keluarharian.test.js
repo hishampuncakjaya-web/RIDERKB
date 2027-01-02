@@ -29,7 +29,7 @@ const mk = async (uid, o) => { await unlock(); return call('createMarketplaceOrd
 
 
 const W = (d, uid) => call('withdrawRequest', uid || 'R1', Object.assign({ role: 'rider' }, d)), wal = () => val('riders/R1/wallet'), near = (a, b, m) => expect(Math.abs(a - b) < 0.001, m + ' ' + a + ' ≠ ' + b);
-const rev = (id, action) => call('adminReviewWithdrawal', 'A1', { id, action, note: 'ujian semakan', reference: 'X1' }, ADMIN);
+const rev = (id, action) => call('adminReviewWithdrawal', 'A1', { id, action, note: 'ujian semakan', reference: 'FT12345' }, ADMIN);
 (async () => {
   await db.ref().set(null);
   await db.ref().update({ 'riders/R1': { approved: true, wallet: 100, walletReserved: 0 }, 'settings/payments': { withdrawMin: 20 }, 'bankAccounts/R1': { bankCode: 'MBBEMYKL', accountNo: '5123456789', accountName: 'Rider Ujian', status: 'verified', updatedAt: now, verifiedAt: now } });
