@@ -50,7 +50,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     await p.goto('http://127.0.0.1:8088/rider.html'); await p.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.sup@example.test', 'Rahsia123!'));
     await p.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length >= 1, null, { timeout: 40000 }); return p; };
 
-  const ca = await ctx(false), pa = await ca.newPage(); pa.on('pageerror', (e) => errs.push('admin :: ' + e.message)); pa.on('dialog', (d) => d.accept());
+  const ca = await ctx(false), pa = await ca.newPage(); pa.on('pageerror', (e) => { if (!/^Transition was /.test(e.message)) errs.push('admin :: ' + e.message); /* peralihan halaman dibatalkan oleh pelayar, bukan ralat app */ }); pa.on('dialog', (d) => d.accept());
   const cr = await ctx(false); let pr;
   await T('Rider: kad "Hubungi Pasukan Sokongan MYRIDERKU" muncul dalam app → buka chat → hantar mesej (butang pantas)', async () => {
     pr = await rider(cr); await pr.waitForSelector('#mrkSokongan', { timeout: 30000 });
@@ -87,7 +87,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   await T('Admin: butang "💬 Chat app" pada kad Vendor → mulakan chat → Vendor nampak mesej dalam app', async () => {
     await pa.goto('http://127.0.0.1:8088/admin.html?tab=vendor'); await pa.waitForSelector('#vendors a.mk-ct.ch', { timeout: 40000 });
     const href = await pa.getAttribute('#vendors a.mk-ct.ch', 'href'); ok(href.includes('role=vendor') && href.includes(vUid), href);
-    await pa.click('#vendors a.mk-ct.ch'); await pa.waitForFunction(() => /Belum ada mesej/.test(document.getElementById('ls').textContent) && !document.getElementById('ta').disabled, null, { timeout: 30000 });
+    await pa.click('#vendors a.mk-ct.ch'); await pa.waitForSelector('#ls', { state: 'attached', timeout: 30000 }); await pa.waitForFunction(() => /Belum ada mesej/.test(document.getElementById('ls').textContent) && !document.getElementById('ta').disabled, null, { timeout: 30000 });
     await pa.fill('#ta', 'Salam, kedai anda kini aktif. Selamat berniaga!'); await pa.click('#sd');
     await pa.waitForFunction(() => /Selamat berniaga/.test(document.getElementById('ls').textContent), null, { timeout: 15000 });
     const cv = await ctx(false), pv = await cv.newPage(); pv.on('pageerror', (e) => errs.push('vendor :: ' + e.message)); await pv.addInitScript(() => { try { Object.defineProperty(navigator, 'standalone', { get: () => true }); } catch (e) {} });

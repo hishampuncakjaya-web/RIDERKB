@@ -6,7 +6,7 @@ chromium.launch = async (o) => {
   b.newContext = async (x) => {
     const c = await nc(x);
     await c.addInitScript(() => { setInterval(() => {
-      document.querySelectorAll('details:not([open]):not([data-uji])').forEach((e) => { e.dataset.uji = '1'; e.open = true; });
+      document.querySelectorAll('details:not([open]):not([data-uji]):not(#list .order-compact)').forEach((e) => { e.dataset.uji = '1'; e.open = true; });
       document.querySelectorAll('[data-kh].tutup:not([data-uji])').forEach((e) => { e.dataset.uji = '1'; e.click(); });
       document.querySelectorAll('.lv-hid').forEach((e) => e.classList.remove('lv-hid'));   /* kad yang dibuka melalui baris laci */
     }, 300); });

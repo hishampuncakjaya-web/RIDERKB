@@ -120,7 +120,7 @@ const lookup = async (uid) => ((await authApi('accounts:lookup', { localId: [uid
   await T('Affiliate: tab Produk menyenaraikan produk berkomisen (RM seunit, bukan peratus) → Kongsi membawa pautan produk + kod Affiliate', async () => {
     await pp.click('#tabs [data-t="produk"]');
     await pp.waitForSelector('#ppList [data-ps]', { timeout: 20000 });
-    const t = await pp.textContent('#ppList'); ok(/Nasi Kerabu/.test(t) && /Komisen anda RM0\.80 seunit/.test(t) && !/10%/.test(t), t);
+    const t = await pp.textContent('#ppList'); ok(/Nasi Kerabu/i.test(t) && /Komisen anda RM0\.80 seunit/.test(t) && !/10%/.test(t), t);
     await pp.click('#ppList [data-ps]');
     const h = await pp.waitForSelector('a[href*="facebook.com/sharer"]', { timeout: 15000 }).then((e) => e.getAttribute('href'));
     prodUrl = decodeURIComponent(/[?&]u=([^&]+)/.exec(h)[1]);

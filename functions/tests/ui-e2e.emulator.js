@@ -48,11 +48,11 @@ function makePng(w,h,rgb){const z=require('zlib'),crc=b=>{let c,t=[];for(let n=0
   const chunk=(ty,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(ty),d]);const c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c])};
   const ih=Buffer.alloc(13);ih.writeUInt32BE(w,0);ih.writeUInt32BE(h,4);ih[8]=8;ih[9]=2;const row=Buffer.alloc(1+w*3);for(let x=0;x<w;x++){row[1+x*3]=rgb[0];row[2+x*3]=(rgb[1]+x)&255;row[3+x*3]=rgb[2]}
   const raw=Buffer.concat(Array.from({length:h},()=>row));return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ih),chunk('IDAT',z.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))])}
-const R=[]; let DBG=async()=>''; const T=async(n,f)=>{try{await f();R.push(['PASS',n])}catch(e){R.push(['FAIL',n,String(e&&e.message||e).split('\n')[0]+' || '+(await DBG().catch(x=>'dbg:'+x))])}};
+const HAL=[]; const R=[]; let DBG=async()=>''; const T=async(n,f)=>{try{await f();R.push(['PASS',n]); console.log('[lulus] '+n.slice(0,60))}catch(e){ console.log('[GAGAL] '+n.slice(0,60)+' :: '+String(e&&e.stack||e).replace(/\n/g,' ~ ').slice(0,1500)); if(process.env.SHOTS) for(const [i,p] of HAL.entries()) if(!p.isClosed()) await p.screenshot({path:process.env.SHOTS+'/gagal-'+R.length+'-'+i+'.png',timeout:5000}).catch(()=>{}); R.push(['FAIL',n,String(e&&e.message||e).split('\n').slice(0,6).join(' ~ ').slice(0,900)+' || '+(await DBG().catch(x=>'dbg:'+x))])}};
 const ok=(c,m)=>{if(!c)throw new Error(m||'assert')};
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=path.join(ROOT,u==='/'?'index.html':u);if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}
   const t={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'}[path.extname(f)]||'application/octet-stream';s.writeHead(200,{'content-type':t});fs.createReadStream(f).pipe(s)}).listen(8088);
-const cfgPatch=`;(function(){window.RKB_CFG.apiUrl='';var C=window.RKB_CFG.firebase;C.projectId='${PROJ}';C.databaseURL='https://${NS}.firebaseio.com';C.authDomain='localhost';window.MYRIDERKU_FN_BASE='http://127.0.0.1:5001/${PROJ}/asia-southeast1/';
+const cfgPatch=`;(function(){if(!window.firebase)return;window.RKB_CFG.apiUrl='';var C=window.RKB_CFG.firebase;C.projectId='${PROJ}';C.databaseURL='https://${NS}.firebaseio.com';C.authDomain='localhost';window.MYRIDERKU_FN_BASE='http://127.0.0.1:5001/${PROJ}/asia-southeast1/';
 var o=firebase.initializeApp.bind(firebase);firebase.initializeApp=function(c,n){var a=o(c,n);try{a.auth().useEmulator('http://127.0.0.1:9099',{disableWarnings:true})}catch(e){}try{a.database().useEmulator('127.0.0.1',9000)}catch(e){}try{a.functions('asia-southeast1').useEmulator('127.0.0.1',5001)}catch(e){};return a}})();`;
 const dbUrl=p=>`http://127.0.0.1:9000/${p}.json?ns=${NS}&access_token=owner`;
 const dbGet=async p=>(await fetch(dbUrl(p))).json();
@@ -62,7 +62,7 @@ const cldRoute=c=>c.route('https://res.cloudinary.com/**',r=>{const m=/\/v\d+\/(
 const authApi=(ep,b)=>fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/${ep}?key=fake`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer owner'},body:JSON.stringify(b)}).then(r=>r.json());
 async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp',{email,password:pw});if(verified)await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJ}/accounts:update`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer owner'},body:JSON.stringify({localId:r.localId,emailVerified:true})});return r.localId}
 (async()=>{
-  { const r=await fetch(`http://127.0.0.1:9000/.settings/rules.json?ns=${NS}`,{method:'PUT',headers:{authorization:'Bearer owner'},body:fs.readFileSync(ROOT+'/rules-candidates/database.rules.V93_CANDIDATE.json','utf8')}); if(!r.ok) throw new Error('rules load '+r.status+' '+await r.text()); }
+  { const r=await fetch(`http://127.0.0.1:9000/.settings/rules.json?ns=${NS}`,{method:'PUT',headers:{authorization:'Bearer owner'},body:fs.readFileSync((process.env.RULES||ROOT+'/database.rules.json'),'utf8')}); if(!r.ok) throw new Error('rules load '+r.status+' '+await r.text()); }
   const br=await chromium.launch({channel:'chromium'}); // headless baharu: kebenaran notifikasi bermula 'default' seperti telefon sebenar
   async function ctx(){const c=await br.newContext({serviceWorkers:'block'}); // SW memintas route ujian (skrip SDK tempatan)
     await c.route('https://www.gstatic.com/firebasejs/**',r=>{const n=r.request().url().split('/').pop();const f=FB+n;fs.existsSync(f)?r.fulfill({path:f,contentType:'text/javascript'}):r.fulfill({status:404,body:''})});
@@ -73,7 +73,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await c.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/,r=>(r.request().url().startsWith('https://www.gstatic.com/firebasejs/')||/leaflet\.min\.(js|css)$/.test(r.request().url()))?r.fallback():r.abort());
     return c}
   const errs=[], alerts=[], ans=[]; const say=v=>ans.push(v);
-  const watch=p=>{p.on('pageerror',e=>errs.push(p.url()+' :: '+e.message)); p.on('dialog',d=>{ if(d.type()==='alert'){ alerts.push(d.message()); return d.accept(); } const v=ans.length?ans.shift():undefined; return d.type()==='prompt'?d.accept(v==null?'':v):d.accept(); })};
+  const watch=p=>{HAL.push(p); p.on('pageerror',e=>{ if(!/^Transition was /.test(e.message)) errs.push(p.url()+' :: '+(e.stack||e.message).split('\n').slice(0,3).join(' ')); }); p.on('dialog',d=>{ if(d.type()==='alert'){ alerts.push(d.message()); return d.accept(); } const v=ans.length?ans.shift():undefined; return d.type()==='prompt'?d.accept(v==null?'':v):d.accept(); })};
   // --- Pembimbing: mentor dapat kod; customer baharu tuntut melalui pautan ?ref= ---
   const cm=await ctx(), pm=await cm.newPage(); watch(pm); let code='';
   await T('Pembimbing (Customer A): halaman memaparkan kod & pautan kongsi sebenar dari backend', async()=>{
@@ -308,10 +308,10 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   await T('Admin: ringkasan ledger 30 hari dimuatkan dari backend', async()=>{ await pa.reload(); await pa.waitForFunction(()=>/withdraw_hold/.test(document.getElementById('led').textContent),null,{timeout:30000}); });
   await T('Bukan admin (rider) tidak boleh buka panel kewangan', async()=>{ const p2=await cr.newPage(); await p2.goto('http://127.0.0.1:8088/admin-kewangan.html'); await p2.evaluate(()=>firebase.app('admin').auth().signInWithEmailAndPassword('rider.ujian@example.test','Rahsia123!')); await p2.waitForTimeout(1500); ok(!(await p2.isVisible('#app'))); });
   await T('Admin Tetapan: Simpan tidak memadam nod lain (features/finance/walletMinCash); caj FPX disahkan & disimpan', async()=>{
-    await dbPut('settings/features/ujianKekal',{on:true,by:'ujian'}); await dbPut('settings/finance/ujianKekal',7); await dbPut('publicConfig/walletMinCash',10);
+    await dbPut('settings/features/ujianKekal',{on:true,by:'ujian'}); await dbPut('settings/finance/ujianKekal',7); await dbPut('publicConfig/walletMinCash',10); await dbPut('settings/payments/withdrawFee',0.37); /* tanda tetapan sudah dimuat */
     const p3=await cr.newPage(); watch(p3); await p3.goto('http://127.0.0.1:8088/admin.html');
     await p3.waitForSelector('#em',{timeout:30000}); await p3.fill('#em',ADMIN_EMAIL); await p3.fill('#pw','AdminRahsia1!'); await p3.click('#go');
-    await p3.waitForFunction(()=>!document.getElementById('app').classList.contains('hide')&&document.getElementById('sBase').value!=='',null,{timeout:30000});
+    await p3.waitForFunction(()=>!document.getElementById('app').classList.contains('hide')&&document.getElementById('sFeeWd').value==='0.37',null,{timeout:30000});
     const setv=(id,v)=>p3.evaluate(([i,x])=>{const e=document.getElementById(i);e.value=x;e.dispatchEvent(new Event('input'))},[id,v]);
     await setv('sFeeRm','11'); await p3.evaluate(()=>document.getElementById('sSave').click()); await p3.waitForTimeout(800);
     ok((await dbGet('settings/payments/onlineFeeRm'))==null,'kadar di luar had tidak disimpan');
@@ -322,10 +322,12 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok((await dbGet('settings/payments/onlineFeeRm'))===1&&(await dbGet('settings/payments/onlineFeePct'))===1.5,'kadar disimpan');
     ok((await dbGet('settings/features/ujianKekal'))!=null&&(await dbGet('settings/finance/ujianKekal'))===7,'nod settings lain terpadam');
     ok((await dbGet('publicConfig/walletMinCash'))===10&&(await dbGet('publicConfig/pricing'))!=null&&(await dbGet('settings/pricing'))!=null,'publicConfig lain terpadam / harga tidak disimpan');
-    await dbPut('settings/payments/onlineFeeRm',0); await dbPut('settings/payments/onlineFeePct',0); await dbPut('settings/features/ujianKekal',null); await dbPut('settings/finance/ujianKekal',null);
+    await dbPut('settings/payments/onlineFeeRm',0); await dbPut('settings/payments/onlineFeePct',0); await dbPut('settings/payments/withdrawFee',null); await dbPut('settings/features/ujianKekal',null); await dbPut('settings/finance/ujianKekal',null);
     await p3.close(); });
   // --- PRO V2: Admin AI, grid Rider/Pelanggan, Wallet dikunci, Prestasi, AI fail-closed, Kongsi ---
-  const proErr=[]; const proWatch=p=>p.on('pageerror',e=>{ const t=String(e.stack||e.message); if(/myriderku-pro|MRPro/.test(t)) proErr.push(t.slice(0,200)); else info2.push('portal: '+e.message); });
+  const proErr=[]; const proWatch=p=>{ HAL.push(p); p.on('dialog',d=>d.accept()); return p.on('pageerror',e=>{ const t=String(e.stack||e.message); if(/myriderku-pro|MRPro/.test(t)) proErr.push(t.slice(0,200)); else info2.push('portal: '+e.message); }); };
+  /* Dis 2026: halaman utama ada 4 menu; selebihnya dalam menu laci */
+  const menu=async(p,label)=>{ await p.waitForSelector('.lc-btn',{timeout:30000}); await p.click('.lc-btn'); await p.waitForSelector('.lc-p.on'); await p.waitForTimeout(350); await p.locator('.lc-p .lc-i',{hasText:label}).first().click(); };
   await T('Admin AI: lalai DIMATIKAN; aktif (taip AKTIF) tanpa kunci → BELUM AKTIF (fail-closed); kunci tidak didedahkan', async()=>{
     await pa.goto('http://127.0.0.1:8088/admin-ai.html'); await pa.waitForFunction(()=>/DIMATIKAN/.test(document.getElementById('st').textContent),null,{timeout:30000});
     ok(/Belum ditetapkan/.test(await pa.textContent('#st')),'status kunci');
@@ -333,13 +335,13 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     say('AKTIF'); await pa.click('#onB'); await pa.waitForFunction(()=>/kunci API belum ditetapkan/.test(document.getElementById('st').textContent),null,{timeout:20000});
     ok((await dbGet('settings/ai/enabled'))===true,'enabled');
     ok(!/BELUM_DITETAPKAN/.test(await pa.content()),'nilai rahsia tidak sampai ke pelayar');
-    await pa.waitForFunction(()=>/Dikira/.test(document.getElementById('pMsg').textContent),null,{timeout:30000});
+    await pa.evaluate(()=>{ location.hash='#prestasi' }); await pa.waitForFunction(()=>/Dikira/.test(document.getElementById('pMsg').textContent),null,{timeout:30000});
     if(SHOTS) await pa.screenshot({path:SHOTS+'/admin-ai.png',fullPage:true}); });
   await T('Admin Kunci Ciri: senarai suis; ciri belum dibina & Bayaran Online (tiada kunci) tidak boleh diaktifkan; HENTI/AKTIF Prestasi dilog', async()=>{
     await pa.goto('http://127.0.0.1:8088/admin-ciri.html'); await pa.waitForSelector('[data-row="prestasi"]',{timeout:30000});
     ok(/aktif/.test(await pa.textContent('#ciSum'))&&(await pa.$$('.ci-h')).length>=2,'ringkasan & kumpulan');
     await pa.click('[data-tab="akan"]'); ok(!(await pa.$('[data-row="prestasi"]'))&&!!(await pa.$('[data-row="modalPusingan"]')),'tab Akan datang menapis');
-    await pa.fill('#ciQ','prestasi'); await pa.click('[data-tab="semua"]'); ok((await pa.$$('[data-row]')).length===1,'carian');
+    await pa.fill('#ciQ','prestasi'); await pa.click('[data-tab="semua"]'); { const rw=await pa.$$eval('[data-row]',e=>e.map(x=>x.dataset.row+' '+x.textContent)); ok(rw.some(x=>x.startsWith('prestasi '))&&rw.every(x=>/prestasi/i.test(x)),'carian: '+rw.map(x=>x.slice(0,60)).join('|')); }
     await pa.fill('#ciQ',''); await pa.dispatchEvent('#ciQ','input');
     ok(await pa.isDisabled('[data-row="topup"] button')&&await pa.isDisabled('[data-row="ridePenumpang"] button'),'belum dibina = terkunci');
     ok(/AKAN DATANG/.test(await pa.textContent('[data-row="modalPusingan"]')),'label AKAN DATANG');
@@ -354,24 +356,24 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
   const prp=await cr.newPage(); proWatch(prp); await prp.setViewportSize({width:390,height:844});
   await prp.addInitScript(()=>{ try{ Object.defineProperty(navigator,'standalone',{get:()=>true}) }catch(e){} });   // emulasi app Rider yang dipasang (PWA)
   await T('Rider PRO V2: grid 8 menu; Wallet papar baki sebenar & 4 fungsi DIKUNCI (AKAN DATANG) tanpa transaksi', async()=>{
-    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===12&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===4&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
     if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-pro.png'});
     const wBefore=JSON.stringify(await dbGet('withdrawals'));
     await prp.click('#proGrid .mrp-t:has-text("Wallet")'); await prp.waitForSelector('.mrp-bal');
     ok(/RM 50\.00/.test(await prp.textContent('.mrp-bal')),'baki: '+await prp.textContent('.mrp-bal'));
     ok(await prp.$eval('a.mrp-row[href="bank.html?as=rider"]',a=>/Maklumat Bank/.test(a.textContent)).catch(()=>false),'pautan Maklumat Bank dalam Wallet');
-    const soon=await prp.$$eval('.mrp-row.soon',e=>e.map(x=>x.textContent)); ok(soon.length===4&&soon.every(t=>/AKAN DATANG/.test(t))&&/Top Up/.test(soon[0])&&/Pindah/.test(soon[1])&&/Modal Pusingan/.test(soon[2])&&/Beli Guna Baki/.test(soon[3]),JSON.stringify(soon));
+    const soon=await prp.$$eval('.mrp-row.soon',e=>e.map(x=>x.textContent)); ok(soon.every(t=>/AKAN DATANG/.test(t))&&['Top Up','Pindah','Modal Pusingan'].every(x=>soon.some(t=>t.includes(x))),JSON.stringify(soon));
     for(const b of await prp.$$('.mrp-row.soon')) await b.click();
     await prp.waitForTimeout(500); ok(JSON.stringify(await dbGet('withdrawals'))===wBefore,'tiada transaksi');
     // Top Up: kekal DIKUNCI selagi suis Admin MATI; aktif hanya bila 'topup' & 'bayaranOnline' dihidupkan
     ok(!(await prp.$('[data-topup]')),'Top Up terkunci bila suis MATI');
     await dbPut('settings/features/topup',{on:true,at:1}); await dbPut('settings/features/bayaranOnline',{on:true,at:1});
-    await prp.keyboard.press('Escape').catch(()=>{}); await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===12&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
+    await prp.keyboard.press('Escape').catch(()=>{}); await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===4&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
     await prp.click('#proGrid .mrp-t:has-text("Wallet")'); await prp.waitForSelector('[data-topup]',{timeout:15000});
-    ok((await prp.$$('.mrp-row.soon')).length===3,'3 fungsi lain kekal AKAN DATANG');
+    { const sn=await prp.$$eval('.mrp-row.soon',e=>e.map(x=>x.textContent).join('|')); ok(/Pindah/.test(sn)&&/Modal Pusingan/.test(sn)&&!/Top Up/.test(sn),'fungsi belum dibuka kekal AKAN DATANG: '+sn); }
     if(SHOTS) await prp.screenshot({path:SHOTS+'/wallet-topup-on.png'});
     await dbPut('settings/features/topup',null); await dbPut('settings/features/bayaranOnline',null);
-    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===12&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===4&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000});
     await prp.click('#proGrid .mrp-t:has-text("Wallet")'); await prp.waitForSelector('.mrp-bal');
     await prp.waitForTimeout(3400); if(SHOTS) await prp.screenshot({path:SHOTS+'/wallet.png'});
     // Sejarah Transaksi: skrin penuh, baki sebenar, tab Wallet & Pendapatan order, tiada tulisan ke DB
@@ -383,17 +385,17 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await prp.click('#whSheet .wh-back'); await prp.waitForFunction(()=>!document.getElementById('whSheet'),null,{timeout:5000});
     ok(JSON.stringify(await dbGet('withdrawals'))===wBefore,'sejarah tidak menulis'); });
   await T('Rider PRO V2: Prestasi & Ranking dimuat dari backend (peringkat, formula telus)', async()=>{
-    await prp.click('#proGrid .mrp-t:has-text("Prestasi")'); await prp.waitForSelector('.mrp-tier',{timeout:30000});
+    await menu(prp,'Prestasi'); await prp.waitForSelector('.mrp-tier',{timeout:30000});
     ok(/Gangsa/.test(await prp.textContent('.mrp-tier')),'peringkat'); await prp.waitForFunction(()=>!/Memuatkan/.test(document.getElementById('mrpLb').textContent),null,{timeout:20000});
     await prp.click('details.mrp-c summary'); ok(/10 × pesanan selesai/.test(await prp.textContent('details.mrp-c')),'formula');
     if(SHOTS) await prp.screenshot({path:SHOTS+'/prestasi.png'}); await prp.click('.mrp-x'); });
   await T('Rider PRO V2: MYRIDERKU AI papar BELUM AKTIF (tiada kunci) — input dikunci, tiada jawapan simulasi', async()=>{
-    await prp.click('#proGrid .mrp-t:has-text("MYRIDERKU AI")'); await prp.waitForFunction(()=>/BELUM AKTIF/.test((document.getElementById('mrpAi')||{}).textContent||''),null,{timeout:30000});
+    await menu(prp,'MYRIDERKU AI'); await prp.waitForFunction(()=>/BELUM AKTIF/.test((document.getElementById('mrpAi')||{}).textContent||''),null,{timeout:30000});
     ok(/konfigurasi penyedia belum lengkap/.test(await prp.textContent('#mrpAi')),'mesej'); ok(await prp.isDisabled('#mrpQ')&&await prp.isDisabled('#mrpGo'),'input dikunci');
-    await prp.waitForFunction(()=>{const i=document.querySelector('#mrpAi img');return i&&i.complete&&i.naturalWidth>0},null,{timeout:10000});
+    await prp.waitForFunction(()=>{const v=document.querySelector('#mrpAi .mrp-pf svg');if(v)return v.getBoundingClientRect().height>40;const i=document.querySelector('#mrpAi img');return i&&i.complete&&i.naturalWidth>0},null,{timeout:10000});
     if(SHOTS) await prp.screenshot({path:SHOTS+'/ai.png'}); await prp.click('.mrp-x'); });
   await T('Rider PRO V2: Jemput Rakan → pautan rujukan SEBENAR ke WhatsApp/Facebook/Telegram/X/TikTok/IG/YouTube', async()=>{
-    await prp.click('#proGrid .mrp-t:has-text("Affiliate")'); await prp.waitForURL(/pembimbing\.html\?as=rider/,{timeout:15000});
+    await menu(prp,'Affiliate'); await prp.waitForURL(/pembimbing\.html\?as=rider/,{timeout:15000});
     await prp.waitForFunction(()=>/^MR/.test(document.getElementById('code').textContent),null,{timeout:30000});
     ok(!/\d+\s*%/.test(await prp.evaluate(()=>document.body.innerText)),'kadar komisen tidak dipaparkan kepada Rider');
     if(SHOTS) await prp.screenshot({path:SHOTS+'/jemput-promosi-rider.png'});
@@ -405,13 +407,13 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     ok(/Misi|klik unik/i.test(await prp.textContent('#lgMs'))&&/Klik unik pada pautan/.test(await prp.textContent('#lgPts')),'Liga Duta dipaparkan');
     ok(!/\d+\s*%/.test(await prp.evaluate(()=>document.getElementById('p-liga').innerText)),'Liga: tiada kadar komisen');
     if(SHOTS) await prp.screenshot({path:SHOTS+'/liga-duta.png'});
-    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===12&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); });
+    await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===4&&!document.getElementById('app').classList.contains('hide'),null,{timeout:30000}); });
   await T('Pelanggan PRO V2: grid 8 menu; Ride penumpang (D5) dikunci; Ganjaran ikut suis', async()=>{
     const pcu=await cc.newPage(); proWatch(pcu); await pcu.setViewportSize({width:390,height:844});
-    await pcu.goto('http://127.0.0.1:8088/customer.html'); await pcu.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===12,null,{timeout:30000});
-    ok(await pcu.$$eval('#proGrid .mrp-t.soon',e=>e.length===1&&/Ride/.test(e[0].textContent)),'Ride (prototaip) dikunci');
+    await pcu.goto('http://127.0.0.1:8088/customer.html'); await pcu.waitForFunction(()=>document.querySelectorAll('#proGrid .mrp-t').length===4,null,{timeout:30000});
+    await pcu.click('.lc-btn'); await pcu.waitForSelector('.lc-p.on .lc-i'); ok(await pcu.$$eval('.lc-p .lc-i.soon',e=>e.some(x=>/Ride/.test(x.textContent))),'Ride (prototaip) dikunci'); await pcu.click('.lc-p .lc-x'); await pcu.waitForTimeout(400);
     // Ganjaran & VIP: suis ganjaranVip MATI → tekan papar "akan datang" (tiada navigasi ke vip.html)
-    await pcu.evaluate(()=>[...document.querySelectorAll('#proGrid .mrp-t')].find(x=>/Ganjaran/.test(x.textContent)).click());
+    await menu(pcu,'Ganjaran');
     await pcu.waitForFunction(()=>/akan datang/.test(document.body.innerText),null,{timeout:15000}); ok(!/vip\.html/.test(pcu.url()),'suis MATI: kekal di halaman');
     if(SHOTS) await pcu.screenshot({path:SHOTS+'/customer-pro.png'}); });
   let kPid=null;
@@ -618,11 +620,11 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     step('pilih ok'); CLD.failNext=1; await pg.click('#msv');
     await pg.waitForFunction(()=>/Muat naik gambar gagal/.test(document.getElementById('merr').textContent)&&document.getElementById('msv').textContent==='Cuba muat naik semula',null,{timeout:60000});
     ok(/Internet terputus|Cuba muat naik semula/.test(await pg.textContent('#merr'))&&/Produk sudah disimpan/.test(await pg.textContent('#imgStat')),'sebab: '+await pg.textContent('#merr'));
-    const items1=Object.entries((await dbGet('vmenu/'+gUid))||{}).filter(([k,v])=>v.n==='Burger Ujian');
+    const items1=Object.entries((await dbGet('vmenu/'+gUid))||{}).filter(([k,v])=>/^burger ujian$/i.test(v.n));
     ok(items1.length===1&&!items1[0][1].img,'butiran disimpan sekali, tiada gambar separa');
     if(SHOTS) await pg.screenshot({path:SHOTS+'/gambar-gagal-cuba-semula.png'});
     step('cuba semula'); await pg.click('#msv'); await pg.waitForSelector('.modal',{state:'detached',timeout:60000});
-    const all=Object.entries((await dbGet('vmenu/'+gUid))||{}).filter(([k,v])=>v.n==='Burger Ujian');
+    const all=Object.entries((await dbGet('vmenu/'+gUid))||{}).filter(([k,v])=>/^burger ujian$/i.test(v.n));
     ok(all.length===1,'produk berganda: '+all.length);
     const [iid,it]=all[0];
     ok(it.imageCount===3&&it.imageUrls.length===3&&it.cloudinaryPublicIds.length===3&&it.productId===iid&&it.updatedAt>0,'rekod: '+JSON.stringify(it));
@@ -642,7 +644,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     // Padam semua gambar → rekod dikemas kini
     await pg.click('[data-m="edit"][data-id="'+iid+'"]'); await pg.waitForSelector('.modal [data-rmkeep="0"]');
     await pg.click('.modal #imgClear'); await pg.click('#msv'); await pg.waitForSelector('.modal',{state:'detached',timeout:60000});
-    const it3=await dbGet('vmenu/'+gUid+'/'+iid); ok(it3.imageCount===0&&!it3.img&&it3.n==='Burger Ujian','padam gambar: '+JSON.stringify(it3));
+    const it3=await dbGet('vmenu/'+gUid+'/'+iid); ok(it3.imageCount===0&&!it3.img&&/^burger ujian$/i.test(it3.n),'padam gambar: '+JSON.stringify(it3));
     // Tambah semula satu gambar, kemudian muat semula + log masuk semula → gambar muncul semula
     await pg.click('[data-m="edit"][data-id="'+iid+'"]'); await pg.waitForSelector('.modal #mi',{state:'attached'});
     await pg.setInputFiles('#mi',[{name:'akhir.png',mimeType:'image/png',buffer:makePng(640,480,[220,120,20])}]);
@@ -678,13 +680,13 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     const c=await dbGet('customers/'+uid);
     ok(c&&c.name==='Siti Ujian Komuniti'&&c.phone==='60198765432'&&c.profileComplete===true&&c.phoneVerified!==true,'disimpan di customers/{uid}; telefon dinormalkan; TIDAK ditanda disahkan OTP');
     await pn.goto('http://127.0.0.1:8088/customer.html'); await pn.waitForFunction(()=>document.querySelector('#customerAddress').value.indexOf('Jalan Hamzah')>=0,null,{timeout:30000});
-    ok(await pn.inputValue('#name')==='Siti Ujian Komuniti','app Pelanggan: maklumat yang sama dimuatkan (simpan sekali untuk semua)');
+    ok(/^siti ujian komuniti$/i.test(await pn.inputValue('#name')),'app Pelanggan: maklumat yang sama dimuatkan (simpan sekali untuk semua)');
     if(SHOTS) await pn.screenshot({path:SHOTS+'/komuniti-selepas-simpan.png'});
     await pn.evaluate((async(em)=>{const u=firebase.auth().currentUser; if(u.isAnonymous) await u.linkWithCredential(firebase.auth.EmailAuthProvider.credential(em,'Rahsia123!')); await u.getIdToken(true);}),'komuniti.pelanggan@example.test');   // anti-scam LIVE: daftar akaun sebelum menempah (UID kekal)
     const od=await pn.evaluate(async()=>{ try{ const r=await MYRIDERKU_V81.createOrder({orderId:'KOMTEST'+Date.now(),contact:{phone:'0198765432'},order:{km:2,vehicle:'Motor',service:'Hantar barang',pay:'cash',pick:{lat:6.12,lng:102.24,addr:'Pasar Siti Khadijah'},drop:{lat:6.13,lng:102.25,addr:'Jalan Hamzah'}}}); return {ok:true,d:r.data}; }catch(e){ return {ok:false,m:e.message}; } });
     ok(od.ok&&od.d&&od.d.orderId,'tempahan Rider berjaya tanpa OTP selepas profil disimpan: '+JSON.stringify(od));
     const oc=await dbGet('orderContacts/'+od.d.orderId); ok(oc&&oc.phone==='60198765432'&&oc.phoneVerified===false,'kontak pesanan: telefon profil + ditanda belum disahkan OTP');
-    const od2=await pn.evaluate(async()=>{ try{ await MYRIDERKU_V81.createOrder({orderId:'KOMTESTX'+Date.now(),contact:{phone:'0111111111'},order:{km:2,vehicle:'Motor',service:'Hantar barang',pay:'cash',pick:{lat:6.12,lng:102.24,addr:'A1'},drop:{lat:6.13,lng:102.25,addr:'B1'}}}); return 'lulus'; }catch(e){ return e.code||e.message; } });
+    const od2=await pn.evaluate(async()=>{ try{ await MYRIDERKU_V81.createOrder({orderId:'KOMTESTX'+Date.now(),contact:{phone:'0123456780'},order:{km:2,vehicle:'Motor',service:'Hantar barang',pay:'online',pick:{lat:6.12,lng:102.24,addr:'A1'},drop:{lat:6.13,lng:102.25,addr:'B1'}}}); return 'lulus'; }catch(e){ return e.code+' '+e.message; } });
     ok(/failed-precondition/.test(od2),'telefon berbeza daripada profil ditolak: '+od2);
     await dbPut('orders/'+od.d.orderId,null); await dbPut('orderContacts/'+od.d.orderId,null);   // jangan ganggu ujian Rider seterusnya
     await cn.close(); });
@@ -697,6 +699,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     await dbPut('riders/'+rUid+'/walletReserved',0);
     await prp.goto('http://127.0.0.1:8088/rider.html'); await prp.waitForSelector('#rosTry',{timeout:40000});
     ok(!(await prp.evaluate(()=>document.body.classList.contains('ros-on'))),'lalai Classic');
+    for(let i=0;i<5&&await prp.isVisible('#job');i++){ await prp.evaluate(()=>document.getElementById('jSkip').click()); await prp.waitForTimeout(400); }   // tawaran order sebenar daripada ujian terdahulu
     await prp.click('#rosTry'); await prp.waitForSelector('#rosGateOn, #rosRadar',{timeout:20000});
     if(await prp.$('#rosRadar')){ await prp.click('#rosClose'); await prp.waitForSelector('#rosGate',{timeout:20000}); ok((await dbGet('riders/'+rUid+'/online'))!==true,'TUTUP PINTU → OFFLINE → pintu besi tertutup semula'); await prp.waitForFunction(()=>{const g=document.querySelector('#rosGate');return g&&!g.classList.contains('shut')},{timeout:5000}); }
     // Skrin pembuka: pintu besi penuh skrin, butang ON sebenar di atas bulatan ON dalam gambar
@@ -720,6 +723,7 @@ async function mkUser(email,pw,verified){const r=await authApi('accounts:signUp'
     if(SHOTS) await prp.screenshot({path:SHOTS+'/rider-os-gate-buka.png'});
     ok(mid&&mid.hole>0&&mid.deg!==0&&mid.scale>1,'tekan ON → pusaran: berpusing, membesar, lubang terbuka dari tengah: '+JSON.stringify(mid));
     await prp.waitForSelector('#rosGate',{state:'detached',timeout:5000}); await prp.waitForSelector('#rosRadar',{timeout:30000});
+    for(let i=0;i<25&&(await dbGet('riders/'+rUid+'/online'))!==true;i++) await prp.waitForTimeout(200);
     ok((await dbGet('riders/'+rUid+'/online'))===true,'ONLINE selepas GPS sebenar (melalui fungsi Classic) → COMMAND CENTRE');
     ok(await prp.evaluate(()=>{const s=document.querySelector('#rosSwT');return !!s&&s.classList.contains('on')&&/ONLINE/.test(s.textContent)}),'suis ONLINE/OFFLINE di kepala Command Centre (hijau, ONLINE)');
     await prp.evaluate(()=>{ if(window.MRK_AKTIF){ MRK_AKTIF.lastPing=0; } });

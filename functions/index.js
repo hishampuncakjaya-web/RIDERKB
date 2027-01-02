@@ -20,7 +20,7 @@ const { getAuth } = require("firebase-admin/auth");
 if (!getApps().length) initializeApp();   // Vercel: aplikasi sudah dimulakan oleh pembungkus (kunci service account daripada env)
 const REGION = "asia-southeast1";
 const ADMIN_EMAIL = "mnhzuan@gmail.com";
-const db = getDatabase();
+const db = require("./lib/tx").pasang(getDatabase());   // transaksi & bacaan selamat untuk permintaan serentak pada satu pelayan hangat
 const WA_ACCESS_TOKEN = defineSecret("WA_ACCESS_TOKEN");
 const WA_PHONE_NUMBER_ID = defineSecret("WA_PHONE_NUMBER_ID");
 const WA_VERIFY_TOKEN = defineSecret("WA_VERIFY_TOKEN");

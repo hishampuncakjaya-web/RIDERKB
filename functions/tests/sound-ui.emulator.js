@@ -59,9 +59,9 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     pick: { lat: 6.1254, lng: 102.2381, addr: 'Lot 9' }, drop: { lat: 6.13, lng: 102.243, addr: 'No 9' }, km: 1, fare: 5, price: 5, pay: 'online', notes: '-' });
   const vo = (ref) => ({ ref, createdAt: Date.now(), status: 'baru', customerUid: cUid, name: 'pelanggan bunyi', pay: 'cash', delivery: false, total: 5, sub: 5, items: { i0: { n: 'Kopi', q: 1, p: 5 } }, notes: '[AMBIL SENDIRI]' });
 
-  await T('Tiada suara: tiada fail .wav dirujuk & tiada speechSynthesis dalam app yang dihidangkan', async () => {
+  await T('Tiada fail .wav dirujuk; sebutan suara hanya dalam alat yang dipilih sendiri oleh pengguna (baca kuat, cari guna suara, studio, tugas)', async () => {
     const bad = [];
-    for (const f of fs.readdirSync(ROOT)) { if (!/\.(html|js)$/.test(f)) continue; const s = fs.readFileSync(path.join(ROOT, f), 'utf8'); if (/aisyah\.wav|\.wav['"]/.test(s)) bad.push(f + ' (wav)'); if (/speechSynthesis\.speak|SpeechSynthesisUtterance/.test(s)) bad.push(f + ' (suara)'); }
+    for (const f of fs.readdirSync(ROOT)) { if (!/\.(html|js)$/.test(f)) continue; const s = fs.readFileSync(path.join(ROOT, f), 'utf8'); if (/aisyah\.wav|\.wav['"]/.test(s)) bad.push(f + ' (wav)'); if (!/^mrk-(akses|studio|suara|tugas)\.js$/.test(f) && /speechSynthesis\.speak|SpeechSynthesisUtterance/.test(s)) bad.push(f + ' (suara)'); }
     ok(!bad.length, bad.join(', '));
   });
 
@@ -160,9 +160,10 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     await fetch(dbUrl('orders/' + O), { method: 'PATCH', body: JSON.stringify({ status: 'diambil' }) }); await waitKind(pc, 'pickup');
     await fetch(dbUrl('orders/' + O), { method: 'PATCH', body: JSON.stringify({ status: 'selesai' }) }); await waitKind(pc, 'done');
   });
+  const menu = async (p, label) => { await p.click('.lc-btn'); await p.waitForSelector('.lc-p.on'); await p.waitForTimeout(400); await p.locator('.lc-p .lc-i', { hasText: label }).first().click(); };   // menu laci
   await T('CUSTOMER: menu utama ada "Bunyi Notifikasi" — 7 jenis bunyi Pelanggan', async () => {
-    await pc.goto('http://127.0.0.1:8088/customer.html'); await pc.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length === 11, null, { timeout: 30000 });
-    await pc.locator('#proGrid .mrp-t', { hasText: 'Bunyi Notifikasi' }).click(); await pc.waitForSelector('#mrkSnd .mo', { timeout: 5000 });
+    await pc.goto('http://127.0.0.1:8088/customer.html'); await pc.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length === 4, null, { timeout: 30000 });
+    await menu(pc, 'Bunyi Notifikasi'); await pc.waitForSelector('#mrkSnd .mo', { timeout: 5000 });
     await pc.click('#mrkSnd [data-x="split"]'); await pc.waitForSelector('#mrkSnd .ct');
     const L = await pc.$$eval('#mrkSnd .cr b', (e) => e.map((x) => x.textContent));
     ok(L.length === 7 && /diterima/.test(L[0]) && /tiba/.test(L[2]) && /siap/.test(L[3]) && /Mesej/.test(L[6]), JSON.stringify(L));
@@ -172,8 +173,8 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   const pr = await cr.newPage(); pr.on('pageerror', (e) => errs.push('rider :: ' + e.message));
   await T('RIDER: "Bunyi notifikasi" (menu & butang) membuka tetapan; Rider OS tiada lagi pilihan "Suara Robot"', async () => {
     await pr.goto('http://127.0.0.1:8088/rider.html'); await pr.evaluate(() => firebase.app('rider').auth().signInWithEmailAndPassword('rider.bunyi@example.test', 'Rahsia123!'));
-    await pr.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length === 11 && !document.getElementById('app').classList.contains('hide'), null, { timeout: 40000 }).catch(async (e) => { throw new Error('tidak dimuat: ' + await pr.evaluate(() => document.body.innerText.slice(0, 200).replace(/\n/g, ' / ') + ' | app=' + (document.getElementById('app') || {}).className + ' | grid=' + document.querySelectorAll('#proGrid .mrp-t').length + ' | snd=' + !!window.MRKSound)); });
-    await pr.locator('#proGrid .mrp-t', { hasText: 'Bunyi Notifikasi' }).click(); await pr.waitForSelector('#mrkSnd .mo', { timeout: 5000 });
+    await pr.waitForFunction(() => document.querySelectorAll('#proGrid .mrp-t').length === 4 && !document.getElementById('app').classList.contains('hide'), null, { timeout: 40000 }).catch(async (e) => { throw new Error('tidak dimuat: ' + await pr.evaluate(() => document.body.innerText.slice(0, 200).replace(/\n/g, ' / ') + ' | app=' + (document.getElementById('app') || {}).className + ' | grid=' + document.querySelectorAll('#proGrid .mrp-t').length + ' | snd=' + !!window.MRKSound)); });
+    await menu(pr, 'Bunyi Notifikasi'); await pr.waitForSelector('#mrkSnd .mo', { timeout: 5000 });
     await pr.click('#mrkSnd [data-x="close"]'); await pr.evaluate(() => document.getElementById('tstSnd').click()); await pr.waitForSelector('#mrkSnd .mo', { timeout: 5000 });
     const os = fs.readFileSync(ROOT + '/rider-os.js', 'utf8'); ok(!/Suara Robot|speechSynthesis/.test(os) && /MRKSound\.open\(\)/.test(os), 'rider-os');
     await pr.click('#mrkSnd [data-x="split"]'); await pr.waitForSelector('#mrkSnd .ct');
@@ -198,8 +199,9 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
     await waitKind(pa, 'order'); await waitKind(pa, 'late');
     await dbPut('riders/RSNDNEW', { name: 'Rider Baharu', approved: false, createdAt: Date.now() }); await waitKind(pa, 'reg');
     await dbPut('reports/RPSND1', { type: 'sos', from: 'Rider Bunyi', msg: 'Tayar pancit', at: Date.now() }); await waitKind(pa, 'sos');
-    await pa.evaluate(() => { const a = document.getElementById('mrkAlert'); while (a && !a.classList.contains('hide')) { const b = a.querySelector('[data-k="c"]'); if (!b) break; b.click(); } });
-    await pa.click('.hdNav button[onclick*="MRKSound"]'); await pa.waitForSelector('#mrkSnd [data-x="split"]'); await pa.click('#mrkSnd [data-x="split"]');
+    for (let t = 0, diam = 0; t < 40 && diam < 4; t++) { /* tutup semua pop up yang beratur */ const ada = await pa.evaluate(() => { const a = document.getElementById('mrkAlert'); if (!a || a.classList.contains('hide')) return false; const b = a.querySelector('[data-k="c"]'); if (b) b.click(); return true; }); diam = ada ? 0 : diam + 1; await pa.waitForTimeout(400); }
+    await pa.evaluate(() => { for (let e = document.querySelector('.hdNav button[onclick*="MRKSound"]'); e; e = e.parentElement) if (e.tagName === 'DETAILS') e.open = true; });
+    await pa.click('.hdNav button[onclick*="MRKSound"]', { timeout: 10000 }).catch(async (e) => { if (process.env.SHOTS) await pa.screenshot({ path: process.env.SHOTS + '/bunyi-admin.png' }); throw e; }); await pa.waitForSelector('#mrkSnd [data-x="split"]'); await pa.click('#mrkSnd [data-x="split"]');
     const L = await pa.$$eval('#mrkSnd .cr b', (e) => e.map((x) => x.textContent)); ok(L.length === 4 && /belum ada Rider/.test(L[1]) && /SOS/.test(L[2]) && /Pendaftaran/.test(L[3]), JSON.stringify(L));
   });
   await T('Tiada ralat JavaScript di semua halaman', async () => { ok(!errs.length, errs.join(' | ')); });

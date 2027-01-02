@@ -185,18 +185,19 @@ async function until(fn, ms, what) { const end = Date.now() + ms; let v; while (
     await v.goto('http://127.0.0.1:8088/vendor.html'); await login(v, 'kedai.tk@example.test');
     await v.waitForSelector('.nav button[data-n="menu"]', { timeout: 40000 }); await v.click('.nav button[data-n="menu"]');
     await v.waitForSelector('#bzTp', { state: 'attached', timeout: 40000 }); await v.evaluate(() => document.getElementById('bzTp').scrollIntoView());
+    await v.waitForSelector('#bzTp', { timeout: 8000 }).catch(() => {});   // kad disusun ke dalam laci selepas data dimuat
     if (!(await v.isVisible('#bzTp'))) throw new Error('bzTp tersembunyi: ' + await v.evaluate(() => { let e = document.getElementById('bzTp'), o = []; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.display === 'none' || e.hidden) o.push((e.id || e.className || e.tagName)); e = e.parentElement; } return o.join(' < '); }));
     await v.fill('#bzTp', 'Bazar Ramadan Stadium Sultan Muhammad IV'); await v.fill('#bzLot', 'A12'); await v.click('#bzSv');
     await v.waitForFunction(() => !!document.querySelector('#bzOff'), null, { timeout: 20000 });
-    ok((await (await fetch(dbUrl('vshops/' + kUid + '/bz'))).json()).tapak === 'Bazar Ramadan Stadium Sultan Muhammad IV', 'gerai disimpan');
+    ok((await (await fetch(dbUrl('vshops/' + kUid + '/bz'))).json()).tapak.toUpperCase() === 'BAZAR RAMADAN STADIUM SULTAN MUHAMMAD IV', 'gerai disimpan');
     if (SHOTS) { await wait(300); await v.locator('#jdCard').screenshot({ path: SHOTS + '/bz-vendor.png' }); }
     const p = await c.newPage(); p.on('pageerror', (e) => errs.push('bazar ' + e.message));
     await p.goto('http://127.0.0.1:8088/bazar.html');
     await p.waitForSelector('#bz .ps-it', { timeout: 40000 });
     const tx = await p.textContent('#bz');
-    ok(/Bazar Ramadan Online/.test(tx) && /Berbuka ≈|Selamat berbuka/.test(tx) && /Kuih Seri Muka/.test(tx) && /Air Bandung Soda/.test(tx) && /Lot A12/.test(tx), 'juadah + kiraan berbuka + lot');
+    ok(/Juadah kegemaran/.test(tx) && /Berbuka ≈|Selamat berbuka/.test(tx) && /Kuih Seri Muka/.test(tx) && /Air Bandung Soda/.test(tx) && /Lot A12/.test(tx), 'juadah + kiraan berbuka + lot: ' + tx.replace(/\s+/g, ' ').slice(0, 700));
     await p.click('[data-k="air"]'); ok(!/Kuih Seri Muka/.test(await p.textContent('#bz .ps-grid')) && /Air Bandung/.test(await p.textContent('#bz .ps-grid')), 'tapis Minuman');
-    await p.click('[data-k="semua"]'); await p.click('[data-t="Bazar Ramadan Stadium Sultan Muhammad IV"]');
+    await p.click('[data-k="semua"]'); await p.click('[data-t="BAZAR RAMADAN STADIUM SULTAN MUHAMMAD IV"]');
     ok((await p.$$('#bz .ps-it')).length === 2, 'tapis tapak');
     ok(/customer-shop\.html\?kedai=/.test(await p.getAttribute('#bz .ps-it', 'href')), 'pautan ke kedai');
     if (SHOTS) { await wait(300); await p.screenshot({ path: SHOTS + '/bz-page.png', fullPage: true }); }

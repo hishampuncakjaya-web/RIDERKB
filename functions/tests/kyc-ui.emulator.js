@@ -127,7 +127,7 @@ async function mkUser(email, pw, verified) { const r = await authApi('accounts:s
     await pr.goto('http://127.0.0.1:8088/akademi.html'); await pr.waitForSelector('#sopQ input', { timeout: 30000 });
     /* soalan & jawapan diacak setiap kali: pilih ikut teks jawapan dalam akademi.js */
     const src = fs.readFileSync(path.join(ROOT, 'functions', 'akademi.js'), 'utf8');
-    const BETUL = [...src.matchAll(/, o: (\[[^\]]*\]), a: (\d)/g)].map((m) => eval(m[1])[+m[2]]);
+    const BETUL = [...src.matchAll(/, o: (\[[^\]]*\]), a: (\d)/g)].map((m) => eval(m[1])[+m[2]]).concat(require('../akademi-soalan').SOP2.map((x) => x.o[x.a]));
     const jawab = async (betul) => { for (let i = 0; i < 5; i++) { const L = await pr.$$eval('input[name=sq' + i + ']', (x) => x.map((y) => y.closest('label').textContent.trim())); const k = L.findIndex((t) => BETUL.includes(t) === betul); ok(k >= 0, 'pilihan ' + i); await pr.check('input[name=sq' + i + '][value="' + k + '"]'); } };
     await jawab(false); const lama = await pr.textContent('#sopQ');
     await pr.click('#sopGo'); await pr.waitForFunction(() => /4\/5/.test(document.getElementById('m1').textContent) || /Betul/.test(document.getElementById('m1').textContent), null, { timeout: 15000 });

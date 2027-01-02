@@ -19,12 +19,12 @@ async function kena(db, id, op, x) {
   const rRef = db.ref('riders/' + x.u), key = id + ':' + op, opRef = db.ref('orders/' + id + '/kunciOp/' + op);
   /* Tanda lama dibuang hanya selepas catatan pada pesanannya disahkan sudah tiada (jadi mustahil dikenakan semula). */
   const lama = [];
-  for (const [k, t] of Object.entries(baca((await rRef.child('kunciTanda').get()).val()))) {
+  for (const [k, t] of Object.entries(baca((await rRef.child('kunciTanda').once('value')).val()))) {
     if (Date.now() - Number(t) < SEJAM) continue;
     const i = k.lastIndexOf(':');
-    if (!(await db.ref('orders/' + k.slice(0, i) + '/kunciOp/' + k.slice(i + 1)).get()).exists()) lama.push(k);
+    if (!(await db.ref('orders/' + k.slice(0, i) + '/kunciOp/' + k.slice(i + 1)).once('value')).exists()) lama.push(k);
   }
-  if (!(await opRef.get()).exists()) return;                  // sudah disiapkan oleh panggilan lain
+  if (!(await opRef.once('value')).exists()) return;                  // sudah disiapkan oleh panggilan lain
   const t = await tx(rRef, (r) => {
     if (r === null) return r;                                 // cache kosong / Rider tiada: tiada apa untuk dilepaskan
     const m = baca(r.kunciTanda);
@@ -42,7 +42,7 @@ async function kena(db, id, op, x) {
 async function flush(db, id) {
   for (let n = 0; n < 3; n++) {
     try {
-      const ops = (await db.ref('orders/' + id + '/kunciOp').get()).val() || {};
+      const ops = (await db.ref('orders/' + id + '/kunciOp').once('value')).val() || {};
       for (const [op, x] of Object.entries(ops)) if (x && x.u) await kena(db, id, op, x);
       return true;
     } catch (e) { console.error('kunci flush', id, n, e && e.message); await new Promise((ok) => setTimeout(ok, 200 * (n + 1))); }

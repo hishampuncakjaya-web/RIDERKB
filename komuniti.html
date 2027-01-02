@@ -208,7 +208,7 @@ html body:not(.role-admin) .btn.g:not(.gry):not(.blu):not(.back):not(.wa){backgr
   $('feed').addEventListener('click',function(e){ var a=e.target.closest('a.vbtn'); if(a){ e.preventDefault(); bukaVid(a.getAttribute('href')); } });
   $('feed').addEventListener('click',function(e){ var h=e.target.closest('[data-tag]'); if(h) tapisTag(h.dataset.tag); });
   $('vidGo').onclick=function(){ $('vidTip').open=false; $('cText').focus(); };
-  setTimeout(function(){ if(window.MRKLembut) $('vidHook').textContent=MRKLembut.pick('vid-h',['Ada video kedai sedap yang jiran patut tengok? 🎬','Jumpa video yang buat lapar? Kongsi dengan jiran 🤤','Kedai kegemaran anda ada video? Jom bantu mereka dikenali 🤍']); },1200);
+  setTimeout(function(){ if(window.MRKLembut&&$('vidHook')) $('vidHook').textContent=MRKLembut.pick('vid-h',['Ada video kedai sedap yang jiran patut tengok? 🎬','Jumpa video yang buat lapar? Kongsi dengan jiran 🤤','Kedai kegemaran anda ada video? Jom bantu mereka dikenali 🤍']); },1200);
   function postHtml(p){
     var pf=p.r==='admin'?'<b class="nm">'+esc(p.n)+'</b>':'<button class="nm" type="button" data-prof="'+esc(p.uid)+'">'+esc(p.n)+'</button>';
     return '<article class="card post" data-id="'+esc(p.id)+'"><div class="hd"><div class="av '+esc(p.r)+'">'+ini(p.n)+'</div><div style="flex:1;min-width:0">'+pf+'<span class="tag">'+esc(ROLE[p.r]||'')+'</span>'+(p.kind!=='umum'?'<span class="tag '+esc(p.kind)+'">'+esc(ST.kinds[p.kind]||p.kind)+'</span>':'')

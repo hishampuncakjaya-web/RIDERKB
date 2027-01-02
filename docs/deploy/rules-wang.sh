@@ -3,7 +3,7 @@
 #   Langkah: simpan salinan Rules lama → ubah 4 baris sahaja → papar perbezaan → tunggu "YA" → hantar → sahkan.
 #   Undur: bash rules-wang.sh --undur <fail salinan lama>
 set -euo pipefail
-DB="${RULES_DB:-https://riderkb-fe7e1-default-rtdb.asia-southeast1.firebasedatabase.app}"; U="$DB/.settings/rules.json"; T=$(date +%Y%m%d-%H%M%S)
+DB="${RULES_DB:-https://riderkb-fe7e1-default-rtdb.asia-southeast1.firebasedatabase.app}"; U="$DB/.settings/rules.json"; T=$(date +%Y%m%d-%H%M%S)-$$
 TOKEN="${RULES_TOKEN:-$(gcloud auth print-access-token)}"
 ambil(){ curl -sSf -H "Authorization: Bearer $TOKEN" "$U" -o "$1"; }
 hantar(){ curl -sS -o jawab.txt -w '%{http_code}' -X PUT -H "Authorization: Bearer $TOKEN" --data-binary @"$1" "$U"; }

@@ -93,6 +93,7 @@ const pubPatch = `;(function(){window.RKB_CFG.apiUrl='';window.MYRIDERKU_FN_BASE
   await T('Admin: sejarah tunjuk Dilihat & Ditutup sebenar; Tarik balik berfungsi', async () => {
     await pa.reload(); await pa.waitForFunction(() => /Cuti Umum Isnin/.test(document.getElementById('hist').textContent), null, { timeout: 30000 });
     const t = await pa.textContent('#hist'); ok(/Sasaran 1 · Dilihat 1 · Ditutup 1/.test(t), t);
+    await pa.evaluate(() => { for (let e = document.querySelector('#hist'); e; e = e.parentElement) if (e.tagName === 'DETAILS') e.open = true; }); // senarai kini dalam laci
     await pa.locator('#hist [data-w]').first().click(); await pa.waitForFunction(() => /ditarik balik/.test(document.getElementById('hist').textContent), null, { timeout: 15000 });
   });
   await T('Wang tidak disentuh: wallet Rider & Vendor kekal', async () => ok((await dbGet('riders/' + rUid + '/wallet')) === 50 && (await dbGet('vendors/' + vUid + '/wallet')) === 5, 'wallet berubah'));
