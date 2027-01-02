@@ -1409,7 +1409,7 @@ const BILLPLZ_PAYOUT_COLLECTION_ID = defineString("BILLPLZ_PAYOUT_COLLECTION_ID"
 const BILLPLZ_SANDBOX = defineBoolean("BILLPLZ_SANDBOX", { default: true });
 const PAY_SECRETS = [BILLPLZ_API_KEY, BILLPLZ_XSIGN_KEY];
 const safe = (f) => { try { const v = f(); return v === "BELUM_DITETAPKAN" ? "" : v; } catch (_) { return ""; } };   // nilai lalai = belum ditetapkan → fail-closed
-const bank = require("./bank")(db, requireAuth, isAdmin);
+const bank = require("./bank")(db, requireAuth, isAdmin, { authUser: async (uid) => { const u = await getAuth().getUser(uid); return { email: u.email || null, phone: u.phoneNumber || null, created: Date.parse(u.metadata.creationTime) || null }; } });
 const payments = require("./payments")(db, requireAuth, isAdmin, {
   bankOf: (uid) => bank.verifiedBank(uid),
   keluarHarian: () => feat.isOn("keluarHarian"),   /* 💵 minimum RM10, sekali sehari, masa bayaran jelas (suis, lalai MATI) */

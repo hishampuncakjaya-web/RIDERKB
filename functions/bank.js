@@ -22,7 +22,7 @@ const mask = (no) => { const s = String(no || ''); return s ? '****' + s.slice(-
 const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
 const dayKey = (t) => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);   // hari waktu Malaysia
 
-module.exports = (db, requireAuth, isAdmin) => {
+module.exports = (db, requireAuth, isAdmin, opts = {}) => {
   const api = {};
   const tx = (ref, fn) => ref.transaction(fn, undefined, false);
 
@@ -77,6 +77,12 @@ module.exports = (db, requireAuth, isAdmin) => {
     return out;
   }
 
+  /* Tiada profil Customer/Rider/Vendor: tunjuk kepada Admin siapa pemilik akaun (nama MyKad dalam pengesahan, log masuk). Baca sahaja. */
+  async function pemilik(uid) {
+    const k = (await db.ref('kyc/' + uid).once('value')).val() || {}, u = opts.authUser ? await opts.authUser(uid).catch(() => null) : null;
+    return { kyc: String(k.fullName || '').slice(0, 80), kycStatus: String(k.status || '').slice(0, 20), email: (u && u.email) || '', phone: (u && u.phone) || '', created: (u && u.created) || null };
+  }
+
   /* Permohonan pengeluaran yang BELUM diluluskan ke akaun yang tidak lagi sah (bank ditolak / ditukar) dibatalkan
      dan amaun yang ditahan dipulangkan ke wallet (ledger withdraw_release, sekali sahaja). Yang sudah diluluskan dibiarkan
      untuk Pasukan Kewangan (mungkin wang sudah dipindahkan). */
@@ -105,9 +111,9 @@ module.exports = (db, requireAuth, isAdmin) => {
     const s = await db.ref('bankAccounts').orderByChild('status').equalTo(st).limitToFirst(200).once('value');
     const v = s.val() || {};
     const rows = await Promise.all(Object.keys(v).map(async (uid) => {
-      const b = v[uid];
+      const b = v[uid], registered = await registeredNames(uid), owner = Object.keys(registered).length ? null : await pemilik(uid);
       return { uid, status: b.status, bankCode: b.bankCode, bankName: BANKS[b.bankCode] || b.bankCode, accountNo: b.accountNo, accountName: b.accountName,
-        updatedAt: b.updatedAt, verifiedAt: b.verifiedAt || null, note: b.note || '', previous: b.previous || null, registered: await registeredNames(uid) };
+        updatedAt: b.updatedAt, verifiedAt: b.verifiedAt || null, note: b.note || '', previous: b.previous || null, registered, owner };
     }));
     rows.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     return { status: st, rows };

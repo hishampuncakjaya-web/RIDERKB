@@ -235,15 +235,17 @@ html body #bkCard td,html body #wdCard td{display:block!important;width:auto!imp
     if(a==='reject'){ note=prompt('Sebab penolakan:')||''; if(!note) return; }
     if(a==='approve'&&!confirm('Luluskan pengeluaran ini?')) return;
     b.disabled=true; V.adminReviewWithdrawal(b.dataset.id,a,note,ref).then(loadWd,err); };
+  function tp(o){ o=o||{}; var L=[]; if(o.kyc) L.push('Nama MyKad: <b>'+esc(o.kyc)+'</b>'); if(o.email) L.push(esc(o.email)); if(o.phone) L.push(esc(o.phone)); if(o.created) L.push('Akaun dibuat '+esc(new Date(o.created).toLocaleDateString('ms-MY')));
+    return '<b style="color:#B54708">Belum ada profil</b>'+(L.length?'<br>'+L.join('<br>'):'')+'<br><span class="mut">Pendaftaran belum lengkap. Tunggu profilnya siap sebelum menekan Sahkan.</span>'; }
   function loadBk(){ return V.adminBankList($('bkSt').value).then(function(r){ var rows=(r.data&&r.data.rows)||[], RN={customer:'Customer',rider:'Rider',vendor:'Vendor'};
-    $('bk').innerHTML=rows.map(function(x){ var reg=Object.keys(x.registered||{}).map(function(k){return esc(RN[k]||k)+': '+esc(x.registered[k])}).join('<br>')||'<span class="mut">tiada profil</span>';
+    $('bk').innerHTML=rows.map(function(x){ var reg=Object.keys(x.registered||{}).map(function(k){return esc(RN[k]||k)+': '+esc(x.registered[k])}).join('<br>')||tp(x.owner);
       var prev=x.previous?'<br><span class="mut">Sebelum: '+esc(x.previous.bankCode)+' ****'+esc(x.previous.last4)+'</span>':'';
-      var act=x.status==='pending'?'<button class="btn" data-b="verify" data-u="'+esc(x.uid)+'" data-t="'+esc(x.updatedAt)+'">Sahkan</button><button class="btn r" data-b="reject" data-u="'+esc(x.uid)+'" data-t="'+esc(x.updatedAt)+'">Tolak</button>':(x.note?'<span class="mut">'+esc(x.note)+'</span>':'');
+      var act=x.status==='pending'?'<button class="btn" data-b="verify" data-np="'+(Object.keys(x.registered||{}).length?'':'1')+'" data-u="'+esc(x.uid)+'" data-t="'+esc(x.updatedAt)+'">Sahkan</button><button class="btn r" data-b="reject" data-u="'+esc(x.uid)+'" data-t="'+esc(x.updatedAt)+'">Tolak</button>':(x.note?'<span class="mut">'+esc(x.note)+'</span>':'');
       return '<tr><td>'+esc(dt(x.updatedAt))+'</td><td>'+reg+'</td><td>'+esc(x.bankName)+'<br><b>'+esc(x.accountNo)+'</b>'+prev+'</td><td>'+esc(x.accountName)+'</td><td>'+act+'</td></tr>'; }).join('')||'<tr><td colspan="5" class="mut">Tiada rekod.</td></tr>'; }); }
   $('bkSt').onchange=function(){ loadBk().catch(err); };
   $('bk').onclick=function(e){ var b=e.target.closest('button'); if(!b) return; var a=b.dataset.b, note='';
     if(a==='reject'){ note=prompt('Sebab penolakan (dipaparkan kepada pengguna):')||''; if(note.trim().length<3) return; }
-    if(a==='verify'&&!confirm('Sahkan akaun bank ini? Pastikan nama pemegang sepadan dengan nama berdaftar.')) return;
+    if(a==='verify'&&!confirm(b.dataset.np?'Pengguna ini BELUM ada profil, jadi tiada nama untuk dibandingkan. Sebaiknya tunggu pendaftarannya lengkap. Teruskan juga?':'Sahkan akaun bank ini? Pastikan nama pemegang sepadan dengan nama berdaftar.')) return;
     b.disabled=true; V.adminBankReview(b.dataset.u,a,note,b.dataset.t).then(loadBk,err); };
   /* ---- Bayar Dahulu (Transfer / QR) ---- */
   var K1S={manual_pending:'⏳ Belum bayar',proof_submitted:'🧾 Resit dihantar',proof_rejected:'❌ Resit ditolak'}, rmn=function(n){return 'RM'+(+n||0).toFixed(2)};
